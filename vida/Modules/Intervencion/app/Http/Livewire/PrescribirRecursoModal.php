@@ -4,12 +4,14 @@ namespace Modules\Intervencion\Http\Livewire;
 
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
+use App\Services\AmbitoUsuario;
 use DomainException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Modules\Centro\Enums\ViaInscripcion;
@@ -42,12 +44,22 @@ use Modules\Intervencion\Models\PlanDeIntervencion;
  * rechaza (F6-3). Si la actividad exige inscripción en el centro, se pide el
  * consentimiento para hacerla (F6-4).
  *
+ * Plan (L3 y L3 bis de docs/instrucciones-cli/2026-11-low-hanging-fruit.md): desde un plan
+ * (`planContextoId`) la prescripción se liga a ese plan y exige poder editarlo. Desde la
+ * Historia Social, si la persona tiene planes activos se liga a uno (con uno, a ese; con
+ * varios, lo elige el profesional) y exige poder editarlo; sin plan activo se prescribe sin
+ * plan y basta con gestionar la historia (`historia.editar` y ámbito con RN-17, sin la
+ * exclusión del rol supervision de `HistoriaSocialPolicy::update`). Se comprueba al abrir y
+ * al confirmar, además de R1.
+ *
  * @property-read Collection<int, string> $tiposRecurso
  * @property-read Collection<int, ColeccionPlazas>|Collection<int, Red>|Collection<int, SesionActividad> $opcionesDestino
  * @property-read Collection<int, Actividad> $actividadesPrescribibles
  * @property-read Actividad|null $actividadElegida
  * @property-read bool $requiereInscripcionCentro
  * @property-read Collection<int, PlanActuacionAyuntamiento> $compromisosSugeridos
+ * @property-read Collection<int, PlanDeIntervencion> $planesActivos
+ * @property-read PlanDeIntervencion|null $planElegido
  * @property-read bool $hayPlazaDisponible
  */
 class PrescribirRecursoModal extends Component
@@ -88,29 +100,62 @@ class PrescribirRecursoModal extends Component
     /** Prestación del catálogo, si la prescripción nace de «Solicitar prestación» (fase 3 bis). */
     public ?int $prestacionId = null;
 
+    /** Plan desde el que se abre el modal (página del plan), si lo hay (L3). */
+    #[Locked]
+    public ?int $planContextoId = null;
+
+    /** Plan que trae el evento de apertura (objetivo o seguimiento de un plan); solo para esa apertura. */
+    #[Locked]
+    public ?int $planEventoId = null;
+
+    /** Plan al que se liga la prescripción: el de contexto, el único activo o el elegido (L3 bis). */
+    public ?int $planId = null;
+
     // -------------------------------------------------------------------------
     // Eventos
     // -------------------------------------------------------------------------
 
     /**
-     * Abre el modal y resetea su estado interno; con prestación si viene de «Solicitar prestación».
+     * Abre el modal y resetea su estado interno; con prestación si viene de «Solicitar prestación»
+     * y con plan si se abre desde un plan (o un objetivo o seguimiento del plan).
      *
      * @param int|null $prestacionId
+     * @param int|null $planId
      *
      * @return void
+     *
+     * @throws DomainException Sin centro de actuación (RN-15) o sin permiso sobre el plan o la historia.
      */
     #[On('abrir-prescribir-recurso')]
-    public function abrir(?int $prestacionId = null): void
+    public function abrir(?int $prestacionId = null, ?int $planId = null): void
     {
         // R1: prescribir es una actuación; se rechaza al abrir, con el mensaje de RN-15
         app(CentroDeUsuario::class)->exigirActuacion(Auth::user());
 
-        $this->reset(['paso', 'tipoRecurso', 'destinoId', 'tipoDestino', 'compromisoId', 'notas', 'actividadId', 'inscribirEnCentro']);
+        $this->reset(['paso', 'tipoRecurso', 'destinoId', 'tipoDestino', 'compromisoId', 'notas', 'actividadId', 'inscribirEnCentro', 'planId']);
+        unset($this->opcionesDestino, $this->compromisosSugeridos, $this->hayPlazaDisponible, $this->planesActivos, $this->planElegido);
+
+        $this->planEventoId = $planId;
+        $this->planId = $this->planDeContexto()
+            ?? ($this->planesActivos->count() === 1 ? $this->planesActivos->first()->id : null);
+
+        $this->exigirPermiso(alConfirmar: false);
+
         $this->prestacionId = $prestacionId;
         $this->paso = 1;
         $this->tipoDestino = 'coleccion_plazas';
         $this->abierto = true;
-        unset($this->opcionesDestino, $this->compromisosSugeridos, $this->hayPlazaDisponible);
+    }
+
+    /**
+     * Al cambiar de plan elegido se vacía el compromiso, que es de un plan concreto.
+     *
+     * @return void
+     */
+    public function updatedPlanId(): void
+    {
+        $this->reset('compromisoId');
+        unset($this->compromisosSugeridos, $this->planElegido);
     }
 
     /**
@@ -281,37 +326,57 @@ class PrescribirRecursoModal extends Component
     }
 
     /**
-     * Compromisos del plan activo del ciudadano sugeridos para vincular a esta prescripción.
-     * Solo se muestran si existe un plan activo o borrador.
+     * Compromisos pendientes o en curso del plan al que se liga la prescripción.
      *
      * @return Collection<int, PlanActuacionAyuntamiento>
      */
     #[Computed]
     public function compromisosSugeridos(): Collection
     {
-        if (! $this->tipoRecurso) {
+        if (! $this->tipoRecurso || $this->planId === null) {
             return collect();
         }
 
-        $historia = HistoriaSocial::withoutGlobalScopes()->find($this->historiaId);
-        if (! $historia) {
-            return collect();
-        }
-
-        $plan = PlanDeIntervencion::withoutGlobalScopes()
-            ->where('historia_id', $historia->id)
-            ->whereIn('estado', [EstadoPlan::Activo->value, EstadoPlan::Borrador->value])
-            ->latest()
-            ->first();
-
-        if (! $plan) {
-            return collect();
-        }
-
-        return PlanActuacionAyuntamiento::where('plan_id', $plan->id)
+        return PlanActuacionAyuntamiento::where('plan_id', $this->planId)
             ->whereIn('estado', ['pendiente', 'en_curso'])
             ->with('prestacion')
             ->get();
+    }
+
+    /**
+     * Planes activos de la persona, entre los que se elige el de la prescripción (L3 bis).
+     *
+     * @return Collection<int, PlanDeIntervencion>
+     */
+    #[Computed]
+    public function planesActivos(): Collection
+    {
+        return PlanDeIntervencion::withoutGlobalScopes()
+            ->where('historia_id', $this->historiaId)
+            ->where('estado', EstadoPlan::Activo->value)
+            ->with(['tipoPlan', 'centro'])
+            ->orderBy('id')
+            ->get()
+            ->toBase()
+            // El principal (PISO) primero
+            ->sortByDesc(fn (PlanDeIntervencion $p): bool => $p->esPrincipal())
+            ->values();
+    }
+
+    /**
+     * Plan al que se liga la prescripción, para mostrarlo en la confirmación.
+     *
+     * @return PlanDeIntervencion|null
+     */
+    #[Computed]
+    public function planElegido(): ?PlanDeIntervencion
+    {
+        if ($this->planId === null) {
+            return null;
+        }
+
+        return $this->planesActivos->firstWhere('id', (int) $this->planId)
+            ?? PlanDeIntervencion::withoutGlobalScopes()->with('tipoPlan')->find($this->planId);
     }
 
     /**
@@ -374,6 +439,22 @@ class PrescribirRecursoModal extends Component
     {
         // R1: también al guardar
         app(CentroDeUsuario::class)->exigirActuacion(Auth::user());
+        unset($this->planesActivos);
+
+        try {
+            $this->exigirPermiso(alConfirmar: true);
+        } catch (DomainException $e) {
+            $this->addError('destino', $e->getMessage());
+
+            return;
+        }
+
+        // El compromiso tiene que ser del plan de la prescripción
+        if ($this->compromisoId && ! $this->compromisosSugeridos->contains('id', (int) $this->compromisoId)) {
+            $this->addError('destino', 'El compromiso elegido no es del plan de la prescripción.');
+
+            return;
+        }
 
         // Verificar que el destino es válido (seguridad en servidor)
         $destinosValidos = $this->opcionesDestino->pluck('id')->toArray();
@@ -401,7 +482,7 @@ class PrescribirRecursoModal extends Component
                 'profesional_id' => $profesionalId,
                 'ciudadano_id' => $historia->ciudadano_id,
                 'prestacion_id' => $this->prestacionId,
-                'plan_intervencion_id' => null,
+                'plan_intervencion_id' => $this->planId,
                 'compromiso_id' => $this->compromisoId ?: null,
                 'tipo_destino' => $this->tipoDestino,
                 'destino_id' => $this->destinoId,
@@ -468,7 +549,7 @@ class PrescribirRecursoModal extends Component
                     'profesional_id' => $profesionalId,
                     'ciudadano_id' => $historia->ciudadano_id,
                     'prestacion_id' => $this->prestacionId,
-                    'plan_intervencion_id' => null,
+                    'plan_intervencion_id' => $this->planId,
                     'compromiso_id' => $this->compromisoId ?: null,
                     'tipo_destino' => 'sesion_actividad',
                     'destino_id' => $this->destinoId,
@@ -499,6 +580,75 @@ class PrescribirRecursoModal extends Component
 
         $this->abierto = false;
         $this->dispatch('prescripcion-creada');
+    }
+
+    /**
+     * Plan desde el que se prescribe: el de la página del plan o el que trae el evento.
+     *
+     * @return int|null
+     */
+    public function planDeContexto(): ?int
+    {
+        return $this->planContextoId ?? $this->planEventoId;
+    }
+
+    /**
+     * Comprueba quién puede prescribir y con qué plan (L3 y L3 bis).
+     *
+     * Con plan de contexto, poder editarlo. Desde la Historia Social con planes activos, poder
+     * editar el elegido; al abrir, antes de elegir, basta con poder editar alguno. Sin plan
+     * activo, gestionar la historia.
+     *
+     * @param bool $alConfirmar Al confirmar, el plan tiene que estar elegido.
+     *
+     * @return void
+     *
+     * @throws DomainException Con el motivo en español.
+     */
+    private function exigirPermiso(bool $alConfirmar): void
+    {
+        $usuario = Auth::user();
+
+        if ($this->planDeContexto() !== null) {
+            $this->planId = $this->planDeContexto();
+            $plan = PlanDeIntervencion::withoutGlobalScopes()->find($this->planId);
+            if ($plan === null || $plan->historia_id !== $this->historiaId || ! $usuario->can('update', $plan)) {
+                throw new DomainException('Solo puede prescribir desde este plan quien puede editarlo.');
+            }
+
+            return;
+        }
+
+        $planes = $this->planesActivos;
+
+        if ($planes->isNotEmpty()) {
+            if ($this->planId === null) {
+                if ($alConfirmar) {
+                    throw new DomainException('Elige el plan al que se liga la prescripción.');
+                }
+                if ($planes->contains(fn (PlanDeIntervencion $p) => $usuario->can('update', $p))) {
+                    return;
+                }
+            } else {
+                $plan = $planes->firstWhere('id', (int) $this->planId);
+                if ($plan !== null && $usuario->can('update', $plan)) {
+                    return;
+                }
+            }
+
+            throw new DomainException('La persona tiene un plan activo: solo puede prescribir quien puede editar ese plan.');
+        }
+
+        $this->planId = null;
+        $historia = HistoriaSocial::withoutGlobalScopes()->find($this->historiaId);
+
+        // Sin plan: gestionar la historia, como HistoriaSocialPolicy::update pero sin excluir a
+        // quien tenga además el rol supervision (L3 bis; esa policy se revisa en el bloque 2)
+        if ($historia === null
+            || ! $usuario->can('historia.editar')
+            || ! app(AmbitoUsuario::class)->gestionaHistoria($usuario, $historia)) {
+            throw new DomainException('Para prescribir sin plan tienes que gestionar la Historia Social de la persona.');
+        }
     }
 
     /**

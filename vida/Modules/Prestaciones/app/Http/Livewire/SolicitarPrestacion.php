@@ -196,7 +196,8 @@ class SolicitarPrestacion extends Component
     private function abrirPrescripcion(Prestacion $prestacion): null
     {
         $this->abierto = false;
-        $this->dispatch('abrir-prescribir-recurso', prestacionId: $prestacion->id);
+        // Desde el plan (objetivo o seguimiento) la prescripción se liga a ese plan (L3)
+        $this->dispatch('abrir-prescribir-recurso', prestacionId: $prestacion->id, planId: $this->planId);
 
         return null;
     }

@@ -286,7 +286,7 @@ El alta de un ciudadano sigue un flujo estructurado que garantiza la unicidad de
 Antes de cualquier búsqueda de duplicados, los datos identificativos se normalizan:
 
 - Nombres propios completos, sin abreviaturas ("María", no "Mª"; "José", no "J.")
-- Documentos de identidad en formato canónico (NIF con letra verificada, NIE con formato X-NNNNNNN-L)
+- Documentos de identidad en forma canónica (L4, 28 nov 2026): mayúsculas, sin espacios, guiones, puntos ni barras, sea cual sea el tipo (`X1234567L`, `12345678Z`). `NormalizadorCiudadano::documentoCanonico()` es el único normalizador: `CiudadanoIdentificador` guarda así el valor (alta, ficha y cualquier otro punto de escritura) y `CiudadanoIdentificador::hashDe()` calcula el hash sobre esa forma en minúsculas, así que las búsquedas exactas (buscador, citas, matching y cita externa) encuentran el documento se escriba como se escriba. Se muestra tal como se guarda. La migración `2026_11_28_100003` llevó los existentes a la forma canónica
 - Teléfonos con prefijo internacional, sin espacios ni guiones
 - Emails en minúsculas
 - Fechas en formato ISO

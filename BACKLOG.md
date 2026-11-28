@@ -15,26 +15,10 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 ## 1.1 Seguridad y privacidad: cambios pequeños
 
-**`ApuntePolicy::view` no mira el acceso a la Historia** (2026-11-26) · Intervención
-- Devuelve `true` para cualquier apunte no privado; protege solo el scope `ambito_uo`. Con `withoutGlobalScopes()` quedaría a la vista de cualquiera, también del profesional de encargo (EA-7). Propuesta: `view` = autor, o `HistoriaSocialPolicy::view`, o `ActuacionesEncargo::esVisible()`; revisar antes a quién afecta (supervisión sin `historia.leer`, R2).
-- Retirar `Modules\Usuarios\Policies\ApuntePolicy` (campos inexistentes `privada`, `profesional_id`: código muerto).
-
-**`PrescribirRecursoModal` no comprueba permisos** (2026-11-17) · Intervención
-- Al confirmar no mira permisos (ni plazas ni sesiones); F6-2 dice «quien pueda editar el plan». Tampoco guarda `plan_intervencion_id` (siempre nulo): la prestación nacida de una prescripción no queda ligada al plan.
-
-**`tramitacion` con permisos de apuntes en la BD compartida** (2026-11-25) · Usuarios
-- Tiene `apunte.leer*`, `atencion.crear` y `atencion.leer_ajeno`, que `RolesSeeder` no le da y contradicen `roles-consulta-basica-tramitacion.md`. Confirmar y retirarlos con una migración como la `2026_11_25_100001`.
-
-**Agendas sin ámbito en el backoffice** (2026-11-25) · Usuarios / Filament
-- `PerfilHorarioProfesionalResource`, `ExcepcionProfesionalResource` y `CuadranteMesResource` no filtran por la UO de `adm_usuarios`.
-
 **Auditoría de autenticación y de roles** (2026-11-25)
 - Registrar en `audits` los inicios de sesión y los cambios de contraseña (hoy no se registran).
 - Auditar los cambios de `role_has_permissions` desde `RolResource` (así entraron sin rastro `centro.gestionar` y `configuracion.acceder` en `supervision`) y avisar cuando la BD se aparte de `RolesSeeder`.
 - `TipoFicha` sin `Versionable` ni auditoría: un cambio de schema no deja rastro (incidencia del 17 nov; principio 3.5).
-
-**Normalización de los documentos de identidad** (2026-11-12) · Ciudadanía
-- El alta guarda el NIE con guiones (`X-1234567-L`) y la ficha tal como se escribe; `valor_hash` solo pasa a minúsculas, así que la búsqueda exacta (buscador, citas, matching, cita externa) falla según el origen. Forma canónica única (mayúsculas, sin espacios ni guiones) en `hashDe()` y en lo guardado, con migración que recalcule `valor_hash`.
 
 ## 1.2 Operación sin código (servidor y staging)
 
@@ -74,7 +58,7 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 - Consultas en la vista: `Ciudadano::find($ucCiudadanoSeleccionado)` en `ciudadano-page.blade.php`; `$datos`, `$doc` y `$yaEnPlan` en bucles de `plan-page`; `Configuracion::logoUrl()` y `nombreAplicacion()` en cada request (cachear).
 - `$herramientas` del expediente: sacarla a una constante.
 
-**Código muerto** — clave `configuracion.nombre_plan_asp` de `catalogos_sistema` (desde el 27 nov «Mis casos» nombra los planes por su tipo de plan y ya nadie la lee). `Modules\Usuarios\Policies\ApuntePolicy` se retira en la fase 2 de las instrucciones, con L1 (sus tests de `AutorizacionDatosTest` pasan al modelo real). El modelo `App\Models\Apunte` (heredado, con columnas que no existen) sigue referenciado en `AmbitoUoScope`.
+**Código muerto** — clave `configuracion.nombre_plan_asp` de `catalogos_sistema` (desde el 27 nov «Mis casos» nombra los planes por su tipo de plan y ya nadie la lee). El modelo heredado `App\Models\Apunte` (columnas que no existen; su policy se retiró el 28 nov) sigue referenciado en `AmbitoUoScope`.
 - **Contador de citas por reasignar tras una ausencia** (2026-11-28) · Agenda: lo calculaba el sidebar `agenda.supervisor.sidebar`, retirado porque ninguna vista lo pintaba. Si se quiere en el menú de Supervisión, va a `SupervisionSidebarDataService`.
 
 ---

@@ -178,6 +178,25 @@
                         </dl>
                         @endif
 
+                        {{-- Plan de la prescripción (L3 bis): el de contexto, el único activo o el elegido --}}
+                        @if($this->planDeContexto() === null && $this->planesActivos->count() > 1)
+                            <div class="mb-3">
+                                <label class="form-label" for="prescribir-plan">Plan al que se liga la prescripción</label>
+                                <select id="prescribir-plan" wire:model.live="planId" class="form-select form-select-sm">
+                                    <option value="">Elige un plan…</option>
+                                    @foreach($this->planesActivos as $plan)
+                                        <option value="{{ $plan->id }}">{{ $plan->tipoPlan?->nombre ?? 'Plan' }} — {{ $plan->centro?->nombre ?? 'sin centro' }}</option>
+                                    @endforeach
+                                </select>
+                                <div class="form-text">La persona tiene varios planes activos: la prescripción queda ligada al que elijas.</div>
+                            </div>
+                        @else
+                            <dl class="row mb-3">
+                                <dt class="col-sm-4">Plan</dt>
+                                <dd class="col-sm-8">{{ $this->planElegido ? ($this->planElegido->tipoPlan?->nombre ?? 'Plan') : 'Sin plan: la prescripción no se liga a ningún plan' }}</dd>
+                            </dl>
+                        @endif
+
                         <div class="mb-3">
                             <label class="form-label">Notas para el TS del centro receptor <span class="text-body-secondary">(opcional)</span></label>
                             <textarea wire:model="notas" class="form-control form-control-sm" rows="3"

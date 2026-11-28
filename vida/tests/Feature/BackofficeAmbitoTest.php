@@ -19,6 +19,8 @@ use App\Support\Ambito\AmbitoGestionUsuarios;
 use Database\Seeders\PermisosSeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Modules\Agenda\Models\CuadranteMes;
+use Modules\Agenda\Models\ExcepcionProfesional;
 use Modules\Agenda\Models\PerfilHorarioProfesional;
 use Modules\Centro\Models\Centro;
 use Modules\Documentos\Models\EstiloInforme;
@@ -165,6 +167,41 @@ class BackofficeAmbitoTest extends TestCase
             $this->assertTrue($recurso::canEdit(new $modelo(['centro_id' => $this->centroPropio->id])), $recurso);
             $this->assertFalse($recurso::canEdit(new $modelo(['centro_id' => $this->centroAjeno->id])), $recurso);
             $this->assertStringContainsString('centro_id', $recurso::getEloquentQuery()->toSql(), $recurso);
+        }
+    }
+
+    /**
+     * TF-LHF-13 y 14 — Agendas de otra UO: adm_usuarios no las lista ni las abre por URL;
+     * adm_sistema las ve todas. [negativo]
+     */
+    #[Test]
+    public function tf_lhf_13_y_14_agendas_de_otra_uo_por_url(): void
+    {
+        $tsPropia = $this->usuarioEn($this->uoPropia, 'ts.propia@vida360.test', ['intervencion']);
+        $tsAjena = $this->usuarioEn($this->uoAjena, 'ts.ajena@vida360.test', ['intervencion']);
+        $registros = [];
+        foreach (['propio' => [$tsPropia, $this->centroPropio], 'ajeno' => [$tsAjena, $this->centroAjeno]] as $clave => [$ts, $centro]) {
+            $registros[$clave] = [
+                PerfilHorarioProfesionalResource::class => PerfilHorarioProfesional::factory()->create(['usuario_id' => $ts->id, 'centro_id' => $centro->id]),
+                ExcepcionProfesionalResource::class => ExcepcionProfesional::factory()->create(['usuario_id' => $ts->id, 'centro_id' => $centro->id]),
+                CuadranteMesResource::class => CuadranteMes::factory()->create(['centro_id' => $centro->id]),
+            ];
+        }
+
+        // adm_usuarios (la dirección): lista y abre lo suyo; lo de la otra UO, ni en el listado ni por URL
+        $this->actingAs($this->direccion);
+        foreach ($registros['ajeno'] as $recurso => $ajeno) {
+            $propio = $registros['propio'][$recurso];
+            $this->assertSame([$propio->id], $recurso::getEloquentQuery()->pluck('id')->all(), $recurso);
+            $this->get($recurso::getUrl('edit', ['record' => $propio]))->assertOk();
+            $this->assertContains($this->get($recurso::getUrl('edit', ['record' => $ajeno]))->getStatusCode(), [403, 404], $recurso);
+        }
+
+        // adm_sistema: todo
+        $this->actingAs($this->admSistema);
+        foreach ($registros['ajeno'] as $recurso => $ajeno) {
+            $this->assertCount(2, $recurso::getEloquentQuery()->get(), $recurso);
+            $this->get($recurso::getUrl('edit', ['record' => $ajeno]))->assertOk();
         }
     }
 

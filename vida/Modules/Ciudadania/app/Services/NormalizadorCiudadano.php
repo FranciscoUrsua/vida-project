@@ -19,27 +19,33 @@ class NormalizadorCiudadano
     ];
 
     /**
-     * Normaliza un número de documento a formato canónico.
+     * Forma canónica única de un documento de identidad (L4 de
+     * docs/instrucciones-cli/2026-11-low-hanging-fruit.md): mayúsculas, sin espacios,
+     * guiones, puntos ni barras (`X1234567L`, `12345678Z`), sea cual sea el tipo.
      *
-     * NIF: 8 dígitos + letra verificada, mayúsculas, sin espacios ni guiones.
-     * NIE: X/Y/Z + 7 dígitos + letra, formato X-NNNNNNN-L.
-     * Pasaporte: mayúsculas, sin espacios.
+     * Es el único normalizador de documentos: lo usan `CiudadanoIdentificador` al guardar
+     * y `CiudadanoIdentificador::hashDe()` al calcular el hash con que se guarda y se busca.
      *
-     * @param string $tipo nif | nie | pasaporte
      * @param string $valor Valor tal como lo introduce el profesional.
+     *
+     * @return string
+     */
+    public static function documentoCanonico(string $valor): string
+    {
+        return mb_strtoupper((string) preg_replace('/[\s\-\.\/]+/u', '', $valor));
+    }
+
+    /**
+     * Normaliza un número de documento a su forma canónica (`documentoCanonico()`).
+     *
+     * @param string $tipo nif | nie | pasaporte (la forma canónica es la misma para todos)
+     * @param string $valor Valor tal como lo introduce el profesional.
+     *
+     * @return string
      */
     public static function documento(string $tipo, string $valor): string
     {
-        $limpio = strtoupper(preg_replace('/[\s\-]/', '', $valor));
-
-        return match ($tipo) {
-            'nif' => $limpio,
-            'nie' => preg_match('/^[XYZ]\d{7}[A-Z]$/', $limpio)
-                ? substr($limpio, 0, 1).'-'.substr($limpio, 1, 7).'-'.substr($limpio, 8, 1)
-                : $valor,
-            'pasaporte' => $limpio,
-            default => $valor,
-        };
+        return static::documentoCanonico($valor);
     }
 
     /**

@@ -29,7 +29,7 @@ class RolesSeeder extends Seeder
      *
      * @var array<string, list<string>>
      */
-    private const ROLES = [
+    public const ROLES = [
         // -----------------------------------------------------------------
         // ROL 1: Administración del Sistema
         // Acceso global, configuración de toda la aplicación.

@@ -6,6 +6,7 @@ use App\Models\Ciudadano;
 use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Modules\Ciudadania\Services\NormalizadorCiudadano;
 
 /**
  * Documento de identidad de un ciudadano.
@@ -17,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $ciudadano_id
  * @property string $tipo
  * @property string $valor Cifrado
- * @property string $valor_hash SHA-256(strtolower(valor))
+ * @property string $valor_hash SHA-256 de la forma canónica en minúsculas (hashDe())
  * @property string $fecha_inicio
  * @property string|null $fecha_fin
  * @property bool $verificado
@@ -59,33 +60,36 @@ class CiudadanoIdentificador extends Model
      * Hash con el que se guarda y se busca un identificador sin descifrarlo.
      *
      * Único cálculo de `valor_hash`: lo usan el modelo al guardar y todas las búsquedas.
-     * Solo pasa a minúsculas; cambiar la normalización invalidaría los hashes guardados.
-     * Las consultas aplican además trim() al texto introducido antes de llamarlo.
+     * Calcula sobre la forma canónica (L4: `NormalizadorCiudadano::documentoCanonico()`) en
+     * minúsculas, así que `X-1234567-L`, `x1234567l` y `X1234567L` dan el mismo hash. Para un
+     * valor ya canónico coincide con el cálculo anterior (solo minúsculas).
      *
-     * @param string $valor Valor del identificador.
+     * @param string $valor Valor del identificador, tal como se escribe o se guarda.
      *
      * @return string
      */
     public static function hashDe(string $valor): string
     {
-        return hash('sha256', strtolower($valor));
+        return hash('sha256', strtolower(NormalizadorCiudadano::documentoCanonico($valor)));
     }
 
     /**
-     * Auto-calcula valor_hash al crear o actualizar si no está asignado.
+     * Guarda el valor en su forma canónica (L4) y calcula `valor_hash` al crear o al cambiar el valor.
      *
      * @return void
      */
     protected static function booted(): void
     {
         static::creating(function (self $model): void {
-            if (empty($model->valor_hash) && ! empty($model->valor)) {
+            if (! empty($model->valor)) {
+                $model->valor = NormalizadorCiudadano::documentoCanonico($model->valor);
                 $model->valor_hash = self::hashDe($model->valor);
             }
         });
 
         static::updating(function (self $model): void {
-            if ($model->isDirty('valor')) {
+            if ($model->isDirty('valor') && ! empty($model->valor)) {
+                $model->valor = NormalizadorCiudadano::documentoCanonico($model->valor);
                 $model->valor_hash = self::hashDe($model->valor);
             }
         });

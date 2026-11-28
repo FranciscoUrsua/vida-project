@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\AccesoProtegido;
-use App\Models\Apunte;
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Models\Scopes\AmbitoUoScope;
@@ -15,6 +14,9 @@ use Database\Seeders\RolesSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Modules\Intervencion\Enums\TipoApunte;
+use Modules\Intervencion\Enums\VisibilidadApunte;
+use Modules\Intervencion\Models\Apunte;
 use Modules\Intervencion\Services\HistoriaSocialService;
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
@@ -395,7 +397,7 @@ class AutorizacionDatosTest extends TestCase
     }
 
     /**
-     * Usuario con rol tramitacion no puede view Apunte (no tiene apunte.leer).
+     * Usuario con rol tramitacion no puede view Apunte: no pasa HistoriaSocialPolicy::view (L1).
      */
     #[Test]
     public function tramitacion_no_puede_ver_apuntes(): void
@@ -407,7 +409,7 @@ class AutorizacionDatosTest extends TestCase
 
         $this->assertFalse(
             $tramitacion->can('view', $apunte),
-            'El rol tramitacion no tiene apunte.leer y no puede ver ningún apunte.'
+            'El rol tramitacion no lee la Historia Social y no puede ver ningún apunte (L1).'
         );
     }
 
@@ -526,11 +528,14 @@ class AutorizacionDatosTest extends TestCase
         User $autor,
         bool $privada
     ): Apunte {
-        return Apunte::withoutGlobalScope(AmbitoUoScope::class)->create([
-            'historia_social_id' => $historia->id,
-            'profesional_id' => $autor->id,
-            'tipo' => 'anotacion',
-            'privada' => $privada,
+        // Modelo real de Intervención (el heredado App\Models\Apunte se retiró con su policy, L1)
+        return Apunte::withoutGlobalScopes()->create([
+            'historia_id' => $historia->id,
+            'autor_id' => $autor->id,
+            'fecha' => today()->toDateString(),
+            'tipo' => TipoApunte::Anotacion,
+            'contenido' => 'Anotación de prueba',
+            'visibilidad' => $privada ? VisibilidadApunte::Privada : VisibilidadApunte::Profesionales,
         ]);
     }
 }

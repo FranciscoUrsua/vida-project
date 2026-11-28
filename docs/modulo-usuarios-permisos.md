@@ -199,7 +199,7 @@ Este rol reúne titulaciones distintas y no distingue entre ellas. Qué actos co
 - Incorporación de personas a unidades de convivencia.
 - Gestión de traslados y fusiones de registros.
 - Tramitación de solicitudes de prestaciones: inicio de procesos administrativos, subida de documentos, seguimiento de estado.
-- No tiene acceso a apuntes profesionales ni a contenido clínico/social de las Historias.
+- No tiene acceso a apuntes profesionales ni a contenido clínico/social de las Historias. La BD compartida le daba `apunte.leer`, `apunte.leer_propio`, `apunte.leer_ajeno`, `atencion.crear` y `atencion.leer_ajeno` sin que `RolesSeeder` se los diera; los retiró la migración `2026_11_28_100002` (L2, 28 nov 2026). Conserva `atencion.leer`.
 
 **Ámbito por UO:** Limitado a su UO.
 
@@ -507,6 +507,10 @@ Cada recurso sensible (HistoriaSocial, Apunte, PlanDeIntervencion, Ciudadano) ti
 3. Si es consulta libre: ¿el ciudadano pertenece a un colectivo especialmente protegido?
 4. Si es colectivo protegido: ¿existe una aprobación de acceso vigente para este usuario y este ciudadano?
 
+**Lectura de un apunte (`Modules\Intervencion\Policies\ApuntePolicy::view`, L1, 28 nov 2026):** un apunte privado, solo su autor. Uno no privado, su autor, quien pasa `HistoriaSocialPolicy::view` sobre su historia o quien lo ve por un encargo (`ActuacionesEncargo::esVisible()`). La policy no se fía del scope `ambito_uo`: un apunte cargado con `withoutGlobalScopes()` de una historia que el usuario no ve queda denegado, y la supervisión sin `intervencion` no ve apuntes por esta vía (R2). La policy heredada `Modules\Usuarios\Policies\ApuntePolicy` (sobre el modelo antiguo `App\Models\Apunte`) se retiró.
+
+**Prescribir un recurso (`PrescribirRecursoModal`, L3 y L3 bis, 28 nov 2026):** desde un plan (o un objetivo o seguimiento del plan) exige poder editar ese plan (`PlanDeIntervencionPolicy::update`) y la prescripción guarda su `plan_intervencion_id`, que pasa a la prestación de la persona nacida de ella. Desde la Historia Social, si la persona tiene planes activos la prescripción se liga a uno (con uno, a ese; con varios, lo elige el profesional) y exige poder editarlo; si no tiene, se prescribe sin plan (`plan_intervencion_id` nulo) y basta con gestionar la historia: `historia.editar` y ámbito con RN-17 (`AmbitoUsuario::gestionaHistoria()`), sin la exclusión del rol `supervision` de `HistoriaSocialPolicy::update`. En todos los casos, R1. Se comprueba al abrir el modal y al confirmar; el rechazo es una `DomainException` con el motivo. El profesional decide qué prestaciones liga a un plan y cuáles prescribe sin él: las prestaciones no llevan marca de «requiere plan».
+
 **Edición de los datos del ciudadano (`CiudadanoPolicy::update`, 2026-11-12):** solo en el nivel 1 o sobre una persona sin historia. En consulta libre (nivel 2) y con acceso aprobado a un colectivo protegido (nivel 3) la ficha es de solo lectura. La UO de la persona se toma de su historia **sin** el scope de UO (con él, la historia de otra UO pasaba por «sin historia» y se permitía editar). El rol `supervision` no edita, salvo que el usuario tenga además otro rol con `ciudadano.editar`. La ficha (`FichaCiudadanoPage::guardar()` y el botón «Editar datos») autoriza con esta misma policy.
 
 ### 4.6 Backoffice de administración
@@ -529,7 +533,7 @@ Las anotaciones privadas son un caso especial dentro del tipo `Anotacion` del mo
 - **No están sujetas a la auditoría visible** del TSR (principio 3.5), aunque sí al log técnico de base de datos (principio 4.3).
 - **No son exportables** ni aparecen en informes generados.
 
-**Implicación de implementación:** el campo `privada` (boolean) en la entidad `Apunte` distingue este tipo. Las Policies deben incluir una verificación explícita: si `apunte.privada === true`, solo el `apunte.profesional_id` tiene acceso, sin excepción. Esta regla tiene precedencia sobre cualquier otra regla de acceso.
+**Implicación de implementación:** `visibilidad = privada` en `Modules\Intervencion\Models\Apunte` distingue este tipo. `ApuntePolicy::view` lo comprueba de forma explícita: solo `autor_id` tiene acceso, sin excepción (4.5). Esta regla tiene precedencia sobre cualquier otra regla de acceso.
 
 ### 4.8 Referencias de código
 
@@ -544,7 +548,7 @@ Las anotaciones privadas son un caso especial dentro del tipo `Anotacion` del mo
 - Seeders de permisos: `Database\Seeders\PermisosSeeder`
 - Seeders de roles: `Database\Seeders\RolesSeeder`
 - Comando de reconciliación: `App\Console\Commands\ReconciliarRoles`
-- Policies: `App\Policies\HistoriaSocialPolicy`, `App\Policies\ApuntePolicy`, etc.
+- Policies: `Modules\Usuarios\Policies\HistoriaSocialPolicy`, `Modules\Intervencion\Policies\ApuntePolicy`, `App\Policies\CiudadanoPolicy`, etc.
 - Controladores de backoffice: `App\Http\Controllers\Admin\`
 - Asignación supervisada de roles desde el backoffice (2.8): `Modules\Usuarios\Services\AsignacionRolesService`; nivel por rol: `Modules\Usuarios\Models\ConfiguracionRol::nivelPara()`, seeder `Database\Seeders\ConfiguracionRolesSeeder`; solicitudes que puede resolver un supervisor: scope `UsuarioRol::resolublesPor()`; historial de solo lectura: `App\Filament\Resources\UsuarioRolResource`
 - Roles sugeridos por cargo (2.9): modelo `Modules\Usuarios\Models\CargoRolSugerido`, relación `Cargo::rolesSugeridos()`, lectura `Modules\Usuarios\Services\RolesSugeridosService`, seeder `Database\Seeders\RolesSugeridosCargoSeeder`

@@ -462,7 +462,7 @@
 
     {{-- Prescripción de plaza desde «Solicitar prestación» en un objetivo (fase 3 bis) --}}
     @if($this->plan)
-    @livewire('intervencion.prescribir-recurso-modal', ['historiaId' => $this->plan->historia_id], key('prescribir-plan-'.$this->plan->id))
+    @livewire('intervencion.prescribir-recurso-modal', ['historiaId' => $this->plan->historia_id, 'planContextoId' => $this->plan->id], key('prescribir-plan-'.$this->plan->id))
     @endif
 
     {{-- Derivaciones del plan principal (fase 3, B4.1) --}}

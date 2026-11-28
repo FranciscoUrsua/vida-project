@@ -316,7 +316,7 @@ Para el Delegado Digital o la supervisión, en la interfaz:
 |---|---|---|
 | 0 — Verificación | — (informe) | Hecha el 28 nov |
 | 1 — Calidad | TF-LHF-01..03 | Hecha el 28 nov; «Calidad de código» sigue en rojo (328), pendiente de decisión |
-| 2 — Seguridad y privacidad | TF-LHF-04..17 | |
+| 2 — Seguridad y privacidad | TF-LHF-04..17 | Hecha el 28 nov |
 | 3 — Auditoría | TF-LHF-18..26 | |
 | 4 — Supervisión y administración | TF-LHF-27..37 | |
 | 5 — Superficie operativa | TF-LHF-38..43 | |
