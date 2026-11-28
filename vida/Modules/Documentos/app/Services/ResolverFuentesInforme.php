@@ -111,7 +111,7 @@ class ResolverFuentesInforme
     private function datosEncargo(Derivacion $encargo): array
     {
         return [
-            'Área' => $encargo->area?->nombre ?? 'Sin área',
+            'Área' => $encargo->area->nombre ?? 'Sin área',
             'Centro' => $encargo->centroDestino?->nombre ?? '—',
             'Motivo del encargo' => (string) $encargo->motivo,
             'Encargado por' => $encargo->derivadaPor?->nombreVisible() ?? '—',

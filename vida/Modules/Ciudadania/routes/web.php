@@ -17,10 +17,10 @@ use Modules\Intervencion\Http\Livewire\BuscarCiudadanoPage;
 
 // El buscador lo abre también el profesional de encargo, que solo encuentra a las personas
 // de sus encargos (BuscarCiudadanoPage, EP-6 de 2026-11-encargo-profesional.md)
-Route::middleware(['web', 'auth', 'tiene.rol', 'permission:ciudadano.buscar|derivacion.ver_asignadas', 'audit.ciudadano'])
+Route::middleware(['web', 'auth', 'tiene.rol', 'permission:ciudadano.buscar|derivacion.ver_asignadas'])
     ->get('/ciudadania/buscar', BuscarCiudadanoPage::class)->name('ciudadania.buscar');
 
-Route::middleware(['web', 'auth', 'tiene.rol', 'permission:ciudadano.buscar', 'audit.ciudadano'])
+Route::middleware(['web', 'auth', 'tiene.rol', 'permission:ciudadano.buscar'])
     ->group(function () {
         Route::get('/ciudadania/alta', AltaCiudadano::class)->name('ciudadania.alta');
 
@@ -30,7 +30,7 @@ Route::middleware(['web', 'auth', 'tiene.rol', 'permission:ciudadano.buscar', 'a
     });
 
 // La ficha autoriza y audita en AccesoExpediente (policy, rol operativo y colectivo
-// protegido): sin middleware de rol ni audit.ciudadano, para que también el intento
+// protegido): sin middleware de rol, para que también el intento
 // denegado quede en audits y no haya filas duplicadas.
 Route::middleware(['web', 'auth', 'tiene.rol'])
     ->get('/ciudadania/ciudadano/{ciudadano}', FichaCiudadanoPage::class)

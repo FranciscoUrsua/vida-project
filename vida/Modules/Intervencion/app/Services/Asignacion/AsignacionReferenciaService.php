@@ -193,7 +193,7 @@ class AsignacionReferenciaService
             $asignacion = AsignacionProfesional::create([
                 'historia_id' => $historia->id,
                 'profesional_id' => $nuevo->id,
-                'centro_id' => $centro?->id ?? $vigente?->centro_id,
+                'centro_id' => $centro->id ?? $vigente?->centro_id,
                 'origen' => OrigenAsignacionReferencia::Manual,
                 'cuenta_en_reparto' => false,
                 'motivo' => $motivo,

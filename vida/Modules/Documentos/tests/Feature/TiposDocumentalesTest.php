@@ -182,21 +182,20 @@ class TiposDocumentalesTest extends TestCase
     }
 
     #[Test]
-    public function tf_doc_31_el_seeder_migra_los_tipos_del_catalogo_de_forma_idempotente(): void
+    public function tf_doc_31_el_seeder_crea_los_tipos_iniciales_de_forma_idempotente(): void
     {
         TipoDocumental::query()->delete();
-
-        foreach (['certificado', 'resolucion_administrativa', 'otro'] as $orden => $clave) {
-            CatalogoSistema::create(['grupo' => 'documento.tipo', 'clave' => $clave, 'etiqueta' => ucfirst($clave), 'orden' => $orden, 'activo' => true]);
-        }
+        // El antiguo catálogo documento.tipo ya no se lee (L11): una clave suelta no crea tipo
+        CatalogoSistema::create(['grupo' => 'documento.tipo', 'clave' => 'clave_antigua', 'etiqueta' => 'Antigua', 'orden' => 1, 'activo' => true]);
 
         $this->seed(TiposDocumentalesSeeder::class);
         $this->seed(TiposDocumentalesSeeder::class);
 
         $this->assertEqualsCanonicalizing(
-            ['certificado', 'resolucion_administrativa', 'otro', 'informe_profesional'],
+            [...array_column(TiposDocumentalesSeeder::APORTADOS, 0), 'informe_profesional'],
             TipoDocumental::pluck('codigo')->all()
         );
+        $this->assertFalse(TipoDocumental::where('codigo', 'informe_generado')->value('activo'));
 
         $certificado = TipoDocumental::where('codigo', 'certificado')->firstOrFail();
         $this->assertSame(FamiliaDocumental::AportadoCiudadano, $certificado->familia);

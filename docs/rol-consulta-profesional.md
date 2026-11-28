@@ -65,7 +65,7 @@ No edita la ficha.
 
 - **Sus ciudadanos asignados:** las personas de los encargos en los que es o ha sido el profesional asignado, **incluido el histórico**.
 - El **buscador** solo le devuelve esas personas. No busca a cualquier ciudadano (a diferencia de `consulta_basica`).
-- Todo acceso queda auditado, como hoy (`AuditarAccesoCiudadano`).
+- Todo acceso queda auditado, como hoy (`AccesoExpediente`).
 
 ### 5.1 Personas protegidas
 

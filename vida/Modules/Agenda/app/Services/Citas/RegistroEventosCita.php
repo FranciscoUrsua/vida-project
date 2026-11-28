@@ -52,7 +52,7 @@ class RegistroEventosCita
     ): CitaEvento {
         return CitaEvento::create([
             'cita_id' => $cita?->id,
-            'solicitud_cita_id' => $solicitud?->id ?? $cita?->solicitud_cita_id,
+            'solicitud_cita_id' => $solicitud->id ?? $cita?->solicitud_cita_id,
             'accion' => $accion,
             'actor_id' => $actor?->id,
             'actor_tipo' => $actorTipo ?? ($actor !== null ? ActorTipoCitaEvento::Usuario : ActorTipoCitaEvento::Sistema),

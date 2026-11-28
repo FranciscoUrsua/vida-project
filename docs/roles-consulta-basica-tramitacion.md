@@ -14,7 +14,7 @@ El ámbito de UO de estos roles limita lo que hacen, no a quién pueden identifi
 
 - Consulta: pueden buscar a cualquier ciudadano y abrir su ficha (§3), tenga o no Historia Social en su UO. Es necesario para informar a la persona y orientarla al centro que le corresponda.
 - Operación: dar, reprogramar o cancelar citas, subir documentos y modificar datos se hace en su UO. Las citas solo en centros de su UO (`modulo-citas.md`, RN-05 ter).
-- Auditoría: todo acceso a una ficha queda registrado, como hoy (`AuditarAccesoCiudadano`).
+- Auditoría: todo acceso a una ficha queda registrado, como hoy (`AccesoExpediente`).
 
 ## 3. Consulta básica (`consulta_basica`)
 

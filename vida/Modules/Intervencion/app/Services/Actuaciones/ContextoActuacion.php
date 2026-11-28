@@ -97,8 +97,8 @@ final class ContextoActuacion
      */
     public function centro(): ?Centro
     {
-        return $this->cita?->centro
-            ?? $this->encargo?->centroDestino
+        return $this->cita->centro
+            ?? $this->encargo->centroDestino
             ?? app(CentroDeUsuario::class)->centroActivo($this->autor);
     }
 

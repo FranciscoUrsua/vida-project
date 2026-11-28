@@ -322,7 +322,7 @@ class AsignacionCentroService
         $datos = [
             'motivo' => $resultado->motivoPendiente,
             'centros_candidatos' => $resultado->candidatos->isEmpty() ? null : $resultado->candidatos->pluck('id')->all(),
-            'centro_id' => $this->centros->centroActivo($actor)?->id ?? $abierta?->centro_id,
+            'centro_id' => $this->centros->centroActivo($actor)->id ?? $abierta?->centro_id,
         ];
 
         if ($abierta !== null) {

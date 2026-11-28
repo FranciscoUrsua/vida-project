@@ -2,7 +2,6 @@
 
 namespace Modules\Documentos\Database\Seeders;
 
-use App\Models\CatalogoSistema;
 use Illuminate\Database\Seeder;
 use Modules\Documentos\Enums\FamiliaDocumental;
 use Modules\Documentos\Enums\OrigenEni;
@@ -10,15 +9,32 @@ use Modules\Documentos\Enums\PoliticaVersiones;
 use Modules\Documentos\Models\TipoDocumental;
 
 /**
- * Crea los tipos documentales a partir del catálogo antiguo documento.tipo (custodia v2, paso 1).
+ * Crea los tipos documentales iniciales de la custodia v2.
  *
- * Un tipo por cada clave del grupo, con valores por defecto conservadores, más el tipo
- * genérico informe_profesional que usan los informes firmados. Idempotente: un tipo
- * que ya existe solo actualiza su nombre, para no pisar la configuración hecha en
- * Filament. No borra el grupo del catálogo.
+ * Los tipos de documento aportado salieron del antiguo catálogo `documento.tipo`, que se
+ * retiró el 28 nov 2026 (L11); desde entonces la lista vive aquí. Valores por defecto
+ * conservadores, más el tipo genérico informe_profesional que usan los informes firmados.
+ * `informe_generado` nace inactivo: los informes de VIDA usan informe_profesional.
+ * Idempotente: un tipo que ya existe solo actualiza su nombre, para no pisar la
+ * configuración hecha en Filament.
  */
 class TiposDocumentalesSeeder extends Seeder
 {
+    /**
+     * Tipos de documento aportado: código, nombre y si nacen activos.
+     *
+     * @var list<array{0: string, 1: string, 2: bool}>
+     */
+    public const APORTADOS = [
+        ['informe_medico', 'Informe médico', true],
+        ['certificado', 'Certificado', true],
+        ['documento_identidad', 'Documento de identidad', true],
+        ['resolucion_administrativa', 'Resolución administrativa', true],
+        ['informe_externo', 'Informe externo', true],
+        ['informe_generado', 'Informe generado por VIDA', false],
+        ['otro', 'Otro', true],
+    ];
+
     /**
      * Crea o actualiza los tipos documentales.
      *
@@ -26,17 +42,15 @@ class TiposDocumentalesSeeder extends Seeder
      */
     public function run(): void
     {
-        $catalogo = CatalogoSistema::where('grupo', 'documento.tipo')->orderBy('orden')->get();
-
-        foreach ($catalogo as $entrada) {
-            $this->crearOActualizar($entrada->clave, $entrada->etiqueta, [
+        foreach (self::APORTADOS as [$codigo, $nombre, $activo]) {
+            $this->crearOActualizar($codigo, $nombre, [
                 'familia' => FamiliaDocumental::AportadoCiudadano,
                 'origen_eni' => OrigenEni::Ciudadano,
                 'caduca' => false,
                 'politica_versiones' => PoliticaVersiones::Conservar,
                 'conservacion_anyos' => null,
                 'requiere_firma' => false,
-                'activo' => (bool) $entrada->activo,
+                'activo' => $activo,
             ]);
         }
 

@@ -214,7 +214,7 @@ class CentroResource extends Resource
                         ->hiddenLabel()
                         ->content(fn (?Centro $record) => self::exclusiones($record)),
                 ])
-                ->visible(fn (?Centro $record) => $record?->tipoCentro?->permite_restriccion_en_centro ?? false),
+                ->visible(fn (?Centro $record) => $record?->tipoCentro->permite_restriccion_en_centro ?? false),
 
             Section::make('Tipo de centro')
                 ->description('El tipo fija la UO funcional, el público, el catálogo y las reglas de asignación. No se cambia: para pasar a otro tipo, da de baja el centro y crea otro con este como antecesor.')

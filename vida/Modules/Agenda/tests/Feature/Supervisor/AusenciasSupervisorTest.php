@@ -11,7 +11,6 @@ use Modules\Agenda\Enums\EstadoCita;
 use Modules\Agenda\Enums\EstadoSlot;
 use Modules\Agenda\Livewire\Supervisor\AusenciasSupervisorPage;
 use Modules\Agenda\Livewire\Supervisor\Partials\ReasignacionPanel;
-use Modules\Agenda\Livewire\Supervisor\Sidebar;
 use Modules\Agenda\Models\Cita;
 use Modules\Agenda\Models\ExcepcionProfesional;
 use Modules\Agenda\Models\ReasignacionCita;
@@ -151,23 +150,6 @@ class AusenciasSupervisorTest extends TestCase
     }
 
     /**
-     * TF-AGS-11 — El badge del sidebar refleja el número de citas pendientes.
-     */
-    #[Test]
-    public function badge_sidebar_refleja_citas_pendientes(): void
-    {
-        $ciudadano = $this->crearCiudadano();
-        $this->crearCitaCanceladaAusencia($ciudadano->id);
-        $this->crearCitaCanceladaAusencia($ciudadano->id);
-        $this->crearCitaCanceladaAusencia($ciudadano->id);
-
-        $sidebar = Livewire::actingAs($this->supervisor)
-            ->test(Sidebar::class);
-
-        $this->assertEquals(3, $sidebar->get('citasPendientesBadge'));
-    }
-
-    /**
      * TF-AGS-12 — El panel de reasignación muestra los slots de urgencia primero.
      */
     #[Test]
@@ -224,35 +206,6 @@ class AusenciasSupervisorTest extends TestCase
 
         $this->assertEquals(EstadoCita::Confirmada, $cita->fresh()->estado);
         $this->assertEquals(EstadoSlot::Reservado, $slotUrg->fresh()->estado);
-    }
-
-    /**
-     * TF-AGS-14 — El badge desaparece cuando todas las citas están gestionadas.
-     */
-    #[Test]
-    public function badge_desaparece_cuando_todas_gestionadas(): void
-    {
-        $ciudadano = $this->crearCiudadano();
-        $cita1 = $this->crearCitaCanceladaAusencia($ciudadano->id);
-        $cita2 = $this->crearCitaCanceladaAusencia($ciudadano->id);
-
-        // Descartar la cita2
-        Livewire::actingAs($this->supervisor)
-            ->test(AusenciasSupervisorPage::class)
-            ->call('descartar', $cita2->id);
-
-        // Reasignar la cita1
-        $slotUrg = $this->crearSlotUrgencia();
-        $cita1->update(['tipo_slot_id' => $slotUrg->tipo_slot_id]);
-
-        Livewire::actingAs($this->supervisor)
-            ->test(ReasignacionPanel::class, ['citaId' => $cita1->id])
-            ->call('confirmarReasignacion', $slotUrg->id);
-
-        $sidebar = Livewire::actingAs($this->supervisor)
-            ->test(Sidebar::class);
-
-        $this->assertEquals(0, $sidebar->get('citasPendientesBadge'));
     }
 
     /**

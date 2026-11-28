@@ -214,7 +214,7 @@ class Prescripcion extends Model implements AuditableModel
             default => null,
         };
 
-        return $nombre ?? $this->prestacion?->nombre ?? 'Recurso';
+        return $nombre ?? $this->prestacion->nombre ?? 'Recurso';
     }
 
     /**

@@ -178,7 +178,7 @@ class AsignacionesPage extends Component
         // Mismo criterio que el servicio para el nombre: primer apellido o, sin ficha, el email.
         $clave = match ($this->ordenarPor) {
             'asignados', 'con_actividad', 'dormidos' => fn (array $fila) => $fila[$this->ordenarPor],
-            default => fn (array $fila) => Str::lower(Str::ascii((string) ($fila['profesional']->profesional?->apellido1 ?? $fila['profesional']->email))),
+            default => fn (array $fila) => Str::lower(Str::ascii((string) ($fila['profesional']->profesional->apellido1 ?? $fila['profesional']->email))),
         };
 
         return app(ActividadCasosService::class)->resumen($this->centro)

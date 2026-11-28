@@ -1814,12 +1814,6 @@ parameters:
 			path: Modules/Documentos/app/Services/ServicioGeneracionPDF.php
 
 		-
-			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
-			identifier: larastan.noEnvCallsOutsideOfConfig
-			count: 5
-			path: Modules/Documentos/config/documentos.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ruta_almacenamiento\.$#'
 			identifier: property.notFound
 			count: 2
@@ -2396,21 +2390,9 @@ parameters:
 			path: Modules/Intervencion/tests/Feature/Livewire/AgendaPageTest.php
 
 		-
-			message: '#^Unable to resolve the template type TComponent in call to method Livewire\\LivewireManager\:\:test\(\)$#'
-			identifier: argument.templateType
-			count: 10
-			path: Modules/Intervencion/tests/Feature/Livewire/AgendaPageTest.php
-
-		-
 			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Ciudadano\>\:\:create\(\) expects array\<model property of App\\Models\\Ciudadano, mixed\>, array\<string, mixed\> given\.$#'
 			identifier: argument.type
 			count: 1
-			path: Modules/Intervencion/tests/Feature/Livewire/BuscarCiudadanoPageTest.php
-
-		-
-			message: '#^Unable to resolve the template type TComponent in call to method Livewire\\LivewireManager\:\:test\(\)$#'
-			identifier: argument.templateType
-			count: 11
 			path: Modules/Intervencion/tests/Feature/Livewire/BuscarCiudadanoPageTest.php
 
 		-
@@ -2426,57 +2408,14 @@ parameters:
 			path: Modules/Intervencion/tests/Feature/Livewire/CiudadanoPageTest.php
 
 		-
-			message: '#^Unable to resolve the template type TComponent in call to method Livewire\\LivewireManager\:\:test\(\)$#'
-			identifier: argument.templateType
-			count: 26
-			path: Modules/Intervencion/tests/Feature/Livewire/CiudadanoPageTest.php
-
-		-
 			message: '#^Method Modules\\Intervencion\\Tests\\Feature\\Livewire\\MisCasosPageTest\:\:crearPlan\(\) has parameter \$extra with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: Modules/Intervencion/tests/Feature/Livewire/MisCasosPageTest.php
 
 		-
-			message: '#^Unable to resolve the template type TComponent in call to method Livewire\\LivewireManager\:\:test\(\)$#'
-			identifier: argument.templateType
-			count: 10
-			path: Modules/Intervencion/tests/Feature/Livewire/MisCasosPageTest.php
-
-
-		-
-			message: '#^Unable to resolve the template type TComponent in call to method Livewire\\LivewireManager\:\:test\(\)$#'
-			identifier: argument.templateType
-			count: 11
-			path: Modules/Agenda/tests/Feature/Supervisor/AusenciasSupervisorTest.php
-
-		-
-			message: '#^Unable to resolve the template type TComponent in call to method Livewire\\LivewireManager\:\:test\(\)$#'
-			identifier: argument.templateType
-			count: 7
-			path: Modules/Agenda/tests/Feature/Supervisor/CuadranteSupervisorTest.php
-
-		-
-			message: '#^Unable to resolve the template type TComponent in call to method Livewire\\LivewireManager\:\:test\(\)$#'
-			identifier: argument.templateType
-			count: 4
-			path: Modules/Agenda/tests/Feature/Supervisor/EventosSupervisorTest.php
-
-		-
-			message: '#^Unable to resolve the template type TComponent in call to method Livewire\\LivewireManager\:\:test\(\)$#'
-			identifier: argument.templateType
-			count: 7
-			path: Modules/Agenda/tests/Feature/Supervisor/ExcepcionesSupervisorTest.php
-
-		-
 			message: '#^Method Modules\\Intervencion\\Tests\\Feature\\Livewire\\GestionUcTest\:\:montarComponente\(\) should return Livewire\\Features\\SupportTesting\\Testable\<Modules\\Intervencion\\Http\\Livewire\\CiudadanoPage\> but returns Livewire\\Features\\SupportTesting\\Testable\<Livewire\\Component\>\.$#'
 			identifier: return.type
-			count: 1
-			path: Modules/Intervencion/tests/Feature/Livewire/GestionUcTest.php
-
-		-
-			message: '#^Unable to resolve the template type TComponent in call to method Livewire\\LivewireManager\:\:test\(\)$#'
-			identifier: argument.templateType
 			count: 1
 			path: Modules/Intervencion/tests/Feature/Livewire/GestionUcTest.php
 
@@ -2487,28 +2426,9 @@ parameters:
 			path: Modules/Intervencion/tests/Feature/Livewire/RelacionesUiTest.php
 
 		-
-			message: '#^Unable to resolve the template type TComponent in call to method Livewire\\LivewireManager\:\:test\(\)$#'
-			identifier: argument.templateType
-			count: 1
-			path: Modules/Intervencion/tests/Feature/Livewire/RelacionesUiTest.php
-
-
-		-
-			message: '#^Unable to resolve the template type TComponent in call to method Livewire\\LivewireManager\:\:test\(\)$#'
-			identifier: argument.templateType
-			count: 11
-			path: Modules/Intervencion/tests/Feature/Livewire/AccesosExpedienteTest.php
-
-		-
 			message: '#^Call to an undefined method Illuminate\\Testing\\TestResponse\:\:assertHasNoErrors\(\)\.$#'
 			identifier: method.notFound
 			count: 3
-			path: Modules/Intervencion/tests/Feature/Livewire/NavegacionTest.php
-
-		-
-			message: '#^Unable to resolve the template type TComponent in call to method Livewire\\LivewireManager\:\:test\(\)$#'
-			identifier: argument.templateType
-			count: 15
 			path: Modules/Intervencion/tests/Feature/Livewire/NavegacionTest.php
 
 		-
@@ -2800,34 +2720,10 @@ parameters:
 			path: Modules/Mensajes/tests/Feature/BandejaAlertasTest.php
 
 		-
-			message: '#^Unable to resolve the template type TComponent in call to method Livewire\\LivewireManager\:\:test\(\)$#'
-			identifier: argument.templateType
-			count: 5
-			path: Modules/Mensajes/tests/Feature/BandejaAlertasTest.php
-
-		-
-			message: '#^Unable to resolve the template type TComponent in call to method Livewire\\LivewireManager\:\:test\(\)$#'
-			identifier: argument.templateType
-			count: 5
-			path: Modules/Mensajes/tests/Feature/BandejaMensajesHiloTest.php
-
-		-
 			message: '#^Method Modules\\Mensajes\\Tests\\Feature\\HorarioLaboralServiceTest\:\:crearHorarioDefecto\(\) has parameter \$dias with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: Modules/Mensajes/tests/Feature/HorarioLaboralServiceTest.php
-
-		-
-			message: '#^Unable to resolve the template type TComponent in call to method Livewire\\LivewireManager\:\:test\(\)$#'
-			identifier: argument.templateType
-			count: 6
-			path: Modules/Mensajes/tests/Feature/Livewire/BuzonPageTest.php
-
-		-
-			message: '#^Unable to resolve the template type TComponent in call to method Livewire\\LivewireManager\:\:test\(\)$#'
-			identifier: argument.templateType
-			count: 5
-			path: Modules/Mensajes/tests/Feature/NuevoMensajeTest.php
 
 		-
 			message: '#^Binary operation "\+" between string and 0 results in an error\.$#'
@@ -2911,12 +2807,6 @@ parameters:
 			message: '#^Method Modules\\Prestaciones\\Tests\\Feature\\PrestacionFilamentResourceTest\:\:prestacionBase\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: Modules/Prestaciones/tests/Feature/PrestacionFilamentResourceTest.php
-
-		-
-			message: '#^Unable to resolve the template type TComponent in call to method Livewire\\LivewireManager\:\:test\(\)$#'
-			identifier: argument.templateType
-			count: 9
 			path: Modules/Prestaciones/tests/Feature/PrestacionFilamentResourceTest.php
 
 		-
@@ -3131,18 +3021,6 @@ parameters:
 			count: 1
 			path: app/Models/Ciudadano.php
 
-
-		-
-			message: '#^Unable to resolve the template type TComponent in call to method Livewire\\LivewireManager\:\:test\(\)$#'
-			identifier: argument.templateType
-			count: 21
-			path: Modules/Ciudadania/tests/Feature/Livewire/AltaCiudadanoTest.php
-
-		-
-			message: '#^Unable to resolve the template type TComponent in call to method Livewire\\LivewireManager\:\:test\(\)$#'
-			identifier: argument.templateType
-			count: 17
-			path: Modules/Ciudadania/tests/Feature/Livewire/FichaCiudadanoPageTest.php
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Testing\\TestResponse\:\:assertHasNoErrors\(\)\.$#'

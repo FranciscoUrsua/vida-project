@@ -15,9 +15,13 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Modules\Ciudadania\Http\Livewire\FichaCiudadanoPage;
 use Modules\Intervencion\Database\Factories\PlanDeIntervencionFactory;
+use Modules\Intervencion\Enums\EstadoPlan;
+use Modules\Intervencion\Enums\TipoPlan;
 use Modules\Intervencion\Http\Livewire\AgendaPage;
 use Modules\Intervencion\Http\Livewire\BuscarCiudadanoPage;
 use Modules\Intervencion\Http\Livewire\MisCasosPage;
+use Modules\Intervencion\Models\AsignacionProfesional;
+use Modules\Intervencion\Models\PlanDeIntervencion;
 use Modules\Mensajes\Livewire\BandejaMensajes;
 use Modules\Mensajes\Livewire\PanelRedaccion;
 use Modules\Mensajes\Models\MensajeHilo;
@@ -132,25 +136,33 @@ class NavegacionTest extends TestCase
     /**
      * TF-LW-NAV-03 — La tabla de casos tiene columna "Historia Social" cuando hay datos.
      *
-     * Se crea un plan activo para que la tabla muestre filas y los headers sean visibles.
+     * La cabecera solo se pinta con filas: el test crea un plan activo del que el
+     * usuario es responsable y referencia (TF-LHF-03).
      */
     #[Test]
     public function tabla_de_casos_tiene_columna_historia_social(): void
     {
-        // Necesitamos que la tabla tenga datos para mostrar los headers
-        // Sin datos, el componente muestra un mensaje vacio sin cabeceras de tabla
-        // Verificamos que el texto aparece en la plantilla Blade renderizada
-        $response = $this->actingAs($this->usuario)
-            ->get('/intervencion/casos');
+        // Dado: un plan activo del usuario, con su asignación de referencia vigente
+        $plan = PlanDeIntervencion::factory()->create([
+            'profesional_responsable_id' => $this->usuario->id,
+            'tipo' => TipoPlan::GeneralAsp,
+            'estado' => EstadoPlan::Activo,
+        ]);
+        // RN-23: el caso es del centro de la UO de la historia
+        $this->centroParaUo(HistoriaSocial::withoutGlobalScopes()->findOrFail($plan->historia_id)->unidad_organizativa_id);
+        AsignacionProfesional::create([
+            'historia_id' => $plan->historia_id,
+            'profesional_id' => $this->usuario->id,
+            'fecha_inicio' => today()->toDateString(),
+        ]);
 
+        // Cuando: abre «Mis casos»
+        $response = $this->actingAs($this->usuario)->get('/intervencion/casos');
+
+        // Entonces: la tabla tiene la columna «Historia Social»
         $response->assertOk();
-        // La columna Historia Social esta definida en el blade aunque no haya datos
-        // (el texto puede estar en el HTML aunque la tabla este vacia)
-        // Marcamos como incompleto si no hay datos que mostrar cabeceras
-        $this->markTestIncomplete(
-            'TF-LW-NAV-03: La cabecera "Historia Social" solo es visible cuando hay datos. '
-            .'Implementar con factories de PlanDeIntervencion cuando el módulo Agenda tenga fixtures completas.'
-        );
+        $response->assertSeeText('Historia Social');
+        $response->assertSee('<table', false);
     }
 
     /**

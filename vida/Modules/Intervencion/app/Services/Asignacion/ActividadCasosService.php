@@ -53,7 +53,7 @@ class ActividadCasosService
                     'dormidos' => $suyos->count() - $conActividad,
                 ];
             })
-            ->sortBy(fn (array $fila) => $fila['profesional']->profesional?->apellido1 ?? $fila['profesional']->email)
+            ->sortBy(fn (array $fila) => $fila['profesional']->profesional->apellido1 ?? $fila['profesional']->email)
             ->values();
     }
 

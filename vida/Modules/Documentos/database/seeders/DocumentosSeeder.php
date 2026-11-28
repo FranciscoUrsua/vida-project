@@ -2,7 +2,6 @@
 
 namespace Modules\Documentos\Database\Seeders;
 
-use App\Models\CatalogoSistema;
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -13,48 +12,22 @@ use Modules\Documentos\Models\PlantillaInforme;
  * Siembra los datos iniciales del módulo Documentos.
  *
  * Crea:
- * 1. Valores de catálogo para el grupo 'documento.tipo'.
- * 2. Los tipos documentales de la custodia v2, a partir de ese catálogo.
- * 3. Los parámetros configurables de ejemplo de los informes (ParametroInformeSeeder).
- * 4. Una plantilla de informe de ejemplo en la UO raíz (inactiva por defecto).
+ * 1. Los tipos documentales de la custodia v2 (TiposDocumentalesSeeder).
+ * 2. Los parámetros configurables de ejemplo de los informes (ParametroInformeSeeder).
+ * 3. Una plantilla de informe de ejemplo en la UO raíz (inactiva por defecto).
  */
 class DocumentosSeeder extends Seeder
 {
     /**
-     * Siembra catálogo, tipos documentales y plantilla de ejemplo.
+     * Siembra tipos documentales, parámetros y plantilla de ejemplo.
      *
      * @return void
      */
     public function run(): void
     {
-        $this->sembrarTiposDocumento();
         $this->call(TiposDocumentalesSeeder::class);
         $this->call(ParametroInformeSeeder::class);
         $this->sembrarPlantillaEjemplo();
-    }
-
-    // -------------------------------------------------------------------------
-    // Tipos de documento
-    // -------------------------------------------------------------------------
-
-    private function sembrarTiposDocumento(): void
-    {
-        $tipos = [
-            ['clave' => 'informe_medico',           'etiqueta' => 'Informe médico',              'orden' => 1],
-            ['clave' => 'certificado',               'etiqueta' => 'Certificado',                 'orden' => 2],
-            ['clave' => 'documento_identidad',       'etiqueta' => 'Documento de identidad',      'orden' => 3],
-            ['clave' => 'resolucion_administrativa', 'etiqueta' => 'Resolución administrativa',   'orden' => 4],
-            ['clave' => 'informe_externo',           'etiqueta' => 'Informe externo',             'orden' => 5],
-            ['clave' => 'informe_generado',          'etiqueta' => 'Informe generado por VIDA',   'orden' => 6],
-            ['clave' => 'otro',                      'etiqueta' => 'Otro',                        'orden' => 99],
-        ];
-
-        foreach ($tipos as $tipo) {
-            CatalogoSistema::firstOrCreate(
-                ['grupo' => 'documento.tipo', 'clave' => $tipo['clave']],
-                ['etiqueta' => $tipo['etiqueta'], 'orden' => $tipo['orden'], 'activo' => true]
-            );
-        }
     }
 
     // -------------------------------------------------------------------------

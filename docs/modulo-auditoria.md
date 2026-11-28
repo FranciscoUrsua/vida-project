@@ -109,11 +109,9 @@ El `contexto` se enriquece automáticamente con el canal de acceso (`web` o `api
 
 **Contrato arquitectural:** todo componente que acceda a datos de ciudadanos de forma intencional (controladores Livewire, Resources de Filament, controladores API) está obligado a llamar a `AuditService::registrarAcceso()` para las operaciones de lectura. Las escrituras se cubren automáticamente por el Observer, pero la llamada explícita puede añadir contexto adicional.
 
-### 3.4 Middleware `AuditarAccesoCiudadano`
+### 3.4 Middleware `AuditarAccesoCiudadano` (retirado el 28 nov 2026)
 
-Middleware aplicado a todas las rutas que acceden a recursos de ciudadanos. Actúa como **red de seguridad de segunda línea**: registra el acceso a nivel de ruta si no existe ya un registro para la misma petición en esa sesión. Previene que un nuevo punto de acceso incorporado sin llamada explícita al `AuditService` quede sin traza.
-
-El middleware **no sustituye** la llamada explícita — complementa. Un acceso registrado dos veces (middleware + servicio) es un bug de implementación menor; un acceso no registrado es una rotura del principio de accountability.
+Existía como red de seguridad de segunda línea en las rutas de Ciudadanía, pero no registraba nada: solo actuaba sobre respuestas correctas de rutas con `{ciudadano}`, y las rutas donde estaba no tenían ese parámetro o eran una redirección. Se retiró con su alias (L11 de `instrucciones-cli/2026-11-low-hanging-fruit.md`). La lectura intencional de una persona la registra `AccesoExpediente` (§3.5).
 
 ### 3.5 `AccesoExpediente` — lectura intencional de una persona
 

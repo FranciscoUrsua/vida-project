@@ -290,7 +290,7 @@ class PlanPage extends Component
     #[Computed]
     public function ciudadano(): ?Ciudadano
     {
-        $historiaId = $this->plan?->historia_id ?? $this->historiaId;
+        $historiaId = $this->plan->historia_id ?? $this->historiaId;
 
         if ($historiaId === null) {
             return null;

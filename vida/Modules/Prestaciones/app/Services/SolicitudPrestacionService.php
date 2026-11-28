@@ -728,7 +728,7 @@ class SolicitudPrestacionService
             $solicitud->id,
             $solicitud->configuracion_snapshot['codigo_gestor'] ?? null,
             $solicitud->ciudadano_id,
-            $solicitud->ficha?->datos ?? [],
+            $solicitud->ficha->datos ?? [],
             $solicitud->vinculosDocumentos()->pluck('documento_id')->map(fn ($id) => (int) $id)->all(),
         );
     }

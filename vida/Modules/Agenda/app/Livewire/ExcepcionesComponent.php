@@ -24,7 +24,7 @@ use Modules\Centro\Models\Centro;
  * @property User $profesional
  * @property Centro $centro
  * @property bool $modalAbierto
- * @property array $form
+ * @property array{tipo: string, fecha_inicio: string, fecha_fin: string, afecta_disponibilidad: bool, notas: string} $form
  * @property int|null $editandoId
  * @property int $citasAfectadas
  */

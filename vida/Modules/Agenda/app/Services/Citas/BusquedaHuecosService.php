@@ -121,7 +121,7 @@ class BusquedaHuecosService
      */
     public function paraReprogramar(Cita $cita, bool $mismoProfesional, ?Carbon $hasta = null, int $limite = 10): Collection
     {
-        $urgencia = $cita->solicitud?->urgencia ?? UrgenciaCita::Ordinaria;
+        $urgencia = $cita->solicitud->urgencia ?? UrgenciaCita::Ordinaria;
         $perfil = $cita->profesional?->profesional?->cargo?->slug;
 
         $busqueda = new SolicitudCita([
@@ -190,7 +190,7 @@ class BusquedaHuecosService
      */
     private function ausenciaProlongada(User $profesional, int $centroId, Carbon $desde, Carbon $hasta): bool
     {
-        $umbral = HorarioCentro::vigenteDelCentro($centroId, $desde)?->dias_ausencia_prolongada ?? 15;
+        $umbral = HorarioCentro::vigenteDelCentro($centroId, $desde)->dias_ausencia_prolongada ?? 15;
 
         $dias = ExcepcionProfesional::where('usuario_id', $profesional->id)
             ->where('afecta_disponibilidad', true)

@@ -12,9 +12,9 @@ use Illuminate\Support\Carbon;
 use Modules\Documentos\Enums\FamiliaDocumental;
 use Modules\Documentos\Enums\OrigenEni;
 use Modules\Documentos\Enums\PoliticaVersiones;
+use Modules\Intervencion\Models\Derivacion;
 use Modules\Intervencion\Models\PlanDeIntervencion;
 use Modules\Intervencion\Models\Valoracion;
-use Modules\Intervencion\Models\Derivacion;
 use Modules\Prestaciones\Models\SolicitudPrestacion;
 
 /**

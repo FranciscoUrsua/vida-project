@@ -19,8 +19,8 @@ use Modules\Centro\Models\Centro;
  *
  * @property User $profesional
  * @property Centro $centro
- * @property array $diasActivos
- * @property array $franjasPorDia
+ * @property array<int> $diasActivos
+ * @property array<int|string, array<string, string|null>> $franjasPorDia
  * @property float $jornadaSemanal
  * @property string $vigenteDesde
  * @property string $notas

@@ -79,6 +79,7 @@ class HistorialCitasFicha extends Component
         return $citas
             ->reject(fn (Cita $c): bool => $sustituta->has($c->id)) // solo la última de cada cadena
             ->map(function (Cita $cita) use ($citas): array {
+                /** @var Collection<int, Cita> $anteriores */
                 $anteriores = collect();
                 $actual = $cita;
                 while ($actual->cita_anterior_id !== null && $citas->has($actual->cita_anterior_id)) {

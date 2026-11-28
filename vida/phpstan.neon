@@ -25,3 +25,16 @@ parameters:
     # Bootstrapping de Laravel para que PHPStan entienda los helpers
     bootstrapFiles:
         - vendor/autoload.php
+
+    # Ruido acotado (L7, 28 nov 2026). No ampliar: el resto de errores va al baseline o se corrige.
+    ignoreErrors:
+        # Livewire::test() y similares en tests: PHPStan no resuelve el tipo genérico del componente
+        -
+            identifier: argument.templateType
+            paths:
+                - Modules/*/tests/*
+                - tests/*
+        # La configuración del módulo vive fuera de config/, pero se carga como configuración
+        -
+            identifier: larastan.noEnvCallsOutsideOfConfig
+            path: Modules/Documentos/config/documentos.php

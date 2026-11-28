@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Inicio;
 
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Modules\Ciudadania\Http\Livewire\FichaCiudadanoPage;

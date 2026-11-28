@@ -29,11 +29,11 @@ use Modules\Centro\Services\Asignacion\CentroDeUsuario;
  * @property int $semanaActual
  * @property CuadranteMes|null $cuadrante
  * @property bool $modalAusenciaAbierto
- * @property array $ausenciaForm
+ * @property array<string, mixed> $ausenciaForm
  * @property int|null $ausenciaProf
  * @property int|null $ausenciaDay
  * @property bool $modalExcAbierto
- * @property array $excDetalle
+ * @property array<string, mixed> $excDetalle
  */
 #[Layout('agenda::layouts.agenda-supervisor')]
 class CuadranteMesComponent extends Component

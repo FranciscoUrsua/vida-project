@@ -12,10 +12,11 @@ use Modules\Agenda\Models\PerfilHorarioProfesional;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Intervencion\Http\Livewire\EncargoPage;
+use Modules\Intervencion\Services\EncargoService;
+use Modules\Intervencion\Tests\Concerns\EncargoTestSetup;
 use Modules\Mensajes\Livewire\PanelRedaccion;
 use Modules\Mensajes\Models\MensajeHilo;
 use Modules\Mensajes\Services\ContextoMensajeService;
-use Modules\Intervencion\Tests\Concerns\EncargoTestSetup;
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -107,7 +108,7 @@ class MensajesCentroEncargoTest extends TestCase
 
         // Con otro encargo en curso, para que no la proteja solo un ámbito vacío
         $this->encargoAceptado($this->historiaAna, $this->abogadaVallecas);
-        app(\Modules\Intervencion\Services\EncargoService::class)->cerrar($encargo, 'Hecho.', $this->abogadaVallecas);
+        app(EncargoService::class)->cerrar($encargo, 'Hecho.', $this->abogadaVallecas);
 
         $this->assertNull(app(ContextoMensajeService::class)->resolver('encargo', $encargo->id, $this->abogadaVallecas->fresh()));
     }

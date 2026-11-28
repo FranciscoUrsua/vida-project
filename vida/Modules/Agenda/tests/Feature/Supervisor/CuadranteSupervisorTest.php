@@ -5,6 +5,7 @@ namespace Modules\Agenda\Tests\Feature\Supervisor;
 use Database\Seeders\PermisosSeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 use Modules\Agenda\Enums\EstadoCuadrante;
 use Modules\Agenda\Livewire\Supervisor\CuadranteSupervisorPage;
@@ -28,9 +29,24 @@ class CuadranteSupervisorTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Reloj fijo en un lunes laborable antes de abrir el centro: las fixtures crean la
+        // línea del cuadrante en «hoy», y en fin de semana el cuadrante no la pinta ni el
+        // materializador genera slots (TF-AGS-02 y 06 fallaban los sábados y domingos).
+        Carbon::setTestNow(Carbon::parse('2026-11-16 08:00'));
         $this->seed(PermisosSeeder::class);
         $this->seed(RolesSeeder::class);
         $this->construirFixturesSupervisor();
+    }
+
+    /**
+     * Devuelve el reloj a la hora real.
+     *
+     * @return void
+     */
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
     }
 
     /**

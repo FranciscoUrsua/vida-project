@@ -121,6 +121,6 @@ class CitaEvento extends Model
      */
     public function getCiudadanoId(): ?int
     {
-        return $this->cita?->ciudadano_id ?? $this->solicitud?->ciudadano_id;
+        return $this->cita->ciudadano_id ?? $this->solicitud->ciudadano_id;
     }
 }

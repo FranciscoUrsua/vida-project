@@ -323,7 +323,7 @@ class ConfiguracionEfectivaCentro
     {
         return match ($propiedad) {
             'protocolo' => $centro->protocolo !== null ? 'centro' : 'tipo',
-            'horario' => $this->horario($centro, today())?->origen ?? 'tipo',
+            'horario' => $this->horario($centro, today())->origen ?? 'tipo',
             default => 'tipo',
         };
     }

@@ -105,7 +105,7 @@ class BandejaTramitacionPage extends Component
         $clave = match ($this->ordenarPor) {
             'persona' => fn (SolicitudPrestacion $s) => $texto($s->ciudadano?->nombre_completo),
             'prestacion' => fn (SolicitudPrestacion $s) => $texto($s->prestacion?->nombre),
-            'centro' => fn (SolicitudPrestacion $s) => $texto($s->centroSolicitud?->nombre_corto ?? $s->centroSolicitud?->nombre),
+            'centro' => fn (SolicitudPrestacion $s) => $texto($s->centroSolicitud->nombre_corto ?? $s->centroSolicitud?->nombre),
             'estado' => fn (SolicitudPrestacion $s) => $posicionEstado[$s->estado->value] ?? PHP_INT_MAX,
             'responsable' => fn (SolicitudPrestacion $s) => $texto($s->responsable?->nombreVisible()),
             default => fn (SolicitudPrestacion $s) => $s->updated_at?->getTimestamp() ?? 0,

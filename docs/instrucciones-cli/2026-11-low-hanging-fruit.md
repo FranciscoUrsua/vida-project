@@ -32,6 +32,18 @@
 
 Anota L1–L12 en `SESSION.md` al empezar, con la fecha de confirmación.
 
+### Decisiones tras el informe de la fase 0 (confirmadas el 28 nov 2026)
+
+| Id | Decisión |
+|---|---|
+| **L3 bis** | **Prescripción y plan activo.** Si la persona tiene un plan activo, toda prescripción se liga a un plan, también la hecha desde la Historia Social: con un solo plan activo, a ese; con varios, **el profesional elige** en el modal. Si no puede editar el plan elegido (`PlanDeIntervencionPolicy::update`), se rechaza con mensaje. Sin plan activo, el profesional decide si prescribe sin plan o abre antes uno; la prescripción sin plan exige **gestionar la historia**: `historia.editar` y `AmbitoUsuario::gestionaHistoria()` (ámbito y RN-17), sin la exclusión del rol `supervision` que tiene `HistoriaSocialPolicy::update` (que no se toca: bloque 2). Desde un plan (o un objetivo o seguimiento del plan), el modal recibe ese plan |
+| **L5/L6 bis** | Se guardan en `audits`: `auditable_type`/`auditable_id` pasan a nullable (intento fallido sin usuario) y `AccionAuditEnum` suma `inicio_sesion`, `inicio_sesion_fallido`, `cierre_sesion`, `cambio_contrasena`, `contrasena_asignada` y `permisos_rol`; el detalle va en `contexto`. Sin `ciudadano_id`, no aparecen en la auditoría de Supervisión |
+| **L8 bis** | El permiso de la bandeja se llama `mensajes.bandeja` |
+| **L9 bis** | Reactiva quien tenía en su subárbol las adscripciones cerradas al desactivar (o `adm_sistema`). Mi equipo gana un filtro «Desactivados» donde aparece la acción |
+| **L11 bis** | `AuditarAccesoCiudadano` se retira con su alias y sus referencias en las rutas (no registraba nada: rutas sin `{ciudadano}` o con redirección). Para borrar `documento.tipo`, `TiposDocumentalesSeeder` deja de leer ese catálogo y crea los tipos documentales directamente |
+| **0.8 bis** | Anular un cierre de calendario: `CierreCalendario` gana `anulado_en` y `anulado_por` (no se borra); los slots se recuperan volviendo a publicar, que no duplica |
+| **0.9 bis** | «Cambiar referencia»: acción «Casos» por profesional en Mi equipo y en la tabla «Actividad» de la bandeja de asignaciones, que despliega las historias de las que es referencia con `intervencion.cambio-referencia` en cada una (pieza compartida) |
+
 ---
 
 ## Fuera de alcance

@@ -88,7 +88,7 @@ class CitaCierreJob implements ShouldQueue
             ->with('centro')
             ->each(function (Cita $cita) use ($avisos) {
                 $horario = HorarioCentro::vigenteDelCentro($cita->centro_id);
-                $limite = $horario?->dias_aviso_cierre_supervisor ?? 3;
+                $limite = $horario->dias_aviso_cierre_supervisor ?? 3;
                 $dias = $horario?->diasLaborablesEntre($cita->pendiente_cierre_desde, now()) ?? $cita->pendiente_cierre_desde->diffInWeekdays(now());
 
                 if ($dias > $limite) {

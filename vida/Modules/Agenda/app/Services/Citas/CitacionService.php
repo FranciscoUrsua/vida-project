@@ -498,7 +498,7 @@ class CitacionService
             'tipo_cita_id' => $cita->tipo_cita_id,
             'urgencia' => $anterior?->urgencia->value ?? 'ordinaria',
             'destino' => $anterior?->destino->value ?? 'profesional_concreto',
-            'profesional_destino_id' => $anterior?->profesional_destino_id ?? $cita->profesional_id,
+            'profesional_destino_id' => $anterior->profesional_destino_id ?? $cita->profesional_id,
             'servicio_destino' => $anterior?->servicio_destino,
             'observaciones_citacion' => $anterior?->observaciones_citacion,
             'motivo' => $anterior?->motivo,

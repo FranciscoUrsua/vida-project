@@ -267,7 +267,7 @@ class DocumentosCiudadano extends Component
     {
         $propios = ['fecha_emision', 'organo_emisor', 'titulo'];
 
-        return array_values(array_diff($this->tipoSeleccionado?->metadatos_requeridos ?? [], $propios));
+        return array_values(array_diff($this->tipoSeleccionado->metadatos_requeridos ?? [], $propios));
     }
 
     /**
@@ -279,7 +279,7 @@ class DocumentosCiudadano extends Component
      */
     public function exige(string $clave): bool
     {
-        return in_array($clave, $this->tipoSeleccionado?->metadatos_requeridos ?? [], true);
+        return in_array($clave, $this->tipoSeleccionado->metadatos_requeridos ?? [], true);
     }
 
     /**

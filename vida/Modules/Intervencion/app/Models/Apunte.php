@@ -184,7 +184,7 @@ class Apunte extends Model
 
         return implode(' · ', array_filter([
             'Encargo',
-            $encargo->area?->nombre ?? 'Sin área',
+            $encargo->area->nombre ?? 'Sin área',
             $encargo->centroDestino?->nombre,
         ]));
     }

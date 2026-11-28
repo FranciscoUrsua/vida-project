@@ -108,7 +108,7 @@ class SolicitudPrestacionPage extends Component
     {
         $this->authorize('view', $solicitud);
         $this->solicitudId = $solicitud->id;
-        $this->datos = $solicitud->ficha?->datos ?? [];
+        $this->datos = $solicitud->ficha->datos ?? [];
         $this->sugeridaId = $solicitud->sugerida_id;
         $this->auditarAcceso($solicitud);
     }

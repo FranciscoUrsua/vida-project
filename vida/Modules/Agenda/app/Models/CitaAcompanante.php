@@ -74,7 +74,7 @@ class CitaAcompanante extends Model
      */
     public function nombreVisible(): string
     {
-        return $this->ciudadano?->nombre_completo ?? (string) $this->nombre;
+        return $this->ciudadano->nombre_completo ?? (string) $this->nombre;
     }
 
     /**

@@ -93,7 +93,7 @@ class ResolucionService
                 if ($l->concedida) {
                     $concedidas[] = $this->prestaciones->desdeResolucion(
                         $linea->setRelation('resolucion', $resolucion), $solicitud->ciudadano_id, $solicitud->plan,
-                        $solicitud->plan_objetivo_id, $actor, $actor?->id ?? $solicitud->creada_por_id,
+                        $solicitud->plan_objetivo_id, $actor, $actor->id ?? $solicitud->creada_por_id,
                     );
                 }
             }
@@ -117,7 +117,7 @@ class ResolucionService
             Apunte::create([
                 'historia_id' => $solicitud->historia_id,
                 'plan_id' => $solicitud->plan_id,
-                'autor_id' => $actor?->id ?? $solicitud->creada_por_id,
+                'autor_id' => $actor->id ?? $solicitud->creada_por_id,
                 'fecha' => today()->toDateString(),
                 'tipo' => TipoApunte::GestionCoordinacion,
                 'apuntable_type' => $resolucion->getMorphClass(),

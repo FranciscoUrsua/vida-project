@@ -82,7 +82,7 @@ class InicioPage extends Component
                 $prof = $grupo->first()?->usuario?->profesional;
 
                 return [
-                    'nombre' => $prof?->nombre_completo ?? $grupo->first()?->usuario?->email ?? '—',
+                    'nombre' => $prof->nombre_completo ?? $grupo->first()?->usuario->email ?? '—',
                     'inicio' => substr($grupo->min('hora_inicio'), 0, 5),
                     'fin' => substr($grupo->max('hora_fin'), 0, 5),
                     'total' => $grupo->count(),

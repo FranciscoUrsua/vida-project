@@ -378,7 +378,7 @@ Gestión de la Historia Social, planes de intervención, apuntes y herramientas 
 - `AuditService` — punto único de escritura. Resuelve `ciudadano_id`, enriquece contexto con canal y ruta.
 - `AuditObserver` — registra automáticamente `crear/editar/eliminar` para modelos con trait `Auditable`.
 - `AuditPurgeCommand` — `audit:purge` scheduled a las 03:00. Retención configurable vía `CatalogoSistema`.
-- `AuditarAccesoCiudadano` middleware — red de seguridad de segunda línea; registra acceso en rutas con `{ciudadano}`.
+- `AccesoExpediente` — registra la lectura intencional de una persona (el middleware `AuditarAccesoCiudadano` se retiró el 28 nov 2026: no registraba nada).
 - `AuditResource` (Filament) — solo lectura; scope de UO para supervisores; filtro de fechas obligatorio (máx 90 días). Grupo *Sistema*, sort 6.
 - Panel de accesos recientes al expediente en `FichaCiudadanoPage` y `CiudadanoPage`.
 

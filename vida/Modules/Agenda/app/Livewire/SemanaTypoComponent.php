@@ -20,7 +20,7 @@ use Modules\Centro\Models\Centro;
  * con clave 'base' para el patrón común y claves numéricas ('1'-'5') para días con variación.
  *
  * @property Centro $centro
- * @property array $semana
+ * @property array<int|string, array<int, array<string, mixed>>> $semana
  * @property string $estado
  * @property bool $avisoBorrador
  */
@@ -30,7 +30,7 @@ class SemanaTypoComponent extends Component
     /** @var Centro Centro al que pertenece la semana tipo */
     public Centro $centro;
 
-    /** @var array Estructura editable: claves 'base' y/o '1'-'5' con arrays de franjas */
+    /** @var array<int|string, array<int, array<string, mixed>>> Estructura editable: claves 'base' y/o '1'-'5' con arrays de franjas */
     public array $semana = [];
 
     /** @var string Estado de la operación: '' | 'guardado' | 'error' */
