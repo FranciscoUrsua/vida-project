@@ -15,11 +15,6 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 ## 1.1 Seguridad y privacidad: cambios pequeños
 
-**Auditoría de autenticación y de roles** (2026-11-25)
-- Registrar en `audits` los inicios de sesión y los cambios de contraseña (hoy no se registran).
-- Auditar los cambios de `role_has_permissions` desde `RolResource` (así entraron sin rastro `centro.gestionar` y `configuracion.acceder` en `supervision`) y avisar cuando la BD se aparte de `RolesSeeder`.
-- `TipoFicha` sin `Versionable` ni auditoría: un cambio de schema no deja rastro (incidencia del 17 nov; principio 3.5).
-
 ## 1.2 Operación sin código (servidor y staging)
 
 - **Ámbitos territoriales de staging** (2026-11-25): CSS Arganzuela y CSS Entrevías tienen adscripción por domicilio sin ámbito, y `ambitos_territoriales` está vacía. Configurarlos en `CentroResource` y reevaluar a las 74 personas con domicilio normalizado. Sin esto no se puede probar la asignación por domicilio.

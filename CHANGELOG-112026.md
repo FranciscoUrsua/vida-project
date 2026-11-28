@@ -4,6 +4,19 @@
 
 ---
 
+## 2026-11-28 — Low hanging fruit, fase 3 (auditoría)
+
+Área: Auditoría, autenticación, Usuarios (roles), Intervención (`TipoFicha`). Migración `2026_11_28_100004_audits_sin_modelo_auditado` (`auditable_type` y `auditable_id` nullable). Instrucciones: `docs/instrucciones-cli/2026-11-low-hanging-fruit.md` (L5, L6 y L5/L6 bis).
+
+- **L5:** `AccionAuditEnum` suma `inicio_sesion`, `inicio_sesion_fallido`, `cierre_sesion`, `cambio_contrasena`, `contrasena_asignada` y `permisos_rol`; `AuditService::registrarEvento()` escribe entradas sin ciudadano y con modelo opcional. `App\Services\Auditoria\AuditarAutenticacion` escucha `Login`, `Failed` (con el identificador escrito), `Logout` y `PasswordReset`. `User` registra cada contraseña guardada con usuario autenticado: la propia como `cambio_contrasena` (`CambiarContrasena`, onboarding) y la de otro como `contrasena_asignada` (backoffice, alta incluida), con quién y a quién. Nunca la contraseña ni el hash.
+- **L6:** `EditRol` audita los permisos añadidos y quitados con su autor; `CreateRol`, los iniciales. `permisos:comparar-seeder` (`ComparadorPermisosSeeder`, solo lectura) y aviso en la ficha del rol de `RolResource` cuando se aparta del seeder.
+- **`TipoFicha`:** `Auditable` y `Versionable`. La versión guarda el schema anterior completo y restaurarla lo devuelve intacto (el `jsonb` de `versiones` reordena las claves de cada campo, sin perder contenido).
+- **3.4:** la auditoría de Supervisión (`AuditoriaPage`) solo lista filas con `ciudadano_id`: los eventos nuevos no aparecen allí, solo en `AuditResource`. Sin cambios.
+- **Decisiones de implementación:** (1) el listener no vive en `app/Listeners` sino en `app/Services/Auditoria` y se suscribe a mano, para no duplicarlo con el descubrimiento automático de Laravel; (2) las contraseñas se auditan en el modelo `User`, un solo punto para el cambio propio y la asignación, en lugar de en cada pantalla; sin usuario autenticado (seeders, consola) no se registra; (3) `inicio_sesion_fallido` guarda el usuario si el identificador existe; (4) el aviso del rol va en la ficha (subtítulo de `EditRol`), no en el listado.
+- **Tests:** TF-LHF-18 a 25 (`tests/Feature/Auditoria/AutenticacionYRolesTest.php`) y TF-LHF-26 (`Modules/Intervencion/tests/Feature/TipoFichaTest.php`). Regresión en verde: auditoría (observer, servicio, recurso), autenticación, panel de Filament, prestaciones, unidades de convivencia, vínculos de documentos, profesionales, fichas y su versionado. PHPStan sin avisos nuevos en los ficheros tocados.
+
+---
+
 ## 2026-11-28 — Low hanging fruit, fase 2 (seguridad y privacidad)
 
 Área: Intervención (apuntes, prescripciones), Usuarios (permisos), Ciudadanía (documentos de identidad), backoffice (tests). Migraciones `2026_11_28_100002_quita_permisos_de_apuntes_a_tramitacion` y `2026_11_28_100003_documentos_identidad_forma_canonica` (se aplican con el despliegue; en staging la primera retira 5 permisos a `tramitacion`, con 3 usuarios, y la segunda no cambia ninguna de las 13 filas). Instrucciones: `docs/instrucciones-cli/2026-11-low-hanging-fruit.md` (L1 a L4 y L3 bis).

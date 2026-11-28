@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\AccionAuditEnum;
+use App\Services\AuditService;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
@@ -112,6 +114,15 @@ class User extends Authenticatable implements FilamentUser
             $user->name = $user->email;
         });
 
+        // L5: toda contraseña que se guarda deja rastro, sin la contraseña ni su hash: la propia
+        // (CambiarContrasena) o la asignada por otro (backoffice de adm_usuarios, alta incluida)
+        static::created(fn (User $user) => self::auditarContrasena($user, alta: true));
+        static::updated(function (User $user): void {
+            if ($user->wasChanged('password')) {
+                self::auditarContrasena($user, alta: false);
+            }
+        });
+
         static::created(function (User $user): void {
             if ($user->roles()->count() === 0
                 && $user->profesional_id !== null
@@ -120,6 +131,34 @@ class User extends Authenticatable implements FilamentUser
                 $user->assignRole('consulta_basica');
             }
         });
+    }
+
+    /**
+     * Registra en auditoría que se guardó la contraseña del usuario (L5).
+     *
+     * Sin usuario autenticado (seeders, consola) no hay nada que registrar; en un alta, solo
+     * si la hace otro. Si quien la guarda es el propio usuario, es un cambio de contraseña;
+     * si es otro, una contraseña asignada, con quién la asignó (`user_id`) y a quién (modelo).
+     *
+     * @param User $usuario Usuario cuya contraseña se ha guardado.
+     * @param bool $alta Si se acaba de crear.
+     *
+     * @return void
+     */
+    private static function auditarContrasena(User $usuario, bool $alta): void
+    {
+        $actor = auth()->user();
+
+        if (! $actor instanceof self || ($alta && $actor->is($usuario))) {
+            return;
+        }
+
+        app(AuditService::class)->registrarEvento(
+            $actor->is($usuario) ? AccionAuditEnum::CambioContrasena : AccionAuditEnum::ContrasenaAsignada,
+            $actor,
+            $usuario,
+            $alta ? ['alta' => true] : [],
+        );
     }
 
     // -------------------------------------------------------------------------

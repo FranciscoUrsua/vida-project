@@ -125,6 +125,25 @@ Las policies de historia y plan delegan el criterio de colectivo protegido en `C
 
 ---
 
+### 3.6 Autenticación, contraseñas y permisos de roles (L5 y L6, 28 nov 2026)
+
+Se guardan en `audits` sin `ciudadano_id`, así que no aparecen en la auditoría de Supervisión (que solo lista filas con persona) ni en la vista del ciudadano: se consultan en el backoffice (`AuditResource`). `auditable_type` y `auditable_id` son opcionales desde la migración `2026_11_28_100004` (un intento fallido con un identificador que no existe no tiene modelo). Las escribe `AuditService::registrarEvento()`, con IP, agente de usuario y fecha; el detalle va en `contexto` y **nunca** lleva una contraseña ni su hash.
+
+| Acción (`AccionAuditEnum`) | Cuándo | `user_id` / modelo | `contexto` |
+|---|---|---|---|
+| `inicio_sesion` | Login correcto (evento `Login`) | el usuario / el usuario | `recordar` |
+| `inicio_sesion_fallido` | Login fallido (`Failed`) | el usuario si existe, si no nulo | `identificador` escrito |
+| `cierre_sesion` | `Logout` | el usuario / el usuario | — |
+| `cambio_contrasena` | El propio usuario guarda su contraseña (`CambiarContrasena`, onboarding) o la restablece (`PasswordReset`) | el usuario / el usuario | — |
+| `contrasena_asignada` | Otro usuario guarda la contraseña de alguien (backoffice de `adm_usuarios`, alta incluida) | quien la asigna / a quién | `alta` en un alta |
+| `permisos_rol` | Se crea un rol o cambian sus permisos desde `RolResource` | quien lo hace / el rol | `rol`, `anadidos`, `quitados` |
+
+Los eventos de autenticación los escucha `App\Services\Auditoria\AuditarAutenticacion` (suscrito en `AppServiceProvider`); las contraseñas, `User` al guardarse (`created` / `updated` con `password` cambiada, solo con usuario autenticado). Los permisos, `EditRol::afterSave()` y `CreateRol::afterCreate()`.
+
+**Comparación con el código:** `php artisan permisos:comparar-seeder` (solo lectura, `ComparadorPermisosSeeder`) lista por rol los permisos de más y de menos en la BD respecto a `RolesSeeder`. La ficha del rol en `RolResource` muestra el aviso cuando ese rol tiene diferencias.
+
+**`TipoFicha`:** desde el 28 nov tiene `Auditable` y `Versionable`: un cambio de schema deja la versión con el schema anterior completo y la entrada de auditoría; restaurar esa versión devuelve el schema intacto (TF-LHF-26; incidencia del 17 nov).
+
 ## 4. Retención de registros
 
 El período de retención es configurable desde el backoffice mediante la clave `auditoria.retención_dias` en `organizacion_configuracion`. El valor por defecto es `1825` (5 años).

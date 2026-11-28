@@ -18,6 +18,13 @@ enum AccionAuditEnum: string
     case Exportar = 'exportar';
     case Imprimir = 'imprimir';
     case AccesoRestringido = 'acceso_restringido';
+    // Autenticación y roles (L5 y L6, 28 nov 2026): sin ciudadano, solo en el backoffice
+    case InicioSesion = 'inicio_sesion';
+    case InicioSesionFallido = 'inicio_sesion_fallido';
+    case CierreSesion = 'cierre_sesion';
+    case CambioContrasena = 'cambio_contrasena';
+    case ContrasenaAsignada = 'contrasena_asignada';
+    case PermisosRol = 'permisos_rol';
 
     /** Etiqueta en lenguaje natural para la vista del ciudadano.
      *
@@ -33,6 +40,12 @@ enum AccionAuditEnum: string
             self::Exportar => 'Exportó datos',
             self::Imprimir => 'Generó un documento',
             self::AccesoRestringido => 'Accedió a expediente con protección especial',
+            self::InicioSesion => 'Inició sesión',
+            self::InicioSesionFallido => 'Intento fallido de inicio de sesión',
+            self::CierreSesion => 'Cerró la sesión',
+            self::CambioContrasena => 'Cambió su contraseña',
+            self::ContrasenaAsignada => 'Asignó una contraseña a otro usuario',
+            self::PermisosRol => 'Cambió los permisos de un rol',
         };
     }
 
@@ -50,6 +63,9 @@ enum AccionAuditEnum: string
             self::Exportar => 'info',
             self::Imprimir => 'info',
             self::AccesoRestringido => 'danger',
+            self::InicioSesion, self::CierreSesion => 'gray',
+            self::InicioSesionFallido => 'danger',
+            self::CambioContrasena, self::ContrasenaAsignada, self::PermisosRol => 'warning',
         };
     }
 }

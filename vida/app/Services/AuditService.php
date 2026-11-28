@@ -83,6 +83,39 @@ class AuditService
     }
 
     /**
+     * Registra un evento sin ciudadano: autenticación y cambios de permisos (L5 y L6).
+     *
+     * El modelo es opcional (un intento fallido con un identificador que no existe no
+     * tiene usuario). Nunca debe llevar contraseñas ni hashes: el detalle va en `contexto`.
+     * Sin `ciudadano_id`, estas entradas no aparecen en la auditoría de Supervisión, solo en
+     * el backoffice.
+     *
+     * @param AccionAuditEnum $accion Evento.
+     * @param User|null $actor Quien lo hace (null en un intento fallido sin usuario).
+     * @param Model|null $sujeto Usuario o rol afectado.
+     * @param array<string, mixed> $contexto Detalle del evento.
+     *
+     * @return void
+     */
+    public function registrarEvento(AccionAuditEnum $accion, ?User $actor, ?Model $sujeto = null, array $contexto = []): void
+    {
+        $request = request();
+
+        Audit::withoutEvents(function () use ($accion, $actor, $sujeto, $contexto, $request): void {
+            Audit::create([
+                'user_id' => $actor?->id,
+                'accion' => $accion->value,
+                'auditable_type' => $sujeto !== null ? get_class($sujeto) : null,
+                'auditable_id' => $sujeto?->getKey(),
+                'ciudadano_id' => null,
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'contexto' => array_merge($this->contextoBase(), $contexto) ?: null,
+            ]);
+        });
+    }
+
+    /**
      * @phpstan-assert-if-true Model&AuditableModel $modelo
      */
     private function esAuditable(Model $modelo): bool

@@ -5,10 +5,12 @@ namespace App\Providers;
 use App\Models\UnidadOrganizativa;
 use App\Models\UsuarioUo;
 use App\Services\AmbitoUsuario;
+use App\Services\Auditoria\AuditarAutenticacion;
 use App\Support\Errores\AvisoExcepcionDominio;
 use Illuminate\Auth\EloquentUserProvider;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Component;
 use Modules\Centro\Models\Centro;
@@ -46,6 +48,9 @@ class AppServiceProvider extends ServiceProvider
             $modelo::saved($olvidar);
             $modelo::deleted($olvidar);
         }
+
+        // L5: inicios de sesión, intentos fallidos y cierres quedan en audits
+        Event::subscribe(AuditarAutenticacion::class);
 
         // RN-20: un usuario desactivado no inicia sesión ni conserva la que tenía abierta.
         // Al filtrar en el proveedor vale para el login, la sesión, «recordarme» y Filament.

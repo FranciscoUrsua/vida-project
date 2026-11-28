@@ -42,6 +42,7 @@ use Modules\Intervencion\Models\PlanFichaDiagnostico;
 use Modules\Intervencion\Models\PlanObjetivo;
 use Modules\Intervencion\Models\PlanParticipante;
 use Modules\Intervencion\Models\SeguimientoPlan;
+use Modules\Intervencion\Models\TipoFicha;
 use Modules\Intervencion\Models\Valoracion;
 use Modules\Prestaciones\Models\PrestacionPersona;
 use Modules\Prestaciones\Models\SolicitudPrestacion;
@@ -87,6 +88,7 @@ return [
         Valoracion::class => 'una valoración',
         PrestacionPersona::class => 'una prestación de la persona',
         SolicitudPrestacion::class => 'una solicitud de prestación',
+        TipoFicha::class => 'un tipo de ficha',
     ],
 
     'campos' => [

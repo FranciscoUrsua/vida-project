@@ -3,6 +3,8 @@
 namespace Modules\Intervencion\Models;
 
 use App\Models\CatalogoSistema;
+use App\Traits\Auditable;
+use App\Traits\Versionable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -42,7 +44,11 @@ use Modules\Intervencion\Database\Factories\TipoFichaFactory;
  */
 class TipoFicha extends Model
 {
+    // Un cambio de schema deja versión (con el schema anterior completo) y auditoría
+    // (L5/L6 bis, fase 3 de instrucciones-cli/2026-11-low-hanging-fruit.md; principio 3.5)
+    use Auditable;
     use HasFactory;
+    use Versionable;
 
     /** Tipos de campo válidos en el schema JSON. */
     public const TIPOS_CAMPO = ['texto', 'numero', 'select', 'booleano', 'fecha', 'escala', 'catalogo'];

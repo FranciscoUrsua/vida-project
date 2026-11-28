@@ -2,6 +2,8 @@
 
 namespace Modules\Intervencion\Tests\Feature;
 
+use App\Models\Audit;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Modules\Intervencion\Models\Ficha;
@@ -311,5 +313,36 @@ class TipoFichaTest extends TestCase
         $tipoFicha->refresh();
 
         $this->assertCount(2, $tipoFicha->schema['campos']);
+    }
+
+    /**
+     * TF-LHF-26 — Cambiar el schema crea una versión con el schema anterior completo, deja
+     * auditoría, y restaurar esa versión devuelve el schema intacto (incidencia del 17 nov).
+     */
+    #[Test]
+    public function tf_lhf_26_tipo_ficha_versionado(): void
+    {
+        $original = $this->schemaValido([
+            ['id' => 'campo_fecha', 'tipo' => 'fecha', 'etiqueta' => 'Fecha', 'descripcion' => 'Fecha del hecho', 'obligatorio' => false, 'orden' => 2],
+        ]);
+        $tipo = TipoFicha::create(['nombre' => 'Versionada', 'schema' => $original, 'activo' => true]);
+        $this->actingAs(User::factory()->create());
+
+        $tipo->update(['schema' => $this->schemaValido([
+            ['id' => 'campo_fecha', 'tipo' => 'fecha', 'etiqueta' => 'Fecha', 'descripcion' => 'Fecha del hecho', 'obligatorio' => false, 'orden' => 2],
+            ['id' => 'campo_nuevo', 'tipo' => 'texto', 'etiqueta' => 'Nuevo', 'descripcion' => null, 'obligatorio' => false, 'orden' => 3],
+        ])]);
+
+        // La versión guarda el schema anterior completo
+        $version = $tipo->versiones()->sole();
+        $guardado = is_string($version->datos['schema']) ? json_decode($version->datos['schema'], true) : $version->datos['schema'];
+        // jsonb reordena las claves: se compara el contenido
+        $this->assertEquals($original, $guardado);
+        $this->assertTrue(Audit::where('auditable_type', TipoFicha::class)->where('auditable_id', $tipo->id)->where('accion', 'editar')->exists());
+
+        // Restaurar la versión devuelve el schema intacto, no vacío
+        $tipo->update(['schema' => $version->datos['schema']]);
+        $this->assertEquals($original, $tipo->fresh()->schema);
+        $this->assertCount(2, $tipo->fresh()->schema['campos']);
     }
 }
