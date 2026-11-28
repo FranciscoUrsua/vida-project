@@ -38,12 +38,9 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 ## 1.2 Operación sin código (servidor y staging)
 
-- **Comprobar que el servidor ejecuta el planificador** (2026-11-16): `* * * * * cd /var/www/vida-project/vida && php artisan schedule:run` en el crontab de `www-data`. Sin él no se publican cuadrantes ni se cierran citas ni expiran slots.
-- **`APP_DEBUG=false` en staging** (2026-11-23): un 500 enseña la traza de Laravel.
 - **Ámbitos territoriales de staging** (2026-11-25): CSS Arganzuela y CSS Entrevías tienen adscripción por domicilio sin ámbito, y `ambitos_territoriales` está vacía. Configurarlos en `CentroResource` y reevaluar a las 74 personas con domicilio normalizado. Sin esto no se puede probar la asignación por domicilio.
 - **Casos de `abogada.ciam`** (2026-11-25): la supervisión del CIAM Puente de Vallecas reparte HS 941–944 desde Supervisión → Asignaciones (si la abogada debe seguir, el TSR que los reciba le hace un encargo).
-- **Plantillas de informe de staging** (2026-11-16): #1 y #2 están en la UO 3; comprobar que llegan a los centros donde se usan.
-- **Prestación de derivación al PIA** (2026-11-18): `DER-PIA` no existe en staging; configurar una en Filament para probar la derivación.
+- **Prestación de derivación al PIA** (2026-11-18): `DER-PIA` no existe en staging (confirmado el 28 nov: no hay ninguna prestación de derivación, ni retirada); configurar una en Filament para probar la derivación.
 
 ## 1.3 Funcionalidad pequeña con mucho uso
 
@@ -66,21 +63,19 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 ## 1.4 Calidad de código, tests y rendimiento
 
 **CI «Calidad de código» en verde** (2026-09-29) · transversal
-- En rojo desde junio (último verde `80c3325`). Recuento del 11 nov: 281 errores, casi todos falsos positivos. Decidir y aplicar la propuesta ya escrita: `ignoreErrors` con `identifier: argument.templateType` limitado a `Modules/*/tests/*` y `tests/*` (164 errores, `Livewire::test()`), y lo mismo para `larastan.noEnvCallsOutsideOfConfig` en `Modules/Documentos/config/documentos.php` (13). Corregir lo mecánico: `nullsafe.neverNull` (17), `missingType.iterableValue` de Agenda (9).
-- Actualizar `larastan/larastan` 3.10 → 3.14 y `phpstan/phpstan` 2.2.1 → 2.3.5 después de medir.
-- Decidir si `quality.yml` sigue commiteando el formato de Pint o pasa a `pint --test`.
-- Reducir el baseline (523 entradas el 27 nov) en cada refactor.
+- 28 nov (fase 1 de `instrucciones-cli/2026-11-low-hanging-fruit.md`): aplicados los `ignoreErrors` acotados de L7, lo mecánico, Pint en modo `--test` y Larastan 3.14 / PHPStan 2.3.7. De 733 errores a 316 con las versiones anteriores y **328 con las nuevas** (181 en código, 146 en tests): sigue en rojo. Desglose por identificador en el CHANGELOG del 28 nov. Falta decidir cómo seguir (corregir por módulos o regenerar el baseline), sin ampliarlo mientras no se decida.
+- `nullsafe.neverNull` que no van con `??` (27): no se tocan sin revisar cada relación; varias pueden venir nulas en ejecución (relaciones con clave ajena nullable o registros con baja lógica) aunque PHPStan las tipe como no nulas.
+- Reducir el baseline (504 entradas el 28 nov) en cada refactor.
 
-**Tests inestables o incompletos** (2026-06-01)
-- `CuadranteSupervisorTest`: 2 tests dependen de la fecha; `Carbon::setTestNow()`.
-- TF-LW-NAV-03 (`markTestIncomplete`): necesita datos de plan activo.
-- Local: subir `max_locks_per_transaction` (p. ej. 256) o usar 2 procesos de paratest.
+**Tests locales** (2026-06-01)
+- Subir `max_locks_per_transaction` (p. ej. 256) o usar 2 procesos de paratest.
 
 **Rendimiento: arreglos rápidos** (2026-09-29)
 - Consultas en la vista: `Ciudadano::find($ucCiudadanoSeleccionado)` en `ciudadano-page.blade.php`; `$datos`, `$doc` y `$yaEnPlan` en bucles de `plan-page`; `Configuracion::logoUrl()` y `nombreAplicacion()` en cada request (cachear).
 - `$herramientas` del expediente: sacarla a una constante.
 
-**Código muerto** — retirar tras confirmar: `agenda.supervisor.sidebar` (Agenda), middleware `AuditarAccesoCiudadano` (o aplicarlo a rutas `{historia}` sin duplicar filas), grupo `documento.tipo` de `catalogos_sistema` (migrado a `tipos_documentales`; desactivar `informe_generado`), clave `configuracion.nombre_plan_asp` de `catalogos_sistema` (desde el 27 nov «Mis casos» nombra los planes por su tipo de plan y ya nadie la lee).
+**Código muerto** — clave `configuracion.nombre_plan_asp` de `catalogos_sistema` (desde el 27 nov «Mis casos» nombra los planes por su tipo de plan y ya nadie la lee). `Modules\Usuarios\Policies\ApuntePolicy` se retira en la fase 2 de las instrucciones, con L1 (sus tests de `AutorizacionDatosTest` pasan al modelo real). El modelo `App\Models\Apunte` (heredado, con columnas que no existen) sigue referenciado en `AmbitoUoScope`.
+- **Contador de citas por reasignar tras una ausencia** (2026-11-28) · Agenda: lo calculaba el sidebar `agenda.supervisor.sidebar`, retirado porque ninguna vista lo pintaba. Si se quiere en el menú de Supervisión, va a `SupervisionSidebarDataService`.
 
 ---
 

@@ -314,8 +314,8 @@ Para el Delegado Digital o la supervisión, en la interfaz:
 
 | Fase | Tests | Estado |
 |---|---|---|
-| 0 — Verificación | — (informe) | |
-| 1 — Calidad | TF-LHF-01..03 | |
+| 0 — Verificación | — (informe) | Hecha el 28 nov |
+| 1 — Calidad | TF-LHF-01..03 | Hecha el 28 nov; «Calidad de código» sigue en rojo (328), pendiente de decisión |
 | 2 — Seguridad y privacidad | TF-LHF-04..17 | |
 | 3 — Auditoría | TF-LHF-18..26 | |
 | 4 — Supervisión y administración | TF-LHF-27..37 | |
