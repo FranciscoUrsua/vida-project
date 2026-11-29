@@ -177,7 +177,7 @@ Repetir INF-01, INF-08, EST-02 a EST-09 y VEN-01 a VEN-05 tras la ronda 1. Añad
 - Cargos habituales por tipo como ayuda al alta de profesionales.
 
 **Frontend**
-- **Páginas Livewire grandes** (2026-11-29): `PlanPage`, `CiudadanoPage` y `FichaCiudadanoPage` concentran demasiadas responsabilidades (editor del plan, banco de trabajo de la Historia Social y ficha de la persona). Hay bloques comunes extraíbles (relaciones, unidad de convivencia, vínculo de cita, accesos, resumen de la persona) y secciones autocontenidas que deberían salir a componentes o servicios. Hoy un `wire:model.live` vuelve a pintar toda la pantalla. Análisis y orden de extracción en `docs/instrucciones-cli/grok/analisis-paginas-grandes.md`.
+- **Páginas Livewire grandes** (2026-11-29): `PlanPage`, `CiudadanoPage` y `FichaCiudadanoPage` concentran demasiadas responsabilidades (editor del plan, banco de trabajo de la Historia Social y ficha de la persona). Hay bloques comunes extraíbles (relaciones, unidad de convivencia, vínculo de cita, accesos, resumen de la persona) y secciones autocontenidas que deberían salir a componentes o servicios. Hoy un `wire:model.live` vuelve a pintar toda la pantalla. Análisis y orden de extracción en `docs/instrucciones-cli/grok/analisis-paginas-grandes.md`. Instrucciones CLI (índice y fases) en `docs/instrucciones-cli/grok/2026-11-paginas-grandes.md`.
 - Polling más ligero para los toasts (solo el contador; no volver a Alpine con `wire:ignore`).
 - Tests de navegador (Dusk o Playwright): morph de Livewire con Alpine, panel de redacción, pantallas estrechas.
 - Customizador de marca: color primario, secundario y tipografía en Filament y Livewire (el logotipo ya existe).
