@@ -4,6 +4,21 @@
 
 ---
 
+## 2026-11-29 — Low hanging fruit, fase 6 (Ciudadanía, Intervención y Documentos)
+
+Área: Intervención, Documentos, Organización, planificador. Sin migraciones. Instrucciones: `docs/instrucciones-cli/2026-11-low-hanging-fruit.md` (fase 6, L10). Con esta fase queda hecho el encargo de low hanging fruit (fases 0 a 6).
+
+- **Centro en la cabecera del expediente:** `CiudadanoPage::centrosDeLaPersona()` (asignaciones de centro vigentes, la misma fuente que el bloque «Centro y referencia» de la ficha); «Sin centro asignado» si no tiene.
+- **Plazas por centro activo:** `AsignarPlazaModal::coleccionesDelCentro()` usa `CentroDeUsuario::centroActivo()`; antes, con `Profesional::unidad_organizativa_id`, los profesionales con cuenta (que no lo tienen) no veían ninguna plaza ni podían asignarla.
+- **Plantillas de encargo fuera del asistente de la Historia (L10):** `InformeEncargo::usaFuentesDeEncargo()` (alguna sección automática con fuente `encargo.*`); `NuevoInformeWizard::plantillas()` las quita fuera de un encargo, también para `elegirPlantilla()`. En el encargo se siguen ofreciendo.
+- **Planificador:** `documentos:proponer-destruccion` los lunes a las 03:00, sin solaparse. Sin tipos con `conservacion_anyos` no propone nada ni genera alertas.
+- **Rendimiento:** `ConfiguracionService` memoriza la configuración por petición (`Cache::memo()`, sobre la caché de 24 h) y `Configuracion` la invalida al guardar o borrar una clave; **corrige que las claves editadas desde el CRUD de Filament** (que no pasa por el servicio) **siguieran con el valor anterior hasta 24 h**. `CiudadanoPage::HERRAMIENTAS` (constante) y `ciudadanoSeleccionadoUc()` (computed, en lugar de `Ciudadano::find()` en la vista). En el plan, `camposConDatoPorFicha()` y `documentoVigente()` (computed) y `$yaEnPlan` como mapa por id.
+- **Medición de consultas** (`Modules/Intervencion/tests/Feature/Rendimiento/ConsultasExpedienteTest.php`, `VIDA_INFORME_CONSULTAS=1` imprime el detalle): con el escenario del circuito, Historia Social 48 y plan 75, antes y después con la caché `array` de los tests (las fichas del escenario no tienen datos y no hay filas que repetir); con la caché en base de datos, como en staging, 51 → 48 y 78 → 75 (la configuración, 3 consultas por pantalla). Techo fijado en 60 y 90. Lo que más se repite viene de policies y ámbito (en el plan, 10× `colectivo_extra_protegido`, 7× centros del usuario, 6× la historia): al BACKLOG.
+- **Decisiones de implementación:** (1) la cabecera nombra todos los centros vigentes de la persona (CSS y CIAM pueden coexistir), separados por «·». (2) `$yaEnPlan` ya estaba fuera del bucle; se convierte en mapa. (3) `$doc` se leía una vez; pasa a computed para no depender de la relación cargada en la vista. (4) El techo de consultas es un test de regresión, no un objetivo.
+- **Tests:** TF-LHF-44 (`Modules/Intervencion/tests/Feature/Livewire/CabeceraExpedienteTest.php`), 45 (`PlazasRecursosTest`, también rechaza la plaza de otro centro), 46 (`InformesEncargoTest`, también al elegirla a mano), el planificador (`Modules/Documentos/tests/Feature/ProponerDestruccionProgramadaTest.php`), la invalidación de la caché (`ConfiguracionTest`) y la medición. Negativos: con el código anterior, 45 no ve la plaza; sin el filtro, 46 la ofrece; sin el hook, la caché devuelve el valor viejo. Regresión de 89 ficheros del código tocado (759 tests: expediente, plan, plazas y recursos, informes y encargo, configuración y branding, documentos) en verde. `ui:auditar` sin infracciones; Pint y PHPStan limpios en los módulos tocados.
+
+---
+
 ## 2026-11-29 — Low hanging fruit, fase 5 (superficie operativa)
 
 Área: Mensajes, Supervisión, Agenda, Prestaciones, Ciudadanía, menú operativo, permisos. Migración `2026_11_29_200001_permiso_bandeja_de_alertas` (crea `mensajes.bandeja` y lo asigna a `supervision`, `intervencion`, `tramitacion`, `consulta_profesional` y `consulta_basica`; aditiva e idempotente; se aplica con el despliegue). Instrucciones: `docs/instrucciones-cli/2026-11-low-hanging-fruit.md` (fase 5, L8 y L8 bis).

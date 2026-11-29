@@ -107,7 +107,7 @@
                 </div>
                 <div>
                     <div class="small text-uppercase fw-semibold text-body-secondary mb-1">Documento</div>
-                    @php $doc = $this->ciudadano?->documentoVigente; @endphp
+                    @php $doc = $this->documentoVigente; @endphp
                     {{ $doc ? strtoupper($doc->tipo).' '.$doc->valor : '—' }}
                 </div>
                 <div>
@@ -232,15 +232,10 @@
                     <div class="collapse" id="pfd-content-{{ $pfd->id }}">
                     <div class="card-body py-2 px-3">
                         {{-- Campos del schema con respuesta, con su etiqueta y el valor formateado (SD-5) --}}
-                        @php
-                            $datos = $pfd->ficha?->datos ?? [];
-                            $camposConDato = collect($pfd->ficha?->schema_snapshot['campos'] ?? [])
-                                ->filter(fn ($c) => is_array($c) && \App\Support\Fichas\ValorCampo::tieneValor($datos[$c['id'] ?? ''] ?? null));
-                        @endphp
-                        @forelse($camposConDato as $campo)
+                        @forelse($this->camposConDatoPorFicha[$pfd->ficha_id] ?? [] as $campo)
                         <div class="d-flex gap-2 mb-1">
-                            <span class="fw-semibold text-nowrap">{{ $campo['etiqueta'] ?? $campo['id'] }}</span>
-                            <span class="text-secondary">{{ \App\Support\Fichas\ValorCampo::mostrar($campo, $datos[$campo['id']]) }}{{ ($campo['unidad'] ?? null) && ! in_array($campo['tipo'] ?? '', ['booleano', 'fecha'], true) ? ' '.$campo['unidad'] : '' }}</span>
+                            <span class="fw-semibold text-nowrap">{{ $campo['etiqueta'] }}</span>
+                            <span class="text-secondary">{{ $campo['valor'] }}</span>
                         </div>
                         @empty
                         <span class="text-body-secondary">Sin datos registrados.</span>
@@ -945,13 +940,14 @@ $nc = [
                         Usa "Objetivo libre" para redactar uno manualmente, o configura los objetivos del catálogo en Configuración.
                     </p>
                 @else
-                    @php $yaEnPlan = $this->catalogoIdsEnPlan; @endphp
+                    {{-- Mapa por id: una búsqueda por clave en cada fila, sin recorrer la lista --}}
+                    @php $yaEnPlan = array_flip($this->catalogoIdsEnPlan); @endphp
 
                     {{-- Objetivos generales --}}
                     <p class="text-body-secondary small mb-2 fw-semibold">Objetivos generales</p>
                     <div class="d-flex flex-column gap-2 mb-4">
                         @foreach($this->objetivosCatalogo as $oc)
-                        @php $yaAñadido = in_array((int)$oc->id, $yaEnPlan, true); @endphp
+                        @php $yaAñadido = isset($yaEnPlan[(int) $oc->id]); @endphp
                         <div class="border rounded p-3 {{ $yaAñadido ? 'opacity-50' : '' }}">
                             <div class="form-check">
                                 <input class="form-check-input"
@@ -977,7 +973,7 @@ $nc = [
                     <p class="text-body-secondary small mb-2">Derivados de las fichas incluidas en el diagnóstico:</p>
                     <div class="d-flex flex-column gap-2">
                         @foreach($this->objetivosEspecificosCatalogo as $esp)
-                        @php $espYaAñadido = in_array((int)$esp->id, $yaEnPlan, true); @endphp
+                        @php $espYaAñadido = isset($yaEnPlan[(int) $esp->id]); @endphp
                         <div class="border rounded p-3 {{ $espYaAñadido ? 'opacity-50' : '' }}">
                             <div class="form-check">
                                 <input class="form-check-input"

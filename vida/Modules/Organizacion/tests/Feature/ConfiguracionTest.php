@@ -51,4 +51,24 @@ class ConfiguracionTest extends TestCase
 
         $this->assertNull(Configuracion::logoPathAbsoluto());
     }
+
+    /**
+     * Guardar o borrar una clave fuera del servicio (el CRUD del backoffice) invalida la caché:
+     * el siguiente get() ve el valor nuevo (fase 6 de low hanging fruit).
+     *
+     * @return void
+     */
+    #[Test]
+    public function guardar_el_modelo_invalida_la_cache(): void
+    {
+        $servicio = app(ConfiguracionService::class);
+        $servicio->set('nombre_aplicacion', 'VIDA Antes');
+        $this->assertSame('VIDA Antes', Configuracion::nombreAplicacion());
+
+        Configuracion::where('clave', 'nombre_aplicacion')->sole()->update(['valor' => 'VIDA Después']);
+        $this->assertSame('VIDA Después', Configuracion::nombreAplicacion());
+
+        Configuracion::where('clave', 'nombre_aplicacion')->sole()->delete();
+        $this->assertNull(Configuracion::nombreAplicacion());
+    }
 }

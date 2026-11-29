@@ -24,10 +24,6 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 ## 1.3 Funcionalidad pequeña con mucho uso
 
 - **«Ver origen» en las alertas de `AccesoProtegido`** (2026-09-26; 2026-11-29): la bandeja y los toasts ya enlazan al origen con `EnlaceOrigenAlerta` (fase 5 de low hanging fruit); las de `AccesoProtegido` siguen sin enlace hasta que haya pantalla para resolverlas.
-- **Centro de la persona en la cabecera del expediente** (2026-06-15): `centroActivo()` en `CiudadanoPage`.
-- **`AsignarPlazaModal::coleccionesDelCentro()`** usa `Profesional::unidad_organizativa_id` en vez de `CentroDeUsuario` (2026-11-14): sin ese campo no se ven plazas.
-- **Plantillas de encargo fuera del asistente de la Historia** (2026-11-26): excluir las plantillas con fuente `encargo.datos` (fuera de un encargo salen vacías) o marcarlas «de encargo».
-- **Programar `documentos:proponer-destruccion`** en el scheduler (2026-09-25); mientras ningún tipo tenga `conservacion_anyos` no propone nada.
 
 ## 1.4 Calidad de código, tests y rendimiento
 
@@ -41,9 +37,8 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 **Tests locales** (2026-06-01)
 - Subir `max_locks_per_transaction` (p. ej. 256) o usar 2 procesos de paratest.
 
-**Rendimiento: arreglos rápidos** (2026-09-29)
-- Consultas en la vista: `Ciudadano::find($ucCiudadanoSeleccionado)` en `ciudadano-page.blade.php`; `$datos`, `$doc` y `$yaEnPlan` en bucles de `plan-page`; `Configuracion::logoUrl()` y `nombreAplicacion()` en cada request (cachear).
-- `$herramientas` del expediente: sacarla a una constante.
+**Rendimiento: consultas repetidas en la Historia Social y el plan** (2026-11-29) · Intervención
+- Los arreglos rápidos están hechos (fase 6 de low hanging fruit); con el escenario de los tests, la Historia Social hace 48 consultas y un plan 75 (`ConsultasExpedienteTest` fija el techo en 60 y 90). Las que más se repiten vienen de las policies y del ámbito, no de las vistas: en el plan, 10× `ciudadanos.colectivo_extra_protegido`, 7× los centros del usuario, 6× la historia por id y 4× el tipo de plan; en la Historia, 5× los centros del usuario y 4× `colectivo_extra_protegido`. Memorizar por petición en `AmbitoUsuario`/`CentroDeUsuario` y pasar los modelos ya cargados a las policies bajaría bastante. Se mide con `VIDA_INFORME_CONSULTAS=1`.
 
 **Código muerto** — clave `configuracion.nombre_plan_asp` de `catalogos_sistema` (desde el 27 nov «Mis casos» nombra los planes por su tipo de plan y ya nadie la lee). El modelo heredado `App\Models\Apunte` (columnas que no existen; su policy se retiró el 28 nov) sigue referenciado en `AmbitoUoScope`.
 - **Contador de citas por reasignar tras una ausencia** (2026-11-28) · Agenda: lo calculaba el sidebar `agenda.supervisor.sidebar`, retirado porque ninguna vista lo pintaba. Si se quiere en el menú de Supervisión, va a `SupervisionSidebarDataService`.

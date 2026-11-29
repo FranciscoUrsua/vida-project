@@ -60,6 +60,26 @@ final class InformeEncargo
     }
 
     /**
+     * Indica si la plantilla es «de encargo»: alguna sección automática usa una fuente
+     * `encargo.*`, que fuera de un encargo sale vacía (L10). Se deduce del contenido de la
+     * plantilla, sin campo propio; el asistente de la Historia Social no las ofrece.
+     *
+     * @param PlantillaInforme $plantilla
+     *
+     * @return bool
+     */
+    public static function usaFuentesDeEncargo(PlantillaInforme $plantilla): bool
+    {
+        foreach ((array) $plantilla->secciones as $seccion) {
+            if (($seccion['tipo'] ?? null) === 'automatico' && str_starts_with((string) ($seccion['fuente'] ?? ''), 'encargo.')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Motivos por los que una plantilla no sirve para un informe del encargo (vacío si sirve).
      *
      * @param PlantillaInforme $plantilla Plantilla que se quiere ofrecer en un área.

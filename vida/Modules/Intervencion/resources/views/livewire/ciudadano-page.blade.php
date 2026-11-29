@@ -11,15 +11,8 @@
         default          => 'Abierta',
     };
 
-    $herramientas = [
-        ['id' => 'entrevista', 'label' => 'Entrevista',  'icon' => 'chat-bubble-left',         'fullpage' => false],
-        ['id' => 'anotacion',  'label' => 'Anotación',   'icon' => 'pencil',                   'fullpage' => false],
-        ['id' => 'gestion',    'label' => 'Gestión',     'icon' => 'share',                    'fullpage' => false],
-        ['id' => 'valoracion', 'label' => 'Valoración',  'icon' => 'clipboard-document-check', 'fullpage' => true],
-        ['id' => 'escala',     'label' => 'Escala',      'icon' => 'chart-bar',                'fullpage' => true],
-        ['id' => 'informes',   'label' => 'Informes',    'icon' => 'document-text',            'fullpage' => true],
-        ['id' => 'encargo',    'label' => 'Encargo profesional', 'icon' => 'briefcase',        'fullpage' => false],
-    ];
+    // Caja de herramientas: constante del componente (no se reconstruye en cada render)
+    $herramientas = $this::HERRAMIENTAS;
     $historiaAbierta = $historia->estado !== 'cerrada';
     // R1: sin ningún centro, la Historia Social se consulta sin ninguna actuación
     $modoLectura = $this->modoLectura;
@@ -244,6 +237,12 @@
                 <span class="badge rounded-pill {{ Tonos::estadoHistoria($historia->estado)->clasesSuave() }}">
                     Estado HS: {{ $estadoEtiqueta }}
                 </span>
+            </div>
+
+            {{-- Centro de la persona: la misma fuente que «Centro y referencia» de la ficha --}}
+            <div class="small mb-1">
+                <span class="text-body-secondary">Centro:</span>
+                {{ $this->centrosDeLaPersona !== [] ? implode(' · ', $this->centrosDeLaPersona) : 'Sin centro asignado' }}
             </div>
 
             {{-- Fecha de nacimiento · edad --}}
@@ -1043,7 +1042,7 @@
                             <h3 class="h6 fw-semibold">Añadir miembro</h3>
 
                             @if($ucCiudadanoSeleccionado)
-                                @php $cSeleccionado = \App\Models\Ciudadano::find($ucCiudadanoSeleccionado); @endphp
+                                @php $cSeleccionado = $this->ciudadanoSeleccionadoUc; @endphp
                                 <div class="alert alert-primary d-flex flex-wrap align-items-center justify-content-between gap-2 small">
                                     <span>
                                         ¿Añadir a <strong>{{ $cSeleccionado?->nombre }} {{ $cSeleccionado?->apellido1 }}</strong> como miembro de esta unidad?

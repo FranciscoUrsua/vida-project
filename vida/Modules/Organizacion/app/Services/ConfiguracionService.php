@@ -69,7 +69,7 @@ class ConfiguracionService
             ['valor' => $valorTexto]
         );
 
-        Cache::forget(self::CACHE_KEY);
+        $this->limpiarCache();
     }
 
     /**
@@ -80,17 +80,22 @@ class ConfiguracionService
      */
     public function limpiarCache(): void
     {
-        Cache::forget(self::CACHE_KEY);
+        // memo() olvida la copia de la petición y la del almacén de caché
+        Cache::memo()->forget(self::CACHE_KEY);
     }
 
     /**
      * Carga todas las configuraciones en caché y las devuelve como mapa.
      *
+     * Memorizada además dentro de la petición (`Cache::memo()`): el layout lee el logotipo y
+     * el nombre en cada pantalla y, con la caché en base de datos, cada lectura era una
+     * consulta (fase 6 de low hanging fruit). La memoria se reinicia en cada petición y trabajo.
+     *
      * @return array<string, mixed>
      */
     private function cargarTodas(): array
     {
-        return Cache::remember(self::CACHE_KEY, self::CACHE_TTL, function () {
+        return Cache::memo()->remember(self::CACHE_KEY, self::CACHE_TTL, function () {
             return Configuracion::all()
                 ->mapWithKeys(fn (Configuracion $config) => [
                     $config->clave => $config->valorCasteado(),

@@ -12,7 +12,8 @@ use Modules\Organizacion\Services\ConfiguracionService;
  * Modelo de configuración general de la organización.
  *
  * Almacena pares clave-valor configurables desde el backoffice.
- * El tipo de dato del valor determina cómo se castea al leerlo.
+ * El tipo de dato del valor determina cómo se castea al leerlo. Guardar o borrar una
+ * clave invalida la caché de `ConfiguracionService`.
  *
  * @property int $id
  * @property string $clave
@@ -36,6 +37,18 @@ class Configuracion extends Model
         'descripcion',
         'tipo',
     ];
+
+    /**
+     * Invalida la caché de `ConfiguracionService` al guardar o borrar una clave, también
+     * desde el CRUD del backoffice, que no pasa por el servicio.
+     *
+     * @return void
+     */
+    protected static function booted(): void
+    {
+        static::saved(fn () => app(ConfiguracionService::class)->limpiarCache());
+        static::deleted(fn () => app(ConfiguracionService::class)->limpiarCache());
+    }
 
     /**
      * Devuelve el valor casteado según el tipo declarado.

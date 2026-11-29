@@ -8,6 +8,7 @@ use App\Models\Scopes\AmbitoUoScope;
 use App\Models\User;
 use App\Services\AccesoExpediente;
 use App\Services\PresentacionPersona;
+use App\Support\Fichas\ValorCampo;
 use App\Support\Ui\Tono;
 use DomainException;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -19,6 +20,7 @@ use Livewire\Component;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
+use Modules\Ciudadania\Models\CiudadanoIdentificador;
 use Modules\Ciudadania\Models\CiudadanoRelacion;
 use Modules\Ciudadania\Models\TipoRelacion;
 use Modules\Ciudadania\Models\UnidadConvivencia;
@@ -103,6 +105,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * @property-read bool $planFirmado
  * @property-read bool $puedeActivarse
  * @property-read array<int, int> $catalogoIdsEnPlan
+ * @property-read CiudadanoIdentificador|null $documentoVigente
+ * @property-read Collection<int, mixed> $fichasDiagnostico
+ * @property-read array<int, list<array{etiqueta: string, valor: string}>> $camposConDatoPorFicha
  * @property-read Collection<int, PlanObjetivo> $objetivosGenerales
  * @property-read Collection<int, PlanActuacionAyuntamiento> $actuacionesAyuntamiento
  * @property-read Collection<int, PlanActuacionCiudadano> $actuacionesCiudadano
@@ -352,6 +357,52 @@ class PlanPage extends Component
         }
 
         return collect($filas);
+    }
+
+    /**
+     * Documento de identidad vigente de la persona, cargado una vez por petición.
+     *
+     * @return CiudadanoIdentificador|null
+     */
+    #[Computed]
+    public function documentoVigente(): ?CiudadanoIdentificador
+    {
+        return $this->ciudadano?->documentoVigente;
+    }
+
+    /**
+     * Campos con respuesta de cada ficha del diagnóstico, con su etiqueta y el valor ya
+     * formateado (SD-5), por id de ficha: se calcula una vez en lugar de en el bucle de la vista.
+     *
+     * @return array<int, list<array{etiqueta: string, valor: string}>>
+     */
+    #[Computed]
+    public function camposConDatoPorFicha(): array
+    {
+        $porFicha = [];
+        foreach ($this->fichasDiagnostico as $pfd) {
+            $ficha = $pfd->ficha;
+            if (! $ficha instanceof Ficha) {
+                continue;
+            }
+
+            $datos = $ficha->datos ?? [];
+            $campos = [];
+            foreach ($ficha->schema_snapshot['campos'] ?? [] as $campo) {
+                if (! is_array($campo) || ! ValorCampo::tieneValor($datos[$campo['id'] ?? ''] ?? null)) {
+                    continue;
+                }
+                // La unidad acompaña al valor salvo en booleanos y fechas
+                $unidad = ($campo['unidad'] ?? null) && ! in_array($campo['tipo'] ?? '', ['booleano', 'fecha'], true) ? ' '.$campo['unidad'] : '';
+                $campos[] = [
+                    'etiqueta' => (string) ($campo['etiqueta'] ?? $campo['id']),
+                    'valor' => ValorCampo::mostrar($campo, $datos[$campo['id']]).$unidad,
+                ];
+            }
+            $porFicha[(int) $ficha->id] = $campos;
+        }
+
+        return $porFicha;
     }
 
     /**
@@ -728,7 +779,7 @@ class PlanPage extends Component
         $this->exigirEdicion();
         // En modo creación: wire:model ya actualizó $fichasSeleccionadas; solo cerrar.
         if (! $this->plan) {
-            unset($this->fichasDiagnostico);
+            unset($this->fichasDiagnostico, $this->camposConDatoPorFicha);
             $this->cerrarDrawer();
 
             return;
@@ -779,7 +830,7 @@ class PlanPage extends Component
         }
 
         $this->fichasSeleccionadas = $fichasInt;
-        unset($this->fichasDiagnostico);
+        unset($this->fichasDiagnostico, $this->camposConDatoPorFicha);
     }
 
     /**
@@ -794,7 +845,7 @@ class PlanPage extends Component
             $this->fichasSeleccionadas = array_values(
                 array_filter($this->fichasSeleccionadas, fn ($id) => (int) $id !== $fichaId)
             );
-            unset($this->fichasDiagnostico);
+            unset($this->fichasDiagnostico, $this->camposConDatoPorFicha);
 
             return;
         }
@@ -817,7 +868,7 @@ class PlanPage extends Component
         $this->fichasSeleccionadas = array_values(
             array_filter($this->fichasSeleccionadas, fn ($id) => (int) $id !== $fichaId)
         );
-        unset($this->fichasDiagnostico);
+        unset($this->fichasDiagnostico, $this->camposConDatoPorFicha);
     }
 
     // =========================================================
@@ -1106,7 +1157,7 @@ class PlanPage extends Component
         $this->motivoTexto = '';
         $this->mensajeExito = 'Cambio registrado.';
         $this->plan = $this->plan->fresh();
-        unset($this->fichasDiagnostico);
+        unset($this->fichasDiagnostico, $this->camposConDatoPorFicha);
     }
 
     /**

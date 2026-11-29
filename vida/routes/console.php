@@ -34,3 +34,8 @@ $minutosExpedientes >= 60
 // Geocodificación: copia local del callejero oficial de Madrid. El fichero es mensual;
 // semanal para recogerlo a los pocos días (docs/instrucciones-cli/2026-11-callejero-madrid.md)
 Schedule::command('callejero:importar')->weeklyOn(0, '04:30')->withoutOverlapping();
+
+// Documentos: propuesta semanal de destrucción de las versiones con el plazo de conservación
+// vencido, que aprueba adm_sistema en Filament (fase 6 de low hanging fruit). Sin tipos con
+// conservacion_anyos no propone nada ni avisa a nadie.
+Schedule::command('documentos:proponer-destruccion')->weeklyOn(1, '03:00')->withoutOverlapping();

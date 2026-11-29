@@ -140,6 +140,35 @@ class InformesEncargoTest extends TestCase
             ->assertSee('Jurídica (test)');
     }
 
+    /** TF-LHF-46 — Una plantilla con fuente `encargo.datos` no aparece en el asistente de la Historia Social y sí en el del encargo. [negativo] */
+    #[Test]
+    public function tf_lhf_46_plantillas_de_encargo_fuera_de_la_historia(): void
+    {
+        $deEncargo = $this->plantilla('Plantilla de encargo (test)', [
+            ['id' => 'encargo', 'tipo' => 'automatico', 'fuente' => 'encargo.datos', 'titulo' => 'Encargo', 'editable' => false],
+        ]);
+        $general = $this->plantilla('Plantilla general (test)', [
+            ['id' => 'persona', 'tipo' => 'automatico', 'fuente' => 'ciudadano.datos_basicos', 'titulo' => 'Persona', 'editable' => false],
+        ]);
+        // Las dos al alcance de la TS de Ana (su UO) y en el área del encargo
+        $deEncargo->update(['unidad_organizativa_id' => $this->cssNorte->unidad_organizativa_id]);
+        $general->update(['unidad_organizativa_id' => $this->cssNorte->unidad_organizativa_id]);
+        $this->areaJuridica->plantillasInforme()->attach($deEncargo);
+
+        $this->actingAs($this->tsNorte);
+        $asistente = Livewire::test(NuevoInformeWizard::class, ['historia' => $this->historiaAna]);
+        $ofrecidas = $asistente->get('plantillas')->pluck('id')->all();
+        $this->assertContains($general->id, $ofrecidas);
+        $this->assertNotContains($deEncargo->id, $ofrecidas);
+        $asistente->assertDontSee('Plantilla de encargo (test)');
+        // Tampoco se puede elegir a mano: no se crea el borrador
+        $asistente->call('elegirPlantilla', $deEncargo->id);
+        $this->assertSame(0, Informe::where('plantilla_id', $deEncargo->id)->count());
+
+        $this->actingAs($this->abogadaVallecas);
+        $this->assertContains($deEncargo->id, Livewire::test(NuevoInformeWizard::class, ['encargo' => $this->encargo->id])->get('plantillas')->pluck('id')->all());
+    }
+
     /** TF-EAC-27 — Fuentes prohibidas en contexto de encargo y plantillas fuera del área → rechazadas. [negativo] */
     #[Test]
     public function tf_eac_27_fuentes_y_plantillas_prohibidas(): void

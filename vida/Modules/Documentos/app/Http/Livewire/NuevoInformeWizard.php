@@ -27,6 +27,7 @@ use Modules\Documentos\Models\PlantillaInforme;
 use Modules\Documentos\Services\InformeService;
 use Modules\Documentos\Services\ServicioFirmaInforme;
 use Modules\Documentos\Services\ServicioGeneracionPDF;
+use Modules\Documentos\Support\InformeEncargo;
 use Modules\Documentos\Support\SaneadorHtmlInforme;
 use Modules\Intervencion\Models\Derivacion;
 use Modules\Intervencion\Services\ActuacionesEncargo;
@@ -203,7 +204,8 @@ class NuevoInformeWizard extends Component
     }
 
     /**
-     * Plantillas activas visibles para el profesional (su UO y ancestros), por tipo.
+     * Plantillas activas visibles para el profesional (su UO y ancestros), por tipo; fuera
+     * de un encargo, sin las plantillas de encargo (L10).
      *
      * @return Collection<int, PlantillaInforme>
      */
@@ -228,7 +230,10 @@ class NuevoInformeWizard extends Component
             ->whereIn('unidad_organizativa_id', $uoIds)
             ->when($this->filtroTipo !== '', fn ($q) => $q->where('tipo_informe', $this->filtroTipo))
             ->orderBy('nombre')
-            ->get();
+            ->get()
+            // Las plantillas de encargo solo se ofrecen desde el encargo: aquí saldrían vacías (L10)
+            ->reject(fn (PlantillaInforme $plantilla): bool => InformeEncargo::usaFuentesDeEncargo($plantilla))
+            ->values();
     }
 
     /**

@@ -785,6 +785,45 @@ class PlazasRecursosTest extends TestCase
     }
 
     /**
+     * TF-LHF-45 — Un profesional sin `unidad_organizativa_id` y adscrito a un centro ve y asigna
+     * las plazas de su centro activo; las de otro centro, no [negativo].
+     */
+    #[Test]
+    public function tf_lhf_45_plazas_por_centro_activo(): void
+    {
+        // Los profesionales con cuenta no tienen UO propia: su centro sale de las adscripciones
+        $this->profesional->update(['unidad_organizativa_id' => null]);
+
+        $coleccion = $this->crearColeccion();
+        $plaza = $this->crearPlazaEnColeccion($coleccion, 'libre');
+
+        $otraUo = UnidadOrganizativa::create(['nombre' => 'Otra UO LHF45', 'tipo' => 'centro', 'activa' => true]);
+        $otroCentro = Centro::create(['tipo_centro_id' => $this->tipoCentroId(), 'nombre' => 'Otro Centro LHF45', 'tipo_gestion' => 'municipal_directo', 'unidad_organizativa_id' => $otraUo->id, 'activo' => true, 'fecha_alta' => today()->toDateString()]);
+        $otraColeccion = ColeccionPlazas::create(['centro_id' => $otroCentro->id, 'nombre' => 'Otra Col LHF45', 'tipo_plaza' => 'pernocta', 'modo_acceso' => 'prescripcion_directa', 'capacidad' => 5, 'activa' => true, 'fecha_alta' => today()->toDateString()]);
+        $plazaAjena = $this->crearPlazaEnColeccion($otraColeccion, 'libre');
+
+        $prescripcion = Prescripcion::create([
+            'profesional_id' => $this->profesional->id,
+            'ciudadano_id' => $this->ciudadano->id,
+            'tipo_destino' => 'coleccion_plazas',
+            'destino_id' => $coleccion->id,
+            'estado' => 'en_lista_espera',
+            'fecha_prescripcion' => today()->toDateString(),
+        ]);
+
+        $this->actingAs($this->usuario);
+
+        $modal = Livewire::test(AsignarPlazaModal::class)->call('abrir', $prescripcion->id);
+        $ids = $modal->get('plazasDisponibles')->pluck('id')->all();
+        $this->assertContains($plaza->id, $ids);
+        $this->assertNotContains($plazaAjena->id, $ids);
+
+        $modal->call('asignar', $plazaAjena->id)->assertHasErrors(['plaza']);
+        $modal->call('asignar', $plaza->id)->assertHasNoErrors();
+        $this->assertEquals('asignada', $prescripcion->fresh()->estado);
+    }
+
+    /**
      * TF-REC-D06 — Reordenar lista de espera actualiza posiciones y registra auditoría.
      */
     #[Test]

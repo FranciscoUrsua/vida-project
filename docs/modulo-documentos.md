@@ -235,7 +235,7 @@ Los parámetros son **globales** (un único valor por instalación). La variante
 - **`AlmacenDocumentos` / `AlmacenFlysystem`** — único acceso al disco `documentos` (`DOCUMENTOS_RUTA`, permisos 0700/0600, sin URL). Ruta del objeto: `{2 primeros caracteres del UUID}/{UUID}`. Falla con mensaje claro si el directorio no existe o no se puede escribir.
 - **`ProveedorClavesMaestras` / `ProveedorClavesLocal`** — clave maestra de `DOCUMENTOS_CLAVE_MAESTRA` (`base64:`, 32 bytes, distinta de `APP_KEY`). Sin ella la custodia no funciona; no hay modo en claro.
 - **`CifradorDocumentos`** — AES-256-GCM con una clave de datos aleatoria por versión, cifrada con la clave maestra (envelope encryption).
-- **Comandos:** `documentos:verificar-integridad [--muestra=N]`, `documentos:limpiar-huerfanos [--ejecutar]` y `documentos:proponer-destruccion` (no destruye nada; se puede programar, pero no está en el scheduler).
+- **Comandos:** `documentos:verificar-integridad [--muestra=N]`, `documentos:limpiar-huerfanos [--ejecutar]` y `documentos:proponer-destruccion` (no destruye nada: crea la propuesta que aprueba `adm_sistema`). Este último está en el scheduler desde el 29 nov 2026, los lunes a las 03:00 y sin solaparse; mientras ningún tipo documental tenga `conservacion_anyos`, no propone nada ni avisa a nadie.
 
 ### ServicioGeneracionPDF
 
@@ -275,7 +275,7 @@ Rechaza con `FirmaRechazadaException` (código estable y mensaje llano). Un fall
 ### InformePolicy y PisoFirmadoPolicy (fase 5, paso 5)
 
 - **`InformePolicy`**: `view` = `HistoriaSocialPolicy::view` de la historia del informe (incluye el equipo de un plan en curso y RN-17 ampliada; sin `historia.leer` no se ven informes). `crear` = escritura en la historia o `plan.editar` y ser responsable o equipo (adscrito a la UO del centro) de un plan **activo** de la persona (F5-3). `update`, `firmar` y `delete`: autor y borrador (`update` y `firmar`, si el informe es de un encargo, además poder actuar en él). `anular`: autor y firmado. Vía del encargo en `view`: el autor, en un encargo suyo cuya persona sigue viendo (`ActuacionesEncargo`).
-- **Informes del encargo** (26 nov 2026, `docs/instrucciones-cli/2026-11-encargo-actuaciones.md`, EA-9): el asistente en modo encargo (rutas `intervencion.encargos.informe.*`) ofrece las plantillas del área. El PDF firmado se vincula a la persona y al encargo, y el apunte `documento` lleva `derivacion_id`.
+- **Informes del encargo** (26 nov 2026, `docs/instrucciones-cli/2026-11-encargo-actuaciones.md`, EA-9): el asistente en modo encargo (rutas `intervencion.encargos.informe.*`) ofrece las plantillas del área. A la inversa, el asistente de la Historia Social y del plan **no ofrece las plantillas de encargo** (L10, 29 nov 2026): las que tienen alguna sección automática con fuente `encargo.*` (`InformeEncargo::usaFuentesDeEncargo()`), que fuera de un encargo saldría vacía. Se deduce del contenido de la plantilla, sin campo propio. El PDF firmado se vincula a la persona y al encargo, y el apunte `documento` lleva `derivacion_id`.
 - **`PisoFirmadoPolicy`**: `subir` solo en el plan principal activo, por su responsable o la supervisión de su centro, y con RN-17 si la persona está protegida. `ver` = ver el plan.
 - **`DocumentoPolicy`**: el PDF de un informe solo lo ve quien supera `InformePolicy::view`, aunque otra vía (carpeta, tramitación) diera acceso al documento.
 

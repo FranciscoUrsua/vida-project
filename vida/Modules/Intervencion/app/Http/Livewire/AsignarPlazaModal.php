@@ -9,13 +9,12 @@ use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Component;
-use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\ColeccionPlazas;
 use Modules\Centro\Models\Plaza;
 use Modules\Centro\Models\Prescripcion;
+use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Centro\Services\PrescripcionService;
 use Modules\Intervencion\Services\AvisoPlazasService;
-use Modules\Usuarios\Models\Profesional;
 
 /**
  * Modal de asignación de plaza concreta a una prescripción.
@@ -167,28 +166,21 @@ class AsignarPlazaModal extends Component
     // -------------------------------------------------------------------------
 
     /**
-     * IDs de ColeccionPlazas del centro del profesional autenticado.
+     * IDs de ColeccionPlazas del centro activo del usuario (`CentroDeUsuario`): el de sus
+     * adscripciones, no `Profesional::unidad_organizativa_id`, que no tienen los profesionales
+     * con cuenta (fase 6 de low hanging fruit). Sin centro activo, ninguna.
      *
      * @return list<int>
      */
     private function coleccionesDelCentro(): array
     {
-        $profesionalId = Auth::user()?->profesional_id;
-        $profesional = $profesionalId ? Profesional::find($profesionalId) : null;
-        if (! $profesional) {
+        $centro = app(CentroDeUsuario::class)->centroActivo(Auth::user());
+
+        if ($centro === null) {
             return [];
         }
 
-        $centroId = $profesional->unidad_organizativa_id
-            ? Centro::where('unidad_organizativa_id', $profesional->unidad_organizativa_id)
-                ->value('id')
-            : null;
-
-        if (! $centroId) {
-            return [];
-        }
-
-        return ColeccionPlazas::where('centro_id', $centroId)->pluck('id')->toArray();
+        return ColeccionPlazas::where('centro_id', $centro->id)->pluck('id')->map(fn ($id): int => (int) $id)->values()->all();
     }
 
     /**

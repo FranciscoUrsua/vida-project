@@ -36,6 +36,7 @@ use Modules\Agenda\Models\TipoCita;
 use Modules\Agenda\Services\Citas\AtencionCitaService;
 use Modules\Agenda\Services\Citas\ResumenCita;
 use Modules\Agenda\Services\Citas\SolicitudCitaService;
+use Modules\Centro\Models\AsignacionCentro;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\Plaza;
 use Modules\Centro\Models\Prescripcion;
@@ -82,6 +83,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * Propiedades computadas expuestas como propiedades mágicas por Livewire 4 #[Computed]:
  *
  * @property-read Ciudadano|null $ciudadano
+ * @property-read list<string> $centrosDeLaPersona
+ * @property-read Ciudadano|null $ciudadanoSeleccionadoUc
  * @property-read Collection<int, Apunte> $apuntesHS
  * @property-read PlanDeIntervencion|null $planPrincipalActivo
  * @property-read PlanDeIntervencion|null $planActivo
@@ -108,6 +111,22 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class CiudadanoPage extends Component
 {
     use FormularioSolicitudCita;
+
+    /**
+     * Caja de herramientas del expediente, en el orden en que se pintan. `fullpage` indica
+     * si la herramienta abre su propia pantalla en lugar de un panel.
+     *
+     * @var list<array{id: string, label: string, icon: string, fullpage: bool}>
+     */
+    public const HERRAMIENTAS = [
+        ['id' => 'entrevista', 'label' => 'Entrevista',  'icon' => 'chat-bubble-left',         'fullpage' => false],
+        ['id' => 'anotacion',  'label' => 'Anotación',   'icon' => 'pencil',                   'fullpage' => false],
+        ['id' => 'gestion',    'label' => 'Gestión',     'icon' => 'share',                    'fullpage' => false],
+        ['id' => 'valoracion', 'label' => 'Valoración',  'icon' => 'clipboard-document-check', 'fullpage' => true],
+        ['id' => 'escala',     'label' => 'Escala',      'icon' => 'chart-bar',                'fullpage' => true],
+        ['id' => 'informes',   'label' => 'Informes',    'icon' => 'document-text',            'fullpage' => true],
+        ['id' => 'encargo',    'label' => 'Encargo profesional', 'icon' => 'briefcase',        'fullpage' => false],
+    ];
 
     /** @var HistoriaSocial Inyectada por route model binding */
     public HistoriaSocial $historia;
@@ -406,6 +425,41 @@ class CiudadanoPage extends Component
     public function puedeVerTodosLosAccesos(): bool
     {
         return app(AccesosExpedienteQuery::class)->puedeVerTodos(Auth::user(), $this->historia);
+    }
+
+    /**
+     * Persona elegida para añadir a la unidad de convivencia, pendiente de confirmar.
+     *
+     * @return Ciudadano|null
+     */
+    #[Computed]
+    public function ciudadanoSeleccionadoUc(): ?Ciudadano
+    {
+        return $this->ucCiudadanoSeleccionado !== null ? Ciudadano::find($this->ucCiudadanoSeleccionado) : null;
+    }
+
+    /**
+     * Centros asignados a la persona (vigentes), para la cabecera del expediente: la misma
+     * fuente que el bloque «Centro y referencia» de la ficha (`AsignacionCentro`). Vacío si no
+     * tiene ninguno («Sin centro asignado»).
+     *
+     * @return list<string>
+     */
+    #[Computed]
+    public function centrosDeLaPersona(): array
+    {
+        return AsignacionCentro::where('ciudadano_id', $this->historia->ciudadano_id)
+            ->vigentes()
+            // Solo con el centro vivo (un centro dado de baja no se nombra)
+            ->whereHas('centro')
+            ->with('centro')
+            ->orderByDesc('fecha_inicio')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (AsignacionCentro $asignacion): string => $asignacion->centro->nombre)
+            ->unique()
+            ->values()
+            ->all();
     }
 
     /**
