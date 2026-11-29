@@ -15,13 +15,13 @@ use App\Services\Geocodificacion\Callejero\SeleccionDomicilio;
 use App\Services\PresentacionPersona;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
-use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
@@ -93,7 +93,6 @@ use Modules\Intervencion\Services\Asignacion\AsignacionReferenciaService;
  * @property-read Collection<int, RegistroAtencion> $historialAtenciones
  * @property-read Cita|null $citaVinculable
  */
-#[Layout('layouts.operativo')]
 class FichaCiudadanoPage extends Component
 {
     // -------------------------------------------------------------------------
@@ -1413,7 +1412,8 @@ class FichaCiudadanoPage extends Component
      */
     public function render(): View
     {
-        return view('ciudadania::livewire.ficha-ciudadano-page');
+        // Cada rol la ve dentro de su superficie: tramitación con la suya (fase 5 de low hanging fruit)
+        return view('ciudadania::livewire.ficha-ciudadano-page')->layout(Auth::user()?->layoutOperativo() ?? 'layouts.operativo');
     }
 
     /**

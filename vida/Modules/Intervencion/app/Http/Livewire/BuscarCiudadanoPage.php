@@ -13,7 +13,6 @@ use App\Services\ResolucionAccesoProtegido;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
-use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Modules\Ciudadania\Models\CiudadanoIdentificador;
 use Modules\Intervencion\Services\EncargosDeUsuario;
@@ -39,7 +38,6 @@ use Modules\Intervencion\Services\EncargosDeUsuario;
  *
  * @see docs/instrucciones-cli/ui-intervencion-entrega2.md §4
  */
-#[Layout('layouts.operativo')]
 class BuscarCiudadanoPage extends Component
 {
     /** @var string Término de búsqueda */
@@ -348,6 +346,7 @@ class BuscarCiudadanoPage extends Component
      */
     public function render(): View
     {
-        return view('intervencion::livewire.buscar-ciudadano-page');
+        // Cada rol la ve dentro de su superficie: tramitación con la suya (fase 5 de low hanging fruit)
+        return view('intervencion::livewire.buscar-ciudadano-page')->layout(Auth::user()?->layoutOperativo() ?? 'layouts.operativo');
     }
 }

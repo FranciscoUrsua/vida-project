@@ -2,9 +2,11 @@
 
 namespace Modules\Supervision\Http\Livewire;
 
+use App\Livewire\Concerns\OrdenaPorColumnas;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -30,6 +32,7 @@ use Modules\Usuarios\Models\Titulacion;
  * historias de las que cada profesional es referencia en el centro, con «Cambiar
  * referencia» en cada una (pieza compartida `supervision.casos-profesional`).
  * Solo gestiona la entidad Profesional, no la cuenta de Usuario (que gestiona adm_usuarios).
+ * Las dos tablas (equipo y desactivados) se ordenan por nombre; no tienen columnas numéricas.
  *
  * @property-read Collection<int, Profesional> $profesionales
  * @property-read Collection<int, Profesional> $desactivados
@@ -67,6 +70,8 @@ use Modules\Usuarios\Models\Titulacion;
 #[Layout('layouts.supervision')]
 class EquipoPage extends Component
 {
+    use OrdenaPorColumnas;
+
     /** @var bool Estado del modal de alta de profesional */
     public bool $modalAltaAbierto = false;
 
@@ -166,7 +171,8 @@ class EquipoPage extends Component
                         $q3->whereIn('unidad_organizativa_id', $uoIds);
                     });
                 });
-        })->with('cargo', 'usuario')->get();
+        })->with('cargo', 'usuario')->get()
+            ->pipe(fn (Collection $profesionales) => $this->ordenarPorNombre($profesionales));
     }
 
     /**
@@ -200,6 +206,40 @@ class EquipoPage extends Component
             ->with('cargo', 'usuario')
             ->get()
             ->filter(fn (Profesional $profesional) => $salida->puedeReactivarProfesional(auth()->user(), $profesional))
+            ->pipe(fn (Collection $profesionales) => $this->ordenarPorNombre($profesionales));
+    }
+
+    /**
+     * Columnas ordenables de las tablas del equipo.
+     *
+     * @return array<string, 'asc'|'desc'>
+     */
+    protected function columnasOrdenables(): array
+    {
+        return ['nombre' => 'asc'];
+    }
+
+    /**
+     * Orden inicial: por nombre, de la A a la Z.
+     *
+     * @return array{0: string, 1: 'asc'|'desc'}
+     */
+    protected function ordenInicial(): array
+    {
+        return ['nombre', 'asc'];
+    }
+
+    /**
+     * Ordena los profesionales por el nombre que muestra la tabla, sin tildes ni mayúsculas.
+     *
+     * @param Collection<int, Profesional> $profesionales
+     *
+     * @return Collection<int, Profesional>
+     */
+    private function ordenarPorNombre(Collection $profesionales): Collection
+    {
+        return $profesionales
+            ->sortBy(fn (Profesional $p) => Str::lower(Str::ascii(trim($p->nombre_completo))), SORT_STRING, $this->direccionSql() === 'desc')
             ->values();
     }
 

@@ -48,12 +48,14 @@ class AlertaService
      * alerta queda vencida y se deja aviso en el log.
      *
      * @param array<string, mixed> $datos Datos de la alerta.
+     * @param list<int> $excluirUsuarioIds Usuarios del colectivo que no la reciben porque ya
+     *                                     tienen el mismo aviso por otro rol (un aviso por persona).
      *
      * @return Alerta
      */
-    public function crear(array $datos): Alerta
+    public function crear(array $datos, array $excluirUsuarioIds = []): Alerta
     {
-        return DB::transaction(function () use ($datos): Alerta {
+        return DB::transaction(function () use ($datos, $excluirUsuarioIds): Alerta {
             $alerta = new Alerta($datos);
             $alerta->estado = EstadoAlerta::Pendiente;
 
@@ -65,7 +67,8 @@ class AlertaService
 
             $usuarioIds = $alerta->destinatario_type === DestinatarioType::Usuario
                 ? collect([$alerta->destinatario_usuario_id])->filter()
-                : $this->resolverDestinatarios($alerta)->pluck('id');
+                : $this->resolverDestinatarios($alerta)->pluck('id')
+                    ->reject(fn ($id): bool => in_array((int) $id, $excluirUsuarioIds, true));
 
             foreach ($usuarioIds->unique() as $usuarioId) {
                 $alerta->destinatarios()->create([

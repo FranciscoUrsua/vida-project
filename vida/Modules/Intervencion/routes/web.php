@@ -38,8 +38,8 @@ Route::middleware(['web', 'auth', 'tiene.rol', 'permission:agenda.ver_propia'])-
     Route::get('/casos', MisCasosPage::class)->name('casos.index')->middleware('permission:plan.leer');
 });
 
-// Bandeja de alertas, avisos y mensajes: también para el profesional de encargo (bloque F1)
-Route::middleware(['web', 'auth', 'tiene.rol', 'permission:agenda.ver_propia|derivacion.ver_asignadas'])->prefix('intervencion')->name('intervencion.')->group(function () {
+// Bandeja de alertas, avisos y mensajes: de todo rol que los recibe, por su permiso (L8, fase 5 de low hanging fruit)
+Route::middleware(['web', 'auth', 'tiene.rol', 'permission:mensajes.bandeja'])->prefix('intervencion')->name('intervencion.')->group(function () {
     Route::get('/mensajes/{pestana?}', BandejaAlertasYMensajes::class)
         ->whereIn('pestana', ['alertas', 'avisos', 'mensajes'])
         ->name('mensajes.index');

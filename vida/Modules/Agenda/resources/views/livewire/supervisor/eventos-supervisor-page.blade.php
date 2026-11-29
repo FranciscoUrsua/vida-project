@@ -39,9 +39,9 @@
             <table class="table table-hover align-middle mb-0 small">
                 <thead class="table-light">
                     <tr>
-                        <th>Fecha</th>
+                        <x-op.th-orden columna="fecha" :actual="$ordenarPor" :direccion="$direccion">Fecha</x-op.th-orden>
                         <th>Hora</th>
-                        <th>Nombre</th>
+                        <x-op.th-orden columna="nombre" :actual="$ordenarPor" :direccion="$direccion">Nombre</x-op.th-orden>
                         <th>Tipo</th>
                         <th>Espacio</th>
                         <th>Convocados</th>

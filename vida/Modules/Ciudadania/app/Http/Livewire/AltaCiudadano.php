@@ -9,12 +9,12 @@ use App\Models\Scopes\AmbitoUoScope;
 use App\Models\User;
 use App\Services\EnlacePersona;
 use App\Services\Geocodificacion\Callejero\SeleccionDomicilio;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
-use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Modules\Centro\Enums\ModoAsignacionReferenciaCentro;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
@@ -41,7 +41,6 @@ use Modules\Intervencion\Services\Asignacion\PoolReferenciaService;
  * @property-read array<int, string> $profesionalesElegibles
  * @property-read bool $referenciaQuienAbre
  */
-#[Layout('layouts.operativo')]
 class AltaCiudadano extends Component
 {
     // -------------------------------------------------------------------------
@@ -620,6 +619,7 @@ class AltaCiudadano extends Component
      */
     public function render(): View
     {
-        return view('ciudadania::livewire.alta-ciudadano');
+        // Cada rol la ve dentro de su superficie: tramitación con la suya (fase 5 de low hanging fruit)
+        return view('ciudadania::livewire.alta-ciudadano')->layout(Auth::user()?->layoutOperativo() ?? 'layouts.operativo');
     }
 }

@@ -13,7 +13,7 @@ use Modules\Mensajes\Services\ContadoresBandejaService;
  * Bandeja unificada del profesional: pestañas Alertas, Avisos y Mensajes.
  *
  * Las tres entradas del menú lateral abren esta misma pantalla con la
- * pestaña correspondiente. Está publicada en Intervención
+ * pestaña correspondiente. La abre todo el que tiene `mensajes.bandeja` (L8). Está publicada en Intervención
  * (`intervencion.mensajes.index`) y en Supervisión (`supervision.bandeja`),
  * con el layout de cada interfaz. Cada pestaña es un subcomponente:
  * `BandejaAlertas` (alertas y avisos) y `BandejaMensajes`.
@@ -67,7 +67,8 @@ class BandejaAlertasYMensajes extends Component
      */
     public function render(): View
     {
+        // Fuera de Supervisión, cada rol la ve dentro de su superficie (tramitación incluida, L8)
         return view('mensajes::livewire.bandeja-alertas-y-mensajes')
-            ->layout($this->ruta === 'supervision.bandeja' ? 'layouts.supervision' : 'layouts.operativo');
+            ->layout($this->ruta === 'supervision.bandeja' ? 'layouts.supervision' : (Auth::user()?->layoutOperativo() ?? 'layouts.operativo'));
     }
 }

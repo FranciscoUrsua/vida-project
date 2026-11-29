@@ -268,7 +268,8 @@ Decidida por el Delegado Digital el 23 nov 2026 e implementada el 24 nov (`docs/
    | Permiso | Superficie | Roles que lo reciben |
    |---|---|---|
    | `supervision.panel` | Supervisión (rutas `supervision.*` y `agenda.supervisor.*`) | `supervision` |
-   | `agenda.ver_propia` | Mi trabajo: agenda y bandeja; casos y recursos, además con `plan.leer` | `intervencion`, `consulta_profesional` |
+   | `agenda.ver_propia` | Mi trabajo: agenda; casos y recursos, además con `plan.leer` | `intervencion`, `consulta_profesional` |
+   | `mensajes.bandeja` | Bandeja de alertas, avisos y mensajes (rutas `intervencion.mensajes.index` y `supervision.bandeja`, menú y enlace «Ver todas» de los toasts). Desde el 29 nov 2026 (L8, migración `2026_11_29_200001`); antes la ruta exigía `agenda.ver_propia` o `derivacion.ver_asignadas` y `consulta_basica` recibía avisos sin bandeja | `supervision`, `intervencion`, `tramitacion`, `consulta_profesional`, `consulta_basica` |
    | `tramitacion.bandeja` | Bandeja de tramitación (la ruta admite además `supervision.panel`, como antes) | `tramitacion` |
    | `ciudadano.buscar` | Buscador y alta de personas (rutas `ciudadania.*`) | `intervencion`, `supervision`, `tramitacion`, `consulta_basica` |
    | `citas.gestionar` / `citas.supervisar` | Bandeja de citación (ya existían) | — |

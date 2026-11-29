@@ -88,10 +88,10 @@
             <table class="table table-hover align-middle mb-0 small">
                 <thead class="table-light">
                     <tr>
-                        <th>Profesional</th>
+                        <x-op.th-orden columna="profesional" :actual="$ordenarPor" :direccion="$direccion">Profesional</x-op.th-orden>
                         <th>Tipo</th>
-                        <th>Inicio</th>
-                        <th>Fin</th>
+                        <x-op.th-orden columna="inicio" :actual="$ordenarPor" :direccion="$direccion">Inicio</x-op.th-orden>
+                        <x-op.th-orden columna="fin" :actual="$ordenarPor" :direccion="$direccion">Fin</x-op.th-orden>
                         <th>Notas</th>
                         <th class="text-end">Acciones</th>
                     </tr>

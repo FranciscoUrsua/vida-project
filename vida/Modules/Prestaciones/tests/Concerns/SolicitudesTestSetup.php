@@ -135,10 +135,12 @@ trait SolicitudesTestSetup
      */
     protected function prestacionDe(string $codigo, string $nombre, ViaAcceso $via, array $extra = []): Prestacion
     {
-        $prestacion = Prestacion::create($extra + [
+        // Con new + save: los atributos extra llegan como array<string, mixed>, que create() no acepta en el análisis estático
+        $prestacion = new Prestacion($extra + [
             'codigo' => $codigo, 'nombre' => $nombre, 'tipo_prestacion' => 'servicio', 'nivel_garantia' => 'garantizada',
             'via_acceso' => $via, 'activa' => true,
         ]);
+        $prestacion->save();
         $prestacion->tiposCentro()->create(['tipo_centro_id' => $this->tipoCss->id]);
 
         return $prestacion;

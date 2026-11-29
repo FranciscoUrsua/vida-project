@@ -70,7 +70,7 @@ final class RegistroMenu
             // Encargos profesionales asignados (EP-10 de 2026-11-encargo-profesional.md)
             new EntradaMenu('encargos', 'mi_trabajo', 'Mis derivaciones', 'clipboard-document-list',
                 fn () => route('intervencion.encargos.index'), $ruta('intervencion.encargos*'), $permiso('derivacion.ver_asignadas')),
-            ...self::bandeja($supervisa, $trabajoPropio),
+            ...self::bandeja(),
             new EntradaMenu('recursos', 'mi_trabajo', 'Recursos', 'building-office-2',
                 fn () => route('intervencion.recursos.index'), $ruta('intervencion.recursos*'),
                 fn (User $u) => $llevaCasos($u) && $tienePlazas()),
@@ -126,19 +126,16 @@ final class RegistroMenu
 
     /**
      * Las tres entradas de la bandeja (Alertas, Avisos, Mensajes), que abren la misma pantalla
-     * con su pestaña. Hay dos rutas para esa pantalla: con la superficie de Supervisión se usa
-     * la suya; si no, la de «Mi trabajo». Se pintan una sola vez aunque el usuario tenga ambas.
-     *
-     * @param \Closure(User): bool $supervisa
-     * @param \Closure(User): bool $trabajoPropio
+     * con su pestaña. Las ve todo el que tiene `mensajes.bandeja` (L8). Hay dos rutas para esa
+     * pantalla: con la superficie de Supervisión se usa la suya; si no, la de «Mi trabajo». Se
+     * pintan una sola vez aunque el usuario tenga ambas.
      *
      * @return list<EntradaMenu>
      */
-    private static function bandeja(\Closure $supervisa, \Closure $trabajoPropio): array
+    private static function bandeja(): array
     {
         $rutaDe = fn (User $u) => $u->can('supervision.panel') ? 'supervision.bandeja' : 'intervencion.mensajes.index';
-        // El profesional de encargo tiene Mensajes aunque no tenga agenda (bloque F1 del encargo profesional)
-        $visible = fn (User $u) => $supervisa($u) || $trabajoPropio($u) || $u->can('derivacion.ver_asignadas');
+        $visible = fn (User $u) => $u->can('mensajes.bandeja');
 
         $entradas = [];
         foreach (['alertas' => ['Alertas', 'exclamation-triangle'], 'avisos' => ['Avisos', 'bell'], 'mensajes' => ['Mensajes', 'chat-bubble-left-right']] as $pestana => [$etiqueta, $icono]) {

@@ -319,5 +319,5 @@ Para el Delegado Digital o la supervisión, en la interfaz:
 | 2 — Seguridad y privacidad | TF-LHF-04..17 | Hecha el 28 nov |
 | 3 — Auditoría | TF-LHF-18..26 | Hecha el 28 nov |
 | 4 — Supervisión y administración | TF-LHF-27..37 | Hecha el 29 nov (anular un cierre no repone huecos de un cuadrante ya publicado: BACKLOG) |
-| 5 — Superficie operativa | TF-LHF-38..43 | |
+| 5 — Superficie operativa | TF-LHF-38..43 | Hecha el 29 nov (supervisión: ficha, buscador y alta en su layout, como la citación) |
 | 6 — Ciudadanía, Intervención y Documentos | TF-LHF-44..46 | |

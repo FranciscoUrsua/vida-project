@@ -88,17 +88,14 @@
                             <thead class="table-light">
                                 <tr>
                                     <th scope="col">Alerta o aviso</th>
-                                    <th scope="col">Fecha</th>
-                                    <th scope="col">Atendidas</th>
+                                    <x-op.th-orden columna="fecha" :actual="$ordenarPor" :direccion="$direccion">Fecha</x-op.th-orden>
+                                    <x-op.th-orden columna="atendidas" :actual="$ordenarPor" :direccion="$direccion">Atendidas</x-op.th-orden>
                                     <th scope="col">Personas</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach($this->alertasEquipo as $alerta)
-                                    @php
-                                        $total = $alerta->destinatarios->count();
-                                        $atendidas = $alerta->destinatarios->where('estado', \Modules\Mensajes\Enums\EstadoAlerta::Reconocida)->count();
-                                    @endphp
+                                    @php $total = $alerta->destinatarios->count(); @endphp
                                     <tr wire:key="equipo-{{ $alerta->id }}">
                                         <td>
                                             <span class="badge rounded-pill {{ $alerta->tipo->value === 'alerta' ? 'text-bg-danger' : 'text-bg-secondary' }} me-1">
@@ -107,7 +104,7 @@
                                             {{ $alerta->titulo }}
                                         </td>
                                         <td class="text-nowrap">{{ $alerta->created_at->format('d/m/Y H:i') }}</td>
-                                        <td class="text-nowrap">{{ $atendidas }} de {{ $total }}</td>
+                                        <td class="text-nowrap">{{ $alerta->atendidas_count }} de {{ $total }}</td>
                                         <td>
                                             <div class="d-flex flex-wrap gap-1">
                                                 @foreach($alerta->destinatarios as $d)
@@ -122,6 +119,11 @@
                             </tbody>
                         </table>
                     </div>
+                    @if($this->alertasEquipo->hasPages())
+                        <div class="card-footer">
+                            {{ $this->alertasEquipo->onEachSide(1)->links() }}
+                        </div>
+                    @endif
                 @endif
             </div>
         </section>

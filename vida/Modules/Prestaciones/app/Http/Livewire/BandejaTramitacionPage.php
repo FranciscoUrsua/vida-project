@@ -3,6 +3,7 @@
 namespace Modules\Prestaciones\Http\Livewire;
 
 use App\Livewire\Concerns\OrdenaPorColumnas;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -11,6 +12,7 @@ use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithPagination;
 use Modules\Prestaciones\Enums\EstadoSolicitudPrestacion;
 use Modules\Prestaciones\Models\Prestacion;
 use Modules\Prestaciones\Models\SolicitudPrestacion;
@@ -24,13 +26,21 @@ use Modules\Prestaciones\Models\SolicitudPrestacion;
  * último movimiento más antiguo primero: es una cola). Tramitación ve la identidad de las personas
  * de su bandeja, también protegidas, porque la necesita para tramitar (D3.8); cada apertura de
  * una solicitud de persona protegida se audita en la pantalla de la solicitud.
+ * «Enviadas» crece sin fin: es la única pestaña paginada, ordenada en la BD.
  *
- * @property-read Collection<int, SolicitudPrestacion> $solicitudes
+ * @property-read Collection<int, SolicitudPrestacion>|LengthAwarePaginator<int, SolicitudPrestacion> $solicitudes
  * @property-read array<string, int> $contadores
  */
 class BandejaTramitacionPage extends Component
 {
     use OrdenaPorColumnas;
+    use WithPagination;
+
+    /** Solicitudes por página de «Enviadas». */
+    public const POR_PAGINA = 25;
+
+    /** Nombre del paginador de «Enviadas» (en la URL, `?enviadas=2`). */
+    private const PAGINA_ENVIADAS = 'enviadas';
 
     /** Pestaña: pendientes, preparacion, incidencias, enviadas. */
     #[Url]
@@ -48,17 +58,23 @@ class BandejaTramitacionPage extends Component
     public int $antiguedad = 0;
 
     /**
-     * Solicitudes de la pestaña y los filtros.
+     * Solicitudes de la pestaña y los filtros; las de «Enviadas», paginadas.
      *
-     * @return Collection<int, SolicitudPrestacion>
+     * @return Collection<int, SolicitudPrestacion>|LengthAwarePaginator<int, SolicitudPrestacion>
      */
     #[Computed]
-    public function solicitudes(): Collection
+    public function solicitudes(): Collection|LengthAwarePaginator
     {
-        return $this->consulta($this->pestana)
+        $consulta = $this->consulta($this->pestana)
             ->when($this->prestacionId, fn (Builder $q) => $q->where('prestacion_id', $this->prestacionId))
             ->when($this->antiguedad > 0, fn (Builder $q) => $q->where('updated_at', '<=', now()->subDays($this->antiguedad)))
-            ->with(['prestacion', 'ciudadano', 'responsable.profesional', 'sugerida.profesional', 'centroSolicitud'])
+            ->with(['prestacion', 'ciudadano', 'responsable.profesional', 'sugerida.profesional', 'centroSolicitud']);
+
+        if ($this->pestana === 'enviadas') {
+            return $this->ordenarEnConsulta($consulta)->paginate(self::POR_PAGINA, pageName: self::PAGINA_ENVIADAS);
+        }
+
+        return $consulta
             ->oldest('updated_at')
             ->oldest('id')
             ->get()
@@ -115,6 +131,61 @@ class BandejaTramitacionPage extends Component
     }
 
     /**
+     * Ordena en la BD la consulta de «Enviadas», que se pagina: el mismo criterio que
+     * `ordenarEnMemoria()`. Todas están en el mismo estado, así que «estado» deja el orden
+     * por último movimiento; el nombre cifrado de la persona se ordena con
+     * `ordenarPorNombreCifrado()`.
+     *
+     * @param Builder<SolicitudPrestacion> $consulta
+     *
+     * @return Builder<SolicitudPrestacion>
+     */
+    private function ordenarEnConsulta(Builder $consulta): Builder
+    {
+        $tabla = (new SolicitudPrestacion)->getTable();
+        $dir = $this->direccionSql();
+        $consulta->select("{$tabla}.*");
+
+        match ($this->ordenarPor) {
+            'persona' => $this->ordenarPorNombreCifrado($consulta, 'ciudadano', $dir),
+            'prestacion' => $consulta->leftJoin('prestaciones as p_orden', 'p_orden.id', '=', "{$tabla}.prestacion_id")
+                ->orderByRaw("LOWER(p_orden.nombre) {$dir} NULLS LAST"),
+            'centro' => $consulta->leftJoin('centros as c_orden', 'c_orden.id', '=', "{$tabla}.centro_solicitud_id")
+                ->orderByRaw("LOWER(COALESCE(c_orden.nombre_corto, c_orden.nombre)) {$dir} NULLS LAST"),
+            'responsable' => $this->ordenarPorNombreDeUsuario($consulta, "{$tabla}.responsable_id", $dir),
+            'movimiento' => $consulta->orderBy("{$tabla}.updated_at", $dir),
+            default => null,
+        };
+
+        // Desempate: el último movimiento más antiguo primero, como en las demás pestañas
+        return $consulta->orderBy("{$tabla}.updated_at")->orderBy("{$tabla}.id");
+    }
+
+    /**
+     * Nombre del paginador que vuelve a la primera página al cambiar el orden.
+     *
+     * @return string
+     */
+    protected function paginaDeLaTablaOrdenable(): string
+    {
+        return self::PAGINA_ENVIADAS;
+    }
+
+    /**
+     * Vuelve a la primera página de «Enviadas» al cambiar cualquier filtro.
+     *
+     * @param string $propiedad Propiedad que ha cambiado.
+     *
+     * @return void
+     */
+    public function updated(string $propiedad): void
+    {
+        if (in_array($propiedad, ['prestacionId', 'antiguedad', 'soloMias'], true)) {
+            $this->resetPage(self::PAGINA_ENVIADAS);
+        }
+    }
+
+    /**
      * Número de solicitudes por pestaña.
      *
      * @return array<string, int>
@@ -148,6 +219,7 @@ class BandejaTramitacionPage extends Component
     {
         if (in_array($pestana, ['pendientes', 'preparacion', 'incidencias', 'enviadas'], true)) {
             $this->pestana = $pestana;
+            $this->resetPage(self::PAGINA_ENVIADAS);
         }
     }
 

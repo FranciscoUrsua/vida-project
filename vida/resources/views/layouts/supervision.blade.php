@@ -17,6 +17,9 @@
         request()->routeIs('supervision.auditoria')          => 'Accesos',
         request()->routeIs('supervision.aprobaciones')       => 'Aprobaciones',
         request()->routeIs('supervision.configuracion')      => 'Configuración',
+        request()->routeIs('ciudadania.buscar', 'intervencion.buscar*') => 'Buscar ciudadano/a',
+        request()->routeIs('ciudadania.alta*')               => 'Alta de ciudadano/a',
+        request()->routeIs('ciudadania.ciudadano*')          => 'Ficha del ciudadano',
         default                                              => '',
     };
 @endphp

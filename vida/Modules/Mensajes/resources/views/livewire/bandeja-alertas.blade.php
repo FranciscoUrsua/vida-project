@@ -28,6 +28,10 @@
                     </div>
 
                     <div class="d-flex flex-column align-items-end gap-2 flex-shrink-0">
+                        {{-- Solo con pantalla de destino y permiso para abrirla --}}
+                        @if($url = $this->enlaceOrigen($alerta))
+                            <a href="{{ $url }}" class="btn btn-sm btn-link p-0">Ver origen</a>
+                        @endif
                         @if($tipo === 'alerta')
                             @if($alertaConfirmandoId === $alerta->id)
                                 <span class="small text-body-secondary">¿Confirmas que la has leído?</span>

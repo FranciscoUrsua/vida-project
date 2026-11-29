@@ -23,10 +23,7 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 ## 1.3 Funcionalidad pequeña con mucho uso
 
-- **Tablas operativas** (2026-11-25): ordenación con `OrdenaPorColumnas` y `<x-op.th-orden>` en Actividades, Excepciones y Eventos, Control de alertas y Mi equipo. Paginar lo que crece: «Enviadas» de la bandeja de tramitación, catálogo de Actividades y Control de alertas (en «Recientes» **corta a 100 sin avisar**).
-- **Tramitación con su layout** (2026-11-15): `FichaCiudadanoPage`, `BuscarCiudadanoPage` y `AltaCiudadano` fijan `layouts.operativo`; extender `User::layoutOperativo()`.
-- **Bandeja de alertas para `consulta_basica`** (2026-11-15): recibe toasts pero no tiene bandeja (su ruta exige `agenda.ver_propia` o `derivacion.ver_asignadas`). De paso, quitar los avisos duplicados a quien tiene `consulta_basica` y `tramitacion` (`AvisosCitas::solicitudCreada()`).
-- **Enlace al origen en la bandeja de alertas** (2026-09-26): reutilizar `AlertaToast::enlaceOrigen()`; añadir «Ver origen» a las alertas de `AccesoProtegido` si se crea pantalla para resolverlas.
+- **«Ver origen» en las alertas de `AccesoProtegido`** (2026-09-26; 2026-11-29): la bandeja y los toasts ya enlazan al origen con `EnlaceOrigenAlerta` (fase 5 de low hanging fruit); las de `AccesoProtegido` siguen sin enlace hasta que haya pantalla para resolverlas.
 - **Centro de la persona en la cabecera del expediente** (2026-06-15): `centroActivo()` en `CiudadanoPage`.
 - **`AsignarPlazaModal::coleccionesDelCentro()`** usa `Profesional::unidad_organizativa_id` en vez de `CentroDeUsuario` (2026-11-14): sin ese campo no se ven plazas.
 - **Plantillas de encargo fuera del asistente de la Historia** (2026-11-26): excluir las plantillas con fuente `encargo.datos` (fuera de un encargo salen vacías) o marcarlas «de encargo».

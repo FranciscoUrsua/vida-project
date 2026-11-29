@@ -2,9 +2,11 @@
 
 namespace Modules\Supervision\Http\Livewire;
 
+use App\Livewire\Concerns\OrdenaPorColumnas;
 use App\Services\PresentacionPersona;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
@@ -12,6 +14,7 @@ use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Livewire\WithPagination;
 use Modules\Centro\Enums\ViaInscripcion;
 use Modules\Centro\Models\Actividad;
 use Modules\Centro\Models\Centro;
@@ -31,6 +34,7 @@ use Modules\Usuarios\Models\Profesional;
  * Gestiona el ciclo completo de actividades y sus sesiones:
  * - Alta y edición de actividades (modal con picker de profesionales y prestación vinculada)
  * - Baja de actividades con motivo; las de baja salen del listado salvo con el filtro (F6-5)
+ * - Catálogo ordenable por nombre, tipo, fecha de alta y estado, y paginado
  * - Sesiones por actividad: alta, edición, cancelación con motivo, «Marcar como celebrada»
  *   y borrado solo de las que no tienen inscripciones ni prescripciones (F6-5)
  * - Inscritos de cada sesión, con la identidad de las personas protegidas solo para quien
@@ -77,6 +81,7 @@ use Modules\Usuarios\Models\Profesional;
  * @property list<int> $sesionProfesionalesIds
  * @property string $sesionBusquedaProfesional
  * @property bool $sesionBuscarEnTodo
+ * @property-read LengthAwarePaginator<int, Actividad> $actividades
  * @property-read \Illuminate\Support\Collection<int, Prestacion> $prestacionesDelCentro
  * @property-read Actividad|null $actividadParaSesiones
  * @property-read SesionActividad|null $sesionInscritos
@@ -84,6 +89,12 @@ use Modules\Usuarios\Models\Profesional;
 #[Layout('layouts.supervision')]
 class ActividadesPage extends Component
 {
+    use OrdenaPorColumnas;
+    use WithPagination;
+
+    /** Actividades por página del catálogo. */
+    public const POR_PAGINA = 25;
+
     // =========================================================================
     // Actividad — propiedades del formulario
     // =========================================================================
@@ -192,24 +203,54 @@ class ActividadesPage extends Component
     // =========================================================================
 
     /**
-     * Actividades del centro del supervisor, ordenadas por fecha de alta descendente.
+     * Actividades del centro del supervisor, en el orden de la cabecera y paginadas.
      *
-     * @return Collection<int, Actividad>
+     * @return LengthAwarePaginator<int, Actividad>
      */
     #[Computed]
-    public function actividades(): Collection
+    public function actividades(): LengthAwarePaginator
     {
         $centro = $this->centroDelSupervisor();
 
-        if ($centro === null) {
-            return new Collection;
-        }
+        $consulta = Actividad::query()
+            ->select('actividades.*')
+            // Sin centro activo, ninguna (con null, where() sería whereNull y traería las sin centro)
+            ->where('actividades.centro_id', $centro->id ?? 0)
+            ->when(! $this->verBajas, fn ($q) => $q->where('actividades.activa', true)->whereNull('actividades.fecha_baja'))
+            ->with('tipoActividad');
 
-        return Actividad::where('centro_id', $centro->id)
-            ->when(! $this->verBajas, fn ($q) => $q->where('activa', true)->whereNull('fecha_baja'))
-            ->with('tipoActividad')
-            ->orderByDesc('fecha_alta')
-            ->get();
+        $dir = $this->direccionSql();
+        match ($this->ordenarPor) {
+            'nombre' => $consulta->orderByRaw("LOWER(actividades.nombre) {$dir}"),
+            'tipo' => $consulta->leftJoin('tipos_actividad', 'tipos_actividad.id', '=', 'actividades.tipo_actividad_id')
+                ->orderByRaw("LOWER(tipos_actividad.nombre) {$dir} NULLS LAST"),
+            // Activa = admite inscripciones (activa y sin baja): con «asc», las activas primero
+            'estado' => $consulta->orderByRaw('(actividades.activa AND actividades.fecha_baja IS NULL) '.($dir === 'asc' ? 'desc' : 'asc')),
+            default => $consulta->orderBy('actividades.fecha_alta', $dir),
+        };
+
+        // Desempate estable para la paginación
+        return $consulta->orderByDesc('actividades.id')->paginate(self::POR_PAGINA);
+    }
+
+    /**
+     * Columnas ordenables del catálogo de actividades.
+     *
+     * @return array<string, 'asc'|'desc'>
+     */
+    protected function columnasOrdenables(): array
+    {
+        return ['nombre' => 'asc', 'tipo' => 'asc', 'fecha_alta' => 'desc', 'estado' => 'asc'];
+    }
+
+    /**
+     * Orden inicial: fecha de alta descendente (como antes).
+     *
+     * @return array{0: string, 1: 'asc'|'desc'}
+     */
+    protected function ordenInicial(): array
+    {
+        return ['fecha_alta', 'desc'];
     }
 
     /**
@@ -636,6 +677,7 @@ class ActividadesPage extends Component
      */
     public function updatedVerBajas(): void
     {
+        $this->resetPage();
         unset($this->actividades);
     }
 

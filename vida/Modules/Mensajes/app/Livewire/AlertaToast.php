@@ -2,22 +2,16 @@
 
 namespace Modules\Mensajes\Livewire;
 
-use App\Models\HistoriaSocial;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
-use Modules\Agenda\Models\Cita;
-use Modules\Intervencion\Models\Ficha;
-use Modules\Intervencion\Models\PlanDeIntervencion;
 use Modules\Mensajes\Enums\TipoAlerta;
-use Modules\Mensajes\Enums\TipoContextoMensaje;
 use Modules\Mensajes\Models\Alerta;
 use Modules\Mensajes\Services\AlertaService;
-use Modules\Mensajes\Services\ContextoMensajeService;
-use Modules\Usuarios\Models\UsuarioRol;
+use Modules\Mensajes\Services\EnlaceOrigenAlerta;
 
 /**
  * Toasts persistentes de las alertas pendientes del usuario, visibles en
@@ -89,10 +83,12 @@ class AlertaToast extends Component
 
         $enSupervision = request()->routeIs('supervision.*', 'agenda.supervisor.*', 'agenda.cuadrante');
 
+        // Sin el permiso de la bandeja (L8) no hay enlace; con él, la de Supervisión si la página
+        // es de esa superficie o el usuario no tiene la de «Mi trabajo»
         $this->urlBandeja = match (true) {
-            $usuario->hasRole('supervision') && ($enSupervision || ! $usuario->hasRole('intervencion')) => route('supervision.bandeja', 'alertas'),
-            $usuario->hasRole('intervencion') => route('intervencion.mensajes.index', 'alertas'),
-            default => null,
+            ! $usuario->can('mensajes.bandeja') => null,
+            $usuario->can('supervision.panel') && ($enSupervision || ! $usuario->can('agenda.ver_propia')) => route('supervision.bandeja', 'alertas'),
+            default => route('intervencion.mensajes.index', 'alertas'),
         };
     }
 
@@ -194,11 +190,8 @@ class AlertaToast extends Component
     }
 
     /**
-     * Enlace al elemento que originó la alerta, solo si el usuario puede abrirlo.
-     *
-     * Planes, fichas e Historias Sociales se autorizan con
-     * `ContextoMensajeService` (misma regla que los mensajes); las solicitudes
-     * de rol llevan a Aprobaciones si el usuario supervisa.
+     * Enlace al elemento que originó la alerta, solo si el usuario puede abrirlo
+     * (`EnlaceOrigenAlerta`, compartido con la bandeja).
      *
      * @param Alerta $alerta Alerta del toast.
      *
@@ -206,28 +199,7 @@ class AlertaToast extends Component
      */
     public function enlaceOrigen(Alerta $alerta): ?string
     {
-        $usuario = auth()->user();
-
-        $contexto = match ($alerta->origen_type) {
-            PlanDeIntervencion::class => TipoContextoMensaje::Plan,
-            Ficha::class => TipoContextoMensaje::Ficha,
-            HistoriaSocial::class => TipoContextoMensaje::Historia,
-            Cita::class => TipoContextoMensaje::Cita,
-            default => null,
-        };
-
-        if ($contexto !== null) {
-            $url = app(ContextoMensajeService::class)
-                ->resolver($contexto->value, (int) $alerta->origen_id, $usuario)['url'] ?? '';
-
-            return $url !== '' ? $url : null;
-        }
-
-        if ($alerta->origen_type === UsuarioRol::class && $usuario->hasRole('supervision')) {
-            return route('supervision.aprobaciones');
-        }
-
-        return null;
+        return app(EnlaceOrigenAlerta::class)->para($alerta, auth()->user());
     }
 
     /**

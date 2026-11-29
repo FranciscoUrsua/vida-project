@@ -2,6 +2,7 @@
 
 namespace Modules\Agenda\Livewire\Supervisor;
 
+use App\Livewire\Concerns\OrdenaPorColumnas;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
@@ -19,7 +20,7 @@ use Modules\Usuarios\Models\Profesional;
  * Gestiona reuniones, formaciones y sesiones de equipo que bloquean slots
  * de los profesionales convocados. Al crear un evento, el modelo EventoAgenda
  * bloquea los slots disponibles de los convocados y detecta conflictos de espacio.
- * Solo se pueden editar eventos con fecha >= hoy.
+ * Solo se pueden editar eventos con fecha >= hoy. La tabla se ordena por fecha y nombre.
  *
  * @property bool $mostrarFormulario
  * @property bool $mostrarModalEdicion
@@ -34,6 +35,8 @@ use Modules\Usuarios\Models\Profesional;
 #[Layout('agenda::layouts.agenda-supervisor')]
 class EventosSupervisorPage extends Component
 {
+    use OrdenaPorColumnas;
+
     /** @var bool Controla la visibilidad del formulario de nuevo evento */
     public bool $mostrarFormulario = false;
 
@@ -93,12 +96,37 @@ class EventosSupervisorPage extends Component
             return new Collection;
         }
 
+        $dir = $this->direccionSql();
+
         return EventoAgenda::where('centro_id', $centro->id)
             ->where('fecha', '>=', now()->toDateString())
             ->with(['espacio', 'profesionales', 'profesionales.profesional'])
-            ->orderBy('fecha')
-            ->orderBy('hora_inicio')
+            ->when($this->ordenarPor === 'nombre', fn ($q) => $q->orderByRaw("LOWER(titulo) {$dir}"))
+            // Por fecha (y hora) también como desempate del nombre
+            ->orderBy('fecha', $this->ordenarPor === 'fecha' ? $dir : 'asc')
+            ->orderBy('hora_inicio', $this->ordenarPor === 'fecha' ? $dir : 'asc')
+            ->orderBy('id')
             ->get();
+    }
+
+    /**
+     * Columnas ordenables de la tabla de eventos.
+     *
+     * @return array<string, 'asc'|'desc'>
+     */
+    protected function columnasOrdenables(): array
+    {
+        return ['fecha' => 'asc', 'nombre' => 'asc'];
+    }
+
+    /**
+     * Orden inicial: los más próximos primero (como antes).
+     *
+     * @return array{0: string, 1: 'asc'|'desc'}
+     */
+    protected function ordenInicial(): array
+    {
+        return ['fecha', 'asc'];
     }
 
     /**

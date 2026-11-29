@@ -133,6 +133,8 @@ class PermisosSeeder extends Seeder
         ['supervision.panel', 'Entrar en la superficie de Supervisión (inicio, equipo, cuadrante, reparto, accesos…)'],
         ['agenda.ver_propia', 'Entrar en la superficie de trabajo propia: agenda, casos, bandeja y recursos'],
         ['tramitacion.bandeja', 'Entrar en la bandeja de tramitación de solicitudes'],
+        // Bandeja de alertas, avisos y mensajes de todo rol que los recibe (L8, 29 nov 2026)
+        ['mensajes.bandeja', 'Entrar en la bandeja de alertas, avisos y mensajes'],
         ['ciudadano.buscar', 'Usar el buscador de personas'],
 
         // Encargo profesional (docs/instrucciones-cli/2026-11-encargo-profesional.md, C1)

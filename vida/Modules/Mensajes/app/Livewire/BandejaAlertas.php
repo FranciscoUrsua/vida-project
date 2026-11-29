@@ -11,6 +11,7 @@ use Livewire\Component;
 use Modules\Mensajes\Enums\TipoAlerta;
 use Modules\Mensajes\Models\Alerta;
 use Modules\Mensajes\Services\AlertaService;
+use Modules\Mensajes\Services\EnlaceOrigenAlerta;
 
 /**
  * Pestaña de alertas o de avisos de la bandeja del profesional.
@@ -20,7 +21,8 @@ use Modules\Mensajes\Services\AlertaService;
  * - Avisos: los más recientes primero; se descartan sin confirmación. Los
  *   avisos manuales del supervisor llevan su etiqueta y no admiten respuesta.
  *
- * Solo lista lo que el usuario tiene pendiente (`Alerta::pendientesPara`).
+ * Solo lista lo que el usuario tiene pendiente (`Alerta::pendientesPara`). Cada elemento
+ * enlaza a su origen si el usuario puede abrirlo («Ver origen»).
  */
 class BandejaAlertas extends Component
 {
@@ -66,6 +68,19 @@ class BandejaAlertas extends Component
         return $this->tipo === TipoAlerta::Alerta->value
             ? $consulta->orderBy('expira_en')->get()
             : $consulta->latest()->get();
+    }
+
+    /**
+     * Enlace al origen de la alerta o aviso («Ver origen»), solo si el usuario puede abrirlo
+     * (`EnlaceOrigenAlerta`, el mismo que los toasts).
+     *
+     * @param Alerta $alerta Alerta o aviso de la lista.
+     *
+     * @return string|null
+     */
+    public function enlaceOrigen(Alerta $alerta): ?string
+    {
+        return app(EnlaceOrigenAlerta::class)->para($alerta, auth()->user());
     }
 
     /**

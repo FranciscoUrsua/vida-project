@@ -85,6 +85,10 @@
                     </table>
                 </div>
             </div>
+            {{-- Solo «Enviadas» se pagina --}}
+            @if($pestana === 'enviadas' && $this->solicitudes->hasPages())
+                <div class="mt-3">{{ $this->solicitudes->onEachSide(1)->links() }}</div>
+            @endif
         @endif
     </section>
 </div>

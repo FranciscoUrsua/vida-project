@@ -42,7 +42,7 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th>Profesional</th>
+                            <x-op.th-orden columna="nombre" :actual="$ordenarPor" :direccion="$direccion">Profesional</x-op.th-orden>
                             <th>Cargo</th>
                             <th>Desactivado</th>
                             <th class="text-end">Acciones</th>
@@ -77,7 +77,7 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th>Profesional</th>
+                            <x-op.th-orden columna="nombre" :actual="$ordenarPor" :direccion="$direccion">Profesional</x-op.th-orden>
                             <th>Cargo</th>
                             <th class="text-end">Acciones</th>
                         </tr>

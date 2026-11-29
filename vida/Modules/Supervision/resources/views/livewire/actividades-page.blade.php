@@ -19,18 +19,18 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th>Nombre</th>
-                            <th>Tipo</th>
+                            <x-op.th-orden columna="nombre" :actual="$ordenarPor" :direccion="$direccion">Nombre</x-op.th-orden>
+                            <x-op.th-orden columna="tipo" :actual="$ordenarPor" :direccion="$direccion">Tipo</x-op.th-orden>
                             <th>Modo de acceso</th>
                             <th>Aforo</th>
-                            <th>Fecha alta</th>
-                            <th>Estado</th>
+                            <x-op.th-orden columna="fecha_alta" :actual="$ordenarPor" :direccion="$direccion">Fecha alta</x-op.th-orden>
+                            <x-op.th-orden columna="estado" :actual="$ordenarPor" :direccion="$direccion">Estado</x-op.th-orden>
                             <th></th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach($this->actividades as $actividad)
-                        <tr>
+                        <tr wire:key="actividad-{{ $actividad->id }}">
                             <td>
                                 <button type="button" class="btn btn-link p-0 text-start fw-medium text-decoration-none text-body"
                                         wire:click="abrirEdicion({{ $actividad->id }})">
@@ -70,6 +70,9 @@
                     </tbody>
                 </table>
             </div>
+            @if($this->actividades->hasPages())
+                <div class="mt-3">{{ $this->actividades->onEachSide(1)->links() }}</div>
+            @endif
         @endif
     </section>
 

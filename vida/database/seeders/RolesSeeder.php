@@ -79,6 +79,8 @@ class RolesSeeder extends Seeder
         // -----------------------------------------------------------------
         'supervision' => [
             'supervision.panel',
+            // Bandeja de alertas, avisos y mensajes (L8)
+            'mensajes.bandeja',
             'ciudadano.buscar',
             'solicitud.crear',
             'solicitud.ver',
@@ -122,6 +124,8 @@ class RolesSeeder extends Seeder
         'intervencion' => [
             'agenda.ver_propia',
             'ciudadano.buscar',
+            // Bandeja de alertas, avisos y mensajes (L8)
+            'mensajes.bandeja',
             'solicitud.crear',
             'solicitud.ver',
             'prestacion_persona.gestionar',
@@ -170,6 +174,8 @@ class RolesSeeder extends Seeder
         // -----------------------------------------------------------------
         'tramitacion' => [
             'tramitacion.bandeja',
+            // Bandeja de alertas, avisos y mensajes (L8)
+            'mensajes.bandeja',
             'ciudadano.buscar',
             'solicitud.tramitar',
             'solicitud.registrar_manual',
@@ -207,6 +213,8 @@ class RolesSeeder extends Seeder
             'agenda.ver_propia',
             'citas.solicitar',
             'citas.atender',
+            // Bandeja de alertas, avisos y mensajes (L8)
+            'mensajes.bandeja',
         ],
 
         // -----------------------------------------------------------------
@@ -232,6 +240,8 @@ class RolesSeeder extends Seeder
             'cita.ver_historial',
             'documento.subir',
             'documento.gestionar_propios',
+            // Bandeja de alertas, avisos y mensajes (L8)
+            'mensajes.bandeja',
         ],
     ];
 

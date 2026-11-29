@@ -31,6 +31,8 @@ Route::middleware(['web', 'auth', 'permission:supervision.panel'])->prefix('supe
     Route::get('/inicio', InicioPage::class)->name('inicio');
     Route::get('/bandeja/{pestana?}', BandejaAlertasYMensajes::class)
         ->whereIn('pestana', ['alertas', 'avisos', 'mensajes'])
+        // La bandeja exige además su propio permiso (L8)
+        ->middleware('permission:mensajes.bandeja')
         ->name('bandeja');
     Route::get('/control-alertas', ControlAlertasPage::class)->name('control-alertas');
     Route::get('/cuadrante', CuadrantePage::class)->name('cuadrante');

@@ -2,6 +2,7 @@
 
 namespace Modules\Agenda\Livewire\Supervisor;
 
+use App\Livewire\Concerns\OrdenaPorColumnas;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\View;
@@ -21,6 +22,7 @@ use Modules\Centro\Services\Asignacion\CentroDeUsuario;
  * Permite registrar y eliminar vacaciones, bajas, reducciones de jornada
  * y otros cambios en la disponibilidad del equipo. Al guardar, el Observer
  * de ExcepcionProfesional gestiona el impacto sobre cuadrante y citas publicados.
+ * La tabla se ordena por profesional, inicio y fin.
  *
  * @property-read Collection<int, ExcepcionProfesional> $excepcionesActivas
  * @property-read Collection<int, User> $profesionalesDelCentro
@@ -30,6 +32,8 @@ use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 #[Layout('agenda::layouts.agenda-supervisor')]
 class ExcepcionesSupervisorPage extends Component
 {
+    use OrdenaPorColumnas;
+
     /**
      * Campos del formulario de nueva excepción.
      *
@@ -64,13 +68,44 @@ class ExcepcionesSupervisorPage extends Component
 
         $hoy = now()->toDateString();
 
-        return ExcepcionProfesional::where('centro_id', $centro->id)
-            ->where(function ($q) use ($hoy) {
-                $q->whereNull('fecha_fin')->orWhere('fecha_fin', '>=', $hoy);
+        // Columnas cualificadas: ordenar por profesional une users y profesionales, que también tienen fecha_fin
+        $modelo = new ExcepcionProfesional;
+        $consulta = ExcepcionProfesional::query()
+            ->select('excepciones_profesional.*')
+            ->where($modelo->qualifyColumn('centro_id'), $centro->id)
+            ->where(function ($q) use ($hoy, $modelo) {
+                $q->whereNull($modelo->qualifyColumn('fecha_fin'))->orWhere($modelo->qualifyColumn('fecha_fin'), '>=', $hoy);
             })
-            ->with(['usuario', 'usuario.profesional'])
-            ->orderBy('fecha_inicio')
-            ->get();
+            ->with(['usuario', 'usuario.profesional']);
+
+        $dir = $this->direccionSql();
+        match ($this->ordenarPor) {
+            'profesional' => $this->ordenarPorNombreDeUsuario($consulta, 'excepciones_profesional.usuario_id', $dir),
+            'fin' => $consulta->orderBy('excepciones_profesional.fecha_fin', $dir),
+            default => $consulta->orderBy('excepciones_profesional.fecha_inicio', $dir),
+        };
+
+        return $consulta->orderBy('excepciones_profesional.id')->get();
+    }
+
+    /**
+     * Columnas ordenables de la tabla de excepciones.
+     *
+     * @return array<string, 'asc'|'desc'>
+     */
+    protected function columnasOrdenables(): array
+    {
+        return ['profesional' => 'asc', 'inicio' => 'asc', 'fin' => 'asc'];
+    }
+
+    /**
+     * Orden inicial: por fecha de inicio, la más próxima primero (como antes).
+     *
+     * @return array{0: string, 1: 'asc'|'desc'}
+     */
+    protected function ordenInicial(): array
+    {
+        return ['inicio', 'asc'];
     }
 
     /**
