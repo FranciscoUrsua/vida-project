@@ -4,6 +4,20 @@
 
 ---
 
+## 2026-11-30 — Páginas grandes, fase 1: consultas muertas y Eloquent en las vistas (Ciudadanía e Intervención)
+
+Área: ficha del ciudadano, plan de intervención, auditoría. Sin migraciones. Instrucciones: `docs/instrucciones-cli/grok/2026-11-paginas-grandes.md` (índice) y `…-fase1-consultas-vistas.md` (PG-1 confirmada: retirar). Empezada el 29 nov a partir del análisis (`analisis-paginas-grandes.md`, §5, paso 1); las instrucciones llegaron mientras tanto y el código ya coincidía con ellas: solo cambiaron los tests (numeración TF-PG y el listado de accesos probado en la Historia Social en vez de retirado).
+
+- **La ficha ya no lee los accesos al expediente (PG-1):** fuera `FichaCiudadanoPage::actividadReciente()`, `puedeVerAccesos()` y `puedeVerTodosLosAccesos()`, y la asignación `$actividadRec` de la vista. Leían hasta 10 filas de `audits` en cada apertura y no se pintaban. El panel «Últimos accesos» sigue en la Historia Social, sin cambios. La apertura de la ficha se sigue auditando.
+- **Firmas del plan sin consulta en la vista:** `PlanPage::firmaVigente()` (computed, registro de firmas de la versión vigente), usada por el `mount` y por la fecha «Registrado:» de cada firma; se invalida al guardar una firma. La vista consultaba `FirmaPlan` dos veces por render. El protocolo del motivo no se toca.
+- **Las tres vistas, sin Eloquent:** barrido de `plan-page`, `ciudadano-page` y `ficha-ciudadano-page`; solo quedaban las dos de `FirmaPlan` (el `Ciudadano::find` de la Historia lo quitó la fase 6 de low hanging fruit).
+- **PHPStan:** dos entradas menos en `phpstan-baseline/intervencion.neon` (`derivacionesPorObjetivo` y `prestacionesPorObjetivo` de `PlanPage`: tipos de retorno con la clave `int|string` y la forma real; `derivacionesPorObjetivo` devuelve el mapa con `toBase()`).
+- **Hallazgo (al BACKLOG, fase 3):** el buscador del modal de UC de la Historia encuentra personas fuera del ámbito del usuario (sin `AmbitoUoScope`), pero `ciudadanoSeleccionadoUc()` las busca con el scope: la confirmación sale como «¿Añadir a  como miembro…?», sin nombre (añadir funciona, va por id). No se corrige aquí: es la carga de convivientes que la fase 3 pasa por `PresentacionPersona` (PG-4).
+- **Decisiones de implementación:** (1) TF-AUD-12 a 15 pasan a probarse sobre la Historia Social (TF-PG-05) y TF-AUD-INT-10 se retira (la misma regla está en TF-AUD-INT-03). `docs/modulo-auditoria.md` §5 y §10.3 al día. (2) TF-PG-03 en conducta va en `GestionUcTest` con una persona del ámbito del usuario, por el hallazgo anterior. (3) La entrada del baseline de `FichaCiudadanoPage` (`update()` con el domicilio de `SeleccionDomicilio::atributos()`) se queda: el tipo viene de esa clase, compartida con `AltaCiudadano`.
+- **Tests:** TF-PG-01 y 03 (`tests/Feature/Ui/VistasPaginasGrandesSinEloquentTest.php`, con el barrido de las tres vistas), TF-PG-02 (`PlanPageTest`: las dos fechas; sin firma, ninguna; al marcar y desmarcar; la de otra versión no cuenta), TF-PG-03 en conducta (`GestionUcTest`), TF-PG-04 (`PanelAccesosRecentesTest`: abrir la ficha no lee `audits`; la apertura sí se registra), TF-PG-05 (mismo fichero, sobre la Historia: TSR y supervisión de la UO ven todos, el resto solo los suyos y el drawer le da 403 con los ajenos, como mucho 5) y TF-PG-06 (`ConsultasExpedienteTest`, bajo los techos). Negativos: con el código anterior, TF-PG-01 y 04 fallaban. Regresión de los 32 ficheros que ejercitan la ficha y el plan (293 tests) y de los seis de la fase en verde; `ui:auditar` sin infracciones; Pint y PHPStan limpios en Ciudadanía e Intervención.
+
+---
+
 ## 2026-11-29 — Low hanging fruit, fase 6 (Ciudadanía, Intervención y Documentos)
 
 Área: Intervención, Documentos, Organización, planificador. Sin migraciones. Instrucciones: `docs/instrucciones-cli/2026-11-low-hanging-fruit.md` (fase 6, L10). Con esta fase queda hecho el encargo de low hanging fruit (fases 0 a 6).

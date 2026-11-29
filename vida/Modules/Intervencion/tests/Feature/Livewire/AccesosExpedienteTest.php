@@ -26,7 +26,7 @@ use Tests\TestCase;
  *
  * Cubre ambas superficies:
  *   - CiudadanoPage (Intervencion/Livewire): TF-AUD-INT-01 a TF-AUD-INT-09
- *   - FichaCiudadanoPage (Ciudadania/Livewire): TF-AUD-INT-10 y TF-AUD-INT-11
+ *   - FichaCiudadanoPage (Ciudadania/Livewire): TF-AUD-INT-11 (TF-AUD-INT-10, retirado el 29 nov de 2026: la ficha ya no calcula accesos; ver TF-AUD-18)
  *
  * @see docs/instrucciones-cli/ui-intervencion-accesos-auditoria.md §6
  */
@@ -335,27 +335,8 @@ class AccesosExpedienteTest extends TestCase
     }
 
     // =========================================================================
-    // FichaCiudadanoPage (widget en la ficha del ciudadano)
+    // FichaCiudadanoPage (la ficha no muestra el widget)
     // =========================================================================
-
-    /**
-     * TF-AUD-INT-10 — El widget de la ficha del ciudadano aplica la misma lógica de visibilidad.
-     * Un profesional de otra UO solo ve sus propios accesos.
-     */
-    #[Test]
-    public function el_widget_ficha_aplica_la_misma_logica_de_visibilidad(): void
-    {
-        $this->crearAcceso($this->tsr);
-        $this->crearAcceso($this->otroTSR);
-
-        $accesos = Livewire::actingAs($this->otroTSR)
-            ->test(FichaCiudadanoPage::class, ['ciudadano' => $this->ciudadano->id])
-            ->get('actividadReciente');
-
-        // La propia apertura también queda en audits (AccesoExpediente, TF-ACC-06)
-        $this->assertCount(2, $accesos);
-        $this->assertEquals($this->otroTSR->id, $accesos->first()->user_id);
-    }
 
     /**
      * TF-AUD-INT-11 — El widget de la ficha del ciudadano solo es visible para roles

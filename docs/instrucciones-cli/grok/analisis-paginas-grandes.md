@@ -195,7 +195,7 @@ Ahorros en líneas = lo que sale de *estas* clases/vistas. El código no desapar
 
 **Orden recomendado** (de menos riesgo y más reutilización a más estructural):
 
-1. Correcciones 1 y 2 (query muerta, Eloquent en vistas).  
+1. Correcciones 1 y 2 (query muerta, Eloquent en vistas). **Hecho el 2026-11-30** (fase 1 de `2026-11-paginas-grandes.md`, TF-PG-01 a 06).  
 2. Trait `VinculaCita` (mecánico).  
 3. Widget de accesos (reutiliza el drawer).  
 4. `RelacionesPersona` (hay tests sólidos; la ficha es la dueña de la escritura).  

@@ -21,7 +21,7 @@ use Tests\TestCase;
 /**
  * Tests funcionales del modal de gestión de UC en CiudadanoPage.
  *
- * TF-LW-UC-01 a TF-LW-UC-13
+ * TF-LW-UC-01 a TF-LW-UC-13; TF-PG-03 (páginas grandes, fase 1: la persona elegida sale del componente)
  *
  * @see docs/instrucciones-cli/uc-modal-ui.md
  */
@@ -153,6 +153,34 @@ class GestionUcTest extends TestCase
         $this->montarComponente($uc)
             ->call('seleccionarCiudadanoUc', $otro->id)
             ->assertSet('ucCiudadanoSeleccionado', $otro->id);
+    }
+
+    /**
+     * TF-PG-03 — Al elegir a una persona, el modal la nombra desde `ciudadanoSeleccionadoUc()`,
+     * no consultando `Ciudadano` en la vista; al cancelar, deja de nombrarla.
+     */
+    #[Test]
+    public function el_modal_nombra_a_la_persona_elegida_desde_el_componente(): void
+    {
+        $uc = UnidadConvivencia::factory()->create();
+        $otro = Ciudadano::factory()->create(['nombre' => 'Remedios', 'apellido1' => 'Lavapiés']);
+        // Persona dentro del ámbito del usuario: la de fuera la encuentra el buscador, pero hoy
+        // `ciudadanoSeleccionadoUc()` no la resuelve (BACKLOG, fase 3 de páginas grandes, PG-4)
+        HistoriaSocial::create([
+            'ciudadano_id' => $otro->id,
+            'unidad_organizativa_id' => $this->uo->id,
+            'ciudadano_protegido' => false,
+            'estado' => 'abierta',
+        ]);
+
+        $this->montarComponente($uc)
+            ->call('abrirModalUc')
+            ->assertDontSee('¿Añadir a')
+            ->call('seleccionarCiudadanoUc', $otro->id)
+            ->assertSeeHtml('<strong>Remedios Lavapiés</strong>')
+            ->assertSet('ciudadanoSeleccionadoUc.id', $otro->id)
+            ->call('cancelarSeleccionUc')
+            ->assertDontSee('Remedios Lavapiés');
     }
 
     /**

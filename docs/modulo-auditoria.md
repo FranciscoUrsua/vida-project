@@ -152,9 +152,9 @@ Una tarea programada (`AuditPurgeCommand`) se ejecuta diariamente y elimina los 
 
 ---
 
-## 5. Vista contextual en la ficha del ciudadano (Livewire)
+## 5. Vista contextual de los accesos al expediente (Livewire)
 
-Al abrir la ficha de un ciudadano, el componente Livewire muestra un panel de accesos recientes al expediente.
+El panel «Últimos accesos» está en la **Historia Social** (`CiudadanoPage`). La ficha del ciudadano (`FichaCiudadanoPage`) no lo muestra ni lo calcula: hasta noviembre de 2026 leía los últimos 10 accesos en cada apertura sin pintarlos, y se retiró (PG-1, `docs/instrucciones-cli/grok/2026-11-paginas-grandes-fase1-consultas-vistas.md`).
 
 ### Qué ve cada rol
 
@@ -394,6 +394,8 @@ public function no_genera_registros_por_eager_loading_interno_de_eloquent(): voi
 ---
 
 ### 10.3 Vista contextual en la ficha del ciudadano
+
+> *Actualizado el 2026-11-30 (páginas grandes, fase 1, PG-1).* El panel está en la Historia Social: las reglas de visibilidad y el límite de 5 se prueban sobre `CiudadanoPage` en `Modules/Intervencion/tests/Feature/Livewire/AccesosExpedienteTest.php` (TF-AUD-INT-01 a 09). En `PanelAccesosRecentesTest`, TF-AUD-12 a 15 se prueban ahora sobre la Historia Social (TF-PG-05, con el drawer) y **TF-PG-04 fija que abrir la ficha no lee la tabla `audits`** (la apertura sí se registra); quedan TF-AUD-16 y 17. Los casos de abajo se conservan como especificación histórica.
 
 **Clase sugerida:** `PanelAccesosRecentesTest`
 

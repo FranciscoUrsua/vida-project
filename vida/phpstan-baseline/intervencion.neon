@@ -43,18 +43,6 @@ parameters:
 			path: '../Modules/Intervencion/app/Http/Livewire/MisCasosPage.php'
 
 		-
-			message: '#^Method Modules\\Intervencion\\Http\\Livewire\\PlanPage\:\:derivacionesPorObjetivo\(\) should return Illuminate\\Support\\Collection\<int, Illuminate\\Support\\Collection\<int, Modules\\Intervencion\\Models\\Derivacion\>\> but returns Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), Illuminate\\Database\\Eloquent\\Collection\<int, Modules\\Intervencion\\Models\\Derivacion\>\>\.$#'
-			identifier: return.type
-			count: 1
-			path: '../Modules/Intervencion/app/Http/Livewire/PlanPage.php'
-
-		-
-			message: '#^Method Modules\\Intervencion\\Http\\Livewire\\PlanPage\:\:prestacionesPorObjetivo\(\) should return Illuminate\\Support\\Collection\<int, Illuminate\\Support\\Collection\<int, array\{nombre\: string, estado\: string, tono\: App\\Support\\Ui\\Tono, url\: string\|null\}\>\> but returns Illuminate\\Support\\Collection\<\(int\|string\), Illuminate\\Support\\Collection\<int, array\{objetivo\: int\|null, nombre\: string, estado\: string, tono\: App\\Support\\Ui\\Tono, url\: string\|null\}\>\>\.$#'
-			identifier: return.type
-			count: 1
-			path: '../Modules/Intervencion/app/Http/Livewire/PlanPage.php'
-
-		-
 			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<static\(Modules\\Intervencion\\Models\\Apunte\)\>\:\:orWhere\(\) expects array\<int\|model property of static\(Modules\\Intervencion\\Models\\Apunte\), mixed\>\|\(Closure\(Illuminate\\Database\\Eloquent\\Builder\<static\>\|Illuminate\\Database\\Query\\Builder\)\: mixed\)\|Illuminate\\Contracts\\Database\\Query\\Expression\|model property of static\(Modules\\Intervencion\\Models\\Apunte\), ''plan_apuntes\.autor…'' given\.$#'
 			identifier: argument.type
 			count: 1

@@ -11,6 +11,7 @@ use App\Services\PresentacionPersona;
 use App\Support\Fichas\ValorCampo;
 use App\Support\Ui\Tono;
 use DomainException;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -103,6 +104,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * @property-read Ciudadano|null $ciudadano
  * @property-read UnidadConvivencia|null $ucVigente
  * @property-read bool $planFirmado
+ * @property-read FirmaPlan|null $firmaVigente
  * @property-read bool $puedeActivarse
  * @property-read array<int, int> $catalogoIdsEnPlan
  * @property-read CiudadanoIdentificador|null $documentoVigente
@@ -252,9 +254,7 @@ class PlanPage extends Component
             $this->diagnosticoTexto = $plan->diagnostico_social ?? '';
             $this->periodicidadSeguimiento = $plan->periodicidad_seguimiento ?? 'trimestral';
 
-            $firma = FirmaPlan::where('plan_id', $plan->id)
-                ->where('version', $plan->version)
-                ->first();
+            $firma = $this->firmaVigente;
             if ($firma) {
                 $this->profesionalFirmado = $firma->profesional_firmado;
                 $this->ciudadanoFirmado = $firma->ciudadano_firmado;
@@ -544,6 +544,25 @@ class PlanPage extends Component
     {
         return $this->profesionalFirmado && $this->ciudadanoFirmado
             && $this->plan?->estado === EstadoPlan::Borrador;
+    }
+
+    /**
+     * Registro de firmas de la versión vigente del plan, o null si aún no hay ninguna marca.
+     *
+     * La vista lo usa para la fecha de cada firma: no consulta `FirmaPlan` por su cuenta.
+     *
+     * @return FirmaPlan|null
+     */
+    #[Computed]
+    public function firmaVigente(): ?FirmaPlan
+    {
+        if (! $this->plan) {
+            return null;
+        }
+
+        return FirmaPlan::where('plan_id', $this->plan->id)
+            ->where('version', $this->plan->version)
+            ->first();
     }
 
     /**
@@ -1087,6 +1106,8 @@ class PlanPage extends Component
         }
 
         $firma->save();
+        // La fecha que pinta la vista sale de aquí: que no se quede con la de antes del cambio
+        unset($this->firmaVigente);
     }
 
     /**
@@ -1827,7 +1848,7 @@ class PlanPage extends Component
     /**
      * Derivaciones hechas desde cada objetivo del plan principal (fase 3, TF-CIR-27).
      *
-     * @return Collection<int, Collection<int, Derivacion>>
+     * @return Collection<int|string, EloquentCollection<int, Derivacion>>
      */
     #[Computed]
     public function derivacionesPorObjetivo(): Collection
@@ -1841,13 +1862,15 @@ class PlanPage extends Component
             ->with('centroDestino')
             ->latest()
             ->get()
-            ->groupBy('plan_objetivo_id');
+            ->groupBy('plan_objetivo_id')
+            // Mapa objetivo → derivaciones: los valores son colecciones, no modelos
+            ->toBase();
     }
 
     /**
      * Solicitudes y prestaciones de la persona vinculadas a cada objetivo (fase 3 bis, paso 5.6).
      *
-     * @return Collection<int, Collection<int, array{nombre: string, estado: string, tono: Tono, url: string|null}>>
+     * @return Collection<int|string, Collection<int, array{objetivo: int|null, nombre: string, estado: string, tono: Tono, url: string|null}>>
      */
     #[Computed]
     public function prestacionesPorObjetivo(): Collection

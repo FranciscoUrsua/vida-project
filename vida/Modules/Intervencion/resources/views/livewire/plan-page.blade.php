@@ -662,7 +662,7 @@
                         </div>
                         @if($profesionalFirmado)
                         <div class="form-text">
-                            Registrado: {{ \Modules\Intervencion\Models\FirmaPlan::where('plan_id', $this->plan->id)->where('version', $this->plan->version)->value('profesional_firmado_en')?->format('d/m/Y H:i') }}
+                            Registrado: {{ $this->firmaVigente?->profesional_firmado_en?->format('d/m/Y H:i') }}
                         </div>
                         @endif
                     </div>
@@ -687,7 +687,7 @@
                         </div>
                         @if($ciudadanoFirmado)
                         <div class="form-text">
-                            Registrado: {{ \Modules\Intervencion\Models\FirmaPlan::where('plan_id', $this->plan->id)->where('version', $this->plan->version)->value('ciudadano_firmado_en')?->format('d/m/Y H:i') }}
+                            Registrado: {{ $this->firmaVigente?->ciudadano_firmado_en?->format('d/m/Y H:i') }}
                         </div>
                         @endif
                     </div>

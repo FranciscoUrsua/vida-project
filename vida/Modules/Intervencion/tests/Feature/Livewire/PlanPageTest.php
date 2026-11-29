@@ -17,11 +17,12 @@ use Modules\Intervencion\Models\Ficha;
 use Modules\Intervencion\Models\FirmaPlan;
 use Modules\Intervencion\Models\PlanDeIntervencion;
 use Modules\Intervencion\Models\PlanFichaDiagnostico;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
  * Tests funcionales del componente PlanPage.
- * Nomenclatura: TF-PP-01 a TF-PP-13
+ * Nomenclatura: TF-PP-01 a TF-PP-13; TF-PG-02 (páginas grandes, fase 1)
  */
 class PlanPageTest extends TestCase
 {
@@ -243,5 +244,50 @@ class PlanPageTest extends TestCase
             ->assertSet('modalMotivoAbierto', false);
 
         $this->assertEquals($textoOriginal, $plan->fresh()->diagnostico_social);
+    }
+
+    /** TF-PG-02 — Con un plan firmado se muestran las dos fechas de firma, con el formato de siempre. */
+    #[Test]
+    public function muestra_la_fecha_de_cada_firma_registrada(): void
+    {
+        [, $plan] = $this->montarPlan();
+        FirmaPlan::create([
+            'plan_id' => $plan->id,
+            'version' => 1,
+            'profesional_firmado' => true,
+            'profesional_firmado_en' => '2026-11-20 10:15:00',
+            'ciudadano_firmado' => true,
+            'ciudadano_firmado_en' => '2026-11-21 12:30:00',
+            'metodo_firma' => 'manuscrita',
+        ]);
+
+        Livewire::test(PlanPage::class, ['plan' => $plan->fresh()])
+            ->assertSee('Registrado: 20/11/2026 10:15')
+            ->assertSee('Registrado: 21/11/2026 12:30');
+    }
+
+    /** TF-PG-02 — Sin firma no se inventa fecha; al marcarla aparece la suya; la de otra versión no cuenta. */
+    #[Test]
+    public function marcar_la_firma_muestra_su_fecha_y_la_de_otra_version_no_cuenta(): void
+    {
+        [, $plan] = $this->montarPlan();
+        // Firma de una versión anterior: no es la del plan vigente
+        FirmaPlan::create([
+            'plan_id' => $plan->id,
+            'version' => 0,
+            'profesional_firmado' => true,
+            'profesional_firmado_en' => '2026-01-02 09:00:00',
+            'metodo_firma' => 'manuscrita',
+        ]);
+
+        $this->travelTo('2026-11-29 18:45:00');
+
+        Livewire::test(PlanPage::class, ['plan' => $plan->fresh()])
+            ->assertDontSee('Registrado:')
+            ->call('marcarFirmaProfesional', true)
+            ->assertSee('Registrado: 29/11/2026 18:45')
+            ->assertDontSee('02/01/2026')
+            ->call('marcarFirmaProfesional', false)
+            ->assertDontSee('Registrado:');
     }
 }

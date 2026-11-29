@@ -2,13 +2,11 @@
 
 namespace Modules\Ciudadania\Http\Livewire;
 
-use App\Models\Audit;
 use App\Models\CatalogoSistema;
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Models\Scopes\AmbitoUoScope;
 use App\Models\User;
-use App\Queries\AccesosExpedienteQuery;
 use App\Services\AccesoExpediente;
 use App\Services\EnlacePersona;
 use App\Services\Geocodificacion\Callejero\SeleccionDomicilio;
@@ -85,9 +83,6 @@ use Modules\Intervencion\Services\Asignacion\AsignacionReferenciaService;
  * @property-read Collection<int, Ciudadano> $relacionResultadosBusqueda
  * @property-read Ciudadano|null $ciudadanoSeleccionadoRelacion
  * @property-read Collection<int, CiudadanoPrestacionResumen> $prestaciones
- * @property-read Collection<int, Audit> $actividadReciente
- * @property-read bool $puedeVerAccesos
- * @property-read bool $puedeVerTodosLosAccesos
  * @property-read bool $puedeAbrirHistoria
  * @property-read bool $puedeCrearAtencion
  * @property-read Collection<int, RegistroAtencion> $historialAtenciones
@@ -626,67 +621,6 @@ class FichaCiudadanoPage extends Component
     {
         return CiudadanoPrestacionResumen::where('ciudadano_id', $this->ciudadanoId)
             ->recientes(4)
-            ->get();
-    }
-
-    /**
-     * El panel de accesos solo lo ve quien lee la Historia Social (`historia.leer`).
-     * Revelar metadatos de acceso a quien no la lee es una fuga de información sobre el caso.
-     *
-     * @return bool
-     */
-    #[Computed]
-    public function puedeVerAccesos(): bool
-    {
-        return auth()->user()->can('historia.leer');
-    }
-
-    /**
-     * Indica si el usuario ve todos los accesos (TSR/supervisor/adm) o solo los propios.
-     * Usado en la vista para mostrar u ocultar el enlace "Ver todo".
-     *
-     * @return bool
-     */
-    #[Computed]
-    public function puedeVerTodosLosAccesos(): bool
-    {
-        $historia = $this->historiaSocial;
-        if (! $historia) {
-            return false;
-        }
-
-        return app(AccesosExpedienteQuery::class)->puedeVerTodos(auth()->user(), $historia);
-    }
-
-    /**
-     * Últimos 10 accesos al expediente de este ciudadano.
-     *
-     * Visibilidad por rol (spec §5):
-     *   - adm_sistema → todos los accesos.
-     *   - TSR responsable del plan activo → todos los accesos.
-     *   - Supervisor con la UO de la historia en su árbol → todos los accesos.
-     *   - Cualquier otro profesional → solo sus propios accesos.
-     *
-     * La restricción es deliberada: revelar quién accedió al expediente
-     * es en sí mismo una fuga de metadatos sobre el estado del caso.
-     *
-     * @return Collection<int, Audit>
-     */
-    #[Computed]
-    public function actividadReciente(): Collection
-    {
-        if (! $this->puedeVerAccesos) {
-            return collect();
-        }
-
-        $historia = $this->historiaSocial;
-        if (! $historia) {
-            return collect();
-        }
-
-        return app(AccesosExpedienteQuery::class)
-            ->paraUsuario(auth()->user(), $this->ciudadano, $historia)
-            ->limit(10)
             ->get();
     }
 

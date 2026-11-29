@@ -11,16 +11,25 @@ use App\Models\UsuarioUo;
 use Database\Seeders\PermisosSeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Modules\Ciudadania\Http\Livewire\FichaCiudadanoPage;
 use Modules\Intervencion\Database\Factories\PlanDeIntervencionFactory;
+use Modules\Intervencion\Http\Livewire\CiudadanoPage;
+use Modules\Intervencion\Http\Livewire\DetalleAccesoDrawer;
 use Modules\Intervencion\Models\PlanDeIntervencion;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * Tests funcionales — Módulo Auditoría §10.3: Panel de accesos recientes en ficha ciudadano.
+ * Tests funcionales — Módulo Auditoría §10.3: los accesos al expediente, fuera de la ficha.
  *
+ * El panel «Últimos accesos» está en la Historia Social (`CiudadanoPage` y su drawer
+ * `DetalleAccesoDrawer`). La ficha del ciudadano no lo pinta ni lo calcula (PG-1, confirmada
+ * el 30 nov de 2026): TF-AUD-12 a 15, que probaban una computed de la ficha que nadie pintaba,
+ * pasan a probarse sobre la Historia Social como TF-PG-05.
+ *
+ * @see docs/instrucciones-cli/grok/2026-11-paginas-grandes-fase1-consultas-vistas.md
  * @see docs/modulo-auditoria.md §10.3
  */
 class PanelAccesosRecentesTest extends TestCase
@@ -105,77 +114,129 @@ class PanelAccesosRecentesTest extends TestCase
     }
 
     /**
-     * TF-AUD-12 — El TSR asignado ve todos los accesos al expediente.
+     * Historia Social del ciudadano del escenario.
+     *
+     * @return HistoriaSocial
      */
-    #[Test]
-    public function el_tsr_asignado_ve_todos_los_accesos_al_expediente(): void
+    private function historia(): HistoriaSocial
     {
-        $acceso1 = $this->crearAcceso($this->tsr);
-        $acceso2 = $this->crearAcceso($this->profesional);
-        $acceso3 = $this->crearAcceso($this->supervisor);
-
-        $component = Livewire::actingAs($this->tsr)
-            ->test(FichaCiudadanoPage::class, ['ciudadano' => $this->ciudadano->id]);
-
-        $accesos = $component->instance()->actividadReciente;
-        // La propia apertura de la ficha también queda en audits (AccesoExpediente, TF-ACC-01)
-        $this->assertCount(4, $accesos);
+        return HistoriaSocial::withoutGlobalScopes()->where('ciudadano_id', $this->ciudadano->id)->firstOrFail();
     }
 
     /**
-     * TF-AUD-13 — El supervisor de la UO ve todos los accesos al expediente.
+     * TF-PG-04 — Abrir la ficha no consulta los accesos al expediente.
+     *
+     * Antes leía hasta 10 filas de `audits` en cada apertura y no las pintaba. La apertura sí
+     * se registra (un INSERT en `mount`), pero no se lee ninguna fila.
      */
     #[Test]
-    public function el_supervisor_de_la_uo_ve_todos_los_accesos_al_expediente(): void
+    public function abrir_la_ficha_no_consulta_los_accesos_al_expediente(): void
     {
-        // Desde R2 (24 nov 2026) la supervisión sola no abre la Historia Social ni ve el panel de
-        // accesos de la ficha (los consulta en Supervisión → Accesos): este supervisor interviene.
-        $this->supervisor->assignRole('intervencion');
+        $this->crearAcceso($this->profesional);
+
+        $lecturas = [];
+        DB::listen(function ($consulta) use (&$lecturas): void {
+            if (preg_match('/^\s*select\b.*\bfrom\s+"?audits"?/is', $consulta->sql)) {
+                $lecturas[] = $consulta->sql;
+            }
+        });
+
+        Livewire::actingAs($this->tsr)
+            ->test(FichaCiudadanoPage::class, ['ciudadano' => $this->ciudadano->id])
+            ->assertOk()
+            ->assertDontSee('Últimos accesos');
+
+        $this->assertSame([], $lecturas, 'La ficha ha leído la tabla audits.');
+        // La apertura sigue auditada (TF-ACC-01)
+        $this->assertSame(1, Audit::where('user_id', $this->tsr->id)->where('ciudadano_id', $this->ciudadano->id)->count());
+    }
+
+    /**
+     * TF-PG-05 (antes TF-AUD-12) — El TSR asignado ve en la Historia Social todos los accesos.
+     */
+    #[Test]
+    public function el_tsr_asignado_ve_todos_los_accesos_en_la_historia(): void
+    {
         $this->crearAcceso($this->tsr);
         $this->crearAcceso($this->profesional);
         $this->crearAcceso($this->supervisor);
 
-        $component = Livewire::actingAs($this->supervisor)
-            ->test(FichaCiudadanoPage::class, ['ciudadano' => $this->ciudadano->id]);
+        $accesos = Livewire::actingAs($this->tsr)
+            ->test(CiudadanoPage::class, ['historia' => $this->historia()])
+            ->assertSee('Últimos accesos')
+            ->get('accesosRecientes');
 
-        $accesos = $component->instance()->actividadReciente;
-        // La propia apertura de la ficha también queda en audits (AccesoExpediente, TF-ACC-01)
+        // La propia apertura de la Historia también queda en audits
         $this->assertCount(4, $accesos);
+        $this->assertEqualsCanonicalizing(
+            [$this->tsr->id, $this->profesional->id, $this->supervisor->id],
+            $accesos->pluck('user_id')->unique()->values()->all()
+        );
     }
 
     /**
-     * TF-AUD-14 — Un profesional no asignado solo ve sus propios accesos.
+     * TF-PG-05 (antes TF-AUD-13) — El supervisor de la UO, que además interviene, ve todos los accesos.
      */
     #[Test]
-    public function un_profesional_no_asignado_solo_ve_sus_propios_accesos(): void
+    public function el_supervisor_de_la_uo_ve_todos_los_accesos_en_la_historia(): void
     {
+        // Desde R2 (24 nov 2026) la supervisión sola no abre la Historia Social
+        $this->supervisor->assignRole('intervencion');
         $this->crearAcceso($this->tsr);
         $this->crearAcceso($this->profesional);
 
-        $component = Livewire::actingAs($this->profesional)
-            ->test(FichaCiudadanoPage::class, ['ciudadano' => $this->ciudadano->id]);
+        $accesos = Livewire::actingAs($this->supervisor)
+            ->test(CiudadanoPage::class, ['historia' => $this->historia()])
+            ->get('accesosRecientes');
 
-        $accesos = $component->instance()->actividadReciente;
-        // La propia apertura de la ficha también queda en audits (AccesoExpediente, TF-ACC-01)
-        $this->assertCount(2, $accesos);
-        $this->assertSame([$this->profesional->id], $accesos->pluck('user_id')->unique()->values()->all());
+        $this->assertCount(3, $accesos);
     }
 
     /**
-     * TF-AUD-15 — El panel muestra como máximo 10 accesos recientes por defecto.
+     * TF-PG-05 (antes TF-AUD-14) — Un profesional no asignado solo ve sus accesos y no abre los ajenos en el drawer.
      */
     #[Test]
-    public function el_panel_muestra_como_maximo_diez_accesos_recientes_por_defecto(): void
+    public function un_profesional_no_asignado_solo_ve_y_abre_sus_propios_accesos(): void
     {
+        $ajeno = $this->crearAcceso($this->tsr);
+        $propio = $this->crearAcceso($this->profesional);
+
+        $accesos = Livewire::actingAs($this->profesional)
+            ->test(CiudadanoPage::class, ['historia' => $this->historia()])
+            ->assertSet('puedeVerTodosLosAccesos', false)
+            ->get('accesosRecientes');
+
+        $this->assertSame([$this->profesional->id], $accesos->pluck('user_id')->unique()->values()->all());
+        $this->assertNotContains($ajeno->id, $accesos->pluck('id')->all());
+
+        Livewire::actingAs($this->profesional)
+            ->test(DetalleAccesoDrawer::class, ['historiaId' => $this->historia()->id])
+            ->call('abrirDetalle', $ajeno->id)
+            ->assertForbidden();
+
+        Livewire::actingAs($this->profesional)
+            ->test(DetalleAccesoDrawer::class, ['historiaId' => $this->historia()->id])
+            ->call('abrirDetalle', $propio->id)
+            ->assertOk();
+    }
+
+    /**
+     * TF-PG-05 (antes TF-AUD-15) — El listado corto de la Historia Social enseña como máximo 5 accesos, los más recientes.
+     */
+    #[Test]
+    public function el_listado_corto_de_la_historia_muestra_como_maximo_cinco_accesos(): void
+    {
+        $creados = collect();
         for ($i = 0; $i < 15; $i++) {
-            $this->crearAcceso($this->tsr, ['created_at' => now()->subMinutes(15 - $i)]);
+            $creados->push($this->crearAcceso($this->tsr, ['created_at' => now()->subMinutes(15 - $i)]));
         }
 
-        $component = Livewire::actingAs($this->tsr)
-            ->test(FichaCiudadanoPage::class, ['ciudadano' => $this->ciudadano->id]);
+        $accesos = Livewire::actingAs($this->tsr)
+            ->test(CiudadanoPage::class, ['historia' => $this->historia()])
+            ->get('accesosRecientes');
 
-        $accesos = $component->instance()->actividadReciente;
-        $this->assertCount(10, $accesos);
+        $this->assertCount(5, $accesos);
+        $this->assertNotContains($creados->first()->id, $accesos->pluck('id')->all());
     }
 
     /**

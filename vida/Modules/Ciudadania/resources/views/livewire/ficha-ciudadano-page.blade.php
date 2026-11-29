@@ -8,7 +8,6 @@
     $historiaSocial = $this->historiaSocial;
     $documentos     = $this->documentos;
     $prestaciones   = $this->prestaciones;
-    $actividadRec   = $this->actividadReciente;
     $puedeEditar    = $this->puedeEditar;
     $puedeVerHS     = $this->puedeVerHistoria;
     $docActivo      = $documentos->first(fn($d) => $d->fecha_fin === null);
