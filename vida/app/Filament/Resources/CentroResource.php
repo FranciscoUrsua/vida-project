@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Acciones\CentroTipoAcciones;
 use App\Filament\Concerns\AutorizaGestion;
+use App\Filament\Forms\CampoDomicilioCallejero;
 use App\Filament\Resources\CentroResource\Pages;
 use App\Filament\Resources\CentroResource\RelationManagers\AmbitosTerritorialesRelationManager;
 use App\Filament\Resources\CentroResource\RelationManagers\ColeccionesPlazasRelationManager;
@@ -122,25 +123,17 @@ class CentroResource extends Resource
             Section::make('Ubicación')
                 ->columns(2)
                 ->schema([
-                    TextInput::make('direccion')
-                        ->label('Dirección')
-                        ->maxLength(300)
-                        ->nullable()
-                        ->disabled($soloAdmin)
-                        ->columnSpanFull(),
+                    // Autocompletado del callejero, como el domicilio de la persona (fase 4 de low hanging
+                    // fruit). Sustituye a los campos «direccion» y «coordenadas», cuyas columnas ya no existen
+                    CampoDomicilioCallejero::make()
+                        ->disabled($soloAdmin),
 
                     TextInput::make('codigo_postal')
                         ->label('Código postal')
+                        ->helperText('Con un número del callejero, se toma del callejero.')
                         ->maxLength(10)
                         ->nullable()
                         ->disabled($soloAdmin),
-
-                    TextInput::make('coordenadas')
-                        ->label('Coordenadas')
-                        ->maxLength(100)
-                        ->nullable()
-                        ->disabled($soloAdmin)
-                        ->helperText('Formato: latitud,longitud — ej: 40.416775,-3.703790'),
                 ]),
 
             Section::make('Contacto')

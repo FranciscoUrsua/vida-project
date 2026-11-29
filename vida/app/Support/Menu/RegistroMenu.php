@@ -116,7 +116,7 @@ final class RegistroMenu
             new EntradaMenu('supervision.asignaciones', 'supervision', 'Asignaciones', 'arrows-right-left',
                 fn () => route('supervision.asignaciones'), $ruta('supervision.asignaciones*'), $supervisa, 'asignaciones'),
             new EntradaMenu('supervision.derivaciones', 'supervision', 'Derivaciones', 'arrow-right-circle',
-                fn () => route('supervision.derivaciones'), $ruta('supervision.derivaciones'), $supervisa),
+                fn () => route('supervision.derivaciones'), $ruta('supervision.derivaciones'), $supervisa, 'derivaciones'),
             new EntradaMenu('supervision.auditoria', 'supervision', 'Accesos', 'shield-check',
                 fn () => route('supervision.auditoria'), $ruta('supervision.auditoria'), $supervisa),
             new EntradaMenu('supervision.configuracion', 'supervision', 'Configuración', 'cog-6-tooth',

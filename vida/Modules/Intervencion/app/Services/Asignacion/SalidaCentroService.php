@@ -2,10 +2,13 @@
 
 namespace Modules\Intervencion\Services\Asignacion;
 
+use App\Enums\AccionAuditEnum;
 use App\Models\User;
 use App\Models\UsuarioUo;
+use App\Services\AuditService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Modules\Agenda\Models\Cita;
@@ -293,6 +296,145 @@ class SalidaCentroService
         }
 
         return $usuario->adscripcionesVigentes()->whereIn('unidad_organizativa_id', $actor->uoSubtreeIds())->exists();
+    }
+
+    /**
+     * Reactiva un usuario desactivado (L9): vuelve a poder entrar. No restaura sus
+     * adscripciones ni sus perfiles horarios: hay que adscribirlo de nuevo. Queda auditado.
+     *
+     * @param User $usuario
+     * @param User $actor
+     *
+     * @return User
+     *
+     * @throws AuthorizationException Si el actor no puede reactivarlo.
+     */
+    public function reactivarUsuario(User $usuario, User $actor): User
+    {
+        if (! $usuario->estaDesactivado()) {
+            return $usuario;
+        }
+
+        if (! $this->puedeReactivar($actor, $usuario)) {
+            throw new AuthorizationException('No puedes reactivar a este usuario.');
+        }
+
+        return DB::transaction(function () use ($usuario, $actor) {
+            $desactivadoEn = $usuario->desactivado_en;
+
+            $usuario->forceFill([
+                'desactivado_en' => null,
+                'desactivado_por_id' => null,
+            ])->save();
+
+            app(AuditService::class)->registrarEvento(AccionAuditEnum::Reactivacion, $actor, $usuario, [
+                'desactivado_en' => $desactivadoEn?->toDateTimeString(),
+            ]);
+
+            return $usuario;
+        });
+    }
+
+    /**
+     * Reactiva un profesional desactivado y, si la tiene, su cuenta (L9). Como al
+     * reactivar un usuario, sin adscripciones.
+     *
+     * @param Profesional $profesional
+     * @param User $actor
+     *
+     * @return Profesional
+     *
+     * @throws AuthorizationException Si el actor no puede reactivarlo.
+     */
+    public function reactivarProfesional(Profesional $profesional, User $actor): Profesional
+    {
+        if (! $this->puedeReactivarProfesional($actor, $profesional)) {
+            throw new AuthorizationException('No puedes reactivar a este profesional.');
+        }
+
+        return DB::transaction(function () use ($profesional, $actor) {
+            $usuario = $profesional->usuario;
+
+            if ($usuario !== null) {
+                $this->reactivarUsuario($usuario, $actor);
+            } else {
+                app(AuditService::class)->registrarEvento(AccionAuditEnum::Reactivacion, $actor, $profesional);
+            }
+
+            $profesional->update(['activo' => true, 'fecha_fin' => null]);
+
+            return $profesional;
+        });
+    }
+
+    /**
+     * Si el actor puede reactivar al usuario (L9 bis): nunca a sí mismo; administración
+     * del sistema, a cualquiera; administración de usuarios y supervisión, a quien tenía
+     * en su ámbito alguna de las adscripciones que se cerraron al desactivarlo.
+     *
+     * @param User $actor
+     * @param User $usuario
+     *
+     * @return bool
+     */
+    public function puedeReactivar(User $actor, User $usuario): bool
+    {
+        if ($actor->is($usuario) || ! $usuario->estaDesactivado()) {
+            return false;
+        }
+
+        if ($actor->hasRole('adm_sistema')) {
+            return true;
+        }
+
+        if (! $actor->hasAnyRole(['adm_usuarios', 'supervision'])) {
+            return false;
+        }
+
+        return $this->adscripcionesCerradasAlDesactivar($usuario)
+            ->whereIn('unidad_organizativa_id', $actor->uoSubtreeIds())
+            ->exists();
+    }
+
+    /**
+     * Si el actor puede reactivar al profesional: por su cuenta, si la tiene (L9 bis); si
+     * no, por la UO de adscripción directa, como al desactivarlo.
+     *
+     * @param User $actor
+     * @param Profesional $profesional
+     *
+     * @return bool
+     */
+    public function puedeReactivarProfesional(User $actor, Profesional $profesional): bool
+    {
+        if ($profesional->activo) {
+            return false;
+        }
+
+        $usuario = $profesional->usuario;
+
+        if ($usuario === null) {
+            return $this->puedeDesactivarProfesionalSinCuenta($actor, $profesional);
+        }
+
+        // Una cuenta ya activa (reactivada desde el backoffice) se juzga como si siguiera
+        // desactivada: lo que cuenta es quién la tenía en su ámbito
+        return $usuario->estaDesactivado()
+            ? $this->puedeReactivar($actor, $usuario)
+            : ! $actor->is($usuario) && ($actor->hasRole('adm_sistema') || $this->puedeDesactivar($actor, $usuario));
+    }
+
+    /**
+     * Adscripciones que se cerraron al desactivar al usuario: las que terminan el día de
+     * la desactivación (desactivarUsuario las cierra con fecha de hoy).
+     *
+     * @param User $usuario
+     *
+     * @return HasMany<UsuarioUo, User>
+     */
+    public function adscripcionesCerradasAlDesactivar(User $usuario): HasMany
+    {
+        return $usuario->adscripciones()->whereDate('fecha_fin', $usuario->desactivado_en?->toDateString() ?? '1900-01-01');
     }
 
     /**

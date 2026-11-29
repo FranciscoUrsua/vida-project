@@ -23,19 +23,12 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 ## 1.3 Funcionalidad pequeña con mucho uso
 
-- **«Cambiar referencia» en Mi equipo y en la bandeja de asignaciones** (2026-11-14): hoy solo en la ficha; el componente se incrusta tal cual.
-- **Reactivar un usuario desactivado** (2026-11-13): no existe ni en Filament ni en Mi equipo (hoy, `desactivado_en = null` a mano y readscribir).
-- **Contador de derivaciones pendientes** en el menú de Supervisión, como el de asignaciones (2026-11-14).
-- **Avisos al publicar cuadrantes** (2026-11-16): `SlotMaterializadorService` devuelve 0 sin avisar si no hay horario, tipos de slot o perfiles, y `agenda:publicar-cuadrantes` salta centros en silencio. Avisar a la supervisión.
 - **Tablas operativas** (2026-11-25): ordenación con `OrdenaPorColumnas` y `<x-op.th-orden>` en Actividades, Excepciones y Eventos, Control de alertas y Mi equipo. Paginar lo que crece: «Enviadas» de la bandeja de tramitación, catálogo de Actividades y Control de alertas (en «Recientes» **corta a 100 sin avisar**).
 - **Tramitación con su layout** (2026-11-15): `FichaCiudadanoPage`, `BuscarCiudadanoPage` y `AltaCiudadano` fijan `layouts.operativo`; extender `User::layoutOperativo()`.
 - **Bandeja de alertas para `consulta_basica`** (2026-11-15): recibe toasts pero no tiene bandeja (su ruta exige `agenda.ver_propia` o `derivacion.ver_asignadas`). De paso, quitar los avisos duplicados a quien tiene `consulta_basica` y `tramitacion` (`AvisosCitas::solicitudCreada()`).
 - **Enlace al origen en la bandeja de alertas** (2026-09-26): reutilizar `AlertaToast::enlaceOrigen()`; añadir «Ver origen» a las alertas de `AccesoProtegido` si se crea pantalla para resolverlas.
-- **Aprobar y denegar roles desde la pantalla de usuarios de Filament** (2026-11-17), reutilizando `ResolucionRolesService`.
 - **Centro de la persona en la cabecera del expediente** (2026-06-15): `centroActivo()` en `CiudadanoPage`.
 - **`AsignarPlazaModal::coleccionesDelCentro()`** usa `Profesional::unidad_organizativa_id` en vez de `CentroDeUsuario` (2026-11-14): sin ese campo no se ven plazas.
-- **Anular un cierre de calendario futuro** registrado por error, de tipo o de centro (2026-11-13).
-- **Autocompletado del callejero en `CentroResource`** (2026-11-25): hoy solo en la persona.
 - **Plantillas de encargo fuera del asistente de la Historia** (2026-11-26): excluir las plantillas con fuente `encargo.datos` (fuera de un encargo salen vacías) o marcarlas «de encargo».
 - **Programar `documentos:proponer-destruccion`** en el scheduler (2026-09-25); mientras ningún tipo tenga `conservacion_anyos` no propone nada.
 
@@ -96,6 +89,7 @@ Trabajo asociado (conviene hacerlo de una vez, después de decidir):
 **E. Agenda: cuadrantes y slots** (2026-11-16) · Agenda
 - Un cuadrante publicado no incorpora al personal nuevo (`regenerar()` solo en borrador; `agenda:publicar-cuadrantes` no toca centros con cuadrante). Quien llega a mitad de mes no tiene huecos hasta el siguiente. Decidir cómo añadir líneas y huecos sin tocar las citas.
 - Con varios tipos de slot enlazados a un horario, el materializador crea huecos superpuestos y un profesional podría recibir dos citas a la vez. Decidir cómo reparte el cuadrante las franjas entre tipos.
+- **Anular un cierre no repone los huecos** (2026-11-29, fase 4 de low hanging fruit): la decisión 0.8 bis suponía que «volver a publicar» los recupera sin duplicar, pero publicar un cuadrante ya publicado no hace nada y `SlotMaterializadorService` inserta sin mirar lo que hay (llamarlo otra vez duplicaría). Si el cuadrante de las fechas del cierre ya está publicado, esos días se quedan sin huecos. Mismo problema de fondo que el personal nuevo: materializar los huecos que falten de un día o de una línea sin tocar los existentes. La confirmación de «Anular cierre» lo avisa.
 
 **F. Firma de informes** (2026-11-16) · Documentos
 - Decidir qué validación exige la 1.0. Hoy `ValidadorFirmaPdf` solo comprueba integridad, páginas e identificador: vale cualquier certificado íntegro, sin cadena de confianza (FNMT/@firma, CRL/OCSP), sin ligar el titular al autor y sin número de colegiado (`informes.numero_colegiado_firmante`). Valorar el servicio @firma de la AGE.
@@ -247,6 +241,8 @@ Repetir INF-01, INF-08, EST-02 a EST-09 y VEN-01 a VEN-05 tras la ronda 1. Añad
 
 **Lógica de borde**
 - Bajas: la adscripción cerrada hoy sigue vigente hasta el final del día; las citas que bloquean la salida se cuentan desde hoy sin mirar la hora; «Repartir casos» puede llevar a otro centro si el supervisor tiene varios.
+- Desactivar no deja entrada en `audits` (solo `desactivado_en`/`desactivado_por_id`); reactivar sí (`reactivacion`, 29 nov). Igualarlo si la auditoría de usuarios lo pide.
+- Aprobar roles desde Filament (29 nov): `UsuarioResource` solo se abre a `adm_sistema` y `adm_usuarios`, así que la supervisión sola sigue en Supervisión → Aprobaciones. Abrirle la ficha en lectura si lo piden.
 - Alerta a «supervisión de la UO» sin destinatarios si la persona con plaza no tiene historia.
 - Vías con cifras («Cañada Real Sector 6») mal analizadas en texto libre (con el autocompletado van bien).
 - Haversine en PHP en `PrescribirRecursoModal::opcionesDestino()`: PostGIS si hay más de 100 colecciones.

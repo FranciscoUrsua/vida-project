@@ -25,6 +25,7 @@ class CreateCentro extends CreateRecord
      */
     protected function handleRecordCreation(array $data): Model
     {
+        $data = EditCentro::conDireccion($data);
         $tipo = TipoCentro::findOrFail($data['tipo_centro_id']);
         $antecesor = isset($data['centro_antecesor_id']) ? Centro::withTrashed()->find($data['centro_antecesor_id']) : null;
 

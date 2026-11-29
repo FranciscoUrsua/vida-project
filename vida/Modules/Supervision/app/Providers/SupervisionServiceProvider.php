@@ -7,6 +7,7 @@ use Livewire\Livewire;
 use Modules\Supervision\Http\Livewire\ActividadesPage;
 use Modules\Supervision\Http\Livewire\AprobacionesPage;
 use Modules\Supervision\Http\Livewire\AuditoriaPage;
+use Modules\Supervision\Http\Livewire\CasosProfesional;
 use Modules\Supervision\Http\Livewire\ConfiguracionCentroPage;
 use Modules\Supervision\Http\Livewire\CuadrantePage;
 use Modules\Supervision\Http\Livewire\EquipoPage;
@@ -52,6 +53,7 @@ class SupervisionServiceProvider extends ServiceProvider
         Livewire::component('supervision.actividades-page', ActividadesPage::class);
         Livewire::component('supervision.plazas-page', PlazasPage::class);
         Livewire::component('supervision.equipo-page', EquipoPage::class);
+        Livewire::component('supervision.casos-profesional', CasosProfesional::class);
         Livewire::component('supervision.auditoria-page', AuditoriaPage::class);
         Livewire::component('supervision.aprobaciones-page', AprobacionesPage::class);
         Livewire::component('supervision.configuracion-centro-page', ConfiguracionCentroPage::class);

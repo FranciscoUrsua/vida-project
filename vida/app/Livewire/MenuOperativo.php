@@ -17,6 +17,7 @@ use Modules\Mensajes\Models\AlertaDestinatario;
 use Modules\Mensajes\Services\ContadoresBandejaService;
 use Modules\Prestaciones\Enums\EstadoSolicitudPrestacion;
 use Modules\Prestaciones\Models\SolicitudPrestacion;
+use Modules\Supervision\Services\SupervisionSidebarDataService;
 
 /**
  * Menú lateral único de la superficie operativa (R4.1 y R4.2): el mismo en todas las pantallas,
@@ -102,6 +103,8 @@ class MenuOperativo extends Component
                     ? app(BandejaAsignacionesService::class)->total($centro)
                     : 0;
             })()],
+            // Derivaciones pendientes del centro supervisado, como la bandeja de Supervisión
+            'derivaciones' => ['derivaciones' => app(SupervisionSidebarDataService::class)->derivacionesPendientes($usuario)],
             // Citas canceladas por ausencia pendientes de gestionar hoy en el centro supervisado
             'ausencias' => ['ausencias' => ($centro = $centros->centroSupervisado($usuario)) !== null
                 ? Cita::canceladasPorAusenciaSinGestionar($centro->id)->count()

@@ -1,6 +1,15 @@
 <div class="op-page">
 
     <div class="d-flex align-items-center gap-2 px-3 py-2 border-bottom">
+        {{-- Filtro «Desactivados» (L9 bis): ahí se reactiva --}}
+        <div class="btn-group btn-group-sm" role="group" aria-label="Qué profesionales ver">
+            <button type="button" wire:click="filtrar(false)"
+                    class="btn btn-outline-secondary {{ ! $verDesactivados ? 'active' : '' }}"
+                    aria-pressed="{{ $verDesactivados ? 'false' : 'true' }}">Equipo</button>
+            <button type="button" wire:click="filtrar(true)"
+                    class="btn btn-outline-secondary {{ $verDesactivados ? 'active' : '' }}"
+                    aria-pressed="{{ $verDesactivados ? 'true' : 'false' }}">Desactivados</button>
+        </div>
         <button type="button" class="btn btn-primary btn-sm ms-auto" wire:click="abrirModalAlta">
             <x-heroicon-o-user-plus class="icon-16 me-1" aria-hidden="true"/>
             Añadir profesional
@@ -14,6 +23,52 @@
     </div>
     @endif
 
+    @if($avisoReactivacion)
+    <div class="alert alert-success d-flex align-items-start gap-2 mx-3 mt-3" role="status">
+        <x-heroicon-o-check-circle class="icon-20 flex-shrink-0 mt-1" aria-hidden="true"/>
+        <span>{{ $avisoReactivacion }}</span>
+    </div>
+    @endif
+    @error('reactivar')
+    <div class="alert alert-danger mx-3 mt-3" role="alert">{{ $message }}</div>
+    @enderror
+
+    @if($verDesactivados)
+    <section class="p-3 mt-2">
+        @if($this->desactivados->isEmpty())
+            <x-op.empty icono="users">No hay profesionales desactivados que puedas reactivar.</x-op.empty>
+        @else
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Profesional</th>
+                            <th>Cargo</th>
+                            <th>Desactivado</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($this->desactivados as $prof)
+                        <tr wire:key="desactivado-{{ $prof->id }}">
+                            <td class="fw-medium">{{ $prof->nombre_completo }}</td>
+                            <td class="text-body-secondary small">{{ $prof->cargo?->nombre ?? '—' }}</td>
+                            <td class="text-body-secondary small">{{ $prof->usuario?->desactivado_en?->format('d/m/Y') ?? $prof->fecha_fin?->format('d/m/Y') ?? '—' }}</td>
+                            <td class="text-end">
+                                <button type="button" class="btn btn-outline-success btn-sm"
+                                        wire:click="reactivar({{ $prof->id }})"
+                                        wire:confirm="¿Reactivar a {{ $prof->nombre_completo }}? Podrá volver a iniciar sesión, pero no recupera sus adscripciones ni sus horarios: hay que adscribirlo de nuevo.">
+                                    Reactivar
+                                </button>
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </section>
+    @else
     <section class="p-3 mt-2">
         @if($this->profesionales->isEmpty())
             <x-op.empty icono="users">No hay profesionales en este centro.</x-op.empty>
@@ -29,7 +84,7 @@
                     </thead>
                     <tbody>
                         @foreach($this->profesionales as $prof)
-                        <tr>
+                        <tr wire:key="profesional-{{ $prof->id }}">
                             <td>
                                 <button type="button"
                                         class="btn btn-link p-0 text-start fw-medium text-decoration-none text-body"
@@ -56,6 +111,16 @@
                             <td class="text-body-secondary small">{{ $prof->cargo?->nombre ?? '—' }}</td>
                             <td class="text-end">
                                 <div class="d-flex gap-2 justify-content-end">
+                                    {{-- Casos de los que es referencia, con «Cambiar referencia» (0.9 bis) --}}
+                                    @if($prof->usuario !== null && $this->centroActivo !== null)
+                                    <button type="button"
+                                            class="btn btn-outline-secondary btn-sm"
+                                            wire:click="verCasos({{ $prof->id }})"
+                                            aria-expanded="{{ $casosDeProfesionalId === $prof->id ? 'true' : 'false' }}">
+                                        <x-heroicon-o-folder-open class="icon-14 me-1" aria-hidden="true"/>
+                                        Casos
+                                    </button>
+                                    @endif
                                     @if($prof->usuario !== null)
                                     <button type="button"
                                             class="btn btn-outline-secondary btn-sm"
@@ -74,12 +139,20 @@
                                 </div>
                             </td>
                         </tr>
+                        @if($casosDeProfesionalId === $prof->id && $prof->usuario !== null && $this->centroActivo !== null)
+                        <tr wire:key="casos-{{ $prof->id }}">
+                            <td colspan="3" class="bg-body-tertiary">
+                                @livewire('supervision.casos-profesional', ['usuarioId' => $prof->usuario->id, 'centroId' => $this->centroActivo->id], key('casos-equipo-'.$prof->id))
+                            </td>
+                        </tr>
+                        @endif
                         @endforeach
                     </tbody>
                 </table>
             </div>
         @endif
     </section>
+    @endif
 
     {{-- Modal alta de profesional --}}
     @if($modalAltaAbierto)

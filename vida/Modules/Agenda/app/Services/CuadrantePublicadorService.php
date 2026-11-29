@@ -15,18 +15,20 @@ use Modules\Agenda\Models\CuadranteMes;
 class CuadrantePublicadorService
 {
     /**
-     * Publica el cuadrante y materializa sus slots.
+     * Publica el cuadrante y materializa sus slots. Si no se genera ningún hueco porque el
+     * centro no tiene horario vigente, tipos de slot o perfiles, devuelve la advertencia que
+     * tiene que ver quien publica (fase 4 de low hanging fruit).
      *
      * @param CuadranteMes $cuadrante Cuadrante en estado 'borrador' o 'revision'
      * @param int $supervisorId ID del usuario que autoriza la publicación
      *
-     * @return void
+     * @return string|null Advertencia de cuadrante sin huecos, o null.
      */
-    public function publicar(CuadranteMes $cuadrante, int $supervisorId): void
+    public function publicar(CuadranteMes $cuadrante, int $supervisorId): ?string
     {
         // Solo hay un cuadrante por centro y mes (índice único): publicar el ya publicado no hace nada
         if ($cuadrante->estado === EstadoCuadrante::Publicado) {
-            return;
+            return null;
         }
 
         $cuadrante->update([
@@ -35,6 +37,14 @@ class CuadrantePublicadorService
             'publicado_por_id' => $supervisorId,
         ]);
 
-        (new SlotMaterializadorService)->materializar($cuadrante);
+        $slots = (new SlotMaterializadorService)->materializar($cuadrante);
+
+        if ($slots > 0) {
+            return null;
+        }
+
+        $motivo = app(MotivoCuadranteVacio::class)->delCuadrante($cuadrante);
+
+        return $motivo !== null ? MotivoCuadranteVacio::advertencia($motivo) : null;
     }
 }

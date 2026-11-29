@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Acciones\DesactivarAction;
+use App\Filament\Acciones\ReactivarAction;
 use App\Filament\Resources\ProfesionalResource\Pages;
 use App\Support\Ambito\AmbitoGestionUsuarios;
 use Filament\Actions\EditAction;
@@ -235,6 +236,7 @@ class ProfesionalResource extends Resource
                 EditAction::make(),
                 // Sustituye al borrado (RN-20)
                 DesactivarAction::profesional(),
+                ReactivarAction::profesional(),
             ])
             ->defaultSort('apellido1');
     }

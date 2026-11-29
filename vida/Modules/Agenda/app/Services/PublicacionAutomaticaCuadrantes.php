@@ -5,10 +5,12 @@ namespace Modules\Agenda\Services;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Modules\Agenda\Models\CuadranteMes;
-use Modules\Agenda\Models\HorarioCentro;
-use Modules\Agenda\Models\PerfilHorarioProfesional;
 use Modules\Agenda\Models\Slot;
 use Modules\Centro\Models\Centro;
+use Modules\Mensajes\Enums\DestinatarioType;
+use Modules\Mensajes\Enums\TipoAlerta;
+use Modules\Mensajes\Models\Alerta;
+use Modules\Mensajes\Services\AlertaService;
 
 /**
  * Publica automáticamente el cuadrante mensual de los centros que no lo tienen
@@ -20,16 +22,27 @@ use Modules\Centro\Models\Centro;
  * centro que ya tenga cuadrante ese mes, en cualquier estado: la supervisión puede
  * estar preparándolo a mano. Tampoco publica un cuadrante que nacería vacío (sin
  * horario vigente con tipos de slot o sin perfiles activos), porque ocuparía el mes
- * (un cuadrante por centro y mes) y nadie lo vería.
+ * (un cuadrante por centro y mes) y nadie lo vería. Cuando salta un centro activo por
+ * una de esas causas, avisa a su supervisión con el motivo (fase 4 de low hanging
+ * fruit), una vez por centro y mes.
  */
 class PublicacionAutomaticaCuadrantes
 {
+    /** Resultado de un centro que ya tiene cuadrante ese mes: no se toca ni se avisa. */
+    public const YA_TIENE_CUADRANTE = 'ya tiene cuadrante';
+
     /**
      * Crea el servicio.
      *
      * @param CuadranteGeneratorService $generador Generación y publicación del cuadrante.
+     * @param MotivoCuadranteVacio $motivos Por qué un cuadrante nacería vacío.
+     * @param AlertaService $alertas Aviso a la supervisión del centro saltado.
      */
-    public function __construct(private CuadranteGeneratorService $generador) {}
+    public function __construct(
+        private CuadranteGeneratorService $generador,
+        private MotivoCuadranteVacio $motivos,
+        private AlertaService $alertas,
+    ) {}
 
     /**
      * Publica el cuadrante del mes en cada centro que lo necesite.
@@ -55,6 +68,10 @@ class PublicacionAutomaticaCuadrantes
             if ($motivo !== null) {
                 $resultados[] = ['centro' => $centro->nombre, 'resultado' => $motivo, 'slots' => 0];
 
+                if ($motivo !== self::YA_TIENE_CUADRANTE && $centro->activo) {
+                    $this->avisarSupervision($centro, $anyo, $mes, $motivo);
+                }
+
                 continue;
             }
 
@@ -79,32 +96,47 @@ class PublicacionAutomaticaCuadrantes
     private function motivoParaSaltar(Centro $centro, int $anyo, int $mes): ?string
     {
         if (CuadranteMes::delCentro($centro->id)->delMes($anyo, $mes)->exists()) {
-            return 'ya tiene cuadrante';
+            return self::YA_TIENE_CUADRANTE;
         }
 
-        $primerDia = Carbon::create($anyo, $mes, 1)->toDateString();
-        $ultimoDia = Carbon::create($anyo, $mes, 1)->endOfMonth()->toDateString();
+        return $this->motivos->delMes($centro->id, $anyo, $mes);
+    }
 
-        $horario = HorarioCentro::where('centro_id', $centro->id)
-            ->where('activo', true)
-            ->where('vigente_desde', '<=', $primerDia)
-            ->where(fn ($q) => $q->whereNull('vigente_hasta')->orWhere('vigente_hasta', '>=', $primerDia))
-            ->first();
+    /**
+     * Avisa a la supervisión del centro de que su cuadrante no se ha publicado y por qué. Una
+     * sola vez por centro y mes, aunque la tarea se lance de nuevo.
+     *
+     * @param Centro $centro
+     * @param int $anyo
+     * @param int $mes
+     * @param string $motivo Una de las constantes de MotivoCuadranteVacio.
+     *
+     * @return void
+     */
+    private function avisarSupervision(Centro $centro, int $anyo, int $mes, string $motivo): void
+    {
+        $periodo = Carbon::create($anyo, $mes, 1)->locale('es')->isoFormat('MMMM [de] YYYY');
+        $titulo = "No se ha publicado el cuadrante de {$periodo} de {$centro->nombre}";
 
-        if ($horario === null) {
-            return 'sin horario vigente';
-        }
-
-        if (! $horario->tiposSlot()->where('tipos_slot.activo', true)->exists()) {
-            return 'el horario no tiene tipos de slot';
-        }
-
-        $hayPerfiles = PerfilHorarioProfesional::where('centro_id', $centro->id)
-            ->where('activo', true)
-            ->where('vigente_desde', '<=', $ultimoDia)
-            ->where(fn ($q) => $q->whereNull('vigente_hasta')->orWhere('vigente_hasta', '>=', $primerDia))
+        $yaAvisado = Alerta::where('origen_type', Centro::class)
+            ->where('origen_id', $centro->id)
+            ->where('titulo', $titulo)
             ->exists();
 
-        return $hayPerfiles ? null : 'sin perfiles horarios activos';
+        if ($yaAvisado) {
+            return;
+        }
+
+        $this->alertas->crear([
+            'tipo' => TipoAlerta::Aviso,
+            'origen_type' => Centro::class,
+            'origen_id' => $centro->id,
+            'titulo' => $titulo,
+            'cuerpo' => "La publicación automática ha saltado el centro: {$motivo}. "
+                .'Sin cuadrante publicado no hay huecos y nadie puede dar citas ese mes. Corrígelo y publícalo a mano.',
+            'destinatario_type' => DestinatarioType::RolUo,
+            'destinatario_rol' => 'supervision',
+            'destinatario_uo_id' => $centro->unidad_organizativa_id,
+        ]);
     }
 }

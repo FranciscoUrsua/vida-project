@@ -115,12 +115,6 @@ parameters:
 			path: '../Modules/Agenda/app/Services/PerfilHorarioPorDefectoService.php'
 
 		-
-			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Agenda\\Models\\TipoSlot\>\:\:where\(\) expects array\<int\|model property of Modules\\Agenda\\Models\\TipoSlot, mixed\>\|\(Closure\(Illuminate\\Database\\Query\\Builder\)\: mixed\)\|Illuminate\\Contracts\\Database\\Query\\Expression\|model property of Modules\\Agenda\\Models\\TipoSlot, ''tipos_slot\.activo'' given\.$#'
-			identifier: argument.type
-			count: 1
-			path: '../Modules/Agenda/app/Services/PublicacionAutomaticaCuadrantes.php'
-
-		-
 			message: '#^Method Modules\\Agenda\\Services\\SlotMaterializadorService\:\:buildRow\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1

@@ -19,6 +19,7 @@
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use Modules\Agenda\Models\SolicitudCita;
+use Modules\Centro\Models\CierreCalendario;
 use Modules\Centro\Models\InscripcionSesion;
 use Modules\Centro\Models\Prescripcion;
 use Modules\Ciudadania\Models\CiudadanoIdentificador;
@@ -89,6 +90,7 @@ return [
         PrestacionPersona::class => 'una prestación de la persona',
         SolicitudPrestacion::class => 'una solicitud de prestación',
         TipoFicha::class => 'un tipo de ficha',
+        CierreCalendario::class => 'un cierre de calendario',
     ],
 
     'campos' => [

@@ -171,6 +171,8 @@ El supervisor puede cambiar la referencia de una persona con motivo (conflicto, 
 
 **Interfaz** (*añadido 2026-11-14, fase 3, bloque E*): acción «Cambiar referencia» en el bloque «Centro y referencia» de la ficha (componente `intervencion.cambio-referencia`). La ve y la ejecuta solo la supervisión **adscrita** al centro de la referencia vigente (o de la historia, si no hay), no la de UO superiores; con persona protegida, igual (RN-17/RN-19). El nuevo profesional debe poder ser referencia en el centro (perfil horario vigente y cargo con `puede_ser_referencia`). Motivo de un catálogo cerrado (`MotivoCambioReferencia`: conflicto, parentesco, incompatibilidad, corrección, otro), con texto obligatorio si es «otro». `AsignacionReferenciaService::cambiarManual()` comprueba todo en el servidor y avisa al profesional saliente y al entrante.
 
+**Desde Mi equipo y la bandeja** (*añadido 2026-11-29, fase 4 de low hanging fruit, decisión 0.9 bis*): acción «Casos» por profesional en Mi equipo y en la tabla «Actividad del equipo» de la bandeja de asignaciones. Despliega las historias de las que es referencia vigente en el centro (`ActividadCasosService::historiasDe`) con el mismo componente `intervencion.cambio-referencia` en cada una (pieza compartida `supervision.casos-profesional`). Mismas reglas y mismo registro que desde la ficha; quien no está adscrito al centro no ve la lista.
+
 **Autorización por centro en los servicios** (*fase 3, E4*): `cambiarManual()` exige supervisión adscrita al centro; `AsignacionCentroService::asignarManual()` exige supervisar el centro asignado (o, en un traslado por cambio de domicilio, el centro de la bandeja) y `descartar()`, supervisar un centro en cuya bandeja está la entrada.
 
 ---

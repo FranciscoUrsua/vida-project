@@ -3,6 +3,7 @@
 namespace Modules\Centro\Services\TipoCentro;
 
 use App\Models\User;
+use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
@@ -13,10 +14,12 @@ use Modules\Centro\Models\CierreCalendario;
 use Modules\Centro\Models\TipoCentro;
 
 /**
- * Alta de cierres de calendario de un tipo de centro o de un centro (§5.2).
+ * Alta y anulación de cierres de calendario de un tipo de centro o de un centro (§5.2).
  *
  * Un cierre no cancela citas ni slots: devuelve, por centro afectado, cuántas
- * citas confirmadas caen en sus fechas para avisar a quien lo registra.
+ * citas confirmadas caen en sus fechas para avisar a quien lo registra. Anular un
+ * cierre futuro (0.8 bis) no lo borra: deja de aplicarse, y los huecos de esos días
+ * se generan al volver a publicar el cuadrante, que no duplica los existentes.
  */
 class CierreCalendarioService
 {
@@ -60,5 +63,40 @@ class CierreCalendarioService
         }
 
         return ['cierre' => $cierre, 'avisos' => $avisos];
+    }
+
+    /**
+     * Anula un cierre futuro: queda con fecha y autor y deja de aplicarse (0.8 bis).
+     *
+     * @param CierreCalendario $cierre
+     * @param User $actor Usuario que lo anula; tiene que gestionar el calendario del titular (§9).
+     *
+     * @return CierreCalendario
+     *
+     * @throws AuthorizationException Si el actor no gestiona el calendario del titular.
+     * @throws DomainException Si el cierre ya está anulado o no empieza después de hoy.
+     */
+    public function anular(CierreCalendario $cierre, User $actor): CierreCalendario
+    {
+        $titular = $cierre->titular;
+
+        if (! $titular instanceof TipoCentro && ! $titular instanceof Centro) {
+            throw new DomainException('El cierre no tiene titular.');
+        }
+
+        Gate::forUser($actor)->authorize('gestionarCalendario', $titular);
+
+        if ($cierre->estaAnulado()) {
+            throw new DomainException('El cierre ya está anulado.');
+        }
+
+        // Solo los futuros: un cierre de hoy o pasado ya ha surtido efecto (0.8 bis)
+        if (! $cierre->esAnulable()) {
+            throw new DomainException('Solo se pueden anular los cierres que empiezan después de hoy.');
+        }
+
+        $cierre->update(['anulado_en' => now(), 'anulado_por_id' => $actor->id]);
+
+        return $cierre;
     }
 }

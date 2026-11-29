@@ -520,6 +520,8 @@ Al publicar un `CuadranteMes`, genera los registros `Slot` a partir de las `Line
 - Aplica la duración y el `porcentaje_urgencias` de cada `TipoSlot`. Los slots de urgencia (`floor` del porcentaje) se crean como `bloqueado_urgencia`; el resto como `disponible`.
 - Excluye líneas con `anulada = true`.
 
+**Cuadrantes sin huecos** (29 nov 2026): `MotivoCuadranteVacio` dice por qué un cuadrante se queda sin huecos: sin horario vigente ese mes, horario sin tipos de slot activos o sin perfiles horarios (líneas). La publicación automática (`agenda:publicar-cuadrantes`, `PublicacionAutomaticaCuadrantes`) salta el centro y avisa a la supervisión de su UO con el motivo, una vez por centro y mes y solo a centros activos (un centro que ya tiene cuadrante se salta sin aviso). La publicación manual (`CuadrantePublicadorService::publicar`, que ahora devuelve la advertencia) la muestra en la pantalla del cuadrante del supervisor, en el cuadrante mensual y en Filament, en vez de terminar en silencio.
+
 ### 3.4 GestionAusenciaService ✅
 
 Servicio operativo que gestiona el flujo cuando un profesional no se presenta. Implementado en `Modules/Agenda/app/Services/GestionAusenciaService.php`.

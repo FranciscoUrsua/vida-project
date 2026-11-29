@@ -13,6 +13,7 @@ use Illuminate\View\View;
 use InvalidArgumentException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use LogicException;
 use Modules\Centro\Enums\TipoAsignacionPendiente;
@@ -36,7 +37,8 @@ use Modules\Intervencion\Services\Asignacion\RepartoCasosService;
  * propuestas de cambio de centro por domicilio y repartos por salida sin
  * confirmar. Cada caso se resuelve a mano y con motivo (RN-04, RN-09, RN-10).
  * Pestaña «Actividad del equipo»: casos asignados, con actividad y dormidos por
- * profesional, desde donde se inicia el reparto de los casos de quien sale.
+ * profesional, desde donde se inicia el reparto de los casos de quien sale y se
+ * despliegan sus casos con «Cambiar referencia» («Casos», pieza compartida con Mi equipo).
  *
  * Solo ve y resuelve lo de su centro: toda entrada se vuelve a cargar con el
  * alcance del centro antes de actuar, nunca se confía en el id del navegador.
@@ -59,6 +61,7 @@ use Modules\Intervencion\Services\Asignacion\RepartoCasosService;
  * @property int|null $repartoOrigenId
  * @property string $motivoReparto
  * @property string|null $aviso
+ * @property int|null $casosDeUsuarioId
  */
 #[Layout('layouts.supervision')]
 class AsignacionesPage extends Component
@@ -91,6 +94,9 @@ class AsignacionesPage extends Component
 
     /** @var string|null Confirmación de la última decisión. */
     public ?string $aviso = null;
+
+    /** @var int|null Profesional cuyos casos están desplegados («Casos», con «Cambiar referencia» en cada uno). */
+    public ?int $casosDeUsuarioId = null;
 
     /**
      * Fija la pestaña de la ruta.
@@ -333,6 +339,30 @@ class AsignacionesPage extends Component
         $this->cancelar();
         $this->aviso = null;
         $this->repartoOrigenId = $usuarioId;
+    }
+
+    /**
+     * Despliega o recoge los casos de un profesional (decisión 0.9 bis). El cambio de
+     * referencia lo hace el componente compartido, con sus propias reglas.
+     *
+     * @param int $usuarioId
+     *
+     * @return void
+     */
+    public function verCasos(int $usuarioId): void
+    {
+        $this->casosDeUsuarioId = $this->casosDeUsuarioId === $usuarioId ? null : $usuarioId;
+    }
+
+    /**
+     * Al cambiar una referencia desde «Casos», los recuentos de la actividad cambian.
+     *
+     * @return void
+     */
+    #[On('referencia-cambiada')]
+    public function referenciaCambiada(): void
+    {
+        unset($this->actividad);
     }
 
     /**

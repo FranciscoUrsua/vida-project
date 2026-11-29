@@ -25,7 +25,7 @@ use Modules\Centro\Services\TipoCentro\TipoCentroService;
 
 /**
  * Acciones y fragmentos de Filament comunes a tipos de centro y centros:
- * programar una denominación, añadir un cierre de calendario, dar de baja y
+ * programar una denominación, añadir o anular un cierre de calendario, dar de baja y
  * mostrar historiales. Todo pasa por los servicios de Tipo de Centro, que
  * aplican las policies en el servidor (docs/modulo-tipo-centro.md §9).
  */
@@ -108,6 +108,59 @@ final class CentroTipoAcciones
     }
 
     /**
+     * «Anular cierre»: anula un cierre futuro del tipo o del centro (0.8 bis), con
+     * confirmación. No lo borra y queda auditado. Solo se ofrecen los que empiezan después
+     * de hoy; si no hay ninguno, la acción no aparece.
+     *
+     * @return Action
+     */
+    public static function anularCierre(): Action
+    {
+        return Action::make('anularCierre')
+            ->label('Anular cierre')
+            ->icon('heroicon-o-calendar')
+            ->color('gray')
+            ->visible(fn (TipoCentro|Centro $record): bool => (auth()->user()?->can('gestionarCalendario', $record) ?? false)
+                && self::cierresAnulables($record) !== [])
+            ->requiresConfirmation()
+            ->modalHeading('Anular un cierre futuro')
+            ->modalDescription('El cierre deja de aplicarse y se conserva como anulado. Las citas no cambian. '
+                .'Si el cuadrante de esas fechas ya está publicado, sus huecos no se generan solos: habrá que añadirlos aparte.')
+            ->form(fn (TipoCentro|Centro $record) => [
+                Select::make('cierre_id')
+                    ->label('Cierre')
+                    ->options(self::cierresAnulables($record))
+                    ->required(),
+            ])
+            ->action(function (TipoCentro|Centro $record, array $data): void {
+                $cierre = CierreCalendario::where('titular_type', $record->getMorphClass())
+                    ->where('titular_id', $record->getKey())
+                    ->findOrFail((int) $data['cierre_id']);
+
+                self::ejecutar(fn () => app(CierreCalendarioService::class)->anular($cierre, auth()->user()), 'Cierre anulado');
+            });
+    }
+
+    /**
+     * Cierres del titular que se pueden anular (no anulados y que empiezan después de hoy).
+     *
+     * @param TipoCentro|Centro $titular
+     *
+     * @return array<int, string> Id => descripción.
+     */
+    public static function cierresAnulables(TipoCentro|Centro $titular): array
+    {
+        return CierreCalendario::where('titular_type', $titular->getMorphClass())
+            ->where('titular_id', $titular->getKey())
+            ->vigentes()
+            ->whereDate('fecha_desde', '>', today())
+            ->orderBy('fecha_desde')
+            ->get()
+            ->mapWithKeys(fn (CierreCalendario $c) => [$c->id => self::describirCierre($c)])
+            ->all();
+    }
+
+    /**
      * «Dar de baja» un tipo (sin centros activos, RN-11) o un centro. No borra nada.
      *
      * @return Action
@@ -172,13 +225,26 @@ final class CentroTipoAcciones
             ->orderBy('fecha_desde')
             ->get();
 
-        return self::lineas($cierres->map(fn (CierreCalendario $c) => sprintf(
+        return self::lineas($cierres->map(fn (CierreCalendario $c) => self::describirCierre($c)
+            .($c->estaAnulado() ? ' · anulado el '.$c->anulado_en->format('d/m/Y') : '')));
+    }
+
+    /**
+     * Descripción de un cierre: «24/12/2026 · Cierre · Nochebuena».
+     *
+     * @param CierreCalendario $c
+     *
+     * @return string
+     */
+    private static function describirCierre(CierreCalendario $c): string
+    {
+        return sprintf(
             '%s · %s%s · %s',
             $c->fecha_desde->equalTo($c->fecha_hasta) ? $c->fecha_desde->format('d/m/Y') : $c->fecha_desde->format('d/m/Y').'–'.$c->fecha_hasta->format('d/m/Y'),
             $c->tipo->label(),
             $c->tipo === TipoCierre::HorarioReducido ? ' '.substr((string) $c->hora_inicio, 0, 5).'–'.substr((string) $c->hora_fin, 0, 5) : '',
             $c->motivo,
-        )));
+        );
     }
 
     /**

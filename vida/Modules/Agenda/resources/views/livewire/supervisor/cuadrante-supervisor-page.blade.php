@@ -49,6 +49,14 @@
     </div>
     @endif
 
+    {{-- Publicado sin huecos: horario, tipos de slot o perfiles --}}
+    @if($avisoPublicacion)
+    <div class="alert alert-warning mx-3 mt-3 mb-0 d-flex align-items-start gap-2 py-2" role="alert">
+        <x-heroicon-o-exclamation-triangle class="icon-16 flex-shrink-0 mt-1" aria-hidden="true"/>
+        <span>{{ $avisoPublicacion }}</span>
+    </div>
+    @endif
+
     {{-- Sin cuadrante --}}
     @if(! $this->cuadrante)
     <x-op.empty icono="calendar-days">No hay cuadrante para este mes. Genera uno desde la configuración.</x-op.empty>

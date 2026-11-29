@@ -63,12 +63,27 @@
                                     <td class="text-end">{{ $fila['con_actividad'] }}</td>
                                     <td class="text-end">{{ $fila['dormidos'] }}</td>
                                     <td class="text-end">
-                                        <button type="button" class="btn btn-outline-secondary btn-sm"
-                                                wire:click="iniciarReparto({{ $fila['profesional']->id }})">
-                                            Repartir sus casos
-                                        </button>
+                                        <div class="d-flex gap-2 justify-content-end">
+                                            {{-- Casos de los que es referencia, con «Cambiar referencia» (0.9 bis) --}}
+                                            <button type="button" class="btn btn-outline-secondary btn-sm"
+                                                    wire:click="verCasos({{ $fila['profesional']->id }})"
+                                                    aria-expanded="{{ $casosDeUsuarioId === $fila['profesional']->id ? 'true' : 'false' }}">
+                                                Casos
+                                            </button>
+                                            <button type="button" class="btn btn-outline-secondary btn-sm"
+                                                    wire:click="iniciarReparto({{ $fila['profesional']->id }})">
+                                                Repartir sus casos
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
+                                @if($casosDeUsuarioId === $fila['profesional']->id)
+                                    <tr wire:key="casos-{{ $fila['profesional']->id }}">
+                                        <td colspan="5" class="bg-body-tertiary">
+                                            @livewire('supervision.casos-profesional', ['usuarioId' => $fila['profesional']->id, 'centroId' => $this->centro->id], key('casos-actividad-'.$fila['profesional']->id))
+                                        </td>
+                                    </tr>
+                                @endif
                                 @if($repartoOrigenId === $fila['profesional']->id)
                                     <tr wire:key="reparto-form-{{ $fila['profesional']->id }}">
                                         <td colspan="5" class="bg-body-tertiary">

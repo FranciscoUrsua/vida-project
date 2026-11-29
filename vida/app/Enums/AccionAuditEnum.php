@@ -25,6 +25,8 @@ enum AccionAuditEnum: string
     case CambioContrasena = 'cambio_contrasena';
     case ContrasenaAsignada = 'contrasena_asignada';
     case PermisosRol = 'permisos_rol';
+    // Reactivación de un usuario o profesional desactivado (L9, 29 nov 2026)
+    case Reactivacion = 'reactivacion';
 
     /** Etiqueta en lenguaje natural para la vista del ciudadano.
      *
@@ -46,6 +48,7 @@ enum AccionAuditEnum: string
             self::CambioContrasena => 'Cambió su contraseña',
             self::ContrasenaAsignada => 'Asignó una contraseña a otro usuario',
             self::PermisosRol => 'Cambió los permisos de un rol',
+            self::Reactivacion => 'Reactivó a un usuario',
         };
     }
 
@@ -65,7 +68,7 @@ enum AccionAuditEnum: string
             self::AccesoRestringido => 'danger',
             self::InicioSesion, self::CierreSesion => 'gray',
             self::InicioSesionFallido => 'danger',
-            self::CambioContrasena, self::ContrasenaAsignada, self::PermisosRol => 'warning',
+            self::CambioContrasena, self::ContrasenaAsignada, self::PermisosRol, self::Reactivacion => 'warning',
         };
     }
 }

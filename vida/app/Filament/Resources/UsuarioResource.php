@@ -3,6 +3,8 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Acciones\DesactivarAction;
+use App\Filament\Acciones\ReactivarAction;
+use App\Filament\Acciones\ResolverRolAction;
 use App\Filament\Resources\UsuarioResource\Pages;
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
@@ -283,6 +285,8 @@ class UsuarioResource extends Resource
                 EditAction::make(),
                 // Sustituye al borrado (RN-20); no se ofrece sobre el propio usuario
                 DesactivarAction::usuario(),
+                ReactivarAction::usuario(),
+                ResolverRolAction::make(),
             ])
             ->defaultSort('name');
     }

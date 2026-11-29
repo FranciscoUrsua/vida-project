@@ -170,6 +170,7 @@ Días o periodos en que el centro no abre o abre con horario reducido: festivos,
 - Para un día concreto manda, por este orden: el cierre del centro, el cierre del tipo y, si no hay ninguno, el horario semanal efectivo.
 - La generación de cuadrantes y slots de Agenda usa el calendario efectivo.
 - Añadir un cierre no cancela citas ya dadas. El sistema muestra cuántas citas quedan afectadas y en qué centros; su gestión sigue el flujo normal de citas (el sistema nunca cierra una cita por su cuenta).
+- **Anular un cierre futuro** (29 nov 2026, decisión 0.8 bis de las instrucciones de low hanging fruit): acción «Anular cierre» en la ficha del tipo o del centro, para quien gestiona su calendario y solo para cierres que empiezan después de hoy. El cierre no se borra: queda con `anulado_en` y `anulado_por_id`, deja de aplicarse (`CierreCalendario::vigentes()`) y la anulación se audita (`CierreCalendario` es `Auditable`). Las citas no cambian. Si el cuadrante de esas fechas ya está publicado, los huecos de esos días **no** se generan solos: volver a publicar un cuadrante publicado no hace nada y el materializador no repone huecos (pendiente en el BACKLOG).
 
 ## 6. Catálogo
 

@@ -175,6 +175,7 @@ class ConfiguracionEfectivaCentro
 
     /**
      * Cómo abre el centro un día: cierre del centro > cierre del tipo > horario efectivo (§5.2).
+     * Los cierres anulados no cuentan.
      *
      * @param Centro $centro
      * @param CarbonInterface $fecha Día.
@@ -185,13 +186,13 @@ class ConfiguracionEfectivaCentro
     {
         $fecha = Carbon::instance($fecha);
         $cierreCentro = CierreCalendario::where('titular_type', $centro->getMorphClass())
-            ->where('titular_id', $centro->id)->enFecha($fecha)->latest('id')->first();
+            ->where('titular_id', $centro->id)->vigentes()->enFecha($fecha)->latest('id')->first();
         if ($cierreCentro !== null) {
             return $this->aplicarCierre($cierreCentro, 'cierre_centro');
         }
 
         $cierreTipo = CierreCalendario::where('titular_type', (new TipoCentro)->getMorphClass())
-            ->where('titular_id', $centro->tipo_centro_id)->enFecha($fecha)->latest('id')->first();
+            ->where('titular_id', $centro->tipo_centro_id)->vigentes()->enFecha($fecha)->latest('id')->first();
         if ($cierreTipo !== null) {
             return $this->aplicarCierre($cierreTipo, 'cierre_tipo');
         }

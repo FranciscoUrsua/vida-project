@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\CentroResource\Pages;
 
 use App\Filament\Acciones\CentroTipoAcciones;
+use App\Filament\Forms\CampoDomicilioCallejero;
 use App\Filament\Resources\CentroResource;
 use DomainException;
 use Filament\Actions\Action;
@@ -40,11 +41,51 @@ class EditCentro extends EditRecord
         return [
             CentroTipoAcciones::renombrar(),
             CentroTipoAcciones::anadirCierre(),
+            CentroTipoAcciones::anularCierre(),
             $this->volverAlProtocoloDelTipo(),
             $this->volverAlHorarioDelTipo(),
             $this->exclusiones(),
             CentroTipoAcciones::darDeBaja(),
         ];
+    }
+
+    /**
+     * Rellena el campo del callejero con la dirección guardada.
+     *
+     * @param array<string, mixed> $data Datos del registro.
+     *
+     * @return array<string, mixed>
+     */
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        /** @var Centro $centro */
+        $centro = $this->getRecord();
+        $data['domicilio'] = CampoDomicilioCallejero::estadoDesde($centro);
+
+        return $data;
+    }
+
+    /**
+     * Convierte el estado del campo del callejero en atributos de dirección. Si el campo no
+     * llega (deshabilitado para quien no administra), la dirección no cambia.
+     *
+     * @param array<string, mixed> $data Datos del formulario.
+     *
+     * @return array<string, mixed>
+     */
+    public static function conDireccion(array $data): array
+    {
+        if (! isset($data['domicilio']) || ! is_array($data['domicilio'])) {
+            unset($data['domicilio']);
+
+            return $data;
+        }
+
+        $direccion = CampoDomicilioCallejero::atributos($data['domicilio']);
+        unset($data['domicilio']);
+
+        // El código postal del callejero manda; con texto libre se queda el del formulario
+        return array_merge($data, array_filter($direccion, fn ($valor, string $campo) => $campo !== 'codigo_postal' || $valor !== null, ARRAY_FILTER_USE_BOTH));
     }
 
     /**
@@ -59,6 +100,7 @@ class EditCentro extends EditRecord
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
         /** @var Centro $record */
+        $data = self::conDireccion($data);
         $cambios = array_filter(
             $data,
             // Comparación laxa a propósito: el formulario manda cadenas y el modelo tiene casts

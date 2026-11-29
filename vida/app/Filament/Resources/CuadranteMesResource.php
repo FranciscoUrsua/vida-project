@@ -12,6 +12,7 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -193,7 +194,14 @@ class CuadranteMesResource extends Resource
                     ->modalDescription('Al publicar el cuadrante, quedará visible para el equipo y se generarán los huecos de agenda en los que se pueden dar citas.')
                     // Mismo camino que la pantalla del supervisor: publicar materializa los slots.
                     // Antes solo cambiaba el estado y el cuadrante quedaba sin huecos.
-                    ->action(fn (CuadranteMes $record) => app(CuadrantePublicadorService::class)->publicar($record, (int) auth()->id())),
+                    ->action(function (CuadranteMes $record): void {
+                        $advertencia = app(CuadrantePublicadorService::class)->publicar($record, (int) auth()->id());
+
+                        // Sin huecos por falta de horario, tipos de slot o perfiles: se advierte en vez de callar
+                        if ($advertencia !== null) {
+                            Notification::make()->warning()->title('Cuadrante publicado sin huecos')->body($advertencia)->persistent()->send();
+                        }
+                    }),
 
                 EditAction::make(),
                 DeleteAction::make(),

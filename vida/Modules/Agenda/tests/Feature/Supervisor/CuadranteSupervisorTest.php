@@ -14,6 +14,7 @@ use Modules\Agenda\Models\LineaCuadrante;
 use Modules\Agenda\Models\PerfilHorarioProfesional;
 use Modules\Agenda\Models\Slot;
 use Modules\Agenda\Services\CuadrantePublicadorService;
+use Modules\Agenda\Services\MotivoCuadranteVacio;
 use Modules\Centro\Models\Centro;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -191,6 +192,42 @@ class CuadranteSupervisorTest extends TestCase
         $this->assertEquals(EstadoCuadrante::Publicado, $this->cuadrante->fresh()->estado);
         $this->assertGreaterThan(0, $slots);
         $this->assertSame($slots, Slot::count());
+    }
+
+    /**
+     * TF-LHF-36 — La publicación manual sin horario vigente advierte de que no hay huecos en
+     * vez de terminar en silencio; con horario, no hay advertencia. [negativo]
+     */
+    #[Test]
+    public function tf_lhf_36_publicar_sin_horario_vigente_advierte(): void
+    {
+        $this->horario->update(['activo' => false]);
+
+        Livewire::actingAs($this->supervisor)
+            ->test(CuadranteSupervisorPage::class)
+            ->call('publicar')
+            ->assertSet('avisoPublicacion', MotivoCuadranteVacio::advertencia(MotivoCuadranteVacio::SIN_HORARIO))
+            ->assertSee('no se ha generado ningún hueco de agenda')
+            ->assertSee('no tiene un horario vigente');
+
+        $this->assertSame(EstadoCuadrante::Publicado, $this->cuadrante->fresh()->estado);
+        $this->assertSame(0, Slot::whereIn('linea_cuadrante_id', $this->cuadrante->lineas()->select('id'))->count());
+    }
+
+    /**
+     * Con horario, tipos de slot y líneas, publicar no deja advertencia.
+     */
+    #[Test]
+    public function publicar_con_horario_no_advierte(): void
+    {
+        $this->crearTipoSlot();
+        $this->crearLineaCuadrante($this->profesional1);
+
+        Livewire::actingAs($this->supervisor)
+            ->test(CuadranteSupervisorPage::class)
+            ->call('publicar')
+            ->assertSet('avisoPublicacion', null)
+            ->assertDontSee('no se ha generado ningún hueco de agenda');
     }
 
     /**

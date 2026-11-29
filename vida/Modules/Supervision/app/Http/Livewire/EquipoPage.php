@@ -25,10 +25,16 @@ use Modules\Usuarios\Models\Titulacion;
  * Pantalla «Mi equipo» para el módulo de Supervisión.
  *
  * Gestión del ciclo de vida de los profesionales adscritos a la UO del supervisor:
- * alta, edición, desactivación (RN-20 y RN-22), cambio de perfil horario y suplencias.
+ * alta, edición, desactivación (RN-20 y RN-22), reactivación desde el filtro
+ * «Desactivados» (L9), cambio de perfil horario y suplencias. «Casos» despliega las
+ * historias de las que cada profesional es referencia en el centro, con «Cambiar
+ * referencia» en cada una (pieza compartida `supervision.casos-profesional`).
  * Solo gestiona la entidad Profesional, no la cuenta de Usuario (que gestiona adm_usuarios).
  *
  * @property-read Collection<int, Profesional> $profesionales
+ * @property-read Collection<int, Profesional> $desactivados
+ * @property bool $verDesactivados
+ * @property int|null $casosDeProfesionalId
  * @property-read Centro|null $centroActivo
  * @property-read array<int, string> $estadosHorario
  * @property bool $modalAltaAbierto
@@ -123,6 +129,15 @@ class EquipoPage extends Component
 
     public string $editFechaInicio = '';
 
+    /** @var bool Filtro «Desactivados»: lista a los profesionales desactivados en lugar del equipo (L9 bis) */
+    public bool $verDesactivados = false;
+
+    /** @var int|null Profesional cuyos casos están desplegados («Casos») */
+    public ?int $casosDeProfesionalId = null;
+
+    /** @var string|null Aviso tras reactivar (recordatorio de adscribirlo de nuevo) */
+    public ?string $avisoReactivacion = null;
+
     /**
      * Profesionales del centro supervisado (TF-TCE-44); sin centro, los de todo el ámbito.
      *
@@ -152,6 +167,40 @@ class EquipoPage extends Component
                     });
                 });
         })->with('cargo', 'usuario')->get();
+    }
+
+    /**
+     * Profesionales desactivados que el supervisor puede reactivar (L9 bis): los que tenían en
+     * su centro (o, sin centro, en su ámbito) alguna adscripción cerrada al desactivarlos, y
+     * los creados sin cuenta en esas UO.
+     *
+     * @return Collection<int, Profesional>
+     */
+    #[Computed]
+    public function desactivados(): Collection
+    {
+        $uoIds = $this->centroActivo !== null
+            ? [$this->centroActivo->unidad_organizativa_id]
+            : auth()->user()->uoSubtreeIds();
+
+        if (empty($uoIds)) {
+            return new Collection;
+        }
+
+        $salida = app(SalidaCentroService::class);
+
+        return Profesional::where('activo', false)
+            ->where(function ($q) use ($uoIds) {
+                $q->where(fn ($q2) => $q2->whereDoesntHave('usuario')->whereIn('unidad_organizativa_id', $uoIds))
+                    // La adscripción cerrada el día de la desactivación (desactivarUsuario la cierra con fecha de hoy)
+                    ->orWhereHas('usuario', fn ($q2) => $q2->whereHas('adscripciones', fn ($q3) => $q3
+                        ->whereIn('unidad_organizativa_id', $uoIds)
+                        ->whereRaw('usuario_uo.fecha_fin = CAST(users.desactivado_en AS date)')));
+            })
+            ->with('cargo', 'usuario')
+            ->get()
+            ->filter(fn (Profesional $profesional) => $salida->puedeReactivarProfesional(auth()->user(), $profesional))
+            ->values();
     }
 
     /**
@@ -407,6 +456,57 @@ class EquipoPage extends Component
         $this->modalBajaAbierto = false;
         $this->profesionalSeleccionadoId = null;
         unset($this->profesionales);
+    }
+
+    /**
+     * Cambia entre el equipo y los desactivados.
+     *
+     * @param bool $desactivados
+     *
+     * @return void
+     */
+    public function filtrar(bool $desactivados): void
+    {
+        $this->verDesactivados = $desactivados;
+        $this->casosDeProfesionalId = null;
+        $this->avisoReactivacion = null;
+    }
+
+    /**
+     * Despliega o recoge los casos de un profesional del equipo.
+     *
+     * @param int $profesionalId
+     *
+     * @return void
+     */
+    public function verCasos(int $profesionalId): void
+    {
+        $this->casosDeProfesionalId = $this->casosDeProfesionalId === $profesionalId ? null : $profesionalId;
+    }
+
+    /**
+     * Reactiva un profesional desactivado y su cuenta (L9). No restaura adscripciones: el
+     * aviso recuerda que hay que adscribirlo de nuevo. El servicio comprueba quién puede.
+     *
+     * @param int $profesionalId
+     *
+     * @return void
+     */
+    public function reactivar(int $profesionalId): void
+    {
+        $profesional = Profesional::findOrFail($profesionalId);
+
+        try {
+            app(SalidaCentroService::class)->reactivarProfesional($profesional, auth()->user());
+        } catch (AuthorizationException) {
+            $this->addError('reactivar', 'No tiene permisos para reactivar a este profesional.');
+
+            return;
+        }
+
+        $this->avisoReactivacion = "{$profesional->nombre_completo} está activo de nuevo. "
+            .'No recupera sus adscripciones ni sus horarios: pide que lo adscriban a su unidad o centro.';
+        unset($this->desactivados, $this->profesionales);
     }
 
     /**

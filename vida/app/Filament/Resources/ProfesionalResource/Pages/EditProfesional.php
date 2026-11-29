@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\ProfesionalResource\Pages;
 
 use App\Filament\Acciones\DesactivarAction;
+use App\Filament\Acciones\ReactivarAction;
 use App\Filament\Concerns\AvisaDireccionDelCentro;
 use App\Filament\Resources\ProfesionalResource;
 use Filament\Actions\Action;
@@ -25,6 +26,6 @@ class EditProfesional extends EditRecord
      */
     protected function getHeaderActions(): array
     {
-        return [DesactivarAction::profesional()];
+        return [DesactivarAction::profesional(), ReactivarAction::profesional()];
     }
 }

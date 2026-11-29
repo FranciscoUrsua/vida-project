@@ -53,6 +53,9 @@ class CuadranteMesComponent extends Component
     /** @var CuadranteMes|null Cuadrante cargado */
     public ?CuadranteMes $cuadrante = null;
 
+    /** @var string|null Advertencia tras publicar un cuadrante que no ha generado huecos */
+    public ?string $avisoPublicacion = null;
+
     /** @var bool Controla la visibilidad del modal de registrar ausencia */
     public bool $modalAusenciaAbierto = false;
 
@@ -291,9 +294,10 @@ class CuadranteMesComponent extends Component
             return;
         }
 
-        app(CuadrantePublicadorService::class)->publicar($this->cuadrante, auth()->id());
+        $advertencia = app(CuadrantePublicadorService::class)->publicar($this->cuadrante, auth()->id());
         $this->cuadrante = $this->cuadrante->fresh();
-        $this->dispatch('toast', message: 'Cuadrante publicado correctamente.', type: 'success');
+        $this->avisoPublicacion = $advertencia;
+        $this->dispatch('toast', message: $advertencia ?? 'Cuadrante publicado correctamente.', type: $advertencia !== null ? 'warning' : 'success');
     }
 
     /**

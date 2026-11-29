@@ -36,6 +36,7 @@ class EditTipoCentro extends EditRecord
             CentroTipoAcciones::renombrar(),
             $this->programarHorario(),
             CentroTipoAcciones::anadirCierre(),
+            CentroTipoAcciones::anularCierre(),
             CentroTipoAcciones::darDeBaja(),
         ];
     }

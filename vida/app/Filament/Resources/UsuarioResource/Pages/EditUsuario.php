@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\UsuarioResource\Pages;
 
 use App\Filament\Acciones\DesactivarAction;
+use App\Filament\Acciones\ReactivarAction;
+use App\Filament\Acciones\ResolverRolAction;
 use App\Filament\Concerns\AvisaDireccionDelCentro;
 use App\Filament\Resources\UsuarioResource;
 use App\Models\User;
@@ -42,7 +44,8 @@ class EditUsuario extends EditRecord
     protected array $rolesMarcados = [];
 
     /**
-     * Acciones de cabecera: descartar el aviso de cambio de cargo y desactivar (RN-20).
+     * Acciones de cabecera: descartar el aviso de cambio de cargo, desactivar (RN-20), reactivar (L9)
+     * y resolver sus solicitudes de rol pendientes.
      *
      * @return array<Action>
      */
@@ -56,6 +59,8 @@ class EditUsuario extends EditRecord
                 ->visible(fn (): bool => app(RolesSugeridosService::class)->avisoCambioCargo($this->usuario()) !== null)
                 ->action(fn () => app(RolesSugeridosService::class)->marcarRevisado($this->usuario())),
             DesactivarAction::usuario(),
+            ReactivarAction::usuario(),
+            ResolverRolAction::make(),
         ];
     }
 

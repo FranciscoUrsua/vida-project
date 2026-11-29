@@ -33,6 +33,7 @@ use Modules\Centro\Services\Asignacion\CentroDeUsuario;
  * @property-read array<string, LineaCuadrante> $lineasIndexadas
  * @property-read bool $modoManual
  * @property string|null $errorPublicacion
+ * @property string|null $avisoPublicacion
  */
 #[Layout('agenda::layouts.agenda-supervisor')]
 class CuadranteSupervisorPage extends Component
@@ -42,6 +43,9 @@ class CuadranteSupervisorPage extends Component
 
     /** @var string|null Mensaje de error al intentar publicar */
     public ?string $errorPublicacion = null;
+
+    /** Advertencia tras publicar un cuadrante que no ha generado huecos (horario, tipos de slot o perfiles). */
+    public ?string $avisoPublicacion = null;
 
     // -------------------------------------------------------------------------
     // Computed
@@ -189,7 +193,7 @@ class CuadranteSupervisorPage extends Component
         }
 
         try {
-            app(CuadrantePublicadorService::class)->publicar($cuadrante, auth()->id());
+            $this->avisoPublicacion = app(CuadrantePublicadorService::class)->publicar($cuadrante, auth()->id());
             $this->errorPublicacion = null;
             unset($this->cuadrante);
         } catch (DomainException $e) {

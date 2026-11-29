@@ -10,6 +10,8 @@ use Modules\Agenda\Models\CuadranteMes;
 use Modules\Agenda\Models\PerfilHorarioProfesional;
 use Modules\Agenda\Models\Slot;
 use Modules\Agenda\Tests\Concerns\CitasTestSetup;
+use Modules\Centro\Models\Centro;
+use Modules\Mensajes\Models\Alerta;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -74,6 +76,44 @@ class PublicacionAutomaticaCuadrantesTest extends TestCase
             ->assertSuccessful();
 
         $this->assertFalse(CuadranteMes::delCentro($this->centro->id)->delMes(2026, 12)->exists());
+    }
+
+    /** TF-LHF-35 — Un centro saltado sin tipos de slot avisa a su supervisión con el motivo, una sola vez. */
+    #[Test]
+    public function tf_lhf_35_centro_saltado_avisa(): void
+    {
+        $this->horario->tiposSlot()->detach();
+
+        $this->artisan('agenda:publicar-cuadrantes', ['--mes' => '2026-12'])->assertSuccessful();
+
+        $avisos = Alerta::pendientesPara($this->supervisor)->where('origen_type', Centro::class)->where('origen_id', $this->centro->id)->get();
+        $this->assertCount(1, $avisos);
+        $this->assertStringContainsString('diciembre de 2026', $avisos->first()->titulo);
+        $this->assertStringContainsString('el horario no tiene tipos de slot', $avisos->first()->cuerpo);
+        // Solo a la supervisión: el profesional del centro no lo recibe
+        $this->assertFalse(Alerta::pendientesPara($this->tsr)->where('origen_type', Centro::class)->exists());
+
+        // Si la tarea se vuelve a lanzar, no se repite el aviso
+        $this->artisan('agenda:publicar-cuadrantes', ['--mes' => '2026-12'])->assertSuccessful();
+        $this->assertSame(1, $this->avisosDelCentro());
+
+        // Un centro que ya tiene cuadrante se salta sin avisar [negativo]
+        CuadranteMes::create([
+            'centro_id' => $this->centro->id, 'anyo' => 2027, 'mes' => 1,
+            'estado' => EstadoCuadrante::Borrador->value, 'generado_con_ia' => false, 'generado_automaticamente' => false,
+        ]);
+        $this->artisan('agenda:publicar-cuadrantes', ['--mes' => '2027-01'])->assertSuccessful();
+        $this->assertCount(1, Alerta::where('origen_type', Centro::class)->get());
+    }
+
+    /**
+     * Avisos de publicación creados para el centro del escenario.
+     *
+     * @return int
+     */
+    private function avisosDelCentro(): int
+    {
+        return Alerta::where('origen_type', Centro::class)->where('origen_id', $this->centro->id)->count();
     }
 
     #[Test]

@@ -4,6 +4,8 @@ namespace Modules\Supervision\Services;
 
 use App\Models\AccesoProtegido;
 use App\Models\User;
+use Modules\Centro\Services\Asignacion\CentroDeUsuario;
+use Modules\Intervencion\Models\Derivacion;
 use Modules\Usuarios\Models\UsuarioRol;
 
 /**
@@ -12,6 +14,7 @@ use Modules\Usuarios\Models\UsuarioRol;
  * Proporciona los contadores para los badges del sidebar:
  * - Total de solicitudes de rol pendientes de aprobación en el ámbito del supervisor
  * - Total de accesos a expedientes protegidos pendientes de revisión (si aplica)
+ * - Derivaciones pendientes del centro supervisado (fase 4 de low hanging fruit)
  */
 class SupervisionSidebarDataService
 {
@@ -23,6 +26,8 @@ class SupervisionSidebarDataService
      * a colectivos protegidos pendientes de ese mismo ámbito.
      *
      * @param int $usuarioId ID del usuario supervisor
+     *
+     * @return int
      */
     public function aprobacionesPendientes(int $usuarioId): int
     {
@@ -46,5 +51,25 @@ class SupervisionSidebarDataService
             ->count();
 
         return $totalRoles + $totalAccesosProtegidos;
+    }
+
+    /**
+     * Derivaciones pendientes del centro supervisado: las mismas que lista la bandeja de
+     * derivaciones de Supervisión (centro elegido en el selector, si lo supervisa).
+     *
+     * @param User $usuario Supervisor.
+     *
+     * @return int
+     */
+    public function derivacionesPendientes(User $usuario): int
+    {
+        $centros = app(CentroDeUsuario::class);
+        $centro = $centros->centroSupervisado($usuario);
+
+        if ($centro === null || ! $centros->supervisa($usuario, $centro)) {
+            return 0;
+        }
+
+        return Derivacion::query()->pendientes()->where('centro_destino_id', $centro->id)->count();
     }
 }
