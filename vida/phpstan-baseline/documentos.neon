@@ -1,0 +1,62 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Class Modules\\Documentos\\Models\\PlantillaInforme has PHPDoc tag @property for property \$secciones with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Documentos/app/Models/PlantillaInforme.php'
+
+		-
+			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Documentos\\Models\\DocumentoVersion\>\:\:pluck\(\) expects Illuminate\\Contracts\\Database\\Query\\Expression\|model property of Modules\\Documentos\\Models\\DocumentoVersion, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Documentos/app/Services/DestruccionDocumentosService.php'
+
+		-
+			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Documentos\\Models\\DocumentoVersion\>\:\:where\(\) expects array\<int\|model property of Modules\\Documentos\\Models\\DocumentoVersion, mixed\>\|\(Closure\(Illuminate\\Database\\Query\\Builder\)\: mixed\)\|Illuminate\\Contracts\\Database\\Query\\Expression\|model property of Modules\\Documentos\\Models\\DocumentoVersion, ''documento_versiones…'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Documentos/app/Services/DestruccionDocumentosService.php'
+
+		-
+			message: '#^Method Modules\\Documentos\\Services\\ResolverEstiloInforme\:\:resolver\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Documentos/app/Services/ResolverEstiloInforme.php'
+
+		-
+			message: '#^Method Modules\\Documentos\\Services\\ResolverEstiloInforme\:\:resolverSinCache\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Documentos/app/Services/ResolverEstiloInforme.php'
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 3
+			path: '../Modules/Documentos/app/Services/ResolverFuentesInforme.php'
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type App\\Models\\User\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: '../Modules/Documentos/app/Services/ResolverFuentesInforme.php'
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Support\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: '../Modules/Documentos/app/Services/ResolverFuentesInforme.php'
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>interpretacion_codigo" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: '../Modules/Documentos/app/Services/ResolverFuentesInforme.php'
+
+		-
+			message: '#^Parameter \#1 \$array \(array\{0\: App\\Models\\Ciudadano, 1\?\: Modules\\Intervencion\\Models\\Derivacion\}\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: '../Modules/Documentos/app/Services/ServicioGeneracionPDF.php'
+

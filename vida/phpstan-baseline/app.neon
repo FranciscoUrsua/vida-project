@@ -1,0 +1,122 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:activos\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: '../app/Filament/Resources/AreaEncargoResource.php'
+
+		-
+			message: '#^Method App\\Filament\\Resources\\AuditResource\:\:getEloquentQuery\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Audit\> but returns Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../app/Filament/Resources/AuditResource.php'
+
+		-
+			message: '#^Method App\\Filament\\Resources\\CargoResource\:\:getPages\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../app/Filament/Resources/CargoResource.php'
+
+		-
+			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Intervencion\\Models\\TipoFicha\>\:\:pluck\(\) expects Illuminate\\Contracts\\Database\\Query\\Expression\|model property of Modules\\Intervencion\\Models\\TipoFicha, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../app/Filament/Resources/CentroResource.php'
+
+		-
+			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Intervencion\\Models\\TipoPlan\>\:\:pluck\(\) expects Illuminate\\Contracts\\Database\\Query\\Expression\|model property of Modules\\Intervencion\\Models\\TipoPlan, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../app/Filament/Resources/CentroResource.php'
+
+		-
+			message: '#^Method App\\Filament\\Resources\\DocumentoResource\:\:getPages\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../app/Filament/Resources/DocumentoResource.php'
+
+		-
+			message: '#^Method App\\Filament\\Resources\\HorarioCentroResource\:\:getPages\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../app/Filament/Resources/HorarioCentroResource.php'
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$centro\.$#'
+			identifier: property.notFound
+			count: 1
+			path: '../app/Filament/Resources/HorarioCentroResource.php'
+
+		-
+			message: '#^Method App\\Filament\\Resources\\HorarioCentroResource\:\:getEloquentQuery\(\) should return Illuminate\\Database\\Eloquent\\Builder\<Modules\\Agenda\\Models\\HorarioCentro\> but returns Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\.$#'
+			identifier: return.type
+			count: 2
+			path: '../app/Filament/Resources/HorarioCentroResource.php'
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$centro\.$#'
+			identifier: property.notFound
+			count: 1
+			path: '../app/Filament/Resources/HorarioCentroResource/Pages/EditHorarioCentro.php'
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$centro_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: '../app/Filament/Resources/HorarioCentroResource/Pages/EditHorarioCentro.php'
+
+		-
+			message: '#^Anonymous function never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: '../app/Filament/Resources/PlantillaInformeResource.php'
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>es_externo" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: '../app/Filament/Resources/ProfesionalResource.php'
+
+		-
+			message: '#^Method App\\Filament\\Resources\\RelacionAcompananteResource\:\:getEloquentQuery\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\CatalogoSistema\> but returns Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../app/Filament/Resources/RelacionAcompananteResource.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of method Illuminate\\Database\\Eloquent\\Model\:\:forceFill\(\) expects array\<model property of Modules\\Intervencion\\Models\\ObjetivoCatalogo, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../app/Filament/Resources/TipoPlanResource/Pages/GestionarObjetivos.php'
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: '../app/Http/Middleware/FilamentAuthenticate.php'
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type Modules\\Centro\\Models\\TipoCentro\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: '../app/Livewire/CentroTrabajo.php'
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Models\\Ciudadano and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: '../app/Services/AccesoExpediente.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of method Illuminate\\Database\\Eloquent\\Model\:\:update\(\) expects array\<model property of App\\Models\\AccesoProtegido, mixed\>, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../app/Services/ResolucionAccesoProtegido.php'
+
+		-
+			message: '#^Instanceof between App\\Enums\\AccionAuditEnum and App\\Enums\\AccionAuditEnum will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 2
+			path: '../app/Support/Auditoria/ClasificacionAcceso.php'
+

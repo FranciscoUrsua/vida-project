@@ -1,6 +1,20 @@
 includes:
     - vendor/larastan/larastan/extension.neon
-    - phpstan-baseline.neon
+    # Deuda heredada, partida por módulo (29 nov 2026). Solo puede bajar: no se añaden entradas a mano
+    # ni se regenera para tapar errores nuevos; al corregir uno, se quita su entrada (el trinquete lo exige).
+    - phpstan-baseline/agenda.neon
+    - phpstan-baseline/app.neon
+    - phpstan-baseline/centro.neon
+    - phpstan-baseline/ciudadania.neon
+    - phpstan-baseline/documentos.neon
+    - phpstan-baseline/escalas.neon
+    - phpstan-baseline/intervencion.neon
+    - phpstan-baseline/mensajes.neon
+    - phpstan-baseline/organizacion.neon
+    - phpstan-baseline/prestaciones.neon
+    - phpstan-baseline/supervision.neon
+    - phpstan-baseline/usuarios.neon
+    - phpstan-baseline/tests.neon
 
 parameters:
     paths:
@@ -11,8 +25,9 @@ parameters:
     # Subir a 7 u 8 cuando los módulos principales estén estables.
     level: 6
 
-    # Evita que entradas antiguas del baseline oculten los errores reales entre ruido.
-    reportUnmatchedIgnoredErrors: false
+    # Trinquete: una entrada del baseline que ya no casa con ningún error hace fallar el análisis,
+    # así que al corregir un error hay que retirar su entrada y la deuda solo baja.
+    reportUnmatchedIgnoredErrors: true
 
     # Ignorar ficheros generados o de terceros dentro de módulos
     excludePaths:

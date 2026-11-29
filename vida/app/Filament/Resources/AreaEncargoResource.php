@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Modules\Documentos\Models\PlantillaInforme;
 use Modules\Documentos\Support\InformeEncargo;
 use Modules\Intervencion\Models\AreaEncargo;
+use Modules\Intervencion\Models\TipoFicha;
 
 /**
  * Recurso Filament de las áreas del encargo profesional y su caja de herramientas (EA-1, EA-2
@@ -91,7 +92,7 @@ class AreaEncargoResource extends Resource
                 ->schema([
                     CheckboxList::make('tiposFicha')
                         ->label('Fichas de valoración')
-                        ->relationship('tiposFicha', 'nombre', fn (Builder $query) => $query->activos()->deValoracion())
+                        ->relationship('tiposFicha', 'nombre', /** @param Builder<TipoFicha> $query */ fn (Builder $query) => $query->activos()->deValoracion())
                         ->columns(2),
 
                     CheckboxList::make('tiposEscala')

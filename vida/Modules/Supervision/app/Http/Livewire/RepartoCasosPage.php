@@ -50,7 +50,9 @@ class RepartoCasosPage extends Component
     public function mount(RepartoCasos $reparto): void
     {
         $this->repartoId = $reparto->id;
-        $this->reparto;
+
+        // Autoriza ya en la carga: aborta con 404 si el usuario no supervisa su centro.
+        $this->reparto();
     }
 
     /**

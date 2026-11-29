@@ -77,6 +77,9 @@ use Modules\Usuarios\Models\Profesional;
  * @property list<int> $sesionProfesionalesIds
  * @property string $sesionBusquedaProfesional
  * @property bool $sesionBuscarEnTodo
+ * @property-read \Illuminate\Support\Collection<int, Prestacion> $prestacionesDelCentro
+ * @property-read Actividad|null $actividadParaSesiones
+ * @property-read SesionActividad|null $sesionInscritos
  */
 #[Layout('layouts.supervision')]
 class ActividadesPage extends Component

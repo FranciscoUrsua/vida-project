@@ -1,0 +1,14 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Method Modules\\Escalas\\Models\\TipoEscala\:\:validarInmutabilidadItems\(\) has parameter \$schemaNuevo with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Escalas/app/Models/TipoEscala.php'
+
+		-
+			message: '#^Method Modules\\Escalas\\Models\\TipoEscala\:\:validarInmutabilidadItems\(\) has parameter \$schemaOriginal with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Escalas/app/Models/TipoEscala.php'
+

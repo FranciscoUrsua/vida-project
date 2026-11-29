@@ -45,7 +45,7 @@ final class OriginalSinDescifrar
     {
         $cifrados = [];
         foreach ($modelo->getCasts() as $atributo => $cast) {
-            if (is_string($cast) && str_starts_with($cast, 'encrypted')) {
+            if (str_starts_with($cast, 'encrypted')) {
                 $cifrados[] = $atributo;
             }
         }

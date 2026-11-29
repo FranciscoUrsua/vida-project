@@ -91,6 +91,7 @@ use Modules\Intervencion\Services\Asignacion\AsignacionReferenciaService;
  * @property-read bool $puedeAbrirHistoria
  * @property-read bool $puedeCrearAtencion
  * @property-read Collection<int, RegistroAtencion> $historialAtenciones
+ * @property-read Cita|null $citaVinculable
  */
 #[Layout('layouts.operativo')]
 class FichaCiudadanoPage extends Component

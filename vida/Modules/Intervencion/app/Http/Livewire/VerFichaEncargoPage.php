@@ -45,7 +45,8 @@ class VerFichaEncargoPage extends Component
         $this->encargoId = $encargo;
         $this->fichaId = $ficha;
 
-        $this->ficha;
+        // Autoriza ya en la carga: la ficha aborta con 404/403 si no corresponde.
+        $this->fichaMostrada();
     }
 
     /**

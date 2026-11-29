@@ -1,0 +1,134 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Method Modules\\Agenda\\Livewire\\PerfilHorarioComponent\:\:construirHorarioHabitual\(\) should return array\<string, array\<int, array\<string, string\>\>\> but returns array\<int, array\<int, array\<string, string\|null\>\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Agenda/app/Livewire/PerfilHorarioComponent.php'
+
+		-
+			message: '#^Parameter \#1 \$value of method Illuminate\\Support\\Collection\<int,\$this\(Modules\\Agenda\\Models\\Cita\)\>\:\:prepend\(\) expects \$this\(Modules\\Agenda\\Models\\Cita\), Modules\\Agenda\\Models\\Cita given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Agenda/app/Models/Cita.php'
+
+		-
+			message: '#^Method Modules\\Agenda\\Models\\Cita\:\:cadenaReprogramaciones\(\) should return Illuminate\\Support\\Collection\<int, Modules\\Agenda\\Models\\Cita\> but returns Illuminate\\Support\\Collection\<int, \$this\(Modules\\Agenda\\Models\\Cita\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Agenda/app/Models/Cita.php'
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type Modules\\Agenda\\Models\\Cita\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: '../Modules/Agenda/app/Models/CitaAcompanante.php'
+
+		-
+			message: '#^Class Modules\\Agenda\\Models\\ExcepcionProfesional has PHPDoc tag @property for property \$franja_afectada with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Agenda/app/Models/ExcepcionProfesional.php'
+
+		-
+			message: '#^Strict comparison using \=\=\= between int and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: '../Modules/Agenda/app/Models/HorarioCentro.php'
+
+		-
+			message: '#^Class Modules\\Agenda\\Models\\HorarioCentro has PHPDoc tag @property for property \$dias_laborables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Agenda/app/Models/HorarioCentro.php'
+
+		-
+			message: '#^Class Modules\\Agenda\\Models\\HorarioCentro has PHPDoc tag @property for property \$semana_tipo with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Agenda/app/Models/HorarioCentro.php'
+
+		-
+			message: '#^Class Modules\\Agenda\\Models\\LineaCuadrante has PHPDoc tag @property for property \$franjas with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Agenda/app/Models/LineaCuadrante.php'
+
+		-
+			message: '#^Class Modules\\Agenda\\Models\\PerfilHorarioProfesional has PHPDoc tag @property for property \$horario_habitual with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Agenda/app/Models/PerfilHorarioProfesional.php'
+
+		-
+			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Agenda\\Models\\TipoSlot\>\:\:pluck\(\) expects Illuminate\\Contracts\\Database\\Query\\Expression\|model property of Modules\\Agenda\\Models\\TipoSlot, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Agenda/app/Models/TipoCita.php'
+
+		-
+			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Agenda\\Models\\TipoSlot\>\:\:where\(\) expects array\<int\|model property of Modules\\Agenda\\Models\\TipoSlot, mixed\>\|\(Closure\(Illuminate\\Database\\Query\\Builder\)\: mixed\)\|Illuminate\\Contracts\\Database\\Query\\Expression\|model property of Modules\\Agenda\\Models\\TipoSlot, ''tipos_slot\.activo'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Agenda/app/Models/TipoCita.php'
+
+		-
+			message: '#^Property Modules\\Agenda\\Services\\Citas\\AtencionCitaService\:\:\$correcciones type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Agenda/app/Services/Citas/AtencionCitaService.php'
+
+		-
+			message: '#^Offset ''relacion'' on array\{relacion\: string, ciudadano_id\?\: int\|null, nombre\?\: string\|null\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: '../Modules/Agenda/app/Services/Citas/AtencionCitaService.php'
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: '../Modules/Agenda/app/Services/Citas/BusquedaHuecosService.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Agenda\\Models\\Cita\>\:\:create\(\) expects array\<model property of Modules\\Agenda\\Models\\Cita, mixed\>, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Agenda/app/Services/Citas/CitacionService.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of method Illuminate\\Database\\Eloquent\\Model\:\:update\(\) expects array\<model property of Modules\\Agenda\\Models\\SolicitudCita, mixed\>, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Agenda/app/Services/Citas/SolicitudCitaService.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Agenda\\Models\\SolicitudCita\>\:\:create\(\) expects array\<model property of Modules\\Agenda\\Models\\SolicitudCita, mixed\>, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Agenda/app/Services/Citas/SolicitudCitaService.php'
+
+		-
+			message: '#^Method Modules\\Agenda\\Services\\PerfilHorarioPorDefectoService\:\:horarioHabitual\(\) should return array\<string, list\<array\{inicio\: string, fin\: string\}\>\> but returns array\<int, array\{array\{inicio\: string, fin\: string\}\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Agenda/app/Services/PerfilHorarioPorDefectoService.php'
+
+		-
+			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Agenda\\Models\\TipoSlot\>\:\:where\(\) expects array\<int\|model property of Modules\\Agenda\\Models\\TipoSlot, mixed\>\|\(Closure\(Illuminate\\Database\\Query\\Builder\)\: mixed\)\|Illuminate\\Contracts\\Database\\Query\\Expression\|model property of Modules\\Agenda\\Models\\TipoSlot, ''tipos_slot\.activo'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Agenda/app/Services/PublicacionAutomaticaCuadrantes.php'
+
+		-
+			message: '#^Method Modules\\Agenda\\Services\\SlotMaterializadorService\:\:buildRow\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Agenda/app/Services/SlotMaterializadorService.php'
+
+		-
+			message: '#^Return type \(array\<string, mixed\>\) of method Modules\\Agenda\\Database\\Factories\\TipoSlotFactory\:\:definition\(\) should be compatible with return type \(array\<model property of Modules\\Agenda\\Models\\TipoSlot, mixed\>\) of method Illuminate\\Database\\Eloquent\\Factories\\Factory\<Modules\\Agenda\\Models\\TipoSlot\>\:\:definition\(\)$#'
+			identifier: method.childReturnType
+			count: 1
+			path: '../Modules/Agenda/database/factories/TipoSlotFactory.php'
+

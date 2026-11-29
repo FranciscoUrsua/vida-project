@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\CentroResource\RelationManagers;
 
-use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -16,6 +15,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Filament\Support\Exceptions\Halt;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -124,16 +124,14 @@ class AmbitosTerritorialesRelationManager extends RelationManager
             ])
             ->headerActions([
                 CreateAction::make()
-                    ->using(fn (array $data, CreateAction $action) => $this->guardar(
+                    ->using(fn (array $data) => $this->guardar(
                         fn () => $this->getRelationship()->create($data),
-                        $action,
                     )),
             ])
             ->actions([
                 EditAction::make()
-                    ->using(fn (Model $record, array $data, EditAction $action) => $this->guardar(
+                    ->using(fn (Model $record, array $data) => $this->guardar(
                         fn () => tap($record)->update($data),
-                        $action,
                     )),
                 DeleteAction::make(),
             ]);
@@ -144,17 +142,20 @@ class AmbitosTerritorialesRelationManager extends RelationManager
      * aviso al usuario, sin cerrar el formulario.
      *
      * @param callable(): Model $guardar
-     * @param Action $action Acción en curso, para detenerla si se rechaza.
      *
      * @return Model
+     *
+     * @throws Halt Si el modelo rechaza el ámbito: detiene la acción en curso.
      */
-    private function guardar(callable $guardar, Action $action): Model
+    private function guardar(callable $guardar): Model
     {
         try {
             return $guardar();
         } catch (\InvalidArgumentException $e) {
             Notification::make()->title('No se puede guardar el ámbito')->body($e->getMessage())->danger()->send();
-            $action->halt();
+
+            // Lo mismo que Action::halt(), que lanza Halt pero se declara void: el formulario sigue abierto.
+            throw new Halt;
         }
     }
 

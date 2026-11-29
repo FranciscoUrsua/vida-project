@@ -105,9 +105,7 @@ class AvisoPlazasService
      */
     public function avisarPlazaLibre(ListaEspera $entrada): void
     {
-        $usuario = $entrada->profesional_alerta_id !== null
-            ? User::where('profesional_id', $entrada->profesional_alerta_id)->first()
-            : null;
+        $usuario = User::where('profesional_id', $entrada->profesional_alerta_id)->first();
 
         if ($usuario === null) {
             $this->avisarAsignacionPendiente($entrada);

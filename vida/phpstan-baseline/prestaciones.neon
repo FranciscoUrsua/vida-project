@@ -1,0 +1,98 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Offset ''anulada''\|''borrador''\|''cerrada_sin…''\|''en_bandeja''\|''en_preparacion''\|''enviada''\|''resuelta'' on array\{borrador\: 0, en_bandeja\: 1, en_preparacion\: 2, enviada\: 3, resuelta\: 4, cerrada_sin_resolucion\: 5, anulada\: 6\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: '../Modules/Prestaciones/app/Http/Livewire/BandejaTramitacionPage.php'
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\Ciudadano\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: '../Modules/Prestaciones/app/Http/Livewire/BandejaTramitacionPage.php'
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type Modules\\Prestaciones\\Models\\Prestacion\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: '../Modules/Prestaciones/app/Http/Livewire/BandejaTramitacionPage.php'
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: '../Modules/Prestaciones/app/Http/Livewire/SolicitudPrestacionPage.php'
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: '../Modules/Prestaciones/app/Http/Livewire/SolicitudPrestacionPage.php'
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<int\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: '../Modules/Prestaciones/app/Http/Livewire/SolicitudPrestacionPage.php'
+
+		-
+			message: '#^Method Modules\\Prestaciones\\Http\\Livewire\\SolicitudPrestacionPage\:\:documentosExigidos\(\) should return Illuminate\\Support\\Collection\<int, array\{nombre\: string, obligatorio\: bool, aportado\: bool\}\> but returns Illuminate\\Support\\Collection\<\(int\|string\), array\{nombre\: mixed, obligatorio\: bool, aportado\: bool\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Prestaciones/app/Http/Livewire/SolicitudPrestacionPage.php'
+
+		-
+			message: '#^Class Modules\\Prestaciones\\Models\\Prestacion has PHPDoc tag @property for property \$modalidades with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Prestaciones/app/Models/Prestacion.php'
+
+		-
+			message: '#^Class Modules\\Prestaciones\\Models\\Prestacion has PHPDoc tag @property for property \$poblacion_destinataria with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Prestaciones/app/Models/Prestacion.php'
+
+		-
+			message: '#^Method Modules\\Prestaciones\\Models\\Prestacion\:\:tiposCentro\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Prestaciones\\Models\\PrestacionTipoCentro, Modules\\Prestaciones\\Models\\Prestacion\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Prestaciones\\Models\\PrestacionTipoCentro, \$this\(Modules\\Prestaciones\\Models\\Prestacion\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Prestaciones/app/Models/Prestacion.php'
+
+		-
+			message: '#^Method Modules\\Prestaciones\\Models\\PrestacionTipoCentro\:\:prestacion\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Prestaciones\\Models\\Prestacion, Modules\\Prestaciones\\Models\\PrestacionTipoCentro\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Prestaciones\\Models\\Prestacion, \$this\(Modules\\Prestaciones\\Models\\PrestacionTipoCentro\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Prestaciones/app/Models/PrestacionTipoCentro.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of method Illuminate\\Database\\Eloquent\\Model\:\:update\(\) expects array\<model property of Modules\\Prestaciones\\Models\\PrestacionPersona, mixed\>, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Prestaciones/app/Services/PrestacionPersonaService.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Prestaciones\\Models\\PrestacionPersona\>\:\:create\(\) expects array\<model property of Modules\\Prestaciones\\Models\\PrestacionPersona, mixed\>, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Prestaciones/app/Services/PrestacionPersonaService.php'
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: '../Modules/Prestaciones/app/Services/SolicitudPrestacionService.php'
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: '../Modules/Prestaciones/app/Services/SolicitudPrestacionService.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of method Illuminate\\Database\\Eloquent\\Model\:\:update\(\) expects array\<model property of Modules\\Prestaciones\\Models\\SolicitudPrestacion, mixed\>, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Prestaciones/app/Services/SolicitudPrestacionService.php'
+

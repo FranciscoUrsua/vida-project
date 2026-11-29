@@ -51,7 +51,7 @@ class AlertaDestinatario extends Model
     /**
      * Alerta o aviso al que pertenece.
      *
-     * @return BelongsTo<Alerta, self>
+     * @return BelongsTo<Alerta, $this>
      */
     public function alerta(): BelongsTo
     {
@@ -61,7 +61,7 @@ class AlertaDestinatario extends Model
     /**
      * Persona que debe reconocerla.
      *
-     * @return BelongsTo<User, self>
+     * @return BelongsTo<User, $this>
      */
     public function usuario(): BelongsTo
     {
@@ -71,7 +71,7 @@ class AlertaDestinatario extends Model
     /**
      * Supervisor al que se escaló por no reconocerla en plazo.
      *
-     * @return BelongsTo<User, self>
+     * @return BelongsTo<User, $this>
      */
     public function escaladaA(): BelongsTo
     {

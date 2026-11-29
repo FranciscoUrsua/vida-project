@@ -1,0 +1,320 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Using nullsafe property access on non\-nullable type Modules\\Organizacion\\Models\\Distrito\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: '../Modules/Centro/app/Console/ComprobarCoberturaCommand.php'
+
+		-
+			message: '#^Class Modules\\Centro\\Models\\AmbitoTerritorial has PHPDoc tag @property for property \$geojson with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Centro/app/Models/AmbitoTerritorial.php'
+
+		-
+			message: '#^Strict comparison using \=\=\= between int and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: '../Modules/Centro/app/Models/Centro.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\ColeccionPlazas\:\:centro\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Centro\\Models\\Centro, Modules\\Centro\\Models\\ColeccionPlazas\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Centro\\Models\\Centro, \$this\(Modules\\Centro\\Models\\ColeccionPlazas\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/ColeccionPlazas.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\ColeccionPlazas\:\:espacios\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Centro\\Models\\Espacio, Modules\\Centro\\Models\\ColeccionPlazas\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Centro\\Models\\Espacio, \$this\(Modules\\Centro\\Models\\ColeccionPlazas\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/ColeccionPlazas.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\ColeccionPlazas\:\:listaEspera\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasOne\<Modules\\Centro\\Models\\ListaEspera, Modules\\Centro\\Models\\ColeccionPlazas\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasOne\<Modules\\Centro\\Models\\ListaEspera, \$this\(Modules\\Centro\\Models\\ColeccionPlazas\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/ColeccionPlazas.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\ColeccionPlazas\:\:plazas\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasManyThrough\<Modules\\Centro\\Models\\Plaza, Modules\\Centro\\Models\\Espacio, Modules\\Centro\\Models\\ColeccionPlazas\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasManyThrough\<Modules\\Centro\\Models\\Plaza, Modules\\Centro\\Models\\Espacio, \$this\(Modules\\Centro\\Models\\ColeccionPlazas\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/ColeccionPlazas.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\ColeccionPlazas\:\:prescripciones\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Centro\\Models\\Prescripcion, Modules\\Centro\\Models\\ColeccionPlazas\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Centro\\Models\\Prescripcion, \$this\(Modules\\Centro\\Models\\ColeccionPlazas\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/ColeccionPlazas.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\ContactoCentro\:\:centro\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Centro\\Models\\Centro, Modules\\Centro\\Models\\ContactoCentro\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Centro\\Models\\Centro, \$this\(Modules\\Centro\\Models\\ContactoCentro\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/ContactoCentro.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\DirectorCentro\:\:centro\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Centro\\Models\\Centro, Modules\\Centro\\Models\\DirectorCentro\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Centro\\Models\\Centro, \$this\(Modules\\Centro\\Models\\DirectorCentro\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/DirectorCentro.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\DirectorCentro\:\:profesional\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Usuarios\\Models\\Profesional, Modules\\Centro\\Models\\DirectorCentro\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Usuarios\\Models\\Profesional, \$this\(Modules\\Centro\\Models\\DirectorCentro\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/DirectorCentro.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\Espacio\:\:coleccionPlazas\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Centro\\Models\\ColeccionPlazas, Modules\\Centro\\Models\\Espacio\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Centro\\Models\\ColeccionPlazas, \$this\(Modules\\Centro\\Models\\Espacio\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/Espacio.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\Espacio\:\:plazas\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Centro\\Models\\Plaza, Modules\\Centro\\Models\\Espacio\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Centro\\Models\\Plaza, \$this\(Modules\\Centro\\Models\\Espacio\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/Espacio.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\Espacio\:\:tipoEspacio\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Centro\\Models\\TipoEspacio, Modules\\Centro\\Models\\Espacio\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Centro\\Models\\TipoEspacio, \$this\(Modules\\Centro\\Models\\Espacio\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/Espacio.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\InscripcionCentro\:\:centro\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Centro\\Models\\Centro, Modules\\Centro\\Models\\InscripcionCentro\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Centro\\Models\\Centro, \$this\(Modules\\Centro\\Models\\InscripcionCentro\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/InscripcionCentro.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\InscripcionCentro\:\:ciudadano\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Ciudadano, Modules\\Centro\\Models\\InscripcionCentro\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Ciudadano, \$this\(Modules\\Centro\\Models\\InscripcionCentro\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/InscripcionCentro.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\ListaEspera\:\:coleccionPlazas\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Centro\\Models\\ColeccionPlazas, Modules\\Centro\\Models\\ListaEspera\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Centro\\Models\\ColeccionPlazas, \$this\(Modules\\Centro\\Models\\ListaEspera\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/ListaEspera.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\ListaEspera\:\:prescripcion\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Centro\\Models\\Prescripcion, Modules\\Centro\\Models\\ListaEspera\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Centro\\Models\\Prescripcion, \$this\(Modules\\Centro\\Models\\ListaEspera\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/ListaEspera.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\ListaEspera\:\:profesionalAlerta\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Usuarios\\Models\\Profesional, Modules\\Centro\\Models\\ListaEspera\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Usuarios\\Models\\Profesional, \$this\(Modules\\Centro\\Models\\ListaEspera\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/ListaEspera.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\ListaEspera\:\:red\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Centro\\Models\\Red, Modules\\Centro\\Models\\ListaEspera\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Centro\\Models\\Red, \$this\(Modules\\Centro\\Models\\ListaEspera\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/ListaEspera.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\Plaza\:\:espacio\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Centro\\Models\\Espacio, Modules\\Centro\\Models\\Plaza\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Centro\\Models\\Espacio, \$this\(Modules\\Centro\\Models\\Plaza\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/Plaza.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\Plaza\:\:prescripcion\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasOne\<Modules\\Centro\\Models\\Prescripcion, Modules\\Centro\\Models\\Plaza\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasOne\<Modules\\Centro\\Models\\Prescripcion, \$this\(Modules\\Centro\\Models\\Plaza\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/Plaza.php'
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type Modules\\Centro\\Models\\Actividad\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: '../Modules/Centro/app/Models/Prescripcion.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\Prescripcion\:\:ciudadano\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Ciudadano, Modules\\Centro\\Models\\Prescripcion\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Ciudadano, \$this\(Modules\\Centro\\Models\\Prescripcion\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/Prescripcion.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\Prescripcion\:\:listaEspera\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasOne\<Modules\\Centro\\Models\\ListaEspera, Modules\\Centro\\Models\\Prescripcion\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasOne\<Modules\\Centro\\Models\\ListaEspera, \$this\(Modules\\Centro\\Models\\Prescripcion\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/Prescripcion.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\Prescripcion\:\:plaza\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Centro\\Models\\Plaza, Modules\\Centro\\Models\\Prescripcion\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Centro\\Models\\Plaza, \$this\(Modules\\Centro\\Models\\Prescripcion\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/Prescripcion.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\Prescripcion\:\:profesional\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Usuarios\\Models\\Profesional, Modules\\Centro\\Models\\Prescripcion\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Usuarios\\Models\\Profesional, \$this\(Modules\\Centro\\Models\\Prescripcion\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/Prescripcion.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\Red\:\:centros\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<Modules\\Centro\\Models\\Centro, Modules\\Centro\\Models\\Red, Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<Modules\\Centro\\Models\\Centro, \$this\(Modules\\Centro\\Models\\Red\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/Red.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\ResponsableServicio\:\:profesional\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Usuarios\\Models\\Profesional, Modules\\Centro\\Models\\ResponsableServicio\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Usuarios\\Models\\Profesional, \$this\(Modules\\Centro\\Models\\ResponsableServicio\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/ResponsableServicio.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\ResponsableServicio\:\:servicio\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Centro\\Models\\Servicio, Modules\\Centro\\Models\\ResponsableServicio\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Centro\\Models\\Servicio, \$this\(Modules\\Centro\\Models\\ResponsableServicio\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/ResponsableServicio.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\Servicio\:\:prestaciones\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<Modules\\Prestaciones\\Models\\Prestacion, Modules\\Centro\\Models\\Servicio, Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<Modules\\Prestaciones\\Models\\Prestacion, \$this\(Modules\\Centro\\Models\\Servicio\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/Servicio.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\Servicio\:\:profesionales\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<Modules\\Usuarios\\Models\\Profesional, Modules\\Centro\\Models\\Servicio, Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<Modules\\Usuarios\\Models\\Profesional, \$this\(Modules\\Centro\\Models\\Servicio\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/Servicio.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\Servicio\:\:responsables\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Centro\\Models\\ResponsableServicio, Modules\\Centro\\Models\\Servicio\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Centro\\Models\\ResponsableServicio, \$this\(Modules\\Centro\\Models\\Servicio\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/Servicio.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\Servicio\:\:unidadOrganizativa\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\UnidadOrganizativa, Modules\\Centro\\Models\\Servicio\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\UnidadOrganizativa, \$this\(Modules\\Centro\\Models\\Servicio\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/Servicio.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\TipoActividad\:\:actividades\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Centro\\Models\\Actividad, Modules\\Centro\\Models\\TipoActividad\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Centro\\Models\\Actividad, \$this\(Modules\\Centro\\Models\\TipoActividad\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/TipoActividad.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Models\\TipoEspacio\:\:espacios\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Centro\\Models\\Espacio, Modules\\Centro\\Models\\TipoEspacio\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Centro\\Models\\Espacio, \$this\(Modules\\Centro\\Models\\TipoEspacio\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Centro/app/Models/TipoEspacio.php'
+
+		-
+			message: '#^Strict comparison using \!\=\= between Modules\\Centro\\Models\\Centro and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 3
+			path: '../Modules/Centro/app/Policies/InscripcionSesionPolicy.php'
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: '../Modules/Centro/app/Services/Asignacion/CentroDeUsuario.php'
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: '../Modules/Centro/app/Services/Asignacion/CentroDeUsuario.php'
+
+		-
+			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Intervencion\\Models\\TipoFicha\>\:\:where\(\) expects array\<int\|model property of Modules\\Intervencion\\Models\\TipoFicha, mixed\>\|\(Closure\(Illuminate\\Database\\Query\\Builder\)\: mixed\)\|Illuminate\\Contracts\\Database\\Query\\Expression\|model property of Modules\\Intervencion\\Models\\TipoFicha, ''tipo_fichas\.activo'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Centro/app/Services/ConfiguracionEfectivaCentro.php'
+
+		-
+			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Intervencion\\Models\\TipoFicha\>\:\:where\(\) expects array\<int\|model property of Modules\\Intervencion\\Models\\TipoFicha, mixed\>\|\(Closure\(Illuminate\\Database\\Query\\Builder\)\: mixed\)\|Illuminate\\Contracts\\Database\\Query\\Expression\|model property of Modules\\Intervencion\\Models\\TipoFicha, ''tipo_fichas\.uso'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Centro/app/Services/ConfiguracionEfectivaCentro.php'
+
+		-
+			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Intervencion\\Models\\TipoPlan\>\:\:where\(\) expects array\<int\|model property of Modules\\Intervencion\\Models\\TipoPlan, mixed\>\|\(Closure\(Illuminate\\Database\\Query\\Builder\)\: mixed\)\|Illuminate\\Contracts\\Database\\Query\\Expression\|model property of Modules\\Intervencion\\Models\\TipoPlan, ''tipos_plan\.activo'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Centro/app/Services/ConfiguracionEfectivaCentro.php'
+
+		-
+			message: '#^Strict comparison using \=\=\= between Modules\\Centro\\Models\\TipoCentro and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: '../Modules/Centro/app/Services/ConfiguracionEfectivaCentro.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Centro\\Models\\Prescripcion\>\:\:create\(\) expects array\<model property of Modules\\Centro\\Models\\Prescripcion, mixed\>, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: '../Modules/Centro/app/Services/PrescripcionService.php'
+
+		-
+			message: '#^Property Modules\\Centro\\Services\\PrescripcionService\:\:\$tsrResolver \(\(callable\(int\)\: int\)\|null\) does not accept Closure\(int\)\: null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: '../Modules/Centro/app/Services/PrescripcionService.php'
+
+		-
+			message: '#^Strict comparison using \!\=\= between int and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: '../Modules/Centro/app/Services/PrescripcionService.php'
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$resolver with type \(callable\)\|null is not subtype of native type callable\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: '../Modules/Centro/app/Services/PrescripcionService.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Centro\\Models\\Centro\>\:\:create\(\) expects array\<model property of Modules\\Centro\\Models\\Centro, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Centro/app/Services/TipoCentro/CentroService.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Centro\\Models\\HorarioTipoCentro\>\:\:create\(\) expects array\<model property of Modules\\Centro\\Models\\HorarioTipoCentro, mixed\>, array\<mixed, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Centro/app/Services/TipoCentro/TipoCentroService.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Centro\\Models\\TipoCentro\>\:\:create\(\) expects array\<model property of Modules\\Centro\\Models\\TipoCentro, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Centro/app/Services/TipoCentro/TipoCentroService.php'
+
+		-
+			message: '#^Parameter \#1 \$values of method Illuminate\\Database\\Eloquent\\Builder\<static\(Modules\\Centro\\Models\\Centro\)\>\:\:update\(\) expects array\<model property of static\(Modules\\Centro\\Models\\Centro\), mixed\>, array\<string, string\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Centro/app/Traits/TieneDenominaciones.php'
+
+		-
+			message: '#^Parameter \#1 \$values of method Illuminate\\Database\\Eloquent\\Builder\<static\(Modules\\Centro\\Models\\TipoCentro\)\>\:\:update\(\) expects array\<model property of static\(Modules\\Centro\\Models\\TipoCentro\), mixed\>, array\<string, string\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Centro/app/Traits/TieneDenominaciones.php'
+
+		-
+			message: '#^Return type \(array\<string, mixed\>\) of method Modules\\Centro\\Database\\Factories\\TipoCentroFactory\:\:definition\(\) should be compatible with return type \(array\<model property of Modules\\Centro\\Models\\TipoCentro, mixed\>\) of method Illuminate\\Database\\Eloquent\\Factories\\Factory\<Modules\\Centro\\Models\\TipoCentro\>\:\:definition\(\)$#'
+			identifier: method.childReturnType
+			count: 1
+			path: '../Modules/Centro/database/factories/TipoCentroFactory.php'
+

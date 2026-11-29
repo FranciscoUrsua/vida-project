@@ -1,0 +1,242 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: '../Modules/Intervencion/app/Http/Livewire/CiudadanoPage.php'
+
+		-
+			message: '#^Method Modules\\Intervencion\\Http\\Livewire\\CiudadanoPage\:\:planesDeLaPersona\(\) should return Illuminate\\Support\\Collection\<int, array\{plan\: Modules\\Intervencion\\Models\\PlanDeIntervencion, principal\: bool, tipo\: string, centro\: string, responsable\: string, estado\: string, proximo_seguimiento\: string\|null, url\: string\|null\}\> but returns Illuminate\\Support\\Collection\<int, array\{plan\: Modules\\Intervencion\\Models\\PlanDeIntervencion, principal\: bool, tipo\: string, centro\: string, responsable\: string, estado\: string, proximo_seguimiento\: mixed, url\: string\|null\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Intervencion/app/Http/Livewire/CiudadanoPage.php'
+
+		-
+			message: '#^Method Modules\\Intervencion\\Http\\Livewire\\CiudadanoPage\:\:relacionesAgrupadas\(\) should return Illuminate\\Support\\Collection\<int\|string, array\{etiqueta\: string, miembros\: mixed\}\> but returns Illuminate\\Support\\Collection\<\(int\|string\), array\{etiqueta\: string, miembros\: Illuminate\\Support\\Collection\<int, App\\Models\\Ciudadano\|null\>\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Intervencion/app/Http/Livewire/CiudadanoPage.php'
+
+		-
+			message: '#^Method Modules\\Intervencion\\Http\\Livewire\\EncargosProfesionales\:\:actuaciones\(\) should return Illuminate\\Support\\Collection\<int, Illuminate\\Support\\Collection\<int, Modules\\Intervencion\\Models\\Apunte\>\> but returns Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), Illuminate\\Database\\Eloquent\\Collection\<int, Modules\\Intervencion\\Models\\Apunte\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Intervencion/app/Http/Livewire/EncargosProfesionales.php'
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: '../Modules/Intervencion/app/Http/Livewire/MisCasosPage.php'
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: '../Modules/Intervencion/app/Http/Livewire/MisCasosPage.php'
+
+		-
+			message: '#^Access to an undefined property Modules\\Intervencion\\Http\\Livewire\\MisCasosPage\:\:\$casos\.$#'
+			identifier: property.notFound
+			count: 1
+			path: '../Modules/Intervencion/app/Http/Livewire/MisCasosPage.php'
+
+		-
+			message: '#^Method Modules\\Intervencion\\Http\\Livewire\\PlanPage\:\:derivacionesPorObjetivo\(\) should return Illuminate\\Support\\Collection\<int, Illuminate\\Support\\Collection\<int, Modules\\Intervencion\\Models\\Derivacion\>\> but returns Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), Illuminate\\Database\\Eloquent\\Collection\<int, Modules\\Intervencion\\Models\\Derivacion\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Intervencion/app/Http/Livewire/PlanPage.php'
+
+		-
+			message: '#^Method Modules\\Intervencion\\Http\\Livewire\\PlanPage\:\:prestacionesPorObjetivo\(\) should return Illuminate\\Support\\Collection\<int, Illuminate\\Support\\Collection\<int, array\{nombre\: string, estado\: string, tono\: App\\Support\\Ui\\Tono, url\: string\|null\}\>\> but returns Illuminate\\Support\\Collection\<\(int\|string\), Illuminate\\Support\\Collection\<int, array\{objetivo\: int\|null, nombre\: string, estado\: string, tono\: App\\Support\\Ui\\Tono, url\: string\|null\}\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Intervencion/app/Http/Livewire/PlanPage.php'
+
+		-
+			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<static\(Modules\\Intervencion\\Models\\Apunte\)\>\:\:orWhere\(\) expects array\<int\|model property of static\(Modules\\Intervencion\\Models\\Apunte\), mixed\>\|\(Closure\(Illuminate\\Database\\Eloquent\\Builder\<static\>\|Illuminate\\Database\\Query\\Builder\)\: mixed\)\|Illuminate\\Contracts\\Database\\Query\\Expression\|model property of static\(Modules\\Intervencion\\Models\\Apunte\), ''plan_apuntes\.autor…'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Intervencion/app/Models/Apunte.php'
+
+		-
+			message: '#^Class Modules\\Intervencion\\Models\\Apunte uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: '../Modules/Intervencion/app/Models/Apunte.php'
+
+		-
+			message: '#^Method Modules\\Intervencion\\Models\\Apunte\:\:apuntable\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\MorphTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: '../Modules/Intervencion/app/Models/Apunte.php'
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: '../Modules/Intervencion/app/Models/Apunte.php'
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Modules\\Intervencion\\Enums\\TipoApunte\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: '../Modules/Intervencion/app/Models/Apunte.php'
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type Modules\\Centro\\Models\\Centro\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: '../Modules/Intervencion/app/Models/Apunte.php'
+
+		-
+			message: '#^Strict comparison using \=\=\= between int and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: '../Modules/Intervencion/app/Models/AsignacionProfesional.php'
+
+		-
+			message: '#^Class Modules\\Intervencion\\Models\\Entrevista uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: '../Modules/Intervencion/app/Models/Entrevista.php'
+
+		-
+			message: '#^Class Modules\\Intervencion\\Models\\Ficha uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: '../Modules/Intervencion/app/Models/Ficha.php'
+
+		-
+			message: '#^Instanceof between Modules\\Intervencion\\Enums\\EstadoPlan and Modules\\Intervencion\\Enums\\EstadoPlan will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: '../Modules/Intervencion/app/Models/PlanDeIntervencion.php'
+
+		-
+			message: '#^Class Modules\\Intervencion\\Models\\PlanDeIntervencion uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: '../Modules/Intervencion/app/Models/PlanDeIntervencion.php'
+
+		-
+			message: '#^Strict comparison using \!\=\= between Modules\\Intervencion\\Enums\\EstadoPlan and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: '../Modules/Intervencion/app/Models/PlanDeIntervencion.php'
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: '../Modules/Intervencion/app/Models/PlanDeIntervencion.php'
+
+		-
+			message: '#^Class Modules\\Intervencion\\Models\\SeguimientoPlan uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: '../Modules/Intervencion/app/Models/SeguimientoPlan.php'
+
+		-
+			message: '#^Class Modules\\Intervencion\\Models\\SiaContacto uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: '../Modules/Intervencion/app/Models/SiaContacto.php'
+
+		-
+			message: '#^Class Modules\\Intervencion\\Models\\TipoFicha uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: '../Modules/Intervencion/app/Models/TipoFicha.php'
+
+		-
+			message: '#^Class Modules\\Intervencion\\Models\\TipoValoracion uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: '../Modules/Intervencion/app/Models/TipoValoracion.php'
+
+		-
+			message: '#^Class Modules\\Intervencion\\Models\\Valoracion uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: '../Modules/Intervencion/app/Models/Valoracion.php'
+
+		-
+			message: '#^Method Modules\\Intervencion\\Services\\Asignacion\\ActividadCasosService\:\:historiasConActividad\(\) should return array\<int, true\> but returns array\<int, bool\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Intervencion/app/Services/Asignacion/ActividadCasosService.php'
+
+		-
+			message: '#^Method Modules\\Intervencion\\Services\\Asignacion\\ActividadCasosService\:\:resumen\(\) should return Illuminate\\Support\\Collection\<int, array\{profesional\: App\\Models\\User, asignados\: int, con_actividad\: int, dormidos\: int\}\> but returns Illuminate\\Support\\Collection\<int, array\{profesional\: App\\Models\\User\|null, asignados\: int, con_actividad\: int, dormidos\: int\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Intervencion/app/Services/Asignacion/ActividadCasosService.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Intervencion\\Models\\AsignacionProfesional\>\:\:create\(\) expects array\<model property of Modules\\Intervencion\\Models\\AsignacionProfesional, mixed\>, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Intervencion/app/Services/Asignacion/AsignacionReferenciaService.php'
+
+		-
+			message: '#^Method Modules\\Intervencion\\Services\\Asignacion\\PoolReferenciaService\:\:elegibles\(\) should return Illuminate\\Support\\Collection\<int, array\{usuario\: App\\Models\\User, peso\: float\}\> but returns Illuminate\\Support\\Collection\<int, array\{usuario\: App\\Models\\User\|null, peso\: float\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Intervencion/app/Services/Asignacion/PoolReferenciaService.php'
+
+		-
+			message: '#^Method Modules\\Intervencion\\Services\\Asignacion\\RepartoCasosService\:\:agrupar\(\) should return Illuminate\\Support\\Collection\<int, array\{historias\: list\<int\>, unidad_convivencia_id\: int\|null, con_actividad\: bool\}\> but returns Illuminate\\Support\\Collection\<int, array\{historias\: array\<int, int\>, unidad_convivencia_id\: mixed, con_actividad\: bool\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Intervencion/app/Services/Asignacion/RepartoCasosService.php'
+
+		-
+			message: '#^Parameter \#1 \$candidatos of method Modules\\Intervencion\\Services\\Asignacion\\SorteoReferenciaService\:\:elegirPonderado\(\) expects Illuminate\\Support\\Collection\<int, array\{usuario_id\: int, peso\: float\}\>, Illuminate\\Support\\Collection\<int, array\{usuario_id\: int, peso\: float, esperado\: float, recibido\: int, candidato\: bool\}\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Intervencion/app/Services/Asignacion/SorteoReferenciaService.php'
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type Modules\\Centro\\Models\\Centro\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: '../Modules/Intervencion/app/Services/AvisoActividadesService.php'
+
+		-
+			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Documentos\\Models\\PlantillaInforme\>\:\:where\(\) expects array\<int\|model property of Modules\\Documentos\\Models\\PlantillaInforme, mixed\>\|\(Closure\(Illuminate\\Database\\Query\\Builder\)\: mixed\)\|Illuminate\\Contracts\\Database\\Query\\Expression\|model property of Modules\\Documentos\\Models\\PlantillaInforme, ''plantillas_informe…'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Intervencion/app/Services/CajaHerramientasEncargo.php'
+
+		-
+			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Escalas\\Models\\TipoEscala\>\:\:where\(\) expects array\<int\|model property of Modules\\Escalas\\Models\\TipoEscala, mixed\>\|\(Closure\(Illuminate\\Database\\Query\\Builder\)\: mixed\)\|Illuminate\\Contracts\\Database\\Query\\Expression\|model property of Modules\\Escalas\\Models\\TipoEscala, ''tipo_escalas\.activa'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Intervencion/app/Services/CajaHerramientasEncargo.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of method Illuminate\\Database\\Eloquent\\Model\:\:update\(\) expects array\<model property of Modules\\Intervencion\\Models\\Derivacion, mixed\>, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Intervencion/app/Services/DerivacionService.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Intervencion\\Models\\SeguimientoPlan\>\:\:create\(\) expects array\<model property of Modules\\Intervencion\\Models\\SeguimientoPlan, mixed\>, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Intervencion/app/Services/EvaluacionObjetivosService.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Intervencion\\Models\\PlanDeIntervencion\>\:\:create\(\) expects array\<model property of Modules\\Intervencion\\Models\\PlanDeIntervencion, mixed\>, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: '../Modules/Intervencion/app/Services/PlanDeIntervencionService.php'
+
+		-
+			message: '#^Return type \(array\<string, mixed\>\) of method Modules\\Intervencion\\Database\\Factories\\PlanDeIntervencionFactory\:\:definition\(\) should be compatible with return type \(array\<model property of Modules\\Intervencion\\Models\\PlanDeIntervencion, mixed\>\) of method Illuminate\\Database\\Eloquent\\Factories\\Factory\<Modules\\Intervencion\\Models\\PlanDeIntervencion\>\:\:definition\(\)$#'
+			identifier: method.childReturnType
+			count: 1
+			path: '../Modules/Intervencion/database/factories/PlanDeIntervencionFactory.php'
+

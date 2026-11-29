@@ -106,6 +106,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * @property-read Collection<int, PlanObjetivo> $objetivosGenerales
  * @property-read Collection<int, PlanActuacionAyuntamiento> $actuacionesAyuntamiento
  * @property-read Collection<int, PlanActuacionCiudadano> $actuacionesCiudadano
+ * @property-read array<int, string> $tiposPlanes
  */
 class PlanPage extends Component
 {

@@ -99,6 +99,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * @property-read array<int, string> $tiposCitaSeguimiento
  * @property-read bool $modoLectura
  * @property-read bool $puedeAbrirPlan
+ * @property-read string $planNombreCorto
+ * @property-read bool $puedeActuar
+ * @property-read bool $puedeSeguirPlan
+ * @property-read Collection<int, PlanObjetivo> $objetivosParaEvaluar
  */
 #[Layout('layouts.operativo')]
 class CiudadanoPage extends Component

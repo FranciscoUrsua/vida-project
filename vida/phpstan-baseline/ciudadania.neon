@@ -1,0 +1,14 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Ciudadano\>\:\:create\(\) expects array\<model property of App\\Models\\Ciudadano, mixed\>, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Ciudadania/app/Http/Livewire/AltaCiudadano.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of method Illuminate\\Database\\Eloquent\\Model\:\:update\(\) expects array\<model property of App\\Models\\Ciudadano, mixed\>, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Ciudadania/app/Http/Livewire/FichaCiudadanoPage.php'
+

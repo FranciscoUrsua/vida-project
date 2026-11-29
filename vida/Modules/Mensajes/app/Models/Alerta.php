@@ -83,7 +83,7 @@ class Alerta extends Model
     /**
      * Personas que deben reconocerla, cada una con su estado.
      *
-     * @return HasMany<AlertaDestinatario, self>
+     * @return HasMany<AlertaDestinatario, $this>
      */
     public function destinatarios(): HasMany
     {

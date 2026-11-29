@@ -4,6 +4,18 @@
 
 ---
 
+## 2026-11-29 — «Calidad de código» en verde: triaje, baseline por módulo y trinquete
+
+Área: transversal (CI, PHPStan). Sin migraciones. Decisión del desarrollador: alternativa E (triaje, corregir lo real, baseline por módulo, trinquete y regla en `CLAUDE.md`).
+
+- **Triaje** de los 324 errores fuera del baseline (179 en código, 145 en tests, análisis local por módulo).
+- **Corregido:** `AmbitosTerritorialesRelationManager::guardar()` sin `return` en la rama del error (ahora lanza `Halt`, como `halt()`, y deja de recibir la acción); `static::` sobre métodos privados en cuatro recursos Filament de agenda (`self::`); `mount()` de `VerFichaEncargoPage` y `RepartoCasosPage` autorizan con una llamada explícita en vez de una expresión suelta; comprobaciones de nulo muertas sobre columnas NOT NULL de registros ya guardados (`AmbitoUsuario::gestionaHistoria()` y protegidos, `AvisoPlazasService::avisarPlazaLibre()`); `method_exists(…, 'versiones')` siempre cierto en `SolicitudPrestacionService`; `is_string()` redundante en `OriginalSinDescifrar`. `SolicitudPrestacionPage` pasa al servicio una lista de verdad (`array_values`) al atender una incidencia; el servicio deja de reindexar.
+- **Anotaciones:** `@property-read` de los `#[Computed]` que faltaban (`FichaCiudadanoPage`, `CiudadanoPage`, `PlanPage`, `HiloMensajes`, `SolicitudPrestacionPage`, `ActividadesPage`); `RegistroAtencion::$cita_id`; genéricos `$this` en relaciones de Mensajes, `SegmentoPoblacion`, `PrestacionTipoCentro` y el pivote propio en `AreaEncargo::plantillasInforme()`; el closure de `AreaEncargoResource` tipado como `Builder<TipoFicha>`.
+- **Baseline:** el antiguo `phpstan-baseline.neon` (503 entradas, casi todas caducadas) se sustituye por `phpstan-baseline/{modulo}.neon` y `tests.neon`: **432 entradas** (236 de código, 196 de tests). `reportUnmatchedIgnoredErrors: true`. Regla en `CLAUDE.md` («Análisis estático») y decisión en `decisiones-tecnicas.md` §2.4.
+- **Decisiones de implementación:** (1) los tests se quedan en el mismo análisis, a nivel 6, con su propio baseline, en lugar de una segunda configuración a nivel más bajo (al BACKLOG por si estorban). (2) Se mantienen las guardas de nulo sobre modelos aún sin guardar y en policies, aunque PHPStan las dé por imposibles. (3) Los `nullsafe.neverNull`/`nullCoalesce.*` siguen sin tocarse (BACKLOG). (4) Los `trait.unused` del análisis por módulo no van al baseline: en el análisis completo no salen.
+
+---
+
 ## 2026-11-28 — Low hanging fruit, fase 3 (auditoría)
 
 Área: Auditoría, autenticación, Usuarios (roles), Intervención (`TipoFicha`). Migración `2026_11_28_100004_audits_sin_modelo_auditado` (`auditable_type` y `auditable_id` nullable). Instrucciones: `docs/instrucciones-cli/2026-11-low-hanging-fruit.md` (L5, L6 y L5/L6 bis).

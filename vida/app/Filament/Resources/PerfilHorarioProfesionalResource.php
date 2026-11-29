@@ -214,7 +214,7 @@ class PerfilHorarioProfesionalResource extends Resource
      */
     public static function canEdit(Model $record): bool
     {
-        return static::gestionaElCentroDe($record);
+        return self::gestionaElCentroDe($record);
     }
 
     /**
@@ -226,7 +226,7 @@ class PerfilHorarioProfesionalResource extends Resource
      */
     public static function canDelete(Model $record): bool
     {
-        return static::gestionaElCentroDe($record);
+        return self::gestionaElCentroDe($record);
     }
 
     /**

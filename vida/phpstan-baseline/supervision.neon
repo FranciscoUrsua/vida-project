@@ -1,0 +1,68 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Usuarios\\Models\\Profesional\>\:\:pluck\(\) expects Illuminate\\Contracts\\Database\\Query\\Expression\|model property of Modules\\Usuarios\\Models\\Profesional, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Supervision/app/Http/Livewire/ActividadesPage.php'
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: '../Modules/Supervision/app/Http/Livewire/ActividadesPage.php'
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type App\\Models\\User\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: '../Modules/Supervision/app/Http/Livewire/ActividadesPage.php'
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Models\\Ciudadano and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: '../Modules/Supervision/app/Http/Livewire/AsignacionesPage.php'
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\Ciudadano\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: '../Modules/Supervision/app/Http/Livewire/AsignacionesPage.php'
+
+		-
+			message: '#^Parameter \#1 \$filas of method Modules\\Supervision\\Http\\Livewire\\DerivacionesPage\:\:ordenarFilas\(\) expects Illuminate\\Support\\Collection\<int, array\<string, mixed\>\>, Illuminate\\Support\\Collection\<int, array\{derivacion\: Modules\\Intervencion\\Models\\Derivacion, persona\: string, origen\: string, tsr\: string, tipo\: string, motivo\: string, antiguedad\: string\}\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Supervision/app/Http/Livewire/DerivacionesPage.php'
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: '../Modules/Supervision/app/Http/Livewire/DerivacionesPage.php'
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type App\\Models\\User\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: '../Modules/Supervision/app/Http/Livewire/DerivacionesPage.php'
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\HistoriaSocial\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: '../Modules/Supervision/app/Http/Livewire/DerivacionesPage.php'
+
+		-
+			message: '#^Method Modules\\Supervision\\Http\\Livewire\\DerivacionesPage\:\:pendientes\(\) should return Illuminate\\Support\\Collection\<int, array\{derivacion\: Modules\\Intervencion\\Models\\Derivacion, persona\: string, origen\: string, tsr\: string, tipo\: string, motivo\: string, antiguedad\: string\}\> but returns Illuminate\\Support\\Collection\<int, array\<string, mixed\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Supervision/app/Http/Livewire/DerivacionesPage.php'
+
+		-
+			message: '#^Method Modules\\Supervision\\Http\\Livewire\\RepartoCasosPage\:\:porDestino\(\) should return Illuminate\\Support\\Collection\<int, array\{destino\: App\\Models\\User, lineas\: Illuminate\\Support\\Collection\<int, Modules\\Intervencion\\Models\\RepartoCasosLinea\>, con_actividad\: int, dormidos\: int\}\> but returns Illuminate\\Support\\Collection\<int, array\{destino\: App\\Models\\User, lineas\: Illuminate\\Database\\Eloquent\\Collection\<int, Modules\\Intervencion\\Models\\RepartoCasosLinea\>, con_actividad\: int, dormidos\: int\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Supervision/app/Http/Livewire/RepartoCasosPage.php'
+

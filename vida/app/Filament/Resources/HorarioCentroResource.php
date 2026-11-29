@@ -301,7 +301,7 @@ class HorarioCentroResource extends Resource
     {
         $usuario = auth()->user();
 
-        return $usuario !== null && (static::esGestion($usuario) || Centro::dirigidosPor($usuario)->exists());
+        return $usuario !== null && (self::esGestion($usuario) || Centro::dirigidosPor($usuario)->exists());
     }
 
     /**
@@ -325,7 +325,7 @@ class HorarioCentroResource extends Resource
     {
         $usuario = auth()->user();
 
-        return $usuario !== null && (static::esGestion($usuario) || ($record->centro !== null && $usuario->can('gestionarCalendario', $record->centro)));
+        return $usuario !== null && (self::esGestion($usuario) || ($record->centro !== null && $usuario->can('gestionarCalendario', $record->centro)));
     }
 
     /**
@@ -350,7 +350,7 @@ class HorarioCentroResource extends Resource
         $query = parent::getEloquentQuery();
         $usuario = auth()->user();
 
-        if ($usuario === null || static::esGestion($usuario)) {
+        if ($usuario === null || self::esGestion($usuario)) {
             return $query;
         }
 
@@ -367,7 +367,7 @@ class HorarioCentroResource extends Resource
         $usuario = auth()->user();
         $query = Centro::where('activo', true)->orderBy('nombre');
 
-        return $usuario !== null && static::esGestion($usuario)
+        return $usuario !== null && self::esGestion($usuario)
             ? $query->get()
             : $query->dirigidosPor($usuario)->get();
     }

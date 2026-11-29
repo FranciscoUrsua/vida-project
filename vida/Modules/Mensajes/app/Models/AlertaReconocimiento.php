@@ -57,7 +57,7 @@ class AlertaReconocimiento extends Model
     /**
      * Parte de la alerta (destinatario) a la que se refiere el evento.
      *
-     * @return BelongsTo<AlertaDestinatario, self>
+     * @return BelongsTo<AlertaDestinatario, $this>
      */
     public function destinatario(): BelongsTo
     {

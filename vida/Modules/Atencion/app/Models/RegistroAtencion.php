@@ -36,6 +36,7 @@ use Modules\Prestaciones\Models\Prestacion;
  * @property string|null $origen_tipo Clase del modelo origen (polimórfico manual)
  * @property int|null $origen_id ID del modelo origen
  * @property int|null $cita_generada_id
+ * @property int|null $cita_id Cita que completa (distinta de la generada)
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */

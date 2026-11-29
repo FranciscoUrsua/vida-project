@@ -112,7 +112,9 @@ Paquete o estrategia para cifrado de campos sensibles de ciudadanos antes de per
 - `pint.json` — preset laravel con reglas adicionales.
 - `.github/workflows/quality.yml` — CI en cada push/PR a master.
 
-**Nota:** `nunomaduro/larastan` está marcado como abandonado upstream; el sucesor es `larastan/larastan`. Mantener el actual hasta la próxima sesión de actualización de dependencias.
+**Nota:** `nunomaduro/larastan` está marcado como abandonado upstream; el sucesor es `larastan/larastan`. Mantener el actual hasta la próxima sesión de actualización de dependencias. (Actualizado: desde el 28 nov 2026, `larastan/larastan` 3.14 y PHPStan 2.3.7.)
+
+**Baseline por módulo con trinquete (2026-11-29, decisión del desarrollador):** el CI llevaba en rojo desde septiembre con más de 300 errores, así que no avisaba de los nuevos. Se corrigieron los que eran fallos o código muerto, el resto se movió a `phpstan-baseline/{modulo}.neon` (los tests aparte, en `tests.neon`) y se activó `reportUnmatchedIgnoredErrors: true`. La deuda solo puede bajar: el código nuevo no entra en el baseline, el baseline no se regenera y la entrada de un error corregido se retira. Alternativas descartadas: regenerar el baseline sin triaje (enterraba fallos reales), corregirlo todo antes de volver a verde (CI en rojo varias sesiones más), bajar el nivel o hacer el job no bloqueante (esconde categorías enteras).
 
 ---
 

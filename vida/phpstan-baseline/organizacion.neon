@@ -1,0 +1,8 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Binary operation "\+" between string and 0 results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: '../Modules/Organizacion/app/Models/Configuracion.php'
+

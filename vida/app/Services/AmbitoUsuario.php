@@ -122,7 +122,7 @@ class AmbitoUsuario
     public function gestionaHistoria(User $usuario, HistoriaSocial $historia): bool
     {
         $uoId = $historia->unidad_organizativa_id;
-        if ($uoId === null || ! in_array($uoId, $this->uoIds($usuario), true)) {
+        if (! in_array($uoId, $this->uoIds($usuario), true)) {
             return false;
         }
 
@@ -150,7 +150,7 @@ class AmbitoUsuario
         $protegidos = $this->uoIdsProtegidos($usuario);
 
         // La UO de la historia o la del centro de un plan en curso (F3-4).
-        return ($historia->unidad_organizativa_id !== null && in_array($historia->unidad_organizativa_id, $protegidos, true))
+        return in_array($historia->unidad_organizativa_id, $protegidos, true)
             || array_intersect($this->uoIdsPlanesEnCurso($historia), $protegidos) !== [];
     }
 

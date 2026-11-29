@@ -87,7 +87,7 @@ class AreaEncargo extends Model
     /**
      * Plantillas de informe que ofrece el área (el pivote valida EA-9).
      *
-     * @return BelongsToMany<PlantillaInforme, $this>
+     * @return BelongsToMany<PlantillaInforme, $this, AreaEncargoPlantillaInforme>
      */
     public function plantillasInforme(): BelongsToMany
     {

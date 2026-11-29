@@ -96,6 +96,15 @@ confirmar que cada clase y cada método público/protegido tienen su docblock an
 - Filament usa su tema VIDA y componentes nativos. Los overrides sobre clases internas `.fi-*` deben estar centralizados en el tema y ser excepcionales.
 - Iconos: **Heroicons** en todo el UI via `blade-ui-kit/blade-heroicons` — `<x-heroicon-o-nombre />` (outline) o `<x-heroicon-s-nombre />` (solid). Nombres dinámicos: `<x-dynamic-component :component="'heroicon-o-' . $nombre" />`. No usar Bootstrap Icons, Tabler Icons ni CDNs de iconos.
 
+### Análisis estático (PHPStan)
+- El CI «Calidad de código» (Pint `--test` + PHPStan nivel 6) tiene que quedar en verde en cada push.
+- La deuda heredada vive en `vida/phpstan-baseline/{modulo}.neon` (los tests, en `tests.neon`) y **solo puede bajar**:
+  el código nuevo o modificado no añade entradas, y el baseline no se regenera para tapar errores.
+- `reportUnmatchedIgnoredErrors: true`: al corregir un error hay que retirar su entrada del baseline (el CI falla si sobra).
+- Cada tarea que toque un fichero con entradas en el baseline intenta corregirlas y retirarlas.
+- En local (1 CPU), analizar por módulo: `vendor/bin/phpstan analyse --memory-limit=750M --no-progress Modules/X`.
+  Los `trait.unused` que salgan así son del análisis parcial (el trait se usa en otro módulo) y no aparecen en el CI.
+
 ### Tests
 - Base de datos de test: PostgreSQL (`vida_testing`). No usar SQLite.
 - Tests escritos antes o en paralelo a la implementación, nunca después.

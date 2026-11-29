@@ -51,6 +51,9 @@ use Throwable;
  * @property-read SolicitudPrestacion $solicitud
  * @property-read Ciudadano $persona
  * @property-read array<string, bool> $puede
+ * @property-read Collection<int, Documento> $documentosVinculados
+ * @property-read Collection<int, Documento> $documentosCarpeta
+ * @property-read Collection<int, TipoDocumental> $tiposDocumentales
  */
 class SolicitudPrestacionPage extends Component
 {
@@ -416,7 +419,7 @@ class SolicitudPrestacionPage extends Component
                 $this->fechaPresentacion ? Carbon::parse($this->fechaPresentacion) : null), 'Solicitud enviada.'),
             'anular' => $this->ejecutar(fn ($srv) => $srv->anular($s, $u, $this->nota), 'Solicitud anulada.'),
             'estado', 'incidencia', 'resolucion' => $this->ejecutar(fn ($srv) => $srv->registrarManual($s, $this->actualizacionManual(), $u), 'Registrado.'),
-            'atender' => $this->ejecutar(fn ($srv) => $srv->atenderIncidencia($s, (int) $this->incidenciaId, $u, array_map('intval', $this->documentosIncidencia)), 'Incidencia atendida.'),
+            'atender' => $this->ejecutar(fn ($srv) => $srv->atenderIncidencia($s, (int) $this->incidenciaId, $u, array_values(array_map('intval', $this->documentosIncidencia))), 'Incidencia atendida.'),
             default => false,
         };
 

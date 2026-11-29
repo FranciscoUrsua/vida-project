@@ -36,7 +36,7 @@ class PrestacionTipoCentro extends Model
     /**
      * Tipo de centro que ofrece la prestación.
      *
-     * @return BelongsTo<TipoCentro, self>
+     * @return BelongsTo<TipoCentro, $this>
      */
     public function tipoCentro(): BelongsTo
     {

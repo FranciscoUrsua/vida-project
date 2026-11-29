@@ -28,7 +28,7 @@ class SegmentoPoblacion extends Model
     /**
      * Tipos de centro que atienden a este segmento de población (el público es del tipo).
      *
-     * @return BelongsToMany<TipoCentro, self>
+     * @return BelongsToMany<TipoCentro, $this>
      */
     public function tiposCentro(): BelongsToMany
     {

@@ -22,6 +22,8 @@ use Modules\Mensajes\Services\MensajeriaService;
  * - Responder al hilo
  * - Registrar un mensaje en la Historia Social (solo si el usuario
  *   es TSR del ciudadano referenciado)
+ *
+ * @property-read MensajeHilo $hilo
  */
 class HiloMensajes extends Component
 {
@@ -62,10 +64,12 @@ class HiloMensajes extends Component
         app(MensajeriaService::class)->marcarComoLeido($hilo, auth()->user());
     }
 
-    #[Computed]
     /**
      * Hilo de mensajes cargado con sus relaciones.
+     *
+     * @return MensajeHilo
      */
+    #[Computed]
     public function hilo(): MensajeHilo
     {
         return MensajeHilo::with(['mensajes.remitente', 'mensajes.referenciasCiudadano.ciudadano'])

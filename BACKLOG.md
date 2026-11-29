@@ -41,10 +41,12 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 ## 1.4 Calidad de código, tests y rendimiento
 
-**CI «Calidad de código» en verde** (2026-09-29) · transversal
-- 28 nov (fase 1 de `instrucciones-cli/2026-11-low-hanging-fruit.md`): aplicados los `ignoreErrors` acotados de L7, lo mecánico, Pint en modo `--test` y Larastan 3.14 / PHPStan 2.3.7. De 733 errores a 316 con las versiones anteriores y **328 con las nuevas** (181 en código, 146 en tests): sigue en rojo. Desglose por identificador en el CHANGELOG del 28 nov. Falta decidir cómo seguir (corregir por módulos o regenerar el baseline), sin ampliarlo mientras no se decida.
-- `nullsafe.neverNull` que no van con `??` (27): no se tocan sin revisar cada relación; varias pueden venir nulas en ejecución (relaciones con clave ajena nullable o registros con baja lógica) aunque PHPStan las tipe como no nulas.
-- Reducir el baseline (504 entradas el 28 nov) en cada refactor.
+**Reducir el baseline de PHPStan** (2026-11-29) · transversal
+- 29 nov: «Calidad de código» con baseline por módulo y trinquete (`reportUnmatchedIgnoredErrors: true`), regla en `CLAUDE.md`. Quedan **432 entradas**: 236 en código (Centro 57, Intervención 41, Mensajes 31, Agenda 22, `app` 22, Usuarios 17, Prestaciones 16, Documentos 14, Supervisión 11, el resto por debajo de 3) y 196 en tests. Se retiran según se corrigen; nunca se añaden.
+- Lo que más pesa: tipos de colecciones en `return.type`/`argument.type` (shapes de `map()`), firmas de Filament con `Model` genérico (`getEloquentQuery()`, `$record->centro`), relaciones sin genéricos y las factories (`method.childReturnType`).
+- `nullsafe.neverNull` y `nullCoalesce.*` (unos 25): no se tocan sin revisar cada relación; varias pueden venir nulas en ejecución (clave ajena nullable o registros con baja lógica) aunque PHPStan las tipe como no nulas.
+- Guardas de nulo que PHPStan da por imposibles sobre columnas NOT NULL pero con el modelo todavía sin guardar (`HorarioCentro::esLaborable()`, `Centro::exigirTipoActivo()`, `AsignacionProfesional` en `creating`, `ConfiguracionEfectivaCentro::tipo()`) y guardas en policies (`InscripcionSesionPolicy`): se mantienen a propósito; en el baseline.
+- Tests: valorar un `phpstan-tests.neon` a nivel más bajo si las 196 entradas estorban (la mayoría, tipos de factories y propiedades dinámicas).
 
 **Tests locales** (2026-06-01)
 - Subir `max_locks_per_transaction` (p. ej. 256) o usar 2 procesos de paratest.

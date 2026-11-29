@@ -1,0 +1,188 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Method Modules\\Mensajes\\Livewire\\BandejaMensajes\:\:hilos\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: '../Modules/Mensajes/app/Livewire/BandejaMensajes.php'
+
+		-
+			message: '#^Property Modules\\Mensajes\\Livewire\\PanelRedaccion\:\:\$ciudadanoIds type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Mensajes/app/Livewire/PanelRedaccion.php'
+
+		-
+			message: '#^Property Modules\\Mensajes\\Livewire\\PanelRedaccion\:\:\$contexto type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Mensajes/app/Livewire/PanelRedaccion.php'
+
+		-
+			message: '#^Property Modules\\Mensajes\\Livewire\\PanelRedaccion\:\:\$destinatarioConfirmado type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Mensajes/app/Livewire/PanelRedaccion.php'
+
+		-
+			message: '#^Property Modules\\Mensajes\\Livewire\\PanelRedaccion\:\:\$destinatarioSugerido type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Mensajes/app/Livewire/PanelRedaccion.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Models\\Alerta\:\:destinatarioUo\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\UnidadOrganizativa, Modules\\Mensajes\\Models\\Alerta\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\UnidadOrganizativa, \$this\(Modules\\Mensajes\\Models\\Alerta\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Mensajes/app/Models/Alerta.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Models\\Alerta\:\:destinatarioUsuario\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, Modules\\Mensajes\\Models\\Alerta\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, \$this\(Modules\\Mensajes\\Models\\Alerta\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Mensajes/app/Models/Alerta.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Models\\Alerta\:\:escaladaA\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, Modules\\Mensajes\\Models\\Alerta\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, \$this\(Modules\\Mensajes\\Models\\Alerta\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Mensajes/app/Models/Alerta.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Models\\Alerta\:\:origen\(\) should return Illuminate\\Database\\Eloquent\\Relations\\MorphTo\<Illuminate\\Database\\Eloquent\\Model, Modules\\Mensajes\\Models\\Alerta\> but returns Illuminate\\Database\\Eloquent\\Relations\\MorphTo\<Illuminate\\Database\\Eloquent\\Model, \$this\(Modules\\Mensajes\\Models\\Alerta\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Mensajes/app/Models/Alerta.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Models\\Alerta\:\:reconocimientos\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Mensajes\\Models\\AlertaReconocimiento, Modules\\Mensajes\\Models\\Alerta\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Mensajes\\Models\\AlertaReconocimiento, \$this\(Modules\\Mensajes\\Models\\Alerta\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Mensajes/app/Models/Alerta.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Models\\AlertaReconocimiento\:\:alerta\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Mensajes\\Models\\Alerta, Modules\\Mensajes\\Models\\AlertaReconocimiento\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Mensajes\\Models\\Alerta, \$this\(Modules\\Mensajes\\Models\\AlertaReconocimiento\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Mensajes/app/Models/AlertaReconocimiento.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Models\\AlertaReconocimiento\:\:usuario\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, Modules\\Mensajes\\Models\\AlertaReconocimiento\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, \$this\(Modules\\Mensajes\\Models\\AlertaReconocimiento\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Mensajes/app/Models/AlertaReconocimiento.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Models\\Mensaje\:\:hilo\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Mensajes\\Models\\MensajeHilo, Modules\\Mensajes\\Models\\Mensaje\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Mensajes\\Models\\MensajeHilo, \$this\(Modules\\Mensajes\\Models\\Mensaje\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Mensajes/app/Models/Mensaje.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Models\\Mensaje\:\:referenciasCiudadano\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Mensajes\\Models\\MensajeReferenciaCiudadano, Modules\\Mensajes\\Models\\Mensaje\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Mensajes\\Models\\MensajeReferenciaCiudadano, \$this\(Modules\\Mensajes\\Models\\Mensaje\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Mensajes/app/Models/Mensaje.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Models\\Mensaje\:\:registrosHistoria\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Mensajes\\Models\\MensajeRegistroHistoria, Modules\\Mensajes\\Models\\Mensaje\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Mensajes\\Models\\MensajeRegistroHistoria, \$this\(Modules\\Mensajes\\Models\\Mensaje\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Mensajes/app/Models/Mensaje.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Models\\Mensaje\:\:remitente\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, Modules\\Mensajes\\Models\\Mensaje\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, \$this\(Modules\\Mensajes\\Models\\Mensaje\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Mensajes/app/Models/Mensaje.php'
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasOne\<Modules\\Mensajes\\Models\\Mensaje\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasOne\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: '../Modules/Mensajes/app/Models/MensajeHilo.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Models\\MensajeHilo\:\:creadoPor\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, Modules\\Mensajes\\Models\\MensajeHilo\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, \$this\(Modules\\Mensajes\\Models\\MensajeHilo\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Mensajes/app/Models/MensajeHilo.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Models\\MensajeHilo\:\:mensajes\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Mensajes\\Models\\Mensaje, Modules\\Mensajes\\Models\\MensajeHilo\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Mensajes\\Models\\Mensaje, \$this\(Modules\\Mensajes\\Models\\MensajeHilo\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Mensajes/app/Models/MensajeHilo.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Models\\MensajeHilo\:\:participantes\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Mensajes\\Models\\MensajeParticipante, Modules\\Mensajes\\Models\\MensajeHilo\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Mensajes\\Models\\MensajeParticipante, \$this\(Modules\\Mensajes\\Models\\MensajeHilo\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Mensajes/app/Models/MensajeHilo.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Models\\MensajeHilo\:\:ultimoMensaje\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasOne\<Modules\\Mensajes\\Models\\Mensaje\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasOne\<Modules\\Mensajes\\Models\\Mensaje, \$this\(Modules\\Mensajes\\Models\\MensajeHilo\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Mensajes/app/Models/MensajeHilo.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Models\\MensajeParticipante\:\:hilo\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Mensajes\\Models\\MensajeHilo, Modules\\Mensajes\\Models\\MensajeParticipante\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Mensajes\\Models\\MensajeHilo, \$this\(Modules\\Mensajes\\Models\\MensajeParticipante\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Mensajes/app/Models/MensajeParticipante.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Models\\MensajeParticipante\:\:usuario\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, Modules\\Mensajes\\Models\\MensajeParticipante\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, \$this\(Modules\\Mensajes\\Models\\MensajeParticipante\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Mensajes/app/Models/MensajeParticipante.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Models\\MensajeReferenciaCiudadano\:\:ciudadano\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Ciudadano, Modules\\Mensajes\\Models\\MensajeReferenciaCiudadano\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Ciudadano, \$this\(Modules\\Mensajes\\Models\\MensajeReferenciaCiudadano\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Mensajes/app/Models/MensajeReferenciaCiudadano.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Models\\MensajeReferenciaCiudadano\:\:mensaje\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Mensajes\\Models\\Mensaje, Modules\\Mensajes\\Models\\MensajeReferenciaCiudadano\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Mensajes\\Models\\Mensaje, \$this\(Modules\\Mensajes\\Models\\MensajeReferenciaCiudadano\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Mensajes/app/Models/MensajeReferenciaCiudadano.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Models\\MensajeRegistroHistoria\:\:ciudadano\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Ciudadano, Modules\\Mensajes\\Models\\MensajeRegistroHistoria\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Ciudadano, \$this\(Modules\\Mensajes\\Models\\MensajeRegistroHistoria\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Mensajes/app/Models/MensajeRegistroHistoria.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Models\\MensajeRegistroHistoria\:\:mensaje\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Mensajes\\Models\\Mensaje, Modules\\Mensajes\\Models\\MensajeRegistroHistoria\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Mensajes\\Models\\Mensaje, \$this\(Modules\\Mensajes\\Models\\MensajeRegistroHistoria\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Mensajes/app/Models/MensajeRegistroHistoria.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Models\\MensajeRegistroHistoria\:\:registradoPor\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, Modules\\Mensajes\\Models\\MensajeRegistroHistoria\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, \$this\(Modules\\Mensajes\\Models\\MensajeRegistroHistoria\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Mensajes/app/Models/MensajeRegistroHistoria.php'
+
+		-
+			message: '#^Match arm comparison between Modules\\Mensajes\\Enums\\TipoContextoMensaje\:\:Plan and Modules\\Mensajes\\Enums\\TipoContextoMensaje\:\:Plan is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: '../Modules/Mensajes/app/Services/ContextoMensajeService.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Services\\HorarioLaboralService\:\:cargarHorario\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Mensajes/app/Services/HorarioLaboralService.php'
+
+		-
+			message: '#^Property Modules\\Mensajes\\Services\\HorarioLaboralService\:\:\$horario type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Mensajes/app/Services/HorarioLaboralService.php'
+

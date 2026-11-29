@@ -1,0 +1,794 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Method Modules\\Agenda\\Tests\\Feature\\CitaCicloVidaTest\:\:crearCentro\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: '../Modules/Agenda/tests/Feature/CitaCicloVidaTest.php'
+
+		-
+			message: '#^Method Modules\\Agenda\\Tests\\Feature\\CitaCicloVidaTest\:\:datosCita\(\) has parameter \$override with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Agenda/tests/Feature/CitaCicloVidaTest.php'
+
+		-
+			message: '#^Method Modules\\Agenda\\Tests\\Feature\\CitaCicloVidaTest\:\:datosCita\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Agenda/tests/Feature/CitaCicloVidaTest.php'
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with Modules\\Agenda\\Enums\\ModalidadCita will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: '../Modules/Agenda/tests/Feature/Citas/CitacionTest.php'
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with 1 and 1 will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: '../Modules/Agenda/tests/Feature/Citas/CitacionTest.php'
+
+		-
+			message: '#^Call to an undefined method Livewire\\Component\:\:gestionable\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: '../Modules/Agenda/tests/Feature/Citas/HistorialFichaTest.php'
+
+		-
+			message: '#^Access to an undefined property Livewire\\Component\:\:\$futuras\.$#'
+			identifier: property.notFound
+			count: 1
+			path: '../Modules/Agenda/tests/Feature/Citas/HistorialFichaTest.php'
+
+		-
+			message: '#^Access to an undefined property Livewire\\Component\:\:\$grupos\.$#'
+			identifier: property.notFound
+			count: 1
+			path: '../Modules/Agenda/tests/Feature/Citas/HistorialFichaTest.php'
+
+		-
+			message: '#^Access to an undefined property Livewire\\Component\:\:\$pasadas\.$#'
+			identifier: property.notFound
+			count: 3
+			path: '../Modules/Agenda/tests/Feature/Citas/HistorialFichaTest.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Intervencion\\Models\\Apunte\>\:\:create\(\) expects array\<model property of Modules\\Intervencion\\Models\\Apunte, mixed\>, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Agenda/tests/Feature/Citas/InterfazCitasTest.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Agenda\\Models\\CuadranteMes\>\:\:create\(\) expects array\<model property of Modules\\Agenda\\Models\\CuadranteMes, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Agenda/tests/Feature/CuadranteMesTest.php'
+
+		-
+			message: '#^Method Modules\\Agenda\\Tests\\Feature\\CuadranteMesTest\:\:crearCuadrante\(\) has parameter \$override with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Agenda/tests/Feature/CuadranteMesTest.php'
+
+		-
+			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Agenda\\Models\\TipoSlot\>\:\:pluck\(\) expects Illuminate\\Contracts\\Database\\Query\\Expression\|model property of Modules\\Agenda\\Models\\TipoSlot, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Agenda/tests/Feature/HorarioCentroTest.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Agenda\\Models\\CuadranteMes\>\:\:create\(\) expects array\<model property of Modules\\Agenda\\Models\\CuadranteMes, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Agenda/tests/Feature/IntegridadCasosLimiteTest.php'
+
+		-
+			message: '#^Method Modules\\Agenda\\Tests\\Feature\\IntegridadCasosLimiteTest\:\:crearCuadrante\(\) has parameter \$override with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Agenda/tests/Feature/IntegridadCasosLimiteTest.php'
+
+		-
+			message: '#^Access to an undefined property Modules\\Agenda\\Models\\Cita\:\:\$deleted_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: '../Modules/Agenda/tests/Feature/IntegridadCasosLimiteTest.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Agenda\\Models\\Cita\>\:\:create\(\) expects array\<model property of Modules\\Agenda\\Models\\Cita, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Agenda/tests/Feature/NoShowCiudadanoTest.php'
+
+		-
+			message: '#^Method Modules\\Agenda\\Tests\\Feature\\NoShowCiudadanoTest\:\:crearCita\(\) has parameter \$override with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Agenda/tests/Feature/NoShowCiudadanoTest.php'
+
+		-
+			message: '#^Cannot access property \$pendiente_verificar on null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: '../Modules/Agenda/tests/Feature/PerfilHorarioPorDefectoTest.php'
+
+		-
+			message: '#^Access to an undefined property Livewire\\Component\:\:\$estadosHorario\.$#'
+			identifier: property.notFound
+			count: 1
+			path: '../Modules/Agenda/tests/Feature/PerfilHorarioPorDefectoTest.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Agenda\\Models\\PerfilHorarioProfesional\>\:\:create\(\) expects array\<model property of Modules\\Agenda\\Models\\PerfilHorarioProfesional, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Agenda/tests/Feature/PerfilHorarioTest.php'
+
+		-
+			message: '#^Method Modules\\Agenda\\Tests\\Feature\\PerfilHorarioTest\:\:crearPerfil\(\) has parameter \$override with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Agenda/tests/Feature/PerfilHorarioTest.php'
+
+		-
+			message: '#^Method Modules\\Agenda\\Tests\\Feature\\ProfesionalItineranteTest\:\:crearCentroConHorario\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Agenda/tests/Feature/ProfesionalItineranteTest.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Agenda\\Models\\CuadranteMes\>\:\:create\(\) expects array\<model property of Modules\\Agenda\\Models\\CuadranteMes, mixed\>, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Agenda/tests/Feature/Supervisor/UIAgendaSupervisorTest.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Centro\\Models\\SesionActividad\>\:\:create\(\) expects array\<model property of Modules\\Centro\\Models\\SesionActividad, mixed\>, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 5
+			path: '../Modules/Centro/tests/Concerns/ActividadesTestSetup.php'
+
+		-
+			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Usuarios\\Models\\Profesional\>\:\:pluck\(\) expects Illuminate\\Contracts\\Database\\Query\\Expression\|model property of Modules\\Usuarios\\Models\\Profesional, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Centro/tests/Feature/Actividades/CicloVidaActividadTest.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Centro\\Models\\Centro\>\:\:create\(\) expects array\<model property of Modules\\Centro\\Models\\Centro, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Centro/tests/Feature/CentroUoTest.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Tests\\Feature\\CentroUoTest\:\:crearCentro\(\) has parameter \$override with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Centro/tests/Feature/CentroUoTest.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Centro\\Models\\ColeccionPlazas\>\:\:create\(\) expects array\<model property of Modules\\Centro\\Models\\ColeccionPlazas, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Centro/tests/Feature/ColeccionPlazasTest.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Tests\\Feature\\ColeccionPlazasTest\:\:crearColeccion\(\) has parameter \$override with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Centro/tests/Feature/ColeccionPlazasTest.php'
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertTrue\(\) with true will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: '../Modules/Centro/tests/Feature/InscripcionCentroTest.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Centro\\Models\\Red\>\:\:create\(\) expects array\<model property of Modules\\Centro\\Models\\Red, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Centro/tests/Feature/RedCentrosTest.php'
+
+		-
+			message: '#^Method Modules\\Centro\\Tests\\Feature\\RedCentrosTest\:\:crearRed\(\) has parameter \$override with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Centro/tests/Feature/RedCentrosTest.php'
+
+		-
+			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Usuarios\\Models\\Profesional\>\:\:where\(\) expects array\<int\|model property of Modules\\Usuarios\\Models\\Profesional, mixed\>\|\(Closure\(Illuminate\\Database\\Query\\Builder\)\: mixed\)\|Illuminate\\Contracts\\Database\\Query\\Expression\|model property of Modules\\Usuarios\\Models\\Profesional, ''profesionales\.id'' given\.$#'
+			identifier: argument.type
+			count: 2
+			path: '../Modules/Centro/tests/Feature/ServicioTest.php'
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with int and int will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 2
+			path: '../Modules/Centro/tests/Feature/TipoCentro/CentroTrabajoInterfazTest.php'
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type Modules\\Centro\\Models\\Centro\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: '../Modules/Centro/tests/Feature/TipoCentro/CentroTrabajoInterfazTest.php'
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with int will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: '../Modules/Centro/tests/Feature/TipoCentro/EstructuraAmbitoTest.php'
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type Modules\\Centro\\Models\\Centro\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: '../Modules/Centro/tests/Feature/TipoCentro/EstructuraAmbitoTest.php'
+
+		-
+			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Intervencion\\Models\\TipoPlan\>\:\:pluck\(\) expects Illuminate\\Contracts\\Database\\Query\\Expression\|model property of Modules\\Intervencion\\Models\\TipoPlan, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Centro/tests/Feature/TipoCentro/InterfazTipoCentroTest.php'
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with Illuminate\\Support\\Carbon will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: '../Modules/Centro/tests/Feature/TipoCentro/TipoCentroTest.php'
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with 2 and 2 will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: '../Modules/Ciudadania/tests/Feature/Livewire/RelacionesCiudadanoTest.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Documentos\\Models\\TipoDocumental\>\:\:create\(\) expects array\<model property of Modules\\Documentos\\Models\\TipoDocumental, mixed\>, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 11
+			path: '../Modules/Documentos/tests/Concerns/DocumentosTestSetup.php'
+
+		-
+			message: '#^Method Modules\\Documentos\\Tests\\Feature\\AccesoDocumentoTest\:\:pedir\(\) return type with generic class Illuminate\\Testing\\TestResponse does not specify its types\: TResponse$#'
+			identifier: missingType.generics
+			count: 1
+			path: '../Modules/Documentos/tests/Feature/AccesoDocumentoTest.php'
+
+		-
+			message: '#^Access to an undefined property Livewire\\Component\:\:\$documentos\.$#'
+			identifier: property.notFound
+			count: 3
+			path: '../Modules/Documentos/tests/Feature/CarpetaVariosRolesTest.php'
+
+		-
+			message: '#^Call to an undefined method Livewire\\Component\:\:guardar\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: '../Modules/Documentos/tests/Feature/DocumentosCiudadanoTest.php'
+
+		-
+			message: '#^Access to an undefined property Livewire\\Component\:\:\$errorIngesta\.$#'
+			identifier: property.notFound
+			count: 3
+			path: '../Modules/Documentos/tests/Feature/DocumentosCiudadanoTest.php'
+
+		-
+			message: '#^Access to an undefined property Livewire\\Component\:\:\$modalAbierto\.$#'
+			identifier: property.notFound
+			count: 1
+			path: '../Modules/Documentos/tests/Feature/DocumentosCiudadanoTest.php'
+
+		-
+			message: '#^Call to an undefined static method Illuminate\\Support\\Facades\\Log\:\:shouldHaveReceived\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 2
+			path: '../Modules/Documentos/tests/Feature/DocumentosCiudadanoTest.php'
+
+		-
+			message: '#^Call to an undefined static method Illuminate\\Support\\Facades\\Log\:\:shouldNotHaveReceived\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: '../Modules/Documentos/tests/Feature/DocumentosCiudadanoTest.php'
+
+		-
+			message: '#^Access to an undefined property Livewire\\Component\:\:\$documentos\.$#'
+			identifier: property.notFound
+			count: 4
+			path: '../Modules/Documentos/tests/Feature/DocumentosPropiosTest.php'
+
+		-
+			message: '#^Method Modules\\Documentos\\Tests\\Feature\\Informes\\FirmaInformeTest\:\:enPasoDeFirma\(\) return type with generic class Livewire\\Features\\SupportTesting\\Testable does not specify its types\: TComponent$#'
+			identifier: missingType.generics
+			count: 1
+			path: '../Modules/Documentos/tests/Feature/Informes/FirmaInformeTest.php'
+
+		-
+			message: '#^Call to an undefined method Livewire\\Component\:\:urlPdf\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: '../Modules/Documentos/tests/Feature/Informes/PermisosInformeTest.php'
+
+		-
+			message: '#^Method Modules\\Documentos\\Tests\\Feature\\Informes\\PisoFirmadoTest\:\:subirComo\(\) return type with generic class Livewire\\Features\\SupportTesting\\Testable does not specify its types\: TComponent$#'
+			identifier: missingType.generics
+			count: 1
+			path: '../Modules/Documentos/tests/Feature/Informes/PisoFirmadoTest.php'
+
+		-
+			message: '#^Method Modules\\Escalas\\Tests\\Feature\\EscalaTest\:\:schemaMinimo\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Escalas/tests/Feature/EscalaTest.php'
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\User\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/Asignacion/RepartoCasosTest.php'
+
+		-
+			message: '#^Method Modules\\Intervencion\\Tests\\Feature\\Circuito\\EvaluacionObjetivosTest\:\:guardarSeguimiento\(\) has parameter \$componente with generic class Livewire\\Features\\SupportTesting\\Testable but does not specify its types\: TComponent$#'
+			identifier: missingType.generics
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/Circuito/EvaluacionObjetivosTest.php'
+
+		-
+			message: '#^Method Modules\\Intervencion\\Tests\\Feature\\Circuito\\EvaluacionObjetivosTest\:\:guardarSeguimiento\(\) return type with generic class Livewire\\Features\\SupportTesting\\Testable does not specify its types\: TComponent$#'
+			identifier: missingType.generics
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/Circuito/EvaluacionObjetivosTest.php'
+
+		-
+			message: '#^Cannot access property \$centro_id on array\<mixed\>\|object\.$#'
+			identifier: property.nonObject
+			count: 4
+			path: '../Modules/Intervencion/tests/Feature/Circuito/MigracionCircuitoTest.php'
+
+		-
+			message: '#^Cannot access property \$tipo on array\<mixed\>\|object\.$#'
+			identifier: property.nonObject
+			count: 4
+			path: '../Modules/Intervencion/tests/Feature/Circuito/MigracionCircuitoTest.php'
+
+		-
+			message: '#^Cannot access property \$tipo_plan_id on array\<mixed\>\|object\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: '../Modules/Intervencion/tests/Feature/Circuito/MigracionCircuitoTest.php'
+
+		-
+			message: '#^Call to an undefined static method Illuminate\\Support\\Facades\\Log\:\:shouldNotHaveReceived\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/Circuito/PrescripcionTsrTest.php'
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 2
+			path: '../Modules/Intervencion/tests/Feature/Circuito/UsuarioSinCentroTest.php'
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with int and ''El registro SIA…'' will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/ContactoSiaTest.php'
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Testing\\TestResponse\:\:set\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/Encargo/Actuaciones/AnotacionesCitasEncargoTest.php'
+
+		-
+			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Documentos\\Models\\PlantillaInforme\>\:\:pluck\(\) expects Illuminate\\Contracts\\Database\\Query\\Expression\|model property of Modules\\Documentos\\Models\\PlantillaInforme, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/Encargo/Actuaciones/AreaEncargoTest.php'
+
+		-
+			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Intervencion\\Models\\TipoFicha\>\:\:pluck\(\) expects Illuminate\\Contracts\\Database\\Query\\Expression\|model property of Modules\\Intervencion\\Models\\TipoFicha, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/Encargo/Actuaciones/AreaEncargoTest.php'
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with 0 and 0 will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/Encargo/Actuaciones/AreaEncargoTest.php'
+
+		-
+			message: '#^Dead catch \- Illuminate\\Auth\\Access\\AuthorizationException is never thrown in the try block\.$#'
+			identifier: catch.neverThrown
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/Encargo/AgendaEncargoTest.php'
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/Encargo/AgendaEncargoTest.php'
+
+		-
+			message: '#^Access to an undefined property Livewire\\Component\:\:\$opcionesProfesionalesCita\.$#'
+			identifier: property.notFound
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/Encargo/AgendaEncargoTest.php'
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with Modules\\Intervencion\\Models\\Derivacion will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/Encargo/DocumentosEncargoTest.php'
+
+		-
+			message: '#^Call to an undefined method Livewire\\Features\\SupportTesting\\Testable\:\:assertDontSeeLivewire\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/Encargo/InterfazEncargoTest.php'
+
+		-
+			message: '#^Call to an undefined method Livewire\\Features\\SupportTesting\\Testable\:\:assertSeeLivewire\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: '../Modules/Intervencion/tests/Feature/Encargo/InterfazEncargoTest.php'
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with int and int will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/Encargo/MensajesCentroEncargoTest.php'
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type Modules\\Centro\\Models\\Centro\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: '../Modules/Intervencion/tests/Feature/Encargo/MensajesCentroEncargoTest.php'
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with int and ''La entrevista debe…'' will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/EntrevistaTest.php'
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with int and ''La entrevista sin…'' will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/EntrevistaTest.php'
+
+		-
+			message: '#^Call to an undefined method Livewire\\Features\\SupportTesting\\Testable\<Livewire\\Component\>\:\:assertSeeLivewire\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/FichaPersona/CampoCatalogoTest.php'
+
+		-
+			message: '#^Access to an undefined property Livewire\\Component\:\:\$resultados\.$#'
+			identifier: property.notFound
+			count: 2
+			path: '../Modules/Intervencion/tests/Feature/FichaPersona/CampoCatalogoTest.php'
+
+		-
+			message: '#^Call to an undefined method Livewire\\Component\:\:fichasDisponibles\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/FichaPersona/FichaInicialTest.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of method Illuminate\\Database\\Eloquent\\Model\:\:forceFill\(\) expects array\<model property of App\\Models\\Audit, mixed\>, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/Livewire/AccesosExpedienteTest.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Ciudadano\>\:\:create\(\) expects array\<model property of App\\Models\\Ciudadano, mixed\>, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/Livewire/BuscarCiudadanoPageTest.php'
+
+		-
+			message: '#^Call to an undefined method Livewire\\Component\:\:guardarEscala\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: '../Modules/Intervencion/tests/Feature/Livewire/CiudadanoPageTest.php'
+
+		-
+			message: '#^Call to an undefined method Livewire\\Component\:\:guardarValoracion\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: '../Modules/Intervencion/tests/Feature/Livewire/CiudadanoPageTest.php'
+
+		-
+			message: '#^Method Modules\\Intervencion\\Tests\\Feature\\Livewire\\GestionUcTest\:\:montarComponente\(\) should return Livewire\\Features\\SupportTesting\\Testable\<Modules\\Intervencion\\Http\\Livewire\\CiudadanoPage\> but returns Livewire\\Features\\SupportTesting\\Testable\<Livewire\\Component\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/Livewire/GestionUcTest.php'
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with array\{int, int, int\} and array\{int, int, int\} will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/Livewire/PlazasRecursosTest.php'
+
+		-
+			message: '#^Method Modules\\Intervencion\\Tests\\Feature\\Livewire\\RelacionesUiTest\:\:montar\(\) should return Livewire\\Features\\SupportTesting\\Testable\<Modules\\Intervencion\\Http\\Livewire\\CiudadanoPage\> but returns Livewire\\Features\\SupportTesting\\Testable\<Livewire\\Component\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/Livewire/RelacionesUiTest.php'
+
+		-
+			message: '#^Result of method Modules\\Intervencion\\Models\\SeguimientoPlan\:\:solicitarCitaSiguiente\(\) \(void\) is used\.$#'
+			identifier: method.void
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/SeguimientoTest.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Intervencion\\Models\\Apunte\>\:\:create\(\) expects array\<model property of Modules\\Intervencion\\Models\\Apunte, mixed\>, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/Seguridad/ApunteVisibilidadTest.php'
+
+		-
+			message: '#^Method Modules\\Intervencion\\Tests\\Feature\\Seguridad\\PrescripcionPlanTest\:\:modal\(\) return type with generic class Livewire\\Features\\SupportTesting\\Testable does not specify its types\: TComponent$#'
+			identifier: missingType.generics
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/Seguridad/PrescripcionPlanTest.php'
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/Usabilidad/AbrirPlanTest.php'
+
+		-
+			message: '#^Call to an undefined method Mockery\\ExpectationInterface\|Mockery\\HigherOrderMessage\:\:andThrow\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/Usabilidad/PrescripcionesHistoriaTest.php'
+
+		-
+			message: '#^Method Modules\\Intervencion\\Tests\\Feature\\Usabilidad\\PrescripcionesHistoriaTest\:\:modalAbierta\(\) return type with generic class Livewire\\Features\\SupportTesting\\Testable does not specify its types\: TComponent$#'
+			identifier: missingType.generics
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/Usabilidad/PrescripcionesHistoriaTest.php'
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with int and ''La entrevista debe…'' will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/ValoracionFichasTest.php'
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with int and ''La ficha debe…'' will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: '../Modules/Intervencion/tests/Feature/ValoracionFichasTest.php'
+
+		-
+			message: '#^Access to an undefined property Livewire\\Component\:\:\$alertas\.$#'
+			identifier: property.notFound
+			count: 1
+			path: '../Modules/Mensajes/tests/Feature/AlertaDestinatariosTest.php'
+
+		-
+			message: '#^Call to an undefined static method Illuminate\\Support\\Facades\\Log\:\:shouldHaveReceived\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: '../Modules/Mensajes/tests/Feature/AlertaDestinatariosTest.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Tests\\Feature\\AlertaServiceTest\:\:datosAvisoBásico\(\) has parameter \$overrides with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Mensajes/tests/Feature/AlertaServiceTest.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Tests\\Feature\\AlertaServiceTest\:\:datosAvisoBásico\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Mensajes/tests/Feature/AlertaServiceTest.php'
+
+		-
+			message: '#^Call to an undefined static method Illuminate\\Support\\Facades\\Log\:\:shouldHaveReceived\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: '../Modules/Mensajes/tests/Feature/AlertaServiceTest.php'
+
+		-
+			message: '#^Access to an undefined property Livewire\\Component\:\:\$alertas\.$#'
+			identifier: property.notFound
+			count: 2
+			path: '../Modules/Mensajes/tests/Feature/AlertasVisiblesTest.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Tests\\Feature\\BandejaAlertasTest\:\:crearAlertaDirecta\(\) has parameter \$overrides with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Mensajes/tests/Feature/BandejaAlertasTest.php'
+
+		-
+			message: '#^Access to an undefined property Livewire\\Component\:\:\$alertasEquipo\.$#'
+			identifier: property.notFound
+			count: 1
+			path: '../Modules/Mensajes/tests/Feature/ControlAlertasSupervisorTest.php'
+
+		-
+			message: '#^Method Modules\\Mensajes\\Tests\\Feature\\HorarioLaboralServiceTest\:\:crearHorarioDefecto\(\) has parameter \$dias with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Mensajes/tests/Feature/HorarioLaboralServiceTest.php'
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Testing\\TestResponse\:\:assertSeeLivewire\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: '../Modules/Mensajes/tests/Feature/Livewire/AlertaToastTest.php'
+
+		-
+			message: '#^Call to an undefined method Livewire\\Component\:\:contador\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: '../Modules/Mensajes/tests/Feature/Livewire/BandejaAlertasYMensajesTest.php'
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Testing\\TestResponse\:\:assertSeeLivewire\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: '../Modules/Mensajes/tests/Feature/Livewire/PanelRedaccionTest.php'
+
+		-
+			message: '#^Access to an undefined property Livewire\\Component\:\:\$resultadosCiudadano\.$#'
+			identifier: property.notFound
+			count: 1
+			path: '../Modules/Mensajes/tests/Feature/Livewire/PanelRedaccionTest.php'
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Prestaciones\\Models\\Prestacion\>\:\:create\(\) expects array\<model property of Modules\\Prestaciones\\Models\\Prestacion, mixed\>, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 8
+			path: '../Modules/Prestaciones/tests/Concerns/SolicitudesTestSetup.php'
+
+		-
+			message: '#^Method Modules\\Prestaciones\\Tests\\Feature\\PrestacionConsultaTest\:\:prestacionBase\(\) has parameter \$overrides with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Prestaciones/tests/Feature/PrestacionConsultaTest.php'
+
+		-
+			message: '#^Method Modules\\Prestaciones\\Tests\\Feature\\PrestacionConsultaTest\:\:prestacionBase\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Prestaciones/tests/Feature/PrestacionConsultaTest.php'
+
+		-
+			message: '#^Method Modules\\Prestaciones\\Tests\\Feature\\PrestacionFilamentResourceTest\:\:prestacionBase\(\) has parameter \$overrides with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Prestaciones/tests/Feature/PrestacionFilamentResourceTest.php'
+
+		-
+			message: '#^Method Modules\\Prestaciones\\Tests\\Feature\\PrestacionFilamentResourceTest\:\:prestacionBase\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Prestaciones/tests/Feature/PrestacionFilamentResourceTest.php'
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertIsArray\(\) with array\<string, string\> will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: '../Modules/Prestaciones/tests/Feature/PrestacionesTest.php'
+
+		-
+			message: '#^Method Modules\\Prestaciones\\Tests\\Feature\\PrestacionesTest\:\:prestacionBase\(\) has parameter \$overrides with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Prestaciones/tests/Feature/PrestacionesTest.php'
+
+		-
+			message: '#^Method Modules\\Prestaciones\\Tests\\Feature\\PrestacionesTest\:\:prestacionBase\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: '../Modules/Prestaciones/tests/Feature/PrestacionesTest.php'
+
+		-
+			message: '#^Call to an undefined static method Illuminate\\Support\\Facades\\Log\:\:shouldHaveReceived\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: '../Modules/Prestaciones/tests/Feature/Solicitudes/ActualizacionTest.php'
+
+		-
+			message: '#^Access to an undefined property Livewire\\Component\:\:\$documentos\.$#'
+			identifier: property.notFound
+			count: 1
+			path: '../Modules/Prestaciones/tests/Feature/Solicitudes/DocumentosTramitacionTest.php'
+
+		-
+			message: '#^Called ''last'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 2
+			path: '../Modules/Prestaciones/tests/Feature/Solicitudes/EnvioTest.php'
+
+		-
+			message: '#^Call to an undefined static method Illuminate\\Support\\Facades\\Log\:\:shouldHaveReceived\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: '../Modules/Prestaciones/tests/Feature/Solicitudes/EnvioTest.php'
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with Modules\\Prestaciones\\Models\\PrestacionPersona will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: '../Modules/Prestaciones/tests/Feature/Solicitudes/PrestacionPersonaTest.php'
+
+		-
+			message: '#^Called ''last'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 2
+			path: '../Modules/Prestaciones/tests/Feature/Solicitudes/SolicitudCicloTest.php'
+
+		-
+			message: '#^Parameter \#1 \$component of method Modules\\Supervision\\Tests\\Feature\\Livewire\\SupervisionTest\:\:montarComponente\(\) expects class\-string\<Livewire\\Component\>, ''menu\-operativo'' given\.$#'
+			identifier: argument.type
+			count: 2
+			path: '../Modules/Supervision/tests/Feature/Livewire/SupervisionTest.php'
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Testing\\TestResponse\:\:call\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: '../Modules/Supervision/tests/Feature/Livewire/SupervisionTest.php'
+
+		-
+			message: '#^Parameter \#2 \$rol of method Modules\\Usuarios\\Services\\AsignacionRolesService\:\:asignar\(\) expects Spatie\\Permission\\Models\\Role, Spatie\\Permission\\Contracts\\Role given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Usuarios/tests/Feature/AlertasSistemaWidgetTest.php'
+
+		-
+			message: '#^Parameter \#1 \$rol of static method Modules\\Usuarios\\Models\\ConfiguracionRol\:\:nivelPara\(\) expects Spatie\\Permission\\Models\\Role, Spatie\\Permission\\Contracts\\Role given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Usuarios/tests/Feature/BackofficeRolesSupervisionTest.php'
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with int will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 2
+			path: '../Modules/Usuarios/tests/Feature/ProfesionalTest.php'
+
+		-
+			message: '#^Method Modules\\Usuarios\\Tests\\Feature\\ProfesionalTest\:\:catalogosBase\(\) should return array\{cargo\: Modules\\Usuarios\\Models\\Cargo, tipo_relacion\: Modules\\Usuarios\\Models\\TipoRelacionProfesional, datos\: array\<string, mixed\>\} but returns array\{cargo\: Modules\\Usuarios\\Models\\Cargo, tipoRelacion\: Modules\\Usuarios\\Models\\TipoRelacionProfesional, datos\: non\-empty\-array\<string, mixed\>\}\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Usuarios/tests/Feature/ProfesionalTest.php'
+
+		-
+			message: '#^Parameter \#2 \$rol of method Modules\\Usuarios\\Services\\AsignacionRolesService\:\:asignar\(\) expects Spatie\\Permission\\Models\\Role, Spatie\\Permission\\Contracts\\Role given\.$#'
+			identifier: argument.type
+			count: 3
+			path: '../Modules/Usuarios/tests/Feature/ResolucionRolesTest.php'
+
+		-
+			message: '#^Parameter \#1 \$rol of static method Modules\\Usuarios\\Models\\ConfiguracionRol\:\:nivelPara\(\) expects Spatie\\Permission\\Models\\Role, Spatie\\Permission\\Contracts\\Role given\.$#'
+			identifier: argument.type
+			count: 1
+			path: '../Modules/Usuarios/tests/Feature/RolesBackofficeTest.php'
+
+		-
+			message: '#^Property Modules\\Usuarios\\Tests\\Feature\\UsuarioRolTest\:\:\$rolIntervencion \(Spatie\\Permission\\Models\\Role\) does not accept Spatie\\Permission\\Contracts\\Role\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: '../Modules/Usuarios/tests/Feature/UsuarioRolTest.php'
+
+		-
+			message: '#^Property Modules\\Usuarios\\Tests\\Feature\\UsuarioRolTest\:\:\$rolSupervision \(Spatie\\Permission\\Models\\Role\) does not accept Spatie\\Permission\\Contracts\\Role\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: '../Modules/Usuarios/tests/Feature/UsuarioRolTest.php'
+

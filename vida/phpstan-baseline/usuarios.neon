@@ -1,0 +1,98 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Usuarios\\Models\\Profesional\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: '../Modules/Usuarios/app/Models/Cargo.php'
+
+		-
+			message: '#^Method Modules\\Usuarios\\Models\\Cargo\:\:profesionales\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Usuarios\\Models\\Profesional\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Usuarios\\Models\\Profesional, \$this\(Modules\\Usuarios\\Models\\Cargo\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Usuarios/app/Models/Cargo.php'
+
+		-
+			message: '#^Method Modules\\Usuarios\\Models\\ConfiguracionRol\:\:rol\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Spatie\\Permission\\Models\\Role, Modules\\Usuarios\\Models\\ConfiguracionRol\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Spatie\\Permission\\Models\\Role, \$this\(Modules\\Usuarios\\Models\\ConfiguracionRol\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Usuarios/app/Models/ConfiguracionRol.php'
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasOne\<App\\Models\\User\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasOne\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: '../Modules/Usuarios/app/Models/Profesional.php'
+
+		-
+			message: '#^Method Modules\\Usuarios\\Models\\Profesional\:\:cargo\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Usuarios\\Models\\Cargo, Modules\\Usuarios\\Models\\Profesional\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Usuarios\\Models\\Cargo, \$this\(Modules\\Usuarios\\Models\\Profesional\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Usuarios/app/Models/Profesional.php'
+
+		-
+			message: '#^Method Modules\\Usuarios\\Models\\Profesional\:\:tipoRelacion\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Usuarios\\Models\\TipoRelacionProfesional, Modules\\Usuarios\\Models\\Profesional\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Usuarios\\Models\\TipoRelacionProfesional, \$this\(Modules\\Usuarios\\Models\\Profesional\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Usuarios/app/Models/Profesional.php'
+
+		-
+			message: '#^Method Modules\\Usuarios\\Models\\Profesional\:\:titulacion\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Usuarios\\Models\\Titulacion, Modules\\Usuarios\\Models\\Profesional\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Modules\\Usuarios\\Models\\Titulacion, \$this\(Modules\\Usuarios\\Models\\Profesional\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Usuarios/app/Models/Profesional.php'
+
+		-
+			message: '#^Method Modules\\Usuarios\\Models\\Profesional\:\:usuario\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasOne\<App\\Models\\User\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasOne\<App\\Models\\User, \$this\(Modules\\Usuarios\\Models\\Profesional\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Usuarios/app/Models/Profesional.php'
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Usuarios\\Models\\Profesional\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: '../Modules/Usuarios/app/Models/TipoRelacionProfesional.php'
+
+		-
+			message: '#^Method Modules\\Usuarios\\Models\\TipoRelacionProfesional\:\:profesionales\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Usuarios\\Models\\Profesional\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Usuarios\\Models\\Profesional, \$this\(Modules\\Usuarios\\Models\\TipoRelacionProfesional\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Usuarios/app/Models/TipoRelacionProfesional.php'
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Usuarios\\Models\\Profesional\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: '../Modules/Usuarios/app/Models/Titulacion.php'
+
+		-
+			message: '#^Method Modules\\Usuarios\\Models\\Titulacion\:\:profesionales\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Usuarios\\Models\\Profesional\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Modules\\Usuarios\\Models\\Profesional, \$this\(Modules\\Usuarios\\Models\\Titulacion\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Usuarios/app/Models/Titulacion.php'
+
+		-
+			message: '#^Method Modules\\Usuarios\\Models\\UsuarioRol\:\:asignadoPor\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, Modules\\Usuarios\\Models\\UsuarioRol\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, \$this\(Modules\\Usuarios\\Models\\UsuarioRol\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Usuarios/app/Models/UsuarioRol.php'
+
+		-
+			message: '#^Method Modules\\Usuarios\\Models\\UsuarioRol\:\:rol\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Spatie\\Permission\\Models\\Role, Modules\\Usuarios\\Models\\UsuarioRol\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Spatie\\Permission\\Models\\Role, \$this\(Modules\\Usuarios\\Models\\UsuarioRol\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Usuarios/app/Models/UsuarioRol.php'
+
+		-
+			message: '#^Method Modules\\Usuarios\\Models\\UsuarioRol\:\:usuario\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, Modules\\Usuarios\\Models\\UsuarioRol\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, \$this\(Modules\\Usuarios\\Models\\UsuarioRol\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: '../Modules/Usuarios/app/Models/UsuarioRol.php'
+
+		-
+			message: '#^Strict comparison using \=\=\= between int and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 2
+			path: '../Modules/Usuarios/app/Policies/HistoriaSocialPolicy.php'
+

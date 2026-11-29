@@ -614,12 +614,12 @@ class SolicitudPrestacionService
             }
 
             if ($documentoIds !== [] && $solicitud->numero_expediente !== null && $this->gestor->admite(AdaptadorGestorExpedientes::APORTAR)) {
-                $this->gestor->aportarDocumentacion($solicitud->numero_expediente, array_values($documentoIds));
+                $this->gestor->aportarDocumentacion($solicitud->numero_expediente, $documentoIds);
             }
 
             $this->evento($solicitud, AccionEventoSolicitud::IncidenciaAtendida, $solicitud->estado, $actor, [
                 'incidencia_evento_id' => $incidenciaEventoId,
-                'documentos' => array_values($documentoIds),
+                'documentos' => $documentoIds,
             ]);
         });
     }
@@ -711,7 +711,7 @@ class SolicitudPrestacionService
                 'nombre' => $d->tipoDocumental->nombre,
                 'obligatorio' => (bool) $d->obligatorio,
             ])->values()->all(),
-            'version_prestacion' => method_exists($prestacion, 'versiones') ? $prestacion->versiones()->count() : null,
+            'version_prestacion' => $prestacion->versiones()->count(),
         ];
     }
 
