@@ -135,7 +135,8 @@ trait OrdenaPorColumnas
         $ids = $belongsTo->getQuery()
             ->whereIn("{$tablaPersona}.{$clave}", $idsEnConsulta)
             ->get(["{$tablaPersona}.{$clave}", "{$tablaPersona}.nombre", "{$tablaPersona}.apellido1", "{$tablaPersona}.apellido2"])
-            ->sortBy(fn (Model $persona) => $normalizar((string) $persona->nombre_completo))
+            // El modelo relacionado varía según la relación (ciudadano, profesional): el accessor se lee por getAttribute().
+            ->sortBy(fn (Model $persona) => $normalizar((string) $persona->getAttribute('nombre_completo')))
             ->pluck($clave)
             ->map(fn ($id) => (int) $id)
             ->all();

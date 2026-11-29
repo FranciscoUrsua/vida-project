@@ -48,7 +48,6 @@ parameters:
             identifier: argument.templateType
             paths:
                 - Modules/*/tests/*
-                - tests/*
         # La configuración del módulo vive fuera de config/, pero se carga como configuración
         -
             identifier: larastan.noEnvCallsOutsideOfConfig
