@@ -120,7 +120,7 @@ class PersonasRelacionadasProtegidasTest extends TestCase
             ->assertSee(PresentacionPersona::NOMBRE_PROTEGIDO)
             ->assertDontSee('Remedios')
             ->assertDontSee('Escondida')
-            ->assertDontSeeHtml(route('ciudadania.ciudadano.ficha', $this->protegido->id).'"')
+            ->assertDontSeeHtml(route('ciudadania.ciudadano.cabecera', $this->protegido->id).'"')
             ->assertDontSeeHtml('abrirModalEditarRelacion('.$this->relacionProtegido->id.')');
     }
 
@@ -132,7 +132,7 @@ class PersonasRelacionadasProtegidasTest extends TestCase
 
         $this->montarFicha()
             ->assertSee('Remedios')
-            ->assertSeeHtml(route('ciudadania.ciudadano.ficha', $this->protegido->id))
+            ->assertSeeHtml(route('ciudadania.ciudadano.cabecera', $this->protegido->id))
             ->assertSeeHtml('abrirModalEditarRelacion('.$this->relacionProtegido->id.')')
             ->assertDontSee(PresentacionPersona::NOMBRE_PROTEGIDO);
     }
@@ -143,7 +143,7 @@ class PersonasRelacionadasProtegidasTest extends TestCase
     {
         $this->montarFicha()
             ->assertSee('Pedro')
-            ->assertSeeHtml(route('ciudadania.ciudadano.ficha', $this->ajeno->id));
+            ->assertSeeHtml(route('ciudadania.ciudadano.cabecera', $this->ajeno->id));
     }
 
     /** TF-ACC-PR-04 — Las acciones de la ficha sobre la relación con un protegido ajeno se rechazan en el servidor. */
@@ -198,7 +198,7 @@ class PersonasRelacionadasProtegidasTest extends TestCase
             ->assertSee('Pedro')
             ->assertDontSee('Remedios')
             ->assertDontSee('600111222')
-            ->assertDontSeeHtml(route('ciudadania.ciudadano.ficha', $this->protegido->id).'"');
+            ->assertDontSeeHtml(route('ciudadania.ciudadano.cabecera', $this->protegido->id).'"');
     }
 
     /** TF-ACC-PR-06 — Baja y verificación de un conviviente protegido ajeno no se ofrecen ni se ejecutan. */

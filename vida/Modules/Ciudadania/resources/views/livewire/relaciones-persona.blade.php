@@ -65,7 +65,7 @@
                     @endif
                     <a href="{{ $personas[$representante->id]['url'] }}" class="small d-inline-flex align-items-center gap-1 mt-2" wire:navigate>
                         <x-heroicon-o-arrow-top-right-on-square class="icon-12" aria-hidden="true"/>
-                        Ver ficha completa
+                        Ver persona
                     </a>
                 </div>
                 <div class="modal-footer">
@@ -107,7 +107,7 @@
                                     @endif
                                 </div>
                                 @if($presentada['visible'])
-                                <a href="{{ $presentada['url'] }}" class="btn btn-outline-secondary btn-sm" wire:navigate title="Ver ficha" aria-label="Ver ficha">
+                                <a href="{{ $presentada['url'] }}" class="btn btn-outline-secondary btn-sm" wire:navigate title="Ver persona" aria-label="Ver persona">
                                     <x-heroicon-o-arrow-top-right-on-square class="icon-12" aria-hidden="true"/>
                                 </a>
                                 @endif

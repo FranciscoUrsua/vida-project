@@ -99,7 +99,7 @@
                                     $persona = $this->personasDelPage[$caso->ciudadano_id] ?? null;
                                     $planes = $this->planesDelPage->get($caso->historia_id, collect());
                                 @endphp
-                                <tr wire:key="caso-{{ $caso->historia_id }}" role="button" onclick="event.target.closest('a') || (window.location.href='{{ route('intervencion.ciudadano.show', $caso->historia_id) }}')">
+                                <tr wire:key="caso-{{ $caso->historia_id }}" role="button" onclick="event.target.closest('a') || (window.location.href='{{ route('ciudadania.ciudadano.cabecera', $caso->ciudadano_id) }}')">
                                     <td class="fw-semibold">
                                         @if($persona['url'] ?? null)
                                             <a href="{{ $persona['url'] }}" class="text-decoration-none">{{ $persona['nombre'] }}</a>

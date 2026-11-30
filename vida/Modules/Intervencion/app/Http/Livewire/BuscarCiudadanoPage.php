@@ -6,7 +6,6 @@ use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Models\Scopes\AmbitoUoScope;
 use App\Models\User;
-use App\Services\AccesoExpediente;
 use App\Services\AmbitoUsuario;
 use App\Services\PresentacionPersona;
 use App\Services\ResolucionAccesoProtegido;
@@ -234,7 +233,7 @@ class BuscarCiudadanoPage extends Component
 
         return [
             'ciudadano_id' => $ciudadano->id,
-            'accion' => $this->accionDe($ciudadano, $historia, $nivel),
+            'accion' => $this->accionDe($ciudadano),
             'nombre' => $ciudadano->nombre.' '.$ciudadano->apellido1.($ciudadano->apellido2 ? ' '.$ciudadano->apellido2 : ''),
             'alias' => $ciudadano->alias,
             'nivel' => $nivel,
@@ -244,50 +243,21 @@ class BuscarCiudadanoPage extends Component
     }
 
     /**
-     * Acción que se ofrece en un resultado visible, decidida por las policies (R-02).
+     * Acción que se ofrece en un resultado visible.
      *
-     * - `historia`: Historia Social que el usuario gestiona (nivel 1).
-     * - `historia_externa`: Historia Social de otra UO que la policy deja consultar; se abre
-     *   por `registrarAccesoNivel2()`, que registra el acceso (nivel 2).
-     * - `ficha`: sin acceso a la Historia Social, ficha de la persona (`FichaCiudadanoPage`).
-     * - `ninguna`: ni lo uno ni lo otro.
+     * - `persona`: la cabecera de la persona, para todos los roles (C7 de la cabecera de la
+     *   persona, 30 nov 2026; sustituye la regla de la ronda 1, que elegía entre Historia Social
+     *   y ficha). Desde la cabecera, cada botón aparece solo si el usuario puede usarlo, y abrir
+     *   una Historia Social de otra UO la audita la propia Historia.
+     * - `ninguna`: la policy no deja ver a la persona.
      *
      * @param Ciudadano $ciudadano Persona del resultado.
-     * @param HistoriaSocial|null $historia Historia abierta más reciente, si la hay.
-     * @param int $nivel Nivel calculado por ámbito (1 o 2).
      *
      * @return string
      */
-    private function accionDe(Ciudadano $ciudadano, ?HistoriaSocial $historia, int $nivel): string
+    private function accionDe(Ciudadano $ciudadano): string
     {
-        $usuario = Auth::user();
-
-        if ($historia !== null && $usuario->can('view', $historia)) {
-            return $nivel === 1 ? 'historia' : 'historia_externa';
-        }
-
-        return $usuario->can('view', $ciudadano) ? 'ficha' : 'ninguna';
-    }
-
-    // -------------------------------------------------------------------------
-    // Acceso nivel 2
-    // -------------------------------------------------------------------------
-
-    /**
-     * Abre la Historia Social de otra UO (Nivel 2) tras autorizarla y auditarla.
-     *
-     * Si la policy no lo permite, AccesoExpediente anota la denegación y lanza
-     * la AuthorizationException (403): no se redirige.
-     *
-     * @param int $historiaId ID de la historia social accedida.
-     *
-     * @return void
-     */
-    public function registrarAccesoNivel2(int $historiaId): void
-    {
-        app(AccesoExpediente::class)->historia(Auth::user(), $historiaId);
-
-        $this->redirectRoute('intervencion.ciudadano.show', $historiaId);
+        return Auth::user()->can('view', $ciudadano) ? 'persona' : 'ninguna';
     }
 
     // -------------------------------------------------------------------------

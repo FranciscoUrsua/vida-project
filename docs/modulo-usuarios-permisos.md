@@ -1,5 +1,8 @@
 # Módulo: Usuarios y Permisos — VIDA 360
 
+> **Cabecera de la persona (30 nov 2026):** al seleccionar a una persona en el buscador, todos los roles llegan a su cabecera (`ciudadania.ciudadano.cabecera`, `docs/modulo-ciudadania.md` §3.6), que ofrece la ficha, la Historia Social, los planes y «Dar cita» según los permisos de cada pantalla de destino. Sustituye la regla de la ronda 1 de staging (R-02, `EnlacePersona`), que llevaba a la Historia Social o a la ficha según los permisos.
+
+
 > Este documento describe el modelo conceptual y las decisiones de implementación técnica del sistema de usuarios, roles, permisos, unidades organizativas y perfiles profesionales de VIDA 360. Debe leerse junto a `docs/principios.md` (especialmente los principios 3.4, 3.5, 3.6, 4.2 y 4.15) y `docs/glosario.md` (entradas Rol, Permiso, Profesional, Unidad Organizativa).
 >
 > **Alcance:** este módulo gestiona los usuarios del sistema (profesionales y personal administrativo) y sus perfiles profesionales. Los ciudadanos tienen un tratamiento diferente y acceden a través de interfaces propias (carpeta ciudadana, canales de comunicación). Ver principio 3.11.

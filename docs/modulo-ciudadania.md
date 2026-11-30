@@ -238,6 +238,21 @@ ciudadano_fichas
 
 ---
 
+## 3.6 Cabecera de la persona
+
+> *Añadido el 2026-11-30. Instrucciones: `docs/instrucciones-cli/2026-11-cabecera-persona.md` (C1–C8, confirmadas por el Delegado Digital el 30 nov 2026).*
+
+Pantalla común y sencilla que se abre por defecto al seleccionar a una persona (`Modules\Ciudadania\Http\Livewire\CabeceraPersonaPage`, ruta `/persona/{ciudadano}`, `ciudadania.ciudadano.cabecera`). Sirve para resolver de un vistazo una consulta rápida, comprobar un dato o verificar que es la persona buscada, y lleva a la ficha, a la Historia Social, a los planes o a dar cita. Los datos los reúne `Modules\Ciudadania\Services\CabeceraPersona::para()` en un DTO inmutable (`CabeceraPersonaDatos`), sin modelos.
+
+- **Para todos los roles con acceso a personas** (C1): muestra lo mismo a todos; solo cambian los botones. Nada reservado de la Historia Social ni de los planes: ni apuntes, ni valoraciones, ni objetivos, ni motivos o tipos de cita, ni prestaciones.
+- **Contenido** (C2): nombre, fecha de nacimiento y edad; documento con «Verificado»/«Sin verificar»; dirección con verificación de residencia; teléfono; correo; representante legal (relaciones vigentes de tipo «Representante» o «Tutor/a legal»: nombre y relación); colectivos; centro asignado por tipo y centros en que está inscrita; profesional de referencia (nombre y puesto: el cargo del profesional); estado de la Historia Social; planes vigentes (solo el tipo); próxima cita confirmada (fecha, hora, centro, profesional y su puesto). Sin relaciones ni unidad de convivencia. Los datos que faltan se dicen en gris («Sin teléfono», «Sin planes vigentes»…).
+- **Colectivos calculados** (C3, `Modules\Ciudadania\Support\ColectivosCalculados`): «Mujer» (sexo `F`), «Menor» (menos de 18) y «Mayor de 65». Nunca violencia de género: no se lee `es_vvg`.
+- **CIAM con normalidad** (C4): sus centros, profesionales, citas y planes se muestran como los demás.
+- **Menores** (C5): nombre solo con iniciales («J. P. G.») y nada de su fecha de nacimiento, edad, documento, dirección, teléfono ni correo; el servicio no los mete en el DTO. En su lugar, el bloque «Padre, madre o tutor» con los representantes vigentes (tipos con implicación funcional representante, tutor legal o progenitor —«Padre/Madre», implicación añadida el 30 nov 2026—), con documento, dirección, teléfono y correo; sin ninguno, «Sin padre, madre o tutor registrado».
+- **Botones** (C6), cada uno solo si el usuario pasaría la comprobación de la pantalla de destino: «Ficha de datos» (`CiudadanoPolicy::view`), «Historia Social» (rol `intervencion` y `HistoriaSocialPolicy::view`, como la ruta), un botón por plan vigente (rol `intervencion` y `PlanDeIntervencionPolicy::view`) y «Dar cita» (centro activo y `SolicitudCitaPolicy::verBandeja`, como `CitaDirectaPage`; lleva a `agenda.citas.nueva?ciudadano={id}`). El rol `intervencion` no tiene `citas.gestionar`: el TS pide la cita desde la Historia Social y no ve «Dar cita».
+- **Destino por defecto** (C7): el buscador, el alta («Ir a la persona»), Mis casos, la bandeja de asignaciones, el encargo, Recursos, el modal de plazas y los nombres de personas relacionadas y convivientes llevan a la cabecera. Los enlaces con propósito concreto (atender una cita, abrir un plan, volver a la Historia, ver un apunte, el contexto de un mensaje) no cambian. La ficha y la Historia Social tienen «Volver a la persona».
+- **Protección y auditoría** (C8): una persona protegida que la policy no deja ver (RN-17) se muestra enmascarada, sin ningún dato ni botón, con «Solicitar acceso» (RN-18, `ResolucionAccesoProtegido::solicitar()`); cualquier otra denegación es un 403, como en la ficha. Un representante protegido que no se puede ver sale como «Representante con protección especial». La apertura se audita como la ficha, con `contexto['pantalla'] = 'cabecera'`.
+
 ## 4. Flujo de alta de ciudadano
 
 El alta de un ciudadano sigue un flujo estructurado que garantiza la unicidad del registro y la calidad de los datos.

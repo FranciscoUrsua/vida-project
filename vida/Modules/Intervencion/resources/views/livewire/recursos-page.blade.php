@@ -55,7 +55,7 @@
                             <tr>
                                 <td>
                                     @if($prescripcion->ciudadano)
-                                        <a href="{{ route('ciudadania.ciudadano.ficha', $prescripcion->ciudadano) }}"
+                                        <a href="{{ route('ciudadania.ciudadano.cabecera', $prescripcion->ciudadano) }}"
                                            target="_blank" class="text-decoration-none">
                                             {{ $prescripcion->ciudadano->nombre }}
                                             {{ $prescripcion->ciudadano->apellido1 }}
@@ -121,7 +121,7 @@
                             <tr>
                                 <td>
                                     @if($prescripcion->ciudadano)
-                                        <a href="{{ route('ciudadania.ciudadano.ficha', $prescripcion->ciudadano) }}"
+                                        <a href="{{ route('ciudadania.ciudadano.cabecera', $prescripcion->ciudadano) }}"
                                            target="_blank" class="text-decoration-none">
                                             {{ $prescripcion->ciudadano->nombre }}
                                             {{ $prescripcion->ciudadano->apellido1 }}

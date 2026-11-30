@@ -7,7 +7,6 @@ use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Models\Scopes\AmbitoUoScope;
 use App\Models\User;
-use App\Services\EnlacePersona;
 use App\Services\Geocodificacion\Callejero\SeleccionDomicilio;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -119,7 +118,7 @@ class AltaCiudadano extends Component
 
     public string $primeraDemanda = '';
 
-    public string $accionPostAlta = 'ficha'; // cita | ficha | solo_alta
+    public string $accionPostAlta = 'persona'; // cita | persona (cabecera, C7) | solo_alta
 
     /**
      * Abrir la historia social al confirmar. En centros «quien abre», quien da el
@@ -193,8 +192,7 @@ class AltaCiudadano extends Component
     }
 
     /**
-     * Lleva a una persona ya existente: su Historia Social si el usuario puede verla y, si no,
-     * su ficha (R-02). Antes pasaba el id de la persona como id de historia.
+     * Lleva a una persona ya existente a su cabecera (C7 de la cabecera de la persona).
      *
      * @param int $ciudadanoId ID del ciudadano seleccionado.
      *
@@ -202,7 +200,8 @@ class AltaCiudadano extends Component
      */
     public function seleccionarExistente(int $ciudadanoId): void
     {
-        $this->redirect(app(EnlacePersona::class)->url(auth()->user(), $ciudadanoId), navigate: true);
+        // A la cabecera de la persona, para todos los roles (C7)
+        $this->redirectRoute('ciudadania.ciudadano.cabecera', $ciudadanoId, navigate: true);
     }
 
     /**
@@ -451,7 +450,7 @@ class AltaCiudadano extends Component
 
         match ($this->accionPostAlta) {
             'cita' => $this->redirectRoute('ciudadania.ciudadano.nueva-cita', $this->ciudadanoIdCreado),
-            'ficha' => $this->redirectRoute('ciudadania.ciudadano.ficha', $this->ciudadanoIdCreado),
+            'persona' => $this->redirectRoute('ciudadania.ciudadano.cabecera', $this->ciudadanoIdCreado),
             default => $this->redirectRoute('ciudadania.buscar'),
         };
     }

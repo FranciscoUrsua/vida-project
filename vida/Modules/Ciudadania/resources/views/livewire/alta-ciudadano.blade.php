@@ -112,7 +112,7 @@
                                 </div>
                                 <button type="button" wire:click="seleccionarExistente({{ $r['ciudadanoId'] }})"
                                         class="btn btn-outline-secondary btn-sm text-nowrap">
-                                    Ver ficha
+                                    Ver persona
                                 </button>
                             </div>
                         </div>
@@ -387,8 +387,8 @@
             <div class="card-body">
                 <legend class="fs-6 fw-semibold mb-3">¿Qué hacemos a continuación?</legend>
                 <div class="form-check">
-                    <input class="form-check-input" type="radio" id="accion-ficha" wire:model="accionPostAlta" value="ficha">
-                    <label class="form-check-label" for="accion-ficha">Ir a la ficha del ciudadano/a</label>
+                    <input class="form-check-input" type="radio" id="accion-persona" wire:model="accionPostAlta" value="persona">
+                    <label class="form-check-label" for="accion-persona">Ir a la persona</label>
                 </div>
                 <div class="form-check">
                     <input class="form-check-input" type="radio" id="accion-cita" wire:model="accionPostAlta" value="cita">

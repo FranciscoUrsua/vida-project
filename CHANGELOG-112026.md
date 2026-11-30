@@ -2,6 +2,29 @@
 
 > Entradas de noviembre 2026. Para meses anteriores, ver `CHANGELOG-102026.md`.
 
+## 2026-11-30 — Filament 5.12.2 y Livewire 4.4.10 (seguridad)
+
+Área: dependencias. El hook de seguridad bloqueaba los commits por avisos publicados el 28 nov sobre Filament 5.8.4 (entre ellos, «Mounted action authorization can be bypassed» y exposición de atributos de pivote). Decisión del desarrollador: actualizar.
+
+- `composer update "filament/*" livewire/livewire --with-dependencies`: Filament 5.8.4 → 5.12.2 y Livewire 4.4.8 → 4.4.10, con dependencias menores y de parche (Symfony 7.4.x, league/*, openspout…). Laravel y las dependencias de desarrollo no cambian. Recursos de Filament republicados (`php artisan filament:upgrade`). `composer audit` sin avisos.
+- Regresión de 15 ficheros (pantallas de Filament con más tests, cabecera y Historia Social; 174 tests) en verde; `ui:auditar` sin infracciones.
+
+---
+
+## 2026-11-30 — Cabecera de la persona (Ciudadanía, Intervención)
+
+Área: navegación a la persona para todos los roles. Instrucciones: `docs/instrucciones-cli/2026-11-cabecera-persona.md` (C1–C8, confirmadas por el Delegado Digital el 30 nov). Migración `2026_11_30_200001` (solo catálogo).
+
+- **Pantalla `CabeceraPersonaPage`** (`/persona/{ciudadano}`, `ciudadania.ciudadano.cabecera`): encabezado con iniciales, nombre, fecha de nacimiento, edad y colectivos; «Identificación y contacto» (o «Padre, madre o tutor» en un menor); tarjetas «Centros», «Historia Social y planes» y «Próxima cita»; botones según permisos. Estados vacíos en gris. Persona protegida que no se puede ver: enmascarada con «Solicitar acceso» (RN-18). Apertura auditada como `ver` con `pantalla = cabecera` (`AccesoExpediente::ciudadano()` admite un contexto extra).
+- **Servicio `CabeceraPersona`** (DTO inmutable `CabeceraPersonaDatos`, sin modelos) y **`ColectivosCalculados`** (Mujer, Menor, Mayor de 65; nunca violencia de género). En un menor, sus datos no entran en el DTO.
+- **Navegación (C7):** el buscador ofrece «Ver persona» → cabecera para todos los roles; fuera `accionDe()` por Historia/ficha y `registrarAccesoNivel2()` (la Historia de otra UO la audita la propia Historia al abrirse). El alta lleva a la cabecera («Ir a la persona»), y también Mis casos (la fila), la bandeja de asignaciones, el encargo, Recursos, el modal de plazas y `PresentacionPersona` (nombres de personas relacionadas y convivientes). La ficha y la Historia Social tienen «Volver a la persona» (en la Historia sustituye al enlace «Mis casos», que sigue en el menú).
+- **Implicación funcional `progenitor`** en `ImplicacionFuncional`, asignada a «Padre/Madre» (seeder y migración): el bloque del menor decide por implicación, nunca por slug.
+- **Decisiones del desarrollador (paso 0):** representante legal de un adulto = relaciones vigentes de tipo Representante o Tutor/a legal; de un menor, además Padre/Madre; Mis casos y personas relacionadas van a la cabecera.
+- **Decisiones de implementación:** (1) «Mujer» = sexo `F` del catálogo `ciudadano.sexo` (en la BD hay un valor `H` y la factory usa `hombre`/`mujer`: BACKLOG). (2) **El TS no ve «Dar cita»:** `intervencion` no tiene `citas.gestionar`, que exige la cita directa; C6 manda (botón = permiso de destino) y TF-CAB-15 se ajustó a esa regla. (3) Del profesional se muestra el **puesto (cargo)**, no `categoria_profesional`, que es el grupo funcionarial (A1, A2…). (4) La persona protegida no visible se enmascara en la propia cabecera (la ficha responde 403); otras denegaciones, 403. (5) Paso 0.1: no se pasó la suite completa (regla de `CLAUDE.md` del 30 nov); la nocturna de hoy, en verde. (6) Hook de tests: ignora las redirecciones de la shell (`> fichero`), que tomaba por directorios.
+- **Tests:** TF-CAB-01 a 22 (`Modules/Ciudadania/tests/Feature/Cabecera/CabeceraPersonaTest.php`); negativos comprobados (sin el tratamiento del menor o sin el filtro del representante protegido fallan TF-CAB-09, 10 y 14). Adaptadas a C7: `BuscadorPorPolicyTest` (TF-STG-08 a 10), `BuscarCiudadanoPageTest` (BUS-06), `NavegacionTest` (NAV-07 y 18), `AccesoExpedienteTest` (TF-ACC-08), `MenuYSupervisionTest`, `SuperficieEncargoTest`, `AltaCiudadanoTest`, `FichaCiudadanoPageTest`, `PersonasRelacionadasProtegidasTest` y `RelacionesYUnidadConvivenciaTest`. Regresión de 15 ficheros (213 tests) en verde; PHPStan limpio en Ciudadanía, Intervención y `app/Services`; `ui:auditar` sin infracciones.
+
+---
+
 ## 2026-11-30 — Alta de colecciones de plazas en Filament (Centro)
 
 Área: backoffice. Sin migraciones. Informado por el desarrollador al probar en staging: crear una colección de plazas desde la pantalla del centro daba «Error al cargar la página».

@@ -124,7 +124,8 @@ Repetir INF-01, INF-08, EST-02 a EST-09 y VEN-01 a VEN-05 tras la ronda 1. Añad
 ## 3.1 Versión 1.x — evolución de lo que ya existe
 
 **Historia Social**
-- Pantalla «Resumen de la persona» (2026-11-27): vista de un vistazo de la situación de la persona, con acceso directo a la ficha de datos, la Historia Social y los planes. Candidatos: planes vigentes y próximo seguimiento, recursos prescritos, últimas actuaciones, próxima cita, alertas, resumen de prestaciones (la HS ya no muestra ninguno desde U5). Pendiente de diseño. Origen: revisión de usabilidad del 27 nov (se quitaron de la HS «Apuntes», «Prestaciones activas» y «Último contacto»).
+- **Gestión de colectivos** (2026-11-30, Ciudadanía): catálogo de colectivos más allá de los calculados de la cabecera de la persona (C3: «Mujer», «Menor», «Mayor de 65»), con reglas de asignación y su uso en filtros, estadísticas y la cabecera. Cuidado con los que sean datos de salud (discapacidad, dependencia) o especialmente protegidos. Origen: cabecera de la persona, 30 nov 2026.
+- **Valores de `ciudadanos.sexo` fuera del catálogo** (2026-11-30, Ciudadanía): el catálogo `ciudadano.sexo` es `M` (Masculino), `F` (Femenino) y `D` (No especificado), pero en la BD compartida hay una fila con `H` y `CiudadanoFactory` genera `hombre`/`mujer`/`otro`. La cabecera solo trata `F` como «Mujer». Normalizar los datos y la factory.
 
 **Supervisión**
 - Pantalla «Ciudadanos del centro» (EST-08): listado filtrable con cita pendiente, última atención, plan activo y colectivo; sin acceso a la HS salvo con `intervencion`.

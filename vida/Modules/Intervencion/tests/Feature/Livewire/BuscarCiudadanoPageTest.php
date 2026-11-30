@@ -15,6 +15,7 @@ use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Modules\Intervencion\Http\Livewire\BuscarCiudadanoPage;
+use Modules\Intervencion\Http\Livewire\CiudadanoPage;
 use Modules\Mensajes\Models\Alerta;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -255,7 +256,8 @@ class BuscarCiudadanoPageTest extends TestCase
     }
 
     /**
-     * TF-LW-BUS-06 — Acceso nivel 2 deja una fila «ver» en audits y navega a la Historia Social.
+     * TF-LW-BUS-06 — Abrir una Historia Social de otra UO (nivel 2) deja una fila «ver» en audits.
+     * Desde la cabecera de la persona (C7) se abre desde su botón; la audita la propia Historia.
      */
     #[Test]
     public function acceso_nivel_2_registra_en_log_de_auditoria(): void
@@ -270,9 +272,8 @@ class BuscarCiudadanoPageTest extends TestCase
         $historia = $this->crearHistoria($ciudadano, $otraUo);
 
         Livewire::actingAs($this->usuario)
-            ->test(BuscarCiudadanoPage::class)
-            ->call('registrarAccesoNivel2', $historia->id)
-            ->assertRedirect(route('intervencion.ciudadano.show', $historia->id));
+            ->test(CiudadanoPage::class, ['historia' => $historia])
+            ->assertOk();
 
         $fila = Audit::where('ciudadano_id', $ciudadano->id)->sole();
         $this->assertSame(AccionAuditEnum::Ver, $fila->accion);

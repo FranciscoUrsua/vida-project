@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Ciudadania\Http\Livewire\AltaCiudadano;
+use Modules\Ciudadania\Http\Livewire\CabeceraPersonaPage;
 use Modules\Ciudadania\Http\Livewire\FichaCiudadanoPage;
 use Modules\Intervencion\Http\Livewire\BuscarCiudadanoPage;
 
@@ -35,3 +36,10 @@ Route::middleware(['web', 'auth', 'tiene.rol', 'permission:ciudadano.buscar'])
 Route::middleware(['web', 'auth', 'tiene.rol'])
     ->get('/ciudadania/ciudadano/{ciudadano}', FichaCiudadanoPage::class)
     ->name('ciudadania.ciudadano.ficha');
+
+// Cabecera de la persona: destino por defecto al seleccionar a una persona (C7). Autoriza y
+// audita como la ficha, en el componente (AccesoExpediente, pantalla = cabecera).
+Route::middleware(['web', 'auth', 'tiene.rol'])
+    ->get('/persona/{ciudadano}', CabeceraPersonaPage::class)
+    ->whereNumber('ciudadano')
+    ->name('ciudadania.ciudadano.cabecera');

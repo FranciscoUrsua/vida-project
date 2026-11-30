@@ -49,16 +49,17 @@ class AccesoExpediente
      * @param User $user Quien lee.
      * @param int $ciudadanoId Persona.
      * @param bool $registrar false en las recargas que no son una apertura.
+     * @param array<string, mixed> $contexto Datos extra de la fila de auditoría (p. ej. la pantalla).
      *
      * @return Ciudadano
      *
      * @throws AuthorizationException Si la policy deniega la lectura (tras anotarla).
      */
-    public function ciudadano(User $user, int $ciudadanoId, bool $registrar = true): Ciudadano
+    public function ciudadano(User $user, int $ciudadanoId, bool $registrar = true, array $contexto = []): Ciudadano
     {
         $ciudadano = Ciudadano::withoutGlobalScope(AmbitoUoScope::class)->findOrFail($ciudadanoId);
 
-        $this->autorizar($user, $ciudadano, $ciudadano, $registrar);
+        $this->autorizar($user, $ciudadano, $ciudadano, $registrar, $contexto);
 
         return $ciudadano;
     }
@@ -134,23 +135,24 @@ class AccesoExpediente
      * @param Model $modelo Registro que se abre (ciudadano o historia).
      * @param Ciudadano|null $ciudadano Persona a la que pertenece.
      * @param bool $registrar
+     * @param array<string, mixed> $contexto Datos extra de la fila de auditoría.
      *
      * @return void
      *
      * @throws AuthorizationException
      */
-    private function autorizar(User $user, Model $modelo, ?Ciudadano $ciudadano, bool $registrar): void
+    private function autorizar(User $user, Model $modelo, ?Ciudadano $ciudadano, bool $registrar, array $contexto = []): void
     {
         try {
             Gate::forUser($user)->authorize('view', $modelo);
         } catch (AuthorizationException $e) {
-            $this->anotar($user, $modelo, $ciudadano, false);
+            $this->anotar($user, $modelo, $ciudadano, false, $contexto);
 
             throw $e;
         }
 
         if ($registrar) {
-            $this->anotar($user, $modelo, $ciudadano, true);
+            $this->anotar($user, $modelo, $ciudadano, true, $contexto);
         }
     }
 
@@ -161,10 +163,11 @@ class AccesoExpediente
      * @param Model $modelo
      * @param Ciudadano|null $ciudadano
      * @param bool $autorizado
+     * @param array<string, mixed> $extra Datos extra del contexto (p. ej. `pantalla`).
      *
      * @return void
      */
-    private function anotar(User $user, Model $modelo, ?Ciudadano $ciudadano, bool $autorizado): void
+    private function anotar(User $user, Model $modelo, ?Ciudadano $ciudadano, bool $autorizado, array $extra = []): void
     {
         $clave = $user->id.'|'.$modelo::class.'|'.$modelo->getKey().'|'.($autorizado ? 1 : 0);
         $anotados = request()->attributes->get(self::ANOTADOS, []);
@@ -176,7 +179,7 @@ class AccesoExpediente
         request()->attributes->set(self::ANOTADOS, $anotados + [$clave => true]);
 
         $protegido = (bool) $ciudadano?->colectivo_extra_protegido;
-        $contexto = ['autorizado' => $autorizado];
+        $contexto = $extra + ['autorizado' => $autorizado];
 
         if (! $autorizado) {
             $contexto['motivo'] = 'denegado';

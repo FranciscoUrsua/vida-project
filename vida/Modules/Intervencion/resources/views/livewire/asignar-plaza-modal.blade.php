@@ -20,11 +20,11 @@
                         {{ $ciudadano?->nombre }} {{ $ciudadano?->apellido1 }} {{ $ciudadano?->apellido2 }}
                     </div>
                     @if($ciudadano)
-                        <a href="{{ route('ciudadania.ciudadano.ficha', $ciudadano) }}"
+                        <a href="{{ route('ciudadania.ciudadano.cabecera', $ciudadano) }}"
                            target="_blank"
                            class="btn btn-sm btn-outline-secondary mt-1">
                             <x-heroicon-o-arrow-top-right-on-square class="icon-14" aria-hidden="true"/>
-                            Ver ficha completa
+                            Ver persona
                         </a>
                     @endif
                     @if($this->prescripcion->notas)

@@ -450,8 +450,8 @@ class FichaCiudadanoPageTest extends TestCase
             ->test(AltaCiudadano::class)
             ->set('fase', 'confirmacion')
             ->set('ciudadanoIdCreado', $this->ciudadano->id)
-            ->set('accionPostAlta', 'ficha')
+            ->set('accionPostAlta', 'persona')
             ->call('confirmarAlta')
-            ->assertRedirect(route('ciudadania.ciudadano.ficha', $this->ciudadano->id));
+            ->assertRedirect(route('ciudadania.ciudadano.cabecera', $this->ciudadano->id));
     }
 }

@@ -65,7 +65,7 @@ class PresentacionPersona
             'visible' => true,
             'id' => $ciudadano->id,
             'nombre' => $ciudadano->nombre_completo,
-            'url' => route('ciudadania.ciudadano.ficha', $ciudadano->id),
+            'url' => route('ciudadania.ciudadano.cabecera', $ciudadano->id),
             'ciudadano' => $ciudadano,
         ];
     }

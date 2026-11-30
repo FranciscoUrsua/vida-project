@@ -38,6 +38,7 @@
 
 | # | Decisión | Tipo | Notas |
 |---|---|---|---|
+| CIU-CAB | **Cabecera de la persona (C1–C8)** | ✅ decidida | Confirmadas por el Delegado Digital el 30 nov 2026 e implementadas el mismo día (`docs/instrucciones-cli/2026-11-cabecera-persona.md`, `modulo-ciudadania.md` §3.6). Decisiones del desarrollador al implementarla: representantes de un adulto = representante y tutor legal; de un menor, además, padre o madre; Mis casos y personas relacionadas llevan a la cabecera. |
 | CIU-03 | **`centroActivo()` en `CiudadanoPage`** | 🔵 técnica | Pendiente de implementación en la cabecera de ciudadano. Requiere la relación profesional↔centro del módulo Centro. |
 
 ---

@@ -217,11 +217,11 @@ class NavegacionTest extends TestCase
     }
 
     /**
-     * TF-LW-NAV-07 — registrarAccesoNivel2 redirige a la ruta del ciudadano.
-     * Verifica que tras registrar el acceso se produce una redireccion.
+     * TF-LW-NAV-07 — Una persona con Historia Social en otra UO (nivel 2) lleva desde el buscador
+     * a su cabecera (C7 de la cabecera de la persona; antes, «Ver Historia Social» directa).
      */
     #[Test]
-    public function registrar_acceso_nivel2_redirige_a_ciudadano_show(): void
+    public function persona_de_otra_uo_lleva_a_su_cabecera(): void
     {
         // Crear una HS en otra UO para simular acceso nivel 2
         $otraUo = UnidadOrganizativa::create([
@@ -236,7 +236,8 @@ class NavegacionTest extends TestCase
             'apellido1' => 'Prueba',
             'apellido2' => null,
             'fecha_nacimiento' => '1980-01-01',
-            'sexo' => 'H',
+            'sexo' => 'M',
+            'alias' => 'pepitonav07',
             'activo' => true,
         ]);
 
@@ -248,10 +249,15 @@ class NavegacionTest extends TestCase
             'estado' => 'abierta',
         ]);
 
-        Livewire::actingAs($this->usuario)
+        $busqueda = Livewire::actingAs($this->usuario)
             ->test(BuscarCiudadanoPage::class)
-            ->call('registrarAccesoNivel2', $historia->id)
-            ->assertRedirect(route('intervencion.ciudadano.show', $historia->id));
+            ->set('campoBusqueda', 'alias')->set('query', 'pepitonav07')->call('buscar');
+
+        $resultado = collect($busqueda->get('resultados'))->firstWhere('ciudadano_id', $ciudadano->id);
+        $this->assertSame(2, $resultado['nivel']);
+        $this->assertSame('persona', $resultado['accion']);
+        $busqueda->assertSeeHtml(route('ciudadania.ciudadano.cabecera', $ciudadano->id))
+            ->assertDontSeeHtml(route('intervencion.ciudadano.show', $historia->id));
     }
 
     /**
@@ -419,12 +425,12 @@ class NavegacionTest extends TestCase
     // -------------------------------------------------------------------------
 
     /**
-     * TF-LW-NAV-18 — MisCasosPage: columna nombre enlaza a ciudadania.ciudadano.ficha.
+     * TF-LW-NAV-18 — MisCasosPage: columna nombre enlaza a la cabecera de la persona (C7; antes, a la ficha).
      *
      * Requiere un plan activo para que la tabla renderice filas.
      */
     #[Test]
-    public function mis_casos_columna_nombre_enlaza_a_ficha_ciudadano(): void
+    public function mis_casos_columna_nombre_enlaza_a_la_cabecera(): void
     {
         $ciudadano = Ciudadano::create([
             'nombre' => 'Nav',
@@ -465,7 +471,7 @@ class NavegacionTest extends TestCase
         $this->actingAs($this->usuario)
             ->get('/intervencion/casos')
             ->assertOk()
-            ->assertSee(route('ciudadania.ciudadano.ficha', $ciudadano->id));
+            ->assertSee(route('ciudadania.ciudadano.cabecera', $ciudadano->id));
     }
 
     /**
@@ -533,7 +539,8 @@ class NavegacionTest extends TestCase
             'apellido1' => 'Historia',
             'apellido2' => null,
             'fecha_nacimiento' => '1990-01-01',
-            'sexo' => 'H',
+            'sexo' => 'M',
+            'alias' => 'pepitonav07',
             'activo' => true,
         ]);
 
@@ -556,7 +563,8 @@ class NavegacionTest extends TestCase
             'apellido1' => 'Historia',
             'apellido2' => null,
             'fecha_nacimiento' => '1990-01-01',
-            'sexo' => 'H',
+            'sexo' => 'M',
+            'alias' => 'pepitonav07',
             'activo' => true,
         ]);
         $historia = HistoriaSocial::withoutGlobalScope(AmbitoUoScope::class)->create([
@@ -600,7 +608,8 @@ class NavegacionTest extends TestCase
             'apellido1' => 'Historia',
             'apellido2' => null,
             'fecha_nacimiento' => '1990-01-01',
-            'sexo' => 'H',
+            'sexo' => 'M',
+            'alias' => 'pepitonav07',
             'activo' => true,
         ]);
         $historia = HistoriaSocial::withoutGlobalScope(AmbitoUoScope::class)->create([
@@ -627,7 +636,8 @@ class NavegacionTest extends TestCase
             'apellido1' => 'Prestaciones',
             'apellido2' => null,
             'fecha_nacimiento' => '1990-01-01',
-            'sexo' => 'H',
+            'sexo' => 'M',
+            'alias' => 'pepitonav07',
             'activo' => true,
         ]);
 
@@ -649,7 +659,8 @@ class NavegacionTest extends TestCase
             'apellido1' => 'Permisos',
             'apellido2' => null,
             'fecha_nacimiento' => '1990-01-01',
-            'sexo' => 'H',
+            'sexo' => 'M',
+            'alias' => 'pepitonav07',
             'activo' => true,
         ]);
 

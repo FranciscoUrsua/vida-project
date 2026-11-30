@@ -115,7 +115,7 @@ Existía como red de seguridad de segunda línea en las rutas de Ciudadanía, pe
 
 ### 3.5 `AccesoExpediente` — lectura intencional de una persona
 
-`App\Services\AccesoExpediente` es el punto único por el que las pantallas abren a una persona (ficha, expediente, plan, valoración y ficha de valoración). Carga el registro sin `AmbitoUoScope` (para responder 403 y no 404), aplica la policy y anota la lectura con `AuditService`, gane o pierda la policy:
+`App\Services\AccesoExpediente` es el punto único por el que las pantallas abren a una persona (cabecera de la persona, ficha, expediente, plan, valoración y ficha de valoración). La apertura de la cabecera se anota como consulta (`ver`) con `contexto['pantalla'] = 'cabecera'` (30 nov 2026; `AccesoExpediente::ciudadano()` admite un contexto extra). Carga el registro sin `AmbitoUoScope` (para responder 403 y no 404), aplica la policy y anota la lectura con `AuditService`, gane o pierda la policy:
 
 - Persona de colectivo protegido → `acceso_restringido`; resto → `ver`.
 - `contexto.autorizado` (bool) siempre; `contexto.motivo = denegado` si no se autoriza; `contexto.acceso_protegido_id` si hay aprobación vigente.

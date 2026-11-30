@@ -64,42 +64,42 @@ class BuscadorPorPolicyTest extends TestCase
         return [$resultado, $prueba->html()];
     }
 
-    /** TF-STG-08 — `consulta_basica` va a la ficha de la persona. */
+    /** TF-STG-08 (desde la cabecera de la persona, C7) — `consulta_basica` va a la cabecera de la persona. */
     #[Test]
-    public function tf_stg_08_consulta_basica_va_a_la_ficha(): void
+    public function tf_stg_08_consulta_basica_va_a_la_cabecera(): void
     {
         [$resultado, $html] = $this->buscar($this->ventanillaNorte, $this->ana);
 
-        $this->assertSame('ficha', $resultado['accion']);
-        $this->assertStringContainsString(route('ciudadania.ciudadano.ficha', $this->ana->id), $html);
+        $this->assertSame('persona', $resultado['accion']);
+        $this->assertStringContainsString(route('ciudadania.ciudadano.cabecera', $this->ana->id), $html);
         $this->assertStringNotContainsString(route('intervencion.ciudadano.show', $this->historiaAna->id), $html);
-        $this->assertStringContainsString('Ir a la ficha de la persona', $html);
+        $this->assertStringContainsString('Ver persona', $html);
 
-        $this->get(route('ciudadania.ciudadano.ficha', $this->ana->id))->assertOk();
+        $this->get(route('ciudadania.ciudadano.cabecera', $this->ana->id))->assertOk();
     }
 
-    /** TF-STG-09 — `tramitacion` va a la ficha de la persona. */
+    /** TF-STG-09 (desde la cabecera de la persona, C7) — `tramitacion` va a la cabecera de la persona. */
     #[Test]
-    public function tf_stg_09_tramitacion_va_a_la_ficha(): void
+    public function tf_stg_09_tramitacion_va_a_la_cabecera(): void
     {
         [$resultado, $html] = $this->buscar($this->tramitacionNorte, $this->ana);
 
-        $this->assertSame('ficha', $resultado['accion']);
-        $this->assertStringContainsString(route('ciudadania.ciudadano.ficha', $this->ana->id), $html);
+        $this->assertSame('persona', $resultado['accion']);
+        $this->assertStringContainsString(route('ciudadania.ciudadano.cabecera', $this->ana->id), $html);
         $this->assertStringNotContainsString(route('intervencion.ciudadano.show', $this->historiaAna->id), $html);
 
-        $this->get(route('ciudadania.ciudadano.ficha', $this->ana->id))->assertOk();
+        $this->get(route('ciudadania.ciudadano.cabecera', $this->ana->id))->assertOk();
     }
 
-    /** TF-STG-10 — `intervencion` sigue yendo a la Historia Social. */
+    /** TF-STG-10 (desde la cabecera de la persona, C7) — `intervencion` también va a la cabecera; la Historia Social se abre desde ella. */
     #[Test]
-    public function tf_stg_10_intervencion_va_a_la_historia_social(): void
+    public function tf_stg_10_intervencion_va_a_la_cabecera(): void
     {
         [$resultado, $html] = $this->buscar($this->tsNorte, $this->ana);
 
-        $this->assertSame('historia', $resultado['accion']);
-        $this->assertStringContainsString(route('intervencion.ciudadano.show', $this->historiaAna->id), $html);
-        $this->assertStringContainsString('Ir a Historia Social', $html);
+        $this->assertSame('persona', $resultado['accion']);
+        $this->assertStringContainsString(route('ciudadania.ciudadano.cabecera', $this->ana->id), $html);
+        $this->assertStringNotContainsString(route('intervencion.ciudadano.show', $this->historiaAna->id), $html);
     }
 
     /** TF-STG-11 — `consulta_basica` en una ruta de la Historia Social: 403 propio. [negativo] */

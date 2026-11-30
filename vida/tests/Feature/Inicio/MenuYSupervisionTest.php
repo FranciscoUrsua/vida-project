@@ -89,11 +89,11 @@ class MenuYSupervisionTest extends TestCase
         $this->assertStringNotContainsString('Ir a HS', $html);
         $this->assertStringNotContainsString(route('intervencion.ciudadano.show', $historia->id), $html);
 
-        // El buscador le lleva a la ficha, no a la Historia Social
+        // El buscador le lleva a la cabecera de la persona (C7), no a la Historia Social
         $persona->update(['alias' => 'aliasr2']);
         $busqueda = Livewire::test(BuscarCiudadanoPage::class)
             ->set('campoBusqueda', 'alias')->set('query', 'aliasr2')->call('buscar');
-        $this->assertSame('ficha', collect($busqueda->get('resultados'))->firstWhere('ciudadano_id', $persona->id)['accion']);
+        $this->assertSame('persona', collect($busqueda->get('resultados'))->firstWhere('ciudadano_id', $persona->id)['accion']);
     }
 
     /** TF-STG-21 — Supervisión sola, con la persona en su ámbito: Historia Social, plan y valoración → 403 propio. [negativo] */

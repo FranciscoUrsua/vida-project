@@ -204,9 +204,10 @@
 
             {{-- Fila superior: retorno + acciones --}}
             <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                <a href="{{ route('intervencion.casos.index') }}"
+                {{-- Vuelta a la cabecera de la persona (C7) --}}
+                <a href="{{ route('ciudadania.ciudadano.cabecera', $historia->ciudadano_id) }}" wire:navigate
                    class="link-secondary small text-decoration-none d-inline-flex align-items-center gap-1">
-                    <x-heroicon-o-arrow-left class="icon-12" aria-hidden="true"/> Mis casos
+                    <x-heroicon-o-arrow-left class="icon-12" aria-hidden="true"/> Volver a la persona
                 </a>
                 <div>
                     @if($ciudadano)

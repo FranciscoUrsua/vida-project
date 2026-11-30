@@ -10,8 +10,10 @@ use App\Models\HistoriaSocial;
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
 use App\Models\UsuarioUo;
+use App\Services\AccesoExpediente;
 use Database\Seeders\PermisosSeeder;
 use Database\Seeders\RolesSeeder;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Livewire\Livewire;
@@ -240,17 +242,23 @@ class AccesoExpedienteTest extends TestCase
     // Buscadores y bandeja
     // -------------------------------------------------------------------------
 
-    /** TF-ACC-08 — Sin permiso de consulta de historias, «Ver Historia Social» no redirige y deja la denegación. */
+    /**
+     * TF-ACC-08 — Sin permiso de consulta de historias no se abre una Historia Social de otra UO
+     * y queda la denegación. Desde la cabecera de la persona (C7) el buscador ya no la abre: se
+     * prueba la propia Historia, que autoriza y audita al abrirse.
+     */
     #[Test]
-    public function tf_acc_08_acceso_nivel_2_sin_permiso_no_redirige(): void
+    public function tf_acc_08_historia_de_otra_uo_sin_permiso_se_deniega_y_queda_anotado(): void
     {
         $tramitador = $this->usuarioEnUo('tram.a', 'tramitacion', $this->uoA);
+        $this->actingAs($tramitador);
 
-        Livewire::actingAs($tramitador)
-            ->test(BuscarCiudadanoPage::class)
-            ->call('registrarAccesoNivel2', $this->historiaAjeno->id)
-            ->assertNoRedirect()
-            ->assertForbidden();
+        try {
+            app(AccesoExpediente::class)->historia($tramitador, $this->historiaAjeno->id);
+            $this->fail('Debía denegarse');
+        } catch (AuthorizationException) {
+            // esperado
+        }
 
         $fila = $this->filaUnica($this->ajeno);
         $this->assertSame(AccionAuditEnum::Ver, $fila->accion);

@@ -58,6 +58,13 @@ def revisar_tramo(tramo: str, cwd: str) -> None:
     i = 0
     while i < len(args):
         a = args[i]
+        # Redirecciones de la shell: lo que sigue es un fichero de salida, no un test
+        if a in (">", ">>", "<", "2>", "&>", "2>>"):
+            i += 2
+            continue
+        if re.match(r"^\d?[<>]|^&>", a):
+            i += 1
+            continue
         if a in ("--filter", "--group"):
             filtro = True
             i += 2

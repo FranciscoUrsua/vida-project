@@ -142,7 +142,7 @@ class RelacionesYUnidadConvivenciaTest extends TestCase
             $componente->assertSee(PresentacionPersona::NOMBRE_PROTEGIDO)
                 ->assertDontSee('Remedios')
                 ->assertDontSee('Oculta')
-                ->assertDontSeeHtml(route('ciudadania.ciudadano.ficha', $this->protegido->id).'"')
+                ->assertDontSeeHtml(route('ciudadania.ciudadano.cabecera', $this->protegido->id).'"')
                 ->assertDontSeeHtml('abrirModalEditarRelacion('.$relacion->id.')');
         }
     }
@@ -277,7 +277,7 @@ class RelacionesYUnidadConvivenciaTest extends TestCase
             ->call('toggleUC')
             ->assertSee(PresentacionPersona::NOMBRE_PROTEGIDO)
             ->assertDontSee('Remedios')
-            ->assertDontSeeHtml(route('ciudadania.ciudadano.ficha', $this->protegido->id).'"');
+            ->assertDontSeeHtml(route('ciudadania.ciudadano.cabecera', $this->protegido->id).'"');
 
         // Otro titular de la UO, con UC propia: el buscador no devuelve al protegido
         $otroTitular = $this->persona('Andrés', 'Vecino');

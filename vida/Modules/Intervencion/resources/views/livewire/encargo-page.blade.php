@@ -19,7 +19,7 @@
                 <div class="card card-body mb-3">
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
                         <h2 class="h5 fw-semibold mb-0">
-                            <a href="{{ route('ciudadania.ciudadano.ficha', $this->persona->id) }}" wire:navigate>{{ $this->persona->nombre_completo }}</a>
+                            <a href="{{ route('ciudadania.ciudadano.cabecera', $this->persona->id) }}" wire:navigate>{{ $this->persona->nombre_completo }}</a>
                         </h2>
                         <span class="badge {{ $encargo->estado->tono()->clasesSuave() }}">{{ $encargo->estado->label() }}</span>
                         <span class="ms-auto">

@@ -462,9 +462,9 @@ class AltaCiudadanoTest extends TestCase
 
         $id = $comp->get('ciudadanoIdCreado');
 
-        $comp->set('accionPostAlta', 'ficha')
+        $comp->set('accionPostAlta', 'persona')
             ->call('confirmarAlta')
-            ->assertRedirect(route('ciudadania.ciudadano.ficha', $id));
+            ->assertRedirect(route('ciudadania.ciudadano.cabecera', $id));
     }
 
     // -------------------------------------------------------------------------

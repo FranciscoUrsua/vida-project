@@ -198,7 +198,7 @@ class SuperficieEncargoTest extends TestCase
         $buscador = Livewire::test(BuscarCiudadanoPage::class)
             ->set('query', $this->ana->nombre_completo)->call('buscar');
         $this->assertSame([$this->ana->id], array_column($buscador->get('resultados'), 'ciudadano_id'));
-        $this->assertSame('ficha', $buscador->get('resultados')[0]['accion']);
+        $this->assertSame('persona', $buscador->get('resultados')[0]['accion']);
 
         $buscador->set('query', $otra->nombre_completo)->call('buscar');
         $this->assertSame([], $buscador->get('resultados'));

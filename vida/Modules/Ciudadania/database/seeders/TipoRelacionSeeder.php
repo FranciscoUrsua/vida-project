@@ -16,7 +16,7 @@ class TipoRelacionSeeder extends Seeder
     public function run(): void
     {
         $tipos = [
-            ['slug' => 'padre',             'etiqueta' => 'Padre/Madre',          'etiqueta_reciproca' => 'Hijo/a',               'slug_reciproco' => 'hijo',              'simetrica' => false, 'implicacion_funcional' => null,                'eliminable' => false],
+            ['slug' => 'padre',             'etiqueta' => 'Padre/Madre',          'etiqueta_reciproca' => 'Hijo/a',               'slug_reciproco' => 'hijo',              'simetrica' => false, 'implicacion_funcional' => 'progenitor',                'eliminable' => false],
             ['slug' => 'hijo',              'etiqueta' => 'Hijo/a',               'etiqueta_reciproca' => 'Padre/Madre',           'slug_reciproco' => 'padre',             'simetrica' => false, 'implicacion_funcional' => null,                'eliminable' => false],
             ['slug' => 'conyuge',           'etiqueta' => 'Cónyuge',              'etiqueta_reciproca' => 'Cónyuge',               'slug_reciproco' => null,                'simetrica' => true,  'implicacion_funcional' => null,                'eliminable' => false],
             ['slug' => 'pareja_de_hecho',   'etiqueta' => 'Pareja de hecho',      'etiqueta_reciproca' => 'Pareja de hecho',       'slug_reciproco' => null,                'simetrica' => true,  'implicacion_funcional' => null,                'eliminable' => false],
