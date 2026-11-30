@@ -116,6 +116,17 @@ confirmar que cada clase y cada método público/protegido tienen su docblock an
   los ficheros que ejercitan el código modificado (ruta del fichero o `--filter`), con
   `--parallel` si son varios ficheros. No lanzar módulos enteros ni la suite completa: un
   módulo son de 10 a 30 minutos y rompe el flujo de trabajo.
+  - **La lista de regresión de las instrucciones es el máximo, no el mínimo.** Se lanzan esa
+    lista, los ficheros de test nuevos y los adaptados. Prohibido ampliarla con listas
+    construidas por grep («todo lo que monta la página») y prohibido pasar de **15 ficheros**
+    por ejecución.
+  - **Tras corregir un fallo, solo se relanzan los ficheros que fallaron** (y el del código
+    recién cambiado). No se repite la regresión entera.
+  - Lo hace cumplir el hook `.claude/hooks/limitar-tests.py` (PreToolUse): deniega los comandos
+    de tests sin fichero ni `--filter`, con directorios o `--testsuite`, con más de 15 ficheros
+    o con una configuración que liste directorios o más de 15 ficheros. No se desactiva para
+    «ir más rápido»: si hace falta más cobertura, se lanza la suite nocturna a mano
+    (`gh workflow run nightly-tests.yml`).
 - **La suite completa corre cada madrugada** en GitHub Actions (`.github/workflows/nightly-tests.yml`,
   3:00 hora de Madrid, sobre el último commit de `master`, en paralelo). No bloquea el despliegue:
   estamos en desarrollo y se acepta que algo quede roto hasta la revisión de la mañana
