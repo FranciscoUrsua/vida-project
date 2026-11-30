@@ -221,10 +221,12 @@
                 </div>
             </div>
 
-            {{-- Nombre completo --}}
-            <div class="fs-5 fw-bold mb-1">
-                {{ $ciudadano ? ($ciudadano->nombre . ' ' . $ciudadano->apellido1 . ($ciudadano->apellido2 ? ' ' . $ciudadano->apellido2 : '')) : 'Ciudadano #' . $historia->ciudadano_id }}
-            </div>
+            {{-- Resumen de la persona: el mismo bloque que la cabecera del plan (páginas grandes, fase 4) --}}
+            @if($this->resumenPersona)
+                @include('ciudadania::partials.resumen-persona', ['resumen' => $this->resumenPersona])
+            @else
+                <div class="fs-5 fw-bold mb-1">Ciudadano #{{ $historia->ciudadano_id }}</div>
+            @endif
 
             {{-- HS + UO + Estado HS --}}
             <div class="d-flex flex-wrap align-items-center gap-1 small text-body-secondary mb-1">
@@ -245,28 +247,6 @@
                 <span class="text-body-secondary">Centro:</span>
                 {{ $this->centrosDeLaPersona !== [] ? implode(' · ', $this->centrosDeLaPersona) : 'Sin centro asignado' }}
             </div>
-
-            {{-- Fecha de nacimiento · edad --}}
-            @if($ciudadano?->fecha_nacimiento)
-                <div class="small">
-                    {{ Carbon::parse($ciudadano->fecha_nacimiento)->format('d/m/Y') }} · {{ Carbon::parse($ciudadano->fecha_nacimiento)->age }} años
-                </div>
-            @endif
-
-            {{-- Domicilio --}}
-            @if($ciudadano?->direccion_texto)
-                <div class="small">
-                    {{ $ciudadano->direccion_texto }}
-                </div>
-            @endif
-
-            {{-- Documento · Teléfono · Email --}}
-            @php
-                $contacto = array_filter([$this->ciudadanoDocumento, $this->ciudadanoTelefono, $this->ciudadanoEmail]);
-            @endphp
-            @if($contacto)
-                <p class="small text-body-secondary mb-1">{{ implode(' · ', $contacto) }}</p>
-            @endif
 
             {{-- Representante y relaciones (consulta) y unidad de convivencia: componentes de Ciudadanía (fase 3 de páginas grandes) --}}
             <livewire:ciudadania.relaciones-persona :titular="$this->ciudadano" :ciudadano-id="$historia->ciudadano_id" :solo-lectura="true" :key="'relaciones-'.$historia->ciudadano_id" />

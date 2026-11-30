@@ -1,8 +1,10 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-11-30 (detalle de acceso en Supervisión)
+**Última actualización:** 2026-11-30 (páginas grandes, fase 4)
 
 ---
+
+**Última tarea (30 nov, 7):** páginas grandes, **fase 4** (`docs/instrucciones-cli/grok/2026-11-paginas-grandes-fase4-resumen-persona.md`, TF-PG-29 a 34), cerrada. `ResumenPersona` (Ciudadanía) y el parcial `ciudadania::partials.resumen-persona`, de solo lectura, en la cabecera de la Historia Social y en la tarjeta «Datos de la persona» del plan; retiradas seis computed sin uso; PG-2: `planNombreCorto` solo con la UO de la historia. 74 tests de la fase y su regresión en verde; PHPStan y `ui:auditar` limpios; sin migraciones. **En staging:** con `ts1.css`, la cabecera de una Historia Social se ve igual (nombre, nacimiento y edad, domicilio, documento · teléfono · correo, centro); en el plan, la tarjeta «Datos de la persona» pasa de rejilla con etiquetas al mismo bloque compacto. **Siguiente paso:** fase 5 de páginas grandes (herramientas y timeline de la Historia Social; leer antes su fichero en `docs/instrucciones-cli/grok/`). Pendiente de la entrada 5: probar la cabecera de la persona.
 
 **Última tarea (30 nov, 6):** detalle de acceso en la auditoría de Supervisión. La pantalla Supervisión → Auditoría abre con «Ver detalle» el mismo `DetalleAccesoDrawer` de «Últimos accesos» (contexto sin historia: ámbito del supervisor, con la consulta compartida `AccesosExpedienteQuery::delAmbito`). TF-SUP-DET-01 a 06 y regresión de 5 ficheros en verde. **En staging:** con `coo.ciam` o la dirección de un centro, Supervisión → Auditoría → «Ver detalle» en una fila. **Siguiente paso:** el de la entrada siguiente (probar la cabecera de la persona; después, fase 4 de páginas grandes).
 

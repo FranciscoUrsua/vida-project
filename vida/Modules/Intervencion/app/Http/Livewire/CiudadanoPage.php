@@ -37,6 +37,7 @@ use Modules\Centro\Models\Prescripcion;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 use Modules\Centro\Services\PrescripcionService;
+use Modules\Ciudadania\Support\ResumenPersona;
 use Modules\Escalas\Models\PaseEscala;
 use Modules\Escalas\Models\TipoEscala;
 use Modules\Intervencion\Enums\EstadoPlan;
@@ -84,6 +85,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * @property-read bool $modoLectura
  * @property-read bool $puedeAbrirPlan
  * @property-read string $planNombreCorto
+ * @property-read array{nombre: string, nacimiento: string|null, domicilio: string|null, contacto: list<string>}|null $resumenPersona
  * @property-read bool $puedeActuar
  * @property-read bool $puedeSeguirPlan
  * @property-read Collection<int, PlanObjetivo> $objetivosParaEvaluar
@@ -382,8 +384,10 @@ class CiudadanoPage extends Component
     }
 
     /**
-     * Nombre corto del Plan de Intervención según la UO de la Historia Social.
-     * Fallback: «Plan».
+     * Nombre corto del Plan de Intervención según la UO de la Historia Social, nunca la del
+     * profesional (PG-2). Fallback: «Plan».
+     *
+     * @return string
      */
     #[Computed]
     public function planNombreCorto(): string
@@ -392,42 +396,15 @@ class CiudadanoPage extends Component
     }
 
     /**
-     * Nombre completo del Plan de Intervención según la UO de la Historia Social.
-     * Fallback: «Plan de intervención».
+     * Resumen de solo lectura de la persona para la cabecera, el mismo que la del plan
+     * (páginas grandes, fase 4).
+     *
+     * @return array{nombre: string, nacimiento: string|null, domicilio: string|null, contacto: list<string>}|null
      */
     #[Computed]
-    public function planNombreCompleto(): string
+    public function resumenPersona(): ?array
     {
-        return $this->historia->unidadOrganizativa->plan_nombre_completo ?? 'Plan de intervención';
-    }
-
-    /**
-     * Documento de identidad vigente del ciudadano.
-     */
-    #[Computed]
-    public function ciudadanoDocumento(): ?string
-    {
-        $doc = $this->ciudadano?->documentoVigente;
-
-        return $doc ? strtoupper($doc->tipo).' '.$doc->valor : null;
-    }
-
-    /**
-     * Teléfono de contacto del ciudadano.
-     */
-    #[Computed]
-    public function ciudadanoTelefono(): ?string
-    {
-        return $this->ciudadano->telefono ?? null;
-    }
-
-    /**
-     * Correo electrónico de contacto del ciudadano.
-     */
-    #[Computed]
-    public function ciudadanoEmail(): ?string
-    {
-        return $this->ciudadano->email ?? null;
+        return $this->ciudadano ? ResumenPersona::de($this->ciudadano) : null;
     }
 
     // -------------------------------------------------------------------------

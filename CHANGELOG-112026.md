@@ -2,6 +2,18 @@
 
 > Entradas de noviembre 2026. Para meses anteriores, ver `CHANGELOG-102026.md`.
 
+## 2026-11-30 — Páginas grandes, fase 4: resumen de persona de solo lectura (Ciudadanía, Intervención)
+
+Área: cabecera de la Historia Social y del plan. Instrucciones: `docs/instrucciones-cli/grok/2026-11-paginas-grandes-fase4-resumen-persona.md` (PG-2 confirmada el 30 nov). Sin migraciones.
+
+- **`Modules\Ciudadania\Support\ResumenPersona::de()`**: nombre, fecha de nacimiento con edad (`ColectivosCalculados::edad`), domicilio y contacto (documento vigente, teléfono, correo), ya formateados. No autoriza ni audita: la página ya lo hizo (PG-3).
+- **Parcial `ciudadania::partials.resumen-persona`** (Blade puro, sin consultas ni edición) que montan `CiudadanoPage` y `PlanPage`. La tarjeta «Datos de la persona» del plan deja la rejilla con etiquetas y pinta el mismo bloque que la Historia Social. El centro de la persona sigue solo en la Historia (TF-LHF-44); no se añade al plan.
+- **Retiradas:** `CiudadanoPage::planNombreCompleto`, `ciudadanoDocumento`, `ciudadanoTelefono`, `ciudadanoEmail`; `PlanPage::documentoVigente` y `PlanPage::planNombreCorto` (usaba la UO del profesional y la vista no lo pintaba). PG-2: el único `planNombreCorto` que queda sale de la UO de la historia.
+- **Decisión de implementación:** parcial Blade con un array en lugar de componente Livewire (no tiene estado ni acciones; evita un componente más por petición). Se conserva «Ciudadano #id» en la Historia si no se encuentra la persona.
+- **Tests:** TF-PG-29 a 33 (`Modules/Intervencion/tests/Feature/Livewire/ResumenPersonaTest.php`; negativos: el parcial no edita, el resumen no anota lecturas) y TF-PG-34 (`ConsultasExpedienteTest`, bajo techo). Regresión de las instrucciones (`CabeceraExpedienteTest`, `PlanPageTest`, `CiudadanoPageTest`, `NavegacionTest`, `ConsultasExpedienteTest`, `VistasPaginasGrandesSinEloquentTest`): 74 tests en verde. Pint, PHPStan (Ciudadanía, Intervención) y `ui:auditar` limpios.
+
+---
+
 ## 2026-11-30 — Detalle de acceso en la auditoría de Supervisión (Supervisión, Intervención)
 
 Área: auditoría. Sin migraciones. Petición del desarrollador: el listado de accesos de la dirección o supervisión del centro no abría el detalle que ya tiene «Últimos accesos» de la Historia Social; reutilizar la misma función, sin duplicar código.

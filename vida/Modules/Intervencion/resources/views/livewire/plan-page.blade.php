@@ -96,37 +96,10 @@
             <span class="badge rounded-pill border text-secondary fw-normal">Solo lectura · Historia Social</span>
         </div>
         <div class="card-body">
-            <div class="row row-cols-1 row-cols-md-2 g-2 mx-0 p-2 rounded bg-body-tertiary">
-                <div>
-                    <div class="small text-uppercase fw-semibold text-body-secondary mb-1">Nombre completo</div>
-                    {{ $this->ciudadano?->nombre_completo ?? '—' }}
-                </div>
-                <div>
-                    <div class="small text-uppercase fw-semibold text-body-secondary mb-1">Fecha de nacimiento</div>
-                    {{ $this->ciudadano?->fecha_nacimiento ? \Carbon\Carbon::parse($this->ciudadano->fecha_nacimiento)->format('d/m/Y') : '—' }}
-                </div>
-                <div>
-                    <div class="small text-uppercase fw-semibold text-body-secondary mb-1">Documento</div>
-                    @php $doc = $this->documentoVigente; @endphp
-                    {{ $doc ? strtoupper($doc->tipo).' '.$doc->valor : '—' }}
-                </div>
-                <div>
-                    <div class="small text-uppercase fw-semibold text-body-secondary mb-1">Domicilio</div>
-                    {{ $this->ciudadano?->direccion_texto ?? '—' }}
-                </div>
-                @if($this->ciudadano?->telefono)
-                <div>
-                    <div class="small text-uppercase fw-semibold text-body-secondary mb-1">Teléfono</div>
-                    {{ $this->ciudadano->telefono }}
-                </div>
-                @endif
-                @if($this->ciudadano?->email)
-                <div>
-                    <div class="small text-uppercase fw-semibold text-body-secondary mb-1">Correo electrónico</div>
-                    {{ $this->ciudadano->email }}
-                </div>
-                @endif
-            </div>
+            {{-- Resumen de la persona: el mismo bloque que la cabecera de la Historia Social (páginas grandes, fase 4) --}}
+            @if($this->resumenPersona)
+                @include('ciudadania::partials.resumen-persona', ['resumen' => $this->resumenPersona])
+            @endif
 
             {{-- Unidad de convivencia en solo lectura (componente de Ciudadanía, fase 3 de páginas grandes) --}}
             @if($this->ciudadano)

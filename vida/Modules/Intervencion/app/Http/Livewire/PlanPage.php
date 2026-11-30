@@ -19,7 +19,7 @@ use Livewire\Component;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
-use Modules\Ciudadania\Models\CiudadanoIdentificador;
+use Modules\Ciudadania\Support\ResumenPersona;
 use Modules\Intervencion\Enums\EstadoPlan;
 use Modules\Intervencion\Enums\VisibilidadApunte;
 use Modules\Intervencion\Models\Derivacion;
@@ -101,7 +101,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * @property-read FirmaPlan|null $firmaVigente
  * @property-read bool $puedeActivarse
  * @property-read array<int, int> $catalogoIdsEnPlan
- * @property-read CiudadanoIdentificador|null $documentoVigente
+ * @property-read array{nombre: string, nacimiento: string|null, domicilio: string|null, contacto: list<string>}|null $resumenPersona
  * @property-read Collection<int, mixed> $fichasDiagnostico
  * @property-read array<int, list<array{etiqueta: string, valor: string}>> $camposConDatoPorFicha
  * @property-read Collection<int, PlanObjetivo> $objetivosGenerales
@@ -304,14 +304,15 @@ class PlanPage extends Component
     }
 
     /**
-     * Documento de identidad vigente de la persona, cargado una vez por petición.
+     * Resumen de solo lectura de la persona para la tarjeta «Datos de la persona», el mismo que
+     * la cabecera de la Historia Social (páginas grandes, fase 4); null sin persona.
      *
-     * @return CiudadanoIdentificador|null
+     * @return array{nombre: string, nacimiento: string|null, domicilio: string|null, contacto: list<string>}|null
      */
     #[Computed]
-    public function documentoVigente(): ?CiudadanoIdentificador
+    public function resumenPersona(): ?array
     {
-        return $this->ciudadano?->documentoVigente;
+        return $this->ciudadano ? ResumenPersona::de($this->ciudadano) : null;
     }
 
     /**
@@ -545,15 +546,6 @@ class PlanPage extends Component
         }
 
         return $query->orderByDesc('created_at')->get();
-    }
-
-    /**
-     * Nombre corto del plan según la configuración de la UO del profesional.
-     */
-    #[Computed]
-    public function planNombreCorto(): string
-    {
-        return auth()->user()->profesional()->with('unidadOrganizativa')->first()?->unidadOrganizativa->plan_nombre_corto ?? 'Plan';
     }
 
     /**
