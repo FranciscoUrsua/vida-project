@@ -29,6 +29,10 @@ use Modules\Intervencion\Http\Livewire\Herramientas\HerramientaGestion;
 use Modules\Intervencion\Http\Livewire\Herramientas\HerramientaValoracion;
 use Modules\Intervencion\Http\Livewire\MisCasosPage;
 use Modules\Intervencion\Http\Livewire\MisEncargosPage;
+use Modules\Intervencion\Http\Livewire\Plan\ActuacionesAyuntamientoPlan;
+use Modules\Intervencion\Http\Livewire\Plan\CompromisosPersonaPlan;
+use Modules\Intervencion\Http\Livewire\Plan\ObjetivosPlan;
+use Modules\Intervencion\Http\Livewire\Plan\ParticipantesPlan;
 use Modules\Intervencion\Http\Livewire\PrescribirRecursoModal;
 use Modules\Intervencion\Http\Livewire\PrescripcionesHistoria;
 use Modules\Intervencion\Http\Livewire\RecursosPage;
@@ -130,6 +134,11 @@ class IntervencionServiceProvider extends ServiceProvider
         Livewire::component('intervencion.herramienta-gestion', HerramientaGestion::class);
         Livewire::component('intervencion.herramienta-valoracion', HerramientaValoracion::class);
         Livewire::component('intervencion.herramienta-escala', HerramientaEscala::class);
+        // Secciones del editor del plan (páginas grandes, fase 6)
+        Livewire::component('intervencion.plan.objetivos', ObjetivosPlan::class);
+        Livewire::component('intervencion.plan.actuaciones-ayuntamiento', ActuacionesAyuntamientoPlan::class);
+        Livewire::component('intervencion.plan.compromisos-persona', CompromisosPersonaPlan::class);
+        Livewire::component('intervencion.plan.participantes', ParticipantesPlan::class);
         Livewire::component('intervencion.registrar-valoracion-page', RegistrarValoracionPage::class);
         Livewire::component('intervencion.fichas-persona', FichasPersona::class);
         Livewire::component('intervencion.registrar-escala-page', RegistrarEscalaPage::class);

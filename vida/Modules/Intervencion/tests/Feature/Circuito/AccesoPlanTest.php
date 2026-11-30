@@ -14,6 +14,7 @@ use Modules\Intervencion\Enums\EstadoPlan;
 use Modules\Intervencion\Enums\TipoApunte;
 use Modules\Intervencion\Enums\VisibilidadApunte;
 use Modules\Intervencion\Http\Livewire\CiudadanoPage;
+use Modules\Intervencion\Http\Livewire\Plan\ObjetivosPlan;
 use Modules\Intervencion\Http\Livewire\PlanPage;
 use Modules\Intervencion\Models\Apunte;
 use Modules\Intervencion\Models\PlanDeIntervencion;
@@ -95,7 +96,7 @@ class AccesoPlanTest extends TestCase
 
         // En el servidor: objetivo, seguimiento y cierre rechazados.
         $this->actingAs($this->tsNorte);
-        Livewire::test(PlanPage::class, ['plan' => $pia])
+        Livewire::test(ObjetivosPlan::class, ['planId' => $pia->id])
             ->set('nuevoObjetivoTexto', 'Objetivo ajeno')
             ->call('guardarObjetivo')
             ->assertForbidden();

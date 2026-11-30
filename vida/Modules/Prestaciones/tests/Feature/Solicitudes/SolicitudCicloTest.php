@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Modules\Ciudadania\Models\UnidadConvivencia;
 use Modules\Documentos\Models\Documento;
+use Modules\Intervencion\Http\Livewire\Plan\ObjetivosPlan;
 use Modules\Intervencion\Http\Livewire\PlanPage;
 use Modules\Mensajes\Models\Alerta;
 use Modules\Prestaciones\Enums\AccionEventoSolicitud;
@@ -126,7 +127,8 @@ class SolicitudCicloTest extends TestCase
         $this->assertSame([$this->pisoAna->id, $this->objetivoAna1->id], [$solicitud->plan_id, $solicitud->plan_objetivo_id]);
 
         $this->actingAs($this->tsNorte);
-        $vinculos = Livewire::test(PlanPage::class, ['plan' => $this->pisoAna])->assertSee('Solicitud: Servicio de Ayuda a Domicilio')->get('prestacionesPorObjetivo');
+        Livewire::test(PlanPage::class, ['plan' => $this->pisoAna])->assertSee('Solicitud: Servicio de Ayuda a Domicilio');
+        $vinculos = Livewire::test(ObjetivosPlan::class, ['planId' => $this->pisoAna->id])->get('prestacionesPorObjetivo');
         $this->assertCount(1, $vinculos->get($this->objetivoAna1->id));
     }
 

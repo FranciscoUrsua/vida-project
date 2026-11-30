@@ -2,6 +2,21 @@
 
 > Entradas de noviembre 2026. Para meses anteriores, ver `CHANGELOG-102026.md`.
 
+## 2026-11-30 — Páginas grandes, fase 6: secciones del plan en componentes y servicios (Intervención)
+
+Área: editor del plan. Instrucciones: `docs/instrucciones-cli/grok/2026-11-paginas-grandes-fase6-secciones-plan.md`. Sin migraciones. Cierra el encargo de páginas grandes (fases 1 a 6).
+
+- **Secciones en componentes propios** (`Http/Livewire/Plan/`, trait `Concerns\SeccionDePlan`: plan autorizado sin otra lectura, `estadoPlan` reactivo y aviso `plan-actualizado`): `intervencion.plan.objetivos` (objetivos con indicador y evolución, derivaciones y prestaciones por objetivo, modal del catálogo o libre, edición y valoración de indicadores), `intervencion.plan.actuaciones-ayuntamiento`, `intervencion.plan.compromisos-persona` y `intervencion.plan.participantes`. La página les pasa el plan y si es editable para el primer pintado: el plan se queda en 75 consultas (techo 90).
+- **Servicios** (`Services/Planes/`): `EdicionPlan` (policy `update` + RN-15 y la regla del motivo), `ObjetivosPlanService`, `CompromisosPlanService`, `ParticipantesPlanService`, `DiagnosticoPlanService` (fichas del diagnóstico, síntesis, «Guardar plan», seguimiento) y `FirmasPlanService` (único escritor de `FirmaPlan`). `PlanDeIntervencionService` gana `activar()`, `cerrar()` (con `MOTIVOS_CIERRE`) y `asignarTipo()`.
+- **Motivo (decisión del desarrollador, 30 nov):** se mantiene el alcance que tenía la página (síntesis del diagnóstico, «Guardar plan» y quitar una ficha), pero ahora lo exige el servicio, que deja el cambio en el historial antes de aplicarlo; cuenta con el plan **activo o en revisión** (antes, solo activo). Objetivos, compromisos, participantes y firmas siguen sin pedir motivo. El drawer de motivo sigue en `PlanPage`.
+- **`PlanPage`** (1 877 → 927 líneas; vista 1 344 → 631): circuito (creación, firmas, activación, cierre, PDF), diagnóstico, fichas y drawer de motivo, sin escrituras directas. Quedan en la página las fichas del diagnóstico y las firmas porque la creación del plan (sin plan aún) y la activación dependen de ellas.
+- **Endurecimientos:** el alta desde el catálogo solo acepta objetivos del tipo de plan; las fichas del diagnóstico, solo de la Historia Social del plan; activar exige en el servidor las dos firmas registradas; cerrar valida el motivo y rechaza un plan ya cerrado; las secciones autorizan la persona y `view` del plan (antes, la sección de derivaciones no autoriza nada: sin cambios).
+- **Fallo corregido:** el selector del modal «Añadir profesional participante» cargaba los usuarios sin profesional ni correo y la vista fallaba al pintar `nombre_completo`.
+- **Cambio visible:** en la creación (antes de elegir tipo) no se pintan las secciones de objetivos, compromisos y participantes, que estaban vacías y sin acciones útiles.
+- **Tests:** TF-PG-49 a 60 (`Modules/Intervencion/tests/Feature/Livewire/SeccionesPlanTest.php`), con negativos de motivo, autorización (403 en secciones y servicios), una sola apertura y techo. Adaptados: `AccesoPlanTest`, `DerivacionTest`, `EvaluacionObjetivosTest` y `SolicitudCicloTest` (Prestaciones).
+
+---
+
 ## 2026-11-30 — Páginas grandes, fase 5: herramientas y timeline de la Historia Social (Intervención, Atención, Ciudadanía)
 
 Área: Historia Social y ficha del ciudadano. Instrucciones: `docs/instrucciones-cli/grok/2026-11-paginas-grandes-fase5-herramientas-timeline.md`. Sin migraciones.

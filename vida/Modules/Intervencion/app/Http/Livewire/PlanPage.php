@@ -4,51 +4,40 @@ namespace Modules\Intervencion\Http\Livewire;
 
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
-use App\Models\User;
 use App\Services\AccesoExpediente;
 use App\Support\Fichas\ValorCampo;
-use App\Support\Ui\Tono;
 use DomainException;
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Component;
-use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 use Modules\Ciudadania\Support\ResumenPersona;
 use Modules\Intervencion\Enums\EstadoPlan;
-use Modules\Intervencion\Enums\VisibilidadApunte;
-use Modules\Intervencion\Models\Derivacion;
 use Modules\Intervencion\Models\Ficha;
 use Modules\Intervencion\Models\FirmaPlan;
-use Modules\Intervencion\Models\ObjetivoCatalogo;
-use Modules\Intervencion\Models\PlanActuacionAyuntamiento;
-use Modules\Intervencion\Models\PlanActuacionCiudadano;
 use Modules\Intervencion\Models\PlanDeIntervencion;
-use Modules\Intervencion\Models\PlanObjetivo;
-use Modules\Intervencion\Models\PlanObjetivoIndicador;
-use Modules\Intervencion\Models\PlanParticipante;
 use Modules\Intervencion\Models\TipoPlan;
-use Modules\Intervencion\Services\Actuaciones\AnotacionService;
-use Modules\Intervencion\Services\Actuaciones\ContextoActuacion;
 use Modules\Intervencion\Services\PlanDeIntervencionService;
+use Modules\Intervencion\Services\Planes\DiagnosticoPlanService;
+use Modules\Intervencion\Services\Planes\EdicionPlan;
+use Modules\Intervencion\Services\Planes\FirmasPlanService;
 use Modules\Intervencion\Services\Planes\TiposPlanAbribles;
 use Modules\Intervencion\Services\PlanPdfService;
-use Modules\Prestaciones\Models\Prestacion;
-use Modules\Prestaciones\Models\PrestacionPersona;
-use Modules\Prestaciones\Models\SolicitudPrestacion;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Página completa del Plan de Intervención Social (PISO).
+ * Página completa de un plan de intervención: el circuito (creación, firmas, activación, cierre y
+ * PDF), el diagnóstico y las condiciones de seguimiento.
  *
- * Gestiona diagnóstico, objetivos, actuaciones, participantes, firmas y
- * generación de PDF. Requiere motivo explícito para cualquier cambio sobre
- * un plan ya firmado (estado activo).
+ * Desde las páginas grandes (fase 6), los objetivos, los compromisos del Ayuntamiento y de la
+ * persona y los participantes son componentes propios (`intervencion.plan.*`), y toda escritura
+ * pasa por los servicios de `Services/Planes` y `PlanDeIntervencionService`. Con el plan firmado
+ * (activo o en revisión), la síntesis, «Guardar plan» y quitar una ficha piden motivo en el drawer
+ * de esta página; la regla la aplica el servicio (`EdicionPlan`).
  *
  * @property int|null $planId
  * @property int|null $historiaId
@@ -69,44 +58,15 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * @property bool $ciudadanoFirmado
  * @property string|null $fechaFirmaPresencial
  * @property string $mensajeExito
- * @property bool $modalObjetivoAbierto
- * @property string $modoObjetivo
- * @property array<int, int> $objetivosCatalogoSeleccionados
- * @property string $nuevoObjetivoTexto
- * @property bool $modalCompromisoAbierto
- * @property string $nuevoCompromisoDescripcion
- * @property bool $modalActuacionAytoAbierto
- * @property int|null $nuevaActuacionPrestacionId
- * @property string $nuevaActuacionDescripcion
- * @property bool $modalParticipanteAbierto
- * @property int|null $nuevoParticipanteUserId
- * @property string $nuevoParticipanteRol
  * @property bool $modalCierreAbierto
  * @property string $motivoCierre
  * @property string $notasCierre
- * @property array<int, mixed> $valoracionesIndicadores
- * @property bool $modalEditarObjetivoAbierto
- * @property int|null $editarObjetivoId
- * @property string $editarObjetivoTexto
- * @property string $editarObjetivoEstado
- * @property bool $modalEditarCompromisoCiudadanoAbierto
- * @property int|null $editarCompromisoCiudadanoId
- * @property string $editarCompromisoCiudadanoDescripcion
- * @property bool $modalEditarActuacionAytoAbierto
- * @property int|null $editarActuacionAytoId
- * @property int|null $editarActuacionAytoPrestacionId
- * @property string $editarActuacionAytoDescripcion
  * @property-read Ciudadano|null $ciudadano
- * @property-read bool $planFirmado
  * @property-read FirmaPlan|null $firmaVigente
  * @property-read bool $puedeActivarse
- * @property-read array<int, int> $catalogoIdsEnPlan
  * @property-read array{nombre: string, nacimiento: string|null, domicilio: string|null, contacto: list<string>}|null $resumenPersona
  * @property-read Collection<int, mixed> $fichasDiagnostico
  * @property-read array<int, list<array{etiqueta: string, valor: string}>> $camposConDatoPorFicha
- * @property-read Collection<int, PlanObjetivo> $objetivosGenerales
- * @property-read Collection<int, PlanActuacionAyuntamiento> $actuacionesAyuntamiento
- * @property-read Collection<int, PlanActuacionCiudadano> $actuacionesCiudadano
  * @property-read array<int, string> $tiposPlanes
  */
 class PlanPage extends Component
@@ -164,68 +124,12 @@ class PlanPage extends Component
     // --- Feedback ---
     public string $mensajeExito = '';
 
-    // --- Modales de creación ---
-    public bool $modalObjetivoAbierto = false;
-
-    /** @var string Modo activo del modal de objetivo: 'catalogo' | 'libre' */
-    public string $modoObjetivo = 'catalogo';
-
-    /** @var array<int> IDs de ObjetivoCatalogo (nivel general) seleccionados en el modal */
-    public array $objetivosCatalogoSeleccionados = [];
-
-    public string $nuevoObjetivoTexto = '';
-
-    public bool $modalCompromisoAbierto = false;
-
-    public string $nuevoCompromisoDescripcion = '';
-
-    public bool $modalActuacionAytoAbierto = false;
-
-    public ?int $nuevaActuacionPrestacionId = null;
-
-    public string $nuevaActuacionDescripcion = '';
-
-    public bool $modalParticipanteAbierto = false;
-
-    public ?int $nuevoParticipanteUserId = null;
-
-    public string $nuevoParticipanteRol = '';
-
     // --- Cierre del plan ---
     public bool $modalCierreAbierto = false;
 
     public string $motivoCierre = '';
 
     public string $notasCierre = '';
-
-    // --- Valoración de indicadores: [plan_objetivo_indicador_id => valor] ---
-    /** @var array<int, mixed> */
-    public array $valoracionesIndicadores = [];
-
-    // --- Edición de objetivo existente ---
-    public bool $modalEditarObjetivoAbierto = false;
-
-    public ?int $editarObjetivoId = null;
-
-    public string $editarObjetivoTexto = '';
-
-    public string $editarObjetivoEstado = 'pendiente';
-
-    // --- Edición de compromiso del ciudadano ---
-    public bool $modalEditarCompromisoCiudadanoAbierto = false;
-
-    public ?int $editarCompromisoCiudadanoId = null;
-
-    public string $editarCompromisoCiudadanoDescripcion = '';
-
-    // --- Edición de actuación del Ayuntamiento ---
-    public bool $modalEditarActuacionAytoAbierto = false;
-
-    public ?int $editarActuacionAytoId = null;
-
-    public ?int $editarActuacionAytoPrestacionId = null;
-
-    public string $editarActuacionAytoDescripcion = '';
 
     /**
      * Inicializa el componente con el plan si se accede en modo edición,
@@ -379,110 +283,20 @@ class PlanPage extends Component
     }
 
     /**
-     * Objetivos generales del plan con sus específicos anidados.
+     * Etiquetas de los motivos de cierre del plan (las mismas que valida el servicio).
      *
-     * @return Collection<int, PlanObjetivo>
-     */
-    #[Computed]
-    public function objetivosGenerales(): Collection
-    {
-        if (! $this->plan) {
-            return collect();
-        }
-
-        return $this->plan->objetivosGenerales()
-            ->with('indicador')
-            ->get();
-    }
-
-    /**
-     * Objetivos generales con sus específicos e indicadores cargados para la vista.
-     *
-     * @return Collection<int, PlanObjetivo>
-     */
-    #[Computed]
-    public function objetivosConIndicadores(): Collection
-    {
-        if (! $this->plan) {
-            return collect();
-        }
-
-        return $this->plan->objetivosGenerales()
-            ->with('indicador.valoraciones') // con el historial para la evolución (fase 3, C5)
-            ->get();
-    }
-
-    /**
-     * Etiquetas de los motivos de cierre del plan.
-     *
-     * @return array<string,string>
+     * @return array<string, string>
      */
     #[Computed]
     public function motivosCierre(): array
     {
-        return [
-            'negativa_firma' => 'Cerrado por negativa a la firma / falta de colaboración',
-            'consecucion_objetivos' => 'Cerrado por consecución de objetivos',
-            'cambio_residencia' => 'Cerrado por cambio de residencia',
-            'imposibilidad_localizacion' => 'Cerrado por imposibilidad de localizar a la familia',
-            'fallecimiento' => 'Cerrado por fallecimiento',
-            'fin_intervencion' => 'Cerrado por finalización de la intervención',
-        ];
+        return PlanDeIntervencionService::MOTIVOS_CIERRE;
     }
 
     /**
-     * Actuaciones del Ayuntamiento en el plan.
+     * Si el plan puede activarse: en borrador y con las dos firmas marcadas.
      *
-     * @return Collection<int, PlanActuacionAyuntamiento>
-     */
-    #[Computed]
-    public function actuacionesAyuntamiento(): Collection
-    {
-        if (! $this->plan) {
-            return collect();
-        }
-
-        return $this->plan->actuacionesAyuntamiento()
-            ->with(['prestacion', 'responsable'])
-            ->get();
-    }
-
-    /**
-     * Compromisos del ciudadano en el plan.
-     *
-     * @return Collection<int, PlanActuacionCiudadano>
-     */
-    #[Computed]
-    public function actuacionesCiudadano(): Collection
-    {
-        if (! $this->plan) {
-            return collect();
-        }
-
-        return $this->plan->actuacionesCiudadano()
-            ->with('prestacion')
-            ->get();
-    }
-
-    /**
-     * Profesionales participantes en el plan.
-     *
-     * @return Collection<int, PlanParticipante>
-     */
-    #[Computed]
-    public function participantes(): Collection
-    {
-        if (! $this->plan) {
-            return collect();
-        }
-
-        return $this->plan->participantes()
-            ->with(['profesional', 'servicio'])
-            ->get();
-    }
-
-    /**
-     * Indica si el plan puede activarse (ambas firmas marcadas y en borrador).
+     * @return bool
      */
     #[Computed]
     public function puedeActivarse(): bool
@@ -501,22 +315,7 @@ class PlanPage extends Component
     #[Computed]
     public function firmaVigente(): ?FirmaPlan
     {
-        if (! $this->plan) {
-            return null;
-        }
-
-        return FirmaPlan::where('plan_id', $this->plan->id)
-            ->where('version', $this->plan->version)
-            ->first();
-    }
-
-    /**
-     * Indica si el plan está en estado activo (firmado y vigente).
-     */
-    #[Computed]
-    public function planFirmado(): bool
-    {
-        return $this->plan?->estado === EstadoPlan::Activo;
+        return $this->plan ? app(FirmasPlanService::class)->vigente($this->plan) : null;
     }
 
     /**
@@ -578,138 +377,14 @@ class PlanPage extends Component
             ->toArray();
     }
 
-    /**
-     * Objetivos generales del catálogo disponibles para el tipo de plan.
-     * Solo se consulta cuando el modal está abierto en modo catálogo.
-     *
-     * @return Collection<int, ObjetivoCatalogo>
-     */
-    #[Computed]
-    public function objetivosCatalogo(): Collection
-    {
-        if (! $this->modalObjetivoAbierto || ! $this->plan?->tipo_plan_id) {
-            return collect();
-        }
-
-        return ObjetivoCatalogo::where('tipo_plan_id', $this->plan->tipo_plan_id)
-            ->where('nivel', 'general')
-            ->where('activo', true)
-            ->with(['indicador'])
-            ->orderBy('orden')
-            ->get();
-    }
-
-    /**
-     * Objetivos específicos del catálogo cuya área temática coincide con alguna ficha del diagnóstico.
-     * Solo se consulta cuando el modal está abierto.
-     *
-     * @return Collection<int, ObjetivoCatalogo>
-     */
-    #[Computed]
-    public function objetivosEspecificosCatalogo(): Collection
-    {
-        if (! $this->modalObjetivoAbierto || ! $this->plan?->tipo_plan_id) {
-            return collect();
-        }
-
-        $tipoFichaIds = $this->plan->fichasDiagnostico()
-            ->with('ficha')
-            ->get()
-            ->pluck('ficha.tipo_ficha_id')
-            ->filter()
-            ->unique()
-            ->values();
-
-        if ($tipoFichaIds->isEmpty()) {
-            return collect();
-        }
-
-        return ObjetivoCatalogo::where('tipo_plan_id', $this->plan->tipo_plan_id)
-            ->where('nivel', 'especifico')
-            ->where('activo', true)
-            ->whereIn('tipo_ficha_id', $tipoFichaIds)
-            ->with(['tipoFicha', 'indicador'])
-            ->orderBy('tipo_ficha_id')
-            ->orderBy('orden')
-            ->get();
-    }
-
-    /**
-     * IDs de ObjetivoCatalogo ya instanciados en el plan (generales e independientes).
-     * Usado en el modal para marcar los ya añadidos.
-     *
-     * @return array<int>
-     */
-    #[Computed]
-    public function catalogoIdsEnPlan(): array
-    {
-        if (! $this->plan) {
-            return [];
-        }
-
-        return $this->plan->objetivos()
-            ->whereNotNull('objetivo_catalogo_id')
-            ->pluck('objetivo_catalogo_id')
-            ->map(fn ($id) => (int) $id)
-            ->toArray();
-    }
-
-    /**
-     * Objetivos específicos del plan creados de forma independiente (sin objetivo general padre).
-     *
-     * @return Collection<int, PlanObjetivo>
-     */
-    #[Computed]
-    public function objetivosEspecificosIndependientes(): Collection
-    {
-        if (! $this->plan) {
-            return collect();
-        }
-
-        return $this->plan->objetivos()
-            ->where('nivel', 'especifico')
-            ->with(['indicador', 'tipoFicha'])
-            ->orderBy('tipo_ficha_id')
-            ->orderBy('orden')
-            ->get();
-    }
-
-    /**
-     * Catálogo de prestaciones activas para el selector de actuaciones del Ayuntamiento.
-     *
-     * @return Collection<int, Prestacion>
-     */
-    #[Computed]
-    public function prestacionesCatalogo(): Collection
-    {
-        if (! $this->modalActuacionAytoAbierto && ! $this->modalEditarActuacionAytoAbierto) {
-            return collect();
-        }
-
-        return Prestacion::activas()->orderBy('nombre')->get(['id', 'nombre', 'codigo']);
-    }
-
-    /**
-     * Listado de profesionales disponibles para el selector de participantes.
-     *
-     * @return Collection<int, User>
-     */
-    #[Computed]
-    public function usuariosProfesionales(): Collection
-    {
-        if (! $this->modalParticipanteAbierto) {
-            return collect();
-        }
-
-        return User::orderBy('name')->get(['id', 'name']);
-    }
-
     // =========================================================
-    // ACCIONES — DRAWER
+    // ACCIONES — FICHAS DEL DIAGNÓSTICO
     // =========================================================
 
     /**
      * Abre el drawer de selección de fichas del historial.
+     *
+     * @return void
      */
     public function abrirDrawer(): void
     {
@@ -718,6 +393,8 @@ class PlanPage extends Component
 
     /**
      * Cierra el drawer de selección de fichas.
+     *
+     * @return void
      */
     public function cerrarDrawer(): void
     {
@@ -725,120 +402,53 @@ class PlanPage extends Component
     }
 
     /**
-     * Aplica la selección de fichas al diagnóstico del plan.
-     * wire:model actualiza fichasSeleccionadas antes de que este método se ejecute.
-     * Pide motivo si el plan ya está firmado.
+     * Aplica la selección del drawer al diagnóstico (`wire:model` ya actualizó la selección). En
+     * modo creación solo se guarda en la página, hasta crear el plan.
+     *
+     * @return void
      */
     public function aplicarSeleccionFichas(): void
     {
         $this->exigirEdicion();
-        // En modo creación: wire:model ya actualizó $fichasSeleccionadas; solo cerrar.
-        if (! $this->plan) {
-            unset($this->fichasDiagnostico, $this->camposConDatoPorFicha);
-            $this->cerrarDrawer();
 
-            return;
+        if ($this->plan) {
+            $this->fichasSeleccionadas = app(DiagnosticoPlanService::class)->sincronizarFichas($this->plan, auth()->user(), $this->fichasSeleccionadas);
         }
 
-        // wire:model devuelve strings desde el value del checkbox; normalizar a int
-        $fichasNuevas = array_map('intval', $this->fichasSeleccionadas);
-        $fichasEnBd = $this->plan->fichasDiagnostico()->pluck('ficha_id')->map(fn ($id) => (int) $id)->toArray();
-
-        $anadir = array_diff($fichasNuevas, $fichasEnBd);
-        $eliminar = array_diff($fichasEnBd, $fichasNuevas);
-
-        if (empty($anadir) && empty($eliminar)) {
-            $this->cerrarDrawer();
-
-            return;
-        }
-
-        $this->_aplicarFichas($fichasNuevas);
+        unset($this->fichasDiagnostico, $this->camposConDatoPorFicha);
         $this->cerrarDrawer();
     }
 
     /**
-     * Sincroniza las fichas seleccionadas en la tabla pivote comparando contra el estado en BD.
-     * wire:model ya actualiza fichasSeleccionadas antes de que se ejecute este método,
-     * por eso la comparación se hace contra la BD y no contra la propiedad en memoria.
+     * Quita una ficha del diagnóstico; con el plan firmado pide antes el motivo.
      *
-     * @param array<int> $fichas IDs de fichas a vincular (como enteros).
-     */
-    private function _aplicarFichas(array $fichas): void
-    {
-        $fichasInt = array_map('intval', $fichas);
-        $fichasEnBd = $this->plan->fichasDiagnostico()
-            ->pluck('ficha_id')
-            ->map(fn ($id) => (int) $id)
-            ->toArray();
-
-        $eliminar = array_diff($fichasEnBd, $fichasInt);
-        if ($eliminar) {
-            $this->plan->fichasDiagnostico()
-                ->whereIn('ficha_id', $eliminar)
-                ->delete();
-        }
-
-        $anadir = array_diff($fichasInt, $fichasEnBd);
-        foreach ($anadir as $fichaId) {
-            $this->plan->fichasDiagnostico()->firstOrCreate(['ficha_id' => $fichaId]);
-        }
-
-        $this->fichasSeleccionadas = $fichasInt;
-        unset($this->fichasDiagnostico, $this->camposConDatoPorFicha);
-    }
-
-    /**
-     * Elimina una ficha del diagnóstico del plan.
-     * Si el plan está activo pide motivo antes de persistir.
+     * @param int $fichaId
+     *
+     * @return void
      */
     public function eliminarFichaDiagnostico(int $fichaId): void
     {
         $this->exigirEdicion();
-        if (! $this->plan) {
-            // En modo creación: solo quitar del array local.
-            $this->fichasSeleccionadas = array_values(
-                array_filter($this->fichasSeleccionadas, fn ($id) => (int) $id !== $fichaId)
-            );
-            unset($this->fichasDiagnostico, $this->camposConDatoPorFicha);
 
-            return;
-        }
-
-        if ($this->planFirmado) {
+        if ($this->plan && $this->exigeMotivo()) {
             $this->encolarAccion('eliminarFichaDiagnostico', ['fichaId' => $fichaId]);
 
             return;
         }
 
-        $this->_eliminarFichaDirecto($fichaId);
-    }
-
-    /**
-     * Elimina la asociación de una ficha al diagnóstico sin verificar estado del plan.
-     */
-    private function _eliminarFichaDirecto(int $fichaId): void
-    {
-        $this->plan->fichasDiagnostico()->where('ficha_id', $fichaId)->delete();
-        $this->fichasSeleccionadas = array_values(
-            array_filter($this->fichasSeleccionadas, fn ($id) => (int) $id !== $fichaId)
-        );
-        unset($this->fichasDiagnostico, $this->camposConDatoPorFicha);
+        $this->quitarFicha($fichaId, null);
     }
 
     // =========================================================
-    // ACCIONES — DIAGNÓSTICO TEXTO
+    // ACCIONES — DIAGNÓSTICO Y SEGUIMIENTO
     // =========================================================
 
     /**
-     * Guarda el texto de síntesis del diagnóstico social.
-     * Si el plan está activo pide motivo antes de persistir.
-     */
-    /**
-     * Recibe el HTML del editor contenteditable, actualiza la propiedad y persiste.
-     * Llamado desde el x-on:blur del editor, reemplazando el botón explícito.
+     * Recibe el HTML del editor (al perder el foco) y guarda la síntesis.
      *
      * @param string $html Contenido HTML del editor.
+     *
+     * @return void
      */
     public function guardarDiagnosticoDesdeEditor(string $html): void
     {
@@ -848,7 +458,7 @@ class PlanPage extends Component
     }
 
     /**
-     * Guarda el diagnóstico social del plan (solo quien puede editarlo).
+     * Guarda la síntesis del diagnóstico; con el plan firmado pide antes el motivo.
      *
      * @return void
      */
@@ -859,109 +469,20 @@ class PlanPage extends Component
             return;
         }
 
-        if ($this->planFirmado) {
+        if ($this->exigeMotivo()) {
             $this->encolarAccion('guardarDiagnostico', []);
 
             return;
         }
 
-        $this->_guardarDiagnosticoDirecto();
-    }
-
-    /**
-     * Abre el modal de edición para un objetivo existente del plan.
-     *
-     * @param int $objetivoId ID del PlanObjetivo a editar.
-     */
-    public function abrirEditarObjetivo(int $objetivoId): void
-    {
-        $objetivo = PlanObjetivo::where('id', $objetivoId)
-            ->where('plan_id', $this->plan?->id)
-            ->first();
-
-        if (! $objetivo) {
-            return;
-        }
-
-        $this->editarObjetivoId = $objetivo->id;
-        $this->editarObjetivoTexto = $objetivo->texto;
-        $this->editarObjetivoEstado = $objetivo->estado;
-        $this->modalEditarObjetivoAbierto = true;
-    }
-
-    /**
-     * Persiste el texto del objetivo que se está editando.
-     */
-    public function guardarEdicionObjetivo(): void
-    {
-        $this->exigirEdicion();
-        $this->validate([
-            'editarObjetivoTexto' => 'required|string|max:500',
-        ]);
-
-        $objetivo = PlanObjetivo::where('id', $this->editarObjetivoId)
-            ->where('plan_id', $this->plan?->id)
-            ->first();
-
-        if (! $objetivo) {
-            return;
-        }
-
-        $objetivo->update(['texto' => $this->editarObjetivoTexto]);
-
-        $this->modalEditarObjetivoAbierto = false;
-        $this->editarObjetivoId = null;
-        $this->editarObjetivoTexto = '';
-        $this->editarObjetivoEstado = 'pendiente';
-
-        unset($this->objetivosConIndicadores, $this->objetivosGenerales, $this->objetivosEspecificosIndependientes);
-        $this->mensajeExito = 'Objetivo actualizado.';
-    }
-
-    /**
-     * Elimina el objetivo que se está editando del plan.
-     */
-    public function eliminarObjetivo(): void
-    {
-        $this->exigirEdicion();
-        if (! $this->editarObjetivoId || ! $this->plan) {
-            return;
-        }
-
-        $objetivo = PlanObjetivo::where('id', $this->editarObjetivoId)
-            ->where('plan_id', $this->plan->id)
-            ->first();
-
-        if (! $objetivo) {
-            return;
-        }
-
-        $objetivo->delete();
-
-        $this->modalEditarObjetivoAbierto = false;
-        $this->editarObjetivoId = null;
-        $this->editarObjetivoTexto = '';
-        $this->editarObjetivoEstado = 'pendiente';
-
-        unset($this->objetivosConIndicadores, $this->objetivosGenerales, $this->objetivosEspecificosIndependientes);
-        $this->mensajeExito = 'Objetivo eliminado.';
-    }
-
-    /**
-     * Persiste el diagnóstico sin verificar estado del plan.
-     */
-    private function _guardarDiagnosticoDirecto(): void
-    {
-        $this->plan->update(['diagnostico_social' => $this->diagnosticoTexto]);
+        app(DiagnosticoPlanService::class)->guardarSintesis($this->plan, auth()->user(), $this->diagnosticoTexto);
         $this->plan = $this->plan->fresh();
     }
 
-    // =========================================================
-    // ACCIONES — SEGUIMIENTO Y FIRMAS
-    // =========================================================
-
     /**
-     * Guarda la periodicidad y observaciones del seguimiento.
+     * Guarda la periodicidad y las observaciones del seguimiento.
+     *
+     * @return void
      */
     public function guardarSeguimiento(): void
     {
@@ -970,50 +491,67 @@ class PlanPage extends Component
             return;
         }
 
-        $this->plan->update([
-            'periodicidad_seguimiento' => $this->periodicidadSeguimiento,
-        ]);
-
-        $this->_actualizarOServicioFirma(['observaciones_seguimiento' => $this->observacionesSeguimiento]);
+        app(DiagnosticoPlanService::class)->guardarSeguimiento($this->plan, auth()->user(), $this->periodicidadSeguimiento, $this->observacionesSeguimiento);
+        unset($this->firmaVigente);
         $this->mensajeExito = 'Condiciones de seguimiento guardadas.';
     }
 
     /**
-     * Registra o revoca la firma del profesional responsable.
+     * «Guardar plan»: síntesis y condiciones de seguimiento; con el plan firmado pide antes el motivo.
+     *
+     * @return void
+     */
+    public function guardarPlan(): void
+    {
+        $this->exigirEdicion();
+        if (! $this->plan) {
+            return;
+        }
+
+        if ($this->exigeMotivo()) {
+            $this->encolarAccion('guardarPlan', []);
+
+            return;
+        }
+
+        $this->guardarPlanCon(null);
+        $this->mensajeExito = 'Plan guardado.';
+    }
+
+    // =========================================================
+    // ACCIONES — FIRMAS Y ACTIVACIÓN
+    // =========================================================
+
+    /**
+     * Marca o desmarca la firma en papel del profesional responsable.
+     *
+     * @param bool $valor
+     *
+     * @return void
      */
     public function marcarFirmaProfesional(bool $valor): void
     {
-        $this->exigirEdicion();
-        if (! $this->plan || $this->plan->estado === EstadoPlan::Cerrado) {
-            return;
-        }
-
+        $this->marcarFirma('profesional', $valor);
         $this->profesionalFirmado = $valor;
-        $this->_actualizarOServicioFirma([
-            'profesional_firmado' => $valor,
-            'profesional_firmado_en' => $valor ? now() : null,
-        ]);
     }
 
     /**
-     * Registra o revoca la firma del ciudadano.
+     * Marca o desmarca la firma en papel de la persona.
+     *
+     * @param bool $valor
+     *
+     * @return void
      */
     public function marcarFirmaCiudadano(bool $valor): void
     {
-        $this->exigirEdicion();
-        if (! $this->plan || $this->plan->estado === EstadoPlan::Cerrado) {
-            return;
-        }
-
+        $this->marcarFirma('ciudadano', $valor);
         $this->ciudadanoFirmado = $valor;
-        $this->_actualizarOServicioFirma([
-            'ciudadano_firmado' => $valor,
-            'ciudadano_firmado_en' => $valor ? now() : null,
-        ]);
     }
 
     /**
-     * Guarda la fecha de la firma presencial en el registro de firmas.
+     * Guarda la fecha de la firma presencial.
+     *
+     * @return void
      */
     public function guardarFechaFirma(): void
     {
@@ -1021,33 +559,15 @@ class PlanPage extends Component
         if (! $this->plan) {
             return;
         }
-        $this->_actualizarOServicioFirma(['fecha_firma' => $this->fechaFirmaPresencial]);
-    }
 
-    /**
-     * Crea o actualiza el registro FirmaPlan para la versión actual del plan.
-     *
-     * @param array<string, mixed> $datos
-     */
-    private function _actualizarOServicioFirma(array $datos): void
-    {
-        $firma = FirmaPlan::firstOrNew([
-            'plan_id' => $this->plan->id,
-            'version' => $this->plan->version,
-        ]);
-
-        $firma->setAttribute('metodo_firma', 'manuscrita');
-        foreach ($datos as $atributo => $valor) {
-            $firma->setAttribute($atributo, $valor);
-        }
-
-        $firma->save();
-        // La fecha que pinta la vista sale de aquí: que no se quede con la de antes del cambio
+        app(FirmasPlanService::class)->guardarFecha($this->plan, auth()->user(), $this->fechaFirmaPresencial);
         unset($this->firmaVigente);
     }
 
     /**
-     * Activa el plan cuando ambas firmas están marcadas.
+     * Activa el plan cuando las dos firmas están marcadas.
+     *
+     * @return void
      */
     public function activarPlan(): void
     {
@@ -1055,12 +575,8 @@ class PlanPage extends Component
         if (! $this->plan || ! $this->puedeActivarse) {
             return;
         }
-        $this->exigirEdicion();
 
-        $this->plan->update([
-            'estado' => 'activo',
-            'fecha_firma' => $this->fechaFirmaPresencial ?? now()->toDateString(),
-        ]);
+        app(PlanDeIntervencionService::class)->activar($this->plan, auth()->user(), $this->fechaFirmaPresencial);
         $this->plan = $this->plan->fresh();
         $this->mensajeExito = 'Plan activado correctamente.';
     }
@@ -1072,7 +588,10 @@ class PlanPage extends Component
     /**
      * Encola la acción pendiente y abre el modal de motivo obligatorio.
      *
+     * @param string $accion
      * @param array<string, mixed> $params
+     *
+     * @return void
      */
     private function encolarAccion(string $accion, array $params): void
     {
@@ -1083,35 +602,27 @@ class PlanPage extends Component
     }
 
     /**
-     * Confirma el cambio con motivo, registra en historial y ejecuta la acción.
+     * Ejecuta la acción pendiente con el motivo escrito: el servicio lo exige y lo deja en el
+     * historial del plan antes del cambio.
+     *
+     * @return void
      */
     public function confirmarCambioConMotivo(): void
     {
         $this->exigirEdicion();
-        if (empty(trim($this->motivoTexto))) {
-            return;
-        }
-        if (! $this->plan) {
+        if (trim($this->motivoTexto) === '' || ! $this->plan) {
             return;
         }
 
-        $this->plan->registrarCambio(
-            auth()->id(),
-            trim($this->motivoTexto),
-            'discrecional'
-        );
-
+        $motivo = trim($this->motivoTexto);
         match ($this->motivoAccionPendiente) {
-            'guardarPlan' => $this->_guardarPlanDirecto(),
-            'guardarDiagnostico' => $this->_guardarDiagnosticoDirecto(),
-            'eliminarFichaDiagnostico' => $this->_eliminarFichaDirecto($this->motivoAccionParams['fichaId']),
+            'guardarPlan' => $this->guardarPlanCon($motivo),
+            'guardarDiagnostico' => app(DiagnosticoPlanService::class)->guardarSintesis($this->plan, auth()->user(), $this->diagnosticoTexto, $motivo),
+            'eliminarFichaDiagnostico' => $this->quitarFicha((int) $this->motivoAccionParams['fichaId'], $motivo),
             default => null,
         };
 
-        $this->modalMotivoAbierto = false;
-        $this->motivoAccionPendiente = '';
-        $this->motivoAccionParams = [];
-        $this->motivoTexto = '';
+        $this->cancelarCambio();
         $this->mensajeExito = 'Cambio registrado.';
         $this->plan = $this->plan->fresh();
         unset($this->fichasDiagnostico, $this->camposConDatoPorFicha);
@@ -1119,6 +630,8 @@ class PlanPage extends Component
 
     /**
      * Cancela el cambio pendiente y cierra el modal sin persistir.
+     *
+     * @return void
      */
     public function cancelarCambio(): void
     {
@@ -1135,6 +648,8 @@ class PlanPage extends Component
     /**
      * Hook de Livewire: crea el borrador en cuanto el usuario elige el tipo de plan.
      * Solo actúa en modo creación (sin plan previo).
+     *
+     * @return void
      */
     public function updatedTipoPlanId(): void
     {
@@ -1146,7 +661,8 @@ class PlanPage extends Component
     }
 
     /**
-     * Crea un plan de intervención en estado borrador y redirige a su página de edición.
+     * Crea un plan de intervención en estado borrador, con las fichas ya elegidas, y redirige a su
+     * página de edición.
      *
      * @return mixed Redirección a la página del plan recién creado.
      */
@@ -1176,467 +692,30 @@ class PlanPage extends Component
             return null;
         }
 
-        foreach ($this->fichasSeleccionadas as $orden => $fichaId) {
-            $plan->fichasDiagnostico()->create([
-                'ficha_id' => $fichaId,
-                'orden' => $orden,
-            ]);
+        if ($this->fichasSeleccionadas !== []) {
+            app(DiagnosticoPlanService::class)->sincronizarFichas($plan, auth()->user(), $this->fichasSeleccionadas);
         }
 
         return $this->redirect(route('intervencion.plan.show', $plan), navigate: true);
     }
 
-    /**
-     * Asigna el tipo de plan a un plan existente que no lo tenga.
-     * Solo aplicable a planes en borrador.
-     */
-    public function asignarTipoPlan(): void
-    {
-        $this->exigirEdicion();
-        if (! $this->plan || ! $this->tipoPlanId) {
-            return;
-        }
-
-        $this->validate([
-            'tipoPlanId' => ['required', 'integer', 'exists:tipos_plan,id'],
-        ]);
-
-        $this->plan->update(['tipo_plan_id' => $this->tipoPlanId]);
-        $this->plan = $this->plan->fresh();
-        unset($this->objetivosCatalogo);
-        $this->mensajeExito = 'Tipo de plan asignado.';
-    }
-
     // =========================================================
-    // ACCIONES — GUARDAR PLAN COMPLETO
+    // SECCIONES EN COMPONENTES PROPIOS
     // =========================================================
 
     /**
-     * Guarda en bloque el diagnóstico y las condiciones de seguimiento.
-     * Si el plan está firmado y hay cambios, abre el modal de motivo.
-     */
-    public function guardarPlan(): void
-    {
-        $this->exigirEdicion();
-        if (! $this->plan) {
-            return;
-        }
-
-        if ($this->planFirmado) {
-            $this->encolarAccion('guardarPlan', []);
-
-            return;
-        }
-
-        $this->_guardarPlanDirecto();
-        $this->mensajeExito = 'Plan guardado.';
-    }
-
-    /**
-     * Persiste diagnóstico y condiciones de seguimiento sin verificar estado del plan.
-     */
-    private function _guardarPlanDirecto(): void
-    {
-        $this->plan->update([
-            'diagnostico_social' => $this->diagnosticoTexto,
-            'periodicidad_seguimiento' => $this->periodicidadSeguimiento,
-        ]);
-        $this->_actualizarOServicioFirma(['observaciones_seguimiento' => $this->observacionesSeguimiento]);
-        $this->plan = $this->plan->fresh();
-    }
-
-    // =========================================================
-    // ACCIONES — OBJETIVOS
-    // =========================================================
-
-    /**
-     * Abre el modal de creación de un objetivo general, priorizando el modo catálogo si hay objetivos disponibles.
-     */
-    public function abrirModalObjetivo(): void
-    {
-        $this->nuevoObjetivoTexto = '';
-        $this->objetivosCatalogoSeleccionados = [];
-        $this->modoObjetivo = 'catalogo';
-        $this->resetErrorBag();
-        $this->modalObjetivoAbierto = true;
-        unset($this->objetivosCatalogo, $this->objetivosEspecificosCatalogo);
-    }
-
-    /**
-     * Instancia en el plan los objetivos generales seleccionados del catálogo,
-     * incluyendo sus específicos e indicadores.
-     */
-    public function guardarObjetivosDesdeCatalogo(): void
-    {
-        $this->exigirEdicion();
-        if (! $this->plan || empty($this->objetivosCatalogoSeleccionados)) {
-            return;
-        }
-
-        $yaEnPlan = $this->catalogoIdsEnPlan;
-        $ordenGeneral = $this->objetivosGenerales->count();
-
-        foreach ($this->objetivosCatalogoSeleccionados as $catalogoId) {
-            $catalogoId = (int) $catalogoId;
-
-            if (in_array($catalogoId, $yaEnPlan, true)) {
-                continue;
-            }
-
-            $objCatalogo = ObjetivoCatalogo::with(['indicador'])
-                ->find($catalogoId);
-
-            if (! $objCatalogo) {
-                continue;
-            }
-
-            if ($objCatalogo->nivel === 'general') {
-                $planObjetivo = PlanObjetivo::create([
-                    'plan_id' => $this->plan->id,
-                    'objetivo_catalogo_id' => $objCatalogo->id,
-                    'nivel' => 'general',
-                    'texto' => $objCatalogo->texto,
-                    'estado' => 'pendiente',
-                    'orden' => ++$ordenGeneral,
-                ]);
-
-                if ($objCatalogo->indicador) {
-                    $planObjetivo->setRelation('objetivoCatalogo', $objCatalogo);
-                    $planObjetivo->instanciarIndicador();
-                }
-            } elseif ($objCatalogo->nivel === 'especifico') {
-                $planEsp = PlanObjetivo::create([
-                    'plan_id' => $this->plan->id,
-                    'objetivo_catalogo_id' => $objCatalogo->id,
-                    'nivel' => 'especifico',
-                    'tipo_ficha_id' => $objCatalogo->tipo_ficha_id,
-                    'texto' => $objCatalogo->texto,
-                    'estado' => 'pendiente',
-                    'orden' => $objCatalogo->orden,
-                ]);
-
-                if ($objCatalogo->indicador) {
-                    $planEsp->setRelation('objetivoCatalogo', $objCatalogo);
-                    $planEsp->instanciarIndicador();
-                }
-            }
-
-            $yaEnPlan[] = $catalogoId;
-        }
-
-        $añadidos = count($this->objetivosCatalogoSeleccionados);
-        $this->modalObjetivoAbierto = false;
-        $this->objetivosCatalogoSeleccionados = [];
-        unset($this->objetivosGenerales, $this->objetivosConIndicadores, $this->objetivosEspecificosIndependientes, $this->catalogoIdsEnPlan);
-        $this->mensajeExito = $añadidos === 1 ? 'Objetivo añadido.' : 'Objetivos añadidos.';
-    }
-
-    /**
-     * Persiste un nuevo objetivo general de texto libre en el plan.
-     */
-    public function guardarObjetivo(): void
-    {
-        $this->exigirEdicion();
-        if (! $this->plan) {
-            return;
-        }
-
-        $this->validate(['nuevoObjetivoTexto' => 'required|string|min:3|max:500']);
-
-        PlanObjetivo::create([
-            'plan_id' => $this->plan->id,
-            'nivel' => 'general',
-            'texto' => trim($this->nuevoObjetivoTexto),
-            'estado' => 'pendiente',
-            'orden' => $this->objetivosGenerales->count() + 1,
-        ]);
-
-        $this->modalObjetivoAbierto = false;
-        $this->nuevoObjetivoTexto = '';
-        unset($this->objetivosGenerales, $this->objetivosConIndicadores);
-        $this->mensajeExito = 'Objetivo añadido.';
-    }
-
-    // =========================================================
-    // ACCIONES — COMPROMISOS CIUDADANO
-    // =========================================================
-
-    /**
-     * Abre el modal de edición de un compromiso existente del ciudadano.
+     * Una sección (objetivos, compromisos, participantes) ha cambiado el plan: se enseña su
+     * mensaje y se vuelve a leer el plan para el índice lateral.
      *
-     * @param int $id ID del PlanActuacionCiudadano a editar.
-     */
-    public function abrirEditarCompromisoCiudadano(int $id): void
-    {
-        $compromiso = PlanActuacionCiudadano::where('id', $id)
-            ->where('plan_id', $this->plan?->id)
-            ->first();
-
-        if (! $compromiso) {
-            return;
-        }
-
-        $this->editarCompromisoCiudadanoId = $compromiso->id;
-        $this->editarCompromisoCiudadanoDescripcion = $compromiso->descripcion;
-        $this->resetErrorBag();
-        $this->modalEditarCompromisoCiudadanoAbierto = true;
-    }
-
-    /**
-     * Persiste el texto del compromiso del ciudadano que se está editando.
-     */
-    public function guardarEdicionCompromisoCiudadano(): void
-    {
-        $this->exigirEdicion();
-        $this->validate([
-            'editarCompromisoCiudadanoDescripcion' => 'required|string|min:3|max:500',
-        ]);
-
-        $compromiso = PlanActuacionCiudadano::where('id', $this->editarCompromisoCiudadanoId)
-            ->where('plan_id', $this->plan?->id)
-            ->first();
-
-        if (! $compromiso) {
-            return;
-        }
-
-        $compromiso->update(['descripcion' => trim($this->editarCompromisoCiudadanoDescripcion)]);
-
-        $this->modalEditarCompromisoCiudadanoAbierto = false;
-        $this->editarCompromisoCiudadanoId = null;
-        $this->editarCompromisoCiudadanoDescripcion = '';
-        unset($this->actuacionesCiudadano);
-        $this->mensajeExito = 'Compromiso actualizado.';
-    }
-
-    /**
-     * Elimina el compromiso del ciudadano que se está editando.
-     */
-    public function eliminarCompromisoCiudadano(): void
-    {
-        $this->exigirEdicion();
-        if (! $this->editarCompromisoCiudadanoId || ! $this->plan) {
-            return;
-        }
-
-        $compromiso = PlanActuacionCiudadano::where('id', $this->editarCompromisoCiudadanoId)
-            ->where('plan_id', $this->plan->id)
-            ->first();
-
-        if (! $compromiso) {
-            return;
-        }
-
-        $compromiso->delete();
-
-        $this->modalEditarCompromisoCiudadanoAbierto = false;
-        $this->editarCompromisoCiudadanoId = null;
-        $this->editarCompromisoCiudadanoDescripcion = '';
-        unset($this->actuacionesCiudadano);
-        $this->mensajeExito = 'Compromiso eliminado.';
-    }
-
-    /**
-     * Abre el modal de creación de un compromiso del ciudadano.
-     */
-    public function abrirModalCompromiso(): void
-    {
-        $this->nuevoCompromisoDescripcion = '';
-        $this->resetErrorBag();
-        $this->modalCompromisoAbierto = true;
-    }
-
-    /**
-     * Persiste un nuevo compromiso del ciudadano en el plan.
-     */
-    public function guardarCompromisoCiudadano(): void
-    {
-        $this->exigirEdicion();
-        if (! $this->plan) {
-            return;
-        }
-
-        $this->validate(['nuevoCompromisoDescripcion' => 'required|string|min:3|max:500']);
-
-        PlanActuacionCiudadano::create([
-            'plan_id' => $this->plan->id,
-            'descripcion' => trim($this->nuevoCompromisoDescripcion),
-            'estado' => 'pendiente',
-            'orden' => $this->actuacionesCiudadano->count() + 1,
-        ]);
-
-        $this->modalCompromisoAbierto = false;
-        $this->nuevoCompromisoDescripcion = '';
-        unset($this->actuacionesCiudadano);
-        $this->mensajeExito = 'Compromiso añadido.';
-    }
-
-    // =========================================================
-    // ACCIONES — ACTUACIONES AYUNTAMIENTO
-    // =========================================================
-
-    /**
-     * Abre el modal de creación de una actuación del Ayuntamiento.
-     */
-    public function abrirModalActuacionAyto(): void
-    {
-        $this->nuevaActuacionPrestacionId = null;
-        $this->nuevaActuacionDescripcion = '';
-        $this->resetErrorBag();
-        $this->modalActuacionAytoAbierto = true;
-    }
-
-    /**
-     * Persiste una nueva actuación del Ayuntamiento vinculada a una prestación.
-     */
-    public function guardarActuacionAyto(): void
-    {
-        $this->exigirEdicion();
-        if (! $this->plan) {
-            return;
-        }
-
-        $this->validate(['nuevaActuacionPrestacionId' => 'required|exists:prestaciones,id']);
-
-        PlanActuacionAyuntamiento::create([
-            'plan_id' => $this->plan->id,
-            'prestacion_id' => $this->nuevaActuacionPrestacionId,
-            'descripcion_especifica' => $this->nuevaActuacionDescripcion ?: null,
-            'estado' => 'pendiente',
-            'orden' => $this->actuacionesAyuntamiento->count() + 1,
-        ]);
-
-        $this->modalActuacionAytoAbierto = false;
-        $this->nuevaActuacionPrestacionId = null;
-        $this->nuevaActuacionDescripcion = '';
-        unset($this->actuacionesAyuntamiento);
-        $this->mensajeExito = 'Actuación añadida.';
-    }
-
-    /**
-     * Abre el modal de edición de una actuación del Ayuntamiento existente.
+     * @param string $mensaje
      *
-     * @param int $id ID del PlanActuacionAyuntamiento a editar.
+     * @return void
      */
-    public function abrirEditarActuacionAyto(int $id): void
+    #[On('plan-actualizado')]
+    public function alActualizarSeccion(string $mensaje = ''): void
     {
-        $actuacion = PlanActuacionAyuntamiento::where('id', $id)
-            ->where('plan_id', $this->plan?->id)
-            ->first();
-
-        if (! $actuacion) {
-            return;
-        }
-
-        $this->editarActuacionAytoId = $actuacion->id;
-        $this->editarActuacionAytoPrestacionId = $actuacion->prestacion_id;
-        $this->editarActuacionAytoDescripcion = $actuacion->descripcion_especifica ?? '';
-        $this->resetErrorBag();
-        unset($this->prestacionesCatalogo);
-        $this->modalEditarActuacionAytoAbierto = true;
-    }
-
-    /**
-     * Persiste los cambios de la actuación del Ayuntamiento que se está editando.
-     */
-    public function guardarEdicionActuacionAyto(): void
-    {
-        $this->exigirEdicion();
-        $this->validate([
-            'editarActuacionAytoPrestacionId' => 'required|exists:prestaciones,id',
-        ]);
-
-        $actuacion = PlanActuacionAyuntamiento::where('id', $this->editarActuacionAytoId)
-            ->where('plan_id', $this->plan?->id)
-            ->first();
-
-        if (! $actuacion) {
-            return;
-        }
-
-        $actuacion->update([
-            'prestacion_id' => $this->editarActuacionAytoPrestacionId,
-            'descripcion_especifica' => $this->editarActuacionAytoDescripcion ?: null,
-        ]);
-
-        $this->modalEditarActuacionAytoAbierto = false;
-        $this->editarActuacionAytoId = null;
-        $this->editarActuacionAytoPrestacionId = null;
-        $this->editarActuacionAytoDescripcion = '';
-        unset($this->actuacionesAyuntamiento, $this->prestacionesCatalogo);
-        $this->mensajeExito = 'Actuación actualizada.';
-    }
-
-    /**
-     * Elimina la actuación del Ayuntamiento que se está editando.
-     */
-    public function eliminarActuacionAyto(): void
-    {
-        $this->exigirEdicion();
-        if (! $this->editarActuacionAytoId || ! $this->plan) {
-            return;
-        }
-
-        $actuacion = PlanActuacionAyuntamiento::where('id', $this->editarActuacionAytoId)
-            ->where('plan_id', $this->plan->id)
-            ->first();
-
-        if (! $actuacion) {
-            return;
-        }
-
-        $actuacion->delete();
-
-        $this->modalEditarActuacionAytoAbierto = false;
-        $this->editarActuacionAytoId = null;
-        $this->editarActuacionAytoPrestacionId = null;
-        $this->editarActuacionAytoDescripcion = '';
-        unset($this->actuacionesAyuntamiento, $this->prestacionesCatalogo);
-        $this->mensajeExito = 'Actuación eliminada.';
-    }
-
-    // =========================================================
-    // ACCIONES — PARTICIPANTES
-    // =========================================================
-
-    /**
-     * Abre el modal de adición de un profesional participante.
-     */
-    public function abrirModalParticipante(): void
-    {
-        $this->nuevoParticipanteUserId = null;
-        $this->nuevoParticipanteRol = '';
-        $this->resetErrorBag();
-        $this->modalParticipanteAbierto = true;
-    }
-
-    /**
-     * Persiste un nuevo participante profesional en el plan.
-     */
-    public function guardarParticipante(): void
-    {
-        $this->exigirEdicion();
-        if (! $this->plan) {
-            return;
-        }
-
-        $this->validate([
-            'nuevoParticipanteUserId' => 'required|exists:users,id',
-            'nuevoParticipanteRol' => 'required|string|min:2|max:200',
-        ]);
-
-        PlanParticipante::create([
-            'plan_id' => $this->plan->id,
-            'user_id' => $this->nuevoParticipanteUserId,
-            'rol_en_plan' => trim($this->nuevoParticipanteRol),
-            'fecha_inicio' => now()->toDateString(),
-        ]);
-
-        $this->modalParticipanteAbierto = false;
-        $this->nuevoParticipanteUserId = null;
-        $this->nuevoParticipanteRol = '';
-        unset($this->participantes);
-        $this->mensajeExito = 'Participante añadido.';
+        $this->mensajeExito = $mensaje;
+        $this->plan = $this->plan?->fresh();
     }
 
     // =========================================================
@@ -1645,6 +724,8 @@ class PlanPage extends Component
 
     /**
      * Abre el modal de cierre del plan limpiando el estado previo.
+     *
+     * @return void
      */
     public function abrirModalCierre(): void
     {
@@ -1655,6 +736,8 @@ class PlanPage extends Component
 
     /**
      * Cierra el modal de cierre sin persistir ningún cambio.
+     *
+     * @return void
      */
     public function cerrarModalCierre(): void
     {
@@ -1662,71 +745,23 @@ class PlanPage extends Component
     }
 
     /**
-     * Cierra el plan con el motivo seleccionado y registra el cambio en el historial.
-     * Si hay notas y el plan tiene historia_id, crea un apunte privado.
+     * Cierra el plan con el motivo elegido (el servicio deja el cambio en el historial y, con
+     * observaciones, una anotación en la Historia Social).
+     *
+     * @return void
      */
     public function confirmarCierrePlan(): void
     {
         $this->exigirEdicion();
-        if (! $this->plan || empty($this->motivoCierre)) {
+        if (! $this->plan || $this->motivoCierre === '') {
             return;
         }
-        $this->exigirEdicion();
 
-        $this->plan->registrarCambio(
-            auth()->id(),
-            'Cierre del plan: '.($this->motivosCierre[$this->motivoCierre] ?? $this->motivoCierre)
-                .($this->notasCierre ? ". {$this->notasCierre}" : ''),
-            'discrecional'
-        );
-
-        $this->plan->update([
-            'estado' => 'cerrado',
-            'fecha_cierre' => now()->toDateString(),
-            'motivo_cierre' => $this->motivoCierre,
-        ]);
-
-        if ($this->notasCierre && $this->plan->historia_id) {
-            app(AnotacionService::class)->registrar(
-                ContextoActuacion::desdeHistoria(HistoriaSocial::withoutGlobalScopes()->findOrFail($this->plan->historia_id), auth()->user(), $this->plan->id),
-                "Cierre del plan: {$this->notasCierre}",
-                VisibilidadApunte::Profesionales,
-            );
-        }
+        app(PlanDeIntervencionService::class)->cerrar($this->plan, auth()->user(), $this->motivoCierre, $this->notasCierre ?: null);
 
         $this->modalCierreAbierto = false;
         $this->mensajeExito = 'Plan cerrado correctamente.';
         $this->plan = $this->plan->fresh();
-        unset($this->objetivosGenerales, $this->objetivosConIndicadores);
-    }
-
-    // =========================================================
-    // ACCIONES — VALORACIÓN DE INDICADORES
-    // =========================================================
-
-    /**
-     * Guarda la valoración de un indicador del plan.
-     * Verifica que el indicador pertenece al plan antes de persistir.
-     *
-     * @param int $indicadorId ID de PlanObjetivoIndicador
-     * @param string $valor Valor de la valoración
-     */
-    public function guardarValoracionIndicador(int $indicadorId, string $valor): void
-    {
-        $this->exigirEdicion();
-        if (! $this->plan) {
-            return;
-        }
-
-        $indicador = PlanObjetivoIndicador::findOrFail($indicadorId);
-
-        if ($indicador->planObjetivo->plan_id !== $this->plan->id) {
-            return;
-        }
-
-        $indicador->registrarValoracion($valor);
-        $this->valoracionesIndicadores[$indicadorId] = $valor;
-        $this->mensajeExito = 'Valoración guardada.';
     }
 
     // =========================================================
@@ -1734,7 +769,9 @@ class PlanPage extends Component
     // =========================================================
 
     /**
-     * Genera y descarga el PDF del plan de intervención.
+     * Genera y descarga el PDF del plan de intervención (`PlanPdfService`).
+     *
+     * @return StreamedResponse
      */
     public function generarPdf(): StreamedResponse
     {
@@ -1750,6 +787,72 @@ class PlanPage extends Component
             $service->nombre($this->plan),
             ['Content-Type' => 'application/pdf']
         );
+    }
+
+    // =========================================================
+    // AYUDAS DE ESCRITURA
+    // =========================================================
+
+    /**
+     * Si los cambios con motivo lo exigen en este plan (activo o en revisión).
+     *
+     * @return bool
+     */
+    private function exigeMotivo(): bool
+    {
+        return $this->plan !== null && app(EdicionPlan::class)->exigeMotivo($this->plan);
+    }
+
+    /**
+     * Quita una ficha del diagnóstico (en modo creación, solo de la selección).
+     *
+     * @param int $fichaId
+     * @param string|null $motivo
+     *
+     * @return void
+     */
+    private function quitarFicha(int $fichaId, ?string $motivo): void
+    {
+        if ($this->plan) {
+            app(DiagnosticoPlanService::class)->quitarFicha($this->plan, auth()->user(), $fichaId, $motivo);
+        }
+
+        $this->fichasSeleccionadas = array_values(array_filter($this->fichasSeleccionadas, fn ($id): bool => (int) $id !== $fichaId));
+        unset($this->fichasDiagnostico, $this->camposConDatoPorFicha);
+    }
+
+    /**
+     * Guarda síntesis, periodicidad y observaciones con el motivo dado (null si no se exige).
+     *
+     * @param string|null $motivo
+     *
+     * @return void
+     */
+    private function guardarPlanCon(?string $motivo): void
+    {
+        app(DiagnosticoPlanService::class)->guardarPlan($this->plan, auth()->user(), $this->diagnosticoTexto, $this->periodicidadSeguimiento, $this->observacionesSeguimiento, $motivo);
+        $this->plan = $this->plan->fresh();
+        unset($this->firmaVigente);
+    }
+
+    /**
+     * Marca o desmarca una firma por el servicio.
+     *
+     * @param string $firmante 'profesional' o 'ciudadano'.
+     * @param bool $valor
+     *
+     * @return void
+     */
+    private function marcarFirma(string $firmante, bool $valor): void
+    {
+        $this->exigirEdicion();
+        if (! $this->plan || $this->plan->estado === EstadoPlan::Cerrado) {
+            return;
+        }
+
+        app(FirmasPlanService::class)->marcar($this->plan, auth()->user(), $firmante, $valor);
+        // La fecha que pinta la vista sale de aquí: que no se quede con la de antes del cambio
+        unset($this->firmaVigente);
     }
 
     // =========================================================
@@ -1779,59 +882,6 @@ class PlanPage extends Component
             'centro' => $principal->centro->nombre ?? 'su centro',
             'url' => auth()->user()->can('view', $principal) ? route('intervencion.plan.show', $principal) : null,
         ];
-    }
-
-    /**
-     * Derivaciones hechas desde cada objetivo del plan principal (fase 3, TF-CIR-27).
-     *
-     * @return Collection<int|string, EloquentCollection<int, Derivacion>>
-     */
-    #[Computed]
-    public function derivacionesPorObjetivo(): Collection
-    {
-        if ($this->plan === null) {
-            return collect();
-        }
-
-        return Derivacion::where('plan_origen_id', $this->plan->id)
-            ->whereNotNull('plan_objetivo_id')
-            ->with('centroDestino')
-            ->latest()
-            ->get()
-            ->groupBy('plan_objetivo_id')
-            // Mapa objetivo → derivaciones: los valores son colecciones, no modelos
-            ->toBase();
-    }
-
-    /**
-     * Solicitudes y prestaciones de la persona vinculadas a cada objetivo (fase 3 bis, paso 5.6).
-     *
-     * @return Collection<int|string, Collection<int, array{objetivo: int|null, nombre: string, estado: string, tono: Tono, url: string|null}>>
-     */
-    #[Computed]
-    public function prestacionesPorObjetivo(): Collection
-    {
-        if ($this->plan === null || ! auth()->user()->can('solicitud.ver')) {
-            return collect();
-        }
-
-        $solicitudes = SolicitudPrestacion::with('prestacion')->where('plan_id', $this->plan->id)->whereNotNull('plan_objetivo_id')->get()
-            ->map(fn ($s) => ['objetivo' => $s->plan_objetivo_id, 'nombre' => 'Solicitud: '.$s->prestacion->nombre, 'estado' => $s->estado->label(), 'tono' => $s->estado->tono(), 'url' => route('prestaciones.solicitud', $s)]);
-        $prestaciones = PrestacionPersona::with('prestacion')->where('plan_id', $this->plan->id)->whereNotNull('plan_objetivo_id')->get()
-            ->map(fn ($p) => ['objetivo' => $p->plan_objetivo_id, 'nombre' => $p->prestacion->nombre, 'estado' => $p->estado->label(), 'tono' => $p->estado->tono(), 'url' => null]);
-
-        return $solicitudes->concat($prestaciones)->groupBy('objetivo');
-    }
-
-    /**
-     * Refresca lo que depende de las derivaciones cuando el componente de derivaciones avisa.
-     *
-     * @return void
-     */
-    #[On('derivaciones-cambiadas')]
-    public function refrescarDerivaciones(): void
-    {
-        unset($this->derivacionesPorObjetivo);
     }
 
     /**

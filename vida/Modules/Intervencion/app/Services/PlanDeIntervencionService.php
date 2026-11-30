@@ -7,14 +7,21 @@ use App\Models\User;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
+use Modules\Intervencion\Enums\EstadoPlan;
+use Modules\Intervencion\Enums\VisibilidadApunte;
 use Modules\Intervencion\Models\PlanDeIntervencion;
 use Modules\Intervencion\Models\TipoPlan;
 use Modules\Intervencion\Policies\PlanDeIntervencionPolicy;
+use Modules\Intervencion\Services\Actuaciones\AnotacionService;
+use Modules\Intervencion\Services\Actuaciones\ContextoActuacion;
 use Modules\Intervencion\Services\Asignacion\AsignacionReferenciaService;
+use Modules\Intervencion\Services\Planes\EdicionPlan;
+use Modules\Intervencion\Services\Planes\FirmasPlanService;
 
 /**
  * Servicio de dominio para el Plan de Intervención.
@@ -230,5 +237,95 @@ class PlanDeIntervencionService
 
         // TODO: mover la lógica de negocio aquí (verificar estado borrador, desasociar apuntes, etc.)
         $plan->delete();
+    }
+
+    /** Motivos de cierre del plan (clave => etiqueta para el historial y la pantalla). */
+    public const MOTIVOS_CIERRE = [
+        'negativa_firma' => 'Cerrado por negativa a la firma / falta de colaboración',
+        'consecucion_objetivos' => 'Cerrado por consecución de objetivos',
+        'cambio_residencia' => 'Cerrado por cambio de residencia',
+        'imposibilidad_localizacion' => 'Cerrado por imposibilidad de localizar a la familia',
+        'fallecimiento' => 'Cerrado por fallecimiento',
+        'fin_intervencion' => 'Cerrado por finalización de la intervención',
+    ];
+
+    /**
+     * Activa un plan en borrador con las dos firmas en papel marcadas (páginas grandes, fase 6).
+     *
+     * @param PlanDeIntervencion $plan
+     * @param User $actor
+     * @param string|null $fechaFirma Fecha de la firma presencial; hoy si no se indica.
+     *
+     * @return void
+     *
+     * @throws AuthorizationException Si no puede editar el plan.
+     * @throws DomainException Si no está en borrador, falta alguna firma o no puede actuar (RN-15).
+     */
+    public function activar(PlanDeIntervencion $plan, User $actor, ?string $fechaFirma = null): void
+    {
+        app(EdicionPlan::class)->exigir($plan, $actor);
+
+        $firma = app(FirmasPlanService::class)->vigente($plan);
+        if ($plan->estado !== EstadoPlan::Borrador || ! $firma?->profesional_firmado || ! $firma->ciudadano_firmado) {
+            throw new DomainException('Solo se activa un plan en borrador con las dos firmas marcadas.');
+        }
+
+        $plan->update(['estado' => EstadoPlan::Activo, 'fecha_firma' => $fechaFirma ?: now()->toDateString()]);
+    }
+
+    /**
+     * Cierra el plan con un motivo de `MOTIVOS_CIERRE`: deja el cambio en el historial y, si hay
+     * observaciones, una anotación en la Historia Social (páginas grandes, fase 6).
+     *
+     * @param PlanDeIntervencion $plan
+     * @param User $actor
+     * @param string $motivo Clave de `MOTIVOS_CIERRE`.
+     * @param string|null $notas Observaciones del cierre.
+     *
+     * @return void
+     *
+     * @throws AuthorizationException Si no puede editar el plan.
+     * @throws DomainException Si el motivo no es válido, el plan ya está cerrado o no puede actuar.
+     */
+    public function cerrar(PlanDeIntervencion $plan, User $actor, string $motivo, ?string $notas = null): void
+    {
+        app(EdicionPlan::class)->exigir($plan, $actor);
+
+        if (! isset(self::MOTIVOS_CIERRE[$motivo])) {
+            throw new DomainException('Elige un motivo de cierre.');
+        }
+        if ($plan->estado === EstadoPlan::Cerrado) {
+            throw new DomainException('El plan ya está cerrado.');
+        }
+
+        DB::transaction(function () use ($plan, $actor, $motivo, $notas): void {
+            $plan->registrarCambio($actor->id, 'Cierre del plan: '.self::MOTIVOS_CIERRE[$motivo].($notas ? ". {$notas}" : ''), 'discrecional');
+            $plan->update(['estado' => EstadoPlan::Cerrado, 'fecha_cierre' => now()->toDateString(), 'motivo_cierre' => $motivo]);
+
+            if ($notas && $plan->historia_id) {
+                app(AnotacionService::class)->registrar(
+                    ContextoActuacion::desdeHistoria(HistoriaSocial::withoutGlobalScopes()->findOrFail($plan->historia_id), $actor, $plan->id),
+                    "Cierre del plan: {$notas}",
+                    VisibilidadApunte::Profesionales,
+                );
+            }
+        });
+    }
+
+    /**
+     * Asigna el tipo de plan a un plan que aún no lo tiene (planes antiguos sin tipo).
+     *
+     * @param PlanDeIntervencion $plan
+     * @param User $actor
+     * @param int $tipoPlanId Tipo de plan (ya validado).
+     *
+     * @return void
+     *
+     * @throws AuthorizationException|DomainException Si no puede editar el plan.
+     */
+    public function asignarTipo(PlanDeIntervencion $plan, User $actor, int $tipoPlanId): void
+    {
+        app(EdicionPlan::class)->exigir($plan, $actor);
+        $plan->update(['tipo_plan_id' => $tipoPlanId]);
     }
 }

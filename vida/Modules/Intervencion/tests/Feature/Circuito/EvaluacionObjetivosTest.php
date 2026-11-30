@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Modules\Intervencion\Http\Livewire\Herramientas\HerramientaEntrevista;
+use Modules\Intervencion\Http\Livewire\Plan\ObjetivosPlan;
 use Modules\Intervencion\Http\Livewire\PlanPage;
 use Modules\Intervencion\Models\PlanIndicadorValoracion;
 use Modules\Intervencion\Models\SeguimientoPlan;
@@ -134,7 +135,7 @@ class EvaluacionObjetivosTest extends TestCase
         $ind1 = $this->objetivoAna1->indicador;
 
         $this->actingAs($this->tsNorte);
-        Livewire::test(PlanPage::class, ['plan' => $this->pisoAna])->call('guardarValoracionIndicador', $ind1->id, 'en_proceso');
+        Livewire::test(ObjetivosPlan::class, ['planId' => $this->pisoAna->id])->call('guardarValoracionIndicador', $ind1->id, 'en_proceso');
 
         $valoracion = PlanIndicadorValoracion::where('plan_objetivo_indicador_id', $ind1->id)->sole();
         $this->assertNull($valoracion->seguimiento_id);

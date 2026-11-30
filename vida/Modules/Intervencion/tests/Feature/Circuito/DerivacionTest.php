@@ -13,6 +13,7 @@ use Modules\Intervencion\Enums\EstadoPlan;
 use Modules\Intervencion\Enums\TipoApunte;
 use Modules\Intervencion\Enums\VisibilidadApunte;
 use Modules\Intervencion\Http\Livewire\CiudadanoPage;
+use Modules\Intervencion\Http\Livewire\Plan\ObjetivosPlan;
 use Modules\Intervencion\Http\Livewire\PlanPage;
 use Modules\Intervencion\Http\Livewire\TimelineHistoriaSocial;
 use Modules\Intervencion\Models\Apunte;
@@ -230,9 +231,8 @@ class DerivacionTest extends TestCase
         $this->assertSame($this->objetivoAna1->id, $derivacion->plan_objetivo_id);
 
         $this->actingAs($this->tsNorte);
-        $porObjetivo = Livewire::test(PlanPage::class, ['plan' => $this->pisoAna])
-            ->assertSee('Derivación a CIAM Puente de Vallecas')
-            ->get('derivacionesPorObjetivo');
+        Livewire::test(PlanPage::class, ['plan' => $this->pisoAna])->assertSee('Derivación a CIAM Puente de Vallecas');
+        $porObjetivo = Livewire::test(ObjetivosPlan::class, ['planId' => $this->pisoAna->id])->get('derivacionesPorObjetivo');
         $this->assertSame([$derivacion->id], $porObjetivo->get($this->objetivoAna1->id)->pluck('id')->all());
         $this->assertSame(EstadoDerivacion::Pendiente, $porObjetivo->get($this->objetivoAna1->id)->first()->estado);
 
