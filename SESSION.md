@@ -1,8 +1,10 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-11-30 (páginas grandes, fase 3)
+**Última actualización:** 2026-11-30 (detalle de acceso en Supervisión)
 
 ---
+
+**Última tarea (30 nov, 6):** detalle de acceso en la auditoría de Supervisión. La pantalla Supervisión → Auditoría abre con «Ver detalle» el mismo `DetalleAccesoDrawer` de «Últimos accesos» (contexto sin historia: ámbito del supervisor, con la consulta compartida `AccesosExpedienteQuery::delAmbito`). TF-SUP-DET-01 a 06 y regresión de 5 ficheros en verde. **En staging:** con `coo.ciam` o la dirección de un centro, Supervisión → Auditoría → «Ver detalle» en una fila. **Siguiente paso:** el de la entrada siguiente (probar la cabecera de la persona; después, fase 4 de páginas grandes).
 
 **Última tarea (30 nov, 5):** cabecera de la persona (`docs/instrucciones-cli/2026-11-cabecera-persona.md`, TF-CAB-01 a 22). **Decisiones C1–C8** (Delegado Digital, 30 nov): C1 pantalla común para todos los roles, sin nada reservado de la HS ni de los planes; C2 contenido (identificación, contacto, representante, colectivos, centros, referencia, estado de la HS, tipos de plan vigentes, próxima cita); C3 colectivos calculados (Mujer, Menor, Mayor de 65; nunca VG); C4 CIAM con normalidad; C5 menores con iniciales y bloque «Padre, madre o tutor»; C6 botones según el permiso de la pantalla de destino; C7 la cabecera es el destino por defecto de los enlaces genéricos y la ficha y la HS vuelven a ella; C8 RN-17/18 (enmascarada con «Solicitar acceso») y apertura auditada con `pantalla = cabecera`. Decisiones del desarrollador: representante de adulto = representante o tutor legal, de menor además padre o madre (nueva implicación `progenitor`, migración `2026_11_30_200001`); Mis casos y personas relacionadas, a la cabecera. **A revisar con el desarrollador:** el TS no ve «Dar cita» (`intervencion` no tiene `citas.gestionar`) y del profesional se muestra el cargo, no la categoría A1/A2. TF-CAB-01 a 22 y regresión de 15 ficheros (213 tests) en verde; PHPStan y `ui:auditar` limpios. **Siguiente paso:** probar en staging (ver abajo); después, fase 4 de páginas grandes. En staging: un adulto con plan y cita con `ts1.css`; la misma persona con `aux1.ciam` (consulta básica) y `coo.ciam` (solo supervisión); un menor con y sin tutor; una persona protegida fuera de ámbito.
 

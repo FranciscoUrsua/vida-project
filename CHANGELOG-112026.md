@@ -2,6 +2,17 @@
 
 > Entradas de noviembre 2026. Para meses anteriores, ver `CHANGELOG-102026.md`.
 
+## 2026-11-30 — Detalle de acceso en la auditoría de Supervisión (Supervisión, Intervención)
+
+Área: auditoría. Sin migraciones. Petición del desarrollador: el listado de accesos de la dirección o supervisión del centro no abría el detalle que ya tiene «Últimos accesos» de la Historia Social; reutilizar la misma función, sin duplicar código.
+
+- **`DetalleAccesoDrawer` con dos contextos:** `historiaId` pasa a opcional. Con él, como hasta ahora (visibilidad del expediente). Sin él, el ámbito del supervisor: lo monta quien tiene `supervision.panel` y solo abre accesos de personas con Historia en sus UO. Muestra la persona; sin historial completo (`abrirLista` responde 404), y el registro se enlaza solo si el usuario puede abrir esa Historia (la supervisión sola no, R2). `historiaDe()` da la Historia de la persona de cada acceso para clasificarlo (otra UO) y enlazarlo; `ClasificacionAcceso::de()` admite que no la haya.
+- **Una sola consulta del ámbito:** `AccesosExpedienteQuery::delAmbito($uoIds)`, que usan `AuditoriaPage` (sustituye su consulta privada) y el drawer.
+- **`AuditoriaPage`:** «Ver detalle» en cada fila (evento `abrir-detalle-acceso`) y el drawer montado sin historia.
+- **Tests:** TF-SUP-DET-01 a 06 (`Modules/Supervision/tests/Feature/Livewire/DetalleAccesoSupervisionTest.php`), con negativos: fuera del ámbito, 403 (falla sin el filtro de `delAmbito`); sin `supervision.panel`, 403; sin enlace a la Historia para la supervisión sola. Regresión de los 5 ficheros de accesos y auditoría (77 tests) en verde; Pint, PHPStan y `ui:auditar` limpios.
+
+---
+
 ## 2026-11-30 — Filament 5.12.2 y Livewire 4.4.10 (seguridad)
 
 Área: dependencias. El hook de seguridad bloqueaba los commits por avisos publicados el 28 nov sobre Filament 5.8.4 (entre ellos, «Mounted action authorization can be bypassed» y exposición de atributos de pivote). Decisión del desarrollador: actualizar.

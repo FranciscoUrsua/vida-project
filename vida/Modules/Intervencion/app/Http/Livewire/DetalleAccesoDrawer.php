@@ -25,14 +25,20 @@ use Modules\Intervencion\Models\Ficha;
 use Modules\Intervencion\Models\PlanDeIntervencion;
 
 /**
- * Drawer lateral de «Últimos accesos» de la Historia Social (U3, U3.2, U3.3): detalle de un
- * acceso (quién, cuándo, qué acción, sobre qué registro y los cambios campo a campo) y el
- * historial completo paginado con el filtro «Solo modificaciones».
+ * Drawer lateral con el detalle de un acceso (quién, cuándo, qué acción, sobre qué registro y los
+ * cambios campo a campo) y, en la Historia Social, el historial completo paginado con el filtro
+ * «Solo modificaciones» (U3, U3.2, U3.3).
  *
- * Respeta la visibilidad actual: todo pasa por `AccesosExpedienteQuery::paraUsuario`, también
- * cuando llega un id directamente, así que quien solo ve sus propios accesos solo abre los suyos.
+ * Es el único detalle de acceso del proyecto y sirve dos contextos:
+ * - **Historia Social** (`historiaId`): «Últimos accesos». La visibilidad es la del expediente,
+ *   `AccesosExpedienteQuery::paraUsuario`: quien solo ve sus propios accesos solo abre los suyos.
+ * - **Ámbito del supervisor** (sin `historiaId`): la auditoría de accesos de Supervisión. La
+ *   visibilidad es la del listado, `AccesosExpedienteQuery::delAmbito` sobre las UO del usuario;
+ *   no hay historial completo (lo es el propio listado).
  *
- * @property-read HistoriaSocial $historia
+ * En los dos casos todo pasa por esa visibilidad, también cuando llega un id directamente.
+ *
+ * @property-read HistoriaSocial|null $historia
  * @property-read Audit|null $acceso
  * @property-read LengthAwarePaginator<int, Audit> $lista
  * @property-read list<array{campo: string, etiqueta: string, antes: string, despues: string, protegido: bool}> $cambios
@@ -44,9 +50,9 @@ class DetalleAccesoDrawer extends Component
     /** Accesos por página en «Ver todo». */
     private const POR_PAGINA = 20;
 
-    /** @var int Historia Social cuyo expediente se consulta */
+    /** @var int|null Historia Social cuyo expediente se consulta; null en la auditoría de Supervisión */
     #[Locked]
-    public int $historiaId;
+    public ?int $historiaId = null;
 
     /** @var bool Drawer abierto */
     public bool $abierto = false;
@@ -64,39 +70,64 @@ class DetalleAccesoDrawer extends Component
     public bool $soloModificaciones = false;
 
     /**
-     * Comprueba que el usuario ve la Historia Social.
+     * Comprueba el acceso al contexto: la Historia Social (policy) o, sin ella, la superficie de
+     * Supervisión (`supervision.panel`, el permiso de sus rutas).
      *
-     * @param int $historiaId
+     * @param int|null $historiaId
      *
      * @return void
      */
-    public function mount(int $historiaId): void
+    public function mount(?int $historiaId = null): void
     {
         $this->historiaId = $historiaId;
-        Gate::authorize('view', $this->historia);
+
+        if ($this->historia !== null) {
+            Gate::authorize('view', $this->historia);
+        } else {
+            abort_unless(Auth::user()?->can('supervision.panel'), 403);
+        }
     }
 
     /**
-     * Historia Social consultada (sin scopes: la autoriza la policy).
+     * Historia Social consultada (sin scopes: la autoriza la policy); null en Supervisión.
      *
-     * @return HistoriaSocial
+     * @return HistoriaSocial|null
      */
     #[Computed]
-    public function historia(): HistoriaSocial
+    public function historia(): ?HistoriaSocial
     {
-        return HistoriaSocial::withoutGlobalScopes()->findOrFail($this->historiaId);
+        return $this->historiaId === null ? null : HistoriaSocial::withoutGlobalScopes()->findOrFail($this->historiaId);
     }
 
     /**
-     * Accesos visibles para el usuario (U3.2).
+     * Accesos visibles para el usuario en el contexto (U3.2).
      *
      * @return Builder<Audit>
      */
     private function visibles(): Builder
     {
+        $consulta = app(AccesosExpedienteQuery::class);
+
+        if ($this->historia === null) {
+            return $consulta->delAmbito(Auth::user()->uoSubtreeIds())->with(['user.profesional', 'ciudadano']);
+        }
+
         $ciudadano = Ciudadano::withoutGlobalScopes()->findOrFail($this->historia->ciudadano_id);
 
-        return app(AccesosExpedienteQuery::class)->paraUsuario(Auth::user(), $ciudadano, $this->historia);
+        return $consulta->paraUsuario(Auth::user(), $ciudadano, $this->historia);
+    }
+
+    /**
+     * Historia Social de la persona a la que se refiere un acceso: la del contexto o, en
+     * Supervisión, la de esa persona (para clasificar el acceso y enlazar el registro).
+     *
+     * @param Audit $acceso
+     *
+     * @return HistoriaSocial|null
+     */
+    public function historiaDe(Audit $acceso): ?HistoriaSocial
+    {
+        return $this->historia ?? HistoriaSocial::withoutGlobalScopes()->where('ciudadano_id', $acceso->ciudadano_id)->first();
     }
 
     /**
@@ -126,6 +157,9 @@ class DetalleAccesoDrawer extends Component
     #[On('abrir-historial-accesos')]
     public function abrirLista(): void
     {
+        // El historial completo es del expediente; en Supervisión lo es el propio listado
+        abort_if($this->historia === null, 404);
+
         $this->modo = 'lista';
         $this->auditId = null;
         $this->desdeLista = false;
@@ -179,7 +213,7 @@ class DetalleAccesoDrawer extends Component
             return null;
         }
 
-        return $this->visibles()->with('user.profesional')->whereKey($this->auditId)->first();
+        return $this->visibles()->with(['user.profesional', 'ciudadano'])->whereKey($this->auditId)->first();
     }
 
     /**
@@ -247,11 +281,17 @@ class DetalleAccesoDrawer extends Component
      */
     public function enlaceRegistro(Audit $acceso): ?string
     {
+        $historia = $this->historiaDe($acceso);
+
+        // Ficha, apunte y la propia Historia se enlazan solo si el usuario abre esa Historia
+        // (la supervisión sola no la abre, R2)
+        $abreHistoria = $historia !== null && Gate::allows('view', $historia);
+
         return match ($acceso->auditable_type) {
             PlanDeIntervencion::class => $this->enlacePlan($acceso->auditable_id),
-            Ficha::class => $this->enlaceFicha($acceso->auditable_id),
-            Apunte::class => $this->enlaceApunte($acceso->auditable_id),
-            HistoriaSocial::class => $acceso->auditable_id === $this->historiaId ? route('intervencion.ciudadano.show', $this->historiaId) : null,
+            Ficha::class => $abreHistoria ? $this->enlaceFicha($acceso->auditable_id, $historia) : null,
+            Apunte::class => $abreHistoria ? $this->enlaceApunte($acceso->auditable_id, $historia) : null,
+            HistoriaSocial::class => $abreHistoria && $acceso->auditable_id === $historia->id ? route('intervencion.ciudadano.show', $historia->id) : null,
             default => null,
         };
     }
@@ -271,33 +311,35 @@ class DetalleAccesoDrawer extends Component
     }
 
     /**
-     * Enlace a la ficha de valoración de esta historia.
+     * Enlace a la ficha de valoración, si es de la historia de la persona.
      *
      * @param int|null $id
+     * @param HistoriaSocial $historia
      *
      * @return string|null
      */
-    private function enlaceFicha(?int $id): ?string
+    private function enlaceFicha(?int $id, HistoriaSocial $historia): ?string
     {
         $ficha = $id === null ? null : Ficha::find($id);
 
-        return $ficha !== null && $ficha->historia_id === $this->historiaId
-            ? route('intervencion.ficha.show', ['historia' => $this->historiaId, 'ficha' => $ficha->id])
+        return $ficha !== null && $ficha->historia_id === $historia->id
+            ? route('intervencion.ficha.show', ['historia' => $historia->id, 'ficha' => $ficha->id])
             : null;
     }
 
     /**
-     * Apunte de esta historia; los privados, solo para su autor.
+     * Apunte de la historia de la persona; los privados, solo para su autor.
      *
      * @param int|null $id
+     * @param HistoriaSocial $historia
      *
      * @return string|null
      */
-    private function enlaceApunte(?int $id): ?string
+    private function enlaceApunte(?int $id, HistoriaSocial $historia): ?string
     {
         $apunte = $id === null ? null : Apunte::withoutGlobalScopes()->find($id);
 
-        if ($apunte === null || $apunte->historia_id !== $this->historiaId) {
+        if ($apunte === null || $apunte->historia_id !== $historia->id) {
             return null;
         }
 
@@ -305,7 +347,7 @@ class DetalleAccesoDrawer extends Component
             return null;
         }
 
-        return route('intervencion.ciudadano.show', ['historia' => $this->historiaId, 'apunte' => $apunte->id]);
+        return route('intervencion.ciudadano.show', ['historia' => $historia->id, 'apunte' => $apunte->id]);
     }
 
     /**

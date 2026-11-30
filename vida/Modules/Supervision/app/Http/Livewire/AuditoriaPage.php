@@ -8,6 +8,7 @@ use App\Models\Audit;
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Models\User;
+use App\Queries\AccesosExpedienteQuery;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -253,12 +254,8 @@ class AuditoriaPage extends Component
      */
     private function accesosDelAmbito(array $uoIds): Builder
     {
-        return Audit::query()
-            ->whereNotNull('audits.ciudadano_id')
-            ->whereIn('audits.ciudadano_id', fn (QueryBuilder $sub) => $sub
-                ->select('ciudadano_id')
-                ->from('historias_sociales')
-                ->whereIn('unidad_organizativa_id', $uoIds));
+        // La misma consulta que el detalle de un acceso abierto desde esta pantalla
+        return app(AccesosExpedienteQuery::class)->delAmbito($uoIds);
     }
 
     /**

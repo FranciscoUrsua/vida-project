@@ -7,6 +7,7 @@ use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Modules\Intervencion\Models\PlanDeIntervencion;
 
 /**
@@ -61,6 +62,25 @@ class AccesosExpedienteQuery
 
         // Resto: solo sus propios accesos
         return $base->where('user_id', $user->id);
+    }
+
+    /**
+     * Accesos a las personas con Historia Social en las UO dadas: el ámbito de la pantalla de
+     * auditoría de Supervisión (`AuditoriaPage`) y del detalle de un acceso abierto desde ella
+     * (`DetalleAccesoDrawer` sin Historia). Un solo sitio para las dos.
+     *
+     * @param list<int> $uoIds UO del supervisor y su subárbol.
+     *
+     * @return Builder<Audit>
+     */
+    public function delAmbito(array $uoIds): Builder
+    {
+        return Audit::query()
+            ->whereNotNull('audits.ciudadano_id')
+            ->whereIn('audits.ciudadano_id', fn (QueryBuilder $sub) => $sub
+                ->select('ciudadano_id')
+                ->from('historias_sociales')
+                ->whereIn('unidad_organizativa_id', $uoIds));
     }
 
     /**

@@ -31,18 +31,18 @@ final class ClasificacionAcceso
      * Clasifica un acceso respecto de la Historia Social consultada.
      *
      * @param Audit $acceso
-     * @param HistoriaSocial $historia
+     * @param HistoriaSocial|null $historia Sin historia no se sabe si es de otra UO: no se marca.
      *
      * @return self
      */
-    public static function de(Audit $acceso, HistoriaSocial $historia): self
+    public static function de(Audit $acceso, ?HistoriaSocial $historia): self
     {
         $uo = $acceso->contexto['unidad_organizativa_id'] ?? $acceso->user?->profesional?->unidad_organizativa_id;
         $accion = $acceso->accion instanceof AccionAuditEnum ? $acceso->accion->value : (string) $acceso->accion;
 
         return new self(
             esPropio: $acceso->user_id === Auth::id(),
-            esOtraUo: $uo !== null && $uo !== $historia->unidad_organizativa_id,
+            esOtraUo: $uo !== null && $historia !== null && $uo !== $historia->unidad_organizativa_id,
             esCambio: in_array($accion, self::ACCIONES_CAMBIO, true),
         );
     }

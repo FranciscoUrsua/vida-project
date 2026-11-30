@@ -58,11 +58,12 @@
                         @if($this->tieneColectivosProtegidos)
                         <th>Estado</th>
                         @endif
+                        <th><span class="visually-hidden">Detalle</span></th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach($this->accesos as $acceso)
-                    <tr>
+                    <tr wire:key="acceso-{{ $acceso->id }}">
                         <td>
                             {{ $acceso->user?->profesional?->nombre_completo ?? $acceso->user?->email ?? '—' }}
                         </td>
@@ -95,6 +96,11 @@
                             @endif
                         </td>
                         @endif
+                        <td class="text-end">
+                            {{-- El mismo detalle que «Últimos accesos» de la Historia Social (DetalleAccesoDrawer, sin historia) --}}
+                            <button type="button" wire:click="$dispatch('abrir-detalle-acceso', { id: {{ $acceso->id }} })"
+                                    class="btn btn-link btn-sm py-0 text-decoration-none">Ver detalle</button>
+                        </td>
                     </tr>
                     @endforeach
                 </tbody>
@@ -108,5 +114,8 @@
         @endif
         @endif
     </section>
+
+    {{-- Detalle de un acceso: el componente de la Historia Social, con el ámbito del supervisor como contexto --}}
+    @livewire('intervencion.detalle-acceso-drawer', [], key('drawer-auditoria-supervision'))
 
 </div>

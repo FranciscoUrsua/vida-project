@@ -154,6 +154,8 @@ Una tarea programada (`AuditPurgeCommand`) se ejecuta diariamente y elimina los 
 
 ## 5. Vista contextual de los accesos al expediente (Livewire)
 
+**Detalle de un acceso desde Supervisión** (*30 nov 2026*): la auditoría de accesos de Supervisión (`AuditoriaPage`) abre el mismo `DetalleAccesoDrawer` («Ver detalle» en cada fila). El drawer sirve dos contextos: con `historiaId`, la Historia Social, con la visibilidad del expediente (`AccesosExpedienteQuery::paraUsuario`); sin él, el ámbito del supervisor (`supervision.panel`), con la visibilidad del listado (`AccesosExpedienteQuery::delAmbito`, la misma consulta que usa `AuditoriaPage`). En Supervisión muestra además la persona, no ofrece el historial completo y solo enlaza el registro si el usuario puede abrir esa Historia (la supervisión sola no, R2).
+
 El panel «Últimos accesos» está en la **Historia Social**: el componente `Modules\Intervencion\Http\Livewire\AccesosRecientes` (desde el 30 nov de 2026, páginas grandes, fase 2), que monta `CiudadanoPage` junto a su drawer. No registra otra lectura (la apertura la audita la página una vez) y se pone al día con el evento `actuacion-registrada`, que la Historia emite tras cada actuación y al cancelar una prescripción. La ficha del ciudadano (`FichaCiudadanoPage`) no lo muestra ni lo calcula: hasta noviembre de 2026 leía los últimos 10 accesos en cada apertura sin pintarlos, y se retiró (PG-1, `docs/instrucciones-cli/grok/2026-11-paginas-grandes-fase1-consultas-vistas.md`).
 
 ### Qué ve cada rol

@@ -1,4 +1,4 @@
-{{-- Drawer de «Últimos accesos» (U3): detalle de un acceso o historial completo (U3.3) --}}
+{{-- Detalle de un acceso o historial completo (U3.3). Sirve a la Historia Social y a la auditoría de Supervisión (sin historia). --}}
 <div>
     @if($abierto)
     <div class="offcanvas offcanvas-end show" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="titulo-drawer-accesos"
@@ -21,7 +21,7 @@
                 @else
                     <div class="list-group list-group-flush mb-3">
                         @foreach($this->lista as $fila)
-                            @php $clase = \App\Support\Auditoria\ClasificacionAcceso::de($fila, $this->historia); @endphp
+                            @php $clase = \App\Support\Auditoria\ClasificacionAcceso::de($fila, $this->historiaDe($fila)); @endphp
                             <button type="button" wire:click="abrirDetalle({{ $fila->id }})" data-acceso="{{ $clase->tipo() }}" @class([
                                 'list-group-item list-group-item-action px-2 py-2 text-start',
                                 'bg-warning-subtle' => $clase->esSospechoso(),
@@ -41,7 +41,7 @@
                     {{ $this->lista->links() }}
                 @endif
             @elseif($acceso = $this->acceso)
-                @php $clase = \App\Support\Auditoria\ClasificacionAcceso::de($acceso, $this->historia); @endphp
+                @php $clase = \App\Support\Auditoria\ClasificacionAcceso::de($acceso, $this->historiaDe($acceso)); @endphp
                 @if($desdeLista)
                     <button type="button" wire:click="volver" class="btn btn-link btn-sm px-0 mb-2 d-inline-flex align-items-center gap-1">
                         <x-heroicon-o-arrow-left class="icon-12" aria-hidden="true"/> Volver a la lista
@@ -55,6 +55,11 @@
                 @endif
 
                 <dl class="row mb-0">
+                    @if($historiaId === null)
+                        {{-- Auditoría de Supervisión: el listado mezcla personas --}}
+                        <dt class="col-4 text-body-secondary fw-normal">Persona</dt>
+                        <dd class="col-8">{{ $acceso->ciudadano?->nombre_completo ?? '—' }}</dd>
+                    @endif
                     <dt class="col-4 text-body-secondary fw-normal">Quién</dt>
                     <dd class="col-8">
                         {{ $acceso->user?->nombreVisible() ?? '—' }}
