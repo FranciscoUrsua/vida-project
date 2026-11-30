@@ -2,6 +2,16 @@
 
 > Entradas de noviembre 2026. Para meses anteriores, ver `CHANGELOG-102026.md`.
 
+## 2026-11-30 — Alta de colecciones de plazas en Filament (Centro)
+
+Área: backoffice. Sin migraciones. Informado por el desarrollador al probar en staging: crear una colección de plazas desde la pantalla del centro daba «Error al cargar la página».
+
+- **Causa:** la pestaña «Colecciones de plazas» no se pintaba hasta el arreglo de `getRelations()` de hoy; al aparecer, su formulario no pedía `fecha_alta`, obligatoria y sin valor por defecto en `colecciones_plazas`, y el INSERT fallaba (`not-null violation`). **Arreglo:** campo «Fecha de alta» en el formulario, obligatorio, con hoy por defecto.
+- Revisadas las otras dos pestañas que aparecieron con el mismo arreglo («Versiones» de Prestación y «Líneas» del cuadrante): son de solo lectura y sus relaciones, columnas y vista existen.
+- **Tests:** `Modules/Centro/tests/Feature/ColeccionesPlazasFilamentTest.php` (TF-PLZ-F01: el alta se guarda con la fecha de hoy; falla sin el campo con el mismo error de staging; TF-PLZ-F02 [negativo]: sin nombre ni capacidad no se guarda).
+
+---
+
 ## 2026-11-30 — Ámbito territorial de los centros en Filament (Centro) y pestañas que no se pintaban
 
 Área: backoffice (Filament), asignación de centro por domicilio. Sin migraciones. Petición del desarrollador: asignar a los CSS un distrito, varios barrios o varias secciones censales, eligiendo el nivel de detalle, en la pantalla de configuración del centro.

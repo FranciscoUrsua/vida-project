@@ -5,6 +5,7 @@ namespace App\Filament\Resources\CentroResource\RelationManagers;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -66,6 +67,12 @@ class ColeccionesPlazasRelationManager extends RelationManager
                         ->minValue(1)
                         ->required()
                         ->helperText('Número total de plazas en esta colección.'),
+
+                    // Obligatoria en la tabla: sin ella el alta fallaba con un error de BD
+                    DatePicker::make('fecha_alta')
+                        ->label('Fecha de alta')
+                        ->required()
+                        ->default(fn () => today()),
 
                     Toggle::make('activa')
                         ->label('Activa')
