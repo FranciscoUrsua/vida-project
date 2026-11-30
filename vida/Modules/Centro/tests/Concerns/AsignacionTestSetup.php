@@ -95,8 +95,10 @@ trait AsignacionTestSetup
         $this->ciam = $this->crearCentro('CIAM', 'ciam', inscripcionLibre: true);
 
         $this->anadirAmbito($this->cssNorte, 'barrios', Barrio::where('codigo', '011')->value('id'));
+        // Un solo nivel por centro (30 nov 2026): el Sur cubre el barrio 012 y todo el distrito 02,
+        // que en el minicatálogo es solo el barrio 021
         $this->anadirAmbito($this->cssSur, 'barrios', Barrio::where('codigo', '012')->value('id'));
-        $this->anadirAmbito($this->cssSur, 'demarcacion_oficial', Distrito::where('codigo', '02')->value('id'));
+        $this->anadirAmbito($this->cssSur, 'barrios', Barrio::where('codigo', '021')->value('id'));
 
         $this->supervisor = $this->crearUsuario('supervisor', $this->cssNorte, 'supervision');
         $this->supervisorSur = $this->crearUsuario('supervisor.sur', $this->cssSur, 'supervision');

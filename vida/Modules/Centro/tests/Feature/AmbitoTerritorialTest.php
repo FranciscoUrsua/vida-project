@@ -111,11 +111,11 @@ class AmbitoTerritorialTest extends TestCase
     }
 
     // =========================================================================
-    // TC-04 — Un centro puede combinar tipos de ámbito
+    // TC-04 — Un centro no combina niveles de ámbito (un solo nivel desde el 30 nov 2026)
     // =========================================================================
 
     #[Test]
-    public function un_centro_puede_combinar_tipos_de_ambito(): void
+    public function un_centro_no_puede_combinar_niveles_de_ambito(): void
     {
         $centro = $this->crearCentro();
 
@@ -126,14 +126,19 @@ class AmbitoTerritorialTest extends TestCase
             ...$this->distrito('02'),
         ]);
 
-        AmbitoTerritorial::create([
-            'centro_id' => $centro->id,
-            'tipo' => 'barrios',
-            'descripcion' => 'Barrio de Embajadores',
-            'referencia_id' => Barrio::where('codigo', '012')->value('id'),
-        ]);
+        try {
+            AmbitoTerritorial::create([
+                'centro_id' => $centro->id,
+                'tipo' => 'barrios',
+                'descripcion' => 'Barrio de Embajadores',
+                'referencia_id' => Barrio::where('codigo', '012')->value('id'),
+            ]);
+            $this->fail('Debía rechazarse un segundo nivel de ámbito');
+        } catch (\InvalidArgumentException $e) {
+            $this->assertStringContainsString('un solo nivel', $e->getMessage());
+        }
 
-        $this->assertEquals(2, $centro->ambitosTeritoriales()->count());
+        $this->assertEquals(1, $centro->ambitosTeritoriales()->count());
     }
 
     // =========================================================================

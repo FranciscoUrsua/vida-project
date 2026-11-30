@@ -95,7 +95,8 @@ class AmbitoCoberturaTest extends TestCase
         Artisan::call('centros:comprobar-cobertura', ['tipo_centro' => $this->tipoCss]);
         $this->assertStringContainsString('Todas las secciones censales activas tienen centro', Artisan::output());
 
-        AmbitoTerritorial::where('centro_id', $this->cssSur->id)->where('tipo', 'barrios')->delete();
+        AmbitoTerritorial::where('centro_id', $this->cssSur->id)
+            ->where('referencia_id', Barrio::where('codigo', '012')->value('id'))->delete();
 
         Artisan::call('centros:comprobar-cobertura', ['tipo_centro' => $this->tipoCss]);
         $salida = Artisan::output();
@@ -124,7 +125,8 @@ class AmbitoCoberturaTest extends TestCase
             ->callAction('comprobar_cobertura', ['tipo_centro' => $this->tipoCss])
             ->assertNotified('Todas las secciones censales tienen centro de este tipo.');
 
-        AmbitoTerritorial::where('centro_id', $this->cssSur->id)->where('tipo', 'barrios')->delete();
+        AmbitoTerritorial::where('centro_id', $this->cssSur->id)
+            ->where('referencia_id', Barrio::where('codigo', '012')->value('id'))->delete();
 
         Livewire::actingAs($admin)
             ->test(ListCentros::class)

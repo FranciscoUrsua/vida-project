@@ -2,35 +2,34 @@
 
 namespace App\Filament\Resources\CentroResource\RelationManagers;
 
-use Filament\Actions\CreateAction;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
-use Filament\Actions\EditAction;
-use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
-use Filament\Schemas\Schema;
 use Filament\Support\Exceptions\Halt;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
-use Modules\Centro\Models\AmbitoTerritorial;
+use InvalidArgumentException;
+use Modules\Centro\Models\Centro;
+use Modules\Centro\Services\Asignacion\AmbitoTerritorialService;
+use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 use Modules\Organizacion\Models\Barrio;
 use Modules\Organizacion\Models\Distrito;
 use Modules\Organizacion\Models\SeccionCensal;
 
 /**
- * Gestor de relación de ámbitos territoriales de un centro.
+ * Ámbito territorial de un centro, en su pantalla de configuración de Filament.
  *
- * Cada ámbito se elige del catálogo territorial (distrito, barrio o sección
- * censal) con un selector filtrable. Las reglas de coherencia y de
- * solapamiento viven en el modelo; aquí se muestran como aviso en lugar de
- * como error de servidor.
+ * Se elige un nivel de detalle (ciudad completa, distritos, barrios o secciones censales) y, con
+ * selección múltiple, sus unidades; al guardar, el ámbito queda exactamente así
+ * (`AmbitoTerritorialService::definir`). Con él se resuelve el centro de una dirección en los
+ * centros con adscripción por domicilio (docs/modulo-asignacion.md §3). Las reglas (un solo nivel,
+ * sin solapes con otro centro del mismo tipo) viven en el modelo y se muestran como aviso.
  */
 class AmbitosTerritorialesRelationManager extends RelationManager
 {
@@ -38,72 +37,11 @@ class AmbitosTerritorialesRelationManager extends RelationManager
 
     protected static ?string $title = 'Ámbito territorial';
 
-    /** @var array<string, string> */
-    private const ETIQUETAS_TIPO = [
-        'ciudad_completa' => 'Ciudad completa',
-        'demarcacion_oficial' => 'Distrito',
-        'barrios' => 'Barrio',
-        'secciones_censales' => 'Sección censal',
-        'poligono_gis' => 'Polígono GIS (no se usa para asignar)',
-    ];
+    /** Resultados del buscador de secciones censales. */
+    private const MAX_RESULTADOS = 50;
 
     /**
-     * Define el formulario del relation manager de ámbitos territoriales.
-     *
-     * @param Schema $schema Esquema base.
-     *
-     * @return Schema
-     */
-    public function form(Schema $schema): Schema
-    {
-        return $schema->components([
-            Section::make('Ámbito territorial')
-                ->columns(2)
-                ->schema([
-                    Select::make('tipo')
-                        ->label('Tipo')
-                        ->options(self::ETIQUETAS_TIPO)
-                        ->required()
-                        ->live()
-                        ->afterStateUpdated(function (?string $state, Set $set): void {
-                            $set('referencia_id', null);
-                            $set('referencia_tipo', AmbitoTerritorial::CLASE_REFERENCIA[$state] ?? null);
-                        }),
-
-                    Select::make('referencia_id')
-                        ->label('Unidad territorial')
-                        ->searchable()
-                        ->getSearchResultsUsing(fn (string $search, Get $get) => self::buscarUnidades($get('tipo'), $search))
-                        ->getOptionLabelUsing(fn ($value, Get $get) => self::etiquetaUnidad($get('tipo'), (int) $value))
-                        ->visible(fn (Get $get) => isset(AmbitoTerritorial::CLASE_REFERENCIA[$get('tipo')]))
-                        ->required(fn (Get $get) => isset(AmbitoTerritorial::CLASE_REFERENCIA[$get('tipo')]))
-                        ->live()
-                        ->afterStateUpdated(function ($state, Get $get, Set $set): void {
-                            if ($state !== null && blank($get('descripcion'))) {
-                                $set('descripcion', self::etiquetaUnidad($get('tipo'), (int) $state));
-                            }
-                        }),
-
-                    Hidden::make('referencia_tipo'),
-
-                    TextInput::make('descripcion')
-                        ->label('Descripción')
-                        ->required()
-                        ->maxLength(255)
-                        ->helperText('Se rellena con el nombre de la unidad; se puede cambiar.'),
-
-                    Textarea::make('geojson')
-                        ->label('GeoJSON')
-                        ->nullable()
-                        ->columnSpanFull()
-                        ->visible(fn (Get $get) => $get('tipo') === 'poligono_gis')
-                        ->helperText('JSON con la geometría del polígono. No se usa para asignar personas en la v1.'),
-                ]),
-        ]);
-    }
-
-    /**
-     * Define la tabla del relation manager de ámbitos territoriales.
+     * Tabla de las unidades del ámbito, con la acción de definirlo.
      *
      * @param Table $table Tabla base.
      *
@@ -112,114 +50,196 @@ class AmbitosTerritorialesRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->description(fn () => $this->descripcion())
             ->columns([
                 Tables\Columns\TextColumn::make('tipo')
-                    ->label('Tipo')
+                    ->label('Nivel')
                     ->badge()
-                    ->formatStateUsing(fn (string $state) => self::ETIQUETAS_TIPO[$state] ?? ucfirst($state)),
+                    ->formatStateUsing(fn (string $state) => AmbitoTerritorialService::NIVELES[$state] ?? ucfirst($state)),
 
                 Tables\Columns\TextColumn::make('descripcion')
-                    ->label('Descripción')
+                    ->label('Unidad')
                     ->searchable(),
             ])
-            ->headerActions([
-                CreateAction::make()
-                    ->using(fn (array $data) => $this->guardar(
-                        fn () => $this->getRelationship()->create($data),
-                    )),
-            ])
+            ->emptyStateHeading('Sin ámbito territorial')
+            ->emptyStateDescription('Define el nivel de detalle y las unidades que atiende el centro.')
+            ->headerActions([$this->accionDefinir()])
             ->actions([
-                EditAction::make()
-                    ->using(fn (Model $record, array $data) => $this->guardar(
-                        fn () => tap($record)->update($data),
-                    )),
-                DeleteAction::make(),
-            ]);
+                DeleteAction::make()->label('Quitar'),
+            ])
+            ->paginated([25, 50, 100]);
     }
 
     /**
-     * Ejecuta el guardado y convierte las reglas rechazadas por el modelo en un
-     * aviso al usuario, sin cerrar el formulario.
+     * Acción «Definir ámbito territorial»: nivel y unidades, precargados con el ámbito actual.
      *
-     * @param callable(): Model $guardar
-     *
-     * @return Model
-     *
-     * @throws Halt Si el modelo rechaza el ámbito: detiene la acción en curso.
+     * @return Action
      */
-    private function guardar(callable $guardar): Model
+    private function accionDefinir(): Action
     {
-        try {
-            return $guardar();
-        } catch (\InvalidArgumentException $e) {
-            Notification::make()->title('No se puede guardar el ámbito')->body($e->getMessage())->danger()->send();
+        return Action::make('definir')
+            ->label('Definir ámbito territorial')
+            ->icon('heroicon-o-map')
+            ->modalHeading('Ámbito territorial del centro')
+            ->modalDescription('Al guardar, el ámbito queda exactamente como se indica aquí. Cambiar de nivel sustituye las unidades actuales.')
+            ->modalSubmitActionLabel('Guardar ámbito')
+            ->fillForm(fn () => $this->estadoActual())
+            ->schema([
+                Radio::make('nivel')
+                    ->label('Nivel de detalle')
+                    ->options(AmbitoTerritorialService::NIVELES)
+                    ->required()
+                    ->live(),
 
-            // Lo mismo que Action::halt(), que lanza Halt pero se declara void: el formulario sigue abierto.
-            throw new Halt;
-        }
+                Select::make('distritos')
+                    ->label('Distritos')
+                    ->multiple()
+                    ->searchable()
+                    ->options(fn () => Distrito::query()->orderBy('codigo')->get()
+                        ->mapWithKeys(fn (Distrito $d) => [$d->id => AmbitoTerritorialService::etiqueta($d)])->all())
+                    ->visible(fn (Get $get) => $get('nivel') === 'demarcacion_oficial')
+                    ->required(fn (Get $get) => $get('nivel') === 'demarcacion_oficial'),
+
+                Select::make('barrios')
+                    ->label('Barrios')
+                    ->multiple()
+                    ->searchable()
+                    ->options(fn () => Barrio::query()->with('distrito')->orderBy('codigo')->get()
+                        ->mapWithKeys(fn (Barrio $b) => [$b->id => AmbitoTerritorialService::etiqueta($b)])->all())
+                    ->helperText('Se puede buscar por nombre o código del barrio o del distrito.')
+                    ->visible(fn (Get $get) => $get('nivel') === 'barrios')
+                    ->required(fn (Get $get) => $get('nivel') === 'barrios'),
+
+                Select::make('filtro_barrio')
+                    ->label('Añadir todas las secciones de un barrio')
+                    ->searchable()
+                    ->options(fn () => Barrio::query()->with('distrito')->orderBy('codigo')->get()
+                        ->mapWithKeys(fn (Barrio $b) => [$b->id => AmbitoTerritorialService::etiqueta($b)])->all())
+                    ->dehydrated(false)
+                    ->live()
+                    ->afterStateUpdated(function (?string $state, Get $get, Set $set): void {
+                        if ($state === null) {
+                            return;
+                        }
+                        $ids = SeccionCensal::query()->where('barrio_id', (int) $state)->pluck('id')->all();
+                        $set('secciones', array_values(array_unique([...array_map('intval', (array) $get('secciones')), ...$ids])));
+                        $set('filtro_barrio', null);
+                    })
+                    ->visible(fn (Get $get) => $get('nivel') === 'secciones_censales'),
+
+                Select::make('secciones')
+                    ->label('Secciones censales')
+                    ->multiple()
+                    ->searchable()
+                    ->getSearchResultsUsing(fn (string $search) => self::buscarSecciones($search))
+                    ->getOptionLabelsUsing(fn (array $values) => self::etiquetasSecciones($values))
+                    ->helperText('Busca por código INE, barrio o distrito.')
+                    ->visible(fn (Get $get) => $get('nivel') === 'secciones_censales')
+                    ->required(fn (Get $get) => $get('nivel') === 'secciones_censales'),
+            ])
+            ->action(function (array $data): void {
+                $unidades = match ($data['nivel']) {
+                    'demarcacion_oficial' => $data['distritos'] ?? [],
+                    'barrios' => $data['barrios'] ?? [],
+                    'secciones_censales' => $data['secciones'] ?? [],
+                    default => [],
+                };
+
+                try {
+                    app(AmbitoTerritorialService::class)->definir($this->centro(), $data['nivel'], array_map('intval', $unidades));
+                } catch (InvalidArgumentException $e) {
+                    Notification::make()->title('No se puede guardar el ámbito')->body($e->getMessage())->danger()->send();
+
+                    // Detiene la acción con el formulario abierto: el ámbito anterior se conserva
+                    throw new Halt;
+                }
+
+                Notification::make()->title('Ámbito territorial guardado')->success()->send();
+            });
     }
 
     /**
-     * Busca unidades del tipo indicado por código o nombre (máximo 50).
+     * Valores del formulario a partir del ámbito actual del centro.
      *
-     * @param string|null $tipo Tipo de ámbito.
-     * @param string $texto Texto de búsqueda.
-     *
-     * @return array<int, string>
+     * @return array<string, mixed>
      */
-    private static function buscarUnidades(?string $tipo, string $texto): array
+    private function estadoActual(): array
     {
-        $like = '%'.$texto.'%';
+        $ambitos = $this->centro()->ambitosTeritoriales()->get();
+        $nivel = $ambitos->first()?->tipo;
+        $ids = $ambitos->pluck('referencia_id')->filter()->map(fn ($id) => (int) $id)->values()->all();
 
-        $consulta = match ($tipo) {
-            'demarcacion_oficial' => Distrito::query()
-                ->where(fn ($q) => $q->where('codigo', 'ilike', $like)->orWhere('nombre', 'ilike', $like))
-                ->orderBy('codigo'),
-            'barrios' => Barrio::query()->with('distrito')
-                ->where(fn ($q) => $q->where('codigo', 'ilike', $like)->orWhere('nombre', 'ilike', $like))
-                ->orderBy('codigo'),
-            'secciones_censales' => SeccionCensal::query()->with('barrio')
-                ->where(fn ($q) => $q->where('codigo_ine', 'ilike', $like)
-                    ->orWhereHas('barrio', fn ($b) => $b->where('nombre', 'ilike', $like)))
-                ->orderBy('codigo_ine'),
-            default => null,
-        };
-
-        return $consulta?->limit(50)->get()
-            ->mapWithKeys(fn (Model $unidad) => [$unidad->getKey() => self::etiqueta($unidad)])
-            ->all() ?? [];
+        return [
+            'nivel' => $nivel,
+            'distritos' => $nivel === 'demarcacion_oficial' ? $ids : [],
+            'barrios' => $nivel === 'barrios' ? $ids : [],
+            'secciones' => $nivel === 'secciones_censales' ? $ids : [],
+        ];
     }
 
     /**
-     * Etiqueta legible de una unidad por tipo de ámbito e id.
-     *
-     * @param string|null $tipo Tipo de ámbito.
-     * @param int $id Id de la unidad.
+     * Texto bajo el título: el nivel con que trabaja el centro y, en los de libre elección, que
+     * el ámbito no se usa para asignar.
      *
      * @return string|null
      */
-    private static function etiquetaUnidad(?string $tipo, int $id): ?string
+    private function descripcion(): ?string
     {
-        $clase = AmbitoTerritorial::CLASE_REFERENCIA[$tipo] ?? null;
-        $unidad = $clase ? $clase::find($id) : null;
+        if (app(ConfiguracionEfectivaCentro::class)->inscripcionLibre($this->centro())) {
+            return 'Centro de libre elección: el ámbito no se usa para asignar personas por domicilio.';
+        }
 
-        return $unidad ? self::etiqueta($unidad) : null;
+        $nivel = app(AmbitoTerritorialService::class)->nivel($this->centro());
+
+        return $nivel !== null
+            ? 'Nivel de detalle: '.mb_strtolower(AmbitoTerritorialService::NIVELES[$nivel] ?? $nivel).'.'
+            : null;
     }
 
     /**
-     * Texto que identifica una unidad territorial en el selector.
+     * Centro propietario.
      *
-     * @param Model $unidad Distrito, barrio o sección censal.
-     *
-     * @return string
+     * @return Centro
      */
-    private static function etiqueta(Model $unidad): string
+    private function centro(): Centro
     {
-        return match (true) {
-            $unidad instanceof Distrito => "Distrito {$unidad->codigo} — {$unidad->nombre}",
-            $unidad instanceof Barrio => "Barrio {$unidad->codigo} — {$unidad->nombre}",
-            $unidad instanceof SeccionCensal => "Sección {$unidad->codigo_ine}".($unidad->barrio ? " ({$unidad->barrio->nombre})" : ''),
-            default => (string) $unidad->getKey(),
-        };
+        /** @var Centro */
+        return $this->getOwnerRecord();
+    }
+
+    /**
+     * Secciones censales por código INE, nombre de barrio o de distrito.
+     *
+     * @param string $texto
+     *
+     * @return array<int, string>
+     */
+    private static function buscarSecciones(string $texto): array
+    {
+        $like = '%'.$texto.'%';
+
+        return SeccionCensal::query()->with('barrio')
+            ->where(fn ($q) => $q->where('codigo_ine', 'ilike', $like)
+                ->orWhereHas('barrio', fn ($b) => $b->where('nombre', 'ilike', $like))
+                ->orWhereHas('distrito', fn ($d) => $d->where('nombre', 'ilike', $like)))
+            ->orderBy('codigo_ine')
+            ->limit(self::MAX_RESULTADOS)
+            ->get()
+            ->mapWithKeys(fn (Model $s) => [$s->getKey() => AmbitoTerritorialService::etiqueta($s)])
+            ->all();
+    }
+
+    /**
+     * Etiquetas de las secciones ya elegidas.
+     *
+     * @param array<int, int|string> $ids
+     *
+     * @return array<int, string>
+     */
+    private static function etiquetasSecciones(array $ids): array
+    {
+        return SeccionCensal::query()->with('barrio')->whereKey($ids)->get()
+            ->mapWithKeys(fn (Model $s) => [$s->getKey() => AmbitoTerritorialService::etiqueta($s)])
+            ->all();
     }
 }

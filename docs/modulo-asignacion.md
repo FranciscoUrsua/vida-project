@@ -99,11 +99,13 @@ La BDC devuelve las coordenadas en UTM (ETRS89, huso 30N). El adaptador las conv
 
 ### 3.1 Ámbito territorial del centro
 
-El ámbito de un centro es una lista de unidades territoriales de cualquier nivel, gestionada desde Filament con la entidad `AmbitoTerritorial` que ya existe:
+El ámbito de un centro es una lista de unidades territoriales **de un solo nivel de detalle** (decisión del desarrollador, 30 nov 2026), con la entidad `AmbitoTerritorial`:
 
 - un centro que cubre dos distritos lleva dos distritos;
-- un centro que cubre parte de un distrito lleva barrios o secciones;
+- un centro que cubre parte de un distrito lleva barrios, o secciones censales (no las dos cosas);
 - un centro de ámbito municipal lleva "ciudad completa".
+
+Se configura en Filament, en la pantalla del centro (pestaña «Ámbito territorial»): «Definir ámbito territorial» pide el nivel (ciudad completa, distritos, barrios o secciones censales) y las unidades con selección múltiple; para secciones, «Añadir todas las secciones de un barrio» y búsqueda por código INE, barrio o distrito. Al guardar, el ámbito queda exactamente así: `Modules\Centro\Services\Asignacion\AmbitoTerritorialService::definir()` lo sustituye entero en una transacción, y si una unidad se solapa con otro centro del mismo tipo (RN-02) no se guarda nada. Cambiar de nivel sustituye las unidades anteriores. El modelo rechaza mezclar niveles en un centro. En los centros de libre elección la pestaña avisa de que el ámbito no se usa para asignar. Entre centros distintos sigue habiendo niveles distintos que se contienen (un centro con un distrito y otro con una sección de ese distrito): gana la más específica (§3.2).
 
 El tipo "polígono GIS" no se usa para asignar en la v1.
 

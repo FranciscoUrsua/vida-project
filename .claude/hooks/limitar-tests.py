@@ -87,10 +87,12 @@ def revisar_tramo(tramo: str, cwd: str) -> None:
         try:
             xml = open(ruta, encoding="utf-8").read()
         except OSError:
-            denegar(f"no se puede leer la configuración `{config}`.")
-        if "<directory" in xml:
-            denegar(f"la configuración `{config}` incluye directorios.")
-        n = len(re.findall(r"<file>", xml))
+            denegar(f"no se puede leer la configuración `{config}` (créala en un comando anterior al de los tests).")
+        # Solo cuenta lo que hay en <testsuites> (<source> lista directorios de código, no de tests)
+        suites = "".join(re.findall(r"<testsuites>.*?</testsuites>", xml, flags=re.S))
+        if "<directory" in suites:
+            denegar(f"la configuración `{config}` incluye directorios de tests.")
+        n = len(re.findall(r"<file>", suites))
         if n > MAX_FICHEROS:
             denegar(f"la configuración `{config}` lista {n} ficheros.")
         return

@@ -2,6 +2,19 @@
 
 > Entradas de noviembre 2026. Para meses anteriores, ver `CHANGELOG-102026.md`.
 
+## 2026-11-30 — Ámbito territorial de los centros en Filament (Centro) y pestañas que no se pintaban
+
+Área: backoffice (Filament), asignación de centro por domicilio. Sin migraciones. Petición del desarrollador: asignar a los CSS un distrito, varios barrios o varias secciones censales, eligiendo el nivel de detalle, en la pantalla de configuración del centro.
+
+- **Causa de que no hubiera interfaz:** el gestor `AmbitosTerritorialesRelationManager` existía, pero `CentroResource` lo declaraba en `getRelationManagers()`, que Filament no lee (lee `getRelations()`). Mismo fallo en `PrestacionResource` (pestaña «Versiones»), `CuadranteMesResource` («Líneas») y `HorarioCentroResource` (vacío): las cuatro pasan a `getRelations()` y las pestañas aparecen (decisión del desarrollador: arreglar las tres).
+- **Un solo nivel de ámbito por centro (decisión del desarrollador):** `AmbitoTerritorial` rechaza unidades de otro nivel en el mismo centro. `docs/modulo-asignacion.md` §3.1 al día.
+- **`Modules\Centro\Services\Asignacion\AmbitoTerritorialService`:** `definir(centro, nivel, unidades)` sustituye el ámbito entero en una transacción (con un solape, RN-02, no se guarda nada y queda el anterior); `nivel()` y `etiqueta()` de una unidad.
+- **Pestaña «Ámbito territorial» rehecha:** acción «Definir ámbito territorial» con el nivel (radio) y selección múltiple de distritos, barrios o secciones censales (búsqueda por código INE, barrio o distrito y «Añadir todas las secciones de un barrio»), precargada con el ámbito actual; la tabla lista las unidades con «Quitar». En un centro de libre elección avisa de que el ámbito no se usa para asignar. Fuera el alta y la edición unidad a unidad y el tipo «polígono GIS» del formulario (no se usa para asignar en la v1).
+- **Decisiones de implementación:** (1) El escenario de pruebas de asignación (`AsignacionTestSetup`) daba al CSS Sur el barrio 012 y el distrito 02; pasa a los barrios 012 y 021, que en el minicatálogo cubren lo mismo. `AmbitoCoberturaTest` y `AsignacionCentroTest`, que quitaban todos los barrios del Sur contando con el distrito, quitan solo el 012. (2) TC-04 de `AmbitoTerritorialTest` pasa a negativo (no se combinan niveles). (3) No había ámbitos guardados (tampoco en staging): nada que migrar. (4) Hook de tests: lee solo `<testsuites>` de una configuración (antes confundía el `<directory>` de `<source>`) y pide crear la configuración en un comando anterior.
+- **Tests:** TF-AMB-01 a 09 (`Modules/Centro/tests/Feature/Asignacion/AmbitoTerritorialInterfazTest.php`): la pantalla muestra la pestaña y Prestación y Cuadrante recuperan las suyas; varios distritos; cambiar de nivel sustituye; secciones con «todas las de un barrio»; ciudad completa; formulario precargado; [negativo] un solape no guarda nada y conserva el ámbito anterior (falla sin la transacción); [negativo] sin unidades no se guarda; aviso en libre elección. Regresión de los 10 ficheros de ámbitos, asignación y pantallas de Centro y Prestación en verde; Pint y PHPStan limpios en `app/Filament` y Centro.
+
+---
+
 ## 2026-11-30 — Páginas grandes, fase 3: `RelacionesPersona` y `UnidadConvivenciaPanel` (Ciudadanía e Intervención)
 
 Área: ficha del ciudadano, Historia Social, plan de intervención. Sin migraciones. Instrucciones: `docs/instrucciones-cli/grok/2026-11-paginas-grandes-fase3-relaciones-uc.md` (PG-3, PG-4, PG-5).

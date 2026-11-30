@@ -423,7 +423,7 @@ class PrestacionResource extends Resource
      *
      * @return array<int, class-string>
      */
-    public static function getRelationManagers(): array
+    public static function getRelations(): array
     {
         return [
             VersionesRelationManager::class,

@@ -12,6 +12,7 @@ use Modules\Centro\Models\AsignacionCentro;
 use Modules\Centro\Models\AsignacionPendiente;
 use Modules\Centro\Services\Asignacion\AsignacionCentroService;
 use Modules\Centro\Tests\Concerns\AsignacionTestSetup;
+use Modules\Organizacion\Models\Barrio;
 use Modules\Organizacion\Models\SeccionCensal;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -101,7 +102,8 @@ class AsignacionCentroTest extends TestCase
     #[Test]
     public function sin_cobertura_va_a_la_bandeja(): void
     {
-        AmbitoTerritorial::where('centro_id', $this->cssSur->id)->where('tipo', 'barrios')->delete();
+        AmbitoTerritorial::where('centro_id', $this->cssSur->id)
+            ->where('referencia_id', Barrio::where('codigo', '012')->value('id'))->delete();
         $persona = $this->crearCiudadano('Rosa');
 
         $this->actingAs($this->ts1);

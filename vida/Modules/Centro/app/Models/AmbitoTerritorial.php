@@ -15,9 +15,10 @@ use Modules\Organizacion\Models\SeccionCensal;
  *
  * Define la población geográfica a la que atiende el centro: cada registro es
  * una unidad territorial (distrito, barrio o sección censal) o la ciudad
- * completa. Un centro puede tener varios registros combinando tipos distintos.
- * Si existe un registro de tipo 'ciudad_completa', no puede coexistir
- * con ningún otro ámbito para ese mismo centro.
+ * completa. Un centro trabaja con un solo nivel de detalle: todas sus unidades son
+ * distritos, o barrios, o secciones censales (decisión del desarrollador, 30 nov 2026);
+ * 'ciudad_completa' es un único registro sin unidades. El ámbito se define entero con
+ * `AmbitoTerritorialService::definir()`.
  *
  * Con estos registros se resuelve el centro de una dirección
  * (docs/modulo-asignacion.md §3). Por eso dos centros activos del mismo tipo y
@@ -142,9 +143,19 @@ class AmbitoTerritorial extends Model
             );
         }
 
-        if ($this->tipo !== 'ciudad_completa' && $query->where('tipo', 'ciudad_completa')->exists()) {
+        if ($this->tipo !== 'ciudad_completa' && (clone $query)->where('tipo', 'ciudad_completa')->exists()) {
             throw new \InvalidArgumentException(
                 'No se pueden añadir ámbitos adicionales a un centro con ámbito ciudad_completa.'
+            );
+        }
+
+        // Un solo nivel de detalle por centro (decisión del desarrollador, 30 nov 2026): todas sus
+        // unidades son distritos, o barrios, o secciones censales. Para cambiar de nivel se
+        // sustituye el ámbito entero (AmbitoTerritorialService::definir).
+        if ((clone $query)->where('tipo', '!=', $this->tipo)->exists()) {
+            throw new \InvalidArgumentException(
+                'Un centro trabaja con un solo nivel de ámbito (distritos, barrios o secciones censales). '
+                .'Para cambiar de nivel, sustituye el ámbito completo.'
             );
         }
 
