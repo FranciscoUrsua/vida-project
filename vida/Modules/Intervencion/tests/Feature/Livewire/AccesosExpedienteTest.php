@@ -11,11 +11,14 @@ use App\Models\UsuarioUo;
 use Database\Seeders\PermisosSeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Component;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Modules\Ciudadania\Http\Livewire\FichaCiudadanoPage;
 use Modules\Intervencion\Database\Factories\PlanDeIntervencionFactory;
 use Modules\Intervencion\Enums\EstadoPlan;
 use Modules\Intervencion\Enums\TipoPlan;
+use Modules\Intervencion\Http\Livewire\AccesosRecientes;
 use Modules\Intervencion\Http\Livewire\CiudadanoPage;
 use Modules\Intervencion\Models\PlanDeIntervencion;
 use PHPUnit\Framework\Attributes\Test;
@@ -25,7 +28,8 @@ use Tests\TestCase;
  * Tests funcionales del widget de últimos accesos al expediente.
  *
  * Cubre ambas superficies:
- *   - CiudadanoPage (Intervencion/Livewire): TF-AUD-INT-01 a TF-AUD-INT-09
+ *   - Historia Social: el widget `AccesosRecientes` que monta `CiudadanoPage` (desde el 30 nov de 2026,
+ *     páginas grandes fase 2): TF-AUD-INT-01 a TF-AUD-INT-09
  *   - FichaCiudadanoPage (Ciudadania/Livewire): TF-AUD-INT-11 (TF-AUD-INT-10, retirado el 29 nov de 2026: la ficha ya no calcula accesos; ver TF-AUD-18)
  *
  * @see docs/instrucciones-cli/ui-intervencion-accesos-auditoria.md §6
@@ -168,9 +172,8 @@ class AccesosExpedienteTest extends TestCase
         $this->crearAcceso($this->otroTSR);
         $this->crearAcceso($this->supervisor);
 
-        $accesos = Livewire::actingAs($this->tsr)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia])
-            ->get('accesosRecientes');
+        $accesos = $this->widgetAccesos($this->tsr)
+            ->get('accesos');
 
         // La propia apertura también queda en audits (AccesoExpediente, TF-ACC-06)
         $this->assertCount(4, $accesos);
@@ -188,9 +191,8 @@ class AccesosExpedienteTest extends TestCase
         $this->crearAcceso($this->tsr);
         $this->crearAcceso($this->otroTSR);
 
-        $accesos = Livewire::actingAs($this->supervisor)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia])
-            ->get('accesosRecientes');
+        $accesos = $this->widgetAccesos($this->supervisor)
+            ->get('accesos');
 
         // La propia apertura también queda en audits (AccesoExpediente, TF-ACC-06)
         $this->assertCount(3, $accesos);
@@ -205,9 +207,8 @@ class AccesosExpedienteTest extends TestCase
         $this->crearAcceso($this->tsr);
         $this->crearAcceso($this->otroTSR);
 
-        $accesos = Livewire::actingAs($this->otroTSR)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia])
-            ->get('accesosRecientes');
+        $accesos = $this->widgetAccesos($this->otroTSR)
+            ->get('accesos');
 
         // La propia apertura también queda en audits (AccesoExpediente, TF-ACC-06)
         $this->assertCount(2, $accesos);
@@ -226,9 +227,8 @@ class AccesosExpedienteTest extends TestCase
         $this->crearAcceso($this->tsr);
         $this->crearAcceso($this->supervisorOtraUo);
 
-        $accesos = Livewire::actingAs($this->supervisorOtraUo)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia])
-            ->get('accesosRecientes');
+        $accesos = $this->widgetAccesos($this->supervisorOtraUo)
+            ->get('accesos');
 
         // La propia apertura también queda en audits (AccesoExpediente, TF-ACC-06)
         $this->assertCount(2, $accesos);
@@ -248,8 +248,7 @@ class AccesosExpedienteTest extends TestCase
             'contexto' => ['unidad_organizativa_id' => $this->uoOtra->id],
         ]);
 
-        $html = Livewire::actingAs($this->tsr)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia])
+        $html = $this->widgetAccesos($this->tsr)
             ->html();
 
         $this->assertStringNotContainsString('data-acceso="anomalo"', $html);
@@ -271,8 +270,7 @@ class AccesosExpedienteTest extends TestCase
             'contexto' => ['unidad_organizativa_id' => $this->uoOtra->id],
         ]);
 
-        $html = Livewire::actingAs($this->tsr)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia])
+        $html = $this->widgetAccesos($this->tsr)
             ->html();
 
         $this->assertStringContainsString('Modificación desde otra UO — revisar', $html);
@@ -289,8 +287,7 @@ class AccesosExpedienteTest extends TestCase
     {
         $this->crearAcceso($this->tsr, ['accion' => 'ver']);
 
-        $html = Livewire::actingAs($this->tsr)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia])
+        $html = $this->widgetAccesos($this->tsr)
             ->html();
 
         $clases = $this->clasesDelAcceso('propio', $html);
@@ -308,9 +305,8 @@ class AccesosExpedienteTest extends TestCase
             $this->crearAcceso($this->tsr, ['created_at' => now()->subMinutes(8 - $i)]);
         }
 
-        $accesos = Livewire::actingAs($this->tsr)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia])
-            ->get('accesosRecientes');
+        $accesos = $this->widgetAccesos($this->tsr)
+            ->get('accesos');
 
         $this->assertCount(5, $accesos);
     }
@@ -326,8 +322,7 @@ class AccesosExpedienteTest extends TestCase
             'user_agent' => 'Mozilla/5.0 SecretAgent/99',
         ]);
 
-        $html = Livewire::actingAs($this->tsr)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia])
+        $html = $this->widgetAccesos($this->tsr)
             ->html();
 
         $this->assertStringNotContainsString('10.20.30.40', $html);
@@ -356,6 +351,21 @@ class AccesosExpedienteTest extends TestCase
 
         $this->assertStringNotContainsString('accesos-panel', $html);
         $this->assertStringNotContainsString('Últimos accesos', $html);
+    }
+
+    /**
+     * Abre la Historia Social como el usuario (registra la apertura, como en la pantalla real) y
+     * devuelve el widget «Últimos accesos» que la página monta.
+     *
+     * @param User $usuario
+     *
+     * @return Testable<Component> El widget `AccesosRecientes`.
+     */
+    private function widgetAccesos(User $usuario): Testable
+    {
+        Livewire::actingAs($usuario)->test(CiudadanoPage::class, ['historia' => $this->historia]);
+
+        return Livewire::actingAs($usuario)->test(AccesosRecientes::class, ['historiaId' => $this->historia->id]);
     }
 
     /**

@@ -14,15 +14,14 @@ use Illuminate\View\View;
 use InvalidArgumentException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use LogicException;
+use Modules\Agenda\Livewire\Citas\Concerns\VinculaCita;
 use Modules\Agenda\Models\Cita;
 use Modules\Agenda\Models\Slot;
 use Modules\Agenda\Models\TipoCita;
-use Modules\Agenda\Services\Citas\AtencionCitaService;
 use Modules\Agenda\Services\Citas\PropuestaHueco;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Documentos\Data\DatosIngesta;
@@ -89,6 +88,7 @@ use Modules\Intervencion\Services\EncargoService;
 class EncargoPage extends Component
 {
     use ConEncargoAutorizado;
+    use VinculaCita;
     use WithFileUploads;
 
     /** @var TemporaryUploadedFile|null Fichero que se sube. */
@@ -116,13 +116,6 @@ class EncargoPage extends Component
 
     /** @var string|null Confirmación tras cerrar. */
     public ?string $aviso = null;
-
-    /** @var int|null Cita con la que se abrió el encargo desde la agenda (?cita=). */
-    #[Url(as: 'cita', except: null)]
-    public ?int $citaPedida = null;
-
-    /** @var bool Si la actuación que se guarde se vincula a la cita propuesta (marcado por defecto, EA-10). */
-    public bool $vincularCita = true;
 
     /** @var array{contenido: string, visibilidad: string} Formulario de la anotación. */
     public array $formAnotacion = ['contenido' => '', 'visibilidad' => 'profesionales'];
@@ -401,19 +394,14 @@ class EncargoPage extends Component
     }
 
     /**
-     * Cita que se propone vincular a la actuación: la de la agenda (?cita=) o la de hoy o
-     * pendiente de cierre del profesional con la persona (docs/modulo-citas.md §3.5).
+     * Persona del encargo, para proponer la cita que se vincula a la actuación (`VinculaCita`, EA-10).
+     * Quien no puede actuar en el encargo no recibe propuesta.
      *
-     * @return Cita|null
+     * @return int|null
      */
-    #[Computed]
-    public function citaVinculable(): ?Cita
+    protected function ciudadanoIdParaCita(): ?int
     {
-        if (! $this->puedeActuar) {
-            return null;
-        }
-
-        return app(AtencionCitaService::class)->citaVinculable($this->persona->id, auth()->user(), $this->citaPedida);
+        return $this->puedeActuar ? $this->persona->id : null;
     }
 
     /**
@@ -469,7 +457,7 @@ class EncargoPage extends Component
 
         $this->redirect(route("intervencion.encargos.{$herramienta}", array_filter([
             'encargo' => $this->encargo->id,
-            'cita' => $this->vincularCita ? $this->citaVinculable?->id : null,
+            'cita' => $this->citaParaVincular(),
         ])), navigate: true);
     }
 
@@ -592,7 +580,7 @@ class EncargoPage extends Component
             $contexto = ContextoActuacion::desdeEncargo(
                 $this->encargo,
                 auth()->user(),
-                $this->vincularCita ? $this->citaVinculable?->id : null,
+                $this->citaParaVincular(),
             );
             app(AnotacionService::class)->registrar(
                 $contexto,
@@ -607,10 +595,9 @@ class EncargoPage extends Component
         }
 
         $this->formAnotacion = ['contenido' => '', 'visibilidad' => 'profesionales'];
-        $this->citaPedida = null;
-        $this->vincularCita = true;
+        $this->olvidarCita();
         $this->aviso = 'Anotación guardada en la Historia Social, vinculada a este encargo.';
-        unset($this->citaVinculable, $this->actuaciones);
+        unset($this->actuaciones);
     }
 
     /**

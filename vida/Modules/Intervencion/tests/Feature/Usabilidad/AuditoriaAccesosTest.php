@@ -8,6 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Modules\Centro\Models\Prescripcion;
 use Modules\Centro\Tests\Concerns\ActividadesTestSetup;
+use Modules\Intervencion\Http\Livewire\AccesosRecientes;
 use Modules\Intervencion\Http\Livewire\CiudadanoPage;
 use Modules\Intervencion\Http\Livewire\DetalleAccesoDrawer;
 use PHPUnit\Framework\Attributes\Test;
@@ -94,7 +95,8 @@ class AuditoriaAccesosTest extends TestCase
     #[Test]
     public function el_widget_muestra_el_resumen(): void
     {
-        Livewire::test(CiudadanoPage::class, ['historia' => $this->historiaAna])
+        // El widget lo monta la Historia Social (páginas grandes, fase 2)
+        Livewire::test(AccesosRecientes::class, ['historiaId' => $this->historiaAna->id])
             ->assertSee('Canceló la prescripción de “Taller de autonomía”');
     }
 

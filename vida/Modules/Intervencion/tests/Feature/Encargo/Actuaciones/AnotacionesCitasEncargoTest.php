@@ -225,6 +225,35 @@ class AnotacionesCitasEncargoTest extends TestCase
     }
 
     /**
+     * TF-PG-08 — El encargo vincula la cita de `?cita=` con el trait `VinculaCita`: la expone, la
+     * completa al guardar y luego la olvida; la cita de otro profesional no se expone. [y negativo]
+     */
+    #[Test]
+    public function tf_pg_08_el_encargo_vincula_la_cita_con_el_trait(): void
+    {
+        $cita = $this->citaDeAbogada(today()->addDays(2), '12:00');
+        $deOtro = $this->cita($this->educadorMulti, $this->ciamVallecas, today()->addDays(2), '13:00');
+
+        $this->actingAs($this->abogadaVallecas);
+        Livewire::withQueryParams(['cita' => $cita->id])
+            ->test(EncargoPage::class, ['encargo' => $this->encargo->id])
+            ->assertSet('citaPedida', $cita->id)
+            ->assertSet('citaVinculable.id', $cita->id)
+            ->set('formAnotacion.contenido', 'Atendida con la cita pedida')
+            ->call('guardarAnotacion')
+            ->assertHasNoErrors()
+            ->assertSet('citaPedida', null)
+            ->assertSet('vincularCita', true)
+            ->assertSet('citaVinculable', null);
+
+        $this->assertSame(EstadoCita::Completada, $cita->refresh()->estado);
+
+        Livewire::withQueryParams(['cita' => $deOtro->id])
+            ->test(EncargoPage::class, ['encargo' => $this->encargo->id])
+            ->assertSet('citaVinculable', null);
+    }
+
+    /**
      * Cita de la abogada con `$ana` en el centro del encargo.
      *
      * @param Carbon $fecha

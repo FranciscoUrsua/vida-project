@@ -1,8 +1,10 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-11-30 (páginas grandes, fase 1)
+**Última actualización:** 2026-11-30 (páginas grandes, fase 2)
 
 ---
+
+**Última tarea (30 nov, 2):** páginas grandes, **fase 2** (`docs/instrucciones-cli/grok/2026-11-paginas-grandes-fase2-cita-accesos.md`, TF-PG-07 a 14), cerrada. Trait `Modules\Agenda\Livewire\Citas\Concerns\VinculaCita` en la Historia Social, la ficha y el encargo (PG-7; cada página implementa `ciudadanoIdParaCita()`); widget `intervencion.accesos-recientes` extraído de la Historia (no registra otra lectura, PG-3; se refresca con `actuacion-registrada`, que la Historia emite tras cada actuación y al cancelar una prescripción); la ficha no lo monta (PG-1). Regresión de 49 ficheros (457 tests) en verde; `ui:auditar` sin infracciones; PHPStan limpio en Agenda, Ciudadanía e Intervención; sin migraciones. **Siguiente paso:** fase 3 (`…-fase3-relaciones-uc.md`: `RelacionesPersona` y `UnidadConvivenciaPanel`; resolver ahí el hallazgo del modal de UC, persona de fuera del ámbito sin nombre). Comprobar «Calidad de código» y el despliegue. En staging: en la Historia Social, «Últimos accesos» se ve igual y, tras guardar una anotación o cancelar una prescripción, la nueva entrada aparece sin recargar.
 
 **Última tarea (30 nov):** páginas grandes, **fase 1** (`docs/instrucciones-cli/grok/2026-11-paginas-grandes.md` y `…-fase1-consultas-vistas.md`, TF-PG-01 a 06), cerrada. La ficha del ciudadano ya no lee los accesos al expediente (PG-1: retirada la computed que nadie pintaba; el panel sigue en la Historia Social); el plan lee las fechas de firma de `PlanPage::firmaVigente()`; las tres vistas, sin Eloquent. El listado de accesos y el drawer se prueban ahora sobre la Historia Social (TF-PG-05). Regresión de 32 ficheros (293 tests) y los seis de la fase en verde; dos entradas menos en el baseline de Intervención; `ui:auditar` sin infracciones; sin migraciones. **Hallazgo** (BACKLOG, para la fase 3): en el modal de UC, la persona elegida de fuera del ámbito sale sin nombre en la confirmación. **Siguiente paso:** fase 2 (`…-fase2-cita-accesos.md`: trait `VinculaCita` en Historia, ficha y encargo (PG-7) y widget `AccesosRecientes`). Comprobar «Calidad de código» y el despliegue de este push. Nada que probar en staging: no cambia lo que se ve.
 

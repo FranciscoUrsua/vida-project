@@ -2,12 +2,10 @@
 
 namespace Modules\Intervencion\Http\Livewire;
 
-use App\Models\Audit;
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Models\Scopes\AmbitoUoScope;
 use App\Models\User;
-use App\Queries\AccesosExpedienteQuery;
 use App\Services\AccesoExpediente;
 use App\Services\PresentacionPersona;
 use App\Support\Fichas\ValorCampo;
@@ -23,17 +21,16 @@ use Illuminate\View\View;
 use InvalidArgumentException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Url;
 use Livewire\Component;
 use Modules\Agenda\Enums\CanalSolicitudCita;
 use Modules\Agenda\Enums\DestinoCita;
 use Modules\Agenda\Enums\HerramientaCita;
 use Modules\Agenda\Enums\UrgenciaCita;
 use Modules\Agenda\Livewire\Citas\Concerns\FormularioSolicitudCita;
+use Modules\Agenda\Livewire\Citas\Concerns\VinculaCita;
 use Modules\Agenda\Models\Cita;
 use Modules\Agenda\Models\SolicitudCita;
 use Modules\Agenda\Models\TipoCita;
-use Modules\Agenda\Services\Citas\AtencionCitaService;
 use Modules\Agenda\Services\Citas\ResumenCita;
 use Modules\Agenda\Services\Citas\SolicitudCitaService;
 use Modules\Centro\Models\AsignacionCentro;
@@ -93,8 +90,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * @property-read Ciudadano|null $representante
  * @property-read Collection<int|string, array{etiqueta: string, miembros: Collection<int, Ciudadano>}> $relacionesAgrupadas
  * @property-read array<int, array{visible: bool, id: int|null, nombre: string, url: string|null, ciudadano: Ciudadano|null}> $personasRelacionadas
- * @property-read Collection<int, Audit> $accesosRecientes
- * @property-read bool $puedeVerTodosLosAccesos
  * @property-read Collection<int, Prescripcion> $prescripcionesActivas
  * @property-read Prescripcion|null $prescripcionAbierta
  * @property-read Cita|null $citaVinculable
@@ -111,6 +106,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class CiudadanoPage extends Component
 {
     use FormularioSolicitudCita;
+    use VinculaCita;
 
     /**
      * Caja de herramientas del expediente, en el orden en que se pintan. `fullpage` indica
@@ -154,13 +150,6 @@ class CiudadanoPage extends Component
 
     /** Herramientas de la caja que son actuaciones sobre la persona (R1): exigen poder actuar. */
     private const HERRAMIENTAS_DE_ACTUACION = ['entrevista', 'anotacion', 'gestion', 'valoracion', 'escala', 'cita'];
-
-    /** @var int|null Cita con la que se abrió el expediente desde la agenda (?cita=). */
-    #[Url(as: 'cita', except: null)]
-    public ?int $citaPedida = null;
-
-    /** @var bool Si el apunte que se guarde se vincula a la cita propuesta (marcado por defecto). */
-    public bool $vincularCita = true;
 
     /** Tipo de apunte sugerido visualmente según la herramienta activa. No filtra solo. */
     public ?string $filtroSugerido = null;
@@ -396,35 +385,6 @@ class CiudadanoPage extends Component
     public function tiposEscala(): Collection
     {
         return TipoEscala::where('activa', true)->orderBy('nombre')->get();
-    }
-
-    /**
-     * Últimos 5 accesos al expediente filtrados según la visibilidad del usuario.
-     *
-     * @return Collection<int, Audit>
-     */
-    #[Computed]
-    public function accesosRecientes(): Collection
-    {
-        $ciudadano = $this->ciudadano;
-        if (! $ciudadano) {
-            return collect();
-        }
-
-        return app(AccesosExpedienteQuery::class)
-            ->paraUsuario(Auth::user(), $ciudadano, $this->historia)
-            ->limit(5)
-            ->get();
-    }
-
-    /**
-     * Indica si el usuario puede ver todos los accesos o únicamente los propios.
-     * Controla la visibilidad del enlace "Ver todo" en el widget.
-     */
-    #[Computed]
-    public function puedeVerTodosLosAccesos(): bool
-    {
-        return app(AccesosExpedienteQuery::class)->puedeVerTodos(Auth::user(), $this->historia);
     }
 
     /**
@@ -1043,7 +1003,8 @@ class CiudadanoPage extends Component
         app(PrescripcionService::class)->cancelar($prescripcion, trim($this->motivoCancelacion));
 
         $this->cerrarPrescripcion();
-        unset($this->prescripcionesActivas, $this->accesosRecientes);
+        unset($this->prescripcionesActivas);
+        $this->dispatch('actuacion-registrada');
     }
 
     /**
@@ -1061,15 +1022,13 @@ class CiudadanoPage extends Component
     }
 
     /**
-     * Cita que se propone vincular al apunte: la de la agenda o la de hoy con
-     * este profesional (docs/modulo-citas.md §3.5).
+     * Persona de la Historia Social, para proponer la cita que se vincula al apunte (`VinculaCita`).
      *
-     * @return Cita|null
+     * @return int|null
      */
-    #[Computed]
-    public function citaVinculable(): ?Cita
+    protected function ciudadanoIdParaCita(): ?int
     {
-        return app(AtencionCitaService::class)->citaVinculable($this->historia->ciudadano_id, Auth::user(), $this->citaPedida);
+        return $this->historia->ciudadano_id;
     }
 
     /**
@@ -1136,7 +1095,7 @@ class CiudadanoPage extends Component
      */
     private function centroDeLaCita(): ?Centro
     {
-        $citaId = $this->citaParaApunte();
+        $citaId = $this->citaParaVincular();
 
         return $citaId !== null ? Cita::find($citaId)?->centro : null;
     }
@@ -1172,28 +1131,6 @@ class CiudadanoPage extends Component
         if (is_numeric($apunte)) {
             $this->verApunte((int) $apunte);
         }
-    }
-
-    /**
-     * Id de la cita a la que se vincula el apunte que se va a guardar, o null.
-     *
-     * @return int|null
-     */
-    private function citaParaApunte(): ?int
-    {
-        return $this->vincularCita ? $this->citaVinculable?->id : null;
-    }
-
-    /**
-     * Tras guardar un apunte, la propuesta de vinculación se recalcula.
-     *
-     * @return void
-     */
-    private function olvidarCita(): void
-    {
-        $this->citaPedida = null;
-        $this->vincularCita = true;
-        unset($this->citaVinculable);
     }
 
     /**
@@ -1497,7 +1434,7 @@ class CiudadanoPage extends Component
                 $entrevista = Entrevista::create([
                     'historia_id' => $this->historia->id,
                     'profesional_id' => Auth::id(),
-                    'cita_id' => $citaId = $this->citaParaApunte(),
+                    'cita_id' => $citaId = $this->citaParaVincular(),
                     'plan_intervencion_id' => $plan?->id,
                     'fecha_hora' => now()->toDateTimeString(),
                     'modalidad' => $this->formEntrevista['modalidad'],
@@ -1550,6 +1487,7 @@ class CiudadanoPage extends Component
         $this->herramientaActiva = null;
         unset($this->apuntesHS);
         $this->olvidarCita();
+        $this->dispatch('actuacion-registrada');
     }
 
     /**
@@ -1568,6 +1506,7 @@ class CiudadanoPage extends Component
         $this->herramientaActiva = null;
         unset($this->apuntesHS);
         $this->olvidarCita();
+        $this->dispatch('actuacion-registrada');
     }
 
     /**
@@ -1583,7 +1522,7 @@ class CiudadanoPage extends Component
             'autor_id' => Auth::id(),
             'fecha' => today()->toDateString(),
             'tipo' => TipoApunte::GestionCoordinacion,
-            'cita_id' => $this->citaParaApunte(),
+            'cita_id' => $this->citaParaVincular(),
             'contenido' => trim(
                 'Tipo: '.($this->formGestion['tipo_gestion'] ?? '')."\n".
                 'Interlocutor: '.($this->formGestion['recurso_interlocutor'] ?? '')."\n".
@@ -1596,6 +1535,7 @@ class CiudadanoPage extends Component
         $this->herramientaActiva = null;
         unset($this->apuntesHS);
         $this->olvidarCita();
+        $this->dispatch('actuacion-registrada');
     }
 
     /**
@@ -1632,7 +1572,7 @@ class CiudadanoPage extends Component
                 'autor_id' => Auth::id(),
                 'fecha' => today()->toDateString(),
                 'tipo' => TipoApunte::Valoracion,
-                'cita_id' => $this->citaParaApunte(),
+                'cita_id' => $this->citaParaVincular(),
                 'apuntable_type' => Valoracion::class,
                 'apuntable_id' => $valoracion->id,
                 'contenido' => 'Valoración registrada.',
@@ -1643,6 +1583,7 @@ class CiudadanoPage extends Component
         $this->herramientaActiva = null;
         unset($this->apuntesHS);
         $this->olvidarCita();
+        $this->dispatch('actuacion-registrada');
     }
 
     /**
@@ -1662,6 +1603,7 @@ class CiudadanoPage extends Component
         $this->herramientaActiva = null;
         unset($this->apuntesHS);
         $this->olvidarCita();
+        $this->dispatch('actuacion-registrada');
     }
 
     /**
@@ -1672,7 +1614,7 @@ class CiudadanoPage extends Component
      */
     private function contextoActuacion(): ContextoActuacion
     {
-        return ContextoActuacion::desdeHistoria($this->historia, Auth::user(), $this->planActivo?->id, $this->citaParaApunte());
+        return ContextoActuacion::desdeHistoria($this->historia, Auth::user(), $this->planActivo?->id, $this->citaParaVincular());
     }
 
     /**

@@ -11,6 +11,7 @@ use Modules\Centro\Services\Actividades\CicloVidaActividadService;
 use Modules\Centro\Services\PrescripcionService;
 use Modules\Documentos\Policies\DocumentoPolicy;
 use Modules\Escalas\Models\PaseEscala;
+use Modules\Intervencion\Http\Livewire\AccesosRecientes;
 use Modules\Intervencion\Http\Livewire\AgendaPage;
 use Modules\Intervencion\Http\Livewire\AsignarPlazaModal;
 use Modules\Intervencion\Http\Livewire\BuscarCiudadanoPage;
@@ -113,6 +114,7 @@ class IntervencionServiceProvider extends ServiceProvider
         Livewire::component('intervencion.encargos-profesionales', EncargosProfesionales::class);
         Livewire::component('intervencion.cambio-referencia', CambioReferencia::class);
         Livewire::component('intervencion.detalle-acceso-drawer', DetalleAccesoDrawer::class);
+        Livewire::component('intervencion.accesos-recientes', AccesosRecientes::class);
         Livewire::component('intervencion.registrar-valoracion-page', RegistrarValoracionPage::class);
         Livewire::component('intervencion.fichas-persona', FichasPersona::class);
         Livewire::component('intervencion.registrar-escala-page', RegistrarEscalaPage::class);

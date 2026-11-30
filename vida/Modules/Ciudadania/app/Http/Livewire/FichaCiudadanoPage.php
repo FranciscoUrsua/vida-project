@@ -22,10 +22,9 @@ use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
-use Livewire\Attributes\Url;
 use Livewire\Component;
+use Modules\Agenda\Livewire\Citas\Concerns\VinculaCita;
 use Modules\Agenda\Models\Cita;
-use Modules\Agenda\Services\Citas\AtencionCitaService;
 use Modules\Atencion\Models\RegistroAtencion;
 use Modules\Centro\Models\AsignacionCentro;
 use Modules\Centro\Models\Centro;
@@ -90,6 +89,8 @@ use Modules\Intervencion\Services\Asignacion\AsignacionReferenciaService;
  */
 class FichaCiudadanoPage extends Component
 {
+    use VinculaCita;
+
     // -------------------------------------------------------------------------
     // Control de estado
     // -------------------------------------------------------------------------
@@ -153,13 +154,6 @@ class FichaCiudadanoPage extends Component
 
     /** Mensaje de confirmación tras guardar. */
     public string $atencionMensaje = '';
-
-    /** @var int|null Cita con la que se llega desde la agenda (?cita=), para que el registro la complete. */
-    #[Url(as: 'cita', except: null)]
-    public ?int $citaPedida = null;
-
-    /** @var bool Si el registro de atención se vincula a la cita propuesta (marcado por defecto). */
-    public bool $vincularCita = true;
 
     /** @var int|null Último registro de atención guardado, para dar cita desde él. */
     public ?int $ultimaAtencionId = null;
@@ -1287,7 +1281,7 @@ class FichaCiudadanoPage extends Component
             $registro = RegistroAtencion::create([
                 'ciudadano_id' => $this->ciudadanoId,
                 // Completa la cita si sigue siendo vinculable (docs/modulo-citas.md §3.5.2)
-                'cita_id' => $this->vincularCita ? $this->citaVinculable?->id : null,
+                'cita_id' => $this->citaParaVincular(),
                 'tipo' => $this->atencionTipo,
                 'fecha' => $this->atencionFecha,
                 'profesional_id' => auth()->id(),
@@ -1306,21 +1300,18 @@ class FichaCiudadanoPage extends Component
         $this->atencionMensaje = 'Atención registrada correctamente.';
         $this->ultimaAtencionId = $registro->id;
         $this->modalAtencionAbierto = false;
-        $this->citaPedida = null;
-        $this->vincularCita = true;
-        unset($this->historialAtenciones, $this->citaVinculable);
+        $this->olvidarCita();
+        unset($this->historialAtenciones);
     }
 
     /**
-     * Cita que se propone vincular al registro de atención: la de la agenda o
-     * la de hoy de esta persona con el usuario (docs/modulo-citas.md §3.5).
+     * Persona de la ficha, para proponer la cita que completa el registro de atención (`VinculaCita`).
      *
-     * @return Cita|null
+     * @return int|null
      */
-    #[Computed]
-    public function citaVinculable(): ?Cita
+    protected function ciudadanoIdParaCita(): ?int
     {
-        return app(AtencionCitaService::class)->citaVinculable($this->ciudadanoId, auth()->user(), $this->citaPedida);
+        return $this->ciudadanoId;
     }
 
     /**

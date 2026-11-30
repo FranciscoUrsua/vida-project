@@ -12,9 +12,12 @@ use Database\Seeders\PermisosSeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Livewire\Component;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Modules\Ciudadania\Http\Livewire\FichaCiudadanoPage;
 use Modules\Intervencion\Database\Factories\PlanDeIntervencionFactory;
+use Modules\Intervencion\Http\Livewire\AccesosRecientes;
 use Modules\Intervencion\Http\Livewire\CiudadanoPage;
 use Modules\Intervencion\Http\Livewire\DetalleAccesoDrawer;
 use Modules\Intervencion\Models\PlanDeIntervencion;
@@ -24,8 +27,8 @@ use Tests\TestCase;
 /**
  * Tests funcionales — Módulo Auditoría §10.3: los accesos al expediente, fuera de la ficha.
  *
- * El panel «Últimos accesos» está en la Historia Social (`CiudadanoPage` y su drawer
- * `DetalleAccesoDrawer`). La ficha del ciudadano no lo pinta ni lo calcula (PG-1, confirmada
+ * El panel «Últimos accesos» está en la Historia Social (widget `AccesosRecientes`, que monta
+ * `CiudadanoPage`, y su drawer `DetalleAccesoDrawer`). La ficha del ciudadano no lo pinta ni lo calcula (PG-1, confirmada
  * el 30 nov de 2026): TF-AUD-12 a 15, que probaban una computed de la ficha que nadie pintaba,
  * pasan a probarse sobre la Historia Social como TF-PG-05.
  *
@@ -124,6 +127,21 @@ class PanelAccesosRecentesTest extends TestCase
     }
 
     /**
+     * Abre la Historia Social como el usuario (registra la apertura) y devuelve el widget
+     * «Últimos accesos» que la página monta (páginas grandes, fase 2).
+     *
+     * @param User $usuario
+     *
+     * @return Testable<Component> El widget `AccesosRecientes`.
+     */
+    private function widgetAccesos(User $usuario): Testable
+    {
+        Livewire::actingAs($usuario)->test(CiudadanoPage::class, ['historia' => $this->historia()]);
+
+        return Livewire::actingAs($usuario)->test(AccesosRecientes::class, ['historiaId' => $this->historia()->id]);
+    }
+
+    /**
      * TF-PG-04 — Abrir la ficha no consulta los accesos al expediente.
      *
      * Antes leía hasta 10 filas de `audits` en cada apertura y no las pintaba. La apertura sí
@@ -161,10 +179,9 @@ class PanelAccesosRecentesTest extends TestCase
         $this->crearAcceso($this->profesional);
         $this->crearAcceso($this->supervisor);
 
-        $accesos = Livewire::actingAs($this->tsr)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia()])
+        $accesos = $this->widgetAccesos($this->tsr)
             ->assertSee('Últimos accesos')
-            ->get('accesosRecientes');
+            ->get('accesos');
 
         // La propia apertura de la Historia también queda en audits
         $this->assertCount(4, $accesos);
@@ -185,15 +202,14 @@ class PanelAccesosRecentesTest extends TestCase
         $this->crearAcceso($this->tsr);
         $this->crearAcceso($this->profesional);
 
-        $accesos = Livewire::actingAs($this->supervisor)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia()])
-            ->get('accesosRecientes');
+        $accesos = $this->widgetAccesos($this->supervisor)
+            ->get('accesos');
 
         $this->assertCount(3, $accesos);
     }
 
     /**
-     * TF-PG-05 (antes TF-AUD-14) — Un profesional no asignado solo ve sus accesos y no abre los ajenos en el drawer.
+     * TF-PG-05 y TF-PG-11 (antes TF-AUD-14) — Un profesional no asignado solo ve sus accesos y no abre los ajenos en el drawer.
      */
     #[Test]
     public function un_profesional_no_asignado_solo_ve_y_abre_sus_propios_accesos(): void
@@ -201,10 +217,9 @@ class PanelAccesosRecentesTest extends TestCase
         $ajeno = $this->crearAcceso($this->tsr);
         $propio = $this->crearAcceso($this->profesional);
 
-        $accesos = Livewire::actingAs($this->profesional)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia()])
-            ->assertSet('puedeVerTodosLosAccesos', false)
-            ->get('accesosRecientes');
+        $accesos = $this->widgetAccesos($this->profesional)
+            ->assertSet('puedeVerTodos', false)
+            ->get('accesos');
 
         $this->assertSame([$this->profesional->id], $accesos->pluck('user_id')->unique()->values()->all());
         $this->assertNotContains($ajeno->id, $accesos->pluck('id')->all());
@@ -231,12 +246,115 @@ class PanelAccesosRecentesTest extends TestCase
             $creados->push($this->crearAcceso($this->tsr, ['created_at' => now()->subMinutes(15 - $i)]));
         }
 
-        $accesos = Livewire::actingAs($this->tsr)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia()])
-            ->get('accesosRecientes');
+        $accesos = $this->widgetAccesos($this->tsr)
+            ->get('accesos');
 
         $this->assertCount(5, $accesos);
         $this->assertNotContains($creados->first()->id, $accesos->pluck('id')->all());
+    }
+
+    /**
+     * TF-PG-10 — La Historia Social monta el widget, que lista los accesos y se pone al día cuando
+     * la página avisa de una actuación registrada.
+     */
+    #[Test]
+    public function la_historia_monta_el_widget_y_este_se_refresca_tras_una_actuacion(): void
+    {
+        $this->crearAcceso($this->profesional);
+
+        Livewire::actingAs($this->tsr)
+            ->test(CiudadanoPage::class, ['historia' => $this->historia()])
+            ->assertSeeHtml('wire:name="intervencion.accesos-recientes"');
+
+        $widget = Livewire::actingAs($this->tsr)
+            ->test(AccesosRecientes::class, ['historiaId' => $this->historia()->id])
+            ->assertSee('Últimos accesos')
+            ->assertSee('Ver todo');
+        $antes = $widget->get('accesos')->count();
+
+        $this->crearAcceso($this->profesional, ['accion' => 'editar']);
+        $widget->dispatch('actuacion-registrada');
+
+        $this->assertSame($antes + 1, $widget->get('accesos')->count());
+    }
+
+    /**
+     * TF-PG-12 — Ni el widget ni su drawer registran otra lectura del expediente: solo la apertura
+     * de la página (PG-3). [negativo de auditoría]
+     */
+    #[Test]
+    public function el_widget_y_el_drawer_no_registran_otra_lectura(): void
+    {
+        $ajeno = $this->crearAcceso($this->profesional);
+        $lecturas = fn (): int => Audit::where('user_id', $this->tsr->id)->where('ciudadano_id', $this->ciudadano->id)->count();
+
+        Livewire::actingAs($this->tsr)->test(CiudadanoPage::class, ['historia' => $this->historia()]);
+        $this->assertSame(1, $lecturas(), 'La apertura de la Historia Social se registra una vez');
+
+        Livewire::actingAs($this->tsr)
+            ->test(AccesosRecientes::class, ['historiaId' => $this->historia()->id])
+            ->call('refrescar')
+            ->assertOk();
+        Livewire::actingAs($this->tsr)
+            ->test(DetalleAccesoDrawer::class, ['historiaId' => $this->historia()->id])
+            ->call('abrirDetalle', $ajeno->id)
+            ->assertOk();
+
+        $this->assertSame(1, $lecturas());
+    }
+
+    /**
+     * TF-PG-12 (negativo) — Quien no puede ver la Historia Social no monta el widget.
+     */
+    #[Test]
+    public function quien_no_ve_la_historia_no_monta_el_widget(): void
+    {
+        $tramitacion = User::factory()->create();
+        $tramitacion->assignRole('tramitacion');
+
+        Livewire::actingAs($tramitacion)
+            ->test(AccesosRecientes::class, ['historiaId' => $this->historia()->id])
+            ->assertForbidden();
+    }
+
+    /**
+     * TF-PG-13 — La ficha del ciudadano no monta el widget de accesos (PG-1).
+     */
+    #[Test]
+    public function la_ficha_no_monta_el_widget_de_accesos(): void
+    {
+        Livewire::actingAs($this->tsr)
+            ->test(FichaCiudadanoPage::class, ['ciudadano' => $this->ciudadano->id])
+            ->assertDontSeeHtml('intervencion.accesos-recientes')
+            ->assertDontSee('Últimos accesos');
+    }
+
+    /**
+     * TF-PG-14 — El widget carga los profesionales de una vez: cinco accesos de cinco personas
+     * no disparan una consulta de usuario por fila.
+     */
+    #[Test]
+    public function el_widget_no_consulta_un_usuario_por_fila(): void
+    {
+        foreach (range(1, 5) as $i) {
+            $otro = User::factory()->create();
+            $this->crearAcceso($otro, ['created_at' => now()->subMinutes($i)]);
+        }
+        Livewire::actingAs($this->tsr)->test(CiudadanoPage::class, ['historia' => $this->historia()]);
+
+        $deUsuarios = 0;
+        DB::listen(function ($consulta) use (&$deUsuarios): void {
+            if (preg_match('/^\s*select\b.*\bfrom\s+"?users"?\s+where\s+"?users"?\."?id"?\s+in\b/is', $consulta->sql)
+                || preg_match('/^\s*select\b.*\bfrom\s+"?users"?\s+where\s+"?users"?\."?id"?\s*=/is', $consulta->sql)) {
+                $deUsuarios++;
+            }
+        });
+
+        Livewire::actingAs($this->tsr)
+            ->test(AccesosRecientes::class, ['historiaId' => $this->historia()->id])
+            ->assertOk();
+
+        $this->assertLessThanOrEqual(1, $deUsuarios, 'Se ha consultado un usuario por cada acceso');
     }
 
     /**

@@ -200,6 +200,7 @@ Si no hay huecos, se dice y la solicitud sigue en la bandeja.
 - Una cita puede tener varios apuntes (entrevista y después valoración); se completa con el primero.
 - No se puede vincular un apunte a una cita con incomparecencia o cancelada, salvo supervisión con motivo (para corregir un error de marcado).
 - **Profesional de encargo** (26 nov 2026, EA-10 de `docs/instrucciones-cli/2026-11-encargo-actuaciones.md`): *Atender* abre el encargo con la cita enlazada (`?cita=`); la anotación, la ficha o la escala registradas desde el encargo con la casilla marcada completan la cita, igual que desde la Historia Social. Solo una cita suya con la persona del encargo.
+- **Implementación** (30 nov 2026, páginas grandes, fase 2): la Historia Social, la ficha del ciudadano y el encargo comparten el trait `Modules\Agenda\Livewire\Citas\Concerns\VinculaCita` (`?cita=` en `citaPedida`, la casilla `vincularCita`, la propuesta `citaVinculable()` y `olvidarCita()` tras guardar). Cada pantalla solo dice de qué persona se trata (`ciudadanoIdParaCita()`; el encargo, solo si el profesional puede actuar). La regla de qué cita es vinculable es solo de `AtencionCitaService::citaVinculable()`.
 
 ### 3.6 Citas sin cerrar
 
