@@ -21,9 +21,6 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
-use Modules\Agenda\Livewire\Citas\Concerns\VinculaCita;
-use Modules\Agenda\Models\Cita;
-use Modules\Atencion\Models\RegistroAtencion;
 use Modules\Centro\Models\AsignacionCentro;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\Asignacion\AsignacionCentroService;
@@ -69,14 +66,9 @@ use Modules\Intervencion\Services\Asignacion\AsignacionReferenciaService;
  * @property-read Collection<int, CiudadanoIdentificador> $documentos
  * @property-read Collection<int, CiudadanoPrestacionResumen> $prestaciones
  * @property-read bool $puedeAbrirHistoria
- * @property-read bool $puedeCrearAtencion
- * @property-read Collection<int, RegistroAtencion> $historialAtenciones
- * @property-read Cita|null $citaVinculable
  */
 class FichaCiudadanoPage extends Component
 {
-    use VinculaCita;
-
     // -------------------------------------------------------------------------
     // Control de estado
     // -------------------------------------------------------------------------
@@ -115,34 +107,6 @@ class FichaCiudadanoPage extends Component
     public string $telefono = '';
 
     public string $email = '';
-
-    // -------------------------------------------------------------------------
-    // Modal de nueva atención
-    // -------------------------------------------------------------------------
-
-    /** Controla la visibilidad del modal de nueva atención. */
-    public bool $modalAtencionAbierto = false;
-
-    /** Tipo de atención que se está registrando. */
-    public string $atencionTipo = 'informacion';
-
-    /** Fecha de la atención (Y-m-d). */
-    public string $atencionFecha = '';
-
-    /** Prestación del catálogo vinculada (opcional). */
-    public ?int $atencionPrestacionId = null;
-
-    /** Demanda expresada por el ciudadano. */
-    public string $atencionDemanda = '';
-
-    /** Respuesta o actuación del profesional. */
-    public string $atencionRespuesta = '';
-
-    /** Mensaje de confirmación tras guardar. */
-    public string $atencionMensaje = '';
-
-    /** @var int|null Último registro de atención guardado, para dar cita desde él. */
-    public ?int $ultimaAtencionId = null;
 
     // -------------------------------------------------------------------------
     // Modal de nuevo documento
@@ -190,11 +154,6 @@ class FichaCiudadanoPage extends Component
         $this->cargarDomicilio($c);
         $this->telefono = $c->telefono ?? '';
         $this->email = $c->email ?? '';
-
-        // Desde «Atender» en la agenda: el registro de atención se abre ya con la cita propuesta
-        if ($this->citaPedida !== null && $this->puedeCrearAtencion && $this->citaVinculable !== null) {
-            $this->abrirModalAtencion();
-        }
     }
 
     // -------------------------------------------------------------------------
@@ -702,22 +661,8 @@ class FichaCiudadanoPage extends Component
     }
 
     // -------------------------------------------------------------------------
-    // Propiedades computadas — Atención e Historia Social
+    // Propiedades computadas — Historia Social
     // -------------------------------------------------------------------------
-
-    /**
-     * Colección de atenciones del ciudadano, ordenadas por fecha descendente.
-     *
-     * @return Collection<int, RegistroAtencion>
-     */
-    #[Computed]
-    public function historialAtenciones(): Collection
-    {
-        return $this->ciudadano
-            ->registrosAtencion()
-            ->with(['profesional.profesional', 'prestacion'])
-            ->get();
-    }
 
     /**
      * Indica si el usuario puede abrir la Historia Social del ciudadano.
@@ -734,21 +679,8 @@ class FichaCiudadanoPage extends Component
             && ! app(CentroDeUsuario::class)->sinCentro(auth()->user());
     }
 
-    /**
-     * Indica si el usuario puede registrar una nueva atención.
-     *
-     * @return bool
-     */
-    #[Computed]
-    public function puedeCrearAtencion(): bool
-    {
-        return auth()->user()->can('atencion.crear')
-            // R1: sin ningún centro, la ficha se consulta sin actuaciones
-            && ! app(CentroDeUsuario::class)->sinCentro(auth()->user());
-    }
-
     // -------------------------------------------------------------------------
-    // Acciones — Atención e Historia Social
+    // Acciones — Historia Social
     // -------------------------------------------------------------------------
 
     /**
@@ -781,116 +713,6 @@ class FichaCiudadanoPage extends Component
 
         // Quien abre la historia es intervención y la puede leer; el enlace lo decide la policy (R-02)
         $this->redirect(app(EnlacePersona::class)->url($profesional, $historia->ciudadano_id), navigate: true);
-    }
-
-    /**
-     * Centro de la cita que se vincularía a la atención, si la hay: es el centro de la
-     * operación (RN-16), el mismo que comprueba `RegistroAtencion` al crearse.
-     *
-     * @return Centro|null
-     */
-    private function centroDeLaAtencion(): ?Centro
-    {
-        return $this->vincularCita ? $this->citaVinculable?->centro : null;
-    }
-
-    /**
-     * Abre el modal de nueva atención con los valores por defecto.
-     *
-     * @return void
-     */
-    public function abrirModalAtencion(): void
-    {
-        // RN-15: registrar una atención se rechaza al abrir el formulario, no solo al guardar (R1)
-        app(CentroDeUsuario::class)->exigirActuacion(auth()->user(), $this->centroDeLaAtencion());
-        $this->modalAtencionAbierto = true;
-        $this->atencionFecha = now()->toDateString();
-        $this->atencionTipo = 'informacion';
-        $this->atencionDemanda = '';
-        $this->atencionRespuesta = '';
-        $this->atencionPrestacionId = null;
-        $this->atencionMensaje = '';
-    }
-
-    /**
-     * Cierra el modal de nueva atención.
-     *
-     * @return void
-     */
-    public function cerrarModalAtencion(): void
-    {
-        $this->modalAtencionAbierto = false;
-    }
-
-    /**
-     * Valida y persiste el nuevo registro de atención.
-     * Invalida el computed del historial para que se recargue. Si el usuario no
-     * está adscrito al centro (RN-15), deja el motivo en el error `atencion`.
-     *
-     * @return void
-     */
-    public function guardarAtencion(): void
-    {
-        $this->authorize('create', RegistroAtencion::class);
-
-        $this->validate([
-            'atencionFecha' => 'required|date|before_or_equal:today',
-            'atencionDemanda' => 'required|string|min:5|max:2000',
-            'atencionRespuesta' => 'nullable|string|max:2000',
-        ], [
-            'atencionFecha.required' => 'La fecha es obligatoria.',
-            'atencionFecha.before_or_equal' => 'La fecha no puede ser futura.',
-            'atencionDemanda.required' => 'La demanda es obligatoria.',
-            'atencionDemanda.min' => 'Describe la demanda con al menos 5 caracteres.',
-        ]);
-
-        try {
-            $registro = RegistroAtencion::create([
-                'ciudadano_id' => $this->ciudadanoId,
-                // Completa la cita si sigue siendo vinculable (docs/modulo-citas.md §3.5.2)
-                'cita_id' => $this->citaParaVincular(),
-                'tipo' => $this->atencionTipo,
-                'fecha' => $this->atencionFecha,
-                'profesional_id' => auth()->id(),
-                'prestacion_id' => $this->atencionPrestacionId,
-                'demanda' => $this->atencionDemanda,
-                'respuesta' => $this->atencionRespuesta,
-                'origen' => 'manual',
-            ]);
-        } catch (\DomainException $e) {
-            // RN-15: sin adscripción al centro no se registra; el modal sigue abierto con el motivo
-            $this->addError('atencion', $e->getMessage());
-
-            return;
-        }
-
-        $this->atencionMensaje = 'Atención registrada correctamente.';
-        $this->ultimaAtencionId = $registro->id;
-        $this->modalAtencionAbierto = false;
-        $this->olvidarCita();
-        unset($this->historialAtenciones);
-    }
-
-    /**
-     * Persona de la ficha, para proponer la cita que completa el registro de atención (`VinculaCita`).
-     *
-     * @return int|null
-     */
-    protected function ciudadanoIdParaCita(): ?int
-    {
-        return $this->ciudadanoId;
-    }
-
-    /**
-     * Si el usuario da citas: tras registrar una atención se le ofrece dar cita
-     * (queda como cita generada del registro).
-     *
-     * @return bool
-     */
-    #[Computed]
-    public function puedeDarCita(): bool
-    {
-        return auth()->user()->can('citas.gestionar') || auth()->user()->can('citas.supervisar');
     }
 
     // -------------------------------------------------------------------------

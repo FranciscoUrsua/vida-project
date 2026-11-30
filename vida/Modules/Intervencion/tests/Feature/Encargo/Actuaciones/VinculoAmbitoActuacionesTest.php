@@ -15,7 +15,7 @@ use Modules\Escalas\Models\PaseEscala;
 use Modules\Intervencion\Enums\EstadoDerivacion;
 use Modules\Intervencion\Enums\TipoApunte;
 use Modules\Intervencion\Enums\VisibilidadApunte;
-use Modules\Intervencion\Http\Livewire\CiudadanoPage;
+use Modules\Intervencion\Http\Livewire\Herramientas\HerramientaAnotacion;
 use Modules\Intervencion\Http\Livewire\RegistrarEscalaPage;
 use Modules\Intervencion\Models\Apunte;
 use Modules\Intervencion\Models\Derivacion;
@@ -60,7 +60,7 @@ class VinculoAmbitoActuacionesTest extends TestCase
     {
         $this->actingAs($this->tsNorte);
 
-        Livewire::test(CiudadanoPage::class, ['historia' => $this->historiaAna])
+        Livewire::test(HerramientaAnotacion::class, ['historiaId' => $this->historiaAna->id])
             ->set('formAnotacion', ['contenido' => 'Llamada a la persona', 'visibilidad' => 'privada'])
             ->call('guardarAnotacion')
             ->assertHasNoErrors();

@@ -20,13 +20,15 @@ use Modules\Intervencion\Enums\TipoApunte;
 use Modules\Intervencion\Enums\TipoPlan;
 use Modules\Intervencion\Enums\VisibilidadApunte;
 use Modules\Intervencion\Http\Livewire\CiudadanoPage;
+use Modules\Intervencion\Http\Livewire\Herramientas\HerramientaAnotacion;
+use Modules\Intervencion\Http\Livewire\Herramientas\HerramientaEntrevista;
+use Modules\Intervencion\Http\Livewire\Herramientas\HerramientaGestion;
 use Modules\Intervencion\Http\Livewire\RegistrarValoracionPage;
+use Modules\Intervencion\Http\Livewire\TimelineHistoriaSocial;
 use Modules\Intervencion\Models\Apunte;
-use Modules\Intervencion\Models\Entrevista;
 use Modules\Intervencion\Models\PlanDeIntervencion;
-use Modules\Intervencion\Models\TipoFicha;
-use Modules\Intervencion\Models\TipoValoracion;
-use Modules\Intervencion\Models\Valoracion;
+use Modules\Intervencion\Services\Actuaciones\ContextoActuacion;
+use Modules\Intervencion\Services\Actuaciones\PaseEscalaService;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -149,8 +151,13 @@ class CiudadanoPageTest extends TestCase
         Livewire::actingAs($this->usuario)
             ->test(CiudadanoPage::class, ['historia' => $this->historia])
             ->assertSet('historia.id', $this->historia->id)
-            ->assertSet('filtroHS', 'todos')
-            ->assertSet('herramientaActiva', null);
+            ->assertSet('herramientaActiva', null)
+            // El timeline (hijo desde la fase 5) arranca sin filtro
+            ->assertSeeHtml('wire:name="intervencion.timeline-historia-social"');
+
+        Livewire::actingAs($this->usuario)
+            ->test(TimelineHistoriaSocial::class, ['historiaId' => $this->historia->id])
+            ->assertSet('filtroHS', 'todos');
     }
 
     /**
@@ -163,9 +170,9 @@ class CiudadanoPageTest extends TestCase
         $this->crearApunte(['visibilidad' => VisibilidadApunte::Profesionales]);
 
         $componente = Livewire::actingAs($this->usuario)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia]);
+            ->test(TimelineHistoriaSocial::class, ['historiaId' => $this->historia->id]);
 
-        $this->assertCount(2, $componente->get('apuntesHS'));
+        $this->assertCount(2, $componente->get('apuntes'));
     }
 
     /**
@@ -186,9 +193,9 @@ class CiudadanoPageTest extends TestCase
         $this->crearApunte(['visibilidad' => VisibilidadApunte::Profesionales]);
 
         $componente = Livewire::actingAs($this->usuario)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia]);
+            ->test(TimelineHistoriaSocial::class, ['historiaId' => $this->historia->id]);
 
-        $this->assertCount(1, $componente->get('apuntesHS'));
+        $this->assertCount(1, $componente->get('apuntes'));
     }
 
     /**
@@ -202,10 +209,10 @@ class CiudadanoPageTest extends TestCase
         $this->crearApunte(['tipo' => TipoApunte::Anotacion]);
 
         $componente = Livewire::actingAs($this->usuario)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia])
+            ->test(TimelineHistoriaSocial::class, ['historiaId' => $this->historia->id])
             ->call('setFiltroHS', 'plan');
 
-        $apuntes = $componente->get('apuntesHS');
+        $apuntes = $componente->get('apuntes');
         $this->assertCount(1, $apuntes);
         $this->assertEquals(TipoApunte::PlanIntervencion, $apuntes->first()->tipo);
     }
@@ -221,33 +228,16 @@ class CiudadanoPageTest extends TestCase
         $this->crearApunte(['tipo' => TipoApunte::Anotacion]);
 
         $componente = Livewire::actingAs($this->usuario)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia])
+            ->test(TimelineHistoriaSocial::class, ['historiaId' => $this->historia->id])
             ->call('setFiltroHS', 'entrevista');
 
-        $apuntes = $componente->get('apuntesHS');
+        $apuntes = $componente->get('apuntes');
         $this->assertCount(2, $apuntes);
         $this->assertTrue($apuntes->every(fn ($a) => $a->tipo === TipoApunte::Entrevista));
     }
 
-    /**
-     * TF-LW-CIU-07 — toggleApunte alterna el estado expandido del apunte.
-     */
-    #[Test]
-    public function toggle_apunte_alterna_expandido(): void
-    {
-        $apunte = $this->crearApunte();
-
-        $componente = Livewire::actingAs($this->usuario)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia]);
-
-        $this->assertFalse($componente->get('apuntesExpandidos')[$apunte->id] ?? false);
-
-        $componente->call('toggleApunte', $apunte->id);
-        $this->assertTrue($componente->get('apuntesExpandidos')[$apunte->id]);
-
-        $componente->call('toggleApunte', $apunte->id);
-        $this->assertFalse($componente->get('apuntesExpandidos')[$apunte->id]);
-    }
+    // TF-LW-CIU-07 (toggleApunte) retirado el 2026-11-30: la vista no lo usaba desde que el timeline
+    // abre el detalle en un modal; el timeline es un hijo desde la fase 5 de páginas grandes.
 
     /**
      * TF-LW-CIU-08 — toggleUC alterna la visibilidad de la unidad de convivencia (desde la fase 3
@@ -309,7 +299,7 @@ class CiudadanoPageTest extends TestCase
     public function guardar_entrevista_crea_entrevista_y_apunte(): void
     {
         Livewire::actingAs($this->usuario)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia])
+            ->test(HerramientaEntrevista::class, ['historiaId' => $this->historia->id])
             ->set('formEntrevista.tipo', 'seguimiento')
             ->set('formEntrevista.modalidad', 'presencial')
             ->set('formEntrevista.notas', 'Notas de la entrevista.')
@@ -336,7 +326,7 @@ class CiudadanoPageTest extends TestCase
         $fechaSig = today()->addDays(14)->toDateString();
 
         Livewire::actingAs($this->usuario)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia])
+            ->test(HerramientaEntrevista::class, ['historiaId' => $this->historia->id])
             ->set('formEntrevista.programar_seguimiento', true)
             ->set('formEntrevista.fecha_siguiente_seguimiento', $fechaSig)
             ->call('guardarEntrevista');
@@ -354,7 +344,7 @@ class CiudadanoPageTest extends TestCase
     public function guardar_anotacion_privada_crea_apunte_con_autor_correcto(): void
     {
         Livewire::actingAs($this->usuario)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia])
+            ->test(HerramientaAnotacion::class, ['historiaId' => $this->historia->id])
             ->set('formAnotacion.contenido', 'Nota privada de prueba.')
             ->set('formAnotacion.visibilidad', 'privada')
             ->call('guardarAnotacion');
@@ -391,16 +381,17 @@ class CiudadanoPageTest extends TestCase
 
         // Crear apunte privado como el usuario principal
         Livewire::actingAs($this->usuario)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia])
+            ->test(HerramientaAnotacion::class, ['historiaId' => $this->historia->id])
             ->set('formAnotacion.contenido', 'Solo yo.')
             ->set('formAnotacion.visibilidad', 'privada')
             ->call('guardarAnotacion');
 
         // El otro profesional no lo ve
         $comp = Livewire::actingAs($otro)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia]);
+            ->test(TimelineHistoriaSocial::class, ['historiaId' => $this->historia->id]);
 
-        $this->assertCount(0, $comp->get('apuntesHS'));
+        $this->assertCount(0, $comp->get('apuntes'));
+        $comp->assertDontSee('Solo yo.');
     }
 
     // TF-LW-CIU-15 (crearDerivacion) retirado el 2026-11-14: la herramienta «Derivación» de la caja
@@ -413,7 +404,7 @@ class CiudadanoPageTest extends TestCase
     public function guardar_gestion_crea_apunte(): void
     {
         Livewire::actingAs($this->usuario)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia])
+            ->test(HerramientaGestion::class, ['historiaId' => $this->historia->id])
             ->set('formGestion.tipo_gestion', 'coordinacion')
             ->set('formGestion.recurso_interlocutor', 'Servicio de Dependencia')
             ->set('formGestion.descripcion', 'Coordinación sobre ayuda a domicilio.')
@@ -446,72 +437,30 @@ class CiudadanoPageTest extends TestCase
     #[Test]
     public function despues_de_guardar_herramienta_activa_es_null(): void
     {
-        $componente = Livewire::actingAs($this->usuario)
+        // La herramienta guarda y avisa; la página cierra la herramienta al recibir el aviso
+        Livewire::actingAs($this->usuario)
+            ->test(HerramientaAnotacion::class, ['historiaId' => $this->historia->id])
+            ->set('formAnotacion.contenido', 'Prueba de cierre.')
+            ->call('guardarAnotacion')
+            ->assertDispatched('actuacion-registrada')
+            ->assertDispatched('herramienta-cerrada');
+
+        Livewire::actingAs($this->usuario)
             ->test(CiudadanoPage::class, ['historia' => $this->historia])
             ->call('seleccionarHerramienta', 'anotacion')
-            ->set('formAnotacion.contenido', 'Prueba de cierre.')
-            ->call('guardarAnotacion');
-
-        $this->assertNull($componente->get('herramientaActiva'));
+            ->dispatch('herramienta-cerrada')
+            ->assertSet('herramientaActiva', null);
     }
 
     // -------------------------------------------------------------------------
     // Herramientas a pantalla completa
     // -------------------------------------------------------------------------
 
-    /**
-     * TF-LW-CIU-19 — guardarValoracion crea Valoracion y Apunte de tipo valoracion.
-     */
-    #[Test]
-    public function guardar_valoracion_crea_valoracion_y_apunte(): void
-    {
-        $tipoVal = TipoValoracion::factory()->create();
-        $tipoFicha = TipoFicha::factory()->create();
-
-        $page = Livewire::actingAs($this->usuario)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia]);
-
-        $page->instance()->guardarValoracion($tipoFicha->id, ['campo_prueba' => 'valor_prueba']);
-
-        $this->assertDatabaseHas('valoraciones', [
-            'historia_id' => $this->historia->id,
-            'profesional_id' => $this->usuario->id,
-        ]);
-
-        $this->assertDatabaseHas('plan_apuntes', [
-            'plan_id' => $this->piso->id,
-            'tipo' => TipoApunte::Valoracion->value,
-            'autor_id' => $this->usuario->id,
-        ]);
-    }
+    // TF-LW-CIU-19 y 20 (guardarValoracion) retirados el 2026-11-30: era código muerto de la página
+    // (la valoración la registra RegistrarValoracionPage con ValoracionService). Lo cubre TF-PG-40.
 
     /**
-     * TF-LW-CIU-20 — guardarValoracion vincula la Valoracion a la entrevista si se pasa entrevista_id.
-     */
-    #[Test]
-    public function guardar_valoracion_vincula_entrevista(): void
-    {
-        TipoValoracion::factory()->create();
-        $tipoFicha = TipoFicha::factory()->create();
-
-        $entrevista = Entrevista::factory()->create([
-            'historia_id' => $this->historia->id,
-            'profesional_id' => $this->usuario->id,
-        ]);
-
-        $page = Livewire::actingAs($this->usuario)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia]);
-
-        $page->instance()->guardarValoracion($tipoFicha->id, [], $entrevista->id);
-
-        $this->assertDatabaseHas('valoraciones', [
-            'historia_id' => $this->historia->id,
-            'entrevista_id' => $entrevista->id,
-        ]);
-    }
-
-    /**
-     * TF-LW-CIU-21 — guardarEscala crea PaseEscala con puntuacion_total calculada correctamente.
+     * TF-LW-CIU-21 — El pase de escala (PaseEscalaService, el de la herramienta y de RegistrarEscalaPage) crea PaseEscala con puntuacion_total calculada correctamente.
      */
     #[Test]
     public function guardar_escala_crea_pase_con_score_correcto(): void
@@ -523,10 +472,8 @@ class CiudadanoPageTest extends TestCase
             'item_1_2' => 5,
         ];
 
-        $page = Livewire::actingAs($this->usuario)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia]);
-
-        $page->instance()->guardarEscala($tipoEscala->id, $respuestas);
+        $this->actingAs($this->usuario);
+        app(PaseEscalaService::class)->registrar(ContextoActuacion::desdeHistoria($this->historia, $this->usuario, $this->piso->id), $tipoEscala, $respuestas);
 
         $pase = PaseEscala::where('tipo_escala_id', $tipoEscala->id)->first();
         $this->assertNotNull($pase);
@@ -535,17 +482,15 @@ class CiudadanoPageTest extends TestCase
     }
 
     /**
-     * TF-LW-CIU-22 — guardarEscala crea Apunte de tipo escala con la puntuación en el resumen.
+     * TF-LW-CIU-22 — El pase de escala crea Apunte de tipo escala con la puntuación en el resumen.
      */
     #[Test]
     public function guardar_escala_crea_apunte_con_puntuacion(): void
     {
         $tipoEscala = TipoEscala::factory()->create(['nombre' => 'Barthel Test']);
 
-        $page = Livewire::actingAs($this->usuario)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia]);
-
-        $page->instance()->guardarEscala($tipoEscala->id, ['item_1_1' => 10, 'item_1_2' => 0]);
+        $this->actingAs($this->usuario);
+        app(PaseEscalaService::class)->registrar(ContextoActuacion::desdeHistoria($this->historia, $this->usuario, $this->piso->id), $tipoEscala, ['item_1_1' => 10, 'item_1_2' => 0]);
 
         $apunte = Apunte::where('tipo', TipoApunte::Escala->value)
             ->where('plan_id', $this->piso->id)
@@ -590,10 +535,12 @@ class CiudadanoPageTest extends TestCase
 
         // El filtro sugerido refleja la herramienta activa
         $componente->assertSet('filtroSugerido', 'entrevista');
-        // El filtro aplicado no ha cambiado
-        $componente->assertSet('filtroHS', 'todos');
-        // Los apuntes no están filtrados (se ven todos)
-        $this->assertCount(2, $componente->get('apuntesHS'));
+
+        // El timeline lo recibe como sugerencia: el filtro aplicado no cambia y se ven todos
+        $timeline = Livewire::actingAs($this->usuario)
+            ->test(TimelineHistoriaSocial::class, ['historiaId' => $this->historia->id, 'filtroSugerido' => 'entrevista']);
+        $timeline->assertSet('filtroHS', 'todos');
+        $this->assertCount(2, $timeline->get('apuntes'));
     }
 
     /**
@@ -608,7 +555,7 @@ class CiudadanoPageTest extends TestCase
         ]);
 
         $componente = Livewire::actingAs($this->usuario)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia])
+            ->test(TimelineHistoriaSocial::class, ['historiaId' => $this->historia->id])
             ->call('verApunte', $apunte->id);
 
         $componente->assertSet('modalApunteAbierto', true);
@@ -631,7 +578,7 @@ class CiudadanoPageTest extends TestCase
         $apunte = $this->crearApunte();
 
         $componente = Livewire::actingAs($this->usuario)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia])
+            ->test(TimelineHistoriaSocial::class, ['historiaId' => $this->historia->id])
             ->call('verApunte', $apunte->id)
             ->call('cerrarModalApunte');
 

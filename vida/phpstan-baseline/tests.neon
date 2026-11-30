@@ -493,18 +493,6 @@ parameters:
 			path: '../Modules/Intervencion/tests/Feature/Livewire/BuscarCiudadanoPageTest.php'
 
 		-
-			message: '#^Call to an undefined method Livewire\\Component\:\:guardarEscala\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: '../Modules/Intervencion/tests/Feature/Livewire/CiudadanoPageTest.php'
-
-		-
-			message: '#^Call to an undefined method Livewire\\Component\:\:guardarValoracion\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: '../Modules/Intervencion/tests/Feature/Livewire/CiudadanoPageTest.php'
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with array\{int, int, int\} and array\{int, int, int\} will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
 			count: 1

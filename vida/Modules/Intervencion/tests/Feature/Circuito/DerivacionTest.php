@@ -14,6 +14,7 @@ use Modules\Intervencion\Enums\TipoApunte;
 use Modules\Intervencion\Enums\VisibilidadApunte;
 use Modules\Intervencion\Http\Livewire\CiudadanoPage;
 use Modules\Intervencion\Http\Livewire\PlanPage;
+use Modules\Intervencion\Http\Livewire\TimelineHistoriaSocial;
 use Modules\Intervencion\Models\Apunte;
 use Modules\Intervencion\Models\Derivacion;
 use Modules\Intervencion\Models\DerivacionEvento;
@@ -117,7 +118,7 @@ class DerivacionTest extends TestCase
         $componente = Livewire::test(CiudadanoPage::class, ['historia' => $this->historiaAna]);
 
         $componente->assertDontSee('Crear derivación')->assertDontSeeHtml("seleccionarHerramienta('derivacion')");
-        $this->assertContains($antiguo->id, $componente->get('apuntesHS')->pluck('id')->all());
+        $this->assertContains($antiguo->id, Livewire::test(TimelineHistoriaSocial::class, ['historiaId' => $this->historiaAna->id])->get('apuntes')->pluck('id')->all());
 
         $this->expectException(MethodNotFoundException::class);
         $componente->call('crearDerivacion');

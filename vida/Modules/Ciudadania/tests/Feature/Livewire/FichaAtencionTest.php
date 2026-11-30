@@ -11,6 +11,7 @@ use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use Modules\Atencion\Http\Livewire\AtencionesPersona;
 use Modules\Atencion\Models\RegistroAtencion;
 use Modules\Ciudadania\Http\Livewire\FichaCiudadanoPage;
 use Tests\TestCase;
@@ -63,6 +64,18 @@ class FichaAtencionTest extends TestCase
         return [$componente, $ciudadano, $user];
     }
 
+    /**
+     * Componente de atenciones de la ficha (módulo Atención desde la fase 5 de páginas grandes).
+     *
+     * @param Ciudadano $ciudadano
+     *
+     * @return Testable<AtencionesPersona>
+     */
+    private function atenciones(Ciudadano $ciudadano): Testable
+    {
+        return Livewire::test(AtencionesPersona::class, ['ciudadanoId' => $ciudadano->id]);
+    }
+
     // TF-LW-AT-01: Usuario con consulta_basica ve botón "Nueva atención"
     public function test_consulta_basica_ve_boton_nueva_atencion(): void
     {
@@ -107,8 +120,8 @@ class FichaAtencionTest extends TestCase
     // TF-LW-AT-05: abrirModalAtencion abre el modal
     public function test_abrir_modal_atencion(): void
     {
-        [$componente] = $this->montarFicha('intervencion');
-        $componente
+        [, $ciudadano] = $this->montarFicha('intervencion');
+        $this->atenciones($ciudadano)
             ->call('abrirModalAtencion')
             ->assertSet('modalAtencionAbierto', true);
     }
@@ -116,8 +129,8 @@ class FichaAtencionTest extends TestCase
     // TF-LW-AT-06: cerrarModalAtencion cierra el modal
     public function test_cerrar_modal_atencion(): void
     {
-        [$componente] = $this->montarFicha('intervencion');
-        $componente
+        [, $ciudadano] = $this->montarFicha('intervencion');
+        $this->atenciones($ciudadano)
             ->call('abrirModalAtencion')
             ->call('cerrarModalAtencion')
             ->assertSet('modalAtencionAbierto', false);
@@ -126,9 +139,9 @@ class FichaAtencionTest extends TestCase
     // TF-LW-AT-07: guardarAtencion crea el registro y cierra el modal
     public function test_guardar_atencion(): void
     {
-        [$componente, $ciudadano] = $this->montarFicha('intervencion');
+        [, $ciudadano] = $this->montarFicha('intervencion');
 
-        $componente
+        $this->atenciones($ciudadano)
             ->call('abrirModalAtencion')
             ->set('atencionFecha', now()->toDateString())
             ->set('atencionDemanda', 'Solicita información sobre el bono social')
@@ -145,9 +158,9 @@ class FichaAtencionTest extends TestCase
     // TF-LW-AT-08: guardarAtencion con demanda vacía falla validación
     public function test_guardar_atencion_sin_demanda_falla(): void
     {
-        [$componente] = $this->montarFicha('intervencion');
+        [, $ciudadano] = $this->montarFicha('intervencion');
 
-        $componente
+        $this->atenciones($ciudadano)
             ->call('abrirModalAtencion')
             ->set('atencionFecha', now()->toDateString())
             ->set('atencionDemanda', '')

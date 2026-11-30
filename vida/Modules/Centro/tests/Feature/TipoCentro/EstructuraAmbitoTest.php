@@ -17,6 +17,7 @@ use Modules\Agenda\Enums\PedidoPor;
 use Modules\Agenda\Models\Cita;
 use Modules\Agenda\Models\PerfilHorarioProfesional;
 use Modules\Agenda\Services\Citas\CitacionService;
+use Modules\Atencion\Http\Livewire\AtencionesPersona;
 use Modules\Atencion\Models\RegistroAtencion;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
@@ -161,8 +162,10 @@ class EstructuraAmbitoTest extends TestCase
             ->call('abrirHistoriaSocial')
             ->assertHasErrors(['abrirHistoria'])
             ->assertSee($mensaje)
-            ->assertNoRedirect()
-            // R1: la atención se rechaza ya al abrir el formulario…
+            ->assertNoRedirect();
+
+        // R1: la atención (componente del módulo Atención) se rechaza ya al abrir el formulario…
+        Livewire::test(AtencionesPersona::class, ['ciudadanoId' => $ciudadano->id])
             ->call('abrirModalAtencion')
             ->assertDispatched('toast', message: $mensaje, type: 'danger')
             ->assertSet('modalAtencionAbierto', false)

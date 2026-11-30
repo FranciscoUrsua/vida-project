@@ -22,6 +22,7 @@ use Modules\Intervencion\Enums\VisibilidadApunte;
 use Modules\Intervencion\Http\Livewire\CiudadanoPage;
 use Modules\Intervencion\Http\Livewire\EncargoPage;
 use Modules\Intervencion\Http\Livewire\EncargosProfesionales;
+use Modules\Intervencion\Http\Livewire\TimelineHistoriaSocial;
 use Modules\Intervencion\Models\Apunte;
 use Modules\Intervencion\Models\Derivacion;
 use Modules\Intervencion\Models\Ficha;
@@ -94,8 +95,12 @@ class SeguimientoCierreEncargoTest extends TestCase
             ->assertSeeHtml(e($urlApunte));
 
         // El enlace abre la Historia Social con el detalle del apunte
+        // (la página pasa ?apunte= al timeline, que abre el detalle; hijo desde la fase 5 de páginas grandes)
         Livewire::withQueryParams(['apunte' => $anotacion->id])
             ->test(CiudadanoPage::class, ['historia' => $this->historiaAna])
+            ->assertSeeHtml('wire:name="intervencion.timeline-historia-social"')
+            ->assertSee('Detalle del apunte');
+        Livewire::test(TimelineHistoriaSocial::class, ['historiaId' => $this->historiaAna->id, 'apunteInicial' => $anotacion->id])
             ->assertSet('modalApunteId', $anotacion->id);
     }
 
@@ -116,6 +121,8 @@ class SeguimientoCierreEncargoTest extends TestCase
         // Tampoco abriendo su id en la Historia
         Livewire::withQueryParams(['apunte' => $privada->id])
             ->test(CiudadanoPage::class, ['historia' => $this->historiaAna])
+            ->assertDontSee('Detalle del apunte');
+        Livewire::test(TimelineHistoriaSocial::class, ['historiaId' => $this->historiaAna->id, 'apunteInicial' => $privada->id])
             ->assertSet('modalApunteId', null);
     }
 

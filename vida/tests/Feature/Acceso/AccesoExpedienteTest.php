@@ -212,7 +212,7 @@ class AccesoExpedienteTest extends TestCase
         Livewire::actingAs($this->tsA)
             ->test(CiudadanoPage::class, ['historia' => $this->historiaPropio])
             ->call('$refresh')
-            ->set('filtroHS', 'plan');
+            ->call('seleccionarHerramienta', 'informes');
 
         $this->assertCount(2, $this->filas($this->propio), 'El montaje es una apertura; los repintados no cuentan.');
     }

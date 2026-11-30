@@ -7,10 +7,13 @@ use Livewire\Livewire;
 use Modules\Agenda\Enums\EstadoCita;
 use Modules\Agenda\Livewire\Citas\Concerns\VinculaCita;
 use Modules\Agenda\Tests\Concerns\CitasTestSetup;
+use Modules\Atencion\Http\Livewire\AtencionesPersona;
 use Modules\Atencion\Models\RegistroAtencion;
-use Modules\Ciudadania\Http\Livewire\FichaCiudadanoPage;
-use Modules\Intervencion\Http\Livewire\CiudadanoPage;
 use Modules\Intervencion\Http\Livewire\EncargoPage;
+use Modules\Intervencion\Http\Livewire\Herramientas\HerramientaAnotacion;
+use Modules\Intervencion\Http\Livewire\Herramientas\HerramientaEntrevista;
+use Modules\Intervencion\Http\Livewire\Herramientas\HerramientaGestion;
+use Modules\Intervencion\Http\Livewire\Herramientas\HerramientaValoracion;
 use Modules\Intervencion\Models\Apunte;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -48,8 +51,12 @@ class VinculaCitaTest extends TestCase
     public static function pantallas(): array
     {
         return [
-            'Historia Social' => [CiudadanoPage::class],
-            'ficha del ciudadano' => [FichaCiudadanoPage::class],
+            // Desde la fase 5 de páginas grandes, las herramientas de la Historia y las atenciones de la ficha
+            'Historia Social: entrevista' => [HerramientaEntrevista::class],
+            'Historia Social: anotación' => [HerramientaAnotacion::class],
+            'Historia Social: gestión' => [HerramientaGestion::class],
+            'Historia Social: valoración' => [HerramientaValoracion::class],
+            'ficha del ciudadano: atenciones' => [AtencionesPersona::class],
             'encargo' => [EncargoPage::class],
         ];
     }
@@ -65,7 +72,7 @@ class VinculaCitaTest extends TestCase
     #[DataProvider('pantallas')]
     public function la_pantalla_usa_el_trait_sin_copia_local(string $pantalla): void
     {
-        $this->assertContains(VinculaCita::class, class_uses($pantalla));
+        $this->assertContains(VinculaCita::class, class_uses_recursive($pantalla));
 
         $trait = (new ReflectionClass(VinculaCita::class))->getFileName();
         foreach (['citaVinculable', 'olvidarCita', 'citaParaVincular'] as $metodo) {
@@ -89,10 +96,9 @@ class VinculaCitaTest extends TestCase
 
         Livewire::withQueryParams(['cita' => $cita->id])
             ->actingAs($this->tsr)
-            ->test(CiudadanoPage::class, ['historia' => $this->historiaMaria])
+            ->test(HerramientaAnotacion::class, ['historiaId' => $this->historiaMaria->id])
             ->assertSet('citaPedida', $cita->id)
             ->assertSet('citaVinculable.id', $cita->id)
-            ->call('seleccionarHerramienta', 'anotacion')
             ->assertSee('Vincular a la cita de las 11:00')
             ->set('formAnotacion.contenido', 'Atendida desde la agenda')
             ->call('guardarAnotacion')
@@ -118,9 +124,11 @@ class VinculaCitaTest extends TestCase
 
         Livewire::withQueryParams(['cita' => $cita->id])
             ->actingAs($this->auxiliar)
-            ->test(FichaCiudadanoPage::class, ['ciudadano' => $this->juan->id])
+            ->test(AtencionesPersona::class, ['ciudadanoId' => $this->juan->id])
             ->assertSet('citaPedida', $cita->id)
             ->assertSet('citaVinculable.id', $cita->id)
+            // Desde «Atender» en la agenda el registro se abre ya con la cita propuesta
+            ->assertSet('modalAtencionAbierto', true)
             ->set('atencionDemanda', 'Información sobre ayudas de comedor')
             ->call('guardarAtencion')
             ->assertHasNoErrors()
@@ -147,9 +155,8 @@ class VinculaCitaTest extends TestCase
         foreach ([$deOtraPersona, $cancelada, $deOtroProfesional] as $cita) {
             Livewire::withQueryParams(['cita' => $cita->id])
                 ->actingAs($this->tsr)
-                ->test(CiudadanoPage::class, ['historia' => $this->historiaMaria])
+                ->test(HerramientaAnotacion::class, ['historiaId' => $this->historiaMaria->id])
                 ->assertSet('citaVinculable', null)
-                ->call('seleccionarHerramienta', 'anotacion')
                 ->assertDontSee('Vincular a la cita')
                 ->set('formAnotacion.contenido', "Anotación sin cita {$cita->id}")
                 ->call('guardarAnotacion')
@@ -164,8 +171,9 @@ class VinculaCitaTest extends TestCase
         $deOtro = $this->citaConfirmada($this->juan, $this->tsr, '2026-10-06', '12:00', $this->tipoInformacion);
         Livewire::withQueryParams(['cita' => $deOtro->id])
             ->actingAs($this->auxiliar)
-            ->test(FichaCiudadanoPage::class, ['ciudadano' => $this->juan->id])
+            ->test(AtencionesPersona::class, ['ciudadanoId' => $this->juan->id])
             ->assertSet('citaVinculable', null)
+            ->assertSet('modalAtencionAbierto', false)
             ->assertDontSee('Vincular a la cita');
     }
 }

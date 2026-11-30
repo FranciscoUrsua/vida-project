@@ -15,6 +15,7 @@ use Modules\Centro\Models\TipoEspacio;
 use Modules\Centro\Services\Actividades\InscripcionActividadService;
 use Modules\Centro\Tests\Concerns\ActividadesTestSetup;
 use Modules\Intervencion\Http\Livewire\CiudadanoPage;
+use Modules\Intervencion\Http\Livewire\PrescripcionesHistoria;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Tests\TestCase;
@@ -58,7 +59,7 @@ class PrescripcionesHistoriaTest extends TestCase
      */
     private function modalAbierta()
     {
-        return Livewire::test(CiudadanoPage::class, ['historia' => $this->historiaAna])
+        return Livewire::test(PrescripcionesHistoria::class, ['historiaId' => $this->historiaAna->id])
             ->call('verPrescripcion', $this->prescripcion->id);
     }
 
@@ -139,7 +140,7 @@ class PrescripcionesHistoriaTest extends TestCase
         ]);
         $espera = ListaEspera::create(['prescripcion_id' => $presc->id, 'coleccion_plazas_id' => $coleccion->id, 'profesional_alerta_id' => $this->tsNorte->profesional_id, 'estado' => 'activa', 'posicion' => 1, 'fecha_entrada' => now()]);
 
-        Livewire::test(CiudadanoPage::class, ['historia' => $this->historiaAna])
+        Livewire::test(PrescripcionesHistoria::class, ['historiaId' => $this->historiaAna->id])
             ->call('verPrescripcion', $presc->id)
             ->assertSee('Pisos tutelados')
             ->call('iniciarCancelacionPrescripcion')

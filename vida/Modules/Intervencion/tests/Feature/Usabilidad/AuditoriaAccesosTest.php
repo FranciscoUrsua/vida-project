@@ -11,6 +11,7 @@ use Modules\Centro\Tests\Concerns\ActividadesTestSetup;
 use Modules\Intervencion\Http\Livewire\AccesosRecientes;
 use Modules\Intervencion\Http\Livewire\CiudadanoPage;
 use Modules\Intervencion\Http\Livewire\DetalleAccesoDrawer;
+use Modules\Intervencion\Http\Livewire\PrescripcionesHistoria;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -48,7 +49,7 @@ class AuditoriaAccesosTest extends TestCase
         $this->prescripcion = $this->prescribir($this->sesion23, $this->ana);
         $this->estadoInicial = $this->prescripcion->fresh()->estado;
 
-        Livewire::test(CiudadanoPage::class, ['historia' => $this->historiaAna])
+        Livewire::test(PrescripcionesHistoria::class, ['historiaId' => $this->historiaAna->id])
             ->call('verPrescripcion', $this->prescripcion->id)
             ->call('iniciarCancelacionPrescripcion')
             ->set('motivoCancelacion', self::MOTIVO)

@@ -24,6 +24,7 @@ use Modules\Intervencion\Enums\TipoPlan;
 use Modules\Intervencion\Http\Livewire\AsignarPlazaModal;
 use Modules\Intervencion\Http\Livewire\CiudadanoPage;
 use Modules\Intervencion\Http\Livewire\PrescribirRecursoModal;
+use Modules\Intervencion\Http\Livewire\PrescripcionesHistoria;
 use Modules\Intervencion\Http\Livewire\RecursosPage;
 use Modules\Intervencion\Models\Apunte;
 use Modules\Intervencion\Models\PlanActuacionAyuntamiento;
@@ -979,7 +980,7 @@ class PlazasRecursosTest extends TestCase
 
         $this->actingAs($this->usuario);
 
-        $component = Livewire::test(CiudadanoPage::class, ['historia' => $this->historia]);
+        $component = Livewire::test(PrescripcionesHistoria::class, ['historiaId' => $this->historia->id]);
         $this->assertCount(1, $component->get('prescripcionesActivas'));
     }
 
@@ -1012,7 +1013,7 @@ class PlazasRecursosTest extends TestCase
 
         $this->actingAs($this->usuario);
 
-        $componente = Livewire::test(CiudadanoPage::class, ['historia' => $this->historia])
+        $componente = Livewire::test(PrescripcionesHistoria::class, ['historiaId' => $this->historia->id])
             ->call('verPrescripcion', $prescripcion->id)
             ->call('iniciarCancelacionPrescripcion')
             ->set('motivoCancelacion', 'Ya no necesita el recurso.')

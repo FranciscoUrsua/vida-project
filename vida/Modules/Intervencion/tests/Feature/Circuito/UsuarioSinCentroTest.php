@@ -8,11 +8,13 @@ use App\Models\UsuarioUo;
 use App\Services\AmbitoUsuario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
+use Modules\Atencion\Http\Livewire\AtencionesPersona;
 use Modules\Ciudadania\Http\Livewire\FichaCiudadanoPage;
 use Modules\Documentos\Http\Livewire\DocumentosCiudadano;
 use Modules\Intervencion\Enums\EstadoPlan;
 use Modules\Intervencion\Http\Livewire\CiudadanoPage;
 use Modules\Intervencion\Http\Livewire\DerivacionesPlan;
+use Modules\Intervencion\Http\Livewire\Herramientas\HerramientaAnotacion;
 use Modules\Intervencion\Http\Livewire\PlanPage;
 use Modules\Intervencion\Http\Livewire\PrescribirRecursoModal;
 use Modules\Intervencion\Http\Livewire\RegistrarValoracionPage;
@@ -150,7 +152,7 @@ class UsuarioSinCentroTest extends TestCase
             'documentos' => Livewire::test(DocumentosCiudadano::class, ['ciudadanoId' => $this->vecina->id])
                 ->call('abrirAlta')
                 ->assertSet('modalAbierto', false),
-            'atencion' => Livewire::test(FichaCiudadanoPage::class, ['ciudadano' => $this->vecina->id])
+            'atencion' => Livewire::test(AtencionesPersona::class, ['ciudadanoId' => $this->vecina->id])
                 ->call('abrirModalAtencion')
                 ->assertSet('modalAtencionAbierto', false),
         };
@@ -289,6 +291,9 @@ class UsuarioSinCentroTest extends TestCase
         Livewire::test(CiudadanoPage::class, ['historia' => $this->historiaAna])
             ->call('seleccionarHerramienta', 'anotacion')
             ->assertSet('herramientaActiva', 'anotacion')
+            ->assertNotDispatched('toast');
+
+        Livewire::test(HerramientaAnotacion::class, ['historiaId' => $this->historiaAna->id])
             ->set('formAnotacion.contenido', 'Llamada de seguimiento')
             ->call('guardarAnotacion')
             ->assertNotDispatched('toast');

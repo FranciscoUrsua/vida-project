@@ -11,6 +11,7 @@ use Modules\Intervencion\Http\Livewire\CiudadanoPage;
 use Modules\Intervencion\Http\Livewire\DerivacionesPlan;
 use Modules\Intervencion\Http\Livewire\EncargosProfesionales;
 use Modules\Intervencion\Http\Livewire\PlanPage;
+use Modules\Intervencion\Http\Livewire\TimelineHistoriaSocial;
 use Modules\Intervencion\Models\Derivacion;
 use Modules\Intervencion\Services\DerivacionService;
 use Modules\Intervencion\Services\EncargoService;
@@ -216,7 +217,7 @@ class InterfazEncargoTest extends TestCase
             ->assertSee('Se informa de los recursos de defensa.')
             ->assertSee($this->abogadaVallecas->nombreVisible());
 
-        $apuntes = Livewire::test(CiudadanoPage::class, ['historia' => $this->historiaAna])->get('apuntesHS');
+        $apuntes = Livewire::test(TimelineHistoriaSocial::class, ['historiaId' => $this->historiaAna->id])->get('apuntes');
         $resultado = $apuntes->first(fn ($apunte) => $apunte->tipo === TipoApunte::Encargo);
         $this->assertNotNull($resultado);
         $this->assertStringContainsString('Se informa de los recursos de defensa.', $resultado->contenido);

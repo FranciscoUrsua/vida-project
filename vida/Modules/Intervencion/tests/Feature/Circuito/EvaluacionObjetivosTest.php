@@ -7,7 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
-use Modules\Intervencion\Http\Livewire\CiudadanoPage;
+use Modules\Intervencion\Http\Livewire\Herramientas\HerramientaEntrevista;
 use Modules\Intervencion\Http\Livewire\PlanPage;
 use Modules\Intervencion\Models\PlanIndicadorValoracion;
 use Modules\Intervencion\Models\SeguimientoPlan;
@@ -59,7 +59,7 @@ class EvaluacionObjetivosTest extends TestCase
         $ind1 = $this->objetivoAna1->indicador;
 
         $this->actingAs($this->tsNorte);
-        $componente = Livewire::test(CiudadanoPage::class, ['historia' => $this->historiaAna])
+        $componente = Livewire::test(HerramientaEntrevista::class, ['historiaId' => $this->historiaAna->id])
             ->set('valoracionesSeguimiento.'.$ind1->id, 'conseguido');
         $this->assertSame('conseguido', $componente->get('estadosObjetivos')[$this->objetivoAna1->id]);
 
@@ -116,7 +116,7 @@ class EvaluacionObjetivosTest extends TestCase
         [$ind1, $ind2] = [$this->objetivoAna1->indicador, $this->objetivoAna2->indicador];
 
         $this->actingAs($this->tsNorte);
-        $componente = Livewire::test(CiudadanoPage::class, ['historia' => $this->historiaAna])
+        $componente = Livewire::test(HerramientaEntrevista::class, ['historiaId' => $this->historiaAna->id])
             ->set('valoracionesSeguimiento.'.$ind1->id, 'conseguido')
             ->set('valoracionesSeguimiento.'.$ind2->id, 'favorable'); // no vale para un indicador sí/no
         $this->guardarSeguimiento($componente)->assertHasErrors('evaluacion');
@@ -151,7 +151,7 @@ class EvaluacionObjetivosTest extends TestCase
     private function registrarSeguimientoDesdeLaFicha(array $valoraciones): void
     {
         $this->actingAs($this->tsNorte);
-        $componente = Livewire::test(CiudadanoPage::class, ['historia' => $this->historiaAna]);
+        $componente = Livewire::test(HerramientaEntrevista::class, ['historiaId' => $this->historiaAna->id]);
 
         foreach ($valoraciones as $indicadorId => $valor) {
             $componente->set('valoracionesSeguimiento.'.$indicadorId, $valor);
@@ -170,7 +170,6 @@ class EvaluacionObjetivosTest extends TestCase
     private function guardarSeguimiento($componente)
     {
         return $componente
-            ->set('herramientaActiva', 'entrevista')
             ->set('formEntrevista.programar_seguimiento', true)
             ->set('formEntrevista.fecha_siguiente_seguimiento', '2026-12-01')
             ->call('guardarEntrevista');

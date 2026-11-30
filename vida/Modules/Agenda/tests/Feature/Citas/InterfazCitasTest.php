@@ -18,12 +18,13 @@ use Modules\Agenda\Services\Citas\BuscadorPersonasCita;
 use Modules\Agenda\Services\Citas\CitacionService;
 use Modules\Agenda\Services\Citas\SolicitudCitaService;
 use Modules\Agenda\Tests\Concerns\CitasTestSetup;
+use Modules\Atencion\Http\Livewire\AtencionesPersona;
 use Modules\Atencion\Models\RegistroAtencion;
-use Modules\Ciudadania\Http\Livewire\FichaCiudadanoPage;
 use Modules\Intervencion\Enums\TipoApunte;
 use Modules\Intervencion\Enums\VisibilidadApunte;
 use Modules\Intervencion\Http\Livewire\AgendaPage;
-use Modules\Intervencion\Http\Livewire\CiudadanoPage;
+use Modules\Intervencion\Http\Livewire\Herramientas\HerramientaAnotacion;
+use Modules\Intervencion\Http\Livewire\TimelineHistoriaSocial;
 use Modules\Intervencion\Models\Apunte;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -103,8 +104,7 @@ class InterfazCitasTest extends TestCase
         $cita = $this->citaConfirmada($this->maria, $this->tsr, '2026-10-06', '11:00');
 
         Livewire::actingAs($this->tsr)
-            ->test(CiudadanoPage::class, ['historia' => $this->historiaMaria])
-            ->call('seleccionarHerramienta', 'anotacion')
+            ->test(HerramientaAnotacion::class, ['historiaId' => $this->historiaMaria->id])
             ->assertSee('Vincular a la cita de las 11:00')
             ->assertSet('vincularCita', true)
             ->set('formAnotacion.contenido', 'Ha venido con su hermana')
@@ -125,15 +125,13 @@ class InterfazCitasTest extends TestCase
         $manana = $this->citaConfirmada($this->maria, $this->tsr, '2026-10-07', '11:00');
 
         Livewire::actingAs($this->tsr)
-            ->test(CiudadanoPage::class, ['historia' => $this->historiaMaria])
-            ->call('seleccionarHerramienta', 'anotacion')
+            ->test(HerramientaAnotacion::class, ['historiaId' => $this->historiaMaria->id])
             ->assertDontSee('Vincular a la cita');
 
         $hoy = $this->citaConfirmada($this->maria, $this->tsr, '2026-10-06', '12:00');
 
         Livewire::actingAs($this->tsr)
-            ->test(CiudadanoPage::class, ['historia' => $this->historiaMaria])
-            ->call('seleccionarHerramienta', 'anotacion')
+            ->test(HerramientaAnotacion::class, ['historiaId' => $this->historiaMaria->id])
             ->set('vincularCita', false)
             ->set('formAnotacion.contenido', 'Llamada sin relación con la cita')
             ->call('guardarAnotacion');
@@ -170,7 +168,7 @@ class InterfazCitasTest extends TestCase
         $deEvento = $this->apunteDeMaria(['tipo' => TipoApunte::GestionCoordinacion, 'evento_agenda_id' => $evento->id]);
         $sinNada = $this->apunteDeMaria();
 
-        $pagina = Livewire::actingAs($this->tsr)->test(CiudadanoPage::class, ['historia' => $this->historiaMaria]);
+        $pagina = Livewire::actingAs($this->tsr)->test(TimelineHistoriaSocial::class, ['historiaId' => $this->historiaMaria->id]);
 
         $pagina->call('verApunte', $conCita->id)
             ->assertSee('Reprogramaciones')
@@ -337,7 +335,7 @@ class InterfazCitasTest extends TestCase
 
         Livewire::withQueryParams(['cita' => $cita->id])
             ->actingAs($this->auxiliar)
-            ->test(FichaCiudadanoPage::class, ['ciudadano' => $this->juan->id])
+            ->test(AtencionesPersona::class, ['ciudadanoId' => $this->juan->id])
             ->assertSet('modalAtencionAbierto', true)
             ->assertSee('Vincular a la cita de las 11:00')
             ->set('atencionDemanda', 'Información sobre ayudas de comedor')

@@ -8,6 +8,7 @@ use Livewire\Livewire;
 use Modules\Intervencion\Enums\TipoApunte;
 use Modules\Intervencion\Enums\VisibilidadApunte;
 use Modules\Intervencion\Http\Livewire\CiudadanoPage;
+use Modules\Intervencion\Http\Livewire\TimelineHistoriaSocial;
 use Modules\Intervencion\Models\Apunte;
 use Modules\Intervencion\Tests\Concerns\CircuitoTestSetup;
 use PHPUnit\Framework\Attributes\Test;
@@ -63,7 +64,8 @@ class NombreYEstadisticasTest extends TestCase
         $this->assertStringContainsString($nombre, $this->timeline($pagina->html()));
         $this->assertStringNotContainsString($correo, $this->timeline($pagina->html()));
 
-        $pagina->call('verApunte', $apunte->id)
+        Livewire::test(TimelineHistoriaSocial::class, ['historiaId' => $this->historiaAna->id])
+            ->call('verApunte', $apunte->id)
             ->assertSet('modalApunteDatos.autor', $nombre);
     }
 
