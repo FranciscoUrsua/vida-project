@@ -505,22 +505,10 @@ parameters:
 			path: '../Modules/Intervencion/tests/Feature/Livewire/CiudadanoPageTest.php'
 
 		-
-			message: '#^Method Modules\\Intervencion\\Tests\\Feature\\Livewire\\GestionUcTest\:\:montarComponente\(\) should return Livewire\\Features\\SupportTesting\\Testable\<Modules\\Intervencion\\Http\\Livewire\\CiudadanoPage\> but returns Livewire\\Features\\SupportTesting\\Testable\<Livewire\\Component\>\.$#'
-			identifier: return.type
-			count: 1
-			path: '../Modules/Intervencion/tests/Feature/Livewire/GestionUcTest.php'
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with array\{int, int, int\} and array\{int, int, int\} will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
 			count: 1
 			path: '../Modules/Intervencion/tests/Feature/Livewire/PlazasRecursosTest.php'
-
-		-
-			message: '#^Method Modules\\Intervencion\\Tests\\Feature\\Livewire\\RelacionesUiTest\:\:montar\(\) should return Livewire\\Features\\SupportTesting\\Testable\<Modules\\Intervencion\\Http\\Livewire\\CiudadanoPage\> but returns Livewire\\Features\\SupportTesting\\Testable\<Livewire\\Component\>\.$#'
-			identifier: return.type
-			count: 1
-			path: '../Modules/Intervencion/tests/Feature/Livewire/RelacionesUiTest.php'
 
 		-
 			message: '#^Result of method Modules\\Intervencion\\Models\\SeguimientoPlan\:\:solicitarCitaSiguiente\(\) \(void\) is used\.$#'

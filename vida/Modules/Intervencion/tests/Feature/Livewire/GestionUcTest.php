@@ -12,16 +12,21 @@ use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use Modules\Centro\Models\Centro;
+use Modules\Ciudadania\Http\Livewire\UnidadConvivenciaPanel;
 use Modules\Ciudadania\Models\UnidadConvivencia;
 use Modules\Ciudadania\Models\UnidadConvivenciaMiembro;
-use Modules\Intervencion\Http\Livewire\CiudadanoPage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * Tests funcionales del modal de gestión de UC en CiudadanoPage.
+ * Tests funcionales del modal de gestión de UC de la Historia Social.
  *
- * TF-LW-UC-01 a TF-LW-UC-13; TF-PG-03 (páginas grandes, fase 1: la persona elegida sale del componente)
+ * Desde la fase 3 de páginas grandes la gestión es el componente `UnidadConvivenciaPanel`
+ * (superficie `historia`), que exige poder actuar en el centro (RN-15) y la policy `update`
+ * del titular: el usuario de estas pruebas trabaja en un centro de su UO.
+ *
+ * TF-LW-UC-01 a TF-LW-UC-13; TF-PG-03 (la persona elegida sale del componente)
  *
  * @see docs/instrucciones-cli/uc-modal-ui.md
  */
@@ -34,8 +39,6 @@ class GestionUcTest extends TestCase
     private User $usuario;
 
     private Ciudadano $ciudadano;
-
-    private HistoriaSocial $historia;
 
     protected function setUp(): void
     {
@@ -68,9 +71,20 @@ class GestionUcTest extends TestCase
             'fecha_inicio' => today()->toDateString(),
         ]);
 
+        // Centro de la UO: el usuario puede actuar (RN-15) y se le ofrece la gestión
+        Centro::create([
+            'tipo_centro_id' => $this->tipoCentroId(),
+            'nombre' => 'Centro UC Test',
+            'tipo_gestion' => 'municipal_directo',
+            'unidad_organizativa_id' => $this->uo->id,
+            'activo' => true,
+            'fecha_alta' => today()->toDateString(),
+        ]);
+
         $this->ciudadano = Ciudadano::factory()->create();
 
-        $this->historia = HistoriaSocial::create([
+        // Historia en la UO del usuario: la gestiona (policy `update` del titular)
+        HistoriaSocial::create([
             'ciudadano_id' => $this->ciudadano->id,
             'unidad_organizativa_id' => $this->uo->id,
             'ciudadano_protegido' => false,
@@ -81,7 +95,7 @@ class GestionUcTest extends TestCase
     /**
      * Monta el componente, opcionalmente añadiendo al ciudadano titular como miembro de una UC.
      *
-     * @return Testable<CiudadanoPage>
+     * @return Testable<UnidadConvivenciaPanel>
      */
     private function montarComponente(?UnidadConvivencia $uc = null): Testable
     {
@@ -89,8 +103,9 @@ class GestionUcTest extends TestCase
             $uc->agregarMiembro($this->ciudadano->id);
         }
 
-        return Livewire::actingAs($this->usuario)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia]);
+        $this->actingAs($this->usuario);
+
+        return Livewire::test(UnidadConvivenciaPanel::class, ['ciudadanoId' => $this->ciudadano->id, 'superficie' => 'historia']);
     }
 
     /**
@@ -164,14 +179,7 @@ class GestionUcTest extends TestCase
     {
         $uc = UnidadConvivencia::factory()->create();
         $otro = Ciudadano::factory()->create(['nombre' => 'Remedios', 'apellido1' => 'Lavapiés']);
-        // Persona dentro del ámbito del usuario: la de fuera la encuentra el buscador, pero hoy
-        // `ciudadanoSeleccionadoUc()` no la resuelve (BACKLOG, fase 3 de páginas grandes, PG-4)
-        HistoriaSocial::create([
-            'ciudadano_id' => $otro->id,
-            'unidad_organizativa_id' => $this->uo->id,
-            'ciudadano_protegido' => false,
-            'estado' => 'abierta',
-        ]);
+        // Persona sin historia ni ámbito: desde la fase 3 el modal la nombra igual (antes salía sin nombre)
 
         $this->montarComponente($uc)
             ->call('abrirModalUc')

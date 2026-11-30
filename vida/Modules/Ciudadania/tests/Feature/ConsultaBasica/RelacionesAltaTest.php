@@ -6,7 +6,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Modules\Ciudadania\Database\Seeders\TipoRelacionSeeder;
 use Modules\Ciudadania\Http\Livewire\AltaCiudadano;
-use Modules\Ciudadania\Http\Livewire\FichaCiudadanoPage;
+use Modules\Ciudadania\Http\Livewire\RelacionesPersona;
 use Modules\Ciudadania\Models\CiudadanoIdentificador;
 use Modules\Ciudadania\Models\CiudadanoRelacion;
 use Modules\Ciudadania\Models\UnidadConvivencia;
@@ -42,7 +42,8 @@ class RelacionesAltaTest extends TestCase
     #[Test]
     public function tf_cba_06_relaciones_si_unidad_de_convivencia_no(): void
     {
-        $ficha = Livewire::actingAs($this->ventanillaNorte)->test(FichaCiudadanoPage::class, ['ciudadano' => $this->ana->id])
+        // Relaciones: componente RelacionesPersona de la ficha (fase 3 de páginas grandes)
+        $ficha = Livewire::actingAs($this->ventanillaNorte)->test(RelacionesPersona::class, ['ciudadanoId' => $this->ana->id])
             ->assertSet('puedeEditarRelaciones', true)
             ->call('abrirModalNuevaRelacion')
             ->call('seleccionarCiudadanoRelacion', $this->pedro->id)

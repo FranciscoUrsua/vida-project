@@ -5,6 +5,7 @@ namespace Tests\Feature\Inicio;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Modules\Ciudadania\Http\Livewire\FichaCiudadanoPage;
+use Modules\Ciudadania\Http\Livewire\RelacionesPersona;
 use Modules\Intervencion\Http\Livewire\BuscarCiudadanoPage;
 use Modules\Intervencion\Tests\Concerns\CircuitoTestSetup;
 use PHPUnit\Framework\Attributes\Test;
@@ -81,7 +82,7 @@ class MenuYSupervisionTest extends TestCase
 
         // Sin edición, sin documentos, sin Historia Social
         $this->assertFalse($ficha->get('puedeEditar'));
-        $this->assertFalse($ficha->get('puedeEditarRelaciones'));
+        $this->assertFalse(Livewire::test(RelacionesPersona::class, ['ciudadanoId' => $persona->id])->get('puedeEditarRelaciones'));
         $this->assertFalse($ficha->get('puedeVerDocumentos'));
         $this->assertFalse($ficha->get('puedeVerHistoria'));
         $this->assertStringNotContainsString('documentos-ciudadano', $html);

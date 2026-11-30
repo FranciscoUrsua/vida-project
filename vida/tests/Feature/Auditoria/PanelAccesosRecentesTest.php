@@ -105,15 +105,22 @@ class PanelAccesosRecentesTest extends TestCase
      */
     private function crearAcceso(User $user, array $overrides = []): Audit
     {
-        return Audit::withoutEvents(fn () => Audit::create(array_merge([
-            'user_id' => $user->id,
-            'accion' => 'ver',
-            'auditable_type' => Ciudadano::class,
-            'auditable_id' => $this->ciudadano->id,
-            'ciudadano_id' => $this->ciudadano->id,
-            'ip' => '127.0.0.1',
-            'user_agent' => 'Test Browser/1.0',
-        ], $overrides)));
+        // forceFill: `created_at` no es asignable en masa y, sin él, los accesos empataban en la
+        // fecha y el orden del listado era aleatorio (fallo intermitente en la ejecución en lote)
+        return Audit::withoutEvents(function () use ($user, $overrides): Audit {
+            $audit = (new Audit)->forceFill(array_merge([
+                'user_id' => $user->id,
+                'accion' => 'ver',
+                'auditable_type' => Ciudadano::class,
+                'auditable_id' => $this->ciudadano->id,
+                'ciudadano_id' => $this->ciudadano->id,
+                'ip' => '127.0.0.1',
+                'user_agent' => 'Test Browser/1.0',
+            ], $overrides));
+            $audit->save();
+
+            return $audit;
+        });
     }
 
     /**

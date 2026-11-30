@@ -14,8 +14,11 @@ use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use Modules\Centro\Models\Centro;
 use Modules\Ciudadania\Database\Seeders\TipoRelacionSeeder;
 use Modules\Ciudadania\Http\Livewire\FichaCiudadanoPage;
+use Modules\Ciudadania\Http\Livewire\RelacionesPersona;
+use Modules\Ciudadania\Http\Livewire\UnidadConvivenciaPanel;
 use Modules\Ciudadania\Models\CiudadanoRelacion;
 use Modules\Ciudadania\Models\UnidadConvivencia;
 use Modules\Ciudadania\Models\UnidadConvivenciaMiembro;
@@ -147,13 +150,14 @@ class PersonasRelacionadasProtegidasTest extends TestCase
     #[Test]
     public function tf_acc_pr_04_editar_o_cerrar_la_relacion_con_un_protegido_ajeno_se_rechaza(): void
     {
-        $this->montarFicha()
+        // Desde la fase 3 de páginas grandes las acciones son del componente RelacionesPersona
+        $this->montarRelaciones()
             ->call('abrirModalEditarRelacion', $this->relacionProtegido->id)
             ->assertSet('modalRelacionAbierto', false)
             ->call('cerrarRelacion', $this->relacionProtegido->id)
             ->assertForbidden();
 
-        $this->montarFicha()
+        $this->montarRelaciones()
             ->set('relacionId', $this->relacionProtegido->id)
             ->set('relacionObservaciones', 'Intento de edición')
             ->call('guardarRelacion')
@@ -178,11 +182,18 @@ class PersonasRelacionadasProtegidasTest extends TestCase
             ->assertSee('Representante')
             ->assertSee(PresentacionPersona::NOMBRE_PROTEGIDO)
             ->assertDontSee('Remedios')
+            ->assertDontSee('600111222');
+
+        // Los bloques de la Historia Social son componentes de Ciudadanía (fase 3 de páginas grandes)
+        Livewire::test(UnidadConvivenciaPanel::class, ['ciudadanoId' => $this->titular->id, 'superficie' => 'historia'])
+            ->call('toggleUC')
+            ->assertSee(PresentacionPersona::NOMBRE_PROTEGIDO)
+            ->assertDontSee('Remedios');
+
+        Livewire::test(RelacionesPersona::class, ['ciudadanoId' => $this->titular->id, 'soloLectura' => true])
             ->call('abrirModalRepresentante')
             ->assertSet('modalRepresentanteAbierto', false)
             ->assertDontSee('600111222')
-            ->call('toggleUC')
-            ->assertDontSee('Remedios')
             ->call('abrirModalRelaciones')
             ->assertSee('Pedro')
             ->assertDontSee('Remedios')
@@ -195,9 +206,20 @@ class PersonasRelacionadasProtegidasTest extends TestCase
     public function tf_acc_pr_06_la_baja_y_la_verificacion_de_un_conviviente_protegido_ajeno_se_rechazan(): void
     {
         $this->actingAs($this->tsA);
+        // Con centro de actuación: el modal de gestión se abre de verdad (RN-15)
+        Centro::create([
+            'tipo_centro_id' => $this->tipoCentroId(),
+            'nombre' => 'Centro Relaciones A',
+            'tipo_gestion' => 'municipal_directo',
+            'unidad_organizativa_id' => $this->uoA->id,
+            'activo' => true,
+            'fecha_alta' => today()->toDateString(),
+        ]);
 
-        Livewire::test(CiudadanoPage::class, ['historia' => $this->historiaTitular])
+        Livewire::test(UnidadConvivenciaPanel::class, ['ciudadanoId' => $this->titular->id, 'superficie' => 'historia'])
             ->call('abrirModalUc')
+            ->assertSet('modalUcAbierto', true)
+            ->assertSee('Miembros activos')
             ->assertDontSeeHtml('iniciarBajaMiembro('.$this->miembroProtegido->id.')')
             ->assertDontSeeHtml('verificarMiembro('.$this->miembroProtegido->id.')')
             ->call('verificarMiembro', $this->miembroProtegido->id)
@@ -262,6 +284,18 @@ class PersonasRelacionadasProtegidasTest extends TestCase
         $this->actingAs($this->tsA);
 
         return Livewire::test(FichaCiudadanoPage::class, ['ciudadano' => $this->titular->id]);
+    }
+
+    /**
+     * Monta el componente de relaciones de la ficha del titular como profesional de la UO A.
+     *
+     * @return Testable<RelacionesPersona>
+     */
+    private function montarRelaciones(): Testable
+    {
+        $this->actingAs($this->tsA);
+
+        return Livewire::test(RelacionesPersona::class, ['ciudadanoId' => $this->titular->id]);
     }
 
     /**

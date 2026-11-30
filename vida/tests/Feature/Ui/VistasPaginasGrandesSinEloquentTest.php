@@ -25,6 +25,10 @@ class VistasPaginasGrandesSinEloquentTest extends TestCase
 
     private const VISTA_FICHA = 'Modules/Ciudadania/resources/views/livewire/ficha-ciudadano-page.blade.php';
 
+    private const VISTA_RELACIONES = 'Modules/Ciudadania/resources/views/livewire/relaciones-persona.blade.php';
+
+    private const VISTA_UC = 'Modules/Ciudadania/resources/views/livewire/unidad-convivencia-panel.blade.php';
+
     /**
      * TF-PG-01 — La vista del plan no consulta `FirmaPlan`: las fechas de firma salen de `firmaVigente`.
      *
@@ -41,18 +45,29 @@ class VistasPaginasGrandesSinEloquentTest extends TestCase
     }
 
     /**
-     * TF-PG-03 — La vista de la Historia Social no usa `Ciudadano::`: la persona elegida en el
-     * modal de UC sale de `ciudadanoSeleccionadoUc`.
+     * TF-PG-03 — La vista de la Historia Social no usa `Ciudadano::`; la persona elegida en el
+     * modal de UC sale de `ciudadanoSeleccionadoUc`, que desde la fase 3 vive en el panel de UC.
      *
      * @return void
      */
     #[Test]
     public function la_vista_de_la_historia_no_consulta_ciudadanos(): void
     {
-        $vista = File::get(base_path(self::VISTA_HISTORIA));
+        $this->assertDoesNotMatchRegularExpression('/\bCiudadano::/', File::get(base_path(self::VISTA_HISTORIA)));
+        $this->assertStringContainsString('$this->ciudadanoSeleccionadoUc', File::get(base_path(self::VISTA_UC)));
+    }
 
-        $this->assertDoesNotMatchRegularExpression('/\bCiudadano::/', $vista);
-        $this->assertStringContainsString('$this->ciudadanoSeleccionadoUc', $vista);
+    /**
+     * TF-PG-27 — Las vistas de los tres padres y de los dos hijos de la fase 3 no contienen `Ciudadano::`.
+     *
+     * @return void
+     */
+    #[Test]
+    public function las_vistas_de_padres_e_hijos_no_contienen_ciudadano(): void
+    {
+        foreach ([self::VISTA_PLAN, self::VISTA_HISTORIA, self::VISTA_FICHA, self::VISTA_RELACIONES, self::VISTA_UC] as $vista) {
+            $this->assertDoesNotMatchRegularExpression('/\bCiudadano::/', File::get(base_path($vista)), $vista);
+        }
     }
 
     /**
@@ -65,7 +80,7 @@ class VistasPaginasGrandesSinEloquentTest extends TestCase
     {
         $infracciones = [];
 
-        foreach ([self::VISTA_PLAN, self::VISTA_HISTORIA, self::VISTA_FICHA] as $vista) {
+        foreach ([self::VISTA_PLAN, self::VISTA_HISTORIA, self::VISTA_FICHA, self::VISTA_RELACIONES, self::VISTA_UC] as $vista) {
             foreach (explode("\n", File::get(base_path($vista))) as $n => $linea) {
                 // `\Models\Algo::where(...)`, `FirmaPlan::find(...)`, `Ciudadano::query()`…
                 if (preg_match('/\b[A-Z]\w*::(where\w*|find\w*|query|with\w*|first\w*|all|count|latest|oldest|pluck)\s*\(/', $linea)) {

@@ -4,10 +4,8 @@ namespace Modules\Intervencion\Http\Livewire;
 
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
-use App\Models\Scopes\AmbitoUoScope;
 use App\Models\User;
 use App\Services\AccesoExpediente;
-use App\Services\PresentacionPersona;
 use App\Support\Fichas\ValorCampo;
 use App\Support\Ui\Tono;
 use DomainException;
@@ -22,9 +20,6 @@ use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 use Modules\Ciudadania\Models\CiudadanoIdentificador;
-use Modules\Ciudadania\Models\CiudadanoRelacion;
-use Modules\Ciudadania\Models\TipoRelacion;
-use Modules\Ciudadania\Models\UnidadConvivencia;
 use Modules\Intervencion\Enums\EstadoPlan;
 use Modules\Intervencion\Enums\VisibilidadApunte;
 use Modules\Intervencion\Models\Derivacion;
@@ -102,7 +97,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * @property int|null $editarActuacionAytoPrestacionId
  * @property string $editarActuacionAytoDescripcion
  * @property-read Ciudadano|null $ciudadano
- * @property-read UnidadConvivencia|null $ucVigente
  * @property-read bool $planFirmado
  * @property-read FirmaPlan|null $firmaVigente
  * @property-read bool $puedeActivarse
@@ -307,56 +301,6 @@ class PlanPage extends Component
         $historia = $acceso->historia(auth()->user(), $historiaId, registrar: false);
 
         return $acceso->ciudadano(auth()->user(), $historia->ciudadano_id, registrar: false);
-    }
-
-    /**
-     * Unidad de convivencia vigente del ciudadano o la del plan.
-     */
-    #[Computed]
-    public function ucVigente(): ?UnidadConvivencia
-    {
-        return $this->plan->unidadConvivencia
-            ?? $this->ciudadano?->unidadesConvivenciaActivas()->first();
-    }
-
-    /**
-     * Miembros activos de la unidad de convivencia con relación y verificación.
-     *
-     * Cada elemento: persona (salida de PresentacionPersona::paraListado()), relacion (etiqueta o null) y verificado.
-     *
-     * @return Collection<int, array{persona: mixed, relacion: mixed, verificado: mixed}>
-     */
-    #[Computed]
-    public function miembrosUc(): Collection
-    {
-        if (! $this->ucVigente) {
-            return collect();
-        }
-
-        $slugsEtiquetas = TipoRelacion::activos()->pluck('etiqueta', 'slug');
-
-        // Sin AmbitoUoScope: un conviviente puede ser de otra UO. Qué se muestra de él lo
-        // decide PresentacionPersona (CLAUDE.md §3).
-        $miembros = $this->ucVigente->miembrosActivos()
-            ->with(['ciudadano' => fn ($q) => $q->withoutGlobalScope(AmbitoUoScope::class)])
-            ->get();
-
-        /** @var array<int, array{persona: mixed, relacion: mixed, verificado: mixed}> $filas */
-        $filas = [];
-        foreach ($miembros as $m) {
-            $relacion = CiudadanoRelacion::where('ciudadano_id', $this->ciudadano?->id)
-                ->where('ciudadano_relacionado_id', $m->ciudadano_id)
-                ->whereNull('fecha_fin')
-                ->value('tipo_relacion');
-
-            $filas[] = [
-                'persona' => PresentacionPersona::paraListado($m->ciudadano, auth()->user()),
-                'relacion' => $relacion ? ($slugsEtiquetas[$relacion] ?? null) : null,
-                'verificado' => $m->verificado,
-            ];
-        }
-
-        return collect($filas);
     }
 
     /**

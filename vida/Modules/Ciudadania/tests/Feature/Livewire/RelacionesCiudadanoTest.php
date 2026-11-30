@@ -13,6 +13,7 @@ use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Modules\Ciudadania\Database\Seeders\TipoRelacionSeeder;
 use Modules\Ciudadania\Http\Livewire\FichaCiudadanoPage;
+use Modules\Ciudadania\Http\Livewire\RelacionesPersona;
 use Modules\Ciudadania\Models\CiudadanoRelacion;
 use Modules\Ciudadania\Models\TipoRelacion;
 use Modules\Ciudadania\Models\UnidadConvivencia;
@@ -20,7 +21,10 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * Tests funcionales de relaciones entre ciudadanos y UC solo lectura en FichaCiudadanoPage.
+ * Tests funcionales de relaciones entre ciudadanos y UC solo lectura en la ficha del ciudadano.
+ *
+ * Desde la fase 3 de páginas grandes el bloque es el componente `RelacionesPersona` (y la UC,
+ * `UnidadConvivenciaPanel`): las acciones se prueban sobre él y lo que se ve, sobre la ficha.
  *
  * TF-LW-REL-01 a TF-LW-REL-20 — panel y modal de relaciones.
  * TF-LW-UC-01  a TF-LW-UC-04  — unidad de convivencia en modo solo lectura.
@@ -140,6 +144,20 @@ class RelacionesCiudadanoTest extends TestCase
         ]);
     }
 
+    /**
+     * Monta el componente de relaciones de la ficha (páginas grandes, fase 3).
+     *
+     * @return Testable<RelacionesPersona>
+     */
+    private function montarRelaciones(?User $usuario = null, ?Ciudadano $ciudadano = null): Testable
+    {
+        $this->actingAs($usuario ?? $this->usuario);
+
+        return Livewire::test(RelacionesPersona::class, [
+            'ciudadanoId' => ($ciudadano ?? $this->ciudadano)->id,
+        ]);
+    }
+
     // -------------------------------------------------------------------------
     // GRUPO REL — Panel de relaciones
     // -------------------------------------------------------------------------
@@ -164,7 +182,7 @@ class RelacionesCiudadanoTest extends TestCase
     #[Test]
     public function panel_relaciones_muestra_estado_vacio_sin_relaciones(): void
     {
-        $this->montarFicha($this->usuario)
+        $this->montarRelaciones($this->usuario)
             ->assertSee('Relaciones')
             ->assertSee('Sin relaciones registradas');
     }
@@ -178,7 +196,7 @@ class RelacionesCiudadanoTest extends TestCase
         $otro = $this->crearCiudadano('Pedro', 'Ruiz');
         $this->crearRelacion($this->ciudadano, $otro, $this->slugConyuge, today()->subDay()->toDateString());
 
-        $comp = $this->montarFicha($this->usuario);
+        $comp = $this->montarRelaciones($this->usuario);
 
         $relacionesActivas = $comp->instance()->relacionesActivas;
         $this->assertTrue($relacionesActivas->isEmpty());
@@ -195,7 +213,7 @@ class RelacionesCiudadanoTest extends TestCase
         $otro = $this->crearCiudadano('Pedro', 'Ruiz');
         $this->crearRelacion($this->ciudadano, $otro, $this->slugConyuge, today()->subDay()->toDateString());
 
-        $this->montarFicha($this->usuario)
+        $this->montarRelaciones($this->usuario)
             ->call('toggleHistorialRelaciones')
             ->assertSee($otro->nombre_completo);
     }
@@ -208,7 +226,7 @@ class RelacionesCiudadanoTest extends TestCase
     {
         foreach (['intervencion', 'tramitacion'] as $rol) {
             $user = $this->crearUsuarioConRol($rol);
-            $this->montarFicha($user)
+            $this->montarRelaciones($user)
                 ->assertSee('Añadir relación');
         }
     }
@@ -220,9 +238,9 @@ class RelacionesCiudadanoTest extends TestCase
     #[Test]
     public function boton_añadir_segun_permiso_editar_relaciones(): void
     {
-        $this->montarFicha($this->crearUsuarioConRol('consulta_basica'))
+        $this->montarRelaciones($this->crearUsuarioConRol('consulta_basica'))
             ->assertSee('Añadir relación');
-        $this->montarFicha($this->crearUsuarioConRol('supervision'))
+        $this->montarRelaciones($this->crearUsuarioConRol('supervision'))
             ->assertDontSee('Añadir relación');
     }
 
@@ -232,7 +250,7 @@ class RelacionesCiudadanoTest extends TestCase
     #[Test]
     public function modal_nueva_relacion_se_abre(): void
     {
-        $this->montarFicha($this->usuario)
+        $this->montarRelaciones($this->usuario)
             ->call('abrirModalNuevaRelacion')
             ->assertSet('modalRelacionAbierto', true)
             ->assertSet('relacionId', null)
@@ -247,7 +265,7 @@ class RelacionesCiudadanoTest extends TestCase
     {
         $hijo = $this->crearCiudadano('Tomás', 'Martínez');
 
-        $this->montarFicha($this->usuario)
+        $this->montarRelaciones($this->usuario)
             ->call('abrirModalNuevaRelacion')
             ->set('relacionTipo', $this->slugPadre)
             ->call('seleccionarCiudadanoRelacion', $hijo->id)
@@ -280,7 +298,7 @@ class RelacionesCiudadanoTest extends TestCase
     {
         $conyuge = $this->crearCiudadano('Marta', 'López');
 
-        $this->montarFicha($this->usuario)
+        $this->montarRelaciones($this->usuario)
             ->call('abrirModalNuevaRelacion')
             ->set('relacionTipo', $this->slugConyuge)
             ->call('seleccionarCiudadanoRelacion', $conyuge->id)
@@ -307,7 +325,7 @@ class RelacionesCiudadanoTest extends TestCase
         ]);
 
         // La ficha del hijo debe mostrar al padre
-        $this->montarFicha($this->usuario, $hijo)
+        $this->montarRelaciones($this->usuario, $hijo)
             ->assertSee($this->ciudadano->nombre_completo);
     }
 
@@ -317,7 +335,7 @@ class RelacionesCiudadanoTest extends TestCase
     #[Test]
     public function crear_relacion_sin_ciudadano_falla(): void
     {
-        $this->montarFicha($this->usuario)
+        $this->montarRelaciones($this->usuario)
             ->call('abrirModalNuevaRelacion')
             ->set('relacionTipo', $this->slugConyuge)
             ->set('relacionFechaInicio', today()->toDateString())
@@ -335,7 +353,7 @@ class RelacionesCiudadanoTest extends TestCase
     {
         $otro = $this->crearCiudadano('Pedro', 'Ruiz');
 
-        $this->montarFicha($this->usuario)
+        $this->montarRelaciones($this->usuario)
             ->call('abrirModalNuevaRelacion')
             ->call('seleccionarCiudadanoRelacion', $otro->id)
             ->set('relacionFechaInicio', today()->toDateString())
@@ -351,7 +369,7 @@ class RelacionesCiudadanoTest extends TestCase
     #[Test]
     public function no_se_puede_relacionar_ciudadano_consigo_mismo(): void
     {
-        $this->montarFicha($this->usuario)
+        $this->montarRelaciones($this->usuario)
             ->call('abrirModalNuevaRelacion')
             ->set('relacionTipo', $this->slugConyuge)
             ->set('relacionCiudadanoSeleccionado', $this->ciudadano->id)
@@ -371,7 +389,7 @@ class RelacionesCiudadanoTest extends TestCase
         $otro = $this->crearCiudadano('Pedro', 'Ruiz');
         $relacion = $this->crearRelacion($this->ciudadano, $otro, $this->slugConyuge);
 
-        $this->montarFicha($this->usuario)
+        $this->montarRelaciones($this->usuario)
             ->call('abrirModalEditarRelacion', $relacion->id)
             ->assertSet('modalRelacionAbierto', true)
             ->assertSet('relacionId', $relacion->id)
@@ -398,7 +416,7 @@ class RelacionesCiudadanoTest extends TestCase
 
         $relacion = CiudadanoRelacion::where('ciudadano_id', $this->ciudadano->id)->first();
 
-        $this->montarFicha($this->usuario)
+        $this->montarRelaciones($this->usuario)
             ->call('cerrarRelacion', $relacion->id)
             ->assertSet('modalRelacionAbierto', false);
 
@@ -429,7 +447,7 @@ class RelacionesCiudadanoTest extends TestCase
 
         $relacion = CiudadanoRelacion::where('ciudadano_id', $this->ciudadano->id)->first();
 
-        $this->montarFicha($this->usuario)
+        $this->montarRelaciones($this->usuario)
             ->call('abrirModalEditarRelacion', $relacion->id)
             ->set('relacionObservaciones', 'Matrimonio civil 2015')
             ->call('guardarRelacion')
@@ -454,7 +472,7 @@ class RelacionesCiudadanoTest extends TestCase
         $otro = $this->crearCiudadano('Pedro', 'Ruiz');
 
         // Livewire 4 intercepta abort(403) y lo convierte en respuesta de error del componente
-        $this->montarFicha($consulta)
+        $this->montarRelaciones($consulta)
             ->set('relacionTipo', $this->slugConyuge)
             ->set('relacionCiudadanoSeleccionado', $otro->id)
             ->set('relacionFechaInicio', today()->toDateString())
@@ -488,7 +506,7 @@ class RelacionesCiudadanoTest extends TestCase
         $this->crearCiudadano('Marcos', 'Fernández');
         $this->crearCiudadano('Marina', 'Fernández');
 
-        $comp = $this->montarFicha($this->usuario)
+        $comp = $this->montarRelaciones($this->usuario)
             ->call('abrirModalNuevaRelacion')
             ->set('relacionBusqueda', 'Fernández');
 
@@ -522,7 +540,7 @@ class RelacionesCiudadanoTest extends TestCase
             'fecha_inicio' => today()->subMonth()->toDateString(),
         ]));
 
-        $comp = $this->montarFicha($this->usuario);
+        $comp = $this->montarRelaciones($this->usuario);
 
         $relaciones = $comp->instance()->relacionesActivas;
         $this->assertSame($c2->id, $relaciones->first()->ciudadano_relacionado_id);
@@ -590,14 +608,14 @@ class RelacionesCiudadanoTest extends TestCase
     #[Test]
     public function no_existen_metodos_de_escritura_de_uc(): void
     {
-        $prohibidos = ['añadirMiembro', 'eliminarMiembro', 'crearUC', 'agregarMiembro', 'darDeBajaMiembro'];
+        $prohibidos = ['añadirMiembro', 'eliminarMiembro', 'crearUC', 'crearUc', 'agregarMiembro', 'darDeBajaMiembro', 'confirmarAnadirMiembro', 'verificarMiembro'];
         $metodos = get_class_methods(FichaCiudadanoPage::class);
 
         foreach ($prohibidos as $metodo) {
             $this->assertNotContains(
                 $metodo,
                 $metodos,
-                "FichaCiudadanoPage no debe tener el método '{$metodo}' — la gestión de UC es de CiudadanoPage."
+                "FichaCiudadanoPage no debe tener el método '{$metodo}' — la gestión de UC es del panel de la Historia Social."
             );
         }
     }

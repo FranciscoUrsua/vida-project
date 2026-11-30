@@ -9,6 +9,8 @@ use Modules\Ciudadania\Http\Livewire\ActividadesPersona;
 use Modules\Ciudadania\Http\Livewire\AltaCiudadano;
 use Modules\Ciudadania\Http\Livewire\DomicilioCallejero;
 use Modules\Ciudadania\Http\Livewire\FichaCiudadanoPage;
+use Modules\Ciudadania\Http\Livewire\RelacionesPersona;
+use Modules\Ciudadania\Http\Livewire\UnidadConvivenciaPanel;
 use Modules\Ciudadania\Services\MotorMatching;
 use Modules\Ciudadania\Services\Padron\MockFuenteIdentidad;
 
@@ -49,5 +51,7 @@ class CiudadaniaServiceProvider extends ServiceProvider
         Livewire::component('ciudadania.ficha-ciudadano-page', FichaCiudadanoPage::class);
         Livewire::component('ciudadania.domicilio-callejero', DomicilioCallejero::class);
         Livewire::component('ciudadania.actividades-persona', ActividadesPersona::class);
+        Livewire::component('ciudadania.relaciones-persona', RelacionesPersona::class);
+        Livewire::component('ciudadania.unidad-convivencia-panel', UnidadConvivenciaPanel::class);
     }
 }

@@ -13,6 +13,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Modules\Ciudadania\Database\Seeders\TipoRelacionSeeder;
+use Modules\Ciudadania\Http\Livewire\RelacionesPersona;
+use Modules\Ciudadania\Http\Livewire\UnidadConvivenciaPanel;
 use Modules\Ciudadania\Models\CiudadanoRelacion;
 use Modules\Ciudadania\Models\UnidadConvivencia;
 use Modules\Intervencion\Http\Livewire\CiudadanoPage;
@@ -20,7 +22,11 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * Tests funcionales de la UI de relaciones en CiudadanoPage.
+ * Tests funcionales de la UI de relaciones en la Historia Social.
+ *
+ * Desde la fase 3 de páginas grandes el bloque es `RelacionesPersona` en modo `soloLectura`
+ * (y la etiqueta de los convivientes, `UnidadConvivenciaPanel`): las acciones se prueban sobre
+ * el componente y la línea del representante, también sobre la Historia Social.
  *
  * TF-LW-REL-01 a TF-LW-REL-12
  *
@@ -81,12 +87,27 @@ class RelacionesUiTest extends TestCase
     }
 
     /**
-     * @return Testable<CiudadanoPage>
+     * Componente de relaciones tal como lo monta la Historia Social.
+     *
+     * @return Testable<RelacionesPersona>
      */
     private function montar(): Testable
     {
-        return Livewire::actingAs($this->usuario)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia]);
+        $this->actingAs($this->usuario);
+
+        return Livewire::test(RelacionesPersona::class, ['ciudadanoId' => $this->ciudadano->id, 'soloLectura' => true]);
+    }
+
+    /**
+     * Historia Social completa (con sus componentes hijos).
+     *
+     * @return Testable<CiudadanoPage>
+     */
+    private function montarHistoria(): Testable
+    {
+        $this->actingAs($this->usuario);
+
+        return Livewire::test(CiudadanoPage::class, ['historia' => $this->historia]);
     }
 
     /**
@@ -95,7 +116,8 @@ class RelacionesUiTest extends TestCase
     #[Test]
     public function sin_representante_no_muestra_linea(): void
     {
-        $this->montar()->assertDontSee('Representante');
+        // El snapshot del hijo contiene `modalRepresentanteAbierto`: se busca la etiqueta pintada
+        $this->montarHistoria()->assertDontSeeHtml('<span class="text-body-secondary">Representante</span>');
     }
 
     /**
@@ -114,7 +136,7 @@ class RelacionesUiTest extends TestCase
             'fecha_inicio' => now()->toDateString(),
         ]);
 
-        $this->montar()->assertSee('LopezRepresentante');
+        $this->montarHistoria()->assertSee('LopezRepresentante');
     }
 
     /**
@@ -123,6 +145,14 @@ class RelacionesUiTest extends TestCase
     #[Test]
     public function abrir_modal_representante_abre_el_modal(): void
     {
+        // Desde la fase 3 el modal solo se abre si hay representante
+        CiudadanoRelacion::create([
+            'ciudadano_id' => $this->ciudadano->id,
+            'ciudadano_relacionado_id' => Ciudadano::factory()->create()->id,
+            'tipo_relacion' => 'representante',
+            'fecha_inicio' => now()->toDateString(),
+        ]);
+
         $this->montar()
             ->call('abrirModalRepresentante')
             ->assertSet('modalRepresentanteAbierto', true);
@@ -259,7 +289,9 @@ class RelacionesUiTest extends TestCase
             'fecha_inicio' => now()->toDateString(),
         ]);
 
-        $relaciones = $this->montar()->get('relacionesMiembrosUc');
+        $relaciones = Livewire::actingAs($this->usuario)
+            ->test(UnidadConvivenciaPanel::class, ['ciudadanoId' => $this->ciudadano->id, 'superficie' => 'historia'])
+            ->get('relacionesMiembrosUc');
 
         $this->assertTrue(
             $relaciones->contains('Hijo/a'),

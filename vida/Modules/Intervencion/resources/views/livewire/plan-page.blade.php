@@ -128,18 +128,9 @@
                 @endif
             </div>
 
-            @if($this->miembrosUc->isNotEmpty())
-            <div class="mt-3 pt-3 border-top">
-                <div class="small text-uppercase fw-semibold text-body-secondary mb-2">Unidad de convivencia</div>
-                @foreach($this->miembrosUc as $m)
-                <span class="badge rounded-pill border border-secondary-subtle text-body fw-normal me-1 mb-1">
-                    {{ $m['persona']['nombre'] }}
-                    @if($m['relacion'])
-                    <span class="text-secondary ms-1">{{ $m['relacion'] }}</span>
-                    @endif
-                </span>
-                @endforeach
-            </div>
+            {{-- Unidad de convivencia en solo lectura (componente de Ciudadanía, fase 3 de páginas grandes) --}}
+            @if($this->ciudadano)
+            <livewire:ciudadania.unidad-convivencia-panel :titular="$this->ciudadano" :ciudadano-id="$this->ciudadano->id" :uc-id="$this->plan?->unidad_convivencia_id" superficie="plan" :key="'uc-plan-'.$this->ciudadano->id" />
             @endif
         </div>
     </div>

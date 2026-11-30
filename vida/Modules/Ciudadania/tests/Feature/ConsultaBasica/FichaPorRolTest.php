@@ -8,6 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Modules\Ciudadania\Database\Seeders\TipoRelacionSeeder;
 use Modules\Ciudadania\Http\Livewire\FichaCiudadanoPage;
+use Modules\Ciudadania\Http\Livewire\RelacionesPersona;
 use Modules\Ciudadania\Models\UnidadConvivencia;
 use Modules\Ciudadania\Tests\Concerns\ConsultaBasicaTestSetup;
 use PHPUnit\Framework\Attributes\Test;
@@ -89,12 +90,13 @@ class FichaPorRolTest extends TestCase
             ->assertSee($this->ana->nombre);
 
         $ficha = Livewire::actingAs($this->ventanillaSur)->test(FichaCiudadanoPage::class, ['ciudadano' => $this->ana->id])
-            ->assertSet('puedeEditar', false)
-            ->assertSet('puedeEditarRelaciones', false);
+            ->assertSet('puedeEditar', false);
 
         $ficha->set('telefono', '600000001')->call('guardar')->assertForbidden();
 
-        Livewire::actingAs($this->ventanillaSur)->test(FichaCiudadanoPage::class, ['ciudadano' => $this->ana->id])
+        // Relaciones: componente RelacionesPersona (fase 3 de páginas grandes)
+        Livewire::actingAs($this->ventanillaSur)->test(RelacionesPersona::class, ['ciudadanoId' => $this->ana->id])
+            ->assertSet('puedeEditarRelaciones', false)
             ->set('relacionCiudadanoSeleccionado', $this->pedro->id)
             ->set('relacionTipo', 'conyuge')
             ->set('relacionFechaInicio', '2026-11-02')

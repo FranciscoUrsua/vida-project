@@ -4,10 +4,7 @@ namespace Modules\Intervencion\Http\Livewire;
 
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
-use App\Models\Scopes\AmbitoUoScope;
-use App\Models\User;
 use App\Services\AccesoExpediente;
-use App\Services\PresentacionPersona;
 use App\Support\Fichas\ValorCampo;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -40,11 +37,6 @@ use Modules\Centro\Models\Prescripcion;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 use Modules\Centro\Services\PrescripcionService;
-use Modules\Ciudadania\Enums\ImplicacionFuncional;
-use Modules\Ciudadania\Models\CiudadanoRelacion;
-use Modules\Ciudadania\Models\TipoRelacion;
-use Modules\Ciudadania\Models\UnidadConvivencia;
-use Modules\Ciudadania\Models\UnidadConvivenciaMiembro;
 use Modules\Escalas\Models\PaseEscala;
 use Modules\Escalas\Models\TipoEscala;
 use Modules\Intervencion\Enums\EstadoPlan;
@@ -81,15 +73,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  *
  * @property-read Ciudadano|null $ciudadano
  * @property-read list<string> $centrosDeLaPersona
- * @property-read Ciudadano|null $ciudadanoSeleccionadoUc
  * @property-read Collection<int, Apunte> $apuntesHS
  * @property-read PlanDeIntervencion|null $planPrincipalActivo
  * @property-read PlanDeIntervencion|null $planActivo
- * @property-read UnidadConvivencia|null $ucVigente
- * @property-read Collection<int, UnidadConvivenciaMiembro> $ucMiembrosActivos
- * @property-read Ciudadano|null $representante
- * @property-read Collection<int|string, array{etiqueta: string, miembros: Collection<int, Ciudadano>}> $relacionesAgrupadas
- * @property-read array<int, array{visible: bool, id: int|null, nombre: string, url: string|null, ciudadano: Ciudadano|null}> $personasRelacionadas
  * @property-read Collection<int, Prescripcion> $prescripcionesActivas
  * @property-read Prescripcion|null $prescripcionAbierta
  * @property-read Cita|null $citaVinculable
@@ -139,9 +125,6 @@ class CiudadanoPage extends Component
     /** @var string Motivo de la cancelación de la prescripción (U2.1) */
     public string $motivoCancelacion = '';
 
-    /** @var bool Unidad de convivencia expandida */
-    public bool $ucExpandida = false;
-
     /** @var array<int, bool> IDs de apuntes expandidos en el timeline */
     public array $apuntesExpandidos = [];
 
@@ -166,31 +149,6 @@ class CiudadanoPage extends Component
 
     /** Controla si el modal de detalle de apunte está abierto. */
     public bool $modalApunteAbierto = false;
-
-    // --- Modal UC ---
-
-    /** @var bool Modal de gestión de UC abierto */
-    public bool $modalUcAbierto = false;
-
-    /** @var string Texto de búsqueda para añadir miembro a la UC */
-    public string $ucBusqueda = '';
-
-    /** @var int|null ID de UnidadConvivenciaMiembro en proceso de confirmación de baja */
-    public ?int $ucMiembroParaBaja = null;
-
-    /** @var int|null ciudadano_id seleccionado para confirmar su adición a la UC */
-    public ?int $ucCiudadanoSeleccionado = null;
-
-    /** @var string Mensaje de feedback de operación exitosa o error */
-    public string $ucMensaje = '';
-
-    // --- Modal relaciones ---
-
-    /** @var bool Modal de todas las relaciones abierto */
-    public bool $modalRelacionesAbierto = false;
-
-    /** @var bool Modal de datos de contacto del representante abierto */
-    public bool $modalRepresentanteAbierto = false;
 
     // -------------------------------------------------------------------------
     // Formularios de herramientas inline
@@ -388,17 +346,6 @@ class CiudadanoPage extends Component
     }
 
     /**
-     * Persona elegida para añadir a la unidad de convivencia, pendiente de confirmar.
-     *
-     * @return Ciudadano|null
-     */
-    #[Computed]
-    public function ciudadanoSeleccionadoUc(): ?Ciudadano
-    {
-        return $this->ucCiudadanoSeleccionado !== null ? Ciudadano::find($this->ucCiudadanoSeleccionado) : null;
-    }
-
-    /**
      * Centros asignados a la persona (vigentes), para la cabecera del expediente: la misma
      * fuente que el bloque «Centro y referencia» de la ficha (`AsignacionCentro`). Vacío si no
      * tiene ninguno («Sin centro asignado»).
@@ -483,383 +430,9 @@ class CiudadanoPage extends Component
         return $this->ciudadano->email ?? null;
     }
 
-    /**
-     * UC vigente del ciudadano (primera activa), con miembros y ciudadanos cargados.
-     */
-    #[Computed]
-    public function ucVigente(): ?UnidadConvivencia
-    {
-        if (! $this->ciudadano) {
-            return null;
-        }
-
-        return $this->ciudadano
-            ->unidadesConvivenciaActivas()
-            ->with(['miembrosActivos.ciudadano'])
-            ->first();
-    }
-
-    /**
-     * Miembros activos de la UC vigente con datos de ciudadano cargados.
-     *
-     * @return Collection<int, UnidadConvivenciaMiembro>
-     */
-    #[Computed]
-    public function ucMiembrosActivos(): Collection
-    {
-        // Sin AmbitoUoScope: un conviviente puede ser de otra UO. Qué se muestra de él
-        // lo decide PresentacionPersona (personasRelacionadas).
-        return $this->ucVigente
-            ? $this->ucVigente->miembrosActivos()
-                ->with(['ciudadano' => fn ($q) => $q->withoutGlobalScope(AmbitoUoScope::class)])
-                ->get()
-            : collect();
-    }
-
-    /**
-     * Ciudadanos que coinciden con la búsqueda, excluyendo miembros actuales y titular.
-     * Carga en PHP porque los campos de nombre están cifrados (mismo patrón que BuscarCiudadanoPage).
-     *
-     * @return Collection<int, Ciudadano>
-     */
-    #[Computed]
-    public function ucResultadosBusqueda(): Collection
-    {
-        if (strlen(trim($this->ucBusqueda)) < 2 || ! $this->ciudadano) {
-            return collect();
-        }
-
-        $excluidos = $this->ucMiembrosActivos
-            ->pluck('ciudadano_id')
-            ->push($this->ciudadano->id)
-            ->all();
-
-        return Ciudadano::withoutGlobalScope(AmbitoUoScope::class)
-            ->whereNotIn('id', $excluidos)
-            ->limit(500)
-            ->get()
-            ->filter(fn ($c) => str_contains(
-                mb_strtolower($c->nombre.' '.$c->apellido1.' '.($c->apellido2 ?? '')),
-                mb_strtolower(trim($this->ucBusqueda))
-            ))
-            // Colectivos protegidos: quien no puede ver a la persona no la encuentra (CLAUDE.md §3)
-            ->reject(fn ($c) => ! PresentacionPersona::visible($c, auth()->user()))
-            ->take(8)
-            ->values();
-    }
-
-    /**
-     * Representante legal/designado del ciudadano, si existe relación activa.
-     * Busca por implicacion_funcional = 'representante', nunca por slug directamente.
-     */
-    #[Computed]
-    public function representante(): ?Ciudadano
-    {
-        $slugsRepresentante = TipoRelacion::where(
-            'implicacion_funcional',
-            ImplicacionFuncional::Representante->value
-        )->pluck('slug')->toArray();
-
-        if (empty($slugsRepresentante) || ! $this->ciudadano) {
-            return null;
-        }
-
-        $relacion = CiudadanoRelacion::where('ciudadano_id', $this->ciudadano->id)
-            ->whereIn('tipo_relacion', $slugsRepresentante)
-            ->whereNull('fecha_fin')
-            ->first();
-
-        // Se carga sin AmbitoUoScope porque el representante puede pertenecer
-        // a una UO diferente a la del titular del expediente.
-        return $relacion
-            ? Ciudadano::withoutGlobalScope(AmbitoUoScope::class)
-                ->find($relacion->ciudadano_relacionado_id)
-            : null;
-    }
-
-    /**
-     * Relaciones activas del ciudadano agrupadas por tipo (para el modal completo).
-     * Excluye tipos no presentes en el catálogo activo.
-     *
-     * @return Collection<int|string, array{etiqueta: string, miembros: mixed}>
-     */
-    #[Computed]
-    public function relacionesAgrupadas(): Collection
-    {
-        if (! $this->ciudadano) {
-            return collect();
-        }
-
-        $slugsActivos = TipoRelacion::activos()->pluck('etiqueta', 'slug');
-
-        // Sin AmbitoUoScope: la persona relacionada puede ser de otra UO (antes llegaba
-        // null y rompía el modal). Qué se muestra lo decide personasRelacionadas.
-        return CiudadanoRelacion::where('ciudadano_id', $this->ciudadano->id)
-            ->whereNull('fecha_fin')
-            ->with(['ciudadanoRelacionado' => fn ($q) => $q->withoutGlobalScope(AmbitoUoScope::class)])
-            ->get()
-            ->filter(fn ($r) => $slugsActivos->has($r->tipo_relacion) && $r->ciudadanoRelacionado !== null)
-            ->groupBy('tipo_relacion')
-            ->map(fn ($grupo, $slug) => [
-                'etiqueta' => (string) $slugsActivos->get($slug),
-                'miembros' => $grupo->map(fn ($r) => $r->ciudadanoRelacionado)->values(),
-            ]);
-    }
-
-    /**
-     * Cómo se muestra cada persona relacionada (representante, convivientes y
-     * relaciones), por id.
-     *
-     * Un colectivo protegido que la policy no deja ver sale como «Persona con
-     * protección especial», sin enlace, contacto ni datos (CLAUDE.md §3).
-     *
-     * @return array<int, array{visible: bool, id: int|null, nombre: string, url: string|null, ciudadano: Ciudadano|null}>
-     */
-    #[Computed]
-    public function personasRelacionadas(): array
-    {
-        /** @var User $usuario */
-        $usuario = auth()->user();
-        /** @var Collection<int, Ciudadano|null> $personas */
-        $personas = collect([$this->representante]);
-        $personas = $personas
-            ->merge($this->ucMiembrosActivos->map(fn (UnidadConvivenciaMiembro $m) => $m->ciudadano))
-            ->merge($this->relacionesAgrupadas->flatMap(fn (array $grupo) => $grupo['miembros']))
-            ->filter();
-
-        $resultado = [];
-        foreach ($personas as $persona) {
-            $resultado[$persona->id] ??= PresentacionPersona::paraListado($persona, $usuario);
-        }
-
-        return $resultado;
-    }
-
-    /**
-     * Tipo de relación (etiqueta) de cada miembro de la UC respecto al titular,
-     * indexado por ciudadano_id. Enriquece el widget UC.
-     *
-     * @return Collection<int, string|null>
-     */
-    #[Computed]
-    public function relacionesMiembrosUc(): Collection
-    {
-        if (! $this->ucVigente || ! $this->ciudadano) {
-            return collect();
-        }
-
-        $idsMiembros = $this->ucMiembrosActivos->pluck('ciudadano_id')->toArray();
-
-        if (empty($idsMiembros)) {
-            return collect();
-        }
-
-        $slugsEtiquetas = TipoRelacion::activos()->pluck('etiqueta', 'slug');
-
-        return CiudadanoRelacion::where('ciudadano_id', $this->ciudadano->id)
-            ->whereIn('ciudadano_relacionado_id', $idsMiembros)
-            ->whereNull('fecha_fin')
-            ->get()
-            ->mapWithKeys(fn ($r) => [
-                $r->ciudadano_relacionado_id => $slugsEtiquetas[$r->tipo_relacion] ?? null,
-            ]);
-    }
-
     // -------------------------------------------------------------------------
     // Métodos de UI
     // -------------------------------------------------------------------------
-
-    /**
-     * Expande o contrae la sección de unidad de convivencia.
-     */
-    public function toggleUC(): void
-    {
-        $this->ucExpandida = ! $this->ucExpandida;
-    }
-
-    /**
-     * Abre el modal con todas las relaciones del ciudadano.
-     */
-    public function abrirModalRelaciones(): void
-    {
-        $this->modalRelacionesAbierto = true;
-    }
-
-    /**
-     * Cierra el modal con todas las relaciones del ciudadano.
-     */
-    public function cerrarModalRelaciones(): void
-    {
-        $this->modalRelacionesAbierto = false;
-    }
-
-    /**
-     * Abre el modal de datos del representante.
-     */
-    public function abrirModalRepresentante(): void
-    {
-        // El modal muestra contacto: no se abre si el representante es un colectivo protegido que no se puede ver.
-        if ($this->representante !== null && ! PresentacionPersona::visible($this->representante, auth()->user())) {
-            return;
-        }
-
-        $this->modalRepresentanteAbierto = true;
-    }
-
-    /**
-     * Cierra el modal de datos del representante.
-     */
-    public function cerrarModalRepresentante(): void
-    {
-        $this->modalRepresentanteAbierto = false;
-    }
-
-    /**
-     * Abre el modal de gestión de UC y reinicia su estado interno.
-     */
-    public function abrirModalUc(): void
-    {
-        $this->modalUcAbierto = true;
-        $this->ucBusqueda = '';
-        $this->ucMiembroParaBaja = null;
-        $this->ucCiudadanoSeleccionado = null;
-        $this->ucMensaje = '';
-    }
-
-    /**
-     * Cierra el modal de gestión de UC.
-     */
-    public function cerrarModalUc(): void
-    {
-        $this->modalUcAbierto = false;
-    }
-
-    /**
-     * Selecciona un ciudadano de los resultados de búsqueda para confirmar su adición.
-     *
-     * @param int $ciudadanoId ID del ciudadano seleccionado.
-     */
-    public function seleccionarCiudadanoUc(int $ciudadanoId): void
-    {
-        $this->ucCiudadanoSeleccionado = $ciudadanoId;
-        $this->ucBusqueda = '';
-    }
-
-    /**
-     * Confirma la adición del ciudadano seleccionado a la UC vigente.
-     */
-    public function confirmarAnadirMiembro(): void
-    {
-        if (! $this->ucCiudadanoSeleccionado || ! $this->ucVigente) {
-            return;
-        }
-
-        try {
-            $this->ucVigente->agregarMiembro($this->ucCiudadanoSeleccionado);
-            $this->ucCiudadanoSeleccionado = null;
-            $this->ucMensaje = 'Miembro añadido correctamente.';
-            unset($this->ucMiembrosActivos, $this->personasRelacionadas);
-            unset($this->ucVigente);
-        } catch (\LogicException $e) {
-            $this->ucMensaje = $e->getMessage();
-        }
-    }
-
-    /**
-     * Cancela la selección de ciudadano para añadir a la UC.
-     */
-    public function cancelarSeleccionUc(): void
-    {
-        $this->ucCiudadanoSeleccionado = null;
-    }
-
-    /**
-     * Inicia el flujo de confirmación de baja de un miembro.
-     *
-     * @param int $miembroId ID de UnidadConvivenciaMiembro.
-     */
-    public function iniciarBajaMiembro(int $miembroId): void
-    {
-        if (! $this->miembroVisible($miembroId)) {
-            return;
-        }
-
-        $this->ucMiembroParaBaja = $miembroId;
-    }
-
-    /**
-     * Confirma la baja del miembro seleccionado, estableciendo su fecha_fin.
-     */
-    public function confirmarBajaMiembro(): void
-    {
-        if (! $this->ucMiembroParaBaja || ! $this->ucVigente) {
-            return;
-        }
-
-        $miembro = UnidadConvivenciaMiembro::find($this->ucMiembroParaBaja);
-
-        if (! $miembro || $miembro->unidad_convivencia_id !== $this->ucVigente->id || ! $this->miembroVisible($miembro->id)) {
-            $this->ucMiembroParaBaja = null;
-
-            return;
-        }
-
-        $this->ucVigente->darDeBajaMiembro($miembro->ciudadano_id);
-        $this->ucMiembroParaBaja = null;
-        $this->ucMensaje = 'Miembro dado de baja correctamente.';
-        unset($this->ucMiembrosActivos, $this->personasRelacionadas);
-        unset($this->ucVigente);
-    }
-
-    /**
-     * Cancela el flujo de confirmación de baja.
-     */
-    public function cancelarBajaMiembro(): void
-    {
-        $this->ucMiembroParaBaja = null;
-    }
-
-    /**
-     * Verifica manualmente la residencia de un miembro en la UC vigente.
-     *
-     * @param int $miembroId ID de UnidadConvivenciaMiembro.
-     */
-    public function verificarMiembro(int $miembroId): void
-    {
-        $miembro = UnidadConvivenciaMiembro::find($miembroId);
-
-        if (! $miembro || $miembro->unidad_convivencia_id !== $this->ucVigente?->id || ! $this->miembroVisible($miembro->id)) {
-            return;
-        }
-
-        $miembro->verificar(auth()->user());
-        $this->ucMensaje = 'Residencia verificada.';
-        unset($this->ucMiembrosActivos, $this->personasRelacionadas);
-    }
-
-    /**
-     * Crea la UC tomando el domicilio del ciudadano titular y lo añade como primer miembro.
-     * Solo actúa si el ciudadano no tiene UC vigente.
-     */
-    public function crearUc(): void
-    {
-        if ($this->ucVigente || ! $this->ciudadano) {
-            return;
-        }
-
-        $uc = UnidadConvivencia::create([
-            'domicilio' => $this->ciudadano->direccion_texto,
-            'latitud' => $this->ciudadano->coordenadas_lat,
-            'longitud' => $this->ciudadano->coordenadas_lng,
-            'fecha_constitucion' => now()->toDateString(),
-        ]);
-
-        $uc->agregarMiembro($this->ciudadano->id, fuente: 'manual');
-
-        unset($this->ucVigente);
-        unset($this->ucMiembrosActivos, $this->personasRelacionadas);
-        $this->ucMensaje = 'Unidad de convivencia creada.';
-    }
 
     /**
      * Expande o contrae un apunte del timeline.
@@ -1641,26 +1214,5 @@ class CiudadanoPage extends Component
     public function render(): View
     {
         return view('intervencion::livewire.ciudadano-page');
-    }
-
-    /**
-     * Si el usuario puede ver al conviviente de un registro de la UC.
-     *
-     * Las acciones sobre un conviviente (baja, verificar residencia) solo se ofrecen
-     * y se ejecutan si se le puede ver: de un colectivo protegido ajeno solo se sabe
-     * que forma parte de la UC (CLAUDE.md §3).
-     *
-     * @param int $miembroId ID de UnidadConvivenciaMiembro.
-     *
-     * @return bool
-     */
-    private function miembroVisible(int $miembroId): bool
-    {
-        $miembro = UnidadConvivenciaMiembro::find($miembroId);
-        $persona = $miembro
-            ? Ciudadano::withoutGlobalScope(AmbitoUoScope::class)->find($miembro->ciudadano_id)
-            : null;
-
-        return $persona !== null && PresentacionPersona::visible($persona, auth()->user());
     }
 }

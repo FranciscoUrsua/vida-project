@@ -147,7 +147,7 @@ La reciprocidad automática la gestiona el trait TieneRelacionesReciprocas aplic
 
 Esta tabla es la fuente única de verdad sobre el vínculo entre dos ciudadanos. No existe ningún otro lugar en el modelo donde se registre el rol de una persona respecto a otra.
 
-**Dónde se gestionan**: las relaciones se crean y editan en la **ficha del ciudadano** (módulo Ciudadanía, FichaCiudadanoPage), no en la pantalla de intervención. Las razones:
+**Dónde se gestionan**: las relaciones se crean y editan en la **ficha del ciudadano** (módulo Ciudadanía, FichaCiudadanoPage), no en la pantalla de intervención. Desde el 30 nov 2026 (páginas grandes, fase 3) el bloque es el componente `Modules\Ciudadania\Http\Livewire\RelacionesPersona` (`ciudadania.relaciones-persona`): en la ficha, con gestión; en la Historia Social, con `soloLectura` (representante, «Ver todas las relaciones» y sus modales, sin alta ni cierre). Las escrituras van a `Modules\Ciudadania\Services\RelacionCiudadanoService` (tipo activo, sin duplicados y rechazo de cualquier escritura sobre un protegido que no se puede ver). Tras cada cambio emite `relaciones-cambiadas`. Las razones:
 - Las crea, edita y cierra quien tiene `ciudadano.editar_relaciones` (`intervencion`, `tramitacion` y `consulta_basica`; fase 4), sin necesitar a un trabajador social, con la regla de operación de la Capa 1: en su ámbito o sobre una persona sin historia (`CiudadanoPolicy::editarRelaciones()`). Fuera de él, solo lectura.
 - Tienen utilidad administrativa y de comunicación más allá del diagnóstico social (p. ej., saber quién es el representante legal de un ciudadano a efectos de notificaciones). 
 - La pantalla de intervención ya tiene suficiente densidad funcional.
@@ -202,6 +202,8 @@ Un ciudadano puede pertenecer a más de una unidad de convivencia a lo largo del
 Los miembros importados desde el padrón se marcan con fuente: padron y verificado: false hasta confirmación del profesional.
 
 **Dónde se gestiona:** la creación y edición de unidades de convivencia y su composición pertenece a la **pantalla de intervención** (módulo Intervención, CiudadanoPage). La gestión de UC requiere criterio profesional porque su composición tiene consecuencias directas en el cálculo de prestaciones económicas.
+
+Desde el 30 nov 2026 (páginas grandes, fase 3) el bloque es un solo componente, `Modules\Ciudadania\Http\Livewire\UnidadConvivenciaPanel` (`ciudadania.unidad-convivencia-panel`), con tres superficies: `historia` (acordeón y modal de gestión), `ficha` (tarjeta) y `plan` (insignias, con la UC del plan si la tiene). La gestión solo se ofrece en la Historia Social, a quien puede actuar en su centro (RN-15/R1; en modo lectura no aparece y el servidor la rechaza) y tiene la policy `update` del titular (decisión del desarrollador del 30 nov 2026: la misma regla que editar sus datos; antes no se comprobaba nada y la supervisión sola podía cambiar la UC). Las escrituras van a `Modules\Ciudadania\Services\UnidadConvivenciaService`. Tras cada cambio emite `uc-cambiada`; escucha `relaciones-cambiadas` para refrescar el tipo de relación de cada conviviente.
 
 En la **ficha del ciudadano** (FichaCiudadanoPage) la UC se muestra en **modo solo lectura**: un resumen compacto de los convivientes actuales (nombre y relación si existe en ciudadano_relaciones), sin posibilidad de edición. Esto permite a cualquier usuario con acceso a la ficha conocer el contexto de convivencia sin necesitar acceso a la pantalla de intervención.
 

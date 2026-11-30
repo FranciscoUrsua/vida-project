@@ -5,12 +5,10 @@ namespace Modules\Ciudadania\Http\Livewire;
 use App\Models\CatalogoSistema;
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
-use App\Models\Scopes\AmbitoUoScope;
 use App\Models\User;
 use App\Services\AccesoExpediente;
 use App\Services\EnlacePersona;
 use App\Services\Geocodificacion\Callejero\SeleccionDomicilio;
-use App\Services\PresentacionPersona;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -33,10 +31,6 @@ use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 use Modules\Ciudadania\Models\CiudadanoIdentificador;
 use Modules\Ciudadania\Models\CiudadanoPrestacionResumen;
-use Modules\Ciudadania\Models\CiudadanoRelacion;
-use Modules\Ciudadania\Models\TipoRelacion;
-use Modules\Ciudadania\Models\UnidadConvivencia;
-use Modules\Ciudadania\Models\UnidadConvivenciaMiembro;
 use Modules\Ciudadania\Services\NormalizadorCiudadano;
 use Modules\Intervencion\Models\AsignacionProfesional;
 use Modules\Intervencion\Models\Ficha;
@@ -73,14 +67,6 @@ use Modules\Intervencion\Services\Asignacion\AsignacionReferenciaService;
  * @property-read Centro|null $centroParaAsignar
  * @property-read Collection<int, AsignacionProfesional> $asignacionesReferencia
  * @property-read Collection<int, CiudadanoIdentificador> $documentos
- * @property-read UnidadConvivencia|null $ucVigente
- * @property-read Collection<int, UnidadConvivenciaMiembro> $ucMiembros
- * @property-read bool $puedeEditarRelaciones
- * @property-read Collection<int, CiudadanoRelacion> $relacionesActivas
- * @property-read Collection<int, CiudadanoRelacion> $relacionesHistoricas
- * @property-read array<int, array{visible: bool, id: int|null, nombre: string, url: string|null, ciudadano: Ciudadano|null}> $personasRelacionadas
- * @property-read Collection<int, Ciudadano> $relacionResultadosBusqueda
- * @property-read Ciudadano|null $ciudadanoSeleccionadoRelacion
  * @property-read Collection<int, CiudadanoPrestacionResumen> $prestaciones
  * @property-read bool $puedeAbrirHistoria
  * @property-read bool $puedeCrearAtencion
@@ -167,32 +153,6 @@ class FichaCiudadanoPage extends Component
     public string $nuevoTipoDocumento = 'nif';
 
     public string $nuevoValorDocumento = '';
-
-    // -------------------------------------------------------------------------
-    // Gestión de relaciones
-    // -------------------------------------------------------------------------
-
-    /** Controla la visibilidad del modal de relación. */
-    public bool $modalRelacionAbierto = false;
-
-    /** ID de la relación en edición; null cuando se crea una nueva. */
-    public ?int $relacionId = null;
-
-    public bool $mostrarHistorialRelaciones = false;
-
-    public string $relacionBusqueda = '';
-
-    public ?int $relacionCiudadanoSeleccionado = null;
-
-    public string $relacionTipo = '';
-
-    public string $relacionFechaInicio = '';
-
-    public string $relacionFechaFin = '';
-
-    public string $relacionObservaciones = '';
-
-    public string $relacionMensaje = '';
 
     // -------------------------------------------------------------------------
     // Ciclo de vida
@@ -548,63 +508,6 @@ class FichaCiudadanoPage extends Component
     }
 
     /**
-     * UC vigente del ciudadano (primera con fecha_fin nula o futura).
-     * Sin AmbitoUoScope porque la UC no tiene ámbito UO propio.
-     *
-     * @return UnidadConvivencia|null
-     */
-    #[Computed]
-    public function ucVigente(): ?UnidadConvivencia
-    {
-        return $this->ciudadano->unidadesConvivenciaActivas()->first();
-    }
-
-    /**
-     * Miembros activos de la UC vigente, enriquecidos con el tipo de relación si existe.
-     * Carga el ciudadano conviviente sin AmbitoUoScope porque puede pertenecer a otra UO.
-     *
-     * @return Collection<int, UnidadConvivenciaMiembro>
-     */
-    #[Computed]
-    public function ucMiembros(): Collection
-    {
-        if (! $this->ucVigente) {
-            return collect();
-        }
-
-        $miembros = $this->ucVigente->miembrosActivos()
-            ->with(['ciudadano' => fn ($q) => $q->withoutGlobalScope(AmbitoUoScope::class)])
-            ->get();
-
-        // Índice de relaciones activas del titular hacia cada conviviente
-        $relacionesPorCiudadano = CiudadanoRelacion::where('ciudadano_id', $this->ciudadanoId)
-            ->whereNull('fecha_fin')
-            ->whereIn('ciudadano_relacionado_id', $miembros->pluck('ciudadano_id'))
-            ->with('tipoRelacion')
-            ->get()
-            ->keyBy('ciudadano_relacionado_id');
-
-        return $miembros->map(function (UnidadConvivenciaMiembro $miembro) use ($relacionesPorCiudadano): UnidadConvivenciaMiembro {
-            $miembro->tipo_relacion_etiqueta = $relacionesPorCiudadano->get($miembro->ciudadano_id)
-                ?->tipoRelacion->etiqueta;
-
-            return $miembro;
-        });
-    }
-
-    /**
-     * Si el usuario puede crear, editar y cerrar relaciones: `ciudadano.editar_relaciones`
-     * y la regla de operación de su UO (CiudadanoPolicy::editarRelaciones).
-     *
-     * @return bool
-     */
-    #[Computed]
-    public function puedeEditarRelaciones(): bool
-    {
-        return Gate::allows('editarRelaciones', $this->ciudadano);
-    }
-
-    /**
      * Últimas 4 prestaciones ordenadas por estado (activas primero) y fecha.
      * Se leen desde la tabla de agregación — nunca de los módulos origen directamente.
      *
@@ -616,127 +519,6 @@ class FichaCiudadanoPage extends Component
         return CiudadanoPrestacionResumen::where('ciudadano_id', $this->ciudadanoId)
             ->recientes(4)
             ->get();
-    }
-
-    /**
-     * Tipos de relación activos disponibles para crear nuevas relaciones.
-     *
-     * @return array<string, string>
-     */
-    #[Computed]
-    public function tiposRelacion(): array
-    {
-        return TipoRelacion::opcionesParaSelect();
-    }
-
-    /**
-     * Relaciones activas salientes desde este ciudadano, con persona y tipo cargados.
-     * El eager load de ciudadanoRelacionado bypasea AmbitoUoScope: el ciudadano
-     * relacionado puede pertenecer a cualquier UO.
-     *
-     * @return Collection<int, CiudadanoRelacion>
-     */
-    #[Computed]
-    public function relacionesActivas(): Collection
-    {
-        return CiudadanoRelacion::where('ciudadano_id', $this->ciudadanoId)
-            ->whereNull('fecha_fin')
-            ->with([
-                'ciudadanoRelacionado' => fn ($q) => $q->withoutGlobalScope(AmbitoUoScope::class),
-                'tipoRelacion',
-            ])
-            ->orderByDesc('fecha_inicio')
-            ->get();
-    }
-
-    /**
-     * Historial completo de relaciones del ciudadano (vigentes y cerradas).
-     *
-     * @return Collection<int, CiudadanoRelacion>
-     */
-    #[Computed]
-    public function relacionesHistoricas(): Collection
-    {
-        return CiudadanoRelacion::where('ciudadano_id', $this->ciudadanoId)
-            ->with([
-                'ciudadanoRelacionado' => fn ($q) => $q->withoutGlobalScope(AmbitoUoScope::class),
-                'tipoRelacion',
-            ])
-            ->orderByRaw('fecha_fin is null desc')
-            ->orderByDesc('fecha_inicio')
-            ->get();
-    }
-
-    /**
-     * Cómo se muestra cada persona relacionada (relaciones y convivientes), por id.
-     *
-     * Un colectivo protegido que la policy no deja ver sale como «Persona con
-     * protección especial», sin enlace ni datos (CLAUDE.md §3, PresentacionPersona).
-     *
-     * @return array<int, array{visible: bool, id: int|null, nombre: string, url: string|null, ciudadano: Ciudadano|null}>
-     */
-    #[Computed]
-    public function personasRelacionadas(): array
-    {
-        /** @var User $usuario */
-        $usuario = auth()->user();
-        $personas = $this->relacionesHistoricas->map(fn (CiudadanoRelacion $r) => $r->ciudadanoRelacionado)
-            ->merge($this->ucMiembros->map(fn (UnidadConvivenciaMiembro $m) => $m->ciudadano))
-            ->filter();
-
-        $resultado = [];
-        foreach ($personas as $persona) {
-            $resultado[$persona->id] ??= PresentacionPersona::paraListado($persona, $usuario);
-        }
-
-        return $resultado;
-    }
-
-    /**
-     * Resultados de búsqueda para añadir una relación. Los nombres están cifrados,
-     * por eso se filtra en memoria siguiendo el patrón del buscador de ciudadanos.
-     *
-     * @return Collection<int, Ciudadano>
-     */
-    #[Computed]
-    public function relacionResultadosBusqueda(): Collection
-    {
-        if (strlen(trim($this->relacionBusqueda)) < 2) {
-            return collect();
-        }
-
-        return Ciudadano::withoutGlobalScope(AmbitoUoScope::class)
-            ->where('id', '!=', $this->ciudadanoId)
-            ->limit(500)
-            ->get()
-            ->filter(fn (Ciudadano $ciudadano) => str_contains(
-                mb_strtolower($ciudadano->nombre_completo),
-                mb_strtolower(trim($this->relacionBusqueda))
-            ))
-            // Colectivos protegidos: quien no puede ver a la persona no la encuentra (CLAUDE.md §3)
-            ->reject(fn (Ciudadano $ciudadano) => ! PresentacionPersona::visible($ciudadano, auth()->user()))
-            ->take(8)
-            ->values();
-    }
-
-    /**
-     * Ciudadano seleccionado actualmente para la relación.
-     *
-     * @return Ciudadano|null
-     */
-    #[Computed]
-    public function ciudadanoSeleccionadoRelacion(): ?Ciudadano
-    {
-        if (! $this->relacionCiudadanoSeleccionado) {
-            return null;
-        }
-
-        $ciudadano = Ciudadano::withoutGlobalScope(AmbitoUoScope::class)
-            ->find($this->relacionCiudadanoSeleccionado);
-
-        return $ciudadano !== null && ! PresentacionPersona::visible($ciudadano, auth()->user())
-            ? null
-            : $ciudadano;
     }
 
     // -------------------------------------------------------------------------
@@ -849,221 +631,6 @@ class FichaCiudadanoPage extends Component
     {
         $this->domicilio = app(SeleccionDomicilio::class)->desdeModelo($ciudadano);
         $this->domicilioInicial = $this->domicilio;
-    }
-
-    // -------------------------------------------------------------------------
-    // Gestión de relaciones
-    // -------------------------------------------------------------------------
-
-    /**
-     * Abre el modal para crear una nueva relación.
-     *
-     * @return void
-     */
-    public function abrirModalNuevaRelacion(): void
-    {
-        if (! $this->puedeEditarRelaciones) {
-            return;
-        }
-
-        $this->relacionId = null;
-        $this->relacionTipo = '';
-        $this->relacionCiudadanoSeleccionado = null;
-        $this->relacionBusqueda = '';
-        $this->relacionFechaInicio = today()->toDateString();
-        $this->relacionFechaFin = '';
-        $this->relacionObservaciones = '';
-        $this->modalRelacionAbierto = true;
-    }
-
-    /**
-     * Abre el modal con los datos de una relación existente para edición.
-     *
-     * @param int $relacionId ID de la relación a editar.
-     *
-     * @return void
-     */
-    public function abrirModalEditarRelacion(int $relacionId): void
-    {
-        if (! $this->puedeEditarRelaciones) {
-            return;
-        }
-
-        $relacion = CiudadanoRelacion::where('ciudadano_id', $this->ciudadanoId)
-            ->where('id', $relacionId)
-            ->first();
-
-        // Una relación con una persona protegida que no se puede ver no se edita (CLAUDE.md §3).
-        if (! $relacion || ! $this->relacionVisible($relacion)) {
-            return;
-        }
-
-        $this->relacionId = $relacionId;
-        $this->relacionTipo = $relacion->tipo_relacion;
-        $this->relacionCiudadanoSeleccionado = $relacion->ciudadano_relacionado_id;
-        $this->relacionBusqueda = '';
-        $this->relacionFechaInicio = $relacion->fecha_inicio->toDateString();
-        $this->relacionFechaFin = $relacion->fecha_fin?->toDateString() ?? '';
-        $this->relacionObservaciones = $relacion->observaciones ?? '';
-        $this->modalRelacionAbierto = true;
-    }
-
-    /**
-     * Cierra el modal y limpia el estado del formulario de relación.
-     *
-     * @return void
-     */
-    public function cerrarModalRelacion(): void
-    {
-        $this->modalRelacionAbierto = false;
-        $this->relacionId = null;
-        $this->relacionTipo = '';
-        $this->relacionCiudadanoSeleccionado = null;
-        $this->relacionBusqueda = '';
-        $this->relacionFechaInicio = '';
-        $this->relacionFechaFin = '';
-        $this->relacionObservaciones = '';
-    }
-
-    /**
-     * Alterna la visibilidad del historial de relaciones cerradas.
-     *
-     * @return void
-     */
-    public function toggleHistorialRelaciones(): void
-    {
-        $this->mostrarHistorialRelaciones = ! $this->mostrarHistorialRelaciones;
-    }
-
-    /**
-     * Registra el ciudadano seleccionado en el buscador del modal de relación.
-     *
-     * @param int $ciudadanoId ID del ciudadano relacionado.
-     *
-     * @return void
-     */
-    public function seleccionarCiudadanoRelacion(int $ciudadanoId): void
-    {
-        if (! $this->puedeEditarRelaciones || $ciudadanoId === $this->ciudadanoId) {
-            return;
-        }
-
-        $this->relacionCiudadanoSeleccionado = $ciudadanoId;
-        $this->relacionBusqueda = '';
-    }
-
-    /**
-     * Crea o actualiza una relación entre ciudadanos.
-     * Si $relacionId es null, crea; si es int, actualiza solo las observaciones.
-     * Requiere CiudadanoPolicy::editarRelaciones; aborta con 403 si no.
-     *
-     *
-     * @return void
-     *
-     * @throws ValidationException
-     */
-    public function guardarRelacion(): void
-    {
-        if (! $this->puedeEditarRelaciones) {
-            abort(403);
-        }
-
-        if ($this->relacionId !== null) {
-            // Modo edición: solo se pueden modificar observaciones
-            $this->validate([
-                'relacionObservaciones' => 'nullable|string|max:1000',
-            ]);
-
-            $relacion = CiudadanoRelacion::where('ciudadano_id', $this->ciudadanoId)
-                ->where('id', $this->relacionId)
-                ->firstOrFail();
-
-            if (! $this->relacionVisible($relacion)) {
-                abort(403);
-            }
-
-            $relacion->update(['observaciones' => $this->relacionObservaciones ?: null]);
-            $this->relacionMensaje = 'Relación actualizada correctamente.';
-        } else {
-            // Modo creación
-            $this->validate([
-                'relacionCiudadanoSeleccionado' => 'required|integer|exists:ciudadanos,id|different:ciudadanoId',
-                'relacionTipo' => 'required|string|exists:tipos_relacion,slug',
-                'relacionFechaInicio' => 'required|date',
-                'relacionObservaciones' => 'nullable|string|max:1000',
-            ]);
-
-            // Con una persona protegida que no se puede ver no se crea relación: no se la
-            // encuentra en el buscador, y una llamada directa tampoco lo consigue.
-            if ($this->ciudadanoSeleccionadoRelacion === null) {
-                abort(403);
-            }
-
-            if (! TipoRelacion::activos()->where('slug', $this->relacionTipo)->exists()) {
-                throw ValidationException::withMessages([
-                    'relacionTipo' => 'El tipo de relación seleccionado no está activo.',
-                ]);
-            }
-
-            $duplicada = CiudadanoRelacion::where('ciudadano_id', $this->ciudadanoId)
-                ->where('ciudadano_relacionado_id', $this->relacionCiudadanoSeleccionado)
-                ->where('tipo_relacion', $this->relacionTipo)
-                ->whereNull('fecha_fin')
-                ->exists();
-
-            if ($duplicada) {
-                throw ValidationException::withMessages([
-                    'relacionTipo' => 'Ya existe una relación activa de ese tipo con esta persona.',
-                ]);
-            }
-
-            CiudadanoRelacion::create([
-                'ciudadano_id' => $this->ciudadanoId,
-                'ciudadano_relacionado_id' => $this->relacionCiudadanoSeleccionado,
-                'tipo_relacion' => $this->relacionTipo,
-                'fecha_inicio' => $this->relacionFechaInicio,
-                'observaciones' => $this->relacionObservaciones ?: null,
-            ]);
-
-            $this->relacionMensaje = 'Relación añadida correctamente.';
-        }
-
-        $this->cerrarModalRelacion();
-        unset($this->relacionesActivas, $this->relacionesHistoricas, $this->ucMiembros, $this->personasRelacionadas);
-    }
-
-    /**
-     * Cierra una relación vigente estableciendo fecha_fin = hoy.
-     * El modelo propaga el cierre al registro recíproco automáticamente.
-     * Requiere CiudadanoPolicy::editarRelaciones; aborta con 403 si no.
-     *
-     * @param int $relacionId ID de la relación a cerrar.
-     *
-     * @return void
-     */
-    public function cerrarRelacion(int $relacionId): void
-    {
-        if (! $this->puedeEditarRelaciones) {
-            abort(403);
-        }
-
-        $relacion = CiudadanoRelacion::where('ciudadano_id', $this->ciudadanoId)
-            ->where('id', $relacionId)
-            ->whereNull('fecha_fin')
-            ->first();
-
-        if (! $relacion) {
-            return;
-        }
-
-        if (! $this->relacionVisible($relacion)) {
-            abort(403);
-        }
-
-        $relacion->update(['fecha_fin' => today()->toDateString()]);
-        $this->cerrarModalRelacion();
-        $this->relacionMensaje = 'Relación cerrada correctamente.';
-        unset($this->relacionesActivas, $this->relacionesHistoricas, $this->ucMiembros, $this->personasRelacionadas);
     }
 
     // -------------------------------------------------------------------------
@@ -1339,22 +906,5 @@ class FichaCiudadanoPage extends Component
     {
         // Cada rol la ve dentro de su superficie: tramitación con la suya (fase 5 de low hanging fruit)
         return view('ciudadania::livewire.ficha-ciudadano-page')->layout(Auth::user()?->layoutOperativo() ?? 'layouts.operativo');
-    }
-
-    /**
-     * Si el usuario puede ver a la persona relacionada de una relación del titular.
-     *
-     * Las acciones sobre la relación (editar, cerrar) solo se permiten si la puede
-     * ver: con un colectivo protegido ajeno solo se sabe que la relación existe.
-     *
-     * @param CiudadanoRelacion $relacion Relación del titular.
-     *
-     * @return bool
-     */
-    private function relacionVisible(CiudadanoRelacion $relacion): bool
-    {
-        $persona = Ciudadano::withoutGlobalScope(AmbitoUoScope::class)->find($relacion->ciudadano_relacionado_id);
-
-        return $persona !== null && PresentacionPersona::visible($persona, auth()->user());
     }
 }

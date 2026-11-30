@@ -11,6 +11,7 @@ use Database\Seeders\PermisosSeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
+use Modules\Ciudadania\Http\Livewire\UnidadConvivenciaPanel;
 use Modules\Escalas\Enums\EstadoPase;
 use Modules\Escalas\Models\PaseEscala;
 use Modules\Escalas\Models\TipoEscala;
@@ -149,7 +150,6 @@ class CiudadanoPageTest extends TestCase
             ->test(CiudadanoPage::class, ['historia' => $this->historia])
             ->assertSet('historia.id', $this->historia->id)
             ->assertSet('filtroHS', 'todos')
-            ->assertSet('ucExpandida', false)
             ->assertSet('herramientaActiva', null);
     }
 
@@ -250,13 +250,14 @@ class CiudadanoPageTest extends TestCase
     }
 
     /**
-     * TF-LW-CIU-08 — toggleUC alterna la visibilidad de la unidad de convivencia.
+     * TF-LW-CIU-08 — toggleUC alterna la visibilidad de la unidad de convivencia (desde la fase 3
+     * de páginas grandes, en el panel de UC que monta la Historia Social).
      */
     #[Test]
     public function toggle_uc_alterna_expandida(): void
     {
         $componente = Livewire::actingAs($this->usuario)
-            ->test(CiudadanoPage::class, ['historia' => $this->historia]);
+            ->test(UnidadConvivenciaPanel::class, ['ciudadanoId' => $this->historia->ciudadano_id, 'superficie' => 'historia']);
 
         $this->assertFalse($componente->get('ucExpandida'));
         $componente->call('toggleUC');
