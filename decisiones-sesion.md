@@ -195,3 +195,14 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «a»
 - **Estado:** aplicada
 - **Dónde se aplicó:** `ConfiguracionCentroPage` (bloque «Intervención comunitaria», `guardarComunitaria`, `volverComunitariaAlTipo`) y su vista; `CentroResource` (sección para `adm_sistema`) y `TipoCentroResource` (valor del tipo). El fallo de configuración global, al BACKLOG. TF-COM-01, 02 y 04.
+
+---
+
+## DS-2026-12-01-19
+
+- **Fecha y hora:** 2026-12-01 22:35 (Europe/Madrid)
+- **Tarea:** petición directa del desarrollador en la sesión, sin fichero de instrucciones: mejora de las reuniones de intervención comunitaria.
+- **Pregunta (literal):** (ninguna: es una petición del desarrollador, no una pregunta de Claude CLI)
+- **Respuesta (literal):** «OK, ahora una pequeña mejora en Comunitaria, en reuniones. Vamos a añadir 3 campos de texto libre: objetivos, orden del día y acta. En un futuro podemos añadir la funcionalidad de adjuntar documentos, pero de momento no lo hacemos. Al registrar de dónde ha venido la funcionalidad, haz una propuesta para modificar el documento del módulo»
+- **Estado:** aplicada
+- **Dónde se aplicó:** migración `Modules/Comunitaria/database/migrations/2026_12_02_100001_add_contenido_a_reuniones_comunitarias.php` (`objetivos`, `orden_del_dia`, `acta`); `PreparacionReunion`; `ReunionComunitariaService` (`programar` y `modificar` con preparación opcional, `cerrar` y `corregirCierre` con acta); `ReunionPage` y su vista; TF-COM-49 a 52. Interpretación (no estaba en la petición): objetivos y orden del día se preparan al programar y se cambian con el permiso de cambiar la reunión mientras está programada; el acta se escribe al cerrarla y se corrige con el permiso de cierre (RN-12); los tres textos llevan el aviso de RN-14. Adjuntar documentos, al BACKLOG. Propuesta del documento del módulo: `PD-2026-12-01-12`.

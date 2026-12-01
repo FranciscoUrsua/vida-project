@@ -10,6 +10,7 @@ use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Modules\Comunitaria\Data\PreparacionReunion;
 use Modules\Comunitaria\Http\Livewire\Concerns\FormularioEventoComunitario;
 use Modules\Comunitaria\Models\ReunionComunitaria;
 use Modules\Comunitaria\Models\VinculoComunitario;
@@ -17,9 +18,9 @@ use Modules\Comunitaria\Services\ReunionComunitariaService;
 
 /**
  * Reunión comunitaria (paso 6.4). En alta y edición (supervisión del centro) enseña, antes de
- * confirmar, las citas confirmadas de cada convocado que caen en la franja (RN-08). En la vista,
- * el cierre con notas, acuerdos y contactos asistentes (supervisión o convocados, RN-12), con el
- * aviso de RN-14, y la cancelación con motivo. Todas las acciones autorizan en el servicio.
+ * confirmar, las citas confirmadas de cada convocado que caen en la franja (RN-08), con los
+ * objetivos y el orden del día. En la vista, el cierre con notas, acuerdos, acta y contactos
+ * asistentes (supervisión o convocados, RN-12), con el aviso de RN-14, y la cancelación con motivo. Todas las acciones autorizan en el servicio.
  *
  * @property-read ReunionComunitaria|null $reunion
  * @property-read VinculoComunitario $vinculo
@@ -38,6 +39,15 @@ class ReunionPage extends Component
 
     /** @var bool Formulario de alta o edición visible */
     public bool $editando = false;
+
+    /** @var string Objetivos de la reunión (preparación) */
+    public string $objetivos = '';
+
+    /** @var string Orden del día (preparación) */
+    public string $ordenDelDia = '';
+
+    /** @var string Acta del cierre */
+    public string $acta = '';
 
     /** @var string Notas del cierre */
     public string $notas = '';
@@ -70,6 +80,9 @@ class ReunionPage extends Component
             $this->cargarEvento($reunion->evento);
             $this->notas = (string) $reunion->notas;
             $this->acuerdos = (string) $reunion->acuerdos;
+            $this->objetivos = (string) $reunion->objetivos;
+            $this->ordenDelDia = (string) $reunion->orden_del_dia;
+            $this->acta = (string) $reunion->acta;
             $this->contactoIds = $reunion->contactosAsistentes()->allRelatedIds()->map(fn ($id) => (int) $id)->all();
             $this->editando = request()->boolean('editar') && Gate::allows('update', $reunion);
 
@@ -134,11 +147,12 @@ class ReunionPage extends Component
     {
         $this->resetErrorBag();
         $servicio = app(ReunionComunitariaService::class);
+        $preparacion = new PreparacionReunion($this->objetivos, $this->ordenDelDia);
 
         try {
             $resultado = $this->reunion === null
-                ? $servicio->programar($this->vinculo, $this->datosEvento(), Auth::user())
-                : $servicio->modificar($this->reunion, $this->datosEvento(), Auth::user());
+                ? $servicio->programar($this->vinculo, $this->datosEvento(), Auth::user(), $preparacion)
+                : $servicio->modificar($this->reunion, $this->datosEvento(), Auth::user(), $preparacion);
         } catch (DomainException $e) {
             $this->addError('evento', $e->getMessage());
 
@@ -166,8 +180,8 @@ class ReunionPage extends Component
 
         try {
             $reunion->cerrada_en === null
-                ? $servicio->cerrar($reunion, $this->notas ?: null, $this->acuerdos ?: null, $this->contactoIds, Auth::user())
-                : $servicio->corregirCierre($reunion, $this->notas ?: null, $this->acuerdos ?: null, $this->contactoIds, Auth::user());
+                ? $servicio->cerrar($reunion, $this->notas ?: null, $this->acuerdos ?: null, $this->contactoIds, Auth::user(), trim($this->acta) ?: null)
+                : $servicio->corregirCierre($reunion, $this->notas ?: null, $this->acuerdos ?: null, $this->contactoIds, Auth::user(), trim($this->acta) ?: null);
         } catch (DomainException $e) {
             $this->addError('cierre', $e->getMessage());
 

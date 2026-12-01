@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Gate;
 use Modules\Agenda\Models\Cita;
 use Modules\Agenda\Models\EventoAgenda;
 use Modules\Comunitaria\Data\DatosEventoComunitario;
+use Modules\Comunitaria\Data\PreparacionReunion;
 use Modules\Comunitaria\Data\ResultadoAgenda;
 use Modules\Comunitaria\Models\ContactoComunitario;
 use Modules\Comunitaria\Models\ReunionComunitaria;
@@ -41,18 +42,20 @@ class ReunionComunitariaService
      * @param VinculoComunitario $vinculo
      * @param DatosEventoComunitario $datos
      * @param User $actor
+     * @param PreparacionReunion|null $preparacion Objetivos y orden del día (opcionales).
      *
      * @return ResultadoAgenda<ReunionComunitaria> Con las citas afectadas por convocado.
      *
      * @throws DomainException
      */
-    public function programar(VinculoComunitario $vinculo, DatosEventoComunitario $datos, User $actor): ResultadoAgenda
+    public function programar(VinculoComunitario $vinculo, DatosEventoComunitario $datos, User $actor, ?PreparacionReunion $preparacion = null): ResultadoAgenda
     {
         $evento = $this->construir($vinculo, $datos, $actor);
 
-        return DB::transaction(function () use ($vinculo, $datos, $evento): ResultadoAgenda {
+        return DB::transaction(function () use ($vinculo, $datos, $evento, $preparacion): ResultadoAgenda {
             $conflictos = $this->agenda->crear($evento, $datos->profesionalIds, self::QUE_ES);
-            $reunion = ReunionComunitaria::create(['evento_agenda_id' => $evento->id, 'vinculo_comunitario_id' => $vinculo->id]);
+            $reunion = ReunionComunitaria::create(['evento_agenda_id' => $evento->id, 'vinculo_comunitario_id' => $vinculo->id]
+                + ($preparacion?->atributos() ?? []));
 
             return new ResultadoAgenda($reunion, $evento, $conflictos);
         });
@@ -75,25 +78,31 @@ class ReunionComunitariaService
     }
 
     /**
-     * Cambia una reunión programada: fecha, hora, lugar, desplazamiento o convocados.
+     * Cambia una reunión programada: fecha, hora, lugar, desplazamiento, convocados y, si se
+     * pasa, la preparación (objetivos y orden del día). Celebrada o cancelada, nada cambia.
      *
      * @param ReunionComunitaria $reunion
      * @param DatosEventoComunitario $datos
      * @param User $actor
+     * @param PreparacionReunion|null $preparacion Null deja la preparación como está.
      *
      * @return ResultadoAgenda<ReunionComunitaria>
      *
      * @throws DomainException
      */
-    public function modificar(ReunionComunitaria $reunion, DatosEventoComunitario $datos, User $actor): ResultadoAgenda
+    public function modificar(ReunionComunitaria $reunion, DatosEventoComunitario $datos, User $actor, ?PreparacionReunion $preparacion = null): ResultadoAgenda
     {
         Gate::forUser($actor)->authorize('update', $reunion);
         $this->exigirTipoReunion($datos);
         $vinculo = $reunion->vinculo;
 
-        return DB::transaction(function () use ($reunion, $datos, $vinculo): ResultadoAgenda {
+        return DB::transaction(function () use ($reunion, $datos, $vinculo, $preparacion): ResultadoAgenda {
             $evento = $reunion->evento()->lockForUpdate()->firstOrFail();
+            // La agenda rechaza el evento que no está programado: la preparación tampoco cambia
             $conflictos = $this->agenda->modificar($evento, $vinculo->centro, $datos, $this->titulo($vinculo), $this->vinculos->desplazamientoPorDefecto($vinculo), $vinculo->vinculable->direccion, self::QUE_ES);
+            if ($preparacion !== null) {
+                $reunion->update($preparacion->atributos());
+            }
 
             return new ResultadoAgenda($reunion, $evento, $conflictos);
         });
@@ -124,25 +133,26 @@ class ReunionComunitariaService
     }
 
     /**
-     * Marca la reunión como celebrada con notas, acuerdos y contactos asistentes (RN-12).
+     * Marca la reunión como celebrada con notas, acuerdos, acta y contactos asistentes (RN-12).
      *
      * @param ReunionComunitaria $reunion
      * @param string|null $notas Sin datos de ciudadanos (RN-14).
      * @param string|null $acuerdos
      * @param list<int> $contactoIds Contactos del espacio o la entidad.
      * @param User $actor
+     * @param string|null $acta Sin datos de ciudadanos (RN-14).
      *
      * @return void
      *
      * @throws DomainException
      */
-    public function cerrar(ReunionComunitaria $reunion, ?string $notas, ?string $acuerdos, array $contactoIds, User $actor): void
+    public function cerrar(ReunionComunitaria $reunion, ?string $notas, ?string $acuerdos, array $contactoIds, User $actor, ?string $acta = null): void
     {
         Gate::forUser($actor)->authorize('cerrar', $reunion);
 
-        DB::transaction(function () use ($reunion, $notas, $acuerdos, $contactoIds, $actor): void {
+        DB::transaction(function () use ($reunion, $notas, $acuerdos, $contactoIds, $actor, $acta): void {
             $this->agenda->marcarCelebrado($reunion->evento);
-            $reunion->update(['notas' => $notas, 'acuerdos' => $acuerdos, 'cerrada_por_id' => $actor->id, 'cerrada_en' => now()]);
+            $reunion->update(['notas' => $notas, 'acuerdos' => $acuerdos, 'acta' => $acta, 'cerrada_por_id' => $actor->id, 'cerrada_en' => now()]);
             $reunion->contactosAsistentes()->sync($this->contactosDelVinculable($reunion, $contactoIds));
         });
     }
@@ -155,20 +165,21 @@ class ReunionComunitariaService
      * @param string|null $acuerdos
      * @param list<int> $contactoIds
      * @param User $actor
+     * @param string|null $acta Sustituye al acta guardada (null la deja vacía, como notas y acuerdos).
      *
      * @return void
      *
      * @throws DomainException Si no está celebrada.
      */
-    public function corregirCierre(ReunionComunitaria $reunion, ?string $notas, ?string $acuerdos, array $contactoIds, User $actor): void
+    public function corregirCierre(ReunionComunitaria $reunion, ?string $notas, ?string $acuerdos, array $contactoIds, User $actor, ?string $acta = null): void
     {
         Gate::forUser($actor)->authorize('cerrar', $reunion);
         if ($reunion->cerrada_en === null) {
             throw new DomainException('La reunión aún no está cerrada.');
         }
 
-        DB::transaction(function () use ($reunion, $notas, $acuerdos, $contactoIds): void {
-            $reunion->update(['notas' => $notas, 'acuerdos' => $acuerdos]);
+        DB::transaction(function () use ($reunion, $notas, $acuerdos, $contactoIds, $acta): void {
+            $reunion->update(['notas' => $notas, 'acuerdos' => $acuerdos, 'acta' => $acta]);
             $reunion->contactosAsistentes()->sync($this->contactosDelVinculable($reunion, $contactoIds));
         });
     }

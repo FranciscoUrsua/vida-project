@@ -2,6 +2,20 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-01 — Reuniones comunitarias: objetivos, orden del día y acta (Comunitaria)
+
+Área: módulo `Comunitaria`, reuniones. Origen: petición directa del desarrollador en la sesión (`DS-2026-12-01-19`), sin fichero de instrucciones.
+
+- **Migración** `2026_12_02_100001_add_contenido_a_reuniones_comunitarias` (aditiva, se aplica con el despliegue): `objetivos`, `orden_del_dia` y `acta` (`text`, nullable) en `reuniones_comunitarias`.
+- **Modelo y servicio:** `PreparacionReunion` (objetivos y orden del día; el texto en blanco se guarda vacío). `ReunionComunitariaService::programar()` y `modificar()` aceptan la preparación (en `modificar`, null la deja como está; la agenda ya rechaza cambiar una reunión celebrada o cancelada). `cerrar()` y `corregirCierre()` reciben el acta (último parámetro, opcional), con el permiso de cierre (RN-12).
+- **Pantalla** (`ReunionPage`): bloque «Preparación» en el alta y la edición, con el aviso de RN-14; objetivos y orden del día en los datos de la reunión; acta en el cierre y en la lectura (saltos de línea con `nl2br(e())`).
+- **Tests:** TF-COM-49 a 52 en `ReunionesTest` (programar con y sin preparación; cambiarla, sin tocarla al cambiar la hora, y negativos de la convocada y de la reunión celebrada; acta al cerrar y corregir, versionada, y negativo de la no convocada; pantalla con supervisión, convocada y auxiliar en lectura). `ReunionesTest`, `PermisosTest` y `VisibilidadTest` (24 tests) en verde.
+- **Calidad:** Pint y PHPStan del módulo limpios; `npm run build` + `ui:auditar` sin infracciones.
+- **Documentación:** `PD-2026-12-01-12` (documento del módulo: §2.5, RN-12, §3.2, §3.3, §5, §6, §9 y §12).
+- **Decisiones de implementación:** objetivos y orden del día con el permiso de cambiar la reunión y solo mientras está programada; el acta, con el de cierre, como notas y acuerdos; sin cifrar, como notas y acuerdos, porque RN-14 prohíbe datos de ciudadanos en estos textos; adjuntar documentos, al BACKLOG (aplazado por el desarrollador).
+
+---
+
 ## 2026-12-01 — Menú lateral con grupos desplegables y techo de consultas de la Historia Social (Operativo)
 
 Área: menú operativo (`MenuOperativo`, `RegistroMenu`). Petición del desarrollador: el menú tiene muchas entradas en roles como supervisión.

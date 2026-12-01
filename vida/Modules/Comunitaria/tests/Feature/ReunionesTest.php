@@ -7,12 +7,15 @@ use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Livewire\Livewire;
 use Modules\Agenda\Enums\EstadoCita;
 use Modules\Agenda\Enums\EstadoEvento;
 use Modules\Agenda\Enums\EstadoSlot;
 use Modules\Agenda\Models\EventoAgenda;
 use Modules\Comunitaria\Data\DatosEventoComunitario;
+use Modules\Comunitaria\Data\PreparacionReunion;
 use Modules\Comunitaria\Data\ResultadoAgenda;
+use Modules\Comunitaria\Http\Livewire\ReunionPage;
 use Modules\Comunitaria\Models\ReunionComunitaria;
 use Modules\Comunitaria\Services\ReunionComunitariaService;
 use Modules\Comunitaria\Tests\Concerns\ComunitariaTestSetup;
@@ -21,7 +24,8 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * Grupo D — Reuniones comunitarias y agenda (TF-COM-18 a 30).
+ * Grupo D — Reuniones comunitarias y agenda (TF-COM-18 a 30) y contenido de la reunión: objetivos,
+ * orden del día y acta (TF-COM-49 a 52, petición del desarrollador del 1 dic, DS-2026-12-01-19).
  *
  * @see docs/instrucciones-cli/2026-12-intervencion-comunitaria-tests.md
  */
@@ -252,6 +256,115 @@ class ReunionesTest extends TestCase
 
         $this->expectException(DomainException::class);
         $evento->ciudadanos()->attach(Ciudadano::factory()->create()->id);
+    }
+
+    /** TF-COM-49 — Programar con objetivos y orden del día los guarda; sin ellos, quedan vacíos. */
+    #[Test]
+    public function tf_com_49_programar_con_objetivos_y_orden_del_dia(): void
+    {
+        $reunion = $this->servicio()->programar($this->vinculoMesa, $this->datosReunion(), $this->directoraVallecas,
+            new PreparacionReunion('Acordar el calendario de 2027', "1. Bienvenida\n2. Calendario"))->registro->fresh();
+
+        $this->assertSame('Acordar el calendario de 2027', $reunion->objetivos);
+        $this->assertSame("1. Bienvenida\n2. Calendario", $reunion->orden_del_dia);
+        $this->assertNull($reunion->acta);
+
+        $sin = $this->servicio()->programar($this->vinculoSalud, $this->datosReunion(['tipo_evento' => 'coordinacion_entidad', 'hora_inicio' => '16:00', 'hora_fin' => '17:00']), $this->directoraVallecas)->registro->fresh();
+        $this->assertNull($sin->objetivos);
+        $this->assertNull($sin->orden_del_dia);
+    }
+
+    /** TF-COM-50 — La supervisión cambia objetivos y orden del día mientras está programada; sin preparación no se tocan; la convocada y la reunión celebrada, no. [negativo] */
+    #[Test]
+    public function tf_com_50_cambiar_objetivos_y_orden_del_dia(): void
+    {
+        $reunion = $this->servicio()->programar($this->vinculoMesa, $this->datosReunion([
+            'profesional_ids' => [$this->psicologaVallecas->id],
+        ]), $this->directoraVallecas, new PreparacionReunion('Objetivo inicial', 'Orden inicial'))->registro;
+
+        $this->servicio()->modificar($reunion, $this->datosReunion(['profesional_ids' => [$this->psicologaVallecas->id]]), $this->directoraVallecas, new PreparacionReunion('Objetivo nuevo', null));
+        $this->assertSame('Objetivo nuevo', $reunion->fresh()->objetivos);
+        $this->assertNull($reunion->fresh()->orden_del_dia, 'Vaciar el orden del día lo deja vacío');
+
+        // Cambiar la hora sin preparación no toca el contenido
+        $this->servicio()->modificar($reunion, $this->datosReunion(['profesional_ids' => [$this->psicologaVallecas->id], 'hora_inicio' => '13:00', 'hora_fin' => '14:00']), $this->directoraVallecas);
+        $this->assertSame('Objetivo nuevo', $reunion->fresh()->objetivos);
+
+        try {
+            $this->servicio()->modificar($reunion, $this->datosReunion(['profesional_ids' => [$this->psicologaVallecas->id]]), $this->psicologaVallecas, new PreparacionReunion('Forzado', 'Forzado'));
+            $this->fail('La convocada no cambia la preparación');
+        } catch (AuthorizationException) {
+        }
+
+        Carbon::setTestNow('2026-12-15 14:30');
+        $this->servicio()->cerrar($reunion->fresh(), null, null, [], $this->psicologaVallecas);
+
+        try {
+            $this->servicio()->modificar($reunion->fresh(), $this->datosReunion(['profesional_ids' => [$this->psicologaVallecas->id]]), $this->directoraVallecas, new PreparacionReunion('Después', 'Después'));
+            $this->fail('Celebrada, la preparación ya no cambia');
+        } catch (DomainException) {
+        }
+
+        $this->assertSame('Objetivo nuevo', $reunion->fresh()->objetivos);
+    }
+
+    /** TF-COM-51 — El acta se registra al cerrar y se corrige después, versionada; la no convocada no la escribe. [negativo] */
+    #[Test]
+    public function tf_com_51_acta_al_cerrar_y_corregir(): void
+    {
+        $reunion = $this->servicio()->programar($this->vinculoMesa, $this->datosReunion([
+            'profesional_ids' => [$this->psicologaVallecas->id],
+        ]), $this->directoraVallecas)->registro;
+        Carbon::setTestNow('2026-12-15 13:30');
+
+        try {
+            $this->servicio()->cerrar($reunion, null, null, [], $this->auxVallecas, 'Acta forzada');
+            $this->fail('La no convocada no cierra ni escribe el acta');
+        } catch (AuthorizationException) {
+        }
+        $this->assertNull($reunion->fresh()->acta);
+
+        $this->servicio()->cerrar($reunion, 'Notas', 'Acuerdos', [], $this->psicologaVallecas, 'Asisten la Mesa y el CIAM. Se revisa el protocolo.');
+        $this->assertSame('Asisten la Mesa y el CIAM. Se revisa el protocolo.', $reunion->fresh()->acta);
+
+        $this->servicio()->corregirCierre($reunion->fresh(), 'Notas', 'Acuerdos', [], $this->psicologaVallecas, 'Acta corregida');
+        $this->assertSame('Acta corregida', $reunion->fresh()->acta);
+        $this->assertSame('Acuerdos', $reunion->fresh()->acuerdos);
+        $this->assertTrue($reunion->versiones()->exists(), 'La corrección del acta queda versionada');
+    }
+
+    /** TF-COM-52 — En la pantalla: la supervisión escribe objetivos y orden del día, la convocada el acta al cerrar y la auxiliar lo lee todo sin formulario. */
+    #[Test]
+    public function tf_com_52_pantalla_de_la_reunion(): void
+    {
+        $reunion = $this->servicio()->programar($this->vinculoMesa, $this->datosReunion([
+            'profesional_ids' => [$this->psicologaVallecas->id],
+        ]), $this->directoraVallecas)->registro;
+
+        Livewire::actingAs($this->directoraVallecas)->test(ReunionPage::class, ['reunion' => $reunion])
+            ->set('editando', true)
+            ->assertSee('Orden del día')
+            ->set('objetivos', 'Acordar el calendario')
+            ->set('ordenDelDia', 'Calendario de 2027')
+            ->call('guardar')
+            ->assertHasNoErrors();
+        $this->assertSame('Acordar el calendario', $reunion->fresh()->objetivos);
+        $this->assertSame('Calendario de 2027', $reunion->fresh()->orden_del_dia);
+
+        Carbon::setTestNow('2026-12-15 13:30');
+        Livewire::actingAs($this->psicologaVallecas)->test(ReunionPage::class, ['reunion' => $reunion->fresh()])
+            ->assertSee('Acordar el calendario')
+            ->assertSee('Calendario de 2027')
+            ->set('acta', 'Se aprueba el calendario')
+            ->call('cerrarReunion')
+            ->assertHasNoErrors();
+        $this->assertSame('Se aprueba el calendario', $reunion->fresh()->acta);
+
+        Livewire::actingAs($this->auxVallecas)->test(ReunionPage::class, ['reunion' => $reunion->fresh()])
+            ->assertSee('Acordar el calendario')
+            ->assertSee('Calendario de 2027')
+            ->assertSee('Se aprueba el calendario')
+            ->assertDontSeeHtml('id="cierre-acta"');
     }
 
     /**

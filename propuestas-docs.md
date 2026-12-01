@@ -202,3 +202,29 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto propuesto:** «| `2026-12-intervencion-comunitaria-implementacion.md` / `-tests.md` | Intervención comunitaria: agenda dinamizadora en `EventoAgenda` (categoría, estado, modalidad, desplazamiento, franja con solape), activación heredable del tipo, módulo `Comunitaria` (directorio, vínculos, reuniones, actividades con recuento), permisos `comunitaria.*`, interfaz y datos «Prueba CIAM»; 48 tests (TF-COM-01 a 48). Hecha el 2026-12-01 |»
 - **Motivo:** cierre de intervención comunitaria.
 - **Estado:** pendiente
+
+## PD-2026-12-01-12
+
+- **Fecha y hora:** 2026-12-01 22:35 (Europe/Madrid)
+- **Tarea:** contenido de las reuniones comunitarias (petición del desarrollador, `DS-2026-12-01-19`).
+- **Fichero y sección:** `docs/modulo-intervencion-comunitaria.md` §2.5 «Reunión comunitaria» (tabla de atributos), §1 RN-12, §3.2, §3.3, §5 «Pantallas», §6 «Permisos», §9 «Modelo de datos» y §12 «Fuera de la v1»
+- **Texto actual (literal):**
+  - §2.5, última fila de la tabla: «| Notas y acuerdos | Al marcarla como celebrada (RN-12). Llevan el aviso de RN-14 |»
+  - RN-12: «Quien la cierra registra las notas, los acuerdos y los contactos asistentes (reunión) o el recuento de asistentes (sesión).»
+  - §3.2, paso 2: «Elige el espacio o la entidad, el tipo, la fecha y la hora, la modalidad y **uno o varios profesionales**.»
+  - §3.3: «El supervisor o un profesional convocado la marca como **celebrada**, con notas, acuerdos y contactos asistentes (RN-12).»
+  - §5, fila «Reunión»: «| Reunión | Alta y edición (supervisor); cierre con notas y acuerdos |»
+  - §6, fila: «| Marcar celebrada / realizada; notas, acuerdos, contactos asistentes y recuento | Si está convocado (RN-12) | ✅ | — | — | — |»
+  - §9, fila: «| `reuniones_comunitarias` | 1:1 con el evento: `vinculo_comunitario_id`, `notas`, `acuerdos`, cierre (quién y cuándo), cancelación |»
+  - §12: (no existe la línea)
+- **Texto propuesto:**
+  - §2.5, antes de la fila «Notas y acuerdos», una fila nueva: «| Objetivos y orden del día | Texto libre. Se preparan al programarla y se cambian mientras está programada, con el permiso de cambiar la reunión. Llevan el aviso de RN-14 |»; y la fila «Notas y acuerdos» pasa a: «| Notas, acuerdos y acta | Texto libre, al marcarla como celebrada (RN-12). El acta es el registro de lo tratado; las notas, observaciones de quien la cierra. Llevan el aviso de RN-14 |»
+  - RN-12: «Quien la cierra registra las notas, los acuerdos, el acta y los contactos asistentes (reunión) o el recuento de asistentes (sesión).»
+  - §3.2, paso 2: «Elige el espacio o la entidad, el tipo, la fecha y la hora, la modalidad y **uno o varios profesionales**, y, si quiere, los objetivos y el orden del día.»
+  - §3.3: «El supervisor o un profesional convocado la marca como **celebrada**, con notas, acuerdos, acta y contactos asistentes (RN-12).»
+  - §5, fila «Reunión»: «| Reunión | Alta y edición con objetivos y orden del día (supervisor); cierre con notas, acuerdos y acta |»
+  - §6, fila: «| Marcar celebrada / realizada; notas, acuerdos, acta, contactos asistentes y recuento | Si está convocado (RN-12) | ✅ | — | — | — |»
+  - §9, fila: «| `reuniones_comunitarias` | 1:1 con el evento: `vinculo_comunitario_id`, `objetivos`, `orden_del_dia`, `notas`, `acuerdos`, `acta`, cierre (quién y cuándo), cancelación |»
+  - §12, línea nueva: «- Adjuntar documentos a las reuniones (orden del día, acta firmada, materiales): con la custodia de documentos (`Modules\Documentos`).»
+- **Motivo:** petición del desarrollador del 1 dic 2026 (`DS-2026-12-01-19`), ya implementada (TF-COM-49 a 52). El documento del módulo no recoge los tres campos nuevos ni el aplazamiento de los adjuntos.
+- **Estado:** pendiente

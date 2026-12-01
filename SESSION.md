@@ -1,8 +1,11 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-01 (menú lateral con grupos desplegables)
+**Última actualización:** 2026-12-01 (reuniones comunitarias: objetivos, orden del día y acta)
 
 ---
+
+**Última tarea (1 dic, 10):** reuniones comunitarias con **objetivos, orden del día y acta** (texto libre; petición del desarrollador, `DS-2026-12-01-19`). Objetivos y orden del día se preparan al programar y se cambian mientras está programada (supervisión del centro); el acta se escribe al cerrar y se corrige después (RN-12); aviso de RN-14 en los tres. **Migración con el despliegue:** `Modules/Comunitaria/.../2026_12_02_100001_add_contenido_a_reuniones_comunitarias.php` (aditiva; no se ha lanzado en local porque la BD es la de staging). TF-COM-49 a 52 y los ficheros de reuniones, permisos y visibilidad (24 tests) en verde; Pint, PHPStan del módulo y `ui:auditar` limpios. Propuesta del documento del módulo: `PD-2026-12-01-12`. Adjuntos, al BACKLOG. **En staging**, tras el despliegue: con `dir.ciam`, abrir una reunión → «Cambiar» → «Preparación» (objetivos y orden del día) y guardar; se ven en los datos de la reunión; con `psicologa.ciam` convocada, en una reunión ya empezada, «Marcar celebrada» con acta; con `aux1.ciam`, se lee todo sin formulario. **Siguiente paso:** lo que indique el desarrollador; revisar `PD-2026-12-01-12`.
+
 
 **Última tarea (1 dic, 9):** menú lateral operativo con **grupos desplegables** (cabecera = botón; estado por grupo guardado en el navegador con `$persist`; el grupo de la página actual siempre abierto; con el grupo plegado, la cabecera suma sus pendientes). Corregido el único fallo de la suite nocturna (run `46722553644`): techo de consultas de la Historia Social (65 > 60) por evaluar `comunitaria.usar` en cada entrada del menú; ahora se memoriza (59). 7 ficheros del menú (33 tests) en verde; Pint, PHPStan y `ui:auditar` limpios; sin migraciones. **En staging**, con `coo.ciam` o `dir.ciam` (muchas entradas): plegar y desplegar grupos, navegar y comprobar que se conservan; plegar un grupo con pendientes y ver la insignia en la cabecera; el grupo de la pantalla actual se abre solo. **Siguiente paso:** lo que indique el desarrollador (BACKLOG: configuración de supervisión global, reuniones periódicas, avisos de reuniones sin cerrar, permiso de RN-17).
 

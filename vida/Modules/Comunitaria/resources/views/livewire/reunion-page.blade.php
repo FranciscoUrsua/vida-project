@@ -31,6 +31,18 @@
             <section class="p-3 border-bottom">
                 @include('comunitaria::livewire.partials.form-evento', ['direccionDefecto' => $vinculo->vinculable->direccion])
             </section>
+            <section class="p-3 border-bottom" aria-labelledby="preparacion-heading">
+                <h2 class="h6 fw-semibold mb-2" id="preparacion-heading">Preparación</h2>
+                <div class="alert alert-info small" role="note">Lo ven todos los profesionales del centro. No escribas datos de ciudadanos.</div>
+                <div class="mb-3">
+                    <label class="form-label" for="prep-objetivos">Objetivos</label>
+                    <textarea id="prep-objetivos" class="form-control" rows="3" wire:model="objetivos"></textarea>
+                </div>
+                <div>
+                    <label class="form-label" for="prep-orden">Orden del día</label>
+                    <textarea id="prep-orden" class="form-control" rows="4" wire:model="ordenDelDia"></textarea>
+                </div>
+            </section>
             <div class="d-flex gap-2 p-3 border-bottom">
                 <button type="button" class="btn btn-outline-primary" wire:click="previsualizar">Ver citas afectadas</button>
                 <button type="submit" class="btn btn-primary">{{ $reunion ? 'Guardar cambios' : 'Programar reunión' }}</button>
@@ -52,6 +64,8 @@
                     @endif
                 </dd>
                 <dt class="col-sm-3">Convocados</dt><dd class="col-sm-9">{{ $evento->profesionales->map(fn ($p) => $p->nombreVisible())->implode(', ') }}</dd>
+                <dt class="col-sm-3">Objetivos</dt><dd class="col-sm-9 text-break">{!! $reunion->objetivos !== null ? nl2br(e($reunion->objetivos)) : '—' !!}</dd>
+                <dt class="col-sm-3">Orden del día</dt><dd class="col-sm-9 text-break">{!! $reunion->orden_del_dia !== null ? nl2br(e($reunion->orden_del_dia)) : '—' !!}</dd>
                 @if($reunion->motivo_cancelacion)
                     <dt class="col-sm-3">Motivo de cancelación</dt><dd class="col-sm-9">{{ $reunion->motivo_cancelacion }}</dd>
                 @endif
@@ -66,7 +80,7 @@
                 @if($this->empezada())
                     <form wire:submit="cerrarReunion">
                         <section class="p-3 border-bottom" aria-labelledby="cierre-heading">
-                            <h2 class="h6 fw-semibold mb-2" id="cierre-heading">{{ $reunion->cerrada_en ? 'Notas y acuerdos' : 'Marcar como celebrada' }}</h2>
+                            <h2 class="h6 fw-semibold mb-2" id="cierre-heading">{{ $reunion->cerrada_en ? 'Notas, acuerdos y acta' : 'Marcar como celebrada' }}</h2>
                             @error('cierre') <div class="alert alert-danger" role="alert">{{ $message }}</div> @enderror
                             <div class="alert alert-info small" role="note">Lo ven todos los profesionales del centro. No escribas datos de ciudadanos: la coordinación sobre una persona va a su Historia Social.</div>
                             <div class="mb-3">
@@ -76,6 +90,10 @@
                             <div class="mb-3">
                                 <label class="form-label" for="cierre-acuerdos">Acuerdos</label>
                                 <textarea id="cierre-acuerdos" class="form-control" rows="3" wire:model="acuerdos"></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="cierre-acta">Acta</label>
+                                <textarea id="cierre-acta" class="form-control" rows="6" wire:model="acta"></textarea>
                             </div>
                             <fieldset>
                                 <legend class="form-label">Contactos asistentes</legend>
@@ -96,7 +114,9 @@
                         <h2 class="h6 fw-semibold">Notas</h2>
                         <p class="small">{{ $reunion->notas ?? '—' }}</p>
                         <h2 class="h6 fw-semibold">Acuerdos</h2>
-                        <p class="small mb-0">{{ $reunion->acuerdos ?? '—' }}</p>
+                        <p class="small">{{ $reunion->acuerdos ?? '—' }}</p>
+                        <h2 class="h6 fw-semibold">Acta</h2>
+                        <p class="small mb-0 text-break">{!! $reunion->acta !== null ? nl2br(e($reunion->acta)) : '—' !!}</p>
                     </section>
                 @endif
             @endcan

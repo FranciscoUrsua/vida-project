@@ -15,14 +15,18 @@ use Modules\Agenda\Models\EventoAgenda;
 /**
  * Reunión comunitaria de un centro con un espacio o una entidad (§2.5 del diseño). Es un evento
  * de la agenda dinamizadora: la fecha, la hora, el lugar, el desplazamiento, los convocados y
- * el estado viven en el evento. Aquí van el vínculo, el cierre (notas, acuerdos y contactos
- * asistentes, RN-12) y la cancelación. Solo se escribe desde ReunionComunitariaService.
+ * el estado viven en el evento. Aquí van el vínculo, la preparación (objetivos y orden del día),
+ * el cierre (notas, acuerdos, acta y contactos asistentes, RN-12) y la cancelación. Los textos son
+ * libres y sin datos de ciudadanos (RN-14). Solo se escribe desde ReunionComunitariaService.
  *
  * @property int $id
  * @property int $evento_agenda_id
  * @property int $vinculo_comunitario_id
+ * @property string|null $objetivos Preparación (DS-2026-12-01-19)
+ * @property string|null $orden_del_dia Preparación (DS-2026-12-01-19)
  * @property string|null $notas Sin datos de ciudadanos (RN-14)
  * @property string|null $acuerdos
+ * @property string|null $acta Cierre (DS-2026-12-01-19)
  * @property int|null $cerrada_por_id
  * @property Carbon|null $cerrada_en
  * @property string|null $motivo_cancelacion
