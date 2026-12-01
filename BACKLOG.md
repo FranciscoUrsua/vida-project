@@ -27,6 +27,8 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 ## 1.4 Calidad de código, tests y rendimiento
 
+**«Calidad de código» en rojo desde `912c894c`** (2026-12-01) · transversal. Dos entradas de `phpstan-baseline/intervencion.neon` ya no casan (`CiudadanoPage::relacionesAgrupadas()` y un `nullsafe.neverNull` de `CiudadanoPage.php`) y el trinquete hace fallar el CI. Retirarlas y pasar PHPStan sin rutas; nunca añadir entradas. Instrucciones: `docs/instrucciones-cli/grok/2026-12-phpstan-ci-baseline.md`.
+
 **Reducir el baseline de PHPStan** (2026-11-29) · transversal
 - 29 nov: «Calidad de código» con baseline por módulo y trinquete (`reportUnmatchedIgnoredErrors: true`), regla en `CLAUDE.md`. Quedan **432 entradas**: 236 en código (Centro 57, Intervención 41, Mensajes 31, Agenda 22, `app` 22, Usuarios 17, Prestaciones 16, Documentos 14, Supervisión 11, el resto por debajo de 3) y 196 en tests. Se retiran según se corrigen; nunca se añaden.
 - Lo que más pesa: tipos de colecciones en `return.type`/`argument.type` (shapes de `map()`), firmas de Filament con `Model` genérico (`getEloquentQuery()`, `$record->centro`), relaciones sin genéricos y las factories (`method.childReturnType`).
