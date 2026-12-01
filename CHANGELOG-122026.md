@@ -10,7 +10,8 @@
 - **«Calidad de código» estuvo en rojo de `912c894c` a `3384d6a2`** (y en `3ce496c`, `e97b48b` y `7211d82`), aunque las entradas de SESSION de esos días, también las del 1 dic de esta sesión, decían «PHPStan limpio»: se había analizado por rutas, y con rutas PHPStan no informa de las entradas que sobran. Antes de tocar nada, el CI (run `46611573105` sobre `3384d6a`; igual en `46619286608` sobre `3ce496c`) daba exactamente esos dos «Ignored error pattern … was not matched» y ningún error real.
 - **Análisis completo en local:** `composer analyse-ci` se corta a los 300 s por el timeout de Composer; en serie y sin rutas (`--memory-limit=2G --debug`) tampoco terminó en 50 min (1 CPU). Manda el CI.
 - **Propuestas:** `PD-2026-12-01-01` (`CLAUDE.md` § «Análisis estático (PHPStan)»: el análisis por rutas no ve las entradas sobrantes; PHPStan sin rutas tras un refactor; el estado se toma de `gh run list --workflow quality.yml`). Sin `DS-…`.
-- **Run en verde:** se anota en SESSION al terminar.
+- **Run en verde:** «Calidad de código» `46629753206` sobre `bd3b4af` (Pint y PHPStan en verde).
+- **Incidente en staging durante la tarea** (el VPS es esta máquina: 1 CPU, 2 GB): el análisis completo de PHPStan en local (`--memory-limit=2G`, 50 min) llenó el swap; los `schedule:run` del cron dejaron de terminar y se amontonaron (89 procesos, carga ~110), y el despliegue de `bd3b4af` (CI/CD `46629752828`) cortó por tiempo en `vite build`. Se mataron los `schedule:run` atascados (`DS-2026-12-01-02`) y se relanzó el despliegue, ya en verde (`DS-2026-12-01-03`). Los fallos de CI/CD de `e97b48b` y `7211d82` son otros: dos despliegues simultáneos cuyos `npm ci` se pisaron (`ci.yml` sin `concurrency`).
 
 ---
 

@@ -27,7 +27,7 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 ## 1.4 Calidad de código, tests y rendimiento
 
-**«Calidad de código» en rojo desde `912c894c`** (2026-12-01) · transversal. Dos entradas de `phpstan-baseline/intervencion.neon` ya no casan (`CiudadanoPage::relacionesAgrupadas()` y un `nullsafe.neverNull` de `CiudadanoPage.php`) y el trinquete hace fallar el CI. Retirarlas y pasar PHPStan sin rutas; nunca añadir entradas. Instrucciones: `docs/instrucciones-cli/grok/2026-12-phpstan-ci-baseline.md`.
+**Robustez del despliegue y de staging** (2026-12-01) · transversal, **pendiente de decisión del desarrollador**. El VPS de staging es la máquina de desarrollo (1 CPU, 2 GB RAM). (1) `ci.yml`: el job de deploy no tiene `concurrency`, y dos pushes seguidos despliegan a la vez y sus `npm ci` se pisan (fallos de `e97b48b` y `7211d82`); además `appleboy/ssh-action` corta a los 10 min por defecto (`command_timeout`), y con la máquina cargada `vite build` no llega. (2) Crontab: `schedule:run` sin `flock -n`; si la máquina se atasca, se amontonan (89 procesos el 1 dic). (3) PHPStan completo en local (`--memory-limit=2G`) llena el swap y tumba staging: proponer en `CLAUDE.md` (otra `PD-…`) que en esta máquina manda el CI; `PD-2026-12-01-01` y la instrucción del baseline piden lo contrario.
 
 **Reducir el baseline de PHPStan** (2026-11-29) · transversal
 - 29 nov: «Calidad de código» con baseline por módulo y trinquete (`reportUnmatchedIgnoredErrors: true`), regla en `CLAUDE.md`. Quedan **432 entradas**: 236 en código (Centro 57, Intervención 41, Mensajes 31, Agenda 22, `app` 22, Usuarios 17, Prestaciones 16, Documentos 14, Supervisión 11, el resto por debajo de 3) y 196 en tests. Se retiran según se corrigen; nunca se añaden.

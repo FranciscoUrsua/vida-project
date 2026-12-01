@@ -35,3 +35,21 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Estado:** aplicada
 - **Dónde se aplicó:** el código ya estaba subido cuando se hizo la pregunta (commit `136587c`), antes de que llegaran estas reglas (`35efa8b`): `vida/Modules/Intervencion/app/Services/Planes/ParticipantesPlanService.php` (`retirar()`), `vida/Modules/Intervencion/app/Http/Livewire/Plan/ParticipantesPlan.php` (`puedeQuitar`). Si la respuesta es otra, se cambia ahí.
 
+
+## DS-2026-12-01-02
+
+- **Fecha y hora:** 2026-12-01 12:08 (Europe/Madrid)
+- **Tarea:** diagnóstico del fallo de CI/CD (despliegue de `bd3b4af`, run `46629752828`), dentro de `docs/instrucciones-cli/grok/2026-12-phpstan-ci-baseline.md`.
+- **Pregunta (literal):** «¿Mato los `schedule:run` atascados (`pkill -f "artisan schedule:run"`; el cron los relanza cada minuto) y, cuando baje la carga, relanzo el despliegue fallido (`gh run rerun 46629752828 --failed`)?»
+- **Respuesta (literal):** «ok a matar los procesos atascados»
+- **Estado:** aplicada (solo matar los procesos; el relanzamiento del despliegue no está en la respuesta: ver DS-2026-12-01-03)
+- **Dónde se aplicó:** `pkill -f "artisan schedule:run"` en el VPS de staging (esta máquina), 2026-12-01.
+
+## DS-2026-12-01-03
+
+- **Fecha y hora:** 2026-12-01 12:11 (Europe/Madrid)
+- **Tarea:** recuperación de staging tras el despliegue fallido de `bd3b4af` (run `46629752828`); sigue a DS-2026-12-01-02.
+- **Pregunta (literal):** «¿Relanzo ahora el despliegue fallido (`gh run rerun 46629752828 --failed`) para completar el build y regenerar las cachés de staging?»
+- **Respuesta (literal):** «OK, relanza el despliegue»
+- **Estado:** aplicada
+- **Dónde se aplicó:** `gh run rerun 46629752828 --failed`, 2026-12-01.
