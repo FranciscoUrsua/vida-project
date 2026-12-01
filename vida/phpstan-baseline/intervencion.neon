@@ -1,19 +1,7 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: '../Modules/Intervencion/app/Http/Livewire/CiudadanoPage.php'
-
-		-
 			message: '#^Method Modules\\Intervencion\\Http\\Livewire\\CiudadanoPage\:\:planesDeLaPersona\(\) should return Illuminate\\Support\\Collection\<int, array\{plan\: Modules\\Intervencion\\Models\\PlanDeIntervencion, principal\: bool, tipo\: string, centro\: string, responsable\: string, estado\: string, proximo_seguimiento\: string\|null, url\: string\|null\}\> but returns Illuminate\\Support\\Collection\<int, array\{plan\: Modules\\Intervencion\\Models\\PlanDeIntervencion, principal\: bool, tipo\: string, centro\: string, responsable\: string, estado\: string, proximo_seguimiento\: mixed, url\: string\|null\}\>\.$#'
-			identifier: return.type
-			count: 1
-			path: '../Modules/Intervencion/app/Http/Livewire/CiudadanoPage.php'
-
-		-
-			message: '#^Method Modules\\Intervencion\\Http\\Livewire\\CiudadanoPage\:\:relacionesAgrupadas\(\) should return Illuminate\\Support\\Collection\<int\|string, array\{etiqueta\: string, miembros\: mixed\}\> but returns Illuminate\\Support\\Collection\<\(int\|string\), array\{etiqueta\: string, miembros\: Illuminate\\Support\\Collection\<int, App\\Models\\Ciudadano\|null\>\}\>\.$#'
 			identifier: return.type
 			count: 1
 			path: '../Modules/Intervencion/app/Http/Livewire/CiudadanoPage.php'

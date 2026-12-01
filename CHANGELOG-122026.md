@@ -2,6 +2,18 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-01 — «Calidad de código» en verde: dos entradas del baseline de Intervención que ya no casaban (transversal)
+
+Área: CI de calidad. Instrucciones: `docs/instrucciones-cli/grok/2026-12-phpstan-ci-baseline.md`. Sin cambios de código ni migraciones.
+
+- **Retiradas 2 entradas** de `vida/phpstan-baseline/intervencion.neon` (38 → 36): `CiudadanoPage::relacionesAgrupadas()` (`return.type`) y el `?->id ??` de `CiudadanoPage.php` (`nullsafe.neverNull`). Las dejó sin error `912c894c`, que movió `relacionesAgrupadas()` a `RelacionesPersona` y retiró el `?->id ??`. No se ha añadido ninguna entrada.
+- **«Calidad de código» estuvo en rojo de `912c894c` a `3384d6a2`** (y en `3ce496c`, `e97b48b` y `7211d82`), aunque las entradas de SESSION de esos días, también las del 1 dic de esta sesión, decían «PHPStan limpio»: se había analizado por rutas, y con rutas PHPStan no informa de las entradas que sobran. Antes de tocar nada, el CI (run `46611573105` sobre `3384d6a`; igual en `46619286608` sobre `3ce496c`) daba exactamente esos dos «Ignored error pattern … was not matched» y ningún error real.
+- **Análisis completo en local:** `composer analyse-ci` se corta a los 300 s por el timeout de Composer; en serie y sin rutas (`--memory-limit=2G --debug`) tampoco terminó en 50 min (1 CPU). Manda el CI.
+- **Propuestas:** `PD-2026-12-01-01` (`CLAUDE.md` § «Análisis estático (PHPStan)»: el análisis por rutas no ve las entradas sobrantes; PHPStan sin rutas tras un refactor; el estado se toma de `gh run list --workflow quality.yml`). Sin `DS-…`.
+- **Run en verde:** se anota en SESSION al terminar.
+
+---
+
 ## 2026-12-01 — Autorización de EncargosProfesionales en cada petición (Intervención)
 
 Área: Historia Social y editor del plan. Sin instrucciones propias (deuda anotada en el BACKLOG). Sin migraciones.

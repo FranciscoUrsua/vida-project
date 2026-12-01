@@ -1,8 +1,10 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-01 (deuda del plan: quitar participante y autorización de derivaciones y encargos)
+**Última actualización:** 2026-12-01 («Calidad de código»: baseline de Intervención)
 
 ---
+
+**Última tarea (1 dic, 3):** «Calidad de código» (`docs/instrucciones-cli/grok/2026-12-phpstan-ci-baseline.md`). Retiradas de `vida/phpstan-baseline/intervencion.neon` las dos entradas que ya no casaban (`CiudadanoPage::relacionesAgrupadas()` y `?->id ??`; 38 → 36); sin código tocado. **Estado de PHPStan (CI):** rojo hasta `7211d82` (run `46620322394`); el run sobre el commit de esta tarea, pendiente al escribir esto. El análisis completo en local no termina (1 CPU: `composer analyse-ci` corta a 300 s; en serie, más de 50 min): manda el CI. Abierta `PD-2026-12-01-01` (`CLAUDE.md` § PHPStan). **Ojo:** el CI/CD de `e97b48b` y `7211d82` (dos subidas con 32 s de diferencia) falló en el despliegue: los dos deploys corrieron a la vez en el VPS y sus `npm ci` se pisaron (`vite: not found`, `ENOTEMPTY`); `ci.yml` no tiene `concurrency`. El push de esta tarea vuelve a desplegar. **Siguiente paso:** confirmar el run de «Calidad de código» en verde y el despliegue; después, las instrucciones nuevas de intervención comunitaria (`docs/modulo-intervencion-comunitaria.md` y `docs/instrucciones-cli/…/2026-12-intervencion-comunitaria-*.md`, subidas por el desarrollador, sin leer aún).
 
 **Última tarea (1 dic, 2):** `EncargosProfesionales` autoriza en cada petición la historia (`AccesoExpediente`, sin otra lectura) y, en el plan, `view` del plan; 403 sin acceso, 404 con un plan de otra historia. Las páginas le pasan lo ya autorizado. TF-PG-63 con negativo comprobado; adaptado TF-ENC-14 bis (usaba supervisión sola, que no lee la historia). 4 ficheros (34 tests) en verde; PHPStan, Pint y `ui:auditar` limpios; sin migraciones. **En staging**, con `ts1.css`: la herramienta «Encargo profesional» de la HS y la sección de encargos del plan se ven y encargan igual que antes. **Siguiente paso:** lo que indique el desarrollador; revisar la suite nocturna cuando corra (aún no ha pasado por los commits del 30 nov ni de hoy).
 
