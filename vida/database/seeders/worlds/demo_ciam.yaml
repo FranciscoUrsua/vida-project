@@ -243,3 +243,69 @@ actividades:
     sesiones:
       - { fecha: "-5d", hora_inicio: "12:00", hora_fin: "13:30", sala: polivalente }
       - { fecha: "+9d", hora_inicio: "12:00", hora_fin: "13:30", sala: polivalente }
+
+# Intervención comunitaria (paso 7 de sus instrucciones): directorio, vínculos del CIAM y agenda
+# dinamizadora. Las fechas son relativas al día de la carga, en días laborables. Todo pasa por los
+# servicios del módulo con la dirección del centro (supervisión adscrita) como actora.
+comunitaria:
+  supervisora: dir.ciam@vida.local
+  profesionales: [psicologa.ciam@vida.local, abogada.ciam@vida.local]
+
+  espacios:
+    - id: mesa_igualdad
+      nombre: "Mesa de Igualdad de Puente de Vallecas (prueba)"
+      tipo_espacio: mesa
+      direccion: "C/ Peña Gorbea 22, Madrid"
+      periodicidad_texto: "Primer martes de mes"
+      contactos:
+        - { nombre: "Lucía", apellidos: "Herrera (prueba)", cargo: "Secretaría técnica", email: "mesa.igualdad@prueba.test" }
+      vinculo: { rol_centro: miembro }
+    - id: red_salud
+      nombre: "Red de Salud Comunitaria de Vallecas (prueba)"
+      tipo_espacio: red
+      direccion: "Av. de la Albufera 285, Madrid"
+      contactos:
+        - { nombre: "Andrés", apellidos: "Navarro (prueba)", telefono: "910000101" }
+        - { nombre: "Sofía", apellidos: "Prieto (prueba)", email: "red.salud@prueba.test" }
+      vinculo: { rol_centro: coordina }
+
+  entidades:
+    - id: centro_salud
+      nombre: "Centro de Salud Peña Prieta (prueba)"
+      tipo_entidad: publica
+      sector: salud
+      direccion: "Av. de la Peña Prieta 2, Madrid"
+      contactos:
+        - { nombre: "Marta", apellidos: "Gil (prueba)", cargo: "Trabajo social sanitario", telefono: "910000102" }
+      vinculo: { desplazamiento_ida_min: 20, desplazamiento_vuelta_min: 25 }
+    - id: asociacion
+      nombre: "Asociación Vecinal Entrevías (prueba)"
+      tipo_entidad: tercer_sector
+      sector: otros
+      direccion: "C/ Ronda del Sur 7, Madrid"
+      contactos:
+        - { nombre: "Pedro", apellidos: "Luna (prueba)", email: "av.entrevias@prueba.test" }
+        - { nombre: "Ana", apellidos: "Sanz (prueba)", telefono: "910000103" }
+    - id: instituto
+      nombre: "IES Vallecas Magerit (prueba)"
+      tipo_entidad: publica
+      sector: educacion
+      direccion: "C/ Arroyo del Olivar 5, Madrid"
+      contactos:
+        - { nombre: "Jefatura de estudios", email: "jefatura.ies@prueba.test" }
+
+  reuniones:
+    - { id: celebrada, con: mesa_igualdad, tipo_evento: reunion_espacio, dias: -5, de: "12:00", a: "13:00", notas: "Revisión del protocolo de coordinación (prueba).", acuerdos: "Organizar una jornada de sensibilización en marzo." }
+    - { id: en_centro, con: asociacion, tipo_evento: coordinacion_entidad, dias: 3, de: "10:00", a: "11:00", modalidad: centro }
+    - { id: externa, con: centro_salud, tipo_evento: coordinacion_entidad, dias: 5, de: "10:00", a: "11:00", modalidad: externa }
+
+  actividades:
+    - id: sensibilizacion
+      titulo: "Jornada de sensibilización contra la violencia de género (prueba)"
+      tipo_actividad: sensibilizacion_ciudadania
+      tematica_principal: violencia_genero
+      publicos: [poblacion_general, jovenes]
+      con: [mesa_igualdad, instituto]
+      sesiones:
+        - { dias: -3, de: "10:00", a: "12:00", recuento: [4, 11, 1] }
+        - { dias: 10, de: "10:00", a: "12:00", modalidad: externa }

@@ -4,6 +4,7 @@ namespace App\Support\Menu;
 
 use App\Models\Ciudadano;
 use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use Modules\Organizacion\Services\ConfiguracionService;
 
 /**
@@ -23,6 +24,7 @@ final class RegistroMenu
         'personas' => 'Personas',
         'citacion' => 'Citación',
         'tramitacion' => 'Tramitación',
+        'comunitaria' => 'Comunitaria',
         'supervision' => 'Supervisión',
     ];
 
@@ -60,6 +62,7 @@ final class RegistroMenu
         // bloque E de 2026-11-encargo-profesional.md) no basta
         $llevaCasos = fn (User $u) => $u->can('agenda.ver_propia') && $u->can('plan.leer');
         $tienePlazas = fn () => (bool) app(ConfiguracionService::class)->get('tiene_plazas', false);
+        $usaComunitaria = fn (User $u) => Gate::forUser($u)->allows('comunitaria.usar');
 
         return [
             // Mi trabajo
@@ -92,6 +95,14 @@ final class RegistroMenu
             new EntradaMenu('tramitacion', 'tramitacion', 'Bandeja de tramitación', 'inbox-stack',
                 fn () => route('prestaciones.bandeja'), $ruta('prestaciones.bandeja', 'prestaciones.solicitud'),
                 $permiso('tramitacion.bandeja'), 'tramitacion'),
+
+            // Intervención comunitaria: solo si el usuario puede usar el módulo (RN-01)
+            new EntradaMenu('comunitaria.inicio', 'comunitaria', 'Mi centro', 'building-office-2',
+                fn () => route('comunitaria.inicio'), $ruta('comunitaria.inicio', 'comunitaria.reunion*', 'comunitaria.actividad*'), $usaComunitaria),
+            new EntradaMenu('comunitaria.directorio', 'comunitaria', 'Directorio', 'book-open',
+                fn () => route('comunitaria.directorio'), $ruta('comunitaria.directorio', 'comunitaria.espacio', 'comunitaria.entidad'), $usaComunitaria),
+            new EntradaMenu('comunitaria.listado', 'comunitaria', 'Por periodo', 'table-cells',
+                fn () => route('comunitaria.listado'), $ruta('comunitaria.listado'), $usaComunitaria),
 
             // Supervisión
             new EntradaMenu('supervision.inicio', 'supervision', 'Inicio', 'home',

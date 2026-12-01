@@ -9,6 +9,7 @@ use App\Traits\Versionable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
@@ -91,6 +92,16 @@ class VinculoComunitario extends Model implements AuditableModel
     public function reuniones(): HasMany
     {
         return $this->hasMany(ReunionComunitaria::class, 'vinculo_comunitario_id');
+    }
+
+    /**
+     * Actividades comunitarias organizadas con este vínculo.
+     *
+     * @return BelongsToMany<ActividadComunitaria, $this>
+     */
+    public function actividades(): BelongsToMany
+    {
+        return $this->belongsToMany(ActividadComunitaria::class, 'actividad_comunitaria_vinculo', 'vinculo_comunitario_id', 'actividad_comunitaria_id');
     }
 
     /**

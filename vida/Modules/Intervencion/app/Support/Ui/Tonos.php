@@ -93,6 +93,8 @@ final class Tonos
             'entrevista' => Tono::Primario,
             'seguimiento' => Tono::Exito,
             'urgencia' => Tono::Peligro,
+            // Agenda dinamizadora (intervención comunitaria, paso 1.3); el desplazamiento, neutro
+            'dinamizadora' => Tono::Info,
             default => Tono::Neutro,
         };
     }

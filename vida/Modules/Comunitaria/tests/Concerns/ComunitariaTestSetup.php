@@ -64,8 +64,9 @@ trait ComunitariaTestSetup
      */
     protected function montarComunitaria(): void
     {
-        Carbon::setTestNow('2026-12-14 09:00');
         $this->montarCircuito();
+        // Después del montaje del circuito, que fija su propio reloj
+        Carbon::setTestNow('2026-12-14 09:00');
 
         $this->tipoCiam->update(['intervencion_comunitaria' => true]);
         $this->tipoCss->update(['intervencion_comunitaria' => false]);

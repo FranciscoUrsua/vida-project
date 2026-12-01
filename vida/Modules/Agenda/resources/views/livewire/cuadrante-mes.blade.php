@@ -11,6 +11,12 @@
                     <span class="badge bg-success">Publicado</span>
                 @endif
             @endif
+            @can('programar', [\Modules\Comunitaria\Models\ReunionComunitaria::class, $centro])
+                {{-- La reunión se programa desde el espacio o la entidad vinculados: la portada los lista --}}
+                <a href="{{ route('comunitaria.inicio') }}" wire:navigate class="btn btn-outline-primary btn-sm ms-auto">
+                    <x-heroicon-o-user-group class="icon-16 me-1" aria-hidden="true"/>Nueva reunión comunitaria
+                </a>
+            @endcan
             @if ($cuadrante && $cuadrante->estado->value === 'borrador')
                 <button wire:click="publicar()" class="btn btn-primary btn-sm ms-auto">
                     Publicar cuadrante
@@ -70,7 +76,12 @@
                                 @elseif ($celda['tipo_celda'] === 'normal')
                                     @if(!empty($celda['eventos']))
                                         @foreach($celda['eventos'] as $ev)
-                                            <span class="badge bg-primary-subtle text-primary-emphasis small d-block mb-1">{{ $ev->titulo }}</span>
+                                            {{-- Agenda dinamizadora (intervención comunitaria) con su color e icono; los cancelados no llegan --}}
+                                            @if($ev->esDinamizadora())
+                                                <span class="badge bg-info-subtle text-info-emphasis small d-block mb-1"><x-heroicon-o-user-group class="icon-14 me-1" aria-label="Agenda dinamizadora"/>{{ $ev->titulo }}</span>
+                                            @else
+                                                <span class="badge bg-primary-subtle text-primary-emphasis small d-block mb-1">{{ $ev->titulo }}</span>
+                                            @endif
                                         @endforeach
                                     @endif
                                     <button type="button"

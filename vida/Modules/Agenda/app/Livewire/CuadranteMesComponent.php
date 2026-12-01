@@ -9,6 +9,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Modules\Agenda\Enums\EstadoCuadrante;
+use Modules\Agenda\Enums\EstadoEvento;
 use Modules\Agenda\Enums\OrigenExcepcion;
 use Modules\Agenda\Models\CuadranteMes;
 use Modules\Agenda\Models\EventoAgenda;
@@ -190,6 +191,8 @@ class CuadranteMesComponent extends Component
 
         $eventos = EventoAgenda::where('centro_id', $this->centro->id)
             ->where('fecha', $fecha->toDateString())
+            // Los eventos cancelados no se pintan (agenda dinamizadora, paso 1.3)
+            ->where('estado', '!=', EstadoEvento::Cancelado->value)
             ->whereHas('profesionales', fn ($q) => $q->where('users.id', $profId))
             ->get()
             ->all();

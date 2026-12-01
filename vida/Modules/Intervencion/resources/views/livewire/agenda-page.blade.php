@@ -13,11 +13,17 @@
         'urgencia' => ['label' => 'Urgente'],
         'evento' => ['label' => 'Evento'],
     ];
+    // Agenda dinamizadora (intervención comunitaria), solo con el módulo disponible
+    if ($this->ofreceDinamizadora) {
+        $estiloCita['dinamizadora'] = ['label' => 'Agenda dinamizadora'];
+        $estiloCita['desplazamiento'] = ['label' => 'Desplazamiento'];
+    }
 
     $horas = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
 
-    // Destino de una entrada: atender la cita si se puede; si no, su detalle. Los eventos no enlazan.
-    $urlEntrada = fn (array $e): ?string => $e['es_cita'] ? ($e['url_atender'] ?? route('agenda.citas.show', $e['id'])) : null;
+    // Destino de una entrada: atender la cita si se puede; si no, su detalle. Los eventos internos
+    // no enlazan; los dinamizadores llevan a su reunión o actividad del módulo.
+    $urlEntrada = fn (array $e): ?string => $e['es_cita'] ? ($e['url_atender'] ?? route('agenda.citas.show', $e['id'])) : ($e['url'] ?? null);
 @endphp
 
 <div class="op-page d-flex flex-column gap-3 p-3">
@@ -38,6 +44,15 @@
                 <button wire:click="irAHoy" type="button" class="btn btn-outline-primary">Hoy</button>
             </div>
 
+            @if($this->ofreceDinamizadora)
+                <label class="visually-hidden" for="filtro-dinamizadora">Agenda dinamizadora</label>
+                <select id="filtro-dinamizadora" class="form-select form-select-sm w-auto" wire:model.live="filtroDinamizadora">
+                    <option value="mostrar">Agenda dinamizadora: mostrar</option>
+                    <option value="ocultar">Agenda dinamizadora: ocultar</option>
+                    <option value="solo">Solo agenda dinamizadora</option>
+                </select>
+            @endif
+
             <div class="btn-group btn-group-sm" role="group" aria-label="Vista de agenda">
                 <button wire:click="setVista('dia')" type="button" class="btn {{ $vista === 'dia' ? 'btn-primary' : 'btn-outline-primary' }}">Dia</button>
                 <button wire:click="setVista('semana')" type="button" class="btn {{ $vista === 'semana' ? 'btn-primary' : 'btn-outline-primary' }}">Semana</button>
@@ -45,6 +60,18 @@
             </div>
         </div>
     </section>
+
+    @if($this->ofreceDinamizadora)
+        @php
+            $hd = $this->horasDinamizadora;
+            $fmt = fn (int $m) => intdiv($m, 60).' h'.($m % 60 ? ' '.($m % 60).' min' : '');
+        @endphp
+        <p class="small mb-0" aria-live="polite">
+            <x-heroicon-o-user-group class="icon-16 me-1" aria-hidden="true"/>
+            Agenda dinamizadora del periodo: <span class="fw-semibold">{{ $fmt($hd['reunion']) }}</span> de reuniones y sesiones
+            y <span class="fw-semibold">{{ $fmt($hd['desplazamiento']) }}</span> de desplazamiento.
+        </p>
+    @endif
 
     <section class="row row-cols-2 row-cols-lg-4 g-2" aria-label="Resumen de actividad">
         <div class="col">
@@ -115,6 +142,11 @@
                                             <span class="fw-semibold">{{ $entrada['hora'] }}</span>
                                             @if($entrada['tipo'] === 'urgencia')
                                                 <span class="badge {{ Tono::Peligro->clasesSuave() }}">Urgente</span>
+                                            @endif
+                                            @if($entrada['tipo'] === 'dinamizadora')
+                                                <x-heroicon-o-user-group class="icon-16" aria-label="Agenda dinamizadora"/>
+                                            @elseif($entrada['tipo'] === 'desplazamiento')
+                                                <x-heroicon-o-map-pin class="icon-16" aria-hidden="true"/>
                                             @endif
                                             @if($entrada['es_cita'] && $entrada['estado'] !== \Modules\Agenda\Enums\EstadoCita::Confirmada)
                                                 <span class="badge {{ $entrada['estado']->tono()->clasesSuave() }}">{{ $entrada['estado']->label() }}</span>

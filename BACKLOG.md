@@ -80,6 +80,8 @@ Trabajo asociado (conviene hacerlo de una vez, después de decidir):
 
 - **Configuración de supervisión global** (2026-12-01) · Supervisión. `ConfiguracionCentroPage::guardar()` escribe el modo de agenda y los umbrales del panel con `ConfiguracionService::set()`, que es global: la supervisión de un centro cambia el modo de agenda de todos. Además autoriza por ámbito (`uoSubtreeIds`), no por la regla de D-1. Visto al añadir el bloque de intervención comunitaria (DS-2026-12-01-18). Decidir si pasan a ser del centro.
 
+- **Intervención comunitaria: pendientes de la v1** (2026-12-01) · Comunitaria. (1) Prueba en staging con el CIAM Puente de Vallecas (datos `TEST_CIAM` cargados): circuito completo con `dir.ciam`, `psicologa.ciam`, `abogada.ciam` y `aux1.ciam`. (2) Reuniones periódicas (series o «repetir»): fuera de la v1. (3) Avisos por reuniones o sesiones sin cerrar: hoy solo se listan como pendientes de cerrar. (4) Los tests de mundos demo no ejercitan la sección `comunitaria` (en la BD de test el CIAM no tiene el módulo y se omite); se probó con la carga real. (5) Editar las entidades participantes de un espacio (hoy solo se muestran). (6) «Nueva reunión comunitaria» del cuadrante lleva a la portada: valorar un selector de vínculo en la propia pantalla de reunión.
+
 **C. Personas protegidas** (2026-11-18) · Ciudadanía / Agenda / Documentos
 - Ninguna pantalla marca `colectivo_extra_protegido` (el indicador que manda en RN-17); el alta VVG pone `es_vvg` pero no la protección. Decidir quién lo marca y dónde.
 - La agenda no enmascara: la cita de una persona protegida con encargo cerrado sigue mostrando su nombre.

@@ -118,6 +118,16 @@ class DemoMundoAditivoBuilder
         $this->line('Creando ciudadanas y escenarios...');
         $this->buildEscenarios($worldConfig['escenarios'] ?? [], $profesionales, $ctx);
 
+        if (! empty($worldConfig['comunitaria'])) {
+            // Sin el módulo activo en el centro, los servicios lo rechazarían: se omite sin romper la carga
+            if ($centro->tieneComunitaria()) {
+                $this->line('Creando intervención comunitaria...');
+                (new DemoComunitariaBuilder($this->registrador))->build($worldConfig['comunitaria'], $centro, $profesionales);
+            } else {
+                $this->line('Intervención comunitaria omitida: el centro no tiene el módulo activo.');
+            }
+        }
+
         // Devolver el generador global a un estado no determinista tras sembrarlo por ciudadana.
         mt_srand();
 

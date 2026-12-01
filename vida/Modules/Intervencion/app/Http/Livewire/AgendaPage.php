@@ -7,13 +7,16 @@ use Carbon\Carbon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use InvalidArgumentException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use LogicException;
+use Modules\Agenda\Enums\CategoriaEvento;
 use Modules\Agenda\Enums\EstadoCita;
+use Modules\Agenda\Enums\EstadoEvento;
 use Modules\Agenda\Enums\EstadoSlot;
 use Modules\Agenda\Enums\HerramientaCita;
 use Modules\Agenda\Enums\UrgenciaCita;
@@ -23,6 +26,7 @@ use Modules\Agenda\Models\EventoAgenda;
 use Modules\Agenda\Models\Slot;
 use Modules\Agenda\Services\Citas\AtencionCitaService;
 use Modules\Agenda\Services\Citas\EnlaceAtencionCita;
+use Modules\Comunitaria\Support\EnlaceComunitario;
 
 /**
  * Agenda del profesional en el interfaz operativo de Intervención: sus citas y
@@ -43,6 +47,8 @@ use Modules\Agenda\Services\Citas\EnlaceAtencionCita;
  * @property-read array<string, list<string>> $huecosLibres
  * @property-read Cita|null $citaEnAccion
  * @property-read array<string, string> $relacionesAcompanante
+ * @property-read bool $ofreceDinamizadora
+ * @property-read array{reunion: int, desplazamiento: int} $horasDinamizadora
  *
  * @see docs/instrucciones-cli/ui-intervencion-entrega1.md §4
  */
@@ -79,6 +85,9 @@ class AgendaPage extends Component
 
     /** @var string|null Resultado de la última acción. */
     public ?string $aviso = null;
+
+    /** @var string Agenda dinamizadora (intervención comunitaria): 'mostrar' | 'ocultar' | 'solo' */
+    public string $filtroDinamizadora = 'mostrar';
 
     /**
      * Inicializa la fecha ancla al día de hoy.
@@ -230,6 +239,41 @@ class AgendaPage extends Component
         }
 
         return $datos;
+    }
+
+    /**
+     * Si se ofrece el filtro y el total de la agenda dinamizadora: solo con el módulo de
+     * intervención comunitaria disponible para el usuario (paso 1.3 y 2.4).
+     *
+     * @return bool
+     */
+    #[Computed]
+    public function ofreceDinamizadora(): bool
+    {
+        return Gate::allows('comunitaria.usar');
+    }
+
+    /**
+     * Minutos de agenda dinamizadora del periodo visible: de reunión o sesión y de
+     * desplazamiento, por separado (los cancelados no cuentan).
+     *
+     * @return array{reunion: int, desplazamiento: int}
+     */
+    #[Computed]
+    public function horasDinamizadora(): array
+    {
+        [$desde, $hasta] = $this->rangoVisible();
+
+        $eventos = EventoAgenda::delProfesional((int) Auth::id())
+            ->where('categoria', CategoriaEvento::Dinamizadora->value)
+            ->where('estado', '!=', EstadoEvento::Cancelado->value)
+            ->whereBetween('fecha', [$desde->toDateString(), $hasta->toDateString()])
+            ->get();
+
+        return [
+            'reunion' => (int) $eventos->sum(fn (EventoAgenda $e) => Carbon::parse($e->hora_inicio)->diffInMinutes(Carbon::parse($e->hora_fin))),
+            'desplazamiento' => (int) $eventos->sum(fn (EventoAgenda $e) => $e->desplazamiento_ida_min + $e->desplazamiento_vuelta_min),
+        ];
     }
 
     /**
@@ -476,26 +520,25 @@ class AgendaPage extends Component
         $usuario = Auth::user();
         $rango = [$desde->toDateString(), $hasta->toDateString()];
 
-        $citas = Cita::with(['ciudadano', 'tipoCita', 'solicitud'])
+        // «Solo agenda dinamizadora» oculta las citas y los eventos internos
+        $soloDinamizadora = $this->filtroDinamizadora === 'solo' && $this->ofreceDinamizadora;
+        $ocultarDinamizadora = $this->filtroDinamizadora === 'ocultar' && $this->ofreceDinamizadora;
+
+        $citas = $soloDinamizadora ? collect() : Cita::with(['ciudadano', 'tipoCita', 'solicitud'])
             ->where('profesional_id', $usuario->id)
             ->whereBetween('fecha', $rango)
             ->whereIn('estado', self::ESTADOS_VISIBLES)
             ->get()
             ->map(fn (Cita $c) => $this->entradaDeCita($c));
 
+        // Los eventos cancelados no se pintan; los dinamizadores llevan su desplazamiento delante y detrás
         $eventos = EventoAgenda::delProfesional($usuario->id)
             ->whereBetween('fecha', $rango)
+            ->where('estado', '!=', EstadoEvento::Cancelado->value)
+            ->with(['reunionComunitaria.vinculo.vinculable', 'sesionActividadComunitaria.actividad'])
             ->get()
-            ->map(fn (EventoAgenda $e) => [
-                'clave' => 'evento-'.$e->id,
-                'es_cita' => false,
-                'id' => $e->id,
-                'fecha' => $e->fecha->toDateString(),
-                'hora' => substr((string) $e->hora_inicio, 0, 5),
-                'tipo' => 'evento',
-                'titulo' => $e->titulo,
-                'subtitulo' => null,
-            ]);
+            ->reject(fn (EventoAgenda $e) => $e->esDinamizadora() ? $ocultarDinamizadora : $soloDinamizadora)
+            ->flatMap(fn (EventoAgenda $e) => $this->entradasDeEvento($e));
 
         $porDia = $citas->concat($eventos)->sortBy('hora')->groupBy('fecha');
         $dias = [];
@@ -505,6 +548,64 @@ class AgendaPage extends Component
         }
 
         return $dias;
+    }
+
+    /**
+     * Lo que la agenda pinta de un evento: una entrada; si es dinamizador, además las bandas de
+     * desplazamiento de ida y de vuelta, y enlaza a su pantalla del módulo (no se edita aquí).
+     *
+     * @param EventoAgenda $evento
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function entradasDeEvento(EventoAgenda $evento): array
+    {
+        $base = [
+            'es_cita' => false,
+            'id' => $evento->id,
+            'fecha' => $evento->fecha->toDateString(),
+            'subtitulo' => null,
+            'url' => null,
+        ];
+
+        if (! $evento->esDinamizadora()) {
+            return [$base + ['clave' => 'evento-'.$evento->id, 'hora' => substr((string) $evento->hora_inicio, 0, 5), 'tipo' => 'evento', 'titulo' => $evento->titulo]];
+        }
+
+        $entradas = [];
+        $franja = $evento->franjaBloqueo();
+        if ($evento->desplazamiento_ida_min > 0) {
+            $entradas[] = $base + ['clave' => 'ida-'.$evento->id, 'hora' => $franja['inicio']->format('H:i'), 'tipo' => 'desplazamiento', 'titulo' => 'Desplazamiento'];
+        }
+        $entradas[] = array_merge($base, [
+            'clave' => 'evento-'.$evento->id,
+            'hora' => substr((string) $evento->hora_inicio, 0, 5),
+            'tipo' => 'dinamizadora',
+            'titulo' => EnlaceComunitario::contexto($evento),
+            'subtitulo' => $evento->modalidad === 'externa' ? $evento->ubicacion_externa : null,
+            'url' => EnlaceComunitario::deEvento($evento),
+        ]);
+        if ($evento->desplazamiento_vuelta_min > 0) {
+            $entradas[] = $base + ['clave' => 'vuelta-'.$evento->id, 'hora' => substr((string) $evento->hora_fin, 0, 5), 'tipo' => 'desplazamiento', 'titulo' => 'Desplazamiento'];
+        }
+
+        return $entradas;
+    }
+
+    /**
+     * Primer y último día de la vista activa.
+     *
+     * @return array{0: Carbon, 1: Carbon}
+     */
+    private function rangoVisible(): array
+    {
+        $ancla = Carbon::parse($this->fechaAncla);
+
+        return match ($this->vista) {
+            'semana' => [$ancla->copy()->startOfWeek(), $ancla->copy()->startOfWeek()->addDays(4)],
+            'mes' => [$ancla->copy()->startOfMonth(), $ancla->copy()->endOfMonth()],
+            default => [$ancla->copy()->subDay(), $ancla->copy()->addDays(2)],
+        };
     }
 
     /**

@@ -134,3 +134,71 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   `adm_sistema` conserva `historia.abrir`, `historia.leer` y `ciudadano.leer` (los usan los seeders), pero sin `ciudadano.abrir_ficha` ni `historia.acceder` no abre la ficha de una persona ni entra en su Historia Social por URL (TF-AUT-14 y 15).
 - **Motivo:** documentar los permisos nuevos y sus roles, como se hizo con los de la fase 4 y los de las fichas de la persona. Respuesta del desarrollador sobre `historia.abrir` (1 dic): «adm_sistema debe tener historia.abrir para los seeders. Habría que asegurar que sólo funciona ahí, y que un adm_sistema no puede ir a una url de un ciudadano y acceder a su historia.»
 - **Estado:** pendiente
+
+## PD-2026-12-01-06
+
+- **Fecha y hora:** 2026-12-01 20:04 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/2026-12-intervencion-comunitaria-implementacion.md`, «Cierre», punto 2 (DS-2026-12-01-04: la documentación del cierre va como propuestas).
+- **Fichero y sección:** `docs/modulo-agenda.md` §2.10 «EventoAgenda», al final de la sección
+- **Texto actual (literal):** (no existe; se añade al final de §2.10)
+- **Texto propuesto:**
+  **Agenda dinamizadora (intervención comunitaria, 1 dic 2026).** Columnas nuevas en `eventos_agenda`: `categoria` (`interna` / `dinamizadora`, enum `CategoriaEvento`), `estado` (`programado` / `celebrado` / `cancelado`, `EstadoEvento`), `modalidad` (`centro` / `externa` / `en_linea`, `ModalidadEvento`), `ubicacion_externa` (obligatoria en la externa) y `desplazamiento_ida_min` / `desplazamiento_vuelta_min` (0 salvo en la externa). Los eventos anteriores quedan `interna` / `programado` / 0.
+  - **Franja de bloqueo** (`franjaBloqueo()`): la hora del evento más el desplazamiento de ida antes y el de vuelta después. Los internos bloquean, como siempre, los slots que **empiezan** dentro de su hora; los dinamizadores, los que **se solapan** con la franja (DS-2026-12-01-16). Las citas afectadas se calculan con el mismo criterio y no se mueven.
+  - **Liberación y recálculo:** `liberarProfesionales()`, `liberarTodo()` (al cancelar o borrar) y `recalcularBloqueo($franjaAnterior)` (al cambiar fecha, hora, modalidad o desplazamiento). Un slot sigue bloqueado si lo cubre otro evento no cancelado del mismo profesional. Un evento cancelado no bloquea ni cubre.
+  - Un evento dinamizador no admite ciudadanos referenciados (pivote `EventoCiudadano`, RN-14 de comunitaria).
+  - **Calendario:** la agenda dinamizadora lleva color e icono propios, el desplazamiento se pinta delante y detrás con la etiqueta «Desplazamiento» (entradas aparte, sin rayado: el sistema de diseño no admite degradados), hay filtro mostrar / ocultar / solo y total de horas del periodo (reunión y desplazamiento por separado). Los cancelados no se pintan. Los dinamizadores enlazan a su reunión o actividad del módulo y no se editan desde el formulario general.
+- **Motivo:** pasos 1 y 1.3 de las instrucciones implementados el 1 dic 2026.
+- **Estado:** pendiente
+
+## PD-2026-12-01-07
+
+- **Fecha y hora:** 2026-12-01 20:04 (Europe/Madrid)
+- **Tarea:** ídem (cierre de intervención comunitaria).
+- **Fichero y sección:** `docs/modulo-tipo-centro.md` §2.1 (propiedades del tipo), §4 (herencia), §9 (gestión y permisos) y §10 (configuración)
+- **Texto actual (literal):** (no existe; se añade una fila o párrafo en cada sección)
+- **Texto propuesto:**
+  - §2.1 y §4: «**Intervención comunitaria** — sobrescribible. Valor del tipo en `tipos_centro.intervencion_comunitaria` (`true` en `ciam`); personalización en `centros.intervencion_comunitaria` (null hereda). Valor efectivo: `ConfiguracionEfectivaCentro::intervencionComunitaria()` / `Centro::tieneComunitaria()`.»
+  - §9: fila «Activar o desactivar la intervención comunitaria y sus desplazamientos por defecto | Sí | Sí, solo su centro (supervisión adscrita, `centro.configurar`)». La personaliza la supervisión del centro en **Supervisión → Configuración** (DS-2026-12-01-18); `adm_sistema`, en la ficha del centro de Filament.
+  - §10: «Centro (solo centro): `desplazamiento_ida_defecto_min` y `desplazamiento_vuelta_defecto_min` (30 / 30).»
+- **Motivo:** paso 2 de las instrucciones implementado el 1 dic 2026.
+- **Estado:** pendiente
+
+## PD-2026-12-01-08
+
+- **Fecha y hora:** 2026-12-01 20:04 (Europe/Madrid)
+- **Tarea:** ídem.
+- **Fichero y sección:** `docs/modulo-centros.md` §2 «Conceptos clave — Centros», al final
+- **Texto actual (literal):** (no existe)
+- **Texto propuesto:** «**Actividad e intervención comunitaria.** La `Actividad` del centro (con sesiones, aforo, inscripción, prescripción y prestación vinculada) y la **actividad comunitaria** (`Modules\Comunitaria`, `actividades_comunitarias`) son cosas distintas: la comunitaria no tiene participantes identificados, solo un recuento por sexo de cada sesión, y se organiza con espacios o entidades del territorio. El centro guarda además sus **desplazamientos por defecto** (ida y vuelta, 30 / 30) para las reuniones y sesiones comunitarias externas.»
+- **Motivo:** cierre de intervención comunitaria.
+- **Estado:** pendiente
+
+## PD-2026-12-01-09
+
+- **Fecha y hora:** 2026-12-01 20:04 (Europe/Madrid)
+- **Tarea:** ídem.
+- **Fichero y sección:** `docs/modulo-citas.md` §2.6 «Eventos de agenda que tratan sobre ciudadanos», al final
+- **Texto actual (literal):** (no existe)
+- **Texto propuesto:** «La **agenda dinamizadora** (intervención comunitaria) es un caso más de evento: sin compromiso con el ciudadano, con uno o varios profesionales convocados y **sin ciudadanos referenciados** (se rechaza en el modelo y en el servicio, RN-14 de `docs/modulo-intervencion-comunitaria.md`).»
+- **Motivo:** cierre de intervención comunitaria.
+- **Estado:** pendiente
+
+## PD-2026-12-01-10
+
+- **Fecha y hora:** 2026-12-01 20:04 (Europe/Madrid)
+- **Tarea:** ídem.
+- **Fichero y sección:** `docs/modulo-intervencion-comunitaria.md`, línea de estado (L4) y §6 «Permisos»
+- **Texto actual (literal):** «**Estado:** diseño funcional v1 cerrado (1 diciembre 2026). Sin implementar.»
+- **Texto propuesto:** «**Estado:** implementado el 1 dic 2026 (pasos 1 a 7; TF-COM-01 a 48). Desviaciones: el supervisor del centro es la supervisión adscrita directamente a su UO (DS-2026-12-01-15); los dinamizadores bloquean los slots que se solapan y los internos siguen como antes (DS-16); permisos `comunitaria.ver`, `directorio_editar`, `directorio_baja`, `gestionar` y `vinculos_administrar` (DS-17; `adm_sistema` gestiona vínculos de cualquier centro, no reuniones); la activación, en Supervisión → Configuración (DS-18); el desplazamiento se pinta como entradas «Desplazamiento» sin rayado; «Nueva reunión comunitaria» del calendario del centro lleva a la portada del módulo, desde donde se elige el espacio o la entidad.» En §6, añadir bajo la tabla los permisos de DS-17.
+- **Motivo:** cierre de intervención comunitaria.
+- **Estado:** pendiente
+
+## PD-2026-12-01-11
+
+- **Fecha y hora:** 2026-12-01 20:04 (Europe/Madrid)
+- **Tarea:** ídem.
+- **Fichero y sección:** `CLAUDE.md` §6, tabla de ficheros de instrucciones, al final
+- **Texto actual (literal):** (no existe la fila)
+- **Texto propuesto:** «| `2026-12-intervencion-comunitaria-implementacion.md` / `-tests.md` | Intervención comunitaria: agenda dinamizadora en `EventoAgenda` (categoría, estado, modalidad, desplazamiento, franja con solape), activación heredable del tipo, módulo `Comunitaria` (directorio, vínculos, reuniones, actividades con recuento), permisos `comunitaria.*`, interfaz y datos «Prueba CIAM»; 48 tests (TF-COM-01 a 48). Hecha el 2026-12-01 |»
+- **Motivo:** cierre de intervención comunitaria.
+- **Estado:** pendiente

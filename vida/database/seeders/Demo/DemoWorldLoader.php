@@ -121,6 +121,8 @@ class DemoWorldLoader
             'profesionales' => $raw['profesionales'],
             'escenarios' => $raw['escenarios'] ?? [],
             'actividades' => $raw['actividades'] ?? [],
+            // Intervención comunitaria (paso 7 de sus instrucciones): directorio, vínculos y agenda dinamizadora
+            'comunitaria' => $raw['comunitaria'] ?? [],
         ];
     }
 

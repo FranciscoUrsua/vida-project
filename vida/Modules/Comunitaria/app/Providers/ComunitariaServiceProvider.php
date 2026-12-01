@@ -5,6 +5,14 @@ namespace Modules\Comunitaria\Providers;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
+use Modules\Comunitaria\Http\Livewire\ActividadPage;
+use Modules\Comunitaria\Http\Livewire\DirectorioPage;
+use Modules\Comunitaria\Http\Livewire\FichaPage;
+use Modules\Comunitaria\Http\Livewire\ListadoPeriodoPage;
+use Modules\Comunitaria\Http\Livewire\PortadaPage;
+use Modules\Comunitaria\Http\Livewire\ReunionPage;
+use Modules\Comunitaria\Http\Middleware\ComunitariaActiva;
 use Modules\Comunitaria\Models\ActividadComunitaria;
 use Modules\Comunitaria\Models\ContactoComunitario;
 use Modules\Comunitaria\Models\EntidadComunitaria;
@@ -45,6 +53,15 @@ class ComunitariaServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(module_path($this->moduleName, 'database/migrations'));
         $this->loadViewsFrom(module_path($this->moduleName, 'resources/views'), 'comunitaria');
+        $this->loadRoutesFrom(module_path($this->moduleName, 'routes/web.php'));
+        $this->app['router']->aliasMiddleware('comunitaria.activa', ComunitariaActiva::class);
+
+        Livewire::component('comunitaria.portada-page', PortadaPage::class);
+        Livewire::component('comunitaria.directorio-page', DirectorioPage::class);
+        Livewire::component('comunitaria.ficha-page', FichaPage::class);
+        Livewire::component('comunitaria.reunion-page', ReunionPage::class);
+        Livewire::component('comunitaria.actividad-page', ActividadPage::class);
+        Livewire::component('comunitaria.listado-periodo-page', ListadoPeriodoPage::class);
 
         // Alias cortos de los vinculables y contactables (paso 3.2)
         Relation::morphMap([
@@ -58,5 +75,8 @@ class ComunitariaServiceProvider extends ServiceProvider
         Gate::policy(VinculoComunitario::class, VinculoComunitarioPolicy::class);
         Gate::policy(ReunionComunitaria::class, ReunionComunitariaPolicy::class);
         Gate::policy(ActividadComunitaria::class, ActividadComunitariaPolicy::class);
+
+        // Usar el módulo (menú y middleware): la misma regla que ver el directorio
+        Gate::define('comunitaria.usar', [EspacioComunitarioPolicy::class, 'viewAny']);
     }
 }
