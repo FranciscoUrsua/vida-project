@@ -1,6 +1,6 @@
 # CHANGELOG — VIDA 360 — Noviembre 2026
 
-> Entradas de noviembre 2026. Para meses anteriores, ver `CHANGELOG-102026.md`.
+> Entradas de noviembre 2026. Para meses anteriores, ver `CHANGELOG-102026.md`; para diciembre, `CHANGELOG-122026.md`.
 
 ## 2026-11-30 — Páginas grandes, fase 6: secciones del plan en componentes y servicios (Intervención)
 

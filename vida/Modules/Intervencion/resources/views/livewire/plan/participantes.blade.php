@@ -28,8 +28,13 @@
                 </div>
                 @if($p->user_id === $this->plan?->profesional_responsable_id)
                 <span class="badge rounded-pill bg-success-subtle text-success-emphasis">Responsable</span>
-                @else
-                <button class="btn btn-outline-secondary btn-sm p-1 lh-1">
+                @elseif($this->puedeQuitar)
+                <button type="button"
+                        wire:click="quitarParticipante({{ $p->id }})"
+                        wire:confirm="¿Quitar a {{ $p->profesional->nombre_completo }} de los participantes del plan? Su participación queda cerrada con fecha de hoy."
+                        class="btn btn-outline-secondary btn-sm p-1 lh-1"
+                        title="Quitar del plan"
+                        aria-label="Quitar a {{ $p->profesional->nombre_completo }} del plan">
                     <x-heroicon-o-x-mark class="icon-14"/>
                 </button>
                 @endif

@@ -7,7 +7,6 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
-use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Modules\Centro\Models\AsignacionCentro;
@@ -17,6 +16,7 @@ use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 use Modules\Intervencion\Enums\EstadoDerivacion;
 use Modules\Intervencion\Enums\EstadoPlan;
 use Modules\Intervencion\Enums\ModalidadDerivacion;
+use Modules\Intervencion\Http\Livewire\Concerns\SeccionDePlan;
 use Modules\Intervencion\Models\Derivacion;
 use Modules\Intervencion\Models\PlanDeIntervencion;
 use Modules\Intervencion\Models\PlanObjetivo;
@@ -27,8 +27,11 @@ use Modules\Prestaciones\Models\Prestacion;
  * Sección «Derivaciones» del plan principal y modal «Derivar a atención especializada»
  * (fase 3, B4.1).
  *
- * Se incrusta en PlanPage. Solo deriva quien puede editar el plan principal activo;
- * todas las reglas las aplica DerivacionService, esta pantalla solo las refleja.
+ * Se incrusta en PlanPage. Autoriza el plan en cada petición como las demás secciones
+ * (`SeccionDePlan`: la persona y la policy `view`, 403 sin acceso), de modo que no se leen
+ * ni se anulan derivaciones de un plan que el usuario no puede ver. Solo deriva quien puede
+ * editar el plan principal activo; todas las reglas las aplica DerivacionService, esta
+ * pantalla solo las refleja.
  *
  * @property-read PlanDeIntervencion $plan
  * @property-read bool $puedeDerivar
@@ -39,9 +42,7 @@ use Modules\Prestaciones\Models\Prestacion;
  */
 class DerivacionesPlan extends Component
 {
-    /** Plan principal del que cuelgan las derivaciones. */
-    #[Locked]
-    public int $planId;
+    use SeccionDePlan;
 
     public bool $modalAbierto = false;
 
@@ -62,14 +63,16 @@ class DerivacionesPlan extends Component
     public string $motivoAnulacion = '';
 
     /**
-     * Plan principal (sin scope: PlanPage ya ha autorizado la vista).
+     * Toma el plan autorizado por la página (o lo autoriza aquí, 403 sin acceso).
      *
-     * @return PlanDeIntervencion
+     * @param PlanDeIntervencion|null $plan Plan autorizado por la página en esta petición.
+     * @param bool|null $editable Si la página ya calculó que el usuario puede editarlo.
+     *
+     * @return void
      */
-    #[Computed]
-    public function plan(): PlanDeIntervencion
+    public function mount(?PlanDeIntervencion $plan = null, ?bool $editable = null): void
     {
-        return PlanDeIntervencion::withoutGlobalScopes()->findOrFail($this->planId);
+        $this->iniciarSeccion($plan, $editable);
     }
 
     /**

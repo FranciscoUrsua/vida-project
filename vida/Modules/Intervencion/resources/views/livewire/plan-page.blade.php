@@ -263,7 +263,7 @@
 
     {{-- Derivaciones del plan principal (fase 3, B4.1) --}}
     @if($this->plan?->esPrincipal())
-    @livewire('intervencion.derivaciones-plan', ['planId' => $this->plan->id], key('derivaciones-'.$this->plan->id))
+    <livewire:intervencion.derivaciones-plan :plan="$this->plan" :plan-id="$this->plan->id" :estado-plan="$this->plan->estado->value" :editable="$editable" :key="'derivaciones-'.$this->plan->id" />
     {{-- Encargos profesionales desde el plan principal (encargo profesional, bloque B) --}}
     @livewire('intervencion.encargos-profesionales', ['historiaId' => $this->plan->historia_id, 'planId' => $this->plan->id], key('encargos-'.$this->plan->id))
     @endif

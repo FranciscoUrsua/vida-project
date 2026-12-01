@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Livewire\Livewire;
 use Modules\Intervencion\Enums\EstadoPlan;
+use Modules\Intervencion\Http\Livewire\DerivacionesPlan;
 use Modules\Intervencion\Http\Livewire\Plan\ActuacionesAyuntamientoPlan;
 use Modules\Intervencion\Http\Livewire\Plan\CompromisosPersonaPlan;
 use Modules\Intervencion\Http\Livewire\Plan\ObjetivosPlan;
@@ -19,9 +20,11 @@ use Modules\Intervencion\Http\Livewire\PlanPage;
 use Modules\Intervencion\Models\Ficha;
 use Modules\Intervencion\Models\ObjetivoCatalogo;
 use Modules\Intervencion\Models\PlanCambio;
+use Modules\Intervencion\Models\PlanParticipante;
 use Modules\Intervencion\Services\PlanDeIntervencionService;
 use Modules\Intervencion\Services\Planes\DiagnosticoPlanService;
 use Modules\Intervencion\Services\Planes\FirmasPlanService;
+use Modules\Intervencion\Services\Planes\ParticipantesPlanService;
 use Modules\Intervencion\Services\PlanPdfService;
 use Modules\Intervencion\Tests\Concerns\CircuitoTestSetup;
 use Modules\Prestaciones\Models\Prestacion;
@@ -30,7 +33,8 @@ use ReflectionClass;
 use Tests\TestCase;
 
 /**
- * Secciones del editor del plan en componentes y servicios (páginas grandes, fase 6; TF-PG-49 a 60).
+ * Secciones del editor del plan en componentes y servicios (páginas grandes, fase 6; TF-PG-49 a 60;
+ * deuda de la fase, 1 dic: quitar participante, TF-PG-61, y autorización de DerivacionesPlan, TF-PG-62).
  *
  * Alcance del motivo (decisión del desarrollador, 30 nov): con el plan activo o en revisión, la
  * síntesis del diagnóstico, «Guardar plan» y quitar una ficha exigen motivo, ahora en el servicio;
@@ -358,6 +362,74 @@ class SeccionesPlanTest extends TestCase
 
         $this->expectException(AuthorizationException::class);
         app(FirmasPlanService::class)->marcar($this->pisoAna, $this->tsNorte2, 'profesional', false);
+    }
+
+    /** TF-PG-61 — Quitar un participante cierra su participación (la fila queda); ni el responsable, ni en un plan cerrado, ni quien no edita. [positivo + negativo] */
+    #[Test]
+    public function tf_pg_61_quitar_participante(): void
+    {
+        $apoyo = PlanParticipante::create(['plan_id' => $this->pisoAna->id, 'user_id' => $this->tsNorte2->id, 'rol_en_plan' => 'Trabajadora social de apoyo', 'fecha_inicio' => now()->subMonth()->toDateString()]);
+        $responsable = PlanParticipante::create(['plan_id' => $this->pisoAna->id, 'user_id' => $this->tsNorte->id, 'rol_en_plan' => 'Responsable', 'fecha_inicio' => now()->subMonth()->toDateString()]);
+
+        // Quien no edita el plan: 403 y la participación sigue abierta
+        $this->actingAs($this->tsNorte2);
+        Livewire::test(ParticipantesPlan::class, ['planId' => $this->pisoAna->id])
+            ->assertDontSeeHtml('quitarParticipante(')
+            ->call('quitarParticipante', $apoyo->id)
+            ->assertForbidden();
+        $this->assertNull($apoyo->fresh()->fecha_fin);
+
+        // El responsable del plan la quita: fecha de fin hoy, la fila no se borra y deja de verse
+        $this->actingAs($this->tsNorte);
+        Livewire::test(ParticipantesPlan::class, ['planId' => $this->pisoAna->id])
+            ->assertSeeHtml('quitarParticipante('.$apoyo->id.')')
+            ->assertDontSeeHtml('quitarParticipante('.$responsable->id.')')
+            ->call('quitarParticipante', $apoyo->id)
+            ->assertDispatched('plan-actualizado', mensaje: 'Participante retirado del plan.')
+            ->assertDontSee('Trabajadora social de apoyo');
+        $this->assertSame(now()->toDateString(), $apoyo->refresh()->fecha_fin?->toDateString());
+        $this->assertFalse($this->pisoAna->participantesActivos()->whereKey($apoyo->id)->exists());
+
+        // El responsable no se quita por aquí; una participación ya cerrada no se vuelve a cerrar
+        Livewire::test(ParticipantesPlan::class, ['planId' => $this->pisoAna->id])
+            ->call('quitarParticipante', $responsable->id)
+            ->assertDispatched('toast', type: 'danger');
+        $this->assertNull($responsable->fresh()->fecha_fin);
+
+        try {
+            app(ParticipantesPlanService::class)->retirar($this->pisoAna, $this->tsNorte, $apoyo->id);
+            $this->fail('Una participación cerrada no se vuelve a cerrar');
+        } catch (DomainException) {
+        }
+
+        // En un plan cerrado el equipo ya no cambia, y no se ofrece «Quitar»
+        $otro = PlanParticipante::create(['plan_id' => $this->pisoAna->id, 'user_id' => $this->supNorte->id, 'rol_en_plan' => 'Supervisión', 'fecha_inicio' => now()->subWeek()->toDateString()]);
+        DB::table('planes_intervencion')->where('id', $this->pisoAna->id)->update(['estado' => EstadoPlan::Cerrado->value]);
+        Livewire::test(ParticipantesPlan::class, ['planId' => $this->pisoAna->id])
+            ->assertDontSeeHtml('quitarParticipante(')
+            ->call('quitarParticipante', $otro->id)
+            ->assertDispatched('toast', type: 'danger');
+        $this->assertNull($otro->fresh()->fecha_fin);
+    }
+
+    /** TF-PG-62 — DerivacionesPlan autoriza el plan en cada petición: sin acceso, 403 al montar y en las acciones siguientes. [negativo] */
+    #[Test]
+    public function tf_pg_62_derivaciones_plan_autoriza(): void
+    {
+        $sinRol = User::factory()->create();
+
+        $this->actingAs($sinRol);
+        Livewire::test(DerivacionesPlan::class, ['planId' => $this->pisoAna->id])->assertForbidden();
+
+        // Montada por quien lo ve, una petición posterior de alguien sin acceso responde 403
+        $this->actingAs($this->tsNorte);
+        $seccion = Livewire::test(DerivacionesPlan::class, ['planId' => $this->pisoAna->id])->assertOk();
+        $this->actingAs($sinRol);
+        $seccion->call('verHistorial', 1)->assertForbidden();
+
+        // PlanPage la monta con el plan ya autorizado
+        $this->actingAs($this->tsNorte);
+        Livewire::test(PlanPage::class, ['plan' => $this->pisoAna])->assertSeeHtml('wire:name="intervencion.derivaciones-plan"');
     }
 
     /** TF-PG-59 — Abrir el plan anota una lectura; montar las secciones y guardar en ellas, ninguna más (PG-3). [negativo de auditoría] */

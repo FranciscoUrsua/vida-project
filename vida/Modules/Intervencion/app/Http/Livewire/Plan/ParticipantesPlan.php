@@ -3,6 +3,7 @@
 namespace Modules\Intervencion\Http\Livewire\Plan;
 
 use App\Models\User;
+use DomainException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -14,11 +15,13 @@ use Modules\Intervencion\Models\PlanParticipante;
 use Modules\Intervencion\Services\Planes\ParticipantesPlanService;
 
 /**
- * Sección «Profesionales participantes» del editor del plan, con el alta de participantes
- * (páginas grandes, fase 6). Escribe solo por `ParticipantesPlanService`.
+ * Sección «Profesionales participantes» del editor del plan, con el alta y la retirada de
+ * participantes (páginas grandes, fase 6). Escribe solo por `ParticipantesPlanService`; pinta solo
+ * las participaciones vigentes (las cerradas siguen en la base de datos y en la auditoría).
  *
  * @property-read Collection<int, PlanParticipante> $participantes
  * @property-read Collection<int, User> $usuariosProfesionales
+ * @property-read bool $puedeQuitar
  */
 class ParticipantesPlan extends Component
 {
@@ -47,14 +50,14 @@ class ParticipantesPlan extends Component
     }
 
     /**
-     * Profesionales participantes en el plan.
+     * Profesionales que participan hoy en el plan (sin fecha de fin).
      *
      * @return Collection<int, PlanParticipante>
      */
     #[Computed]
     public function participantes(): Collection
     {
-        return $this->plan->participantes()->with(['profesional', 'servicio'])->get();
+        return $this->plan->participantesActivos()->with(['profesional', 'servicio'])->get();
     }
 
     /**
@@ -72,6 +75,18 @@ class ParticipantesPlan extends Component
         // Con el profesional: la vista pinta `nombre_completo`, que lo necesita (antes se pedían
         // solo id y name y abrir el modal fallaba)
         return User::with('profesional')->orderBy('name')->get();
+    }
+
+    /**
+     * Si se ofrece «Quitar» en los participantes: plan editable y no cerrado (el servicio lo vuelve
+     * a exigir).
+     *
+     * @return bool
+     */
+    #[Computed]
+    public function puedeQuitar(): bool
+    {
+        return $this->editable && ! $this->cerrado();
     }
 
     /**
@@ -106,6 +121,27 @@ class ParticipantesPlan extends Component
         $this->nuevoParticipanteRol = '';
         unset($this->participantes);
         $this->avisarCambio('Participante añadido.');
+    }
+
+    /**
+     * Quita un participante del plan (cierra su participación con la fecha de hoy).
+     *
+     * @param int $participacionId Participación (`plan_participantes.id`) que se cierra.
+     *
+     * @return void
+     */
+    public function quitarParticipante(int $participacionId): void
+    {
+        try {
+            app(ParticipantesPlanService::class)->retirar($this->plan, Auth::user(), $participacionId);
+        } catch (DomainException $e) {
+            $this->dispatch('toast', message: $e->getMessage(), type: 'danger');
+
+            return;
+        }
+
+        unset($this->participantes);
+        $this->avisarCambio('Participante retirado del plan.');
     }
 
     /**

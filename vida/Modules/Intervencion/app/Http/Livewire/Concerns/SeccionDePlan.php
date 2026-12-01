@@ -62,6 +62,18 @@ trait SeccionDePlan
     }
 
     /**
+     * Autoriza el plan al principio de cada petición posterior al montaje, antes de cualquier
+     * acción o propiedad calculada que no pase por `$this->plan` (hook de trait de Livewire).
+     *
+     * @return void
+     */
+    public function hydrateSeccionDePlan(): void
+    {
+        // Autoriza (403) y deja el plan para el resto de la petición, que `plan()` devuelve
+        $this->planAutorizado ??= $this->autorizarPlan();
+    }
+
+    /**
      * Plan autorizado en cada petición, sin anotar otra lectura (PG-3).
      *
      * @return PlanDeIntervencion
