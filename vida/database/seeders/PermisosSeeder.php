@@ -172,6 +172,13 @@ class PermisosSeeder extends Seeder
         ['centro.configurar', 'Editar su centro (contacto, horario, cierres, protocolo y exclusiones, §9) si está adscrito a su UO; resolver es aparte (RN-18)'],
         ['ciudadano.abrir_ficha', 'Abrir la ficha y la cabecera de una persona (pantallas operativas)'],
         ['historia.acceder', 'Entrar en las pantallas de Historia Social, plan, informes y documentos de la persona'],
+
+        // Intervención comunitaria (DS-2026-12-01-17); el centro y el módulo activo los comprueban las policies
+        ['comunitaria.ver', 'Ver el directorio comunitario y, en su centro, los vínculos, reuniones y actividades comunitarias'],
+        ['comunitaria.directorio_editar', 'Dar de alta y editar espacios, entidades y contactos del directorio comunitario, y dar de baja contactos'],
+        ['comunitaria.directorio_baja', 'Dar de baja espacios y entidades del directorio comunitario'],
+        ['comunitaria.gestionar', 'Supervisión del centro: vínculos, reuniones, actividades y sesiones comunitarias de su centro'],
+        ['comunitaria.vinculos_administrar', 'Crear, editar y dar de baja vínculos comunitarios de cualquier centro (administración)'],
     ];
 
     /**

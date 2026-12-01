@@ -1,0 +1,11 @@
+{
+    "name": "Comunitaria",
+    "alias": "comunitaria",
+    "description": "Intervención comunitaria: directorio, vínculos, reuniones y actividades comunitarias",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Comunitaria\\Providers\\ComunitariaServiceProvider"
+    ],
+    "files": []
+}

@@ -82,6 +82,11 @@ class RolesSeeder extends Seeder
             'documento.resolver_destruccion',
             'informe.anular_backoffice',
             'ambito.global',
+            // Intervención comunitaria (DS-2026-12-01-17)
+            'comunitaria.ver',
+            'comunitaria.directorio_editar',
+            'comunitaria.directorio_baja',
+            'comunitaria.vinculos_administrar',
         ],
 
         // -----------------------------------------------------------------
@@ -136,6 +141,10 @@ class RolesSeeder extends Seeder
             'centro.supervisar',
             'centro.configurar',
             'ciudadano.abrir_ficha',
+            // Intervención comunitaria (DS-2026-12-01-17)
+            'comunitaria.ver',
+            'comunitaria.directorio_editar',
+            'comunitaria.gestionar',
         ],
 
         // -----------------------------------------------------------------
@@ -201,6 +210,9 @@ class RolesSeeder extends Seeder
             'ciudadano.alta_sin_padron_protegida',
             'ciudadano.abrir_ficha',
             'historia.acceder',
+            // Intervención comunitaria (DS-2026-12-01-17)
+            'comunitaria.ver',
+            'comunitaria.directorio_editar',
         ],
 
         // -----------------------------------------------------------------
@@ -234,6 +246,8 @@ class RolesSeeder extends Seeder
             'documento.gestionar_propios',
             // Autorización solo en policies, Fase 2 (DS-2026-12-01-09 a 14)
             'ciudadano.abrir_ficha',
+            // Intervención comunitaria (DS-2026-12-01-17)
+            'comunitaria.ver',
         ],
 
         // -----------------------------------------------------------------
@@ -255,6 +269,8 @@ class RolesSeeder extends Seeder
             'citas.atender',
             // Bandeja de alertas, avisos y mensajes (L8)
             'mensajes.bandeja',
+            // Intervención comunitaria (DS-2026-12-01-17)
+            'comunitaria.ver',
         ],
 
         // -----------------------------------------------------------------
@@ -284,6 +300,9 @@ class RolesSeeder extends Seeder
             'mensajes.bandeja',
             // Autorización solo en policies, Fase 2 (DS-2026-12-01-09 a 14)
             'ciudadano.abrir_ficha',
+            // Intervención comunitaria (DS-2026-12-01-17)
+            'comunitaria.ver',
+            'comunitaria.directorio_editar',
         ],
     ];
 

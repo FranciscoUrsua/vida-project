@@ -63,6 +63,51 @@
 
     </form>
 
+    @if($this->puedeConfigurarCentro)
+    {{-- Intervención comunitaria: propiedad heredable del tipo y desplazamientos del centro --}}
+    <form wire:submit="guardarComunitaria">
+        <section class="p-3 border-bottom" aria-labelledby="comunitaria-heading">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <h2 class="h6 fw-semibold mb-0" id="comunitaria-heading">Intervención comunitaria</h2>
+                @if($this->origenComunitaria === 'centro')
+                    <span class="badge text-bg-info">Personalizado</span>
+                @else
+                    <span class="badge text-bg-light border">Heredado del tipo</span>
+                @endif
+            </div>
+            @if(session('comunitaria-guardada'))
+                <div class="alert alert-success py-2" role="status">{{ session('comunitaria-guardada') }}</div>
+            @endif
+            <div class="row g-3">
+                <div class="col-12">
+                    <div class="form-check form-switch">
+                        <input id="comunitariaActiva" type="checkbox" role="switch" class="form-check-input" wire:model="comunitariaActiva">
+                        <label class="form-check-label" for="comunitariaActiva">Módulo de intervención comunitaria activo en el centro</label>
+                    </div>
+                    <div class="form-text">Desactivarlo no borra ni cancela nada: lo registrado vuelve a verse al reactivarlo.</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="desplazamientoIda">Desplazamiento de ida por defecto (min)</label>
+                    <input id="desplazamientoIda" type="number" min="0" max="240" class="form-control @error('desplazamientoIda') is-invalid @enderror" wire:model="desplazamientoIda">
+                    @error('desplazamientoIda') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="desplazamientoVuelta">Desplazamiento de vuelta por defecto (min)</label>
+                    <input id="desplazamientoVuelta" type="number" min="0" max="240" class="form-control @error('desplazamientoVuelta') is-invalid @enderror" wire:model="desplazamientoVuelta">
+                    @error('desplazamientoVuelta') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
+                <div class="col-12 form-text mt-0">Se proponen en las reuniones y sesiones externas cuando el vínculo no tiene desplazamiento propio.</div>
+            </div>
+        </section>
+        <div class="d-flex gap-2 p-3 border-bottom">
+            <button type="submit" class="btn btn-primary btn-sm">Guardar intervención comunitaria</button>
+            @if($this->origenComunitaria === 'centro')
+                <button type="button" class="btn btn-outline-secondary btn-sm" wire:click="volverComunitariaAlTipo">Volver al valor del tipo</button>
+            @endif
+        </div>
+    </form>
+    @endif
+
     {{-- Salas del centro --}}
     <section class="p-3" aria-labelledby="salas-heading">
         <div class="d-flex align-items-center gap-2 mb-3">

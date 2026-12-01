@@ -3,6 +3,7 @@
 namespace Modules\Supervision\Http\Livewire;
 
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -10,6 +11,8 @@ use Livewire\Component;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\Sala;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
+use Modules\Centro\Services\ConfiguracionEfectivaCentro;
+use Modules\Centro\Services\TipoCentro\CentroService;
 use Modules\Organizacion\Services\ConfiguracionService;
 
 /**
@@ -34,6 +37,11 @@ use Modules\Organizacion\Services\ConfiguracionService;
  * @property bool $salaAccesible
  * @property bool $salaActiva
  * @property string $salaNotes
+ * @property bool $comunitariaActiva
+ * @property int $desplazamientoIda
+ * @property int $desplazamientoVuelta
+ * @property-read bool $puedeConfigurarCentro
+ * @property-read string $origenComunitaria
  */
 #[Layout('layouts.supervision')]
 class ConfiguracionCentroPage extends Component
@@ -59,6 +67,19 @@ class ConfiguracionCentroPage extends Component
 
     /** @var bool Indica que el modo agenda ha cambiado y debe mostrarse la advertencia */
     public bool $mostrarAdvertenciaModoAgenda = false;
+
+    // -------------------------------------------------------------------------
+    // Intervención comunitaria (paso 2.3; DS-2026-12-01-18)
+    // -------------------------------------------------------------------------
+
+    /** @var bool Valor efectivo de la intervención comunitaria en el centro */
+    public bool $comunitariaActiva = false;
+
+    /** @var int Desplazamiento de ida por defecto (minutos) */
+    public int $desplazamientoIda = 30;
+
+    /** @var int Desplazamiento de vuelta por defecto (minutos) */
+    public int $desplazamientoVuelta = 30;
 
     // -------------------------------------------------------------------------
     // Salas
@@ -117,6 +138,33 @@ class ConfiguracionCentroPage extends Component
             ->get();
     }
 
+    /**
+     * Si el usuario configura su centro (supervisión adscrita directamente, D-1): decide si ve
+     * el bloque de intervención comunitaria.
+     *
+     * @return bool
+     */
+    #[Computed]
+    public function puedeConfigurarCentro(): bool
+    {
+        $centro = $this->centroDelSupervisor();
+
+        return $centro !== null && Gate::allows('update', $centro);
+    }
+
+    /**
+     * De dónde sale el valor de la intervención comunitaria: `tipo` (heredado) o `centro`.
+     *
+     * @return string
+     */
+    #[Computed]
+    public function origenComunitaria(): string
+    {
+        $centro = $this->centroDelSupervisor();
+
+        return $centro === null ? 'tipo' : app(ConfiguracionEfectivaCentro::class)->origen($centro, 'intervencion_comunitaria');
+    }
+
     // -------------------------------------------------------------------------
     // Ciclo de vida
     // -------------------------------------------------------------------------
@@ -139,6 +187,8 @@ class ConfiguracionCentroPage extends Component
         $this->modoAgendaOriginal = $this->modoAgenda;
         $this->umbralRatio = (float) $config->get('umbral_ratio_carga', 5);
         $this->umbralEsperaDias = (int) $config->get('umbral_espera_dias', 14);
+
+        $this->cargarComunitaria();
     }
 
     /**
@@ -189,6 +239,50 @@ class ConfiguracionCentroPage extends Component
 
         $this->modoAgendaOriginal = $this->modoAgenda;
         $this->mostrarAdvertenciaModoAgenda = false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Intervención comunitaria — acciones
+    // -------------------------------------------------------------------------
+
+    /**
+     * Guarda la intervención comunitaria como personalizada del centro y los desplazamientos
+     * por defecto. Solo la supervisión adscrita a su centro (CentroPolicy::update, que también
+     * exige CentroService).
+     *
+     * @return void
+     */
+    public function guardarComunitaria(): void
+    {
+        $centro = $this->centroAConfigurar();
+
+        $this->validate([
+            'desplazamientoIda' => 'required|integer|min:0|max:240',
+            'desplazamientoVuelta' => 'required|integer|min:0|max:240',
+        ], [], ['desplazamientoIda' => 'desplazamiento de ida', 'desplazamientoVuelta' => 'desplazamiento de vuelta']);
+
+        app(CentroService::class)->actualizar($centro, [
+            'intervencion_comunitaria' => $this->comunitariaActiva,
+            'desplazamiento_ida_defecto_min' => $this->desplazamientoIda,
+            'desplazamiento_vuelta_defecto_min' => $this->desplazamientoVuelta,
+        ], auth()->user());
+
+        $this->cargarComunitaria();
+        session()->flash('comunitaria-guardada', 'Intervención comunitaria guardada.');
+    }
+
+    /**
+     * Vuelve a heredar del tipo el valor de la intervención comunitaria.
+     *
+     * @return void
+     */
+    public function volverComunitariaAlTipo(): void
+    {
+        $centro = $this->centroAConfigurar();
+
+        app(CentroService::class)->actualizar($centro, ['intervencion_comunitaria' => null], auth()->user());
+
+        $this->cargarComunitaria();
     }
 
     // -------------------------------------------------------------------------
@@ -345,5 +439,38 @@ class ConfiguracionCentroPage extends Component
     private function centroDelSupervisor(): ?Centro
     {
         return app(CentroDeUsuario::class)->centroSupervisado(auth()->user());
+    }
+
+    /**
+     * Centro que el usuario puede configurar; 403 si no lo hay o no es suyo (D-1).
+     *
+     * @return Centro
+     */
+    private function centroAConfigurar(): Centro
+    {
+        $centro = $this->centroDelSupervisor();
+        abort_if($centro === null, 403, 'No hay un centro que configurar.');
+        Gate::authorize('update', $centro);
+
+        return $centro;
+    }
+
+    /**
+     * Carga en el formulario el valor efectivo y los desplazamientos del centro supervisado.
+     *
+     * @return void
+     */
+    private function cargarComunitaria(): void
+    {
+        $centro = $this->centroDelSupervisor()?->fresh();
+
+        if ($centro === null) {
+            return;
+        }
+
+        $this->comunitariaActiva = $centro->tieneComunitaria();
+        $this->desplazamientoIda = (int) $centro->desplazamiento_ida_defecto_min;
+        $this->desplazamientoVuelta = (int) $centro->desplazamiento_vuelta_defecto_min;
+        unset($this->origenComunitaria);
     }
 }

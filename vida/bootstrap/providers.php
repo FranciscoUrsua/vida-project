@@ -7,6 +7,7 @@ use Modules\Agenda\Providers\AgendaServiceProvider;
 use Modules\Atencion\Providers\AtencionServiceProvider;
 use Modules\Centro\Providers\CentroServiceProvider;
 use Modules\Ciudadania\Providers\CiudadaniaServiceProvider;
+use Modules\Comunitaria\Providers\ComunitariaServiceProvider;
 use Modules\Documentos\Providers\DocumentosServiceProvider;
 use Modules\Escalas\Providers\EscalasServiceProvider;
 use Modules\Intervencion\Providers\IntervencionServiceProvider;
@@ -31,5 +32,6 @@ return [
     SupervisionServiceProvider::class,
     AtencionServiceProvider::class,
     EscalasServiceProvider::class,
+    ComunitariaServiceProvider::class,
     GeocodificacionServiceProvider::class,
 ];

@@ -180,6 +180,32 @@ class CentroResource extends Resource
                         ->visibleOn('edit'),
                 ]),
 
+            // Intervención comunitaria: sobrescribible (heredada del tipo o personalizada) y
+            // desplazamientos por defecto, solo del centro (paso 2 de sus instrucciones)
+            Section::make('Intervención comunitaria')
+                ->columns(3)
+                ->schema([
+                    Select::make('intervencion_comunitaria')
+                        ->label('Módulo')
+                        ->options(['heredar' => 'Heredado del tipo', 'si' => 'Personalizado: activo', 'no' => 'Personalizado: inactivo'])
+                        ->selectablePlaceholder(false)
+                        ->formatStateUsing(fn (?bool $state) => $state === null ? 'heredar' : ($state ? 'si' : 'no'))
+                        ->dehydrateStateUsing(fn (?string $state) => match ($state) {
+                            'si' => true,
+                            'no' => false,
+                            default => null,
+                        })
+                        ->hint(fn (?Centro $record) => $record === null ? null : self::insigniaOrigen($config()->origen($record, 'intervencion_comunitaria')))
+                        ->hintColor(fn (?Centro $record) => $record !== null && $config()->origen($record, 'intervencion_comunitaria') === 'centro' ? 'warning' : 'gray')
+                        ->helperText(fn (?Centro $record) => $record === null ? null : 'Valor del tipo: '.($config()->tipo($record)->intervencion_comunitaria ? 'activo' : 'inactivo').'.'),
+                    TextInput::make('desplazamiento_ida_defecto_min')
+                        ->label('Desplazamiento de ida por defecto (min)')
+                        ->numeric()->minValue(0)->maxValue(240)->default(30)->required(),
+                    TextInput::make('desplazamiento_vuelta_defecto_min')
+                        ->label('Desplazamiento de vuelta por defecto (min)')
+                        ->numeric()->minValue(0)->maxValue(240)->default(30)->required(),
+                ]),
+
             Section::make('Horario y calendario')
                 ->columns(2)
                 ->schema([

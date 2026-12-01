@@ -78,6 +78,8 @@ Trabajo asociado (conviene hacerlo de una vez, después de decidir):
   - Queda (decisión): `HistoriaSocialPolicy::view` sigue dejando pasar a `adm_sistema` por la consulta libre (tiene `historia.leer`); lo que le cierra la Historia Social son las rutas (`historia.acceder`, TF-AUT-15). Cerrarlo también en la policy (exigir `historia.acceder` en `view`, o quitar `historia.leer` a `adm_sistema`) puede cambiar lo que ve en el backoffice («Ver documento», informes). Revisar con el desarrollador.
   - Quedan fuera de esta tarea los roles dentro de policies de la categoría P (`CiudadanoPolicy` L122/L146/L201, `HistoriaSocialPolicy` L117/L121/L136/L164, `InscripcionSesionPolicy` L58).
 
+- **Configuración de supervisión global** (2026-12-01) · Supervisión. `ConfiguracionCentroPage::guardar()` escribe el modo de agenda y los umbrales del panel con `ConfiguracionService::set()`, que es global: la supervisión de un centro cambia el modo de agenda de todos. Además autoriza por ámbito (`uoSubtreeIds`), no por la regla de D-1. Visto al añadir el bloque de intervención comunitaria (DS-2026-12-01-18). Decidir si pasan a ser del centro.
+
 **C. Personas protegidas** (2026-11-18) · Ciudadanía / Agenda / Documentos
 - Ninguna pantalla marca `colectivo_extra_protegido` (el indicador que manda en RN-17); el alta VVG pone `es_vvg` pero no la protección. Decidir quién lo marca y dónde.
 - La agenda no enmascara: la cita de una persona protegida con encargo cerrado sigue mostrando su nombre.

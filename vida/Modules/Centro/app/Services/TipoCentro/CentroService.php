@@ -81,7 +81,7 @@ class CentroService
     ];
 
     /** Campos que la supervisión adscrita (`centro.configurar`, D-1) edita en su centro (§9): contacto, descripción y protocolo. El nombre se conserva. */
-    public const CAMPOS_DEL_DIRECTOR = ['telefono', 'email', 'web', 'notas', 'protocolo'];
+    public const CAMPOS_DEL_DIRECTOR = ['telefono', 'email', 'web', 'notas', 'protocolo', 'intervencion_comunitaria', 'desplazamiento_ida_defecto_min', 'desplazamiento_vuelta_defecto_min'];
 
     /**
      * Actualiza datos del centro. Rechaza cualquier propiedad que es del tipo y,
@@ -109,7 +109,14 @@ class CentroService
         if ($actor !== null && ! app(CentroPolicy::class)->administra($actor)) {
             $ajenos = array_diff(array_keys($datos), self::CAMPOS_DEL_DIRECTOR);
             if ($ajenos !== []) {
-                throw new AuthorizationException('La dirección del centro no puede cambiar: '.implode(', ', $ajenos).'.');
+                throw new AuthorizationException('La supervisión del centro no puede cambiar: '.implode(', ', $ajenos).'.');
+            }
+        }
+
+        // Desplazamientos por defecto de lo comunitario externo: minutos enteros entre 0 y 240
+        foreach (['desplazamiento_ida_defecto_min', 'desplazamiento_vuelta_defecto_min'] as $campo) {
+            if (array_key_exists($campo, $datos) && (filter_var($datos[$campo], FILTER_VALIDATE_INT) === false || $datos[$campo] < 0 || $datos[$campo] > 240)) {
+                throw new DomainException('El desplazamiento por defecto tiene que ser un número de minutos entre 0 y 240.');
             }
         }
 

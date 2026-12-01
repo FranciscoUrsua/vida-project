@@ -22,6 +22,7 @@
             <directory>Modules/Atencion/tests/Feature</directory>
             <directory>Modules/Organizacion/tests/Feature</directory>
             <directory>Modules/Supervision/tests/Feature</directory>
+            <directory>Modules/Comunitaria/tests/Feature</directory>
         </testsuite>
     </testsuites>
     <source>

@@ -53,6 +53,9 @@ use Modules\Organizacion\Models\Distrito;
  * @property bool $activo
  * @property Carbon $fecha_alta
  * @property Carbon|null $fecha_baja
+ * @property bool|null $intervencion_comunitaria Personalización del centro; null hereda del tipo.
+ * @property int $desplazamiento_ida_defecto_min Desplazamiento de ida por defecto de lo comunitario externo (solo centro).
+ * @property int $desplazamiento_vuelta_defecto_min Desplazamiento de vuelta por defecto (solo centro).
  * @property-read Collection<int, Sala> $salas
  * @property-read TipoCentro $tipoCentro
  * @property-read array<string, mixed>|null $horario Horario efectivo de hoy (accesor).
@@ -101,6 +104,9 @@ class Centro extends Model implements DireccionableModel
         'web',
         'notas',
         'protocolo',
+        'intervencion_comunitaria',
+        'desplazamiento_ida_defecto_min',
+        'desplazamiento_vuelta_defecto_min',
         'activo',
         'fecha_alta',
         'fecha_baja',
@@ -108,6 +114,9 @@ class Centro extends Model implements DireccionableModel
 
     protected $casts = [
         'activo' => 'boolean',
+        'intervencion_comunitaria' => 'boolean',
+        'desplazamiento_ida_defecto_min' => 'integer',
+        'desplazamiento_vuelta_defecto_min' => 'integer',
         'fecha_alta' => 'date',
         'fecha_baja' => 'date',
     ];
@@ -303,6 +312,17 @@ class Centro extends Model implements DireccionableModel
     // -------------------------------------------------------------------------
     // Métodos de negocio
     // -------------------------------------------------------------------------
+
+    /**
+     * Si el centro tiene activa la intervención comunitaria: el valor efectivo (el del centro
+     * si lo personaliza; si no, el de su tipo, RN-01 del módulo).
+     *
+     * @return bool
+     */
+    public function tieneComunitaria(): bool
+    {
+        return app(ConfiguracionEfectivaCentro::class)->intervencionComunitaria($this);
+    }
 
     /**
      * Devuelve el DirectorCentro activo (fecha_fin null), o null si no lo hay. Es un dato

@@ -103,8 +103,11 @@ class EditCentro extends EditRecord
         $data = self::conDireccion($data);
         $cambios = array_filter(
             $data,
-            // Comparación laxa a propósito: el formulario manda cadenas y el modelo tiene casts
-            fn ($valor, string $campo) => $record->isFillable($campo) && $record->getAttribute($campo) != $valor,
+            // Comparación laxa a propósito: el formulario manda cadenas y el modelo tiene casts.
+            // Salvo en la intervención comunitaria, donde null (hereda) y false (inactiva) difieren
+            fn ($valor, string $campo) => $record->isFillable($campo) && ($campo === 'intervencion_comunitaria'
+                ? $record->getAttribute($campo) !== $valor
+                : $record->getAttribute($campo) != $valor),
             ARRAY_FILTER_USE_BOTH,
         );
 

@@ -153,6 +153,12 @@ class TipoCentroResource extends Resource
                         ->label('Permite restricción en centro')
                         ->helperText('Si se activa, cada centro del tipo puede excluir elementos de este catálogo (RN-08).')
                         ->columnSpanFull(),
+
+                    // Sobrescribible: cada centro puede personalizarlo (RN-01 de intervención comunitaria)
+                    Toggle::make('intervencion_comunitaria')
+                        ->label('Intervención comunitaria')
+                        ->helperText('Valor por defecto de los centros del tipo. La supervisión de cada centro puede cambiarlo.')
+                        ->columnSpanFull(),
                 ]),
 
             Section::make('Horario y calendario')

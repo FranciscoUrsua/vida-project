@@ -78,6 +78,7 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** `docs/instrucciones-cli/2026-12-intervencion-comunitaria-implementacion.md`, paso 0.4 y paso 2.3 (quién activa el módulo y dónde).
 - **Pregunta (literal):** «En el código, la configuración del centro está en Filament (`CentroResource`) y la edita el administrador o el director (`CentroPolicy::update`: un registro `DirectorCentro` que apunta a un profesional, no un rol). La supervisión del centro es otra cosa: el rol `supervision`. En los tests de Tipo de Centro la directora tiene los dos, pero `$supNorte` es supervisión sin ser director, y TF-COM-02 espera que active el módulo. Propuesta: un permiso propio, `CentroPolicy::gestionarComunitaria` (administrador, o supervisión adscrita directamente a la UO del centro), y los tres campos (módulo y los dos desplazamientos) en la misma pantalla de Filament del centro, editables con ese permiso aunque no sea director. ¿Vale así?»
 - **Respuesta (literal):** «Vamos a parar esto de momento, porque algunas de tus preguntas han "destapado" problemas fundamentales que tenemos que abordar antes.»
+- **Corrección (2026-12-01):** retomada tras D-1 como `DS-2026-12-01-15` (respuesta «OK»).
 - **Estado:** en BACKLOG (sin decisión: la implementación de intervención comunitaria queda parada tras el paso 0)
 - **Dónde se aplicó:** sin aplicar.
 
@@ -87,6 +88,7 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** `docs/instrucciones-cli/2026-12-intervencion-comunitaria-implementacion.md`, paso 0.5 y paso 5 (supervisión del centro frente a supervisión de UO superior).
 - **Pregunta (literal):** «`AmbitoUsuario::uoIds()` incluye las UO descendientes, así que el código no distingue al supervisor del centro del de UO superior: los dos tienen el centro en su ámbito. Propuesta: supervisor del centro = rol `supervision` con adscripción directa vigente (`usuario_uo`) a la UO del centro, con permisos completos en el módulo; supervisión de UO superior = rol `supervision` que tiene el centro en su ámbito solo por descendencia, en lectura. ¿Vale así?»
 - **Respuesta (literal):** «Vamos a parar esto de momento, porque algunas de tus preguntas han "destapado" problemas fundamentales que tenemos que abordar antes.»
+- **Corrección (2026-12-01):** retomada tras D-1 como `DS-2026-12-01-15` (respuesta «OK»).
 - **Estado:** en BACKLOG (sin decisión: la implementación de intervención comunitaria queda parada tras el paso 0)
 - **Dónde se aplicó:** sin aplicar.
 
@@ -96,6 +98,7 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** `docs/instrucciones-cli/2026-12-intervencion-comunitaria-implementacion.md`, paso 1.2 (franja de bloqueo), TF-COM-20 y TF-COM-47.
 - **Pregunta (literal):** «Hoy `agregarProfesionales()` y `liberarSlots()` bloquean un slot si su hora de inicio cae dentro del evento. TF-COM-20 pide bloquear los slots que solapan con la franja (9:30–11:30 para una franja de 9:40 a 11:25), y con el criterio actual el de 9:30 no se bloquearía. Pasar a «solapa» en todos los eventos cambia los internos con horas no alineadas a los slots (un evento de 12:15 a 12:45 bloquearía también el slot de 12:00), y TF-COM-47 pide que los internos no cambien. Propuesta: criterio «solapa» solo en los eventos `dinamizadora`; los internos siguen como hoy. ¿Vale así?»
 - **Respuesta (literal):** «Vamos a parar esto de momento, porque algunas de tus preguntas han "destapado" problemas fundamentales que tenemos que abordar antes.»
+- **Corrección (2026-12-01):** retomada como `DS-2026-12-01-16` (respuesta «se solapa solo para comunitaria»).
 - **Estado:** en BACKLOG (sin decisión: la implementación de intervención comunitaria queda parada tras el paso 0)
 - **Dónde se aplicó:** sin aplicar.
 
@@ -154,3 +157,40 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal, 2026-12-01):** «sí, mismo criterio que el cuadrante»
 - **Estado:** aplicada
 - **Dónde se aplicó:** `CentroPolicy::gestionarSemanaTipo` delega en `gestionarCuadrante` (`agenda.cuadrante_gestionar` + administración o `supervisa()`). TF-AUT-16, con negativo comprobado.
+
+## DS-2026-12-01-15
+
+- **Fecha y hora:** 2026-12-01 17:23 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/2026-12-intervencion-comunitaria-implementacion.md`, pasos 0.4, 0.5, 2.3 y 5 (retomada tras D-1). Sustituye a las preguntas de `DS-2026-12-01-06` y `07`.
+- **Pregunta (literal):** «**Pregunta 1 (sustituye a `DS-06` y `DS-07`): quién es «el supervisor del centro» en comunitaria y dónde activa el módulo.** Con D-1, en el código el supervisor del centro es quien tiene el rol `supervision` con **adscripción directa** a la UO del centro (permiso `centro.configurar`). La configuración del centro se edita en Filament (`CentroResource`). Propongo aplicar a comunitaria la misma regla: **Supervisor del centro:** esa supervisión adscrita directamente. Activa o desactiva el módulo («Heredado del tipo» / «Personalizado» / «Volver al valor del tipo») y edita los dos desplazamientos por defecto, todo en la misma pantalla de Filament del centro, igual que el resto de campos de §9. Crea vínculos y programa, cambia y cancela reuniones y actividades. Con esto, TF-COM-02 funciona tal cual: `$supNorte` está adscrita al CSS Norte sin estar nombrada directora. **Supervisión de UO superior:** la que tiene el centro en su ámbito solo por descendencia, como `$coordIgualdad`. Ve todo lo del centro en lectura y no programa, no cierra y no configura. ¿Lo aplico así?»
+- **Respuesta (literal):** «OK»
+- **Estado:** aplicada
+- **Dónde se aplicó:** Trait `Modules/Comunitaria/app/Policies/Concerns/ReglasComunitaria.php` (`gestionaCentro`: `comunitaria.gestionar` + adscripción directa + módulo activo; `leeCentro`: adscripción o `supervisa()` en lectura); la activación, en Supervisión → Configuración por `CentroPolicy::update` (ver DS-18). TF-COM-02, 24 y 45 (el 44 llega con la interfaz).
+
+## DS-2026-12-01-16
+
+- **Fecha y hora:** 2026-12-01 17:26 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/2026-12-intervencion-comunitaria-implementacion.md`, paso 1.2 (franja de bloqueo), TF-COM-20 y TF-COM-47. Retoma la pregunta de `DS-2026-12-01-08`.
+- **Pregunta (literal):** «**Pregunta 2 (`DS-08`): qué slots bloquea un evento.** Hoy un evento bloquea un slot de 30 minutos solo si **su hora de inicio cae dentro del evento**. Las pruebas de comunitaria piden otro criterio en dos sitios que chocan: **TF-COM-20** pide bloquear los slots que **se solapan** con la franja. Una reunión externa de 10:00 a 11:00 con 20 minutos de ida y 25 de vuelta ocupa de 9:40 a 11:25, y debe bloquear de 9:30 a 11:30. Con el criterio actual, el slot de 9:30 queda libre, aunque la profesional esté de camino. **TF-COM-47** pide que los eventos internos no cambien. Si el criterio «se solapa» se aplica a todos, un evento interno de 12:15 a 12:45 pasaría a bloquear también el slot de 12:00, que hoy no bloquea. **Propuesta:** el criterio «se solapa» solo para los eventos de comunitaria (`dinamizadora`), y los internos siguen como hoy. Al liberar se usa el mismo criterio que al bloquear, en cada caso. **Alternativa:** «se solapa» para todos, aceptando que los internos con horas que no caen en punto o y media bloqueen un slot más. Sería más coherente, pero cambia el comportamiento actual de la agenda. ¿Cuál prefieres?»
+- **Respuesta (literal):** «se solapa solo para comunitaria»
+- **Estado:** aplicada
+- **Dónde se aplicó:** `EventoAgenda::filtrarFranja()` y `cubre()`: «se solapa» si `categoria = dinamizadora`; los internos, el criterio de siempre. TF-COM-20 y TF-COM-47.
+
+## DS-2026-12-01-17
+
+- **Fecha y hora:** 2026-12-01 17:31 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/2026-12-intervencion-comunitaria-implementacion.md`, paso 5 (permisos), con la regla de autorizar solo por permisos en las policies.
+- **Pregunta (literal):** «**Pregunta 3: permisos nuevos de comunitaria.** Propongo cuatro permisos nuevos. Las condiciones de centro (estar adscrito, el módulo activo en tu centro, el ámbito de la UO superior) se comprueban aparte, en las policies. | `comunitaria.ver` | Ver el directorio y los contactos. Con adscripción al centro, ver también sus vínculos, reuniones (con notas y acuerdos) y actividades | intervencion, consulta_basica, tramitacion, consulta_profesional, supervision, adm_sistema | · | `comunitaria.directorio_editar` | Dar de alta y editar espacios, entidades y contactos, y dar de baja contactos | intervencion, consulta_basica, supervision, adm_sistema | · | `comunitaria.directorio_baja` | Dar de baja espacios y entidades | adm_sistema | · | `comunitaria.gestionar` | Con adscripción directa al centro: vínculos, y programar, cambiar y cancelar reuniones, actividades y sesiones | supervision |. Además: **Cerrar** una reunión o sesión (RN-12) no lleva permiso propio. Puede quien gestiona el centro o quien está convocado al evento, tenga el rol que tenga. **Activar el módulo** y los desplazamientos van con los permisos que ya existen para editar el centro: `centro.configurar` para la supervisión adscrita y `centro.gestionar` para `adm_sistema`. La **supervisión de UO superior** lee lo de sus centros con `centro.supervisar`, que ya tiene, más el ámbito. Dos dudas concretas dentro de la tabla: 1. **`tramitacion` y `consulta_profesional`:** según RN-11, «cualquier rol» del centro ve el módulo. Por eso les doy `comunitaria.ver`, pero no les dejo editar el directorio, porque el diseño solo nombra a `intervencion` y `consulta_basica`. ¿Te parece bien? 2. **`adm_sistema` y los vínculos:** la tabla de permisos del diseño (§6) le da crear, editar y dar de baja vínculos. Las instrucciones (paso 5) solo se los dan a la supervisión del centro. He seguido las instrucciones, así que no le doy `comunitaria.gestionar`. ¿Lo dejo así, o le doy un permiso de vínculos aparte?»
+- **Respuesta (literal):** «1. ok a comunitaria.ver pero incluimos a supervision con intervención y consulta_basica 2. creamos un permiso apart para adm_sistema, para seeders y filament»
+- **Interpretación de Claude CLI (a confirmar):** (1) `comunitaria.ver` como en la tabla (también `tramitacion` y `consulta_profesional`); `comunitaria.directorio_editar` para `intervencion`, `consulta_basica` y `supervision` (y `adm_sistema`, como en la tabla, que no se discutió). (2) Permiso aparte `comunitaria.vinculos_administrar`, solo `adm_sistema`, para crear, editar y dar de baja vínculos de cualquier centro (Filament y datos de prueba), sin programar reuniones ni actividades.
+- **Estado:** aplicada
+- **Dónde se aplicó:** Migración `2026_12_01_300001`, `PermisosSeeder` y `RolesSeeder`, con la interpretación anotada arriba (pendiente de confirmar por el desarrollador); policies del módulo.
+
+## DS-2026-12-01-18
+
+- **Fecha y hora:** 2026-12-01 17:45 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/2026-12-intervencion-comunitaria-implementacion.md`, pasos 0.4 y 2.3. Corrige el dato de `DS-2026-12-01-15`, que decía que la configuración del centro solo estaba en Filament.
+- **Pregunta (literal):** «**Pregunta 1 bis: ¿dónde activa el supervisor el módulo y los desplazamientos?** **(a) Supervisión → Configuración (Livewire)** (recomendada). Es la pantalla que ya usa la supervisión para su centro, y va con el principio 3.12: Livewire para el trabajo diario, Filament para el backoffice. Ahí añadiría el bloque «Intervención comunitaria» (Heredado del tipo / Personalizado / Volver al valor del tipo) y los dos desplazamientos. Se autorizaría con la regla de D-1: `centro.configurar` y adscripción directa. En la ficha del centro de Filament, `adm_sistema` vería y podría cambiar lo mismo, como el resto de propiedades heredables. **(b) Ficha del centro en Filament**, como dije en la pregunta 1. Al revisar esa pantalla he visto además un fallo que ya estaba: guarda el modo de agenda y los umbrales de alerta en la configuración **global**, con `ConfiguracionService::set`. Así, la supervisión de un centro cambia el modo de agenda de **todos** los centros, y la comprobación de permisos usa el ámbito, no la adscripción. No lo toco aquí: lo apunto en el BACKLOG, salvo que quieras que lo arregle a la vez. ¿(a) o (b)?»
+- **Respuesta (literal):** «a»
+- **Estado:** aplicada
+- **Dónde se aplicó:** `ConfiguracionCentroPage` (bloque «Intervención comunitaria», `guardarComunitaria`, `volverComunitariaAlTipo`) y su vista; `CentroResource` (sección para `adm_sistema`) y `TipoCentroResource` (valor del tipo). El fallo de configuración global, al BACKLOG. TF-COM-01, 02 y 04.

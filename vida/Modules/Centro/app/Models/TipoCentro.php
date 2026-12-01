@@ -39,6 +39,7 @@ use Modules\Prestaciones\Models\Prestacion;
  * @property int $meses_inactividad_caso
  * @property bool $permite_restriccion_en_centro
  * @property string|null $protocolo
+ * @property bool $intervencion_comunitaria Valor del tipo de la intervención comunitaria (sobrescribible).
  * @property bool $activo
  * @property Carbon $fecha_alta
  * @property Carbon|null $fecha_baja
@@ -62,6 +63,7 @@ class TipoCentro extends Model
         'meses_inactividad_caso',
         'permite_restriccion_en_centro',
         'protocolo',
+        'intervencion_comunitaria',
         'activo',
         'fecha_alta',
         'fecha_baja',
@@ -74,6 +76,7 @@ class TipoCentro extends Model
         'ventana_reparto_meses' => 12,
         'meses_inactividad_caso' => 6,
         'permite_restriccion_en_centro' => false,
+        'intervencion_comunitaria' => false,
         'activo' => true,
     ];
 
@@ -83,6 +86,7 @@ class TipoCentro extends Model
         'ventana_reparto_meses' => 'integer',
         'meses_inactividad_caso' => 'integer',
         'permite_restriccion_en_centro' => 'boolean',
+        'intervencion_comunitaria' => 'boolean',
         'activo' => 'boolean',
         'fecha_alta' => 'date',
         'fecha_baja' => 'date',

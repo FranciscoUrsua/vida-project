@@ -268,6 +268,19 @@ class ConfiguracionEfectivaCentro
     }
 
     /**
+     * Si el centro tiene la intervención comunitaria activa (sobrescribible): la del centro si
+     * la personaliza; si no, la del tipo.
+     *
+     * @param Centro $centro
+     *
+     * @return bool
+     */
+    public function intervencionComunitaria(Centro $centro): bool
+    {
+        return $centro->intervencion_comunitaria ?? (bool) $this->tipo($centro)->intervencion_comunitaria;
+    }
+
+    /**
      * Prestaciones activas del catálogo del tipo (restringible, RN-08).
      *
      * @param Centro $centro
@@ -324,6 +337,7 @@ class ConfiguracionEfectivaCentro
     {
         return match ($propiedad) {
             'protocolo' => $centro->protocolo !== null ? 'centro' : 'tipo',
+            'intervencion_comunitaria' => $centro->intervencion_comunitaria !== null ? 'centro' : 'tipo',
             'horario' => $this->horario($centro, today())->origen ?? 'tipo',
             default => 'tipo',
         };
