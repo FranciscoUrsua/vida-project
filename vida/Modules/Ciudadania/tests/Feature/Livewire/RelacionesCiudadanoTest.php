@@ -483,7 +483,8 @@ class RelacionesCiudadanoTest extends TestCase
     }
 
     /**
-     * TF-LW-REL-18 — El nombre del ciudadano relacionado enlaza a su ficha.
+     * TF-LW-REL-18 — El nombre del ciudadano relacionado enlaza a la persona: su cabecera
+     * (regla C7 de la cabecera de la persona, 30 nov; antes, a su ficha).
      */
     #[Test]
     public function nombre_relacionado_enlaza_a_su_ficha(): void
@@ -491,10 +492,8 @@ class RelacionesCiudadanoTest extends TestCase
         $otro = $this->crearCiudadano('Pedro', 'Ruiz');
         $this->crearRelacion($this->ciudadano, $otro, $this->slugConyuge);
 
-        $fichaUrl = route('ciudadania.ciudadano.ficha', $otro->id);
-
         $this->montarFicha($this->usuario)
-            ->assertSee($fichaUrl, false);
+            ->assertSee(route('ciudadania.ciudadano.cabecera', $otro->id), false);
     }
 
     /**

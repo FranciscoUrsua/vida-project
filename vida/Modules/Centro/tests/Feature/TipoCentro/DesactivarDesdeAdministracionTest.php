@@ -7,6 +7,7 @@ use App\Filament\Resources\UsuarioResource\Pages\EditUsuario;
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Models\User;
+use Filament\Notifications\NotificationMailbox;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Livewire\Livewire;
@@ -91,7 +92,7 @@ class DesactivarDesdeAdministracionTest extends TestCase
         // La notificación nombra el centro y su dirección, y ofrece avisarla
         $this->actingAs($this->admin);
         DesactivarAction::notificarBloqueo($e);
-        $notificacion = collect(session('filament.notifications'))->last();
+        $notificacion = $this->ultimaNotificacion();
         $this->assertStringContainsString('Lo tiene que resolver la dirección del centro: CSS Norte (', $notificacion['body']);
         $this->assertStringContainsString($this->directoraNorte->nombreVisible(), $notificacion['body']);
         $etiquetas = collect($notificacion['actions'])->pluck('label')->all();
@@ -117,10 +118,26 @@ class DesactivarDesdeAdministracionTest extends TestCase
 
         $this->actingAs($this->directoraNorte);
         DesactivarAction::notificarBloqueo($e);
-        $notificacion = collect(session('filament.notifications'))->last();
+        $notificacion = $this->ultimaNotificacion();
         $etiquetas = collect($notificacion['actions'])->pluck('label')->all();
 
         $this->assertContains('Repartir casos', $etiquetas);
         $this->assertNotContains('Avisar a la dirección del centro', $etiquetas);
+    }
+
+    /**
+     * Última notificación de Filament enviada en la petición.
+     *
+     * Desde Filament 5.12 las notificaciones no van a la sesión sino a un buzón en caché
+     * (`NotificationMailbox`): se vuelcan las pendientes y se recogen de ahí.
+     *
+     * @return array<string, mixed>
+     */
+    private function ultimaNotificacion(): array
+    {
+        $buzon = app(NotificationMailbox::class);
+        $buzon->flush();
+
+        return collect($buzon->pull())->last() ?? [];
     }
 }

@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-01 — Suite nocturna: tres tests desfasados por `59bd48a` (Centro, Ciudadanía)
+
+Área: tests. Sin código de aplicación. La suite lanzada a mano (run `46636611532`, sobre `0e43112`; la primera desde el 30 nov) dio 2 errores y 1 fallo, los dos por cambios intencionados de `59bd48a` cuyos tests no se adaptaron:
+
+- **`DesactivarDesdeAdministracionTest`** (TF-STG-22 y 22 bis): Filament 5.12.2 guarda las notificaciones en un buzón en caché (`NotificationMailbox`), no en `session('filament.notifications')`. El test las lee del buzón (helper `ultimaNotificacion()`).
+- **`RelacionesCiudadanoTest`** (TF-LW-REL-18): desde la cabecera de la persona (C7), `PresentacionPersona` enlaza a `ciudadania.ciudadano.cabecera`, no a la ficha. El test espera la cabecera.
+- Los tres, en verde en local; PHPStan de los dos ficheros, limpio.
+
+---
+
 ## 2026-12-01 — Intervención comunitaria: paso 0 (verificación) y parada
 
 Área: Comunitaria (nuevo), Agenda, Centro. Instrucciones: `docs/instrucciones-cli/2026-12-intervencion-comunitaria-implementacion.md`. Sin código, sin migraciones.
