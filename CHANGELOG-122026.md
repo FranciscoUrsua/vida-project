@@ -2,6 +2,18 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-01 — Menú lateral con grupos desplegables y techo de consultas de la Historia Social (Operativo)
+
+Área: menú operativo (`MenuOperativo`, `RegistroMenu`). Petición del desarrollador: el menú tiene muchas entradas en roles como supervisión.
+
+- **Grupos desplegables:** la cabecera de cada grupo (Mi trabajo, Personas…) es un botón que pliega y despliega sus entradas (Alpine `x-show` + `x-collapse`, `aria-expanded`/`aria-controls`, chevron Heroicons). El estado se guarda por grupo en el navegador (`$persist`, clave `vida.menu.{grupo}`): se conserva al navegar y en el sondeo de 60 s. Abiertos por defecto; el grupo de la página actual se abre siempre. Con el grupo plegado, la cabecera muestra la suma de sus pendientes (de los contadores ya calculados, sin consultas nuevas). Solo clases de Bootstrap y del catálogo.
+- **Fallo de la suite nocturna** (run `46722553644`, 1 fallo de 2171): `ConsultasExpedienteTest::historia_social_dentro_del_techo` daba 65 consultas (techo 60). Causa: las tres entradas de «Comunitaria» evaluaban `comunitaria.usar` cada una (centro activo y tipo de centro por entrada). `RegistroMenu` memoriza la respuesta por usuario en la petición: 59 consultas.
+- **Tests:** sin tests nuevos (el cambio de vista es comportamiento del navegador). En verde los 7 ficheros que ejercitan el menú (33 tests: `ConsultasExpedienteTest`, `Comunitaria/PermisosTest`, `AgendaEncargoTest`, `SuperficieEncargoTest`, `BandejaTodosLosRolesTest`, `ContadorDerivacionesTest`, `MenuYSupervisionTest`).
+- **Calidad:** Pint y PHPStan de `app/Support/Menu` limpios; `npm run build` + `ui:auditar` sin infracciones.
+- **Decisiones de implementación:** grupos abiertos por defecto; estado por navegador (no por usuario en BD); insignia de pendientes del grupo plegado con el tono informativo.
+
+---
+
 ## 2026-12-01 — Intervención comunitaria, pasos 6 y 7 y cierre: interfaz, calendario y datos «Prueba CIAM» (Comunitaria, Agenda, Intervención)
 
 Área: módulo `Comunitaria` y calendarios. Instrucciones: `docs/instrucciones-cli/2026-12-intervencion-comunitaria-implementacion.md`, pasos 6 y 7 y cierre. Con esto quedan hechos los pasos 1 a 7 (TF-COM-01 a 48).

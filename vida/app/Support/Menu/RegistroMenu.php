@@ -62,7 +62,12 @@ final class RegistroMenu
         // bloque E de 2026-11-encargo-profesional.md) no basta
         $llevaCasos = fn (User $u) => $u->can('agenda.ver_propia') && $u->can('plan.leer');
         $tienePlazas = fn () => (bool) app(ConfiguracionService::class)->get('tiene_plazas', false);
-        $usaComunitaria = fn (User $u) => Gate::forUser($u)->allows('comunitaria.usar');
+        // Las tres entradas comparten la respuesta: la regla lee el centro activo y su tipo, y
+        // evaluarla por entrada repetía esas consultas en cada pantalla (techo de consultas de la HS)
+        $comunitariaPorUsuario = [];
+        $usaComunitaria = function (User $u) use (&$comunitariaPorUsuario): bool {
+            return $comunitariaPorUsuario[$u->id] ??= Gate::forUser($u)->allows('comunitaria.usar');
+        };
 
         return [
             // Mi trabajo
