@@ -90,8 +90,12 @@ class InterfazEncargoTest extends TestCase
     public function tf_enc_14_bis_sin_gestion_no_encarga(): void
     {
         $this->encargoPendiente($this->historiaAna, $this->ciamVallecas);
-        // La supervisión del centro lee la historia, pero no la gestiona.
-        $this->actingAs($this->supNorte);
+        // El equipo de un plan en curso lee la historia, pero no la gestiona (F3-3). La supervisión
+        // sola no la lee: desde el 1 dic el componente autoriza la historia y le respondería 403.
+        $this->planActivo($this->historiaAna, $this->planPsicologico, $this->ciamVallecas, $this->psicologaVallecas);
+        $this->assertTrue($this->psicologaVallecas->can('view', $this->historiaAna));
+        $this->assertFalse($this->psicologaVallecas->can('update', $this->historiaAna));
+        $this->actingAs($this->psicologaVallecas);
 
         $componente = Livewire::test(EncargosProfesionales::class, ['historiaId' => $this->historiaAna->id]);
         $this->assertFalse($componente->get('puedeEncargar'));

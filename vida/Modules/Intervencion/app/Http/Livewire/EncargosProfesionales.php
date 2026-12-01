@@ -4,6 +4,7 @@ namespace Modules\Intervencion\Http\Livewire;
 
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
+use App\Services\AccesoExpediente;
 use DomainException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -39,6 +40,11 @@ use Modules\Intervencion\Services\EncargoService;
  *
  * Cada encargo muestra lo que el profesional ha registrado desde él, con enlace al timeline
  * (EA-12 de docs/instrucciones-cli/2026-11-encargo-actuaciones.md), sin sus anotaciones privadas.
+ *
+ * Autoriza en cada petición, como las herramientas de la HS y las secciones del plan: la historia
+ * con `AccesoExpediente` sin anotar otra lectura (PG-3) y, en el plan, la policy `view` del plan;
+ * sin acceso, 403. La página que lo incrusta le pasa lo que ya autorizó, solo para el primer
+ * pintado.
  *
  * @property-read HistoriaSocial $historia
  * @property-read PlanDeIntervencion|null $plan
@@ -83,27 +89,78 @@ class EncargosProfesionales extends Component
     public string $motivoAnulacion = '';
 
     /**
-     * Historia Social (sin scope: la página que incrusta el componente ya ha autorizado la vista).
+     * Historia que la página ya autorizó en esta petición (solo el primer pintado; no se serializa).
+     */
+    protected ?HistoriaSocial $historiaAutorizada = null;
+
+    /**
+     * Plan que la página ya autorizó en esta petición (solo el primer pintado; no se serializa).
+     */
+    protected ?PlanDeIntervencion $planAutorizado = null;
+
+    /**
+     * Toma la historia y el plan autorizados por la página o los autoriza aquí (403 sin acceso).
+     *
+     * @param HistoriaSocial|null $historia Historia autorizada por la página en esta petición.
+     * @param PlanDeIntervencion|null $plan Plan autorizado por la página en esta petición.
+     *
+     * @return void
+     */
+    public function mount(?HistoriaSocial $historia = null, ?PlanDeIntervencion $plan = null): void
+    {
+        if ($historia?->id === $this->historiaId) {
+            $this->historiaAutorizada = $historia;
+        }
+
+        // Solo vale un plan de esta historia y con el id que se monta
+        if ($plan !== null && $plan->id === $this->planId && $plan->historia_id === $this->historiaId) {
+            $this->planAutorizado = $plan;
+        }
+
+        $this->autorizar();
+    }
+
+    /**
+     * Vuelve a autorizar al empezar cada petición posterior al montaje, antes de cualquier acción.
+     *
+     * @return void
+     */
+    public function hydrate(): void
+    {
+        $this->autorizar();
+    }
+
+    /**
+     * Historia Social autorizada en esta petición.
      *
      * @return HistoriaSocial
      */
     #[Computed]
     public function historia(): HistoriaSocial
     {
-        return HistoriaSocial::withoutGlobalScopes()->findOrFail($this->historiaId);
+        return $this->historiaAutorizada ??= app(AccesoExpediente::class)->historia(Auth::user(), $this->historiaId, registrar: false);
     }
 
     /**
-     * Plan principal desde el que se encarga, si lo hay.
+     * Plan principal desde el que se encarga, autorizado en esta petición; null en la Historia Social.
      *
      * @return PlanDeIntervencion|null
      */
     #[Computed]
     public function plan(): ?PlanDeIntervencion
     {
-        return $this->planId !== null
-            ? PlanDeIntervencion::withoutGlobalScopes()->where('historia_id', $this->historiaId)->findOrFail($this->planId)
-            : null;
+        if ($this->planId === null) {
+            return null;
+        }
+
+        if ($this->planAutorizado === null) {
+            // El binding encuentra, la policy decide: sin los scopes, para responder 403 y no 404
+            $plan = PlanDeIntervencion::withoutGlobalScopes()->where('historia_id', $this->historiaId)->findOrFail($this->planId);
+            Gate::authorize('view', $plan);
+            $this->planAutorizado = $plan;
+        }
+
+        return $this->planAutorizado;
     }
 
     /**
@@ -365,6 +422,18 @@ class EncargosProfesionales extends Component
     public function puedeAnular(Derivacion $encargo): bool
     {
         return $encargo->estado === EstadoDerivacion::Pendiente && $encargo->derivada_por_id === Auth::id();
+    }
+
+    /**
+     * Autoriza la historia (la persona, con colectivos protegidos) y, en el plan, la policy `view`.
+     *
+     * @return void
+     */
+    private function autorizar(): void
+    {
+        // Los métodos guardan lo autorizado: el resto de la petición no repite consultas
+        $this->historia();
+        $this->plan();
     }
 
     /**

@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\File;
 use Livewire\Livewire;
 use Modules\Intervencion\Enums\EstadoPlan;
 use Modules\Intervencion\Http\Livewire\DerivacionesPlan;
+use Modules\Intervencion\Http\Livewire\EncargosProfesionales;
 use Modules\Intervencion\Http\Livewire\Plan\ActuacionesAyuntamientoPlan;
 use Modules\Intervencion\Http\Livewire\Plan\CompromisosPersonaPlan;
 use Modules\Intervencion\Http\Livewire\Plan\ObjetivosPlan;
@@ -34,7 +35,8 @@ use Tests\TestCase;
 
 /**
  * Secciones del editor del plan en componentes y servicios (páginas grandes, fase 6; TF-PG-49 a 60;
- * deuda de la fase, 1 dic: quitar participante, TF-PG-61, y autorización de DerivacionesPlan, TF-PG-62).
+ * deuda de la fase, 1 dic: quitar participante, TF-PG-61, y autorización de DerivacionesPlan, TF-PG-62,
+ * y de EncargosProfesionales, TF-PG-63).
  *
  * Alcance del motivo (decisión del desarrollador, 30 nov): con el plan activo o en revisión, la
  * síntesis del diagnóstico, «Guardar plan» y quitar una ficha exigen motivo, ahora en el servicio;
@@ -430,6 +432,36 @@ class SeccionesPlanTest extends TestCase
         // PlanPage la monta con el plan ya autorizado
         $this->actingAs($this->tsNorte);
         Livewire::test(PlanPage::class, ['plan' => $this->pisoAna])->assertSeeHtml('wire:name="intervencion.derivaciones-plan"');
+    }
+
+    /** TF-PG-63 — EncargosProfesionales autoriza historia y plan en cada petición: sin acceso, 403 al montar y después; un plan de otra historia, 404. [negativo] */
+    #[Test]
+    public function tf_pg_63_encargos_profesionales_autoriza(): void
+    {
+        $sinRol = User::factory()->create();
+        $enHistoria = ['historiaId' => $this->historiaAna->id];
+        $enPlan = ['historiaId' => $this->historiaAna->id, 'planId' => $this->pisoAna->id];
+
+        $this->actingAs($sinRol);
+        Livewire::test(EncargosProfesionales::class, $enHistoria)->assertForbidden();
+        Livewire::test(EncargosProfesionales::class, $enPlan)->assertForbidden();
+
+        // Montado por quien lo ve, una petición posterior de alguien sin acceso responde 403
+        foreach ([$enHistoria, $enPlan] as $parametros) {
+            $this->actingAs($this->tsNorte);
+            $componente = Livewire::test(EncargosProfesionales::class, $parametros)->assertOk();
+            $this->actingAs($sinRol);
+            $componente->call('verHistorial', 1)->assertForbidden();
+        }
+
+        // El plan tiene que ser de la historia: con otra historia que sí ve, 404
+        [, $otraHistoria] = $this->personaEnCentro($this->cssNorte, protegida: false, referencia: $this->tsNorte);
+        $this->actingAs($this->tsNorte);
+        Livewire::test(EncargosProfesionales::class, ['historiaId' => $otraHistoria->id, 'planId' => $this->pisoAna->id])->assertNotFound();
+
+        // Las páginas lo montan con lo ya autorizado
+        $this->actingAs($this->tsNorte);
+        Livewire::test(PlanPage::class, ['plan' => $this->pisoAna])->assertSeeHtml('wire:name="intervencion.encargos-profesionales"');
     }
 
     /** TF-PG-59 — Abrir el plan anota una lectura; montar las secciones y guardar en ellas, ninguna más (PG-3). [negativo de auditoría] */

@@ -270,7 +270,7 @@
                 @elseif($herramientaActiva === 'encargo')
                     {{-- Encargos profesionales de la persona (encargo profesional, bloque B) --}}
                     <div class="mb-3">
-                        @livewire('intervencion.encargos-profesionales', ['historiaId' => $historia->id], key('encargos-hs-'.$historia->id))
+                        <livewire:intervencion.encargos-profesionales :historia="$historia" :historia-id="$historia->id" :key="'encargos-hs-'.$historia->id" />
                         <div class="mt-2">
                             <button type="button" wire:click="cancelarHerramienta" class="btn btn-outline-secondary btn-sm">Cerrar</button>
                         </div>
