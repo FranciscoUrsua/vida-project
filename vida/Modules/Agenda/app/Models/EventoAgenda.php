@@ -158,7 +158,7 @@ class EventoAgenda extends Model
      * su presencia. No lo convierte en cita. Solo los ve quien tiene acceso a
      * su Historia Social (docs/modulo-citas.md §2.6).
      *
-     * @return BelongsToMany<Ciudadano, $this>
+     * @return BelongsToMany<Ciudadano, $this, EventoCiudadano, 'pivot'>
      */
     public function ciudadanos(): BelongsToMany
     {
