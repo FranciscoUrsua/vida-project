@@ -178,7 +178,11 @@ Estas restricciones nunca pueden relajarse sin decisión explícita documentada:
 4. `git add -A`
 5. `git commit -m "<tipo>(<módulo>): <descripción concisa>"` — formato conventional commits.
    Ejemplos de tipo: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`.
-6. `git push origin master`
+   Un commit = una tarea del CHANGELOG. Una actualización de dependencias va siempre sola
+   (`composer.lock`, assets republicados y su entrada). Si el hook de seguridad bloquea un
+   commit de funcionalidad, primero se hace el commit de dependencias aparte y después el
+   de la funcionalidad.
+7. `git push origin master`
 
 ---
 
