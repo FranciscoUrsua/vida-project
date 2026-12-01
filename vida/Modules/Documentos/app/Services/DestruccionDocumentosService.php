@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Modules\Documentos\Enums\EstadoDocumento;
 use Modules\Documentos\Enums\EstadoPropuestaEliminacion;
 use Modules\Documentos\Enums\EstadoVersion;
@@ -270,7 +271,7 @@ class DestruccionDocumentosService
      */
     private function exigirAdministrador(User $usuario): void
     {
-        if (! $usuario->hasRole('adm_sistema')) {
+        if (! Gate::forUser($usuario)->allows('resolver', PropuestaEliminacion::class)) {
             throw new AuthorizationException('Solo un administrador del sistema puede resolver propuestas de destrucción.');
         }
     }

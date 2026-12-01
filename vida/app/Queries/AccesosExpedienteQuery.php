@@ -8,7 +8,7 @@ use App\Models\HistoriaSocial;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
-use Modules\Intervencion\Models\PlanDeIntervencion;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Query object para obtener los accesos al expediente de un ciudadano
@@ -40,23 +40,8 @@ class AccesosExpedienteQuery
             ->with('user.profesional')
             ->orderBy('created_at', 'desc');
 
-        if ($user->hasRole('adm_sistema')) {
-            return $base;
-        }
-
-        // TSR: profesional responsable de cualquier plan de la historia
-        $esTSR = PlanDeIntervencion::withoutGlobalScopes()
-            ->where('historia_id', $historia->id)
-            ->where('profesional_responsable_id', $user->id)
-            ->exists();
-
-        if ($esTSR) {
-            return $base;
-        }
-
-        // Supervisor cuya UO incluye la UO de la historia
-        if ($user->hasRole('supervision')
-            && in_array($historia->unidad_organizativa_id, $user->uoSubtreeIds())) {
+        // Quién ve todos los accesos lo decide la policy (HistoriaSocialPolicy::verAccesos)
+        if ($this->puedeVerTodos($user, $historia)) {
             return $base;
         }
 
@@ -88,23 +73,11 @@ class AccesosExpedienteQuery
      *
      * @param User $user Usuario autenticado.
      * @param HistoriaSocial $historia Historia social consultada.
+     *
+     * @return bool
      */
     public function puedeVerTodos(User $user, HistoriaSocial $historia): bool
     {
-        if ($user->hasRole('adm_sistema')) {
-            return true;
-        }
-
-        $esTSR = PlanDeIntervencion::withoutGlobalScopes()
-            ->where('historia_id', $historia->id)
-            ->where('profesional_responsable_id', $user->id)
-            ->exists();
-
-        if ($esTSR) {
-            return true;
-        }
-
-        return $user->hasRole('supervision')
-            && in_array($historia->unidad_organizativa_id, $user->uoSubtreeIds());
+        return Gate::forUser($user)->allows('verAccesos', $historia);
     }
 }

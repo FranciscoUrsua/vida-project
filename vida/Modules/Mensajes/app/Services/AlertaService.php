@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\UsuarioUo;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use LogicException;
 use Modules\Mensajes\Enums\DestinatarioType;
@@ -180,12 +181,12 @@ class AlertaService
      */
     public function crearAvisoSupervisor(User $supervisor, UnidadOrganizativa $uo, string $titulo, string $cuerpo): Alerta
     {
-        if (! $supervisor->hasRole('supervision')) {
+        // AlertaPolicy: la supervisión, y solo a una UO con adscripción vigente (sin UO hijas)
+        if (! Gate::forUser($supervisor)->allows('crearAvisoEquipo', Alerta::class)) {
             throw UnauthorizedException::noEsSupervisor($supervisor->id);
         }
 
-        // Solo a su propia UO: adscripción vigente, sin extenderse a UO hijas.
-        if (! $supervisor->adscripcionesVigentes()->where('unidad_organizativa_id', $uo->id)->exists()) {
+        if (! Gate::forUser($supervisor)->allows('crearAvisoUo', [Alerta::class, $uo])) {
             throw UnauthorizedException::uoAjena($supervisor->id, $uo->id);
         }
 

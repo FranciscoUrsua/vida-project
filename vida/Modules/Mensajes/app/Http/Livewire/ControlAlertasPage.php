@@ -56,7 +56,7 @@ class ControlAlertasPage extends Component
      */
     public function mount(): void
     {
-        abort_unless(Auth::user()?->hasRole('supervision'), 403);
+        abort_unless(Auth::user()?->can('supervision.panel') ?? false, 403);
     }
 
     /**

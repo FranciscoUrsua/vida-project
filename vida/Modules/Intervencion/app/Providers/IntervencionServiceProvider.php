@@ -40,9 +40,11 @@ use Modules\Intervencion\Http\Livewire\RegistrarEscalaPage;
 use Modules\Intervencion\Http\Livewire\RegistrarValoracionPage;
 use Modules\Intervencion\Http\Livewire\TimelineHistoriaSocial;
 use Modules\Intervencion\Models\Apunte;
+use Modules\Intervencion\Models\Derivacion;
 use Modules\Intervencion\Models\Ficha;
 use Modules\Intervencion\Models\PlanDeIntervencion;
 use Modules\Intervencion\Policies\ApuntePolicy;
+use Modules\Intervencion\Policies\DerivacionPolicy;
 use Modules\Intervencion\Policies\FichaPolicy;
 use Modules\Intervencion\Policies\PaseEscalaPolicy;
 use Modules\Intervencion\Policies\PlanDeIntervencionPolicy;
@@ -114,6 +116,7 @@ class IntervencionServiceProvider extends ServiceProvider
         Gate::policy(Ficha::class, FichaPolicy::class);
         Gate::policy(PaseEscala::class, PaseEscalaPolicy::class);
         Gate::policy(PlanDeIntervencion::class, PlanDeIntervencionPolicy::class);
+        Gate::policy(Derivacion::class, DerivacionPolicy::class);
 
         Livewire::component('intervencion.agenda-page', AgendaPage::class);
         Livewire::component('intervencion.mis-casos-page', MisCasosPage::class);

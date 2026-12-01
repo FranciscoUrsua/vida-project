@@ -158,7 +158,7 @@ class PropuestaEliminacionResource extends Resource
      */
     public static function canViewAny(): bool
     {
-        return auth()->user()?->hasRole('adm_sistema') ?? false;
+        return auth()->user()?->can('resolver', PropuestaEliminacion::class) ?? false;
     }
 
     /**

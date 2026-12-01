@@ -15,7 +15,8 @@ use Modules\Prestaciones\Http\Livewire\SolicitudPrestacionPage;
 
 Route::middleware(['web', 'auth', 'tiene.rol'])->group(function () {
     Route::get('/prestaciones/solicitudes/{solicitud}', SolicitudPrestacionPage::class)
-        ->middleware('role:intervencion|supervision|tramitacion')
+        // Mismos roles que antes (intervencion, supervision, tramitacion) por sus permisos; la policy `view` decide cada solicitud
+        ->middleware('permission:solicitud.ver|solicitud.tramitar')
         ->name('prestaciones.solicitud');
 
     Route::get('/tramitacion', BandejaTramitacionPage::class)

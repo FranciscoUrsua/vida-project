@@ -193,8 +193,6 @@ class EquipoPage extends Component
             return new Collection;
         }
 
-        $salida = app(SalidaCentroService::class);
-
         return Profesional::where('activo', false)
             ->where(function ($q) use ($uoIds) {
                 $q->where(fn ($q2) => $q2->whereDoesntHave('usuario')->whereIn('unidad_organizativa_id', $uoIds))
@@ -205,7 +203,7 @@ class EquipoPage extends Component
             })
             ->with('cargo', 'usuario')
             ->get()
-            ->filter(fn (Profesional $profesional) => $salida->puedeReactivarProfesional(auth()->user(), $profesional))
+            ->filter(fn (Profesional $profesional) => auth()->user()->can('reactivar', $profesional))
             ->pipe(fn (Collection $profesionales) => $this->ordenarPorNombre($profesionales));
     }
 

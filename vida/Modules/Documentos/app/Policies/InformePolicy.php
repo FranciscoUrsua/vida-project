@@ -142,6 +142,21 @@ class InformePolicy
     }
 
     /**
+     * Anular un informe firmado desde el backoffice (acción «Anular» de `InformeResource`): solo
+     * la administración del sistema. No es `anular()`, que es la del autor.
+     *
+     * @param User $usuario
+     * @param Informe $informe
+     *
+     * @return bool
+     */
+    public function anularDesdeBackoffice(User $usuario, Informe $informe): bool
+    {
+        // Pendiente D-0 (DS-2026-12-01-10): sustituir el rol por el permiso `informe.anular_backoffice`
+        return $usuario->hasRole('adm_sistema');
+    }
+
+    /**
      * Indica si el usuario es responsable o equipo de un plan activo de la historia.
      *
      * Equipo = adscrito a la UO del centro del plan (como `AmbitoUsuario::leePorPlan`),

@@ -142,7 +142,8 @@ class ReactivarUsuarioTest extends TestCase
             ->assertTableActionHidden('reactivar', $desactivado);
 
         foreach ([$this->directoraSur, $admUsuariosSur, $this->psicologa] as $actor) {
-            $this->assertFalse($servicio->puedeReactivar($actor, $desactivado), $actor->email);
+            // La regla vive en UserPolicy::reactivar (autorización solo en policies)
+            $this->assertFalse($actor->can('reactivar', $desactivado), $actor->email);
 
             try {
                 $servicio->reactivarUsuario($desactivado, $actor);
@@ -153,7 +154,7 @@ class ReactivarUsuarioTest extends TestCase
         }
 
         // Nadie se reactiva a sí mismo
-        $this->assertFalse($servicio->puedeReactivar($desactivado, $desactivado));
+        $this->assertFalse($desactivado->can('reactivar', $desactivado));
 
         $this->assertTrue($desactivado->fresh()->estaDesactivado());
         $this->assertFalse(Audit::where('accion', AccionAuditEnum::Reactivacion->value)->exists());

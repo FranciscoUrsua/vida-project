@@ -89,6 +89,30 @@ class SolicitudPrestacionPolicy
     }
 
     /**
+     * Si el usuario puede anular la solicitud: quien la creó, tramitación con la solicitud ya en
+     * una unidad, o la supervisión que la ve. El estado (solo antes del envío) lo exige el
+     * servicio. Antes repetido en `SolicitudPrestacionService::anular()` y en la página.
+     *
+     * @param User $usuario
+     * @param SolicitudPrestacion $solicitud
+     *
+     * @return bool
+     */
+    public function anular(User $usuario, SolicitudPrestacion $solicitud): bool
+    {
+        if ($solicitud->creada_por_id === $usuario->id) {
+            return true;
+        }
+
+        if ($solicitud->unidad_tramitadora_id !== null && $this->tramitar($usuario, $solicitud)) {
+            return true;
+        }
+
+        // Pendiente D-0 (DS-2026-12-01-10): sustituir el rol `supervision` por el permiso `solicitud.anular_supervision`
+        return $usuario->hasRole('supervision') && $this->view($usuario, $solicitud);
+    }
+
+    /**
      * Acceso del lado del trabajador social: la creó o ve la Historia Social de la persona.
      *
      * @param User $usuario

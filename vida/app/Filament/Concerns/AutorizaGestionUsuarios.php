@@ -21,7 +21,7 @@ trait AutorizaGestionUsuarios
      */
     public static function canViewAny(): bool
     {
-        return auth()->user()?->hasAnyRole(['adm_sistema', 'adm_usuarios']) ?? false;
+        return auth()->user()?->can('usuario.editar') ?? false;
     }
 
     /**
@@ -31,7 +31,7 @@ trait AutorizaGestionUsuarios
      */
     public static function canCreate(): bool
     {
-        return auth()->user()?->hasAnyRole(['adm_sistema', 'adm_usuarios']) ?? false;
+        return auth()->user()?->can('usuario.crear') ?? false;
     }
 
     /**
@@ -43,7 +43,7 @@ trait AutorizaGestionUsuarios
      */
     public static function canEdit(Model $record): bool
     {
-        return auth()->user()?->hasAnyRole(['adm_sistema', 'adm_usuarios']) ?? false;
+        return auth()->user()?->can('usuario.editar') ?? false;
     }
 
     /**
@@ -55,6 +55,6 @@ trait AutorizaGestionUsuarios
      */
     public static function canDelete(Model $record): bool
     {
-        return auth()->user()?->hasAnyRole(['adm_sistema', 'adm_usuarios']) ?? false;
+        return auth()->user()?->can('usuario.dar_baja') ?? false;
     }
 }

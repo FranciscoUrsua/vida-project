@@ -25,7 +25,7 @@ class EstadoSistemaWidget extends BaseWidget
      */
     public static function canView(): bool
     {
-        return auth()->user()?->hasAnyRole(['adm_sistema', 'adm_usuarios']) ?? false;
+        return auth()->user()?->can('verEstadoSistema') ?? false;
     }
 
     protected function getStats(): array

@@ -190,7 +190,7 @@ class EstiloInformeResource extends Resource
      */
     public static function canViewAny(): bool
     {
-        return auth()->user()?->hasAnyRole(['adm_sistema', 'supervision']) ?? false;
+        return auth()->user()?->can('gestionarPlantillasInforme') ?? false;
     }
 
     /**
@@ -201,7 +201,7 @@ class EstiloInformeResource extends Resource
      */
     public static function canCreate(): bool
     {
-        return auth()->user()?->hasAnyRole(['adm_sistema', 'supervision']) ?? false;
+        return auth()->user()?->can('gestionarPlantillasInforme') ?? false;
     }
 
     /**
@@ -217,7 +217,7 @@ class EstiloInformeResource extends Resource
         $usuario = auth()->user();
 
         return $usuario !== null
-            && $usuario->hasAnyRole(['adm_sistema', 'supervision'])
+            && $usuario->can('gestionarPlantillasInforme')
             && app(AmbitoGestionUsuarios::class)->uoEnAmbito($usuario, $record->getAttribute('unidad_organizativa_id'));
     }
 

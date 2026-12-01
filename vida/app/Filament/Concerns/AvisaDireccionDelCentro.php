@@ -6,7 +6,6 @@ use App\Models\User;
 use Filament\Notifications\Notification;
 use Livewire\Attributes\On;
 use Modules\Intervencion\Services\Asignacion\AvisoDireccionSalida;
-use Modules\Intervencion\Services\Asignacion\SalidaCentroService;
 
 /**
  * Recibe el botón «Avisar a la dirección del centro» de la notificación de una desactivación o
@@ -33,7 +32,7 @@ trait AvisaDireccionDelCentro
         $actor = auth()->user();
         $profesional = User::findOrFail($usuarioId);
 
-        abort_unless(app(SalidaCentroService::class)->puedeDesactivar($actor, $profesional), 403);
+        abort_unless($actor->can('desactivar', $profesional), 403);
 
         $avisados = app(AvisoDireccionSalida::class)->avisar(
             $profesional,

@@ -143,7 +143,7 @@ class ParametroInformeResource extends Resource
      */
     public static function canViewAny(): bool
     {
-        return auth()->user()?->hasAnyRole(['adm_sistema', 'supervision']) ?? false;
+        return auth()->user()?->can('gestionarPlantillasInforme') ?? false;
     }
 
     /**
@@ -153,7 +153,7 @@ class ParametroInformeResource extends Resource
      */
     public static function canCreate(): bool
     {
-        return auth()->user()?->hasRole('adm_sistema') ?? false;
+        return auth()->user()?->can('configuracion.acceder') ?? false;
     }
 
     /**
@@ -165,7 +165,7 @@ class ParametroInformeResource extends Resource
      */
     public static function canEdit(Model $record): bool
     {
-        return auth()->user()?->hasRole('adm_sistema') ?? false;
+        return auth()->user()?->can('configuracion.acceder') ?? false;
     }
 
     /**

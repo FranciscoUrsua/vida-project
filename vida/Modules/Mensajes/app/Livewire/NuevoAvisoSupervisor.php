@@ -8,6 +8,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
+use Modules\Mensajes\Models\Alerta;
 use Modules\Mensajes\Services\AlertaService;
 
 /**
@@ -40,7 +41,7 @@ class NuevoAvisoSupervisor extends Component
      */
     public function mount(): void
     {
-        abort_unless(auth()->user()?->hasRole('supervision'), 403);
+        abort_unless(auth()->user()?->can('crearAvisoEquipo', Alerta::class) ?? false, 403);
 
         $this->uoId = $this->uosPropias->first()?->id;
     }
@@ -67,7 +68,7 @@ class NuevoAvisoSupervisor extends Component
      */
     public function enviar(AlertaService $alertaService): void
     {
-        abort_unless(auth()->user()->hasRole('supervision'), 403);
+        abort_unless(auth()->user()->can('crearAvisoEquipo', Alerta::class), 403);
 
         $this->validate([
             'uoId' => ['required', 'integer', Rule::in($this->uosPropias->pluck('id')->all())],

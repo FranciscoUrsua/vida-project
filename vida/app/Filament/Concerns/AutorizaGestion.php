@@ -23,7 +23,7 @@ trait AutorizaGestion
      */
     public static function canViewAny(): bool
     {
-        return auth()->user()?->hasRole('adm_sistema') ?? false;
+        return auth()->user()?->can('configuracion.acceder') ?? false;
     }
 
     /**
@@ -33,7 +33,7 @@ trait AutorizaGestion
      */
     public static function canCreate(): bool
     {
-        return auth()->user()?->hasRole('adm_sistema') ?? false;
+        return auth()->user()?->can('configuracion.acceder') ?? false;
     }
 
     /**
@@ -45,7 +45,7 @@ trait AutorizaGestion
      */
     public static function canEdit(Model $record): bool
     {
-        return auth()->user()?->hasRole('adm_sistema') ?? false;
+        return auth()->user()?->can('configuracion.acceder') ?? false;
     }
 
     /**
@@ -57,6 +57,6 @@ trait AutorizaGestion
      */
     public static function canDelete(Model $record): bool
     {
-        return auth()->user()?->hasRole('adm_sistema') ?? false;
+        return auth()->user()?->can('configuracion.acceder') ?? false;
     }
 }

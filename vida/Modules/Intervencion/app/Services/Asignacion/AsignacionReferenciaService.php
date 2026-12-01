@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\AmbitoUsuario;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
 use LogicException;
 use Modules\Centro\Enums\EstadoAsignacionPendiente;
@@ -15,7 +16,6 @@ use Modules\Centro\Enums\MotivoAsignacionPendiente;
 use Modules\Centro\Enums\TipoAsignacionPendiente;
 use Modules\Centro\Models\AsignacionPendiente;
 use Modules\Centro\Models\Centro;
-use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 use Modules\Ciudadania\Models\UnidadConvivenciaMiembro;
 use Modules\Intervencion\Enums\OrigenAsignacionReferencia;
@@ -48,13 +48,11 @@ class AsignacionReferenciaService
     /**
      * @param SorteoReferenciaService $sorteo
      * @param PoolReferenciaService $pool
-     * @param CentroDeUsuario $centrosUsuario
      * @param AlertaService $alertas
      */
     public function __construct(
         private readonly SorteoReferenciaService $sorteo,
         private readonly PoolReferenciaService $pool,
-        private readonly CentroDeUsuario $centrosUsuario,
         private readonly AlertaService $alertas,
     ) {}
 
@@ -231,7 +229,7 @@ class AsignacionReferenciaService
     {
         // La supervisión adscrita al centro, no la de UO superiores (TF-CIR-37); igual con
         // persona protegida (RN-17/RN-19), donde además lo exige la regla de protegidos.
-        if ($centro === null || ! $usuario->hasRole('supervision') || ! $this->centrosUsuario->adscritoA($usuario, $centro)) {
+        if ($centro === null || ! Gate::forUser($usuario)->allows('cambiarReferencias', $centro)) {
             throw new AuthorizationException(app(AmbitoUsuario::class)->historiaProtegida($historia)
                 ? 'La referencia de una persona con protección especial la cambia la supervisión del propio centro.'
                 : 'Solo la supervisión del centro puede cambiar el profesional de referencia.');

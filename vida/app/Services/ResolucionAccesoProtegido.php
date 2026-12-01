@@ -4,15 +4,14 @@ namespace App\Services;
 
 use App\Enums\AccionAuditEnum;
 use App\Models\AccesoProtegido;
-use App\Models\HistoriaSocial;
-use App\Models\Scopes\AmbitoUoScope;
 use App\Models\User;
+use App\Policies\AccesoProtegidoPolicy;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Modules\Centro\Models\Centro;
+use Illuminate\Support\Facades\Gate;
 use Modules\Mensajes\Enums\DestinatarioType;
 use Modules\Mensajes\Enums\TipoAlerta;
 use Modules\Mensajes\Services\AlertaService;
@@ -118,25 +117,8 @@ class ResolucionAccesoProtegido
      */
     public function resolutores(int $ciudadanoId): Collection
     {
-        $uoId = $this->historiaDe($ciudadanoId)?->unidad_organizativa_id;
-        if ($uoId === null) {
-            return new Collection;
-        }
-
-        // Director vigente del centro, si tiene cuenta de usuario
-        $centro = Centro::where('unidad_organizativa_id', $uoId)->first();
-        $profesionalDirector = $centro?->directorActivo()?->profesional_id;
-        if ($profesionalDirector !== null) {
-            $director = User::where('profesional_id', $profesionalDirector)->get();
-            if ($director->isNotEmpty()) {
-                return $director;
-            }
-        }
-
-        // Sin director: supervisión adscrita directamente a la UO del centro
-        return User::role('supervision')
-            ->whereHas('adscripcionesVigentes', fn ($q) => $q->where('unidad_organizativa_id', $uoId))
-            ->get();
+        // La regla vive en AccesoProtegidoPolicy (autorización solo en policies)
+        return app(AccesoProtegidoPolicy::class)->resolutores($ciudadanoId);
     }
 
     /**
@@ -149,9 +131,7 @@ class ResolucionAccesoProtegido
      */
     public function puedeResolver(User $usuario, AccesoProtegido $acceso): bool
     {
-        return $acceso->usuario_id !== $usuario->id
-            && $acceso->solicitante_id !== $usuario->id
-            && $this->resolutores($acceso->ciudadano_id)->contains('id', $usuario->id);
+        return Gate::forUser($usuario)->allows('resolver', $acceso);
     }
 
     /**
@@ -292,21 +272,5 @@ class ResolucionAccesoProtegido
 
             return $acceso;
         });
-    }
-
-    /**
-     * Historia vigente de la persona (la que fija su centro), sin scope.
-     *
-     * @param int $ciudadanoId
-     *
-     * @return HistoriaSocial|null
-     */
-    private function historiaDe(int $ciudadanoId): ?HistoriaSocial
-    {
-        return HistoriaSocial::withoutGlobalScope(AmbitoUoScope::class)
-            ->where('ciudadano_id', $ciudadanoId)
-            ->where('estado', '!=', 'cerrada')
-            ->latest()
-            ->first();
     }
 }

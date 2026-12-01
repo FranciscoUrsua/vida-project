@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Model;
 use Modules\Agenda\Enums\ModoAgenda;
 use Modules\Agenda\Models\HorarioCentro;
 use Modules\Centro\Models\Centro;
+use Modules\Centro\Policies\CentroPolicy;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 
 /**
@@ -301,7 +302,7 @@ class HorarioCentroResource extends Resource
     {
         $usuario = auth()->user();
 
-        return $usuario !== null && (self::esGestion($usuario) || Centro::dirigidosPor($usuario)->exists());
+        return $usuario !== null && $usuario->can('gestionarAlgunCalendario', Centro::class);
     }
 
     /**
@@ -354,7 +355,7 @@ class HorarioCentroResource extends Resource
             return $query;
         }
 
-        return $query->whereIn('centro_id', Centro::dirigidosPor($usuario)->select('id'));
+        return $query->whereIn('centro_id', app(CentroPolicy::class)->centrosConCalendario($usuario)->select('id'));
     }
 
     /**
@@ -365,11 +366,12 @@ class HorarioCentroResource extends Resource
     public static function centrosGestionables(): Collection
     {
         $usuario = auth()->user();
-        $query = Centro::where('activo', true)->orderBy('nombre');
 
-        return $usuario !== null && self::esGestion($usuario)
-            ? $query->get()
-            : $query->dirigidosPor($usuario)->get();
+        if ($usuario === null) {
+            return new Collection;
+        }
+
+        return app(CentroPolicy::class)->centrosConCalendario($usuario)->where('activo', true)->orderBy('nombre')->get();
     }
 
     /**
@@ -381,7 +383,7 @@ class HorarioCentroResource extends Resource
      */
     private static function esGestion(User $usuario): bool
     {
-        return $usuario->hasRole('adm_sistema');
+        return $usuario->can('centro.gestionar');
     }
 
     /**

@@ -34,7 +34,7 @@ final class DesactivarAction
             ->modalDescription('El usuario no podrá iniciar sesión. Se cierran sus adscripciones y se conservan todos sus registros. No se puede hacer si aún es referencia de casos o tiene citas confirmadas.')
             ->visible(fn (User $record): bool => ! $record->estaDesactivado()
                 && auth()->user() !== null
-                && app(SalidaCentroService::class)->puedeDesactivar(auth()->user(), $record))
+                && auth()->user()->can('desactivar', $record))
             ->action(fn (User $record) => self::ejecutar(
                 fn () => app(SalidaCentroService::class)->desactivarUsuario($record, auth()->user()),
                 'Usuario desactivado',
@@ -56,7 +56,7 @@ final class DesactivarAction
             ->modalHeading('Desactivar profesional')
             ->modalDescription('El profesional queda inactivo y, si tiene cuenta, se desactiva. Se conservan todos sus registros. No se puede hacer si aún es referencia de casos o tiene citas confirmadas.')
             ->visible(fn (Profesional $record): bool => $record->activo
-                && (auth()->user()?->hasAnyRole(['adm_sistema', 'adm_usuarios']) ?? false))
+                && (auth()->user()?->can('usuario.dar_baja') ?? false))
             ->action(fn (Profesional $record) => self::ejecutar(
                 fn () => app(SalidaCentroService::class)->desactivarProfesional($record, auth()->user()),
                 'Profesional desactivado',

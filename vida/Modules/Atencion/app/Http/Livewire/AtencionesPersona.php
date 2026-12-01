@@ -33,6 +33,7 @@ use Modules\Centro\Services\Asignacion\CentroDeUsuario;
  * @property-read Collection<int, RegistroAtencion> $historialAtenciones
  * @property-read bool $puedeCrearAtencion
  * @property-read bool $puedeDarCita
+ * @property-read bool $puedeElegirTipo
  */
 class AtencionesPersona extends Component
 {
@@ -114,6 +115,17 @@ class AtencionesPersona extends Component
     {
         return $this->titularAutorizado
             ?? app(AccesoExpediente::class)->ciudadano(Auth::user(), $this->ciudadanoId, registrar: false);
+    }
+
+    /**
+     * Si el usuario elige el tipo de atención en el formulario (RegistroAtencionPolicy::elegirTipo).
+     *
+     * @return bool
+     */
+    #[Computed]
+    public function puedeElegirTipo(): bool
+    {
+        return Gate::allows('elegirTipo', RegistroAtencion::class);
     }
 
     /**

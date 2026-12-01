@@ -12,7 +12,6 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Modules\Centro\Models\Centro;
-use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Intervencion\Enums\MotivoCambioReferencia;
 use Modules\Intervencion\Services\Asignacion\AsignacionReferenciaService;
 use Modules\Intervencion\Services\Asignacion\PoolReferenciaService;
@@ -75,12 +74,8 @@ class CambioReferencia extends Component
     #[Computed]
     public function puedeCambiar(): bool
     {
-        $usuario = auth()->user();
-
         // La supervisión adscrita al centro (la de UO superiores no cambia referencias, TF-CIR-37)
-        return $this->centro !== null
-            && $usuario->hasRole('supervision')
-            && app(CentroDeUsuario::class)->adscritoA($usuario, $this->centro);
+        return $this->centro !== null && auth()->user()->can('cambiarReferencias', $this->centro);
     }
 
     /**

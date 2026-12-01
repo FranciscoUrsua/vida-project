@@ -162,7 +162,7 @@
                         La persona no consta en el padrón municipal. Selecciona el motivo para continuar:
                     </p>
 
-                    @php $esIntervencion = auth()->user()?->hasAnyRole(['intervencion', 'supervision']); @endphp
+                    @php $esIntervencion = $this->puedeAltaSinPadronProtegida; @endphp
 
                     <div class="d-grid gap-2">
                         @if($esIntervencion)

@@ -6,6 +6,7 @@ use App\Enums\AccionAuditEnum;
 use App\Models\HistoriaSocial;
 use App\Models\User;
 use App\Services\AmbitoUsuario;
+use App\Support\Ambito\AmbitoGestionUsuarios;
 use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -102,7 +103,7 @@ class Apunte extends Model
 
             $usuario = auth()->user();
 
-            if ($usuario->hasRole('adm_sistema')) {
+            if (app(AmbitoGestionUsuarios::class)->esGlobal($usuario)) {
                 return;
             }
 

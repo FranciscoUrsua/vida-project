@@ -3,10 +3,12 @@
 namespace Modules\Usuarios\Services;
 
 use App\Models\User;
+use App\Support\Ambito\AmbitoGestionUsuarios;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Modules\Mensajes\Enums\DestinatarioType;
 use Modules\Mensajes\Enums\TipoAlerta;
 use Modules\Mensajes\Services\AlertaService;
@@ -63,17 +65,8 @@ class ResolucionRolesService
      */
     public function puedeResolver(User $actor, UsuarioRol $solicitud): bool
     {
-        if ($solicitud->estado !== 'pendiente_aprobacion' || $solicitud->usuario_id === $actor->id) {
-            return false;
-        }
-
-        if ($actor->hasRole('supervision') && array_intersect($actor->uoSubtreeIds(), $this->uosDelUsuario($solicitud)) !== []) {
-            return true;
-        }
-
-        return $actor->hasRole('adm_sistema')
-            && $solicitud->asignado_por !== $actor->id
-            && $this->supervisoresCompetentes($solicitud)->isEmpty();
+        // La regla vive en UsuarioRolPolicy::resolver (autorización solo en policies)
+        return Gate::forUser($actor)->allows('resolver', $solicitud);
     }
 
     /**
@@ -85,7 +78,7 @@ class ResolucionRolesService
      */
     public function resolublesPorAdmSistema(User $actor): Collection
     {
-        if (! $actor->hasRole('adm_sistema')) {
+        if (! app(AmbitoGestionUsuarios::class)->esGlobal($actor)) {
             return collect();
         }
 
@@ -162,11 +155,13 @@ class ResolucionRolesService
             return;
         }
 
+        $esGlobal = app(AmbitoGestionUsuarios::class)->esGlobal($actor);
+
         throw new AuthorizationException(match (true) {
             $solicitud->usuario_id === $actor->id => 'No puedes resolver tus propias solicitudes de rol.',
             $solicitud->estado !== 'pendiente_aprobacion' => 'La solicitud ya está resuelta.',
-            $actor->hasRole('adm_sistema') && $solicitud->asignado_por === $actor->id => 'No puedes aprobar una asignación que has hecho tú.',
-            $actor->hasRole('adm_sistema') => 'Hay supervisores competentes para esta solicitud: la resuelven ellos.',
+            $esGlobal && $solicitud->asignado_por === $actor->id => 'No puedes aprobar una asignación que has hecho tú.',
+            $esGlobal => 'Hay supervisores competentes para esta solicitud: la resuelven ellos.',
             default => 'La solicitud está fuera del ámbito de supervisión.',
         });
     }
@@ -178,7 +173,7 @@ class ResolucionRolesService
      *
      * @return list<int>
      */
-    private function uosDelUsuario(UsuarioRol $solicitud): array
+    public function uosDelUsuario(UsuarioRol $solicitud): array
     {
         return $solicitud->usuario?->adscripcionesVigentes()->pluck('unidad_organizativa_id')->map(fn ($id) => (int) $id)->all() ?? [];
     }

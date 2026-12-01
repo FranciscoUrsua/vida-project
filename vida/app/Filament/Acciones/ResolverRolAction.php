@@ -21,7 +21,7 @@ use Modules\Usuarios\Services\ResolucionRolesService;
  * aprobación, con ResolucionRolesService, igual que el escritorio de Supervisión.
  *
  * Solo aparece si el usuario tiene alguna solicitud que el actor puede resolver según las
- * reglas de siempre (ResolucionRolesService::puedeResolver): la supervisión con la UO del
+ * reglas de siempre (UsuarioRolPolicy::resolver): la supervisión con la UO del
  * usuario en su ámbito o, si no hay ninguna competente, `adm_sistema`, nunca sobre una
  * asignación hecha por él ni sobre las propias. El servicio lo vuelve a comprobar al resolver.
  */
@@ -78,14 +78,12 @@ final class ResolverRolAction
             return collect();
         }
 
-        $servicio = app(ResolucionRolesService::class);
-
         return UsuarioRol::pendientes()
             ->where('usuario_id', $usuario->id)
             ->with(['usuario', 'rol'])
             ->orderBy('created_at')
             ->get()
-            ->filter(fn (UsuarioRol $solicitud) => $servicio->puedeResolver($actor, $solicitud))
+            ->filter(fn (UsuarioRol $solicitud) => $actor->can('resolver', $solicitud))
             ->values();
     }
 

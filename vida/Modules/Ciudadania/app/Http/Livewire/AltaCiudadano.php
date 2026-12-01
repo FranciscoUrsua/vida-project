@@ -39,6 +39,7 @@ use Modules\Intervencion\Services\Asignacion\PoolReferenciaService;
  * @property-read ModoAsignacionReferenciaCentro|null $modoReferencia
  * @property-read array<int, string> $profesionalesElegibles
  * @property-read bool $referenciaQuienAbre
+ * @property-read bool $puedeAltaSinPadronProtegida
  */
 class AltaCiudadano extends Component
 {
@@ -297,7 +298,7 @@ class AltaCiudadano extends Component
         if (in_array($excepcion, ['psh', 'vvg'], true)) {
             /** @var User $user */
             $user = auth()->user();
-            if (! $user->hasAnyRole(['intervencion', 'supervision'])) {
+            if (! $user->can('altaSinPadronProtegida', Ciudadano::class)) {
                 return;
             }
         }
@@ -506,6 +507,18 @@ class AltaCiudadano extends Component
     }
 
     /**
+     * Si el usuario puede usar las excepciones de padrón protegidas (persona sin hogar, víctima
+     * de violencia de género): CiudadanoPolicy::altaSinPadronProtegida, la misma que el servidor.
+     *
+     * @return bool
+     */
+    #[Computed]
+    public function puedeAltaSinPadronProtegida(): bool
+    {
+        return auth()->user()?->can('altaSinPadronProtegida', Ciudadano::class) ?? false;
+    }
+
+    /**
      * Modo de asignación de referencia del centro de quien da el alta. Null si
      * su UO no tiene centro: se comporta como «quien abre».
      *
@@ -597,7 +610,7 @@ class AltaCiudadano extends Component
         /** @var User $usuario */
         $usuario = auth()->user();
 
-        return $usuario->hasRole('intervencion') && $usuario->can('create', HistoriaSocial::class);
+        return $usuario->can('create', HistoriaSocial::class);
     }
 
     /**

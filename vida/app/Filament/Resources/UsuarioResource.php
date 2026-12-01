@@ -8,6 +8,7 @@ use App\Filament\Acciones\ResolverRolAction;
 use App\Filament\Resources\UsuarioResource\Pages;
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
+use App\Support\Ambito\AmbitoGestionUsuarios;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\CheckboxList;
@@ -308,7 +309,7 @@ class UsuarioResource extends Resource
      */
     public static function canViewAny(): bool
     {
-        return auth()->user()?->hasAnyRole(['adm_sistema', 'adm_usuarios']) ?? false;
+        return auth()->user()?->can('usuario.editar') ?? false;
     }
 
     /**
@@ -316,7 +317,7 @@ class UsuarioResource extends Resource
      */
     public static function canCreate(): bool
     {
-        return auth()->user()?->hasAnyRole(['adm_sistema', 'adm_usuarios']) ?? false;
+        return auth()->user()?->can('usuario.crear') ?? false;
     }
 
     /**
@@ -330,13 +331,13 @@ class UsuarioResource extends Resource
     public static function canEdit(Model $record): bool
     {
         $user = auth()->user();
-        if (! $user?->hasAnyRole(['adm_sistema', 'adm_usuarios'])) {
+        if (! ($user?->can('usuario.editar') ?? false)) {
             return false;
         }
         if (self::esElPropioUsuario($record)) {
             return false;
         }
-        if ($user->hasRole('adm_sistema')) {
+        if (app(AmbitoGestionUsuarios::class)->esGlobal($user)) {
             return true;
         }
         // adm_usuarios: solo puede editar usuarios adscritos a su subtree de UO

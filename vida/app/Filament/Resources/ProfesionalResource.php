@@ -266,7 +266,7 @@ class ProfesionalResource extends Resource
      */
     public static function canCreate(): bool
     {
-        return auth()->user()?->hasAnyRole(['adm_sistema', 'adm_usuarios']) ?? false;
+        return auth()->user()?->can('usuario.crear') ?? false;
     }
 
     /**
@@ -281,7 +281,7 @@ class ProfesionalResource extends Resource
 
         // adm_usuarios: solo los profesionales de su ámbito (como en Usuarios)
         return $usuario !== null
-            && $usuario->hasAnyRole(['adm_sistema', 'adm_usuarios'])
+            && $usuario->can('usuario.editar')
             && $record instanceof Profesional
             && app(AmbitoGestionUsuarios::class)->profesionalEnAmbito($usuario, $record);
     }

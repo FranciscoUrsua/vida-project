@@ -7,6 +7,7 @@ use App\Models\Apunte;
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Services\AmbitoUsuario;
+use App\Support\Ambito\AmbitoGestionUsuarios;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -79,8 +80,8 @@ class AmbitoUoScope implements Scope
 
         $usuario = auth()->user();
 
-        // adm_sistema → acceso global, no filtrar
-        if ($usuario->hasRole('adm_sistema')) {
+        // Sin límite de ámbito (adm_sistema) → acceso global, no filtrar
+        if (app(AmbitoGestionUsuarios::class)->esGlobal($usuario)) {
             return;
         }
 

@@ -35,7 +35,7 @@ final class ReactivarAction
             ->modalHeading('Reactivar usuario')
             ->modalDescription(self::AVISO)
             ->visible(fn (User $record): bool => auth()->user() !== null
-                && app(SalidaCentroService::class)->puedeReactivar(auth()->user(), $record))
+                && auth()->user()->can('reactivar', $record))
             ->action(fn (User $record) => self::ejecutar(
                 fn () => app(SalidaCentroService::class)->reactivarUsuario($record, auth()->user()),
                 'Usuario reactivado',
@@ -57,7 +57,7 @@ final class ReactivarAction
             ->modalHeading('Reactivar profesional')
             ->modalDescription(self::AVISO)
             ->visible(fn (Profesional $record): bool => auth()->user() !== null
-                && app(SalidaCentroService::class)->puedeReactivarProfesional(auth()->user(), $record))
+                && auth()->user()->can('reactivar', $record))
             ->action(fn (Profesional $record) => self::ejecutar(
                 fn () => app(SalidaCentroService::class)->reactivarProfesional($record, auth()->user()),
                 'Profesional reactivado',

@@ -6,7 +6,9 @@ use App\Models\HistoriaSocial;
 use App\Models\User;
 use App\Policies\CiudadanoPolicy;
 use App\Services\AmbitoUsuario;
+use App\Support\Ambito\AmbitoGestionUsuarios;
 use Illuminate\Auth\Access\HandlesAuthorization;
+use Modules\Intervencion\Models\PlanDeIntervencion;
 
 /**
  * Policy de autorización para la Historia Social.
@@ -174,6 +176,67 @@ class HistoriaSocialPolicy
         }
 
         return app(AmbitoUsuario::class)->gestionaHistoria($usuario, $historia);
+    }
+
+    /**
+     * Si el usuario ve todos los accesos auditados al expediente o solo los suyos.
+     *
+     * Ven todos: quien no tiene límite de ámbito (`adm_sistema`), el responsable de cualquier
+     * plan de la historia (TSR) y quien consulta la trazabilidad (`trazabilidad.consultar`,
+     * hoy la supervisión) con la UO de la historia en su subárbol. El resto, solo los propios.
+     * Misma regla que tenía `AccesosExpedienteQuery` (autorización solo en policies, Fase 1).
+     *
+     * @param User $usuario Usuario autenticado.
+     * @param HistoriaSocial $historia Historia social consultada.
+     *
+     * @return bool
+     */
+    public function verAccesos(User $usuario, HistoriaSocial $historia): bool
+    {
+        if (app(AmbitoGestionUsuarios::class)->esGlobal($usuario)) {
+            return true;
+        }
+
+        $esTsr = PlanDeIntervencion::withoutGlobalScopes()
+            ->where('historia_id', $historia->id)
+            ->where('profesional_responsable_id', $usuario->id)
+            ->exists();
+
+        if ($esTsr) {
+            return true;
+        }
+
+        return $usuario->can('trazabilidad.consultar')
+            && in_array($historia->unidad_organizativa_id, $usuario->uoSubtreeIds());
+    }
+
+    /**
+     * Si el usuario puede abrir las pantallas de Historia Social, plan e informes: la condición
+     * de sus rutas (`role:intervencion`). Los enlaces a esas pantallas la usan para no ofrecer
+     * lo que la ruta rechazaría. Se llama con `HistoriaSocial::class`.
+     *
+     * @param User $usuario
+     *
+     * @return bool
+     */
+    public function abrirPantallas(User $usuario): bool
+    {
+        // Pendiente D-3 (DS-2026-12-01-12): la ruta y esta regla pasan al permiso que se decida
+        return $usuario->hasRole('intervencion');
+    }
+
+    /**
+     * Si el usuario puede abrir la pantalla de esta Historia Social: la condición de la ruta y
+     * la policy `view`.
+     *
+     * @param User $usuario
+     * @param HistoriaSocial $historia
+     *
+     * @return bool
+     */
+    public function abrirPantalla(User $usuario, HistoriaSocial $historia): bool
+    {
+        return $this->abrirPantallas($usuario) && $this->view($usuario, $historia);
     }
 
     // -------------------------------------------------------------------------

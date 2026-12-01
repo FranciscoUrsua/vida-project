@@ -3,6 +3,7 @@
 namespace Modules\Mensajes\Providers;
 
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Modules\Mensajes\Jobs\EscalarAlertasVencidasJob;
@@ -12,6 +13,8 @@ use Modules\Mensajes\Livewire\BandejaMensajes;
 use Modules\Mensajes\Livewire\HiloMensajes;
 use Modules\Mensajes\Livewire\NuevoAvisoSupervisor;
 use Modules\Mensajes\Livewire\PanelRedaccion;
+use Modules\Mensajes\Models\Alerta;
+use Modules\Mensajes\Policies\AlertaPolicy;
 use Modules\Mensajes\Services\AlertaService;
 use Modules\Mensajes\Services\HorarioLaboralService;
 use Modules\Mensajes\Services\MensajeriaService;
@@ -44,6 +47,8 @@ class MensajesServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(module_path($this->moduleName, 'database/migrations'));
 
         $this->loadViewsFrom(module_path($this->moduleName, 'resources/views'), 'mensajes');
+
+        Gate::policy(Alerta::class, AlertaPolicy::class);
 
         // Registrar componentes Livewire del módulo
         Livewire::component('mensajes-bandeja-alertas', BandejaAlertas::class);

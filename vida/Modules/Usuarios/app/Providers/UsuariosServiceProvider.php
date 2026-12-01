@@ -2,13 +2,21 @@
 
 namespace Modules\Usuarios\Providers;
 
+use App\Models\AccesoProtegido;
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
+use App\Models\User;
+use App\Policies\AccesoProtegidoPolicy;
 use App\Policies\CiudadanoPolicy;
+use App\Policies\UserPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Modules\Usuarios\Console\Commands\ReconciliarRoles;
+use Modules\Usuarios\Models\Profesional;
+use Modules\Usuarios\Models\UsuarioRol;
 use Modules\Usuarios\Policies\HistoriaSocialPolicy;
+use Modules\Usuarios\Policies\ProfesionalPolicy;
+use Modules\Usuarios\Policies\UsuarioRolPolicy;
 
 /**
  * Provider del módulo Usuarios.
@@ -47,5 +55,9 @@ class UsuariosServiceProvider extends ServiceProvider
         // apuntes está en Intervencion (Modules\Intervencion\Policies\ApuntePolicy).
         Gate::policy(HistoriaSocial::class, HistoriaSocialPolicy::class);
         Gate::policy(Ciudadano::class, CiudadanoPolicy::class);
+        Gate::policy(AccesoProtegido::class, AccesoProtegidoPolicy::class);
+        Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(Profesional::class, ProfesionalPolicy::class);
+        Gate::policy(UsuarioRol::class, UsuarioRolPolicy::class);
     }
 }

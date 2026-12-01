@@ -82,7 +82,7 @@ class PlantillaInformeResource extends Resource
                         ->options(function () {
                             $user = auth()->user();
                             $base = UnidadOrganizativa::where('activa', true)->orderBy('nombre');
-                            if ($user?->hasRole('adm_sistema')) {
+                            if ($user !== null && app(AmbitoGestionUsuarios::class)->esGlobal($user)) {
                                 return $base->pluck('nombre', 'id');
                             }
                             $uoIds = $user?->uoSubtreeIds() ?? [];
@@ -283,7 +283,7 @@ class PlantillaInformeResource extends Resource
      */
     public static function canViewAny(): bool
     {
-        return auth()->user()?->hasAnyRole(['adm_sistema', 'supervision']) ?? false;
+        return auth()->user()?->can('gestionarPlantillasInforme') ?? false;
     }
 
     /**
@@ -294,7 +294,7 @@ class PlantillaInformeResource extends Resource
      */
     public static function canCreate(): bool
     {
-        return auth()->user()?->hasAnyRole(['adm_sistema', 'supervision']) ?? false;
+        return auth()->user()?->can('gestionarPlantillasInforme') ?? false;
     }
 
     /**
@@ -310,7 +310,7 @@ class PlantillaInformeResource extends Resource
         $usuario = auth()->user();
 
         return $usuario !== null
-            && $usuario->hasAnyRole(['adm_sistema', 'supervision'])
+            && $usuario->can('gestionarPlantillasInforme')
             && app(AmbitoGestionUsuarios::class)->uoEnAmbito($usuario, $record->getAttribute('unidad_organizativa_id'));
     }
 

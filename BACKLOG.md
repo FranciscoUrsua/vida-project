@@ -73,6 +73,7 @@ Decisiones que hay que tomar juntas:
 
 Trabajo asociado (conviene hacerlo de una vez, después de decidir):
 - **Autorización solo en policies** (2026-12-01) · transversal. 118 comprobaciones fuera de las policies (100 por rol, 11 de ámbito por rol, 7 por el nombramiento de director). Fase 1 (sin cambio de acceso): todo a policies y test de arquitectura con excepciones que solo bajan. Fase 2: permisos nuevos (D-0) y decisiones que cambian el acceso (D-1 director → supervisión adscrita, D-2 ficha y `adm_sistema`, D-3 rutas `role:intervencion`, D-4 tipo de atención y `consulta_basica`, D-5 semana tipo sin ámbito). Instrucciones: `docs/instrucciones-cli/grok/2026-12-autorizacion-policies.md`.
+  - **Fase 1 hecha** (2026-12-01): todo a policies sin cambio de acceso; TF-AUT-01 a 07 en verde. **Fase 2 pendiente de decisión:** `DS-2026-12-01-09` (D-1), `10` (D-0), `11` (D-2), `12` (D-3), `13` (D-4) y `14` (D-5), todas `pendiente`. Propuestas abiertas: `PD-2026-12-01-02` y `03`.
 
 **C. Personas protegidas** (2026-11-18) · Ciudadanía / Agenda / Documentos
 - Ninguna pantalla marca `colectivo_extra_protegido` (el indicador que manda en RN-17); el alta VVG pone `es_vvg` pero no la protección. Decidir quién lo marca y dónde.

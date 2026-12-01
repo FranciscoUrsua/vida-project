@@ -6,6 +6,7 @@ use App\Models\Ciudadano;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
 use LogicException;
 use Modules\Centro\Enums\EstadoAsignacionPendiente;
@@ -394,7 +395,7 @@ class AsignacionCentroService
      */
     private function exigirSupervision(User $usuario): void
     {
-        if (! $usuario->hasRole('supervision')) {
+        if (! Gate::forUser($usuario)->allows('asignarManual', Centro::class)) {
             throw new AuthorizationException('Solo supervisión puede asignar o descartar manualmente.');
         }
     }

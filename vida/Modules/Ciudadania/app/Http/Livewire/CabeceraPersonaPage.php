@@ -63,9 +63,8 @@ class CabeceraPersonaPage extends Component
         $acceso = app(AccesoExpediente::class);
         $this->ciudadanoId = $ciudadano;
 
-        // Los mismos roles que la ficha; se comprueba aquí para que el intento quede auditado
-        if (! $usuario->hasAnyRole(['intervencion', 'tramitacion', 'consulta_basica', 'supervision'])
-            && ! $usuario->can('ciudadano.leer_por_encargo')) {
+        // La misma regla que la ficha (CiudadanoPolicy::abrirFicha); aquí para que el intento quede auditado
+        if (! $usuario->can('abrirFicha', Ciudadano::class)) {
             $acceso->denegarCiudadano($usuario, $ciudadano);
         }
 

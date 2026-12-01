@@ -285,7 +285,7 @@ class ExcepcionProfesionalResource extends Resource
         $usuario = auth()->user();
 
         return $usuario !== null
-            && $usuario->hasAnyRole(['adm_sistema', 'adm_usuarios'])
+            && $usuario->can('usuario.editar')
             && app(AmbitoGestionUsuarios::class)->centroEnAmbito($usuario, $record->getAttribute('centro_id'));
     }
 }

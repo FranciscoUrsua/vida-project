@@ -169,7 +169,7 @@ class AuditResource extends Resource
     {
         $user = Auth::user();
 
-        return $user && ($user->hasRole('supervision') || $user->hasRole('adm_sistema'));
+        return $user?->can('trazabilidad.consultar') ?? false;
     }
 
     /** Registro de auditoría — inmutable. Nunca se crean desde el backoffice.

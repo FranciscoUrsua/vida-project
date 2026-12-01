@@ -194,7 +194,7 @@ class TipoRelacionResource extends Resource
      */
     public static function canViewAny(): bool
     {
-        return auth()->user()?->hasRole('adm_sistema') ?? false;
+        return auth()->user()?->can('configuracion.acceder') ?? false;
     }
 
     /**
@@ -202,7 +202,7 @@ class TipoRelacionResource extends Resource
      */
     public static function canCreate(): bool
     {
-        return auth()->user()?->hasRole('adm_sistema') ?? false;
+        return auth()->user()?->can('configuracion.acceder') ?? false;
     }
 
     /**
@@ -212,7 +212,7 @@ class TipoRelacionResource extends Resource
      */
     public static function canEdit($record): bool
     {
-        return auth()->user()?->hasRole('adm_sistema') ?? false;
+        return auth()->user()?->can('configuracion.acceder') ?? false;
     }
 
     /**
@@ -222,7 +222,7 @@ class TipoRelacionResource extends Resource
      */
     public static function canDelete($record): bool
     {
-        return (auth()->user()?->hasRole('adm_sistema') ?? false) && $record->eliminable;
+        return (auth()->user()?->can('configuracion.acceder') ?? false) && $record->eliminable;
     }
 
     // -------------------------------------------------------------------------

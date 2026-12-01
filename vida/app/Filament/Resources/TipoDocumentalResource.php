@@ -261,7 +261,7 @@ class TipoDocumentalResource extends Resource
      */
     private static function esAdmSistema(): bool
     {
-        return auth()->user()?->hasRole('adm_sistema') ?? false;
+        return auth()->user()?->can('configuracion.acceder') ?? false;
     }
 
     /**

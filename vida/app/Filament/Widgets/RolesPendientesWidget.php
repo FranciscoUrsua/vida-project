@@ -38,7 +38,7 @@ class RolesPendientesWidget extends BaseWidget
      */
     public static function canView(): bool
     {
-        return auth()->user()?->hasAnyRole(['adm_sistema', 'adm_usuarios']) ?? false;
+        return auth()->user()?->can('usuario.editar') ?? false;
     }
 
     /**
@@ -82,14 +82,14 @@ class RolesPendientesWidget extends BaseWidget
                     ->icon('heroicon-o-check')
                     ->color('success')
                     ->requiresConfirmation()
-                    ->visible(fn (UsuarioRol $record): bool => $servicio->puedeResolver(auth()->user(), $record))
+                    ->visible(fn (UsuarioRol $record): bool => auth()->user()->can('resolver', $record))
                     ->action(fn (UsuarioRol $record) => $this->resolver(fn () => $servicio->aprobar($record, auth()->user()), 'Rol aprobado')),
                 Action::make('denegar')
                     ->label('Denegar')
                     ->icon('heroicon-o-x-mark')
                     ->color('danger')
                     ->form([Textarea::make('motivo')->label('Motivo')->required()])
-                    ->visible(fn (UsuarioRol $record): bool => $servicio->puedeResolver(auth()->user(), $record))
+                    ->visible(fn (UsuarioRol $record): bool => auth()->user()->can('resolver', $record))
                     ->action(fn (UsuarioRol $record, array $data) => $this->resolver(fn () => $servicio->denegar($record, $data['motivo'], auth()->user()), 'Rol denegado')),
             ])
             ->emptyStateHeading('No hay roles pendientes')

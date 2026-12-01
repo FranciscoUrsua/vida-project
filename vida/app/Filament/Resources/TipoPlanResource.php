@@ -143,7 +143,7 @@ class TipoPlanResource extends Resource
      */
     public static function canDelete($record): bool
     {
-        return $record->eliminable && (auth()->user()?->hasRole('adm_sistema') ?? false);
+        return $record->eliminable && (auth()->user()?->can('configuracion.acceder') ?? false);
     }
 
     /**

@@ -38,7 +38,7 @@ class AlertasSistemaWidget extends BaseWidget
      */
     public static function canView(): bool
     {
-        return auth()->user()?->hasAnyRole(['adm_sistema', 'supervision']) ?? false;
+        return auth()->user()?->can('verLogAlertas') ?? false;
     }
 
     /**

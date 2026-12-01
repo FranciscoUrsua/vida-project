@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Concerns\AutorizaGestion;
 use App\Filament\Resources\InformeResource\Pages;
+use App\Support\Ambito\AmbitoGestionUsuarios;
 use Filament\Actions\Action as TableAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Select;
@@ -152,7 +153,7 @@ class InformeResource extends Resource
      */
     public static function canViewAny(): bool
     {
-        return auth()->user()?->hasAnyRole(['adm_sistema', 'supervision']) ?? false;
+        return auth()->user()?->can('verDocumentosBackoffice') ?? false;
     }
 
     /**
@@ -165,7 +166,7 @@ class InformeResource extends Resource
         return $table
             ->modifyQueryUsing(function (Builder $query) {
                 $user = auth()->user();
-                if ($user->hasRole('adm_sistema')) {
+                if (app(AmbitoGestionUsuarios::class)->esGlobal($user)) {
                     return;
                 }
                 // supervision: solo informes cuya plantilla pertenece a su subtree de UO
@@ -276,7 +277,7 @@ class InformeResource extends Resource
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
                     ->visible(fn (Informe $record) => $record->estaFirmado())
-                    ->authorize(fn () => auth()->user()?->hasRole('adm_sistema') ?? false)
+                    ->authorize(fn (Informe $record) => auth()->user()?->can('anularDesdeBackoffice', $record) ?? false)
                     ->form([
                         Textarea::make('motivo')
                             ->label('Motivo de anulación')

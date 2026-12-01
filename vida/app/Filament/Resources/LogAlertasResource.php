@@ -136,7 +136,7 @@ class LogAlertasResource extends Resource
      */
     public static function canViewAny(): bool
     {
-        return auth()->user()?->hasAnyRole(['adm_sistema', 'supervision']) ?? false;
+        return auth()->user()?->can('verLogAlertas') ?? false;
     }
 
     /**

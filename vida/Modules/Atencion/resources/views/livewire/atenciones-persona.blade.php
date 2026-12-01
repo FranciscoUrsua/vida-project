@@ -117,7 +117,7 @@
                     @error('atencionFecha') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
 
-                @if(! auth()->user()->hasRole('consulta_basica'))
+                @if($this->puedeElegirTipo)
                 <fieldset>
                     <legend class="form-label small fw-semibold">Tipo de atención</legend>
                     <div class="form-check">

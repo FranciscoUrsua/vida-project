@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Policies\CiudadanoPolicy;
 use App\Services\AmbitoUsuario;
 use Illuminate\Auth\Access\HandlesAuthorization;
+use Illuminate\Support\Facades\Gate;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Intervencion\Models\PlanDeIntervencion;
 use Modules\Intervencion\Services\Asignacion\AsignacionReferenciaService;
@@ -138,6 +139,20 @@ class PlanDeIntervencionPolicy
     public function delete(User $usuario, PlanDeIntervencion $plan): bool
     {
         return $usuario->can(self::PERMISO_ELIMINAR) && $this->escribe($usuario, $plan);
+    }
+
+    /**
+     * Si el usuario puede abrir la pantalla del plan: la condición de las rutas de Historia
+     * Social y plan (`HistoriaSocialPolicy::abrirPantallas`) y la policy `view`.
+     *
+     * @param User $usuario
+     * @param PlanDeIntervencion $plan
+     *
+     * @return bool
+     */
+    public function abrirPantalla(User $usuario, PlanDeIntervencion $plan): bool
+    {
+        return Gate::forUser($usuario)->allows('abrirPantallas', HistoriaSocial::class) && $this->view($usuario, $plan);
     }
 
     // -------------------------------------------------------------------------

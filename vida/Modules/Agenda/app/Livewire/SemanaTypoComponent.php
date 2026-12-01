@@ -195,10 +195,8 @@ class SemanaTypoComponent extends Component
      */
     private function autorizarAcceso(): void
     {
-        abort_unless(
-            auth()->user()?->hasAnyRole(['supervision', 'adm_sistema']) ?? false,
-            403
-        );
+        // CentroPolicy::gestionarSemanaTipo (hoy sin mirar el centro: D-5, DS-2026-12-01-14)
+        abort_unless(auth()->user()?->can('gestionarSemanaTipo', $this->centro) ?? false, 403);
     }
 
     /**

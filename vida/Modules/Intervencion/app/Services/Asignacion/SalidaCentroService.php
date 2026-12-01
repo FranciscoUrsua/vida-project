@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Modules\Agenda\Models\Cita;
 use Modules\Agenda\Models\PerfilHorarioProfesional;
 use Modules\Centro\Models\Centro;
@@ -159,7 +160,7 @@ class SalidaCentroService
      */
     public function desactivarUsuario(User $usuario, User $actor): User
     {
-        if (! $this->puedeDesactivar($actor, $usuario)) {
+        if (! Gate::forUser($actor)->allows('desactivar', $usuario)) {
             throw new AuthorizationException('No puedes desactivar a este usuario.');
         }
 
@@ -253,7 +254,8 @@ class SalidaCentroService
     {
         $usuario = $profesional->usuario;
 
-        if ($usuario === null && ! $this->puedeDesactivarProfesionalSinCuenta($actor, $profesional)) {
+        // Con cuenta, lo comprueba desactivarUsuario() dentro de la transacción
+        if ($usuario === null && ! Gate::forUser($actor)->allows('desactivar', $profesional)) {
             throw new AuthorizationException('No puedes desactivar a este profesional.');
         }
 
@@ -269,33 +271,6 @@ class SalidaCentroService
 
             return $profesional;
         });
-    }
-
-    /**
-     * Si el actor puede desactivar al usuario: nunca a sí mismo; administración
-     * del sistema, a cualquiera; administración de usuarios y supervisión, a
-     * quien tenga una adscripción vigente en su ámbito.
-     *
-     * @param User $actor
-     * @param User $usuario
-     *
-     * @return bool
-     */
-    public function puedeDesactivar(User $actor, User $usuario): bool
-    {
-        if ($actor->is($usuario)) {
-            return false;
-        }
-
-        if ($actor->hasRole('adm_sistema')) {
-            return true;
-        }
-
-        if (! $actor->hasAnyRole(['adm_usuarios', 'supervision'])) {
-            return false;
-        }
-
-        return $usuario->adscripcionesVigentes()->whereIn('unidad_organizativa_id', $actor->uoSubtreeIds())->exists();
     }
 
     /**
@@ -315,7 +290,7 @@ class SalidaCentroService
             return $usuario;
         }
 
-        if (! $this->puedeReactivar($actor, $usuario)) {
+        if (! Gate::forUser($actor)->allows('reactivar', $usuario)) {
             throw new AuthorizationException('No puedes reactivar a este usuario.');
         }
 
@@ -348,7 +323,7 @@ class SalidaCentroService
      */
     public function reactivarProfesional(Profesional $profesional, User $actor): Profesional
     {
-        if (! $this->puedeReactivarProfesional($actor, $profesional)) {
+        if (! Gate::forUser($actor)->allows('reactivar', $profesional)) {
             throw new AuthorizationException('No puedes reactivar a este profesional.');
         }
 
@@ -368,63 +343,6 @@ class SalidaCentroService
     }
 
     /**
-     * Si el actor puede reactivar al usuario (L9 bis): nunca a sí mismo; administración
-     * del sistema, a cualquiera; administración de usuarios y supervisión, a quien tenía
-     * en su ámbito alguna de las adscripciones que se cerraron al desactivarlo.
-     *
-     * @param User $actor
-     * @param User $usuario
-     *
-     * @return bool
-     */
-    public function puedeReactivar(User $actor, User $usuario): bool
-    {
-        if ($actor->is($usuario) || ! $usuario->estaDesactivado()) {
-            return false;
-        }
-
-        if ($actor->hasRole('adm_sistema')) {
-            return true;
-        }
-
-        if (! $actor->hasAnyRole(['adm_usuarios', 'supervision'])) {
-            return false;
-        }
-
-        return $this->adscripcionesCerradasAlDesactivar($usuario)
-            ->whereIn('unidad_organizativa_id', $actor->uoSubtreeIds())
-            ->exists();
-    }
-
-    /**
-     * Si el actor puede reactivar al profesional: por su cuenta, si la tiene (L9 bis); si
-     * no, por la UO de adscripción directa, como al desactivarlo.
-     *
-     * @param User $actor
-     * @param Profesional $profesional
-     *
-     * @return bool
-     */
-    public function puedeReactivarProfesional(User $actor, Profesional $profesional): bool
-    {
-        if ($profesional->activo) {
-            return false;
-        }
-
-        $usuario = $profesional->usuario;
-
-        if ($usuario === null) {
-            return $this->puedeDesactivarProfesionalSinCuenta($actor, $profesional);
-        }
-
-        // Una cuenta ya activa (reactivada desde el backoffice) se juzga como si siguiera
-        // desactivada: lo que cuenta es quién la tenía en su ámbito
-        return $usuario->estaDesactivado()
-            ? $this->puedeReactivar($actor, $usuario)
-            : ! $actor->is($usuario) && ($actor->hasRole('adm_sistema') || $this->puedeDesactivar($actor, $usuario));
-    }
-
-    /**
      * Adscripciones que se cerraron al desactivar al usuario: las que terminan el día de
      * la desactivación (desactivarUsuario las cierra con fecha de hoy).
      *
@@ -435,26 +353,6 @@ class SalidaCentroService
     public function adscripcionesCerradasAlDesactivar(User $usuario): HasMany
     {
         return $usuario->adscripciones()->whereDate('fecha_fin', $usuario->desactivado_en?->toDateString() ?? '1900-01-01');
-    }
-
-    /**
-     * Si el actor puede desactivar a un profesional sin cuenta: por la UO de
-     * adscripción directa del profesional.
-     *
-     * @param User $actor
-     * @param Profesional $profesional
-     *
-     * @return bool
-     */
-    private function puedeDesactivarProfesionalSinCuenta(User $actor, Profesional $profesional): bool
-    {
-        if ($actor->hasRole('adm_sistema')) {
-            return true;
-        }
-
-        return $actor->hasAnyRole(['adm_usuarios', 'supervision'])
-            && $profesional->unidad_organizativa_id !== null
-            && in_array($profesional->unidad_organizativa_id, $actor->uoSubtreeIds(), true);
     }
 
     /**

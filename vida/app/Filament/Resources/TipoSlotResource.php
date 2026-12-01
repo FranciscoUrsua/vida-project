@@ -49,7 +49,7 @@ class TipoSlotResource extends Resource
      */
     public static function canViewAny(): bool
     {
-        return auth()->user()?->hasAnyRole(['supervision', 'adm_sistema']) ?? false;
+        return auth()->user()?->can('gestionarTiposSlot') ?? false;
     }
 
     /**
@@ -59,7 +59,7 @@ class TipoSlotResource extends Resource
      */
     public static function canCreate(): bool
     {
-        return auth()->user()?->hasAnyRole(['supervision', 'adm_sistema']) ?? false;
+        return auth()->user()?->can('gestionarTiposSlot') ?? false;
     }
 
     /**
@@ -71,7 +71,7 @@ class TipoSlotResource extends Resource
      */
     public static function canEdit(Model $record): bool
     {
-        return auth()->user()?->hasAnyRole(['supervision', 'adm_sistema']) ?? false;
+        return auth()->user()?->can('gestionarTiposSlot') ?? false;
     }
 
     /**
@@ -83,7 +83,7 @@ class TipoSlotResource extends Resource
      */
     public static function canDelete(Model $record): bool
     {
-        return auth()->user()?->hasAnyRole(['supervision', 'adm_sistema']) ?? false;
+        return auth()->user()?->can('gestionarTiposSlot') ?? false;
     }
 
     /**

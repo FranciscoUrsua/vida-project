@@ -14,7 +14,6 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Modules\Centro\Models\Centro;
-use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Intervencion\Services\Asignacion\ActividadCasosService;
 
 /**
@@ -60,11 +59,7 @@ class CasosProfesional extends Component
     #[Computed]
     public function autorizado(): bool
     {
-        $usuario = auth()->user();
-
-        return $this->centro !== null
-            && $usuario->hasRole('supervision')
-            && app(CentroDeUsuario::class)->adscritoA($usuario, $this->centro);
+        return $this->centro !== null && auth()->user()->can('cambiarReferencias', $this->centro);
     }
 
     /**

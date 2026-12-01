@@ -244,7 +244,7 @@ class CabeceraPersona
      */
     private function estadoHistoria(HistoriaSocial $historia, User $usuario): array
     {
-        $puede = $usuario->hasRole('intervencion') && $usuario->can('view', $historia);
+        $puede = $usuario->can('abrirPantalla', $historia);
 
         return [
             'estado' => $historia->estado === 'cerrada' ? 'Cerrada' : 'Abierta',
@@ -262,8 +262,6 @@ class CabeceraPersona
      */
     private function planes(HistoriaSocial $historia, User $usuario): array
     {
-        $intervencion = $usuario->hasRole('intervencion');
-
         return PlanDeIntervencion::withoutGlobalScopes()
             ->with('tipoPlan')
             ->where('historia_id', $historia->id)
@@ -273,7 +271,7 @@ class CabeceraPersona
             ->unique(fn (PlanDeIntervencion $p) => $p->tipo_plan_id ?? 'sin_tipo_'.$p->id)
             ->map(fn (PlanDeIntervencion $p) => [
                 'tipo' => (string) ($p->tipoPlan->nombre ?? 'Plan'),
-                'url' => $intervencion && $usuario->can('view', $p) ? route('intervencion.plan.show', $p) : null,
+                'url' => $usuario->can('abrirPantalla', $p) ? route('intervencion.plan.show', $p) : null,
             ])
             ->values()
             ->all();

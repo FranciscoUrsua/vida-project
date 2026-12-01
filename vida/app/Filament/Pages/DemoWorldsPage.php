@@ -55,7 +55,7 @@ class DemoWorldsPage extends Page implements HasActions
      */
     public static function canAccess(): bool
     {
-        return ! app()->isProduction() && (auth()->user()?->hasRole('adm_sistema') ?? false);
+        return ! app()->isProduction() && (auth()->user()?->can('configuracion.acceder') ?? false);
     }
 
     /**

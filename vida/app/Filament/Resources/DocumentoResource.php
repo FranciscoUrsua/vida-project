@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Concerns\AutorizaGestion;
 use App\Filament\Resources\DocumentoResource\Pages;
+use App\Support\Ambito\AmbitoGestionUsuarios;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\TextEntry;
@@ -127,7 +128,7 @@ class DocumentoResource extends Resource
      */
     public static function canViewAny(): bool
     {
-        return auth()->user()?->hasAnyRole(['adm_sistema', 'supervision']) ?? false;
+        return auth()->user()?->can('verDocumentosBackoffice') ?? false;
     }
 
     /**
@@ -142,7 +143,7 @@ class DocumentoResource extends Resource
         return $table
             ->modifyQueryUsing(function (Builder $query) {
                 $user = auth()->user();
-                if ($user->hasRole('adm_sistema')) {
+                if (app(AmbitoGestionUsuarios::class)->esGlobal($user)) {
                     return;
                 }
                 // supervision: solo documentos dados de alta por usuarios de su subtree de UO

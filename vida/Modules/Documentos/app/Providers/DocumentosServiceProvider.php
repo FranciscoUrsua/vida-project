@@ -23,10 +23,12 @@ use Modules\Documentos\Models\Documento;
 use Modules\Documentos\Models\EstiloInforme;
 use Modules\Documentos\Models\Informe;
 use Modules\Documentos\Models\PisoFirmado;
+use Modules\Documentos\Models\PropuestaEliminacion;
 use Modules\Documentos\Observers\EstiloInformeObserver;
 use Modules\Documentos\Policies\DocumentoPolicy;
 use Modules\Documentos\Policies\InformePolicy;
 use Modules\Documentos\Policies\PisoFirmadoPolicy;
+use Modules\Documentos\Policies\PropuestaEliminacionPolicy;
 use Modules\Documentos\Services\Almacenamiento\AlmacenFlysystem;
 use Modules\Documentos\Services\Almacenamiento\ProveedorClavesLocal;
 use Modules\Documentos\Services\CicloVidaDocumentoService;
@@ -103,6 +105,7 @@ class DocumentosServiceProvider extends ServiceProvider
         Gate::policy(Documento::class, DocumentoPolicy::class);
         Gate::policy(Informe::class, InformePolicy::class);
         Gate::policy(PisoFirmado::class, PisoFirmadoPolicy::class);
+        Gate::policy(PropuestaEliminacion::class, PropuestaEliminacionPolicy::class);
 
         // Baja de ciudadano (soft delete, CiudadanoService::eliminar): sus vínculos se
         // desactivan; los documentos siguen existiendo para las demás personas.

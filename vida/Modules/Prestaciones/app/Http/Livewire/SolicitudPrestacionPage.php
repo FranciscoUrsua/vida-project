@@ -160,7 +160,7 @@ class SolicitudPrestacionPage extends Component
             'aBandeja' => $editaBorrador,
             'tomar' => $s->estado === EstadoSolicitudPrestacion::EnBandeja && $tramita,
             'responsable' => $responsable,
-            'anular' => $s->estado->antesDelEnvio() && ($s->creada_por_id === $u->id || ($tramita && $s->unidad_tramitadora_id !== null) || $u->hasRole('supervision')),
+            'anular' => $s->estado->antesDelEnvio() && $gate->allows('anular', $s),
             'manual' => $s->estado === EstadoSolicitudPrestacion::Enviada && $gate->allows('registrarManual', $s),
             'consultar' => $s->estado === EstadoSolicitudPrestacion::Enviada && $s->numero_expediente !== null
                 && app(SolicitudPrestacionService::class)->gestor()->admite(AdaptadorGestorExpedientes::CONSULTAR),

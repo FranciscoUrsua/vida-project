@@ -641,10 +641,7 @@ class SolicitudPrestacionService
             throw new DomainException('Una solicitud enviada no se anula: se cierra cuando lo diga el expediente.');
         }
 
-        $puede = $solicitud->creada_por_id === $actor->id
-            || ($solicitud->unidad_tramitadora_id !== null && Gate::forUser($actor)->allows('tramitar', $solicitud))
-            || ($actor->hasRole('supervision') && Gate::forUser($actor)->allows('view', $solicitud));
-        if (! $puede) {
+        if (! Gate::forUser($actor)->allows('anular', $solicitud)) {
             throw new AuthorizationException('Solo anula la solicitud quien la creó o tramitación.');
         }
 

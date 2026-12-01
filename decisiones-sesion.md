@@ -98,3 +98,57 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «Vamos a parar esto de momento, porque algunas de tus preguntas han "destapado" problemas fundamentales que tenemos que abordar antes.»
 - **Estado:** en BACKLOG (sin decisión: la implementación de intervención comunitaria queda parada tras el paso 0)
 - **Dónde se aplicó:** sin aplicar.
+
+## DS-2026-12-01-09
+
+- **Fecha y hora:** 2026-12-01 13:29 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/grok/2026-12-autorizacion-policies.md`, decisión D-1 (Fase 2).
+- **Pregunta (literal):** «**D-1 — El «Director» deja de ser la fuente de la autoridad del centro (cambia el acceso).** Hoy decide el nombramiento `DirectorCentro` (un registro que apunta a un profesional, no un rol). Las autoridades afectadas son tres: editar el centro, su horario, sus cierres propios y las exclusiones del catálogo (`CentroPolicy::update` L68–L71, `view` L41–L46; `HorarioCentroResource` L300–L305, L350–L358, L365–L373); resolver solicitudes de acceso a personas protegidas (`ResolucionAccesoProtegido::resolutores()` L119–L140, `puedeResolver()` L150–L155, `comprobar()` L252–L254); a quién se avisa (`ResolucionAccesoProtegido` L80; `AvisoDireccionSalida` L35–L48). Propuesta: la autoridad pasa a ser **el rol `supervision` con adscripción directa vigente a la UO del centro** (`CentroDeUsuario::adscritoA()`, el mismo criterio que TF-CIR-37 y que el respaldo actual de RN-18). Se expresaría con un permiso (D-0: `colectivo_protegido.aprobar_acceso` ya existe y lo tienen `supervision` y `adm_sistema`, así que sirve para RN-18; para editar el centro haría falta uno nuevo) y no mirando el nombramiento. Consecuencias: **ganan acceso** las supervisiones adscritas a la UO del centro que no son directoras (por ejemplo `$supNorte` en los tests de Tipo de Centro, DS-2026-12-01-06); **pierde acceso** una directora sin `supervision`, o con `supervision` pero adscrita a otra UO; con director nombrado, hoy resuelve solo él; con D-1 resuelven todas las supervisiones adscritas. En la interfaz, un director sin rol de backoffice ya no llega hoy a `CentroResource`/`HorarioCentroResource` (`User::accedeAlBackoffice()`), ni a Supervisión → Aprobaciones (`permission:supervision.panel`). Pero los servicios no miran eso. D-1 obliga a cambiar `docs/modulo-tipo-centro.md` RN-18 y §9 y `docs/modulo-usuarios-permisos.md` L84 y L348 (PD-B del apéndice A). Se solapa con DS-2026-12-01-06 y DS-2026-12-01-07 (si supervisa también la UO superior). ¿Se aplica D-1 así, «adscrita directamente», y no «el centro está en su ámbito»?»
+- **Respuesta (literal):**
+- **Estado:** pendiente
+- **Dónde se aplicó:**
+
+## DS-2026-12-01-10
+
+- **Fecha y hora:** 2026-12-01 13:29 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/grok/2026-12-autorizacion-policies.md`, decisión D-0 (Fase 2).
+- **Pregunta (literal):** «**D-0 — Permisos nuevos que sustituyen a roles sin cambiar el acceso.** Cada permiso se asigna **exactamente** a los roles que hoy usa el código, así que nadie gana ni pierde nada. Aun así, asignar un permiso a un rol es una decisión de producto. Hay dos formas: **(a) granular**, la tabla de abajo; **(b) agrupada**: un permiso por superficie (`supervision.centro` para todas las acciones de supervisión de centro, `backoffice.supervision_ver` para los listados de backoffice que hoy ven `adm_sistema` y `supervision`).» Tabla de la instrucción (permiso propuesto → roles): `backoffice.acceder` (adm_sistema, supervision, adm_usuarios); `referencia.cambiar` (supervision + adscripción); `asignacion_centro.resolver` (supervision); `derivacion.supervisar` (supervision + adscripción); `mensajes.aviso_uo` (supervision + UO propia); `agenda.cuadrante_gestionar` (supervision, adm_sistema + ámbito); `usuario.desactivar_equipo` (supervision + ámbito); `rol.aprobar` (supervision + ámbito); `solicitud.anular_supervision` (supervision + `view`); `ciudadano.alta_sin_padron_protegida` (intervencion, supervision); `informes.plantillas_gestionar` (adm_sistema, supervision + UO); `backoffice.documentos_ver` (adm_sistema, supervision + UO); `red.ver` (adm_sistema, supervision); `alertas.log_ver` (adm_sistema, supervision); `agenda.tipos_slot_gestionar` (supervision, adm_sistema); `backoffice.estado_ver` (adm_sistema, adm_usuarios); `documento.resolver_destruccion` (adm_sistema); `informe.anular_backoffice` (adm_sistema); `ambito.global` (adm_sistema; alternativa: centralizadas en `AmbitoGestionUsuarios::esGlobal()`); `centro.supervisar` (supervision).
+- **Respuesta (literal):**
+- **Estado:** pendiente
+- **Dónde se aplicó:**
+
+## DS-2026-12-01-11
+
+- **Fecha y hora:** 2026-12-01 13:29 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/grok/2026-12-autorizacion-policies.md`, decisión D-2 (Fase 2).
+- **Pregunta (literal):** «**D-2 — Abrir la ficha y la cabecera de la persona (cambia el acceso de `adm_sistema`).** Hoy `FichaCiudadanoPage` L138 y `CabeceraPersonaPage` L67 dejan pasar `hasAnyRole(['intervencion','tramitacion','consulta_basica','supervision']) || can('ciudadano.leer_por_encargo')`. El permiso natural, `ciudadano.leer` (`CiudadanoPolicy::viewAny`), lo tienen esos cuatro roles **y `adm_sistema`**. Pasarse a él abre la ficha a `adm_sistema` solo. ¿Se acepta, o se crea un permiso `ciudadano.abrir_ficha` sin `adm_sistema`?»
+- **Respuesta (literal):**
+- **Estado:** pendiente
+- **Dónde se aplicó:**
+
+## DS-2026-12-01-12
+
+- **Fecha y hora:** 2026-12-01 13:29 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/grok/2026-12-autorizacion-policies.md`, decisión D-3 (Fase 2).
+- **Pregunta (literal):** «**D-3 — Pantallas de Historia Social, plan e informes (cambia el acceso de `adm_sistema`).** Hoy las rutas `Modules/Intervencion/routes/web.php` L69 y `Modules/Documentos/routes/web.php` L36 usan `role:intervencion`. También lo usan los enlaces que las imitan: `FichaCiudadanoPage::puedeVerHistoria()` L335, `CabeceraPersona` L247 y L265. El permiso natural, `historia.leer`, lo tienen `intervencion` **y `adm_sistema`**. Es el «barrido `role:` → permisos» del BACKLOG B (L75). ¿Se pasa a `permission:historia.leer`, abriendo esas pantallas a `adm_sistema`, o se crea un permiso solo de `intervencion`?»
+- **Respuesta (literal):**
+- **Estado:** pendiente
+- **Dónde se aplicó:**
+
+## DS-2026-12-01-13
+
+- **Fecha y hora:** 2026-12-01 13:29 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/grok/2026-12-autorizacion-policies.md`, decisión D-4 (Fase 2).
+- **Pregunta (literal):** «**D-4 — «Tipo de atención» oculto a `consulta_basica` (cambia el acceso a usuarios con varios roles).** `atenciones-persona.blade.php` L120 oculta el selector a **cualquiera** que tenga `consulta_basica`, aunque además tenga `intervencion`. Y `User::booted()` L126–L133 da `consulta_basica` a todo usuario nuevo con profesional que se crea sin roles. El servidor no lo comprueba: `AtencionesPersona` valida `atencionTipo` en L199 con `Rule::in(['informacion','contacto'])` para todos. ¿El selector lo ve quien tiene `atencion.crear` y un permiso nuevo (por ejemplo `atencion.registrar_contacto`, que no tendría `consulta_basica`)? ¿Y se aplica también en el servidor?»
+- **Respuesta (literal):**
+- **Estado:** pendiente
+- **Dónde se aplicó:**
+
+## DS-2026-12-01-14
+
+- **Fecha y hora:** 2026-12-01 13:29 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/grok/2026-12-autorizacion-policies.md`, decisión D-5 (Fase 2).
+- **Pregunta (literal):** «**D-5 — `SemanaTypoComponent` no mira el centro.** El docblock (L192) dice «supervisor asignado al centro», pero `autorizarAcceso()` (L196–L202) solo mira el rol, y la ruta (`Modules/Agenda/routes/web.php` L38) solo exige `auth`. Cualquier supervisión puede abrir la semana tipo de cualquier centro. `CuadranteMesComponent` sí lo comprueba (L383–L385). ¿Se añade la misma comprobación de ámbito? (Restringe el acceso.)»
+- **Respuesta (literal):**
+- **Estado:** pendiente
+- **Dónde se aplicó:**

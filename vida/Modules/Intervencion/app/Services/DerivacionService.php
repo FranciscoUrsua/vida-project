@@ -236,10 +236,8 @@ class DerivacionService
     {
         $this->exigirPendiente($derivacion);
 
-        $origen = $derivacion->planOrigen->centro ?? $derivacion->historia->centro;
-        $supervisaOrigen = $origen !== null && $actor->hasRole('supervision') && $this->centros->adscritoA($actor, $origen);
-
-        if ($derivacion->derivada_por_id !== $actor->id && ! $supervisaOrigen) {
+        // Quien la hizo o la supervisión del centro de origen (DerivacionPolicy::anular)
+        if (! Gate::forUser($actor)->allows('anular', $derivacion)) {
             throw new DomainException('Solo anula la derivación quien la hizo o la supervisión del centro de origen.');
         }
 
@@ -259,7 +257,8 @@ class DerivacionService
      */
     public function resuelveEn(User $usuario, Centro $centro): bool
     {
-        return $usuario->hasRole('supervision') && $this->centros->adscritoA($usuario, $centro);
+        // La regla vive en DerivacionPolicy::resolverEn (autorización solo en policies)
+        return Gate::forUser($usuario)->allows('resolverEn', [Derivacion::class, $centro]);
     }
 
     /**

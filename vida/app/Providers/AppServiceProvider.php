@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\UnidadOrganizativa;
 use App\Models\UsuarioUo;
+use App\Policies\BackofficePolicy;
 use App\Services\AmbitoUsuario;
 use App\Services\Auditoria\AuditarAutenticacion;
 use App\Support\Errores\AvisoExcepcionDominio;
@@ -11,6 +12,7 @@ use Illuminate\Auth\EloquentUserProvider;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Component;
 use Modules\Centro\Models\Centro;
@@ -49,6 +51,8 @@ class AppServiceProvider extends ServiceProvider
             $modelo::deleted($olvidar);
         }
 
+        $this->registrarHabilidadesBackoffice();
+
         // L5: inicios de sesión, intentos fallidos y cierres quedan en audits
         Event::subscribe(AuditarAutenticacion::class);
 
@@ -62,5 +66,18 @@ class AppServiceProvider extends ServiceProvider
         \Livewire\on('exception', function (Component $componente, Throwable $excepcion, callable $detener): void {
             app(AvisoExcepcionDominio::class)->manejar($componente, $excepcion, $detener);
         });
+    }
+
+    /**
+     * Registra las habilidades de Gate de las superficies del backoffice sin modelo propio
+     * (`BackofficePolicy`).
+     *
+     * @return void
+     */
+    private function registrarHabilidadesBackoffice(): void
+    {
+        foreach (BackofficePolicy::HABILIDADES as $habilidad => $metodo) {
+            Gate::define($habilidad, [BackofficePolicy::class, $metodo]);
+        }
     }
 }

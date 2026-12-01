@@ -133,10 +133,9 @@ class FichaCiudadanoPage extends Component
         $user = auth()->user();
         $acceso = app(AccesoExpediente::class);
 
-        // El rol se comprueba aquí y no en la ruta para que el intento quede auditado. El
-        // profesional de encargo entra por permiso: la policy lo limita a sus personas (EP-6)
-        if (! $user->hasAnyRole(['intervencion', 'tramitacion', 'consulta_basica', 'supervision'])
-            && ! $user->can('ciudadano.leer_por_encargo')) {
+        // Se comprueba aquí y no en la ruta para que el intento quede auditado. El profesional
+        // de encargo entra por permiso: la policy lo limita a sus personas (EP-6)
+        if (! $user->can('abrirFicha', Ciudadano::class)) {
             $acceso->denegarCiudadano($user, $ciudadano);
         }
 
@@ -332,7 +331,8 @@ class FichaCiudadanoPage extends Component
         /** @var User $user */
         $user = auth()->user();
 
-        return $user->hasRole('intervencion');
+        // La condición de la ruta de la Historia Social (HistoriaSocialPolicy::abrirPantallas)
+        return $user->can('abrirPantallas', HistoriaSocial::class);
     }
 
     /**
