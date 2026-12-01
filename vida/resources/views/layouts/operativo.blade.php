@@ -19,9 +19,14 @@
     };
 @endphp
 
+@php
+    // «Intervención» o «Consulta» según el usuario (User::areaOperativa)
+    $area = auth()->user()?->areaOperativa() ?? 'Intervención';
+@endphp
+
 <x-layouts.operativo-shell
-    :title="config('app.name') . ' — Intervención'"
-    area="Intervención"
+    :title="config('app.name') . ' — ' . $area"
+    :area="$area"
     :section="$seccion"
     sidebar="menu-operativo"
 >

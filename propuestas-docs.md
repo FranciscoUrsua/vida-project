@@ -228,3 +228,17 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - §12, línea nueva: «- Adjuntar documentos a las reuniones (orden del día, acta firmada, materiales): con la custodia de documentos (`Modules\Documentos`).»
 - **Motivo:** petición del desarrollador del 1 dic 2026 (`DS-2026-12-01-19`), ya implementada (TF-COM-49 a 52). El documento del módulo no recoge los tres campos nuevos ni el aplazamiento de los adjuntos.
 - **Estado:** pendiente
+
+## PD-2026-12-01-13
+
+- **Fecha y hora:** 2026-12-01 23:12 (Europe/Madrid)
+- **Tarea:** auxiliares del mundo «Prueba CIAM» sin `intervencion` y validación de roles de los mundos (`DS-2026-12-01-20`).
+- **Fichero y sección:** `docs/instrucciones-cli/2026-09-demo-ciam-aditivo.md` §5.2 (tabla de personal) y `docs/instrucciones-cli/demo-worlds-cli.md` (validaciones del cargador, regla de `escenarios`)
+- **Texto actual (literal):**
+  - `2026-09-demo-ciam-aditivo.md` §5.2: «| Auxiliar de SS 1 | Auxiliar de servicios sociales | `intervencion` | `aux1.ciam@vida.local` | `aux1987` |» y «| Auxiliar de SS 2 | Auxiliar de servicios sociales | `intervencion` | `aux2.ciam@vida.local` | `aux2987` |»
+  - `demo-worlds-cli.md`: «Solo profesionales con `rol: intervencion` aparecen en `escenarios`.»
+- **Texto propuesto:**
+  - `2026-09-demo-ciam-aditivo.md` §5.2: el rol de las dos auxiliares pasa a `consulta_basica`, con la nota: «Atienden sin llevar casos ni agenda propia: registran los contactos informativos (`ciam_informacion`); las prescripciones a actividades de los participantes las hace `ts3`.»
+  - `demo-worlds-cli.md`, tras la regla de `escenarios`: «En los mundos aditivos, el escenario de atención informativa (`ciam_informacion`) admite `consulta_basica`; los que asignan referencia, abren planes o prescriben exigen `intervencion`. `consulta_basica` e `intervencion` no se declaran juntos en un profesional. Recargar un mundo no devuelve un rol retirado después de la primera carga.»
+- **Motivo:** petición del desarrollador del 1 dic 2026 (`DS-2026-12-01-20`), ya implementada (TF-DEMO-CIAM-17 y 18).
+- **Estado:** pendiente

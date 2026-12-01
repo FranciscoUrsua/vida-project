@@ -42,6 +42,15 @@ class DemoWorldLoader
         'ciam_informacion',
     ];
 
+    /**
+     * Escenarios aditivos que solo registran atención (contacto informativo): los puede llevar
+     * `consulta_basica`. El resto asigna referencia, abre planes o prescribe, y exige
+     * `intervencion` (DS-2026-12-01-20).
+     */
+    public const ESCENARIOS_DE_ATENCION = [
+        'ciam_informacion',
+    ];
+
     /** Roles asignables a profesionales de mundos aditivos (adm_sistema excluido a propósito). */
     public const ROLES_ADITIVOS = [
         'supervision',
@@ -580,6 +589,15 @@ class DemoWorldLoader
                 );
             }
 
+            // consulta_basica no tiene casos ni agenda propia: declarado junto a intervencion, el
+            // profesional los tendría igualmente (DS-2026-12-01-20)
+            if (in_array('consulta_basica', $prof['roles'], true) && in_array('intervencion', $prof['roles'], true)) {
+                throw new \InvalidArgumentException(
+                    "[{$worldName}] Profesional #{$pos} ({$login}): 'consulta_basica' e 'intervencion' no se declaran juntos. ".
+                    "Quien atiende sin llevar casos tiene 'consulta_basica'; quien lleva casos, 'intervencion'."
+                );
+            }
+
             $rolesPorLogin[$login] = $prof['roles'];
         }
 
@@ -595,18 +613,13 @@ class DemoWorldLoader
                 );
             }
 
-            if (! in_array('intervencion', $rolesPorLogin[$login], true)) {
-                throw new \InvalidArgumentException(
-                    "[{$worldName}] Escenario #{$pos}: el profesional '{$login}' no tiene rol 'intervencion'. ".
-                    "Solo los profesionales con rol 'intervencion' pueden tener ciudadanos asignados."
-                );
-            }
-
             if (empty($escenario['ciudadanos']) || ! is_array($escenario['ciudadanos'])) {
                 throw new \InvalidArgumentException(
                     "[{$worldName}] Escenario #{$pos} ({$login}): la lista 'ciudadanos' es obligatoria."
                 );
             }
+
+            $this->validarRolDelEscenario($escenario['ciudadanos'], $rolesPorLogin[$login], $worldName, $pos, $login);
 
             foreach ($escenario['ciudadanos'] as $cidx => $entrada) {
                 $cpos = $cidx + 1;
@@ -729,6 +742,45 @@ class DemoWorldLoader
                         "no está declarada en 'existentes.salas'."
                     );
                 }
+            }
+        }
+    }
+
+    /**
+     * Comprueba que el profesional puede llevar los escenarios de su entrada: los de atención
+     * informativa, con `intervencion` o `consulta_basica`; los que asignan referencia, abren
+     * planes o prescriben, solo con `intervencion` (DS-2026-12-01-20).
+     *
+     * @param array<int, mixed> $ciudadanos Entradas `{escenario, cantidad}` del YAML.
+     * @param list<string> $roles Roles declarados del profesional.
+     * @param string $worldName
+     * @param int $pos Posición del escenario en el YAML.
+     * @param string $login
+     *
+     * @return void
+     *
+     * @throws \InvalidArgumentException Si el rol no basta para algún escenario.
+     */
+    private function validarRolDelEscenario(array $ciudadanos, array $roles, string $worldName, int $pos, string $login): void
+    {
+        $interviene = in_array('intervencion', $roles, true);
+        $atiende = $interviene || in_array('consulta_basica', $roles, true);
+
+        foreach ($ciudadanos as $entrada) {
+            $nombre = is_array($entrada) ? ($entrada['escenario'] ?? null) : null;
+            $deAtencion = in_array($nombre, self::ESCENARIOS_DE_ATENCION, true);
+
+            if ($deAtencion && ! $atiende) {
+                throw new \InvalidArgumentException(
+                    "[{$worldName}] Escenario #{$pos}: el profesional '{$login}' necesita 'intervencion' o 'consulta_basica' para '{$nombre}'."
+                );
+            }
+
+            if (! $deAtencion && ! $interviene) {
+                throw new \InvalidArgumentException(
+                    "[{$worldName}] Escenario #{$pos}: el profesional '{$login}' no tiene rol 'intervencion'. ".
+                    "Solo los profesionales con rol 'intervencion' pueden tener casos, planes o prescripciones ('".($nombre ?? '')."')."
+                );
             }
         }
     }

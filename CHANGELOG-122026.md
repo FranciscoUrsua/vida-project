@@ -2,6 +2,21 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-01 — Consulta básica sin referencias a intervención: auxiliares del CIAM, mundos demo y rótulo «Consulta» (Usuarios, Demo, Operativo)
+
+Área: datos de staging, mundos demo y layout operativo. Origen: petición del desarrollador (`DS-2026-12-01-20`).
+
+- **Diagnóstico:** con solo `consulta_basica` el menú ya no enseña «Mis casos» ni la agenda (no tiene `agenda.ver_propia` ni `plan.leer`). Las cuentas de prueba `aux1.ciam` y `aux2.ciam` tenían además `intervencion`: el mundo `demo_ciam` se lo daba porque el cargador exigía `intervencion` a todo profesional con escenarios, también a los de atención informativa. En `aux1`, `intervencion` estaba inactivo en `usuario_rol` desde el 16 nov, pero cada `demo:load` lo volvía a poner en Spatie.
+- **BD compartida:** `AsignacionRolesService::retirar()` de `intervencion` a las dos auxiliares (sin casos de referencia) y registro de su `usuario_rol` de `consulta_basica` en `TEST_CIAM` (para que recargar no lo duplique). Script en el scratchpad de la sesión, por los servicios.
+- **Mundos demo:** `demo_ciam.yaml` con las auxiliares en `[consulta_basica]` y sus 10 prescripciones a actividades para `ts3.ciam` (mismo orden de claves). `DemoWorldLoader`: `ESCENARIOS_DE_ATENCION` (`ciam_informacion`, admite `consulta_basica`); el resto exige `intervencion`; `consulta_basica` e `intervencion` no se declaran juntos. `DemoMundoAditivoBuilder`: la red de seguridad solo asigna el rol en Spatie si su `usuario_rol` está activo.
+- **Rótulo:** `User::areaOperativa()` («Intervención» con `agenda.ver_propia` o `supervision.panel`; si no, «Consulta»), usado por `layouts/operativo.blade.php` en la barra superior y el título. Por permisos: TF-AUT-01 no admite comprobaciones de rol nuevas.
+- **Tests:** TF-DEMO-CIAM-15 adaptado (roles de las auxiliares), TF-DEMO-CIAM-17 (reglas del cargador, con control positivo) y 18 (recargar no devuelve un rol retirado; comprobado que falla sin el arreglo); TF-LHF-40 adaptado y TF-LHF-41 (rótulo). `DemoAditivoTest` completo, `LayoutTramitacionTest`, `AutorizacionFueraDePoliciesTest` y `ConsultasExpedienteTest` en verde.
+- **Calidad:** Pint y PHPStan de los ficheros tocados limpios; `npm run build` + `ui:auditar` sin infracciones.
+- **Documentación:** `PD-2026-12-01-13` (personal del mundo CIAM y reglas de escenarios).
+- **Decisiones de implementación:** los roles sugeridos del cargo «Auxiliar de Servicios Sociales» no se tocan (la auxiliar puede intervenir según `modulo-usuarios-permisos.md`; el rol es por persona); en las pantallas de layout fijo, un usuario solo de tramitación ve ahora «Consulta» en lugar de «Intervención»; las prescripciones históricas de `aux1` en la BD compartida se conservan (BACKLOG). La agenda del centro para `consulta_basica`, al BACKLOG a la espera del desarrollador.
+
+---
+
 ## 2026-12-01 — Reuniones comunitarias: objetivos, orden del día y acta (Comunitaria)
 
 Área: módulo `Comunitaria`, reuniones. Origen: petición directa del desarrollador en la sesión (`DS-2026-12-01-19`), sin fichero de instrucciones.

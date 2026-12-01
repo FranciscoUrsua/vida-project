@@ -143,7 +143,8 @@ profesionales:
     apellido2: Nieto
     centro: ciam_pv
     cargo: auxiliar_ss
-    roles: [intervencion]
+    # Sin casos ni agenda propia: atención informativa (DS-2026-12-01-20)
+    roles: [consulta_basica]
   - login: aux2.ciam@vida.local
     password: aux2987
     nombre: Irene
@@ -151,7 +152,8 @@ profesionales:
     apellido2: Crespo
     centro: ciam_pv
     cargo: auxiliar_ss
-    roles: [intervencion]
+    # Sin casos ni agenda propia: atención informativa (DS-2026-12-01-20)
+    roles: [consulta_basica]
 
 # 100 usuarias. Responsables de plan: predominio de las trabajadoras sociales.
 # Totales: ciam_pia_activa 30 · ciam_pia_cerrada 20 · ciam_participante_actividad 35 · ciam_informacion 15.
@@ -184,9 +186,13 @@ escenarios:
     ciudadanos:
       - { escenario: ciam_pia_activa, cantidad: 4 }
       - { escenario: ciam_pia_cerrada, cantidad: 2 }
-  - profesional: aux1.ciam@vida.local
+  # Las prescripciones a actividades son intervención: las hace una trabajadora social, no la
+  # auxiliar (consulta_basica). Se conserva el orden de las claves usuaria_NNN.
+  - profesional: ts3.ciam@vida.local
     ciudadanos:
       - { escenario: ciam_participante_actividad, cantidad: 10 }
+  - profesional: aux1.ciam@vida.local
+    ciudadanos:
       - { escenario: ciam_informacion, cantidad: 8 }
   - profesional: aux2.ciam@vida.local
     ciudadanos:

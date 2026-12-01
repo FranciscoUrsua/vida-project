@@ -30,6 +30,7 @@ use Modules\Usuarios\Models\Cargo;
 use Modules\Usuarios\Models\Profesional;
 use Modules\Usuarios\Models\TipoRelacionProfesional;
 use Modules\Usuarios\Models\UsuarioRol;
+use Modules\Usuarios\Services\AsignacionRolesService;
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
 use Symfony\Component\Console\Output\BufferedOutput;
@@ -433,8 +434,9 @@ YAML;
             'psicologa.ciam@vida.local' => ['psicologa987', ['intervencion']],
             'adm1.ciam@vida.local' => ['adm1987', ['tramitacion']],
             'adm2.ciam@vida.local' => ['adm2987', ['tramitacion']],
-            'aux1.ciam@vida.local' => ['aux1987', ['intervencion']],
-            'aux2.ciam@vida.local' => ['aux2987', ['intervencion']],
+            // Auxiliares: atención sin casos ni agenda propia (DS-2026-12-01-20)
+            'aux1.ciam@vida.local' => ['aux1987', ['consulta_basica']],
+            'aux2.ciam@vida.local' => ['aux2987', ['consulta_basica']],
         ];
 
         $idsUsuarios = DemoWorldRegistro::de('TEST_CIAM')->deTipo(User::class)->pluck('registrable_id');
@@ -528,5 +530,79 @@ YAML;
         mkdir($dir);
 
         return $dir;
+    }
+
+    /**
+     * TF-DEMO-CIAM-17: el cargador no deja dar casos a quien solo tiene `consulta_basica`
+     * (DS-2026-12-01-20).
+     *
+     * `consulta_basica` e `intervencion` no se declaran juntos; un escenario que asigna referencia,
+     * abre planes o prescribe exige `intervencion`; el de atención informativa admite
+     * `consulta_basica` (control positivo: el propio `demo_ciam`, con las auxiliares).
+     */
+    #[Test]
+    public function tf_demo_ciam_17_consulta_basica_sin_casos_en_los_mundos(): void
+    {
+        $dir = $this->directorioTemporal();
+        $base = <<<'YAML'
+meta: { nombre: "Aditivo", descripcion: "Test" }
+modo: aditivo
+etiqueta: TEST_X
+existentes:
+  centros:
+    - { id: c1, buscar_por: { nombre: "CIAM Puente de Vallecas" } }
+  cargos:
+    - { id: aux, buscar_por: { nombre: "Auxiliar de Servicios Sociales" } }
+profesionales:
+  - { login: a@test.es, nombre: Ana, apellido1: Test, centro: c1, cargo: aux, roles: %s }
+%s
+YAML;
+        file_put_contents("{$dir}/ambos.yaml", sprintf($base, '[consulta_basica, intervencion]', ''));
+        file_put_contents("{$dir}/casos.yaml", sprintf($base, '[consulta_basica]', "escenarios:\n  - { profesional: a@test.es, ciudadanos: [{ escenario: ciam_pia_activa, cantidad: 1 }] }"));
+        file_put_contents("{$dir}/prescribe.yaml", sprintf($base, '[consulta_basica]', "escenarios:\n  - { profesional: a@test.es, ciudadanos: [{ escenario: ciam_participante_actividad, cantidad: 1 }] }"));
+        file_put_contents("{$dir}/tramita.yaml", sprintf($base, '[tramitacion]', "escenarios:\n  - { profesional: a@test.es, ciudadanos: [{ escenario: ciam_informacion, cantidad: 1 }] }"));
+        $loader = new DemoWorldLoader($dir);
+
+        $rechazos = [
+            'ambos' => 'no se declaran juntos',
+            'casos' => "no tiene rol 'intervencion'",
+            'prescribe' => "no tiene rol 'intervencion'",
+            'tramita' => "necesita 'intervencion' o 'consulta_basica'",
+        ];
+        foreach ($rechazos as $mundo => $mensaje) {
+            try {
+                $loader->load($mundo);
+                $this->fail("El mundo '{$mundo}' debe rechazarse.");
+            } catch (\InvalidArgumentException $e) {
+                $this->assertStringContainsString($mensaje, $e->getMessage(), $mundo);
+            }
+        }
+
+        // Control positivo: demo_ciam da atención informativa a las auxiliares con consulta_basica
+        $ciam = (new DemoWorldLoader)->load('demo_ciam');
+        $aux = collect($ciam['profesionales'])->firstWhere('login', 'aux1.ciam@vida.local');
+        $this->assertSame(['consulta_basica'], data_get($aux, 'roles'));
+        $this->assertContains('aux1.ciam@vida.local', collect($ciam['escenarios'])->pluck('profesional')->all());
+    }
+
+    /**
+     * TF-DEMO-CIAM-18: recargar el mundo no devuelve un rol retirado después de la primera carga
+     * (DS-2026-12-01-20: así reapareció `intervencion` en una auxiliar de staging).
+     */
+    #[Test]
+    public function tf_demo_ciam_18_recargar_no_devuelve_un_rol_retirado(): void
+    {
+        $this->assertSame(0, Artisan::call('demo:load', ['--world' => 'demo_ciam']), Artisan::output());
+        $ts = User::where('email', 'ts1.ciam@vida.local')->firstOrFail();
+        $tramita = User::where('email', 'adm1.ciam@vida.local')->firstOrFail();
+
+        app(AsignacionRolesService::class)->retirar($tramita, Role::where('name', 'tramitacion')->where('guard_name', 'web')->firstOrFail());
+        $this->assertFalse($tramita->fresh()->hasRole('tramitacion'));
+
+        $this->assertSame(0, Artisan::call('demo:load', ['--world' => 'demo_ciam']), Artisan::output());
+
+        $this->assertFalse($tramita->fresh()->hasRole('tramitacion'), 'El rol retirado no vuelve al recargar');
+        // [control] los roles que siguen activos se conservan
+        $this->assertTrue($ts->fresh()->hasRole('intervencion'));
     }
 }

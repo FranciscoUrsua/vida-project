@@ -220,7 +220,7 @@ class DemoMundoAditivoBuilder
             foreach ($prof['roles'] as $nombreRol) {
                 $rol = Role::firstOrCreate(['name' => $nombreRol, 'guard_name' => 'web']);
 
-                $this->registrador->obtenerOCrear("{$login}.rol.{$nombreRol}", UsuarioRol::class, fn () => UsuarioRol::create([
+                $asignacion = $this->registrador->obtenerOCrear("{$login}.rol.{$nombreRol}", UsuarioRol::class, fn () => UsuarioRol::create([
                     'usuario_id' => $user->id,
                     'rol_id' => $rol->id,
                     'fecha_inicio' => today(),
@@ -229,7 +229,9 @@ class DemoMundoAditivoBuilder
 
                 // Red de seguridad por si el observer no sincronizó. El observer asigna el rol
                 // sobre otra instancia de User: se recarga la relación para no leerla obsoleta.
-                if (! $user->load('roles')->hasRole($nombreRol)) {
+                // Solo con la asignación activa: un rol retirado después de la primera carga no
+                // vuelve al recargar el mundo (DS-2026-12-01-20).
+                if ($asignacion->estado === 'activo' && ! $user->load('roles')->hasRole($nombreRol)) {
                     $user->assignRole($nombreRol);
                 }
             }

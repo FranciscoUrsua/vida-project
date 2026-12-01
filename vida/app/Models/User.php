@@ -166,6 +166,19 @@ class User extends Authenticatable implements FilamentUser
     // -------------------------------------------------------------------------
 
     /**
+     * Rótulo del layout operativo en la barra superior y en el título de la página. Quien no
+     * tiene superficie de trabajo propia ni supervisión (p. ej. `consulta_basica`) no hace
+     * intervención: ve «Consulta». No autoriza nada; se decide por permisos porque el layout
+     * operativo lo fijan también pantallas compartidas entre roles (DS-2026-12-01-20).
+     *
+     * @return string «Intervención» o «Consulta».
+     */
+    public function areaOperativa(): string
+    {
+        return $this->can('agenda.ver_propia') || $this->can('supervision.panel') ? 'Intervención' : 'Consulta';
+    }
+
+    /**
      * Superficie operativa (layout) en la que trabaja el usuario en las pantallas compartidas
      * entre roles, como la citación. Solo cambia el título de la barra superior: el menú
      * es el mismo en todas las pantallas operativas (R4.2).
