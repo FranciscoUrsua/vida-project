@@ -31,6 +31,7 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** deuda de páginas grandes en el plan: quitar participante (`ParticipantesPlanService::retirar()`, TF-PG-61). Encargo directo en el chat, sin fichero de instrucciones.
 - **Pregunta (literal):** «He tomado dos decisiones que no habías concretado; dime si quieres otra cosa: Quitar un participante no pide motivo, igual que el resto de cambios en participantes (el alcance que fijaste el 30 de noviembre). Un plan cerrado bloquea la retirada en el propio servicio, porque los permisos de edición del plan no miran si está cerrado.»
 - **Respuesta (literal):** sin respuesta a esta pregunta. El siguiente mensaje del desarrollador fue «OK, resuelve también EncargosProfesionales», que no se toma como respuesta.
-- **Estado:** pendiente
+- **Corrección (2026-12-01, literal):** «OK a las 2»
+- **Estado:** aplicada
 - **Dónde se aplicó:** el código ya estaba subido cuando se hizo la pregunta (commit `136587c`), antes de que llegaran estas reglas (`35efa8b`): `vida/Modules/Intervencion/app/Services/Planes/ParticipantesPlanService.php` (`retirar()`), `vida/Modules/Intervencion/app/Http/Livewire/Plan/ParticipantesPlan.php` (`puedeQuitar`). Si la respuesta es otra, se cambia ahí.
 

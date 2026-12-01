@@ -15,7 +15,8 @@ use Modules\Intervencion\Models\PlanParticipante;
  *
  * Quitar un participante no borra su fila: cierra la participación con `fecha_fin` (el pasado es
  * inmutable, principio 4.2), y queda en la auditoría. El responsable del plan no se quita aquí: su
- * cambio es el cambio de responsable del plan.
+ * cambio es el cambio de responsable del plan. Quitar no pide motivo y no se permite con el plan
+ * cerrado (DS-2026-12-01-01).
  */
 class ParticipantesPlanService
 {
