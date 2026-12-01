@@ -8,7 +8,7 @@ use Tests\TestCase;
 
 /**
  * TF-AUT-01 — Fuera de las policies no se decide nada por el nombre de un rol ni por el
- * nombramiento de director (autorización solo en policies, Fase 1).
+ * nombramiento de director (autorización solo en policies, Fases 1 y 2).
  *
  * Recorre el código de la aplicación, las vistas y las rutas, salvo `* /Policies/*`, buscando
  * comprobaciones de rol (`hasRole`, `hasAnyRole`, `@role`, `role:` en rutas…) y del nombramiento
@@ -30,29 +30,20 @@ class AutorizacionFueraDePoliciesTest extends TestCase
      * @var array<string, int>
      */
     private const EXCEPCIONES = [
-        // C: no es autorización (layoutOperativo, título de la barra, R4.2) ×3; D-0 `backoffice.acceder`: accedeAlBackoffice() ×1
-        'app/Models/User.php' => 4,
-        // A2, punto único del ámbito global; D-0 `ambito.global` (DS-2026-12-01-10)
-        'app/Support/Ambito/AmbitoGestionUsuarios.php' => 1,
-        // A2, punto único de RN-17 (ámbito ampliado de `intervencion`); D-0
+        // C: no es autorización (layoutOperativo, título de la barra, R4.2)
+        'app/Models/User.php' => 3,
+        // A2, punto único de RN-17 (ámbito ampliado de `intervencion` para personas protegidas); sin permiso decidido
         'app/Services/AmbitoUsuario.php' => 1,
-        // Soportes del nombramiento de director; dejan de autorizar con D-1 (DS-2026-12-01-09)
-        'Modules/Centro/app/Models/Centro.php' => 3,
-        // A2, puntos únicos de la supervisión de centro (centrosSupervisables, supervisa); D-0 `centro.supervisar`
-        'Modules/Centro/app/Services/Asignacion/CentroDeUsuario.php' => 2,
+        // Dato informativo: definición de directorActivo(); el nombramiento no autoriza (D-1, DS-2026-12-01-09)
+        'Modules/Centro/app/Models/Centro.php' => 1,
         // C: elegibilidad del destinatario (solo puede ser referencia quien tiene `intervencion`)
         'Modules/Intervencion/app/Models/AsignacionProfesional.php' => 1,
-        // C: destinatarios del aviso de salida; sigue a D-1 (DS-2026-12-01-09)
-        'Modules/Intervencion/app/Services/Asignacion/AvisoDireccionSalida.php' => 1,
         // C: presentación (qué URL enlaza el mensaje)
         'Modules/Mensajes/app/Services/ContextoMensajeService.php' => 1,
         // C: elegibilidad del destinatario (tramitadores que se pueden sugerir)
         'Modules/Prestaciones/app/Http/Livewire/SolicitudPrestacionPage.php' => 1,
         // C: gestión de roles (asignar un rol que ya tiene)
         'Modules/Usuarios/app/Services/AsignacionRolesService.php' => 1,
-        // Rutas `role:intervencion` de Historia Social, plan e informes; D-3 (DS-2026-12-01-12)
-        'Modules/Documentos/routes/web.php' => 1,
-        'Modules/Intervencion/routes/web.php' => 1,
     ];
 
     /**

@@ -152,8 +152,7 @@ class InformePolicy
      */
     public function anularDesdeBackoffice(User $usuario, Informe $informe): bool
     {
-        // Pendiente D-0 (DS-2026-12-01-10): sustituir el rol por el permiso `informe.anular_backoffice`
-        return $usuario->hasRole('adm_sistema');
+        return $usuario->can('informe.anular_backoffice');
     }
 
     /**

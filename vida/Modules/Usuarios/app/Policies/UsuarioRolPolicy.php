@@ -35,8 +35,7 @@ class UsuarioRolPolicy
 
         $servicio = app(ResolucionRolesService::class);
 
-        // Pendiente D-0 (DS-2026-12-01-10): sustituir el rol `supervision` por el permiso `rol.aprobar`
-        if ($actor->hasRole('supervision') && array_intersect($actor->uoSubtreeIds(), $servicio->uosDelUsuario($solicitud)) !== []) {
+        if ($actor->can('rol.aprobar') && array_intersect($actor->uoSubtreeIds(), $servicio->uosDelUsuario($solicitud)) !== []) {
             return true;
         }
 

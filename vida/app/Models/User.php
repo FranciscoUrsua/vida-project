@@ -198,14 +198,14 @@ class User extends Authenticatable implements FilamentUser
     }
 
     /**
-     * Si el usuario entra al backoffice (roles de gestión y supervisión). Lo usan
-     * el panel y las policies de lectura del backoffice.
+     * Si el usuario entra al backoffice (permiso `backoffice.acceder`: gestión y supervisión,
+     * D-0). Lo usan el panel y las policies de lectura del backoffice.
      *
      * @return bool
      */
     public function accedeAlBackoffice(): bool
     {
-        return $this->hasAnyRole(['adm_sistema', 'supervision', 'adm_usuarios']);
+        return $this->can('backoffice.acceder');
     }
 
     // -------------------------------------------------------------------------

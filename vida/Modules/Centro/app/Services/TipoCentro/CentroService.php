@@ -80,12 +80,12 @@ class CentroService
         'meses_inactividad_caso', 'segmentos', 'segmentosPoblacion', 'prestaciones', 'uo_funcional',
     ];
 
-    /** Campos que el director edita en su centro (§9): contacto, descripción y protocolo. */
+    /** Campos que la supervisión adscrita (`centro.configurar`, D-1) edita en su centro (§9): contacto, descripción y protocolo. El nombre se conserva. */
     public const CAMPOS_DEL_DIRECTOR = ['telefono', 'email', 'web', 'notas', 'protocolo'];
 
     /**
      * Actualiza datos del centro. Rechaza cualquier propiedad que es del tipo y,
-     * si quien cambia es el director (no administrador), cualquier campo fuera
+     * si quien cambia es la supervisión del centro (no administrador), cualquier campo fuera
      * de CAMPOS_DEL_DIRECTOR. Si se rechaza, no cambia nada.
      *
      * @param Centro $centro Centro.

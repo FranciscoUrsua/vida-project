@@ -73,7 +73,10 @@ Decisiones que hay que tomar juntas:
 
 Trabajo asociado (conviene hacerlo de una vez, después de decidir):
 - **Autorización solo en policies** (2026-12-01) · transversal. 118 comprobaciones fuera de las policies (100 por rol, 11 de ámbito por rol, 7 por el nombramiento de director). Fase 1 (sin cambio de acceso): todo a policies y test de arquitectura con excepciones que solo bajan. Fase 2: permisos nuevos (D-0) y decisiones que cambian el acceso (D-1 director → supervisión adscrita, D-2 ficha y `adm_sistema`, D-3 rutas `role:intervencion`, D-4 tipo de atención y `consulta_basica`, D-5 semana tipo sin ámbito). Instrucciones: `docs/instrucciones-cli/grok/2026-12-autorizacion-policies.md`.
-  - **Fase 1 hecha** (2026-12-01): todo a policies sin cambio de acceso; TF-AUT-01 a 07 en verde. **Fase 2 pendiente de decisión:** `DS-2026-12-01-09` (D-1), `10` (D-0), `11` (D-2), `12` (D-3), `13` (D-4) y `14` (D-5), todas `pendiente`. Propuestas abiertas: `PD-2026-12-01-02` y `03`.
+  - **Fases 1 y 2 hechas** (2026-12-01): D-0 a D-5 aplicadas (`DS-2026-12-01-09` a `14`), TF-AUT-01 a 16 en verde. Propuestas abiertas: `PD-2026-12-01-02` a `05`.
+  - Queda: `AmbitoUsuario::uoIdsProtegidos()` (L109) decide el ámbito ampliado de RN-17 por el rol `intervencion`, sin permiso propio; es punto único y excepción de TF-AUT-01. Decidir si pasa a un permiso.
+  - Queda (decisión): `HistoriaSocialPolicy::view` sigue dejando pasar a `adm_sistema` por la consulta libre (tiene `historia.leer`); lo que le cierra la Historia Social son las rutas (`historia.acceder`, TF-AUT-15). Cerrarlo también en la policy (exigir `historia.acceder` en `view`, o quitar `historia.leer` a `adm_sistema`) puede cambiar lo que ve en el backoffice («Ver documento», informes). Revisar con el desarrollador.
+  - Quedan fuera de esta tarea los roles dentro de policies de la categoría P (`CiudadanoPolicy` L122/L146/L201, `HistoriaSocialPolicy` L117/L121/L136/L164, `InscripcionSesionPolicy` L58).
 
 **C. Personas protegidas** (2026-11-18) · Ciudadanía / Agenda / Documentos
 - Ninguna pantalla marca `colectivo_extra_protegido` (el indicador que manda en RN-17); el alta VVG pone `es_vvg` pero no la protección. Decidir quién lo marca y dónde.

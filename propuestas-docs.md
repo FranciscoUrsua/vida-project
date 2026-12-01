@@ -73,3 +73,64 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto propuesto:** el mismo párrafo, con esta frase al final: «Tampoco el cargo ni el nombramiento (por ejemplo, director de centro) autorizan nada: autoriza el rol, con sus permisos, en la UO donde el usuario está adscrito».
 - **Motivo:** `CentroPolicy::update`/`view`, `HorarioCentroResource` y `AccesoProtegidoPolicy` deciden hoy por el nombramiento `DirectorCentro` (TF-AUT-07 lo caracteriza). El principio dice que el rol no se deduce del cargo, pero no dice que el nombramiento no autorice. Ligada a D-1 (`DS-2026-12-01-09`).
 - **Estado:** pendiente
+
+## PD-2026-12-01-04
+
+- **Fecha y hora:** 2026-12-01 17:16 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/grok/2026-12-autorizacion-policies.md`, Fase 2, D-1 (`DS-2026-12-01-09`, respuesta: «sí, adscrita directamente a la UO del centro»; apéndice A, PD-B)
+- **Fichero y sección:** `docs/modulo-tipo-centro.md` RN-18 (L73), L190, §9 (L238–L249) y tabla de decisiones (L310); `docs/modulo-usuarios-permisos.md` L84 y L348
+- **Texto actual (literal):**
+  - `modulo-tipo-centro.md` L73: «**RN-18 — Concede el director del centro.** Las solicitudes de acceso a una persona protegida, con motivo obligatorio, las resuelve el **director vigente del centro** de su Historia Social (`DirectorCentro`). Si el centro no tiene director registrado, las resuelve quien tenga rol `supervision` adscrito directamente a la UO del centro. Nadie resuelve su propia solicitud. El acceso concedido tiene fecha de caducidad y queda auditado (`acceso_restringido`).»
+  - `modulo-tipo-centro.md` L190: «Con el indicador de RN-08 activo, el director del centro puede excluir prestaciones, tipos de plan o fichas del catálogo de su tipo. […]»
+  - `modulo-tipo-centro.md` §9, cabecera de la tabla: «| Acción | Administrador del sistema | Director del centro |», y L249: «El director solo ve y edita su centro. Las propiedades "solo tipo" no son editables desde el centro por nadie: se cambian en el tipo. Las restricciones se aplican en el servidor, no solo ocultando campos.»
+  - `modulo-tipo-centro.md` L310: «… las UO superiores necesitan acceso concedido por el director del centro (RN-17 a RN-19). …»
+  - `modulo-usuarios-permisos.md` L84: «… el resto necesita un acceso concedido por el director del centro (o, sin director, por la supervisión adscrita al centro). Ver §3.»
+  - `modulo-usuarios-permisos.md` L348: «3. El sistema avisa al **resolutor del centro de la historia** (RN-18 de `docs/modulo-tipo-centro.md`, desde el 13 nov 2026): el director vigente del centro o, si no hay, la supervisión adscrita a la UO del centro. Nadie resuelve una solicitud propia.»
+- **Texto propuesto:**
+  - RN-18: «**RN-18 — Concede la supervisión del centro.** Las solicitudes de acceso a una persona protegida, con motivo obligatorio, las resuelve quien tiene el permiso `colectivo_protegido.aprobar_acceso` (rol `supervision`) con **adscripción directa vigente a la UO del centro** de su Historia Social; si hay varios, cualquiera de ellos, y el aviso llega a todos. La supervisión de una UO superior, que tiene el centro en su ámbito solo por descendencia, no resuelve. El nombramiento de director (`DirectorCentro`) no da permisos. Nadie resuelve su propia solicitud. El acceso concedido tiene fecha de caducidad y queda auditado (`acceso_restringido`).»
+  - L190: «director del centro» → «la supervisión adscrita a la UO del centro (permiso `centro.configurar`)».
+  - §9: la columna «Director del centro» pasa a «Supervisión del centro (adscrita a su UO, permiso `centro.configurar`)»; L249: «La supervisión del centro solo ve y edita su centro. […]», y se añade: «El nombramiento de director es un dato informativo del centro: no da permisos.»
+  - L310: «… concedido por la supervisión adscrita al centro (RN-17 a RN-19; desde el 1 dic 2026, D-1, no por el nombramiento de director). …»
+  - `modulo-usuarios-permisos.md` L84: «… el resto necesita un acceso concedido por la supervisión adscrita al centro (RN-18). Ver §3.»
+  - `modulo-usuarios-permisos.md` L348: «… (RN-18 de `docs/modulo-tipo-centro.md`, desde el 1 dic 2026): la supervisión con adscripción directa a la UO del centro, toda ella. Nadie resuelve una solicitud propia.»
+- **Motivo:** D-1 aplicada el 1 dic 2026 (`CentroPolicy::update`/`configura`, `AccesoProtegidoPolicy::resolutores`, `AvisoDireccionSalida`; TF-AUT-10 a 13). En la BD compartida no había ningún director vigente: nadie perdió acceso.
+- **Estado:** pendiente
+
+## PD-2026-12-01-05
+
+- **Fecha y hora:** 2026-12-01 17:16 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/grok/2026-12-autorizacion-policies.md`, Fase 2 (D-0 a D-3, `DS-2026-12-01-09` a `12`)
+- **Fichero y sección:** `docs/modulo-usuarios-permisos.md` §4.4 «Estrategia de permisos: mixta», después del bloque de las fichas de la persona (antes de «`RolesSeeder` es **aditivo**…»)
+- **Texto actual (literal):** (no existe)
+- **Texto propuesto:**
+  Permisos de la autorización solo en policies (1 dic 2026, `DS-2026-12-01-09` a `14`). Sustituyen a las comprobaciones por nombre de rol, con los mismos roles que antes (D-0), salvo los tres últimos, que cambian el acceso. En una BD ya sembrada los añade la migración `2026_12_01_100001`:
+
+  ```
+  backoffice.acceder                   # panel de administración: adm_sistema, supervision, adm_usuarios
+  backoffice.documentos_ver            # listados de documentos e informes del backoffice: adm_sistema, supervision
+  backoffice.estado_ver                # widgets de estado y actividad de catálogos: adm_sistema, adm_usuarios
+  informes.plantillas_gestionar        # plantillas, estilos y parámetros de informe: adm_sistema, supervision
+  red.ver                              # redes de centros: adm_sistema, supervision
+  alertas.log_ver                      # registro de alertas: adm_sistema, supervision
+  agenda.tipos_slot_gestionar          # tipos de slot: adm_sistema, supervision
+  agenda.cuadrante_gestionar           # semana tipo y cuadrante (con el ámbito del centro): adm_sistema, supervision
+  referencia.cambiar                   # cambio de referencia y casos del profesional (adscripción directa): supervision
+  asignacion_centro.resolver           # bandeja de asignación de centro: supervision
+  derivacion.supervisar                # resolver y anular derivaciones (adscripción directa): supervision
+  mensajes.aviso_uo                    # avisos de supervisor a su UO: supervision
+  usuario.desactivar_equipo            # desactivar y reactivar a su equipo (ámbito): supervision
+  rol.aprobar                          # resolver asignaciones de rol (ámbito): supervision
+  solicitud.anular_supervision         # anular solicitudes de prestación que ve: supervision
+  ciudadano.alta_sin_padron_protegida  # alta sin padrón de PSH y VVG: intervencion, supervision
+  documento.resolver_destruccion       # propuestas de destrucción de documentos: adm_sistema
+  informe.anular_backoffice            # anular informes firmados desde el backoffice: adm_sistema
+  ambito.global                        # ámbito sin límite de UO en la gestión: adm_sistema
+  centro.supervisar                    # supervisar los centros de su ámbito (D1.8): supervision
+  centro.configurar                    # D-1: editar su centro (§9 de modulo-tipo-centro) con adscripción directa: supervision
+  ciudadano.abrir_ficha                # D-2: abrir la ficha y la cabecera de la persona: intervencion, tramitacion, consulta_basica, supervision (no adm_sistema)
+  historia.acceder                     # D-3: pantallas de Historia Social, plan, informes y documentos: intervencion (no adm_sistema)
+  ```
+
+  `adm_sistema` conserva `historia.abrir`, `historia.leer` y `ciudadano.leer` (los usan los seeders), pero sin `ciudadano.abrir_ficha` ni `historia.acceder` no abre la ficha de una persona ni entra en su Historia Social por URL (TF-AUT-14 y 15).
+- **Motivo:** documentar los permisos nuevos y sus roles, como se hizo con los de la fase 4 y los de las fichas de la persona. Respuesta del desarrollador sobre `historia.abrir` (1 dic): «adm_sistema debe tener historia.abrir para los seeders. Habría que asegurar que sólo funciona ahí, y que un adm_sistema no puede ir a una url de un ciudadano y acceder a su historia.»
+- **Estado:** pendiente

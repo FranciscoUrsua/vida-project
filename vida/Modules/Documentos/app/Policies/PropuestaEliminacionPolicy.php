@@ -24,7 +24,6 @@ class PropuestaEliminacionPolicy
      */
     public function resolver(User $usuario): bool
     {
-        // Pendiente D-0 (DS-2026-12-01-10): sustituir el rol por el permiso `documento.resolver_destruccion`
-        return $usuario->hasRole('adm_sistema');
+        return $usuario->can('documento.resolver_destruccion');
     }
 }

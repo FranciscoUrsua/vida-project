@@ -24,7 +24,7 @@ use Modules\Mensajes\Http\Livewire\BandejaAlertasYMensajes;
 | Rutas web del módulo Intervención — interfaz operativo
 |--------------------------------------------------------------------------
 |
-| Rutas protegidas por auth + role:intervencion.
+| Historia Social, plan y actuaciones: auth + permission:historia.acceder (D-3).
 | El backoffice Filament (/admin) no usa estas rutas.
 |
 */
@@ -65,8 +65,8 @@ Route::middleware(['web', 'auth', 'tiene.rol'])->prefix('ciudadania/ciudadano/{c
         ->middleware('permission:ciudadano.leer_fichas_persona')->name('ver');
 });
 
-// Historia Social, plan y actuaciones: siguen con `role:` hasta el barrido de rutas (BACKLOG)
-Route::middleware(['web', 'auth', 'tiene.rol', 'role:intervencion'])->prefix('intervencion')->name('intervencion.')->group(function () {
+// Historia Social, plan y actuaciones: `historia.acceder`, solo intervención (D-3, DS-2026-12-01-12)
+Route::middleware(['web', 'auth', 'tiene.rol', 'permission:historia.acceder'])->prefix('intervencion')->name('intervencion.')->group(function () {
     Route::get('/plan/crear', PlanPage::class)->name('plan.crear');
     Route::get('/plan/{plan}', PlanPage::class)->name('plan.show');
     Route::get('/buscar', BuscarCiudadanoPage::class)->name('buscar.index');

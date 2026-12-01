@@ -108,8 +108,7 @@ class SolicitudPrestacionPolicy
             return true;
         }
 
-        // Pendiente D-0 (DS-2026-12-01-10): sustituir el rol `supervision` por el permiso `solicitud.anular_supervision`
-        return $usuario->hasRole('supervision') && $this->view($usuario, $solicitud);
+        return $usuario->can('solicitud.anular_supervision') && $this->view($usuario, $solicitud);
     }
 
     /**

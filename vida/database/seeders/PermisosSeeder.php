@@ -145,6 +145,33 @@ class PermisosSeeder extends Seeder
         // Fichas de la persona: datos sociodemográficos… (docs/instrucciones-cli/2026-11-ficha-sociodemografica.md, SD-10)
         ['ciudadano.leer_fichas_persona', 'Ver las fichas de la persona (datos sociodemográficos y similares) en su ficha'],
         ['ciudadano.registrar_fichas_persona', 'Registrar, actualizar y corregir las fichas de la persona (datos sociodemográficos y similares)'],
+
+        // Autorización solo en policies, Fase 2 (decisiones DS-2026-12-01-09 a 14): permisos que
+        // sustituyen a las comprobaciones por nombre de rol, con los mismos roles que antes (D-0)
+        ['backoffice.acceder', 'Entrar en el panel de administración (backoffice)'],
+        ['backoffice.documentos_ver', 'Ver los listados de documentos e informes del backoffice (dentro de su ámbito)'],
+        ['backoffice.estado_ver', 'Ver los widgets de estado del sistema y actividad de catálogos del backoffice'],
+        ['informes.plantillas_gestionar', 'Gestionar plantillas, estilos y parámetros de informe en el backoffice'],
+        ['red.ver', 'Ver las redes de centros en el backoffice'],
+        ['alertas.log_ver', 'Ver el registro de alertas del sistema'],
+        ['agenda.tipos_slot_gestionar', 'Gestionar los tipos de slot de agenda'],
+        ['agenda.cuadrante_gestionar', 'Gestionar la semana tipo y el cuadrante mensual de los centros de su ámbito'],
+        ['referencia.cambiar', 'Cambiar el profesional de referencia y ver los casos de cada profesional en los centros a los que está adscrito'],
+        ['asignacion_centro.resolver', 'Asignar o descartar a mano entradas de la bandeja de asignación de centro'],
+        ['derivacion.supervisar', 'Resolver y anular derivaciones de los centros a los que está adscrito'],
+        ['mensajes.aviso_uo', 'Enviar avisos de supervisor a las UO a las que está adscrito'],
+        ['usuario.desactivar_equipo', 'Desactivar y reactivar a profesionales de su equipo (dentro de su ámbito)'],
+        ['rol.aprobar', 'Aprobar o denegar asignaciones de rol de usuarios de su ámbito'],
+        ['solicitud.anular_supervision', 'Anular solicitudes de prestación que puede ver, como supervisión'],
+        ['ciudadano.alta_sin_padron_protegida', 'Dar de alta sin padrón a personas sin hogar o víctimas de violencia de género'],
+        ['documento.resolver_destruccion', 'Resolver las propuestas de destrucción de documentos'],
+        ['informe.anular_backoffice', 'Anular informes firmados desde el backoffice'],
+        ['ambito.global', 'Ámbito sin límite de UO en la gestión (usuarios, documentos, informes, auditoría)'],
+        ['centro.supervisar', 'Supervisar los centros de su ámbito (pantallas de supervisión del centro)'],
+        // Decisiones que cambian el acceso (D-1, D-2 y D-3)
+        ['centro.configurar', 'Editar su centro (contacto, horario, cierres, protocolo y exclusiones, §9) si está adscrito a su UO; resolver es aparte (RN-18)'],
+        ['ciudadano.abrir_ficha', 'Abrir la ficha y la cabecera de una persona (pantallas operativas)'],
+        ['historia.acceder', 'Entrar en las pantallas de Historia Social, plan, informes y documentos de la persona'],
     ];
 
     /**

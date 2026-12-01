@@ -151,7 +151,7 @@ class PersonasProtegidasTest extends TestCase
         }
     }
 
-    /** TF-TCE-50 — Solo la directora concede; el acceso dura hasta la caducidad y se audita. */
+    /** TF-TCE-50 — Solo la supervisión adscrita al centro concede (la directora lo es; D-1); el acceso dura hasta la caducidad y se audita. */
     #[Test]
     public function tf_tce_50_concede_el_director_del_centro(): void
     {
@@ -201,7 +201,7 @@ class PersonasProtegidasTest extends TestCase
         $this->assertFalse(Gate::forUser($this->coordIgualdad)->allows('view', $this->protegida));
     }
 
-    /** TF-TCE-51 — Sin director, resuelve la supervisión adscrita al centro, no la funcional. */
+    /** TF-TCE-51 — Con o sin director, resuelve la supervisión adscrita al centro, no la funcional (D-1). */
     #[Test]
     public function tf_tce_51_sin_director_la_supervision_del_centro(): void
     {
@@ -211,7 +211,7 @@ class PersonasProtegidasTest extends TestCase
         $servicio = app(ResolucionAccesoProtegido::class);
 
         $this->assertFalse($servicio->puedeResolver($this->coordIgualdad, $acceso));
-        // Sin director, resuelve cualquiera con supervisión adscrita al centro (también la antigua directora)
+        // Resuelve cualquiera con supervisión adscrita al centro (también la antigua directora)
         $this->assertTrue($servicio->puedeResolver($supervisoraCentro, $acceso));
         $this->assertTrue($servicio->puedeResolver($this->directoraVallecas, $acceso));
     }
@@ -221,9 +221,9 @@ class PersonasProtegidasTest extends TestCase
     public function tf_tce_52_nadie_resuelve_lo_suyo(): void
     {
         // La directora de Vallecas pide acceso a una persona protegida de Usera; aunque
-        // también resolviera allí (directora de Usera), no resuelve la suya
+        // también resolviera allí (supervisión adscrita además al CIAM Usera, D-1), no resuelve la suya
         [$otra] = $this->personaEn($this->uoCiamUsera->id, protegida: true, documento: '33333333P');
-        $this->ciamUsera->nombrarDirector(['profesional_id' => $this->directoraVallecas->profesional_id, 'fecha_inicio' => '2026-01-01']);
+        $this->adscribir($this->directoraVallecas, $this->uoCiamUsera);
         $acceso = AccesoProtegido::create(['usuario_id' => $this->directoraVallecas->id, 'solicitante_id' => $this->directoraVallecas->id, 'ciudadano_id' => $otra->id, 'justificacion' => 'Coordinación de un caso compartido entre centros', 'estado' => 'pendiente']);
 
         $this->assertTrue(app(ResolucionAccesoProtegido::class)->resolutores($otra->id)->contains('id', $this->directoraVallecas->id));
@@ -262,7 +262,7 @@ class PersonasProtegidasTest extends TestCase
         $this->assertNotSame(EstadoAsignacionPendiente::Pendiente, $pendiente->fresh()->estado);
     }
 
-    /** TF-TCE-54 — El aviso de una solicitud nueva va a la directora, no a la supervisión superior. */
+    /** TF-TCE-54 — El aviso de una solicitud nueva va a la supervisión adscrita al centro (la directora), no a la superior. */
     #[Test]
     public function tf_tce_54_el_aviso_de_solicitud_va_al_director(): void
     {

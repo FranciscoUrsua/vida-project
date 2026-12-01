@@ -9,10 +9,9 @@ use App\Models\User;
  * (listados de supervisión, catálogos de agenda, widgets del panel).
  *
  * Cada método es una habilidad de Gate (`AppServiceProvider::registrarHabilidadesBackoffice()`)
- * con los mismos roles que antes estaban en el recurso o el widget. Hay una habilidad por
- * permiso propuesto en D-0 (DS-2026-12-01-10), para que la Fase 2 cambie cada rol por su
- * permiso sin tocar los recursos (autorización solo en policies, Fase 1). El ámbito por UO,
- * donde lo hay, sigue en el recurso con `AmbitoGestionUsuarios`.
+ * que decide por un permiso, con los mismos roles que antes estaban en el recurso o el widget
+ * (D-0, DS-2026-12-01-10). El ámbito por UO, donde lo hay, sigue en el recurso con
+ * `AmbitoGestionUsuarios`.
  */
 class BackofficePolicy
 {
@@ -37,8 +36,7 @@ class BackofficePolicy
      */
     public function verDocumentos(User $usuario): bool
     {
-        // Pendiente D-0 (DS-2026-12-01-10): permiso `backoffice.documentos_ver`
-        return $usuario->hasAnyRole(['adm_sistema', 'supervision']);
+        return $usuario->can('backoffice.documentos_ver');
     }
 
     /**
@@ -51,8 +49,7 @@ class BackofficePolicy
      */
     public function gestionarPlantillasInforme(User $usuario): bool
     {
-        // Pendiente D-0 (DS-2026-12-01-10): permiso `informes.plantillas_gestionar`
-        return $usuario->hasAnyRole(['adm_sistema', 'supervision']);
+        return $usuario->can('informes.plantillas_gestionar');
     }
 
     /**
@@ -64,8 +61,7 @@ class BackofficePolicy
      */
     public function verRedes(User $usuario): bool
     {
-        // Pendiente D-0 (DS-2026-12-01-10): permiso `red.ver`
-        return $usuario->hasAnyRole(['adm_sistema', 'supervision']);
+        return $usuario->can('red.ver');
     }
 
     /**
@@ -77,8 +73,7 @@ class BackofficePolicy
      */
     public function verLogAlertas(User $usuario): bool
     {
-        // Pendiente D-0 (DS-2026-12-01-10): permiso `alertas.log_ver`
-        return $usuario->hasAnyRole(['adm_sistema', 'supervision']);
+        return $usuario->can('alertas.log_ver');
     }
 
     /**
@@ -90,8 +85,7 @@ class BackofficePolicy
      */
     public function gestionarTiposSlot(User $usuario): bool
     {
-        // Pendiente D-0 (DS-2026-12-01-10): permiso `agenda.tipos_slot_gestionar`
-        return $usuario->hasAnyRole(['supervision', 'adm_sistema']);
+        return $usuario->can('agenda.tipos_slot_gestionar');
     }
 
     /**
@@ -104,7 +98,6 @@ class BackofficePolicy
      */
     public function verEstadoSistema(User $usuario): bool
     {
-        // Pendiente D-0 (DS-2026-12-01-10): permiso `backoffice.estado_ver`
-        return $usuario->hasAnyRole(['adm_sistema', 'adm_usuarios']);
+        return $usuario->can('backoffice.estado_ver');
     }
 }

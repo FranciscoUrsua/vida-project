@@ -246,8 +246,8 @@ class CiudadanoPolicy
     }
 
     /**
-     * Si el usuario puede abrir la ficha y la cabecera de una persona: los roles operativos que
-     * leen personas o el profesional de encargo (la policy `view` lo limita después a sus
+     * Si el usuario puede abrir la ficha y la cabecera de una persona: `ciudadano.abrir_ficha`
+     * (sin `adm_sistema`, que no trabaja con personas: D-2, DS-2026-12-01-11) o el profesional de encargo (la policy `view` lo limita después a sus
      * personas, EP-6). Las páginas lo preguntan antes de `AccesoExpediente` para que el intento
      * denegado quede auditado. Antes repetido en `FichaCiudadanoPage` y `CabeceraPersonaPage`.
      * Se llama con `Ciudadano::class`.
@@ -258,9 +258,7 @@ class CiudadanoPolicy
      */
     public function abrirFicha(User $usuario): bool
     {
-        // Pendiente D-0 y D-2 (DS-2026-12-01-10, DS-2026-12-01-11): permiso en lugar de la lista de roles
-        return $usuario->hasAnyRole(['intervencion', 'tramitacion', 'consulta_basica', 'supervision'])
-            || $usuario->can('ciudadano.leer_por_encargo');
+        return $usuario->can('ciudadano.abrir_ficha') || $usuario->can('ciudadano.leer_por_encargo');
     }
 
     /**
@@ -274,8 +272,7 @@ class CiudadanoPolicy
      */
     public function altaSinPadronProtegida(User $usuario): bool
     {
-        // Pendiente D-0 (DS-2026-12-01-10): permiso `ciudadano.alta_sin_padron_protegida`
-        return $usuario->hasAnyRole(['intervencion', 'supervision']);
+        return $usuario->can('ciudadano.alta_sin_padron_protegida');
     }
 
     // -------------------------------------------------------------------------

@@ -82,7 +82,6 @@ class UserPolicy
      */
     private function gestionaEquipo(User $actor): bool
     {
-        // Pendiente D-0 (DS-2026-12-01-10): sustituir el rol `supervision` por el permiso `usuario.desactivar_equipo`
-        return $actor->can('usuario.dar_baja') || $actor->hasRole('supervision');
+        return $actor->can('usuario.dar_baja') || $actor->can('usuario.desactivar_equipo');
     }
 }

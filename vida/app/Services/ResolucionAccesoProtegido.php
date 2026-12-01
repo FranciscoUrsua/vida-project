@@ -21,9 +21,9 @@ use Modules\Organizacion\Services\ConfiguracionService;
  * Quién resuelve las solicitudes de acceso a una persona protegida y cómo
  * (RN-18 de docs/modulo-tipo-centro.md).
  *
- * Resuelve el director vigente del centro de la historia de la persona; si el
- * centro no tiene director con cuenta, quien tiene rol `supervision` adscrito
- * directamente a la UO del centro. Nadie resuelve su propia solicitud.
+ * Resuelve quien tiene `colectivo_protegido.aprobar_acceso` adscrito directamente a
+ * la UO del centro de la historia de la persona (la supervisión del centro; el
+ * nombramiento de director no cuenta: D-1). Nadie resuelve su propia solicitud.
  * Restricción de dominio crítica (CLAUDE.md §3): se comprueba en el servidor,
  * al aprobar y al denegar. El acceso aprobado caduca (por defecto, los días de
  * `dias_acceso_protegido`); cada resolución se audita y se avisa al solicitante.
@@ -50,8 +50,8 @@ class ResolucionAccesoProtegido
 
     /**
      * Registra una solicitud de acceso a una persona protegida y avisa a quien la resuelve
-     * (RN-18): el director del centro de su Historia Social o, sin director, la supervisión
-     * adscrita al centro. Nadie recibe el aviso de su propia solicitud.
+     * (RN-18): la supervisión adscrita directamente al centro de su Historia Social, toda ella.
+     * Nadie recibe el aviso de su propia solicitud.
      *
      * @param User $solicitante Quien pide el acceso (y quien lo tendrá si se aprueba).
      * @param int $ciudadanoId Persona protegida.
@@ -230,7 +230,7 @@ class ResolucionAccesoProtegido
             throw new DomainException('Esta solicitud ya está resuelta.');
         }
         if (! $this->puedeResolver($resolutor, $acceso)) {
-            throw new AuthorizationException('Solo el director del centro de la persona (o, sin director, su supervisión) resuelve esta solicitud, y nadie la suya.');
+            throw new AuthorizationException('Solo la supervisión adscrita al centro de la persona resuelve esta solicitud, y nadie la suya.');
         }
     }
 

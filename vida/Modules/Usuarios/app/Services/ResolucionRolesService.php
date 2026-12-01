@@ -33,8 +33,8 @@ class ResolucionRolesService
     public function __construct(private readonly AlertaService $alertas) {}
 
     /**
-     * Supervisores que tienen alguna UO de adscripción del usuario en su ámbito, sin
-     * contar al propio usuario.
+     * Supervisores (permiso `rol.aprobar`) que tienen alguna UO de adscripción del usuario en
+     * su ámbito, sin contar al propio usuario.
      *
      * @param UsuarioRol $solicitud
      *
@@ -48,7 +48,7 @@ class ResolucionRolesService
             return collect();
         }
 
-        return User::role('supervision')
+        return User::permission('rol.aprobar')
             ->whereKeyNot($solicitud->usuario_id)
             ->get()
             ->filter(fn (User $supervisor) => array_intersect($supervisor->uoSubtreeIds(), $uos) !== [])

@@ -67,7 +67,6 @@ class DerivacionPolicy
      */
     private function supervisaCentro(User $usuario, Centro $centro): bool
     {
-        // Pendiente D-0 (DS-2026-12-01-10): sustituir el rol `supervision` por el permiso `derivacion.supervisar`
-        return $usuario->hasRole('supervision') && $this->centros->adscritoA($usuario, $centro);
+        return $usuario->can('derivacion.supervisar') && $this->centros->adscritoA($usuario, $centro);
     }
 }

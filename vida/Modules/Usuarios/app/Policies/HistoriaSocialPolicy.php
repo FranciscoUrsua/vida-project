@@ -212,7 +212,7 @@ class HistoriaSocialPolicy
 
     /**
      * Si el usuario puede abrir las pantallas de Historia Social, plan e informes: la condición
-     * de sus rutas (`role:intervencion`). Los enlaces a esas pantallas la usan para no ofrecer
+     * de sus rutas (`permission:historia.acceder`, solo `intervencion`: D-3, DS-2026-12-01-12). Los enlaces a esas pantallas la usan para no ofrecer
      * lo que la ruta rechazaría. Se llama con `HistoriaSocial::class`.
      *
      * @param User $usuario
@@ -221,8 +221,7 @@ class HistoriaSocialPolicy
      */
     public function abrirPantallas(User $usuario): bool
     {
-        // Pendiente D-3 (DS-2026-12-01-12): la ruta y esta regla pasan al permiso que se decida
-        return $usuario->hasRole('intervencion');
+        return $usuario->can('historia.acceder');
     }
 
     /**

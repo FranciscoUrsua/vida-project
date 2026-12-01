@@ -7,16 +7,16 @@ use App\Models\HistoriaSocial;
 use App\Models\Scopes\AmbitoUoScope;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
-use Modules\Centro\Models\Centro;
 
 /**
  * Quién resuelve las solicitudes de acceso a personas de colectivos protegidos (RN-18).
  *
- * Resuelve el director vigente del centro de la persona, si tiene cuenta; sin director, la
- * supervisión adscrita directamente a la UO del centro. Nadie resuelve la suya. Es la regla que
- * tenía `ResolucionAccesoProtegido`, movida aquí sin cambios (autorización solo en policies,
- * Fase 1). El nombramiento de director como fuente de la autoridad es lo que pregunta D-1
- * (DS-2026-12-01-09).
+ * Resuelve quien tiene `colectivo_protegido.aprobar_acceso` y está adscrito directamente a la
+ * UO del centro de la persona (la supervisión del centro); con varios, cualquiera de ellos, y
+ * todos reciben el aviso. Nadie resuelve la suya. El nombramiento de director no cuenta: es un
+ * dato informativo del centro (D-1, DS-2026-12-01-09). Restricción de dominio crítica (RN-18):
+ * la supervisión de una UO superior, que tiene el centro en su ámbito solo por descendencia,
+ * no resuelve.
  */
 class AccesoProtegidoPolicy
 {
@@ -55,18 +55,8 @@ class AccesoProtegidoPolicy
             return new Collection;
         }
 
-        // Pendiente D-1 (DS-2026-12-01-09): director vigente del centro, si tiene cuenta de usuario
-        $centro = Centro::where('unidad_organizativa_id', $uoId)->first();
-        $profesionalDirector = $centro?->directorActivo()?->profesional_id;
-        if ($profesionalDirector !== null) {
-            $director = User::where('profesional_id', $profesionalDirector)->get();
-            if ($director->isNotEmpty()) {
-                return $director;
-            }
-        }
-
-        // Sin director: supervisión adscrita directamente a la UO del centro
-        return User::role('supervision')
+        // Adscripción directa a la UO del centro (no el ámbito por descendencia)
+        return User::permission('colectivo_protegido.aprobar_acceso')
             ->whereHas('adscripcionesVigentes', fn ($q) => $q->where('unidad_organizativa_id', $uoId))
             ->get();
     }

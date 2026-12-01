@@ -117,7 +117,6 @@
                     @error('atencionFecha') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
 
-                @if($this->puedeElegirTipo)
                 <fieldset>
                     <legend class="form-label small fw-semibold">Tipo de atención</legend>
                     <div class="form-check">
@@ -129,7 +128,6 @@
                         <label class="form-check-label" for="at-tipo-contacto">Contacto (llamada, email…)</label>
                     </div>
                 </fieldset>
-                @endif
 
                 <div>
                     <label class="form-label small fw-semibold" for="at-demanda">Demanda del ciudadano</label>

@@ -22,7 +22,7 @@ use Modules\Usuarios\Models\Profesional;
 final class AmbitoGestionUsuarios
 {
     /**
-     * Si el gestor no tiene límite de ámbito.
+     * Si el gestor no tiene límite de ámbito: permiso `ambito.global` (solo `adm_sistema`, D-0).
      *
      * @param User $gestor
      *
@@ -30,7 +30,7 @@ final class AmbitoGestionUsuarios
      */
     public function esGlobal(User $gestor): bool
     {
-        return $gestor->hasRole('adm_sistema');
+        return $gestor->can('ambito.global');
     }
 
     /**

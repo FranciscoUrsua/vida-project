@@ -70,6 +70,18 @@ class RolesSeeder extends Seeder
             'colectivo_protegido.aprobar_acceso',
             'documento.ver_carpeta',
             'documento.subir',
+            // Autorización solo en policies, Fase 2 (DS-2026-12-01-09 a 14)
+            'backoffice.acceder',
+            'agenda.cuadrante_gestionar',
+            'informes.plantillas_gestionar',
+            'backoffice.documentos_ver',
+            'red.ver',
+            'alertas.log_ver',
+            'agenda.tipos_slot_gestionar',
+            'backoffice.estado_ver',
+            'documento.resolver_destruccion',
+            'informe.anular_backoffice',
+            'ambito.global',
         ],
 
         // -----------------------------------------------------------------
@@ -105,6 +117,25 @@ class RolesSeeder extends Seeder
             'citas.supervisar',
             'historia.ver_estado',
             'cita.ver_historial',
+            // Autorización solo en policies, Fase 2 (DS-2026-12-01-09 a 14)
+            'backoffice.acceder',
+            'referencia.cambiar',
+            'asignacion_centro.resolver',
+            'derivacion.supervisar',
+            'mensajes.aviso_uo',
+            'agenda.cuadrante_gestionar',
+            'usuario.desactivar_equipo',
+            'rol.aprobar',
+            'solicitud.anular_supervision',
+            'ciudadano.alta_sin_padron_protegida',
+            'informes.plantillas_gestionar',
+            'backoffice.documentos_ver',
+            'red.ver',
+            'alertas.log_ver',
+            'agenda.tipos_slot_gestionar',
+            'centro.supervisar',
+            'centro.configurar',
+            'ciudadano.abrir_ficha',
         ],
 
         // -----------------------------------------------------------------
@@ -115,6 +146,9 @@ class RolesSeeder extends Seeder
             'usuario.crear',
             'usuario.editar',
             'usuario.dar_baja',
+            // Autorización solo en policies, Fase 2 (DS-2026-12-01-09 a 14)
+            'backoffice.acceder',
+            'backoffice.estado_ver',
         ],
 
         // -----------------------------------------------------------------
@@ -163,6 +197,10 @@ class RolesSeeder extends Seeder
             'cita.ver_historial',
             'documento.ver_carpeta',
             'documento.subir',
+            // Autorización solo en policies, Fase 2 (DS-2026-12-01-09 a 14)
+            'ciudadano.alta_sin_padron_protegida',
+            'ciudadano.abrir_ficha',
+            'historia.acceder',
         ],
 
         // -----------------------------------------------------------------
@@ -194,6 +232,8 @@ class RolesSeeder extends Seeder
             'citas.gestionar',
             'documento.subir',
             'documento.gestionar_propios',
+            // Autorización solo en policies, Fase 2 (DS-2026-12-01-09 a 14)
+            'ciudadano.abrir_ficha',
         ],
 
         // -----------------------------------------------------------------
@@ -242,6 +282,8 @@ class RolesSeeder extends Seeder
             'documento.gestionar_propios',
             // Bandeja de alertas, avisos y mensajes (L8)
             'mensajes.bandeja',
+            // Autorización solo en policies, Fase 2 (DS-2026-12-01-09 a 14)
+            'ciudadano.abrir_ficha',
         ],
     ];
 

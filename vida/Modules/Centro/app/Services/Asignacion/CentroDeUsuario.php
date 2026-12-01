@@ -129,7 +129,7 @@ class CentroDeUsuario
 
     /**
      * Centros sobre los que el usuario puede abrir las pantallas de supervisión:
-     * los de su ámbito si tiene rol `supervision` (D1.8); si no, sus centros.
+     * los de su ámbito si tiene `centro.supervisar` (D1.8); si no, sus centros.
      *
      * @param User|null $usuario
      *
@@ -141,7 +141,7 @@ class CentroDeUsuario
             return new Collection;
         }
 
-        return $usuario->hasRole('supervision')
+        return $usuario->can('centro.supervisar')
             ? $this->ambito->centrosEnAmbito($usuario)
             : $this->centros($usuario);
     }
@@ -196,7 +196,7 @@ class CentroDeUsuario
     }
 
     /**
-     * Si el usuario supervisa el centro: rol `supervision` y el centro en su ámbito (D1.8).
+     * Si el usuario supervisa el centro: `centro.supervisar` y el centro en su ámbito (D1.8).
      *
      * @param User $usuario
      * @param Centro $centro
@@ -205,7 +205,7 @@ class CentroDeUsuario
      */
     public function supervisa(User $usuario, Centro $centro): bool
     {
-        return $usuario->hasRole('supervision') && $this->ambito->incluyeCentro($usuario, $centro);
+        return $usuario->can('centro.supervisar') && $this->ambito->incluyeCentro($usuario, $centro);
     }
 
     /**

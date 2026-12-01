@@ -27,8 +27,7 @@ class AlertaPolicy
      */
     public function crearAvisoEquipo(User $usuario): bool
     {
-        // Pendiente D-0 (DS-2026-12-01-10): sustituir el rol `supervision` por el permiso `mensajes.aviso_uo`
-        return $usuario->hasRole('supervision');
+        return $usuario->can('mensajes.aviso_uo');
     }
 
     /**

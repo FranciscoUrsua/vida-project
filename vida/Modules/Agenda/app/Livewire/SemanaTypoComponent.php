@@ -189,13 +189,13 @@ class SemanaTypoComponent extends Component
     }
 
     /**
-     * Verifica que el usuario autenticado es supervisor asignado al centro.
+     * Verifica que el usuario gestiona la agenda del centro: administración o supervisión con el centro en su ámbito.
      *
      * @return void
      */
     private function autorizarAcceso(): void
     {
-        // CentroPolicy::gestionarSemanaTipo (hoy sin mirar el centro: D-5, DS-2026-12-01-14)
+        // CentroPolicy::gestionarSemanaTipo: mismo criterio que el cuadrante (D-5, DS-2026-12-01-14)
         abort_unless(auth()->user()?->can('gestionarSemanaTipo', $this->centro) ?? false, 403);
     }
 

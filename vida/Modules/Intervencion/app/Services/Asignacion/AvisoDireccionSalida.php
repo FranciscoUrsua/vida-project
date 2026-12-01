@@ -23,8 +23,10 @@ class AvisoDireccionSalida
     public function __construct(private readonly AlertaService $alertas) {}
 
     /**
-     * Quién resuelve lo pendiente en un centro: la dirección vigente (`DirectorCentro`) si
-     * tiene cuenta y, si no, la supervisión adscrita directamente a la UO del centro.
+     * Quién resuelve lo pendiente en un centro: quien reparte sus casos, es decir, quien tiene
+     * `referencia.cambiar` y está adscrito directamente a la UO del centro (la supervisión del
+     * centro, como `CentroPolicy::cambiarReferencias`). El nombramiento de director no cuenta
+     * (D-1, DS-2026-12-01-09).
      *
      * @param Centro $centro Centro con casos o citas pendientes.
      *
@@ -32,17 +34,7 @@ class AvisoDireccionSalida
      */
     public function responsables(Centro $centro): Collection
     {
-        $profesionalDirector = $centro->directorActivo()?->profesional_id;
-
-        if ($profesionalDirector !== null) {
-            $director = User::where('profesional_id', $profesionalDirector)->whereNull('desactivado_en')->get();
-
-            if ($director->isNotEmpty()) {
-                return $director;
-            }
-        }
-
-        return User::role('supervision')
+        return User::permission('referencia.cambiar')
             ->whereNull('desactivado_en')
             ->whereHas('adscripcionesVigentes', fn ($q) => $q->where('unidad_organizativa_id', $centro->unidad_organizativa_id))
             ->get();
@@ -50,7 +42,7 @@ class AvisoDireccionSalida
 
     /**
      * Texto para el rechazo: cada centro afectado con su dirección, p. ej.
-     * «CSS Norte (Ana Pérez)» o «CSS Norte (sin dirección con cuenta en VIDA)».
+     * «CSS Norte (Ana Pérez)» o «CSS Norte (sin supervisión adscrita con cuenta en VIDA)».
      *
      * @param SalidaCentroBloqueada $bloqueo Rechazo con los centros pendientes.
      *
@@ -62,7 +54,7 @@ class AvisoDireccionSalida
             ->map(function (PendientesSalida $p): string {
                 $nombres = $this->responsables($p->centro)->map(fn (User $u) => $u->nombreVisible())->implode(', ');
 
-                return $p->centro->nombre.' ('.($nombres !== '' ? $nombres : 'sin dirección con cuenta en VIDA').')';
+                return $p->centro->nombre.' ('.($nombres !== '' ? $nombres : 'sin supervisión adscrita con cuenta en VIDA').')';
             })
             ->implode('; ');
     }

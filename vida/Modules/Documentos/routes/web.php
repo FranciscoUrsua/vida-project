@@ -33,7 +33,7 @@ Route::middleware(['web', 'auth'])->group(function (): void {
 });
 
 // Asistente de informes en la interfaz operativa de Intervención (mismo grupo de middleware).
-Route::middleware(['web', 'auth', 'tiene.rol', 'role:intervencion'])->prefix('intervencion')->name('intervencion.informes.')->group(function (): void {
+Route::middleware(['web', 'auth', 'tiene.rol', 'permission:historia.acceder'])->prefix('intervencion')->name('intervencion.informes.')->group(function (): void {
     Route::get('/ciudadano/{historia}/informe/nuevo', NuevoInformeWizard::class)->name('nuevo');
     Route::get('/informe/{informe}', NuevoInformeWizard::class)->name('editar');
 });

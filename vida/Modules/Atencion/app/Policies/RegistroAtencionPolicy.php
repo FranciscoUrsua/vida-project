@@ -55,19 +55,4 @@ class RegistroAtencionPolicy
     {
         return $user->can('atencion.leer');
     }
-
-    /**
-     * Si el usuario elige el tipo de atención (información o contacto) al registrarla. Hoy se
-     * oculta a quien tiene `consulta_basica`, aunque tenga además otro rol (D-4,
-     * DS-2026-12-01-13); el servidor no lo restringe.
-     *
-     * @param User $user
-     *
-     * @return bool
-     */
-    public function elegirTipo(User $user): bool
-    {
-        // Pendiente D-4 (DS-2026-12-01-13): permiso propio y, si se decide, comprobación en el servidor
-        return ! $user->hasRole('consulta_basica');
-    }
 }
