@@ -72,8 +72,7 @@ Decisiones que hay que tomar juntas:
 - Supervisor de UO padre: ¿ve a los equipos de las UO hijas en avisos y seguimiento?
 
 Trabajo asociado (conviene hacerlo de una vez, después de decidir):
-- Barrido `role:` → permisos en las rutas que quedan: Historia Social, plan, valoración, escala, ficha de valoración, `intervencion.buscar.index`, informes (`Modules/Documentos/routes/web.php`) y solicitud de prestación. Test de arquitectura que falle si una ruta operativa usa `role:`.
-- Comprobaciones de rol en código: `FichaCiudadanoPage::puedeVerHistoria()`, `User::layoutOperativo()`, `User::accedeAlBackoffice()`, «Ir a HS», el tipo de atención oculto a `consulta_basica` y las excepciones de padrón PSH/VVG de `AltaCiudadano`.
+- **Autorización solo en policies** (2026-12-01) · transversal. 118 comprobaciones fuera de las policies (100 por rol, 11 de ámbito por rol, 7 por el nombramiento de director). Fase 1 (sin cambio de acceso): todo a policies y test de arquitectura con excepciones que solo bajan. Fase 2: permisos nuevos (D-0) y decisiones que cambian el acceso (D-1 director → supervisión adscrita, D-2 ficha y `adm_sistema`, D-3 rutas `role:intervencion`, D-4 tipo de atención y `consulta_basica`, D-5 semana tipo sin ámbito). Instrucciones: `docs/instrucciones-cli/grok/2026-12-autorizacion-policies.md`.
 
 **C. Personas protegidas** (2026-11-18) · Ciudadanía / Agenda / Documentos
 - Ninguna pantalla marca `colectivo_extra_protegido` (el indicador que manda en RN-17); el alta VVG pone `es_vvg` pero no la protección. Decidir quién lo marca y dónde.
