@@ -2,6 +2,17 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-01 — Intervención comunitaria: paso 0 (verificación) y parada
+
+Área: Comunitaria (nuevo), Agenda, Centro. Instrucciones: `docs/instrucciones-cli/2026-12-intervencion-comunitaria-implementacion.md`. Sin código, sin migraciones.
+
+- Hecho el paso 0 (informe en SESSION). El desarrollador paró la implementación: las preguntas destaparon problemas de fondo que hay que abordar antes.
+- **Decisiones de sesión:** `DS-2026-12-01-04` y `05` (aplicadas al retomar: documentación como `PD-…`; suites en GitHub); `DS-2026-12-01-06`, `07` y `08` sin decisión (`en BACKLOG`).
+- **BACKLOG:** la parada, con las tres decisiones pendientes, y un fallo previo de Agenda: editar un evento interno no recalcula sus slots.
+- Lanzada a mano la suite nocturna (run `46636611532`), que hoy no había corrido.
+
+---
+
 ## 2026-12-01 — «Calidad de código» en verde: dos entradas del baseline de Intervención que ya no casaban (transversal)
 
 Área: CI de calidad. Instrucciones: `docs/instrucciones-cli/grok/2026-12-phpstan-ci-baseline.md`. Sin cambios de código ni migraciones.
