@@ -66,7 +66,7 @@
 
 ## 2026-11-30 — Cabecera de la persona (Ciudadanía, Intervención)
 
-Área: navegación a la persona para todos los roles. Instrucciones: `docs/instrucciones-cli/2026-11-cabecera-persona.md` (C1–C8, confirmadas por el Delegado Digital el 30 nov). Migración `2026_11_30_200001` (solo catálogo).
+Área: navegación a la persona para todos los roles. Instrucciones: `docs/instrucciones-cli/2026-11-cabecera-persona.md` (C1–C8, confirmadas por el Delegado Digital el 30 nov). Migración `2026_11_30_200001` (solo catálogo). Commit: `59bd48ab` (junto con la actualización de Filament).
 
 - **Pantalla `CabeceraPersonaPage`** (`/persona/{ciudadano}`, `ciudadania.ciudadano.cabecera`): encabezado con iniciales, nombre, fecha de nacimiento, edad y colectivos; «Identificación y contacto» (o «Padre, madre o tutor» en un menor); tarjetas «Centros», «Historia Social y planes» y «Próxima cita»; botones según permisos. Estados vacíos en gris. Persona protegida que no se puede ver: enmascarada con «Solicitar acceso» (RN-18). Apertura auditada como `ver` con `pantalla = cabecera` (`AccesoExpediente::ciudadano()` admite un contexto extra).
 - **Servicio `CabeceraPersona`** (DTO inmutable `CabeceraPersonaDatos`, sin modelos) y **`ColectivosCalculados`** (Mujer, Menor, Mayor de 65; nunca violencia de género). En un menor, sus datos no entran en el DTO.
