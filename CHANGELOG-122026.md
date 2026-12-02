@@ -16,6 +16,7 @@
 - **Comprobaciones:** CI-03 (`rg "\b240\b|addDays\(14\)"` fuera de tests y migraciones) solo encuentra los defectos de `TipoCentro::$attributes` y `TipoCentroResource` (y coordenadas del topojson de secciones censales, ajenas). CI-05: sin líneas nuevas en el baseline. Pint y PHPStan (Comunitaria, el modelo de Agenda y la regla) limpios; `npm run build` + `ui:auditar` sin infracciones.
 - **Abiertas:** `PD-2026-12-02-01` (`docs/modulo-tipo-centro.md` §4 y §9) y `PD-2026-12-02-02` (`docs/modulo-intervencion-comunitaria.md`: RN-07, RN-15 nueva, §3.2, §8, §11), las del apéndice B, `pendiente`; la segunda avisa de que `PD-2026-12-01-12` propone otro texto para el mismo §3.2 paso 2 y da el texto combinado.
 - **Decisiones de implementación:** la regla vive en `ReglasParametrosComunitarios` (Centro), no en Comunitaria, porque la usa también `EventoAgenda` (Agenda no depende de Comunitaria). La tarea 4 sale en cuatro commits en vez de dos: el commit 2 de la instrucción se divide en Centro (`f292efa`), Agenda (`e0c0dba`) y Comunitaria (este), por la regla de módulos compartidos de CLAUDE.md §4. Propuesta del fin con `wire:model.blur`, no `.live`.
+- **CI (`1c67603`):** «Calidad de código» en verde (run `46885014278`); CI/CD y despliegue en verde (`46885014409`). Los despliegues de `f292efa` (`46884226253`) y `e0c0dba` (`46884360584`) fallaron por solaparse (dos push con 44 s de diferencia; `npm ci` con `ENOTEMPTY`), sin relación con el código; el de `1c67603` despliega los tres.
 
 ---
 
