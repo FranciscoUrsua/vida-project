@@ -14,6 +14,7 @@ use Modules\Agenda\Models\Cita;
 use Modules\Agenda\Models\HorarioCentro;
 use Modules\Agenda\Models\ReasignacionCita;
 use Modules\Agenda\Models\Slot;
+use Modules\Agenda\Services\Citas\ProfesionalesConCita;
 use Modules\Agenda\Services\Citas\RegistroEventosCita;
 
 /**
@@ -122,6 +123,8 @@ class GestionAusenciaService
      */
     private function aplicarReasignacion(Cita $cita, Slot $slotDestino, int $supervisorId, string $motivo): ReasignacionCita
     {
+        app(ProfesionalesConCita::class)->exigir($slotDestino->usuario_id, $slotDestino->centro_id);
+
         $origen = RegistroEventosCita::datosSlot($cita);
         $estadoAntes = $cita->estado->value;
 

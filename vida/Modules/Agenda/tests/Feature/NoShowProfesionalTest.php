@@ -21,6 +21,7 @@ use Modules\Agenda\Models\TipoSlot;
 use Modules\Agenda\Services\GestionAusenciaService;
 use Modules\Centro\Models\Centro;
 use PHPUnit\Framework\Attributes\Test;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class NoShowProfesionalTest extends TestCase
@@ -128,7 +129,8 @@ class NoShowProfesionalTest extends TestCase
     public function test_pf_07_2_reasignacion_a_urgencia_crea_registro(): void
     {
         $profesionalOriginal = User::factory()->create();
-        $profesionalNuevo = User::factory()->create();
+        // Tiene cita en el centro: intervención está entre los roles con cita del tipo (DS-2026-12-02-12)
+        $profesionalNuevo = User::factory()->create()->assignRole(Role::firstOrCreate(['name' => 'intervencion', 'guard_name' => 'web']));
         $supervisor = User::factory()->create();
 
         // Cita original (cancelada por ausencia del profesional)

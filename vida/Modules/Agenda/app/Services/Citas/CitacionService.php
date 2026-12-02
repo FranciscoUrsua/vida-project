@@ -391,6 +391,9 @@ class CitacionService
      */
     private function crearCita(Slot $slot, TipoCita $tipo, ModoAsignacionCita $modo, array $datos): Cita
     {
+        // Punto único de creación: citar, citar directo, reprogramar y Cita Previa (DS-2026-12-02-12)
+        app(ProfesionalesConCita::class)->exigir($slot->usuario_id, $slot->centro_id);
+
         return Cita::create($datos + [
             'slot_id' => $slot->id,
             'profesional_id' => $slot->usuario_id,

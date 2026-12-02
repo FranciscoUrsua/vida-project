@@ -18,6 +18,7 @@ use Modules\Agenda\Models\ExcepcionProfesional;
 use Modules\Agenda\Models\LineaCuadrante;
 use Modules\Agenda\Models\PerfilHorarioProfesional;
 use Modules\Agenda\Models\Slot;
+use Modules\Agenda\Services\Citas\ProfesionalesConCita;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 
@@ -148,8 +149,8 @@ class AgendaCentroQuery
     }
 
     /**
-     * Profesionales con perfil horario en el centro vigente algún día del rango, por perfil y
-     * nombre.
+     * Profesionales con cita en el centro (DS-2026-12-02-12) y perfil horario vigente algún día
+     * del rango, por perfil y nombre.
      *
      * @param array{0: string, 1: string} $rango
      *
@@ -160,6 +161,7 @@ class AgendaCentroQuery
         $profesionales = PerfilHorarioProfesional::query()
             ->where('centro_id', $centro->id)
             ->where('activo', true)
+            ->whereIn('usuario_id', app(ProfesionalesConCita::class)->ids($centro))
             ->whereDate('vigente_desde', '<=', $rango[1])
             ->where(fn ($q) => $q->whereNull('vigente_hasta')->orWhereDate('vigente_hasta', '>=', $rango[0]))
             ->with('usuario.profesional.cargo')

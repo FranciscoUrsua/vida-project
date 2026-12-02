@@ -359,3 +359,37 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto propuesto:** tras ese párrafo, uno nuevo: «Permiso de la agenda del centro (2 dic 2026; `docs/modulo-agenda-centro.md` §4). En una BD ya sembrada lo añade la migración `2026_12_02_300001`:» seguido del bloque «`agenda.ver_centro  # abrir la agenda del centro (/citacion/agenda): consulta_basica, tramitacion, supervision`». Y la nota: «Solo abre la pantalla; dar, reprogramar y cancelar siguen pidiendo `citas.gestionar` y `CitaPolicy`.»
 - **Motivo:** permiso nuevo del 2 dic 2026, que el catálogo de §4.4 no recoge.
 - **Estado:** pendiente
+
+## PD-2026-12-02-09
+
+- **Fecha y hora:** 2026-12-02 23:58 (Europe/Madrid)
+- **Tarea:** correcciones de la agenda del centro, 1: roles con cita por tipo de centro (`DS-2026-12-02-12`)
+- **Fichero y sección:** `docs/modulo-tipo-centro.md` §2.1 «Qué contiene» (tabla de atributos) y §4 «Herencia y configuración efectiva» (tabla de propiedades)
+- **Texto actual (literal):**
+  - §2.1: «| Protocolo base | Texto con quién hace qué en los centros del tipo | No |»
+  - §4: «| Regla de asignación de referencia y parámetros del reparto | Solo tipo |  |»
+- **Texto propuesto:**
+  - §2.1, fila nueva después de «Protocolo base»: «| Roles con cita | Roles cuyos profesionales tienen huecos y citas en los centros del tipo (`roles_con_cita`). Por defecto, `intervencion` y `consulta_profesional`. Se edita en Filament, sección «Citas» | No (vacío = nadie tiene cita) |»
+  - §4, fila nueva después de «Regla de asignación de referencia…»: «| Roles con cita | Solo tipo | Lo aplica Agenda (`ProfesionalesConCita`): agenda del centro, huecos ofrecidos, citación, reprogramación, Cita Previa y reasignación |»
+- **Motivo:** petición del desarrollador del 2 dic 2026 (`DS-2026-12-02-12`): solo tienen cita los profesionales con `intervencion` o `consulta_profesional`, configurable por tipo de centro y no fijado en el código. Implementado con la columna `tipos_centro.roles_con_cita` (migración `2026_12_02_400001`); sin personalización por centro, porque la petición la sitúa en el tipo. Texto actual comprobado contra el documento el 2026-12-02.
+- **Estado:** pendiente
+
+## PD-2026-12-02-10
+
+- **Fecha y hora:** 2026-12-02 23:58 (Europe/Madrid)
+- **Tarea:** correcciones de la agenda del centro, 1: roles con cita por tipo de centro (`DS-2026-12-02-12`)
+- **Fichero y sección:** `docs/modulo-citas.md` §1, detrás de RN-05 ter
+- **Texto actual (literal):** «**RN-05 ter — La gestión de citas se ejerce en la UO del usuario.** `consulta_basica` y `tramitacion` solo dan, reprograman y cancelan citas en slots de centros de su UO. Pueden consultar el historial de citas de cualquier ciudadano (§6 bis), aunque sus citas sean de otro centro, para informarle y orientarle.»
+- **Texto propuesto:** a continuación, una regla nueva: «**RN-05 quinquies — Quién tiene cita (2 dic 2026).** Solo tienen huecos y citas en un centro los profesionales con alguno de los roles que configura su tipo de centro (`modulo-tipo-centro.md`, «Roles con cita»; por defecto `intervencion` y `consulta_profesional`). Los huecos de los demás no se ofrecen (bandeja, nueva cita, Cita Previa) ni se pintan en la agenda del centro, y citar, reprogramar o reasignar a uno de ellos se rechaza en el servidor (`CitacionService`, `GestionAusenciaService`). Una auxiliar con `intervencion` y `consulta_basica` (RN-05 bis) tiene cita por `intervencion`.»
+- **Motivo:** `DS-2026-12-02-12` (alcance: toda la citación). Texto actual comprobado contra el documento el 2026-12-02.
+- **Estado:** pendiente
+
+## PD-2026-12-02-11
+
+- **Fecha y hora:** 2026-12-02 23:58 (Europe/Madrid)
+- **Tarea:** correcciones de la agenda del centro, 1: roles con cita por tipo de centro (`DS-2026-12-02-12`)
+- **Fichero y sección:** `docs/modulo-agenda-centro.md` RN-AC-02
+- **Texto actual (literal):** «**RN-AC-02 — Qué se ve.** Para cada profesional adscrito al centro con perfil horario en el periodo:»
+- **Texto propuesto:** «**RN-AC-02 — Qué se ve.** Para cada profesional adscrito al centro con perfil horario en el periodo y con cita en el centro (uno de los roles con cita de su tipo, RN-05 quinquies de `modulo-citas.md`):»
+- **Motivo:** `DS-2026-12-02-12`. Complementa `PD-2026-12-02-04`, que propone otros cambios en el mismo documento. Texto actual comprobado contra el documento el 2026-12-02.
+- **Estado:** pendiente

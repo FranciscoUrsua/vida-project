@@ -2,6 +2,23 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-02 — Solo tienen cita los roles del tipo de centro (Agenda)
+
+Petición del desarrollador (`DS-2026-12-02-12`, alcance: toda la citación). Usa la configuración del commit anterior (Centro).
+
+- **`ProfesionalesConCita`** (`Modules/Agenda/app/Services/Citas/`): la regla en un solo sitio. `ids($centro)` (subconsulta de usuarios con alguno de los roles con cita del tipo) y `exigir($usuario, $centro)` (`LogicException`).
+- **Dónde se aplica:**
+  - `AgendaCentroQuery`: la agenda del centro solo pinta a esos profesionales.
+  - `DisponibilidadService::obtenerSlotsDe()`: los huecos que se ofrecen (bandeja, nueva cita, reprogramar, Cita Previa).
+  - `CitacionService::crearCita()`: el punto único de creación (citar, citar directo, reprogramar, Cita Previa entrante, cita del encargo).
+  - `GestionAusenciaService`: la reasignación del supervisor.
+- **Tests:** `Modules/Agenda/tests/Feature/Citas/RolesConCitaTest.php`, TF-RCC-01 a 09 en verde. **Negativos comprobados:** sin la regla en los cuatro sitios fallan del 02 al 08. Adaptados `NoShowProfesionalTest` (PF-07.2), `ProfesionalItineranteTest` (PF-09.1) y `SlotsDisponibilidadTest` (PF-04.2): sus profesionales de `User::factory()` no tenían ningún rol y ahora necesitan `intervencion` para tener huecos. Regresión de 15 ficheros (agenda del centro, citación, huecos, ausencias, disponibilidad, encargo e interfaz del tipo de centro) en verde. Pint y PHPStan de lo tocado, limpios.
+- **Datos de staging:** la única cita en la agenda de un profesional sin rol con cita era la de prueba de `aux1.ciam` (#102, 11 dic, `TEST_CIAM`, paso 4). El desarrollador pidió eliminarla. El borrado físico lo impide el trigger de solo inserción de `cita_eventos` (transacción deshecha, nada tocado), así que, por decisión del desarrollador, baja lógica de la cita y su solicitud (#102), hueco 5769 de nuevo libre y retirados sus dos registros del mundo (2026 y 2027). `AgendaCentroPruebaSeeder` ya no la crea.
+- **Documentación** (propuestas): `PD-2026-12-02-09` (`modulo-tipo-centro.md` §2.1 y §4), `10` (`modulo-citas.md`, RN-05 quinquies) y `11` (`modulo-agenda-centro.md` RN-AC-02). `DS-2026-12-02-12` `aplicada`.
+- **Decisiones no previstas:** una lista vacía significa que nadie tiene cita en los centros del tipo (TF-RCC-08); las citas que ya existen en agendas de profesionales sin rol con cita no se tocan en el código: siguen en la ficha y el buscador, pero no se pueden mover a otra agenda sin rol con cita.
+
+---
+
 ## 2026-12-02 — Roles con cita en el tipo de centro (Centro)
 
 Petición del desarrollador (`DS-2026-12-02-12`): solo tienen cita los profesionales con `intervencion` o `consulta_profesional`, configurable por tipo de centro en Filament, sin fijarlo en el código. Este commit es la parte de Centro; la regla la aplica Agenda en el siguiente.

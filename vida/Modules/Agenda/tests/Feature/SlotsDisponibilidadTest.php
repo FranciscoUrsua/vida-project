@@ -19,6 +19,7 @@ use Modules\Agenda\Services\DisponibilidadService;
 use Modules\Agenda\Services\SlotMaterializadorService;
 use Modules\Centro\Models\Centro;
 use PHPUnit\Framework\Attributes\Test;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class SlotsDisponibilidadTest extends TestCase
@@ -112,7 +113,8 @@ class SlotsDisponibilidadTest extends TestCase
     #[Test]
     public function test_pf_04_2_urgencias_no_visibles_en_consulta_externa(): void
     {
-        $usuario = User::factory()->create();
+        // Tiene cita en el centro: intervención está entre los roles con cita del tipo (DS-2026-12-02-12)
+        $usuario = User::factory()->create()->assignRole(Role::firstOrCreate(['name' => 'intervencion', 'guard_name' => 'web']));
         $centro = Centro::create(['tipo_centro_id' => $this->tipoCentroId(),
             'nombre' => 'Centro PF-04.2',
             'tipo_gestion' => 'municipal_directo',

@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Modules\Agenda\Enums\EstadoSlot;
 use Modules\Agenda\Models\Slot;
+use Modules\Agenda\Services\Citas\ProfesionalesConCita;
 
 /**
  * Calcula los slots disponibles para un profesional en un período.
@@ -70,6 +71,8 @@ class DisponibilidadService
 
         return Slot::query()
             ->when($usuarioIds !== null, fn ($q) => $q->whereIn('usuario_id', $usuarioIds))
+            // Solo de quien tiene cita en el centro (DS-2026-12-02-12)
+            ->whereIn('usuario_id', app(ProfesionalesConCita::class)->ids($centroId))
             ->where('centro_id', $centroId)
             ->whereIn('tipo_slot_id', $tipoSlotIds)
             ->whereBetween('fecha', [$desde->toDateString(), $hasta->toDateString()])

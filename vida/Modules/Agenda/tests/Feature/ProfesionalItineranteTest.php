@@ -18,6 +18,7 @@ use Modules\Agenda\Models\TipoSlot;
 use Modules\Agenda\Services\DisponibilidadService;
 use Modules\Centro\Models\Centro;
 use PHPUnit\Framework\Attributes\Test;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class ProfesionalItineranteTest extends TestCase
@@ -65,7 +66,8 @@ class ProfesionalItineranteTest extends TestCase
     #[Test]
     public function test_pf_09_1_itinerante_sin_disponibilidad_en_centro_equivocado(): void
     {
-        $usuario = User::factory()->create();
+        // Tiene cita en el centro: intervención está entre los roles con cita del tipo (DS-2026-12-02-12)
+        $usuario = User::factory()->create()->assignRole(Role::firstOrCreate(['name' => 'intervencion', 'guard_name' => 'web']));
         [$centroA, $tipoA] = $this->crearCentroConHorario('Centro A');
         [$centroB, $tipoB] = $this->crearCentroConHorario('Centro B');
 

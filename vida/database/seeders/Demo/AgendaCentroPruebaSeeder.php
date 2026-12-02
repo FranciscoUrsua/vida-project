@@ -27,8 +27,7 @@ use RuntimeException;
  * Datos de prueba de la agenda del centro en staging (paso 4 de
  * docs/instrucciones-cli/2026-12-agenda-centro.md): en el CIAM Puente de Vallecas y en el CSS
  * Entrevías, una ausencia de varios días, un evento interno con título y ciudadano, una cita de
- * una persona protegida y, en el CIAM, una cita en la agenda de `aux1.ciam`. Las reservas de
- * urgencias ya existen en los dos centros.
+ * una persona protegida. Las reservas de urgencias ya existen en los dos centros.
  *
  * Aditivo e idempotente como el mundo «Prueba CIAM»: todo queda en demo_world_registros con la
  * etiqueta TEST_CIAM y una segunda ejecución no crea nada. Las personas son ficticias; de staging
@@ -76,8 +75,8 @@ class AgendaCentroPruebaSeeder extends Seeder
         $centro = $this->centro('CIAM Puente de Vallecas');
         $direccion = $this->usuario('dir.ciam@vida.local');
         $ventanilla = $this->usuario('adm1.ciam@vida.local');
-        $usuarias = DemoWorldRegistro::de(self::ETIQUETA)->deTipo(Ciudadano::class)->orderBy('id')->limit(2)->pluck('registrable_id');
-        if ($usuarias->count() < 2) {
+        $usuarias = DemoWorldRegistro::de(self::ETIQUETA)->deTipo(Ciudadano::class)->orderBy('id')->limit(1)->pluck('registrable_id');
+        if ($usuarias->isEmpty()) {
             throw new RuntimeException('Faltan las usuarias del mundo «Prueba CIAM»: carga antes demo_ciam.');
         }
 
@@ -88,9 +87,7 @@ class AgendaCentroPruebaSeeder extends Seeder
 
         $protegida = $this->personaProtegida('agenda.ciam.protegida', 'Lucía', 'Prueba Protegida', $centro);
         $this->cita('agenda.ciam.cita_protegida', $centro, $this->usuario('ts1.ciam@vida.local'), '2026-12-11', $protegida->id, $ventanilla);
-
-        // RN-05 bis: la ventanilla ve esta cita en su propia agenda sin poder moverla ni anularla
-        $this->cita('agenda.ciam.cita_aux1', $centro, $this->usuario('aux1.ciam@vida.local'), '2026-12-11', (int) $usuarias[1], $ventanilla);
+        // Sin cita en la agenda de aux1.ciam: con solo consulta básica no tiene cita (DS-2026-12-02-12)
     }
 
     private function css(): void

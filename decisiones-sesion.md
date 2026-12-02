@@ -338,3 +338,14 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** sin objeción (la respuesta de D1 a D3 no dice otra cosa).
 - **Estado:** aplicada (2026-12-02, agenda del centro)
 - **Dónde se aplicó:** `3a01f3c` y `83b0408` (pasos 1 y 3): con la solicitud en gestión por otra persona, solo aviso; ruta `/citacion/agenda` (`agenda.centro`) con su patrón de menú; la agenda usa la regla de F4-1 (`PresentacionPersona::visible()`). El fallo de `CitaPage` con protegidas, al BACKLOG. Documentación: `PD-2026-12-02-04`
+
+---
+
+## DS-2026-12-02-12
+
+- **Fecha y hora:** 2026-12-02 23:17 (Europe/Madrid)
+- **Tarea:** correcciones de la agenda del centro, 1: roles con cita por tipo de centro (petición del desarrollador: «solo los profesionales con rol intervención o consulta_profesional deberían tener cita. En lugar de hardcodearlo, vamos a poner una opción en Filament / "Tipo de Centro" que permita definir qué roles pueden tener cita en ese tipo de centro»).
+- **Pregunta (literal):** (1) ¿Hasta dónde llega la regla «solo los roles configurados en el tipo de centro tienen cita»? Opciones: toda la citación (agenda del centro, búsqueda de huecos, Cita Previa y `CitacionService`) o solo la agenda del centro. (2) ¿Qué pasa con las citas que ya existen en la agenda de un profesional sin esos roles (p. ej. la cita de prueba de aux1.ciam)? Opciones: se conservan sin columna, o se conservan y el profesional sale en la agenda.
+- **Respuesta (literal):** (1) «Toda la citación (Recomendado)». (2) «Las eliminamos, son datos de prueba y conservarlos lo único que puede hacer es causar confusión». Al borrar, el trigger de solo inserción de `cita_eventos` lo impidió (transacción deshecha); pregunta de seguimiento: ¿baja lógica, cancelar o desactivar el trigger? Respuesta: «Baja lógica (Recomendado)».
+- **Estado:** aplicada (2026-12-02)
+- **Dónde se aplicó:** columna `tipos_centro.roles_con_cita` (migración `2026_12_02_400001`, por defecto `intervencion` y `consulta_profesional`), `ConfiguracionEfectivaCentro::rolesConCita()`, validación en `TipoCentroService`, sección «Citas» de `TipoCentroResource`; regla en `ProfesionalesConCita`, usada por `AgendaCentroQuery`, `DisponibilidadService::obtenerSlotsDe()`, `CitacionService::crearCita()` y `GestionAusenciaService`. TF-RCC-01 a 09. En staging, la única cita afectada (#102, `aux1.ciam`, `TEST_CIAM`) y su solicitud, de baja lógica; hueco 5769 libre; registros del mundo 2026 y 2027 retirados; el seeder ya no la crea. Documentación: `PD-2026-12-02-09` a `11`.
