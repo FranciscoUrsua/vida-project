@@ -31,7 +31,7 @@ Instrucción: `docs/instrucciones-cli/2026-12-agenda-centro.md`, paso 3. Diseño
   - El selector de tipos de «Nueva cita» da siempre la etiqueta pública, también a supervisión (en esta pantalla nunca sale el nombre interno).
   - El buscador también busca por **teléfono exacto**, con el mismo hash que el alta (`telefono_hash`), porque el diseño lo pide y `BuscadorPersonasCita` no lo hace.
   - El profesional elegido en la semana de un profesional se recuerda en la sesión.
-- `npm run build`, `ui:auditar`, Pint y PHPStan de lo tocado, limpios.
+- `npm run build`, `ui:auditar`, Pint y PHPStan de lo tocado, limpios. El PHPStan completo del CI rechazó en `83b0408` un `where('tipos_slot.id', …)` dentro de un `whereHas` que el análisis por directorio no ve; corregido con `whereKey()` en el commit siguiente.
 
 ---
 

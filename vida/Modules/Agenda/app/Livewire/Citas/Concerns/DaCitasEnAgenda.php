@@ -107,7 +107,7 @@ trait DaCitasEnAgenda
         }
 
         return TipoCita::activos()
-            ->whereHas('tiposSlot', fn ($q) => $q->where('tipos_slot.id', $tipoSlot))
+            ->whereHas('tiposSlot', fn ($q) => $q->whereKey($tipoSlot))
             ->orderBy('etiqueta_publica')
             ->pluck('etiqueta_publica', 'id')
             ->all();
