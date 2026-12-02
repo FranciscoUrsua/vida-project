@@ -2,6 +2,19 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-02 — Servicio de bloqueo de agenda de los eventos, con la liberación en una sola consulta por franja (Agenda)
+
+Área: módulo `Agenda`. Origen: `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md`, tarea 3, commit 3.1 (informe de calidad del 2026-12-02, hallazgo 1).
+
+- **Nuevo** `Modules/Agenda/app/Services/BloqueoAgendaEventoService.php`: `agregarProfesionales()`, `citasAfectadas()`, `liberar()`, `liberarTodo()` y `recalcular()`, con la lógica que estaba en `EventoAgenda` (y sus privados `liberarEnFranja()` y `filtrarFranja()`), tal cual salvo la liberación.
+- **Liberación en bloque:** `liberarEnFranja()` lee una vez los otros eventos vigentes del día y del centro de todos los profesionales (con sus convocados de esa lista) y sus slots bloqueados en una sola consulta, decide en memoria con `cubre()` qué slot sigue cubierto por otro evento del mismo profesional y actualiza en una sola sentencia. Consultas sobre `eventos_agenda` al liberar N profesionales: antes N (una por profesional, más N lecturas de slots y N actualizaciones); ahora 1 (más una de los convocados, una de slots y una actualización). `recalcular()` libera la franja anterior también en bloque.
+- **Modelo:** `agregarProfesionales()`, `citasAfectadas()`, `liberarTodo()`, `liberarProfesionales()` y `recalcularBloqueo()` quedan como delegaciones de una línea al servicio (se retiran en el commit 3.3); el hook `deleted` llama a `liberarTodo()` del servicio; `liberarSlots()` desaparece. Fuera los `use` de `EstadoCita` y `EstadoSlot`, que ya no se usaban.
+- **Tests:** `BloqueoAgendaEventoServiceTest` (nuevo): TF-QC-04 (dos convocados y otro evento que solapa a uno: 3 slots liberados, el cubierto sigue bloqueado), TF-QC-05 (mismas consultas a `eventos_agenda` al liberar tres que al liberar uno; con el código anterior serían 3 frente a 1) y TF-QC-06 (la baja lógica libera los slots). Regresión de la instrucción sin tocar los tests existentes (`FranjaBloqueoTest`, `CalendarioTest`, `RegresionEventosTest`, `EventoAgendaTest`, `SlotsDisponibilidadTest`, `UIAgendaSupervisorTest`, `ReunionesTest`, `ActividadesTest` y el nuevo): 76 tests en verde.
+- **Calidad:** Pint y PHPStan de los ficheros tocados limpios. TF-QC-07 (reflexión: el modelo ya no define los métodos movidos) va con el commit 3.3, cuando se retiran las delegaciones.
+- **Decisiones de implementación:** nombre `BloqueoAgendaEventoService`, el de la instrucción. Si no queda ningún slot que liberar no se lanza la sentencia de actualización (antes se lanzaba con la lista vacía).
+
+---
+
 ## 2026-12-02 — Layout y rótulo operativo salen de los mismos permisos (Usuarios)
 
 Área: `app/Models/User.php`. Origen: `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md`, tarea 2 (informe de calidad del 2026-12-02, hallazgo 5).

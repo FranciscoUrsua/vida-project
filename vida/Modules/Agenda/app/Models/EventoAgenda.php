@@ -19,10 +19,9 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Modules\Agenda\Database\Factories\EventoAgendaFactory;
 use Modules\Agenda\Enums\CategoriaEvento;
-use Modules\Agenda\Enums\EstadoCita;
 use Modules\Agenda\Enums\EstadoEvento;
-use Modules\Agenda\Enums\EstadoSlot;
 use Modules\Agenda\Enums\ModalidadEvento;
+use Modules\Agenda\Services\BloqueoAgendaEventoService;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\Sala;
 use Modules\Comunitaria\Models\ReunionComunitaria;
@@ -83,7 +82,7 @@ class EventoAgenda extends Model
     protected static function booted(): void
     {
         static::saving(fn (self $evento) => $evento->validarLugarYCategoria());
-        static::deleted(fn (self $evento) => $evento->liberarSlots());
+        static::deleted(fn (self $evento) => app(BloqueoAgendaEventoService::class)->liberarTodo($evento));
     }
 
     /**
@@ -276,124 +275,44 @@ class EventoAgenda extends Model
     }
 
     /**
-     * Convoca a los profesionales al evento y bloquea sus slots disponibles.
+     * @param array<int> $usuarioIds
      *
-     * Para cada profesional, marca como 'bloqueado_evento' los slots 'disponible' que cubre
-     * la franja del evento (`franjaBloqueo()`): en los internos, los que empiezan dentro de la
-     * hora del evento, como siempre; en los dinamizadores, los que se solapan con la franja
-     * ampliada por el desplazamiento (DS-2026-12-01-16). Los slots 'reservado' no se bloquean;
-     * las citas confirmadas afectadas, con el mismo criterio, se devuelven como conflictos para
-     * que el supervisor las gestione (RN-08).
-     *
-     * @param array<int> $usuarioIds IDs de los profesionales a convocar
-     *
-     * @return array<int, Collection<int, Cita>> Mapa usuarioId → citas en conflicto
+     * @return array<int, Collection<int, Cita>>
      */
     public function agregarProfesionales(array $usuarioIds): array
     {
-        $conflictos = [];
-        $franja = $this->franjaBloqueo();
-
-        foreach ($usuarioIds as $usuarioId) {
-            $this->profesionales()->syncWithoutDetaching([$usuarioId]);
-
-            if ($this->estaCancelado()) {
-                continue;
-            }
-
-            $this->filtrarFranja(Slot::query(), $usuarioId, $franja['inicio'], $franja['fin'])
-                ->where('estado', EstadoSlot::Disponible->value)
-                ->update(['estado' => EstadoSlot::BloqueadoEvento->value]);
-
-            $citasAfectadas = $this->citasAfectadas($usuarioId);
-
-            if ($citasAfectadas->isNotEmpty()) {
-                $conflictos[$usuarioId] = $citasAfectadas;
-            }
-        }
-
-        return $conflictos;
+        return app(BloqueoAgendaEventoService::class)->agregarProfesionales($this, $usuarioIds);
     }
 
     /**
-     * Citas confirmadas de un profesional que caen en la franja del evento, con el mismo
-     * criterio que el bloqueo. Sirve también para previsualizar antes de guardar.
-     *
-     * @param int $usuarioId
-     *
      * @return Collection<int, Cita>
      */
     public function citasAfectadas(int $usuarioId): Collection
     {
-        $franja = $this->franjaBloqueo();
-
-        return $this->filtrarFranja(Cita::query(), $usuarioId, $franja['inicio'], $franja['fin'], 'profesional_id')
-            ->where('estado', EstadoCita::Confirmada->value)
-            ->get();
+        return app(BloqueoAgendaEventoService::class)->citasAfectadas($this, $usuarioId);
     }
 
-    /**
-     * Devuelve a disponibles los slots que el evento bloqueó a todos sus convocados, salvo
-     * los que siga cubriendo otro evento no cancelado del mismo profesional. Se llama al
-     * cancelar y al eliminar el evento (ver booted()).
-     *
-     * @return int Número de slots liberados.
-     */
     public function liberarTodo(): int
     {
-        return $this->liberarProfesionales($this->profesionales()->pluck('users.id')->all());
+        return app(BloqueoAgendaEventoService::class)->liberarTodo($this);
     }
 
     /**
-     * Alias de liberarTodo(), con el nombre que ya usaba la baja del evento.
-     *
-     * @return int Número de slots liberados.
-     */
-    public function liberarSlots(): int
-    {
-        return $this->liberarTodo();
-    }
-
-    /**
-     * Devuelve a disponibles los slots de la franja del evento de esos profesionales, salvo
-     * los que cubra otro evento no cancelado del mismo profesional. No los desconvoca: eso lo
-     * hace quien llama, después.
-     *
      * @param array<int> $usuarioIds
-     *
-     * @return int Número de slots liberados.
      */
     public function liberarProfesionales(array $usuarioIds): int
     {
-        $franja = $this->franjaBloqueo();
-        $liberados = 0;
-
-        foreach ($usuarioIds as $usuarioId) {
-            $liberados += $this->liberarEnFranja((int) $usuarioId, $franja['inicio'], $franja['fin']);
-        }
-
-        return $liberados;
+        return app(BloqueoAgendaEventoService::class)->liberar($this, $usuarioIds);
     }
 
     /**
-     * Ajusta el bloqueo de todos los convocados tras cambiar la fecha, la hora, la modalidad
-     * o el desplazamiento: libera lo que quedaba en la franja anterior y no en la nueva (si no
-     * lo cubre otro evento) y bloquea lo nuevo. Devuelve las citas afectadas en la franja nueva.
+     * @param array{inicio: CarbonImmutable, fin: CarbonImmutable} $franjaAnterior
      *
-     * @param array{inicio: CarbonImmutable, fin: CarbonImmutable} $franjaAnterior franjaBloqueo() antes del cambio
-     *
-     * @return array<int, Collection<int, Cita>> Mapa usuarioId → citas en conflicto
+     * @return array<int, Collection<int, Cita>>
      */
     public function recalcularBloqueo(array $franjaAnterior): array
     {
-        $convocados = $this->profesionales()->pluck('users.id')->all();
-
-        foreach ($convocados as $usuarioId) {
-            $this->liberarEnFranja((int) $usuarioId, $franjaAnterior['inicio'], $franjaAnterior['fin']);
-        }
-
-        // Lo que la franja nueva cubre vuelve a bloquearse (también lo recién liberado que solapa)
-        return $this->agregarProfesionales($convocados);
+        return app(BloqueoAgendaEventoService::class)->recalcular($this, $franjaAnterior);
     }
 
     /**
@@ -417,68 +336,6 @@ class EventoAgenda extends Model
         }
 
         return $inicio->gte($franja['inicio']) && $inicio->lt($franja['fin']);
-    }
-
-    /**
-     * Libera los slots bloqueados de un profesional en una franja, salvo los que cubra otro
-     * evento no cancelado suyo ese día.
-     *
-     * @param int $usuarioId
-     * @param CarbonImmutable $inicio
-     * @param CarbonImmutable $fin
-     *
-     * @return int Slots liberados.
-     */
-    private function liberarEnFranja(int $usuarioId, CarbonImmutable $inicio, CarbonImmutable $fin): int
-    {
-        $otrosEventos = static::query()
-            ->whereKeyNot($this->id)
-            ->where('centro_id', $this->centro_id)
-            ->where('fecha', $inicio->toDateString())
-            ->where('estado', '!=', EstadoEvento::Cancelado->value)
-            ->delProfesional($usuarioId)
-            ->get();
-
-        $slots = $this->filtrarFranja(Slot::query(), $usuarioId, $inicio, $fin)
-            ->where('estado', EstadoSlot::BloqueadoEvento->value)
-            ->get(['id', 'hora_inicio', 'hora_fin']);
-
-        // Un slot que cubre otro evento vigente del profesional sigue bloqueado (TF-COM-27)
-        $ids = $slots->reject(fn (Slot $slot) => $otrosEventos->contains(
-            fn (self $otro) => $otro->cubre($slot->hora_inicio, $slot->hora_fin),
-        ))->pluck('id');
-
-        return Slot::whereIn('id', $ids)->update(['estado' => EstadoSlot::Disponible->value]);
-    }
-
-    /**
-     * Limita una consulta de slots o citas a las de un profesional, del centro del evento, que
-     * caen en la franja con el criterio de su categoría (ver cubre()).
-     *
-     * @template TModelo of Model
-     *
-     * @param Builder<TModelo> $query
-     * @param int $usuarioId
-     * @param CarbonImmutable $inicio
-     * @param CarbonImmutable $fin
-     * @param string $columnaUsuario Columna del profesional (`usuario_id` en slots, `profesional_id` en citas).
-     *
-     * @return Builder<TModelo>
-     */
-    private function filtrarFranja(Builder $query, int $usuarioId, CarbonImmutable $inicio, CarbonImmutable $fin, string $columnaUsuario = 'usuario_id'): Builder
-    {
-        $query->where($columnaUsuario, $usuarioId)
-            ->where('centro_id', $this->centro_id)
-            ->where('fecha', $inicio->toDateString());
-
-        if ($this->esDinamizadora()) {
-            // Se solapa: empieza antes del fin de la franja y acaba después de su inicio
-            return $query->where('hora_inicio', '<', $fin->format('H:i:s'))
-                ->where('hora_fin', '>', $inicio->format('H:i:s'));
-        }
-
-        return $query->where('hora_inicio', '>=', $inicio->format('H:i:s'))
-            ->where('hora_inicio', '<', $fin->format('H:i:s'));
     }
 
     /**
