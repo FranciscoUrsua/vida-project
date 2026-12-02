@@ -2,6 +2,20 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-02 — Roles con cita en el tipo de centro (Centro)
+
+Petición del desarrollador (`DS-2026-12-02-12`): solo tienen cita los profesionales con `intervencion` o `consulta_profesional`, configurable por tipo de centro en Filament, sin fijarlo en el código. Este commit es la parte de Centro; la regla la aplica Agenda en el siguiente.
+
+- **Migración** `2026_12_02_400001_roles_con_cita_en_tipo_centro.php`: columna `tipos_centro.roles_con_cita` (jsonb) con valor por defecto `["intervencion", "consulta_profesional"]`; todos los tipos existentes quedan con él. Se aplica con el despliegue.
+- **`TipoCentro`:** atributo `roles_con_cita` (array), con el mismo valor por defecto en memoria.
+- **`ConfiguracionEfectivaCentro::rolesConCita()`:** propiedad «solo tipo», sin personalización por centro.
+- **`TipoCentroService`:** al crear o actualizar, los roles tienen que existir (`DomainException`); la lista puede quedar vacía (nadie tiene cita).
+- **Filament, `TipoCentroResource`:** sección «Citas» con «Roles con cita» (casillas con los roles, por defecto los dos).
+- **Decisiones no previstas:** nombres de rol en una columna jsonb y no una pivote con `roles`: los tipos se crean antes que los roles en seeders y tests (`TestCase::tipoCentroId()`, la factoría), y todo tipo tiene que nacer con la regla. Mismo patrón que los roles sugeridos por cargo (nombres de rol validados contra `roles`).
+- Tests: TF-RCC-01 y 09 (en el commit de Agenda) e `InterfazTipoCentroTest` en verde; Pint y PHPStan de lo tocado, limpios.
+
+---
+
 ## 2026-12-02 — Agenda del centro, cierre (Agenda, documentación)
 
 Instrucción: `docs/instrucciones-cli/2026-12-agenda-centro.md`, cierre.

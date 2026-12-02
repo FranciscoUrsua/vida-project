@@ -14,6 +14,7 @@ use Modules\Centro\Models\Denominacion;
 use Modules\Centro\Models\HorarioTipoCentro;
 use Modules\Centro\Models\TipoCentro;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
+use Spatie\Permission\Models\Role;
 
 /**
  * Alta, cambios, horario, renombrado y baja de tipos de centro (docs/modulo-tipo-centro.md §8, §9 y RN-11).
@@ -46,6 +47,7 @@ class TipoCentroService
         }
 
         $this->exigirParametrosComunitarios(new TipoCentro, $datos);
+        $this->exigirRolesConCita($datos);
 
         $alta = Carbon::parse($datos['fecha_alta'] ?? today());
 
@@ -154,6 +156,7 @@ class TipoCentroService
         }
 
         $this->exigirParametrosComunitarios($tipo, $datos);
+        $this->exigirRolesConCita($datos);
 
         $tipo->update($datos);
 
@@ -179,6 +182,25 @@ class TipoCentroService
             Arr::only($tipo->getAttributes(), ConfiguracionEfectivaCentro::PARAMETROS_COMUNITARIOS),
             $cambios,
         )));
+    }
+
+    /**
+     * Los roles con cita tienen que existir; la lista puede quedar vacía (nadie tiene cita).
+     *
+     * @param array<string, mixed> $datos
+     *
+     * @throws DomainException
+     */
+    private function exigirRolesConCita(array $datos): void
+    {
+        if (! array_key_exists('roles_con_cita', $datos)) {
+            return;
+        }
+
+        $inexistentes = array_diff((array) $datos['roles_con_cita'], Role::pluck('name')->all());
+        if ($inexistentes !== []) {
+            throw new DomainException('No existe el rol: '.implode(', ', $inexistentes).'.');
+        }
     }
 
     /**

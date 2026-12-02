@@ -280,6 +280,16 @@ class ConfiguracionEfectivaCentro
         return $centro->intervencion_comunitaria ?? (bool) $this->tipo($centro)->intervencion_comunitaria;
     }
 
+    /**
+     * Roles que tienen cita en el centro: solo del tipo, sin personalización (DS-2026-12-02-12).
+     *
+     * @return list<string>
+     */
+    public function rolesConCita(Centro $centro): array
+    {
+        return $this->tipo($centro)->roles_con_cita;
+    }
+
     /** Parámetros de la intervención comunitaria: sobrescribibles, el centro hereda con null (DS-2026-12-02-01 a 07). */
     public const PARAMETROS_COMUNITARIOS = [
         'duracion_maxima_evento_min',

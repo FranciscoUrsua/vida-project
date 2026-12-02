@@ -29,6 +29,7 @@ use Modules\Centro\Models\TipoCentro;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 use Modules\Centro\Services\TipoCentro\ReglasParametrosComunitarios;
 use Modules\Prestaciones\Models\Prestacion;
+use Spatie\Permission\Models\Role;
 
 /**
  * Recurso Filament de los tipos de centro (docs/modulo-tipo-centro.md §2 y §9):
@@ -212,6 +213,16 @@ class TipoCentroResource extends Resource
                         ->minValue(1)
                         ->default(6)
                         ->required(),
+                ]),
+
+            Section::make('Citas')
+                ->schema([
+                    CheckboxList::make('roles_con_cita')
+                        ->label('Roles con cita')
+                        ->options(fn () => Role::orderBy('name')->pluck('name', 'name'))
+                        ->default(['intervencion', 'consulta_profesional'])
+                        ->columns(3)
+                        ->helperText('Solo los profesionales con alguno de estos roles tienen huecos y citas en los centros del tipo, en la agenda del centro, la bandeja de citación y Cita Previa. Sin ninguno marcado, nadie tiene cita.'),
                 ]),
 
             Section::make('Protocolo')

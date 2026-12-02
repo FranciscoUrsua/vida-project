@@ -47,6 +47,7 @@ use Modules\Prestaciones\Models\Prestacion;
  * @property int $ventana_portada_dias
  * @property int $duracion_reunion_defecto_min
  * @property int $duracion_sesion_defecto_min
+ * @property list<string> $roles_con_cita Nombres de los roles que tienen cita en sus centros (DS-2026-12-02-12).
  * @property bool $activo
  * @property Carbon $fecha_alta
  * @property Carbon|null $fecha_baja
@@ -78,6 +79,7 @@ class TipoCentro extends Model
         'ventana_portada_dias',
         'duracion_reunion_defecto_min',
         'duracion_sesion_defecto_min',
+        'roles_con_cita',
         'activo',
         'fecha_alta',
         'fecha_baja',
@@ -98,6 +100,7 @@ class TipoCentro extends Model
         'ventana_portada_dias' => 14,
         'duracion_reunion_defecto_min' => 60,
         'duracion_sesion_defecto_min' => 120,
+        'roles_con_cita' => '["intervencion","consulta_profesional"]',
         'activo' => true,
     ];
 
@@ -115,6 +118,7 @@ class TipoCentro extends Model
         'ventana_portada_dias' => 'integer',
         'duracion_reunion_defecto_min' => 'integer',
         'duracion_sesion_defecto_min' => 'integer',
+        'roles_con_cita' => 'array',
         'activo' => 'boolean',
         'fecha_alta' => 'date',
         'fecha_baja' => 'date',
