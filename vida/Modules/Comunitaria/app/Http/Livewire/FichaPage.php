@@ -15,6 +15,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 use Modules\Agenda\Models\EventoAgenda;
 use Modules\Centro\Models\Centro;
+use Modules\Comunitaria\Data\ReglasDirectorio;
 use Modules\Comunitaria\Http\Livewire\Concerns\ResuelveCentroComunitario;
 use Modules\Comunitaria\Models\ActividadComunitaria;
 use Modules\Comunitaria\Models\ContactoComunitario;
@@ -233,7 +234,7 @@ class FichaPage extends Component
      */
     public function guardarDatos(): void
     {
-        $this->validate(['form.nombre' => 'required|string|max:255', 'form.email' => 'nullable|email'], [], ['form.nombre' => 'nombre']);
+        $this->validate(ReglasDirectorio::comunes('form.'), [], ReglasDirectorio::atributos('form.'));
         $this->ejecutar(fn () => app(DirectorioService::class)->actualizar($this->elemento, $this->form, Auth::user()), 'Datos guardados.');
     }
 
@@ -244,7 +245,7 @@ class FichaPage extends Component
      */
     public function guardarContacto(): void
     {
-        $this->validate(['form.nombre' => 'required|string|max:255', 'form.email' => 'nullable|email'], [], ['form.nombre' => 'nombre']);
+        $this->validate(ReglasDirectorio::contacto('form.'), [], ReglasDirectorio::atributos('form.'));
         $servicio = app(DirectorioService::class);
         $this->ejecutar(fn () => $this->contactoId === null
             ? $servicio->anadirContacto($this->elemento, $this->form, Auth::user())

@@ -2,6 +2,18 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-02 — Reglas de validación del directorio en una sola clase (Comunitaria)
+
+Área: módulo `Comunitaria`, directorio. Origen: `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md`, tarea 1 (informe de calidad del 2026-12-02, hallazgo 6).
+
+- **Nueva** `Modules/Comunitaria/app/Data/ReglasDirectorio.php` (`final`, estática): `comunes()` (nombre y correo), `contacto()`, `espacio()`, `entidad()` y `atributos()`, cada una con el prefijo del campo (`form.`, `datos.`, `contacto.`).
+- **Usan la clase** `FichaPage::guardarDatos()` y `guardarContacto()` y `DirectorioPage::siguiente()` (alta de espacio o entidad) y `guardarAlta()` (primer contacto). Reglas y nombres de atributo idénticos a los de antes; sin cambio de conducta. `DirectorioService::exigir()` no se toca.
+- **Tests:** TF-QC-01 (`ReglasDirectorioTest`, nuevo): nombre vacío, nombre de 256 caracteres y correo inválido se rechazan igual en los cinco formularios (contacto y datos de la ficha, alta de espacio, alta de entidad y primer contacto) y uno válido pasa; el alta exige el tipo y el sector con sus nombres de atributo. Con `ContactosTest` y `DirectorioTest`: 11 tests en verde.
+- **Calidad:** Pint y PHPStan de los ficheros tocados limpios.
+- **Decisiones de implementación:** la edición de los datos de un espacio o entidad (`guardarDatos()`) usa `comunes()`, porque hoy solo valida nombre y correo; el test recorre cinco formularios y no cuatro, porque la instrucción cuenta como uno el alta de espacio y de entidad. Registradas Q-1 a Q-7 de la instrucción como `DS-2026-12-02-01` a `07` (pendientes hasta las tareas 4 y 5).
+
+---
+
 ## 2026-12-01 — Consulta básica sin referencias a intervención: auxiliares del CIAM, mundos demo y rótulo «Consulta» (Usuarios, Demo, Operativo)
 
 Área: datos de staging, mundos demo y layout operativo. Origen: petición del desarrollador (`DS-2026-12-01-20`).

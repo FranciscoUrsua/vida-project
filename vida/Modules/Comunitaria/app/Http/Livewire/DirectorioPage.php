@@ -13,6 +13,7 @@ use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
+use Modules\Comunitaria\Data\ReglasDirectorio;
 use Modules\Comunitaria\Models\EntidadComunitaria;
 use Modules\Comunitaria\Models\EspacioComunitario;
 use Modules\Comunitaria\Services\DirectorioService;
@@ -154,10 +155,8 @@ class DirectorioPage extends Component
      */
     public function siguiente(): void
     {
-        $obligatorios = $this->altaTipo === 'espacio'
-            ? ['datos.nombre' => 'required|string|max:255', 'datos.tipo_espacio' => 'required|string']
-            : ['datos.nombre' => 'required|string|max:255', 'datos.tipo_entidad' => 'required|string', 'datos.sector' => 'required|string'];
-        $this->validate($obligatorios + ['datos.email' => 'nullable|email'], [], ['datos.nombre' => 'nombre', 'datos.tipo_espacio' => 'tipo de espacio', 'datos.tipo_entidad' => 'tipo de entidad', 'datos.sector' => 'sector']);
+        $reglas = $this->altaTipo === 'espacio' ? ReglasDirectorio::espacio('datos.') : ReglasDirectorio::entidad('datos.');
+        $this->validate($reglas, [], ReglasDirectorio::atributos('datos.'));
 
         $this->duplicados = array_map(fn ($m) => ['nombre' => $m->nombre, 'url' => EnlaceComunitario::deElemento($m)], app(DirectorioService::class)->posiblesDuplicados($this->altaTipo, $this->datos));
         $this->paso = 2;
@@ -180,7 +179,7 @@ class DirectorioPage extends Component
      */
     public function guardarAlta(): mixed
     {
-        $this->validate(['contacto.nombre' => 'required|string|max:255', 'contacto.email' => 'nullable|email'], [], ['contacto.nombre' => 'nombre del contacto']);
+        $this->validate(ReglasDirectorio::contacto('contacto.'), [], ReglasDirectorio::atributos('contacto.', 'nombre del contacto'));
 
         $datos = $this->datos;
         $datos['ambito_tipo'] = filled($datos['ambito_tipo'] ?? null) ? $datos['ambito_tipo'] : null;

@@ -217,3 +217,80 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «OK, haz el 1 por datos, corrigiendo también el world building para que esto no pase. Haz el 2 como propones. Dejamos el 3 para que lo vea yo primero con Claude Web y actualicemos el módulo de agenda.»
 - **Estado:** aplicada (1 y 2); el 3, en BACKLOG.
 - **Dónde se aplicó:** (1) BD compartida: `AsignacionRolesService::retirar()` de `intervencion` a `aux1.ciam` y `aux2.ciam` (sin casos de referencia; RN-03 bis comprobada por el servicio) y registro de su `usuario_rol` de `consulta_basica` en `TEST_CIAM`. `demo_ciam.yaml`: auxiliares con `[consulta_basica]`; sus prescripciones a actividades pasan a `ts3.ciam` (las claves `usuaria_NNN` conservan el orden). `DemoWorldLoader`: el escenario de atención informativa admite `consulta_basica`, los que asignan referencia, abren planes o prescriben exigen `intervencion`, y `consulta_basica` e `intervencion` no se declaran juntos. `DemoMundoAditivoBuilder`: recargar el mundo ya no devuelve un rol retirado (causa de que `aux1`, con `intervencion` inactivo desde el 16 nov en `usuario_rol`, lo tuviera en Spatie). TF-DEMO-CIAM-15 adaptado, 17 y 18 nuevos. (2) `User::areaOperativa()` (por permisos: «Intervención» con `agenda.ver_propia` o `supervision.panel`; si no, «Consulta») en `layouts/operativo.blade.php` (barra y título). TF-LHF-40 adaptado y TF-LHF-41. **No cambiado:** los roles sugeridos del cargo «Auxiliar de Servicios Sociales» siguen siendo `intervencion` y `consulta_basica` (`docs/modulo-usuarios-permisos.md` §2.9 y L100: la auxiliar puede intervenir; el rol es por persona). Propuesta: `PD-2026-12-01-13`.
+
+---
+
+## DS-2026-12-02-01
+
+- **Fecha y hora:** 2026-12-02 09:48 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md` (informe de calidad del 2026-12-02). Pregunta hecha por Grok Bot al redactar la instrucción; se registra aquí como pide la instrucción.
+- **Pregunta (literal):** Q-1 — ¿Dónde viven los valores?
+- **Respuesta (literal):** «Deben ser parámetros editables, deberían ir en tipo de centro (el centro lo hereda pero puede modificarlo) y editarse en Filament.»
+- **Estado:** pendiente (se aplica en la tarea 4)
+- **Dónde se aplicó:**
+
+---
+
+## DS-2026-12-02-02
+
+- **Fecha y hora:** 2026-12-02 09:48 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md` (informe de calidad del 2026-12-02). Pregunta hecha por Grok Bot al redactar la instrucción; se registra aquí como pide la instrucción.
+- **Pregunta (literal):** Q-2 — ¿Son estos los valores?
+- **Respuesta (literal):** «En realidad no deberían tener una hora de comienzo por defecto. Deben tener una duración por defecto (1 hora para reuniones, 2 horas para sesiones)»
+- **Estado:** pendiente (se aplica en la tarea 4)
+- **Dónde se aplicó:**
+
+---
+
+## DS-2026-12-02-03
+
+- **Fecha y hora:** 2026-12-02 09:48 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md` (informe de calidad del 2026-12-02). Pregunta hecha por Grok Bot al redactar la instrucción; se registra aquí como pide la instrucción.
+- **Pregunta (literal):** Q-3 — ¿El tope vale para cada evento y para el valor por defecto del centro?
+- **Respuesta (literal):** «Parametrizado por tipo de centro, y personalizable en cada centro. Se valida en cada evento y en general en cualquier punto en el que se determine la duración de una sesión.»
+- **Estado:** pendiente (se aplica en la tarea 4)
+- **Dónde se aplicó:**
+
+---
+
+## DS-2026-12-02-04
+
+- **Fecha y hora:** 2026-12-02 10:16 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md` (informe de calidad del 2026-12-02). Pregunta hecha por Grok Bot al redactar la instrucción; se registra aquí como pide la instrucción.
+- **Pregunta (literal):** Q-4 — ¿Relajar la regla de PHPDoc de `CLAUDE.md` §2?
+- **Respuesta (literal):** (09:48) «Vamos a pensar un poco en esto. De momento crea las instrucciones para Claude CLI y súbelas al repo, que así puede ir haciendo el trabajo, y nos ponemos a ver pros y contras.» (10:16, sobre la regla propuesta) «Me parece perfecto»
+- **Estado:** pendiente (se aplica en la tarea 5)
+- **Dónde se aplicó:**
+
+---
+
+## DS-2026-12-02-05
+
+- **Fecha y hora:** 2026-12-02 09:58 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md` (informe de calidad del 2026-12-02). Pregunta hecha por Grok Bot al redactar la instrucción; se registra aquí como pide la instrucción.
+- **Pregunta (literal):** Q-5 — «Duración de una sesión» en Q-3.
+- **Respuesta (literal):** «Q5 había entendido que era el tope de la sesión, el tope de desplazamiento debería ser de 1 hora por desplazamiento»
+- **Estado:** pendiente (se aplica en la tarea 4)
+- **Dónde se aplicó:**
+
+---
+
+## DS-2026-12-02-06
+
+- **Fecha y hora:** 2026-12-02 09:58 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md` (informe de calidad del 2026-12-02). Pregunta hecha por Grok Bot al redactar la instrucción; se registra aquí como pide la instrucción.
+- **Pregunta (literal):** Q-6 — Desplazamiento por defecto del centro (30 + 30).
+- **Respuesta (literal):** «Q6 pasa al tipo de centro»
+- **Estado:** pendiente (se aplica en la tarea 4)
+- **Dónde se aplicó:**
+
+---
+
+## DS-2026-12-02-07
+
+- **Fecha y hora:** 2026-12-02 09:58 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md` (informe de calidad del 2026-12-02). Pregunta hecha por Grok Bot al redactar la instrucción; se registra aquí como pide la instrucción.
+- **Pregunta (literal):** Q-7 — ¿Quién personaliza los parámetros en un centro?
+- **Respuesta (literal):** «Q7 sí, bien visto, se pueden editar desde la opción de configuración de livewire»
+- **Estado:** pendiente (se aplica en la tarea 4)
+- **Dónde se aplicó:**
