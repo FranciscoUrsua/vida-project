@@ -13,6 +13,7 @@ use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\Denominacion;
 use Modules\Centro\Models\TipoCentro;
 use Modules\Centro\Policies\CentroPolicy;
+use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 
 /**
  * Alta, cambios, renombrado y baja de centros (docs/modulo-tipo-centro.md §8, §9 y RN-01).
@@ -80,8 +81,12 @@ class CentroService
         'meses_inactividad_caso', 'segmentos', 'segmentosPoblacion', 'prestaciones', 'uo_funcional',
     ];
 
-    /** Campos que la supervisión adscrita (`centro.configurar`, D-1) edita en su centro (§9): contacto, descripción y protocolo. El nombre se conserva. */
-    public const CAMPOS_DEL_DIRECTOR = ['telefono', 'email', 'web', 'notas', 'protocolo', 'intervencion_comunitaria', 'desplazamiento_ida_defecto_min', 'desplazamiento_vuelta_defecto_min'];
+    /** Campos que la supervisión adscrita (`centro.configurar`, D-1) edita en su centro (§9): contacto, notas, protocolo e intervención comunitaria con sus parámetros. El nombre se conserva. */
+    public const CAMPOS_DEL_DIRECTOR = [
+        'telefono', 'email', 'web', 'notas', 'protocolo', 'intervencion_comunitaria',
+        // Parámetros comunitarios: la supervisión del centro los personaliza (DS-2026-12-02-07)
+        ...ConfiguracionEfectivaCentro::PARAMETROS_COMUNITARIOS,
+    ];
 
     /**
      * Actualiza datos del centro. Rechaza cualquier propiedad que es del tipo y,
@@ -113,16 +118,38 @@ class CentroService
             }
         }
 
-        // Desplazamientos por defecto de lo comunitario externo: minutos enteros entre 0 y 240
-        foreach (['desplazamiento_ida_defecto_min', 'desplazamiento_vuelta_defecto_min'] as $campo) {
-            if (array_key_exists($campo, $datos) && (filter_var($datos[$campo], FILTER_VALIDATE_INT) === false || $datos[$campo] < 0 || $datos[$campo] > 240)) {
-                throw new DomainException('El desplazamiento por defecto tiene que ser un número de minutos entre 0 y 240.');
-            }
-        }
+        $this->exigirParametrosComunitarios($centro, $datos);
 
         $centro->update($datos);
 
         return $centro;
+    }
+
+    /**
+     * Rangos de los parámetros que llegan (null vuelve al tipo) y coherencia con los valores
+     * efectivos que quedarían al guardar.
+     *
+     * @param array<string, mixed> $datos
+     *
+     * @throws DomainException
+     */
+    private function exigirParametrosComunitarios(Centro $centro, array $datos): void
+    {
+        $cambios = array_intersect_key($datos, array_flip(ConfiguracionEfectivaCentro::PARAMETROS_COMUNITARIOS));
+        if ($cambios === []) {
+            return;
+        }
+
+        ReglasParametrosComunitarios::exigirRangos($cambios, admiteNulo: true);
+
+        $config = app(ConfiguracionEfectivaCentro::class);
+        $tipo = $config->tipo($centro);
+        $efectivos = $config->parametrosComunitarios($centro);
+        foreach ($cambios as $campo => $valor) {
+            $efectivos[$campo] = $valor === null ? (int) $tipo->getAttribute($campo) : (int) $valor;
+        }
+
+        ReglasParametrosComunitarios::exigirCoherencia($efectivos);
     }
 
     /**

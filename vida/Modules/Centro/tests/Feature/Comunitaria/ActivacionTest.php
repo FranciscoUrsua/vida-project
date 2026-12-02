@@ -6,6 +6,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Modules\Agenda\Enums\EstadoSlot;
+use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 use Modules\Centro\Services\TipoCentro\CentroService;
 use Modules\Comunitaria\Services\ReunionComunitariaService;
 use Modules\Comunitaria\Tests\Concerns\ComunitariaTestSetup;
@@ -47,7 +48,8 @@ class ActivacionTest extends TestCase
             ->assertSet('comunitariaActiva', true)
             ->assertSee('Intervención comunitaria')
             ->assertSee('Heredado del tipo')
-            ->assertSet('desplazamientoIda', 30);
+            // El 30 de ida es el valor efectivo, heredado del tipo (DS-2026-12-02-06)
+            ->assertSet('parametros.desplazamiento_ida_defecto_min', 30);
     }
 
     /** TF-COM-02 — La supervisión del CSS la activa y vuelve al valor del tipo; el TS no la cambia. [negativo] */
@@ -106,6 +108,7 @@ class ActivacionTest extends TestCase
             }
         }
         $this->assertTrue($this->ciamVallecas->fresh()->tieneComunitaria());
-        $this->assertSame(30, $this->ciamVallecas->fresh()->desplazamiento_ida_defecto_min);
+        $this->assertNull($this->ciamVallecas->fresh()->desplazamiento_ida_defecto_min, 'Sigue heredando del tipo');
+        $this->assertSame(30, app(ConfiguracionEfectivaCentro::class)->desplazamientoIdaDefecto($this->ciamVallecas->fresh()));
     }
 }

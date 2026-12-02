@@ -86,17 +86,25 @@
                     </div>
                     <div class="form-text">Desactivarlo no borra ni cancela nada: lo registrado vuelve a verse al reactivarlo.</div>
                 </div>
-                <div class="col-md-4">
-                    <label class="form-label" for="desplazamientoIda">Desplazamiento de ida por defecto (min)</label>
-                    <input id="desplazamientoIda" type="number" min="0" max="240" class="form-control @error('desplazamientoIda') is-invalid @enderror" wire:model="desplazamientoIda">
-                    @error('desplazamientoIda') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label" for="desplazamientoVuelta">Desplazamiento de vuelta por defecto (min)</label>
-                    <input id="desplazamientoVuelta" type="number" min="0" max="240" class="form-control @error('desplazamientoVuelta') is-invalid @enderror" wire:model="desplazamientoVuelta">
-                    @error('desplazamientoVuelta') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                </div>
-                <div class="col-12 form-text mt-0">Se proponen en las reuniones y sesiones externas cuando el vínculo no tiene desplazamiento propio.</div>
+                @error('parametros') <div class="col-12"><div class="alert alert-danger py-2 mb-0" role="alert">{{ $message }}</div></div> @enderror
+                @foreach(\Modules\Centro\Services\TipoCentro\ReglasParametrosComunitarios::ROTULOS as $campo => $rotulo)
+                    <div class="col-md-6 col-lg-4" wire:key="parametro-{{ $campo }}">
+                        <label class="form-label" for="parametro-{{ $campo }}">{{ $rotulo }}</label>
+                        <input id="parametro-{{ $campo }}" type="number" min="{{ \Modules\Centro\Services\TipoCentro\ReglasParametrosComunitarios::minimo($campo) }}"
+                            @if(in_array($campo, ['desplazamiento_ida_defecto_min', 'desplazamiento_vuelta_defecto_min'], true)) max="{{ (int) ($parametros['desplazamiento_maximo_min'] ?? 0) }}" @endif
+                            class="form-control @error('parametros.'.$campo) is-invalid @enderror" wire:model="parametros.{{ $campo }}">
+                        @error('parametros.'.$campo) <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        <div class="form-text">
+                            @if($this->origenParametros[$campo] === 'centro')
+                                Personalizado (tipo: {{ $this->parametrosDelTipo[$campo] }}).
+                                <button type="button" class="btn btn-link btn-sm p-0 align-baseline" wire:click="volverParametroAlTipo('{{ $campo }}')">Volver al valor del tipo</button>
+                            @else
+                                Heredado del tipo.
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+                <div class="col-12 form-text mt-0">Los desplazamientos por defecto se proponen en las reuniones y sesiones externas cuando el vínculo no tiene desplazamiento propio; las duraciones por defecto proponen la hora de fin al elegir la de inicio.</div>
             </div>
         </section>
         <div class="d-flex gap-2 p-3 border-bottom">

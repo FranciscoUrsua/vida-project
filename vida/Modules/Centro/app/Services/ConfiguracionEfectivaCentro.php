@@ -280,6 +280,71 @@ class ConfiguracionEfectivaCentro
         return $centro->intervencion_comunitaria ?? (bool) $this->tipo($centro)->intervencion_comunitaria;
     }
 
+    /** Parámetros de la intervención comunitaria: sobrescribibles, el centro hereda con null (DS-2026-12-02-01 a 07). */
+    public const PARAMETROS_COMUNITARIOS = [
+        'duracion_maxima_evento_min',
+        'desplazamiento_maximo_min',
+        'desplazamiento_ida_defecto_min',
+        'desplazamiento_vuelta_defecto_min',
+        'ventana_portada_dias',
+        'duracion_reunion_defecto_min',
+        'duracion_sesion_defecto_min',
+    ];
+
+    /** Duración máxima de una reunión o sesión comunitaria, en minutos (fin menos inicio, sin desplazamiento). */
+    public function duracionMaximaEvento(Centro $centro): int
+    {
+        return $centro->duracion_maxima_evento_min ?? $this->tipo($centro)->duracion_maxima_evento_min;
+    }
+
+    /** Tope de cada trayecto del desplazamiento (la ida y la vuelta por separado), en minutos. */
+    public function desplazamientoMaximo(Centro $centro): int
+    {
+        return $centro->desplazamiento_maximo_min ?? $this->tipo($centro)->desplazamiento_maximo_min;
+    }
+
+    public function desplazamientoIdaDefecto(Centro $centro): int
+    {
+        return $centro->desplazamiento_ida_defecto_min ?? $this->tipo($centro)->desplazamiento_ida_defecto_min;
+    }
+
+    public function desplazamientoVueltaDefecto(Centro $centro): int
+    {
+        return $centro->desplazamiento_vuelta_defecto_min ?? $this->tipo($centro)->desplazamiento_vuelta_defecto_min;
+    }
+
+    /** Días que abarca «Próximos» en la portada de intervención comunitaria. */
+    public function ventanaPortada(Centro $centro): int
+    {
+        return $centro->ventana_portada_dias ?? $this->tipo($centro)->ventana_portada_dias;
+    }
+
+    /** Minutos con que se propone la hora de fin al elegir la de inicio de una reunión. */
+    public function duracionReunionDefecto(Centro $centro): int
+    {
+        return $centro->duracion_reunion_defecto_min ?? $this->tipo($centro)->duracion_reunion_defecto_min;
+    }
+
+    /** Minutos con que se propone la hora de fin al elegir la de inicio de una sesión. */
+    public function duracionSesionDefecto(Centro $centro): int
+    {
+        return $centro->duracion_sesion_defecto_min ?? $this->tipo($centro)->duracion_sesion_defecto_min;
+    }
+
+    /**
+     * Valores efectivos de los siete parámetros, por columna.
+     *
+     * @return array<string, int>
+     */
+    public function parametrosComunitarios(Centro $centro): array
+    {
+        $tipo = $this->tipo($centro);
+
+        return collect(self::PARAMETROS_COMUNITARIOS)
+            ->mapWithKeys(fn (string $campo) => [$campo => (int) ($centro->getAttribute($campo) ?? $tipo->getAttribute($campo))])
+            ->all();
+    }
+
     /**
      * Prestaciones activas del catálogo del tipo (restringible, RN-08).
      *
@@ -338,6 +403,8 @@ class ConfiguracionEfectivaCentro
         return match ($propiedad) {
             'protocolo' => $centro->protocolo !== null ? 'centro' : 'tipo',
             'intervencion_comunitaria' => $centro->intervencion_comunitaria !== null ? 'centro' : 'tipo',
+            'duracion_maxima_evento_min', 'desplazamiento_maximo_min', 'desplazamiento_ida_defecto_min', 'desplazamiento_vuelta_defecto_min',
+            'ventana_portada_dias', 'duracion_reunion_defecto_min', 'duracion_sesion_defecto_min' => $centro->getAttribute($propiedad) !== null ? 'centro' : 'tipo',
             'horario' => $this->horario($centro, today())->origen ?? 'tipo',
             default => 'tipo',
         };

@@ -40,6 +40,13 @@ use Modules\Prestaciones\Models\Prestacion;
  * @property bool $permite_restriccion_en_centro
  * @property string|null $protocolo
  * @property bool $intervencion_comunitaria Valor del tipo de la intervención comunitaria (sobrescribible).
+ * @property int $duracion_maxima_evento_min Parámetros de la intervención comunitaria (sobrescribibles, DS-2026-12-02-01 a 07).
+ * @property int $desplazamiento_maximo_min Por trayecto: la ida y la vuelta, cada una.
+ * @property int $desplazamiento_ida_defecto_min
+ * @property int $desplazamiento_vuelta_defecto_min
+ * @property int $ventana_portada_dias
+ * @property int $duracion_reunion_defecto_min
+ * @property int $duracion_sesion_defecto_min
  * @property bool $activo
  * @property Carbon $fecha_alta
  * @property Carbon|null $fecha_baja
@@ -64,6 +71,13 @@ class TipoCentro extends Model
         'permite_restriccion_en_centro',
         'protocolo',
         'intervencion_comunitaria',
+        'duracion_maxima_evento_min',
+        'desplazamiento_maximo_min',
+        'desplazamiento_ida_defecto_min',
+        'desplazamiento_vuelta_defecto_min',
+        'ventana_portada_dias',
+        'duracion_reunion_defecto_min',
+        'duracion_sesion_defecto_min',
         'activo',
         'fecha_alta',
         'fecha_baja',
@@ -77,6 +91,13 @@ class TipoCentro extends Model
         'meses_inactividad_caso' => 6,
         'permite_restriccion_en_centro' => false,
         'intervencion_comunitaria' => false,
+        'duracion_maxima_evento_min' => 240,
+        'desplazamiento_maximo_min' => 60,
+        'desplazamiento_ida_defecto_min' => 30,
+        'desplazamiento_vuelta_defecto_min' => 30,
+        'ventana_portada_dias' => 14,
+        'duracion_reunion_defecto_min' => 60,
+        'duracion_sesion_defecto_min' => 120,
         'activo' => true,
     ];
 
@@ -87,6 +108,13 @@ class TipoCentro extends Model
         'meses_inactividad_caso' => 'integer',
         'permite_restriccion_en_centro' => 'boolean',
         'intervencion_comunitaria' => 'boolean',
+        'duracion_maxima_evento_min' => 'integer',
+        'desplazamiento_maximo_min' => 'integer',
+        'desplazamiento_ida_defecto_min' => 'integer',
+        'desplazamiento_vuelta_defecto_min' => 'integer',
+        'ventana_portada_dias' => 'integer',
+        'duracion_reunion_defecto_min' => 'integer',
+        'duracion_sesion_defecto_min' => 'integer',
         'activo' => 'boolean',
         'fecha_alta' => 'date',
         'fecha_baja' => 'date',

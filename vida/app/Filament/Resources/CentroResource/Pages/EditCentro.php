@@ -29,6 +29,9 @@ use Modules\Centro\Services\TipoCentro\ExclusionCatalogoService;
  */
 class EditCentro extends EditRecord
 {
+    /** Sobrescribibles en las que null (hereda) no es lo mismo que false ni que 0. */
+    private const ESTRICTAS = ['intervencion_comunitaria', ...ConfiguracionEfectivaCentro::PARAMETROS_COMUNITARIOS];
+
     protected static string $resource = CentroResource::class;
 
     /**
@@ -43,6 +46,7 @@ class EditCentro extends EditRecord
             CentroTipoAcciones::anadirCierre(),
             CentroTipoAcciones::anularCierre(),
             $this->volverAlProtocoloDelTipo(),
+            $this->volverALosParametrosDelTipo(),
             $this->volverAlHorarioDelTipo(),
             $this->exclusiones(),
             CentroTipoAcciones::darDeBaja(),
@@ -104,8 +108,8 @@ class EditCentro extends EditRecord
         $cambios = array_filter(
             $data,
             // Comparación laxa a propósito: el formulario manda cadenas y el modelo tiene casts.
-            // Salvo en la intervención comunitaria, donde null (hereda) y false (inactiva) difieren
-            fn ($valor, string $campo) => $record->isFillable($campo) && ($campo === 'intervencion_comunitaria'
+            // Salvo en las sobrescribibles comunitarias, donde null (hereda) difiere de false o de 0
+            fn ($valor, string $campo) => $record->isFillable($campo) && (in_array($campo, self::ESTRICTAS, true)
                 ? $record->getAttribute($campo) !== $valor
                 : $record->getAttribute($campo) != $valor),
             ARRAY_FILTER_USE_BOTH,
@@ -131,6 +135,30 @@ class EditCentro extends EditRecord
             ->action(function (Centro $record): void {
                 $this->ejecutar(fn () => app(CentroService::class)->actualizar($record, ['protocolo' => null], auth()->user()), 'Rige el protocolo del tipo');
                 $this->refreshFormData(['protocolo']);
+            });
+    }
+
+    /**
+     * «Volver al valor del tipo» de los parámetros comunitarios personalizados (los vacía todos;
+     * para uno solo basta con vaciar su campo).
+     */
+    private function volverALosParametrosDelTipo(): Action
+    {
+        $personalizados = fn (Centro $record): array => array_values(array_filter(
+            ConfiguracionEfectivaCentro::PARAMETROS_COMUNITARIOS,
+            fn (string $campo) => $record->getAttribute($campo) !== null,
+        ));
+
+        return Action::make('volverParametrosComunitarios')
+            ->label('Volver a los parámetros comunitarios del tipo')
+            ->icon('heroicon-o-arrow-uturn-left')
+            ->color('gray')
+            ->requiresConfirmation()
+            ->visible(fn (Centro $record): bool => $personalizados($record) !== [] && (auth()->user()?->can('update', $record) ?? false))
+            ->action(function (Centro $record) use ($personalizados): void {
+                $campos = $personalizados($record);
+                $this->ejecutar(fn () => app(CentroService::class)->actualizar($record, array_fill_keys($campos, null), auth()->user()), 'Rigen los parámetros del tipo');
+                $this->refreshFormData($campos);
             });
     }
 

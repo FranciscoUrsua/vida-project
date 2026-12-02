@@ -13,6 +13,7 @@ use LogicException;
 use Modules\Centro\Models\Denominacion;
 use Modules\Centro\Models\HorarioTipoCentro;
 use Modules\Centro\Models\TipoCentro;
+use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 
 /**
  * Alta, cambios, horario, renombrado y baja de tipos de centro (docs/modulo-tipo-centro.md §8, §9 y RN-11).
@@ -43,6 +44,8 @@ class TipoCentroService
                 throw new DomainException("Falta el dato obligatorio «{$obligatorio}» del tipo de centro.");
             }
         }
+
+        $this->exigirParametrosComunitarios(new TipoCentro, $datos);
 
         $alta = Carbon::parse($datos['fecha_alta'] ?? today());
 
@@ -150,9 +153,32 @@ class TipoCentroService
             throw new DomainException('La denominación del tipo se cambia programando una nueva (renombrar).');
         }
 
+        $this->exigirParametrosComunitarios($tipo, $datos);
+
         $tipo->update($datos);
 
         return $tipo;
+    }
+
+    /**
+     * Rangos de los parámetros comunitarios que llegan y coherencia con los que tendría el tipo.
+     *
+     * @param array<string, mixed> $datos
+     *
+     * @throws DomainException
+     */
+    private function exigirParametrosComunitarios(TipoCentro $tipo, array $datos): void
+    {
+        $cambios = array_intersect_key($datos, array_flip(ConfiguracionEfectivaCentro::PARAMETROS_COMUNITARIOS));
+        if ($cambios === []) {
+            return;
+        }
+
+        ReglasParametrosComunitarios::exigirRangos($cambios, admiteNulo: false);
+        ReglasParametrosComunitarios::exigirCoherencia(array_map('intval', array_merge(
+            Arr::only($tipo->getAttributes(), ConfiguracionEfectivaCentro::PARAMETROS_COMUNITARIOS),
+            $cambios,
+        )));
     }
 
     /**

@@ -11,6 +11,7 @@ use Modules\Agenda\Enums\EstadoEvento;
 use Modules\Agenda\Models\EventoAgenda;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
+use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 use Modules\Comunitaria\Models\EntidadComunitaria;
 use Modules\Comunitaria\Models\EspacioComunitario;
 use Modules\Comunitaria\Models\VinculoComunitario;
@@ -140,10 +141,11 @@ class VinculoService
     public function desplazamientoPorDefecto(VinculoComunitario $vinculo): array
     {
         $centro = $vinculo->centro;
+        $config = app(ConfiguracionEfectivaCentro::class);
 
         return [
-            'ida' => $vinculo->desplazamiento_ida_min ?? (int) $centro->desplazamiento_ida_defecto_min,
-            'vuelta' => $vinculo->desplazamiento_vuelta_min ?? (int) $centro->desplazamiento_vuelta_defecto_min,
+            'ida' => $vinculo->desplazamiento_ida_min ?? $config->desplazamientoIdaDefecto($centro),
+            'vuelta' => $vinculo->desplazamiento_vuelta_min ?? $config->desplazamientoVueltaDefecto($centro),
         ];
     }
 

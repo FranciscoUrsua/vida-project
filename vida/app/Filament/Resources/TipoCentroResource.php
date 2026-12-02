@@ -26,6 +26,8 @@ use Modules\Centro\Enums\ModoAsignacionReferenciaCentro;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\HorarioTipoCentro;
 use Modules\Centro\Models\TipoCentro;
+use Modules\Centro\Services\ConfiguracionEfectivaCentro;
+use Modules\Centro\Services\TipoCentro\ReglasParametrosComunitarios;
 use Modules\Prestaciones\Models\Prestacion;
 
 /**
@@ -159,6 +161,9 @@ class TipoCentroResource extends Resource
                         ->label('Intervención comunitaria')
                         ->helperText('Valor por defecto de los centros del tipo. La supervisión de cada centro puede cambiarlo.')
                         ->columnSpanFull(),
+
+                    // Parámetros comunitarios, sobrescribibles por centro (DS-2026-12-02-01 a 07)
+                    ...self::parametrosComunitarios(),
                 ]),
 
             Section::make('Horario y calendario')
@@ -297,6 +302,35 @@ class TipoCentroResource extends Resource
                     substr($h->hora_fin_atencion, 0, 5),
                     CentroTipoAcciones::vigencia($h->vigente_desde, $h->vigente_hasta),
                 ))
+        );
+    }
+
+    /**
+     * Los siete parámetros de la intervención comunitaria. Los valores iniciales son los de la
+     * columna (DS-2026-12-02-02 y 05): el tipo es quien los da.
+     *
+     * @return list<TextInput>
+     */
+    private static function parametrosComunitarios(): array
+    {
+        $iniciales = [
+            'duracion_maxima_evento_min' => 240,
+            'desplazamiento_maximo_min' => 60,
+            'desplazamiento_ida_defecto_min' => 30,
+            'desplazamiento_vuelta_defecto_min' => 30,
+            'ventana_portada_dias' => 14,
+            'duracion_reunion_defecto_min' => 60,
+            'duracion_sesion_defecto_min' => 120,
+        ];
+
+        return array_map(
+            fn (string $campo) => TextInput::make($campo)
+                ->label(ReglasParametrosComunitarios::ROTULOS[$campo])
+                ->integer()
+                ->minValue(ReglasParametrosComunitarios::minimo($campo))
+                ->default($iniciales[$campo])
+                ->required(),
+            ConfiguracionEfectivaCentro::PARAMETROS_COMUNITARIOS,
         );
     }
 

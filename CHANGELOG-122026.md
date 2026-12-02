@@ -2,6 +2,23 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-02 — Parámetros de la intervención comunitaria en el tipo de centro, sobrescribibles por centro (Centro)
+
+Área: módulo `Centro` (con `Supervision`, los recursos de Filament y una línea de `Comunitaria`). Origen: `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md`, tarea 4, commit 1 (informe de calidad del 2026-12-02, hallazgo 2; decisiones `DS-2026-12-02-01` a `03` y `05` a `07`).
+
+- **Migración** `2026_12_02_200001_parametros_comunitarios_en_tipo_y_centro`: siete `smallInteger` en `tipos_centro` con su valor inicial (`duracion_maxima_evento_min` 240, `desplazamiento_maximo_min` 60, `desplazamiento_ida_defecto_min` 30, `desplazamiento_vuelta_defecto_min` 30, `ventana_portada_dias` 14, `duracion_reunion_defecto_min` 60, `duracion_sesion_defecto_min` 120) y los mismos en `centros`, nulables (null = hereda). Los dos desplazamientos por defecto, que ya estaban en `centros` como `NOT NULL default 30`, pasan a nulables sin defecto, y un valor igual al del tipo pasa a null. El `down()` devuelve a cada centro su valor efectivo. **Datos (BD compartida, lectura antes del despliegue):** 5 centros, los 5 con 30 + 30: los 5 quedan heredando y ninguno personalizado; el valor efectivo no cambia. La migración la aplica el despliegue a staging al hacer push (decisión del desarrollador: no se lanza en local).
+- **Modelos:** `TipoCentro` y `Centro` (`@property`, `$fillable`, `$casts`; en el tipo, `$attributes` con los valores iniciales). No entran en `CentroService::PROPIEDADES_DEL_TIPO`.
+- **Valor efectivo:** `ConfiguracionEfectivaCentro` con un método por parámetro (`$centro->x ?? $tipo->x`), `parametrosComunitarios()` con los siete, la constante `PARAMETROS_COMUNITARIOS` y los siete en `origen()`.
+- **Reglas:** nueva `Modules/Centro/app/Services/TipoCentro/ReglasParametrosComunitarios.php`, con los rangos (desplazamientos ≥ 0; ventana y duraciones ≥ 1; enteros) y la coherencia con los valores efectivos (desplazamientos por defecto ≤ máximo; duraciones por defecto ≤ duración máxima), las mismas en `CentroService::actualizar()` (en lugar del bucle con el 240; acepta null para volver al tipo) y en `TipoCentroService::actualizar()`. Los siete entran en `CentroService::CAMPOS_DEL_DIRECTOR`.
+- **Filament:** `TipoCentroResource`, siete campos numéricos obligatorios con su defecto; `CentroResource`, siete campos opcionales (vacío = hereda) con la insignia de origen y «Valor del tipo: N», sin `default(30)` ni `maxValue(240)`; `EditCentro`, acción «Volver a los parámetros comunitarios del tipo» y comparación estricta de los siete al guardar (como `intervencion_comunitaria`).
+- **Supervisión** (`ConfiguracionCentroPage` y su vista): la sección «Intervención comunitaria» muestra los siete con su valor efectivo, «Heredado del tipo» o «Personalizado» y el valor del tipo; los errores de dominio salen en la pantalla. La autorización sigue siendo la de la policy (`Gate::authorize('update', $centro)`).
+- **Comunitaria:** `VinculoService::desplazamientoPorDefecto()` lee el valor efectivo de `ConfiguracionEfectivaCentro` en lugar de la columna del centro (si no, un centro que hereda daría 0). Los topes de la tabla A y B van en el commit 2.
+- **Tests:** nuevo `Modules/Centro/tests/Feature/Comunitaria/ParametrosComunitariosTest.php` (TF-QC-08, 09, 10, 11 con su negativo de campo ajeno a la supervisión, y 16); `ActivacionTest` adaptado (suponía el 30 en la columna del centro). Con `ConfiguracionEfectivaTest`, `InterfazTipoCentroTest`, `PermisosTest` (Centro), `SupervisionTest` y `VinculosTest`: 7 ficheros, 70 tests en verde.
+- **Calidad:** Pint y PHPStan (Centro, Supervision, Comunitaria y los recursos de Filament) limpios; `npm run build` y `ui:auditar` sin infracciones. Las entradas del baseline de `ConfiguracionEfectivaCentro`, `CentroService`, `TipoCentroService` y `CentroResource` son anteriores y no se retiran: el `=== null` de `tipo()` protege una `LogicException` (quitarlo cambia conducta) y las de `create()`/`where()`/`pluck()` son de tipos de larastan en código que esta tarea no toca.
+- **Decisiones de implementación:** nombres de columna los de arriba. «Volver al valor del tipo» **por parámetro** en la supervisión (un enlace por cada personalizado) y **uno que los vacía todos** en Filament (`EditCentro`). Al guardar en la supervisión solo se envían los valores que difieren del efectivo, así que escribir el mismo valor que el tipo no convierte un parámetro heredado en personalizado.
+
+---
+
 ## 2026-12-02 — `EventoAgenda` sin los métodos que escriben slots (Agenda)
 
 Área: módulo `Agenda`. Origen: `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md`, tarea 3, commit 3.3.

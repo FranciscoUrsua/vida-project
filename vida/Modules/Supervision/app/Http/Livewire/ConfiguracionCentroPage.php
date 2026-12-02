@@ -2,6 +2,7 @@
 
 namespace Modules\Supervision\Http\Livewire;
 
+use DomainException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -13,6 +14,7 @@ use Modules\Centro\Models\Sala;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 use Modules\Centro\Services\TipoCentro\CentroService;
+use Modules\Centro\Services\TipoCentro\ReglasParametrosComunitarios;
 use Modules\Organizacion\Services\ConfiguracionService;
 
 /**
@@ -38,8 +40,7 @@ use Modules\Organizacion\Services\ConfiguracionService;
  * @property bool $salaActiva
  * @property string $salaNotes
  * @property bool $comunitariaActiva
- * @property int $desplazamientoIda
- * @property int $desplazamientoVuelta
+ * @property array<string, int|string|null> $parametros
  * @property-read bool $puedeConfigurarCentro
  * @property-read string $origenComunitaria
  */
@@ -75,11 +76,8 @@ class ConfiguracionCentroPage extends Component
     /** @var bool Valor efectivo de la intervención comunitaria en el centro */
     public bool $comunitariaActiva = false;
 
-    /** @var int Desplazamiento de ida por defecto (minutos) */
-    public int $desplazamientoIda = 30;
-
-    /** @var int Desplazamiento de vuelta por defecto (minutos) */
-    public int $desplazamientoVuelta = 30;
+    /** @var array<string, int|string|null> Parámetros comunitarios, con su valor efectivo (DS-2026-12-02-07) */
+    public array $parametros = [];
 
     // -------------------------------------------------------------------------
     // Salas
@@ -165,6 +163,38 @@ class ConfiguracionCentroPage extends Component
         return $centro === null ? 'tipo' : app(ConfiguracionEfectivaCentro::class)->origen($centro, 'intervencion_comunitaria');
     }
 
+    /**
+     * De dónde sale cada parámetro comunitario: `tipo` (heredado) o `centro`.
+     *
+     * @return array<string, string>
+     */
+    #[Computed]
+    public function origenParametros(): array
+    {
+        $centro = $this->centroDelSupervisor();
+        $config = app(ConfiguracionEfectivaCentro::class);
+
+        return collect(ConfiguracionEfectivaCentro::PARAMETROS_COMUNITARIOS)
+            ->mapWithKeys(fn (string $campo) => [$campo => $centro === null ? 'tipo' : $config->origen($centro, $campo)])
+            ->all();
+    }
+
+    /**
+     * Valor del tipo de cada parámetro, para enseñarlo junto al personalizado.
+     *
+     * @return array<string, int>
+     */
+    #[Computed]
+    public function parametrosDelTipo(): array
+    {
+        $centro = $this->centroDelSupervisor();
+        $tipo = $centro === null ? null : app(ConfiguracionEfectivaCentro::class)->tipo($centro);
+
+        return collect(ConfiguracionEfectivaCentro::PARAMETROS_COMUNITARIOS)
+            ->mapWithKeys(fn (string $campo) => [$campo => (int) $tipo?->getAttribute($campo)])
+            ->all();
+    }
+
     // -------------------------------------------------------------------------
     // Ciclo de vida
     // -------------------------------------------------------------------------
@@ -246,9 +276,9 @@ class ConfiguracionCentroPage extends Component
     // -------------------------------------------------------------------------
 
     /**
-     * Guarda la intervención comunitaria como personalizada del centro y los desplazamientos
-     * por defecto. Solo la supervisión adscrita a su centro (CentroPolicy::update, que también
-     * exige CentroService).
+     * Guarda la intervención comunitaria como personalizada del centro y los parámetros que la
+     * supervisión cambia: un parámetro heredado que no se toca sigue heredando. Solo la
+     * supervisión adscrita a su centro (CentroPolicy::update, que también exige CentroService).
      *
      * @return void
      */
@@ -256,16 +286,26 @@ class ConfiguracionCentroPage extends Component
     {
         $centro = $this->centroAConfigurar();
 
-        $this->validate([
-            'desplazamientoIda' => 'required|integer|min:0|max:240',
-            'desplazamientoVuelta' => 'required|integer|min:0|max:240',
-        ], [], ['desplazamientoIda' => 'desplazamiento de ida', 'desplazamientoVuelta' => 'desplazamiento de vuelta']);
+        $reglas = [];
+        foreach (ConfiguracionEfectivaCentro::PARAMETROS_COMUNITARIOS as $campo) {
+            $reglas["parametros.{$campo}"] = 'required|integer|min:'.ReglasParametrosComunitarios::minimo($campo);
+        }
+        $this->validate($reglas, [], collect(ReglasParametrosComunitarios::ROTULOS)->mapWithKeys(fn ($rotulo, $campo) => ["parametros.{$campo}" => mb_strtolower($rotulo)])->all());
 
-        app(CentroService::class)->actualizar($centro, [
-            'intervencion_comunitaria' => $this->comunitariaActiva,
-            'desplazamiento_ida_defecto_min' => $this->desplazamientoIda,
-            'desplazamiento_vuelta_defecto_min' => $this->desplazamientoVuelta,
-        ], auth()->user());
+        $efectivos = app(ConfiguracionEfectivaCentro::class)->parametrosComunitarios($centro);
+        $cambios = array_filter(
+            array_map('intval', array_intersect_key($this->parametros, $efectivos)),
+            fn (int $valor, string $campo) => $valor !== $efectivos[$campo],
+            ARRAY_FILTER_USE_BOTH,
+        );
+
+        try {
+            app(CentroService::class)->actualizar($centro, ['intervencion_comunitaria' => $this->comunitariaActiva] + $cambios, auth()->user());
+        } catch (DomainException $e) {
+            $this->addError('parametros', $e->getMessage());
+
+            return;
+        }
 
         $this->cargarComunitaria();
         session()->flash('comunitaria-guardada', 'Intervención comunitaria guardada.');
@@ -281,6 +321,23 @@ class ConfiguracionCentroPage extends Component
         $centro = $this->centroAConfigurar();
 
         app(CentroService::class)->actualizar($centro, ['intervencion_comunitaria' => null], auth()->user());
+
+        $this->cargarComunitaria();
+    }
+
+    /** Vuelve a heredar del tipo un parámetro comunitario personalizado. */
+    public function volverParametroAlTipo(string $campo): void
+    {
+        abort_unless(in_array($campo, ConfiguracionEfectivaCentro::PARAMETROS_COMUNITARIOS, true), 404);
+        $centro = $this->centroAConfigurar();
+
+        try {
+            app(CentroService::class)->actualizar($centro, [$campo => null], auth()->user());
+        } catch (DomainException $e) {
+            $this->addError('parametros', $e->getMessage());
+
+            return;
+        }
 
         $this->cargarComunitaria();
     }
@@ -456,7 +513,7 @@ class ConfiguracionCentroPage extends Component
     }
 
     /**
-     * Carga en el formulario el valor efectivo y los desplazamientos del centro supervisado.
+     * Carga en el formulario el valor efectivo de la intervención comunitaria y de sus parámetros.
      *
      * @return void
      */
@@ -469,8 +526,7 @@ class ConfiguracionCentroPage extends Component
         }
 
         $this->comunitariaActiva = $centro->tieneComunitaria();
-        $this->desplazamientoIda = (int) $centro->desplazamiento_ida_defecto_min;
-        $this->desplazamientoVuelta = (int) $centro->desplazamiento_vuelta_defecto_min;
-        unset($this->origenComunitaria);
+        $this->parametros = app(ConfiguracionEfectivaCentro::class)->parametrosComunitarios($centro);
+        unset($this->origenComunitaria, $this->origenParametros, $this->parametrosDelTipo);
     }
 }

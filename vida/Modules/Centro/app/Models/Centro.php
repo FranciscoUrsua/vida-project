@@ -54,8 +54,14 @@ use Modules\Organizacion\Models\Distrito;
  * @property Carbon $fecha_alta
  * @property Carbon|null $fecha_baja
  * @property bool|null $intervencion_comunitaria Personalización del centro; null hereda del tipo.
- * @property int $desplazamiento_ida_defecto_min Desplazamiento de ida por defecto de lo comunitario externo (solo centro).
- * @property int $desplazamiento_vuelta_defecto_min Desplazamiento de vuelta por defecto (solo centro).
+ * @property int|null $duracion_maxima_evento_min Parámetros de la intervención comunitaria: personalización del centro;
+ *                                                null hereda del tipo (DS-2026-12-02-01 a 07). El valor efectivo, en ConfiguracionEfectivaCentro.
+ * @property int|null $desplazamiento_maximo_min
+ * @property int|null $desplazamiento_ida_defecto_min
+ * @property int|null $desplazamiento_vuelta_defecto_min
+ * @property int|null $ventana_portada_dias
+ * @property int|null $duracion_reunion_defecto_min
+ * @property int|null $duracion_sesion_defecto_min
  * @property-read Collection<int, Sala> $salas
  * @property-read TipoCentro $tipoCentro
  * @property-read array<string, mixed>|null $horario Horario efectivo de hoy (accesor).
@@ -105,8 +111,13 @@ class Centro extends Model implements DireccionableModel
         'notas',
         'protocolo',
         'intervencion_comunitaria',
+        'duracion_maxima_evento_min',
+        'desplazamiento_maximo_min',
         'desplazamiento_ida_defecto_min',
         'desplazamiento_vuelta_defecto_min',
+        'ventana_portada_dias',
+        'duracion_reunion_defecto_min',
+        'duracion_sesion_defecto_min',
         'activo',
         'fecha_alta',
         'fecha_baja',
@@ -115,8 +126,13 @@ class Centro extends Model implements DireccionableModel
     protected $casts = [
         'activo' => 'boolean',
         'intervencion_comunitaria' => 'boolean',
+        'duracion_maxima_evento_min' => 'integer',
+        'desplazamiento_maximo_min' => 'integer',
         'desplazamiento_ida_defecto_min' => 'integer',
         'desplazamiento_vuelta_defecto_min' => 'integer',
+        'ventana_portada_dias' => 'integer',
+        'duracion_reunion_defecto_min' => 'integer',
+        'duracion_sesion_defecto_min' => 'integer',
         'fecha_alta' => 'date',
         'fecha_baja' => 'date',
     ];

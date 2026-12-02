@@ -8,6 +8,7 @@ use App\Filament\Forms\CampoDomicilioCallejero;
 use App\Filament\Resources\CentroResource\Pages;
 use App\Filament\Resources\CentroResource\RelationManagers\AmbitosTerritorialesRelationManager;
 use App\Filament\Resources\CentroResource\RelationManagers\ColeccionesPlazasRelationManager;
+use Closure;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Placeholder;
@@ -29,6 +30,7 @@ use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\ExclusionCatalogo;
 use Modules\Centro\Models\TipoCentro;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
+use Modules\Centro\Services\TipoCentro\ReglasParametrosComunitarios;
 use Modules\Intervencion\Models\TipoFicha;
 
 /**
@@ -180,8 +182,8 @@ class CentroResource extends Resource
                         ->visibleOn('edit'),
                 ]),
 
-            // Intervención comunitaria: sobrescribible (heredada del tipo o personalizada) y
-            // desplazamientos por defecto, solo del centro (paso 2 de sus instrucciones)
+            // Intervención comunitaria y sus parámetros: sobrescribibles, heredados del tipo o
+            // personalizados (paso 2 de sus instrucciones; DS-2026-12-02-01 a 07)
             Section::make('Intervención comunitaria')
                 ->columns(3)
                 ->schema([
@@ -198,12 +200,7 @@ class CentroResource extends Resource
                         ->hint(fn (?Centro $record) => $record === null ? null : self::insigniaOrigen($config()->origen($record, 'intervencion_comunitaria')))
                         ->hintColor(fn (?Centro $record) => $record !== null && $config()->origen($record, 'intervencion_comunitaria') === 'centro' ? 'warning' : 'gray')
                         ->helperText(fn (?Centro $record) => $record === null ? null : 'Valor del tipo: '.($config()->tipo($record)->intervencion_comunitaria ? 'activo' : 'inactivo').'.'),
-                    TextInput::make('desplazamiento_ida_defecto_min')
-                        ->label('Desplazamiento de ida por defecto (min)')
-                        ->numeric()->minValue(0)->maxValue(240)->default(30)->required(),
-                    TextInput::make('desplazamiento_vuelta_defecto_min')
-                        ->label('Desplazamiento de vuelta por defecto (min)')
-                        ->numeric()->minValue(0)->maxValue(240)->default(30)->required(),
+                    ...self::parametrosComunitarios($config),
                 ]),
 
             Section::make('Horario y calendario')
@@ -319,6 +316,35 @@ class CentroResource extends Resource
     public static function administra(): bool
     {
         return auth()->user()?->can('create', Centro::class) ?? false;
+    }
+
+    /**
+     * Los siete parámetros comunitarios del centro: vacío hereda el valor del tipo. El valor llega
+     * como entero o null para que «sin cambios» se compare estricto en EditCentro (0 ≠ hereda).
+     *
+     * @param Closure(): ConfiguracionEfectivaCentro $config
+     *
+     * @return list<TextInput>
+     */
+    private static function parametrosComunitarios(Closure $config): array
+    {
+        return array_map(
+            fn (string $campo) => TextInput::make($campo)
+                ->label(ReglasParametrosComunitarios::ROTULOS[$campo])
+                ->integer()
+                ->minValue(ReglasParametrosComunitarios::minimo($campo))
+                // Los desplazamientos por defecto no pasan del máximo efectivo del centro (A7)
+                ->maxValue(fn (?Centro $record) => $record !== null && in_array($campo, ['desplazamiento_ida_defecto_min', 'desplazamiento_vuelta_defecto_min'], true)
+                    ? $config()->desplazamientoMaximo($record)
+                    : null)
+                ->nullable()
+                ->placeholder(fn (?Centro $record) => $record === null ? 'Del tipo' : (string) $config()->tipo($record)->getAttribute($campo))
+                ->dehydrateStateUsing(fn ($state) => filled($state) ? (int) $state : null)
+                ->hint(fn (?Centro $record) => $record === null ? null : self::insigniaOrigen($config()->origen($record, $campo)))
+                ->hintColor(fn (?Centro $record) => $record !== null && $config()->origen($record, $campo) === 'centro' ? 'warning' : 'gray')
+                ->helperText(fn (?Centro $record) => $record === null ? 'Vacío: el valor del tipo.' : 'Valor del tipo: '.$config()->tipo($record)->getAttribute($campo).'. Vacío: hereda.'),
+            ConfiguracionEfectivaCentro::PARAMETROS_COMUNITARIOS,
+        );
     }
 
     /**
