@@ -2,6 +2,29 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-02 — Agenda del centro, paso 4: datos de prueba en staging (Agenda, demo)
+
+Instrucción: `docs/instrucciones-cli/2026-12-agenda-centro.md`, paso 4.
+
+- **Comprobación previa** (solo lectura), del 2 al 16 de diciembre, en el CIAM Puente de Vallecas (centro 13) y en el CSS Entrevías (centro 14, el de los usuarios `*.css`, que es el «CSS de pruebas»): solo había reservas de urgencias (310 y 88 libres). Faltaban la ausencia de varios días, el evento interno con título y ciudadano y la cita de una persona protegida en los dos centros, y la cita de `aux1.ciam` en su agenda (tenía 0).
+- **Seeder** `database/seeders/Demo/AgendaCentroPruebaSeeder.php`: aditivo e idempotente con `DemoRegistrador` (etiqueta `TEST_CIAM`, mundo «Prueba CIAM»). Con `AGENDA_DRY_RUN=1` lo hace todo y lo deshace. Las citas se dan con `CitacionService::citarDirecto()` (la ventanilla de cada centro), el evento con `BloqueoAgendaEventoService` y la ausencia con `ExcepcionProfesional`, cuyo observer anula los huecos.
+- **Creado en staging** (simulación deshecha, ejecución real y segunda ejecución sin crear nada):
+  - **CIAM:**
+    - baja de `ts2.ciam` del 14 al 16 de diciembre (excepción #15);
+    - evento interno «Coordinación del caso de una usuaria» el 10 de diciembre a las 12:00, con `ts1.ciam` y `psicologa.ciam` y una usuaria del mundo referenciada (#21);
+    - cita de «Lucía Prueba Protegida», protegida y con Historia Social en el CIAM, con `ts1.ciam` el 11 de diciembre (#101);
+    - cita de otra usuaria del mundo en la agenda de `aux1.ciam` el 11 de diciembre.
+  - **CSS Entrevías:**
+    - baja de `edu.css` del 14 al 16 de diciembre (#16);
+    - evento interno «Coordinación del caso de Andrés» el 11 de diciembre a las 12:00, con `ts1.css` y `dir.css` y «Andrés Prueba Agenda» referenciado (#22);
+    - cita de «Elena Prueba Protegida», protegida y con Historia Social en el CSS, con `ts1.css` el 15 de diciembre (#103).
+  - En total: 2 excepciones, 2 eventos, 3 personas ficticias, 2 historias sociales, 3 citas y sus 3 solicitudes, todas en `demo_world_registros`.
+- **Efectos sobre datos de staging que no son del mundo** (los del dominio): la ausencia anuló las líneas y los huecos libres de `ts2.ciam` y `edu.css` esos tres días; se eligieron fechas sin citas suyas, y el seeder se para si encuentra alguna. El evento bloqueó los huecos libres de los convocados de 12:00 a 12:45. Las citas dejan sus eventos en `cita_eventos` y los avisos de siempre.
+- **Lo que pinta la agenda**, según el servicio: la semana del 7 de diciembre, los eventos como «Reunión de equipo» (sin título) y la cita protegida con nombre para la ventanilla de su centro (F4-1); la del 14, «No disponible» en los tres días de baja.
+- Pint y PHPStan del seeder, limpios. Sin test propio: depende de los centros y usuarios de staging; la idempotencia y el resultado se comprobaron contra staging.
+
+---
+
 ## 2026-12-02 — Agenda del centro, paso 3: interfaz (Agenda)
 
 Instrucción: `docs/instrucciones-cli/2026-12-agenda-centro.md`, paso 3. Diseño: `docs/modulo-agenda-centro.md` §3.
