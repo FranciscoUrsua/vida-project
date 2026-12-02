@@ -1,0 +1,347 @@
+# Instrucciones CLI — Informe de calidad del 2026-12-02: `EventoAgenda` sin lógica de servicio, parámetros de Comunitaria en el tipo de centro, un criterio para layout y rótulo y reglas del directorio sin copias
+
+**Origen:** informe de calidad del 2026-12-02 (periodo del 1 dic, `ff602873..2409b496`), hallazgos 1, 2, 4, 5 y 6. Francisco lo leyó el 2026-12-02 («son varias cosas pero no muy graves») y pidió unas instrucciones para Claude CLI con todo excepto la regla de `CLAUDE.md` sobre commits grandes. Esa regla ya está aplicada en `CLAUDE.md` §4, punto 5 (commit `0d354ce2`) y **no** forma parte de este encargo (hallazgo 3 del informe).
+**Estado:** listo. Francisco revisó el fichero el 2026-12-02, contestó Q-1 a Q-3 y pidió subirlo. Q-4 sigue abierta: la tarea 5 no se hace.
+**Quién aplica qué:** Claude CLI toca código de aplicación (`vida/app`, `vida/Modules/*/app`, vistas de los módulos), tests y los ficheros de la raíz que le corresponden: `CHANGELOG-122026.md`, `SESSION.md`, `BACKLOG.md`, `propuestas-docs.md` y `decisiones-sesion.md`. **No** toca `CLAUDE.md` ni `docs/` (el gancho lo impide): lo que tenga que ir allí va como `PD-…`.
+
+Lee primero:
+
+- `CLAUDE.md` §1.2 (fuentes protegidas y decisiones de sesión), §2 «PHPDoc y comentarios», «Análisis estático (PHPStan)» y «Tests» (máximo de 15 ficheros de test por ejecución), y §4 punto 5 (un commit por paso; los cambios en modelos o servicios compartidos de otro módulo van en commit propio, antes que el módulo que los usa).
+- `docs/principios-vida360.md` §3.1 y §4.2 (sin valores de negocio fijados en el código) y §3.3.
+- `docs/decisiones-tecnicas.md` §3.6 (el binding encuentra, la policy decide).
+- `docs/modulo-tipo-centro.md` RN-04 a RN-07 (herencia: «sobrescribible», valor efectivo, propagación) y §4 (L138-L154).
+- `docs/modulo-intervencion-comunitaria.md` RN-07 (L45, desplazamiento por defecto 30 + 30 desde el vínculo o el centro), §8 «Configuración» (L286–L295) y §11 (L343).
+- `docs/instrucciones-cli/grok/2026-12-fuentes-protegidas-decisiones-sesion.md`: cómo se abre una `DS-…` y una `PD-…`.
+- `docs/instrucciones-cli/grok/2026-12-autorizacion-policies.md` L169–L177 (lo que allí queda como «C: no es autorización», incluido `User::layoutOperativo()`) y `2026-12-phpstan-ci-baseline.md`. **Esta instrucción no repite nada de ellas.**
+- El informe de calidad del 2026-12-02 (hallazgos 1, 2, 4, 5 y 6), que tiene Francisco; lo esencial de cada hallazgo está en este fichero.
+
+Si lo que ves en el código no coincide con lo que dice aquí (líneas que se han movido, un test con otro nombre, un rol con otros permisos), **para y pregunta** (`DS-…`).
+
+## Regla
+
+1. **Sin cambio de conducta.** Todo lo de este fichero es un refactor. Los mismos tests que pasaban antes pasan después. Lo único que cambia son los sitios donde vive el código, una diferencia cosmética en el hallazgo 5 y los dos cambios de conducta decididos por Francisco en el hallazgo 2 (tarea 4, §4.6); todos se declaran.
+2. **Un commit por tarea** (CLAUDE.md §4). Lo que toca modelos o servicios compartidos de otro módulo (aquí, `EventoAgenda` de Agenda, que usa Comunitaria) va en commit propio y **antes** que el módulo que lo usa.
+3. **Los valores de negocio no se fijan en el código.** Los de Comunitaria son propiedades del tipo de centro (Q-1 a Q-3). Si hace falta otro valor que nadie ha dado, es una pregunta (`DS-…`), no una decisión de implementación.
+4. **PHPDoc: se sigue la regla vigente de `CLAUDE.md` §2.** La propuesta de relajarla (tarea 5) está en estudio y no se aplica.
+
+## Decisiones de Francisco (2026-12-02 09:48, Europe/Madrid)
+
+Q-1 a Q-3 están contestadas; Q-4 sigue abierta. Registra Q-1 a Q-3 en `decisiones-sesion.md` (una `DS-…` por pregunta, con la respuesta **literal** de abajo y el estado `aplicada` cuando la tarea 4 esté hecha). Son decisiones de Francisco, no tuyas: no las reinterpretes. Lo que la respuesta no cubre está en «Lo que sigue sin decidir».
+
+- **Q-1 — ¿Dónde viven los valores?** «Deben ser parámetros editables, deberían ir en tipo de centro (el centro lo hereda pero puede modificarlo) y editarse en Filament.» Vale para los cuatro valores de la tarea 4: desplazamiento máximo, ventana de la portada, duración por defecto de las reuniones y duración por defecto de las sesiones.
+- **Q-2 — ¿Son estos los valores?** «En realidad no deberían tener una hora de comienzo por defecto. Deben tener una duración por defecto (1 hora para reuniones, 2 horas para sesiones)». Así que las horas 10:00 / 11:00 / 12:00 desaparecen, y las duraciones por defecto son **60** y **120** minutos.
+- **Q-3 — ¿El tope de 240 minutos vale para cada evento y para el valor por defecto del centro?** «Parametrizado por tipo de centro, y personalizable en cada centro. Se valida en cada evento y en general en cualquier punto en el que se determine la duración de una sesión.» Es un cambio de conducta decidido: hoy el servidor no valida el máximo en el desplazamiento del evento.
+- **Q-4 — ¿Relajar la regla de PHPDoc de `CLAUDE.md` §2?** «Vamos a pensar un poco en esto. De momento crea las instrucciones para Claude CLI y súbelas al repo, que así puede ir haciendo el trabajo, y nos ponemos a ver pros y contras.» **Sin contestar.** La tarea 5 no se hace y la PD del apéndice A **no se abre**.
+
+### Lo que sigue sin decidir (no bloquea nada)
+
+Abre una `DS-…` por cada una, con la pregunta tal cual y, entretanto, **el valor por defecto que se indica**. Si no hay respuesta, el valor por defecto se queda y la pregunta va al BACKLOG.
+
+- **Q-5 — «Duración de una sesión» en Q-3.** El tope de 240 es hoy un tope del **desplazamiento** (ida y vuelta). Esta instrucción lo aplica al desplazamiento en todos los puntos donde se fija. **No** pone tope a la duración del propio evento (hora de fin menos hora de inicio): Francisco no ha dado ningún valor. Pregunta: ¿se refería también a un máximo de duración de reunión o sesión? ¿Cuál?
+- **Q-6 — Desplazamiento por defecto del centro (30 + 30).** Hoy es «solo centro» (`centros.desplazamiento_ida_defecto_min` y `_vuelta_`, migración `2026_12_01_200002`). Esta instrucción **no** lo mueve al tipo. Pregunta: ¿pasa también a heredarse del tipo?
+- **Q-7 — ¿Quién personaliza los cuatro parámetros en un centro?** Francisco dijo «editarse en Filament», es decir, la administración en `TipoCentroResource` y `CentroResource`. **No** se añaden a `CentroService::CAMPOS_DEL_DIRECTOR` ni a la pantalla de configuración de la supervisión (`ConfiguracionCentroPage`). Pregunta: ¿puede también la supervisión del centro personalizarlos desde su pantalla?
+
+## Paso 0 — Comprobar antes de tocar nada
+
+```
+git pull origin master
+gh run list --workflow quality.yml --limit 1
+```
+
+El último run de «Calidad de código» tiene que estar en verde (en `0d354ce2` lo está, run `46842900720`). Si no, para: no empieces con el CI en rojo.
+
+Comprueba que las líneas de abajo siguen siendo las de este fichero (se midieron sobre `master` en `2409b496`; `0d354ce2` solo cambió `CLAUDE.md`). Si algo no coincide, para y abre una `DS-…`.
+
+## Orden de trabajo y commits
+
+Una tarea por commit, en este orden (de lo más simple a lo que toca código compartido):
+
+1. Reglas del directorio sin copias (hallazgo 6).
+2. Un solo criterio para layout y rótulo (hallazgo 5).
+3. `EventoAgenda` sin lógica de servicio (hallazgo 1), en **tres** commits.
+4. Parámetros del tipo de centro para Comunitaria (hallazgo 2), en commits aparte: primero Centro (columnas, valor efectivo, Filament), después Comunitaria y los demás sitios que los usan.
+5. PHPDoc sin relleno (hallazgo 4): **no se hace**; espera a Q-4.
+
+Después de cada tarea: sus tests, CHANGELOG, SESSION y push. No se acumulan tareas en un commit.
+
+## Tarea 1 — Reglas de validación del directorio, en un solo sitio (hallazgo 6)
+
+**Qué hay (verificado):**
+
+- `FichaPage.php:236` (`guardarDatos()`, reglas del espacio o entidad) y `FichaPage.php:247` (`guardarContacto()`): `['form.nombre' => 'required|string|max:255', 'form.email' => 'nullable|email']`, con el atributo `['form.nombre' => 'nombre']`.
+- `DirectorioPage.php:183` (`guardarAlta()`): lo mismo para `contacto.*`, con el atributo `'nombre del contacto'`.
+- `DirectorioPage.php:158-160` (`siguiente()`): variante para el alta de espacio o de entidad (`datos.nombre`, `datos.tipo_espacio` / `datos.tipo_entidad` y `datos.sector`, `datos.email`), con los atributos `tipo de espacio`, `tipo de entidad` y `sector`.
+- No hay Form objects de Livewire en el proyecto (solo `AltaCiudadano::rules()`), y `Data/` solo tiene DTO de agenda. Por eso la solución es una clase pequeña, no un patrón nuevo.
+
+**Qué hacer:**
+
+1. Crea `Modules/Comunitaria/app/Data/ReglasDirectorio.php` (`final`, métodos estáticos): las reglas del contacto, las del espacio y las de la entidad, cada una con su prefijo de campo como argumento (`form.`, `datos.`, `contacto.`) y sus nombres de atributo.
+2. `FichaPage` y `DirectorioPage` llaman a esa clase en los cuatro sitios. Las reglas y los mensajes salen **idénticos**.
+3. No añadas validación al servidor ni cambies `DirectorioService::exigir()`: el servicio sigue exigiendo solo lo que exige hoy.
+
+**Tests** (nuevo `Modules/Comunitaria/tests/Feature/ReglasDirectorioTest.php`): `TF-QC-01` nombre vacío, nombre de más de 255 caracteres y correo inválido se rechazan igual en `FichaPage::guardarContacto()`, `DirectorioPage::guardarAlta()` y en el alta de espacio y de entidad; un contacto válido pasa. `[negativo]` Sin la clase, un cambio de regla en un sitio dejaría pasar en el otro: el test recorre los cuatro. Regresión: `ContactosTest`, `DirectorioTest`.
+
+**Commit:** `refactor(comunitaria): reglas de validación del directorio en una sola clase`
+
+## Tarea 2 — Un solo criterio para layout y rótulo del usuario (hallazgo 5)
+
+**Qué hay (verificado en `vida/app/Models/User.php`):**
+
+- `areaOperativa()` (L176-179): «Intervención» si `can('agenda.ver_propia')` o `can('supervision.panel')`; si no, «Consulta». Lo usa `resources/views/layouts/operativo.blade.php` L24.
+- `layoutOperativo()` (L188-199): `hasRole('supervision')` → `layouts.supervision`; `! hasRole('intervencion') && hasRole('tramitacion')` → `layouts.tramitacion`; si no, `layouts.operativo`. Son las **3** excepciones de `app/Models/User.php` en `AutorizacionFueraDePoliciesTest::EXCEPCIONES` (L33-34).
+- Ya existe la fuente de verdad de estos permisos: `App\Support\Superficie\Superficie::accesiblePara($usuario)` (`Supervision` → `supervision.panel`, `Agenda` → `agenda.ver_propia`, `Tramitacion` → `tramitacion.bandeja`). **Reutilízala; no inventes otra.**
+
+**Qué hacer:**
+
+1. `layoutOperativo()` pasa a decidir con `Superficie`: si `Superficie::Supervision->accesiblePara($this)` → `layouts.supervision`; si no tiene `Superficie::Agenda` y sí `Superficie::Tramitacion` → `layouts.tramitacion`; si no, `layouts.operativo`.
+2. `areaOperativa()` usa las mismas dos superficies (`Supervision` o `Agenda` → «Intervención»). Que los dos métodos salgan de una única comprobación privada (por ejemplo, un método que devuelve qué superficies de trabajo tiene el usuario) y no de dos copias del `||`.
+3. Quita la entrada `'app/Models/User.php' => 3` de `EXCEPCIONES` en `tests/Feature/Arquitectura/AutorizacionFueraDePoliciesTest.php` (el test falla si sobra). **No** toques el resto de excepciones ni la regex.
+
+**Diferencia que existe y que no hay que ocultar:** con los permisos de `RolesSeeder` y las migraciones, el resultado es el mismo para los roles de siempre. Solo cambia un usuario con `consulta_profesional` (tiene `agenda.ver_propia`) **y** `tramitacion`: hoy ve el layout de tramitación (no tiene el rol `intervencion`); con permisos verá el operativo. Es solo el título de la barra superior (R4.2), no autoriza nada. Antes de aplicar, comprueba en `RolesSeeder` que sigue siendo así. Si hay más diferencias, para y abre una `DS-…`. Si es solo esa, aplica y apúntala en el CHANGELOG, para que Francisco la vea.
+
+**Tests** (`Modules/Ciudadania/tests/Feature/Livewire/LayoutTramitacionTest.php`, con los usuarios de `ConsultaBasicaTestSetup`, o un fichero nuevo si no caben): `TF-QC-02` un usuario de cada rol (`supervision`, `intervencion`, `tramitacion`, `consulta_profesional`, `consulta_basica`, `adm_usuarios`, `adm_sistema`) y la tabla esperada de layout y rótulo, de modo que layout y rótulo nunca se contradigan (`layouts.supervision` e `layouts.tramitacion` no pintan «Consulta»; «Consulta» solo sale con `layouts.operativo`). `TF-QC-03` `[negativo]` un rol creado en el test con **otro nombre** pero con `agenda.ver_propia` sale «Intervención» y `layouts.operativo`: lo decide el permiso, no el nombre. Regresión: `LayoutTramitacionTest` (TF-LHF-40 y 41), `AutorizacionFueraDePoliciesTest`, `Modules/Agenda/tests/Feature/Citas/TramitacionCitasTest.php`.
+
+**Commit:** `refactor(usuarios): layout y rótulo operativo salen de los mismos permisos`
+
+## Tarea 3 — `EventoAgenda` sin lógica de servicio (hallazgo 1)
+
+**Qué hay (verificado en `vida/Modules/Agenda/app/Models/EventoAgenda.php`, 517 líneas; antes de `9142ce06` eran unas 190):**
+
+- Métodos que escriben en `slots` y consultan `citas`/otros eventos: `agregarProfesionales()` L292 (ya existía antes), `citasAfectadas()` L326, `liberarTodo()` L342, `liberarSlots()` L352 (alias de `liberarTodo()`; solo lo usa el hook `static::deleted` de L86), `liberarProfesionales()` L366, `recalcularBloqueo()` L387, y los privados `liberarEnFranja()` L432 (una consulta de «otros eventos» y otra de slots **por profesional**; hace `Slot::whereIn(...)->update(...)`) y `filtrarFranja()` L468.
+- Se quedan en el modelo (no escriben fuera de él): relaciones, scopes, `franjaBloqueo()` L248, `cubre()` L408, `esDinamizadora()`, `estaCancelado()`, `validarLugarYCategoria()`, `detectarConflictoEspacio()`, `categoriaEnum()`.
+- Llamadas desde fuera del modelo: `AgendaDinamizadoraService.php` L101 (`agregarProfesionales`), L80 (`citasAfectadas`), L136 (`liberarProfesionales`), L144 (`recalcularBloqueo`), L171 (`liberarTodo`); `Modules/Agenda/app/Livewire/Supervisor/EventosSupervisorPage.php` L226 (`agregarProfesionales`); y los tests `FranjaBloqueoTest` (L44, 53, 57, 67, 71, 72), `RegresionEventosTest` L49, `CalendarioTest` L46, `EventoAgendaTest` L136, 201, 285, `SlotsDisponibilidadTest` L299 y `ReunionesTest` L188.
+
+**Decisión de diseño que ya toma esta instrucción:** el servicio se queda con **todo** lo que escribe en slots, incluidos `agregarProfesionales()` y `citasAfectadas()`, aunque el informe nombraba solo los métodos nuevos: si no, `filtrarFranja()` tendría que ser pública en el modelo. Los nombres de los métodos que ya existían no cambian.
+
+**Qué hacer, en tres commits (CLAUDE.md §4: lo compartido, antes que quien lo usa):**
+
+**Commit 3.1 — el servicio, con el modelo delegando.** Crea `Modules/Agenda/app/Services/BloqueoAgendaEventoService.php` (`*Service`, como `DisponibilidadService` o `SlotMaterializadorService`; si prefieres otro nombre, que sea uno solo y el mismo en los tres commits) con:
+
+- `agregarProfesionales(EventoAgenda $evento, array $usuarioIds): array`, `citasAfectadas(EventoAgenda $evento, int $usuarioId): Collection`;
+- `liberar(EventoAgenda $evento, array $usuarioIds): int`, `liberarTodo(EventoAgenda $evento): int`, `recalcular(EventoAgenda $evento, array $franjaAnterior): array`.
+
+Mueve ahí la lógica tal cual, con estos cambios y ninguno más:
+
+- `liberar()` carga **una sola vez** los otros eventos vigentes del día y del centro de los profesionales a liberar (con sus convocados) y decide en memoria, por profesional, si otro evento cubre el slot (`cubre()`), en lugar de una consulta por profesional. Los slots a liberar se leen en una sola consulta para todos y se actualizan en una sola sentencia. El resultado (slots liberados) es el mismo que antes. `TF-COM-27` y `FranjaBloqueoTest` son la red de seguridad.
+- El comentario del porqué de `liberarEnFranja()` («un slot que cubre otro evento vigente del profesional sigue bloqueado (TF-COM-27)») se conserva.
+- En el modelo, los métodos antiguos quedan como **delegaciones de una línea** al servicio (`app(BloqueoAgendaEventoService::class)->…`), y el hook `deleted` llama ya a `liberarTodo()` del servicio. `liberarSlots()` desaparece (el hook ya no lo usa).
+
+**Commit 3.2 — Comunitaria usa el servicio.** `AgendaDinamizadoraService` (L80, 101, 136, 144, 171) llama al servicio, no al modelo. Inyéctalo en el constructor.
+
+**Commit 3.3 — se retiran las delegaciones del modelo.** Borra `agregarProfesionales()`, `citasAfectadas()`, `liberarTodo()`, `liberarProfesionales()`, `recalcularBloqueo()`, `liberarEnFranja()` y `filtrarFranja()` del modelo y pasa a llamar al servicio a `EventosSupervisorPage` (L226) y a los tests de arriba. Quita del docblock de clase y de `use` lo que ya no se use (`Slot`, `Cita`, `EstadoSlot`, `EstadoCita`, `Collection` si procede). El modelo debe quedar en torno a la mitad de líneas.
+
+**Tests:**
+
+- Nuevo `Modules/Agenda/tests/Feature/Dinamizadora/BloqueoAgendaEventoServiceTest.php`: `TF-QC-04` con **dos** convocados y un solape de otro evento solo en uno de ellos, `liberar()` libera todo al que no tiene solape y deja bloqueado lo que cubre el otro evento (`TF-COM-27` ampliado a varios profesionales). `TF-QC-05` `[negativo]` con `DB::listen`, liberar tres profesionales hace el **mismo** número de consultas sobre `eventos_agenda` que liberar uno. `TF-QC-06` borrar (soft delete) un evento libera sus slots (el hook `deleted`). `TF-QC-07` el modelo ya no define los métodos movidos ni `liberarSlots()` (reflexión; falla si vuelven).
+- Regresión (9 ficheros, bajo el máximo de 15): `FranjaBloqueoTest`, `CalendarioTest`, `RegresionEventosTest`, `EventoAgendaTest`, `SlotsDisponibilidadTest`, `Modules/Agenda/tests/Feature/Supervisor/UIAgendaSupervisorTest.php`, `Modules/Comunitaria/tests/Feature/ReunionesTest.php`, `ActividadesTest.php` y el test nuevo. En los commits 3.1 y 3.2 pasan sin tocar los tests existentes; en el 3.3 solo cambian las llamadas.
+- PHPStan sin rutas (`composer analyse-ci`): sin entradas nuevas. No hay entradas de baseline sobre `EventoAgenda` ni sobre Comunitaria; si el refactor deja alguna sin casar, se retira.
+
+**Commits:**
+
+- `refactor(agenda): servicio BloqueoAgendaEventoService con la liberación en una sola consulta por franja`
+- `refactor(comunitaria): AgendaDinamizadoraService usa el servicio de bloqueo de agenda`
+- `refactor(agenda): EventoAgenda sin los métodos que escriben slots`
+
+**Fuera de alcance de esta tarea:** `BACKLOG` 1.4 «Editar un evento interno no recalcula sus slots» (`EventosSupervisorPage::actualizar()`): es un cambio de conducta; el servicio nuevo facilitará arreglarlo, pero **no** se arregla aquí. Tampoco la dependencia de `EventoAgenda` hacia `Modules\Comunitaria\Models\*` (L28-29, relaciones `reunionComunitaria()` y `sesionActividadComunitaria()`), que va en sentido contrario al resto.
+
+## Tarea 4 — Parámetros del tipo de centro para Comunitaria (hallazgo 2; decisiones Q-1 a Q-3)
+
+**Resultado:** el desplazamiento máximo, la ventana de la portada y las duraciones por defecto de reunión y de sesión dejan de ser literales y pasan a ser **propiedades sobrescribibles del tipo de centro**: el tipo da el valor, el centro lo hereda o lo personaliza, y se editan en Filament. Se quitan las horas de comienzo por defecto de los formularios. No hay una clase `ParametrosComunitarios`: el valor efectivo sale de `ConfiguracionEfectivaCentro`, como el resto (RN-05 de `modulo-tipo-centro.md`: la aplicación nunca lee el tipo y el centro por separado).
+
+### 4.1 Qué hay (verificado en `master`, `0d354ce2`)
+
+| Valor | Dónde | Notas |
+|---|---|---|
+| Desplazamiento máximo, 240 min | `VinculoService.php:176-180`; `FichaPage.php:295-296` y `ficha-page.blade.php:286,291`; `CentroService.php:116-120`; `CentroResource.php:203,206` (`maxValue(240)`); `ConfiguracionCentroPage.php:260-261` y `configuracion-centro-page.blade.php:91,96`; `form-evento.blade.php:52,56` (solo `max` del navegador) | Los de `CentroService`, `CentroResource` y Supervisión no los citaba el informe |
+| Desplazamiento del propio evento | `EventoAgenda.php:107-109` (solo rechaza negativos); `AgendaDinamizadoraService.php:256-260` (solo negativos) | Sin tope en el servidor |
+| Ventana de la portada, 14 días | `PortadaPage.php:95` (`addDays(14)`); textos fijos en `PortadaPage.php:24` y `:87` y `portada-page.blade.php:33` («(14 días)») | |
+| Hora por defecto de la reunión (10:00–11:00) | `ReunionPage.php:97-98` | El informe decía 10:00–12:00 |
+| Hora por defecto de la sesión (10:00–12:00) | `ActividadPage.php:204-205` | |
+
+### 4.2 El mecanismo que hay que reutilizar (no inventes otro)
+
+El precedente exacto es `intervencion_comunitaria` (sobrescribible: valor en el tipo, `null` en el centro hereda) y, para la parte de edición, `protocolo`. `docs/modulo-tipo-centro.md` RN-04 («Sobrescribible: el tipo da el valor por defecto; el centro puede sustituirlo»), RN-05 y RN-07 y §4 son las reglas. Cada pieza, con su modelo en el código:
+
+1. **Columnas** (migración nueva; modelo: `database/migrations/2026_12_01_200002_intervencion_comunitaria_en_tipo_y_centro.php`): en `tipos_centro`, un `smallInteger` no nulo con el valor actual como defecto; en `centros`, el mismo campo `nullable` (null = hereda). Defectos: **240**, **14**, **60** y **120**. Con eso ningún centro cambia. Los nombres de las columnas los eliges tú (propuesta: `desplazamiento_max_min`, `portada_ventana_dias`, `duracion_reunion_min`, `duracion_sesion_min`); `down()` las quita.
+2. **Modelos:** `TipoCentro` (`@property` L42, `$fillable` L55, `$attributes` L73, `$casts` L83) y `Centro` (`@property` L56, `$fillable` L107, `$casts` L117). **No** se añaden a `CentroService::PROPIEDADES_DEL_TIPO` (L78-81): esa lista es la de las «solo tipo» y estas son sobrescribibles.
+3. **Valor efectivo:** un método por parámetro en `ConfiguracionEfectivaCentro`, con la forma de `intervencionComunitaria()` (L278-281): `$centro->x ?? $this->tipo($centro)->x`; y las cuatro en el `match` de `origen()` (L336-343) para que la interfaz sepa si es «tipo» o «centro».
+4. **Filament, tipo:** `TipoCentroResource`, en la sección donde está el toggle `intervencion_comunitaria` (L158), cuatro `TextInput` numéricos, como `ventana_reparto_meses` (L197-202): `numeric()`, valor mínimo, `default(...)`, `required()`.
+5. **Filament, centro:** `CentroResource`, sección «Intervención comunitaria» (L185-207): cuatro `TextInput` numéricos, **vacíos = hereda**, con la insignia de origen y el texto «Valor del tipo: N» como el de `intervencion_comunitaria` (L198-200) y `protocolo` (L168-175). Añade «Volver al valor del tipo» como `EditCentro::volverAlProtocoloDelTipo()` (L122), que pone el campo a `null` por `CentroService::actualizar()`. `EditCentro::handleRecordUpdate()` (L100-111, comparación en L108) compara «laxo» (`!=`), y con la comparación laxa `null` y `0` no se distinguen: pon estas cuatro propiedades en la comparación estricta, como `intervencion_comunitaria` (L108).
+6. **Servicios:** `CentroService::actualizar()` valida los rangos de los cuatro (en lugar del bucle de L116-120) y acepta `null` para volver al tipo; `TipoCentroService::actualizar()` (L144) valida los mismos rangos (hoy hace solo `$tipo->update($datos)`). Rangos: enteros; desplazamiento máximo ≥ 0; ventana y duraciones ≥ 1. No inventes otros topes: si crees que hace falta uno (por ejemplo, 1 440 minutos para una duración), abre una `DS-…`.
+7. **Propagación (RN-07 del tipo):** cambiar el valor del tipo se aplica a los centros que heredan y no a los personalizados. **Bajar el máximo no reescribe datos ya guardados**: la regla se comprueba al guardar.
+
+### 4.3 Los puntos donde se valida el desplazamiento máximo (Q-3)
+
+Todos leen el máximo **efectivo del centro** del vínculo, evento o centro de que se trate, no un literal. El resultado es el mismo mensaje de dominio («entre 0 y N minutos», con el N efectivo).
+
+| # | Sitio | Hoy | Después |
+|---|---|---|---|
+| 1 | `EventoAgenda.php:107-109` (`validarLugarYCategoria()`, hook `saving`) | Solo rechaza negativos | Rechaza más del máximo efectivo de su `centro_id`. Es el punto único de «cada evento»: cubre cualquier camino que guarde un evento |
+| 2 | `AgendaDinamizadoraService.php:256-260` (`aplicar()`) | Solo negativos | Lo mismo, con un único método para la regla (no la copies en el modelo y aquí) |
+| 3 | `form-evento.blade.php:52,56` | `max="240"` | `max` efectivo del centro del formulario (reunión o actividad) |
+| 4 | `VinculoService.php:176-180` (`rellenar()`) | 240 | Efectivo del centro del vínculo |
+| 5 | `FichaPage.php:295-296` y `ficha-page.blade.php:286,291` | `max:240` y `max="240"` | Efectivo, la misma regla que el servicio (no la repitas) |
+| 6 | `CentroService.php:116-120` | 240 | Efectivo del propio centro (del tipo si hereda) |
+| 7 | `CentroResource.php:203,206` y `ConfiguracionCentroPage.php:260-261` con `configuracion-centro-page.blade.php:91,96` | `maxValue(240)`, `max:240`, `max="240"` | Efectivo del centro |
+| 8 | `TipoCentroResource` (nuevo) | — | El máximo del tipo es el parámetro; no se compara con los de sus centros |
+
+`DatosEventoComunitario.php:72-73` solo convierte a entero: no valida. `EventosSupervisorPage` (eventos internos de Agenda) no tiene desplazamiento: no entra. Antes de activar el tope en el servidor, **comprueba los datos** (solo lectura, en staging): `SELECT count(*) FROM eventos_agenda WHERE desplazamiento_ida_min > 240 OR desplazamiento_vuelta_min > 240`. Si hay filas, no sigas: abre una `DS-…`, porque guardar otra vez uno de esos eventos pasaría a fallar.
+
+### 4.4 La ventana de la portada
+
+`PortadaPage` usa la ventana efectiva de **su centro** (`$this->centro`, el mismo que usa `proximos()`). El texto «(14 días)» de `PortadaPage.php:24`, `:87` y `portada-page.blade.php:33` sale del valor (en la vista, de un valor calculado), no de un literal.
+
+### 4.5 Sin hora de comienzo por defecto; duración por defecto (Q-2)
+
+- `ReunionPage.php:97-98` y `ActividadPage.php:204-205` ya **no** ponen `horaInicio` ni `horaFin`: quedan vacías. La fecha por defecto (`today()->addDay()`) no cambia.
+- La duración por defecto se usa así: cuando se elige la hora de inicio, si la de fin está vacía (o es la que se propuso antes), se propone `fin = inicio + duración por defecto del centro` (60 minutos en una reunión y 120 en una sesión, salvo que el centro los cambie). La persona puede cambiar la hora de fin; lo que ya cambió no se pisa. Al **editar** un evento no se propone nada.
+- Cómo: un método `updatedHoraInicio()` en `Concerns/FormularioEventoComunitario` (hay muchos `updated…` de Livewire en el proyecto, por ejemplo `PrescribirRecursoModal.php:155`); `ReunionPage` y `ActividadPage` indican qué duración les toca. En `form-evento.blade.php:20` el campo `ev-inicio` hoy usa `wire:model` diferido, y el hook solo se dispara con `wire:model.live` o `.blur`: si cambiarlo repinta mal o complica la pantalla (el BACKLOG avisa de los `wire:model.live` caros), **para** y abre una `DS-…`; no inventes otro patrón de pantalla.
+- El servidor no cambia: la hora de fin sigue siendo obligatoria y posterior a la de inicio (`AgendaDinamizadoraService.php:231`).
+
+### 4.6 Cambios de conducta que esta tarea sí hace (y solo estos)
+
+1. El formulario de reunión y el de sesión nacen sin hora de comienzo y proponen la de fin al elegir el comienzo.
+2. El servidor rechaza un desplazamiento de evento por encima del máximo efectivo del centro (Q-3).
+
+Para los centros existentes los valores valen lo mismo que ahora (240, 14, 60, 120); no cambia nada más.
+
+### 4.7 Documentación (no la edites): dos `PD-…`
+
+`docs/modulo-tipo-centro.md` no menciona hoy la intervención comunitaria, y `docs/modulo-intervencion-comunitaria.md` no tiene ninguno de los cuatro valores. Abre las `PD-…` del apéndice B (una por documento) cuando termines la tarea.
+
+### 4.8 Tests
+
+- Centro (nuevo `Modules/Centro/tests/Feature/Comunitaria/ParametrosComunitariosTest.php`): `TF-QC-08` el centro hereda los cuatro valores del tipo; al personalizar uno rige el suyo; «volver al valor del tipo» (`null`) vuelve a heredar; `[negativo]` cambiar el valor del tipo no cambia el de un centro personalizado (RN-07) y sí el de uno que hereda. `TF-QC-09` los rangos: el desplazamiento máximo acepta 0 y no acepta -1; la ventana y las duraciones no aceptan 0; el tipo y el centro validan igual.
+- Validación (`Modules/Comunitaria/tests/Feature/DesplazamientoMaximoTest.php`): `TF-QC-10` con el máximo del centro en 180, 180 pasa y 181 falla en cada punto de la tabla 4.3 que tiene servidor (`EventoAgenda` al guardar, `AgendaDinamizadoraService`, `VinculoService`, la ficha, `CentroService`); `[negativo]` otro centro con 240 acepta 181. Con las pantallas: el `max` de los cuatro formularios es el efectivo.
+- Portada y formularios: `TF-QC-11` la portada muestra el evento del día 14 y no el del 15; con 7 días en el centro, no muestra el del día 8; el título refleja el valor. `TF-QC-12` «Nueva reunión» y «Nueva sesión» nacen con hora de inicio y de fin vacías; al elegir 10:00 se propone 11:00 (reunión) y 12:00 (sesión); con duración 90 en el centro, 11:30; una hora de fin cambiada a mano no se pisa; al editar no se propone nada.
+- Filament: `TF-QC-13` el tipo y el centro editan los cuatro valores; el centro muestra «Heredado del tipo» o «Personalizado» y «Volver al valor del tipo»; se sigue el patrón de `Modules/Centro/tests/Feature/Comunitaria/ActivacionTest.php` y `InterfazTipoCentroTest.php`.
+- `TF-QC-14` `[negativo]` no queda ningún literal `max:240`, `max="240"`, `maxValue(240)`, `addDays(14)`, `'10:00'`, `'11:00'` ni `'12:00'` en `Modules/Comunitaria/app` ni en sus vistas, en `Modules/Supervision/app` ni en `CentroService`; los defectos viven solo en las migraciones, en `TipoCentro::$attributes` y en `TipoCentroResource`. El test recorre los ficheros, como `TF-AUT-01`.
+- Regresión (bajo el máximo de 15 ficheros): `VinculosTest`, `ReunionesTest`, `ActividadesTest`, `PermisosTest` (Comunitaria), `ActivacionTest`, `ConfiguracionEfectivaTest`, `InterfazTipoCentroTest` (Centro), `SupervisionTest` y los tests nuevos.
+
+### 4.9 Commits
+
+- `feat(centro): parámetros de la intervención comunitaria en el tipo de centro, sobrescribibles por centro` (migración, modelos, `ConfiguracionEfectivaCentro`, servicios de Centro y los dos recursos de Filament).
+- `feat(comunitaria): desplazamiento máximo, ventana de portada y duraciones por defecto desde la configuración del centro` (los sitios de la tabla 4.3, la portada y los formularios sin hora de comienzo).
+
+Van en este orden: Centro es un módulo compartido y va **antes** que el módulo que lo usa (CLAUDE.md §4).
+
+## Tarea 5 — PHPDoc sin relleno en `Modules/Comunitaria/app` (hallazgo 4): NO SE HACE
+
+Francisco la tiene en estudio (Q-4: «Vamos a pensar un poco en esto… nos ponemos a ver pros y contras»). Mientras tanto:
+
+- **No hagas la pasada** de PHPDoc sobre `Modules/Comunitaria/app` ni sobre ningún otro módulo, y **no abras la `PD-…`** del apéndice A. La regla vigente de `CLAUDE.md` §2 sigue mandando: `@return` en todo método público (incluido `@return void`) y una línea de descripción en todos. Quitar eso la incumpliría.
+- El código nuevo o modificado de las tareas 1 a 4 sigue esa regla vigente.
+- Apunta la tarea en el BACKLOG como **pendiente de Q-4** (la línea del apéndice C ya lo dice).
+- Cuando Francisco decida, lo dirá en una instrucción nueva o en una respuesta registrada en una `DS-…`; solo entonces se hace.
+
+El texto del apéndice A (la propuesta de cambio de regla) se deja por si la decisión es hacerlo, y para que Francisco vea los pros y los contras. Datos medidos: 2 125 de las 5 250 líneas de `Modules/Comunitaria/app` son comentario (40 %), con 69 `@return void` y 288 `@param`; `ActividadComunitariaService::modificarSesion()` lleva «Cambia una sesión programada.» y tres `@param` que repiten la firma, pero su `@return ResultadoAgenda<SesionActividadComunitaria>` sí aporta el genérico.
+
+## Qué NO hacer
+
+- **No cambiar conducta**, salvo lo declarado: la diferencia de la tarea 2 y los dos cambios de la tarea 4 (§4.6).
+- **No añadir entradas a `vida/phpstan-baseline/`** ni regenerarlo. Pint y PHPStan del CI tienen que quedar en verde. Si una entrada deja de casar, se retira.
+- **No inventar valores ni topes:** los defectos son 240, 14, 60 y 120 (Q-1 a Q-3); no pongas tope a la duración del evento (Q-5) ni muevas el 30 + 30 del centro al tipo (Q-6) ni abras los parámetros a la supervisión (Q-7) sin respuesta.
+- **No crear otro mecanismo de parámetros** (ni `ParametrosComunitarios`, ni `organizacion_configuracion`, ni constantes en una clase): se usa el tipo de centro con herencia, como `intervencion_comunitaria`.
+- **No hacer la tarea 5 ni abrir su `PD-…`** (Q-4).
+- **No tocar** `CLAUDE.md` ni `docs/`: va como `PD-…` (apéndice B).
+- **No juntar tareas en un commit** y no tocar a la vez Agenda y Comunitaria en el mismo commit (tarea 3).
+- **No arreglar de paso** `EventosSupervisorPage::actualizar()`, el acoplamiento Agenda → Comunitaria ni el resto del baseline.
+- **No** `git add -A`, `.`, `-u` ni `commit -a`. `git add` fichero a fichero. No añadir `.claude/hooks/__pycache__/`.
+
+## Comprobaciones (no son tests PHPUnit)
+
+- `CI-01`: cada commit solo toca los ficheros de su tarea y los de la raíz que le corresponden; ninguno toca `CLAUDE.md` ni `docs/`.
+- `CI-02`: `rg -n "liberarSlots|recalcularBloqueo|liberarEnFranja|filtrarFranja" vida` solo encuentra el servicio nuevo y su test (al terminar el commit 3.3).
+- `CI-03`: `rg -n "\b240\b|addDays\(14\)" vida/app vida/Modules --glob '!**/tests/**' --glob '!**/migrations/**'` solo encuentra los defectos de `TipoCentro::$attributes` y `TipoCentroResource`.
+- `CI-04`: `AutorizacionFueraDePoliciesTest` en verde, sin la entrada de `app/Models/User.php`.
+- `CI-05`: `git diff` sin líneas `+` nuevas en `vida/phpstan-baseline/`.
+- `CI-06`: `gh run list --workflow quality.yml --limit 1` en `success` sobre el último commit de cada tarea, y el mismo SHA e id del run en SESSION y CHANGELOG (no el de un análisis local por rutas). Si sale en rojo, no lo arregles a ciegas: copia los errores, para y abre una `DS-…`.
+- `CI-07`: cada `DS-…` y `PD-…` abierta está en su fichero (Q-1 a Q-3 como `aplicada`, Q-5 a Q-7 como `pendiente`); las dos `PD-…` del apéndice B con estado `pendiente`; **ninguna** `PD-…` de PHPDoc.
+
+## Al terminar
+
+Commits sugeridos (conventional commits, uno por tarea; los de la tarea 3 en este orden):
+
+- `refactor(comunitaria): reglas de validación del directorio en una sola clase`
+- `refactor(usuarios): layout y rótulo operativo salen de los mismos permisos`
+- `refactor(agenda): servicio BloqueoAgendaEventoService con la liberación en una sola consulta por franja`
+- `refactor(comunitaria): AgendaDinamizadoraService usa el servicio de bloqueo de agenda`
+- `refactor(agenda): EventoAgenda sin los métodos que escriben slots`
+- `feat(centro): parámetros de la intervención comunitaria en el tipo de centro, sobrescribibles por centro`
+- `feat(comunitaria): desplazamiento máximo, ventana de portada y duraciones por defecto desde la configuración del centro`
+
+**CHANGELOG-122026.md**, una entrada por tarea: qué se movió y adónde; la diferencia de layout de la tarea 2 si se aplicó; el número de consultas de `liberar()` antes y después; las propiedades nuevas del tipo y del centro y los dos cambios de conducta de la tarea 4 (§4.6), con el resultado de la comprobación de datos de §4.3; las `DS-…` y `PD-…` abiertas; el id del run en verde.
+**SESSION.md:** estado de cada tarea (hecha, o esperando Q-n), y el run de «Calidad de código» (SHA e id).
+**BACKLOG.md:** la línea del apéndice C, y cada pregunta sin contestar (Q-5 a Q-7) y la tarea 5 (pendiente de Q-4).
+
+## Apéndice A — Propuesta sobre PHPDoc de `CLAUDE.md` (**NO abrir**: Q-4 sigue abierta)
+
+Este texto **no se pega en `propuestas-docs.md`**. Está aquí para que Francisco vea qué se cambiaría mientras decide (Q-4: «nos ponemos a ver pros y contras»). Si decide hacerlo, lo dirá en una instrucción nueva o en una `DS-…`; entonces se abre con el `NN` correlativo del día y la hora de Madrid del momento, y se comprueba «Texto actual» contra `CLAUDE.md` §2 antes de pegarlo.
+
+```markdown
+## PD-AAAA-MM-DD-NN
+
+- **Fecha y hora:** AAAA-MM-DD HH:MM (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md` (tarea 5; informe de calidad del 2026-12-02, hallazgo 4)
+- **Fichero y sección:** `CLAUDE.md` § 2 «PHPDoc y comentarios», «Cobertura obligatoria», viñeta «Todos los métodos públicos y protegidos», filas «Enum (métodos)», «Livewire `#[Computed]`» y «Observer (cada método)» de la tabla, y «Autocomprobación»
+- **Texto actual (literal):**
+  - **Todos los métodos públicos y protegidos**:
+    una línea de descripción del *para qué* (no del cómo).
+    `@param TipoExacto $nombre` por cada parámetro; omitir solo si el tipo nativo PHP es inequívoco.
+    `@return TipoExacto` siempre, aunque el tipo esté declarado en la firma — usar `@return void` si aplica.
+  - (tabla) Enum (métodos `etiqueta()`, `label()`, etc.): `@return string` + descripción de una línea · Livewire `#[Computed]`: `@return TipoExacto` obligatorio aunque el tipo esté declarado · Observer (cada método): `@param NombreModelo $model` + `@return void`
+  - **Autocomprobación al terminar cada tarea**: revisar todos los ficheros nuevos o modificados y confirmar que cada clase y cada método público/protegido tienen su docblock antes de cerrar.
+- **Texto propuesto:**
+  - **Todos los métodos públicos y protegidos**:
+    docblock cuando explica una regla, un porqué o una restricción de dominio, o un tipo que el tipo nativo no dice.
+    No se escriben `@param` ni `@return` que solo repitan el tipo nativo de la firma (tampoco `@return void`), ni resúmenes que repitan el nombre del método.
+    La etiqueta sí se escribe cuando añade información: genéricos y formas de array (`list<int>`, `ResultadoAgenda<T>`, `Builder<self>`), `@throws` con su motivo, o el significado de un parámetro con regla propia (unidades, rangos).
+  - (tabla) Enum (métodos): descripción solo si el nombre no basta, sin `@return string` · Livewire `#[Computed]`: `@return` solo si el tipo es genérico o una forma de array · Observer: sin `@param` ni `@return void`; comentario solo si hay una regla.
+  - **Autocomprobación al terminar cada tarea**: revisar los ficheros nuevos o modificados y confirmar que cada clase tiene su línea de responsabilidad y que cada docblock de método aporta algo (regla, porqué, genérico, `@throws`).
+- **Motivo:** en `Modules/Comunitaria/app`, 2 125 de 5 250 líneas (40 %) son comentario, con 69 `@return void` y 288 `@param` que repiten la firma y resúmenes como «Cambia una sesión programada.» (`ActividadComunitariaService::modificarSesion()`). Duplican el tamaño de los ficheros, esconden los comentarios útiles (RN-03, TF-COM-27) y se quedan obsoletos al cambiar la firma. Ayer salió lo mismo en el refactor de páginas grandes. La regla vigente (`@return` siempre, descripción en todo) es la que lo produce. `docs/codigo-phpdoc.md` es una referencia generada (2026-06-19) y no recoge reglas: no necesita cambio.
+- **Estado:** pendiente
+```
+
+## Apéndice B — Dos `PD-…` para `propuestas-docs.md` (no las apliques; se abren al terminar la tarea 4)
+
+Abre cada una con el `NN` correlativo del día y la hora de Madrid del momento. Comprueba «Texto actual» contra el documento antes de pegarlo; si ha cambiado, adapta el texto y dilo en el motivo. **No edites** ningún documento.
+
+```markdown
+## PD-AAAA-MM-DD-NN
+
+- **Fecha y hora:** AAAA-MM-DD HH:MM (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md` (tarea 4; informe de calidad del 2026-12-02, hallazgo 2; decisiones Q-1 a Q-3 de Francisco)
+- **Fichero y sección:** `docs/modulo-tipo-centro.md` §4 «Herencia y configuración efectiva», tabla de propiedades, a continuación de la fila «Protocolo»
+- **Texto actual (literal):**
+  | Protocolo | Sobrescribible |  |
+- **Texto propuesto:**
+  | Protocolo | Sobrescribible |  |
+  | Intervención comunitaria (activa o no) | Sobrescribible | Heredado del tipo o Personalizado |
+  | Parámetros de la intervención comunitaria: desplazamiento máximo (min), ventana de la portada (días), duración por defecto de las reuniones (min) y de las sesiones (min) | Sobrescribible | Cada uno es un número; en el centro, vacío hereda el del tipo. Valores iniciales: 240, 14, 60 y 120 |
+- **Motivo:** la intervención comunitaria (1 dic) añadió `intervencion_comunitaria` como propiedad sobrescribible, y la tarea 4 añade cuatro más; la tabla de §4 no recoge ninguna. Francisco decidió el 2026-12-02 que son parámetros del tipo, heredados y personalizables por centro (Q-1), editables en Filament.
+- **Estado:** pendiente
+
+## PD-AAAA-MM-DD-NN
+
+- **Fecha y hora:** AAAA-MM-DD HH:MM (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md` (tarea 4; informe de calidad del 2026-12-02, hallazgo 2; decisiones Q-1 a Q-3 de Francisco)
+- **Fichero y sección:** `docs/modulo-intervencion-comunitaria.md`: RN-07; §3.2 paso 2; §8 «Configuración» (tabla)
+- **Texto actual (literal):**
+  - RN-07: «… El valor por defecto sale del vínculo; si el vínculo no lo tiene, de la configuración del centro (30 minutos de ida y 30 de vuelta, salvo que el centro lo cambie). El supervisor puede cambiarlo en cada reunión o sesión.»
+  - §3.2, paso 2: «Elige el espacio o la entidad, el tipo, la fecha y la hora, la modalidad y **uno o varios profesionales**.»
+  - §8: filas «Tipo de centro | Intervención comunitaria activa (sobrescribible) …», «Centro | Desplazamiento por defecto, ida y vuelta (min) | Supervisor del centro | 30 / 30», «Vínculo | Desplazamiento propio …».
+- **Texto propuesto:**
+  - RN-07, al final: «El desplazamiento de una reunión, una sesión, un vínculo o el valor por defecto del centro no puede pasar del máximo del centro (240 minutos, parámetro del tipo de centro que cada centro puede cambiar). Se valida al guardar en todos ellos.»
+  - §3.2, paso 2: «Elige el espacio o la entidad, el tipo, la fecha, la hora de inicio (la de fin se propone con la duración por defecto de la reunión, 60 minutos, y se puede cambiar), la modalidad y **uno o varios profesionales**.» Igual, con 120 minutos, en el paso equivalente de la sesión de una actividad (§3.4).
+  - §8, filas nuevas: «Tipo de centro | Desplazamiento máximo (min) | Adm. sistema | 240», «Tipo de centro | Ventana de la portada (días) | Adm. sistema | 14», «Tipo de centro | Duración por defecto de reuniones y de sesiones (min) | Adm. sistema | 60 / 120», y «Centro | Los cuatro anteriores, personalizables (vacío: los del tipo) | Adm. sistema | Heredados». Se edita en Filament.
+- **Motivo:** el informe del 2026-12-02 (hallazgo 2) encontró estos valores fijados en el código (`VinculoService`, `FichaPage`, `PortadaPage`, `ReunionPage`, `ActividadPage`) sin ninguna regla en el documento. Francisco decidió el 2026-12-02 (Q-1 a Q-3) que son parámetros del tipo de centro, que las reuniones y sesiones no tienen hora de comienzo por defecto sino duración por defecto (1 h y 2 h) y que el tope se valida en todos los puntos. «Quién» queda en «Adm. sistema» mientras Q-7 siga sin contestar.
+- **Estado:** pendiente
+```
+
+## Apéndice C — Entrada de `BACKLOG.md` (se añade al subir esta instrucción)
+
+En § 1.4 «Calidad de código, tests y rendimiento», antes de «Reducir el baseline de PHPStan»:
+
+```markdown
+**Informe de calidad del 2 dic: lo que queda de Comunitaria y de la agenda** (2026-12-02) · Agenda, Centro, Comunitaria, Usuarios. `EventoAgenda` (517 líneas) pasa su lógica de bloqueo de slots a un servicio de Agenda; `User::layoutOperativo()` y `areaOperativa()` salen de los mismos permisos (`Superficie`); las reglas del directorio se escriben una vez. El desplazamiento máximo (240), la ventana de la portada (14 días) y las duraciones por defecto (reunión 60, sesión 120 min) pasan a propiedades del tipo de centro, heredadas y personalizables por centro y editables en Filament; el máximo se valida en todos los puntos y desaparecen las horas de comienzo por defecto (Q-1 a Q-3, contestadas el 2026-12-02). Pendiente de Francisco: Q-4 (relajar la regla de PHPDoc de `CLAUDE.md` §2; la tarea 5 no se hace), y sin urgencia Q-5 (¿tope también a la duración del evento?), Q-6 (¿el 30 + 30 por defecto pasa al tipo?) y Q-7 (¿la supervisión del centro personaliza los parámetros?). Instrucciones: `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md`.
+```
