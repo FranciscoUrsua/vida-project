@@ -2,6 +2,28 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-02 — Agenda del centro, paso 2: servicio de lectura (Agenda)
+
+Instrucción: `docs/instrucciones-cli/2026-12-agenda-centro.md`, paso 2.
+
+- **`AgendaCentroQuery`** (`Modules/Agenda/app/Services/Citas/AgendaCentro/`), solo lectura: para un centro, un rango y un usuario devuelve `AgendaCentro` (días en que abre el centro, hora de apertura y de cierre, profesionales) con `ProfesionalAgenda` y sus `BloqueAgenda` por día. Filtros en `FiltrosAgendaCentro` (perfil, tipo de slot, solo libres, mostrar anuladas, agenda dinamizadora).
+- **Enum `CategoriaBloqueAgenda`** con las 13 categorías de la instrucción, su texto y su icono (heroicon).
+- **Privacidad (RN-AC-04), en el servicio:** de la cita se cargan solo las columnas que se pintan (sin `motivo` ni solicitud) y la etiqueta pública del tipo, también para supervisión; el nombre del ciudadano, solo si `PresentacionPersona::visible()` (la regla de F4-1 que ya usa el buscador de citas); si no, «Cita» y `protegida`. Evento interno: el tipo del catálogo `tipo_evento_agenda`, sin título ni ciudadanos (no se cargan). Ausencia: «No disponible» y «hasta dd/mm», sin tipo ni notas. Otro centro: «En otro centro», sin el nombre.
+- **Acciones** por `CitaPolicy` (`PermisosAgendaCentro`): `dar_cita`, `reprogramar`, `cancelar` (cita confirmada futura) y `abrir_ficha` (persona visible). La respuesta de la policy se reutiliza por centro y por «cita propia o ajena», que es lo único que distingue (RN-05 bis); preguntarle por cada bloque consultaba la UO una vez por cita.
+- **Rendimiento:** consultas fijas por rango (TF-AGC-30: las mismas con 5 que con 20 profesionales). Semana del 7 dic del CIAM Puente de Vallecas en staging, la más cargada (10 profesionales, 835 bloques): **669 ms y 46 consultas** en esta máquina (1 CPU), por debajo del segundo exigido. Las consultas por día (horario y cierres del centro) no dependen del número de profesionales.
+- **Tests:** `QueryTest` (TF-AGC-06 a 13 y 30) y `PrivacidadTest` (TF-AGC-14 a 18, la parte del servicio; el HTML de las vistas se comprueba en el paso 3), 14 tests en verde, con el escenario en `Modules/Agenda/tests/Concerns/AgendaCentroTestSetup.php` sobre `CitasTestSetup`. **Negativos comprobados:** cada uno falla si se rompe su protección (nombre interno del tipo en el bloque, persona protegida siempre visible, título del evento, tipo de la excepción, nombre del otro centro, policy sin reutilizar).
+- **Decisiones no previstas:**
+  - Un hueco libre o de urgencias **que ya empezó** no se ofrece (no sale en la rejilla).
+  - **Pendiente de cierre** = confirmada con `pendiente_cierre` o cuya hora de fin ya pasó (el aviso nocturno puede no haber marcado aún la cita).
+  - Las citas **reasignadas** y las de **incomparecencia del profesional** van con las anuladas (solo con el filtro): ya no ocupan ese hueco del profesional.
+  - **Tramo de una ausencia:** su franja si es parcial; si no, la jornada del profesional en el centro ese día (también si la ausencia ha anulado las líneas del cuadrante); sin jornada, el horario del centro. Bajo una ausencia no se ofrece ningún hueco.
+  - Un **tipo de evento interno** que no está en el catálogo (`coordinacion`, `sesion_interna` en staging) se pinta como «Reunión».
+  - De una **sesión de actividad** dinamizadora se pinta el tipo y, si es externa, la ubicación; no el título de la actividad (el diseño pide tipo y espacio o entidad).
+  - La **pausa** es el hueco entre dos franjas de la línea del cuadrante en el centro (paso 0).
+- Pint y PHPStan limpios. Sin migraciones ni vistas (el paso 3 pinta la estructura).
+
+---
+
 ## 2026-12-02 — Agenda del centro, pasos 0 y 1: permiso, ruta y menú (Agenda)
 
 Instrucción: `docs/instrucciones-cli/2026-12-agenda-centro.md`. Diseño: `docs/modulo-agenda-centro.md`.
