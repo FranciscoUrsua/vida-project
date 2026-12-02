@@ -12,6 +12,7 @@ use Modules\Agenda\Enums\EstadoEvento;
 use Modules\Agenda\Enums\ModalidadEvento;
 use Modules\Agenda\Models\Cita;
 use Modules\Agenda\Models\EventoAgenda;
+use Modules\Agenda\Services\BloqueoAgendaEventoService;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\Sala;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
@@ -35,6 +36,7 @@ class AgendaDinamizadoraService
     public function __construct(
         private readonly AlertaService $alertas,
         private readonly CentroDeUsuario $centros,
+        private readonly BloqueoAgendaEventoService $bloqueo,
     ) {}
 
     /**
@@ -77,7 +79,7 @@ class AgendaDinamizadoraService
     {
         $mapa = [];
         foreach ($profesionalIds as $id) {
-            $citas = $evento->citasAfectadas($id);
+            $citas = $this->bloqueo->citasAfectadas($evento, $id);
             if ($citas->isNotEmpty()) {
                 $mapa[$id] = $citas;
             }
@@ -98,7 +100,7 @@ class AgendaDinamizadoraService
     public function crear(EventoAgenda $evento, array $profesionalIds, string $queEs): array
     {
         $evento->save();
-        $conflictos = $evento->agregarProfesionales($profesionalIds);
+        $conflictos = $this->bloqueo->agregarProfesionales($evento, $profesionalIds);
 
         $this->avisar($evento, $profesionalIds, 'Te han convocado', "Te han convocado a {$queEs} «{$evento->titulo}» el {$this->cuando($evento)}.");
 
@@ -133,7 +135,7 @@ class AgendaDinamizadoraService
         $siguen = array_values(array_intersect($antes, $datos->profesionalIds));
 
         // Quien sale recupera su franja (la anterior) antes de cambiar nada
-        $evento->liberarProfesionales($salen);
+        $this->bloqueo->liberar($evento, $salen);
         $evento->profesionales()->detach($salen);
 
         $this->aplicar($evento, $centro, $datos, $titulo, $desplazamientoDefecto, $ubicacionDefecto);
@@ -141,7 +143,7 @@ class AgendaDinamizadoraService
         $evento->save();
 
         $evento->profesionales()->syncWithoutDetaching($entran);
-        $conflictos = $evento->recalcularBloqueo($franjaAnterior);
+        $conflictos = $this->bloqueo->recalcular($evento, $franjaAnterior);
 
         $this->avisar($evento, $entran, 'Te han convocado', "Te han convocado a {$queEs} «{$evento->titulo}» el {$this->cuando($evento)}.");
         $this->avisar($evento, $salen, 'Ya no estás convocado/a', "Ya no estás convocado/a a {$queEs} «{$evento->titulo}» del {$cuandoAntes}.");
@@ -168,7 +170,7 @@ class AgendaDinamizadoraService
         $this->exigirProgramado($evento);
 
         $evento->update(['estado' => EstadoEvento::Cancelado->value]);
-        $evento->liberarTodo();
+        $this->bloqueo->liberarTodo($evento);
 
         $this->avisar($evento, $evento->profesionales()->pluck('users.id')->map(fn ($id) => (int) $id)->all(), 'Cancelación', "Se ha cancelado {$queEs} «{$evento->titulo}» del {$this->cuando($evento)}. Motivo: {$motivo}");
     }

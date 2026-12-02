@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-02 — `AgendaDinamizadoraService` usa el servicio de bloqueo de agenda (Comunitaria)
+
+Área: módulo `Comunitaria`. Origen: `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md`, tarea 3, commit 3.2.
+
+- `AgendaDinamizadoraService` recibe `BloqueoAgendaEventoService` por el constructor y lo llama en `citasAfectadas()`, `crear()`, `modificar()` (liberar a los que salen y recalcular) y `cancelar()`, en lugar de los métodos del modelo. Sin cambio de conducta.
+- **Tests:** `ReunionesTest`, `ActividadesTest`, `CalendarioTest` y `RegresionEventosTest` sin tocar: 28 tests en verde. Pint y PHPStan del fichero limpios.
+
+---
+
 ## 2026-12-02 — Servicio de bloqueo de agenda de los eventos, con la liberación en una sola consulta por franja (Agenda)
 
 Área: módulo `Agenda`. Origen: `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md`, tarea 3, commit 3.1 (informe de calidad del 2026-12-02, hallazgo 1).
