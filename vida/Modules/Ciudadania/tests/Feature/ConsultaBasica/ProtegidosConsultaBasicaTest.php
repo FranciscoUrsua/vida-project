@@ -81,7 +81,9 @@ class ProtegidosConsultaBasicaTest extends TestCase
             ->set('query', $this->marta->nombre.' '.$this->marta->apellido1)
             ->call('buscar')
             ->assertSee('Persona con protección especial')
-            ->assertDontSee($this->marta->apellido1);
+            // Nombre completo: el apellido sale de Faker y uno corto («Cole») está dentro de textos fijos
+            // de la página («Colectivo especialmente protegido»).
+            ->assertDontSee($this->marta->nombre.' '.$this->marta->apellido1);
 
         $resultado = collect($busqueda->get('resultados'))->firstWhere('ciudadano_id', $this->marta->id);
         $this->assertNotNull($resultado);

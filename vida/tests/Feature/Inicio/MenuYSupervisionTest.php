@@ -132,7 +132,7 @@ class MenuYSupervisionTest extends TestCase
         $usuario->assignRole('consulta_basica');
         $this->actingAs($usuario->fresh());
 
-        $esperado = ['agenda', 'casos', 'bandeja.alertas', 'bandeja.avisos', 'bandeja.mensajes', 'buscador', 'alta', 'citacion'];
+        $esperado = ['agenda', 'casos', 'bandeja.alertas', 'bandeja.avisos', 'bandeja.mensajes', 'buscador', 'alta', 'citacion', 'agenda_centro'];
 
         foreach ([
             route('intervencion.agenda.index'),

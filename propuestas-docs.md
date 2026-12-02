@@ -292,3 +292,70 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - Punto 2, al final: «Agenda tokens: `$vida-evento`, `$vida-evento-soft` and `$vida-evento-ink` (indigo `#4E4A9E` / `#E7E6F5` / `#2F2C6B`) colour internal events in the centre agenda. They are deliberately distinct from the purple used for protected people.»
 - **Motivo:** el diseño de la agenda del centro (`docs/modulo-agenda-centro.md`, RN-AC-03 y tabla de §2: «Pausa | Gris muy claro, trama fina») pide trama además de color, y el design system prohíbe los degradados; la trama es un patrón de líneas, no un degradado decorativo, pero en CSS se escribe con `repeating-linear-gradient`. Los eventos internos necesitaban un color propio que no se confundiera con el morado de las personas protegidas ni con los tonos de Bootstrap ya usados para citas, libres, urgencias y ausencias. Tokens y clases añadidos en el paso 3 (`_vida-sass-tokens.scss`, `_op-agenda-centro.scss` y `config/ui-catalogo.php`). Texto actual comprobado contra el documento el 2026-12-02.
 - **Estado:** pendiente
+
+## PD-2026-12-02-04
+
+- **Fecha y hora:** 2026-12-02 22:15 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/2026-12-agenda-centro.md` (agenda del centro), cierre, punto 2
+- **Fichero y sección:** `docs/modulo-agenda-centro.md`: cabecera («Estado»), RN-AC-01, RN-AC-05, RN-AC-07, RN-AC-09, §3.4 «Reprogramar», §4 (párrafo bajo la tabla) y §7.1 (fila AC-5 y filas nuevas)
+- **Texto actual (literal):**
+  - Cabecera: «**Estado:** diseño funcional v1 (2 diciembre 2026). AC-1 a AC-5 confirmadas. Sin implementar.»
+  - RN-AC-01: «Si está adscrito a varios centros de su UO, un selector permite cambiar.»
+  - RN-AC-05, primer párrafo tras la lista: «No puede: marcar incomparecencias, completar citas, registrar acompañantes, crear o mover eventos, ni tocar citas pasadas (cancelación retroactiva y reasignación por ausencia son de supervisión, en sus pantallas).»
+  - RN-AC-07, final: «Si el usuario sigue adelante, se crea la solicitud nueva como hasta ahora (canal presencial o teléfono).»
+  - RN-AC-09: «Las acciones dejan los eventos de siempre en el historial de la cita (`cita_eventos`), con canal **presencial** o **teléfono** según indique el usuario al confirmar (por defecto, presencial). Abrir el detalle de una cita registra el acceso al ciudadano como lo hace hoy la bandeja de citación; pintar la rejilla no registra accesos (AC-5).»
+  - §3.4, Reprogramar: «Al elegir, confirmación con **antes → después** y a petición de quién (ciudadano o centro).»
+  - §4: «Permiso nuevo: **`agenda.ver_centro`** (`consulta_basica`, `tramitacion`, `supervision`). Las acciones siguen pidiendo `citas.gestionar` y `CitaPolicy`.»
+  - §7.1: «| AC-5 Auditoría (2 dic) | Ver la rejilla no registra accesos; abrir el detalle de una cita sí, como la bandeja de citación |»
+- **Texto propuesto:**
+  - Cabecera: «**Estado:** implementado (2 diciembre 2026; TF-AGC-01 a 32). AC-1 a AC-5 confirmadas; ajustes de la implementación en `DS-2026-12-02-08` a `11`. Pantalla: `Modules\Agenda\Livewire\Citas\AgendaCentroPage`, ruta `/citacion/agenda` (`agenda.centro`); lectura en `AgendaCentroQuery`.»
+  - RN-AC-01: «Como hay un centro por UO, el selector ofrece los centros de las UO a las que el usuario está adscrito (`CentroDeUsuario::centros()`), y solo aparece si son varios. Un centro ajeno en la URL da 403.»
+  - RN-AC-05, al final del párrafo: «… en sus pantallas). Una cita confirmada cuya hora ya pasó (pendiente de cierre) no se reprograma ni se cancela desde aquí, tampoco por petición directa. Un hueco libre o de urgencias que ya empezó no se ofrece.»
+  - RN-AC-07, final: «Si la solicitud la está gestionando otra persona, solo se avisa, sin ofrecer citarla (`CitacionService::citar()` la rechazaría). Si el usuario sigue adelante, se crea la solicitud nueva como hasta ahora (canal presencial o teléfono).»
+  - RN-AC-09: «Las acciones dejan los eventos de siempre en el historial de la cita (`cita_eventos`, canal interno, como hoy). El canal **presencial** o **teléfono** que indica el usuario al dar cita (por defecto, presencial) queda en la solicitud (`DS-2026-12-02-09`). Abrir el detalle de una cita registra el acceso al ciudadano con `AccesoExpediente::ciudadano()` (contexto `agenda_centro`), solo si la persona es visible para el usuario; pintar la rejilla no registra accesos (AC-5, `DS-2026-12-02-08`). La bandeja de citación hoy no registra ningún acceso.»
+  - §3.4, Reprogramar: «Al elegir, confirmación con **antes → después**, a petición de quién (ciudadano o centro) y **motivo** obligatorio, con «A solicitud del ciudadano» por defecto (`CitacionService::reprogramar()` lo exige; `DS-2026-12-02-10`).»
+  - §4: «Permiso nuevo: **`agenda.ver_centro`** (`consulta_basica`, `tramitacion`, `supervision`; migración `2026_12_02_300001`). Abrir la pantalla solo exige este permiso; las acciones siguen pidiendo `citas.gestionar` y `CitaPolicy`.»
+  - §7.1, fila AC-5: «| AC-5 Auditoría (2 dic) | Ver la rejilla no registra accesos; abrir el detalle de una cita sí, con `AccesoExpediente` (la bandeja de citación no registra nada; `DS-2026-12-02-08`) |»
+  - §7.1, filas nuevas: «| Canal (2 dic) | Presencial o teléfono, en la solicitud; `cita_eventos` sigue con canal interno (`DS-2026-12-02-09`) |», «| Motivo al reprogramar (2 dic) | Obligatorio, «A solicitud del ciudadano» por defecto (`DS-2026-12-02-10`) |», «| Solicitud en gestión por otra persona (2 dic) | Solo aviso (`DS-2026-12-02-11`) |».
+- **Motivo:** la implementación (pasos 1 a 4, 2 dic) siguió el diseño con los ajustes que el desarrollador confirmó en el paso 0 (`DS-2026-12-02-08` a `11`) y dos restricciones del código: un centro por UO (índice `centros_una_por_uo`) y `CitacionService::reprogramar()` acepta citas pasadas, así que la pantalla filtra (BACKLOG). Texto actual comprobado contra el documento el 2026-12-02.
+- **Estado:** pendiente
+
+## PD-2026-12-02-05
+
+- **Fecha y hora:** 2026-12-02 22:15 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/2026-12-agenda-centro.md` (agenda del centro), cierre, punto 2
+- **Fichero y sección:** `docs/modulo-agenda.md` §5 «Interfaz: separación Filament / Livewire», lista «Livewire (operación)»
+- **Texto actual (literal):** «- Vista de cuadrante del centro — visión agregada del equipo para el supervisor *(modos estandar y avanzado)*»
+- **Texto propuesto:** tras esa línea, una nueva: «- Agenda del centro (`AgendaCentroPage`, `/citacion/agenda`) — gestor de agenda para recepción: semana y día del centro y semana de un profesional, con huecos, citas, eventos y ausencias de todos los profesionales del centro; dar, reprogramar y cancelar citas (todos los modos; en básico, sin tipos de hueco ni urgencias). Permiso `agenda.ver_centro`. Ver `docs/modulo-agenda-centro.md`.»
+- **Motivo:** pantalla nueva de operación del módulo Agenda (2 dic 2026), que §5 no recoge.
+- **Estado:** pendiente
+
+## PD-2026-12-02-06
+
+- **Fecha y hora:** 2026-12-02 22:15 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/2026-12-agenda-centro.md` (agenda del centro), cierre, punto 2
+- **Fichero y sección:** `docs/modulo-citas.md` §6 «Bandeja de citación», al final de la lista
+- **Texto actual (literal):** «- Desde aquí se toman, se sueltan, se citan, se dan por desistidas o se anulan las solicitudes.»
+- **Texto propuesto:** tras esa línea, un párrafo nuevo: «Junto a la bandeja, en el mismo menú, está la **agenda del centro** (`/citacion/agenda`, permiso `agenda.ver_centro`): la rejilla de todos los profesionales del centro para dar cita en un hueco, reprogramar, cancelar y buscar la cita de una persona. Usa las mismas reglas (`CitacionService`, `CitaPolicy`, RN-05 bis y ter) y, si la persona tiene una solicitud pendiente en esta bandeja, propone citarla. Ver `docs/modulo-agenda-centro.md`.»
+- **Motivo:** el cierre de la instrucción pide enlazar la agenda del centro desde §6; las dos pantallas comparten flujo y menú.
+- **Estado:** pendiente
+
+## PD-2026-12-02-07
+
+- **Fecha y hora:** 2026-12-02 22:15 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/2026-12-agenda-centro.md` (agenda del centro), cierre, punto 2
+- **Fichero y sección:** `docs/roles-consulta-basica-tramitacion.md` §3.4 «Qué hace»
+- **Texto actual (literal):** «- Gestionar citas según `modulo-citas.md` §7: bandeja de citación, dar citas, reprogramar y cancelar (no las propias), identificar citas externas pendientes.»
+- **Texto propuesto:** «- Gestionar citas según `modulo-citas.md` §7: bandeja de citación, dar citas, reprogramar y cancelar (no las propias), identificar citas externas pendientes. Desde la **agenda del centro** (`agenda.ver_centro`, `docs/modulo-agenda-centro.md`) ve la agenda de todos los profesionales de los centros de sus UO y da, reprograma y cancela citas sobre la rejilla; sin el motivo de la solicitud, el título de los eventos internos ni el tipo de las ausencias, y sin el nombre de las personas protegidas fuera de su centro (F4-1).»
+- **Motivo:** nueva capacidad de `consulta_basica` (2 dic 2026).
+- **Estado:** pendiente
+
+## PD-2026-12-02-08
+
+- **Fecha y hora:** 2026-12-02 22:15 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/2026-12-agenda-centro.md` (agenda del centro), cierre, punto 2
+- **Fichero y sección:** `docs/modulo-usuarios-permisos.md` §4.4 «Estrategia de permisos: mixta», tras el bloque de permisos de las fichas de la persona
+- **Texto actual (literal):** «Con una persona protegida, `FichaPolicy` exige además `historia.leer` (o `colectivo_protegido.aprobar_acceso` para leer): la consulta básica no ve ni registra sus fichas.»
+- **Texto propuesto:** tras ese párrafo, uno nuevo: «Permiso de la agenda del centro (2 dic 2026; `docs/modulo-agenda-centro.md` §4). En una BD ya sembrada lo añade la migración `2026_12_02_300001`:» seguido del bloque «`agenda.ver_centro  # abrir la agenda del centro (/citacion/agenda): consulta_basica, tramitacion, supervision`». Y la nota: «Solo abre la pantalla; dar, reprogramar y cancelar siguen pidiendo `citas.gestionar` y `CitaPolicy`.»
+- **Motivo:** permiso nuevo del 2 dic 2026, que el catálogo de §4.4 no recoge.
+- **Estado:** pendiente

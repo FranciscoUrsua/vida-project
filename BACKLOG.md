@@ -143,6 +143,7 @@ Repetir INF-01, INF-08, EST-02 a EST-09 y VEN-01 a VEN-05 tras la ronda 1. Añad
 - Fase 4: `consulta_basica` y `tramitacion` adscritos a un centro (buscador, ficha, alta, relaciones, citación, retirada de documento).
 - Fase 5: informe desde la HS (vista previa, PDF, firma con AutoFirma de escritorio, subida, anulación); PISO firmado desde el plan principal.
 - Fase 6: vincular prestación a actividad, inscritos, cancelar sesión, baja de actividad; «Inscribir en actividad»; «Prescribir recurso» → sesión.
+- **Probar en staging: agenda del centro, perfil ventanilla** (2026-12-02) · Agenda. Con `aux1.ciam` (`consulta_basica`), menú Citación → «Agenda del centro» (`/citacion/agenda`), semana del 7 y del 14 de diciembre en el CIAM Puente de Vallecas (datos `TEST_CIAM` del paso 4): el evento del 10 sale como «Reunión de equipo», sin título; la cita de «Lucía Prueba Protegida» del 11 con nombre (su centro, F4-1); «No disponible hasta 16/12» para `ts2.ciam` del 14 al 16; la cita propia de `aux1.ciam` del 11 sin acciones (RN-05 bis). Dar cita en un hueco libre (canal teléfono), reprogramar en modo mover con motivo, cancelar con «Abrir solicitud nueva», buscar la cita de una persona y «Ver en la agenda»; reserva de urgencias solo con «Urgente». Con la supervisión del CSS Entrevías (`dir.css`), la cita de «Elena Prueba Protegida» del 15 con nombre, y el CIAM por URL (`?centro=13`) da 403. Con `dir.ciam` (supervisión), lo mismo y elegir la agenda como página de inicio. Con `ts1.ciam` solo (`intervencion`), la entrada no aparece.
 
 ---
 

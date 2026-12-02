@@ -2,6 +2,21 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-02 — Agenda del centro, cierre (Agenda, documentación)
+
+Instrucción: `docs/instrucciones-cli/2026-12-agenda-centro.md`, cierre.
+
+- **Suites:** las de Agenda, Ciudadanía y Acceso no se lanzan por módulo en local (límite de 15 ficheros del hook); se cubren con la suite completa lanzada a mano sobre `97f41b6` (run `46972293149`): 2 238 tests, **2 fallos**, corregidos:
+  - **TF-STG-30** (`tests/Feature/Inicio/MenuYSupervisionTest.php`), causado por esta tarea: con `intervencion` + `consulta_basica`, el menú tiene ahora «Agenda del centro» detrás de «Citación» (`agenda.ver_centro`, como pide el diseño). Adaptado; no estaba en la regresión del paso 1.
+  - **TF-CBA-10** (`Modules/Ciudadania/tests/Feature/ConsultaBasica/ProtegidosConsultaBasicaTest.php`), inestable y anterior a la tarea: el apellido de `$marta` sale de Faker (`CircuitoTestSetup::personaEnCentro()`) y esta vez fue «Cole», que está dentro de «Colectivo especialmente protegido». Ahora comprueba que no aparece el nombre completo.
+  - Los dos ficheros, 7 tests en verde. Los 5 ficheros de la agenda del centro (TF-AGC-01 a 32, 39 tests, negativos comprobados) quedaron en verde en el paso 3. CI/CD, «Calidad de código» y despliegue de `97f41b6` en verde (`46932495400`, `46932495375`).
+- **Documentación** (fuentes protegidas, como propuestas): `PD-2026-12-02-04` (`modulo-agenda-centro.md`: estado «implementado», ámbito con un centro por UO, citas pasadas, solicitud en gestión, canal en la solicitud, auditoría, motivo al reprogramar, permiso y decisiones), `05` (`modulo-agenda.md` §5), `06` (`modulo-citas.md` §6), `07` (`roles-consulta-basica-tramitacion.md` §3.4) y `08` (`modulo-usuarios-permisos.md` §4.4). El design system ya estaba en `PD-2026-12-02-03`.
+- **Decisiones de sesión:** `DS-2026-12-02-08` a `11`, `aplicada`, con el commit y el sitio de cada una.
+- **BACKLOG:** «Probar en staging: agenda del centro, perfil ventanilla» en §2.3 (pruebas en staging, ronda 2), con los datos del paso 4. Siguen abiertas las cuatro entradas que dejó la tarea: `CitaPage` con protegidas, la bandeja sin registro de accesos, reprogramar citas pasadas y el canal en `cita_eventos`.
+- Sin código de la aplicación ni migraciones; dos tests adaptados.
+
+---
+
 ## 2026-12-02 — Agenda del centro, paso 4: datos de prueba en staging (Agenda, demo)
 
 Instrucción: `docs/instrucciones-cli/2026-12-agenda-centro.md`, paso 4.
