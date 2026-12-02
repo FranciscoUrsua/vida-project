@@ -2,6 +2,17 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-02 — Despliegues de uno en uno y con más margen de tiempo (CI/CD)
+
+Área: `.github/workflows/ci.yml`, job `deploy`. Origen: BACKLOG «Robustez del despliegue y de staging», punto (1); decisión del desarrollador del 2026-12-02 (aplicar la propuesta de `concurrency`, `command_timeout` y `flock` del planificador).
+
+- **`concurrency: { group: deploy-staging, cancel-in-progress: false }`** en el job `deploy`: un despliegue a la vez; el siguiente espera. No se cancela el que corre (quedaría a medias en `migrate` o con `node_modules` incompleto); GitHub guarda un solo pendiente y el más nuevo sustituye al anterior, sin pérdida porque cada despliegue hace `git reset --hard origin/master`. Causa: los despliegues solapados de `e97b48b`/`7211d82` (1 dic) y de `f292efa`/`e0c0dba` (2 dic) fallaron en `npm ci` con `ENOTEMPTY`. El job `test` queda fuera del grupo (PR y push siguen en paralelo).
+- **`command_timeout: 30m`** en `appleboy/ssh-action` (por defecto 10 min, que con la máquina cargada no bastaron a `vite build` el 1 dic).
+- **Comprobación:** tras el push, el despliegue de este commit en verde; la cola se verá en Actions como «Waiting» si llegan dos push seguidos.
+- **Decisiones de implementación:** sin candado `flock` dentro del script de despliegue (los relanzamientos también respetan el grupo) ni caché de `node_modules` en el servidor.
+
+---
+
 ## 2026-12-02 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Comunitaria)
 
 Área: `Modules/Comunitaria/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md`, tarea 5 (informe de calidad del 2026-12-02, hallazgo 4; `DS-2026-12-02-04`, ya `aplicada`). **Sin cambios de conducta ni de código.**

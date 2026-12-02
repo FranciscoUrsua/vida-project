@@ -57,6 +57,12 @@ jobs:
     needs: test
     if: github.ref == 'refs/heads/master' && github.event_name == 'push'
     runs-on: ubuntu-latest
+    # Un despliegue a la vez: dos seguidos se pisaban en `npm ci` (ENOTEMPTY, 1 y 2 dic).
+    # Sin cancelar el que corre, que quedaría a medias (migraciones, node_modules); el pendiente
+    # más nuevo sustituye al anterior, y como cada uno despliega origin/master no se pierde nada.
+    concurrency:
+      group: deploy-staging
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v5
         with:
@@ -69,6 +75,8 @@ jobs:
           username: ${{ secrets.SSH_USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
+          # El valor por defecto (10 min) no basta con la máquina cargada: `vite build` se cortó el 1 dic.
+          command_timeout: 30m
           script: |
             set -e
             # npm está instalado con nvm, que solo se carga en sesiones interactivas:
