@@ -53,6 +53,20 @@ class PaginaInicioTest extends TestCase
     }
 
     /**
+     * Usuario con una sola superficie, la bandeja de citación: `consulta_basica` tiene además la
+     * agenda del centro (docs/modulo-agenda-centro.md §4), así que se monta un rol sin ella.
+     *
+     * @return User
+     */
+    private function soloBandejaDeCitacion(): User
+    {
+        Role::findOrCreate('solo_citacion', 'web')->syncPermissions(['citas.gestionar']);
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        return $this->conRoles(['solo_citacion']);
+    }
+
+    /**
      * Directora del CSS Norte con intervención además de supervisión.
      *
      * @return User
@@ -238,7 +252,7 @@ class PaginaInicioTest extends TestCase
         }
 
         // Con una sola superficie no hay nada que elegir
-        $ventanilla = $this->conRoles(['consulta_basica']);
+        $ventanilla = $this->soloBandejaDeCitacion();
         $this->actingAs($ventanilla)
             ->post(route('preferencias.pagina-inicio'), ['pagina_inicio' => 'citacion'])
             ->assertSessionHasErrors('pagina_inicio');
@@ -261,7 +275,7 @@ class PaginaInicioTest extends TestCase
     #[Test]
     public function tf_stg_28_opcion_oculta_con_una_sola_superficie(): void
     {
-        $ventanilla = $this->conRoles(['consulta_basica']);
+        $ventanilla = $this->soloBandejaDeCitacion();
         $this->actingAs($ventanilla)->get(route('agenda.citas.bandeja'))
             ->assertOk()
             ->assertDontSee('Página de inicio');

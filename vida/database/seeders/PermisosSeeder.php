@@ -122,6 +122,8 @@ class PermisosSeeder extends Seeder
         ['citas.atender',    'Marcar incomparecencias, registrar acompañantes y pedir cambios en las citas propias'],
         ['citas.supervisar', 'Reasignar por ausencia, cancelación retroactiva y correcciones de marcado'],
         ['cita.ver_historial', 'Ver el historial de citas de la persona en su ficha, de cualquier centro'],
+        // Agenda del centro para la recepción (docs/modulo-agenda-centro.md §4)
+        ['agenda.ver_centro', 'Ver la agenda del centro: huecos, citas, eventos y ausencias de sus profesionales'],
 
         // Documentos de la persona (fase 4, docs/roles-consulta-basica-tramitacion.md §3.3)
         ['documento.ver_carpeta', 'Ver la carpeta completa de documentos de las personas que puede consultar'],

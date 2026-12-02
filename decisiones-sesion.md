@@ -294,3 +294,47 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «Q7 sí, bien visto, se pueden editar desde la opción de configuración de livewire»
 - **Estado:** aplicada (2026-12-02, tarea 4)
 - **Dónde se aplicó:** `07214fc`: los siete en `CentroService::CAMPOS_DEL_DIRECTOR` y en la sección «Intervención comunitaria» de `ConfiguracionCentroPage`, con «Volver al valor del tipo» por parámetro
+
+---
+
+## DS-2026-12-02-08
+
+- **Fecha y hora:** 2026-12-02 15:31 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/2026-12-agenda-centro.md` (agenda del centro), paso 0.
+- **Pregunta (literal):** AC-5, auditoría: la bandeja de citación no registra nada. Ni `BandejaCitacionPage` ni `CitaPage` ni nada de `Modules/Agenda` llaman a `AccesoExpediente` ni a `AuditService`. «Igual que la bandeja» significaría no registrar, y eso choca con «abrir el detalle sí registra». Recomiendo: registrar al abrir el detalle con `AccesoExpediente::ciudadano($user, $id, contexto: ['pantalla' => 'agenda_centro'])`, como hacen la ficha y la Historia Social. La bandeja quedaría como está y lo anotaría en el BACKLOG.
+- **Respuesta (literal):** «D1. OK a  que la auditoría solo registra si se abre el detalle»
+- **Estado:** pendiente
+- **Dónde se aplicó:**
+
+---
+
+## DS-2026-12-02-09
+
+- **Fecha y hora:** 2026-12-02 15:31 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/2026-12-agenda-centro.md` (agenda del centro), paso 0.
+- **Pregunta (literal):** RN-AC-09, canal en `cita_eventos`. `CitacionService` escribe siempre `CanalCitaEvento::Interno` al crear, reprogramar y cancelar. El canal presencial o teléfono solo llega a la solicitud (`citarDirecto` lo admite en `$datos['canal']`). Para guardarlo en los eventos habría que cambiar `CitacionService`, que está fuera de alcance. Recomiendo: guardar el canal en la solicitud al dar cita, como hoy en ventanilla, y dejar los eventos como están. Lo anoto en el BACKLOG.
+- **Respuesta (literal):** «D2. OK a guardar el canal en la solicitud»
+- **Estado:** pendiente
+- **Dónde se aplicó:**
+
+---
+
+## DS-2026-12-02-10
+
+- **Fecha y hora:** 2026-12-02 15:31 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/2026-12-agenda-centro.md` (agenda del centro), paso 0.
+- **Pregunta (literal):** Reprogramar exige motivo. `CitacionService::reprogramar()` lo pide obligatorio (`exigirMotivo`). El diseño (§3.4) solo pide «a petición de quién». Recomiendo: añadir un campo «Motivo» obligatorio en la confirmación «antes → después».
+- **Respuesta (literal):** «D3. OK al campo Motivo, preset como "A solicitud del ciudadano"»
+- **Estado:** pendiente
+- **Dónde se aplicó:**
+
+---
+
+## DS-2026-12-02-11
+
+- **Fecha y hora:** 2026-12-02 15:31 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/2026-12-agenda-centro.md` (agenda del centro), paso 0.
+- **Pregunta (literal):** Además, hay tres cosas que resuelvo así salvo que digas otra cosa: RN-AC-07: si la solicitud pendiente está en gestión por otra persona, `citar()` la rechaza («la está gestionando otra persona»). En ese caso solo avisaré, sin ofrecer «Citar esa solicitud». Ruta: las de citas cuelgan hoy de `/agenda/citas/…`. Sigo las instrucciones (`/citacion/agenda`, ruta con nombre propio) y la entrada de menú tendrá su propio patrón de «activa». Fallo de privacidad que ya existía: `CitaPage` (`cita-page.blade.php:143`) pinta el nombre de una persona protegida a cualquiera con `citas.gestionar` en la UO, sin el filtro F4-1. La agenda nueva lo hará bien, reutilizando `BuscadorPersonasCita::visible()`. Arreglar `CitaPage` queda fuera de esta tarea, así que lo llevo al BACKLOG salvo que prefieras incluirlo.
+- **Respuesta (literal):** sin objeción (la respuesta de D1 a D3 no dice otra cosa).
+- **Estado:** pendiente
+- **Dónde se aplicó:**

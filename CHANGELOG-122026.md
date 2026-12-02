@@ -2,6 +2,23 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-02 — Agenda del centro, pasos 0 y 1: permiso, ruta y menú (Agenda)
+
+Instrucción: `docs/instrucciones-cli/2026-12-agenda-centro.md`. Diseño: `docs/modulo-agenda-centro.md`.
+
+- **Paso 0** (verificación, sin código): suite nocturna completa lanzada a mano sobre `f7c663a` (run `46899981068`), en verde: no hay fallos previos. Referencia de rendimiento en staging: CIAM Puente de Vallecas, 10 profesionales con perfil, 836 slots por semana. Contradicciones con el código resueltas por el desarrollador: `DS-2026-12-02-08` (AC-5: la bandeja de citación no registra accesos; la agenda registra al abrir el detalle), `09` (canal en la solicitud, no en `cita_eventos`) y `10` (motivo obligatorio al reprogramar, por defecto «A solicitud del ciudadano»); criterios por defecto en `11`.
+- **Permiso** `agenda.ver_centro` para `consulta_basica`, `tramitacion` y `supervision`: `PermisosSeeder`, `RolesSeeder` y migración `2026_12_02_300001_permiso_agenda_ver_centro.php` (crea el permiso y lo asigna en las BD ya sembradas; se aplica con el despliegue).
+- **Ruta** `GET /citacion/agenda` (`agenda.centro`) → `Modules\Agenda\Livewire\Citas\AgendaCentroPage`, con `permission:agenda.ver_centro`. Parámetros `centro`, `vista`, `fecha`, `profesional` y `cita` en la URL. Esqueleto: cabecera, selector de centro (solo con más de uno) y un estado vacío; la rejilla llega en el paso 3.
+- **Centros:** los de las UO a las que el usuario está adscrito (`CentroDeUsuario::centros()`, el ámbito de RN-05 ter), por defecto el activo; uno ajeno en la URL o en el selector → 403.
+- **Menú y página de inicio:** entrada «Agenda del centro» en la sección de citación, detrás de la bandeja, por permiso; superficie `Superficie::AgendaCentro`, elegible como página de inicio y detrás de la bandeja en la prioridad automática.
+- **Tests:** `Modules/Agenda/tests/Feature/AgendaCentro/AccesoTest.php`, TF-AGC-01 a 05 en verde; negativos de 01 y 04 comprobados (sin el middleware o sin la comprobación del centro, fallan). Adaptados TF-STG-27 y 28 (`tests/Feature/Inicio/PaginaInicioTest.php`): `consulta_basica` ya tiene dos superficies, así que «una sola superficie» se prueba con un rol que solo tiene `citas.gestionar`. Regresión: acceso, inicio, menú, encargo, comunitaria y bandeja de mensajes (7 ficheros, 70 tests) en verde.
+- **Decisiones no previstas:**
+  - **Un centro por UO** (índice `centros_una_por_uo`): el «otro centro de la misma UO» de los datos de prueba no puede existir. En los tests, el segundo centro de la ventanilla es el de otra UO a la que también está adscrita.
+  - **Abrir la pantalla no exige `citas.gestionar`**, solo `agenda.ver_centro` (TF-AGC-02: dárselo a un rol que no lo tiene abre la pantalla). Las acciones siguen en `CitaPolicy`.
+- Pint, PHPStan de lo tocado y `ui:auditar` limpios.
+
+---
+
 ## 2026-12-02 — El planificador no se apila si se atasca (staging)
 
 Área: crontab del usuario `jupiter` en la máquina de staging (no está en el repositorio). Origen: BACKLOG «Robustez del despliegue y de staging», punto (2); decisión del desarrollador del 2026-12-02.

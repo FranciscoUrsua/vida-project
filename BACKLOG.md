@@ -15,6 +15,9 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 ## 1.1 Seguridad y privacidad: cambios pequeños
 
+- **Detalle de la cita (`CitaPage`) con personas protegidas** (2026-12-02) · Agenda. `cita-page.blade.php:143` pinta el nombre de la persona citada a cualquiera con `citas.gestionar` en la UO, sin el filtro de F4-1 (persona protegida que no puede ver). La agenda del centro lo resuelve con `BuscadorPersonasCita::visible()`; aplicar lo mismo a `CitaPage`. Visto en el paso 0 de la agenda del centro (`DS-2026-12-02-11`).
+- **La bandeja de citación no registra accesos** (2026-12-02) · Agenda. Ni `BandejaCitacionPage` ni `CitaPage` llaman a `AccesoExpediente` al abrir una solicitud o una cita. La agenda del centro registra al abrir el detalle de una cita (`DS-2026-12-02-08`); decidir si la bandeja y el detalle hacen lo mismo.
+
 ## 1.2 Operación sin código (servidor y staging)
 
 - **Ámbitos territoriales de staging** (2026-11-25): CSS Arganzuela y CSS Entrevías tienen adscripción por domicilio sin ámbito, y `ambitos_territoriales` está vacía. Configurarlos en `CentroResource` y reevaluar a las 74 personas con domicilio normalizado. Sin esto no se puede probar la asignación por domicilio.
@@ -58,6 +61,8 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 # 2. 🚧 BLOQUEANTES DE LA 1.0
 
 ## 2.1 Decisiones aplazadas
+
+- **Canal de la acción en el historial de la cita** (2026-12-02) · Agenda. `CitacionService` registra siempre `CanalCitaEvento::Interno` en `cita_eventos` al crear, reprogramar y cancelar; RN-AC-09 pedía presencial o teléfono. Por ahora el canal queda en la solicitud (`DS-2026-12-02-09`); llevarlo a los eventos exige cambiar `CitacionService`.
 
 **A. Correo electrónico y contraseñas** (2026-11-27) · Autenticación / notificaciones
 - VIDA no envía correo (ni SMTP ni proveedor). Atajo actual: «¿Olvidaste tu contraseña?» avisa a la supervisión y a `adm_usuarios` (`App\Services\Auth\AvisoContrasenaOlvidada`), que comprueban la identidad y asignan una nueva.

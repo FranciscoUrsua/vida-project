@@ -22,6 +22,7 @@ enum Superficie: string
     case Encargos = 'encargos';
     case Tramitacion = 'tramitacion';
     case Citacion = 'citacion';
+    case AgendaCentro = 'agenda_centro';
     case Buscador = 'buscador';
 
     /**
@@ -32,7 +33,7 @@ enum Superficie: string
      */
     public static function prioridad(): array
     {
-        return [self::Supervision, self::Agenda, self::Encargos, self::Tramitacion, self::Citacion];
+        return [self::Supervision, self::Agenda, self::Encargos, self::Tramitacion, self::Citacion, self::AgendaCentro];
     }
 
     /**
@@ -79,6 +80,7 @@ enum Superficie: string
             self::Encargos => 'Mis derivaciones',
             self::Tramitacion => 'Bandeja de tramitación',
             self::Citacion => 'Bandeja de citación',
+            self::AgendaCentro => 'Agenda del centro',
             self::Buscador => 'Buscador',
         };
     }
@@ -99,6 +101,7 @@ enum Superficie: string
             self::Tramitacion => $usuario->can('tramitacion.bandeja'),
             // La bandeja de citación la abre quien da citas o quien las supervisa
             self::Citacion => $usuario->can('citas.gestionar') || $usuario->can('citas.supervisar'),
+            self::AgendaCentro => $usuario->can('agenda.ver_centro'),
             self::Buscador => $usuario->can('ciudadano.buscar'),
         };
     }
@@ -116,6 +119,7 @@ enum Superficie: string
             self::Encargos => route('intervencion.encargos.index'),
             self::Tramitacion => route('prestaciones.bandeja'),
             self::Citacion => route('agenda.citas.bandeja'),
+            self::AgendaCentro => route('agenda.centro'),
             self::Buscador => route('ciudadania.buscar'),
         };
     }

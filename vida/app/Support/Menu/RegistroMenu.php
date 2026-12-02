@@ -95,6 +95,8 @@ final class RegistroMenu
             new EntradaMenu('citacion', 'citacion', 'Bandeja de citación', 'calendar-days',
                 fn () => route('agenda.citas.bandeja'), $ruta('agenda.citas*'),
                 fn (User $u) => $u->can('citas.gestionar') || $u->can('citas.supervisar')),
+            new EntradaMenu('agenda_centro', 'citacion', 'Agenda del centro', 'calendar',
+                fn () => route('agenda.centro'), $ruta('agenda.centro'), $permiso('agenda.ver_centro')),
 
             // Tramitación
             new EntradaMenu('tramitacion', 'tramitacion', 'Bandeja de tramitación', 'inbox-stack',

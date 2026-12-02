@@ -118,6 +118,7 @@ class RolesSeeder extends Seeder
             'atencion.leer_ajeno',
             'citas.solicitar',
             'citas.gestionar',
+            'agenda.ver_centro',
             'citas.atender',
             'citas.supervisar',
             'historia.ver_estado',
@@ -242,6 +243,7 @@ class RolesSeeder extends Seeder
             'cita.ver_historial',
             'citas.solicitar',
             'citas.gestionar',
+            'agenda.ver_centro',
             'documento.subir',
             'documento.gestionar_propios',
             // Autorización solo en policies, Fase 2 (DS-2026-12-01-09 a 14)
@@ -290,6 +292,7 @@ class RolesSeeder extends Seeder
             'atencion.leer',
             'citas.solicitar',
             'citas.gestionar',
+            'agenda.ver_centro',
             'ciudadano.crear',
             'ciudadano.editar_relaciones',
             'historia.ver_estado',

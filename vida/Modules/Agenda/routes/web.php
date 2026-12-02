@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Agenda\Livewire\Citas\AgendaCentroPage;
 use Modules\Agenda\Livewire\Citas\BandejaCitacionPage;
 use Modules\Agenda\Livewire\Citas\CitaDirectaPage;
 use Modules\Agenda\Livewire\Citas\CitaPage;
@@ -61,3 +62,9 @@ Route::middleware(['web', 'auth', 'tiene.rol'])
         Route::get('/nueva', CitaDirectaPage::class)->name('nueva');
         Route::get('/{cita}', CitaPage::class)->name('show')->middleware('can:view,cita');
     });
+
+// Agenda del centro para la recepción (docs/modulo-agenda-centro.md): la abre quien tiene el
+// permiso; las acciones las decide CitaPolicy
+Route::middleware(['web', 'auth', 'tiene.rol', 'permission:agenda.ver_centro'])
+    ->get('/citacion/agenda', AgendaCentroPage::class)
+    ->name('agenda.centro');
