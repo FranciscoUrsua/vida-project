@@ -2,6 +2,18 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-02 — Layout y rótulo operativo salen de los mismos permisos (Usuarios)
+
+Área: `app/Models/User.php`. Origen: `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md`, tarea 2 (informe de calidad del 2026-12-02, hallazgo 5).
+
+- **`User::layoutOperativo()`** decide con `Superficie` (`Supervision` → `layouts.supervision`; sin agenda ni supervisión y con `Tramitacion` → `layouts.tramitacion`; si no, `layouts.operativo`) en lugar de `hasRole()`. **`areaOperativa()`** usa el mismo criterio privado, `tieneSuperficieDeIntervencion()` (supervisión o agenda propia), así que layout y rótulo no pueden contradecirse.
+- **`AutorizacionFueraDePoliciesTest`:** retirada la excepción `'app/Models/User.php' => 3` (ya no quedan comprobaciones de rol en el fichero).
+- **Diferencia de conducta (declarada en la instrucción, solo cosmética):** comprobados los permisos de los roles (los de `RolesSeeder` y las migraciones, iguales en la BD): `supervision.panel` solo `supervision`, `agenda.ver_propia` `intervencion` y `consulta_profesional`, `tramitacion.bandeja` solo `tramitacion`. El único caso que cambia es un usuario con `consulta_profesional` **y** `tramitacion`: antes, layout de tramitación; ahora, el operativo con «Intervención». Solo es el título de la barra (R4.2); no autoriza nada.
+- **Tests:** TF-QC-02 (tabla de layout y rótulo de los siete roles, el rótulo comprobado también en el título del buscador, y el caso mixto) y TF-QC-03 (un rol nuevo con `agenda.ver_propia`, con y sin `tramitacion`: deciden los permisos; falla con el criterio por nombre de rol) en `LayoutTramitacionTest`. Con TF-LHF-40 y 41, `AutorizacionFueraDePoliciesTest` y `TramitacionCitasTest`: 7 tests en verde.
+- **Calidad:** Pint y PHPStan de los ficheros tocados limpios.
+
+---
+
 ## 2026-12-02 — Reglas de validación del directorio en una sola clase (Comunitaria)
 
 Área: módulo `Comunitaria`, directorio. Origen: `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md`, tarea 1 (informe de calidad del 2026-12-02, hallazgo 6).

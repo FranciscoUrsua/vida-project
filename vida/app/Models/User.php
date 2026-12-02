@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\AccionAuditEnum;
 use App\Services\AuditService;
+use App\Support\Superficie\Superficie;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
@@ -167,35 +168,42 @@ class User extends Authenticatable implements FilamentUser
 
     /**
      * Rótulo del layout operativo en la barra superior y en el título de la página. Quien no
-     * tiene superficie de trabajo propia ni supervisión (p. ej. `consulta_basica`) no hace
-     * intervención: ve «Consulta». No autoriza nada; se decide por permisos porque el layout
-     * operativo lo fijan también pantallas compartidas entre roles (DS-2026-12-01-20).
+     * tiene agenda propia ni supervisión (p. ej. `consulta_basica`) no hace intervención: ve
+     * «Consulta». No autoriza nada (DS-2026-12-01-20).
      *
      * @return string «Intervención» o «Consulta».
      */
     public function areaOperativa(): string
     {
-        return $this->can('agenda.ver_propia') || $this->can('supervision.panel') ? 'Intervención' : 'Consulta';
+        return $this->tieneSuperficieDeIntervencion() ? 'Intervención' : 'Consulta';
     }
 
     /**
-     * Superficie operativa (layout) en la que trabaja el usuario en las pantallas compartidas
-     * entre roles, como la citación. Solo cambia el título de la barra superior: el menú
-     * es el mismo en todas las pantallas operativas (R4.2).
+     * Layout de las pantallas compartidas entre roles, como la citación. Solo cambia el título
+     * de la barra superior: el menú es el mismo en todas las pantallas operativas (R4.2).
      *
-     * @return string Nombre del layout: `layouts.supervision`, `layouts.operativo` o `layouts.tramitacion`.
+     * @return string `layouts.supervision`, `layouts.operativo` o `layouts.tramitacion`.
      */
     public function layoutOperativo(): string
     {
-        if ($this->hasRole('supervision')) {
+        if (Superficie::Supervision->accesiblePara($this)) {
             return 'layouts.supervision';
         }
 
-        if (! $this->hasRole('intervencion') && $this->hasRole('tramitacion')) {
+        if (! $this->tieneSuperficieDeIntervencion() && Superficie::Tramitacion->accesiblePara($this)) {
             return 'layouts.tramitacion';
         }
 
         return 'layouts.operativo';
+    }
+
+    /**
+     * Criterio único de layout y rótulo, para que no se contradigan: lo deciden los permisos de
+     * las superficies, no el nombre del rol (informe de calidad del 2026-12-02, hallazgo 5).
+     */
+    private function tieneSuperficieDeIntervencion(): bool
+    {
+        return Superficie::Supervision->accesiblePara($this) || Superficie::Agenda->accesiblePara($this);
     }
 
     /**

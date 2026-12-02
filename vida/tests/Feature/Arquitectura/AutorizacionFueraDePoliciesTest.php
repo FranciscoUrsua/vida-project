@@ -30,8 +30,6 @@ class AutorizacionFueraDePoliciesTest extends TestCase
      * @var array<string, int>
      */
     private const EXCEPCIONES = [
-        // C: no es autorización (layoutOperativo, título de la barra, R4.2)
-        'app/Models/User.php' => 3,
         // A2, punto único de RN-17 (ámbito ampliado de `intervencion` para personas protegidas); sin permiso decidido
         'app/Services/AmbitoUsuario.php' => 1,
         // Dato informativo: definición de directorActivo(); el nombramiento no autoriza (D-1, DS-2026-12-01-09)
