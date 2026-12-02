@@ -182,6 +182,10 @@ Estas restricciones nunca pueden relajarse sin decisión explícita documentada:
    (`composer.lock`, assets republicados y su entrada). Si el hook de seguridad bloquea un
    commit de funcionalidad, primero se hace el commit de dependencias aparte y después el
    de la funcionalidad.
+   Una instrucción de varios pasos da un commit por paso, cada uno cerrado con su suite, su
+   CHANGELOG y su push; no se juntan pasos en un solo commit. Los cambios en modelos o
+   servicios compartidos de otro módulo (p. ej. Agenda o Centro) van en un commit propio,
+   antes que el módulo que los usa. Rige en adelante, sin reescribir la historia.
 7. `git push origin master`
 
 ---
