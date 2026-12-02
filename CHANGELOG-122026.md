@@ -2,6 +2,17 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-02 — El planificador no se apila si se atasca (staging)
+
+Área: crontab del usuario `jupiter` en la máquina de staging (no está en el repositorio). Origen: BACKLOG «Robustez del despliegue y de staging», punto (2); decisión del desarrollador del 2026-12-02.
+
+- La línea de `schedule:run` pasa a `cd /var/www/vida-project/vida && flock -n /tmp/vida-schedule.lock php artisan schedule:run >> storage/logs/scheduler.log 2>&1`: si la ejecución anterior sigue viva, la nueva sale sin hacer nada en lugar de sumarse (el 1 dic se amontonaron 89 y tumbaron el despliegue de `bd3b4af`). La línea de `acme.sh` no cambia.
+- Copia del crontab anterior: `/home/jupiter/crontab-antes-flock-2026-12-02.bak` (para volver atrás: `crontab /home/jupiter/crontab-antes-flock-2026-12-02.bak`).
+- **Comprobación:** a las 13:29 el cron creó `/tmp/vida-schedule.lock` y a las 13:30 `scheduler.log` registró `EscalarAlertasVencidasJob … DONE`: el planificador sigue corriendo cada minuto.
+- Run del despliegue con `concurrency` y `command_timeout` (entrada siguiente, `2dd0caf`): `46891014646`, `test` y `deploy` en verde.
+
+---
+
 ## 2026-12-02 — Despliegues de uno en uno y con más margen de tiempo (CI/CD)
 
 Área: `.github/workflows/ci.yml`, job `deploy`. Origen: BACKLOG «Robustez del despliegue y de staging», punto (1); decisión del desarrollador del 2026-12-02 (aplicar la propuesta de `concurrency`, `command_timeout` y `flock` del planificador).
