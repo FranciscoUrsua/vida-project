@@ -1,8 +1,9 @@
 # Instrucciones CLI — Informe de calidad del 2026-12-02: `EventoAgenda` sin lógica de servicio, parámetros de Comunitaria en el tipo de centro, un criterio para layout y rótulo y reglas del directorio sin copias
 
 **Origen:** informe de calidad del 2026-12-02 (periodo del 1 dic, `ff602873..2409b496`), hallazgos 1, 2, 4, 5 y 6. Francisco lo leyó el 2026-12-02 («son varias cosas pero no muy graves») y pidió unas instrucciones para Claude CLI con todo excepto la regla de `CLAUDE.md` sobre commits grandes. Esa regla ya está aplicada en `CLAUDE.md` §4, punto 5 (commit `0d354ce2`) y **no** forma parte de este encargo (hallazgo 3 del informe).
-**Estado:** listo. Francisco revisó el fichero el 2026-12-02, contestó Q-1 a Q-3 (09:48) y Q-5 a Q-7 (09:58) y pidió subirlo. Q-4 sigue abierta: la tarea 5 no se hace.
-**Revisión:** la primera versión se subió en `3bdc3f11`; esta la sustituye tras las respuestas Q-5 a Q-7. Claude CLI no había empezado (ningún commit entre `3bdc3f11` y esta revisión). Cambios respecto a la primera: el 240 pasa a ser el tope de **duración** del evento; el tope del **desplazamiento** es otro parámetro (60 min por trayecto); el desplazamiento por defecto 30 + 30 pasa al tipo; la supervisión del centro edita los parámetros desde `ConfiguracionCentroPage`.
+**Estado:** listo. Francisco revisó el fichero el 2026-12-02 y contestó Q-1 a Q-3 (09:48), Q-5 a Q-7 (09:58) y Q-4 (10:16). Están todas decididas; las cinco tareas se hacen. La regla de comentarios de `CLAUDE.md` §2 ya está cambiada (commit `5a7aeac9`).
+**Revisión 3 (10:16):** Q-4 decidida: la regla de `CLAUDE.md` §2 ya está sustituida (commit `5a7aeac9`), la tarea 5 deja de estar bloqueada y el apéndice A se retira (no hay `PD-…` de PHPDoc). **Claude CLI no toca `CLAUDE.md`.** Claude CLI no había empezado a las 10:16 (sin commits tras `c45132cc`).
+**Revisión 2 (09:58):** la primera versión se subió en `3bdc3f11`; la segunda (`c45132cc`) la sustituyó tras las respuestas Q-5 a Q-7. Claude CLI no había empezado (ningún commit entre `3bdc3f11` y esta revisión). Cambios respecto a la primera: el 240 pasa a ser el tope de **duración** del evento; el tope del **desplazamiento** es otro parámetro (60 min por trayecto); el desplazamiento por defecto 30 + 30 pasa al tipo; la supervisión del centro edita los parámetros desde `ConfiguracionCentroPage`.
 **Quién aplica qué:** Claude CLI toca código de aplicación (`vida/app`, `vida/Modules/*/app`, vistas de los módulos), tests y los ficheros de la raíz que le corresponden: `CHANGELOG-122026.md`, `SESSION.md`, `BACKLOG.md`, `propuestas-docs.md` y `decisiones-sesion.md`. **No** toca `CLAUDE.md` ni `docs/` (el gancho lo impide): lo que tenga que ir allí va como `PD-…`.
 
 Lee primero:
@@ -23,18 +24,18 @@ Si lo que ves en el código no coincide con lo que dice aquí (líneas que se ha
 1. **Sin cambio de conducta.** Todo lo de este fichero es un refactor. Los mismos tests que pasaban antes pasan después. Lo único que cambia son los sitios donde vive el código, una diferencia cosmética en el hallazgo 5 y los cambios de conducta decididos por Francisco en el hallazgo 2 (tarea 4, §4.6); todos se declaran.
 2. **Un commit por tarea** (CLAUDE.md §4). Lo que toca modelos o servicios compartidos de otro módulo (aquí, `EventoAgenda` de Agenda, que usa Comunitaria) va en commit propio y **antes** que el módulo que lo usa.
 3. **Los valores de negocio no se fijan en el código.** Los de Comunitaria son propiedades del tipo de centro (Q-1 a Q-3, Q-5 a Q-7). Si hace falta otro valor que nadie ha dado, es una pregunta (`DS-…`), no una decisión de implementación.
-4. **PHPDoc: se sigue la regla vigente de `CLAUDE.md` §2.** La propuesta de relajarla (tarea 5) está en estudio y no se aplica.
+4. **Comentarios y PHPDoc: se sigue la regla nueva de `CLAUDE.md` §2** (Q-4, 2026-12-02 10:16): solo se escribe lo que el código no dice. El código nuevo de las tareas 1 a 4 la cumple desde el primer commit; la tarea 5 limpia lo anterior.
 
 ## Decisiones de Francisco (2026-12-02)
 
-Q-1 a Q-3 y Q-5 a Q-7 están contestadas; Q-4 sigue abierta. Registra Q-1 a Q-3 y Q-5 a Q-7 en `decisiones-sesion.md` (una `DS-…` por pregunta, con la respuesta **literal** de abajo, la hora de la respuesta y el estado `aplicada` cuando la tarea 4 esté hecha). Son decisiones de Francisco, no tuyas: no las reinterpretes. Si algo de lo que sigue te parece contradictorio con el código, para y abre una `DS-…`.
+Las siete preguntas están contestadas. Registra Q-1 a Q-7 en `decisiones-sesion.md` (una `DS-…` por pregunta, con la respuesta **literal** de abajo, la hora de la respuesta y el estado `aplicada` cuando la tarea correspondiente esté hecha: Q-1 a Q-3 y Q-5 a Q-7, con la tarea 4; Q-4, con la tarea 5). Son decisiones de Francisco, no tuyas: no las reinterpretes. Si algo de lo que sigue te parece contradictorio con el código, para y abre una `DS-…`.
 
 Respuestas de las 09:48 (Europe/Madrid):
 
 - **Q-1 — ¿Dónde viven los valores?** «Deben ser parámetros editables, deberían ir en tipo de centro (el centro lo hereda pero puede modificarlo) y editarse en Filament.»
 - **Q-2 — ¿Son estos los valores?** «En realidad no deberían tener una hora de comienzo por defecto. Deben tener una duración por defecto (1 hora para reuniones, 2 horas para sesiones)». Las horas 10:00 / 11:00 / 12:00 desaparecen; las duraciones por defecto son **60** y **120** minutos.
 - **Q-3 — ¿El tope vale para cada evento y para el valor por defecto del centro?** «Parametrizado por tipo de centro, y personalizable en cada centro. Se valida en cada evento y en general en cualquier punto en el que se determine la duración de una sesión.»
-- **Q-4 — ¿Relajar la regla de PHPDoc de `CLAUDE.md` §2?** «Vamos a pensar un poco en esto. De momento crea las instrucciones para Claude CLI y súbelas al repo, que así puede ir haciendo el trabajo, y nos ponemos a ver pros y contras.» **Sin contestar.** La tarea 5 no se hace y la PD del apéndice A **no se abre**.
+- **Q-4 — ¿Relajar la regla de PHPDoc de `CLAUDE.md` §2?** Primero (09:48): «Vamos a pensar un poco en esto. De momento crea las instrucciones para Claude CLI y súbelas al repo, que así puede ir haciendo el trabajo, y nos ponemos a ver pros y contras.» Después (10:16), sobre la regla propuesta: «Me parece perfecto». La regla aprobada, ya escrita en `CLAUDE.md` §2 por Grok Bot con autorización de Francisco (commit `5a7aeac9`): «Un comentario o PHPDoc solo se escribe si dice algo que el código no puede decir: el porqué, la regla de negocio o la decisión que lo exige (citándola), un efecto secundario o una restricción no evidente, o un tipo que PHPStan necesita. No se describe lo que el código ya dice ni se ponen etiquetas redundantes como `@return void`.» **No toques `CLAUDE.md`**: ya está hecho y el gancho te lo impide. Sustituye a la regla anterior (todo método público con descripción, `@param` y `@return`, incluido `@return void`), que ya no rige.
 
 Respuestas de las 09:58:
 
@@ -51,7 +52,7 @@ gh run list --workflow quality.yml --limit 1
 
 El último run de «Calidad de código» tiene que estar en verde (en `0d354ce2` lo está, run `46842900720`). Si no, para: no empieces con el CI en rojo.
 
-Comprueba que las líneas de abajo siguen siendo las de este fichero (se midieron sobre `master` en `2409b496`; `0d354ce2` solo cambió `CLAUDE.md`). Si algo no coincide, para y abre una `DS-…`.
+Comprueba que las líneas de abajo siguen siendo las de este fichero (se midieron sobre `master` en `2409b496`; `0d354ce2` y `5a7aeac9` solo cambiaron `CLAUDE.md`, y `3bdc3f11` y los commits `docs:` posteriores, solo `docs/` y `BACKLOG.md`). Si algo no coincide, para y abre una `DS-…`.
 
 ## Orden de trabajo y commits
 
@@ -61,7 +62,7 @@ Una tarea por commit, en este orden (de lo más simple a lo que toca código com
 2. Un solo criterio para layout y rótulo (hallazgo 5).
 3. `EventoAgenda` sin lógica de servicio (hallazgo 1), en **tres** commits.
 4. Parámetros del tipo de centro para Comunitaria (hallazgo 2), en commits aparte: primero Centro (columnas, valor efectivo, Filament, configuración de la supervisión), después Comunitaria y los demás sitios que los usan.
-5. PHPDoc sin relleno (hallazgo 4): **no se hace**; espera a Q-4.
+5. Comentarios y PHPDoc sin relleno en Comunitaria (hallazgo 4): **al final**, cuando las tareas 1 a 4 estén hechas y verdes, para no limpiar código que esas tareas van a mover o reescribir.
 
 Después de cada tarea: sus tests, CHANGELOG, SESSION y push. No se acumulan tareas en un commit.
 
@@ -267,16 +268,35 @@ Para los centros existentes, los valores efectivos de la ventana (14), las durac
 
 Van en este orden: Centro es un módulo compartido y va **antes** que el módulo que lo usa (CLAUDE.md §4).
 
-## Tarea 5 — PHPDoc sin relleno en `Modules/Comunitaria/app` (hallazgo 4): NO SE HACE
+## Tarea 5 — Comentarios y PHPDoc sin relleno en `Modules/Comunitaria/app` (hallazgo 4; decisión Q-4)
 
-Francisco la tiene en estudio (Q-4: «Vamos a pensar un poco en esto… nos ponemos a ver pros y contras»). Mientras tanto:
+**Resultado:** `Modules/Comunitaria/app` cumple la regla nueva de `CLAUDE.md` §2 (la de arriba, en Q-4): cada comentario o PHPDoc que queda dice algo que el código no puede decir. **Sin cambios de conducta.** Se hace al final, después de las tareas 1 a 4.
 
-- **No hagas la pasada** de PHPDoc sobre `Modules/Comunitaria/app` ni sobre ningún otro módulo, y **no abras la `PD-…`** del apéndice A. La regla vigente de `CLAUDE.md` §2 sigue mandando: `@return` en todo método público (incluido `@return void`) y una línea de descripción en todos. Quitar eso la incumpliría.
-- El código nuevo o modificado de las tareas 1 a 4 sigue esa regla vigente.
-- Apunta la tarea en el BACKLOG como **pendiente de Q-4** (la línea del apéndice C ya lo dice).
-- Cuando Francisco decida, lo dirá en una instrucción nueva o en una respuesta registrada en una `DS-…`; solo entonces se hace.
+**Alcance:** solo `Modules/Comunitaria/app` (es lo que midió el informe: 2 125 de las 5 250 líneas son comentario, el 40 %, con 69 `@return void` y 288 `@param` que repiten la firma; `ActividadComunitariaService::modificarSesion()` lleva «Cambia una sesión programada.» y tres `@param` que repiten la firma, pero su `@return ResultadoAgenda<SesionActividadComunitaria>` sí aporta el genérico). No tocar los tests, las migraciones, las vistas ni otros módulos. Si ves el mismo problema en otro módulo, anótalo en el BACKLOG; una limpieza igual allí necesita una instrucción nueva de Francisco.
 
-El texto del apéndice A (la propuesta de cambio de regla) se deja por si la decisión es hacerlo, y para que Francisco vea los pros y los contras. Datos medidos: 2 125 de las 5 250 líneas de `Modules/Comunitaria/app` son comentario (40 %), con 69 `@return void` y 288 `@param`; `ActividadComunitariaService::modificarSesion()` lleva «Cambia una sesión programada.» y tres `@param` que repiten la firma, pero su `@return ResultadoAgenda<SesionActividadComunitaria>` sí aporta el genérico.
+**Qué se quita**
+- Los `@return void`, y los `@param` y `@return` que solo repiten el tipo nativo de la firma.
+- Los resúmenes que repiten el nombre del método o de la clase («Cambia una sesión programada»).
+- El comentario inline que cuenta lo que dice la línea siguiente.
+- Un docblock que se queda vacío: se borra entero (no dejes `/** */`).
+
+**Qué se conserva (y se escribe, si falta, en el código que tocas)**
+- El **porqué** de una decisión no evidente, una restricción o un workaround.
+- La **regla de negocio**, citándola (`RN-07`, `docs/modulo-intervencion-comunitaria.md` §…) o la decisión de `DS-…`/`PD-…`, como hacen los comentarios que ya la citan.
+- Un **efecto secundario** (por ejemplo, que `aplicar()` bloquea la agenda de los profesionales) o una **restricción no evidente**.
+- Los **tipos que PHPStan necesita**: genéricos y formas de array (`list<int>`, `ResultadoAgenda<T>`, `Builder<self>`, `HasMany<Modelo>`, `array{...}`), `@property` de los campos de modelo y de Livewire que PHPStan o Larastan usan, y `@throws` con su motivo. Es la regla que decide: **si quitar la línea hace aparecer un error de PHPStan, la línea se queda** (y vuelve a su sitio con lo mínimo).
+- Las líneas de `phpcs`, `phpstan-ignore` o `@var` que silencian o guían al análisis.
+
+**Cómo (que sea comprobable):**
+1. Mide antes de tocar y después de terminar, y apunta en el CHANGELOG los comandos y las cifras (líneas de comentario, `@return void` y `@param` de `Modules/Comunitaria/app`), no «bastante menos».
+2. Cambia solo comentarios y docblocks. **Ni una línea de código** (ni un `use` que quede huérfano: si lo deja, es que el tipo estaba en un `@param` que PHPStan necesitaba; revísalo).
+3. Un commit por módulo (aquí solo Comunitaria, que es el de la tarea). Si el cambio es tan grande que no se revisa de una vez, divídelo por subcarpeta (`Services`, `Models`, Livewire, `Data`, el resto), cada commit cerrado con sus tests y su push (`CLAUDE.md` §4, punto 5: un commit por paso). Mensaje: `refactor(comunitaria): comentarios y PHPDoc solo donde dicen algo que el código no dice`.
+4. **Comprobación objetiva de que no cambia nada:** `CI-08` (más abajo): los tokens PHP sin comentarios ni espacios son idénticos antes y después, fichero a fichero.
+5. Tests de Comunitaria en verde (en tandas de 15 ficheros como máximo), PHPStan sin entradas nuevas en `vida/phpstan-baseline/` (`CI-05`) y `quality.yml` en `success` sobre el último commit.
+
+**Test:** `TF-QC-18` `[negativo]`: ningún fichero de `Modules/Comunitaria/app` contiene `@return void`, y ningún docblock es solo un resumen de una línea que repita el nombre del método (comprueba el primer caso de forma exacta y el segundo con una lista corta de patrones; no intentes una heurística general). Recorre los ficheros como `TF-AUT-01`.
+
+Registra Q-4 como `aplicada` en su `DS-…` al terminar. No hay `PD-…`: la regla ya está en `CLAUDE.md`.
 
 ## Qué NO hacer
 
@@ -284,8 +304,9 @@ El texto del apéndice A (la propuesta de cambio de regla) se deja por si la dec
 - **No añadir entradas a `vida/phpstan-baseline/`** ni regenerarlo. Pint y PHPStan del CI tienen que quedar en verde. Si una entrada deja de casar, se retira.
 - **No inventar valores ni topes:** los iniciales son 240 (duración), 60 (desplazamiento por trayecto), 30 y 30, 14, 60 y 120. No pongas tope a la duración de los eventos internos de Agenda ni toques `EventosSupervisorPage`.
 - **No crear otro mecanismo de parámetros** (ni una clase de constantes, ni `organizacion_configuracion`): se usa el tipo de centro con herencia, como `intervencion_comunitaria`.
-- **No hacer la tarea 5 ni abrir su `PD-…`** (Q-4).
-- **No tocar** `CLAUDE.md` ni `docs/`: va como `PD-…` (apéndice B).
+- **No abrir una `PD-…` de PHPDoc ni tocar `CLAUDE.md`:** la regla de §2 ya está cambiada (Q-4, `5a7aeac9`).
+- **En la tarea 5, no cambiar código:** solo comentarios y docblocks, y solo en `Modules/Comunitaria/app`.
+- **No tocar** `CLAUDE.md` ni `docs/`: lo de `docs/` va como `PD-…` (apéndice B).
 - **No juntar tareas en un commit** y no tocar a la vez Agenda y Comunitaria en el mismo commit (tarea 3).
 - **No activar la validación nueva sin la comprobación previa de datos** (tarea 4, §4.3), ni cambiar datos para que pase.
 - **No añadir comprobaciones de rol** al abrir la edición a la supervisión: se amplía `CAMPOS_DEL_DIRECTOR` y manda `CentroPolicy::update`.
@@ -294,13 +315,14 @@ El texto del apéndice A (la propuesta de cambio de regla) se deja por si la dec
 
 ## Comprobaciones (no son tests PHPUnit)
 
-- `CI-01`: cada commit solo toca los ficheros de su tarea y los de la raíz que le corresponden; ninguno toca `CLAUDE.md` ni `docs/`.
+- `CI-01`: cada commit solo toca los ficheros de su tarea y los de la raíz que le corresponden; ninguno toca `CLAUDE.md` ni `docs/`; los de la tarea 5, solo ficheros de `Modules/Comunitaria/app`.
 - `CI-02`: `rg -n "liberarSlots|recalcularBloqueo|liberarEnFranja|filtrarFranja" vida` solo encuentra el servicio nuevo y su test (al terminar el commit 3.3).
 - `CI-03`: `rg -n "\b240\b|addDays\(14\)" vida/app vida/Modules --glob '!**/tests/**' --glob '!**/migrations/**'` solo encuentra los defectos de `TipoCentro::$attributes` y `TipoCentroResource` (y los eventos internos de Agenda con su `max:480`).
 - `CI-04`: `AutorizacionFueraDePoliciesTest` en verde, sin la entrada de `app/Models/User.php`.
 - `CI-05`: `git diff` sin líneas `+` nuevas en `vida/phpstan-baseline/`.
 - `CI-06`: `gh run list --workflow quality.yml --limit 1` en `success` sobre el último commit de cada tarea, y el mismo SHA e id del run en SESSION y CHANGELOG (no el de un análisis local por rutas). Si sale en rojo, no lo arregles a ciegas: copia los errores, para y abre una `DS-…`.
-- `CI-07`: cada `DS-…` y `PD-…` abierta está en su fichero (Q-1 a Q-3 y Q-5 a Q-7 como `aplicada`); las dos `PD-…` del apéndice B con estado `pendiente`; **ninguna** `PD-…` de PHPDoc.
+- `CI-07`: cada `DS-…` y `PD-…` abierta está en su fichero (Q-1 a Q-7 como `aplicada`, Q-4 con la tarea 5); las dos `PD-…` del apéndice B con estado `pendiente`; **ninguna** `PD-…` de PHPDoc.
+- `CI-08` (tarea 5): para cada fichero PHP cambiado en sus commits, los tokens sin comentarios ni espacios son los mismos antes y después, p. ej. con un script de una línea que haga `token_get_all()` y descarte `T_COMMENT`, `T_DOC_COMMENT` y `T_WHITESPACE` y compare las dos secuencias. Si alguno difiere, hay código tocado: reviértelo. Pega el comando y el resultado en el CHANGELOG.
 
 ## Al terminar
 
@@ -313,38 +335,15 @@ Commits sugeridos (conventional commits, uno por tarea; los de la tarea 3 en est
 - `refactor(agenda): EventoAgenda sin los métodos que escriben slots`
 - `feat(centro): parámetros de la intervención comunitaria en el tipo de centro, sobrescribibles por centro`
 - `feat(comunitaria): topes de duración y de desplazamiento, ventana de portada y duraciones por defecto desde la configuración del centro`
+- `refactor(comunitaria): comentarios y PHPDoc solo donde dicen algo que el código no dice` (tarea 5; uno o varios commits, ver su tarea)
 
 **CHANGELOG-122026.md**, una entrada por tarea: qué se movió y adónde; la diferencia de layout de la tarea 2 si se aplicó; el número de consultas de `liberar()` antes y después; las propiedades nuevas del tipo y del centro, cuántos centros quedaron heredando el 30 + 30 y cuántos personalizados, los cambios de conducta de la tarea 4 (§4.6) y el resultado de la comprobación de datos de §4.3; las `DS-…` y `PD-…` abiertas; el id del run en verde.
-**SESSION.md:** estado de cada tarea (hecha, o esperando Q-n), y el run de «Calidad de código» (SHA e id).
-**BACKLOG.md:** la línea del apéndice C y la tarea 5 (pendiente de Q-4).
+**SESSION.md:** estado de cada tarea (hecha, o la `DS-…` que la bloquea), y el run de «Calidad de código» (SHA e id).
+**BACKLOG.md:** la línea del apéndice C. Al terminar, déjala en «hecho» con la fecha y los commits, y anota cualquier limpieza de comentarios que veas en otros módulos.
 
-## Apéndice A — Propuesta sobre PHPDoc de `CLAUDE.md` (**NO abrir**: Q-4 sigue abierta)
+## Apéndice A — (retirado)
 
-Este texto **no se pega en `propuestas-docs.md`**. Está aquí para que Francisco vea qué se cambiaría mientras decide (Q-4: «nos ponemos a ver pros y contras»). Si decide hacerlo, lo dirá en una instrucción nueva o en una `DS-…`; entonces se abre con el `NN` correlativo del día y la hora de Madrid del momento, y se comprueba «Texto actual» contra `CLAUDE.md` §2 antes de pegarlo.
-
-```markdown
-## PD-AAAA-MM-DD-NN
-
-- **Fecha y hora:** AAAA-MM-DD HH:MM (Europe/Madrid)
-- **Tarea:** `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md` (tarea 5; informe de calidad del 2026-12-02, hallazgo 4)
-- **Fichero y sección:** `CLAUDE.md` § 2 «PHPDoc y comentarios», «Cobertura obligatoria», viñeta «Todos los métodos públicos y protegidos», filas «Enum (métodos)», «Livewire `#[Computed]`» y «Observer (cada método)» de la tabla, y «Autocomprobación»
-- **Texto actual (literal):**
-  - **Todos los métodos públicos y protegidos**:
-    una línea de descripción del *para qué* (no del cómo).
-    `@param TipoExacto $nombre` por cada parámetro; omitir solo si el tipo nativo PHP es inequívoco.
-    `@return TipoExacto` siempre, aunque el tipo esté declarado en la firma — usar `@return void` si aplica.
-  - (tabla) Enum (métodos `etiqueta()`, `label()`, etc.): `@return string` + descripción de una línea · Livewire `#[Computed]`: `@return TipoExacto` obligatorio aunque el tipo esté declarado · Observer (cada método): `@param NombreModelo $model` + `@return void`
-  - **Autocomprobación al terminar cada tarea**: revisar todos los ficheros nuevos o modificados y confirmar que cada clase y cada método público/protegido tienen su docblock antes de cerrar.
-- **Texto propuesto:**
-  - **Todos los métodos públicos y protegidos**:
-    docblock cuando explica una regla, un porqué o una restricción de dominio, o un tipo que el tipo nativo no dice.
-    No se escriben `@param` ni `@return` que solo repitan el tipo nativo de la firma (tampoco `@return void`), ni resúmenes que repitan el nombre del método.
-    La etiqueta sí se escribe cuando añade información: genéricos y formas de array (`list<int>`, `ResultadoAgenda<T>`, `Builder<self>`), `@throws` con su motivo, o el significado de un parámetro con regla propia (unidades, rangos).
-  - (tabla) Enum (métodos): descripción solo si el nombre no basta, sin `@return string` · Livewire `#[Computed]`: `@return` solo si el tipo es genérico o una forma de array · Observer: sin `@param` ni `@return void`; comentario solo si hay una regla.
-  - **Autocomprobación al terminar cada tarea**: revisar los ficheros nuevos o modificados y confirmar que cada clase tiene su línea de responsabilidad y que cada docblock de método aporta algo (regla, porqué, genérico, `@throws`).
-- **Motivo:** en `Modules/Comunitaria/app`, 2 125 de 5 250 líneas (40 %) son comentario, con 69 `@return void` y 288 `@param` que repiten la firma y resúmenes como «Cambia una sesión programada.» (`ActividadComunitariaService::modificarSesion()`). Duplican el tamaño de los ficheros, esconden los comentarios útiles (RN-03, TF-COM-27) y se quedan obsoletos al cambiar la firma. Ayer salió lo mismo en el refactor de páginas grandes. La regla vigente (`@return` siempre, descripción en todo) es la que lo produce. `docs/codigo-phpdoc.md` es una referencia generada (2026-06-19) y no recoge reglas: no necesita cambio.
-- **Estado:** pendiente
-```
+Aquí había una propuesta de cambio de la regla de PHPDoc de `CLAUDE.md` §2, marcada «NO abrir» mientras Q-4 estaba abierta. Francisco la resolvió el 2026-12-02 a las 10:16 y la regla ya está en `CLAUDE.md` (commit `5a7aeac9`). **No hay `PD-…` que abrir** y no hay nada que pegar aquí.
 
 ## Apéndice B — Dos `PD-…` para `propuestas-docs.md` (no las apliques; se abren al terminar la tarea 4)
 
@@ -390,8 +389,8 @@ Abre cada una con el `NN` correlativo del día y la hora de Madrid del momento. 
 
 ## Apéndice C — Entrada de `BACKLOG.md` (se añade al subir esta instrucción)
 
-Sustituye la línea «Informe de calidad del 2 dic…» que se subió en `3bdc3f11` (una sola línea, § 1.4, antes de «Reducir el baseline de PHPStan»):
+Sustituye la línea «Informe de calidad del 2 dic…» de § 1.4 (antes de «Reducir el baseline de PHPStan») por esta, también una sola línea:
 
 ```markdown
-**Informe de calidad del 2 dic: lo que queda de Comunitaria y de la agenda** (2026-12-02) · Agenda, Centro, Comunitaria, Supervisión, Usuarios. `EventoAgenda` (517 líneas) pasa su lógica de bloqueo de slots a un servicio de Agenda; `User::layoutOperativo()` y `areaOperativa()` salen de los mismos permisos (`Superficie`); las reglas del directorio se escriben una vez. Siete valores de Comunitaria pasan a propiedades del tipo de centro, heredadas y personalizables por centro y editables en Filament y por la supervisión en su configuración: duración máxima de reunión o sesión (240), desplazamiento máximo por trayecto (60, hoy 240), desplazamiento por defecto ida y vuelta (30 + 30, hoy solo del centro), ventana de la portada (14 días) y duración por defecto de reunión (60) y sesión (120); desaparecen las horas de comienzo por defecto. Antes de activar los topes nuevos se comprueban en staging los datos que los superan; si hay alguno, DS y se para. Decididas el 2026-12-02: Q-1 a Q-3 y Q-5 a Q-7. Pendiente de Francisco: Q-4 (relajar la regla de PHPDoc de `CLAUDE.md` §2; la tarea 5 no se hace). Instrucciones: `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md`.
+**Informe de calidad del 2 dic: lo que queda de Comunitaria y de la agenda** (2026-12-02) · Agenda, Centro, Comunitaria, Supervisión, Usuarios. `EventoAgenda` (517 líneas) pasa su lógica de bloqueo de slots a un servicio de Agenda; `User::layoutOperativo()` y `areaOperativa()` salen de los mismos permisos (`Superficie`); las reglas del directorio se escriben una vez. Siete valores de Comunitaria pasan a propiedades del tipo de centro, heredadas y personalizables por centro y editables en Filament y por la supervisión en su configuración: duración máxima de reunión o sesión (240), desplazamiento máximo por trayecto (60, hoy 240), desplazamiento por defecto ida y vuelta (30 + 30, hoy solo del centro), ventana de la portada (14 días) y duración por defecto de reunión (60) y sesión (120); desaparecen las horas de comienzo por defecto. Antes de activar los topes nuevos se comprueban en staging los datos que los superan; si hay alguno, DS y se para. Al final, los comentarios y PHPDoc de `Modules/Comunitaria/app` se limpian según la regla nueva de `CLAUDE.md` §2 (solo lo que el código no dice), sin tocar código. Decididas el 2026-12-02: Q-1 a Q-3 y Q-5 a Q-7 (09:48 y 09:58) y Q-4 (10:16: la regla ya está en `CLAUDE.md`). Instrucciones: `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md`.
 ```
