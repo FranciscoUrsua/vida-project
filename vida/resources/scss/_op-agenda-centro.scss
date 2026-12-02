@@ -1,0 +1,84 @@
+// Agenda del centro para la recepción (docs/modulo-agenda-centro.md).
+// Solo lo que Bootstrap no modela: la rejilla horaria con bloques proporcionales a su
+// duración, las tramas que acompañan al color (RN-AC-03: el color nunca va solo) y el
+// color de los eventos internos. Los colores del resto de categorías son utilidades de
+// Bootstrap que decide CategoriaBloqueAgenda::clasesBloque().
+
+// Trama rayada: reserva de urgencias, desplazamiento y pausa.
+.op-agenda-trama {
+    background-image: repeating-linear-gradient(135deg, rgba($black, .07) 0, rgba($black, .07) 4px, transparent 4px, transparent 9px);
+}
+
+// Reunión o evento interno.
+.op-agenda-evento {
+    background-color: $vida-evento-soft;
+    border-color: $vida-evento !important;
+    color: $vida-evento-ink;
+}
+
+// Tira horizontal de la jornada en una celda de la semana del centro: cada bloque ocupa
+// el ancho proporcional a su duración (el ancho y la posición van en línea).
+.op-agenda-tira {
+    position: relative;
+    height: 1.75rem;
+    min-width: 9rem;
+    overflow: hidden;
+    border-radius: $border-radius-sm;
+    background-color: $body-tertiary-bg;
+}
+
+.op-agenda-tira > * {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-width: 0 1px 0 0 !important;
+    border-style: solid;
+}
+
+// Columna de una persona en las vistas por horas: los bloques se colocan por su hora
+// (arriba y alto en línea).
+.op-agenda-columna {
+    position: relative;
+    min-width: 10rem;
+    border-left: $border-width solid $border-color;
+}
+
+.op-agenda-columna > .op-agenda-bloque {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    overflow: hidden;
+}
+
+.op-agenda-bloque {
+    border-style: solid;
+    border-width: 0 0 0 3px;
+    border-radius: $border-radius-sm;
+    font-size: $font-size-sm;
+    line-height: 1.2;
+}
+
+// Línea de la hora actual en la vista de hoy.
+.op-agenda-ahora {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    border-top: 2px solid $danger;
+    pointer-events: none;
+}
+
+// Primera columna (nombres u horas) fija al desplazar en horizontal.
+.op-agenda-fija {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    background-color: $body-bg;
+}
+
+// Hueco propuesto o compatible (nueva cita y modo mover) y cita que se está moviendo.
+.op-agenda-resaltado {
+    outline: 3px solid $warning;
+    outline-offset: -1px;
+    z-index: 1;
+}

@@ -2,6 +2,39 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-02 — Agenda del centro, paso 3: interfaz (Agenda)
+
+Instrucción: `docs/instrucciones-cli/2026-12-agenda-centro.md`, paso 3. Diseño: `docs/modulo-agenda-centro.md` §3.
+
+- **`AgendaCentroPage`** completa, con tres traits nuevos en `Modules/Agenda/app/Livewire/Citas/Concerns/`: `DaCitasEnAgenda` (dar cita en un hueco y nueva cita con propuesta de huecos), `MueveCitasEnAgenda` (modo mover y cancelar) y `BuscaCitasEnAgenda` (buscador de citas). Reutiliza `BuscaPersonas`, `FormularioSolicitudCita` y `ConLayoutDeCitas`. Todas las acciones pasan por `CitacionService` (`citarDirecto`, `citar`, `reprogramar`, `cancelar`); la pantalla no repite sus reglas.
+- **Vistas** (`agenda-centro-page.blade.php` y `partials/agenda-centro/`: `semana`, `horas`, `bloque` y `panel`):
+  - **Semana del centro:** tira proporcional por profesional y día, sin nombres de ciudadanos, con «N libres» o «Completo».
+  - **Día del centro** (columnas = profesionales) y **semana de un profesional** (columnas = días, con «Primer hueco libre»): bloques colocados por hora, nombre si la persona es visible y línea de «ahora».
+  - **Barra:** centro, anterior / Hoy / siguiente, fecha, filtros (perfil, tipo de hueco salvo en modo básico, solo libres, anuladas, agenda dinamizadora), «Buscar cita», «Nueva cita» y la leyenda siempre visible.
+  - **Teclado:** flechas, H y Esc. **Refresco:** `wire:poll.60s.visible` y al volver a la pestaña.
+- **Panel lateral:**
+  - **Detalle de cita:** registra el acceso con `AccesoExpediente` (AC-5, `DS-2026-12-02-08`), solo si la persona es visible. La persona protegida sale como «Persona con protección especial», sin nombre, teléfono ni enlace a la ficha.
+  - **Dar cita:** tipos compatibles con el hueco y su etiqueta pública; en la reserva de urgencias, solo «Urgente»; canal presencial o teléfono, que queda en la solicitud (`DS-09`). Antes de confirmar avisa de la solicitud pendiente («Citar esa solicitud»; si la gestiona otra persona, solo aviso: `DS-11`), de que no es su profesional de referencia y de otra cita ese día. Modo `referencia` o `profesional_concreto`. Al terminar, resumen con «Abrir ficha».
+  - **Nueva cita:** propuestas resaltadas en la rejilla; con destino «su referencia», salta a la semana de esa persona.
+  - **Reprogramar:** resalta los huecos compatibles (`paraReprogramar`), con el conmutador «mismo profesional / cualquiera del perfil». Confirmación antes → después, a petición de quién y motivo con «A solicitud del ciudadano» por defecto (`DS-10`).
+  - **Cancelar:** motivo obligatorio, a petición de quién y «Abrir solicitud nueva» desmarcada.
+  - **Buscador:** por nombre, documento o teléfono exacto. Las citas de este centro llevan «Ver en la agenda»; las de otros, centro y dirección; las personas protegidas, sin datos (F4-1).
+  - **Hueco ocupado entretanto:** «Este hueco acaba de ocuparse. La agenda se ha actualizado.» (RN-AC-08).
+- **Estilos:** tokens `$vida-evento`, `$vida-evento-soft` y `$vida-evento-ink` y `_op-agenda-centro.scss` con 8 clases `op-agenda-*` en el catálogo (trama, evento interno y estructura de la rejilla). El resto, Bootstrap. Las clases de cada categoría salen de `CategoriaBloqueAgenda::clasesBloque()` (`FuenteClasesCss`). Propuesta para el design system: `PD-2026-12-02-03` (tokens nuevos y trama con `repeating-linear-gradient`).
+- **Tests:**
+  - `AccionesTest`: TF-AGC-19 a 29 y cuatro casos más (canal teléfono, solicitud en gestión por otra persona, destino no compatible).
+  - `InterfazTest`: TF-AGC-13 en el HTML, 14 a 16 en las tres vistas y el detalle, 31 y 32.
+  - Los 5 ficheros de la agenda del centro (39 tests) en verde.
+  - **Negativos comprobados:** la semana con nombres hace fallar el TF-AGC-15, y el detalle sin registro, el 32. El 27 se escribió antes de su protección y fallaba.
+- **Decisiones no previstas:**
+  - **TF-AGC-27 encontró que `CitacionService::reprogramar()` acepta una cita confirmada ya pasada** (pendiente de cierre): ni el servicio ni la policy miran la hora. Sin tocarlos (fuera de alcance), la pantalla solo reprograma y cancela citas confirmadas futuras, también si la petición llega directa. Al BACKLOG.
+  - El selector de tipos de «Nueva cita» da siempre la etiqueta pública, también a supervisión (en esta pantalla nunca sale el nombre interno).
+  - El buscador también busca por **teléfono exacto**, con el mismo hash que el alta (`telefono_hash`), porque el diseño lo pide y `BuscadorPersonasCita` no lo hace.
+  - El profesional elegido en la semana de un profesional se recuerda en la sesión.
+- `npm run build`, `ui:auditar`, Pint y PHPStan de lo tocado, limpios.
+
+---
+
 ## 2026-12-02 — Agenda del centro, paso 2: servicio de lectura (Agenda)
 
 Instrucción: `docs/instrucciones-cli/2026-12-agenda-centro.md`, paso 2.

@@ -278,3 +278,17 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - §11, «Lugar»: «… desplazamiento solo en las externas, 30 + 30 min por defecto (y 60 como máximo por trayecto), y bloquea agenda».
 - **Motivo:** el informe del 2026-12-02 (hallazgo 2) encontró estos valores fijados en el código (`VinculoService`, `FichaPage`, `PortadaPage`, `ReunionPage`, `ActividadPage`) sin ninguna regla en el documento. Francisco decidió el 2026-12-02 que son parámetros del tipo de centro, que reuniones y sesiones no tienen hora de comienzo por defecto sino duración por defecto (1 h y 2 h), que el tope de duración es 240 y el de desplazamiento 60 por trayecto (Q-5), que el 30 + 30 pasa al tipo (Q-6) y que la supervisión los edita en su centro (Q-7). El desplazamiento máximo baja de 240 a 60: la RN-07 actual no daba ningún máximo. Texto actual comprobado contra el documento el 2026-12-02 (sin cambios). **Ojo:** `PD-2026-12-01-12`, también pendiente, propone otro texto para el mismo §3.2 paso 2 (objetivos y orden del día); si se aplican las dos, el paso queda: «Elige el espacio o la entidad, el tipo, la fecha, la hora de inicio (la de fin se propone con la duración por defecto de la reunión y se puede cambiar), la modalidad y **uno o varios profesionales**, y, si quiere, los objetivos y el orden del día.»
 - **Estado:** pendiente
+
+## PD-2026-12-02-03
+
+- **Fecha y hora:** 2026-12-02 16:49 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/2026-12-agenda-centro.md` (agenda del centro), paso 3: interfaz
+- **Fichero y sección:** `docs/design-system/SKILL.md`, la lista de «no» (línea 39) y el punto 2 de tokens (línea 13)
+- **Texto actual (literal):**
+  - Línea 39: «- No gradients, no glassmorphism, no bounce animation, no decorative SVGs, no emoji in product chrome.»
+  - Línea 13: «2. Tokens: in the application they live in `vida/resources/scss/_bootstrap-overrides.scss` (everything Bootstrap models) and `_vida-sass-tokens.scss` (the rest). […]»
+- **Texto propuesto:**
+  - Línea 39: «- No gradients, no glassmorphism, no bounce animation, no decorative SVGs, no emoji in product chrome. Exception: the agenda hatch (`.op-agenda-trama`, a `repeating-linear-gradient` of thin diagonal lines) marks the urgent-care reserve, travel time and pauses in the centre agenda, so that colour never carries the meaning alone (RN-AC-03).»
+  - Punto 2, al final: «Agenda tokens: `$vida-evento`, `$vida-evento-soft` and `$vida-evento-ink` (indigo `#4E4A9E` / `#E7E6F5` / `#2F2C6B`) colour internal events in the centre agenda. They are deliberately distinct from the purple used for protected people.»
+- **Motivo:** el diseño de la agenda del centro (`docs/modulo-agenda-centro.md`, RN-AC-03 y tabla de §2: «Pausa | Gris muy claro, trama fina») pide trama además de color, y el design system prohíbe los degradados; la trama es un patrón de líneas, no un degradado decorativo, pero en CSS se escribe con `repeating-linear-gradient`. Los eventos internos necesitaban un color propio que no se confundiera con el morado de las personas protegidas ni con los tonos de Bootstrap ya usados para citas, libres, urgencias y ausencias. Tokens y clases añadidos en el paso 3 (`_vida-sass-tokens.scss`, `_op-agenda-centro.scss` y `config/ui-catalogo.php`). Texto actual comprobado contra el documento el 2026-12-02.
+- **Estado:** pendiente

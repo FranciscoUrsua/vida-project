@@ -36,6 +36,16 @@ return [
         'op-lista-scroll' => ['tipo' => 'componente', 'estado' => 'aprobada', 'descripcion' => 'Lista corta con scroll propio y alto máximo (selector de profesionales). Bootstrap no tiene utilidad de alto máximo.'],
         'op-toggle-icon' => ['tipo' => 'componente', 'estado' => 'aprobada', 'descripcion' => 'Chevron que gira cuando su ancestro tiene aria-expanded="true" (collapse y dropdown de Bootstrap).'],
 
+        // resources/scss/_op-agenda-centro.scss (docs/modulo-agenda-centro.md)
+        'op-agenda-trama' => ['tipo' => 'componente', 'estado' => 'aprobada', 'descripcion' => 'Trama rayada que acompaña al color en la agenda del centro (urgencias, desplazamiento, pausa): el color nunca va solo (RN-AC-03). Bootstrap no tiene tramas.'],
+        'op-agenda-evento' => ['tipo' => 'componente', 'estado' => 'aprobada', 'descripcion' => 'Color de las reuniones y eventos internos en la agenda del centro. Bootstrap no tiene un color de tema para ellos.'],
+        'op-agenda-tira' => ['tipo' => 'componente', 'estado' => 'aprobada', 'descripcion' => 'Tira de la jornada en una celda de la semana del centro, con bloques proporcionales a su duración. Bootstrap no modela una línea de tiempo.'],
+        'op-agenda-columna' => ['tipo' => 'componente', 'estado' => 'aprobada', 'descripcion' => 'Columna de una persona en las vistas por horas de la agenda del centro, con los bloques colocados por su hora.'],
+        'op-agenda-bloque' => ['tipo' => 'componente', 'estado' => 'aprobada', 'descripcion' => 'Bloque de la agenda del centro: borde lateral de color y texto compacto.'],
+        'op-agenda-ahora' => ['tipo' => 'componente', 'estado' => 'aprobada', 'descripcion' => 'Línea de la hora actual en la vista de hoy de la agenda del centro.'],
+        'op-agenda-fija' => ['tipo' => 'componente', 'estado' => 'aprobada', 'descripcion' => 'Primera columna de la agenda del centro fija al desplazar en horizontal (tablet).'],
+        'op-agenda-resaltado' => ['tipo' => 'componente', 'estado' => 'aprobada', 'descripcion' => 'Hueco propuesto o compatible (nueva cita, modo mover) y cita que se mueve, en la agenda del centro.'],
+
         // resources/scss/_op-layout.scss
         'op-layout' => ['tipo' => 'componente', 'estado' => 'aprobada', 'descripcion' => 'Shell operativo: sidebar fija y contenido. Estructura propia de la aplicación.'],
         'op-sidebar' => ['tipo' => 'componente', 'estado' => 'aprobada', 'descripcion' => 'Barra lateral fija bajo el topbar, con scroll propio.'],

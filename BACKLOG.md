@@ -62,6 +62,7 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 ## 2.1 Decisiones aplazadas
 
+- **Reprogramar una cita cuya hora ya pasó** (2026-12-02) · Agenda. `CitacionService::reprogramar()` y `CitaPolicy::reprogramar` no miran la hora: una cita confirmada de ayer sin cerrar (pendiente de cierre) se puede reprogramar. Cancelarla sí exige `cancelarRetroactiva` (supervisión). La agenda del centro solo ofrece y acepta citas confirmadas futuras, también si la petición llega directa (TF-AGC-27), pero otras pantallas o llamadas al servicio no tienen ese freno. Decidir si el servicio rechaza las pasadas, o las deja solo a supervisión como la cancelación; cambiarlo está fuera del alcance de la agenda del centro.
 - **Canal de la acción en el historial de la cita** (2026-12-02) · Agenda. `CitacionService` registra siempre `CanalCitaEvento::Interno` en `cita_eventos` al crear, reprogramar y cancelar; RN-AC-09 pedía presencial o teléfono. Por ahora el canal queda en la solicitud (`DS-2026-12-02-09`); llevarlo a los eventos exige cambiar `CitacionService`.
 
 **A. Correo electrónico y contraseñas** (2026-11-27) · Autenticación / notificaciones
