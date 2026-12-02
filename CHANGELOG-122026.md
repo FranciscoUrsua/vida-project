@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-02 — `EventoAgenda` aplica los topes del centro al guardar (Agenda)
+
+Área: módulo `Agenda`. Origen: `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md`, tarea 4, commit 2, puntos A1 y B2. Va aparte, antes de Comunitaria (CLAUDE.md §4; la instrucción no junta Agenda y Comunitaria en un commit).
+
+- `EventoAgenda::validarLugarYCategoria()` (hook `saving`) llama a `ReglasParametrosComunitarios::exigirDesplazamiento()` para cualquier evento con desplazamiento, y a `exigirDuracion()` para los de categoría `dinamizadora`. **Cambio de conducta (§4.6, 2 y 4):** antes solo rechazaba desplazamientos negativos y no tenía tope de duración. Los eventos internos no tienen tope de duración (`EventosSupervisorPage` sin tocar). Solo lee el centro cuando hay algo que comprobar (desplazamiento mayor que 0 o evento dinamizador), para no sumar consultas a los guardados de eventos internos.
+- **Comprobación previa de datos (§4.3), en la BD compartida tras el despliegue del commit 1, solo lectura:** eventos con un trayecto > 60: 0; dinamizadores de más de 240 minutos: 0; vínculos con un trayecto > 60: 0; centros con un desplazamiento por defecto > 60: 0 (los 5 heredan del tipo). Ninguna fila: se activa la validación.
+- **Tests:** TF-QC-12 (guardado de un evento con 45 y 46 sobre un máximo de 45; otro centro con 60 acepta 46) y TF-QC-13 (dinamizador de 121 minutos rechazado; interno de 480 se guarda), en `LimitesDeAgendaTest` (commit de Comunitaria). Pint y PHPStan del modelo limpios (se quitó una comparación con null que PHPStan marcaba como siempre cierta: `centro_id` no es nulo).
+
+---
+
 ## 2026-12-02 — Regla única de los topes de desplazamiento y de duración del centro (Centro)
 
 Área: módulo `Centro`. Origen: `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md`, tarea 4, commit 2 (preparación). Va aparte, antes de Agenda y de Comunitaria, porque Centro es un módulo compartido (CLAUDE.md §4).

@@ -23,6 +23,7 @@ use Modules\Agenda\Enums\ModalidadEvento;
 use Modules\Agenda\Services\BloqueoAgendaEventoService;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\Sala;
+use Modules\Centro\Services\TipoCentro\ReglasParametrosComunitarios;
 use Modules\Comunitaria\Models\ReunionComunitaria;
 use Modules\Comunitaria\Models\SesionActividadComunitaria;
 
@@ -104,6 +105,16 @@ class EventoAgenda extends Model
 
         if ((int) $this->desplazamiento_ida_min < 0 || (int) $this->desplazamiento_vuelta_min < 0) {
             throw new DomainException('El desplazamiento no puede ser negativo.');
+        }
+
+        // Topes del centro (DS-2026-12-02-02 y 05): los eventos internos no tienen tope de duración.
+        $conDesplazamiento = (int) $this->desplazamiento_ida_min > 0 || (int) $this->desplazamiento_vuelta_min > 0;
+        $conDuracion = $this->esDinamizadora() && filled($this->hora_inicio) && filled($this->hora_fin);
+        if ($conDesplazamiento || $conDuracion) {
+            ReglasParametrosComunitarios::exigirDesplazamiento($this->centro, $this->desplazamiento_ida_min, $this->desplazamiento_vuelta_min);
+            if ($conDuracion) {
+                ReglasParametrosComunitarios::exigirDuracion($this->centro, (string) $this->hora_inicio, (string) $this->hora_fin);
+            }
         }
 
         if ($this->exists && $this->isDirty('categoria') && $this->esDinamizadora() && $this->ciudadanos()->exists()) {
