@@ -3,6 +3,8 @@
 namespace Modules\Centro\Services\TipoCentro;
 
 use DomainException;
+use Modules\Centro\Models\Centro;
+use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 
 /**
  * Rangos y coherencia de los parámetros de la intervención comunitaria, los mismos al guardar el
@@ -84,5 +86,48 @@ final class ReglasParametrosComunitarios
     public static function minimo(string $campo): int
     {
         return in_array($campo, self::ADMITEN_CERO, true) ? 0 : 1;
+    }
+
+    /**
+     * Tope de cada trayecto (ida y vuelta por separado) de un evento o de un vínculo, con el
+     * máximo efectivo del centro (DS-2026-12-02-05). Null es «por defecto» y no se comprueba.
+     *
+     * @throws DomainException
+     */
+    public static function exigirDesplazamiento(Centro $centro, ?int $ida, ?int $vuelta): void
+    {
+        if (($ida ?? 0) === 0 && ($vuelta ?? 0) === 0) {
+            return;
+        }
+
+        $maximo = app(ConfiguracionEfectivaCentro::class)->desplazamientoMaximo($centro);
+        foreach ([$ida, $vuelta] as $minutos) {
+            if ($minutos !== null && ($minutos < 0 || $minutos > $maximo)) {
+                throw new DomainException("El desplazamiento tiene que estar entre 0 y {$maximo} minutos.");
+            }
+        }
+    }
+
+    /**
+     * Tope de la duración de una reunión o sesión (fin menos inicio, sin el desplazamiento), con el
+     * máximo efectivo del centro (DS-2026-12-02-02).
+     *
+     * @throws DomainException
+     */
+    public static function exigirDuracion(Centro $centro, string $horaInicio, string $horaFin): void
+    {
+        $maximo = app(ConfiguracionEfectivaCentro::class)->duracionMaximaEvento($centro);
+        $duracion = self::minutosDelDia($horaFin) - self::minutosDelDia($horaInicio);
+        if ($duracion > $maximo) {
+            throw new DomainException("Una reunión o sesión no puede durar más de {$maximo} minutos (de ".substr($horaInicio, 0, 5).' a '.substr($horaFin, 0, 5)." son {$duracion}).");
+        }
+    }
+
+    /** «HH:MM» o «HH:MM:SS», en minutos desde las 00:00. */
+    public static function minutosDelDia(string $hora): int
+    {
+        [$h, $m] = array_map('intval', explode(':', $hora) + [0, 0]);
+
+        return $h * 60 + $m;
     }
 }

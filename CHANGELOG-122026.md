@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-02 — Regla única de los topes de desplazamiento y de duración del centro (Centro)
+
+Área: módulo `Centro`. Origen: `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md`, tarea 4, commit 2 (preparación). Va aparte, antes de Agenda y de Comunitaria, porque Centro es un módulo compartido (CLAUDE.md §4).
+
+- `ReglasParametrosComunitarios` gana `exigirDesplazamiento(Centro, ?int $ida, ?int $vuelta)` (cada trayecto entre 0 y el máximo efectivo del centro; null es «por defecto» y no se comprueba; mensaje «El desplazamiento tiene que estar entre 0 y N minutos.»), `exigirDuracion(Centro, $inicio, $fin)` (fin menos inicio, sin desplazamiento, no pasa de la duración máxima efectiva; «Una reunión o sesión no puede durar más de N minutos (de HH:MM a HH:MM son M).») y `minutosDelDia()`. Es el método único de la regla que piden A2 y B1: lo llaman `EventoAgenda`, `AgendaDinamizadoraService` y `VinculoService` (commits siguientes). Si los dos trayectos son 0 o null no lee la configuración (sin consultas).
+- **Tests:** la regla la ejercitan TF-QC-12 y 13 (`LimitesDeAgendaTest`, con el commit de Comunitaria); sin conducta nueva hasta que la usen. Pint y PHPStan del fichero limpios.
+- **Run de «Calidad de código» del commit 1 de la tarea 4** (`07214fc`): `46878996038`, en verde; CI/CD y despliegue en verde (`46878996074`; la migración `2026_12_02_200001` aplicada en staging).
+
+---
+
 ## 2026-12-02 — Parámetros de la intervención comunitaria en el tipo de centro, sobrescribibles por centro (Centro)
 
 Área: módulo `Centro` (con `Supervision`, los recursos de Filament y una línea de `Comunitaria`). Origen: `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md`, tarea 4, commit 1 (informe de calidad del 2026-12-02, hallazgo 2; decisiones `DS-2026-12-02-01` a `03` y `05` a `07`).
