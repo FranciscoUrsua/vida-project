@@ -349,3 +349,14 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** (1) «Toda la citación (Recomendado)». (2) «Las eliminamos, son datos de prueba y conservarlos lo único que puede hacer es causar confusión». Al borrar, el trigger de solo inserción de `cita_eventos` lo impidió (transacción deshecha); pregunta de seguimiento: ¿baja lógica, cancelar o desactivar el trigger? Respuesta: «Baja lógica (Recomendado)».
 - **Estado:** aplicada (2026-12-02)
 - **Dónde se aplicó:** columna `tipos_centro.roles_con_cita` (migración `2026_12_02_400001`, por defecto `intervencion` y `consulta_profesional`), `ConfiguracionEfectivaCentro::rolesConCita()`, validación en `TipoCentroService`, sección «Citas» de `TipoCentroResource`; regla en `ProfesionalesConCita`, usada por `AgendaCentroQuery`, `DisponibilidadService::obtenerSlotsDe()`, `CitacionService::crearCita()` y `GestionAusenciaService`. TF-RCC-01 a 09. En staging, la única cita afectada (#102, `aux1.ciam`, `TEST_CIAM`) y su solicitud, de baja lógica; hueco 5769 libre; registros del mundo 2026 y 2027 retirados; el seeder ya no la crea. Documentación: `PD-2026-12-02-09` a `11`.
+
+---
+
+## DS-2026-12-03-01
+
+- **Fecha y hora:** 2026-12-03 00:17 (Europe/Madrid)
+- **Tarea:** correcciones de la agenda del centro, 2: la vista «Semana del centro» no se lee (petición del desarrollador: «Al intentar representar todos los huecos de toda la semana en horizontal, acaban muy estrechos y no se ve nada. Como solución, se me ocurre representar sólo los slots ocupados. Otra posibilidad es utilizar sliders para ir mostrando y ocultando días o slots dentro de un día. Y la otra posibilidad es directamente prescindir de esta vista y dejar "Día del centro" y "Semana del profesional"»).
+- **Pregunta (literal):** ¿Qué hacemos con la vista «Semana del centro», que hoy dibuja todos los huecos de cada profesional y día en una tira de ~100 px y no se lee? Opciones: resumen por celda (sin dibujar huecos: en cada celda, libres, citas y el primer hueco libre, con una barra de ocupación; ausencia y «En otro centro» como texto; un clic en la celda abre ese día del centro, en el nombre, su semana), quitar la vista, solo los ocupados, sliders.
+- **Respuesta (literal):** «Resumen por celda (Recomendado)»
+- **Estado:** aplicada (2026-12-03)
+- **Dónde se aplicó:** `ProfesionalAgenda::resumen()` (nuevo `ResumenDiaAgenda`) y `propuestos()`; `semana.blade.php` pinta el resumen (título, barra de ocupación con `progress` de Bootstrap, citas, primer hueco, «hasta dd/mm», «N propuestos») y la celda abre el día; `op-agenda-tira` sustituida por `op-agenda-ocupacion` en el SCSS y el catálogo. TF-AGC-33, 34 y 34 bis. Documentación: `PD-2026-12-03-01`.

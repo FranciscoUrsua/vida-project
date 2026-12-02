@@ -1,10 +1,6 @@
-{{-- Semana del centro (diseño §3.1 A): filas = profesionales, columnas = días; cada celda, una tira de la jornada con los bloques proporcionales a su duración. Sin nombres de ciudadanos. --}}
+{{-- Semana del centro (diseño §3.1 A): filas = profesionales, columnas = días. Cada celda resume el día sin dibujar los huecos, que no caben (DS-2026-12-03-01); el detalle está en el día del centro. Sin nombres de ciudadanos. --}}
 @php
     use Carbon\CarbonImmutable;
-    use Modules\Agenda\Services\Citas\AgendaCentro\AgendaCentro;
-
-    $inicio = AgendaCentro::minutosDelDia($agenda->horaInicio);
-    $total = max(1, AgendaCentro::minutosDelDia($agenda->horaFin) - $inicio);
 @endphp
 <div class="table-responsive">
     <table class="table table-sm align-middle mb-0" data-vista="semana">
@@ -32,25 +28,31 @@
                     </th>
                     @foreach($agenda->dias as $dia)
                         @php
-                            $bloques = $profesional->bloques($dia);
-                            $libres = $profesional->libres($dia);
-                            $contador = match (true) {
-                                $bloques === [] => '—',
-                                $libres === 0 => 'Completo',
-                                default => $libres.' '.($libres === 1 ? 'libre' : 'libres'),
-                            };
+                            $resumen = $profesional->resumen($dia);
+                            $propuestos = $profesional->propuestos($dia, $resaltados);
+                            $fechaLarga = CarbonImmutable::parse($dia)->locale('es')->isoFormat('dddd D [de] MMMM');
                         @endphp
                         <td>
-                            <div class="op-agenda-tira">
-                                @foreach($bloques as $bloque)
-                                    @php
-                                        $izquierda = round((AgendaCentro::minutosDelDia($bloque->inicio) - $inicio) / $total * 100, 3);
-                                        $ancho = round($bloque->minutos() / $total * 100, 3);
-                                    @endphp
-                                    @include('agenda::livewire.citas.partials.agenda-centro.bloque', ['bloque' => $bloque, 'fecha' => $dia, 'conNombre' => false, 'resaltados' => $resaltados, 'estilo' => "left: {$izquierda}%; width: {$ancho}%"])
-                                @endforeach
-                            </div>
-                            <span class="d-block small text-body-secondary" data-contador="{{ $profesional->id }}-{{ $dia }}">{{ $contador }}</span>
+                            <button type="button" wire:click="verDia('{{ $dia }}')" class="btn btn-link btn-sm p-0 w-100 text-start text-reset text-decoration-none small" aria-label="{{ $profesional->nombre }}, {{ $fechaLarga }}: {{ $resumen->titulo }}. Ver el día del centro">
+                                <span class="d-block fw-semibold" data-contador="{{ $profesional->id }}-{{ $dia }}">{{ $resumen->titulo }}</span>
+                                @if($resumen->ocupacion !== null)
+                                    <span class="d-flex align-items-center gap-2">
+                                        <span class="progress op-agenda-ocupacion flex-grow-1" role="progressbar" aria-label="Ocupación" aria-valuenow="{{ $resumen->ocupacion }}" aria-valuemin="0" aria-valuemax="100">
+                                            <span class="progress-bar" style="width: {{ $resumen->ocupacion }}%"></span>
+                                        </span>
+                                        <span class="text-body-secondary text-nowrap">{{ $resumen->citas }} {{ $resumen->citas === 1 ? 'cita' : 'citas' }}</span>
+                                    </span>
+                                @endif
+                                @if($resumen->primerLibre !== null)
+                                    <span class="d-block text-body-secondary">Primer hueco {{ $resumen->primerLibre }}</span>
+                                @endif
+                                @if($propuestos > 0)
+                                    <span class="badge text-bg-primary" data-propuestos="{{ $profesional->id }}-{{ $dia }}">{{ $propuestos }} {{ $propuestos === 1 ? 'propuesto' : 'propuestos' }}</span>
+                                @endif
+                                @if($resumen->detalle !== null)
+                                    <span class="d-block text-body-secondary">{{ $resumen->detalle }}</span>
+                                @endif
+                            </button>
                         </td>
                     @endforeach
                 </tr>

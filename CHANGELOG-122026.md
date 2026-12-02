@@ -2,6 +2,23 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-03 — Semana del centro resumida por celda (Agenda)
+
+Corrección de usabilidad pedida por el desarrollador: en la semana del centro, la tira con todos los huecos de cada profesional y día quedaba tan estrecha que no se leía. Elegido el resumen por celda (`DS-2026-12-03-01`) frente a pintar solo los ocupados, usar sliders o quitar la vista.
+
+- **`ProfesionalAgenda::resumen($fecha)`** devuelve `ResumenDiaAgenda` (nuevo):
+  - título: «N libres», «1 libre», «Completo», «No disponible», «En otro centro» o «—»;
+  - libres y citas (las anuladas no cuentan), con la ocupación en % (citas sobre citas más libres);
+  - el primer hueco libre y, en una ausencia de varios días, «hasta dd/mm».
+- **`ProfesionalAgenda::propuestos()`:** cuántos huecos de la celda están entre los resaltados de «Nueva cita» o del modo mover.
+- **`semana.blade.php`:** ya no dibuja bloques. Cada celda es un botón que abre el día del centro, con el título (conserva `data-contador`), la barra de ocupación (`progress` de Bootstrap) con «N citas», «Primer hueco HH:MM», «N propuestos» y «hasta dd/mm». El nombre del profesional sigue abriendo su semana.
+- **Estilos:** `op-agenda-tira` sale del SCSS y del catálogo; entra `op-agenda-ocupacion` (la `progress` más fina y con ancho mínimo). `npm run build` y `ui:auditar`, sin infracciones.
+- **Tests:** TF-AGC-33 (resumen, en `QueryTest`), TF-AGC-34 (la semana no dibuja bloques, el resumen y la celda llevan al día; la baja sin su tipo) y TF-AGC-34 bis (propuestos en el modo mover), en `InterfazTest`. Los 5 ficheros de la agenda del centro, 42 tests en verde. Pint y PHPStan, limpios.
+- **Documentación:** `PD-2026-12-03-01` (`modulo-agenda-centro.md` §3.1 A).
+- **Decisiones no previstas:** la reserva de urgencias no entra en la ocupación ni en los libres (no se puede dar a una cita ordinaria); un día sin huecos que medir (solo eventos o huecos no disponibles) sale como «Completo» sin barra.
+
+---
+
 ## 2026-12-02 — Solo tienen cita los roles del tipo de centro (Agenda)
 
 Petición del desarrollador (`DS-2026-12-02-12`, alcance: toda la citación). Usa la configuración del commit anterior (Centro).

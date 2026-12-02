@@ -150,6 +150,34 @@ class QueryTest extends TestCase
         $this->assertSame(0, $tsr->libres('2026-10-06'));
     }
 
+    /** TF-AGC-33 — Resumen del día de cada profesional para la semana del centro (DS-2026-12-03-01). */
+    #[Test]
+    public function tf_agc_33_resumen_del_dia(): void
+    {
+        $tsr = $this->agenda($this->consulta)->profesional($this->tsr->id);
+        $this->assertNotNull($tsr);
+
+        // Jueves: libre a las 09:00, cita de Marta a las 11:00 (la cancelada no cuenta), evento y urgencias
+        $jueves = $tsr->resumen('2026-10-08');
+        $this->assertSame(['1 libre', 1, 1, '09:00', 50, null], [$jueves->titulo, $jueves->libres, $jueves->citas, $jueves->primerLibre, $jueves->ocupacion, $jueves->detalle]);
+
+        // Viernes: tres libres y ninguna cita
+        $viernes = $tsr->resumen('2026-10-09');
+        $this->assertSame(['3 libres', 0, '09:00', 0], [$viernes->titulo, $viernes->citas, $viernes->primerLibre, $viernes->ocupacion]);
+
+        // Martes, ya pasado: tres citas, ningún libre
+        $martes = $tsr->resumen('2026-10-06');
+        $this->assertSame(['Completo', 3, null, 100], [$martes->titulo, $martes->citas, $martes->primerLibre, $martes->ocupacion]);
+
+        // Martes de la multicentro: solo «En otro centro», sin cifras ni el nombre del centro
+        $otro = $this->agenda($this->consulta)->profesional($this->psiMulti->id)?->resumen('2026-10-06');
+        $this->assertSame(['En otro centro', null, null], [$otro?->titulo, $otro?->ocupacion, $otro?->detalle]);
+
+        // Baja de varios días: «No disponible» y «hasta dd/mm», nunca el tipo de excepción (AC-1)
+        $baja = $this->agenda($this->consulta, '2026-10-12')->profesional($this->tsr2->id)?->resumen('2026-10-14');
+        $this->assertSame(['No disponible', 'hasta 16/10', null, 0], [$baja?->titulo, $baja?->detalle, $baja?->ocupacion, $baja?->libres]);
+    }
+
     /** TF-AGC-30 — Mismo número de consultas con 5 y con 20 profesionales (sin N+1). */
     #[Test]
     public function tf_agc_30_consultas_acotadas(): void

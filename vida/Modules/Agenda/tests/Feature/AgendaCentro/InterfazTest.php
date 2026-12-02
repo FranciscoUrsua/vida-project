@@ -71,6 +71,42 @@ class InterfazTest extends TestCase
         }
     }
 
+    /** TF-AGC-34 — La semana del centro resume cada día sin dibujar los huecos; la celda lleva al día (DS-2026-12-03-01). */
+    #[Test]
+    public function tf_agc_34_semana_resumida(): void
+    {
+        $pagina = $this->pagina($this->consulta, 'semana', self::LUNES);
+        $html = $pagina->html();
+
+        // La leyenda usa los mismos bloques: se mira solo la tabla de la semana
+        $tabla = substr($html, (int) strpos($html, 'data-vista="semana"'));
+        $tabla = substr($tabla, 0, (int) strpos($tabla, '</table>'));
+        $this->assertStringNotContainsString('op-agenda-bloque', $tabla, 'La semana no dibuja bloques');
+        $this->assertContador('1 libre', $this->tsr, '2026-10-08', $html);
+        $pagina->assertSee('1 cita')->assertSee('Primer hueco 09:00')->assertSeeHtml('aria-valuenow="50"');
+
+        $pagina->call('verDia', '2026-10-08')
+            ->assertSet('vista', 'dia')
+            ->assertSet('fecha', '2026-10-08');
+
+        // La baja: «No disponible» y hasta cuándo, sin el tipo de excepción
+        $siguiente = $this->pagina($this->consulta, 'semana', '2026-10-12');
+        $this->assertContador('No disponible', $this->tsr2, '2026-10-14', $siguiente->html());
+        $siguiente->assertSee('hasta 16/10')->assertDontSee('baja_medica')->assertDontSee('médica');
+    }
+
+    /** TF-AGC-34 bis — En el modo mover, la semana marca cuántos huecos compatibles tiene cada celda. */
+    #[Test]
+    public function tf_agc_34_semana_marca_los_propuestos(): void
+    {
+        $pagina = $this->pagina($this->consulta, 'semana', '2026-10-12')
+            ->call('empezarModoMover', $this->citaFutura->id);
+
+        // Mismo profesional por defecto: los tres libres del lunes siguiente del TSR
+        $pagina->assertSeeHtml('data-propuestos="'.$this->tsr->id.'-2026-10-12"')->assertSee('3 propuestos')
+            ->assertDontSeeHtml('data-propuestos="'.$this->tsr2->id.'-2026-10-12"');
+    }
+
     /** TF-AGC-15 — La semana del centro no lleva nombres de ciudadanos; el día, sí. */
     #[Test]
     public function tf_agc_15_semana_sin_nombres_y_dia_con_nombres(): void

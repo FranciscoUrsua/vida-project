@@ -393,3 +393,13 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto propuesto:** «**RN-AC-02 — Qué se ve.** Para cada profesional adscrito al centro con perfil horario en el periodo y con cita en el centro (uno de los roles con cita de su tipo, RN-05 quinquies de `modulo-citas.md`):»
 - **Motivo:** `DS-2026-12-02-12`. Complementa `PD-2026-12-02-04`, que propone otros cambios en el mismo documento. Texto actual comprobado contra el documento el 2026-12-02.
 - **Estado:** pendiente
+
+## PD-2026-12-03-01
+
+- **Fecha y hora:** 2026-12-03 00:34 (Europe/Madrid)
+- **Tarea:** correcciones de la agenda del centro, 2: la semana del centro no se lee (`DS-2026-12-03-01`)
+- **Fichero y sección:** `docs/modulo-agenda-centro.md` §3.1 «Las tres vistas», punto A
+- **Texto actual (literal):** «**A. Semana del centro.** Filas = profesionales; columnas = días. Cada celda es una **tira horizontal** de la jornada de ese día con los bloques coloreados en proporción a su duración, y debajo un contador: «3 libres». Sin nombres de ciudadanos (no caben y no hacen falta para ver la semana). Pasar el ratón muestra la hora y la categoría; clic en un bloque abre el detalle; clic en la cabecera del día abre la vista de día; clic en el nombre del profesional abre su semana.»
+- **Texto propuesto:** «**A. Semana del centro.** Filas = profesionales; columnas = días. Cada celda **resume el día sin dibujar los huecos**: cuántos libres quedan («3 libres» o «Completo»), una barra de ocupación con el número de citas, y la hora del primer hueco libre. Si no hay jornada en el centro, «No disponible» (con «hasta dd/mm» en una ausencia de varios días) o «En otro centro». En «Nueva cita» y en el modo mover, la celda dice cuántos huecos propuestos tiene («3 propuestos»). Sin nombres de ciudadanos. Clic en la celda o en la cabecera del día abre la vista de día; clic en el nombre del profesional abre su semana.»
+- **Motivo:** con 10 o 12 huecos por profesional y día, la tira dejaba cada bloque en unos pocos píxeles y no se leía nada. El desarrollador eligió el resumen por celda (`DS-2026-12-03-01`) frente a pintar solo los ocupados, usar sliders o quitar la vista. El detalle de cada hueco queda en el día del centro y en la semana de un profesional. La clase `op-agenda-tira` sale del catálogo y entra `op-agenda-ocupacion`. Texto actual comprobado contra el documento el 2026-12-03.
+- **Estado:** pendiente

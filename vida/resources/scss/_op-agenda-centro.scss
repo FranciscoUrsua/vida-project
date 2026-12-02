@@ -1,7 +1,7 @@
 // Agenda del centro para la recepción (docs/modulo-agenda-centro.md).
-// Solo lo que Bootstrap no modela: la rejilla horaria con bloques proporcionales a su
-// duración, las tramas que acompañan al color (RN-AC-03: el color nunca va solo) y el
-// color de los eventos internos. Los colores del resto de categorías son utilidades de
+// Solo lo que Bootstrap no modela: la rejilla horaria con bloques colocados por su hora,
+// las tramas que acompañan al color (RN-AC-03: el color nunca va solo) y el color de los
+// eventos internos. Los colores del resto de categorías son utilidades de
 // Bootstrap que decide CategoriaBloqueAgenda::clasesBloque().
 
 // Trama rayada: reserva de urgencias, desplazamiento y pausa.
@@ -16,23 +16,11 @@
     color: $vida-evento-ink;
 }
 
-// Tira horizontal de la jornada en una celda de la semana del centro: cada bloque ocupa
-// el ancho proporcional a su duración (el ancho y la posición van en línea).
-.op-agenda-tira {
-    position: relative;
-    height: 1.75rem;
-    min-width: 9rem;
-    overflow: hidden;
-    border-radius: $border-radius-sm;
-    background-color: $body-tertiary-bg;
-}
-
-.op-agenda-tira > * {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    border-width: 0 1px 0 0 !important;
-    border-style: solid;
+// Barra de ocupación de una celda de la semana del centro: una progress de Bootstrap más
+// fina, y un ancho mínimo para que la celda no se estreche (DS-2026-12-03-01).
+.op-agenda-ocupacion {
+    --bs-progress-height: .375rem;
+    min-width: 7rem;
 }
 
 // Columna de una persona en las vistas por horas: los bloques se colocan por su hora
