@@ -22,6 +22,7 @@
 - **Tests:** nuevo `ComentariosSinRellenoTest` (TF-QC-18: ningún `@return void` en `Modules/Comunitaria/app`, exacto, y ninguno de siete patrones de resumen de relleno); comprobado en negativo (con los ficheros anteriores falla). Tests de Comunitaria (los 11 ficheros de `Modules/Comunitaria/tests/Feature`, una tanda): 55 tests en verde.
 - **Calidad:** PHPStan de `Modules/Comunitaria` sin errores (el módulo no tiene entradas en el baseline: ninguna línea quitada la necesitaba el análisis); Pint limpio; CI-05 sin líneas nuevas en el baseline.
 - **Decisiones de implementación:** un solo commit para el módulo (el punto 3 permite dividir por subcarpeta solo si no se revisa de una vez; el diff es casi todo borrado de líneas de comentario y CI-08 prueba que no cambia código). Se mantienen los `@throws DomainException` sin motivo (la instrucción manda conservar los `@throws`). El mismo problema en otros módulos va al BACKLOG con las cifras.
+- **CI (`fdfe52c`):** «Calidad de código» en verde (run `46888981581`); CI/CD y despliegue en verde (`46888981486`).
 
 ---
 
