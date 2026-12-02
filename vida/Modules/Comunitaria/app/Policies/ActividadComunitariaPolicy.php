@@ -17,66 +17,29 @@ class ActividadComunitariaPolicy
 {
     use ReglasComunitaria;
 
-    /**
-     * Ver una actividad.
-     *
-     * @param User $usuario
-     * @param ActividadComunitaria $actividad
-     *
-     * @return bool
-     */
     public function view(User $usuario, ActividadComunitaria $actividad): bool
     {
         return $this->leeCentro($usuario, $actividad->centro);
     }
 
-    /**
-     * Crear una actividad del centro.
-     *
-     * @param User $usuario
-     * @param Centro $centro
-     *
-     * @return bool
-     */
     public function create(User $usuario, Centro $centro): bool
     {
         return $this->gestionaCentro($usuario, $centro);
     }
 
-    /**
-     * Cambiar la actividad, sus sesiones, cancelarla, borrarla o marcarla realizada.
-     *
-     * @param User $usuario
-     * @param ActividadComunitaria $actividad
-     *
-     * @return bool
-     */
+    /** Cambiar la actividad, sus sesiones, cancelarla, borrarla o marcarla realizada. */
     public function update(User $usuario, ActividadComunitaria $actividad): bool
     {
         return $this->gestionaCentro($usuario, $actividad->centro);
     }
 
-    /**
-     * Cerrar una sesión con el recuento y corregirlo: la supervisión o un profesional de la sesión.
-     *
-     * @param User $usuario
-     * @param SesionActividadComunitaria $sesion
-     *
-     * @return bool
-     */
+    /** Cerrar una sesión con el recuento y corregirlo: la supervisión o un profesional de la sesión. */
     public function cerrarSesion(User $usuario, SesionActividadComunitaria $sesion): bool
     {
         return ReunionComunitariaPolicy::gestionaOEstaConvocado($this, $usuario, $sesion->evento);
     }
 
-    /**
-     * Acceso público a la regla de gestión (para ReunionComunitariaPolicy::gestionaOEstaConvocado()).
-     *
-     * @param User $usuario
-     * @param Centro $centro
-     *
-     * @return bool
-     */
+    /** Acceso público a la regla de gestión (para ReunionComunitariaPolicy::gestionaOEstaConvocado()). */
     public function gestiona(User $usuario, Centro $centro): bool
     {
         return $this->gestionaCentro($usuario, $centro);

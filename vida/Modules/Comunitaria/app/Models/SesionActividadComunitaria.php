@@ -47,51 +47,31 @@ class SesionActividadComunitaria extends Model implements AuditableModel
         'cerrada_en' => 'datetime',
     ];
 
-    /**
-     * Actividad de la sesión.
-     *
-     * @return BelongsTo<ActividadComunitaria, $this>
-     */
+    /** @return BelongsTo<ActividadComunitaria, $this> */
     public function actividad(): BelongsTo
     {
         return $this->belongsTo(ActividadComunitaria::class, 'actividad_comunitaria_id');
     }
 
-    /**
-     * Evento de agenda de la sesión.
-     *
-     * @return BelongsTo<EventoAgenda, $this>
-     */
+    /** @return BelongsTo<EventoAgenda, $this> */
     public function evento(): BelongsTo
     {
         return $this->belongsTo(EventoAgenda::class, 'evento_agenda_id');
     }
 
-    /**
-     * Quién la cerró.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function cerradaPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'cerrada_por_id');
     }
 
-    /**
-     * Total de asistentes (las tres casillas).
-     *
-     * @return int
-     */
+    /** Total de asistentes (las tres casillas). */
     public function totalAsistentes(): int
     {
         return (int) $this->asistentes_hombres + (int) $this->asistentes_mujeres + (int) $this->asistentes_otros;
     }
 
-    /**
-     * Duración de la sesión en minutos (hora del evento, sin desplazamiento).
-     *
-     * @return int
-     */
+    /** Duración de la sesión en minutos (hora del evento, sin desplazamiento). */
     public function duracionMinutos(): int
     {
         $evento = $this->evento;

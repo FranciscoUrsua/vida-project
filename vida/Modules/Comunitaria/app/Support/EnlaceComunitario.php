@@ -12,13 +12,7 @@ use Modules\Comunitaria\Models\EspacioComunitario;
  */
 final class EnlaceComunitario
 {
-    /**
-     * Pantalla del módulo de un evento dinamizador, o null si no es de comunitaria.
-     *
-     * @param EventoAgenda $evento
-     *
-     * @return string|null
-     */
+    /** Pantalla del módulo de un evento dinamizador, o null si no es de comunitaria. */
     public static function deEvento(EventoAgenda $evento): ?string
     {
         if ($evento->reunionComunitaria !== null) {
@@ -32,13 +26,7 @@ final class EnlaceComunitario
         return null;
     }
 
-    /**
-     * Ficha de un espacio o una entidad.
-     *
-     * @param EspacioComunitario|EntidadComunitaria $elemento
-     *
-     * @return string
-     */
+    /** Ficha de un espacio o una entidad. */
     public static function deElemento(EspacioComunitario|EntidadComunitaria $elemento): string
     {
         return $elemento instanceof EspacioComunitario
@@ -46,13 +34,7 @@ final class EnlaceComunitario
             : route('comunitaria.entidad', $elemento);
     }
 
-    /**
-     * «Reunión» o «Sesión» y su contexto (espacio, entidad o actividad).
-     *
-     * @param EventoAgenda $evento
-     *
-     * @return string
-     */
+    /** «Reunión» o «Sesión» y su contexto (espacio, entidad o actividad). */
     public static function contexto(EventoAgenda $evento): string
     {
         if ($evento->reunionComunitaria !== null) {

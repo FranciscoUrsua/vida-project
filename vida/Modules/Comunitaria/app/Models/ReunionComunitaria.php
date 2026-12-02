@@ -49,11 +49,7 @@ class ReunionComunitaria extends Model implements AuditableModel
         'cancelada_en' => 'datetime',
     ];
 
-    /**
-     * Evento de agenda de la reunión.
-     *
-     * @return BelongsTo<EventoAgenda, $this>
-     */
+    /** @return BelongsTo<EventoAgenda, $this> */
     public function evento(): BelongsTo
     {
         return $this->belongsTo(EventoAgenda::class, 'evento_agenda_id');
@@ -79,11 +75,7 @@ class ReunionComunitaria extends Model implements AuditableModel
         return $this->belongsToMany(ContactoComunitario::class, 'reunion_contacto_comunitario', 'reunion_comunitaria_id', 'contacto_comunitario_id');
     }
 
-    /**
-     * Quién la cerró.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function cerradaPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'cerrada_por_id');

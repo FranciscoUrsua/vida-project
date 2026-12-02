@@ -14,11 +14,6 @@ enum EstadoActividadComunitaria: string
     case Realizada = 'realizada';
     case Cancelada = 'cancelada';
 
-    /**
-     * Etiqueta legible del estado.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {

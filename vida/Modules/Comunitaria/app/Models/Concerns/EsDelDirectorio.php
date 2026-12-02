@@ -33,29 +33,19 @@ trait EsDelDirectorio
         return $this->contactos()->where('activo', true)->orderByDesc('es_referencia')->orderBy('nombre');
     }
 
-    /**
-     * Contacto de referencia activo, si lo hay.
-     *
-     * @return ContactoComunitario|null
-     */
+    /** Contacto de referencia activo, si lo hay. */
     public function contactoReferencia(): ?ContactoComunitario
     {
         return $this->contactos()->where('activo', true)->where('es_referencia', true)->first();
     }
 
-    /**
-     * Vínculos de los centros con este espacio o entidad.
-     *
-     * @return MorphMany<VinculoComunitario, $this>
-     */
+    /** @return MorphMany<VinculoComunitario, $this> */
     public function vinculos(): MorphMany
     {
         return $this->morphMany(VinculoComunitario::class, 'vinculable');
     }
 
     /**
-     * Solo los activos.
-     *
      * @param Builder<self> $query
      *
      * @return Builder<self>

@@ -17,64 +17,29 @@ abstract class ElementoDirectorioPolicy
 {
     use ReglasComunitaria;
 
-    /**
-     * Ver el directorio.
-     *
-     * @param User $usuario
-     *
-     * @return bool
-     */
+    /** Ver el directorio. */
     public function viewAny(User $usuario): bool
     {
         return $usuario->can('comunitaria.ver') && $this->moduloDisponible($usuario);
     }
 
-    /**
-     * Ver la ficha y sus contactos.
-     *
-     * @param User $usuario
-     * @param EspacioComunitario|EntidadComunitaria $elemento
-     *
-     * @return bool
-     */
+    /** Ver la ficha y sus contactos. */
     public function view(User $usuario, EspacioComunitario|EntidadComunitaria $elemento): bool
     {
         return $this->viewAny($usuario);
     }
 
-    /**
-     * Dar de alta en el directorio.
-     *
-     * @param User $usuario
-     *
-     * @return bool
-     */
     public function create(User $usuario): bool
     {
         return $usuario->can('comunitaria.directorio_editar') && $this->moduloEnSuCentro($usuario);
     }
 
-    /**
-     * Editar los datos (solo si está activo).
-     *
-     * @param User $usuario
-     * @param EspacioComunitario|EntidadComunitaria $elemento
-     *
-     * @return bool
-     */
+    /** Editar los datos (solo si está activo). */
     public function update(User $usuario, EspacioComunitario|EntidadComunitaria $elemento): bool
     {
         return $elemento->activo && $this->create($usuario);
     }
 
-    /**
-     * Dar de baja del directorio.
-     *
-     * @param User $usuario
-     * @param EspacioComunitario|EntidadComunitaria $elemento
-     *
-     * @return bool
-     */
     public function darDeBaja(User $usuario, EspacioComunitario|EntidadComunitaria $elemento): bool
     {
         return $elemento->activo && $usuario->can('comunitaria.directorio_baja');

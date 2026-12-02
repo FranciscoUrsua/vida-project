@@ -22,37 +22,36 @@ use Modules\Comunitaria\Data\DatosEventoComunitario;
  */
 trait FormularioEventoComunitario
 {
-    /** @var string Tipo de evento dinamizador */
+    /** Tipo de evento dinamizador */
     public string $tipoEvento = '';
 
-    /** @var string Fecha (Y-m-d) */
+    /** Fecha (Y-m-d) */
     public string $fecha = '';
 
-    /** @var string Hora de inicio (H:i) */
+    /** Hora de inicio (H:i) */
     public string $horaInicio = '';
 
-    /** @var string Hora de fin (H:i) */
+    /** Hora de fin (H:i) */
     public string $horaFin = '';
 
-    /** @var string centro / externa / en_linea */
+    /** centro / externa / en_linea */
     public string $modalidad = 'centro';
 
-    /** @var string Dirección en la modalidad externa (vacía: la del espacio o la entidad) */
+    /** Dirección en la modalidad externa (vacía: la del espacio o la entidad) */
     public string $ubicacion = '';
 
-    /** @var int|null Sala del centro */
     public ?int $salaId = null;
 
-    /** @var int|string|null Minutos de ida (vacío: por defecto) */
+    /** Minutos de ida (vacío: por defecto) */
     public int|string|null $desplazamientoIda = null;
 
-    /** @var int|string|null Minutos de vuelta (vacío: por defecto) */
+    /** Minutos de vuelta (vacío: por defecto) */
     public int|string|null $desplazamientoVuelta = null;
 
     /** @var list<int> Profesionales convocados */
     public array $profesionalIds = [];
 
-    /** @var string|null Hora de fin propuesta por el formulario: mientras siga igual, se puede volver a proponer */
+    /** Hora de fin propuesta por el formulario: mientras siga igual, se puede volver a proponer */
     public ?string $horaFinPropuesta = null;
 
     /** @var array<int, list<string>> Citas afectadas por profesional (nombre → «15/12 10:30») tras previsualizar o guardar */
@@ -111,11 +110,7 @@ trait FormularioEventoComunitario
         return $duracion > $maximo ? "Pasa de la duración máxima del centro: {$maximo} minutos." : null;
     }
 
-    /**
-     * Datos del formulario para el servicio.
-     *
-     * @return DatosEventoComunitario
-     */
+    /** Datos del formulario para el servicio. */
     protected function datosEvento(): DatosEventoComunitario
     {
         return DatosEventoComunitario::desde([
@@ -132,13 +127,6 @@ trait FormularioEventoComunitario
         ]);
     }
 
-    /**
-     * Rellena el formulario con un evento existente.
-     *
-     * @param EventoAgenda $evento
-     *
-     * @return void
-     */
     protected function cargarEvento(EventoAgenda $evento): void
     {
         $this->tipoEvento = $evento->tipo_evento;
@@ -157,8 +145,6 @@ trait FormularioEventoComunitario
      * Guarda en el formulario las citas afectadas, legibles.
      *
      * @param array<int, Collection<int, Cita>> $mapa usuarioId → citas
-     *
-     * @return void
      */
     protected function mostrarCitasAfectadas(array $mapa): void
     {
@@ -178,8 +164,6 @@ trait FormularioEventoComunitario
     /**
      * Tipos de evento dinamizadores disponibles (sin el de las sesiones si se pide).
      *
-     * @param bool $sinSesion
-     *
      * @return array<string, string> clave => etiqueta
      */
     protected function tiposDinamizadores(bool $sinSesion = true): array
@@ -192,8 +176,6 @@ trait FormularioEventoComunitario
 
     /**
      * Profesionales adscritos al centro que se pueden convocar.
-     *
-     * @param Centro $centro
      *
      * @return Collection<int, User>
      */
@@ -208,8 +190,6 @@ trait FormularioEventoComunitario
 
     /**
      * Salas activas del centro.
-     *
-     * @param Centro $centro
      *
      * @return EloquentCollection<int, Sala>
      */

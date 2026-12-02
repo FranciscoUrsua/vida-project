@@ -46,11 +46,7 @@ class ContactoComunitario extends Model implements AuditableModel
         'fecha_baja' => 'date',
     ];
 
-    /**
-     * Exige teléfono o correo al guardar (RN-04, §2.3).
-     *
-     * @return void
-     */
+    /** Exige teléfono o correo al guardar (RN-04, §2.3). */
     protected static function booted(): void
     {
         static::saving(function (self $contacto): void {
@@ -70,11 +66,6 @@ class ContactoComunitario extends Model implements AuditableModel
         return $this->morphTo();
     }
 
-    /**
-     * Nombre y apellidos.
-     *
-     * @return string
-     */
     public function nombreCompleto(): string
     {
         return trim($this->nombre.' '.($this->apellidos ?? ''));

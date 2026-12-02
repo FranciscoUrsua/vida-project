@@ -50,11 +50,7 @@ class EntidadComunitaria extends Model implements AuditableModel
         'fecha_baja' => 'date',
     ];
 
-    /**
-     * Normaliza el NIF al guardar.
-     *
-     * @return void
-     */
+    /** Normaliza el NIF al guardar. */
     protected static function booted(): void
     {
         static::saving(function (self $entidad): void {
@@ -62,13 +58,7 @@ class EntidadComunitaria extends Model implements AuditableModel
         });
     }
 
-    /**
-     * NIF en mayúsculas, sin espacios, puntos ni guiones; null si queda vacío.
-     *
-     * @param string|null $nif
-     *
-     * @return string|null
-     */
+    /** NIF en mayúsculas, sin espacios, puntos ni guiones; null si queda vacío. */
     public static function normalizarNif(?string $nif): ?string
     {
         $limpio = strtoupper((string) preg_replace('/[\s.\-]/', '', (string) $nif));
@@ -86,11 +76,7 @@ class EntidadComunitaria extends Model implements AuditableModel
         return $this->belongsToMany(EspacioComunitario::class, 'espacio_entidad', 'entidad_comunitaria_id', 'espacio_comunitario_id')->withTimestamps();
     }
 
-    /**
-     * Usuario que la dio de alta.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function creadoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'creado_por_id');

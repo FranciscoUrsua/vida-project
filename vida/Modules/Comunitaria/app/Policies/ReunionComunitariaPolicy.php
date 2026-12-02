@@ -17,80 +17,34 @@ class ReunionComunitariaPolicy
 {
     use ReglasComunitaria;
 
-    /**
-     * Ver una reunión (con notas y acuerdos).
-     *
-     * @param User $usuario
-     * @param ReunionComunitaria $reunion
-     *
-     * @return bool
-     */
+    /** Ver una reunión (con notas y acuerdos). */
     public function view(User $usuario, ReunionComunitaria $reunion): bool
     {
         return $this->leeCentro($usuario, $reunion->evento->centro);
     }
 
-    /**
-     * Programar una reunión en el centro.
-     *
-     * @param User $usuario
-     * @param Centro $centro
-     *
-     * @return bool
-     */
     public function programar(User $usuario, Centro $centro): bool
     {
         return $this->gestionaCentro($usuario, $centro);
     }
 
-    /**
-     * Cambiar una reunión.
-     *
-     * @param User $usuario
-     * @param ReunionComunitaria $reunion
-     *
-     * @return bool
-     */
     public function update(User $usuario, ReunionComunitaria $reunion): bool
     {
         return $this->gestionaCentro($usuario, $reunion->evento->centro);
     }
 
-    /**
-     * Cancelar una reunión.
-     *
-     * @param User $usuario
-     * @param ReunionComunitaria $reunion
-     *
-     * @return bool
-     */
     public function cancelar(User $usuario, ReunionComunitaria $reunion): bool
     {
         return $this->update($usuario, $reunion);
     }
 
-    /**
-     * Marcarla celebrada y corregir su cierre: la supervisión o un convocado (RN-12).
-     *
-     * @param User $usuario
-     * @param ReunionComunitaria $reunion
-     *
-     * @return bool
-     */
+    /** Marcarla celebrada y corregir su cierre: la supervisión o un convocado (RN-12). */
     public function cerrar(User $usuario, ReunionComunitaria $reunion): bool
     {
         return self::gestionaOEstaConvocado($this, $usuario, $reunion->evento);
     }
 
-    /**
-     * Si el usuario gestiona el centro del evento o está convocado a él, con el módulo activo.
-     *
-     * @param ReunionComunitariaPolicy|ActividadComunitariaPolicy $policy
-     * @param User $usuario
-     * @param EventoAgenda $evento
-     *
-     * @return bool
-     */
+    /** Si el usuario gestiona el centro del evento o está convocado a él, con el módulo activo. */
     public static function gestionaOEstaConvocado(ReunionComunitariaPolicy|ActividadComunitariaPolicy $policy, User $usuario, EventoAgenda $evento): bool
     {
         $centro = $evento->centro;
@@ -102,14 +56,7 @@ class ReunionComunitariaPolicy
             || $evento->profesionales()->where('users.id', $usuario->id)->exists();
     }
 
-    /**
-     * Acceso público a la regla de gestión (para gestionaOEstaConvocado()).
-     *
-     * @param User $usuario
-     * @param Centro $centro
-     *
-     * @return bool
-     */
+    /** Acceso público a la regla de gestión (para gestionaOEstaConvocado()). */
     public function gestiona(User $usuario, Centro $centro): bool
     {
         return $this->gestionaCentro($usuario, $centro);

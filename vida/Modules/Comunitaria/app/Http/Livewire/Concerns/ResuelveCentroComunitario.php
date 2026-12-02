@@ -17,7 +17,7 @@ use Modules\Comunitaria\Models\VinculoComunitario;
  */
 trait ResuelveCentroComunitario
 {
-    /** @var int|null Centro elegido en el selector (supervisión de UO superior). */
+    /** Centro elegido en el selector (supervisión de UO superior). */
     public ?int $centroId = null;
 
     /**
@@ -39,11 +39,7 @@ trait ResuelveCentroComunitario
             ->values();
     }
 
-    /**
-     * Centro de trabajo de la pantalla, o null si no hay ninguno legible.
-     *
-     * @return Centro|null
-     */
+    /** Centro de trabajo de la pantalla, o null si no hay ninguno legible. */
     public function centroTrabajo(): ?Centro
     {
         $legibles = $this->centrosLegibles();

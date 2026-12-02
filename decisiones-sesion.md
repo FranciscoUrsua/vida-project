@@ -259,8 +259,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md` (informe de calidad del 2026-12-02). Pregunta hecha por Grok Bot al redactar la instrucción; se registra aquí como pide la instrucción.
 - **Pregunta (literal):** Q-4 — ¿Relajar la regla de PHPDoc de `CLAUDE.md` §2?
 - **Respuesta (literal):** (09:48) «Vamos a pensar un poco en esto. De momento crea las instrucciones para Claude CLI y súbelas al repo, que así puede ir haciendo el trabajo, y nos ponemos a ver pros y contras.» (10:16, sobre la regla propuesta) «Me parece perfecto»
-- **Estado:** pendiente (se aplica en la tarea 5)
-- **Dónde se aplicó:**
+- **Estado:** aplicada (2026-12-02, tarea 5)
+- **Dónde se aplicó:** `Modules/Comunitaria/app`, commit `refactor(comunitaria): comentarios y PHPDoc solo donde dicen algo que el código no dice` (de 2 165 a 1 143 líneas de comentario; 0 `@return void`; TF-QC-18). El resto de módulos, en el BACKLOG.
 
 ---
 

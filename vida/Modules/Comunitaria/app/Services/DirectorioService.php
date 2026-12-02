@@ -58,10 +58,7 @@ class DirectorioService
      *
      * @param array<string, mixed> $datos
      * @param array<string, mixed> $primerContacto
-     * @param User $actor
      * @param list<string> $tematicas
-     *
-     * @return EspacioComunitario
      *
      * @throws DomainException
      */
@@ -85,9 +82,6 @@ class DirectorioService
      *
      * @param array<string, mixed> $datos
      * @param array<string, mixed> $primerContacto
-     * @param User $actor
-     *
-     * @return EntidadComunitaria
      *
      * @throws DomainException
      */
@@ -108,11 +102,7 @@ class DirectorioService
     /**
      * Edita los datos de un espacio o una entidad activos.
      *
-     * @param EspacioComunitario|EntidadComunitaria $elemento
      * @param array<string, mixed> $datos
-     * @param User $actor
-     *
-     * @return EspacioComunitario|EntidadComunitaria
      */
     public function actualizar(EspacioComunitario|EntidadComunitaria $elemento, array $datos, User $actor): EspacioComunitario|EntidadComunitaria
     {
@@ -128,12 +118,6 @@ class DirectorioService
      * Da de baja un espacio o una entidad del directorio (solo `comunitaria.directorio_baja`).
      * Los vínculos existentes no se tocan; no admite vínculos nuevos.
      *
-     * @param EspacioComunitario|EntidadComunitaria $elemento
-     * @param string $motivo
-     * @param User $actor
-     *
-     * @return void
-     *
      * @throws DomainException Si falta el motivo.
      */
     public function darDeBaja(EspacioComunitario|EntidadComunitaria $elemento, string $motivo, User $actor): void
@@ -147,11 +131,7 @@ class DirectorioService
     /**
      * Añade un contacto a un espacio o una entidad activos.
      *
-     * @param EspacioComunitario|EntidadComunitaria $elemento
      * @param array<string, mixed> $datos
-     * @param User $actor
-     *
-     * @return ContactoComunitario
      */
     public function anadirContacto(EspacioComunitario|EntidadComunitaria $elemento, array $datos, User $actor): ContactoComunitario
     {
@@ -165,11 +145,7 @@ class DirectorioService
     /**
      * Edita un contacto activo.
      *
-     * @param ContactoComunitario $contacto
      * @param array<string, mixed> $datos
-     * @param User $actor
-     *
-     * @return ContactoComunitario
      */
     public function actualizarContacto(ContactoComunitario $contacto, array $datos, User $actor): ContactoComunitario
     {
@@ -179,14 +155,7 @@ class DirectorioService
         return $contacto;
     }
 
-    /**
-     * Marca un contacto como la referencia y desmarca la anterior, en la misma transacción.
-     *
-     * @param ContactoComunitario $contacto
-     * @param User $actor
-     *
-     * @return void
-     */
+    /** Marca un contacto como la referencia y desmarca la anterior, en la misma transacción. */
     public function marcarReferencia(ContactoComunitario $contacto, User $actor): void
     {
         Gate::forUser($actor)->authorize('update', $contacto);
@@ -205,13 +174,6 @@ class DirectorioService
     /**
      * Da de baja un contacto con motivo. No el último activo; si es la referencia, exige la nueva
      * referencia en el mismo paso (RN-04). No se borra.
-     *
-     * @param ContactoComunitario $contacto
-     * @param string $motivo
-     * @param ContactoComunitario|null $nuevaReferencia
-     * @param User $actor
-     *
-     * @return void
      *
      * @throws DomainException
      */
@@ -251,10 +213,7 @@ class DirectorioService
     /**
      * Guarda el primer contacto como referencia.
      *
-     * @param EspacioComunitario|EntidadComunitaria $elemento
      * @param array<string, mixed> $datos
-     *
-     * @return void
      *
      * @throws DomainException Si falta el contacto (RN-04).
      */
@@ -267,15 +226,7 @@ class DirectorioService
         $this->guardarContacto($elemento, $datos, true);
     }
 
-    /**
-     * Crea un contacto activo del espacio o la entidad.
-     *
-     * @param EspacioComunitario|EntidadComunitaria $elemento
-     * @param array<string, mixed> $datos
-     * @param bool $referencia
-     *
-     * @return ContactoComunitario
-     */
+    /** @param array<string, mixed> $datos */
     private function guardarContacto(EspacioComunitario|EntidadComunitaria $elemento, array $datos, bool $referencia): ContactoComunitario
     {
         $contacto = new ContactoComunitario;
@@ -286,15 +237,7 @@ class DirectorioService
         return $contacto;
     }
 
-    /**
-     * Rechaza operar sobre un elemento de baja.
-     *
-     * @param EspacioComunitario|EntidadComunitaria $elemento
-     *
-     * @return void
-     *
-     * @throws DomainException
-     */
+    /** @throws DomainException */
     private function exigirActivo(EspacioComunitario|EntidadComunitaria $elemento): void
     {
         if (! $elemento->activo) {
@@ -303,12 +246,8 @@ class DirectorioService
     }
 
     /**
-     * Exige datos obligatorios.
-     *
      * @param array<string, mixed> $datos
      * @param list<string> $campos
-     *
-     * @return void
      *
      * @throws DomainException
      */
@@ -321,15 +260,7 @@ class DirectorioService
         }
     }
 
-    /**
-     * Exige un motivo no vacío.
-     *
-     * @param string $motivo
-     *
-     * @return void
-     *
-     * @throws DomainException
-     */
+    /** @throws DomainException */
     private function exigirMotivo(string $motivo): void
     {
         if (trim($motivo) === '') {
@@ -338,8 +269,6 @@ class DirectorioService
     }
 
     /**
-     * Los campos permitidos de un array.
-     *
      * @param array<string, mixed> $datos
      * @param list<string> $campos
      *
@@ -350,13 +279,7 @@ class DirectorioService
         return array_intersect_key($datos, array_flip($campos));
     }
 
-    /**
-     * Texto en minúsculas, sin tildes y con un solo espacio.
-     *
-     * @param string $texto
-     *
-     * @return string
-     */
+    /** Texto en minúsculas, sin tildes y con un solo espacio. */
     private function normalizar(string $texto): string
     {
         return trim((string) preg_replace('/\s+/', ' ', Str::lower(Str::ascii($texto))));

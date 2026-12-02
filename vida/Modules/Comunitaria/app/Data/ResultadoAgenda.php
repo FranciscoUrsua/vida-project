@@ -17,7 +17,6 @@ final readonly class ResultadoAgenda
 {
     /**
      * @param TRegistro $registro Reunión o sesión.
-     * @param EventoAgenda $evento
      * @param array<int, Collection<int, Cita>> $citasAfectadas usuarioId → citas
      */
     public function __construct(

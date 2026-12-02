@@ -30,10 +30,6 @@ class ActividadComunitariaService
     /** Cómo se nombra en los avisos. */
     private const QUE_ES = 'la sesión de actividad comunitaria';
 
-    /**
-     * @param AgendaDinamizadoraService $agenda
-     * @param VinculoService $vinculos
-     */
     public function __construct(
         private readonly AgendaDinamizadoraService $agenda,
         private readonly VinculoService $vinculos,
@@ -42,11 +38,7 @@ class ActividadComunitariaService
     /**
      * Crea una actividad acordada (sin sesiones ni agenda).
      *
-     * @param Centro $centro
      * @param array<string, mixed> $datos titulo, tipo_actividad, tematica_principal, tematicas_secundarias[], publicos[], descripcion, reunion_origen_id, vinculo_ids[]
-     * @param User $actor
-     *
-     * @return ActividadComunitaria
      *
      * @throws DomainException
      */
@@ -70,11 +62,7 @@ class ActividadComunitariaService
     /**
      * Cambia los datos de una actividad acordada o programada.
      *
-     * @param ActividadComunitaria $actividad
      * @param array<string, mixed> $datos
-     * @param User $actor
-     *
-     * @return ActividadComunitaria
      *
      * @throws DomainException
      */
@@ -96,11 +84,6 @@ class ActividadComunitariaService
     /**
      * Borra una actividad acordada sin sesiones (la única que se borra, RN-13).
      *
-     * @param ActividadComunitaria $actividad
-     * @param User $actor
-     *
-     * @return void
-     *
      * @throws DomainException
      */
     public function borrar(ActividadComunitaria $actividad, User $actor): void
@@ -120,8 +103,6 @@ class ActividadComunitariaService
     /**
      * Profesionales que se proponen para una sesión nueva: los de la última sesión.
      *
-     * @param ActividadComunitaria $actividad
-     *
      * @return list<int>
      */
     public function profesionalesPropuestos(ActividadComunitaria $actividad): array
@@ -135,9 +116,7 @@ class ActividadComunitariaService
      * Añade una sesión: crea su evento dinamizador y bloquea la agenda de sus profesionales; la
      * actividad acordada pasa a programada.
      *
-     * @param ActividadComunitaria $actividad
      * @param DatosEventoComunitario $datos El tipo de evento se fija a `sesion_actividad`.
-     * @param User $actor
      *
      * @return ResultadoAgenda<SesionActividadComunitaria>
      *
@@ -168,12 +147,6 @@ class ActividadComunitariaService
     }
 
     /**
-     * Cambia una sesión programada.
-     *
-     * @param SesionActividadComunitaria $sesion
-     * @param DatosEventoComunitario $datos
-     * @param User $actor
-     *
      * @return ResultadoAgenda<SesionActividadComunitaria>
      *
      * @throws DomainException
@@ -197,12 +170,6 @@ class ActividadComunitariaService
     /**
      * Cancela una sesión programada con motivo; si era la última no cancelada, la actividad
      * vuelve a acordada.
-     *
-     * @param SesionActividadComunitaria $sesion
-     * @param string $motivo
-     * @param User $actor
-     *
-     * @return void
      *
      * @throws DomainException
      */
@@ -228,13 +195,7 @@ class ActividadComunitariaService
      * Cierra una sesión con el recuento de asistentes: las tres cifras, enteras y no negativas
      * (pueden ser 0). El evento pasa a celebrado.
      *
-     * @param SesionActividadComunitaria $sesion
-     * @param int|null $hombres
-     * @param int|null $mujeres
      * @param int|null $otros Otro / no consta.
-     * @param User $actor
-     *
-     * @return void
      *
      * @throws DomainException
      */
@@ -257,14 +218,6 @@ class ActividadComunitariaService
     /**
      * Corrige el recuento de una sesión realizada (auditado y versionado).
      *
-     * @param SesionActividadComunitaria $sesion
-     * @param int|null $hombres
-     * @param int|null $mujeres
-     * @param int|null $otros
-     * @param User $actor
-     *
-     * @return void
-     *
      * @throws DomainException
      */
     public function corregirRecuento(SesionActividadComunitaria $sesion, ?int $hombres, ?int $mujeres, ?int $otros, User $actor): void
@@ -280,12 +233,6 @@ class ActividadComunitariaService
 
     /**
      * Marca la actividad realizada: sin sesiones programadas pendientes y al menos una realizada.
-     *
-     * @param ActividadComunitaria $actividad
-     * @param string|null $valoracion
-     * @param User $actor
-     *
-     * @return void
      *
      * @throws DomainException
      */
@@ -308,12 +255,6 @@ class ActividadComunitariaService
      * Cancela la actividad con motivo: cancela sus sesiones programadas (libera y avisa); las
      * realizadas no cambian.
      *
-     * @param ActividadComunitaria $actividad
-     * @param string $motivo
-     * @param User $actor
-     *
-     * @return void
-     *
      * @throws DomainException
      */
     public function cancelar(ActividadComunitaria $actividad, string $motivo, User $actor): void
@@ -335,7 +276,6 @@ class ActividadComunitariaService
     /**
      * Valida los datos de la actividad y devuelve campos, temáticas, públicos y vínculos.
      *
-     * @param Centro $centro
      * @param array<string, mixed> $datos
      *
      * @return array{0: array<string, mixed>, 1: list<string>, 2: list<string>, 3: list<int>}
@@ -384,23 +324,12 @@ class ActividadComunitariaService
     /**
      * Vínculo del que salen el desplazamiento y la dirección por defecto de las sesiones: el
      * primero con el que se organiza.
-     *
-     * @param ActividadComunitaria $actividad
-     *
-     * @return VinculoComunitario
      */
     private function vinculoPrincipal(ActividadComunitaria $actividad): VinculoComunitario
     {
         return $actividad->vinculos()->orderBy('vinculos_comunitarios.id')->firstOrFail();
     }
 
-    /**
-     * Los mismos datos con el tipo de evento de las sesiones.
-     *
-     * @param DatosEventoComunitario $datos
-     *
-     * @return DatosEventoComunitario
-     */
     private function conTipoSesion(DatosEventoComunitario $datos): DatosEventoComunitario
     {
         return new DatosEventoComunitario(self::TIPO_SESION, $datos->fecha, $datos->horaInicio, $datos->horaFin, $datos->modalidad, $datos->profesionalIds, $datos->titulo, $datos->ubicacionExterna, $datos->salaId, $datos->desplazamientoIda, $datos->desplazamientoVuelta);
@@ -408,10 +337,6 @@ class ActividadComunitariaService
 
     /**
      * Exige una actividad acordada o programada.
-     *
-     * @param ActividadComunitaria $actividad
-     *
-     * @return void
      *
      * @throws DomainException
      */
@@ -422,15 +347,7 @@ class ActividadComunitariaService
         }
     }
 
-    /**
-     * Exige una sesión programada.
-     *
-     * @param SesionActividadComunitaria $sesion
-     *
-     * @return void
-     *
-     * @throws DomainException
-     */
+    /** @throws DomainException */
     private function exigirSesionProgramada(SesionActividadComunitaria $sesion): void
     {
         if ($sesion->estado !== EstadoSesionComunitaria::Programada) {
@@ -440,12 +357,6 @@ class ActividadComunitariaService
 
     /**
      * Exige las tres cifras del recuento, no negativas.
-     *
-     * @param int|null $hombres
-     * @param int|null $mujeres
-     * @param int|null $otros
-     *
-     * @return void
      *
      * @throws DomainException
      */
@@ -458,15 +369,7 @@ class ActividadComunitariaService
         }
     }
 
-    /**
-     * Exige un motivo no vacío.
-     *
-     * @param string $motivo
-     *
-     * @return void
-     *
-     * @throws DomainException
-     */
+    /** @throws DomainException */
     private function exigirMotivo(string $motivo): void
     {
         if (trim($motivo) === '') {

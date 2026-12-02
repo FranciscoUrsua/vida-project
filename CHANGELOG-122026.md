@@ -2,6 +2,29 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-02 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Comunitaria)
+
+Área: `Modules/Comunitaria/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md`, tarea 5 (informe de calidad del 2026-12-02, hallazgo 4; `DS-2026-12-02-04`, ya `aplicada`). **Sin cambios de conducta ni de código.**
+
+- **Medición** (script que recorre `Modules/Comunitaria/app` con `token_get_all()` y cuenta las líneas de `T_COMMENT`/`T_DOC_COMMENT`, y con `preg_match_all` los `@return void` y `@param`):
+
+  | | Antes | Después |
+  |---|---|---|
+  | Líneas de los 39 ficheros | 5 411 | 4 389 |
+  | Líneas de comentario | 2 165 | 1 143 |
+  | `@return void` | 69 | 0 |
+  | `@param` | 288 | 69 |
+  | Docblocks | 364 | 319 |
+
+  Por carpeta, las líneas de comentario: Services 686 → 385, Http 678 → 316, Models 385 → 283 (quedan los `@property` y los genéricos de las relaciones), Policies 274 → 68, Data 79 → 65, Support 25 → 7, Enums 19 → 9, Providers 19 → 10.
+- **Cómo:** (1) limpieza mecánica por tokens: fuera los `@return void`; los `@param`/`@return` sin descripción cuyo tipo es exactamente el nativo de la firma; los `@var T` sin descripción sobre una propiedad tipada igual (con descripción, queda solo la descripción), y los docblocks que se quedan vacíos (los de una sola línea se compactan a `/** … */`). (2) A mano, los resúmenes que solo repiten el nombre: los «Pinta…» de `render()`, los «Si el usuario…» que repiten el método, relaciones como «Quién la cerró.», scopes como «Solo los activos.», «Etiqueta legible del estado.», `register()` vacío, habilidades de policy como «Ver una actividad.», y `modificarSesion()` (el ejemplo de la instrucción, que conserva su `@return ResultadoAgenda<SesionActividadComunitaria>`). Se conservan los resúmenes que añaden un estado, una restricción o un efecto («Edita un contacto activo.», «Cierra el alta sin guardar.», «null en el alta»), los formatos («(Y-m-d)», «espacio / entidad»), las reglas citadas, los genéricos y formas de array, los `@property`, los `@throws`, el `@var` inline que guía a PHPStan y los cuatro comentarios inline (todos explican un porqué). Los 69 `@param` que quedan son genéricos o formas de array, o llevan formato o semántica.
+- **CI-08:** `php ci08.php HEAD $(git diff --name-only -- vida/Modules/Comunitaria/app)`: para cada fichero compara `token_get_all()` sin `T_COMMENT`, `T_DOC_COMMENT` ni `T_WHITESPACE` entre `HEAD` y el fichero nuevo. Resultado: «CI-08: OK (35 ficheros, tokens idénticos)». Ningún `use` huérfano (los tipos quitados eran los mismos de la firma).
+- **Tests:** nuevo `ComentariosSinRellenoTest` (TF-QC-18: ningún `@return void` en `Modules/Comunitaria/app`, exacto, y ninguno de siete patrones de resumen de relleno); comprobado en negativo (con los ficheros anteriores falla). Tests de Comunitaria (los 11 ficheros de `Modules/Comunitaria/tests/Feature`, una tanda): 55 tests en verde.
+- **Calidad:** PHPStan de `Modules/Comunitaria` sin errores (el módulo no tiene entradas en el baseline: ninguna línea quitada la necesitaba el análisis); Pint limpio; CI-05 sin líneas nuevas en el baseline.
+- **Decisiones de implementación:** un solo commit para el módulo (el punto 3 permite dividir por subcarpeta solo si no se revisa de una vez; el diff es casi todo borrado de líneas de comentario y CI-08 prueba que no cambia código). Se mantienen los `@throws DomainException` sin motivo (la instrucción manda conservar los `@throws`). El mismo problema en otros módulos va al BACKLOG con las cifras.
+
+---
+
 ## 2026-12-02 — Topes de duración y de desplazamiento, ventana de portada y duraciones por defecto desde la configuración del centro (Comunitaria)
 
 Área: módulo `Comunitaria`. Origen: `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md`, tarea 4, commit 2 (informe de calidad del 2026-12-02, hallazgo 2; `DS-2026-12-02-01` a `03` y `05` a `07`, ya `aplicada`). Con este commit la tarea 4 queda cerrada.

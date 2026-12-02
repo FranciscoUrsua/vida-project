@@ -43,14 +43,9 @@ class AgendaDinamizadoraService
     /**
      * Evento sin guardar con los datos ya completados con los valores por defecto y validados.
      *
-     * @param Centro $centro
-     * @param DatosEventoComunitario $datos
      * @param string $titulo Título por defecto.
      * @param array{ida: int, vuelta: int} $desplazamientoDefecto
      * @param string|null $ubicacionDefecto Dirección por defecto en la modalidad externa.
-     * @param User $actor
-     *
-     * @return EventoAgenda
      *
      * @throws DomainException
      */
@@ -92,7 +87,6 @@ class AgendaDinamizadoraService
     /**
      * Guarda el evento construido, convoca y bloquea, y avisa a los convocados.
      *
-     * @param EventoAgenda $evento
      * @param list<int> $profesionalIds
      * @param string $queEs «la reunión comunitaria» o «la sesión»…, para los avisos.
      *
@@ -112,13 +106,7 @@ class AgendaDinamizadoraService
      * Cambia un evento programado: desconvoca y libera a quien sale, recalcula el bloqueo con
      * la franja nueva, convoca a quien entra y avisa a los que entran, salen y siguen.
      *
-     * @param EventoAgenda $evento
-     * @param Centro $centro
-     * @param DatosEventoComunitario $datos
-     * @param string $titulo
      * @param array{ida: int, vuelta: int} $desplazamientoDefecto
-     * @param string|null $ubicacionDefecto
-     * @param string $queEs
      *
      * @return array<int, Collection<int, Cita>>
      *
@@ -158,12 +146,6 @@ class AgendaDinamizadoraService
     /**
      * Cancela un evento programado: libera la agenda de sus convocados y les avisa.
      *
-     * @param EventoAgenda $evento
-     * @param string $motivo
-     * @param string $queEs
-     *
-     * @return void
-     *
      * @throws DomainException Si no está programado.
      */
     public function cancelar(EventoAgenda $evento, string $motivo, string $queEs): void
@@ -179,10 +161,6 @@ class AgendaDinamizadoraService
     /**
      * Marca celebrado un evento que ya ha empezado.
      *
-     * @param EventoAgenda $evento
-     *
-     * @return void
-     *
      * @throws DomainException Si no está programado o aún no ha empezado.
      */
     public function marcarCelebrado(EventoAgenda $evento): void
@@ -197,15 +175,7 @@ class AgendaDinamizadoraService
         $evento->update(['estado' => EstadoEvento::Celebrado->value]);
     }
 
-    /**
-     * Rechaza operar sobre un evento que no está programado.
-     *
-     * @param EventoAgenda $evento
-     *
-     * @return void
-     *
-     * @throws DomainException
-     */
+    /** @throws DomainException */
     public function exigirProgramado(EventoAgenda $evento): void
     {
         if ($evento->estado !== EstadoEvento::Programado->value) {
@@ -216,14 +186,7 @@ class AgendaDinamizadoraService
     /**
      * Completa el evento con los datos y los valores por defecto, y lo valida.
      *
-     * @param EventoAgenda $evento
-     * @param Centro $centro
-     * @param DatosEventoComunitario $datos
-     * @param string $titulo
      * @param array{ida: int, vuelta: int} $desplazamientoDefecto
-     * @param string|null $ubicacionDefecto
-     *
-     * @return void
      *
      * @throws DomainException
      */
@@ -278,10 +241,6 @@ class AgendaDinamizadoraService
     /**
      * Exige un tipo de evento de la categoría dinamizadora.
      *
-     * @param string $tipo
-     *
-     * @return void
-     *
      * @throws DomainException
      */
     private function validarTipo(string $tipo): void
@@ -293,16 +252,7 @@ class AgendaDinamizadoraService
         }
     }
 
-    /**
-     * Avisa a unos usuarios sobre el evento.
-     *
-     * @param EventoAgenda $evento
-     * @param list<int> $usuarioIds
-     * @param string $titulo
-     * @param string $cuerpo
-     *
-     * @return void
-     */
+    /** @param list<int> $usuarioIds */
     private function avisar(EventoAgenda $evento, array $usuarioIds, string $titulo, string $cuerpo): void
     {
         foreach (array_unique($usuarioIds) as $usuarioId) {
@@ -318,13 +268,7 @@ class AgendaDinamizadoraService
         }
     }
 
-    /**
-     * Fecha y hora legibles del evento («15/12/2026 de 12:00 a 13:00»).
-     *
-     * @param EventoAgenda $evento
-     *
-     * @return string
-     */
+    /** Fecha y hora legibles del evento («15/12/2026 de 12:00 a 13:00»). */
     private function cuando(EventoAgenda $evento): string
     {
         return Carbon::parse($evento->fecha)->format('d/m/Y').' de '.substr((string) $evento->hora_inicio, 0, 5).' a '.substr((string) $evento->hora_fin, 0, 5);

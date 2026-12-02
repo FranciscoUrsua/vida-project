@@ -39,48 +39,42 @@ class ActividadPage extends Component
     use FormularioEventoComunitario;
     use ResuelveCentroComunitario;
 
-    /** @var int|null Actividad (null en el alta) */
+    /** Actividad (null en el alta) */
     #[Locked]
     public ?int $actividadId = null;
 
-    /** @var int|null Centro de la actividad nueva */
+    /** Centro de la actividad nueva */
     #[Locked]
     public ?int $centroNuevoId = null;
 
-    /** @var bool Formulario de datos visible */
+    /** Formulario de datos visible */
     public bool $editando = false;
 
     /** @var array<string, mixed> Datos de la actividad */
     public array $form = [];
 
-    /** @var string|null Modal de sesión: nueva, editar, cancelar, cerrar, realizada, cancelar_actividad */
+    /** Modal de sesión: nueva, editar, cancelar, cerrar, realizada, cancelar_actividad */
     public ?string $modal = null;
 
-    /** @var int|null Sesión del modal */
+    /** Sesión del modal */
     public ?int $sesionId = null;
 
-    /** @var int|string|null Recuento: hombres */
+    /** Recuento: hombres */
     public int|string|null $hombres = null;
 
-    /** @var int|string|null Recuento: mujeres */
+    /** Recuento: mujeres */
     public int|string|null $mujeres = null;
 
-    /** @var int|string|null Recuento: otro / no consta */
+    /** Recuento: otro / no consta */
     public int|string|null $otros = null;
 
-    /** @var string Motivo o valoración del modal */
+    /** Motivo o valoración del modal */
     public string $texto = '';
 
-    /** @var string|null Aviso tras una acción */
+    /** Aviso tras una acción */
     public ?string $aviso = null;
 
-    /**
-     * Abre una actividad o el alta (`?vinculo=` y `?reunion=` opcionales).
-     *
-     * @param ActividadComunitaria|null $actividad
-     *
-     * @return void
-     */
+    /** Abre una actividad o el alta (`?vinculo=` y `?reunion=` opcionales). */
     public function mount(?ActividadComunitaria $actividad = null): void
     {
         if ($actividad !== null && $actividad->exists) {
@@ -105,22 +99,13 @@ class ActividadPage extends Component
         ];
     }
 
-    /**
-     * Actividad abierta (null en el alta).
-     *
-     * @return ActividadComunitaria|null
-     */
+    /** Actividad abierta (null en el alta). */
     #[Computed]
     public function actividad(): ?ActividadComunitaria
     {
         return $this->actividadId === null ? null : ActividadComunitaria::with(['centro', 'vinculos.vinculable', 'reunionOrigen.evento'])->find($this->actividadId);
     }
 
-    /**
-     * Centro de la actividad.
-     *
-     * @return Centro
-     */
     #[Computed]
     public function centro(): Centro
     {
@@ -149,21 +134,12 @@ class ActividadPage extends Component
         return VinculoComunitario::activos()->delCentro($this->centro->id)->with('vinculable')->get();
     }
 
-    /**
-     * Si el usuario gestiona la actividad.
-     *
-     * @return bool
-     */
     public function gestiona(): bool
     {
         return $this->actividad !== null ? Gate::allows('update', $this->actividad) : Gate::allows('create', [ActividadComunitaria::class, $this->centro]);
     }
 
-    /**
-     * Guarda la actividad (alta o cambios).
-     *
-     * @return mixed
-     */
+    /** Guarda la actividad (alta o cambios). */
     public function guardar(): mixed
     {
         $this->resetErrorBag();
@@ -184,14 +160,7 @@ class ActividadPage extends Component
         return $this->redirect(route('comunitaria.actividad', $actividad), navigate: true);
     }
 
-    /**
-     * Abre un modal de sesión o de la actividad.
-     *
-     * @param string $modal
-     * @param int|null $sesionId
-     *
-     * @return void
-     */
+    /** Abre un modal de sesión o de la actividad. */
     public function abrir(string $modal, ?int $sesionId = null): void
     {
         $this->resetErrorBag();
@@ -228,21 +197,12 @@ class ActividadPage extends Component
         return $this->modal === 'nueva' ? app(ConfiguracionEfectivaCentro::class)->duracionSesionDefecto($this->centro) : null;
     }
 
-    /**
-     * Cierra el modal.
-     *
-     * @return void
-     */
     public function cerrarModal(): void
     {
         $this->modal = null;
     }
 
-    /**
-     * Añade una sesión o guarda sus cambios.
-     *
-     * @return void
-     */
+    /** Añade una sesión o guarda sus cambios. */
     public function guardarSesion(): void
     {
         $actividad = $this->actividad;
@@ -258,21 +218,13 @@ class ActividadPage extends Component
         }, 'Sesión guardada. Se ha avisado a sus profesionales.');
     }
 
-    /**
-     * Cancela la sesión del modal con motivo.
-     *
-     * @return void
-     */
+    /** Cancela la sesión del modal con motivo. */
     public function cancelarSesion(): void
     {
         $this->ejecutar(fn () => app(ActividadComunitariaService::class)->cancelarSesion($this->sesion((int) $this->sesionId), $this->texto, Auth::user()), 'Sesión cancelada.');
     }
 
-    /**
-     * Cierra la sesión con el recuento, o lo corrige si ya estaba realizada.
-     *
-     * @return void
-     */
+    /** Cierra la sesión con el recuento, o lo corrige si ya estaba realizada. */
     public function cerrarSesion(): void
     {
         $sesion = $this->sesion((int) $this->sesionId);
@@ -284,11 +236,7 @@ class ActividadPage extends Component
             : $servicio->cerrarSesion($sesion, $cifras[0], $cifras[1], $cifras[2], Auth::user()), 'Recuento guardado.');
     }
 
-    /**
-     * Marca la actividad realizada con valoración opcional.
-     *
-     * @return void
-     */
+    /** Marca la actividad realizada con valoración opcional. */
     public function marcarRealizada(): void
     {
         $actividad = $this->actividad;
@@ -296,11 +244,7 @@ class ActividadPage extends Component
         $this->ejecutar(fn () => app(ActividadComunitariaService::class)->marcarRealizada($actividad, $this->texto ?: null, Auth::user()), 'Actividad realizada.');
     }
 
-    /**
-     * Cancela la actividad con motivo.
-     *
-     * @return void
-     */
+    /** Cancela la actividad con motivo. */
     public function cancelarActividad(): void
     {
         $actividad = $this->actividad;
@@ -308,11 +252,7 @@ class ActividadPage extends Component
         $this->ejecutar(fn () => app(ActividadComunitariaService::class)->cancelar($actividad, $this->texto, Auth::user()), 'Actividad cancelada.');
     }
 
-    /**
-     * Borra la actividad acordada sin sesiones y vuelve a la portada.
-     *
-     * @return mixed
-     */
+    /** Borra la actividad acordada sin sesiones y vuelve a la portada. */
     public function borrar(): mixed
     {
         $actividad = $this->actividad;
@@ -329,13 +269,7 @@ class ActividadPage extends Component
         return $this->redirect(route('comunitaria.inicio'), navigate: true);
     }
 
-    /**
-     * Si la sesión ya ha empezado (para ofrecer el cierre).
-     *
-     * @param SesionActividadComunitaria $sesion
-     *
-     * @return bool
-     */
+    /** Si la sesión ya ha empezado (para ofrecer el cierre). */
     public function empezada(SesionActividadComunitaria $sesion): bool
     {
         return Carbon::parse($sesion->evento->fecha->toDateString().' '.$sesion->evento->hora_inicio)->isPast();
@@ -344,8 +278,6 @@ class ActividadPage extends Component
     /**
      * Opciones de un catálogo del módulo.
      *
-     * @param string $grupo
-     *
      * @return array<string, string>
      */
     public function catalogo(string $grupo): array
@@ -353,11 +285,6 @@ class ActividadPage extends Component
         return CatalogoSistema::deGrupo('comunitaria.'.$grupo)->pluck('etiqueta', 'clave')->all();
     }
 
-    /**
-     * Pinta la actividad.
-     *
-     * @return View
-     */
     public function render(): View
     {
         $sesionAbierta = in_array($this->modal, ['nueva', 'editar'], true);
@@ -369,11 +296,7 @@ class ActividadPage extends Component
         ])->layout(Auth::user()?->layoutOperativo() ?? 'layouts.operativo');
     }
 
-    /**
-     * Datos de agenda de la sesión (el tipo lo fija el servicio).
-     *
-     * @return DatosEventoComunitario
-     */
+    /** Datos de agenda de la sesión (el tipo lo fija el servicio). */
     private function datosEventoSesion(): DatosEventoComunitario
     {
         $this->tipoEvento = ActividadComunitariaService::TIPO_SESION;
@@ -381,13 +304,6 @@ class ActividadPage extends Component
         return $this->datosEvento();
     }
 
-    /**
-     * Rellena el formulario de datos con la actividad.
-     *
-     * @param ActividadComunitaria $actividad
-     *
-     * @return void
-     */
     private function cargarFormulario(ActividadComunitaria $actividad): void
     {
         $this->form = [
@@ -397,26 +313,13 @@ class ActividadPage extends Component
         ];
     }
 
-    /**
-     * Sesión de esta actividad (404 si es de otra).
-     *
-     * @param int $id
-     *
-     * @return SesionActividadComunitaria
-     */
+    /** Sesión de esta actividad (404 si es de otra). */
     private function sesion(int $id): SesionActividadComunitaria
     {
         return SesionActividadComunitaria::where('actividad_comunitaria_id', (int) $this->actividadId)->with('evento')->findOrFail($id);
     }
 
-    /**
-     * Ejecuta una acción del servicio: los errores de dominio se enseñan en el modal.
-     *
-     * @param callable $accion
-     * @param string $ok
-     *
-     * @return void
-     */
+    /** Ejecuta una acción del servicio: los errores de dominio se enseñan en el modal. */
     private function ejecutar(callable $accion, string $ok): void
     {
         try {

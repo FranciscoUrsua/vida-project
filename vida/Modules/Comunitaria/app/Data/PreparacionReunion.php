@@ -8,10 +8,6 @@ namespace Modules\Comunitaria\Data;
  */
 final readonly class PreparacionReunion
 {
-    /**
-     * @param string|null $objetivos
-     * @param string|null $ordenDelDia
-     */
     public function __construct(
         public ?string $objetivos,
         public ?string $ordenDelDia,
@@ -30,13 +26,7 @@ final readonly class PreparacionReunion
         ];
     }
 
-    /**
-     * Texto recortado, o null si queda en blanco.
-     *
-     * @param string|null $texto
-     *
-     * @return string|null
-     */
+    /** Texto recortado, o null si queda en blanco. */
     private static function texto(?string $texto): ?string
     {
         $texto = trim((string) $texto);

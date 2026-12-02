@@ -87,11 +87,7 @@ class ActividadComunitaria extends Model implements AuditableModel
         return $this->hasMany(SesionActividadComunitaria::class, 'actividad_comunitaria_id')->orderBy('id');
     }
 
-    /**
-     * Quién la creó.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function creadaPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'creada_por_id');
@@ -122,8 +118,6 @@ class ActividadComunitaria extends Model implements AuditableModel
      *
      * @param list<string> $tematicas
      * @param list<string> $publicos
-     *
-     * @return void
      */
     public function sincronizarClasificacion(array $tematicas, array $publicos): void
     {
@@ -133,11 +127,7 @@ class ActividadComunitaria extends Model implements AuditableModel
         DB::table('actividad_comunitaria_publico')->insert(array_map(fn (string $p) => ['actividad_comunitaria_id' => $this->id, 'publico' => $p], array_values(array_unique($publicos))));
     }
 
-    /**
-     * Duración total en minutos de las sesiones no canceladas (hora del evento, sin desplazamiento).
-     *
-     * @return int
-     */
+    /** Duración total en minutos de las sesiones no canceladas (hora del evento, sin desplazamiento). */
     public function duracionTotalMinutos(): int
     {
         return (int) $this->sesiones()->with('evento')->get()

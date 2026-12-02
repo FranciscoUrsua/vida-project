@@ -15,14 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class ComunitariaActiva
 {
-    /**
-     * Deja pasar solo a quien puede usar el módulo.
-     *
-     * @param Request $request
-     * @param Closure(Request): Response $next
-     *
-     * @return Response
-     */
+    /** @param Closure(Request): Response $next */
     public function handle(Request $request, Closure $next): Response
     {
         abort_unless($request->user() !== null && Gate::forUser($request->user())->allows('comunitaria.usar'), 403, 'La intervención comunitaria no está activa en tu centro.');

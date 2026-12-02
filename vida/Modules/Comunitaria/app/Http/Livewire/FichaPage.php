@@ -45,38 +45,31 @@ class FichaPage extends Component
 {
     use ResuelveCentroComunitario;
 
-    /** @var string espacio / entidad */
+    /** espacio / entidad */
     #[Locked]
     public string $tipo = 'entidad';
 
-    /** @var int Id del espacio o la entidad */
+    /** Id del espacio o la entidad */
     #[Locked]
     public int $elementoId;
 
-    /** @var int|null Centro del selector */
+    /** Centro del selector */
     #[Url(as: 'centro')]
     public ?int $centroId = null;
 
-    /** @var string|null Modal abierto: datos, contacto, baja_contacto, baja, vinculo, baja_vinculo */
+    /** Modal abierto: datos, contacto, baja_contacto, baja, vinculo, baja_vinculo */
     public ?string $modal = null;
 
     /** @var array<string, mixed> Campos del formulario abierto */
     public array $form = [];
 
-    /** @var int|null Contacto del formulario abierto */
+    /** Contacto del formulario abierto */
     public ?int $contactoId = null;
 
-    /** @var string|null Mensaje tras una acción */
+    /** Mensaje tras una acción */
     public ?string $aviso = null;
 
-    /**
-     * Carga el espacio o la entidad y comprueba que el usuario ve el directorio.
-     *
-     * @param string $tipo
-     * @param int $id
-     *
-     * @return void
-     */
+    /** Carga el espacio o la entidad y comprueba que el usuario ve el directorio. */
     public function mount(string $tipo, int $id): void
     {
         $this->tipo = $tipo === 'espacio' ? 'espacio' : 'entidad';
@@ -84,11 +77,6 @@ class FichaPage extends Component
         Gate::authorize('view', $this->elemento);
     }
 
-    /**
-     * Espacio o entidad de la ficha.
-     *
-     * @return EspacioComunitario|EntidadComunitaria
-     */
     #[Computed]
     public function elemento(): EspacioComunitario|EntidadComunitaria
     {
@@ -102,22 +90,14 @@ class FichaPage extends Component
         return $this->centro === null ? null : app(ConfiguracionEfectivaCentro::class)->desplazamientoMaximo($this->centro);
     }
 
-    /**
-     * Centro de «Mi centro» (null si el usuario no lee ninguno: otro centro, solo directorio).
-     *
-     * @return Centro|null
-     */
+    /** Centro de «Mi centro» (null si el usuario no lee ninguno: otro centro, solo directorio). */
     #[Computed]
     public function centro(): ?Centro
     {
         return $this->centroTrabajo();
     }
 
-    /**
-     * Vínculo activo de mi centro con el espacio o la entidad.
-     *
-     * @return VinculoComunitario|null
-     */
+    /** Vínculo activo de mi centro con el espacio o la entidad. */
     #[Computed]
     public function vinculo(): ?VinculoComunitario
     {
@@ -174,44 +154,22 @@ class FichaPage extends Component
         return $this->vinculo->actividades()->orderByDesc('actividades_comunitarias.id')->get();
     }
 
-    /**
-     * Si el usuario edita el directorio.
-     *
-     * @return bool
-     */
     public function puedeEditar(): bool
     {
         return Gate::allows('update', $this->elemento);
     }
 
-    /**
-     * Si el usuario gestiona vínculos de su centro (o los administra).
-     *
-     * @return bool
-     */
+    /** Si el usuario gestiona vínculos de su centro (o los administra). */
     public function puedeVincular(): bool
     {
         return $this->centro !== null && Gate::allows('create', [VinculoComunitario::class, $this->centro]);
     }
 
-    /**
-     * Si el usuario programa reuniones en su centro.
-     *
-     * @return bool
-     */
     public function puedeProgramar(): bool
     {
         return $this->centro !== null && Gate::allows('programar', [ReunionComunitaria::class, $this->centro]);
     }
 
-    /**
-     * Abre un formulario.
-     *
-     * @param string $modal
-     * @param int|null $contactoId
-     *
-     * @return void
-     */
     public function abrir(string $modal, ?int $contactoId = null): void
     {
         $this->resetErrorBag();
@@ -225,32 +183,18 @@ class FichaPage extends Component
         };
     }
 
-    /**
-     * Cierra el formulario abierto.
-     *
-     * @return void
-     */
     public function cerrar(): void
     {
         $this->modal = null;
     }
 
-    /**
-     * Guarda los datos del espacio o la entidad.
-     *
-     * @return void
-     */
     public function guardarDatos(): void
     {
         $this->validate(ReglasDirectorio::comunes('form.'), [], ReglasDirectorio::atributos('form.'));
         $this->ejecutar(fn () => app(DirectorioService::class)->actualizar($this->elemento, $this->form, Auth::user()), 'Datos guardados.');
     }
 
-    /**
-     * Añade o edita un contacto.
-     *
-     * @return void
-     */
+    /** Añade o edita un contacto. */
     public function guardarContacto(): void
     {
         $this->validate(ReglasDirectorio::contacto('form.'), [], ReglasDirectorio::atributos('form.'));
@@ -260,44 +204,24 @@ class FichaPage extends Component
             : $servicio->actualizarContacto($this->contactoDelElemento($this->contactoId), $this->form, Auth::user()), 'Contacto guardado.');
     }
 
-    /**
-     * Marca un contacto como la referencia.
-     *
-     * @param int $contactoId
-     *
-     * @return void
-     */
     public function marcarReferencia(int $contactoId): void
     {
         $this->ejecutar(fn () => app(DirectorioService::class)->marcarReferencia($this->contactoDelElemento($contactoId), Auth::user()), 'Referencia cambiada.');
     }
 
-    /**
-     * Da de baja el contacto del formulario (con nueva referencia si era la referencia).
-     *
-     * @return void
-     */
+    /** Da de baja el contacto del formulario (con nueva referencia si era la referencia). */
     public function darDeBajaContacto(): void
     {
         $nueva = filled($this->form['nueva_referencia_id'] ?? null) ? $this->contactoDelElemento((int) $this->form['nueva_referencia_id']) : null;
         $this->ejecutar(fn () => app(DirectorioService::class)->darDeBajaContacto($this->contactoDelElemento((int) $this->contactoId), (string) ($this->form['motivo'] ?? ''), $nueva, Auth::user()), 'Contacto dado de baja.');
     }
 
-    /**
-     * Da de baja el espacio o la entidad del directorio.
-     *
-     * @return void
-     */
     public function darDeBaja(): void
     {
         $this->ejecutar(fn () => app(DirectorioService::class)->darDeBaja($this->elemento, (string) ($this->form['motivo'] ?? ''), Auth::user()), 'Dado de baja en el directorio.');
     }
 
-    /**
-     * Crea o edita el vínculo de mi centro.
-     *
-     * @return void
-     */
+    /** Crea o edita el vínculo de mi centro. */
     public function guardarVinculo(): void
     {
         $this->validate([
@@ -314,11 +238,7 @@ class FichaPage extends Component
             : $servicio->actualizar($this->vinculo, $datos, Auth::user()), 'Vínculo guardado.');
     }
 
-    /**
-     * Da de baja el vínculo de mi centro (no si tiene reuniones o sesiones futuras).
-     *
-     * @return void
-     */
+    /** Da de baja el vínculo de mi centro (no si tiene reuniones o sesiones futuras). */
     public function darDeBajaVinculo(): void
     {
         $vinculo = $this->vinculo;
@@ -328,8 +248,6 @@ class FichaPage extends Component
 
     /**
      * Opciones de un catálogo del módulo.
-     *
-     * @param string $grupo
      *
      * @return array<string, string>
      */
@@ -354,36 +272,17 @@ class FichaPage extends Component
             ->mapWithKeys(fn (User $u) => [$u->id => $u->nombreVisible()])->sort()->all();
     }
 
-    /**
-     * Si el evento de una reunión ya ha pasado.
-     *
-     * @param EventoAgenda $evento
-     *
-     * @return bool
-     */
     public function pasado(EventoAgenda $evento): bool
     {
         return $evento->fecha->toDateString() < today()->toDateString();
     }
 
-    /**
-     * Pinta la ficha.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('comunitaria::livewire.ficha-page')->layout(Auth::user()?->layoutOperativo() ?? 'layouts.operativo');
     }
 
-    /**
-     * Ejecuta una acción del servicio: los errores de dominio se enseñan en el formulario.
-     *
-     * @param callable $accion
-     * @param string $ok
-     *
-     * @return void
-     */
+    /** Ejecuta una acción del servicio: los errores de dominio se enseñan en el formulario. */
     private function ejecutar(callable $accion, string $ok): void
     {
         try {
@@ -399,13 +298,7 @@ class FichaPage extends Component
         unset($this->elemento, $this->vinculo, $this->contactos, $this->reuniones, $this->actividadesVinculo);
     }
 
-    /**
-     * Contacto de este espacio o entidad (404 si es de otro).
-     *
-     * @param int $id
-     *
-     * @return ContactoComunitario
-     */
+    /** Contacto de este espacio o entidad (404 si es de otro). */
     private function contactoDelElemento(int $id): ContactoComunitario
     {
         return ContactoComunitario::where('contactable_type', $this->elemento->getMorphClass())

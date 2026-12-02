@@ -34,21 +34,12 @@ use Modules\Comunitaria\Policies\VinculoComunitarioPolicy;
  */
 class ComunitariaServiceProvider extends ServiceProvider
 {
-    /** @var string Nombre del módulo nwidart */
+    /** Nombre del módulo nwidart */
     protected string $moduleName = 'Comunitaria';
 
-    /**
-     * Registra dependencias del módulo.
-     *
-     * @return void
-     */
     public function register(): void {}
 
-    /**
-     * Carga migraciones, vistas y rutas, y registra policies y componentes del módulo.
-     *
-     * @return void
-     */
+    /** Carga migraciones, vistas y rutas, y registra policies y componentes del módulo. */
     public function boot(): void
     {
         $this->loadMigrationsFrom(module_path($this->moduleName, 'database/migrations'));

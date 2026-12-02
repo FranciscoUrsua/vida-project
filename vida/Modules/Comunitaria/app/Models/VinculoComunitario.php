@@ -54,11 +54,7 @@ class VinculoComunitario extends Model implements AuditableModel
         'desplazamiento_vuelta_min' => 'integer',
     ];
 
-    /**
-     * Centro del vínculo.
-     *
-     * @return BelongsTo<Centro, $this>
-     */
+    /** @return BelongsTo<Centro, $this> */
     public function centro(): BelongsTo
     {
         return $this->belongsTo(Centro::class);
@@ -84,39 +80,25 @@ class VinculoComunitario extends Model implements AuditableModel
         return $this->belongsTo(User::class, 'referente_usuario_id');
     }
 
-    /**
-     * Reuniones comunitarias hechas por este vínculo.
-     *
-     * @return HasMany<ReunionComunitaria, $this>
-     */
+    /** @return HasMany<ReunionComunitaria, $this> */
     public function reuniones(): HasMany
     {
         return $this->hasMany(ReunionComunitaria::class, 'vinculo_comunitario_id');
     }
 
-    /**
-     * Actividades comunitarias organizadas con este vínculo.
-     *
-     * @return BelongsToMany<ActividadComunitaria, $this>
-     */
+    /** @return BelongsToMany<ActividadComunitaria, $this> */
     public function actividades(): BelongsToMany
     {
         return $this->belongsToMany(ActividadComunitaria::class, 'actividad_comunitaria_vinculo', 'vinculo_comunitario_id', 'actividad_comunitaria_id');
     }
 
-    /**
-     * Si el vinculable es un espacio comunitario (solo entonces admite rol del centro).
-     *
-     * @return bool
-     */
+    /** Si el vinculable es un espacio comunitario (solo entonces admite rol del centro). */
     public function esDeEspacio(): bool
     {
         return $this->vinculable_type === (new EspacioComunitario)->getMorphClass();
     }
 
     /**
-     * Solo los activos.
-     *
      * @param Builder<self> $query
      *
      * @return Builder<self>
@@ -127,10 +109,7 @@ class VinculoComunitario extends Model implements AuditableModel
     }
 
     /**
-     * Los de un centro.
-     *
      * @param Builder<self> $query
-     * @param int $centroId
      *
      * @return Builder<self>
      */

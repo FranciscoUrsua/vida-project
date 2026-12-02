@@ -17,7 +17,6 @@ final readonly class DatosEventoComunitario
      * @param string $fecha Y-m-d.
      * @param string $horaInicio H:i.
      * @param string $horaFin H:i.
-     * @param ModalidadEvento $modalidad
      * @param list<int> $profesionalIds Convocados (al menos uno, del centro).
      * @param string|null $titulo Título del evento; si falta, se compone con el vinculable o la actividad.
      * @param string|null $ubicacionExterna Dirección en la modalidad externa.
@@ -43,8 +42,6 @@ final readonly class DatosEventoComunitario
      * Construye los datos desde un array (formularios y tests).
      *
      * @param array<string, mixed> $datos
-     *
-     * @return self
      *
      * @throws DomainException Si falta un dato obligatorio o la modalidad no existe.
      */

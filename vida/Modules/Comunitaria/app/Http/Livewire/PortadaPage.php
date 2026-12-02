@@ -37,36 +37,24 @@ class PortadaPage extends Component
 {
     use ResuelveCentroComunitario;
 
-    /** @var int|null Centro del selector */
+    /** Centro del selector */
     #[Url(as: 'centro')]
     public ?int $centroId = null;
 
-    /**
-     * Centro de la portada (403 si no hay ninguno legible).
-     *
-     * @return Centro|null
-     */
+    /** Centro de la portada (403 si no hay ninguno legible). */
     #[Computed]
     public function centro(): ?Centro
     {
         return $this->centroTrabajo();
     }
 
-    /**
-     * Comprueba que el usuario lee algún centro.
-     *
-     * @return void
-     */
+    /** Comprueba que el usuario lee algún centro. */
     public function mount(): void
     {
         abort_if($this->centro === null, 403, 'No tienes ningún centro con intervención comunitaria que consultar.');
     }
 
-    /**
-     * Si el usuario es la supervisión del centro (botones de gestión).
-     *
-     * @return bool
-     */
+    /** Si el usuario es la supervisión del centro (botones de gestión). */
     #[Computed]
     public function gestiona(): bool
     {
@@ -145,11 +133,6 @@ class PortadaPage extends Component
         return EstadoActividadComunitaria::cases();
     }
 
-    /**
-     * Pinta la portada.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('comunitaria::livewire.portada-page')->layout(Auth::user()?->layoutOperativo() ?? 'layouts.operativo');
@@ -169,13 +152,6 @@ class PortadaPage extends Component
             ->with(['reunionComunitaria.vinculo.vinculable', 'sesionActividadComunitaria.actividad', 'profesionales']);
     }
 
-    /**
-     * Si el evento ya ha empezado.
-     *
-     * @param EventoAgenda $evento
-     *
-     * @return bool
-     */
     private function yaEmpezado(EventoAgenda $evento): bool
     {
         return $evento->franjaBloqueo()['inicio']->addMinutes($evento->desplazamiento_ida_min)->isPast();

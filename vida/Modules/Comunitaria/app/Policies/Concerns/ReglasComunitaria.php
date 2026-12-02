@@ -20,13 +20,7 @@ use Modules\Centro\Services\Asignacion\CentroDeUsuario;
  */
 trait ReglasComunitaria
 {
-    /**
-     * Si el usuario puede usar el módulo (directorio y menú).
-     *
-     * @param User $usuario
-     *
-     * @return bool
-     */
+    /** Si el usuario puede usar el módulo (directorio y menú). */
     protected function moduloDisponible(User $usuario): bool
     {
         if ($usuario->can('ambito.global')) {
@@ -45,10 +39,6 @@ trait ReglasComunitaria
     /**
      * Si el centro activo del usuario tiene el módulo (o el usuario tiene ámbito global): la
      * condición para editar el directorio.
-     *
-     * @param User $usuario
-     *
-     * @return bool
      */
     protected function moduloEnSuCentro(User $usuario): bool
     {
@@ -56,14 +46,7 @@ trait ReglasComunitaria
             || (app(CentroDeUsuario::class)->centroActivo($usuario)?->tieneComunitaria() ?? false);
     }
 
-    /**
-     * Si el usuario es la supervisión del centro con el módulo activo.
-     *
-     * @param User $usuario
-     * @param Centro $centro
-     *
-     * @return bool
-     */
+    /** Si el usuario es la supervisión del centro con el módulo activo. */
     protected function gestionaCentro(User $usuario, Centro $centro): bool
     {
         return $usuario->can('comunitaria.gestionar')
@@ -71,14 +54,7 @@ trait ReglasComunitaria
             && app(CentroDeUsuario::class)->adscritoA($usuario, $centro);
     }
 
-    /**
-     * Si el usuario ve lo comunitario del centro (vínculos, reuniones, actividades).
-     *
-     * @param User $usuario
-     * @param Centro $centro
-     *
-     * @return bool
-     */
+    /** Si el usuario ve lo comunitario del centro (vínculos, reuniones, actividades). */
     protected function leeCentro(User $usuario, Centro $centro): bool
     {
         if (! $centro->tieneComunitaria()) {

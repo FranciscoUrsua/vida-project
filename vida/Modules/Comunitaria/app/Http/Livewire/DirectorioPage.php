@@ -32,28 +32,26 @@ use Modules\Organizacion\Models\Distrito;
  */
 class DirectorioPage extends Component
 {
-    /** @var string Texto de búsqueda */
     public string $busqueda = '';
 
-    /** @var string todos / espacio / entidad */
+    /** todos / espacio / entidad */
     public string $filtroTipo = 'todos';
 
-    /** @var string Sector (entidades) */
+    /** Sector (entidades) */
     public string $filtroSector = '';
 
-    /** @var string Temática (espacios) */
+    /** Temática (espacios) */
     public string $filtroTematica = '';
 
-    /** @var bool Solo los que tienen vínculo activo con mi centro */
+    /** Solo los que tienen vínculo activo con mi centro */
     public bool $soloMiCentro = false;
 
-    /** @var bool Formulario de alta abierto */
     public bool $altaAbierta = false;
 
-    /** @var string espacio / entidad */
+    /** espacio / entidad */
     public string $altaTipo = 'entidad';
 
-    /** @var int 1 = datos, 2 = primer contacto */
+    /** 1 = datos, 2 = primer contacto */
     public int $paso = 1;
 
     /** @var array<string, mixed> Datos del espacio o la entidad */
@@ -68,21 +66,13 @@ class DirectorioPage extends Component
     /** @var list<array{nombre: string, url: string}> Posibles duplicados del alta */
     public array $duplicados = [];
 
-    /**
-     * Comprueba que el usuario puede ver el directorio.
-     *
-     * @return void
-     */
+    /** Comprueba que el usuario puede ver el directorio. */
     public function mount(): void
     {
         Gate::authorize('viewAny', EspacioComunitario::class);
     }
 
-    /**
-     * Espacios y entidades que cumplen los filtros.
-     *
-     * @return Collection<int, EspacioComunitario|EntidadComunitaria>
-     */
+    /** @return Collection<int, EspacioComunitario|EntidadComunitaria> */
     #[Computed]
     public function resultados(): Collection
     {
@@ -107,24 +97,13 @@ class DirectorioPage extends Component
         return $resultados->sortBy('nombre', SORT_NATURAL | SORT_FLAG_CASE)->values();
     }
 
-    /**
-     * Si el usuario puede dar de alta en el directorio.
-     *
-     * @return bool
-     */
     #[Computed]
     public function puedeCrear(): bool
     {
         return Gate::allows('create', EntidadComunitaria::class);
     }
 
-    /**
-     * Abre el alta de un espacio o una entidad.
-     *
-     * @param string $tipo espacio / entidad
-     *
-     * @return void
-     */
+    /** @param string $tipo espacio / entidad */
     public function abrirAlta(string $tipo): void
     {
         Gate::authorize('create', EntidadComunitaria::class);
@@ -138,21 +117,13 @@ class DirectorioPage extends Component
         $this->altaAbierta = true;
     }
 
-    /**
-     * Cierra el alta sin guardar.
-     *
-     * @return void
-     */
+    /** Cierra el alta sin guardar. */
     public function cerrarAlta(): void
     {
         $this->altaAbierta = false;
     }
 
-    /**
-     * Pasa a los datos del primer contacto, enseñando antes los posibles duplicados (avisan, no impiden).
-     *
-     * @return void
-     */
+    /** Pasa a los datos del primer contacto, enseñando antes los posibles duplicados (avisan, no impiden). */
     public function siguiente(): void
     {
         $reglas = $this->altaTipo === 'espacio' ? ReglasDirectorio::espacio('datos.') : ReglasDirectorio::entidad('datos.');
@@ -162,21 +133,13 @@ class DirectorioPage extends Component
         $this->paso = 2;
     }
 
-    /**
-     * Vuelve a los datos.
-     *
-     * @return void
-     */
+    /** Vuelve a los datos. */
     public function anterior(): void
     {
         $this->paso = 1;
     }
 
-    /**
-     * Guarda el alta con su primer contacto y abre la ficha.
-     *
-     * @return mixed
-     */
+    /** Guarda el alta con su primer contacto y abre la ficha. */
     public function guardarAlta(): mixed
     {
         $this->validate(ReglasDirectorio::contacto('contacto.'), [], ReglasDirectorio::atributos('contacto.', 'nombre del contacto'));
@@ -224,11 +187,6 @@ class DirectorioPage extends Component
         ];
     }
 
-    /**
-     * Pinta el directorio.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('comunitaria::livewire.directorio-page')->layout(Auth::user()?->layoutOperativo() ?? 'layouts.operativo');

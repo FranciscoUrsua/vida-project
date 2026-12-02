@@ -31,48 +31,40 @@ class ReunionPage extends Component
 {
     use FormularioEventoComunitario;
 
-    /** @var int|null Reunión (null en el alta) */
+    /** Reunión (null en el alta) */
     #[Locked]
     public ?int $reunionId = null;
 
-    /** @var int Vínculo de la reunión */
     #[Locked]
     public int $vinculoId;
 
-    /** @var bool Formulario de alta o edición visible */
+    /** Formulario de alta o edición visible */
     public bool $editando = false;
 
-    /** @var string Objetivos de la reunión (preparación) */
+    /** Objetivos de la reunión (preparación) */
     public string $objetivos = '';
 
-    /** @var string Orden del día (preparación) */
+    /** Orden del día (preparación) */
     public string $ordenDelDia = '';
 
-    /** @var string Acta del cierre */
+    /** Acta del cierre */
     public string $acta = '';
 
-    /** @var string Notas del cierre */
+    /** Notas del cierre */
     public string $notas = '';
 
-    /** @var string Acuerdos del cierre */
+    /** Acuerdos del cierre */
     public string $acuerdos = '';
 
     /** @var list<int> Contactos asistentes */
     public array $contactoIds = [];
 
-    /** @var string Motivo de cancelación */
     public string $motivo = '';
 
-    /** @var string|null Aviso tras una acción */
+    /** Aviso tras una acción */
     public ?string $aviso = null;
 
-    /**
-     * Abre una reunión o el alta con un vínculo (`?vinculo=`).
-     *
-     * @param ReunionComunitaria|null $reunion
-     *
-     * @return void
-     */
+    /** Abre una reunión o el alta con un vínculo (`?vinculo=`). */
     public function mount(?ReunionComunitaria $reunion = null): void
     {
         if ($reunion !== null && $reunion->exists) {
@@ -110,33 +102,20 @@ class ReunionPage extends Component
         return $this->reunionId === null ? app(ConfiguracionEfectivaCentro::class)->duracionReunionDefecto($this->centroDelEvento()) : null;
     }
 
-    /**
-     * Reunión abierta (null en el alta).
-     *
-     * @return ReunionComunitaria|null
-     */
+    /** Reunión abierta (null en el alta). */
     #[Computed]
     public function reunion(): ?ReunionComunitaria
     {
         return $this->reunionId === null ? null : ReunionComunitaria::with(['evento.profesionales', 'vinculo.vinculable', 'contactosAsistentes', 'cerradaPor'])->find($this->reunionId);
     }
 
-    /**
-     * Vínculo de la reunión.
-     *
-     * @return VinculoComunitario
-     */
     #[Computed]
     public function vinculo(): VinculoComunitario
     {
         return VinculoComunitario::with(['vinculable', 'centro'])->findOrFail($this->vinculoId);
     }
 
-    /**
-     * Calcula sin guardar las citas afectadas por convocado.
-     *
-     * @return void
-     */
+    /** Calcula sin guardar las citas afectadas por convocado. */
     public function previsualizar(): void
     {
         $this->resetErrorBag();
@@ -149,11 +128,7 @@ class ReunionPage extends Component
         }
     }
 
-    /**
-     * Programa la reunión o guarda los cambios.
-     *
-     * @return mixed
-     */
+    /** Programa la reunión o guarda los cambios. */
     public function guardar(): mixed
     {
         $this->resetErrorBag();
@@ -178,11 +153,7 @@ class ReunionPage extends Component
         return $this->redirect(route('comunitaria.reunion', $resultado->registro), navigate: true);
     }
 
-    /**
-     * Marca la reunión celebrada o corrige su cierre.
-     *
-     * @return void
-     */
+    /** Marca la reunión celebrada o corrige su cierre. */
     public function cerrarReunion(): void
     {
         $reunion = $this->reunion;
@@ -203,11 +174,7 @@ class ReunionPage extends Component
         unset($this->reunion);
     }
 
-    /**
-     * Cancela la reunión con motivo.
-     *
-     * @return void
-     */
+    /** Cancela la reunión con motivo. */
     public function cancelar(): void
     {
         $reunion = $this->reunion;
@@ -225,11 +192,7 @@ class ReunionPage extends Component
         unset($this->reunion);
     }
 
-    /**
-     * Si la reunión ya ha empezado (para ofrecer el cierre).
-     *
-     * @return bool
-     */
+    /** Si la reunión ya ha empezado (para ofrecer el cierre). */
     public function empezada(): bool
     {
         $evento = $this->reunion?->evento;
@@ -237,11 +200,6 @@ class ReunionPage extends Component
         return $evento !== null && Carbon::parse($evento->fecha->toDateString().' '.$evento->hora_inicio)->isPast();
     }
 
-    /**
-     * Pinta la reunión.
-     *
-     * @return View
-     */
     public function render(): View
     {
         $centro = $this->vinculo->centro;

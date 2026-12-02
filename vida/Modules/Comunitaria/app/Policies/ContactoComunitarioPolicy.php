@@ -14,39 +14,19 @@ class ContactoComunitarioPolicy
 {
     use ReglasComunitaria;
 
-    /**
-     * Añadir un contacto a un espacio o una entidad.
-     *
-     * @param User $usuario
-     *
-     * @return bool
-     */
+    /** Añadir un contacto a un espacio o una entidad. */
     public function create(User $usuario): bool
     {
         return $usuario->can('comunitaria.directorio_editar') && $this->moduloEnSuCentro($usuario);
     }
 
-    /**
-     * Editar un contacto activo o marcarlo como referencia.
-     *
-     * @param User $usuario
-     * @param ContactoComunitario $contacto
-     *
-     * @return bool
-     */
+    /** Editar un contacto activo o marcarlo como referencia. */
     public function update(User $usuario, ContactoComunitario $contacto): bool
     {
         return $contacto->activo && $this->create($usuario);
     }
 
-    /**
-     * Dar de baja un contacto (el servicio comprueba RN-04).
-     *
-     * @param User $usuario
-     * @param ContactoComunitario $contacto
-     *
-     * @return bool
-     */
+    /** Dar de baja un contacto (el servicio comprueba RN-04). */
     public function darDeBaja(User $usuario, ContactoComunitario $contacto): bool
     {
         return $this->update($usuario, $contacto);

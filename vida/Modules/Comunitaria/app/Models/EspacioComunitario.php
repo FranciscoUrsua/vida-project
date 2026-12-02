@@ -69,11 +69,7 @@ class EspacioComunitario extends Model implements AuditableModel
         return $this->belongsTo(EntidadComunitaria::class, 'convoca_entidad_id');
     }
 
-    /**
-     * Usuario que lo dio de alta.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function creadoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'creado_por_id');
@@ -89,13 +85,7 @@ class EspacioComunitario extends Model implements AuditableModel
         return DB::table('espacio_comunitario_tematica')->where('espacio_comunitario_id', $this->id)->orderBy('tematica')->pluck('tematica')->all();
     }
 
-    /**
-     * Sustituye las temáticas del espacio.
-     *
-     * @param list<string> $tematicas Claves del catálogo.
-     *
-     * @return void
-     */
+    /** @param list<string> $tematicas Claves del catálogo. */
     public function sincronizarTematicas(array $tematicas): void
     {
         DB::table('espacio_comunitario_tematica')->where('espacio_comunitario_id', $this->id)->delete();

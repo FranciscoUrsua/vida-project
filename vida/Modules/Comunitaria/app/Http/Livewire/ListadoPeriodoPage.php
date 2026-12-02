@@ -27,23 +27,19 @@ class ListadoPeriodoPage extends Component
 {
     use ResuelveCentroComunitario;
 
-    /** @var string Desde (Y-m-d) */
+    /** Desde (Y-m-d) */
     #[Url]
     public string $desde = '';
 
-    /** @var string Hasta (Y-m-d) */
+    /** Hasta (Y-m-d) */
     #[Url]
     public string $hasta = '';
 
-    /** @var int|null Centro (vacío: todos los legibles) */
+    /** Centro (vacío: todos los legibles) */
     #[Url(as: 'centro')]
     public ?int $centroId = null;
 
-    /**
-     * Semana actual por defecto; 403 si no lee ningún centro.
-     *
-     * @return void
-     */
+    /** Semana actual por defecto; 403 si no lee ningún centro. */
     public function mount(): void
     {
         abort_if($this->centrosLegibles()->isEmpty(), 403);
@@ -51,11 +47,7 @@ class ListadoPeriodoPage extends Component
         $this->hasta = $this->hasta ?: today()->endOfWeek()->toDateString();
     }
 
-    /**
-     * Filas del listado.
-     *
-     * @return Collection<int, array{evento: EventoAgenda, centro: string, tipo: string, contexto: string, url: string|null, profesionales: string, minutos: int, minutos_desplazamiento: int, asistentes: int|null}>
-     */
+    /** @return Collection<int, array{evento: EventoAgenda, centro: string, tipo: string, contexto: string, url: string|null, profesionales: string, minutos: int, minutos_desplazamiento: int, asistentes: int|null}> */
     #[Computed]
     public function filas(): Collection
     {
@@ -90,23 +82,12 @@ class ListadoPeriodoPage extends Component
             });
     }
 
-    /**
-     * Minutos en «h min».
-     *
-     * @param int $minutos
-     *
-     * @return string
-     */
+    /** Minutos en «h min». */
     public function horas(int $minutos): string
     {
         return intdiv($minutos, 60).' h'.($minutos % 60 ? ' '.($minutos % 60).' min' : '');
     }
 
-    /**
-     * Pinta el listado.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('comunitaria::livewire.listado-periodo-page')->layout(Auth::user()?->layoutOperativo() ?? 'layouts.operativo');

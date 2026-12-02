@@ -27,10 +27,6 @@ class ReunionComunitariaService
     /** Cómo se nombra en los avisos. */
     private const QUE_ES = 'la reunión comunitaria';
 
-    /**
-     * @param AgendaDinamizadoraService $agenda
-     * @param VinculoService $vinculos
-     */
     public function __construct(
         private readonly AgendaDinamizadoraService $agenda,
         private readonly VinculoService $vinculos,
@@ -39,9 +35,6 @@ class ReunionComunitariaService
     /**
      * Programa una reunión y bloquea la agenda de sus convocados (RN-05, RN-07, RN-08).
      *
-     * @param VinculoComunitario $vinculo
-     * @param DatosEventoComunitario $datos
-     * @param User $actor
      * @param PreparacionReunion|null $preparacion Objetivos y orden del día (opcionales).
      *
      * @return ResultadoAgenda<ReunionComunitaria> Con las citas afectadas por convocado.
@@ -64,10 +57,6 @@ class ReunionComunitariaService
     /**
      * Calcula, sin guardar, las citas confirmadas de cada convocado que caerían en la franja.
      *
-     * @param VinculoComunitario $vinculo
-     * @param DatosEventoComunitario $datos
-     * @param User $actor
-     *
      * @return array<int, Collection<int, Cita>>
      *
      * @throws DomainException
@@ -81,9 +70,6 @@ class ReunionComunitariaService
      * Cambia una reunión programada: fecha, hora, lugar, desplazamiento, convocados y, si se
      * pasa, la preparación (objetivos y orden del día). Celebrada o cancelada, nada cambia.
      *
-     * @param ReunionComunitaria $reunion
-     * @param DatosEventoComunitario $datos
-     * @param User $actor
      * @param PreparacionReunion|null $preparacion Null deja la preparación como está.
      *
      * @return ResultadoAgenda<ReunionComunitaria>
@@ -111,12 +97,6 @@ class ReunionComunitariaService
     /**
      * Cancela una reunión programada con motivo: libera la agenda y avisa.
      *
-     * @param ReunionComunitaria $reunion
-     * @param string $motivo
-     * @param User $actor
-     *
-     * @return void
-     *
      * @throws DomainException
      */
     public function cancelar(ReunionComunitaria $reunion, string $motivo, User $actor): void
@@ -135,14 +115,9 @@ class ReunionComunitariaService
     /**
      * Marca la reunión como celebrada con notas, acuerdos, acta y contactos asistentes (RN-12).
      *
-     * @param ReunionComunitaria $reunion
      * @param string|null $notas Sin datos de ciudadanos (RN-14).
-     * @param string|null $acuerdos
      * @param list<int> $contactoIds Contactos del espacio o la entidad.
-     * @param User $actor
      * @param string|null $acta Sin datos de ciudadanos (RN-14).
-     *
-     * @return void
      *
      * @throws DomainException
      */
@@ -160,14 +135,8 @@ class ReunionComunitariaService
     /**
      * Corrige el cierre de una reunión celebrada; cada cambio queda auditado y versionado.
      *
-     * @param ReunionComunitaria $reunion
-     * @param string|null $notas
-     * @param string|null $acuerdos
      * @param list<int> $contactoIds
-     * @param User $actor
      * @param string|null $acta Sustituye al acta guardada (null la deja vacía, como notas y acuerdos).
-     *
-     * @return void
      *
      * @throws DomainException Si no está celebrada.
      */
@@ -187,12 +156,6 @@ class ReunionComunitariaService
     /**
      * Valida y construye el evento de una reunión nueva (también para previsualizar).
      *
-     * @param VinculoComunitario $vinculo
-     * @param DatosEventoComunitario $datos
-     * @param User $actor
-     *
-     * @return EventoAgenda
-     *
      * @throws DomainException
      */
     private function construir(VinculoComunitario $vinculo, DatosEventoComunitario $datos, User $actor): EventoAgenda
@@ -210,10 +173,6 @@ class ReunionComunitariaService
     /**
      * Las sesiones de actividad tienen su propio tipo: una reunión no puede usarlo.
      *
-     * @param DatosEventoComunitario $datos
-     *
-     * @return void
-     *
      * @throws DomainException
      */
     private function exigirTipoReunion(DatosEventoComunitario $datos): void
@@ -223,13 +182,7 @@ class ReunionComunitariaService
         }
     }
 
-    /**
-     * Título por defecto de la reunión.
-     *
-     * @param VinculoComunitario $vinculo
-     *
-     * @return string
-     */
+    /** Título por defecto de la reunión. */
     private function titulo(VinculoComunitario $vinculo): string
     {
         return 'Reunión: '.$vinculo->vinculable->nombre;
@@ -238,7 +191,6 @@ class ReunionComunitariaService
     /**
      * Ids de contactos que son del espacio o la entidad de la reunión.
      *
-     * @param ReunionComunitaria $reunion
      * @param list<int> $contactoIds
      *
      * @return list<int>

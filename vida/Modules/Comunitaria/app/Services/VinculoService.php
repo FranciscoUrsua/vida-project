@@ -30,12 +30,7 @@ class VinculoService
     /**
      * Crea el vínculo de un centro con un espacio o una entidad activos.
      *
-     * @param Centro $centro
-     * @param EspacioComunitario|EntidadComunitaria $vinculable
      * @param array<string, mixed> $datos
-     * @param User $actor
-     *
-     * @return VinculoComunitario
      *
      * @throws DomainException
      */
@@ -66,11 +61,7 @@ class VinculoService
     /**
      * Edita un vínculo activo.
      *
-     * @param VinculoComunitario $vinculo
      * @param array<string, mixed> $datos
-     * @param User $actor
-     *
-     * @return VinculoComunitario
      *
      * @throws DomainException
      */
@@ -87,12 +78,6 @@ class VinculoService
     /**
      * Da de baja el vínculo. Si tiene reuniones o sesiones futuras programadas, no deja: las
      * devuelve en la excepción para que se cancelen antes (§2.4).
-     *
-     * @param VinculoComunitario $vinculo
-     * @param string $motivo
-     * @param User $actor
-     *
-     * @return void
      *
      * @throws VinculoConProgramacion|DomainException
      */
@@ -115,8 +100,6 @@ class VinculoService
     /**
      * Eventos futuros programados de reuniones o sesiones de actividades que usan el vínculo.
      *
-     * @param VinculoComunitario $vinculo
-     *
      * @return Collection<int, EventoAgenda>
      */
     public function programacionFutura(VinculoComunitario $vinculo): Collection
@@ -135,8 +118,6 @@ class VinculoService
      * Desplazamiento por defecto de una reunión o sesión con el vínculo: el suyo si lo tiene; si
      * no, el del centro (RN-07).
      *
-     * @param VinculoComunitario $vinculo
-     *
      * @return array{ida: int, vuelta: int}
      */
     public function desplazamientoPorDefecto(VinculoComunitario $vinculo): array
@@ -153,11 +134,7 @@ class VinculoService
     /**
      * Rellena y valida los campos editables.
      *
-     * @param VinculoComunitario $vinculo
-     * @param Centro $centro
      * @param array<string, mixed> $datos
-     *
-     * @return void
      *
      * @throws DomainException
      */
