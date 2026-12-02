@@ -6,6 +6,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Modules\Agenda\Enums\EstadoSlot;
 use Modules\Agenda\Models\EventoAgenda;
+use Modules\Agenda\Services\BloqueoAgendaEventoService;
 use Modules\Comunitaria\Tests\Concerns\ComunitariaTestSetup;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -46,7 +47,7 @@ class RegresionEventosTest extends TestCase
         $evento = EventoAgenda::findOrFail($id);
         $this->assertSame(['interna', 'programado', null, 0, 0], [$evento->categoria, $evento->estado, $evento->modalidad, $evento->desplazamiento_ida_min, $evento->desplazamiento_vuelta_min]);
 
-        $conflictos = $evento->agregarProfesionales([$this->psicologaVallecas->id]);
+        $conflictos = app(BloqueoAgendaEventoService::class)->agregarProfesionales($evento, [$this->psicologaVallecas->id]);
 
         // [negativo] Con «se solapa» bloquearía también el de 12:00; el interno solo el que empieza dentro
         $this->assertSame(['12:30'], $this->horasEn($this->psicologaVallecas, '2026-12-15', EstadoSlot::BloqueadoEvento));

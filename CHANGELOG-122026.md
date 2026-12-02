@@ -2,6 +2,17 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-02 — `EventoAgenda` sin los métodos que escriben slots (Agenda)
+
+Área: módulo `Agenda`. Origen: `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md`, tarea 3, commit 3.3.
+
+- **Modelo:** fuera las delegaciones `agregarProfesionales()`, `citasAfectadas()`, `liberarTodo()`, `liberarProfesionales()` y `recalcularBloqueo()` (los privados `liberarEnFranja()` y `filtrarFranja()` y `liberarSlots()` ya salieron en el 3.1) y los `use` que sobraban (`Collection`). `EventoAgenda` pasa de 517 líneas (antes de la tarea) a 332: lo que queda son relaciones, scopes, invariantes, `franjaBloqueo()`, `cubre()` y sus docblocks, que la tarea 5 no limpia porque solo cubre `Modules/Comunitaria/app`.
+- **Llamadas al servicio:** `EventosSupervisorPage::crear()` y los tests `FranjaBloqueoTest`, `CalendarioTest`, `RegresionEventosTest`, `EventoAgendaTest`, `SlotsDisponibilidadTest` y `ReunionesTest` (solo cambian las llamadas).
+- **Tests:** TF-QC-07 (reflexión: el modelo no define ninguno de los métodos movidos ni `liberarSlots()`). Regresión de la instrucción (9 ficheros): 77 tests en verde. CI-02: `rg` de `liberarSlots|recalcularBloqueo|liberarEnFranja|filtrarFranja` solo encuentra el servicio y su test.
+- **Calidad:** Pint y PHPStan de los ficheros tocados limpios.
+
+---
+
 ## 2026-12-02 — `AgendaDinamizadoraService` usa el servicio de bloqueo de agenda (Comunitaria)
 
 Área: módulo `Comunitaria`. Origen: `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md`, tarea 3, commit 3.2.

@@ -9,6 +9,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Modules\Agenda\Models\EventoAgenda;
+use Modules\Agenda\Services\BloqueoAgendaEventoService;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\Sala;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
@@ -223,7 +224,7 @@ class EventosSupervisorPage extends Component
         ]);
 
         if (! empty($this->form['profesionales_ids'])) {
-            $evento->agregarProfesionales($this->form['profesionales_ids']);
+            app(BloqueoAgendaEventoService::class)->agregarProfesionales($evento, $this->form['profesionales_ids']);
         }
 
         $this->hayConflictoEspacio = $evento->detectarConflictoEspacio();

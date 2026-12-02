@@ -10,6 +10,7 @@ use Modules\Agenda\Models\EventoAgenda;
 use Modules\Agenda\Services\BloqueoAgendaEventoService;
 use Modules\Comunitaria\Tests\Concerns\ComunitariaTestSetup;
 use PHPUnit\Framework\Attributes\Test;
+use ReflectionClass;
 use Tests\TestCase;
 
 /**
@@ -75,6 +76,17 @@ class BloqueoAgendaEventoServiceTest extends TestCase
 
         $this->assertSame([], $this->horasEn($this->abogadaVallecas, '2026-12-16', EstadoSlot::BloqueadoEvento));
         $this->assertSoftDeleted($evento);
+    }
+
+    /** TF-QC-07 — El modelo ya no escribe slots: no define los métodos movidos al servicio. [negativo] */
+    #[Test]
+    public function tf_qc_07_el_modelo_no_define_los_metodos_movidos(): void
+    {
+        $modelo = new ReflectionClass(EventoAgenda::class);
+
+        foreach (['agregarProfesionales', 'citasAfectadas', 'liberarTodo', 'liberarSlots', 'liberarProfesionales', 'recalcularBloqueo', 'liberarEnFranja', 'filtrarFranja'] as $metodo) {
+            $this->assertFalse($modelo->hasMethod($metodo), "EventoAgenda::{$metodo}() debe vivir en BloqueoAgendaEventoService");
+        }
     }
 
     private function servicio(): BloqueoAgendaEventoService

@@ -14,6 +14,7 @@ use Modules\Agenda\Models\HorarioCentro;
 use Modules\Agenda\Models\LineaCuadrante;
 use Modules\Agenda\Models\Slot;
 use Modules\Agenda\Models\TipoSlot;
+use Modules\Agenda\Services\BloqueoAgendaEventoService;
 use Modules\Agenda\Services\DisponibilidadService;
 use Modules\Agenda\Services\SlotMaterializadorService;
 use Modules\Centro\Models\Centro;
@@ -296,7 +297,7 @@ class SlotsDisponibilidadTest extends TestCase
             'creado_por_id' => $supervisor->id,
         ]);
 
-        $evento->agregarProfesionales([$usuario->id]);
+        app(BloqueoAgendaEventoService::class)->agregarProfesionales($evento, [$usuario->id]);
 
         $this->assertEquals(EstadoSlot::BloqueadoEvento, $slotAfectado->fresh()->estado);
         $this->assertEquals(EstadoSlot::Disponible, $slotFuera->fresh()->estado);

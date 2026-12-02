@@ -12,6 +12,7 @@ use Modules\Agenda\Enums\EstadoCita;
 use Modules\Agenda\Enums\EstadoEvento;
 use Modules\Agenda\Enums\EstadoSlot;
 use Modules\Agenda\Models\EventoAgenda;
+use Modules\Agenda\Services\BloqueoAgendaEventoService;
 use Modules\Comunitaria\Data\DatosEventoComunitario;
 use Modules\Comunitaria\Data\PreparacionReunion;
 use Modules\Comunitaria\Data\ResultadoAgenda;
@@ -185,7 +186,7 @@ class ReunionesTest extends TestCase
             'centro_id' => $this->ciamVallecas->id, 'tipo_evento' => 'reunion_equipo', 'titulo' => 'Equipo',
             'fecha' => '2026-12-15', 'hora_inicio' => '12:00', 'hora_fin' => '12:30', 'creado_por_id' => $this->directoraVallecas->id,
         ]);
-        $interno->agregarProfesionales([$this->psicologaVallecas->id]);
+        app(BloqueoAgendaEventoService::class)->agregarProfesionales($interno, [$this->psicologaVallecas->id]);
         $reunion = $this->servicio()->programar($this->vinculoMesa, $this->datosReunion(), $this->directoraVallecas)->registro;
 
         $this->servicio()->cancelar($reunion, 'Se aplaza', $this->directoraVallecas);

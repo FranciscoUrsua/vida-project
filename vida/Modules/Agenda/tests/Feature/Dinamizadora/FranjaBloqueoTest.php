@@ -5,6 +5,7 @@ namespace Modules\Agenda\Tests\Feature\Dinamizadora;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Agenda\Enums\EstadoSlot;
 use Modules\Agenda\Models\EventoAgenda;
+use Modules\Agenda\Services\BloqueoAgendaEventoService;
 use Modules\Comunitaria\Tests\Concerns\ComunitariaTestSetup;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -41,7 +42,7 @@ class FranjaBloqueoTest extends TestCase
         $franja = $evento->franjaBloqueo();
         $this->assertSame(['09:40', '11:25'], [$franja['inicio']->format('H:i'), $franja['fin']->format('H:i')]);
 
-        $evento->agregarProfesionales([$this->abogadaVallecas->id]);
+        app(BloqueoAgendaEventoService::class)->agregarProfesionales($evento, [$this->abogadaVallecas->id]);
         $this->assertSame(['09:30', '10:00', '10:30', '11:00'], $this->horasEn($this->abogadaVallecas, '2026-12-16', EstadoSlot::BloqueadoEvento));
     }
 
@@ -50,11 +51,11 @@ class FranjaBloqueoTest extends TestCase
     public function recalcular_al_mover(): void
     {
         $evento = $this->dinamizador('10:00', '11:00', 0, 0);
-        $evento->agregarProfesionales([$this->abogadaVallecas->id]);
+        app(BloqueoAgendaEventoService::class)->agregarProfesionales($evento, [$this->abogadaVallecas->id]);
         $anterior = $evento->franjaBloqueo();
 
         $evento->update(['hora_inicio' => '12:00', 'hora_fin' => '13:00']);
-        $evento->recalcularBloqueo($anterior);
+        app(BloqueoAgendaEventoService::class)->recalcular($evento, $anterior);
 
         $this->assertSame(['12:00', '12:30'], $this->horasEn($this->abogadaVallecas, '2026-12-16', EstadoSlot::BloqueadoEvento));
     }
@@ -64,12 +65,12 @@ class FranjaBloqueoTest extends TestCase
     public function cancelado_no_cubre(): void
     {
         $cancelado = $this->dinamizador('10:00', '11:00', 0, 0);
-        $cancelado->agregarProfesionales([$this->abogadaVallecas->id]);
+        app(BloqueoAgendaEventoService::class)->agregarProfesionales($cancelado, [$this->abogadaVallecas->id]);
         $cancelado->update(['estado' => 'cancelado']);
 
         $otro = $this->dinamizador('10:00', '10:30', 0, 0);
-        $otro->agregarProfesionales([$this->abogadaVallecas->id]);
-        $otro->liberarTodo();
+        app(BloqueoAgendaEventoService::class)->agregarProfesionales($otro, [$this->abogadaVallecas->id]);
+        app(BloqueoAgendaEventoService::class)->liberarTodo($otro);
 
         // El de 10:00 lo cubrían los dos; el cancelado no cuenta: queda libre
         $this->assertSame(EstadoSlot::Disponible, $this->slotDe($this->abogadaVallecas, '2026-12-16', '10:00')->estado);

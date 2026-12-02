@@ -14,6 +14,7 @@ use Modules\Agenda\Models\HorarioCentro;
 use Modules\Agenda\Models\LineaCuadrante;
 use Modules\Agenda\Models\Slot;
 use Modules\Agenda\Models\TipoSlot;
+use Modules\Agenda\Services\BloqueoAgendaEventoService;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\Sala;
 use PHPUnit\Framework\Attributes\Test;
@@ -133,7 +134,7 @@ class EventoAgendaTest extends TestCase
             'creado_por_id' => $supervisor->id,
         ]);
 
-        $conflictos = $evento->agregarProfesionales([$profesional->id]);
+        $conflictos = app(BloqueoAgendaEventoService::class)->agregarProfesionales($evento, [$profesional->id]);
 
         $this->assertEquals(EstadoSlot::BloqueadoEvento, $slot1->fresh()->estado);
         $this->assertEquals(EstadoSlot::BloqueadoEvento, $slot2->fresh()->estado);
@@ -198,7 +199,7 @@ class EventoAgendaTest extends TestCase
             'creado_por_id' => $supervisor->id,
         ]);
 
-        $conflictos = $evento->agregarProfesionales([$profesional->id]);
+        $conflictos = app(BloqueoAgendaEventoService::class)->agregarProfesionales($evento, [$profesional->id]);
 
         // El slot reservado no se bloquea (ya tiene cita activa)
         $this->assertEquals(EstadoSlot::Reservado, $slotReservado->fresh()->estado);
@@ -282,7 +283,7 @@ class EventoAgendaTest extends TestCase
             'creado_por_id' => $supervisor->id,
         ]);
 
-        $evento->agregarProfesionales([$profesional->id]);
+        app(BloqueoAgendaEventoService::class)->agregarProfesionales($evento, [$profesional->id]);
 
         // El slot queda bloqueado igualmente en modo básico
         $this->assertEquals(EstadoSlot::BloqueadoEvento, $slotDisponible->fresh()->estado);

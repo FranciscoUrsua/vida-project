@@ -16,7 +16,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Collection;
 use Modules\Agenda\Database\Factories\EventoAgendaFactory;
 use Modules\Agenda\Enums\CategoriaEvento;
 use Modules\Agenda\Enums\EstadoEvento;
@@ -272,47 +271,6 @@ class EventoAgenda extends Model
     public function estaCancelado(): bool
     {
         return $this->estado === EstadoEvento::Cancelado->value;
-    }
-
-    /**
-     * @param array<int> $usuarioIds
-     *
-     * @return array<int, Collection<int, Cita>>
-     */
-    public function agregarProfesionales(array $usuarioIds): array
-    {
-        return app(BloqueoAgendaEventoService::class)->agregarProfesionales($this, $usuarioIds);
-    }
-
-    /**
-     * @return Collection<int, Cita>
-     */
-    public function citasAfectadas(int $usuarioId): Collection
-    {
-        return app(BloqueoAgendaEventoService::class)->citasAfectadas($this, $usuarioId);
-    }
-
-    public function liberarTodo(): int
-    {
-        return app(BloqueoAgendaEventoService::class)->liberarTodo($this);
-    }
-
-    /**
-     * @param array<int> $usuarioIds
-     */
-    public function liberarProfesionales(array $usuarioIds): int
-    {
-        return app(BloqueoAgendaEventoService::class)->liberar($this, $usuarioIds);
-    }
-
-    /**
-     * @param array{inicio: CarbonImmutable, fin: CarbonImmutable} $franjaAnterior
-     *
-     * @return array<int, Collection<int, Cita>>
-     */
-    public function recalcularBloqueo(array $franjaAnterior): array
-    {
-        return app(BloqueoAgendaEventoService::class)->recalcular($this, $franjaAnterior);
     }
 
     /**

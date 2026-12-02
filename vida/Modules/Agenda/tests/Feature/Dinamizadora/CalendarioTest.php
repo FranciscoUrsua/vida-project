@@ -5,6 +5,7 @@ namespace Modules\Agenda\Tests\Feature\Dinamizadora;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Modules\Agenda\Models\EventoAgenda;
+use Modules\Agenda\Services\BloqueoAgendaEventoService;
 use Modules\Comunitaria\Services\ReunionComunitariaService;
 use Modules\Comunitaria\Tests\Concerns\ComunitariaTestSetup;
 use Modules\Intervencion\Http\Livewire\AgendaPage;
@@ -43,7 +44,7 @@ class CalendarioTest extends TestCase
             'centro_id' => $this->ciamVallecas->id, 'tipo_evento' => 'reunion_equipo', 'titulo' => 'Reunión de equipo',
             'fecha' => '2026-12-16', 'hora_inicio' => '13:00', 'hora_fin' => '14:00', 'creado_por_id' => $this->directoraVallecas->id,
         ]);
-        $interno->agregarProfesionales([$this->psicologaVallecas->id]);
+        app(BloqueoAgendaEventoService::class)->agregarProfesionales($interno, [$this->psicologaVallecas->id]);
 
         $componente = Livewire::actingAs($this->psicologaVallecas)->test(AgendaPage::class);
         $componente->call('setVista', 'semana')
