@@ -14,6 +14,7 @@ use Modules\Agenda\Enums\CategoriaEvento;
 use Modules\Agenda\Enums\EstadoEvento;
 use Modules\Agenda\Models\EventoAgenda;
 use Modules\Centro\Models\Centro;
+use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 use Modules\Comunitaria\Enums\EstadoActividadComunitaria;
 use Modules\Comunitaria\Http\Livewire\Concerns\ResuelveCentroComunitario;
 use Modules\Comunitaria\Models\ActividadComunitaria;
@@ -21,12 +22,13 @@ use Modules\Comunitaria\Models\VinculoComunitario;
 
 /**
  * Portada de intervención comunitaria de un centro (paso 6.1): vínculos activos, próximas
- * reuniones y sesiones (14 días), pendientes de cerrar y actividades por estado. La ve todo el
+ * reuniones y sesiones (ventana del centro), pendientes de cerrar y actividades por estado. La ve todo el
  * centro y, en lectura, la supervisión de UO superior con selector de centro (RN-11).
  *
  * @property-read Centro|null $centro
  * @property-read Collection<int, VinculoComunitario> $vinculos
  * @property-read Collection<int, EventoAgenda> $proximos
+ * @property-read int $ventanaDias
  * @property-read Collection<int, EventoAgenda> $pendientesCerrar
  * @property-read Collection<int, ActividadComunitaria> $actividades
  * @property-read bool $gestiona
@@ -83,8 +85,15 @@ class PortadaPage extends Component
             ->sortBy(fn (VinculoComunitario $v) => $v->vinculable->nombre)->values();
     }
 
+    /** Días de «Próximas reuniones y sesiones»: la ventana efectiva del centro (DS-2026-12-02-01). */
+    #[Computed]
+    public function ventanaDias(): int
+    {
+        return $this->centro === null ? 0 : app(ConfiguracionEfectivaCentro::class)->ventanaPortada($this->centro);
+    }
+
     /**
-     * Reuniones y sesiones programadas de hoy a 14 días.
+     * Reuniones y sesiones programadas de hoy al último día de la ventana, incluido.
      *
      * @return Collection<int, EventoAgenda>
      */
@@ -92,7 +101,7 @@ class PortadaPage extends Component
     public function proximos(): Collection
     {
         return $this->eventos()
-            ->whereBetween('fecha', [today()->toDateString(), today()->addDays(14)->toDateString()])
+            ->whereBetween('fecha', [today()->toDateString(), today()->addDays($this->ventanaDias)->toDateString()])
             ->orderBy('fecha')->orderBy('hora_inicio')
             ->get()
             ->reject(fn (EventoAgenda $e) => $this->yaEmpezado($e))

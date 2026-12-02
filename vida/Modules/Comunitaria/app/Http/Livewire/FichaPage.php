@@ -15,6 +15,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 use Modules\Agenda\Models\EventoAgenda;
 use Modules\Centro\Models\Centro;
+use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 use Modules\Comunitaria\Data\ReglasDirectorio;
 use Modules\Comunitaria\Http\Livewire\Concerns\ResuelveCentroComunitario;
 use Modules\Comunitaria\Models\ActividadComunitaria;
@@ -92,6 +93,13 @@ class FichaPage extends Component
     public function elemento(): EspacioComunitario|EntidadComunitaria
     {
         return $this->tipo === 'espacio' ? EspacioComunitario::findOrFail($this->elementoId) : EntidadComunitaria::findOrFail($this->elementoId);
+    }
+
+    /** Máximo por trayecto del centro, para el `max` del formulario; el rango lo valida el servicio. */
+    #[Computed]
+    public function desplazamientoMaximo(): ?int
+    {
+        return $this->centro === null ? null : app(ConfiguracionEfectivaCentro::class)->desplazamientoMaximo($this->centro);
     }
 
     /**
@@ -293,8 +301,8 @@ class FichaPage extends Component
     public function guardarVinculo(): void
     {
         $this->validate([
-            'form.desplazamiento_ida_min' => 'nullable|integer|min:0|max:240',
-            'form.desplazamiento_vuelta_min' => 'nullable|integer|min:0|max:240',
+            'form.desplazamiento_ida_min' => 'nullable|integer',
+            'form.desplazamiento_vuelta_min' => 'nullable|integer',
         ], [], ['form.desplazamiento_ida_min' => 'desplazamiento de ida', 'form.desplazamiento_vuelta_min' => 'desplazamiento de vuelta']);
         $datos = array_map(fn ($v) => $v === '' ? null : $v, $this->form);
         $servicio = app(VinculoService::class);

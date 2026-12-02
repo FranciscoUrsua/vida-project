@@ -226,8 +226,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md` (informe de calidad del 2026-12-02). Pregunta hecha por Grok Bot al redactar la instrucción; se registra aquí como pide la instrucción.
 - **Pregunta (literal):** Q-1 — ¿Dónde viven los valores?
 - **Respuesta (literal):** «Deben ser parámetros editables, deberían ir en tipo de centro (el centro lo hereda pero puede modificarlo) y editarse en Filament.»
-- **Estado:** pendiente (se aplica en la tarea 4)
-- **Dónde se aplicó:**
+- **Estado:** aplicada (2026-12-02, tarea 4)
+- **Dónde se aplicó:** `07214fc` (siete columnas en `tipos_centro` y en `centros`, `ConfiguracionEfectivaCentro`, `TipoCentroResource` y `CentroResource`), usados en `f292efa`, `e0c0dba` y el commit `feat(comunitaria)` de la tarea 4
 
 ---
 
@@ -237,8 +237,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md` (informe de calidad del 2026-12-02). Pregunta hecha por Grok Bot al redactar la instrucción; se registra aquí como pide la instrucción.
 - **Pregunta (literal):** Q-2 — ¿Son estos los valores?
 - **Respuesta (literal):** «En realidad no deberían tener una hora de comienzo por defecto. Deben tener una duración por defecto (1 hora para reuniones, 2 horas para sesiones)»
-- **Estado:** pendiente (se aplica en la tarea 4)
-- **Dónde se aplicó:**
+- **Estado:** aplicada (2026-12-02, tarea 4)
+- **Dónde se aplicó:** sin hora de comienzo por defecto y fin propuesto con la duración del centro (60 / 120) en `ReunionPage`, `ActividadPage` y `FormularioEventoComunitario::updatedHoraInicio()` (commit `feat(comunitaria)` de la tarea 4); parámetros en `07214fc`
 
 ---
 
@@ -248,8 +248,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md` (informe de calidad del 2026-12-02). Pregunta hecha por Grok Bot al redactar la instrucción; se registra aquí como pide la instrucción.
 - **Pregunta (literal):** Q-3 — ¿El tope vale para cada evento y para el valor por defecto del centro?
 - **Respuesta (literal):** «Parametrizado por tipo de centro, y personalizable en cada centro. Se valida en cada evento y en general en cualquier punto en el que se determine la duración de una sesión.»
-- **Estado:** pendiente (se aplica en la tarea 4)
-- **Dónde se aplicó:**
+- **Estado:** aplicada (2026-12-02, tarea 4)
+- **Dónde se aplicó:** parámetros del tipo personalizables por centro (`07214fc`); validación en cada evento (`EventoAgenda`, `e0c0dba`) y en `AgendaDinamizadoraService` (programar y modificar reuniones y sesiones), con la regla única de `f292efa`
 
 ---
 
@@ -270,8 +270,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md` (informe de calidad del 2026-12-02). Pregunta hecha por Grok Bot al redactar la instrucción; se registra aquí como pide la instrucción.
 - **Pregunta (literal):** Q-5 — «Duración de una sesión» en Q-3.
 - **Respuesta (literal):** «Q5 había entendido que era el tope de la sesión, el tope de desplazamiento debería ser de 1 hora por desplazamiento»
-- **Estado:** pendiente (se aplica en la tarea 4)
-- **Dónde se aplicó:**
+- **Estado:** aplicada (2026-12-02, tarea 4)
+- **Dónde se aplicó:** tope de 240 min para la duración de reuniones y sesiones y de 60 min por trayecto de desplazamiento, ida y vuelta por separado (`f292efa`, `e0c0dba` y el commit `feat(comunitaria)` de la tarea 4: `AgendaDinamizadoraService`, `VinculoService`, ficha y formularios)
 
 ---
 
@@ -281,8 +281,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md` (informe de calidad del 2026-12-02). Pregunta hecha por Grok Bot al redactar la instrucción; se registra aquí como pide la instrucción.
 - **Pregunta (literal):** Q-6 — Desplazamiento por defecto del centro (30 + 30).
 - **Respuesta (literal):** «Q6 pasa al tipo de centro»
-- **Estado:** pendiente (se aplica en la tarea 4)
-- **Dónde se aplicó:**
+- **Estado:** aplicada (2026-12-02, tarea 4)
+- **Dónde se aplicó:** `07214fc`: el 30 + 30 pasa a `tipos_centro`; los 5 centros quedaron heredando, ninguno personalizado
 
 ---
 
@@ -292,5 +292,5 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md` (informe de calidad del 2026-12-02). Pregunta hecha por Grok Bot al redactar la instrucción; se registra aquí como pide la instrucción.
 - **Pregunta (literal):** Q-7 — ¿Quién personaliza los parámetros en un centro?
 - **Respuesta (literal):** «Q7 sí, bien visto, se pueden editar desde la opción de configuración de livewire»
-- **Estado:** pendiente (se aplica en la tarea 4)
-- **Dónde se aplicó:**
+- **Estado:** aplicada (2026-12-02, tarea 4)
+- **Dónde se aplicó:** `07214fc`: los siete en `CentroService::CAMPOS_DEL_DIRECTOR` y en la sección «Intervención comunitaria» de `ConfiguracionCentroPage`, con «Volver al valor del tipo» por parámetro

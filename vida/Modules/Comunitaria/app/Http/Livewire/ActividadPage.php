@@ -13,6 +13,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Modules\Centro\Models\Centro;
+use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 use Modules\Comunitaria\Data\DatosEventoComunitario;
 use Modules\Comunitaria\Enums\EstadoActividadComunitaria;
 use Modules\Comunitaria\Http\Livewire\Concerns\FormularioEventoComunitario;
@@ -201,8 +202,8 @@ class ActividadPage extends Component
 
         if ($modal === 'nueva') {
             $this->fecha = today()->addDay()->toDateString();
-            $this->horaInicio = '10:00';
-            $this->horaFin = '12:00';
+            $this->horaInicio = $this->horaFin = '';
+            $this->horaFinPropuesta = null;
             $this->modalidad = 'centro';
             $this->ubicacion = '';
             $this->salaId = null;
@@ -214,6 +215,17 @@ class ActividadPage extends Component
             $sesion = $this->sesion($sesionId);
             [$this->hombres, $this->mujeres, $this->otros] = [$sesion->asistentes_hombres, $sesion->asistentes_mujeres, $sesion->asistentes_otros];
         }
+    }
+
+    protected function centroDelEvento(): Centro
+    {
+        return $this->centro;
+    }
+
+    /** Solo en una sesión nueva: al editar no se propone nada. */
+    protected function duracionPropuesta(): ?int
+    {
+        return $this->modal === 'nueva' ? app(ConfiguracionEfectivaCentro::class)->duracionSesionDefecto($this->centro) : null;
     }
 
     /**

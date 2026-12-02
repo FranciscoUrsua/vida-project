@@ -12,6 +12,7 @@ use Modules\Agenda\Models\EventoAgenda;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
+use Modules\Centro\Services\TipoCentro\ReglasParametrosComunitarios;
 use Modules\Comunitaria\Models\EntidadComunitaria;
 use Modules\Comunitaria\Models\EspacioComunitario;
 use Modules\Comunitaria\Models\VinculoComunitario;
@@ -175,10 +176,10 @@ class VinculoService
             }
         }
 
-        foreach (['desplazamiento_ida_min', 'desplazamiento_vuelta_min'] as $campo) {
-            if ($vinculo->{$campo} !== null && ($vinculo->{$campo} < 0 || $vinculo->{$campo} > 240)) {
-                throw new DomainException('El desplazamiento tiene que estar entre 0 y 240 minutos.');
-            }
-        }
+        ReglasParametrosComunitarios::exigirDesplazamiento(
+            $centro,
+            $vinculo->desplazamiento_ida_min === null ? null : (int) $vinculo->desplazamiento_ida_min,
+            $vinculo->desplazamiento_vuelta_min === null ? null : (int) $vinculo->desplazamiento_vuelta_min,
+        );
     }
 }

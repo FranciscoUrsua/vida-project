@@ -16,6 +16,7 @@ use Modules\Agenda\Services\BloqueoAgendaEventoService;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\Sala;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
+use Modules\Centro\Services\TipoCentro\ReglasParametrosComunitarios;
 use Modules\Comunitaria\Data\DatosEventoComunitario;
 use Modules\Mensajes\Enums\DestinatarioType;
 use Modules\Mensajes\Enums\TipoAlerta;
@@ -233,6 +234,7 @@ class AgendaDinamizadoraService
         if ($datos->horaFin <= $datos->horaInicio) {
             throw new DomainException('La hora de fin tiene que ser posterior a la de inicio.');
         }
+        ReglasParametrosComunitarios::exigirDuracion($centro, $datos->horaInicio, $datos->horaFin);
 
         if ($datos->profesionalIds === []) {
             throw new DomainException('Convoca al menos a un profesional del centro.');
@@ -257,9 +259,7 @@ class AgendaDinamizadoraService
 
         $ida = $externa ? ($datos->desplazamientoIda ?? $desplazamientoDefecto['ida']) : 0;
         $vuelta = $externa ? ($datos->desplazamientoVuelta ?? $desplazamientoDefecto['vuelta']) : 0;
-        if ($ida < 0 || $vuelta < 0) {
-            throw new DomainException('El desplazamiento no puede ser negativo.');
-        }
+        ReglasParametrosComunitarios::exigirDesplazamiento($centro, $ida, $vuelta);
 
         $evento->fill([
             'tipo_evento' => $datos->tipoEvento,

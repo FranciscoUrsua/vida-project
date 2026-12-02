@@ -6,10 +6,13 @@ use App\Models\CatalogoSistema;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
+use Livewire\Attributes\Computed;
 use Modules\Agenda\Models\Cita;
 use Modules\Agenda\Models\EventoAgenda;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\Sala;
+use Modules\Centro\Services\ConfiguracionEfectivaCentro;
+use Modules\Centro\Services\TipoCentro\ReglasParametrosComunitarios;
 use Modules\Comunitaria\Data\DatosEventoComunitario;
 
 /**
@@ -49,8 +52,64 @@ trait FormularioEventoComunitario
     /** @var list<int> Profesionales convocados */
     public array $profesionalIds = [];
 
+    /** @var string|null Hora de fin propuesta por el formulario: mientras siga igual, se puede volver a proponer */
+    public ?string $horaFinPropuesta = null;
+
     /** @var array<int, list<string>> Citas afectadas por profesional (nombre → «15/12 10:30») tras previsualizar o guardar */
     public array $citasAfectadas = [];
+
+    /** Centro del evento, del que salen los topes y la duración por defecto. */
+    abstract protected function centroDelEvento(): Centro;
+
+    /** Duración por defecto que se propone (DS-2026-12-02-02), o null si no se propone nada (al editar). */
+    abstract protected function duracionPropuesta(): ?int;
+
+    /**
+     * Al elegir la hora de inicio, propone la de fin con la duración por defecto, salvo que la
+     * persona ya la haya cambiado.
+     */
+    public function updatedHoraInicio(): void
+    {
+        $duracion = $this->duracionPropuesta();
+        if ($duracion === null || preg_match('/^\d{2}:\d{2}$/', $this->horaInicio) !== 1) {
+            return;
+        }
+        if ($this->horaFin !== '' && $this->horaFin !== $this->horaFinPropuesta) {
+            return;
+        }
+
+        // No se pasa de medianoche: la hora de fin no puede caer en otro día.
+        $fin = min(ReglasParametrosComunitarios::minutosDelDia($this->horaInicio) + $duracion, 23 * 60 + 59);
+        $this->horaFin = $this->horaFinPropuesta = sprintf('%02d:%02d', intdiv($fin, 60), $fin % 60);
+    }
+
+    /**
+     * Topes del centro para los `max` y el aviso del formulario (la regla vive en el servidor).
+     *
+     * @return array{desplazamiento: int, duracion: int}
+     */
+    #[Computed]
+    public function topesEvento(): array
+    {
+        $config = app(ConfiguracionEfectivaCentro::class);
+        $centro = $this->centroDelEvento();
+
+        return ['desplazamiento' => $config->desplazamientoMaximo($centro), 'duracion' => $config->duracionMaximaEvento($centro)];
+    }
+
+    /** Aviso si las horas elegidas pasan de la duración máxima del centro. */
+    #[Computed]
+    public function avisoDuracion(): ?string
+    {
+        if (preg_match('/^\d{2}:\d{2}$/', $this->horaInicio) !== 1 || preg_match('/^\d{2}:\d{2}$/', $this->horaFin) !== 1) {
+            return null;
+        }
+
+        $duracion = ReglasParametrosComunitarios::minutosDelDia($this->horaFin) - ReglasParametrosComunitarios::minutosDelDia($this->horaInicio);
+        $maximo = $this->topesEvento()['duracion'];
+
+        return $duracion > $maximo ? "Pasa de la duración máxima del centro: {$maximo} minutos." : null;
+    }
 
     /**
      * Datos del formulario para el servicio.

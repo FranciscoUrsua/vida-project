@@ -242,3 +242,39 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - `demo-worlds-cli.md`, tras la regla de `escenarios`: «En los mundos aditivos, el escenario de atención informativa (`ciam_informacion`) admite `consulta_basica`; los que asignan referencia, abren planes o prescriben exigen `intervencion`. `consulta_basica` e `intervencion` no se declaran juntos en un profesional. Recargar un mundo no devuelve un rol retirado después de la primera carga.»
 - **Motivo:** petición del desarrollador del 1 dic 2026 (`DS-2026-12-01-20`), ya implementada (TF-DEMO-CIAM-17 y 18).
 - **Estado:** pendiente
+
+## PD-2026-12-02-01
+
+- **Fecha y hora:** 2026-12-02 13:39 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md` (tarea 4; informe de calidad del 2026-12-02, hallazgo 2; decisiones Q-1 a Q-3 y Q-5 a Q-7 de Francisco)
+- **Fichero y sección:** `docs/modulo-tipo-centro.md` §4 «Herencia y configuración efectiva» (tabla de propiedades, a continuación de la fila «Protocolo») y §9 «Gestión y permisos» (tabla)
+- **Texto actual (literal):**
+  - §4: | Protocolo | Sobrescribible |  |
+  - §9: | Personalizar horario, cierres y protocolo del centro | Sí | Sí, solo su centro |
+- **Texto propuesto:**
+  - §4, filas nuevas después de «Protocolo»:
+    | Intervención comunitaria (activa o no) | Sobrescribible | Heredado del tipo o Personalizado |
+    | Parámetros de la intervención comunitaria: duración máxima de una reunión o sesión (min), desplazamiento máximo por trayecto (min), desplazamiento de ida y de vuelta por defecto (min), ventana de la portada (días) y duración por defecto de las reuniones y de las sesiones (min) | Sobrescribible | Cada uno es un número; en el centro, vacío hereda el del tipo. Valores iniciales: 240, 60, 30 y 30, 14, 60 y 120 |
+  - §9, fila nueva después de la de horario, cierres y protocolo:
+    | Personalizar los parámetros de la intervención comunitaria del centro | Sí | Sí, solo su centro |
+- **Motivo:** la intervención comunitaria (1 dic) añadió `intervencion_comunitaria` como propiedad sobrescribible; la tarea 4 añade siete parámetros más (el 30 + 30, que era solo del centro, pasa a ser del tipo) y la tabla de §4 no recoge ninguno. Francisco decidió el 2026-12-02 que son parámetros del tipo, heredados y personalizables por centro (Q-1, Q-3, Q-6), editables en Filament y, en cada centro, por su supervisión desde la configuración de Livewire (Q-7). La cabecera «Director del centro» de §9 está pendiente de la propuesta D-1 de autorización; esta fila no la cambia. Texto actual comprobado contra el documento el 2026-12-02 (sin cambios respecto a la instrucción).
+- **Estado:** pendiente
+
+## PD-2026-12-02-02
+
+- **Fecha y hora:** 2026-12-02 13:39 (Europe/Madrid)
+- **Tarea:** `docs/instrucciones-cli/grok/2026-12-calidad-informe-02-dic.md` (tarea 4; informe de calidad del 2026-12-02, hallazgo 2; decisiones Q-1 a Q-3 y Q-5 a Q-7 de Francisco)
+- **Fichero y sección:** `docs/modulo-intervencion-comunitaria.md`: RN-07; §3.2 paso 2 (la hora de la sesión no tiene paso propio en §3.4); §8 «Configuración» (tabla); §11 (fila «Lugar»)
+- **Texto actual (literal):**
+  - RN-07, final: «El valor por defecto sale del vínculo; si el vínculo no lo tiene, de la configuración del centro (30 minutos de ida y 30 de vuelta, salvo que el centro lo cambie). El supervisor puede cambiarlo en cada reunión o sesión.»
+  - §3.2, paso 2: «Elige el espacio o la entidad, el tipo, la fecha y la hora, la modalidad y **uno o varios profesionales**.»
+  - §8: «Centro | Desplazamiento por defecto, ida y vuelta (min) | Supervisor del centro | 30 / 30».
+  - §11, «Lugar»: «En el centro, externa o en línea; desplazamiento solo en las externas, 30 + 30 min por defecto, y bloquea agenda».
+- **Texto propuesto:**
+  - RN-07, final (sustituye a ese texto): «El valor por defecto sale del vínculo; si el vínculo no lo tiene, del centro (30 minutos de ida y 30 de vuelta, que el tipo de centro propone y cada centro puede cambiar). El supervisor puede cambiarlo en cada reunión o sesión. Cada trayecto, el de ida y el de vuelta, no puede pasar de 60 minutos (valor del tipo de centro, que cada centro puede cambiar). Se valida al guardar una reunión, una sesión, un vínculo o el valor por defecto del centro.»
+  - RN nueva, «RN-15 — Duración de reuniones y sesiones» (detrás de RN-14): «Una reunión o sesión no puede durar más de 240 minutos (valor del tipo de centro, que cada centro puede cambiar). Al programarla, la hora de fin se propone con la duración por defecto (60 minutos en una reunión y 120 en una sesión) cuando se elige la de inicio; no hay hora de inicio por defecto.»
+  - §3.2, paso 2: «Elige el espacio o la entidad, el tipo, la fecha, la hora de inicio (la de fin se propone con la duración por defecto de la reunión y se puede cambiar), la modalidad y **uno o varios profesionales**.»
+  - §8, filas: sustituir «Centro | Desplazamiento por defecto…| 30 / 30» por «Tipo de centro | Desplazamiento por defecto, ida y vuelta (min) | Adm. sistema | 30 / 30»; añadir «Tipo de centro | Desplazamiento máximo por trayecto (min) | Adm. sistema | 60», «Tipo de centro | Duración máxima de una reunión o sesión (min) | Adm. sistema | 240», «Tipo de centro | Duración por defecto de una reunión y de una sesión (min) | Adm. sistema | 60 / 120», «Tipo de centro | Ventana de la portada (días) | Adm. sistema | 14» y «Centro | Los parámetros anteriores, personalizables (vacío: los del tipo) | Supervisor del centro | Heredados». Se editan en Filament (administración) y en la configuración del centro (supervisión).
+  - §11, «Lugar»: «… desplazamiento solo en las externas, 30 + 30 min por defecto (y 60 como máximo por trayecto), y bloquea agenda».
+- **Motivo:** el informe del 2026-12-02 (hallazgo 2) encontró estos valores fijados en el código (`VinculoService`, `FichaPage`, `PortadaPage`, `ReunionPage`, `ActividadPage`) sin ninguna regla en el documento. Francisco decidió el 2026-12-02 que son parámetros del tipo de centro, que reuniones y sesiones no tienen hora de comienzo por defecto sino duración por defecto (1 h y 2 h), que el tope de duración es 240 y el de desplazamiento 60 por trayecto (Q-5), que el 30 + 30 pasa al tipo (Q-6) y que la supervisión los edita en su centro (Q-7). El desplazamiento máximo baja de 240 a 60: la RN-07 actual no daba ningún máximo. Texto actual comprobado contra el documento el 2026-12-02 (sin cambios). **Ojo:** `PD-2026-12-01-12`, también pendiente, propone otro texto para el mismo §3.2 paso 2 (objetivos y orden del día); si se aplican las dos, el paso queda: «Elige el espacio o la entidad, el tipo, la fecha, la hora de inicio (la de fin se propone con la duración por defecto de la reunión y se puede cambiar), la modalidad y **uno o varios profesionales**, y, si quiere, los objetivos y el orden del día.»
+- **Estado:** pendiente

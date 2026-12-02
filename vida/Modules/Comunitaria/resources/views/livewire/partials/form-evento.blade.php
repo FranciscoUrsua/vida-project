@@ -17,11 +17,14 @@
     </div>
     <div class="col-md-3 col-6">
         <label class="form-label" for="ev-inicio">De</label>
-        <input id="ev-inicio" type="time" class="form-control" wire:model="horaInicio">
+        <input id="ev-inicio" type="time" class="form-control" wire:model.blur="horaInicio">
     </div>
     <div class="col-md-3 col-6">
         <label class="form-label" for="ev-fin">A</label>
-        <input id="ev-fin" type="time" class="form-control" wire:model="horaFin">
+        <input id="ev-fin" type="time" class="form-control" wire:model.blur="horaFin">
+        @if($this->avisoDuracion)
+            <div class="form-text text-danger">{{ $this->avisoDuracion }}</div>
+        @endif
     </div>
     <div class="col-md-4">
         <label class="form-label" for="ev-modalidad">Modalidad</label>
@@ -49,11 +52,11 @@
         </div>
         <div class="col-md-3 col-6">
             <label class="form-label" for="ev-ida">Ida (min)</label>
-            <input id="ev-ida" type="number" min="0" max="240" class="form-control" wire:model="desplazamientoIda" placeholder="Por defecto">
+            <input id="ev-ida" type="number" min="0" max="{{ $this->topesEvento['desplazamiento'] }}" class="form-control" wire:model="desplazamientoIda" placeholder="Por defecto">
         </div>
         <div class="col-md-3 col-6">
             <label class="form-label" for="ev-vuelta">Vuelta (min)</label>
-            <input id="ev-vuelta" type="number" min="0" max="240" class="form-control" wire:model="desplazamientoVuelta" placeholder="Por defecto">
+            <input id="ev-vuelta" type="number" min="0" max="{{ $this->topesEvento['desplazamiento'] }}" class="form-control" wire:model="desplazamientoVuelta" placeholder="Por defecto">
         </div>
         <div class="col-12 form-text mt-0">El desplazamiento también ocupa la agenda de cada convocado.</div>
     @endif

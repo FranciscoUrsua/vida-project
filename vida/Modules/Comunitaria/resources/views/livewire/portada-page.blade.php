@@ -30,8 +30,8 @@
     </section>
 
     <section class="p-3 border-bottom" aria-labelledby="proximos-heading">
-        <h2 class="h6 fw-semibold mb-2" id="proximos-heading">Próximas reuniones y sesiones (14 días)</h2>
-        @include('comunitaria::livewire.partials.lista-eventos', ['eventos' => $this->proximos, 'vacio' => 'No hay reuniones ni sesiones en los próximos 14 días.'])
+        <h2 class="h6 fw-semibold mb-2" id="proximos-heading">Próximas reuniones y sesiones ({{ $this->ventanaDias }} días)</h2>
+        @include('comunitaria::livewire.partials.lista-eventos', ['eventos' => $this->proximos, 'vacio' => 'No hay reuniones ni sesiones en los próximos '.$this->ventanaDias.' días.'])
     </section>
 
     <section class="p-3 border-bottom" aria-labelledby="pendientes-heading">

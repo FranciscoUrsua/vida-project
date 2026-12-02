@@ -10,6 +10,8 @@ use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Modules\Centro\Models\Centro;
+use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 use Modules\Comunitaria\Data\PreparacionReunion;
 use Modules\Comunitaria\Http\Livewire\Concerns\FormularioEventoComunitario;
 use Modules\Comunitaria\Models\ReunionComunitaria;
@@ -94,9 +96,18 @@ class ReunionPage extends Component
         $this->vinculoId = $vinculo->id;
         $this->editando = true;
         $this->fecha = today()->addDay()->toDateString();
-        $this->horaInicio = '10:00';
-        $this->horaFin = '11:00';
         $this->tipoEvento = $vinculo->esDeEspacio() ? 'reunion_espacio' : 'coordinacion_entidad';
+    }
+
+    protected function centroDelEvento(): Centro
+    {
+        return $this->vinculo->centro;
+    }
+
+    /** Solo en el alta: al editar no se propone nada. */
+    protected function duracionPropuesta(): ?int
+    {
+        return $this->reunionId === null ? app(ConfiguracionEfectivaCentro::class)->duracionReunionDefecto($this->centroDelEvento()) : null;
     }
 
     /**

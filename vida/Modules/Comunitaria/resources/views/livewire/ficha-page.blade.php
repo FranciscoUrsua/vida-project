@@ -283,12 +283,12 @@
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label" for="fv-ida">Desplazamiento de ida (min)</label>
-                                    <input id="fv-ida" type="number" min="0" max="240" class="form-control @error('form.desplazamiento_ida_min') is-invalid @enderror" wire:model="form.desplazamiento_ida_min">
+                                    <input id="fv-ida" type="number" min="0" max="{{ $this->desplazamientoMaximo }}" class="form-control @error('form.desplazamiento_ida_min') is-invalid @enderror" wire:model="form.desplazamiento_ida_min">
                                     @error('form.desplazamiento_ida_min') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label" for="fv-vuelta">Desplazamiento de vuelta (min)</label>
-                                    <input id="fv-vuelta" type="number" min="0" max="240" class="form-control @error('form.desplazamiento_vuelta_min') is-invalid @enderror" wire:model="form.desplazamiento_vuelta_min">
+                                    <input id="fv-vuelta" type="number" min="0" max="{{ $this->desplazamientoMaximo }}" class="form-control @error('form.desplazamiento_vuelta_min') is-invalid @enderror" wire:model="form.desplazamiento_vuelta_min">
                                     @error('form.desplazamiento_vuelta_min') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                                 <div class="col-12 form-text mt-0">Vacíos: se usa el desplazamiento por defecto del centro.</div>
