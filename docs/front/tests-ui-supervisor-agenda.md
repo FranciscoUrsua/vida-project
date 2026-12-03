@@ -65,14 +65,14 @@ Entonces: la respuesta tiene estado 403.
 
 ---
 
-## Grupo 2 — Semana tipo (SemanaTypoComponent)
+## Grupo 2 — Semana tipo (SemanaTipoComponent)
 
 **Requisito de referencia:** § 4.1 — campo `semana_tipo` en `HorarioCentro`; § 3 paso 1 — definición de la semana tipo.
 
 ---
 
 **T-AGS-06 — La pantalla de semana tipo carga correctamente para el supervisor**
-Requisito: § 6.2 — componente Livewire `SemanaTypoComponent`.
+Requisito: § 6.2 — componente Livewire `SemanaTipoComponent`.
 Dado: el supervisor autenticado en su centro.
 Cuando: monta el componente de semana tipo.
 Entonces: el componente carga sin errores y muestra el título "Semana tipo".
@@ -324,7 +324,7 @@ Entonces: el componente responde con estado 403.
 | Grupo | Rango | Tests | Componente |
 |---|---|---|---|
 | 1 — TipoSlot Resource | T-AGS-01 a 05 | 5 | Filament `TipoSlotResource` |
-| 2 — Semana tipo | T-AGS-06 a 11 | 6 | `SemanaTypoComponent` |
+| 2 — Semana tipo | T-AGS-06 a 11 | 6 | `SemanaTipoComponent` |
 | 3 — Perfil horario | T-AGS-12 a 16 | 5 | `PerfilHorarioComponent` |
 | 4 — Excepciones | T-AGS-17 a 21 | 5 | `ExcepcionesComponent` |
 | 5 — Cuadrante mensual | T-AGS-22 a 30 | 9 | `CuadranteMesComponent` |

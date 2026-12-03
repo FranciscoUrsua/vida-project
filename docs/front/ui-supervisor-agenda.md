@@ -27,7 +27,7 @@ El supervisor gestiona la disponibilidad del equipo en cuatro pantallas distinta
 
 **Ruta:** Configuración → Semana tipo
 **Acceso:** Solo supervisor
-**Filament / Livewire:** Livewire (`SemanaTypoComponent`)
+**Filament / Livewire:** Livewire (`SemanaTipoComponent`)
 
 ### 2.1 Propósito
 
