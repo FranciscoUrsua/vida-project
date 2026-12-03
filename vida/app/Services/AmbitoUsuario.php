@@ -47,6 +47,9 @@ class AmbitoUsuario
     /** @var array<int, list<int>> UO de los centros de los planes en curso, por id de historia */
     private array $cachePlanes = [];
 
+    /** Sube con cada olvidar(): CentroDeUsuario lo mira para olvidar a la vez lo suyo. */
+    private int $generacion = 0;
+
     /**
      * UO del ámbito del usuario (orgánica + funcional).
      *
@@ -94,6 +97,12 @@ class AmbitoUsuario
         $this->cache = [];
         $this->cacheProtegidos = [];
         $this->cachePlanes = [];
+        $this->generacion++;
+    }
+
+    public function generacion(): int
+    {
+        return $this->generacion;
     }
 
     /**

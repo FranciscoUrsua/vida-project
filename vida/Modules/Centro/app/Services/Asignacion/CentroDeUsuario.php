@@ -52,14 +52,26 @@ class CentroDeUsuario
      */
     private array $activos = [];
 
+    /** Generación de AmbitoUsuario con la que se calculó lo guardado. */
+    private int $generacionAmbito = 0;
+
     /**
-     * Olvida lo calculado. Lo llama AppServiceProvider al cambiar adscripciones,
-     * centros, tipos de centro o perfiles horarios en la misma petición.
+     * Olvida lo calculado. Lo llama AppServiceProvider al cambiar perfiles horarios;
+     * los cambios de adscripciones, centros y tipos llegan por AmbitoUsuario::olvidar(),
+     * que es también lo que llaman los tests tras actualizaciones masivas sin eventos.
      */
     public function olvidar(): void
     {
         $this->centros = [];
         $this->activos = [];
+    }
+
+    private function vigilarAmbito(): void
+    {
+        if ($this->generacionAmbito !== $this->ambito->generacion()) {
+            $this->olvidar();
+            $this->generacionAmbito = $this->ambito->generacion();
+        }
     }
 
     /**
@@ -74,6 +86,8 @@ class CentroDeUsuario
         if ($usuario === null) {
             return new Collection;
         }
+
+        $this->vigilarAmbito();
 
         return $this->centros[$usuario->id] ??= Centro::whereIn('unidad_organizativa_id', $usuario->adscripcionesVigentes()->select('unidad_organizativa_id'))
             ->where('activo', true)
@@ -98,6 +112,7 @@ class CentroDeUsuario
             return null;
         }
 
+        $this->vigilarAmbito();
         $elegido = Session::get(self::CLAVE_SESION);
         $clave = $usuario->id.'|'.$elegido.'|'.now()->format('Y-m-d H:i');
         if (! array_key_exists($clave, $this->activos)) {

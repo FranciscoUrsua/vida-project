@@ -53,14 +53,15 @@ class AppServiceProvider extends ServiceProvider
     {
         // El ámbito se cachea por petición: cualquier cambio de adscripciones, organigrama,
         // centros o UO funcional de un tipo lo invalida para que no quede desfasado (RN-13)
-        $olvidar = function () {
-            $this->app->make(AmbitoUsuario::class)->olvidar();
-            $this->app->make(CentroDeUsuario::class)->olvidar();
-        };
-        foreach ([UsuarioUo::class, UnidadOrganizativa::class, Centro::class, TipoCentro::class, PerfilHorarioProfesional::class] as $modelo) {
+        // (CentroDeUsuario olvida lo suyo a la vez que AmbitoUsuario)
+        $olvidar = fn () => $this->app->make(AmbitoUsuario::class)->olvidar();
+        foreach ([UsuarioUo::class, UnidadOrganizativa::class, Centro::class, TipoCentro::class] as $modelo) {
             $modelo::saved($olvidar);
             $modelo::deleted($olvidar);
         }
+        $olvidarCentroActivo = fn () => $this->app->make(CentroDeUsuario::class)->olvidar();
+        PerfilHorarioProfesional::saved($olvidarCentroActivo);
+        PerfilHorarioProfesional::deleted($olvidarCentroActivo);
 
         // B15: índice de búsqueda ciego de nombres y fecha de nacimiento
         Ciudadano::observe(IndiceBusquedaObserver::class);

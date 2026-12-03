@@ -2,6 +2,18 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-04 — Centro: la caché de `CentroDeUsuario` se olvida con `AmbitoUsuario::olvidar()`
+
+- **Qué falló:** en la nocturna tras `be43002` (run `47225444925`, 3 fallos de 2345) fallaron TF-STG-13 ter, TF-EAC-07 y TF-ENC-10. Los tres quitan una adscripción con un `update()` masivo, sin eventos de modelo, y después llaman, como es costumbre, a `AmbitoUsuario::olvidar()`. La caché nueva de `CentroDeUsuario` seguía dando el centro antiguo.
+- **Corrección de fondo:**
+  - `AmbitoUsuario::olvidar()` es el único punto para olvidar: sube una generación (`generacion()`).
+  - `CentroDeUsuario`, que ya depende de `AmbitoUsuario`, olvida lo suyo cuando la generación cambia.
+  - `AppServiceProvider` vuelve a llamar solo a `AmbitoUsuario` con los cambios de adscripciones, UO, centros y tipos, y a `CentroDeUsuario::olvidar()` con los perfiles horarios.
+  - Se retira el `olvidar()` de `CentroDeUsuario` que se había añadido en TF-EAC-36.
+- **Tests:** `UsuarioSinCentroTest`, `VinculoAmbitoActuacionesTest`, `EncargoServiceTest`, `SeguimientoCierreEncargoTest`, `ConsultasExpedienteTest` y `CentroTrabajoInterfazTest`, 51 en verde. Pint y PHPStan salen limpios.
+
+---
+
 ## 2026-12-04 — Suite nocturna: 55 fallos de contaminación y tests desfasados
 
 Run `47218511220`, lanzado a mano tras la fase 6: 48 errores y 7 fallos. La nocturna anterior, previa a las fases 2 a 6, solo tenía uno. Ejecutados uno a uno, los ficheros pasaban.
