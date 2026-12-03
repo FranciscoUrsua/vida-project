@@ -70,6 +70,12 @@ Un comentario o PHPDoc solo se escribe si dice algo que el código no puede deci
 - Cada tarea que toque un fichero con entradas en el baseline intenta corregirlas y retirarlas.
 - En local (1 CPU), analizar por módulo: `vendor/bin/phpstan analyse --memory-limit=750M --no-progress Modules/X`.
   Los `trait.unused` que salgan así son del análisis parcial (el trait se usa en otro módulo) y no aparecen en el CI.
+  El análisis por rutas **no** informa de las entradas del baseline que sobran.
+- Tras un refactor que borra o mueve métodos o código con entradas en el baseline, se pasa PHPStan sin rutas
+  antes del push (`composer analyse-ci`, o en serie con `--debug` si el paralelo no termina) y se retiran las
+  entradas que salgan como «was not matched in reported errors».
+- El estado de PHPStan que se escribe en SESSION y CHANGELOG es el de `gh run list --workflow quality.yml --limit 1`
+  (SHA e id del run), no el de una ejecución local por rutas. Una tarea no se da por cerrada con ese run en rojo.
 
 ### Tests
 - Base de datos de test: PostgreSQL (`vida_testing`). No usar SQLite.
@@ -103,6 +109,17 @@ Un comentario o PHPDoc solo se escribe si dice algo que el código no puede deci
 - **Nunca ejecutar `php artisan migrate:fresh`** salvo que el usuario lo pida
   explícitamente en el prompt. Este comando destruye toda la base de datos de
   desarrollo. Para verificar seeders o datos demo usar `php artisan demo:reset`.
+
+### Autorización
+- Quién puede hacer qué se decide en un método de policy, con los permisos del rol (`$user->can('permiso')`) y,
+  cuando la acción es sobre una UO o un centro, con el ámbito (`AmbitoUsuario`, `CentroDeUsuario::adscritoA()`,
+  `supervisa()`, `AmbitoGestionUsuarios`). Livewire, servicios, vistas, recursos de Filament y rutas llaman a la
+  policy (`Gate::authorize`, `$this->authorize`, `@can`, `can:`) o usan `permission:` si no hay modelo.
+- Prohibido fuera de `*/Policies/*`: `hasRole`, `hasAnyRole`, `hasAllRoles`, `hasExactRoles`, `@role`, `role:` en
+  rutas, comparar nombres de rol, y decidir por cargo, nombramiento (`DirectorCentro`) u otros datos del usuario.
+  Tampoco un permiso como disfraz de un rol. Lo vigila `tests/Feature/Arquitectura/AutorizacionFueraDePoliciesTest.php`,
+  cuya lista de excepciones solo puede bajar.
+- Un permiso nuevo o un cambio de los permisos de un rol es una decisión de producto: se pregunta (`DS-…`).
 
 ---
 
@@ -223,3 +240,4 @@ Ficheros disponibles:
 | `2026-11-encargo-actuaciones.md` | Actuaciones del profesional de encargo: área del encargo con su caja de herramientas (`AreaEncargo`: fichas, escalas, plantillas), anotaciones, fichas de valoración, escalas e informes desde el encargo vinculados por `derivacion_id`, ámbito de lectura limitado a lo propio, cierre de sus citas por la actuación vinculada; 36 tests (TF-EAC-01 a 36). Aprobada el 2026-11-25; hecha el 2026-11-26 (bloques A a F; EA-8 sin pre-relleno ni serie, por decisión del desarrollador) |
 | `2026-11-ficha-sociodemografica.md` | Ficha de datos sociodemográficos y catálogos oficiales: catálogos versionados en `catalogos_sistema` cargados desde fuentes oficiales (M49, CNED-2014, EPA, ISO 639), tipo de campo `catalogo`, `TipoFicha.codigo`, fichas de persona (`uso = persona`, `fichas.ciudadano_id`, «No desea contestar»), permisos `ciudadano.leer_fichas_persona` y `ciudadano.registrar_fichas_persona`, tarjeta en la ficha del ciudadano y ficha inicial; 34 tests (TF-SDE-01 a 34). Revisada el 2026-11-26; hecha el 2026-11-27 (paso 0 y bloques A a E; además, cifrado de `datos` y `notas` de todas las fichas). Aplazadas las claves especiales de país de la OACI, `equivalencias.ine` y la lógica condicional (BACKLOG) |
 | `2026-11-usabilidad-historia-social.md` | Usabilidad de la Historia Social, ronda 1 (revisión del Delegado Digital del 27 nov): «+ Abrir plan» solo con tipos abribles (`TiposPlanAbribles`, U1), prescripciones con nombre, modal de resumen y cancelación motivada con policy y RN-15 (U2), auditoría con resumen legible en `contexto['resumen']`, drawer de detalle y «Ver todo» (U3), personas con `nombreVisible()` (U4) y sin barra de estadísticas (U5); 16 tests (TF-USA-01 a 16). Hecha el 2026-11-27 |
+| `2026-12-intervencion-comunitaria-implementacion.md` / `-tests.md` | Intervención comunitaria: agenda dinamizadora en `EventoAgenda` (categoría, estado, modalidad, desplazamiento, franja con solape), activación heredable del tipo, módulo `Comunitaria` (directorio, vínculos, reuniones, actividades con recuento), permisos `comunitaria.*`, interfaz y datos «Prueba CIAM»; 48 tests (TF-COM-01 a 48). Hecha el 2026-12-01 |
