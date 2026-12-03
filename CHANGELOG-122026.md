@@ -29,7 +29,7 @@ Fase 3 de `docs/instrucciones-cli/2026-12-bloqueantes-1-0.md`.
   - TF-DOC-75 adaptado: la regla provisional «al menos una persona» pasa a la de la más restrictiva;
   - regresión: 14 ficheros, 128 tests en verde.
 
-  Pint y PHPStan de lo tocado, limpios; `ui:auditar`, sin infracciones.
+  «Calidad de código» en verde sobre `6e23dc3` (run `47111038761`); despliegue en verde (run `47111038765`, con la migración); `ui:auditar`, sin infracciones.
 - **Decisiones no previstas:**
   - **el historial de la protección va en una tabla propia** e inmutable (principio 4.2), además de la auditoría;
   - **«con acceso» es gestionar a la persona:** la consulta libre no basta, porque cualquiera ve a una persona no protegida;

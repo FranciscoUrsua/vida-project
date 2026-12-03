@@ -8,7 +8,7 @@
 - **B11:** marcar y retirar la protección desde la ficha, con motivo. El alta VVG protege sola. El historial va en `protecciones_ciudadano`, cuya migración se aplica con el despliegue.
 - **B12:** nombre en la agenda por `PresentacionPersona::nombreEnAgenda()`.
 - **B13:** documento compartido por la persona más restrictiva.
-- Detalle, decisiones no previstas y quién lo nota, en el CHANGELOG. Propuestas `PD-2026-12-03-07` a `09`.
+- Detalle, decisiones no previstas y quién lo nota, en el CHANGELOG. Propuestas `PD-2026-12-03-07` a `09`. Commits `60e8356` (B11), `08bc78e` (B12) y `6e23dc3` (B13). «Calidad de código» en verde (run `47111038761`) y despliegue en verde (run `47111038765`).
 - **En staging**, tras el despliegue:
   - con `ts1.ciam`, en la ficha de una persona suya: «Marcar protección especial», con motivo;
   - con `dir.ciam`, en esa persona: «Retirar protección especial»;
