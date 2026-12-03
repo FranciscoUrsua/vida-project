@@ -14,7 +14,7 @@
 - **B20** (`a45c1e0`, con la corrección de PHPStan en `b0cafc3`): `DOCUMENTOS_CLAVE_MAESTRA_FICHERO`, claves anteriores para rotar y `documentos:rotar-clave`. Todas las versiones son por sobre.
 - **B23** (`b50ed2e`): `PrestacionesSeeder` desde la Guía 2026, solo lo que falta. Ejecutado en staging sin cambios: 113 prestaciones, 160 tipos de centro y 22 categorías, con la misma suma de comprobación.
 - **C1:** sin código, propuesta `PD-2026-12-03-18`. El resto de la documentación va en `PD-2026-12-03-14` a `17`.
-- **Tests:** TF-BLQ-53 a 59 en verde, con los negativos comprobados. CI: ver el estado de «Calidad de código» del último commit (`a45c1e0` estuvo en rojo por el baseline y lo corrige `b0cafc3`).
+- **Tests:** TF-BLQ-53 a 59 en verde, con los negativos comprobados. CI en verde («Calidad de código» `47227248279` sobre `fd2fec8`).
 - **Pendiente en staging (necesita `sudo`):** pasar la clave de documentos a fichero sin cambiarla.
   - `sudo install -d -m 0755 /etc/vida`
   - `grep -m1 '^DOCUMENTOS_CLAVE_MAESTRA=' /var/www/vida-project/vida/.env | cut -d= -f2- | sudo install -m 0400 -o www-data -g www-data /dev/stdin /etc/vida/clave-documentos`
@@ -25,7 +25,7 @@
   - con `adm.usuarios`, Profesionales: campo «DNI o NIE»;
   - con `ts1.ciam`, en la Historia Social de una persona suya: «Cerrar historia» y «Reabrir historia»; con prescripciones en curso, sale el aviso;
   - al firmar un informe sin DNI en la ficha: «Para firmar informes hace falta tu DNI o NIE…».
-- **Siguiente paso:** fase 7 (preparación de producción, sin correo): runbook `docs/puesta-en-produccion.md`, que lo escribe el desarrollador o va como PD porque `docs/` está protegido; `deploy/` con cron.d y systemd; `sistema:vigilar`, con TF-BLQ-60 a 62; checklist. Antes, revisar la suite nocturna fallida (run `47090194050`).
+- **Siguiente paso:** fase 7 (preparación de producción, sin correo): runbook `docs/puesta-en-produccion.md`, que lo escribe el desarrollador o va como PD porque `docs/` está protegido; `deploy/` con cron.d y systemd; `sistema:vigilar`, con TF-BLQ-60 a 62; checklist. La suite completa está en verde sobre `fd2fec8` (run `47227249159`), y «Calidad de código» también (run `47227248279`). Antes hubo que corregir la contaminación de `DatabaseTruncation`, la caché de `CentroDeUsuario` y los tests desfasados por B15 y B17 (ver CHANGELOG del 4 dic).
 
 **Tarea anterior (3 dic, 10):** bloqueantes de la 1.0, **fase 5 hecha** (agenda), en cuatro pasos con su commit (`DS-2026-12-03-07`, `08`, `11` y `12`).
 - **Paso 1, B8** (`baabcb1`): el tipo de centro fija la duración de la cita, la reserva de urgencias, el tipo de slot de las citas y los tipos de slot permitidos.
