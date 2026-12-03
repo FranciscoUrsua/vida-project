@@ -8,6 +8,7 @@
 - **Cambio obligatorio de la contraseña asignada:** columna `users.debe_cambiar_contrasena`, marcada por el alta y la edición en el backoffice, y middleware `ExigirCambioContrasena`.
 - **Bloqueo:** 5 fallos en 15 minutos por identificador e IP dejan 15 minutos bloqueado (`LimiteIntentosAcceso`), también en `/admin`.
 - Tests TF-BLQ-09 y 10 con sus variantes. Propuesta `PD-2026-12-03-11`. Detalle en el CHANGELOG.
+- Commit `6f13e33`: «Calidad de código» en verde (run `47150179493`) y despliegue en verde (run `47150179505`). La migración está aplicada y no hay ningún usuario marcado.
 - **Va aparte:** TF-BLQ-45 (B15, que faltaba) y `FilamentPanelAccessTest` alineado con B8.
 - **En staging**, tras el despliegue, que aplica la migración:
   - con `adm.usuarios` (o quien gestione usuarios), asignar una contraseña a un usuario de prueba; al entrar con ella, solo se abre «Cambiar contraseña»;
