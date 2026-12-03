@@ -7,7 +7,15 @@ return [
     // Clave maestra que cifra las claves de datos de cada versión. Distinta de APP_KEY.
     // Formato: base64:<32 bytes en base64>. Sin ella el servicio de documentos no funciona:
     // no existe modo de almacenamiento en claro.
+    // B20: en servidor, la clave va en un fichero fuera del repositorio y del .env, propiedad
+    // de www-data y con permisos 0400 (p. ej. /etc/vida/clave-documentos), con el mismo formato.
+    // Si está configurado, manda sobre DOCUMENTOS_CLAVE_MAESTRA, que queda para local y tests.
     'clave_maestra' => env('DOCUMENTOS_CLAVE_MAESTRA'),
+    'clave_maestra_fichero' => env('DOCUMENTOS_CLAVE_MAESTRA_FICHERO'),
+
+    // Ficheros de claves maestras anteriores, separados por comas, solo durante una rotación:
+    // descifran lo que cifraron hasta que documentos:rotar-clave lo envuelve con la vigente.
+    'claves_anteriores_ficheros' => env('DOCUMENTOS_CLAVES_ANTERIORES_FICHEROS'),
 
     // Tamaño máximo de un fichero subido desde la UI, en KB, antes de la ingesta (que
     // aplica después el límite del tipo, tras convertir y recomprimir). Debe ser menor

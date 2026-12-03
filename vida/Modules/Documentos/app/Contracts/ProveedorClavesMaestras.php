@@ -11,6 +11,12 @@ namespace Modules\Documentos\Contracts;
 interface ProveedorClavesMaestras
 {
     /**
+     * Identificador de la clave maestra vigente, la que cifra las claves nuevas. Lo usa
+     * `documentos:rotar-clave` para saber qué versiones faltan por volver a envolver.
+     */
+    public function idClaveActual(): string;
+
+    /**
      * Cifra una clave de datos con la clave maestra vigente.
      *
      * @param string $claveDatos Clave de datos en binario.

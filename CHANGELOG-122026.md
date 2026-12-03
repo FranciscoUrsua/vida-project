@@ -2,6 +2,24 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-04 — Bloqueantes de la 1.0, fase 6, paso 3: clave maestra en un fichero y rotación (B20)
+
+- **`ProveedorClavesLocal`:**
+  - Lee la clave de `DOCUMENTOS_CLAVE_MAESTRA_FICHERO`, que manda si está configurado. Si no, de `DOCUMENTOS_CLAVE_MAESTRA`, y fuera de `local` y `testing` deja un aviso en el log.
+  - Un fichero que no se puede leer da «No se puede leer el fichero de la clave maestra de documentos (DOCUMENTOS_CLAVE_MAESTRA_FICHERO)…», sin la ruta, que va al log. Si el fichero es legible por otros usuarios, avisa en el log de que debe tener permisos `0400`.
+  - Durante una rotación descifra también con las claves de `DOCUMENTOS_CLAVES_ANTERIORES_FICHEROS`, identificadas por `id_clave_maestra`.
+- **Contrato `ProveedorClavesMaestras`:** añade `idClaveActual()`.
+- **`documentos:rotar-clave`:** el cifrado es por sobre (informe de la fase 0, punto 10). El comando vuelve a envolver, con la clave vigente, las claves de datos de las versiones cifradas con otra. No toca ficheros. Informa de cuántas rota y de cuáles fallan (solo ids), y sale con error si alguna falla, sin tocarla.
+- **Configuración:** `documentos.clave_maestra_fichero` y `documentos.claves_anteriores_ficheros`.
+- **Tests:**
+  - `ClaveMaestraFicheroTest` (8) da verde: TF-BLQ-57 (cifrar y descifrar con el fichero, el fichero manda, fichero ilegible sin la ruta, formato), los dos avisos en el log, y TF-BLQ-58 (rotación, más la rotación sin la clave anterior, que falla y no toca la versión).
+  - Regresión: `AlmacenamientoCifradoTest`, `CicloVidaDocumentoTest` y `AccesoDocumentoTest`, 29 en verde con el nuevo.
+  - Pint y PHPStan (por rutas) salen limpios.
+- **Documentación:** propuesta `PD-2026-12-03-16`.
+- **Staging:** sigue con `DOCUMENTOS_CLAVE_MAESTRA` hasta que se cree el fichero, que necesita `sudo` (ver SESSION).
+
+---
+
 ## 2026-12-03 — Bloqueantes de la 1.0, fase 6, paso 2b: cerrar y reabrir la Historia Social (B19)
 
 `DS-2026-12-03-05` y `DS-2026-12-03-13`: cierra y reabre la historia el rol `intervencion`. Al cerrarla, sus documentos quedan retenidos; al reabrirla, la retención se levanta. Las 20 historias que ya estaban cerradas no se tocan.

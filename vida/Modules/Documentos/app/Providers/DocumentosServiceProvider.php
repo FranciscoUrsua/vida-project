@@ -9,6 +9,7 @@ use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Modules\Documentos\Console\LimpiarHuerfanosCommand;
 use Modules\Documentos\Console\ProponerDestruccionCommand;
+use Modules\Documentos\Console\RotarClaveMaestraCommand;
 use Modules\Documentos\Console\VerificarIntegridadCommand;
 use Modules\Documentos\Contracts\AlmacenDocumentos;
 use Modules\Documentos\Contracts\ConversorPdf;
@@ -130,6 +131,7 @@ class DocumentosServiceProvider extends ServiceProvider
                 VerificarIntegridadCommand::class,
                 LimpiarHuerfanosCommand::class,
                 ProponerDestruccionCommand::class,
+                RotarClaveMaestraCommand::class,
             ]);
         }
     }
