@@ -71,7 +71,11 @@ class PerfilHorarioPorDefectoService
                 $perfil,
                 'Nuevo profesional en el centro: verifica su horario',
                 "{$usuario->nombre_completo} se ha incorporado a {$perfil->centro->nombre} con el horario del centro. "
-                    .'Revisa su perfil horario en Mi equipo y guárdalo para confirmarlo.',
+                    .'Revisa su perfil horario en Mi equipo y guárdalo para confirmarlo.'
+                    // B16 (DS-2026-12-03-08): con el perfil pendiente no se añade al cuadrante publicado
+                    .(app(IncorporacionCuadranteService::class)->hayPublicado($perfil->centro)
+                        ? ' Hasta entonces no tendrá huecos en el cuadrante publicado: se añadirán al guardarlo.'
+                        : ''),
             ))
             ->values();
     }

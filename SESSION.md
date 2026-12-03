@@ -1,10 +1,23 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-03 (bloqueantes de la 1.0, fase 1 parcial: B2)
+**Última actualización:** 2026-12-03 (bloqueantes de la 1.0, fase 5: B8, B17 rediseñado y B16)
 
 ---
 
-**Última tarea (3 dic, 9):** bloqueantes de la 1.0, **fase 1 parcial hecha** (B2, sin correo).
+**Última tarea (3 dic, 10):** bloqueantes de la 1.0, **fase 5 hecha** (agenda), en cuatro pasos con su commit (`DS-2026-12-03-07`, `08`, `11` y `12`).
+- **Paso 1, B8** (`baabcb1`): el tipo de centro fija la duración de la cita, la reserva de urgencias, el tipo de slot de las citas y los tipos de slot permitidos.
+- **Paso 2, rejilla única** (`197a136`): un solo hueco por hora, del tipo de slot de las citas, y el comando `agenda:regenerar-rejilla`. **Ya ejecutado en staging:** 6.371 huecos borrados, 4.138 creados y 173 conservados, sin solapes.
+- **Paso 3a** (`f002048`): tipo de slot del tiempo sobrante en el tipo de centro (Trabajo propio). El tipo de cita genérico queda solo en Entrevista: en staging se quitaron 5 enlaces.
+- **Paso 3b** (`189b40b`): ajustes de la supervisión al cuadrante (`ajustes_cuadrante`, `AjusteCuadranteService`, `CuadranteMesPolicy::ajustar`), en la tarjeta «Ajustes del cuadrante». CI en verde: «Calidad de código» `47161831378` y despliegue `47161831244`.
+- **Paso 4, B16** (este commit): al verificar la supervisión el perfil horario, el profesional se añade al cuadrante publicado; también hay un botón «Añadir al cuadrante publicado». El estado del CI va en el CHANGELOG cuando termine.
+- Propuestas `PD-2026-12-03-12` (modulo-agenda.md) y `13` (modulo-tipo-centro.md). Al BACKLOG: aplicar el ajuste cuando se reprograma la cita que lo impedía y retirar `horario_centro_tipo_slot`.
+- **En staging**, con `dir.ciam` o la supervisión del CIAM, en Agenda › Cuadrante:
+  - añadir un ajuste («Descanso», martes, 10:15, 15 min) a un profesional; desde mañana, su agenda tiene 10:00–10:15 de Trabajo propio y 10:15–10:30 de Descanso;
+  - si hay una cita en esa hora, el aviso la lista y ese día no cambia.
+- **Pendiente:** la suite nocturna fallida (run `47090194050`), que el desarrollador dejó para más tarde. Pasar PHPStan sin rutas lo hace el CI.
+- **Siguiente paso:** fase 6 (documentos, firma y catálogos: B18, B19, B20, B23 y C1) y después la 7, sin correo.
+
+**Tarea anterior (3 dic, 9):** bloqueantes de la 1.0, **fase 1 parcial hecha** (B2, sin correo).
 - **Cambio obligatorio de la contraseña asignada:** columna `users.debe_cambiar_contrasena`, marcada por el alta y la edición en el backoffice, y middleware `ExigirCambioContrasena`.
 - **Bloqueo:** 5 fallos en 15 minutos por identificador e IP dejan 15 minutos bloqueado (`LimiteIntentosAcceso`), también en `/admin`.
 - Tests TF-BLQ-09 y 10 con sus variantes. Propuesta `PD-2026-12-03-11`. Detalle en el CHANGELOG.

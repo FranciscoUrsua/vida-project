@@ -20,10 +20,12 @@ use Modules\Agenda\Livewire\Supervisor\Partials\ReasignacionPanel;
 use Modules\Agenda\Models\Cita;
 use Modules\Agenda\Models\CuadranteMes;
 use Modules\Agenda\Models\ExcepcionProfesional;
+use Modules\Agenda\Models\PerfilHorarioProfesional;
 use Modules\Agenda\Models\SolicitudCita;
 use Modules\Agenda\Observers\CierreCitaObserver;
 use Modules\Agenda\Observers\CitaObserver;
 use Modules\Agenda\Observers\ExcepcionProfesionalObserver;
+use Modules\Agenda\Observers\PerfilHorarioIncorporacionObserver;
 use Modules\Agenda\Observers\UsuarioProfesionalObserver;
 use Modules\Agenda\Observers\UsuarioUoObserver;
 use Modules\Agenda\Policies\CitaPolicy;
@@ -79,6 +81,7 @@ class AgendaServiceProvider extends ServiceProvider
 
         // Ningún profesional sin horario: al adscribirse recibe el del centro
         UsuarioUo::observe(UsuarioUoObserver::class);
+        PerfilHorarioProfesional::observe(PerfilHorarioIncorporacionObserver::class);
         User::observe(UsuarioProfesionalObserver::class);
 
         // Cierre implícito: el apunte o el registro de atención completan la cita

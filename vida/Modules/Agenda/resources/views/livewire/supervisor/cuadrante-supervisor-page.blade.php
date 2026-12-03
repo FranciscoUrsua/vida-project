@@ -57,6 +57,10 @@
     </div>
     @endif
 
+    @if($avisoIncorporacion)
+    <div class="alert alert-info mx-3 mt-3 mb-0 py-2" role="status">{{ $avisoIncorporacion }}</div>
+    @endif
+
     {{-- Sin cuadrante --}}
     @if(! $this->cuadrante)
     <x-op.empty icono="calendar-days">No hay cuadrante para este mes. Genera uno desde la configuración.</x-op.empty>
@@ -84,6 +88,12 @@
                 <tr>
                     <td class="fw-medium small">
                         {{ $prof->profesional?->nombre_completo ?? $prof->email }}
+                        @if(in_array($prof->id, $this->sinLineas, true))
+                        <button type="button" class="btn btn-outline-primary btn-sm d-block mt-1"
+                                wire:click="anadirAlCuadrante({{ $prof->id }})">
+                            Añadir al cuadrante publicado
+                        </button>
+                        @endif
                     </td>
                     @foreach($this->diasEnVista as $dia)
                     @php

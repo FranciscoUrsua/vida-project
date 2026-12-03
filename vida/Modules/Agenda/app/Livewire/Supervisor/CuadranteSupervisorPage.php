@@ -21,6 +21,7 @@ use Modules\Agenda\Models\TipoSlot;
 use Modules\Agenda\Services\AjusteCuadranteService;
 use Modules\Agenda\Services\CuadranteGeneratorService;
 use Modules\Agenda\Services\CuadrantePublicadorService;
+use Modules\Agenda\Services\IncorporacionCuadranteService;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
@@ -40,6 +41,8 @@ use Modules\Centro\Services\ConfiguracionEfectivaCentro;
  * @property string|null $errorPublicacion
  * @property string|null $avisoPublicacion
  * @property-read bool $puedeAjustar
+ * @property-read Collection<int, User> $profesionales
+ * @property-read list<int> $sinLineas
  * @property-read Collection<int, TipoSlot> $tiposSlotAjuste
  * @property-read Collection<int, AjusteCuadrante> $ajustes
  */
@@ -68,6 +71,9 @@ class CuadranteSupervisorPage extends Component
     public int $ajusteDuracion = 30;
 
     public ?string $errorAjuste = null;
+
+    /** Resultado de «Añadir al cuadrante publicado» (B16). */
+    public ?string $avisoIncorporacion = null;
 
     /** @var list<string> Citas que impiden aplicar el último ajuste algún día («15/12 10:30») */
     public array $conflictosAjuste = [];
@@ -240,9 +246,50 @@ class CuadranteSupervisorPage extends Component
             ->get();
     }
 
+    /**
+     * Profesionales con perfil horario que no tienen ninguna línea en el cuadrante publicado: a
+     * ellos se les ofrece «Añadir al cuadrante publicado» (B16).
+     *
+     * @return list<int>
+     */
+    #[Computed]
+    public function sinLineas(): array
+    {
+        $cuadrante = $this->cuadrante;
+        if ($cuadrante === null || $cuadrante->estado !== EstadoCuadrante::Publicado || ! $this->puedeAjustar) {
+            return [];
+        }
+
+        $conLineas = $cuadrante->lineas()->distinct()->pluck('usuario_id')->all();
+
+        return array_values(array_diff($this->profesionales->modelKeys(), $conLineas));
+    }
+
     // -------------------------------------------------------------------------
     // Acciones
     // -------------------------------------------------------------------------
+
+    /**
+     * «Añadir al cuadrante publicado» (B16): para quien tiene el perfil horario creado después de
+     * publicar. Genera sus huecos desde hoy sin tocar lo existente; repetirlo no duplica.
+     */
+    public function anadirAlCuadrante(int $usuarioId): void
+    {
+        $cuadrante = $this->cuadrante;
+        $centro = $this->centroDelSupervisor();
+        if ($cuadrante === null || $centro === null) {
+            return;
+        }
+        $this->authorize('ajustar', $cuadrante);
+
+        $profesional = User::findOrFail($usuarioId);
+        $resultado = app(IncorporacionCuadranteService::class)->incorporar($profesional, $centro, avisar: false);
+
+        $this->avisoIncorporacion = $resultado['motivo'] !== null
+            ? "No se ha añadido a {$profesional->nombre_completo}: {$resultado['motivo']}."
+            : "{$profesional->nombre_completo} añadido al cuadrante: {$resultado['huecos']} huecos de cita desde hoy.";
+        unset($this->cuadrante, $this->lineasIndexadas, $this->sinLineas);
+    }
 
     /**
      * Añade un ajuste al cuadrante. Las citas que chocan se quedan y se listan para reprogramarlas.

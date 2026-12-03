@@ -2,6 +2,21 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-03 — Bloqueantes de la 1.0, fase 5, paso 4: personal nuevo con cuadrante publicado (B16)
+
+`DS-2026-12-03-08`: los huecos se generan cuando la supervisión verifica el perfil horario. Con esto se cierra la fase 5 (B8, B17 rediseñado y B16).
+
+- **`IncorporacionCuadranteService::incorporar`:** necesita el perfil horario verificado. Entonces genera las líneas y los huecos del profesional desde hoy (o desde que empieza su perfil) hasta fin de mes, en el cuadrante publicado del mes en curso y en el del siguiente si ya está publicado, y aplica los ajustes. Se salta los días con línea y las horas con hueco, así que no toca lo existente y repetirlo no duplica. Sin perfil, o con el perfil pendiente, no genera nada. Avisa a la supervisión del centro con el resultado o con el motivo.
+- **`CuadranteGeneratorService::generarBorrador`** admite `$desde` y `$usuarioId` para un solo profesional, sin tocar los días que ya tienen línea. Ahora devuelve las líneas creadas. La generación del mes entero no cambia.
+- **`PerfilHorarioIncorporacionObserver`** (después del commit): lanza la incorporación cuando un perfil activo pasa a verificado, o se crea ya verificado, y el centro tiene cuadrante publicado. Cubre «Mi equipo» y el backoffice.
+- **Aviso de adscripción** (`PerfilHorarioPorDefectoService`): con cuadrante publicado, añade «Hasta entonces no tendrá huecos en el cuadrante publicado: se añadirán al guardarlo».
+- **«Añadir al cuadrante publicado»** en el cuadrante de la supervisión: un botón junto a cada profesional con perfil que no tiene ninguna línea en el cuadrante publicado. Usa `CuadranteMesPolicy::ajustar` y muestra el resultado en la pantalla.
+- **Tests:** `IncorporacionCuadranteTest` (TF-BLQ-50, 51 y 52) da verde. TF-BLQ-51 falla si se quita la comprobación del perfil pendiente, y TF-BLQ-52 si se quita el salto de los días con línea. Regresión: `CuadranteMesTest`, `PerfilHorarioPorDefectoTest`, `PerfilHorarioTest`, `PublicacionAutomaticaCuadrantesTest`, `CuadranteSupervisorTest`, `UIAgendaSupervisorTest`, `AjustesCuadranteTest` e `IntegridadCasosLimiteTest`: 82 en verde. Pint, PHPStan (por rutas) y `ui:auditar` salen limpios.
+- **Documentación:** propuestas `PD-2026-12-03-12` (modulo-agenda.md) y `PD-2026-12-03-13` (modulo-tipo-centro.md).
+- **Quién lo nota en staging:** la supervisión. Al guardar el perfil de alguien recién adscrito, ese profesional aparece en el cuadrante publicado con huecos desde ese día.
+
+---
+
 ## 2026-12-03 — Bloqueantes de la 1.0, fase 5, paso 3b: ajustes de la supervisión al cuadrante
 
 `DS-2026-12-03-07` y `DS-2026-12-03-11`: el sistema propone toda la jornada en huecos de cita y la supervisión la ajusta, por profesional y mes.

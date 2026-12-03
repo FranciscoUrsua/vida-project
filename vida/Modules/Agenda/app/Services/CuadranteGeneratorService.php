@@ -27,12 +27,21 @@ class CuadranteGeneratorService
      * profesional e incorpora las ExcepcionProfesional ya conocidas marcando esas
      * líneas como anulada = true con referencia a la excepción.
      *
+     * Con $usuarioId solo genera las de ese profesional, desde $desde y sin tocar los días que ya
+     * tienen línea: es la incorporación al cuadrante publicado (B16).
+     *
      * @param CuadranteMes $cuadrante Cuadrante en estado 'borrador'
+     *
+     * @return int Líneas creadas
      */
-    public function generarBorrador(CuadranteMes $cuadrante): void
+    public function generarBorrador(CuadranteMes $cuadrante, ?Carbon $desde = null, ?int $usuarioId = null): int
     {
-        $primerDia = Carbon::create($cuadrante->anyo, $cuadrante->mes, 1);
-        $ultimoDia = $primerDia->copy()->endOfMonth();
+        $inicioMes = Carbon::create($cuadrante->anyo, $cuadrante->mes, 1);
+        $primerDia = $desde !== null ? $desde->copy()->startOfDay()->max($inicioMes) : $inicioMes;
+        $ultimoDia = $inicioMes->copy()->endOfMonth();
+        if ($primerDia->gt($ultimoDia)) {
+            return 0;
+        }
 
         $horario = HorarioCentro::where('centro_id', $cuadrante->centro_id)
             ->where('activo', true)
@@ -44,7 +53,7 @@ class CuadranteGeneratorService
             ->first();
 
         if (! $horario) {
-            return;
+            return 0;
         }
 
         // Días en que abre el centro: horario efectivo y cierres de calendario (docs/modulo-tipo-centro.md §5)
@@ -58,6 +67,7 @@ class CuadranteGeneratorService
         // Perfiles activos cuya vigencia se solapa con el mes a generar
         $perfiles = PerfilHorarioProfesional::where('centro_id', $cuadrante->centro_id)
             ->where('activo', true)
+            ->when($usuarioId !== null, fn ($q) => $q->where('usuario_id', $usuarioId))
             ->where('vigente_desde', '<=', $ultimoDia->toDateString())
             ->where(function ($q) use ($primerDia) {
                 $q->whereNull('vigente_hasta')
@@ -66,8 +76,14 @@ class CuadranteGeneratorService
             ->get();
 
         if ($perfiles->isEmpty()) {
-            return;
+            return 0;
         }
+
+        // Incorporación: los días que ya tienen línea no se tocan
+        $existentes = $usuarioId === null ? [] : array_flip(
+            $cuadrante->lineas()->where('usuario_id', $usuarioId)->pluck('fecha')
+                ->map(fn ($f) => Carbon::parse($f)->toDateString())->all()
+        );
 
         $usuarioIds = $perfiles->pluck('usuario_id');
 
@@ -100,6 +116,11 @@ class CuadranteGeneratorService
                     }
 
                     $fechaStr = $dia->toDateString();
+                    if (isset($existentes[$fechaStr])) {
+                        $dia->addDay();
+
+                        continue;
+                    }
 
                     // Primera excepción que cubre este día concreto
                     $excepcion = $excepcionesProfesional->first(
@@ -129,7 +150,11 @@ class CuadranteGeneratorService
         }
 
         // Los ajustes de la supervisión pasan del mes anterior (DS-2026-12-03-11)
-        app(AjusteCuadranteService::class)->copiarDelMesAnterior($cuadrante);
+        if ($usuarioId === null) {
+            app(AjusteCuadranteService::class)->copiarDelMesAnterior($cuadrante);
+        }
+
+        return count($lineasParaCrear);
     }
 
     /**
