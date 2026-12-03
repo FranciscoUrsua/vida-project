@@ -12,6 +12,7 @@ use App\Services\AuditService;
 use Database\Seeders\PermisosSeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
@@ -983,6 +984,32 @@ class SupervisionTest extends TestCase
         );
 
         $componente->set('ciudadano', 'nadie')
+            ->assertSee('No hay accesos que coincidan');
+    }
+
+    /**
+     * TF-BLQ-45 — El filtro por ciudadano usa el índice ciego (B15): encuentra por el principio de
+     * las palabras y, sin las huellas de la persona, no la encuentra aunque su nombre coincida.
+     */
+    #[Test]
+    public function tf_blq_45_filtro_por_ciudadano_usa_el_indice(): void
+    {
+        $profesional = $this->crearUsuarioEnUo($this->uoHija, 'indice@vida360.test');
+        $perez = $this->crearHistoriaSocial($this->uoHija, 'Pérez');
+        $this->registrarAccesoDe($profesional, $perez);
+        $this->registrarAccesoDe($profesional, $this->crearHistoriaSocial($this->uoHija, 'Gómez'));
+
+        $componente = $this->montarComponente(AuditoriaPage::class)->set('ciudadano', 'ciud per');
+        $this->assertSame(
+            [$perez->ciudadano_id],
+            $componente->instance()->accesos->pluck('ciudadano_id')->map(fn ($id) => (int) $id)->all()
+        );
+
+        // Negativo: sin sus huellas la persona ya no se encuentra; un filtro sobre el nombre
+        // descifrado la seguiría encontrando
+        DB::table('ciudadano_tokens_busqueda')->where('ciudadano_id', $perez->ciudadano_id)->delete();
+
+        $componente->set('ciudadano', 'perez')
             ->assertSee('No hay accesos que coincidan');
     }
 

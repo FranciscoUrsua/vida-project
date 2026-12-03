@@ -29,7 +29,8 @@ Con esto queda hecha la fase 4 de `docs/instrucciones-cli/2026-12-bloqueantes-1-
   - La documentación va en la propuesta `PD-2026-12-03-10`.
 - **Tests:**
   - TF-BLQ-36 a 44: normalización, prefijo, menos de 3 letras, fecha, sin texto en claro, mantenimiento, más de 500 personas, protegidas y reindexado;
-  - prueba de volumen con 50.000 personas (`VolumenBusquedaTest`), que solo corre con `VIDA_PRUEBA_VOLUMEN=1`; lanzada una vez, en verde (casi todo el tiempo se va en crear los datos).
+  - prueba de volumen con 50.000 personas (`VolumenBusquedaTest`), que solo corre con `VIDA_PRUEBA_VOLUMEN=1`; lanzada una vez, en verde: la búsqueda más lenta («mar san») tarda 89,6 ms, con un límite de 300; las de dos palabras completas, de 2 a 5 ms;
+  - TF-BLQ-45, añadido después en `SupervisionTest`: el filtro por ciudadano de la auditoría encuentra por el principio de las palabras y, sin las huellas de la persona, no la encuentra (negativo incluido en el propio test).
 
   Los TF-BLQ-36 a 44 y la regresión de 13 ficheros dan 188 en verde. Pint, PHPStan por módulo y `ui:auditar` salen limpios.
 - **Quién lo nota:** cualquiera que busque personas. Ahora hacen falta 3 letras por palabra y vale el principio de la palabra («garc lop»).
