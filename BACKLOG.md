@@ -69,8 +69,9 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 **A. Correo electrónico y contraseñas** (2026-11-27) · Autenticación / notificaciones
 - VIDA no envía correo (ni SMTP ni proveedor). Atajo actual: «¿Olvidaste tu contraseña?» avisa a la supervisión y a `adm_usuarios` (`App\Services\Auth\AvisoContrasenaOlvidada`), que comprueban la identidad y asignan una nueva.
-- Decidir: servidor (¿SMTP del Ayuntamiento?), remitente, plantillas, y si la identidad se federa con el directorio corporativo (LDAP/AD, `modulo-usuarios-permisos.md`). Con correo: flujo estándar de Laravel (`Password::sendResetLink`) y cambio obligatorio de la contraseña asignada en el primer acceso.
-- Confirmar la política de contraseñas con el Ayuntamiento (hoy provisional: 12 caracteres con letras y números, `App\Livewire\CambiarContrasena`).
+- Decidir: servidor (¿SMTP del Ayuntamiento?), remitente, plantillas, y si la identidad se federa con el directorio corporativo (LDAP/AD, `modulo-usuarios-permisos.md`). Con correo: flujo estándar de Laravel (`Password::sendResetLink`). Es B1 de los bloqueantes, aplazado el 3 dic (`DS-2026-12-03-10`); también esperan el aviso «Tu contraseña se ha cambiado» y el correo de la vigilancia (fase 7).
+- **Hecho el 2026-12-03 (B2, sin correo):** cambio obligatorio de la contraseña asignada en el primer acceso, y bloqueo de 15 minutos tras 5 fallos en 15 minutos por identificador e IP, también en `/admin`. Detalle en el CHANGELOG.
+- Confirmar la política de contraseñas con el Ayuntamiento (hoy provisional: 12 caracteres con letras y números, `App\Livewire\CambiarContrasena`). Es tarea manual del Delegado Digital.
 - Desbloquea las notificaciones por correo (alertas, citas) y, más adelante, las comunicaciones con el ciudadano (§3.2).
 
 **B. Cierre del modelo de permisos** (2026-10-02) · Usuarios / Supervisión / transversal

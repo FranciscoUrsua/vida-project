@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\ExigirCambioContrasena;
 use App\Models\Ciudadano;
 use App\Models\UnidadOrganizativa;
 use App\Models\UsuarioUo;
@@ -9,6 +10,7 @@ use App\Observers\IndiceBusquedaObserver;
 use App\Policies\BackofficePolicy;
 use App\Services\AmbitoUsuario;
 use App\Services\Auditoria\AuditarAutenticacion;
+use App\Services\Auth\LimiteIntentosAcceso;
 use App\Support\Errores\AvisoExcepcionDominio;
 use Illuminate\Auth\EloquentUserProvider;
 use Illuminate\Contracts\Foundation\Application;
@@ -17,6 +19,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Component;
+use Livewire\Livewire;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\TipoCentro;
 use Throwable;
@@ -60,6 +63,10 @@ class AppServiceProvider extends ServiceProvider
 
         // L5: inicios de sesión, intentos fallidos y cierres quedan en audits
         Event::subscribe(AuditarAutenticacion::class);
+        Event::subscribe(LimiteIntentosAcceso::class);
+
+        // B2: las acciones Livewire de una página vuelven a pasar por el cambio obligatorio
+        Livewire::addPersistentMiddleware([ExigirCambioContrasena::class]);
 
         // RN-20: un usuario desactivado no inicia sesión ni conserva la que tenía abierta.
         // Al filtrar en el proveedor vale para el login, la sesión, «recordarme» y Filament.

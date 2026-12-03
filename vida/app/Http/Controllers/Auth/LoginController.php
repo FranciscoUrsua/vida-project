@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Services\Auth\LimiteIntentosAcceso;
 use App\Support\Superficie\DestinoInicial;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,6 +47,12 @@ class LoginController extends Controller
             'password' => ['required'],
         ]);
 
+        // B2: bloqueado, se rechaza sin comprobar la contraseña (también si es la correcta)
+        $limite = app(LimiteIntentosAcceso::class);
+        if ($limite->bloqueado($credenciales['email'], $request->ip())) {
+            throw ValidationException::withMessages(['email' => LimiteIntentosAcceso::MENSAJE]);
+        }
+
         if (! Auth::attempt($credenciales, $request->boolean('remember'))) {
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
@@ -54,6 +61,11 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
         $this->descartarEnlaceDeOtroUsuario($request);
+
+        // B2: con una contraseña asignada por otro, lo primero es cambiarla
+        if (Auth::user()->debe_cambiar_contrasena) {
+            return redirect()->route('cuenta.contrasena');
+        }
 
         if (Auth::user()->primer_acceso) {
             return redirect()->route('onboarding');

@@ -38,6 +38,9 @@ class CreateUsuario extends CreateRecord
         $this->rolesMarcados = array_map('intval', $data['roles'] ?? []);
         unset($data['roles']);
 
+        // B2: la contraseña del alta la conoce quien la asigna; se cambia en el primer acceso
+        $data['debe_cambiar_contrasena'] = true;
+
         return $data;
     }
 

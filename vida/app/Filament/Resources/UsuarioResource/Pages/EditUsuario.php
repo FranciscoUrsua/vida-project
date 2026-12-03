@@ -90,6 +90,12 @@ class EditUsuario extends EditRecord
         $this->rolesMarcados = array_map('intval', $data['roles'] ?? []);
         unset($data['roles']);
 
+        // B2: la contraseña asignada se cambia en el siguiente acceso (nadie edita aquí su propio
+        // usuario: UsuarioResource::canEdit)
+        if (filled($data['password'] ?? null)) {
+            $data['debe_cambiar_contrasena'] = true;
+        }
+
         return $data;
     }
 

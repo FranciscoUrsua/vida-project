@@ -2,6 +2,39 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-03 — Bloqueantes de la 1.0, fase 1 parcial: contraseñas y bloqueo por intentos (B2)
+
+Fase 1 de `docs/instrucciones-cli/2026-12-bloqueantes-1-0.md`, pasos 4 y 5. B1 (correo) está aplazado (`DS-2026-12-03-10`), así que esperan la recuperación por correo, el aviso «Tu contraseña se ha cambiado» y TF-BLQ-01 a 08 y 11.
+
+- **Cambio obligatorio en el primer acceso:**
+  - columna `users.debe_cambiar_contrasena` (migración `2026_12_03_400001`, se aplica con el despliegue). Por defecto vale `false` y no toca ningún usuario existente;
+  - la marcan el alta en el backoffice (`CreateUsuario`) y la contraseña que pone `adm_usuarios` al editar un usuario (`EditUsuario`). Esta segunda cubre también el atajo «¿Olvidaste tu contraseña?», que termina en una contraseña asignada;
+  - con la marca puesta, el middleware `ExigirCambioContrasena` (grupo `web`, panel de Filament y persistente en Livewire) solo deja abrir «Cambiar contraseña» y cerrar la sesión;
+  - el login lleva primero a cambiarla. La pantalla avisa de por qué, y al cambiarla quita la marca y sigue a la bienvenida o a la página de inicio.
+- **Bloqueo por intentos:**
+  - `LimiteIntentosAcceso`: 5 fallos en 15 minutos por identificador e IP dejan ese identificador bloqueado 15 minutos en esa IP, aunque después se escriba la contraseña correcta;
+  - el mensaje es el mismo exista o no la cuenta;
+  - cuenta los fallos con el evento `Failed`, y un acceso correcto pone la cuenta a cero;
+  - el inicio del bloqueo queda en la auditoría una sola vez, con la acción nueva `acceso_bloqueado` («Acceso bloqueado 15 minutos por intentos fallidos»).
+- **Decisiones no previstas:**
+  - El login del backoffice (`App\Filament\Pages\Auth\Login`) comparte el bloqueo. Si no, `/admin` permitía seguir probando contraseñas al ritmo de su propio límite, 5 por minuto.
+  - Los usuarios creados por seeders o por consola no quedan marcados.
+  - Los 17 usuarios de staging no quedan marcados.
+- **Tests:**
+  - TF-BLQ-09 con sus variantes: bis (alta), ter (el cambio propio no obliga; negativo) y quater (backoffice);
+  - TF-BLQ-10 con bis (un acceso correcto reinicia la cuenta) y ter (el backoffice respeta el bloqueo).
+
+  Los 7 dan verde. Los negativos se comprobaron quitando el middleware del grupo `web` y la comprobación del bloqueo: fallan TF-BLQ-09, 10 y 10 ter.
+- **Regresión:** 14 ficheros de autenticación, usuarios y backoffice dan 152 en verde. El único fallo era previo, de B8, y se corrige en su propia entrada (`FilamentPanelAccessTest`).
+- Pint, PHPStan, `npm run build` y `ui:auditar` salen limpios.
+- **Lo que no tiene test:** que una acción Livewire de otra página quede frenada por el middleware persistente. Lo cubren el diseño de Livewire (vuelve a aplicar el middleware con la ruta de la página) y que con la marca no se puede abrir ninguna otra página.
+- Propuesta `PD-2026-12-03-11`, para `modulo-usuarios-permisos.md`.
+- **Quién lo nota:**
+  - cualquier usuario al que `adm_usuarios` asigne una contraseña a partir de ahora;
+  - quien escriba mal la contraseña 5 veces seguidas.
+
+---
+
 ## 2026-12-03 — Tests: `FilamentPanelAccessTest` alineado con B8
 
 - `solo_la_gestion_de_usuarios_admite_altas_fuera_de_adm_sistema` aún esperaba que la supervisión pudiera crear tipos de slot. La fase 2 de los bloqueantes (B8, TF-BLQ-19) se lo quitó, así que el test fallaba. Ahora espera que solo cree plantillas y estilos de informe. Sin cambios de código; el fichero (24 tests) da verde.

@@ -1,10 +1,21 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-03 (bloqueantes de la 1.0, fase 4: purga B14 e índice ciego B15)
+**Última actualización:** 2026-12-03 (bloqueantes de la 1.0, fase 1 parcial: B2)
 
 ---
 
-**Última tarea (3 dic, 8):** bloqueantes de la 1.0, **fase 4 hecha** (B14 y B15).
+**Última tarea (3 dic, 9):** bloqueantes de la 1.0, **fase 1 parcial hecha** (B2, sin correo).
+- **Cambio obligatorio de la contraseña asignada:** columna `users.debe_cambiar_contrasena`, marcada por el alta y la edición en el backoffice, y middleware `ExigirCambioContrasena`.
+- **Bloqueo:** 5 fallos en 15 minutos por identificador e IP dejan 15 minutos bloqueado (`LimiteIntentosAcceso`), también en `/admin`.
+- Tests TF-BLQ-09 y 10 con sus variantes. Propuesta `PD-2026-12-03-11`. Detalle en el CHANGELOG.
+- **Va aparte:** TF-BLQ-45 (B15, que faltaba) y `FilamentPanelAccessTest` alineado con B8.
+- **En staging**, tras el despliegue, que aplica la migración:
+  - con `adm.usuarios` (o quien gestione usuarios), asignar una contraseña a un usuario de prueba; al entrar con ella, solo se abre «Cambiar contraseña»;
+  - en el login, 5 contraseñas erróneas seguidas y después la buena: «Demasiados intentos fallidos…».
+- **Sigue pendiente de la fase 1** (B1, correo aplazado): recuperación por correo, aviso de contraseña cambiada y TF-BLQ-01 a 08 y 11.
+- **Siguiente paso:** fase 5 (agenda: B17 rediseñado, B8 por tipo de centro y B16); después la 6 y la 7 sin correo.
+
+**Tarea anterior (3 dic, 8):** bloqueantes de la 1.0, **fase 4 hecha** (B14 y B15).
 - **B14:** purga de las auditorías con valores en claro, en el commit `c103e47`. En staging se borraron 7 de 350.
 - **B15:** índice ciego de búsqueda (`ciudadano_tokens_busqueda`, `IndiceBusquedaCiudadanos`, observer y `busqueda:reindexar`), usado en todos los buscadores de personas. Tests TF-BLQ-36 a 44. La documentación va en la propuesta `PD-2026-12-03-10`, pendiente.
 - Commit `1684e13`: «Calidad de código» en verde (run `47144201903`) y despliegue en verde (run `47144202088`). Clave puesta en los dos `.env`. `busqueda:reindexar` lanzado sobre la BD compartida: 175 personas.

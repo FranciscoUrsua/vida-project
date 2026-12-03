@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\User;
+use App\Support\Superficie\DestinoInicial;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
@@ -36,8 +37,6 @@ class CambiarContrasena extends Component
 
     /**
      * Valida y guarda la nueva contraseña, y cierra las demás sesiones del usuario.
-     *
-     * @return void
      */
     public function guardar(): void
     {
@@ -61,8 +60,10 @@ class CambiarContrasena extends Component
             return;
         }
 
+        $eraObligatorio = $usuario->debe_cambiar_contrasena;
+
         // El cast `hashed` del modelo la cifra (CLAUDE.md: sin bcrypt() manual)
-        $usuario->update(['password' => $this->nueva]);
+        $usuario->update(['password' => $this->nueva, 'debe_cambiar_contrasena' => false]);
 
         // Quien tuviera la contraseña anterior pierde las sesiones que hubiera abierto con ella
         DB::table('sessions')
@@ -73,6 +74,13 @@ class CambiarContrasena extends Component
 
         $this->reset('actual', 'nueva', 'nuevaConfirmacion');
         $this->cambiada = true;
+
+        // B2: tras el cambio obligatorio sigue el acceso normal (bienvenida o página de inicio)
+        if ($eraObligatorio && $usuario->primer_acceso) {
+            $this->redirectRoute('onboarding');
+        } elseif ($eraObligatorio) {
+            $this->redirectIntended(DestinoInicial::para($usuario));
+        }
     }
 
     /**

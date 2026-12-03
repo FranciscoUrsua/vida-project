@@ -21,6 +21,7 @@ enum AccionAuditEnum: string
     // Autenticación y roles (L5 y L6, 28 nov 2026): sin ciudadano, solo en el backoffice
     case InicioSesion = 'inicio_sesion';
     case InicioSesionFallido = 'inicio_sesion_fallido';
+    case AccesoBloqueado = 'acceso_bloqueado';
     case CierreSesion = 'cierre_sesion';
     case CambioContrasena = 'cambio_contrasena';
     case ContrasenaAsignada = 'contrasena_asignada';
@@ -44,6 +45,7 @@ enum AccionAuditEnum: string
             self::AccesoRestringido => 'Accedió a expediente con protección especial',
             self::InicioSesion => 'Inició sesión',
             self::InicioSesionFallido => 'Intento fallido de inicio de sesión',
+            self::AccesoBloqueado => 'Acceso bloqueado 15 minutos por intentos fallidos',
             self::CierreSesion => 'Cerró la sesión',
             self::CambioContrasena => 'Cambió su contraseña',
             self::ContrasenaAsignada => 'Asignó una contraseña a otro usuario',
@@ -67,7 +69,7 @@ enum AccionAuditEnum: string
             self::Imprimir => 'info',
             self::AccesoRestringido => 'danger',
             self::InicioSesion, self::CierreSesion => 'gray',
-            self::InicioSesionFallido => 'danger',
+            self::InicioSesionFallido, self::AccesoBloqueado => 'danger',
             self::CambioContrasena, self::ContrasenaAsignada, self::PermisosRol, self::Reactivacion => 'warning',
         };
     }

@@ -49,6 +49,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $password
  * @property string|null $remember_token
  * @property bool $primer_acceso
+ * @property bool $debe_cambiar_contrasena
  * @property string|null $pagina_inicio Superficie elegida como página de inicio (\App\Support\Superficie\Superficie); null = automática (R4.6)
  * @property Carbon $created_at
  * @property Carbon $updated_at
@@ -76,6 +77,7 @@ class User extends Authenticatable implements FilamentUser
         'email',
         'password',
         'primer_acceso',
+        'debe_cambiar_contrasena',
     ];
 
     /** @var list<string> */
@@ -94,6 +96,7 @@ class User extends Authenticatable implements FilamentUser
             'desactivado_en' => 'datetime',
             'password' => 'hashed',
             'primer_acceso' => 'boolean',
+            'debe_cambiar_contrasena' => 'boolean',
         ];
     }
 

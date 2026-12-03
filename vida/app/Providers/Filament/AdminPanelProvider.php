@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\Login;
+use App\Http\Middleware\ExigirCambioContrasena;
 use App\Http\Middleware\FilamentAuthenticate;
 use App\Support\Superficie\DestinoInicial;
 use Filament\Actions\Action;
@@ -39,7 +41,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->login(Login::class)
             ->colors([
                 'primary' => Color::Blue,
             ])
@@ -89,6 +91,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 FilamentAuthenticate::class,
+                ExigirCambioContrasena::class,
             ]);
     }
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureTieneRol;
+use App\Http\Middleware\ExigirCambioContrasena;
 use App\Http\Middleware\PrimerAcceso;
 use App\Support\Errores\IdentificadorError;
 use Illuminate\Foundation\Application;
@@ -23,6 +24,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
 
         // tus alias existentes...
+        // B2: contraseña asignada por otro → solo «Cambiar contraseña» hasta cambiarla
+        $middleware->appendToGroup('web', ExigirCambioContrasena::class);
+
         $middleware->alias([
             'primer.acceso' => PrimerAcceso::class,
             'tiene.rol' => EnsureTieneRol::class,
