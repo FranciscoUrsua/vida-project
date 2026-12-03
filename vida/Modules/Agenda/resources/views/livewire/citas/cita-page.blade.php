@@ -140,7 +140,7 @@
                 <h2 id="titulo-datos" class="h6 fw-bold mb-3">Datos</h2>
                 <dl class="row small mb-0">
                     <dt class="col-5 fw-normal text-body-secondary">Persona</dt>
-                    <dd class="col-7">{{ $ciudadano?->nombre_completo ?? 'Pendiente de identificar' }}</dd>
+                    <dd class="col-7">{{ \App\Services\PresentacionPersona::nombreEnAgenda($ciudadano, auth()->user(), 'Pendiente de identificar') }}</dd>
                     <dt class="col-5 fw-normal text-body-secondary">Profesional</dt>
                     <dd class="col-7">{{ $cita->profesional?->nombre_completo ?? '—' }}</dd>
                     <dt class="col-5 fw-normal text-body-secondary">Origen</dt>

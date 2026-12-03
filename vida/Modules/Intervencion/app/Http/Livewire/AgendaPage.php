@@ -3,6 +3,7 @@
 namespace Modules\Intervencion\Http\Livewire;
 
 use App\Models\CatalogoSistema;
+use App\Services\PresentacionPersona;
 use Carbon\Carbon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
@@ -628,7 +629,7 @@ class AgendaPage extends Component
             'fecha' => $cita->fecha->toDateString(),
             'hora' => substr((string) $cita->hora_inicio, 0, 5),
             'tipo' => $this->tipoVisual($cita),
-            'titulo' => $cita->pendienteDeIdentificar() ? 'Pendiente de identificar' : $cita->ciudadano?->nombre_completo,
+            'titulo' => $cita->pendienteDeIdentificar() ? 'Pendiente de identificar' : PresentacionPersona::nombreEnAgenda($cita->ciudadano, $usuario),
             'subtitulo' => $cita->tipoCita->nombreParaUsuario($usuario),
             'estado' => $cita->estado,
             'pendiente_cierre' => $cita->pendiente_cierre,

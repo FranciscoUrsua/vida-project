@@ -66,12 +66,15 @@
                         <div class="card-body py-2">
                             <div class="d-flex flex-wrap align-items-center gap-2">
                                 <span class="badge {{ $s->urgencia->tono()->clasesSuave() }}">{{ $s->urgencia->label() }}</span>
-                                <span class="fw-semibold">{{ $s->ciudadano->nombre_completo }}</span>
+                                <span class="fw-semibold">{{ \App\Services\PresentacionPersona::nombreEnAgenda($s->ciudadano, auth()->user()) }}</span>
+                                {{-- Sin documento ni teléfono de una persona protegida que no puede ver (B12) --}}
+                                @if(\App\Services\PresentacionPersona::visible($s->ciudadano, auth()->user()))
                                 @if($s->ciudadano->documentoVigente)
                                     <span class="small font-monospace text-body-secondary">{{ $s->ciudadano->documentoVigente->valor }}</span>
                                 @endif
                                 @if($s->ciudadano->telefono)
                                     <span class="small text-body-secondary">{{ $s->ciudadano->telefono }}</span>
+                                @endif
                                 @endif
                                 <span class="small ms-auto text-body-secondary">En bandeja {{ $s->created_at->locale('es')->diffForHumans(null, true) }}</span>
                             </div>
@@ -215,7 +218,7 @@
                         @foreach($this->citasDelDia as $c)
                             <tr wire:key="cita-{{ $c->id }}">
                                 <td>{{ substr((string) $c->hora_inicio, 0, 5) }}</td>
-                                <td>{{ $c->ciudadano?->nombre_completo ?? 'Pendiente de identificar' }}</td>
+                                <td>{{ \App\Services\PresentacionPersona::nombreEnAgenda($c->ciudadano, auth()->user(), 'Pendiente de identificar') }}</td>
                                 <td>{{ $c->tipoCita->etiqueta_publica }}</td>
                                 <td>{{ $c->profesional?->nombre_completo }}</td>
                                 <td><span class="badge {{ $c->estado->tono()->clasesSuave() }}">{{ $c->estado->label() }}</span></td>

@@ -67,7 +67,7 @@
                                     @endphp
                                     <tr>
                                         <td class="fw-medium">{{ substr($cita->hora_inicio, 0, 5) }}</td>
-                                        <td>{{ $cita->ciudadano?->nombre_completo ?? '—' }}</td>
+                                        <td>{{ \App\Services\PresentacionPersona::nombreEnAgenda($cita->ciudadano, auth()->user()) }}</td>
                                         <td class="text-body-secondary">{{ $cita->tipoSlot?->nombre ?? '—' }}</td>
                                         <td>
                                             @if($reasignada)
@@ -126,7 +126,7 @@
                             @foreach($this->noshowsCiudadanos as $cita)
                             <tr>
                                 <td class="fw-medium">{{ substr($cita->hora_inicio, 0, 5) }}</td>
-                                <td>{{ $cita->ciudadano?->nombre_completo ?? '—' }}</td>
+                                <td>{{ \App\Services\PresentacionPersona::nombreEnAgenda($cita->ciudadano, auth()->user()) }}</td>
                                 <td class="text-body-secondary">{{ $cita->profesional?->profesional?->nombre_completo ?? $cita->profesional?->email ?? '—' }}</td>
                                 <td class="text-body-secondary">{{ $cita->tipoSlot?->nombre ?? '—' }}</td>
                                 <td class="text-end">

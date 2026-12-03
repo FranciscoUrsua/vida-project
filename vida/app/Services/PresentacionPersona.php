@@ -69,4 +69,23 @@ class PresentacionPersona
             'ciudadano' => $ciudadano,
         ];
     }
+
+    /**
+     * Nombre de la persona en la agenda (la propia del profesional, el detalle de la cita, la
+     * bandeja de citación, las ausencias y la reasignación): punto único de B12 de los
+     * bloqueantes de la 1.0. Decide con la regla de la ficha para el rol del usuario
+     * (`visible()`); la persona que no puede ver sale como en el buscador.
+     *
+     * @param Ciudadano|null $ciudadano Persona citada; null si la cita aún no la tiene.
+     * @param User|null $usuario Usuario que consulta.
+     * @param string $sinPersona Texto sin persona («Pendiente de identificar», «—»…).
+     */
+    public static function nombreEnAgenda(?Ciudadano $ciudadano, ?User $usuario, string $sinPersona = '—'): string
+    {
+        if ($ciudadano === null) {
+            return $sinPersona;
+        }
+
+        return self::visible($ciudadano, $usuario) ? (string) $ciudadano->nombre_completo : self::NOMBRE_PROTEGIDO;
+    }
 }

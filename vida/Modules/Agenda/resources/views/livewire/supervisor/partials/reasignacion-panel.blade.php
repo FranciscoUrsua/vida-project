@@ -7,7 +7,7 @@
     {{-- Datos de la cita original --}}
     <section class="p-3 border-bottom bg-light">
         <p class="small text-body-secondary mb-1">Cita original</p>
-        <p class="fw-medium mb-1">{{ $this->cita->ciudadano?->nombre_completo ?? 'Ciudadano desconocido' }}</p>
+        <p class="fw-medium mb-1">{{ \App\Services\PresentacionPersona::nombreEnAgenda($this->cita->ciudadano, auth()->user(), 'Ciudadano desconocido') }}</p>
         <p class="small text-body-secondary mb-1">
             {{ substr($this->cita->hora_inicio, 0, 5) }} — {{ $this->cita->tipoSlot?->nombre ?? '—' }}
         </p>
