@@ -179,12 +179,13 @@ class InterfazTest extends TestCase
             ->assertSeeHtml('id="agenda-centro-libres"');
     }
 
-    /** TF-AGC-38 — Día del centro: sin columna de horas; el slot no repite en texto su categoría, que va en la leyenda y en la descripción; urgencias sin trama. */
+    /** TF-AGC-38 — Día del centro: sin columna de horas y con la cabecera de cada profesional destacada; el slot no repite en texto su categoría, que va en la leyenda y en la descripción; urgencias sin trama. */
     #[Test]
     public function tf_agc_38_dia_del_centro_sin_texto_de_categoria(): void
     {
         $jueves = $this->pagina($this->consulta, 'dia', '2026-10-08')->html();
         $this->assertStringNotContainsString('op-agenda-fija', $jueves, 'Sin columna de horas');
+        $this->assertMatchesRegularExpression('/class="[^"]*bg-primary text-white[^"]*" data-cabecera="'.$this->tsr->id.'"/u', $jueves, 'Cabecera del profesional destacada');
         $this->assertStringContainsString('aria-label="Leyenda de colores"', $jueves);
 
         [$atributos, $texto] = $this->bloque($jueves, 'libre');

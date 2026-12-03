@@ -1,10 +1,12 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-03 (correcciones de la agenda del centro, 4: presentación del día del centro)
+**Última actualización:** 2026-12-03 (correcciones de la agenda del centro, 5: cabeceras destacadas)
 
 ---
 
-**Última tarea (3 dic, 3):** correcciones de la agenda del centro, **4 hecha** (`DS-2026-12-03-03`): el día del centro (y la semana de un profesional) sin columna de horas; los bloques no repiten en texto su categoría (`BloqueAgenda::texto()`, `detalleVisible()`), que dicen color, icono y leyenda; descripción sin partes repetidas (`descripcion()`); reserva de urgencias en rojo suave sólido. TF-AGC-38 y 39 (39 negativo, comprobado); `InterfazTest`, `QueryTest` y `PrivacidadTest` (28) en verde; `ui:auditar` limpio. Propuesta `PD-2026-12-03-03`. **En staging:** guion en BACKLOG §2.3. **Siguiente paso:** la siguiente corrección que indique el desarrollador.
+**Última tarea (3 dic, 4):** cabeceras de columna del día del centro (y de la semana de un profesional) en `bg-primary text-white`, cargo en `opacity-75`; TF-AGC-38 ampliado. **Siguiente paso:** la siguiente corrección que indique el desarrollador.
+
+**Tarea anterior (3 dic, 3):** correcciones de la agenda del centro, **4 hecha** (`DS-2026-12-03-03`): el día del centro (y la semana de un profesional) sin columna de horas; los bloques no repiten en texto su categoría (`BloqueAgenda::texto()`, `detalleVisible()`), que dicen color, icono y leyenda; descripción sin partes repetidas (`descripcion()`); reserva de urgencias en rojo suave sólido. TF-AGC-38 y 39 (39 negativo, comprobado); `InterfazTest`, `QueryTest` y `PrivacidadTest` (28) en verde; `ui:auditar` limpio. Propuesta `PD-2026-12-03-03`. **En staging:** guion en BACKLOG §2.3. **Siguiente paso:** la siguiente corrección que indique el desarrollador.
 
 **Tarea anterior (3 dic, 2):** correcciones de la agenda del centro, **3 hecha** (`DS-2026-12-03-02`): la semana del centro ya no muestra la leyenda, el tipo de hueco ni los interruptores (siguen en las vistas por horas, y la semana se carga solo con el perfil); el clic en una celda abre una ventana con el día de ese profesional (`abrirDiaProfesional`, `dia-profesional.blade.php`) donde una cita abre su detalle y un hueco libre, dar cita. `accionBloque()`/`bloqueResaltado()` compartidos con la rejilla. TF-AGC-35 a 37 (37 negativo), TF-AGC-31 adaptado; `InterfazTest` y `AccionesTest` (25) en verde; `ui:auditar` limpio. Propuesta `PD-2026-12-03-02`. **En staging:** guion en BACKLOG §2.3. **Siguiente paso:** la siguiente corrección que indique el desarrollador.
 

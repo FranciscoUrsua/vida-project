@@ -31,9 +31,10 @@
     <div class="d-flex">
         @foreach($columnas as $columna)
             <div class="flex-fill" wire:key="col-{{ $columna['clave'] }}">
-                <div class="small fw-semibold py-2 px-1 text-truncate">
+                {{-- Cabecera destacada en el color primario: con muchas columnas, el nombre es lo que orienta. El borde blanco separa las cabeceras contiguas. --}}
+                <div class="small fw-semibold py-2 px-2 text-truncate bg-primary text-white border-end border-white" data-cabecera="{{ $columna['clave'] }}">
                     <button type="button" wire:click="{{ $columna['accion'] }}" class="btn btn-link btn-sm p-0 text-reset text-decoration-none text-capitalize">{{ $columna['titulo'] }}</button>
-                    <span class="d-block fw-normal text-body-secondary">{{ $columna['subtitulo'] ?? ' ' }}</span>
+                    <span class="d-block fw-normal opacity-75">{{ $columna['subtitulo'] ?? ' ' }}</span>
                 </div>
                 <div class="op-agenda-columna" style="height: {{ $alto }}px">
                     @foreach($horas as $h)

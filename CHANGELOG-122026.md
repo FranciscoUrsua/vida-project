@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-03 — Cabeceras destacadas en el día del centro (Agenda)
+
+Petición del desarrollador: la cabecera de cada columna (nombre y cargo) se veía poco.
+
+- `horas.blade.php`: cabecera en `bg-primary text-white`, con un borde blanco entre cabeceras contiguas y el cargo en `opacity-75`. Contraste: blanco sobre `$primary` (#2A5B8A) unos 6,9:1, y el cargo unos 5,4:1 (AA). Las cabeceras llevan `data-cabecera`.
+- **Tests:** TF-AGC-38 comprueba también la cabecera destacada; en verde. `ui:auditar`, sin infracciones.
+- **Decisión no prevista:** vale también para la semana de un profesional (cabeceras de los días), que usa la misma rejilla.
+
+---
+
 ## 2026-12-03 — Día del centro: sin columna de horas ni texto de categoría en los bloques (Agenda)
 
 Corrección de presentación pedida por el desarrollador (`DS-2026-12-03-03`).
