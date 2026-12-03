@@ -2,6 +2,14 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-03 — cross-spawn 7.1.2 (dependencias JS)
+
+Alerta de Dependabot #101 (`cross-spawn`, `vida/package-lock.json`; versión corregida: 7.1.0). El lockfile ya tenía la 7.0.6, que no basta.
+
+- `npm update cross-spawn` en `vida/`: de 7.0.6 a 7.1.2 (dependencia de `eslint`, solo de desarrollo). Solo cambia esa entrada de `package-lock.json`; `npm audit`, sin vulnerabilidades.
+
+---
+
 ## 2026-12-03 — Bloqueantes de la 1.0, fase 2: cierre del modelo de permisos (B3–B10)
 
 Fase 2 de `docs/instrucciones-cli/2026-12-bloqueantes-1-0.md`, con las decisiones `DS-2026-12-03-09` y `10`.
