@@ -2,6 +2,21 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-03 — Bloqueantes de la 1.0, fase 4, paso 1: purga de auditorías en claro (B14)
+
+Criterio por contenido de `DS-2026-12-03-06`.
+
+- Comando `auditoria:purgar-en-claro` (`--simular`): borra las filas de `audits` en las que algún campo cifrado de su modelo (`OriginalSinDescifrar::atributosCifrados`) tiene en `datos_antes` o `datos_despues` un valor no vacío sin el formato del cifrado de Laravel (`eyJpdiI6`). Informa del recuento antes y después, deja una línea en el log y se niega con `APP_ENV=production`.
+- **Ejecutado en staging:** el simulado dio 7 de 350 (el mismo recuento de la fase 0); se borraron 7, quedan 343, y un segundo simulado da 0.
+- **Tests:**
+  - TF-BLQ-33: el simulado no borra; el real borra solo lo que está en claro, también las fichas con `encrypted:array`;
+  - TF-BLQ-34: en producción se niega, negativo;
+  - TF-BLQ-35: editar un ciudadano y una ficha no deja texto en claro en `audits`.
+
+  Los tres en verde; Pint y PHPStan, limpios.
+
+---
+
 ## 2026-12-03 — Bloqueantes de la 1.0, fase 3: personas protegidas (B11–B13)
 
 Fase 3 de `docs/instrucciones-cli/2026-12-bloqueantes-1-0.md`.
