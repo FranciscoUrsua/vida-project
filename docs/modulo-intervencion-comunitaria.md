@@ -1,8 +1,8 @@
 # Módulo Intervención Comunitaria — Diseño funcional
 
 **Módulo Laravel:** `Modules\Comunitaria` (nuevo). Las reuniones y las sesiones de actividad se apoyan en `EventoAgenda` (`Modules\Agenda`): no se crea un segundo calendario.
-**Estado:** diseño funcional v1 cerrado (1 diciembre 2026). Sin implementar.
-**Última revisión:** 1 diciembre 2026
+**Estado:** implementado el 1 dic 2026 (pasos 1 a 7; TF-COM-01 a 52). Desviaciones: el supervisor del centro es la supervisión adscrita directamente a su UO (DS-2026-12-01-15); los dinamizadores bloquean los slots que se solapan y los internos siguen como antes (DS-2026-12-01-16); permisos `comunitaria.ver`, `directorio_editar`, `directorio_baja`, `gestionar` y `vinculos_administrar` (DS-2026-12-01-17; `adm_sistema` gestiona vínculos de cualquier centro, no reuniones); la activación, en Supervisión → Configuración (DS-2026-12-01-18); en el calendario del profesional el desplazamiento se pinta como entradas «Desplazamiento» sin rayado; «Nueva reunión comunitaria» del calendario del centro lleva a la portada del módulo, desde donde se elige el espacio o la entidad. Los topes, la ventana de la portada y las duraciones por defecto son parámetros del tipo de centro (2 dic 2026, §8).
+**Última revisión:** 3 diciembre 2026
 **Primer usuario:** CIAM (Puente de Vallecas). Disponible para cualquier tipo de centro que lo active.
 **Dependencias:** Agenda (eventos, slots, salas), Tipo de Centro (activación del módulo), Centro, Usuarios (roles), Mensajes (avisos), Auditoría, versionado transversal. Analítica, más adelante.
 
@@ -42,7 +42,7 @@ El diseño se apoya en cinco ideas:
 
 **RN-06 — Agenda dinamizadora.** Las reuniones y las sesiones de actividad comunitaria son eventos de agenda de la categoría `dinamizadora`. En el calendario se distinguen de los eventos internos (color e icono propios), se pueden filtrar y se suman aparte en los informes de actividad de cada profesional y del centro.
 
-**RN-07 — Lugar y desplazamiento.** Cada reunión o sesión tiene una modalidad: **en el centro**, **externa** o **en línea**. Solo las externas tienen desplazamiento: los minutos de ida y de vuelta se bloquean en la agenda de cada profesional convocado, antes y después. El valor por defecto sale del vínculo; si el vínculo no lo tiene, de la configuración del centro (30 minutos de ida y 30 de vuelta, salvo que el centro lo cambie). El supervisor puede cambiarlo en cada reunión o sesión.
+**RN-07 — Lugar y desplazamiento.** Cada reunión o sesión tiene una modalidad: **en el centro**, **externa** o **en línea**. Solo las externas tienen desplazamiento: los minutos de ida y de vuelta se bloquean en la agenda de cada profesional convocado, antes y después. El valor por defecto sale del vínculo; si el vínculo no lo tiene, del centro (30 minutos de ida y 30 de vuelta, que el tipo de centro propone y cada centro puede cambiar). El supervisor puede cambiarlo en cada reunión o sesión. Cada trayecto, el de ida y el de vuelta, no puede pasar de 60 minutos (valor del tipo de centro, que cada centro puede cambiar). Se valida al guardar una reunión, una sesión, un vínculo o el valor por defecto del centro.
 
 **RN-08 — No se pisan citas.** La reunión o sesión y su desplazamiento solo bloquean slots `disponible`. Si algún convocado tiene citas confirmadas en esa franja, rige la regla de los eventos (`modulo-agenda.md` §2.10): se avisa al supervisor, profesional por profesional, y no se mueve ninguna cita. El supervisor decide si las reprograma.
 
@@ -55,11 +55,13 @@ El diseño se apoya en cinco ideas:
 - **Profesionales de otros centros:** ven el directorio (espacios, entidades y contactos), pero no los vínculos, reuniones ni actividades de otros centros.
 - **Supervisión de UO superior:** ve los vínculos, reuniones, actividades y la agenda dinamizadora de todos sus centros descendientes, para poder responder sobre esa actividad.
 
-**RN-12 — Cierre por quienes estuvieron.** Una reunión se marca como celebrada, y una sesión como realizada, por el supervisor del centro o por **cualquiera de los profesionales convocados**. Quien la cierra registra las notas, los acuerdos y los contactos asistentes (reunión) o el recuento de asistentes (sesión). Esos datos se pueden corregir después, con el mismo permiso, y cada cambio queda auditado.
+**RN-12 — Cierre por quienes estuvieron.** Una reunión se marca como celebrada, y una sesión como realizada, por el supervisor del centro o por **cualquiera de los profesionales convocados**. Quien la cierra registra las notas, los acuerdos, el acta y los contactos asistentes (reunión) o el recuento de asistentes (sesión). Esos datos se pueden corregir después, con el mismo permiso, y cada cambio queda auditado.
 
 **RN-13 — Bajas, nunca borrados.** Espacios, entidades, contactos y vínculos se dan de baja con fecha y motivo. Una reunión, una sesión o una actividad se **cancela** con motivo. Solo se puede borrar una actividad que siga *acordada* (sin sesiones). Todo se versiona y se audita.
 
 **RN-14 — Sin datos de ciudadanos.** El módulo no guarda datos de ciudadanos. Coordinarse con una entidad sobre una persona concreta es intervención individual: se registra como apunte de coordinación en su Historia Social, o como evento interno que referencia ciudadanos (`modulo-citas.md` §2.6), no aquí. Los eventos `dinamizadora` no admiten ciudadanos referenciados. Las notas de las reuniones llevan este aviso, que importa más porque las ve todo el centro (RN-11).
+
+**RN-15 — Duración de reuniones y sesiones.** Una reunión o sesión no puede durar más de 240 minutos (valor del tipo de centro, que cada centro puede cambiar). Al programarla, la hora de fin se propone con la duración por defecto (60 minutos en una reunión y 120 en una sesión) cuando se elige la de inicio; no hay hora de inicio por defecto.
 
 ---
 
@@ -145,7 +147,8 @@ Es un `EventoAgenda` con estos datos añadidos:
 | Profesionales convocados | Uno o varios del centro (`evento_usuario`, ya existe) |
 | Contactos asistentes | De los contactos del espacio o entidad. Opcional |
 | Estado | Programada / celebrada / cancelada (motivo obligatorio) |
-| Notas y acuerdos | Al marcarla como celebrada (RN-12). Llevan el aviso de RN-14 |
+| Objetivos y orden del día | Texto libre. Se preparan al programarla y se cambian mientras está programada, con el permiso de cambiar la reunión. Llevan el aviso de RN-14 |
+| Notas, acuerdos y acta | Texto libre, al marcarla como celebrada (RN-12). Llevan el aviso de RN-14 |
 
 Las reuniones periódicas no forman parte de la v1: cada reunión se crea una a una.
 
@@ -204,13 +207,13 @@ Todos en `catalogos_sistema`, gestionados desde Filament: tipo de espacio, tipo 
 ### 3.2 Programar una reunión (supervisor)
 
 1. Desde la ficha del vínculo, o desde la agenda del centro con «Nueva reunión comunitaria».
-2. Elige el espacio o la entidad, el tipo, la fecha y la hora, la modalidad y **uno o varios profesionales**.
+2. Elige el espacio o la entidad, el tipo, la fecha, la hora de inicio (la de fin se propone con la duración por defecto de la reunión y se puede cambiar), la modalidad y **uno o varios profesionales**, y, si quiere, los objetivos y el orden del día.
 3. Si es externa, se proponen la dirección y el desplazamiento por defecto, y se pueden cambiar.
 4. El sistema calcula la franja bloqueada (inicio − ida, fin + vuelta), muestra por profesional las citas confirmadas afectadas (RN-08) y, al guardar, bloquea los slots disponibles de cada convocado y les avisa.
 
 ### 3.3 Después de la reunión
 
-El supervisor o un profesional convocado la marca como **celebrada**, con notas, acuerdos y contactos asistentes (RN-12). Desde ahí el supervisor puede **crear una actividad acordada**, que queda enlazada a la reunión. Las reuniones y sesiones que pasan de fecha sin marcarse aparecen como *pendientes de cerrar* en la agenda de los convocados y en la portada del módulo, sin avisos.
+El supervisor o un profesional convocado la marca como **celebrada**, con notas, acuerdos, acta y contactos asistentes (RN-12). Desde ahí el supervisor puede **crear una actividad acordada**, que queda enlazada a la reunión. Las reuniones y sesiones que pasan de fecha sin marcarse aparecen como *pendientes de cerrar* en la agenda de los convocados y en la portada del módulo, sin avisos.
 
 ### 3.4 Actividad comunitaria (supervisor)
 
@@ -245,7 +248,7 @@ Cancelar una reunión o una sesión exige motivo, libera los slots bloqueados (t
 | Directorio | Buscador de espacios y entidades. Filtros: tipo, sector, temática, ámbito, «con vínculo de mi centro». Alta con control de duplicados. Lo ven todos los centros que tienen el módulo activo |
 | Ficha del espacio o entidad | Datos, contactos, entidades participantes (en espacios) y, para el propio centro, la sección *Mi centro* con el vínculo |
 | Comunitaria del centro | Portada del módulo: vínculos activos, próximas reuniones y sesiones, pendientes de cerrar, actividades por estado |
-| Reunión | Alta y edición (supervisor); cierre con notas y acuerdos |
+| Reunión | Alta y edición con objetivos y orden del día (supervisor); cierre con notas, acuerdos y acta |
 | Actividad comunitaria | Alta y sesiones (supervisor); recuento y cierre |
 | Agenda | La de siempre, con la categoría dinamizadora (§4) |
 | Supervisión de UO superior | Las mismas vistas, en lectura, con filtro por centro descendiente, y un listado agregado de reuniones y actividades por periodo |
@@ -265,8 +268,10 @@ Filament: catálogos (§2.7) y el valor por defecto en Tipo de Centro. El superv
 | Crear, editar y dar de baja vínculos del centro | — | ✅ | — | — | ✅ |
 | Ver vínculos, reuniones (con notas y acuerdos), actividades y agenda dinamizadora del centro | ✅ | ✅ | — | ✅ (centros descendientes) | — |
 | Programar, cambiar y cancelar reuniones, actividades y sesiones; convocar profesionales | — | ✅ | — | — | — |
-| Marcar celebrada / realizada; notas, acuerdos, contactos asistentes y recuento | Si está convocado (RN-12) | ✅ | — | — | — |
+| Marcar celebrada / realizada; notas, acuerdos, acta, contactos asistentes y recuento | Si está convocado (RN-12) | ✅ | — | — | — |
 | Activar o desactivar el módulo en el centro | — | ✅ | — | — | ✅ |
+
+Permisos (`comunitaria.*`, DS-2026-12-01-17). `comunitaria.ver` (`intervencion`, `consulta_basica`, `tramitacion`, `consulta_profesional`, `supervision`, `adm_sistema`): ver el directorio y, con adscripción al centro, sus vínculos, reuniones y actividades. `comunitaria.directorio_editar` (`intervencion`, `consulta_basica`, `supervision`, `adm_sistema`): alta y edición de espacios, entidades y contactos, y baja de contactos. `comunitaria.directorio_baja` (`adm_sistema`): baja de espacios y entidades. `comunitaria.gestionar` (`supervision`, con adscripción directa al centro): vínculos y programar, cambiar y cancelar reuniones, actividades y sesiones. `comunitaria.vinculos_administrar` (`adm_sistema`): crear, editar y dar de baja vínculos de cualquier centro (Filament y datos de prueba), sin programar reuniones ni actividades. Las condiciones de centro (adscripción, módulo activo, ámbito de la UO superior) se comprueban aparte, en las policies.
 
 «Profesionales del centro» son los usuarios adscritos al centro con cualquiera de esos roles. Para editar el directorio, el centro activo del usuario debe tener el módulo activo. Todo se comprueba en el servidor.
 
@@ -290,11 +295,16 @@ Los indicadores definitivos se fijarán con el módulo de analítica, como en ci
 |---|---|---|---|
 | Tipo de centro | Intervención comunitaria activa (sobrescribible) | Adm. sistema | No; sí en CIAM |
 | Centro | Activa / inactiva / heredada del tipo | Supervisor del centro | Heredada |
-| Centro | Desplazamiento por defecto, ida y vuelta (min) | Supervisor del centro | 30 / 30 |
+| Tipo de centro | Desplazamiento por defecto, ida y vuelta (min) | Adm. sistema | 30 / 30 |
+| Tipo de centro | Desplazamiento máximo por trayecto (min) | Adm. sistema | 60 |
+| Tipo de centro | Duración máxima de una reunión o sesión (min) | Adm. sistema | 240 |
+| Tipo de centro | Duración por defecto de una reunión y de una sesión (min) | Adm. sistema | 60 / 120 |
+| Tipo de centro | Ventana de la portada (días) | Adm. sistema | 14 |
+| Centro | Los parámetros anteriores, personalizables (vacío: los del tipo) | Supervisor del centro | Heredados |
 | Vínculo | Desplazamiento propio | Supervisor del centro | Vacío (usa el del centro) |
 | Filament | Catálogos de §2.7 | Adm. sistema | Valores iniciales de §2.7 |
 
-En la pantalla de configuración del centro, la propiedad se muestra como **Heredado del tipo** o **Personalizado**, con **Volver al valor del tipo**, igual que el resto de sobrescribibles (`modulo-tipo-centro.md` §4).
+En la pantalla de configuración del centro, la propiedad se muestra como **Heredado del tipo** o **Personalizado**, con **Volver al valor del tipo**, igual que el resto de sobrescribibles (`modulo-tipo-centro.md` §4). Los parámetros del tipo de centro se editan en Filament (administración) y, en cada centro, en la configuración del centro (supervisión).
 
 ---
 
@@ -308,7 +318,7 @@ En la pantalla de configuración del centro, la propiedad se muestra como **Here
 | `contactos_comunitarios` | §2.3, polimórfica (`contactable`) |
 | `vinculos_comunitarios` | §2.4, polimórfica (`vinculable`). Única por (centro, vinculable) entre las activas |
 | `eventos_agenda` (+ columnas) | `categoria`, `estado`, `modalidad`, `ubicacion_externa`, `desplazamiento_ida_min`, `desplazamiento_vuelta_min` |
-| `reuniones_comunitarias` | 1:1 con el evento: `vinculo_comunitario_id`, `notas`, `acuerdos`, cierre (quién y cuándo), cancelación |
+| `reuniones_comunitarias` | 1:1 con el evento: `vinculo_comunitario_id`, `objetivos`, `orden_del_dia`, `notas`, `acuerdos`, `acta`, cierre (quién y cuándo), cancelación |
 | `reunion_contacto_comunitario` | Contactos que asistieron a una reunión |
 | `actividades_comunitarias` | §2.6 |
 | `actividad_comunitaria_vinculo` | Con quién se organiza |
@@ -340,7 +350,7 @@ Lo que entiende cualquier evento (categoría, estado, modalidad, desplazamiento)
 | Quién organiza | El supervisor del centro crea reuniones y actividades y convoca a uno o varios profesionales |
 | Quién cierra | El supervisor o cualquiera de los profesionales convocados |
 | Varios profesionales | Una reunión o sesión ocupa a la vez la agenda de todos sus convocados (a diferencia de la cita) |
-| Lugar | En el centro, externa o en línea; desplazamiento solo en las externas, 30 + 30 min por defecto, y bloquea agenda |
+| Lugar | En el centro, externa o en línea; desplazamiento solo en las externas, 30 + 30 min por defecto (y 60 como máximo por trayecto), y bloquea agenda |
 | Actividades | Entidad propia; de sensibilización o de formación a profesionales; sus sesiones ocupan agenda como dinamizadora |
 | Asistentes | Recuento por sesión: hombres, mujeres y otro / no consta; total calculado; sin identificar a nadie |
 | Visibilidad | Todo el centro lo ve, también `consulta_basica`. Otros centros, solo el directorio. La supervisión de UO superior, todo lo de sus centros |
@@ -351,3 +361,4 @@ Lo que entiende cualquier evento (categoría, estado, modalidad, desplazamiento)
 - Reuniones periódicas (series).
 - Avisos por reuniones o sesiones sin cerrar.
 - Exportación y cuadros de mando: con el módulo de analítica.
+- Adjuntar documentos a las reuniones (orden del día, acta firmada, materiales): con la custodia de documentos (`Modules\Documentos`).

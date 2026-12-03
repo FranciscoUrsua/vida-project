@@ -127,6 +127,8 @@ Cuando no hay disponibilidad, la persona entra en lista de espera. Al liberarse 
 
 **Cancelación** (*27 nov 2026, usabilidad U2.1 y U2.2*): siempre con motivo obligatorio (al menos 10 caracteres desde la Historia Social), que se guarda en `motivo_cancelacion` y queda en la auditoría. Cancelar es una actuación sobre la persona: `PrescripcionPolicy::cancel` exige que la prescripción esté en curso, ver la Historia Social de la persona y poder actuar en el centro activo (RN-15). `PrescripcionService::cancelar()` libera la plaza, cancela la entrada activa en la lista de espera y da de baja la inscripción de la sesión, todo en una transacción. La prescripción es auditable desde el 27 nov.
 
+
+**Actividad e intervención comunitaria.** La `Actividad` del centro (con sesiones, aforo, inscripción, prescripción y prestación vinculada) y la **actividad comunitaria** (`Modules\Comunitaria`, `actividades_comunitarias`) son cosas distintas: la comunitaria no tiene participantes identificados, solo un recuento por sexo de cada sesión, y se organiza con espacios o entidades del territorio. El centro hereda del tipo de centro, y puede personalizar, los parámetros de las reuniones y sesiones comunitarias, entre ellos los **desplazamientos por defecto** (ida y vuelta, 30 / 30) para las externas (`modulo-tipo-centro.md` §4).
 ---
 
 ## 3. Conceptos clave — Servicios

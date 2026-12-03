@@ -157,6 +157,8 @@ Los eventos de agenda (reuniones, formación, mesas de trabajo) siguen siendo ev
 | Ciclo de vida | Solicitud, incomparecencia, reprogramación, canal externo | Convocatoria, asistentes, espacio |
 | Timeline | Dentro de la intervención | Solo a través del apunte de coordinación |
 
+La **agenda dinamizadora** (intervención comunitaria) es un caso más de evento: sin compromiso con el ciudadano, con uno o varios profesionales convocados y **sin ciudadanos referenciados** (se rechaza en el modelo y en el servicio, RN-14 de `docs/modulo-intervencion-comunitaria.md`).
+
 ## 3. Flujos
 
 ### 3.1 Solicitud desde Intervención

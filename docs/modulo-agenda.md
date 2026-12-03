@@ -449,7 +449,7 @@ Cuando un evento se solapa con slots existentes marcados como `disponible`, esto
 | `espacio()` | `BelongsTo<Espacio>` nullable | Espacio reservado |
 | `profesionales()` | `BelongsToMany<Usuario>` via `evento_usuario` | Profesionales convocados |
 | `creadoPor()` | `BelongsTo<Usuario>` | |
-| `agregarProfesionales(array $ids)` | `array<usuarioId, Collection<Cita>>` | Convoca profesionales: bloquea sus slots `disponible` en la franja del evento (`→ bloqueado_evento`) y devuelve mapa de citas confirmadas afectadas. Los slots `reservado` no se tocan. Usa `syncWithoutDetaching` (idempotente). |
+| `BloqueoAgendaEventoService::agregarProfesionales(EventoAgenda $evento, array $ids)` | `array<usuarioId, Collection<Cita>>` | Convoca profesionales: bloquea sus slots `disponible` en la franja del evento (`→ bloqueado_evento`) y devuelve mapa de citas confirmadas afectadas. Los slots `reservado` no se tocan. Usa `syncWithoutDetaching` (idempotente). |
 | `detectarConflictoEspacio()` | `bool` | Devuelve `true` si el `espacio_id` del evento solapa con otro evento en la misma fecha. No bloquea la creación; sirve para generar el aviso al supervisor. |
 
 **Pivot `evento_usuario`:** `evento_agenda_id`, `usuario_id`, `confirmado` (boolean), `notas`
@@ -458,6 +458,15 @@ Cuando un evento se solapa con slots existentes marcados como `disponible`, esto
 
 **Livewire:** Vista de calendario del centro (citas + eventos unificados).  
 **Filament:** Catálogo de tipos de evento (`catalogos_sistema`).
+
+
+**Agenda dinamizadora (intervención comunitaria, 1 dic 2026).** Columnas nuevas en `eventos_agenda`: `categoria` (`interna` / `dinamizadora`, enum `CategoriaEvento`), `estado` (`programado` / `celebrado` / `cancelado`, `EstadoEvento`), `modalidad` (`centro` / `externa` / `en_linea`, `ModalidadEvento`), `ubicacion_externa` (obligatoria en la externa) y `desplazamiento_ida_min` / `desplazamiento_vuelta_min` (0 salvo en la externa). Los eventos anteriores quedan `interna` / `programado` / 0.
+
+- **Franja de bloqueo** (`franjaBloqueo()`): la hora del evento más el desplazamiento de ida antes y el de vuelta después. Los internos bloquean, como siempre, los slots que **empiezan** dentro de su hora; los dinamizadores, los que **se solapan** con la franja (DS-2026-12-01-16). Las citas afectadas se calculan con el mismo criterio y no se mueven.
+- **Bloqueo, liberación y recálculo:** los hace `BloqueoAgendaEventoService` (no el modelo): `agregarProfesionales()`, `citasAfectadas()`, `liberar()`, `liberarTodo()` (al cancelar o borrar) y `recalcular($evento, $franjaAnterior)` (al cambiar fecha, hora, modalidad o desplazamiento). Un slot sigue bloqueado si lo cubre otro evento no cancelado del mismo profesional. Un evento cancelado no bloquea ni cubre.
+- **Topes** (2 dic 2026): al guardar, `EventoAgenda` rechaza un desplazamiento de ida o de vuelta por encima del máximo por trayecto del centro y, en los dinamizadores, una duración por encima de la máxima (parámetros del tipo de centro, `docs/modulo-tipo-centro.md` §4). Los eventos internos no tienen tope de duración.
+- Un evento dinamizador no admite ciudadanos referenciados (pivote `EventoCiudadano`, RN-14 de comunitaria).
+- **Calendario:** la agenda dinamizadora lleva color e icono propios, el desplazamiento se pinta delante y detrás con la etiqueta «Desplazamiento» (entradas aparte, sin rayado en el calendario del profesional; la agenda del centro lo pinta con trama, `docs/modulo-agenda-centro.md`), hay filtro mostrar / ocultar / solo y total de horas del periodo (reunión y desplazamiento por separado). Los cancelados no se pintan. Los dinamizadores enlazan a su reunión o actividad del módulo y no se editan desde el formulario general.
 
 ---
 
@@ -643,7 +652,7 @@ Las pruebas están organizadas por área funcional. Para cada prueba se indica e
 | PF-05 Ciclo de vida cita | 8/8 | ✅ | `CitaObserver`, `Cita::completar/cancelar/noShowCiudadano()` |
 | PF-06 No-show ciudadano | 3/3 | ✅ | `Cita::noShowCiudadano()` |
 | PF-07 No-show profesional | 5/5 | ✅ | `GestionAusenciaService`, `ExcepcionProfesionalObserver` |
-| PF-08 Eventos de agenda | 4/4 | ✅ | `EventoAgenda::agregarProfesionales()`, `detectarConflictoEspacio()` |
+| PF-08 Eventos de agenda | 4/4 | ✅ | `BloqueoAgendaEventoService::agregarProfesionales()`, `EventoAgenda::detectarConflictoEspacio()` |
 | PF-09 Profesionales itinerantes | 2/2 | ✅ | `DisponibilidadService`, `ExcepcionProfesionalObserver` |
 | PF-10 Integridad y casos límite | 5/5 | ✅ | `CuadranteGeneratorService`, `SlotMaterializadorService` |
 
