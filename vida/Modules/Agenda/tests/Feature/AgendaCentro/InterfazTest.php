@@ -107,6 +107,78 @@ class InterfazTest extends TestCase
             ->assertDontSeeHtml('data-propuestos="'.$this->tsr2->id.'-2026-10-12"');
     }
 
+    /** TF-AGC-35 — La celda de la semana abre el día de ese profesional en una ventana, sin salir de la semana. */
+    #[Test]
+    public function tf_agc_35_celda_abre_el_dia_del_profesional(): void
+    {
+        $pagina = $this->pagina($this->consulta, 'semana', self::LUNES)
+            ->assertSeeHtml('wire:click="abrirDiaProfesional('.$this->tsr->id.', \'2026-10-07\')"')
+            ->assertDontSeeHtml('data-dia-profesional');
+
+        $pagina->call('abrirDiaProfesional', $this->tsr->id, '2026-10-07')
+            ->assertSet('vista', 'semana')
+            ->assertSeeHtml('data-dia-profesional="'.$this->tsr->id.'-2026-10-07"')
+            ->assertSee($this->maria->nombre_completo)
+            ->assertSeeHtml('wire:click="abrirCita('.$this->citaFutura->id.')"');
+
+        // Solo ese profesional: nada del otro TSR ni del auxiliar
+        $ventana = $this->ventana($pagina->html());
+        $this->assertStringNotContainsString($this->auxiliar->nombreVisible(), $ventana);
+        $this->assertStringNotContainsString($this->juan->nombre_completo, $ventana);
+
+        // Esc cierra la ventana
+        $pagina->call('escape')->assertDontSeeHtml('data-dia-profesional');
+    }
+
+    /** TF-AGC-36 — Desde la ventana del día, una cita abre su detalle y un hueco libre, dar cita; la ventana se cierra. */
+    #[Test]
+    public function tf_agc_36_ventana_del_dia_lleva_al_detalle_o_a_dar_cita(): void
+    {
+        $libre = $this->slotDe($this->tsr, '2026-10-08', '09:00');
+
+        $pagina = $this->pagina($this->consulta, 'semana', self::LUNES)
+            ->call('abrirDiaProfesional', $this->tsr->id, '2026-10-08')
+            ->assertSeeHtml('wire:click="elegirHueco('.$libre->id.')"')
+            ->assertSeeHtml('wire:click="abrirCita('.$this->citaMarta->id.')"')
+            // Protegida: en la ventana tampoco sale su nombre
+            ->assertDontSee($this->marta->nombre_completo);
+
+        $pagina->call('abrirCita', $this->citaMarta->id)
+            ->assertSet('panel', 'cita')
+            ->assertSet('diaProfesionalId', null)
+            ->assertDontSeeHtml('data-dia-profesional');
+
+        $pagina->call('abrirDiaProfesional', $this->tsr->id, '2026-10-08')
+            ->call('elegirHueco', $libre->id)
+            ->assertSet('panel', 'dar')
+            ->assertSet('diaProfesionalId', null);
+    }
+
+    /** TF-AGC-37 — Ventana del día: ni profesionales ajenos al centro ni fechas fuera de la semana; la semana, sin leyenda ni filtros que no usa. [negativo] */
+    #[Test]
+    public function tf_agc_37_ventana_del_dia_solo_lo_de_la_semana(): void
+    {
+        $semana = $this->pagina($this->consulta, 'semana', self::LUNES);
+        $semana->call('abrirDiaProfesional', 999999, '2026-10-07')->assertSet('diaProfesionalId', null);
+        $semana->call('abrirDiaProfesional', $this->tsr->id, '2026-10-20')->assertSet('diaProfesionalId', null);
+        $semana->call('abrirDiaProfesional', $this->tsr->id, 'no-es-fecha')->assertSet('diaProfesionalId', null);
+
+        $semana->assertDontSeeHtml('aria-label="Leyenda de colores"')
+            ->assertDontSeeHtml('id="agenda-centro-libres"')
+            ->assertDontSeeHtml('id="agenda-centro-anuladas"')
+            ->assertDontSeeHtml('id="agenda-centro-dinamizadora"')
+            ->assertDontSeeHtml('data-filtro="tipo-slot"');
+
+        // Un filtro puesto en el día no cambia el resumen de la semana
+        $this->pagina($this->consulta, 'dia', '2026-10-08')->set('soloLibres', true)
+            ->call('verVista', 'semana')
+            ->assertSee('1 cita');
+
+        $this->pagina($this->consulta, 'dia', '2026-10-08')
+            ->assertSeeHtml('aria-label="Leyenda de colores"')
+            ->assertSeeHtml('id="agenda-centro-libres"');
+    }
+
     /** TF-AGC-15 — La semana del centro no lleva nombres de ciudadanos; el día, sí. */
     #[Test]
     public function tf_agc_15_semana_sin_nombres_y_dia_con_nombres(): void
@@ -146,12 +218,12 @@ class InterfazTest extends TestCase
     #[Test]
     public function tf_agc_31_modo_basico(): void
     {
-        $this->pagina($this->consulta, 'semana', self::LUNES)->assertSeeHtml('data-filtro="tipo-slot"');
+        $this->pagina($this->consulta, 'dia', '2026-10-12')->assertSeeHtml('data-filtro="tipo-slot"');
 
         $this->horario->update(['modo_agenda' => ModoAgenda::Basico]);
         $slot = $this->slotDe($this->tsr, '2026-10-12', '09:00');
 
-        $this->pagina($this->consulta, 'semana', '2026-10-12')
+        $this->pagina($this->consulta, 'dia', '2026-10-12')
             ->assertOk()
             ->assertDontSeeHtml('data-filtro="tipo-slot"')
             ->call('elegirHueco', $slot->id)
@@ -198,6 +270,13 @@ class InterfazTest extends TestCase
             '/data-contador="'.$profesional->id.'-'.$fecha.'">\s*'.preg_quote($esperado, '/').'\s*</u',
             $html,
         );
+    }
+
+    private function ventana(string $html): string
+    {
+        $ventana = substr($html, (int) strpos($html, 'data-dia-profesional'));
+
+        return substr($ventana, 0, (int) strpos($ventana, 'modal-backdrop'));
     }
 
     private function lecturas(Ciudadano $ciudadano, User $usuario): int

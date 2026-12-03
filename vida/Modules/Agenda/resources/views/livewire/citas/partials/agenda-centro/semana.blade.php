@@ -1,4 +1,4 @@
-{{-- Semana del centro (diseño §3.1 A): filas = profesionales, columnas = días. Cada celda resume el día sin dibujar los huecos, que no caben (DS-2026-12-03-01); el detalle está en el día del centro. Sin nombres de ciudadanos. --}}
+{{-- Semana del centro (diseño §3.1 A): filas = profesionales, columnas = días. Cada celda resume el día sin dibujar los huecos, que no caben (DS-2026-12-03-01); el clic abre el día de ese profesional en una ventana. Sin nombres de ciudadanos. --}}
 @php
     use Carbon\CarbonImmutable;
 @endphp
@@ -33,7 +33,7 @@
                             $fechaLarga = CarbonImmutable::parse($dia)->locale('es')->isoFormat('dddd D [de] MMMM');
                         @endphp
                         <td>
-                            <button type="button" wire:click="verDia('{{ $dia }}')" class="btn btn-link btn-sm p-0 w-100 text-start text-reset text-decoration-none small" aria-label="{{ $profesional->nombre }}, {{ $fechaLarga }}: {{ $resumen->titulo }}. Ver el día del centro">
+                            <button type="button" wire:click="abrirDiaProfesional({{ $profesional->id }}, '{{ $dia }}')" class="btn btn-link btn-sm p-0 w-100 text-start text-reset text-decoration-none small" aria-label="{{ $profesional->nombre }}, {{ $fechaLarga }}: {{ $resumen->titulo }}. Ver su día">
                                 <span class="d-block fw-semibold" data-contador="{{ $profesional->id }}-{{ $dia }}">{{ $resumen->titulo }}</span>
                                 @if($resumen->ocupacion !== null)
                                     <span class="d-flex align-items-center gap-2">

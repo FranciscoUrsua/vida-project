@@ -360,3 +360,15 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «Resumen por celda (Recomendado)»
 - **Estado:** aplicada (2026-12-03)
 - **Dónde se aplicó:** `ProfesionalAgenda::resumen()` (nuevo `ResumenDiaAgenda`) y `propuestos()`; `semana.blade.php` pinta el resumen (título, barra de ocupación con `progress` de Bootstrap, citas, primer hueco, «hasta dd/mm», «N propuestos») y la celda abre el día; `op-agenda-tira` sustituida por `op-agenda-ocupacion` en el SCSS y el catálogo. TF-AGC-33, 34 y 34 bis. Documentación: `PD-2026-12-03-01`.
+
+
+---
+
+## DS-2026-12-03-02
+
+- **Fecha y hora:** 2026-12-03 08:23 (Europe/Madrid)
+- **Tarea:** correcciones de la agenda del centro, 3: semana del centro sin leyenda ni filtros que no usa, y la celda abre el día del profesional en una ventana.
+- **Petición (literal):** «aparece el código de colores en la parte superior, cuando en realidad no lo estamos usando. Tampoco tienen función los switches "Agenda dinamizadora", "mostrar anuladas", "solo huecos libres" y el selector "Tipo de hueco". Podemos eliminar todo esto. Por otro lado, al hacer click en cualquier punto de la tabla, te lleva a la pantalla "Día del centro", con todos los profesionales. Debería mostrar un pop-up con la info del día para el profesional seleccionado, donde podamos elegir un slot ocupado para ver el detalle o uno libre para crear una nueva cita.»
+- **Estado:** aplicada (2026-12-03)
+- **Dónde se aplicó:** `agenda-centro-page.blade.php` (leyenda, tipo de hueco y los tres interruptores, fuera de la semana; siguen en el día del centro y en la semana de un profesional, donde sí filtran los bloques); `AgendaCentroPage::agenda()` (en la semana, solo el filtro de perfil); `abrirDiaProfesional()`, `diaProfesional` y la ventana `dia-profesional.blade.php`; `accionBloque()` y `bloqueResaltado()` compartidos con `bloque.blade.php`. TF-AGC-35 a 37; TF-AGC-31 adaptado. Documentación: `PD-2026-12-03-02`.
+- **Interpretación:** «eliminar» se aplica a la semana del centro, la vista de la que habla la petición; en las vistas por horas los filtros y la leyenda sí tienen efecto y se conservan. La ventana muestra los nombres como el día del centro (con la misma privacidad: protegidas como «Cita»), porque hay que reconocer la cita para abrirla.

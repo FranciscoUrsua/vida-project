@@ -35,6 +35,7 @@ use Modules\Agenda\Services\Citas\AgendaCentro\AgendaCentroQuery;
 use Modules\Agenda\Services\Citas\AgendaCentro\BloqueAgenda;
 use Modules\Agenda\Services\Citas\AgendaCentro\FiltrosAgendaCentro;
 use Modules\Agenda\Services\Citas\AgendaCentro\PermisosAgendaCentro;
+use Modules\Agenda\Services\Citas\AgendaCentro\ProfesionalAgenda;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Usuarios\Models\Cargo;
@@ -55,6 +56,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
  * @property-read AgendaCentro $agenda
  * @property-read array<string, mixed>|null $detalleCita
  * @property-read BloqueAgenda|null $bloqueEvento
+ * @property-read ProfesionalAgenda|null $diaProfesional
  * @property-read bool $modoBasico
  * @property-read array<int, string> $opcionesPerfil
  * @property-read array<int, string> $opcionesTipoSlot
@@ -113,6 +115,11 @@ class AgendaCentroPage extends Component
 
     public ?string $aviso = null;
 
+    /** Ventana con el día de un profesional, abierta desde una celda de la semana del centro. */
+    public ?int $diaProfesionalId = null;
+
+    public ?string $diaProfesionalFecha = null;
+
     public function mount(): void
     {
         if ($this->centros->isEmpty()) {
@@ -159,13 +166,19 @@ class AgendaCentroPage extends Component
     {
         [$desde, $hasta] = $this->rango();
 
-        $agenda = app(AgendaCentroQuery::class)->cargar($this->centro, $desde, $hasta, Auth::user(), new FiltrosAgendaCentro(
-            perfilId: $this->vista === 'profesional' ? null : $this->perfilId,
-            tipoSlotId: $this->modoBasico ? null : $this->tipoSlotId,
-            soloLibres: $this->soloLibres,
-            mostrarAnuladas: $this->mostrarAnuladas,
-            mostrarDinamizadora: $this->mostrarDinamizadora,
-        ));
+        // La semana del centro solo ofrece el perfil: el resumen de la celda y la ventana del
+        // día cuentan todos los huecos, aunque en el día se haya dejado puesto otro filtro.
+        $filtros = $this->vista === 'semana'
+            ? new FiltrosAgendaCentro(perfilId: $this->perfilId)
+            : new FiltrosAgendaCentro(
+                perfilId: $this->vista === 'profesional' ? null : $this->perfilId,
+                tipoSlotId: $this->modoBasico ? null : $this->tipoSlotId,
+                soloLibres: $this->soloLibres,
+                mostrarAnuladas: $this->mostrarAnuladas,
+                mostrarDinamizadora: $this->mostrarDinamizadora,
+            );
+
+        $agenda = app(AgendaCentroQuery::class)->cargar($this->centro, $desde, $hasta, Auth::user(), $filtros);
 
         if ($this->vista !== 'profesional') {
             return $agenda;
@@ -302,6 +315,43 @@ class AgendaCentroPage extends Component
         return $this->agenda->bloque(fn (BloqueAgenda $b) => $b->eventoId === $this->eventoId && $b->categoria->value !== 'desplazamiento');
     }
 
+    #[Computed]
+    public function diaProfesional(): ?ProfesionalAgenda
+    {
+        if ($this->vista !== 'semana' || $this->diaProfesionalId === null || ! in_array($this->diaProfesionalFecha, $this->agenda->dias, true)) {
+            return null;
+        }
+
+        return $this->agenda->profesional($this->diaProfesionalId);
+    }
+
+    /**
+     * Lo que hace el clic en un bloque, o null si no admite ninguno. Lo comparten la rejilla
+     * por horas y la ventana del día.
+     *
+     * @param list<int> $resaltados
+     */
+    public function accionBloque(BloqueAgenda $bloque, string $fecha, array $resaltados): ?string
+    {
+        $resaltado = $this->bloqueResaltado($bloque, $resaltados);
+
+        return match (true) {
+            $bloque->slotId !== null && ($bloque->admite(BloqueAgenda::DAR_CITA) || $resaltado) => "elegirHueco({$bloque->slotId})",
+            $bloque->citaId !== null => "abrirCita({$bloque->citaId})",
+            $bloque->eventoId !== null => "abrirEvento({$bloque->eventoId}, '{$fecha}')",
+            default => null,
+        };
+    }
+
+    /**
+     * @param list<int> $resaltados
+     */
+    public function bloqueResaltado(BloqueAgenda $bloque, array $resaltados): bool
+    {
+        return ($bloque->slotId !== null && in_array($bloque->slotId, $resaltados, true))
+            || ($bloque->citaId !== null && $bloque->citaId === $this->moviendoCitaId);
+    }
+
     /**
      * Huecos que se resaltan en la rejilla: los propuestos al pedir una cita nueva o los
      * compatibles con la cita que se mueve.
@@ -334,16 +384,19 @@ class AgendaCentroPage extends Component
 
     public function hoy(): void
     {
+        $this->cerrarDiaProfesional();
         $this->fecha = today()->toDateString();
     }
 
     public function irAFecha(string $fecha): void
     {
+        $this->cerrarDiaProfesional();
         $this->fecha = $this->fechaValida($fecha) ?? $this->fecha;
     }
 
     public function verVista(string $vista): void
     {
+        $this->cerrarDiaProfesional();
         $this->vista = in_array($vista, self::VISTAS, true) ? $vista : 'semana';
     }
 
@@ -351,6 +404,26 @@ class AgendaCentroPage extends Component
     {
         $this->irAFecha($fecha);
         $this->vista = 'dia';
+    }
+
+    /** Clic en una celda de la semana: el día de ese profesional, en una ventana sobre la semana. */
+    public function abrirDiaProfesional(int $profesionalId, string $fecha): void
+    {
+        $this->diaProfesionalId = $profesionalId;
+        $this->diaProfesionalFecha = $fecha;
+        unset($this->diaProfesional);
+
+        // Un profesional que no está en la semana o una fecha fuera de ella no abren nada
+        if ($this->diaProfesional === null) {
+            $this->cerrarDiaProfesional();
+        }
+    }
+
+    public function cerrarDiaProfesional(): void
+    {
+        $this->diaProfesionalId = null;
+        $this->diaProfesionalFecha = null;
+        unset($this->diaProfesional);
     }
 
     public function verProfesional(int $profesionalId): void
@@ -371,6 +444,7 @@ class AgendaCentroPage extends Component
 
         $this->centroId = $centroId;
         $this->cerrarPanel();
+        $this->cerrarDiaProfesional();
         $this->reset('perfilId', 'tipoSlotId', 'profesionalId');
         unset($this->centro, $this->horario);
     }
@@ -410,6 +484,7 @@ class AgendaCentroPage extends Component
     {
         $cita = $this->citaDelCentro($citaId);
         $usuario = Auth::user();
+        $this->cerrarDiaProfesional();
 
         if ($cita->ciudadano !== null && PresentacionPersona::visible($cita->ciudadano, $usuario)) {
             app(AccesoExpediente::class)->ciudadano($usuario, $cita->ciudadano_id, contexto: ['pantalla' => 'agenda_centro', 'cita_id' => $cita->id]);
@@ -424,6 +499,7 @@ class AgendaCentroPage extends Component
     public function abrirEvento(int $eventoId, string $fecha): void
     {
         $this->resetErrorBag();
+        $this->cerrarDiaProfesional();
         $this->eventoId = $eventoId;
         $this->eventoFecha = $fecha;
         $this->panel = 'evento';
@@ -432,6 +508,8 @@ class AgendaCentroPage extends Component
     /** Clic en un hueco libre: elegir el destino si se está moviendo o pidiendo una cita; si no, dar cita. */
     public function elegirHueco(int $slotId): void
     {
+        $this->cerrarDiaProfesional();
+
         if ($this->moviendoCitaId !== null) {
             $this->elegirDestino($slotId);
 
@@ -447,9 +525,15 @@ class AgendaCentroPage extends Component
         $this->abrirDarCita($slotId);
     }
 
-    /** `Esc`: sale del modo mover o cierra el panel. */
+    /** `Esc`: cierra la ventana del día, sale del modo mover o cierra el panel, por este orden. */
     public function escape(): void
     {
+        if ($this->diaProfesionalId !== null) {
+            $this->cerrarDiaProfesional();
+
+            return;
+        }
+
         if ($this->moviendoCitaId !== null) {
             $this->salirModoMover();
 
@@ -527,6 +611,7 @@ class AgendaCentroPage extends Component
 
     private function moverFecha(int $sentido): void
     {
+        $this->cerrarDiaProfesional();
         $fecha = CarbonImmutable::parse($this->fecha);
         $this->fecha = ($this->vista === 'dia' ? $fecha->addDays($sentido) : $fecha->addWeeks($sentido))->toDateString();
     }

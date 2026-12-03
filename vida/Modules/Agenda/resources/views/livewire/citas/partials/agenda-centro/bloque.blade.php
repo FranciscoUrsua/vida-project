@@ -1,15 +1,8 @@
 {{-- Un bloque de la agenda del centro. Parámetros: $bloque (BloqueAgenda), $fecha, $estilo (posición en línea), $conNombre (vistas por horas), $resaltados. --}}
 @php
-    use Modules\Agenda\Services\Citas\AgendaCentro\BloqueAgenda;
-
     $categoria = $bloque->categoria;
-    $resaltado = ($bloque->slotId !== null && in_array($bloque->slotId, $resaltados, true)) || ($bloque->citaId !== null && $bloque->citaId === $this->moviendoCitaId);
-    $accion = match (true) {
-        $bloque->slotId !== null && ($bloque->admite(BloqueAgenda::DAR_CITA) || $resaltado) => "elegirHueco({$bloque->slotId})",
-        $bloque->citaId !== null => "abrirCita({$bloque->citaId})",
-        $bloque->eventoId !== null => "abrirEvento({$bloque->eventoId}, '{$fecha}')",
-        default => null,
-    };
+    $resaltado = $this->bloqueResaltado($bloque, $resaltados);
+    $accion = $this->accionBloque($bloque, $fecha, $resaltados);
     $hora = $bloque->inicio.'–'.$bloque->fin;
     // En la semana del centro no van nombres de ciudadanos (diseño §3.1 A): solo hora y categoría
     $texto = $conNombre ? $bloque->etiqueta : $categoria->label();

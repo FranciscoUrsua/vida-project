@@ -98,6 +98,8 @@
                 </select>
             </div>
         @endif
+        {{-- La semana del centro solo resume: no lleva el tipo de hueco ni los interruptores, que solo cambian los bloques del día --}}
+        @if($vista !== 'semana')
         @if(! $this->modoBasico && $this->opcionesTipoSlot !== [])
             <div class="d-flex align-items-center gap-2" data-filtro="tipo-slot">
                 <label for="agenda-centro-tipo-slot" class="mb-0">Tipo de hueco</label>
@@ -121,9 +123,11 @@
             <input class="form-check-input" type="checkbox" role="switch" id="agenda-centro-dinamizadora" wire:model.live="mostrarDinamizadora">
             <label class="form-check-label" for="agenda-centro-dinamizadora">Agenda dinamizadora</label>
         </div>
+        @endif
     </div>
 
-    {{-- Leyenda, siempre visible: el color nunca va solo (RN-AC-03) --}}
+    {{-- Leyenda en las vistas por horas, que pintan bloques de color; el color nunca va solo (RN-AC-03) --}}
+    @if($vista !== 'semana')
     <ul class="list-inline small mb-0 d-flex flex-wrap gap-2" aria-label="Leyenda de colores">
         @foreach(CategoriaBloqueAgenda::leyenda() as $categoria)
             <li class="list-inline-item m-0 d-inline-flex align-items-center gap-1 px-2 py-1 op-agenda-bloque {{ $categoria->clasesBloque() }}">
@@ -132,6 +136,7 @@
             </li>
         @endforeach
     </ul>
+    @endif
 
     @if($aviso)
         <div class="alert alert-success py-2 mb-0 d-flex justify-content-between align-items-center" role="status">
@@ -177,4 +182,8 @@
             </aside>
         @endif
     </div>
+
+    @if($this->diaProfesional !== null)
+        @include('agenda::livewire.citas.partials.agenda-centro.dia-profesional', ['profesional' => $this->diaProfesional, 'dia' => $diaProfesionalFecha, 'resaltados' => $resaltados])
+    @endif
 </div>

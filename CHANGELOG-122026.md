@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-03 — Semana del centro: ventana del día del profesional, sin leyenda ni filtros que no usa (Agenda)
+
+Corrección pedida por el desarrollador (`DS-2026-12-03-02`).
+
+- **Leyenda y filtros:** en la semana del centro ya no salen la leyenda de colores, el tipo de hueco ni los interruptores «Solo huecos libres», «Mostrar anuladas» y «Agenda dinamizadora»; solo el perfil. Siguen en el día del centro y en la semana de un profesional. `AgendaCentroPage::agenda()` carga la semana solo con el perfil, de modo que un filtro dejado en el día no cambia el resumen.
+- **Ventana del día:** el clic en una celda llama a `abrirDiaProfesional($id, $fecha)` y abre una ventana (`modal` de Bootstrap, `dia-profesional.blade.php`) con los bloques de ese profesional ese día, en orden de hora: una cita abre su detalle en el panel, un hueco libre abre dar cita (o es el destino en el modo mover y en «Nueva cita») y un evento, su detalle; al elegir, la ventana se cierra. «Ver el día del centro» lleva a la vista de día. Se cierra con Esc, con la X, al pulsar fuera y al cambiar de periodo, vista o centro. Un profesional que no está en la semana o una fecha fuera de ella no abren nada.
+- **`accionBloque()` y `bloqueResaltado()`** en `AgendaCentroPage`: la acción de un bloque, compartida por la rejilla por horas (`bloque.blade.php`) y la ventana.
+- **Tests:** TF-AGC-35 (la celda abre la ventana del profesional, sin los demás; Esc la cierra), TF-AGC-36 (cita → detalle, libre → dar cita; protegida sin nombre) y TF-AGC-37 [negativo] (profesional ajeno, fecha fuera de la semana o no válida; semana sin leyenda ni filtros; el filtro del día no cambia el resumen). TF-AGC-31 mira el filtro de tipo en el día. `InterfazTest` y `AccionesTest`, 25 tests en verde. Pint, PHPStan, `npm run build` y `ui:auditar`, limpios.
+- **Documentación:** `PD-2026-12-03-02` (`modulo-agenda-centro.md` §3.1 y RN-AC-03).
+- **Decisiones no previstas:** los filtros y la leyenda se quitan solo de la semana (en las vistas por horas sí funcionan); la ventana muestra los nombres de las citas como el día del centro, con la misma privacidad.
 ## 2026-12-03 — laravel/framework 12.75.0 (dependencias)
 
 El hook de seguridad bloqueó el commit de la agenda por dos avisos publicados esta madrugada en `laravel/framework` 12.72.0: GHSA-cq3g-fj94-c8p3 (medio, validación de claves de array vacías) y GHSA-8h64-cpq2-9h2g (alto, denegación de servicio con un cuerpo JSON manipulado).
