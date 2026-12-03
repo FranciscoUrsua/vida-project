@@ -1,4 +1,4 @@
-# Tests — Intervención comunitaria (TF-COM-01 a TF-COM-48)
+# Tests — Intervención comunitaria (TF-COM-01 a TF-COM-52)
 
 **Diseño funcional:** `docs/modulo-intervencion-comunitaria.md`.
 **Instrucciones:** `docs/instrucciones-cli/2026-12-intervencion-comunitaria-implementacion.md`.
@@ -93,6 +93,14 @@ Parte de `CircuitoTestSetup` (verifica en el paso 0 qué existe y crea lo que fa
 
 **TF-COM-30 — Sin ciudadanos** **[negativo]:** referenciar un ciudadano en un evento `dinamizadora` (servicio y modelo) → rechazado.
 
+**TF-COM-49 — Objetivos y orden del día al programar** (1 dic, `DS-2026-12-01-19`): `$directoraVallecas` programa con `$vinculoMesa` una reunión con objetivos y orden del día → quedan guardados y el acta vacía; sin ellos, ambos campos quedan vacíos.
+
+**TF-COM-50 — Cambiar objetivos y orden del día** **[negativo]:** mientras la reunión está programada, la supervisión los cambia (y vaciar el orden del día lo deja vacío); modificar solo la hora, sin preparación, no los toca. Una convocada que no es supervisión intenta cambiarlos → rechazado; con la reunión ya celebrada → rechazado y el contenido no cambia.
+
+**TF-COM-51 — Acta al cerrar y corregir** **[negativo]:** quien no está convocado (`$auxVallecas`) intenta cerrar con acta → rechazado y el acta sigue vacía. Una convocada cierra con acta → guardada; corrige el cierre → el acta cambia, los acuerdos se conservan y la corrección queda versionada.
+
+**TF-COM-52 — Pantalla de la reunión:** la supervisión escribe objetivos y orden del día en `ReunionPage` y se guardan; la convocada los ve y escribe el acta al cerrar; la auxiliar ve los tres textos sin formulario de cierre (`id="cierre-acta"` ausente).
+
 ## Grupo E — Actividades comunitarias
 
 **TF-COM-31 — Crear acordada:** `$directoraVallecas` crea desde la reunión celebrada una actividad de sensibilización, temática igualdad, público «población general», organizada con `$vinculoMesa` y `$vinculoSalud` → `acordada`, `reunion_origen_id` enlazado, sin eventos de agenda.
@@ -144,7 +152,7 @@ Parte de `CircuitoTestSetup` (verifica en el paso 0 qué existe y crea lo que fa
 | A — Activación | TF-COM-01..04 | |
 | B — Directorio y contactos | TF-COM-05..13 | |
 | C — Vínculos | TF-COM-14..17 | |
-| D — Reuniones y agenda | TF-COM-18..30 | |
+| D — Reuniones y agenda | TF-COM-18..30 y 49..52 | |
 | E — Actividades | TF-COM-31..39 | |
 | F — Visibilidad y permisos | TF-COM-40..46 | |
 | G — Regresión y calendario | TF-COM-47..48 | |

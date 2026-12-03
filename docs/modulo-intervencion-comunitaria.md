@@ -8,7 +8,7 @@
 
 **Documentos relacionados:**
 - Instrucciones de implementación: `docs/instrucciones-cli/2026-12-intervencion-comunitaria-implementacion.md`
-- Tests funcionales: `docs/instrucciones-cli/2026-12-intervencion-comunitaria-tests.md` (TF-COM-01 a TF-COM-48)
+- Tests funcionales: `docs/instrucciones-cli/2026-12-intervencion-comunitaria-tests.md` (TF-COM-01 a TF-COM-52)
 
 ---
 

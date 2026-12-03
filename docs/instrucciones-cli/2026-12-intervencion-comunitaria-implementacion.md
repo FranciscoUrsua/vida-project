@@ -1,7 +1,7 @@
 # Instrucciones CLI — Intervención comunitaria
 
 **Diseño funcional:** `docs/modulo-intervencion-comunitaria.md` (v1 cerrado, 1 dic 2026). Es el **qué** y el **por qué**; este documento es el **cómo**.
-**Tests:** `docs/instrucciones-cli/2026-12-intervencion-comunitaria-tests.md` (TF-COM-01 a TF-COM-48).
+**Tests:** `docs/instrucciones-cli/2026-12-intervencion-comunitaria-tests.md` (TF-COM-01 a TF-COM-52; el 49 a 52 se añadieron el 2 dic).
 **Tipo de trabajo:** módulo nuevo `Modules/Comunitaria` y evolución de `Agenda`, `Centro` (Tipo de Centro y configuración del centro) y `Supervision`.
 **Requisito previo:** Tipo de Centro (fase 2) y Citas implementados. Ambos lo están.
 

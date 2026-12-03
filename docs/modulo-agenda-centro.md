@@ -72,7 +72,7 @@ No puede: marcar incomparecencias, completar citas, registrar acompañantes, cre
 | Cita atendida | Azul atenuado, check | Completada | Detalle (lectura) |
 | Incomparecencia | Gris, icono de ausencia | `no_show_ciudadano` | Detalle (lectura) |
 | Pendiente de cierre | Azul con borde ámbar | Hora pasada sin apunte | Detalle (lectura) |
-| Reunión / evento interno | Morado | `EventoAgenda` `interna` | Detalle mínimo |
+| Reunión / evento interno | Índigo (`$vida-evento`) | `EventoAgenda` `interna` | Detalle mínimo |
 | Agenda dinamizadora | Su token (comunitaria) + bandas rayadas de desplazamiento | `EventoAgenda` `dinamizadora` | Detalle mínimo |
 | No disponible | Gris oscuro liso | Excepción con `afecta_disponibilidad` | — |
 | Pausa | Gris muy claro, trama fina | Hueco dentro de la jornada sin slot (descanso entre franjas) | — |
