@@ -33,7 +33,7 @@ Con esto queda hecha la fase 4 de `docs/instrucciones-cli/2026-12-bloqueantes-1-
 
   Los TF-BLQ-36 a 44 y la regresión de 13 ficheros dan 188 en verde. Pint, PHPStan por módulo y `ui:auditar` salen limpios.
 - **Quién lo nota:** cualquiera que busque personas. Ahora hacen falta 3 letras por palabra y vale el principio de la palabra («garc lop»).
-- **Despliegue:** `VIDA_INDICE_BUSQUEDA_CLAVE` tiene que estar en el `.env` de staging y en el local, con el mismo valor porque comparten BD. Después se lanza `php artisan busqueda:reindexar`.
+- **Despliegue:** `VIDA_INDICE_BUSQUEDA_CLAVE` tiene que estar en el `.env` de staging y en el local, con el mismo valor porque comparten BD. Después se lanza `php artisan busqueda:reindexar`. Hecho: clave en los dos `.env`; «Calidad de código» en verde (run `47144201903`) y despliegue en verde (run `47144202088`); reindexadas 175 personas.
 
 ---
 
