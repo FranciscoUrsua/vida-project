@@ -43,13 +43,43 @@ final readonly class BloqueAgenda
         public bool $protegida = false,
     ) {}
 
+    /** Etiquetas de los bloques que no dicen más que su categoría (AgendaCentroQuery). */
+    private const ETIQUETAS_DE_CATEGORIA = ['Libre', 'Cita'];
+
     public function minutos(): int
     {
         return AgendaCentro::minutosDelDia($this->fin) - AgendaCentro::minutosDelDia($this->inicio);
     }
 
+    /**
+     * Texto del bloque en la rejilla por horas, o null si solo repetiría la categoría («Libre»,
+     * «Cita» de una protegida, «Pausa»…), que ya dicen el color, el icono y la leyenda
+     * (DS-2026-12-03-03). El nombre, el tipo de evento o «Pendiente de identificar» sí salen.
+     */
+    public function texto(): ?string
+    {
+        return $this->repiteCategoria($this->etiqueta) ? null : $this->etiqueta;
+    }
+
+    /** El detalle, salvo que repita la categoría o el texto (el tipo de cita «Cita»). */
+    public function detalleVisible(): ?string
+    {
+        return $this->detalle === null || $this->detalle === $this->etiqueta || $this->repiteCategoria($this->detalle) ? null : $this->detalle;
+    }
+
+    /** Descripción para el título y el lector de pantalla: hora, categoría y lo propio, sin repetir nada. */
+    public function descripcion(): string
+    {
+        return implode(' · ', array_filter([$this->inicio.'–'.$this->fin, $this->categoria->label(), $this->texto(), $this->detalleVisible()]));
+    }
+
     public function admite(string $accion): bool
     {
         return in_array($accion, $this->acciones, true);
+    }
+
+    private function repiteCategoria(string $texto): bool
+    {
+        return $texto === $this->categoria->label() || in_array($texto, self::ETIQUETAS_DE_CATEGORIA, true);
     }
 }

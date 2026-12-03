@@ -1,12 +1,11 @@
-{{-- Un bloque de la agenda del centro. Parámetros: $bloque (BloqueAgenda), $fecha, $estilo (posición en línea), $conNombre (vistas por horas), $resaltados. --}}
+{{-- Un bloque de las vistas por horas de la agenda del centro. Parámetros: $bloque (BloqueAgenda), $fecha, $estilo (posición en línea), $resaltados. El texto no repite la categoría, que dicen el color, el icono y la leyenda (DS-2026-12-03-03); la descripción sí la lleva. --}}
 @php
     $categoria = $bloque->categoria;
     $resaltado = $this->bloqueResaltado($bloque, $resaltados);
     $accion = $this->accionBloque($bloque, $fecha, $resaltados);
-    $hora = $bloque->inicio.'–'.$bloque->fin;
-    // En la semana del centro no van nombres de ciudadanos (diseño §3.1 A): solo hora y categoría
-    $texto = $conNombre ? $bloque->etiqueta : $categoria->label();
-    $descripcion = $hora.' · '.$categoria->label().($conNombre && $bloque->etiqueta !== $categoria->label() ? ' · '.$bloque->etiqueta : '').($conNombre && $bloque->detalle ? ' · '.$bloque->detalle : '');
+    $texto = $bloque->texto();
+    $detalle = $bloque->detalleVisible();
+    $descripcion = $bloque->descripcion();
 @endphp
 @if($accion !== null)
     <button type="button" wire:click="{{ $accion }}" wire:key="b-{{ $fecha }}-{{ $bloque->inicio }}-{{ $bloque->slotId ?? 0 }}-{{ $bloque->citaId ?? 0 }}-{{ $bloque->eventoId ?? 0 }}-{{ $categoria->value }}"
@@ -17,17 +16,15 @@
          style="{{ $estilo }}" title="{{ $descripcion }}" data-categoria="{{ $categoria->value }}">
         <span class="visually-hidden">{{ $descripcion }}</span>
 @endif
-    @if($conNombre)
-        <span class="d-flex align-items-center gap-1" aria-hidden="true">
-            <x-dynamic-component :component="'heroicon-o-' . $bloque->icono" class="icon-16 flex-shrink-0"/>
-            <span class="fw-semibold">{{ $bloque->inicio }}</span>
+    <span class="d-flex align-items-center gap-1" aria-hidden="true">
+        <x-dynamic-component :component="'heroicon-o-' . $bloque->icono" class="icon-16 flex-shrink-0"/>
+        <span class="fw-semibold">{{ $bloque->inicio }}</span>
+        @if($texto !== null)
             <span class="text-truncate">{{ $texto }}</span>
-        </span>
-        @if($bloque->detalle)
-            <span class="d-block text-truncate small" aria-hidden="true">{{ $bloque->detalle }}</span>
         @endif
-    @else
-        <x-dynamic-component :component="'heroicon-o-' . $bloque->icono" class="icon-16" aria-hidden="true"/>
+    </span>
+    @if($detalle !== null)
+        <span class="d-block text-truncate small" aria-hidden="true">{{ $detalle }}</span>
     @endif
 @if($accion !== null)
     </button>

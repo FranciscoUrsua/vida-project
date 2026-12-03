@@ -43,8 +43,8 @@
                                 <span class="fw-semibold text-nowrap">{{ $bloque->inicio }}–{{ $bloque->fin }}</span>
                                 <span class="text-truncate">
                                     {{ $bloque->etiqueta }}
-                                    @if($bloque->detalle && $bloque->detalle !== $bloque->etiqueta)
-                                        <span class="text-body-secondary">· {{ $bloque->detalle }}</span>
+                                    @if($bloque->detalleVisible() !== null)
+                                        <span class="text-body-secondary">· {{ $bloque->detalleVisible() }}</span>
                                     @endif
                                 </span>
                                 @if($accion !== null && $bloque->slotId !== null && str_starts_with($accion, 'elegirHueco'))

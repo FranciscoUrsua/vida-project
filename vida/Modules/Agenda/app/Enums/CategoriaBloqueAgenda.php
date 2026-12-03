@@ -71,7 +71,7 @@ enum CategoriaBloqueAgenda: string implements FuenteClasesCss
     {
         return match ($this) {
             self::Libre => 'bg-body border-success text-body',
-            self::Urgencias => 'bg-danger-subtle border-danger text-danger-emphasis op-agenda-trama',
+            self::Urgencias => 'bg-danger-subtle border-danger text-danger-emphasis',
             self::Cita => 'bg-primary-subtle border-primary text-primary-emphasis',
             self::CitaAtendida => 'bg-body-tertiary border-primary text-body-secondary',
             self::Incomparecencia => 'bg-secondary-subtle border-secondary text-secondary-emphasis',

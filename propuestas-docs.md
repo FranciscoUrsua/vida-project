@@ -414,3 +414,14 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto propuesto:** barra común: «- filtros: perfil profesional (trabajo social, educación social, psicología…); en el día del centro y en la semana de un profesional, además, tipo de slot (modos estándar y avanzado), «Solo huecos libres», «Mostrar anuladas» y agenda dinamizadora (mostrar / ocultar);» y «- leyenda de colores en el día del centro y en la semana de un profesional.»; RN-AC-03: «…cada categoría lleva además icono o trama, y la leyenda está visible en las vistas que pintan bloques.»; punto A: «Clic en la celda abre, en una ventana sobre la semana, el día de ese profesional: sus bloques en orden de hora, con los nombres como en el día del centro; una cita abre su detalle, un hueco libre, dar cita, y un evento, su detalle. Clic en la cabecera del día abre la vista de día; clic en el nombre del profesional abre su semana.»
 - **Motivo:** petición del desarrollador (`DS-2026-12-03-02`): la semana resumida no pinta colores ni le afectan esos filtros, y llevar al día de todo el centro obligaba a buscar al profesional. Texto actual comprobado contra el documento el 2026-12-03.
 - **Estado:** pendiente
+
+
+## PD-2026-12-03-03
+
+- **Fecha y hora:** 2026-12-03 08:55 (Europe/Madrid)
+- **Tarea:** correcciones de la agenda del centro, 4 (`DS-2026-12-03-03`)
+- **Fichero y sección:** `docs/modulo-agenda-centro.md` §2 (tabla de categorías, fila «Reserva urgencias») y §3.1 B
+- **Texto actual (literal):** §2: «| Reserva urgencias | Trama rayada roja suave | Slot `bloqueado_urgencia` | Dar cita urgente |»; §3.1 B: «**B. Día del centro.** Columnas = profesionales; filas = horas, con la granularidad del slot más corto del día. Bloques con detalle: hora, nombre del ciudadano, etiqueta pública y modalidad. Línea de «ahora» si es hoy. Los huecos libres llevan «+».»
+- **Texto propuesto:** §2: «| Reserva urgencias | Rojo suave sólido (con su icono) | Slot `bloqueado_urgencia` | Dar cita urgente |»; §3.1 B: «**B. Día del centro.** Columnas = profesionales; los bloques se colocan por su hora y la llevan escrita, sin columna de horas (líneas en las horas en punto). Cada bloque muestra la hora y lo que no dice su categoría: el nombre del ciudadano, la etiqueta pública si no es «Cita», el tipo de evento, «hasta dd/mm». La categoría (libre, cita, atendida…) la dicen el color, el icono y la leyenda, y va en el título y en lo que lee el lector de pantalla. Línea de «ahora» si es hoy.»
+- **Motivo:** petición del desarrollador (`DS-2026-12-03-03`): la columna de horas se solapaba con la del primer profesional y sobra porque cada bloque lleva su hora; el texto «Libre» o «Cita» repetía la leyenda; la trama hacía ilegible el texto de la reserva de urgencias (el icono sigue cumpliendo RN-AC-03). Texto actual comprobado contra el documento el 2026-12-03.
+- **Estado:** pendiente

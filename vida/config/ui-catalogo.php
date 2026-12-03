@@ -37,7 +37,7 @@ return [
         'op-toggle-icon' => ['tipo' => 'componente', 'estado' => 'aprobada', 'descripcion' => 'Chevron que gira cuando su ancestro tiene aria-expanded="true" (collapse y dropdown de Bootstrap).'],
 
         // resources/scss/_op-agenda-centro.scss (docs/modulo-agenda-centro.md)
-        'op-agenda-trama' => ['tipo' => 'componente', 'estado' => 'aprobada', 'descripcion' => 'Trama rayada que acompaña al color en la agenda del centro (urgencias, desplazamiento, pausa): el color nunca va solo (RN-AC-03). Bootstrap no tiene tramas.'],
+        'op-agenda-trama' => ['tipo' => 'componente', 'estado' => 'aprobada', 'descripcion' => 'Trama rayada que acompaña al color en la agenda del centro (desplazamiento y pausa): el color nunca va solo (RN-AC-03). Bootstrap no tiene tramas.'],
         'op-agenda-evento' => ['tipo' => 'componente', 'estado' => 'aprobada', 'descripcion' => 'Color de las reuniones y eventos internos en la agenda del centro. Bootstrap no tiene un color de tema para ellos.'],
         'op-agenda-ocupacion' => ['tipo' => 'componente', 'estado' => 'aprobada', 'descripcion' => 'Barra de ocupación fina (progress de Bootstrap con menos alto y ancho mínimo) en cada celda de la semana del centro, que resume el día sin dibujar los huecos (DS-2026-12-03-01).'],
         'op-agenda-columna' => ['tipo' => 'componente', 'estado' => 'aprobada', 'descripcion' => 'Columna de una persona en las vistas por horas de la agenda del centro, con los bloques colocados por su hora.'],

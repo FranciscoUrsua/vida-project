@@ -179,6 +179,53 @@ class InterfazTest extends TestCase
             ->assertSeeHtml('id="agenda-centro-libres"');
     }
 
+    /** TF-AGC-38 — Día del centro: sin columna de horas; el slot no repite en texto su categoría, que va en la leyenda y en la descripción; urgencias sin trama. */
+    #[Test]
+    public function tf_agc_38_dia_del_centro_sin_texto_de_categoria(): void
+    {
+        $jueves = $this->pagina($this->consulta, 'dia', '2026-10-08')->html();
+        $this->assertStringNotContainsString('op-agenda-fija', $jueves, 'Sin columna de horas');
+        $this->assertStringContainsString('aria-label="Leyenda de colores"', $jueves);
+
+        [$atributos, $texto] = $this->bloque($jueves, 'libre');
+        $this->assertStringNotContainsString('Libre', $texto);
+        $this->assertStringContainsString('09:00', $texto);
+        $this->assertMatchesRegularExpression('/aria-label="09:00–\d\d:\d\d · Hueco libre"/u', $atributos);
+
+        // Protegida: ni su nombre ni «Cita» en el texto; la categoría, en la descripción
+        [$atributos, $texto] = $this->bloque($jueves, 'cita');
+        $this->assertStringNotContainsString('Cita', $texto);
+        $this->assertStringContainsString('· Cita', $atributos);
+
+        [$atributos] = $this->bloque($jueves, 'urgencias');
+        $this->assertStringContainsString('bg-danger-subtle', $atributos);
+        $this->assertStringNotContainsString('op-agenda-trama', $atributos, 'Urgencias, color sólido');
+
+        // Lo que no es la categoría sí se ve: el nombre y el tipo de cita
+        [, $texto] = $this->bloque($this->pagina($this->consulta, 'dia', '2026-10-07')->html(), 'cita');
+        $this->assertStringContainsString($this->maria->nombre_completo, $texto);
+        $this->assertStringContainsString('Entrevista', $texto);
+    }
+
+    /** TF-AGC-39 — La descripción de un bloque no repite ninguna parte («Cita · José Pérez · Cita»). [negativo] */
+    #[Test]
+    public function tf_agc_39_descripcion_sin_repeticiones(): void
+    {
+        $this->tipoSeguimiento->update(['etiqueta_publica' => 'Cita']);
+
+        foreach (['2026-10-06', '2026-10-07', '2026-10-08'] as $fecha) {
+            $html = $this->pagina($this->consulta, 'dia', $fecha)->html();
+            preg_match_all('/class="op-agenda-bloque[^"]*"[^>]*?title="([^"]+)"/u', $html, $m);
+            $titulos = $m[1];
+            $this->assertNotEmpty($titulos);
+
+            foreach ($titulos as $titulo) {
+                $partes = explode(' · ', html_entity_decode($titulo));
+                $this->assertSame(array_unique($partes), $partes, "Repetido en «{$titulo}»");
+            }
+        }
+    }
+
     /** TF-AGC-15 — La semana del centro no lleva nombres de ciudadanos; el día, sí. */
     #[Test]
     public function tf_agc_15_semana_sin_nombres_y_dia_con_nombres(): void
@@ -270,6 +317,19 @@ class InterfazTest extends TestCase
             '/data-contador="'.$profesional->id.'-'.$fecha.'">\s*'.preg_quote($esperado, '/').'\s*</u',
             $html,
         );
+    }
+
+    /**
+     * Primer bloque de la categoría en la rejilla: sus atributos y su texto visible.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function bloque(string $html, string $categoria): array
+    {
+        $this->assertMatchesRegularExpression('/<(button|div)([^>]*class="op-agenda-bloque[^>]*data-categoria="'.$categoria.'"[^>]*)>(.*?)<\/\1>/su', $html);
+        preg_match('/<(button|div)([^>]*class="op-agenda-bloque[^>]*data-categoria="'.$categoria.'"[^>]*)>(.*?)<\/\1>/su', $html, $m);
+
+        return [$m[2], trim(strip_tags(preg_replace('/<span class="visually-hidden">.*?<\/span>/su', '', $m[3])))];
     }
 
     private function ventana(string $html): string

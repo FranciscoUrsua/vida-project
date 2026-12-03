@@ -372,3 +372,15 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Estado:** aplicada (2026-12-03)
 - **Dónde se aplicó:** `agenda-centro-page.blade.php` (leyenda, tipo de hueco y los tres interruptores, fuera de la semana; siguen en el día del centro y en la semana de un profesional, donde sí filtran los bloques); `AgendaCentroPage::agenda()` (en la semana, solo el filtro de perfil); `abrirDiaProfesional()`, `diaProfesional` y la ventana `dia-profesional.blade.php`; `accionBloque()` y `bloqueResaltado()` compartidos con `bloque.blade.php`. TF-AGC-35 a 37; TF-AGC-31 adaptado. Documentación: `PD-2026-12-03-02`.
 - **Interpretación:** «eliminar» se aplica a la semana del centro, la vista de la que habla la petición; en las vistas por horas los filtros y la leyenda sí tienen efecto y se conservan. La ventana muestra los nombres como el día del centro (con la misma privacidad: protegidas como «Cita»), porque hay que reconocer la cita para abrirla.
+
+
+---
+
+## DS-2026-12-03-03
+
+- **Fecha y hora:** 2026-12-03 08:55 (Europe/Madrid)
+- **Tarea:** correcciones de la agenda del centro, 4: presentación del «Día del centro» (petición del desarrollador: «1. la columna de horas a la izquierda no se ve, se solapa con la columna del primer profesional. En cualquiercaso, como los slots muestras su hora, no sería necesaria esa columna, se puede eliminar. 2. Los slots muestran el tipo de slot en un texto ("cita", "Libre") Hay que decidir si lo quitamos del slot o eliminamos las leyendas de la parte superior de la pantalla. Algo parecido pasa con el tooltip, al pasar por encima de un slot muestra algo como "11:00 - Cita - José Pérez - Cita", parece que usa dos veces el tipo de slot para construir la descripción. 3. esto es menor, pero el rayado en el background de "Reserva urgencias" hace que el texto sea poco legible. Mejor dejarlo en un rojo-rosa tenue sólido.»).
+- **Pregunta (literal):** Vista «Día del centro»: cada slot repite en texto lo que ya dicen su color y su icono («Libre», «Cita»…), y además está la leyenda de colores arriba. ¿Qué quitamos? Opciones: texto del slot (se queda la leyenda; los estados de la cita solo se distinguen por color e icono), leyenda de arriba (cada slot se explica solo, con el estado de la cita en el texto).
+- **Respuesta (literal):** «Texto del slot (Recomendado)»
+- **Estado:** aplicada (2026-12-03)
+- **Dónde se aplicó:** `BloqueAgenda::texto()`, `detalleVisible()` y `descripcion()`; `bloque.blade.php` (sin el texto de la categoría ni la rama de la semana antigua); `horas.blade.php` sin columna de horas (también en la semana de un profesional, que usa la misma rejilla); `CategoriaBloqueAgenda::Urgencias` sin `op-agenda-trama`; la ventana del día usa `detalleVisible()`. TF-AGC-38 y 39. Documentación: `PD-2026-12-03-03`.

@@ -2,6 +2,21 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-03 — Día del centro: sin columna de horas ni texto de categoría en los bloques (Agenda)
+
+Corrección de presentación pedida por el desarrollador (`DS-2026-12-03-03`).
+
+- **Columna de horas:** fuera de `horas.blade.php`. Se solapaba con la del primer profesional y cada bloque ya lleva su hora; quedan las líneas de las horas en punto. Afecta también a la semana de un profesional, que usa la misma rejilla.
+- **Texto del bloque:** `BloqueAgenda::texto()` devuelve null cuando la etiqueta solo repite la categoría («Libre», «Cita» de una persona protegida, «Pausa», «No disponible»…); `detalleVisible()` quita el tipo de cita si es «Cita» o coincide con la etiqueta. El bloque libre muestra solo hora e icono; la cita, hora, nombre y el tipo de cita si dice algo más. La leyenda se queda (el desarrollador eligió quitar el texto y no la leyenda).
+- **Descripción** (título y lector de pantalla): `BloqueAgenda::descripcion()`, hora · categoría · texto · detalle, sin repetir nada. Antes salía «Cita · José Pérez · Cita» y «En otro centro · En otro centro».
+- **Reserva de urgencias:** sin `op-agenda-trama`, en rojo suave sólido (`bg-danger-subtle`), para que su texto se lea; la trama queda para desplazamiento y pausa (comentario del SCSS y catálogo al día).
+- `bloque.blade.php` pierde la rama sin nombres de la semana antigua, que ya no dibuja bloques; la ventana del día del profesional usa `detalleVisible()`.
+- **Tests:** TF-AGC-38 (sin columna de horas; el libre y la protegida sin texto de categoría y con ella en la descripción; urgencias sin trama; nombre y tipo de cita visibles) y TF-AGC-39 [negativo] (ninguna descripción repite partes; comprobado que falla con la descripción anterior). `InterfazTest`, `QueryTest` y `PrivacidadTest`, 28 tests en verde. Pint, PHPStan, `npm run build` y `ui:auditar`, limpios.
+- **Documentación:** `PD-2026-12-03-03` (`modulo-agenda-centro.md` §2 y §3.1 B).
+- **Decisiones no previstas:** la columna de horas sale también de la semana de un profesional; la ventana del día (semana del centro) conserva el texto de la categoría, porque allí no hay leyenda.
+
+---
+
 ## 2026-12-03 — Semana del centro: ventana del día del profesional, sin leyenda ni filtros que no usa (Agenda)
 
 Corrección pedida por el desarrollador (`DS-2026-12-03-02`).

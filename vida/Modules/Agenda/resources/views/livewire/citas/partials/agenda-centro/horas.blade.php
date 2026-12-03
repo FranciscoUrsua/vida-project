@@ -1,4 +1,4 @@
-{{-- Vistas por horas (diseño §3.1 B y C): día del centro (columnas = profesionales) o semana de un profesional ($porDias: columnas = días). Los bloques se colocan por su hora. --}}
+{{-- Vistas por horas (diseño §3.1 B y C): día del centro (columnas = profesionales) o semana de un profesional ($porDias: columnas = días). Los bloques se colocan por su hora y la llevan escrita, así que no hay columna de horas; las líneas marcan las horas en punto. --}}
 @php
     use Carbon\CarbonImmutable;
     use Modules\Agenda\Services\Citas\AgendaCentro\AgendaCentro;
@@ -29,15 +29,6 @@
 @else
 <div class="overflow-x-auto" data-vista="{{ $porDias ? 'profesional' : 'dia' }}">
     <div class="d-flex">
-        <div class="op-agenda-fija flex-shrink-0 pe-2">
-            <div class="small fw-semibold py-2">&nbsp;<br>&nbsp;</div>
-            <div class="position-relative" style="height: {{ $alto }}px">
-                <span class="invisible small" aria-hidden="true">00:00</span>
-                @foreach($horas as $h)
-                    <span class="position-absolute small text-body-secondary" style="top: {{ ($h * 60 - $inicio) * $pxMinuto }}px">{{ sprintf('%02d:00', $h) }}</span>
-                @endforeach
-            </div>
-        </div>
         @foreach($columnas as $columna)
             <div class="flex-fill" wire:key="col-{{ $columna['clave'] }}">
                 <div class="small fw-semibold py-2 px-1 text-truncate">
@@ -56,7 +47,7 @@
                             $top = (AgendaCentro::minutosDelDia($bloque->inicio) - $inicio) * $pxMinuto;
                             $altoBloque = max(18, $bloque->minutos() * $pxMinuto - 2);
                         @endphp
-                        @include('agenda::livewire.citas.partials.agenda-centro.bloque', ['bloque' => $bloque, 'fecha' => $columna['fecha'], 'conNombre' => true, 'resaltados' => $resaltados, 'estilo' => "top: {$top}px; height: {$altoBloque}px"])
+                        @include('agenda::livewire.citas.partials.agenda-centro.bloque', ['bloque' => $bloque, 'fecha' => $columna['fecha'], 'resaltados' => $resaltados, 'estilo' => "top: {$top}px; height: {$altoBloque}px"])
                     @endforeach
                 </div>
             </div>

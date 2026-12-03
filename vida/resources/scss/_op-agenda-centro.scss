@@ -4,7 +4,8 @@
 // eventos internos. Los colores del resto de categorías son utilidades de
 // Bootstrap que decide CategoriaBloqueAgenda::clasesBloque().
 
-// Trama rayada: reserva de urgencias, desplazamiento y pausa.
+// Trama rayada: desplazamiento y pausa. La reserva de urgencias va en color sólido, para
+// que su texto se lea (DS-2026-12-03-03).
 .op-agenda-trama {
     background-image: repeating-linear-gradient(135deg, rgba($black, .07) 0, rgba($black, .07) 4px, transparent 4px, transparent 9px);
 }
