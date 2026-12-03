@@ -31,7 +31,7 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 - **«Ver origen» en las alertas de `AccesoProtegido`** (2026-09-26; 2026-11-29): la bandeja y los toasts ya enlazan al origen con `EnlaceOrigenAlerta` (fase 5 de low hanging fruit); las de `AccesoProtegido` siguen sin enlace hasta que haya pantalla para resolverlas.
 - **Ajuste del cuadrante pendiente tras reprogramar la cita** (2026-12-03, Agenda): un ajuste de la supervisión no se aplica el día en que choca con una cita confirmada. Cuando esa cita se reprograma o se cancela, el ajuste no se aplica solo: hay que volver a guardar un ajuste o regenerar. Se podría aplicar en `CitacionService` al liberar el hueco.
 - **Retirar `horario_centro_tipo_slot`** (2026-12-03, Agenda/Centro): desde la rejilla única (fase 5, paso 2) los tipos de slot están en el tipo de centro (`tipo_centro_tipo_slot`), y la tabla del horario ya no se lee. Hay que borrarla en una migración posterior, cuando staging lleve un tiempo sin ella.
-- **Comprobar el DNI o NIE tecleado** (2026-12-03, Ciudadanía): hoy `NormalizadorCiudadano::documento()` solo normaliza el formato (mayúsculas, sin espacios ni guiones) y no comprueba nada. Validar la letra de control del DNI (número módulo 23) y del NIE (X/Y/Z → 0/1/2 y la misma letra) en el alta y la edición de la persona y en la búsqueda por documento, con un mensaje claro si no cuadra. Una sola regla de validación reutilizable para Livewire, Filament y los servicios; el pasaporte no se comprueba.
+- **Comprobar el DNI o NIE tecleado** (2026-12-03, Ciudadanía): hoy `NormalizadorCiudadano::documento()` solo normaliza el formato (mayúsculas, sin espacios ni guiones) y no comprueba nada. Validar la letra de control del DNI (número módulo 23) y del NIE (X/Y/Z → 0/1/2 y la misma letra) en el alta y la edición de la persona y en la búsqueda por documento, con un mensaje claro si no cuadra. Una sola regla de validación reutilizable para Livewire, Filament y los servicios; el pasaporte no se comprueba. **Ya existe la regla:** `Modules\Usuarios\Rules\DniNie` (fase 6, B18, para el DNI del profesional), que se puede reutilizar o mover a un sitio común.
 
 ## 1.4 Calidad de código, tests y rendimiento
 
@@ -120,21 +120,27 @@ Trabajo asociado (conviene hacerlo de una vez, después de decidir):
 - **Anular un cierre no repone los huecos** (2026-11-29, fase 4 de low hanging fruit): la decisión 0.8 bis suponía que «volver a publicar» los recupera sin duplicar, pero publicar un cuadrante ya publicado no hace nada y `SlotMaterializadorService` inserta sin mirar lo que hay (llamarlo otra vez duplicaría). Si el cuadrante de las fechas del cierre ya está publicado, esos días se quedan sin huecos. Mismo problema de fondo que el personal nuevo: materializar los huecos que falten de un día o de una línea sin tocar los existentes. La confirmación de «Anular cierre» lo avisa.
 
 **F. Firma de informes** (2026-11-16) · Documentos
-- Decidir qué validación exige la 1.0. Hoy `ValidadorFirmaPdf` solo comprueba integridad, páginas e identificador: vale cualquier certificado íntegro, sin cadena de confianza (FNMT/@firma, CRL/OCSP), sin ligar el titular al autor y sin número de colegiado (`informes.numero_colegiado_firmante`). Valorar el servicio @firma de la AGE.
-- Decidir si la 1.0 sale con AutoFirma integrada (preparada, `DOCUMENTOS_AUTOFIRMA_ACTIVA=false`; probar en puestos reales, `decisiones-tecnicas.md` §17) o solo con la de escritorio.
+- **Hecho el 2026-12-03 (B18, fase 6):** el DNI o NIE del titular del certificado tiene que ser el de la ficha del autor (`profesionales.dni`, cifrado). Detalle en el CHANGELOG.
+- **Tarea manual antes de probar en staging:** rellenar el DNI de los 18 profesionales (Profesionales en el backoffice, o «Mi equipo»). Sin él, nadie puede subir un informe firmado (`DS-2026-12-03-04`).
+- Después de la 1.0 (B18): cadena de confianza (FNMT/@firma, CRL/OCSP; valorar el servicio @firma de la AGE), número de colegiado (`informes.numero_colegiado_firmante`) y AutoFirma integrada (preparada, `DOCUMENTOS_AUTOFIRMA_ACTIVA=false`, `decisiones-tecnicas.md` §17).
+- **PISO con firma digital** (2026-12-03): hoy el PISO firmado es un escaneo manuscrito y no se le comprueba el titular (`DS-2026-12-03-13`). Si llega a firmarse con certificado, aplicarle la comprobación de B18 sin normalizarlo a PDF/A (rompería la firma).
 
 **G. Custodia de documentos** (2026-09-25) · Documentos
-- Qué hito crea una retención `intervencion_cerrada` (`RetencionService::retener()` sin evento conectado).
-- Proveedor de la clave maestra en producción (KMS, Vault o HSM); hoy `ProveedorClavesLocal` con `DOCUMENTOS_CLAVE_MAESTRA`.
+- **Hecho el 2026-12-03 (B19 y B20, fase 6):** la retención `intervencion_cerrada` se crea al cerrar la Historia Social y se levanta al reabrirla. La clave maestra se lee de un fichero (`DOCUMENTOS_CLAVE_MAESTRA_FICHERO`) y existe `documentos:rotar-clave`. Detalle en el CHANGELOG.
+- **Historias cerradas antes del 3 dic sin retención** (2026-12-03): son 20 en la BD compartida, y por decisión (`DS-2026-12-03-13`) no se retienen. Si alguna se reabre y se vuelve a cerrar, entonces sí.
+- **Staging con la clave en el fichero:** pendiente de crear `/etc/vida/clave-documentos`, que necesita `sudo` (ver SESSION).
+- Proveedor de la clave maestra en producción (KMS o HSM): en la 1.x (B20).
+- Condiciones para cerrar una historia (p. ej. sin actividad en X tiempo): «más adelante seguramente» (`DS-2026-12-03-05`). Hoy solo se exige no tener prescripciones en curso.
 
 **H. ENS** (2025-05-13) · transversal
 - La entrada original lo ligaba a la adopción por otros ayuntamientos, pero el ENS (RD 311/2022) se aplica a todo el sector público, el Ayuntamiento de Madrid incluido. Determinar con IAM la categoría del sistema y revisar las medidas. Varias entradas de este bloque le sirven de base: auditoría de autenticación, clave maestra, auditorías en claro. La ENI sí puede esperar a que haya adopción.
 
 **I. Entornos y seeders** (2026-09-24) · Infraestructura
 - **Local y staging comparten la BD `vida`.** Aplazado el 11 nov «hasta cerrar la 1.0»: decidir ahora (p. ej. `vida_dev`). Mientras tanto: nada de `demo:reset`, `migrate:fresh` ni `db:seed` desde local.
-- **`PrestacionesSeeder` sobrescribe el catálogo real:** si se ejecuta `DatabaseSeeder` sobre la BD compartida, pisa 25 prestaciones de la guía y crea otras 24. Pasar a cargar `docs/referencia/prestaciones-guia-2026.json` (las 113) o usar códigos que no choquen; igual con `prestacion.categoria`.
+- **Hecho el 2026-12-04 (B23):** `PrestacionesSeeder` carga la Guía 2026 creando solo lo que falta, también las categorías.
+- **Objetivos generales del seeder distintos de la guía** (2026-12-04) · Prestaciones. `CatalogosSistemaSeeder` carga `prestacion.objetivo_general` con etiquetas propias. Por ejemplo, «02 Inclusión social y empleo», donde la guía dice «Inclusión. Atención de necesidades básicas». Además usa `updateOrCreate`, así que pisaría las de staging. Valorar cargarlos de la guía, como las categorías, y solo crear los que falten.
 
-**Confirmar (ya implementado, solo falta el sí):** la baja de una actividad cancela sus sesiones futuras con «Actividad dada de baja: <motivo>» y avisa (2026-11-17).
+**Baja de actividades:** confirmada el 2026-12-03 (C1, `DS-2026-12-03-10`). La documentación va en `PD-2026-12-03-18`.
 
 ## 2.2 Preparación de producción
 

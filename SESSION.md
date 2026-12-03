@@ -1,10 +1,33 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-03 (bloqueantes de la 1.0, fase 5: B8, B17 rediseñado y B16)
+**Última actualización:** 2026-12-04 (bloqueantes de la 1.0, fase 6: B18, B19, B20, B23 y C1)
 
 ---
 
-**Última tarea (3 dic, 10):** bloqueantes de la 1.0, **fase 5 hecha** (agenda), en cuatro pasos con su commit (`DS-2026-12-03-07`, `08`, `11` y `12`).
+**Última tarea (3–4 dic, 11):** bloqueantes de la 1.0, **fase 6 hecha** (documentos, firma y catálogos: B18, B19, B20, B23 y C1), con un commit por paso. Decisiones: `DS-2026-12-03-04`, `05`, `10` y `13`, esta última tomada hoy: el PISO no se comprueba, la retención dura `conservacion_anyos` desde el cierre y las 20 historias que ya estaban cerradas no se retienen.
+- **B18** (`b9c19f2`, `fc949c6`):
+  - `profesionales.dni` cifrado, con la regla `DniNie`. Lo rellena quien da el alta: Profesionales en el backoffice o «Mi equipo».
+  - `ValidadorFirmaPdf` compara el DNI del certificado (`serialNumber` o final del CN) con el del autor. Si el autor no tiene DNI, se para y lo pide.
+- **B19** (`f32ab01`, `272eb85`):
+  - «Cerrar historia» y «Reabrir historia» en la cabecera de la Historia Social, con `historia.cerrar` y el permiso nuevo `historia.reabrir` (rol `intervencion`), por `CierreHistoriaService`.
+  - Al cerrar se retienen los documentos de la persona, de sus planes y de sus valoraciones. Al reabrir se levanta la retención.
+- **B20** (`a45c1e0`, con la corrección de PHPStan en `b0cafc3`): `DOCUMENTOS_CLAVE_MAESTRA_FICHERO`, claves anteriores para rotar y `documentos:rotar-clave`. Todas las versiones son por sobre.
+- **B23** (`b50ed2e`): `PrestacionesSeeder` desde la Guía 2026, solo lo que falta. Ejecutado en staging sin cambios: 113 prestaciones, 160 tipos de centro y 22 categorías, con la misma suma de comprobación.
+- **C1:** sin código, propuesta `PD-2026-12-03-18`. El resto de la documentación va en `PD-2026-12-03-14` a `17`.
+- **Tests:** TF-BLQ-53 a 59 en verde, con los negativos comprobados. CI: ver el estado de «Calidad de código» del último commit (`a45c1e0` estuvo en rojo por el baseline y lo corrige `b0cafc3`).
+- **Pendiente en staging (necesita `sudo`):** pasar la clave de documentos a fichero sin cambiarla.
+  - `sudo install -d -m 0755 /etc/vida`
+  - `grep -m1 '^DOCUMENTOS_CLAVE_MAESTRA=' /var/www/vida-project/vida/.env | cut -d= -f2- | sudo install -m 0400 -o www-data -g www-data /dev/stdin /etc/vida/clave-documentos`
+  - En el `.env` de staging, `DOCUMENTOS_CLAVE_MAESTRA_FICHERO=/etc/vida/clave-documentos` y quitar `DOCUMENTOS_CLAVE_MAESTRA`; después, `php artisan config:cache`.
+  - Comprobar con `sudo -u www-data php artisan documentos:verificar-integridad` (documentos antiguos) y abriendo y subiendo uno en la ficha. Solo `www-data` puede leer el fichero: los comandos que descifran se lanzan con `sudo -u www-data`.
+- **Tarea manual:** rellenar el DNI de los 18 profesionales antes de probar la firma.
+- **En staging**, tras el despliegue:
+  - con `adm.usuarios`, Profesionales: campo «DNI o NIE»;
+  - con `ts1.ciam`, en la Historia Social de una persona suya: «Cerrar historia» y «Reabrir historia»; con prescripciones en curso, sale el aviso;
+  - al firmar un informe sin DNI en la ficha: «Para firmar informes hace falta tu DNI o NIE…».
+- **Siguiente paso:** fase 7 (preparación de producción, sin correo): runbook `docs/puesta-en-produccion.md`, que lo escribe el desarrollador o va como PD porque `docs/` está protegido; `deploy/` con cron.d y systemd; `sistema:vigilar`, con TF-BLQ-60 a 62; checklist. Antes, revisar la suite nocturna fallida (run `47090194050`).
+
+**Tarea anterior (3 dic, 10):** bloqueantes de la 1.0, **fase 5 hecha** (agenda), en cuatro pasos con su commit (`DS-2026-12-03-07`, `08`, `11` y `12`).
 - **Paso 1, B8** (`baabcb1`): el tipo de centro fija la duración de la cita, la reserva de urgencias, el tipo de slot de las citas y los tipos de slot permitidos.
 - **Paso 2, rejilla única** (`197a136`): un solo hueco por hora, del tipo de slot de las citas, y el comando `agenda:regenerar-rejilla`. **Ya ejecutado en staging:** 6.371 huecos borrados, 4.138 creados y 173 conservados, sin solapes.
 - **Paso 3a** (`f002048`): tipo de slot del tiempo sobrante en el tipo de centro (Trabajo propio). El tipo de cita genérico queda solo en Entrevista: en staging se quitaron 5 enlaces.
