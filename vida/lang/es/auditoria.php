@@ -24,6 +24,7 @@ use Modules\Centro\Models\InscripcionSesion;
 use Modules\Centro\Models\Prescripcion;
 use Modules\Ciudadania\Models\CiudadanoIdentificador;
 use Modules\Ciudadania\Models\CiudadanoRelacion;
+use Modules\Ciudadania\Models\ProteccionCiudadano;
 use Modules\Ciudadania\Models\UnidadConvivencia;
 use Modules\Ciudadania\Models\UnidadConvivenciaMiembro;
 use Modules\Documentos\Models\Documento;
@@ -66,6 +67,7 @@ return [
         InscripcionSesion::class => 'una inscripción en una actividad',
         Prescripcion::class => 'una prescripción',
         CiudadanoIdentificador::class => 'un documento de identidad',
+        ProteccionCiudadano::class => 'la protección especial de la persona',
         CiudadanoRelacion::class => 'una relación con otra persona',
         UnidadConvivencia::class => 'una unidad de convivencia',
         UnidadConvivenciaMiembro::class => 'un miembro de la unidad de convivencia',

@@ -49,6 +49,11 @@
 
     <div class="d-flex flex-wrap align-items-center gap-2">
 
+        {{-- Protección especial (B11): solo para quien puede marcarla o retirarla --}}
+        @if(! $this->soloPorEncargo)
+            <livewire:ciudadania.proteccion-persona :ciudadano-id="$ciudadanoId" :key="'proteccion-'.$ciudadanoId" />
+        @endif
+
         {{-- Botones de atención e historia social --}}
         @if(! $this->soloPorEncargo && AtencionesPersona::puedeCrear(auth()->user()))
         <button wire:click="$dispatchTo('atencion.atenciones-persona', 'abrir-atencion')" type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">

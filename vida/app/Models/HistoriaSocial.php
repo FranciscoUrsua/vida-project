@@ -82,6 +82,15 @@ class HistoriaSocial extends Model implements AuditableModel
     protected static function booted(): void
     {
         static::addGlobalScope(new AmbitoUoScope);
+
+        // La historia nace con la protección de la persona (B11): las dos se mantienen iguales
+        static::creating(function (HistoriaSocial $historia): void {
+            if (! $historia->ciudadano_protegido) {
+                $historia->ciudadano_protegido = (bool) Ciudadano::withoutGlobalScope(AmbitoUoScope::class)
+                    ->whereKey($historia->ciudadano_id)
+                    ->value('colectivo_extra_protegido');
+            }
+        });
     }
 
     /**

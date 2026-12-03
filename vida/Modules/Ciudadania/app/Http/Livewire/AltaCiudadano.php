@@ -21,6 +21,7 @@ use Modules\Ciudadania\Contracts\FuenteIdentidadInterface;
 use Modules\Ciudadania\Models\CiudadanoIdentificador;
 use Modules\Ciudadania\Services\MotorMatching;
 use Modules\Ciudadania\Services\NormalizadorCiudadano;
+use Modules\Ciudadania\Services\ProteccionCiudadanoService;
 use Modules\Intervencion\Models\AsignacionProfesional;
 use Modules\Intervencion\Services\AperturaHistoriaService;
 use Modules\Intervencion\Services\Asignacion\PoolReferenciaService;
@@ -386,6 +387,11 @@ class AltaCiudadano extends Component
                 'es_vvg' => $this->excepcionPadron === 'vvg',
                 'activo' => true,
             ]);
+
+            // El alta VVG deja a la persona protegida al instante (B11), con su registro
+            if ($this->excepcionPadron === 'vvg') {
+                app(ProteccionCiudadanoService::class)->marcarPorAltaVvg($ciudadano, auth()->user());
+            }
 
             if (! empty($this->valorDocumento)) {
                 CiudadanoIdentificador::create([

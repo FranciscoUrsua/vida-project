@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Policies\Concerns\ConcedePorOtroRol;
 use App\Services\AmbitoUsuario;
 use Illuminate\Auth\Access\HandlesAuthorization;
+use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Intervencion\Services\EncargosDeUsuario;
 
 /**
@@ -108,6 +109,27 @@ class CiudadanoPolicy
 
         // Nivel 2: consulta libre fuera del ámbito → verificar colectivo protegido
         return $this->resolverConsultaExterna($usuario, $ciudadano);
+    }
+
+    /**
+     * Marcar la protección especial (B11 de los bloqueantes de la 1.0): intervención que gestiona a
+     * la persona (`historia.acceder` y `update`: su ámbito y RN-17; la consulta libre no basta) o
+     * la dirección de su centro.
+     */
+    public function marcarProtegida(User $usuario, Ciudadano $ciudadano): bool
+    {
+        if ($ciudadano->colectivo_extra_protegido) {
+            return false;
+        }
+
+        return ($usuario->can('historia.acceder') && $this->update($usuario, $ciudadano))
+            || $this->dirigeElCentroDe($usuario, $ciudadano);
+    }
+
+    /** Quitar la protección especial: solo la dirección del centro de la persona (B11). */
+    public function desmarcarProtegida(User $usuario, Ciudadano $ciudadano): bool
+    {
+        return $ciudadano->colectivo_extra_protegido && $this->dirigeElCentroDe($usuario, $ciudadano);
     }
 
     /**
@@ -308,5 +330,17 @@ class CiudadanoPolicy
             ->whereIn('estado', ['abierta', 'en_seguimiento'])
             ->latest()
             ->first();
+    }
+
+    /**
+     * La dirección del centro de la persona: la supervisión adscrita al centro de su historia
+     * activa (D-1 de autorización, «director → supervisión adscrita»).
+     */
+    private function dirigeElCentroDe(User $usuario, Ciudadano $ciudadano): bool
+    {
+        $centro = $this->obtenerHistoriaPrincipal($ciudadano)?->centro;
+        $centros = app(CentroDeUsuario::class);
+
+        return $centro !== null && $centros->supervisa($usuario, $centro) && $centros->adscritoA($usuario, $centro);
     }
 }
