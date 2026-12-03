@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use LogicException;
+use Modules\Agenda\Models\TipoSlot;
 use Modules\Centro\Enums\ModoAsignacionReferenciaCentro;
 use Modules\Centro\Traits\TieneDenominaciones;
 use Modules\Intervencion\Models\TipoFicha;
@@ -47,6 +48,9 @@ use Modules\Prestaciones\Models\Prestacion;
  * @property int $ventana_portada_dias
  * @property int $duracion_reunion_defecto_min
  * @property int $duracion_sesion_defecto_min
+ * @property int $duracion_cita_min Duración de cada hueco de la rejilla de citas (DS-2026-12-03-07).
+ * @property int $porcentaje_urgencias Huecos de cada franja reservados para urgencias.
+ * @property int|null $tipo_slot_citas_id Tipo de slot de la rejilla; sin él no se generan huecos.
  * @property list<string> $roles_con_cita Nombres de los roles que tienen cita en sus centros (DS-2026-12-02-12).
  * @property bool $activo
  * @property Carbon $fecha_alta
@@ -80,6 +84,9 @@ class TipoCentro extends Model
         'duracion_reunion_defecto_min',
         'duracion_sesion_defecto_min',
         'roles_con_cita',
+        'duracion_cita_min',
+        'porcentaje_urgencias',
+        'tipo_slot_citas_id',
         'activo',
         'fecha_alta',
         'fecha_baja',
@@ -101,6 +108,8 @@ class TipoCentro extends Model
         'duracion_reunion_defecto_min' => 60,
         'duracion_sesion_defecto_min' => 120,
         'roles_con_cita' => '["intervencion","consulta_profesional"]',
+        'duracion_cita_min' => 30,
+        'porcentaje_urgencias' => 20,
         'activo' => true,
     ];
 
@@ -119,6 +128,8 @@ class TipoCentro extends Model
         'duracion_reunion_defecto_min' => 'integer',
         'duracion_sesion_defecto_min' => 'integer',
         'roles_con_cita' => 'array',
+        'duracion_cita_min' => 'integer',
+        'porcentaje_urgencias' => 'integer',
         'activo' => 'boolean',
         'fecha_alta' => 'date',
         'fecha_baja' => 'date',
@@ -206,6 +217,27 @@ class TipoCentro extends Model
     public function tiposFicha(): BelongsToMany
     {
         return $this->belongsToMany(TipoFicha::class, 'tipo_centro_tipo_ficha', 'tipo_centro_id', 'tipo_ficha_id');
+    }
+
+    /**
+     * Tipos de slot que pueden usar sus centros: los de los ajustes de la supervisión al
+     * cuadrante (B8). Sin ninguno, el tipo no ofrece ajustes.
+     *
+     * @return BelongsToMany<TipoSlot, $this>
+     */
+    public function tiposSlot(): BelongsToMany
+    {
+        return $this->belongsToMany(TipoSlot::class, 'tipo_centro_tipo_slot', 'tipo_centro_id', 'tipo_slot_id')->withTimestamps();
+    }
+
+    /**
+     * Tipo de slot con que se genera la rejilla de citas de sus centros.
+     *
+     * @return BelongsTo<TipoSlot, $this>
+     */
+    public function tipoSlotCitas(): BelongsTo
+    {
+        return $this->belongsTo(TipoSlot::class, 'tipo_slot_citas_id');
     }
 
     /**

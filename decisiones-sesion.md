@@ -471,3 +471,22 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Preguntas:** (B1) ¿se confirma el diseño del módulo `Comunicaciones` de la tabla de decisiones? (B8) ¿cada tipo de centro elige los tipos de slot que pueden usar sus centros (con DS-2026-12-03-07: los tipos con que la supervisión ajusta el cuadrante)? (C1) ¿se queda la cancelación de las sesiones futuras al dar de baja una actividad?
 - **Respuesta (literal):** «B1 lo dejamos para más adelante y hacemos todo lo que no nos bloquee. B8 OK. C1 se queda»
 - **Estado:** decidida. B1 aplazado: de la fase 1 se hace lo que no depende del correo (B2: bloqueo por intentos y cambio obligatorio en el primer acceso); el aviso «contraseña cambiada», la recuperación por correo y el correo de la vigilancia (fase 7) esperan. B8 confirmado (fase 5). C1 confirmada: sin cambios de código, se documenta como regla (fase 6).
+
+
+---
+
+## DS-2026-12-03-11
+
+- **Fecha y hora:** 2026-12-03 (Europe/Madrid)
+- **Tarea:** bloqueantes de la 1.0, fase 5 (B8, B17 rediseñado por DS-2026-12-03-07, B16): diseño antes de empezar.
+- **Propuesta:** cuatro pasos con un commit cada uno.
+  1. Duración de la cita, porcentaje de urgencias y tipos de slot permitidos en el tipo de centro (B8).
+  2. Rejilla única por franja: duración del tipo de centro y tipo de slot de citas.
+  3. Ajustes de la supervisión por cuadrante y profesional: tipo de slot, días, hora y duración. La parte de una cita que quede sin cubrir pasa a «Trabajo propio».
+  4. B16: huecos al verificar el perfil, más la acción manual.
+- **Preguntas y respuestas (opciones elegidas):**
+  - **Lista de tipos de slot del horario de centro:** «Retirarla». Los tipos los elige el tipo de centro y son los que la supervisión usa en sus ajustes.
+  - **Huecos ya generados:** «Regenerar desde hoy». Se borran los futuros libres y sin cita de los cuadrantes publicados y se regeneran con la rejilla nueva, sin tocar los que tienen cita ni los pasados. Antes se informa del recuento y se para a confirmar.
+  - **Ajuste sobre una hora con cita:** «Cita intacta y aviso», como con los eventos (RN-08).
+  - **Mes siguiente:** «Se copian». Al generar un cuadrante se copian los ajustes del mes anterior de cada profesional que siga.
+- **Estado:** decidida.

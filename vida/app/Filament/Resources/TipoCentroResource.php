@@ -216,13 +216,49 @@ class TipoCentroResource extends Resource
                 ]),
 
             Section::make('Citas')
+                ->columns(2)
                 ->schema([
+                    // Rejilla de citas de los cuadrantes (DS-2026-12-03-07)
+                    TextInput::make('duracion_cita_min')
+                        ->label('Duración de la cita (minutos)')
+                        ->numeric()
+                        ->integer()
+                        ->minValue(10)
+                        ->maxValue(240)
+                        ->default(30)
+                        ->required()
+                        ->helperText('Cada día se divide en huecos de esta duración, desde el inicio hasta el fin de la atención.'),
+
+                    TextInput::make('porcentaje_urgencias')
+                        ->label('Reserva de urgencias (%)')
+                        ->numeric()
+                        ->integer()
+                        ->minValue(0)
+                        ->maxValue(100)
+                        ->default(20)
+                        ->required()
+                        ->helperText('Huecos de cada franja que quedan reservados para urgencias.'),
+
+                    Select::make('tipo_slot_citas_id')
+                        ->label('Tipo de slot de las citas')
+                        ->relationship('tipoSlotCitas', 'nombre', fn ($query) => $query->where('activo', true))
+                        ->helperText('Tipo de los huecos de la rejilla: decide qué tipos de cita admiten. Sin él, los centros del tipo no tienen huecos.'),
+
+                    // B8: con estos tipos ajusta la supervisión el cuadrante de sus profesionales
+                    CheckboxList::make('tiposSlot')
+                        ->label('Tipos de slot para ajustar el cuadrante')
+                        ->relationship('tiposSlot', 'nombre', fn ($query) => $query->where('activo', true))
+                        ->columns(2)
+                        ->helperText('Los que la supervisión puede poner en la agenda de sus profesionales (descanso, trabajo propio…). Sin ninguno, no hay ajustes.')
+                        ->columnSpanFull(),
+
                     CheckboxList::make('roles_con_cita')
                         ->label('Roles con cita')
                         ->options(fn () => Role::orderBy('name')->pluck('name', 'name'))
                         ->default(['intervencion', 'consulta_profesional'])
                         ->columns(3)
-                        ->helperText('Solo los profesionales con alguno de estos roles tienen huecos y citas en los centros del tipo, en la agenda del centro, la bandeja de citación y Cita Previa. Sin ninguno marcado, nadie tiene cita.'),
+                        ->helperText('Solo los profesionales con alguno de estos roles tienen huecos y citas en los centros del tipo, en la agenda del centro, la bandeja de citación y Cita Previa. Sin ninguno marcado, nadie tiene cita.')
+                        ->columnSpanFull(),
                 ]),
 
             Section::make('Protocolo')

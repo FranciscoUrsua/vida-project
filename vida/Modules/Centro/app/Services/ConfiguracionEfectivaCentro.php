@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
 use Modules\Agenda\Models\HorarioCentro;
+use Modules\Agenda\Models\TipoSlot;
 use Modules\Centro\Data\DiaCalendario;
 use Modules\Centro\Data\HorarioEfectivo;
 use Modules\Centro\Enums\ElementoCatalogo;
@@ -288,6 +289,34 @@ class ConfiguracionEfectivaCentro
     public function rolesConCita(Centro $centro): array
     {
         return $this->tipo($centro)->roles_con_cita;
+    }
+
+    /** Duración de cada hueco de la rejilla de citas: la del tipo (DS-2026-12-03-07). */
+    public function duracionCita(Centro $centro): int
+    {
+        return $this->tipo($centro)->duracion_cita_min;
+    }
+
+    /** Porcentaje de huecos de cada franja reservados para urgencias: el del tipo. */
+    public function porcentajeUrgencias(Centro $centro): int
+    {
+        return $this->tipo($centro)->porcentaje_urgencias;
+    }
+
+    /** Tipo de slot de la rejilla de citas; null si el tipo no lo tiene (no se generan huecos). */
+    public function tipoSlotCitas(Centro $centro): ?TipoSlot
+    {
+        return $this->tipo($centro)->tipoSlotCitas;
+    }
+
+    /**
+     * Tipos de slot activos que la supervisión puede usar en los ajustes del cuadrante (B8).
+     *
+     * @return EloquentCollection<int, TipoSlot>
+     */
+    public function tiposSlot(Centro $centro): EloquentCollection
+    {
+        return $this->tipo($centro)->tiposSlot()->where('activo', true)->orderBy('nombre')->get();
     }
 
     /** Parámetros de la intervención comunitaria: sobrescribibles, el centro hereda con null (DS-2026-12-02-01 a 07). */

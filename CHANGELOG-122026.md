@@ -2,6 +2,30 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-03 — Bloqueantes de la 1.0, fase 5, paso 1: citas y tipos de slot en el tipo de centro (B8)
+
+Diseño de la fase 5 en `DS-2026-12-03-11`, sobre `DS-2026-12-03-07`. Hay cuatro pasos, cada uno con su commit.
+
+- **Migración `2026_12_03_500001`** (se aplica con el despliegue):
+  - el tipo de centro gana `duracion_cita_min` (30 por defecto), `porcentaje_urgencias` (20) y `tipo_slot_citas_id`, el tipo de slot de la rejilla de citas;
+  - tabla `tipo_centro_tipo_slot`, con los tipos de slot que pueden usar sus centros en los ajustes de la supervisión;
+  - datos: los 14 tipos de centro de staging toman «Entrevista» (30 min y 20 %, los valores con que se generaban los huecos hasta hoy). CIAM y CSS General reciben los tipos de slot que usaban los horarios de sus centros: 10 filas, con `TiposSlotEnUso`, idempotente.
+- **Modelo y herencia:**
+  - en `TipoCentro`, las relaciones `tiposSlot()` y `tipoSlotCitas()`;
+  - en `ConfiguracionEfectivaCentro`, `duracionCita()`, `porcentajeUrgencias()`, `tipoSlotCitas()` y `tiposSlot()` (solo los activos). El tipo manda y el centro no los sobrescribe.
+- **Backoffice:** la sección «Citas» del tipo de centro, que solo gestiona `adm_sistema`, pide la duración (de 10 a 240 min), la reserva (de 0 a 100 %), el tipo de slot de las citas y los tipos de slot para ajustar el cuadrante.
+- **Aún sin efecto:** el materializador sigue igual. La rejilla única, que es lo que usa estos valores, es el paso 2.
+- **Tests:**
+  - TF-BLQ-47 (tipos en uso, idempotente);
+  - configuración por el administrador con herencia en los centros;
+  - límites de la duración y la reserva (negativo);
+  - la supervisión no edita el tipo (negativo).
+
+  Los 4 dan verde. La regresión de la interfaz del tipo de centro, sus parámetros comunitarios y los cierres (13 tests) también. Pint y PHPStan salen limpios.
+- **Decisión no prevista:** el tipo de slot de la rejilla es un campo del tipo de centro, no un nombre fijo en el código (CLAUDE.md: los valores de catálogo no se referencian en el código). No es obligatorio en el formulario: sin él, el tipo no tiene huecos.
+
+---
+
 ## 2026-12-03 — Bloqueantes de la 1.0, fase 1 parcial: contraseñas y bloqueo por intentos (B2)
 
 Fase 1 de `docs/instrucciones-cli/2026-12-bloqueantes-1-0.md`, pasos 4 y 5. B1 (correo) está aplazado (`DS-2026-12-03-10`), así que esperan la recuperación por correo, el aviso «Tu contraseña se ha cambiado» y TF-BLQ-01 a 08 y 11.
