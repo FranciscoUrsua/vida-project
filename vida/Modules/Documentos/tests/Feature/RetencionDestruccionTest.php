@@ -139,6 +139,7 @@ class RetencionDestruccionTest extends TestCase
 
         // Como en TF-DOC-11 a 16, sin sesión: el ámbito de acceso a ciudadanos llega con el grupo G.
         auth()->forgetGuards();
+        FirmadorSimulado::darDniDePrueba($this->profesional);
         $pdf = (new FirmadorSimulado)->firmar(app(ServicioGeneracionPDF::class)->generarParaFirmar($informe->fresh()));
         $firmado = app(ServicioFirmaInforme::class)->firmar($informe, MetodoFirma::PdfFirmadoExternamente, $pdf, $this->profesional);
         $this->actingAs($this->profesional);

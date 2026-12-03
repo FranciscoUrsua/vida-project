@@ -20,6 +20,7 @@ use Modules\Documentos\Services\ServicioGeneracionPDF;
 use Modules\Documentos\Tests\Support\FirmadorSimulado;
 use Modules\Intervencion\Models\PlanDeIntervencion;
 use Modules\Intervencion\Tests\Concerns\CircuitoTestSetup;
+use Modules\Usuarios\Models\Profesional;
 
 /**
  * Datos de los tests de informes (fase 5, docs/instrucciones-cli/2026-11-fase5-informes.md,
@@ -109,6 +110,8 @@ trait InformesTestSetup
         ]);
 
         $this->firmador = new FirmadorSimulado;
+        // B18: los autores llevan en su ficha el DNI del certificado de prueba.
+        Profesional::query()->each(fn (Profesional $p) => $p->update(['dni' => FirmadorSimulado::DNI]));
 
         app(AmbitoUsuario::class)->olvidar();
     }

@@ -2,6 +2,10 @@
 
 namespace Modules\Documentos\Tests\Support;
 
+use App\Models\User;
+use Modules\Usuarios\Models\Cargo;
+use Modules\Usuarios\Models\Profesional;
+use Modules\Usuarios\Models\TipoRelacionProfesional;
 use OpenSSLAsymmetricKey;
 use OpenSSLCertificate;
 use RuntimeException;
@@ -20,6 +24,9 @@ use RuntimeException;
  */
 class FirmadorSimulado
 {
+    /** DNI del certificado de prueba por defecto: los autores de los tests lo llevan en su ficha (B18). */
+    public const DNI = '00000000T';
+
     /** Huecos reservados para el CMS en hexadecimal. */
     private const HUECO_CONTENIDO = 16384;
 
@@ -31,11 +38,19 @@ class FirmadorSimulado
      * Crea el firmador con un certificado autofirmado de prueba.
      *
      * @param string $titular Nombre común (CN) del certificado.
+     * @param string|null $numeroSerie `serialNumber` del sujeto: en los certificados de la FNMT,
+     *                                 `IDCES-` y el DNI del titular (B18). null = sin él.
      */
-    public function __construct(public readonly string $titular = 'PRUEBA PROFESIONAL - 00000000T')
-    {
+    public function __construct(
+        public readonly string $titular = 'PRUEBA PROFESIONAL - 00000000T',
+        public readonly ?string $numeroSerie = 'IDCES-00000000T',
+    ) {
         $clave = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
-        $csr = openssl_csr_new(['commonName' => $titular, 'organizationName' => 'VIDA tests'], $clave, ['digest_alg' => 'sha256']);
+        $dn = ['commonName' => $titular];
+        if ($numeroSerie !== null) {
+            $dn['serialNumber'] = $numeroSerie;
+        }
+        $csr = openssl_csr_new($dn + ['organizationName' => 'VIDA tests'], $clave, ['digest_alg' => 'sha256']);
         $certificado = openssl_csr_sign($csr, null, $clave, 1, ['digest_alg' => 'sha256']);
 
         if ($clave === false || $certificado === false) {
@@ -44,6 +59,33 @@ class FirmadorSimulado
 
         $this->clave = $clave;
         $this->certificado = $certificado;
+    }
+
+    /**
+     * Pone en la ficha del autor el DNI del certificado, para que la firma pase la
+     * comprobación del titular (B18).
+     */
+    public static function darDniDePrueba(User $autor, string $dni = self::DNI): void
+    {
+        if ($autor->profesional !== null) {
+            $autor->profesional->update(['dni' => $dni]);
+
+            return;
+        }
+
+        // Cuenta de test sin ficha de profesional: se le crea una mínima.
+        $profesional = Profesional::create([
+            'nombre' => 'Autor',
+            'apellido1' => 'Prueba',
+            'sexo' => 'D',
+            'dni' => $dni,
+            'cargo_id' => Cargo::firstOrCreate(['nombre' => 'Trabajador/a Social'], ['activo' => true])->id,
+            'tipo_relacion_id' => TipoRelacionProfesional::firstOrCreate(['nombre' => 'Funcionario/a de carrera'], ['es_externo' => false, 'activo' => true])->id,
+            'fecha_inicio' => '2020-01-01',
+            'activo' => true,
+        ]);
+        $autor->update(['profesional_id' => $profesional->id]);
+        $autor->unsetRelation('profesional');
     }
 
     /**

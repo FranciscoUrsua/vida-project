@@ -6,6 +6,7 @@ use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use Modules\Ciudadania\Services\NormalizadorCiudadano;
 use Modules\Documentos\Exceptions\FalloHerramientaExterna;
 use Modules\Documentos\Exceptions\FirmaRechazadaException;
 use Modules\Documentos\Models\Informe;
@@ -19,11 +20,14 @@ use Modules\Documentos\Services\ServicioGeneracionPDF;
  * 2. tiene al menos una firma íntegra (`pdfsig`: «Signature is Valid»);
  * 3. corresponde al informe: mismo número de páginas que el PDF para firmar generado
  *    ahora, el identificador del informe en el pie de todas las páginas y sin la
- *    marca de borrador (`pdftotext`).
+ *    marca de borrador (`pdftotext`);
+ * 4. lo ha firmado el autor: el DNI o NIE del titular del certificado coincide con el
+ *    de la ficha del autor (B18). Si el autor no tiene DNI, se para antes de abrir el PDF
+ *    (DS-2026-12-03-04).
  *
  * No valida la cadena de confianza del certificado (CRL/OCSP) ni extrae el número
- * de colegiado: fuera de alcance de la fase 5 (BACKLOG). Devuelve el titular del
- * certificado que informa `pdfsig`.
+ * de colegiado: después de la 1.0 (B18). Devuelve el titular del certificado que
+ * informa `pdfsig`.
  *
  * Un fallo de un binario (código inesperado, salida ilegible, timeout) se rechaza con
  * `fallo_tecnico` y la causa (`FalloHerramientaExterna`) como excepción previa, para el log.
@@ -49,6 +53,9 @@ class ValidadorFirmaPdf
      */
     public function validar(string $pdf, Informe $informe): string
     {
+        $dniAutor = $informe->autor->profesional->dni
+            ?? throw new FirmaRechazadaException('autor_sin_dni');
+
         $directorio = storage_path('app/tmp/firma/'.Str::uuid()->toString());
         File::ensureDirectoryExists($directorio, 0700);
         $ruta = $directorio.'/firmado.pdf';
@@ -59,7 +66,7 @@ class ValidadorFirmaPdf
             chmod($ruta, 0600);
 
             $paginas = $this->contarPaginas($ruta, 'pdf_ilegible');
-            $titular = $this->titularFirmaIntegra($ruta);
+            [$titular, $dniTitular] = $this->titularFirmaIntegra($ruta);
 
             File::put($rutaEsperado, $this->generacionPdf->generarParaFirmar($informe));
             if ($paginas !== $this->contarPaginas($rutaEsperado, 'fallo_tecnico')) {
@@ -68,6 +75,14 @@ class ValidadorFirmaPdf
 
             $this->comprobarContenido($ruta, $paginas, $informe);
 
+            if ($dniTitular === null) {
+                throw new FirmaRechazadaException('titular_sin_dni');
+            }
+
+            if ($dniTitular !== NormalizadorCiudadano::documentoCanonico($dniAutor)) {
+                throw new FirmaRechazadaException('titular_distinto');
+            }
+
             return $titular;
         } finally {
             File::deleteDirectory($directorio);
@@ -75,7 +90,7 @@ class ValidadorFirmaPdf
     }
 
     /**
-     * Titular de la primera firma íntegra del PDF.
+     * Titular de la primera firma íntegra del PDF y su DNI o NIE.
      *
      * `pdfsig` sale con 0 si todas las firmas son válidas, con 1 si alguna no lo es o
      * no puede abrir el fichero, y con 2 si no hay firmas. Por eso se interpreta la
@@ -83,11 +98,11 @@ class ValidadorFirmaPdf
      *
      * @param string $ruta PDF subido.
      *
-     * @return string
+     * @return array{0: string, 1: string|null} Nombre común y DNI o NIE canónico (null si no se lee).
      *
      * @throws FirmaRechazadaException sin_firma, firma_no_integra o fallo_tecnico
      */
-    private function titularFirmaIntegra(string $ruta): string
+    private function titularFirmaIntegra(string $ruta): array
     {
         $comando = [(string) config('documentos.binarios.pdfsig'), $ruta];
         $resultado = $this->ejecutar($comando);
@@ -111,12 +126,43 @@ class ValidadorFirmaPdf
         foreach ($bloques as $bloque) {
             if (preg_match('/Signature Validation:\s*Signature is Valid\./', $bloque)) {
                 preg_match('/Signer Certificate Common Name:\s*(.+)$/m', $bloque, $cn);
+                preg_match('/Signer full Distinguished Name:\s*(.+)$/m', $bloque, $dn);
+                $nombreComun = trim($cn[1] ?? '');
 
-                return trim($cn[1] ?? '') !== '' ? trim($cn[1]) : 'Titular no identificado';
+                return [
+                    $nombreComun !== '' ? $nombreComun : 'Titular no identificado',
+                    self::dniDelTitular(trim($dn[1] ?? ''), $nombreComun),
+                ];
             }
         }
 
         throw new FirmaRechazadaException('firma_no_integra');
+    }
+
+    /**
+     * DNI o NIE del titular, en la forma canónica de L4.
+     *
+     * Los certificados de la FNMT (persona física y empleado público) lo llevan en el
+     * `serialNumber` del sujeto con un prefijo (`IDCES-12345678Z`); si no está, se mira
+     * el final del nombre común (`APELLIDOS NOMBRE - 12345678Z`).
+     */
+    public static function dniDelTitular(string $nombreDistinguido, string $nombreComun): ?string
+    {
+        $candidatos = [];
+        if (preg_match('/(?:^|,)\s*serialNumber=([^,]+)/i', $nombreDistinguido, $serie)) {
+            $candidatos[] = $serie[1];
+        }
+        if (preg_match('/-\s*([^-]+)$/', $nombreComun, $finalCn)) {
+            $candidatos[] = $finalCn[1];
+        }
+
+        foreach ($candidatos as $candidato) {
+            if (preg_match('/([XYZ]\d{7}[A-Z]|\d{8}[A-Z])$/', NormalizadorCiudadano::documentoCanonico($candidato), $documento)) {
+                return $documento[1];
+            }
+        }
+
+        return null;
     }
 
     /**

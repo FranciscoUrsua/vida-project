@@ -193,6 +193,7 @@ class DocumentosTest extends TestCase
      */
     private function firmarInforme(Informe $informe): Informe
     {
+        FirmadorSimulado::darDniDePrueba($informe->autor);
         $pdf = (new FirmadorSimulado)->firmar(app(ServicioGeneracionPDF::class)->generarParaFirmar($informe->fresh()));
 
         return app(ServicioFirmaInforme::class)->firmar($informe, MetodoFirma::PdfFirmadoExternamente, $pdf, $informe->autor);

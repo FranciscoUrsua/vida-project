@@ -27,6 +27,9 @@ class FirmaRechazadaException extends RuntimeException
         'pdf_ilegible' => 'No se ha podido leer el PDF. Comprueba que no esté dañado.',
         'fallo_tecnico' => 'No se ha podido comprobar la firma del PDF. Inténtalo de nuevo más tarde.',
         'metodo_inactivo' => 'Este método de firma no está disponible.',
+        'autor_sin_dni' => 'Para firmar informes hace falta tu DNI o NIE en tu ficha de profesional. Pide a quien gestiona los usuarios que lo complete.',
+        'titular_distinto' => 'El certificado con el que se ha firmado no es el del autor del informe.',
+        'titular_sin_dni' => 'El certificado con el que se ha firmado no indica el DNI o NIE de su titular. Firma con tu certificado personal o de empleado público.',
     ];
 
     /**

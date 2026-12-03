@@ -2,6 +2,26 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-03 — Bloqueantes de la 1.0, fase 6, paso 1b: el certificado tiene que ser el del autor (B18)
+
+`DS-2026-12-03-04` y `DS-2026-12-03-13`: el DNI o NIE del titular del certificado tiene que coincidir con el de la ficha del autor. Si el autor no tiene DNI, se avisa y la firma se para. El PISO firmado no se comprueba.
+
+- **`ValidadorFirmaPdf`:**
+  - Antes de abrir el PDF, exige el DNI del autor (`autor_sin_dni`).
+  - Lee el DNI del titular de la línea `Signer full Distinguished Name` de `pdfsig`. Mira primero el `serialNumber` (`IDCES-12345678Z` en la FNMT) y, si no está, el final del nombre común (`- 12345678Z`). Lo pasa a la forma canónica de L4 (`dniDelTitular()`).
+  - Después de las comprobaciones de la fase 5, rechaza si el certificado no trae DNI (`titular_sin_dni`) o si no coincide (`titular_distinto`). Sigue devolviendo el nombre común para `firmante_certificado`.
+- **`FirmaRechazadaException`:** tres mensajes nuevos. El de B18 es «El certificado con el que se ha firmado no es el del autor del informe.».
+- **PISO firmado:** sin cambios. Es un escaneo con firma manuscrita, sin certificado (`DS-2026-12-03-13`). Queda en el BACKLOG para cuando haya un PISO con firma digital.
+- **Tests:**
+  - `TitularCertificadoTest` (TF-BLQ-53 a 55 y la lectura del DNI, 6 tests) da verde. TF-BLQ-54 y 55 fallan si se quita la comparación o la exigencia del DNI del autor (comprobado).
+  - `FirmadorSimulado` admite el `serialNumber` del sujeto, que por defecto es `IDCES-00000000T`. Con `darDniDePrueba()`, los autores de los tests de informes llevan ese DNI; si la cuenta no tiene ficha de profesional, se le crea una mínima.
+  - Adaptados: `InformesTestSetup`, `DocumentosTest`, `RetencionDestruccionTest` e `InformesEncargoTest`.
+  - Regresión: `ValidadorFirmaPdfTest`, `FirmaInformeTest`, `PisoFirmadoTest` e `HistorialInformesTest`, con los adaptados, 69 en verde. Pint y PHPStan (por rutas) salen limpios.
+- **Documentación:** propuesta `PD-2026-12-03-14`.
+- **Quién lo nota en staging:** cualquiera que firme un informe. Mientras su ficha no tenga DNI, la subida del PDF firmado se para con «Para firmar informes hace falta tu DNI o NIE…». Antes de probar, `adm.usuarios` tiene que rellenar el DNI en Profesionales.
+
+---
+
 ## 2026-12-03 — Bloqueantes de la 1.0, fase 6, paso 1a: DNI del profesional (B18)
 
 `DS-2026-12-03-04`: el DNI del profesional se guarda cifrado y lo rellena quien da el alta. Es lo que necesita la comprobación del titular del certificado (paso 1b).

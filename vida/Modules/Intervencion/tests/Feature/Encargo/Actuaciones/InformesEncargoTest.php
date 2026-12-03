@@ -31,6 +31,7 @@ use Modules\Intervencion\Models\Apunte;
 use Modules\Intervencion\Models\Derivacion;
 use Modules\Intervencion\Services\EncargoService;
 use Modules\Intervencion\Tests\Concerns\ActuacionesEncargoTestSetup;
+use Modules\Usuarios\Models\Profesional;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -78,6 +79,8 @@ class InformesEncargoTest extends TestCase
         ]);
 
         $this->firmador = new FirmadorSimulado;
+        // B18: los autores llevan en su ficha el DNI del certificado de prueba.
+        Profesional::query()->each(fn (Profesional $p) => $p->update(['dni' => FirmadorSimulado::DNI]));
         $this->encargo = $this->encargoAceptado($this->historiaAna, $this->abogadaVallecas);
     }
 
