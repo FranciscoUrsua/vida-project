@@ -2,6 +2,17 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-03 — Bloqueantes de la 1.0, fase 5, paso 3a: tiempo sobrante y tipo de cita genérico
+
+Preparación de los ajustes de la supervisión (paso 3b), en un commit propio porque toca el tipo de centro (Centro).
+
+- **Migración `2026_12_03_500002`:** `tipos_centro.tipo_slot_resto_id` es el tipo del resto de un hueco de cita que un ajuste cubre solo en parte (`DS-2026-12-03-07`: «tiempo de trabajo personal»). Datos: «Trabajo propio» en los 14 tipos de centro de staging. Se añaden `TipoCentro::tipoSlotResto()` y `ConfiguracionEfectivaCentro::tipoSlotResto()`, que devuelve null si el tipo de slot está de baja. El campo está en la sección «Citas» del formulario del tipo.
+- **Migración `2026_12_03_500003`** (Agenda, `DS-2026-12-03-12`): el tipo de cita genérico «cita» queda enlazado solo a Entrevista, si la tiene. En staging se quitan 5 enlaces (Actividad colectiva, Descanso, Trabajo propio, Sesión interna y Mesa de trabajo). Las citas ya dadas no cambian.
+- **Formulario:** los dos selectores de tipo de slot del tipo de centro pasan de `relationship()` a `options()`. Con `relationship()`, un cambio solo en ese campo no le llegaba a `TipoCentroService` como atributo.
+- **Tests:** el tipo del tiempo sobrante (uno de baja no se usa) y los 4 del paso 1 dan verde. `InterfazTipoCentroTest` también (5). Pint y PHPStan salen limpios.
+
+---
+
 ## 2026-12-03 — Bloqueantes de la 1.0, fase 5, paso 2: rejilla única de citas (B17)
 
 B17 rediseñado (`DS-2026-12-03-07` y `11`).

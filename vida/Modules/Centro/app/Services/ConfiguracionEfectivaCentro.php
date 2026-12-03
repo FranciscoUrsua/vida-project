@@ -309,6 +309,14 @@ class ConfiguracionEfectivaCentro
         return $this->tipo($centro)->tipoSlotCitas;
     }
 
+    /** Tipo de slot del resto de un hueco que un ajuste cubre en parte; null: el resto queda libre de huecos. */
+    public function tipoSlotResto(Centro $centro): ?TipoSlot
+    {
+        $tipo = $this->tipo($centro)->tipoSlotResto;
+
+        return $tipo !== null && $tipo->activo ? $tipo : null;
+    }
+
     /**
      * Tipos de slot activos que la supervisión puede usar en los ajustes del cuadrante (B8).
      *

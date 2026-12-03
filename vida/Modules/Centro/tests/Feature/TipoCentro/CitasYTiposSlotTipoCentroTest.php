@@ -89,6 +89,24 @@ class CitasYTiposSlotTipoCentroTest extends TestCase
         $this->assertSame(['Trabajo propio'], $config->tiposSlot($this->cssSur)->pluck('nombre')->all());
     }
 
+    /** El tipo del tiempo sobrante lo fija el administrador; uno dado de baja no se usa. */
+    #[Test]
+    public function el_tipo_del_tiempo_sobrante(): void
+    {
+        $this->actingAs($this->admin);
+
+        Livewire::test(EditTipoCentro::class, ['record' => $this->tipoCss->getRouteKey()])
+            ->fillForm(['tipo_slot_resto_id' => $this->trabajoPropio->id])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $config = app(ConfiguracionEfectivaCentro::class);
+        $this->assertTrue($config->tipoSlotResto($this->cssNorte->fresh())?->is($this->trabajoPropio));
+
+        $this->trabajoPropio->update(['activo' => false]);
+        $this->assertNull($config->tipoSlotResto($this->cssNorte->fresh()));
+    }
+
     /** La duración y la reserva tienen límites [negativo]. */
     #[Test]
     public function la_duracion_y_la_reserva_se_validan(): void

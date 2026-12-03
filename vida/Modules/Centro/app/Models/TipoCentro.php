@@ -51,6 +51,7 @@ use Modules\Prestaciones\Models\Prestacion;
  * @property int $duracion_cita_min Duración de cada hueco de la rejilla de citas (DS-2026-12-03-07).
  * @property int $porcentaje_urgencias Huecos de cada franja reservados para urgencias.
  * @property int|null $tipo_slot_citas_id Tipo de slot de la rejilla; sin él no se generan huecos.
+ * @property int|null $tipo_slot_resto_id Tipo del resto de un hueco que un ajuste cubre solo en parte.
  * @property list<string> $roles_con_cita Nombres de los roles que tienen cita en sus centros (DS-2026-12-02-12).
  * @property bool $activo
  * @property Carbon $fecha_alta
@@ -87,6 +88,7 @@ class TipoCentro extends Model
         'duracion_cita_min',
         'porcentaje_urgencias',
         'tipo_slot_citas_id',
+        'tipo_slot_resto_id',
         'activo',
         'fecha_alta',
         'fecha_baja',
@@ -238,6 +240,17 @@ class TipoCentro extends Model
     public function tipoSlotCitas(): BelongsTo
     {
         return $this->belongsTo(TipoSlot::class, 'tipo_slot_citas_id');
+    }
+
+    /**
+     * Tipo de slot del resto de un hueco de cita que un ajuste de la supervisión cubre solo en
+     * parte (DS-2026-12-03-07: «tiempo de trabajo personal»).
+     *
+     * @return BelongsTo<TipoSlot, $this>
+     */
+    public function tipoSlotResto(): BelongsTo
+    {
+        return $this->belongsTo(TipoSlot::class, 'tipo_slot_resto_id');
     }
 
     /**

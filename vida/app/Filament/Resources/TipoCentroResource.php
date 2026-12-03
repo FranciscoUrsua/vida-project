@@ -22,6 +22,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\HtmlString;
+use Modules\Agenda\Models\TipoSlot;
 use Modules\Centro\Enums\ModoAsignacionReferenciaCentro;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\HorarioTipoCentro;
@@ -241,8 +242,13 @@ class TipoCentroResource extends Resource
 
                     Select::make('tipo_slot_citas_id')
                         ->label('Tipo de slot de las citas')
-                        ->relationship('tipoSlotCitas', 'nombre', fn ($query) => $query->where('activo', true))
+                        ->options(fn () => TipoSlot::where('activo', true)->orderBy('nombre')->pluck('nombre', 'id'))
                         ->helperText('Tipo de los huecos de la rejilla: decide qué tipos de cita admiten. Sin él, los centros del tipo no tienen huecos.'),
+
+                    Select::make('tipo_slot_resto_id')
+                        ->label('Tipo de slot del tiempo sobrante')
+                        ->options(fn () => TipoSlot::where('activo', true)->orderBy('nombre')->pluck('nombre', 'id'))
+                        ->helperText('Si un ajuste de la supervisión cubre solo parte de un hueco de cita, el resto pasa a este tipo (p. ej. trabajo propio). Sin él, el resto queda sin hueco.'),
 
                     // B8: con estos tipos ajusta la supervisión el cuadrante de sus profesionales
                     CheckboxList::make('tiposSlot')
