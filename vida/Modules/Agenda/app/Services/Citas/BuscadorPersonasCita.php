@@ -5,6 +5,7 @@ namespace Modules\Agenda\Services\Citas;
 use App\Models\Ciudadano;
 use App\Models\Scopes\AmbitoUoScope;
 use App\Models\User;
+use App\Services\Busqueda\IndiceBusquedaCiudadanos;
 use App\Services\PresentacionPersona;
 use Illuminate\Support\Collection;
 use Modules\Ciudadania\Models\CiudadanoIdentificador;
@@ -25,13 +26,10 @@ use Modules\Ciudadania\Models\CiudadanoIdentificador;
  */
 class BuscadorPersonasCita
 {
-    /** Registros que se descifran como máximo en la búsqueda por nombre. */
-    private const MAX_DESCIFRADOS = 500;
-
     /**
      * Personas que coinciden con el término.
      *
-     * @param string $termino Documento o parte del nombre (mínimo 2 caracteres).
+     * @param string $termino Documento, o palabras del nombre (de 3 letras o más, también el principio).
      * @param User $usuario Quien busca.
      * @param int $limite
      *
@@ -55,10 +53,8 @@ class BuscadorPersonasCita
             return $consulta->whereKey($ids)->limit($limite)->get();
         }
 
-        $buscado = mb_strtolower($termino);
-
-        return $consulta->limit(self::MAX_DESCIFRADOS)->get()
-            ->filter(fn (Ciudadano $c) => str_contains(mb_strtolower($c->nombre_completo), $buscado))
+        // Nombre y apellidos por el índice ciego (B15): palabras de 3 letras o más
+        return app(IndiceBusquedaCiudadanos::class)->buscar($consulta, $termino, null, 50)
             ->reject(fn (Ciudadano $c) => ! $this->visible($c, $usuario))
             ->take($limite)
             ->values();

@@ -5,6 +5,7 @@ namespace Modules\Mensajes\Livewire;
 use App\Models\Ciudadano;
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
+use App\Services\Busqueda\IndiceBusquedaCiudadanos;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -317,18 +318,20 @@ class PanelRedaccion extends Component
     #[Computed]
     public function resultadosCiudadano(): Collection
     {
-        $termino = mb_strtolower(trim($this->busquedaCiudadano));
+        $termino = trim($this->busquedaCiudadano);
 
         if (mb_strlen($termino) < 2) {
             return collect();
         }
 
-        return Ciudadano::query()
-            ->where('activo', true)
-            ->whereNotIn('id', $this->ciudadanoIds)
-            ->limit(500)
-            ->get()
-            ->filter(fn (Ciudadano $c) => str_contains(mb_strtolower($this->nombreCiudadano($c).' '.($c->alias ?? '')), $termino))
+        $base = fn () => Ciudadano::query()->where('activo', true)->whereNotIn('id', $this->ciudadanoIds);
+
+        // Nombre y apellidos por el índice ciego (B15); el alias no está cifrado
+        $porNombre = app(IndiceBusquedaCiudadanos::class)->buscar($base(), $termino);
+        $porAlias = $base()->where('alias', 'ilike', '%'.$termino.'%')->limit(20)->get();
+
+        return $porNombre->concat($porAlias)
+            ->unique('id')
             ->filter(fn (Ciudadano $c) => Gate::allows('view', $c))
             ->take(10)
             ->values();

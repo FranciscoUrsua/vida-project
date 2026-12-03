@@ -1,10 +1,17 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-03 (bloqueantes de la 1.0, fase 3: personas protegidas B11–B13)
+**Última actualización:** 2026-12-03 (bloqueantes de la 1.0, fase 4: purga B14 e índice ciego B15)
 
 ---
 
-**Última tarea (3 dic, 7):** bloqueantes de la 1.0, **fase 3 hecha** (B11–B13, TF-BLQ-25 a 32).
+**Última tarea (3 dic, 8):** bloqueantes de la 1.0, **fase 4 hecha** (B14 y B15).
+- **B14:** purga de las auditorías con valores en claro, en el commit `c103e47`. En staging se borraron 7 de 350.
+- **B15:** índice ciego de búsqueda (`ciudadano_tokens_busqueda`, `IndiceBusquedaCiudadanos`, observer y `busqueda:reindexar`), usado en todos los buscadores de personas. Tests TF-BLQ-36 a 44. La documentación va en la propuesta `PD-2026-12-03-10`, pendiente.
+- **Imprescindible para el despliegue:** `VIDA_INDICE_BUSQUEDA_CLAVE` tiene que estar en el `.env` local y en el de staging, con el mismo valor porque comparten BD. Si falta, crear o editar personas lanza una excepción. Después del despliegue: `php artisan config:cache` en staging si se añadió la clave a mano, y `php artisan busqueda:reindexar`, una vez. Hasta entonces, la búsqueda por nombre no encuentra a las personas que ya existían.
+- **En staging**, tras reindexar: con `ts1.ciam`, en el buscador, «garc» o «garc lop» encuentra por el principio de las palabras; con menos de 3 letras sale el aviso; la fecha de nacimiento filtra.
+- **Siguiente paso:** la fase 1 parcial (B2), la 5, la 6 y la 7 sin correo.
+
+**Tarea anterior (3 dic, 7):** bloqueantes de la 1.0, **fase 3 hecha** (B11–B13, TF-BLQ-25 a 32).
 - **B11:** marcar y retirar la protección desde la ficha, con motivo. El alta VVG protege sola. El historial va en `protecciones_ciudadano`, cuya migración se aplica con el despliegue.
 - **B12:** nombre en la agenda por `PresentacionPersona::nombreEnAgenda()`.
 - **B13:** documento compartido por la persona más restrictiva.

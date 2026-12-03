@@ -2,6 +2,41 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-03 — Bloqueantes de la 1.0, fase 4, paso 2: índice ciego de búsqueda de personas (B15)
+
+Con esto queda hecha la fase 4 de `docs/instrucciones-cli/2026-12-bloqueantes-1-0.md`.
+
+- **Índice:**
+  - tabla `ciudadano_tokens_busqueda` (migración `2026_12_03_300001`, se aplica con el despliegue), con huellas HMAC-SHA256 por persona;
+  - las huellas cubren cada palabra normalizada del nombre y de los dos apellidos, sus prefijos de 3 letras o más y la fecha de nacimiento;
+  - la clave es propia, `VIDA_INDICE_BUSQUEDA_CLAVE` (`config/busqueda.php`). Debe ir en base64 y tener 32 bytes, y no puede ser igual a `APP_KEY` ni a `DOCUMENTOS_CLAVE_MAESTRA`. Si falta, el servicio lanza una excepción.
+- **Servicio y mantenimiento:**
+  - `App\Services\Busqueda\IndiceBusquedaCiudadanos` y la normalización en `App\Support\Busqueda`;
+  - `IndiceBusquedaObserver` rehace las filas de una persona al crearla, editarla, darla de baja o recuperarla;
+  - el comando `busqueda:reindexar [id]` es idempotente.
+- **Usuarios del índice:**
+  - el buscador, con la fecha de nacimiento como filtro opcional y un aviso si el término tiene menos de 3 letras;
+  - la citación (`BuscadorPersonasCita`);
+  - Mis casos, mensajes (`PanelRedaccion`), la unidad de convivencia y relaciones;
+  - `MotorMatching`, por la huella de la fecha;
+  - el filtro por ciudadano de la auditoría de Supervisión.
+
+  Ya no se descifran 500 registros para filtrar en PHP. El enmascaramiento de las protegidas no cambia: una persona enmascarada no se encuentra por su nombre real.
+- **Decisiones no previstas:**
+  - Las palabras escritas se combinan con AND.
+  - El orden pone primero las coincidencias de palabra completa y después los apellidos descifrados, solo sobre los resultados.
+  - La ordenación por ciudadano de la auditoría sigue descifrando los nombres del ámbito, porque una huella no se puede ordenar.
+  - La documentación va en la propuesta `PD-2026-12-03-10`.
+- **Tests:**
+  - TF-BLQ-36 a 44: normalización, prefijo, menos de 3 letras, fecha, sin texto en claro, mantenimiento, más de 500 personas, protegidas y reindexado;
+  - prueba de volumen con 50.000 personas (`VolumenBusquedaTest`), que solo corre con `VIDA_PRUEBA_VOLUMEN=1`; lanzada una vez, en verde (casi todo el tiempo se va en crear los datos).
+
+  Los TF-BLQ-36 a 44 y la regresión de 13 ficheros dan 188 en verde. Pint, PHPStan por módulo y `ui:auditar` salen limpios.
+- **Quién lo nota:** cualquiera que busque personas. Ahora hacen falta 3 letras por palabra y vale el principio de la palabra («garc lop»).
+- **Despliegue:** `VIDA_INDICE_BUSQUEDA_CLAVE` tiene que estar en el `.env` de staging y en el local, con el mismo valor porque comparten BD. Después se lanza `php artisan busqueda:reindexar`.
+
+---
+
 ## 2026-12-03 — Bloqueantes de la 1.0, fase 4, paso 1: purga de auditorías en claro (B14)
 
 Criterio por contenido de `DS-2026-12-03-06`.

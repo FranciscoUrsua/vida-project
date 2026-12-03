@@ -83,3 +83,13 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Motivo:** B12 de `2026-12-bloqueantes-1-0.md`.
 - **Estado:** pendiente
 
+
+## PD-2026-12-03-10
+
+- **Fecha y hora:** 2026-12-03 19:30 (Europe/Madrid)
+- **Tarea:** bloqueantes de la 1.0, fase 4 (B15, paso 3)
+- **Fichero y sección:** `docs/modulo-ciudadania.md`, nueva sección «Búsqueda de personas: índice ciego»
+- **Texto actual (literal):** sin sección; la búsqueda por nombre se describía como filtrado en PHP sobre 500 registros descifrados
+- **Texto propuesto:** «**Cómo funciona.** Nombre, apellidos y fecha de nacimiento están cifrados. Para buscarlos, `ciudadano_tokens_busqueda` guarda por persona huellas HMAC-SHA256 (clave `VIDA_INDICE_BUSQUEDA_CLAVE`, distinta de `APP_KEY` y de `DOCUMENTOS_CLAVE_MAESTRA`) de cada palabra normalizada del nombre, el primer y el segundo apellido (minúsculas, sin tildes ni diéresis, ñ → n, sin signos, separadas por espacios y guiones), de sus prefijos de 3 o más letras y de la fecha de nacimiento. El observer de `Ciudadano` rehace las filas al crear, editar, dar de baja o recuperar. La búsqueda convierte cada palabra escrita de 3 letras o más en su huella y devuelve las personas que tienen todas (AND), con la fecha de nacimiento como filtro opcional; ordena primero por palabras completas y después por apellidos descifrados, solo sobre los resultados. Lo usan el buscador, la citación y la agenda del centro, mensajes, unidad de convivencia, relaciones, Mis casos, el detector de duplicados (`MotorMatching`, por la huella de la fecha) y el filtro por ciudadano de la auditoría de Supervisión. El enmascaramiento de protegidas no cambia. **Qué revela.** Quien lea la tabla sabe que dos personas comparten una palabra o un prefijo, o la fecha de nacimiento (misma huella), y cuántas palabras y de qué longitud tiene cada nombre; no el texto sin la clave. **Rotar la clave.** Cambiar `VIDA_INDICE_BUSQUEDA_CLAVE` (la misma en todos los entornos que comparten BD) y lanzar `php artisan busqueda:reindexar`, idempotente; hasta que termina, la búsqueda por nombre no encuentra a quien no se ha reindexado. Una persona: `busqueda:reindexar {id}`. **Límite.** La ordenación por ciudadano de la auditoría de Supervisión sigue descifrando los nombres del ámbito: una huella no se puede ordenar.»
+- **Motivo:** B15 de `2026-12-bloqueantes-1-0.md` (paso 3 de la fase 4). Conviene informar a la DPD (lo hace el Delegado Digital).
+- **Estado:** pendiente

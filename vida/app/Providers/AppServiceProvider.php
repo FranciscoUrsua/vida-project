@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Ciudadano;
 use App\Models\UnidadOrganizativa;
 use App\Models\UsuarioUo;
+use App\Observers\IndiceBusquedaObserver;
 use App\Policies\BackofficePolicy;
 use App\Services\AmbitoUsuario;
 use App\Services\Auditoria\AuditarAutenticacion;
@@ -50,6 +52,9 @@ class AppServiceProvider extends ServiceProvider
             $modelo::saved($olvidar);
             $modelo::deleted($olvidar);
         }
+
+        // B15: índice de búsqueda ciego de nombres y fecha de nacimiento
+        Ciudadano::observe(IndiceBusquedaObserver::class);
 
         $this->registrarHabilidadesBackoffice();
 

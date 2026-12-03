@@ -6,6 +6,7 @@ use App\Models\Ciudadano;
 use App\Models\Scopes\AmbitoUoScope;
 use App\Models\User;
 use App\Services\AccesoExpediente;
+use App\Services\Busqueda\IndiceBusquedaCiudadanos;
 use App\Services\PresentacionPersona;
 use DomainException;
 use Illuminate\Support\Collection;
@@ -240,17 +241,13 @@ class RelacionesPersona extends Component
     #[Computed]
     public function relacionResultadosBusqueda(): Collection
     {
-        $texto = mb_strtolower(trim($this->relacionBusqueda));
+        $indice = app(IndiceBusquedaCiudadanos::class);
 
-        if (! $this->puedeEditarRelaciones || mb_strlen($texto) < 2) {
+        if (! $this->puedeEditarRelaciones || ! $indice->buscable($this->relacionBusqueda)) {
             return collect();
         }
 
-        return Ciudadano::withoutGlobalScope(AmbitoUoScope::class)
-            ->where('id', '!=', $this->ciudadanoId)
-            ->limit(500)
-            ->get()
-            ->filter(fn (Ciudadano $c) => str_contains(mb_strtolower($c->nombre_completo), $texto))
+        return $indice->buscar(Ciudadano::withoutGlobalScope(AmbitoUoScope::class)->where('id', '!=', $this->ciudadanoId), $this->relacionBusqueda)
             ->reject(fn (Ciudadano $c) => ! PresentacionPersona::visible($c, $this->usuario()))
             ->take(8)
             ->values();

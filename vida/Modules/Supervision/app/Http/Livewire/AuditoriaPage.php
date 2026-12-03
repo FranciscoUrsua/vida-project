@@ -9,6 +9,7 @@ use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Models\User;
 use App\Queries\AccesosExpedienteQuery;
+use App\Services\Busqueda\IndiceBusquedaCiudadanos;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -29,10 +30,10 @@ use Modules\Organizacion\Services\ConfiguracionService;
  * explícita (accion = acceso_restringido), además de por profesional y por
  * ciudadano, y ordenar por las cabeceras de columna.
  *
- * Los nombres de los ciudadanos están cifrados en la BD: el filtro y la
- * ordenación por ciudadano se resuelven descifrando en PHP los nombres de los
- * ciudadanos del ámbito y pasando a SQL solo la lista de ids resultante, de modo
- * que la paginación sigue haciéndose en la BD.
+ * Los nombres de los ciudadanos están cifrados en la BD: el filtro por ciudadano
+ * usa el índice de búsqueda ciego (B15); la ordenación descifra en PHP los nombres
+ * del ámbito (una huella no se puede ordenar) y pasa a SQL la lista de ids
+ * ordenada, de modo que la paginación sigue haciéndose en la BD.
  *
  * @property string $fechaDesde
  * @property string $fechaHasta
@@ -284,8 +285,9 @@ class AuditoriaPage extends Component
     }
 
     /**
-     * Ids de los ciudadanos del ámbito cuyo nombre contiene el texto buscado,
-     * sin distinguir mayúsculas ni tildes.
+     * Ids de los ciudadanos del ámbito que tienen todas las palabras buscadas (de 3 letras o más,
+     * también el principio), por el índice ciego (B15). Pasan por AmbitoUoScope, como la relación
+     * `ciudadano` de cada fila: el nombre real de una persona que no se ve no filtra nada.
      *
      * @param list<int> $uoIds
      *
@@ -293,12 +295,20 @@ class AuditoriaPage extends Component
      */
     private function ciudadanosQueCoinciden(array $uoIds): array
     {
-        $buscado = self::normalizar($this->ciudadano);
+        $ranking = app(IndiceBusquedaCiudadanos::class)->ranking($this->ciudadano);
+        if ($ranking === null) {
+            return [];
+        }
 
-        return array_keys(array_filter(
-            $this->nombresCiudadanosDelAmbito($uoIds),
-            fn (string $nombre) => str_contains(self::normalizar($nombre), $buscado)
-        ));
+        return Ciudadano::query()
+            ->whereIn('id', $ranking->select('ciudadano_id'))
+            ->whereIn('id', fn (QueryBuilder $sub) => $sub
+                ->select('ciudadano_id')
+                ->from('historias_sociales')
+                ->whereIn('unidad_organizativa_id', $uoIds))
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
     }
 
     /**

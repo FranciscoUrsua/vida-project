@@ -7,6 +7,7 @@ use App\Models\HistoriaSocial;
 use App\Models\Scopes\AmbitoUoScope;
 use App\Models\User;
 use App\Services\AmbitoUsuario;
+use App\Services\Busqueda\IndiceBusquedaCiudadanos;
 use App\Services\PresentacionPersona;
 use App\Services\ResolucionAccesoProtegido;
 use Illuminate\Database\Eloquent\Collection;
@@ -45,6 +46,12 @@ class BuscarCiudadanoPage extends Component
     /** @var string Campo de búsqueda: 'nombre' | 'doc' | 'hsu' | 'alias' */
     public string $campoBusqueda = 'nombre';
 
+    /** @var string Fecha de nacimiento (Y-m-d) para acotar la búsqueda por nombre; vacío = sin filtro */
+    public string $fechaNacimiento = '';
+
+    /** @var bool La búsqueda por nombre no tenía ninguna palabra de 3 letras o más (B15) */
+    public bool $terminoCorto = false;
+
     /** @var array<int, array<string, mixed>> Resultados de la búsqueda */
     public array $resultados = [];
 
@@ -71,8 +78,15 @@ class BuscarCiudadanoPage extends Component
     {
         $this->buscado = true;
         $this->resultados = [];
+        $this->terminoCorto = false;
 
-        if (strlen(trim($this->query)) < 2) {
+        if ($this->campoBusqueda === 'nombre' && ! app(IndiceBusquedaCiudadanos::class)->buscable($this->query, $this->fechaNacimiento)) {
+            $this->terminoCorto = trim($this->query) !== '';
+
+            return;
+        }
+
+        if ($this->campoBusqueda !== 'nombre' && strlen(trim($this->query)) < 2) {
             return;
         }
 
@@ -133,35 +147,20 @@ class BuscarCiudadanoPage extends Component
     }
 
     /**
-     * Busca por nombre filtrando en PHP sobre datos descifrados.
-     * Carga máximo 500 registros para evitar problemas de memoria.
+     * Busca por nombre y apellidos en el índice ciego (B15): todas las palabras de 3 letras o
+     * más, como palabra o prefijo, y la fecha de nacimiento si se da. Sin tope de registros.
      *
-     * TODO: reemplazar por búsqueda en índice hash cuando esté disponible.
-     *
-     * @param string $termino
      * @param list<int>|null $limite Personas a las que se limita la búsqueda (null: sin límite).
      *
-     * @return array<int, Ciudadano>
+     * @return Collection<int, Ciudadano>
      */
-    private function buscarPorNombre(string $termino, ?array $limite): array
+    private function buscarPorNombre(string $termino, ?array $limite): Collection
     {
-        $terminoNorm = mb_strtolower($termino);
-
-        return Ciudadano::withoutGlobalScope(AmbitoUoScope::class)
+        $base = Ciudadano::withoutGlobalScope(AmbitoUoScope::class)
             ->when($limite !== null, fn ($q) => $q->whereKey($limite))
-            ->where('activo', true)
-            ->limit(500)
-            ->get()
-            ->filter(function (Ciudadano $c) use ($terminoNorm): bool {
-                $nombreCompleto = mb_strtolower(
-                    trim(($c->nombre ?? '').' '.($c->apellido1 ?? '').' '.($c->apellido2 ?? ''))
-                );
+            ->where('activo', true);
 
-                return str_contains($nombreCompleto, $terminoNorm);
-            })
-            ->take(50)
-            ->values()
-            ->all();
+        return app(IndiceBusquedaCiudadanos::class)->buscar($base, $termino, $this->fechaNacimiento ?: null);
     }
 
     /**

@@ -5,6 +5,7 @@ namespace Modules\Intervencion\Http\Livewire;
 use App\Livewire\Concerns\OrdenaPorColumnas;
 use App\Models\Ciudadano;
 use App\Models\Scopes\AmbitoUoScope;
+use App\Services\Busqueda\IndiceBusquedaCiudadanos;
 use App\Services\PresentacionPersona;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -236,8 +237,19 @@ class MisCasosPage extends Component
             $nombre = fn ($caso): string => PresentacionPersona::paraListado($ciudadanos->get($caso->ciudadano_id), $usuario)['nombre'];
 
             if ($this->busqueda !== '') {
-                $term = mb_strtolower($this->busqueda);
-                $allItems = $allItems->filter(fn ($caso) => str_contains(mb_strtolower($nombre($caso)), $term))->values();
+                // Por el índice ciego (B15), y solo las personas que se ven: una protegida
+                // enmascarada no se encuentra por su nombre real
+                $ranking = app(IndiceBusquedaCiudadanos::class)->ranking($this->busqueda);
+                $coinciden = $ranking === null ? [] : $ranking
+                    ->whereIn('ciudadano_id', $ciudadanos->keys()->all())
+                    ->pluck('ciudadano_id')
+                    ->map(fn ($id) => (int) $id)
+                    ->all();
+                $allItems = $allItems->filter(function ($caso) use ($coinciden, $ciudadanos, $usuario): bool {
+                    $persona = $ciudadanos->get($caso->ciudadano_id);
+
+                    return $persona !== null && in_array($persona->id, $coinciden, true) && PresentacionPersona::visible($persona, $usuario);
+                })->values();
             }
 
             if ($this->ordenarPor === 'ciudadano') {

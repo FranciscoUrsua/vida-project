@@ -44,6 +44,7 @@
              En la suite nocturna los pone el workflow. -->
         <env name="MAIL_MAILER" value="array"/>
         <env name="DOCUMENTOS_CLAVE_MAESTRA" value="base64:dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHQ="/>
+        <env name="VIDA_INDICE_BUSQUEDA_CLAVE" value="base64:aWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWk="/>
         <env name="DOCUMENTOS_RUTA" value="storage/framework/testing/disks/documentos"/>
         <env name="DOCUMENTOS_DISCO" value="documentos"/>
         <env name="DOCUMENTOS_ANTIVIRUS" value="fake"/>

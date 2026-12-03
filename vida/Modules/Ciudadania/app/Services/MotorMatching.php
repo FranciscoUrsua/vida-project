@@ -4,6 +4,7 @@ namespace Modules\Ciudadania\Services;
 
 use App\Models\Ciudadano;
 use App\Models\Scopes\AmbitoUoScope;
+use App\Services\Busqueda\IndiceBusquedaCiudadanos;
 use Illuminate\Support\Collection;
 use Modules\Ciudadania\Models\CiudadanoIdentificador;
 
@@ -76,9 +77,9 @@ class MotorMatching
             $apellido2Norm = mb_strtolower($datosNormalizados['apellido2'] ?? '');
             $nombreNorm = mb_strtolower($datosNormalizados['nombre'] ?? '');
 
-            // TODO: reemplazar por búsqueda hash cuando exista índice fecha_nacimiento_hash
+            // Candidatos por la huella de la fecha de nacimiento del índice ciego (B15), sin tope
             $candidatos = Ciudadano::withoutGlobalScope(AmbitoUoScope::class)
-                ->take(500)
+                ->whereKey(app(IndiceBusquedaCiudadanos::class)->idsConFecha($fechaBuscada))
                 ->get();
 
             foreach ($candidatos as $ciudadano) {

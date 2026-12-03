@@ -6,6 +6,7 @@ use App\Models\Ciudadano;
 use App\Models\Scopes\AmbitoUoScope;
 use App\Models\User;
 use App\Services\AccesoExpediente;
+use App\Services\Busqueda\IndiceBusquedaCiudadanos;
 use App\Services\PresentacionPersona;
 use DomainException;
 use Illuminate\Support\Collection;
@@ -225,19 +226,15 @@ class UnidadConvivenciaPanel extends Component
     #[Computed]
     public function ucResultadosBusqueda(): Collection
     {
-        $texto = mb_strtolower(trim($this->ucBusqueda));
+        $indice = app(IndiceBusquedaCiudadanos::class);
 
-        if (mb_strlen($texto) < 2 || ! $this->puedeGestionar) {
+        if (! $this->puedeGestionar || ! $indice->buscable($this->ucBusqueda)) {
             return collect();
         }
 
         $excluidos = $this->ucMiembrosActivos->pluck('ciudadano_id')->push($this->ciudadanoId)->all();
 
-        return Ciudadano::withoutGlobalScope(AmbitoUoScope::class)
-            ->whereNotIn('id', $excluidos)
-            ->limit(500)
-            ->get()
-            ->filter(fn (Ciudadano $c) => str_contains(mb_strtolower($c->nombre.' '.$c->apellido1.' '.($c->apellido2 ?? '')), $texto))
+        return $indice->buscar(Ciudadano::withoutGlobalScope(AmbitoUoScope::class)->whereNotIn('id', $excluidos), $this->ucBusqueda)
             ->reject(fn (Ciudadano $c) => ! PresentacionPersona::visible($c, $this->usuario()))
             ->take(8)
             ->values();

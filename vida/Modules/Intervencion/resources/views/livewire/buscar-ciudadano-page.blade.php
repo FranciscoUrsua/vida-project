@@ -19,6 +19,13 @@
                        placeholder="Introduce el término de búsqueda..."
                        autocomplete="off" />
             </div>
+            @if($campoBusqueda === 'nombre')
+                <div class="col-auto">
+                    <label for="buscar-fecha" class="visually-hidden">Fecha de nacimiento</label>
+                    <input id="buscar-fecha" wire:model="fechaNacimiento" type="date"
+                           class="form-control form-control-sm" title="Fecha de nacimiento (opcional)" />
+                </div>
+            @endif
             <div class="col-auto">
                 <button type="submit" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
                     <x-heroicon-o-magnifying-glass class="icon-14" aria-hidden="true"/> Buscar
@@ -28,7 +35,7 @@
 
         @if($campoBusqueda === 'nombre')
             <p class="small text-body-secondary mt-2 mb-0">
-                La búsqueda por nombre opera sobre datos cifrados y puede ser lenta.
+                Escribe palabras de al menos 3 letras del nombre o los apellidos (vale el principio: «garc lop»). La fecha de nacimiento es opcional.
             </p>
         @endif
         @if(in_array($campoBusqueda, ['doc', 'hsu']))
@@ -44,6 +51,10 @@
         @if(! $buscado)
             <p class="text-center text-body-secondary py-5 mb-0">
                 Introduce un término y pulsa Buscar.
+            </p>
+        @elseif($terminoCorto)
+            <p class="text-center text-body-secondary py-4 mb-0">
+                Escribe al menos 3 letras de alguna palabra del nombre o los apellidos.
             </p>
         @elseif(count($resultados) === 0)
             <p class="text-center text-body-secondary py-4 mb-0">
