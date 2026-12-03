@@ -43,6 +43,8 @@ Tres ideas vertebran el diseño:
 
 **RN-05 ter — La gestión de citas se ejerce en la UO del usuario.** `consulta_basica` y `tramitacion` solo dan, reprograman y cancelan citas en slots de centros de su UO. Pueden consultar el historial de citas de cualquier ciudadano (§6 bis), aunque sus citas sean de otro centro, para informarle y orientarle.
 
+**RN-05 quinquies — Quién tiene cita (2 dic 2026).** Solo tienen huecos y citas en un centro los profesionales con alguno de los roles que configura su tipo de centro (`modulo-tipo-centro.md`, «Roles con cita»; por defecto `intervencion` y `consulta_profesional`). Los huecos de los demás no se ofrecen (bandeja, nueva cita, Cita Previa) ni se pintan en la agenda del centro, y citar, reprogramar o reasignar a uno de ellos se rechaza en el servidor (`CitacionService`, `GestionAusenciaService`). Una auxiliar con `intervencion` y `consulta_basica` (RN-05 bis) tiene cita por `intervencion`.
+
 **RN-06 — Lo que sí hace el profesional con sus citas:**
 
 - Marcar incomparecencia del ciudadano.
@@ -240,6 +242,8 @@ Pantalla de operación (Livewire) para `consulta_basica`, `tramitacion` y superv
 - Del ciudadano muestra los datos de identificación y contacto. De la solicitud, la etiqueta pública del tipo, la urgencia, el destino y las observaciones para quien cita. Nunca el motivo profesional ni el nombre interno del tipo.
 - Citas externas pendientes de identificar.
 - Desde aquí se toman, se sueltan, se citan, se dan por desistidas o se anulan las solicitudes.
+
+Junto a la bandeja, en el mismo menú, está la **agenda del centro** (`/citacion/agenda`, permiso `agenda.ver_centro`): la rejilla de todos los profesionales del centro para dar cita en un hueco, reprogramar, cancelar y buscar la cita de una persona. Usa las mismas reglas (`CitacionService`, `CitaPolicy`, RN-05 bis y ter) y, si la persona tiene una solicitud pendiente en esta bandeja, propone citarla. Ver `docs/modulo-agenda-centro.md`.
 
 ## 6 bis. Citas en la ficha del ciudadano
 

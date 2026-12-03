@@ -10,7 +10,7 @@ Use this when producing UI, slides, prototypes or marketing for **VIDA 360** (*V
 
 ## Getting started
 1. Read `README.md` top-to-bottom before any design work.
-2. Tokens: in the application they live in `vida/resources/scss/_bootstrap-overrides.scss` (everything Bootstrap models) and `_vida-sass-tokens.scss` (the rest). In Blade use Bootstrap classes; in SCSS use those Sass variables or Bootstrap's `--bs-*`. **Never `var(--color-*)` outside Filament**: those variables do not exist in the operational or public bundles. `stylesheets/colors_and_type.css` is a reference for design artifacts only.
+2. Tokens: in the application they live in `vida/resources/scss/_bootstrap-overrides.scss` (everything Bootstrap models) and `_vida-sass-tokens.scss` (the rest). In Blade use Bootstrap classes; in SCSS use those Sass variables or Bootstrap's `--bs-*`. **Never `var(--color-*)` outside Filament**: those variables do not exist in the operational or public bundles. `stylesheets/colors_and_type.css` is a reference for design artifacts only. Agenda tokens: `$vida-evento`, `$vida-evento-soft` and `$vida-evento-ink` (indigo `#4E4A9E` / `#E7E6F5` / `#2F2C6B`) colour internal events in the centre agenda. They are deliberately distinct from the purple used for protected people.
    Read `docs/instrucciones-cli/2026-09-bootstrap-unico.md` before touching Blade or SCSS.
 3. Before any work on Blade, Livewire or SCSS: every class that is not Bootstrap must be in `vida/config/ui-catalogo.php`, and `php artisan ui:auditar` must pass (it blocks CI).
 4. For implementation:
@@ -36,7 +36,7 @@ Source Sans 3 (UI) · Source Serif 4 (display only) · JetBrains Mono (codes, DN
 - Never create `xxx-btn`, `xxx-input`, `xxx-modal` classes when Bootstrap already covers it.
 - Icons: **Heroicons** everywhere via `<x-heroicon-o-name />` (outline) or `<x-heroicon-s-name />` (solid), using `blade-ui-kit/blade-heroicons`. Dynamic names: `<x-dynamic-component :component="'heroicon-o-' . $name" />`. No Bootstrap Icons, no Tabler Icons, no icon CDNs, no icon fonts.
 - No structural inline styles in Blade. Inline styles only for unavoidable dynamic values.
-- No gradients, no glassmorphism, no bounce animation, no decorative SVGs, no emoji in product chrome.
+- No gradients, no glassmorphism, no bounce animation, no decorative SVGs, no emoji in product chrome. Exception: the agenda hatch (`.op-agenda-trama`, a `repeating-linear-gradient` of thin diagonal lines) marks travel time and pauses in the centre agenda, so that colour never carries the meaning alone (RN-AC-03).
 
 ## Fixed terminology
 `Ciudadano/a` · `Historia Social` · `Plan de intervención` · `Prestación` · `Apunte` · `Derivación` · TSR · SIA · ASP · VG · PSH · UO.

@@ -1,7 +1,7 @@
 # Agenda del centro (gestor de agenda para recepción) — Diseño funcional
 
 **Módulo Laravel:** `Modules\Agenda` (subdominio *Citas*). Es una pantalla de operación (Livewire) sobre lo que ya existe: slots, citas, eventos y excepciones. No hay entidades nuevas salvo lo marcado ⚑.
-**Estado:** diseño funcional v1 (2 diciembre 2026). AC-1 a AC-5 confirmadas. Sin implementar.
+**Estado:** implementado (2 diciembre 2026; TF-AGC-01 a 32). AC-1 a AC-5 confirmadas; ajustes de la implementación en `DS-2026-12-02-08` a `11`. Pantalla: `Modules\Agenda\Livewire\Citas\AgendaCentroPage`, ruta `/citacion/agenda` (`agenda.centro`); lectura en `AgendaCentroQuery`. Correcciones del 3 diciembre en `DS-2026-12-03-01` a `03` (semana del centro resumida por celda, día del profesional en una ventana, día del centro sin columna de horas).
 **Instrucciones de implementación y tests:** `docs/instrucciones-cli/2026-12-agenda-centro.md` (TF-AGC-01 a TF-AGC-32).
 **Usuarios:** `consulta_basica` (y `tramitacion` y `supervision`, con los mismos permisos de citas).
 **Dependencias:** Agenda (slots, cuadrante, excepciones, eventos), Citas (`CitacionService`, `CitaPolicy`, solicitudes, historial), Ciudadanía (búsqueda, alta, ficha), Centro (`CentroDeUsuario`, horario), Intervención comunitaria (categoría `dinamizadora`, desplazamientos), Auditoría.
@@ -25,9 +25,9 @@ El escenario de diseño es concreto: **una persona en la recepción del centro c
 
 ## 1. Reglas de negocio
 
-**RN-AC-01 — Ámbito.** La pantalla muestra **un centro cada vez**: por defecto el centro activo del usuario (`CentroDeUsuario`). Si está adscrito a varios centros de su UO, un selector permite cambiar. Solo centros donde puede gestionar citas (RN-05 ter de citas). Las citas de otros centros de un ciudadano se consultan desde su ficha o desde el buscador de citas (§3.5), en lectura.
+**RN-AC-01 — Ámbito.** La pantalla muestra **un centro cada vez**: por defecto el centro activo del usuario (`CentroDeUsuario`). Como hay un centro por UO, el selector ofrece los centros de las UO a las que el usuario está adscrito (`CentroDeUsuario::centros()`), y solo aparece si son varios. Un centro ajeno en la URL da 403. Solo centros donde puede gestionar citas (RN-05 ter de citas). Las citas de otros centros de un ciudadano se consultan desde su ficha o desde el buscador de citas (§3.5), en lectura.
 
-**RN-AC-02 — Qué se ve.** Para cada profesional adscrito al centro con perfil horario en el periodo:
+**RN-AC-02 — Qué se ve.** Para cada profesional adscrito al centro con perfil horario en el periodo y con cita en el centro (uno de los roles con cita de su tipo, RN-05 quinquies de `modulo-citas.md`):
 - su jornada en el centro (según el cuadrante publicado);
 - sus slots: libres, reservados para urgencias y ocupados por citas;
 - sus eventos de agenda (internos y dinamizadores, con desplazamiento);
@@ -35,7 +35,7 @@ El escenario de diseño es concreto: **una persona en la recepción del centro c
 
 Un profesional multicentro aparece con su jornada en **este** centro; el resto del tiempo se pinta como «En otro centro», sin decir cuál.
 
-**RN-AC-03 — Código de colores.** Cada bloque se pinta según su categoría (§2). El color nunca va solo: cada categoría lleva además icono o trama, y la leyenda está siempre visible. Los colores son tokens del design system, no colores sueltos.
+**RN-AC-03 — Código de colores.** Cada bloque se pinta según su categoría (§2). El color nunca va solo: cada categoría lleva además icono o trama, y la leyenda está visible en las vistas que pintan bloques. Los colores son tokens del design system, no colores sueltos.
 
 **RN-AC-04 — Privacidad de lo que se pinta.**
 - **Cita:** nombre del ciudadano, **etiqueta pública** del tipo, modalidad y estado. Nunca motivo de la solicitud, nombre interno del tipo ni intervención vinculada.
@@ -50,15 +50,15 @@ Un profesional multicentro aparece con su jornada en **este** centro; el resto d
 - **cancela** una cita confirmada futura, con motivo y a petición de quién, decidiendo si abre solicitud nueva (`modulo-citas.md` §3.4);
 - **abre la ficha** del ciudadano.
 
-No puede: marcar incomparecencias, completar citas, registrar acompañantes, crear o mover eventos, ni tocar citas pasadas (cancelación retroactiva y reasignación por ausencia son de supervisión, en sus pantallas). Sobre **sus propias citas** (auxiliar con `intervencion` + `consulta_basica`), solo consulta (RN-05 bis).
+No puede: marcar incomparecencias, completar citas, registrar acompañantes, crear o mover eventos, ni tocar citas pasadas (cancelación retroactiva y reasignación por ausencia son de supervisión, en sus pantallas). Una cita confirmada cuya hora ya pasó (pendiente de cierre) no se reprograma ni se cancela desde aquí, tampoco por petición directa. Un hueco libre o de urgencias que ya empezó no se ofrece. Sobre **sus propias citas** (auxiliar con `intervencion` + `consulta_basica`), solo consulta (RN-05 bis).
 
 **RN-AC-06 — Slots de urgencia.** Se ven como «Reserva urgencias». Solo se pueden ocupar con una cita de urgencia **urgente**, y al hacerlo se avisa al supervisor, como ya hace Agenda.
 
-**RN-AC-07 — Una persona, una demanda.** Al dar una cita a un ciudadano que tiene una **solicitud pendiente o en gestión** en la bandeja del centro, el sistema lo avisa y propone citar esa solicitud en lugar de crear otra. Si el usuario sigue adelante, se crea la solicitud nueva como hasta ahora (canal presencial o teléfono).
+**RN-AC-07 — Una persona, una demanda.** Al dar una cita a un ciudadano que tiene una **solicitud pendiente o en gestión** en la bandeja del centro, el sistema lo avisa y propone citar esa solicitud en lugar de crear otra. Si la solicitud la está gestionando otra persona, solo se avisa, sin ofrecer citarla (`CitacionService::citar()` la rechazaría). Si el usuario sigue adelante, se crea la solicitud nueva como hasta ahora (canal presencial o teléfono).
 
 **RN-AC-08 — Concurrencia.** La pantalla se refresca sola (cada 60 s y al volver a la pestaña) y tras cada acción. Si el hueco elegido se ha ocupado entretanto (otra persona de recepción, Cita Previa), la acción se rechaza con un mensaje claro y la rejilla se actualiza. Nunca hay dos citas en un slot.
 
-**RN-AC-09 — Trazabilidad.** Las acciones dejan los eventos de siempre en el historial de la cita (`cita_eventos`), con canal **presencial** o **teléfono** según indique el usuario al confirmar (por defecto, presencial). Abrir el detalle de una cita registra el acceso al ciudadano como lo hace hoy la bandeja de citación; pintar la rejilla no registra accesos (AC-5).
+**RN-AC-09 — Trazabilidad.** Las acciones dejan los eventos de siempre en el historial de la cita (`cita_eventos`, canal interno, como hoy). El canal **presencial** o **teléfono** que indica el usuario al dar cita (por defecto, presencial) queda en la solicitud (`DS-2026-12-02-09`). Abrir el detalle de una cita registra el acceso al ciudadano con `AccesoExpediente::ciudadano()` (contexto `agenda_centro`), solo si la persona es visible para el usuario; pintar la rejilla no registra accesos (AC-5, `DS-2026-12-02-08`). La bandeja de citación hoy no registra ningún acceso.
 
 ---
 
@@ -67,7 +67,7 @@ No puede: marcar incomparecencias, completar citas, registrar acompañantes, cre
 | Categoría | Aspecto | Qué es | Clic |
 |---|---|---|---|
 | Hueco libre | Fondo claro, borde verde, icono «+» | Slot `disponible` | Dar cita en ese hueco |
-| Reserva urgencias | Trama rayada roja suave | Slot `bloqueado_urgencia` | Dar cita urgente |
+| Reserva urgencias | Rojo suave sólido (con su icono) | Slot `bloqueado_urgencia` | Dar cita urgente |
 | Cita | Azul; icono de modalidad (presencial, teléfono, videollamada, domicilio) | Cita confirmada | Detalle |
 | Cita atendida | Azul atenuado, check | Completada | Detalle (lectura) |
 | Incomparecencia | Gris, icono de ausencia | `no_show_ciudadano` | Detalle (lectura) |
@@ -88,20 +88,20 @@ Una sola pantalla, **Agenda del centro**, con tres vistas en pestañas y una bar
 
 - selector de centro (si hay más de uno, RN-AC-01);
 - navegación de fechas: anterior / **Hoy** / siguiente y selector de fecha;
-- filtros: perfil profesional (trabajo social, educación social, psicología…), tipo de slot (modos estándar y avanzado), «Solo huecos libres», «Mostrar anuladas», agenda dinamizadora (mostrar / ocultar);
+- filtros: perfil profesional (trabajo social, educación social, psicología…); en el día del centro y en la semana de un profesional, además, tipo de slot (modos estándar y avanzado), «Solo huecos libres», «Mostrar anuladas» y agenda dinamizadora (mostrar / ocultar);
 - **buscador de citas por ciudadano** (§3.5);
 - botón **Nueva cita** (§3.3);
-- leyenda de colores, siempre visible.
+- leyenda de colores en el día del centro y en la semana de un profesional.
 
 El horario de la rejilla va de la primera apertura a la última hora de cierre del centro en el periodo. Sábados y domingos solo aparecen si el centro tiene horario esos días.
 
 ### 3.1 Las tres vistas
 
-**A. Semana del centro.** Filas = profesionales; columnas = días. Cada celda es una **tira horizontal** de la jornada de ese día con los bloques coloreados en proporción a su duración, y debajo un contador: «3 libres». Sin nombres de ciudadanos (no caben y no hacen falta para ver la semana). Pasar el ratón muestra la hora y la categoría; clic en un bloque abre el detalle; clic en la cabecera del día abre la vista de día; clic en el nombre del profesional abre su semana.
+**A. Semana del centro.** Filas = profesionales; columnas = días. Cada celda **resume el día sin dibujar los huecos**: cuántos libres quedan («3 libres» o «Completo»), una barra de ocupación con el número de citas, y la hora del primer hueco libre. Si no hay jornada en el centro, «No disponible» (con «hasta dd/mm» en una ausencia de varios días) o «En otro centro». En «Nueva cita» y en el modo mover, la celda dice cuántos huecos propuestos tiene («3 propuestos»). Sin nombres de ciudadanos en la celda. Clic en la celda abre, en una ventana sobre la semana, el día de ese profesional: sus bloques en orden de hora, con los nombres como en el día del centro; una cita abre su detalle, un hueco libre, dar cita, y un evento, su detalle. Clic en la cabecera del día abre la vista de día; clic en el nombre del profesional abre su semana.
 
 *Sirve para:* «¿Qué días tiene huecos la trabajadora social esta semana?», «¿Quién está el jueves?».
 
-**B. Día del centro.** Columnas = profesionales; filas = horas, con la granularidad del slot más corto del día. Bloques con detalle: hora, nombre del ciudadano, etiqueta pública y modalidad. Línea de «ahora» si es hoy. Los huecos libres llevan «+».
+**B. Día del centro.** Columnas = profesionales; los bloques se colocan por su hora y la llevan escrita, sin columna de horas (líneas en las horas en punto). Cada bloque muestra la hora y lo que no dice su categoría: el nombre del ciudadano, la etiqueta pública si no es «Cita», el tipo de evento, «hasta dd/mm». La categoría (libre, cita, atendida…) la dicen el color, el icono y la leyenda, y va en el título y en lo que lee el lector de pantalla. Línea de «ahora» si es hoy.
 
 *Sirve para:* «Vengo a mi cita de las 10», «¿Quién puede atenderme hoy?», ver el día de un vistazo.
 
@@ -130,7 +130,7 @@ El botón **Nueva cita** abre el flujo de siempre (ciudadano, tipo, urgencia, de
 
 **Detalle de la cita** (panel lateral): fecha y hora, profesional, ciudadano (nombre, teléfono, enlace a la ficha), etiqueta pública, modalidad, estado, canal de origen, observaciones para quien cita, número de reprogramaciones. Acciones según RN-AC-05.
 
-- **Reprogramar:** la rejilla entra en *modo mover*: la cita queda marcada, se resaltan los huecos compatibles (mismo tipo de cita; por defecto del mismo profesional, con opción «Cualquier profesional del perfil») y una barra arriba dice «Elige el nuevo hueco · Cancelar». Al elegir, confirmación con **antes → después** y a petición de quién (ciudadano o centro). Crea la cita nueva enlazada (`modulo-citas.md` §2.3). Se puede navegar a otras semanas sin salir del modo.
+- **Reprogramar:** la rejilla entra en *modo mover*: la cita queda marcada, se resaltan los huecos compatibles (mismo tipo de cita; por defecto del mismo profesional, con opción «Cualquier profesional del perfil») y una barra arriba dice «Elige el nuevo hueco · Cancelar». Al elegir, confirmación con **antes → después**, a petición de quién (ciudadano o centro) y **motivo** obligatorio, con «A solicitud del ciudadano» por defecto (`CitacionService::reprogramar()` lo exige; `DS-2026-12-02-10`). Crea la cita nueva enlazada (`modulo-citas.md` §2.3). Se puede navegar a otras semanas sin salir del modo.
 - **Cancelar:** motivo obligatorio, a petición de quién y casilla «Abrir solicitud nueva en la bandeja» (desmarcada por defecto).
 
 ### 3.5 Buscar la cita de un ciudadano
@@ -149,7 +149,7 @@ Caso típico del mostrador: «Tengo cita y no sé cuándo». El buscador (nombre
 | Ocupar reserva de urgencias | ✅ (solo urgente) | ✅ | ✅ | — |
 | Incomparecencia, cierre, acompañantes, eventos | — | — | En sus pantallas | — |
 
-Permiso nuevo: **`agenda.ver_centro`** (`consulta_basica`, `tramitacion`, `supervision`). Las acciones siguen pidiendo `citas.gestionar` y `CitaPolicy`. La entrada de menú **Agenda del centro** va junto a **Citación** y aparece en la superficie única (R4) a quien tenga el permiso. Puede elegirse como página de inicio.
+Permiso nuevo: **`agenda.ver_centro`** (`consulta_basica`, `tramitacion`, `supervision`; migración `2026_12_02_300001`). Abrir la pantalla solo exige este permiso; las acciones siguen pidiendo `citas.gestionar` y `CitaPolicy`. La entrada de menú **Agenda del centro** va junto a **Citación** y aparece en la superficie única (R4) a quien tenga el permiso. Puede elegirse como página de inicio.
 
 `intervencion` sola no ve la agenda de sus compañeros: lo impide RN-04/RN-05 de citas y no hay necesidad que lo justifique.
 
@@ -186,7 +186,10 @@ Permiso nuevo: **`agenda.ver_centro`** (`consulta_basica`, `tramitacion`, `super
 | AC-2 Eventos internos (2 dic) | Solo el tipo y el horario; ni título libre ni ciudadanos referenciados |
 | AC-3 Justificante (2 dic) | Fuera de la v1; con el módulo de comunicaciones ciudadanas |
 | AC-4 Llegada del ciudadano (2 dic) | Fuera de la v1 |
-| AC-5 Auditoría (2 dic) | Ver la rejilla no registra accesos; abrir el detalle de una cita sí, como la bandeja de citación |
+| AC-5 Auditoría (2 dic) | Ver la rejilla no registra accesos; abrir el detalle de una cita sí, con `AccesoExpediente` (la bandeja de citación no registra nada; `DS-2026-12-02-08`) |
+| Canal (2 dic) | Presencial o teléfono, en la solicitud; `cita_eventos` sigue con canal interno (`DS-2026-12-02-09`) |
+| Motivo al reprogramar (2 dic) | Obligatorio, «A solicitud del ciudadano» por defecto (`DS-2026-12-02-10`) |
+| Solicitud en gestión por otra persona (2 dic) | Solo aviso (`DS-2026-12-02-11`) |
 | Usuarios | `consulta_basica`, con `tramitacion` y `supervision` por los mismos permisos de citas |
 | Vistas | Semana del centro, día del centro y semana de un profesional |
 | Acciones | Dar, reprogramar y cancelar citas; abrir la ficha. Nada de eventos ni cierre de citas |

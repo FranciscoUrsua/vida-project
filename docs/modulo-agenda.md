@@ -608,6 +608,7 @@ Siguiendo el Principio 4.12. El `modo_agenda` del centro determina qué elemento
 - Vista de agenda del ciudadano — citas activas e historial (todos los modos)
 - Vista de gestión de ausencias — pantalla simplificada en modo básico; asistida con slots de urgencia en modos estandar y avanzado
 - Vista de cuadrante del centro — visión agregada del equipo para el supervisor *(modos estandar y avanzado)*
+- Agenda del centro (`AgendaCentroPage`, `/citacion/agenda`) — gestor de agenda para recepción: semana y día del centro y semana de un profesional, con huecos, citas, eventos y ausencias de todos los profesionales del centro; dar, reprogramar y cancelar citas (todos los modos; en básico, sin tipos de hueco ni urgencias). Permiso `agenda.ver_centro`. Ver `docs/modulo-agenda-centro.md`.
 
 ---
 
