@@ -52,8 +52,9 @@ class MigracionCircuitoTest extends TestCase
 
         $usuario = DB::table('users')->insertGetId(['name' => 'ts', 'email' => 'ts@vida360.test', 'password' => 'x', 'created_at' => $ahora, 'updated_at' => $ahora]);
         $historia = function (int $uoId) use ($ahora): int {
-            // La tabla de ciudadanos no cambia en la fase: se usa la factoría (datos cifrados).
-            $ciudadano = Ciudadano::factory()->create()->id;
+            // La tabla de ciudadanos no cambia en la fase: se usa la factoría (datos cifrados), sin
+            // eventos, porque el rollback quita también el índice de búsqueda (B15) que rellena su observer.
+            $ciudadano = Ciudadano::withoutEvents(fn () => Ciudadano::factory()->create()->id);
 
             return DB::table('historias_sociales')->insertGetId(['ciudadano_id' => $ciudadano, 'unidad_organizativa_id' => $uoId, 'estado' => 'abierta', 'ciudadano_protegido' => false, 'created_at' => $ahora, 'updated_at' => $ahora]);
         };

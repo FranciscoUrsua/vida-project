@@ -2,6 +2,25 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-04 — Suite nocturna: 55 fallos de contaminación y tests desfasados
+
+Run `47218511220`, lanzado a mano tras la fase 6: 48 errores y 7 fallos. La nocturna anterior, previa a las fases 2 a 6, solo tenía uno. Ejecutados uno a uno, los ficheros pasaban.
+
+- **Causa principal (47 fallos «No query results for model [Distrito]/[TipoCita]»):**
+  - `VolumenBusquedaTest` (B15) usaba `DatabaseTruncation`, que vacía en `setUp` todas las tablas salvo `migrations` cuando no es el primer test del proceso. Eso incluye los catálogos que cargan las migraciones (distritos, barrios, tipos de cita…), y pasa aunque la prueba se salte después.
+  - El resto de tests de ese proceso paralelo se quedaban sin ellos.
+  - **Corrección:** se salta en `setUp` antes de arrancar la aplicación y, si corre (`VIDA_PRUEBA_VOLUMEN=1`), vacía al terminar solo `ciudadanos` y `ciudadano_tokens_busqueda`.
+  - **Comprobado:** con la versión anterior en segundo lugar fallan 5 tests de `CanalExternoCitaTest`; con la nueva, todos en verde.
+- **`MigracionCircuitoTest`:** el rollback de las migraciones desde la fase 3 quita también la tabla del índice de búsqueda (B15), y la factoría de ciudadanos disparaba su observer. Ahora crea los ciudadanos con `withoutEvents`.
+- **`InterfazTest::tf_agc_31_modo_basico`:**
+  - Daba por hecho que en modo estándar sale el filtro «Tipo de hueco». Desde la rejilla única (B17), el horario ya no enlaza tipos de slot (`horario->tiposSlot()` queda vacío y no hay pantalla que lo rellene), así que el filtro no sale nunca.
+  - Se quita esa comprobación previa y queda dar cita en modo básico.
+  - El filtro muerto va al BACKLOG.
+- **`ConsultasExpedienteTest`:** corregido en el commit anterior (`CentroDeUsuario` cacheado).
+- **Tests:** los ficheros afectados, en verde en local: `CanalExternoCitaTest`, `UnidadesTerritorialesTest`, `InterfazTest`, `MigracionCircuitoTest` y los demás de la lista con mensajes distintos. Se vuelve a lanzar la nocturna a mano.
+
+---
+
 ## 2026-12-04 — Centro: `CentroDeUsuario` cacheado por petición (techo de consultas de la Historia Social)
 
 - **Qué falló:** en la suite nocturna (run `47218511220`), `ConsultasExpedienteTest::historia_social_dentro_del_techo` dio 63 consultas, con un techo de 60. Lo desbordaron los botones «Cerrar historia» y «Reabrir historia» (B19), cuya policy llama a `CentroDeUsuario::puedeActuar()`, que cuesta tres consultas.

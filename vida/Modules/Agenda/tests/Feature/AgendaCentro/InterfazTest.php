@@ -267,8 +267,8 @@ class InterfazTest extends TestCase
     #[Test]
     public function tf_agc_31_modo_basico(): void
     {
-        $this->pagina($this->consulta, 'dia', '2026-10-12')->assertSeeHtml('data-filtro="tipo-slot"');
-
+        // Desde la rejilla única (B17) el horario no enlaza tipos de slot y el filtro tampoco sale
+        // en modo estándar; queda la parte de este test que no depende de eso (ver BACKLOG).
         $this->horario->update(['modo_agenda' => ModoAgenda::Basico]);
         $slot = $this->slotDe($this->tsr, '2026-10-12', '09:00');
 

@@ -4,7 +4,6 @@ namespace Tests\Feature\Busqueda;
 
 use App\Models\Ciudadano;
 use App\Services\Busqueda\IndiceBusquedaCiudadanos;
-use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -13,23 +12,44 @@ use Tests\TestCase;
  * Prueba de volumen del índice de búsqueda (B15 de los bloqueantes de la 1.0): con 50 000 personas,
  * la búsqueda por dos palabras responde en menos de 300 ms en local. Tarda varios minutos en
  * preparar los datos, así que solo corre con VIDA_PRUEBA_VOLUMEN=1 (no en la suite nocturna).
- * Al terminar vacía las tablas de la BD de test.
+ * Al terminar vacía las personas y el índice de la BD de test.
  */
 class VolumenBusquedaTest extends TestCase
 {
     // Sin RefreshDatabase: 50 000 altas en una sola transacción de test (un savepoint por alta)
     // agotan la memoria compartida de PostgreSQL; aquí cada bloque confirma su transacción.
-    use DatabaseTruncation;
+    // Tampoco DatabaseTruncation: vacía todas las tablas en setUp, también los catálogos que
+    // cargan las migraciones (distritos, tipos de cita…), y deja sin ellos al resto de tests
+    // del mismo proceso paralelo aunque esta prueba se salte. Se limpia solo lo que crea.
 
     private const PERSONAS = 50000;
 
-    #[Test]
-    public function busqueda_por_dos_palabras_con_50000_personas(): void
+    private bool $arrancada = false;
+
+    protected function setUp(): void
     {
+        // Antes de arrancar la aplicación: saltada, no toca la base de datos.
         if (getenv('VIDA_PRUEBA_VOLUMEN') !== '1') {
             $this->markTestSkipped('Prueba de volumen: lanzar con VIDA_PRUEBA_VOLUMEN=1.');
         }
 
+        parent::setUp();
+        $this->arrancada = true;
+    }
+
+    protected function tearDown(): void
+    {
+        // PHPUnit llama a tearDown también cuando setUp salta la prueba, sin aplicación.
+        if ($this->arrancada) {
+            DB::statement('TRUNCATE ciudadano_tokens_busqueda, ciudadanos RESTART IDENTITY CASCADE');
+        }
+
+        parent::tearDown();
+    }
+
+    #[Test]
+    public function busqueda_por_dos_palabras_con_50000_personas(): void
+    {
         for ($hecho = 0; $hecho < self::PERSONAS - 1; $hecho += 1000) {
             DB::transaction(fn () => Ciudadano::factory()->count(min(1000, self::PERSONAS - 1 - $hecho))->create());
         }
