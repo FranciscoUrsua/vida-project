@@ -490,3 +490,15 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - **Ajuste sobre una hora con cita:** «Cita intacta y aviso», como con los eventos (RN-08).
   - **Mes siguiente:** «Se copian». Al generar un cuadrante se copian los ajustes del mes anterior de cada profesional que siga.
 - **Estado:** decidida.
+
+
+---
+
+## DS-2026-12-03-12
+
+- **Fecha y hora:** 2026-12-03 (Europe/Madrid)
+- **Tarea:** bloqueantes de la 1.0, fase 5 (pasos 2 y 3).
+- **Preguntas y respuestas (opciones elegidas):**
+  - **Regenerar la rejilla en staging:** «Sí, ejecútala» después de desplegar el paso 2. La simulación daba 6.371 huecos borrados, 4.138 creados y 173 conservados.
+  - **Tipo de cita genérico:** «Solo Entrevista». En staging admitía los seis tipos de slot, y con los ajustes del paso 3 un Descanso se podría citar. Una migración de datos lo deja enlazado solo a Entrevista (si la tiene) e informa de las filas que quita.
+- **Estado:** decidida.

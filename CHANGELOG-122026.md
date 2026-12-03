@@ -37,6 +37,7 @@ B17 rediseñado (`DS-2026-12-03-07` y `11`).
   - centro 13: 3.293 huecos borrados y 3.293 creados (ya tenía una sola rejilla);
   - centro 14: 3.078 borrados y 845 creados (tenía cinco rejillas superpuestas);
   - 173 conservados y 5 eventos rebloqueados.
+- **Ejecutado en staging tras el despliegue** (CI `47157126797` y despliegue `47157126492` en verde), con confirmación del desarrollador (`DS-2026-12-03-12`). El resultado coincide con el simulado: 6.371 huecos borrados, 4.138 creados y 173 conservados. Después, 0 huecos futuros superpuestos fuera de los anulados.
 - **Quién lo nota:** la agenda de los profesionales de los centros 13 y 14 a partir de mañana. Desaparecen los huecos superpuestos de Descanso, Trabajo propio, Sesión interna y Mesa de trabajo, que volverán como ajustes de la supervisión en el paso 3.
 
 ---
