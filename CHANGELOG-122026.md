@@ -13,6 +13,7 @@
 - **«Añadir al cuadrante publicado»** en el cuadrante de la supervisión: un botón junto a cada profesional con perfil que no tiene ninguna línea en el cuadrante publicado. Usa `CuadranteMesPolicy::ajustar` y muestra el resultado en la pantalla.
 - **Tests:** `IncorporacionCuadranteTest` (TF-BLQ-50, 51 y 52) da verde. TF-BLQ-51 falla si se quita la comprobación del perfil pendiente, y TF-BLQ-52 si se quita el salto de los días con línea. Regresión: `CuadranteMesTest`, `PerfilHorarioPorDefectoTest`, `PerfilHorarioTest`, `PublicacionAutomaticaCuadrantesTest`, `CuadranteSupervisorTest`, `UIAgendaSupervisorTest`, `AjustesCuadranteTest` e `IntegridadCasosLimiteTest`: 82 en verde. Pint, PHPStan (por rutas) y `ui:auditar` salen limpios.
 - **Documentación:** propuestas `PD-2026-12-03-12` (modulo-agenda.md) y `PD-2026-12-03-13` (modulo-tipo-centro.md).
+- **CI:** commit `4844f75`, «Calidad de código» en verde (run `47164217324`) y despliegue en verde (run `47164216903`).
 - **Quién lo nota en staging:** la supervisión. Al guardar el perfil de alguien recién adscrito, ese profesional aparece en el cuadrante publicado con huecos desde ese día.
 
 ---

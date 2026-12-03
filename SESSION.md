@@ -9,7 +9,7 @@
 - **Paso 2, rejilla única** (`197a136`): un solo hueco por hora, del tipo de slot de las citas, y el comando `agenda:regenerar-rejilla`. **Ya ejecutado en staging:** 6.371 huecos borrados, 4.138 creados y 173 conservados, sin solapes.
 - **Paso 3a** (`f002048`): tipo de slot del tiempo sobrante en el tipo de centro (Trabajo propio). El tipo de cita genérico queda solo en Entrevista: en staging se quitaron 5 enlaces.
 - **Paso 3b** (`189b40b`): ajustes de la supervisión al cuadrante (`ajustes_cuadrante`, `AjusteCuadranteService`, `CuadranteMesPolicy::ajustar`), en la tarjeta «Ajustes del cuadrante». CI en verde: «Calidad de código» `47161831378` y despliegue `47161831244`.
-- **Paso 4, B16** (este commit): al verificar la supervisión el perfil horario, el profesional se añade al cuadrante publicado; también hay un botón «Añadir al cuadrante publicado». El estado del CI va en el CHANGELOG cuando termine.
+- **Paso 4, B16** (`4844f75`): al verificar la supervisión el perfil horario, el profesional se añade al cuadrante publicado; también hay un botón «Añadir al cuadrante publicado». CI en verde: «Calidad de código» `47164217324` y despliegue `47164216903`.
 - Propuestas `PD-2026-12-03-12` (modulo-agenda.md) y `13` (modulo-tipo-centro.md). Al BACKLOG: aplicar el ajuste cuando se reprograma la cita que lo impedía y retirar `horario_centro_tipo_slot`.
 - **En staging**, con `dir.ciam` o la supervisión del CIAM, en Agenda › Cuadrante:
   - añadir un ajuste («Descanso», martes, 10:15, 15 min) a un profesional; desde mañana, su agenda tiene 10:00–10:15 de Trabajo propio y 10:15–10:30 de Descanso;
