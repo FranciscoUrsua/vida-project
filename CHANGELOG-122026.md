@@ -2,6 +2,23 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-03 — Bloqueantes de la 1.0, fase 6, paso 2b: cerrar y reabrir la Historia Social (B19)
+
+`DS-2026-12-03-05` y `DS-2026-12-03-13`: cierra y reabre la historia el rol `intervencion`. Al cerrarla, sus documentos quedan retenidos; al reabrirla, la retención se levanta. Las 20 historias que ya estaban cerradas no se tocan.
+
+- **`CierreHistoriaService` (Intervención):**
+  - `cerrar()` autoriza con la policy, bloquea la historia y llama a `HistoriaSocial::cerrar()`. Se mantiene la regla de las prescripciones en curso y no hay otras condiciones. Después retiene los documentos.
+  - `reabrir()` devuelve la historia a `abierta` y levanta las retenciones.
+- **Interfaz:** «Cerrar historia» y «Reabrir historia» en la cabecera de la Historia Social, junto al estado. Piden confirmación, y solo los ve quien puede según la policy. El resultado sale en un aviso, también el rechazo por prescripciones en curso. Está hecho con Bootstrap, sin clases nuevas.
+- **Tests:**
+  - `RetencionCierreHistoriaTest` (7) da verde: TF-BLQ-56 con `documentos:proponer-destruccion`, el tipo sin plazo sin duplicar, el rechazo con prescripciones, la pantalla, el permiso de reapertura, la supervisión sola y otro centro.
+  - TF-BLQ-56 falla si se quita la retención del cierre (comprobado).
+  - Regresión: `HistoriaSocialPolicyTest`, `RetencionDestruccionTest`, `ReferenciaSoloIntervencionTest`, `TramitacionSinApuntesTest`, `AbrirPlanTest`, `NombreYEstadisticasTest` y `SuperficieEncargoTest`, 58 en verde con el nuevo.
+  - Pint, PHPStan (por rutas) y `ui:auditar` salen limpios.
+- **Quién lo nota en staging:** tras el despliegue, que aplica la migración del permiso, un profesional de intervención en la Historia Social de una persona de su centro, por ejemplo `ts1.ciam`. Ve «Cerrar historia», y después «Reabrir historia». Si la persona tiene prescripciones en curso, sale el aviso y no se cierra.
+
+---
+
 ## 2026-12-03 — Bloqueantes de la 1.0, fase 6, paso 2a: retención por cierre de la historia y permiso de reapertura (B19)
 
 `DS-2026-12-03-05` y `DS-2026-12-03-13`. Son las piezas compartidas, que van en un commit propio antes del módulo que las usa (paso 2b, Intervención).

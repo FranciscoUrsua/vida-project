@@ -114,7 +114,27 @@
                 <span class="badge rounded-pill {{ Tonos::estadoHistoria($historia->estado)->clasesSuave() }}">
                     Estado HS: {{ $estadoEtiqueta }}
                 </span>
+                {{-- B19: cerrar y reabrir (rol intervencion, DS-2026-12-03-05) --}}
+                @can('cerrar', $historia)
+                    <button type="button" class="btn btn-link btn-sm p-0 ms-1"
+                            wire:click="cerrarHistoria"
+                            wire:confirm="¿Cerrar la Historia Social? Sus documentos quedarán retenidos hasta que se reabra o venza su plazo de conservación.">
+                        Cerrar historia
+                    </button>
+                @endcan
+                @can('reabrir', $historia)
+                    <button type="button" class="btn btn-link btn-sm p-0 ms-1"
+                            wire:click="reabrirHistoria"
+                            wire:confirm="¿Reabrir la Historia Social?">
+                        Reabrir historia
+                    </button>
+                @endcan
             </div>
+            @if($avisoEstadoHistoria)
+                <div @class(['alert py-2 small mb-1', 'alert-danger' => $errorEstadoHistoria, 'alert-success' => ! $errorEstadoHistoria]) role="status">
+                    {{ $avisoEstadoHistoria }}
+                </div>
+            @endif
 
             {{-- Centro de la persona: la misma fuente que «Centro y referencia» de la ficha --}}
             <div class="small mb-1">

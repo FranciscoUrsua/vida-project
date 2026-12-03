@@ -26,6 +26,7 @@ use Modules\Ciudadania\Support\ResumenPersona;
 use Modules\Intervencion\Enums\EstadoPlan;
 use Modules\Intervencion\Models\PlanDeIntervencion;
 use Modules\Intervencion\Services\Asignacion\AsignacionReferenciaService;
+use Modules\Intervencion\Services\CierreHistoriaService;
 use Modules\Intervencion\Services\Planes\TiposPlanAbribles;
 
 /**
@@ -107,6 +108,11 @@ class CiudadanoPage extends Component
 
     /** @var string|null Aviso tras solicitar una cita (o por qué no se pudo). */
     public ?string $avisoCita = null;
+
+    /** Resultado de cerrar o reabrir la historia (B19), o el motivo por el que no se ha podido. */
+    public ?string $avisoEstadoHistoria = null;
+
+    public bool $errorEstadoHistoria = false;
 
     /**
      * Apunte cuyo detalle abre el timeline al montar (?apunte=, seguimiento de un encargo, EA-12).
@@ -412,6 +418,29 @@ class CiudadanoPage extends Component
         $this->exigirActuacion();
 
         $this->dispatch('abrir-prescribir-recurso');
+    }
+
+    // -------------------------------------------------------------------------
+    // Cerrar y reabrir la historia (B19)
+    // -------------------------------------------------------------------------
+
+    public function cerrarHistoria(): void
+    {
+        try {
+            $this->historia = app(CierreHistoriaService::class)->cerrar($this->historia, Auth::user());
+            $this->errorEstadoHistoria = false;
+            $this->avisoEstadoHistoria = 'Historia Social cerrada. Sus documentos quedan retenidos.';
+        } catch (DomainException $e) {
+            $this->errorEstadoHistoria = true;
+            $this->avisoEstadoHistoria = $e->getMessage();
+        }
+    }
+
+    public function reabrirHistoria(): void
+    {
+        $this->historia = app(CierreHistoriaService::class)->reabrir($this->historia, Auth::user());
+        $this->errorEstadoHistoria = false;
+        $this->avisoEstadoHistoria = 'Historia Social reabierta.';
     }
 
     // -------------------------------------------------------------------------
