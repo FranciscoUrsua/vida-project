@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-03 — laravel/framework 12.75.0 (dependencias)
+
+El hook de seguridad bloqueó el commit de la agenda por dos avisos publicados esta madrugada en `laravel/framework` 12.72.0: GHSA-cq3g-fj94-c8p3 (medio, validación de claves de array vacías) y GHSA-8h64-cpq2-9h2g (alto, denegación de servicio con un cuerpo JSON manipulado).
+
+- `composer update laravel/framework` (12.72.0 → 12.75.0); solo cambia ese paquete en `composer.lock`. `composer audit`, sin avisos.
+- **Decisión no prevista:** se descartó `--with-dependencies`, que subía Symfony de 7.4 a 8.2 (versión mayor); queda para una actualización propia.
+
+---
+
 ## 2026-12-03 — Semana del centro resumida por celda (Agenda)
 
 Corrección de usabilidad pedida por el desarrollador: en la semana del centro, la tira con todos los huecos de cada profesional y día quedaba tan estrecha que no se leía. Elegido el resumen por celda (`DS-2026-12-03-01`) frente a pintar solo los ocupados, usar sliders o quitar la vista.
