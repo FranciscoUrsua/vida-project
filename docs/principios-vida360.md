@@ -76,7 +76,7 @@ Las decisiones no maduras se documentan explícitamente como diferidas con su ju
 
 El rol (¿qué puede hacer?) y la UO (¿dónde puede hacerlo?) son dimensiones independientes que se evalúan secuencialmente. Los roles son globales al usuario; la UO determina dónde los ejerce. Un mismo usuario puede tener varios roles y estar adscrito a varias UO. Esta separación estructural no debe colapsarse en una única dimensión.
 
-**Los roles se asignan individualmente, por lo que la persona debe hacer en su servicio.** No se deducen de su cargo ni de su titulación: una abogada puede tener rol `intervencion` en un CIAM y `consulta_profesional` en el Servicio de Orientación Jurídica; una directora de centro tiene `supervision` y, si interviene con casos, también `intervencion`. El cargo puede servir para *sugerir* roles en el alta, nunca para asignarlos.
+**Los roles se asignan individualmente, por lo que la persona debe hacer en su servicio.** No se deducen de su cargo ni de su titulación: una abogada puede tener rol `intervencion` en un CIAM y `consulta_profesional` en el Servicio de Orientación Jurídica; una directora de centro tiene `supervision` y, si interviene con casos, también `intervencion`. El cargo puede servir para *sugerir* roles en el alta, nunca para asignarlos. Tampoco el cargo ni el nombramiento (por ejemplo, director de centro) autorizan nada: autoriza el rol, con sus permisos, en la UO donde el usuario está adscrito.
 
 Resolver una regla organizativa creando roles o perfiles específicos ("intervención sin planes", "rol de psicóloga") o cruzando rol y UO lleva a la proliferación de perfiles que este principio pretende evitar. Qué profesional ejecuta cada acto dentro de lo que su rol permite se rige por el principio 3.15.
 

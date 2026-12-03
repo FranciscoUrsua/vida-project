@@ -61,7 +61,7 @@ Puede subir documentos a la carpeta del ciudadano o a un proceso administrativo 
 - Dar de alta ciudadanos, con el control de duplicados del flujo existente (`AltaCiudadano`).
 - Modificar datos de identificación y contacto.
 - Crear, editar y cerrar relaciones entre ciudadanos.
-- Gestionar citas según `modulo-citas.md` §7: bandeja de citación, dar citas, reprogramar y cancelar (no las propias), identificar citas externas pendientes.
+- Gestionar citas según `modulo-citas.md` §7: bandeja de citación, dar citas, reprogramar y cancelar (no las propias), identificar citas externas pendientes. Desde la **agenda del centro** (`agenda.ver_centro`, `docs/modulo-agenda-centro.md`) ve la agenda de todos los profesionales de los centros de sus UO y da, reprograma y cancela citas sobre la rejilla; sin el motivo de la solicitud, el título de los eventos internos ni el tipo de las ausencias, y sin el nombre de las personas protegidas fuera de su centro (F4-1).
 - Subir documentos y gestionar los suyos del día (§3.3).
 
 No edita la unidad de convivencia: su composición pertenece a la pantalla de intervención (`modulo-ciudadania.md` §3.4).

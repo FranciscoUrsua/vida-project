@@ -81,7 +81,7 @@ Un usuario puede estar adscrito a más de una UO. La adscripción tiene fechas d
 - **UO del centro (RN-14).** Cada centro tiene su UO instrumental, 1:1 y sin hijas.
 - **Atender exige centro (RN-15).** Abrir una Historia Social, dar o atender citas, registrar atenciones y crear apuntes exige estar adscrito al centro de la operación; se comprueba en el servidor.
 - **Multicentro (RN-16).** Quien está adscrito a varios centros trabaja en el centro activo (selector de la barra superior; por defecto, el de su perfil horario de hoy). `CentroDeUsuario` resuelve el centro activo y el supervisado.
-- **Personas protegidas (RN-17 a RN-19).** Una persona protegida solo la gestiona el personal adscrito al centro de su historia (y `intervencion` de una UO superior con el centro en su ámbito); el resto necesita un acceso concedido por el director del centro (o, sin director, por la supervisión adscrita al centro). Ver §3.
+- **Personas protegidas (RN-17 a RN-19).** Una persona protegida solo la gestiona el personal adscrito al centro de su historia (y `intervencion` de una UO superior con el centro en su ámbito); el resto necesita un acceso concedido por la supervisión adscrita al centro (RN-18). Ver §3.
 - **Bajas (RN-20 a RN-23).** Usuarios y profesionales no se borran: se desactivan (sin acceso, con su historial). Nadie sale de un centro ni se desactiva con casos de referencia o citas confirmadas pendientes en él; los casos son del centro. Ver `docs/decisiones-tecnicas.md` §15.
 - **Reactivar (L9, 29 nov 2026).** Lo que se desactiva se puede reactivar desde los mismos sitios: Filament (fila y ficha del usuario o del profesional) y Mi equipo (filtro «Desactivados»). Reactiva quien tenía en su ámbito alguna de las adscripciones que se cerraron al desactivarlo (las que terminan el día de la desactivación), o `adm_sistema`; nunca uno mismo (`SalidaCentroService::puedeReactivar`). Pone `desactivado_en` a `null` y deja una entrada `reactivacion` en `audits`; **no** restaura adscripciones, perfiles horarios ni roles: la confirmación recuerda que hay que adscribirlo de nuevo. Desde Mi equipo se reactivan el profesional y su cuenta; desde la lista de usuarios, solo la cuenta.
 
@@ -345,7 +345,7 @@ Los colectivos especialmente protegidos (actualmente mujeres víctimas de violen
 
 1. El profesional solicita acceso a la Historia de un ciudadano especialmente protegido fuera de su UO.
 2. El sistema muestra un formulario de solicitud con campo de **justificación obligatorio**.
-3. El sistema avisa al **resolutor del centro de la historia** (RN-18 de `docs/modulo-tipo-centro.md`, desde el 13 nov 2026): el director vigente del centro o, si no hay, la supervisión adscrita a la UO del centro. Nadie resuelve una solicitud propia.
+3. El sistema avisa al **resolutor del centro de la historia** (RN-18 de `docs/modulo-tipo-centro.md`, desde el 1 dic 2026): la supervisión con adscripción directa a la UO del centro, toda ella. Nadie resuelve una solicitud propia.
 4. El resolutor aprueba (con fecha de caducidad; por defecto `dias_acceso_protegido`, 30 días) o deniega (con motivo) en Aprobaciones, pestaña «Accesos a expedientes». La resolución queda registrada y auditada.
 5. Si se aprueba, el acceso se habilita con las condiciones y duración indicadas. Queda registrado en la auditoría visible.
 6. Si se deniega, el profesional recibe notificación con la justificación del supervisor.
@@ -499,6 +499,44 @@ ciudadano.registrar_fichas_persona # registrar y corregir fichas de la persona: 
 ```
 
 Con una persona protegida, `FichaPolicy` exige además `historia.leer` (o `colectivo_protegido.aprobar_acceso` para leer): la consulta básica no ve ni registra sus fichas.
+
+Permisos de la autorización solo en policies (1 dic 2026, `DS-2026-12-01-09` a `14`). Sustituyen a las comprobaciones por nombre de rol, con los mismos roles que antes (D-0), salvo los tres últimos, que cambian el acceso. En una BD ya sembrada los añade la migración `2026_12_01_100001`:
+
+```
+backoffice.acceder                   # panel de administración: adm_sistema, supervision, adm_usuarios
+backoffice.documentos_ver            # listados de documentos e informes del backoffice: adm_sistema, supervision
+backoffice.estado_ver                # widgets de estado y actividad de catálogos: adm_sistema, adm_usuarios
+informes.plantillas_gestionar        # plantillas, estilos y parámetros de informe: adm_sistema, supervision
+red.ver                              # redes de centros: adm_sistema, supervision
+alertas.log_ver                      # registro de alertas: adm_sistema, supervision
+agenda.tipos_slot_gestionar          # tipos de slot: adm_sistema, supervision
+agenda.cuadrante_gestionar           # semana tipo y cuadrante (con el ámbito del centro): adm_sistema, supervision
+referencia.cambiar                   # cambio de referencia y casos del profesional (adscripción directa): supervision
+asignacion_centro.resolver           # bandeja de asignación de centro: supervision
+derivacion.supervisar                # resolver y anular derivaciones (adscripción directa): supervision
+mensajes.aviso_uo                    # avisos de supervisor a su UO: supervision
+usuario.desactivar_equipo            # desactivar y reactivar a su equipo (ámbito): supervision
+rol.aprobar                          # resolver asignaciones de rol (ámbito): supervision
+solicitud.anular_supervision         # anular solicitudes de prestación que ve: supervision
+ciudadano.alta_sin_padron_protegida  # alta sin padrón de PSH y VVG: intervencion, supervision
+documento.resolver_destruccion       # propuestas de destrucción de documentos: adm_sistema
+informe.anular_backoffice            # anular informes firmados desde el backoffice: adm_sistema
+ambito.global                        # ámbito sin límite de UO en la gestión: adm_sistema
+centro.supervisar                    # supervisar los centros de su ámbito (D1.8): supervision
+centro.configurar                    # D-1: editar su centro (§9 de modulo-tipo-centro) con adscripción directa: supervision
+ciudadano.abrir_ficha                # D-2: abrir la ficha y la cabecera de la persona: intervencion, tramitacion, consulta_basica, supervision (no adm_sistema)
+historia.acceder                     # D-3: pantallas de Historia Social, plan, informes y documentos: intervencion (no adm_sistema)
+```
+
+`adm_sistema` conserva `historia.abrir`, `historia.leer` y `ciudadano.leer` (los usan los seeders), pero sin `ciudadano.abrir_ficha` ni `historia.acceder` no abre la ficha de una persona ni entra en su Historia Social por URL (TF-AUT-14 y 15).
+
+Permiso de la agenda del centro (2 dic 2026; `docs/modulo-agenda-centro.md` §4). En una BD ya sembrada lo añade la migración `2026_12_02_300001`:
+
+```
+agenda.ver_centro  # abrir la agenda del centro (/citacion/agenda): consulta_basica, tramitacion, supervision
+```
+
+Solo abre la pantalla; dar, reprogramar y cancelar siguen pidiendo `citas.gestionar` y `CitaPolicy`.
 
 `RolesSeeder` es **aditivo** desde la fase 4: añade a cada rol los permisos que le falten y no quita los configurados en el backoffice. Retirar un permiso de un rol se hace con una migración de datos.
 
