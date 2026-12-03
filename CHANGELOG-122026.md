@@ -2,6 +2,23 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-03 — Bloqueantes de la 1.0, fase 6, paso 2a: retención por cierre de la historia y permiso de reapertura (B19)
+
+`DS-2026-12-03-05` y `DS-2026-12-03-13`. Son las piezas compartidas, que van en un commit propio antes del módulo que las usa (paso 2b, Intervención).
+
+- **`RetencionService` (Documentos):**
+  - `retenerPorCierreDeHistoria()` retiene, con motivo `intervencion_cerrada` y la historia como retenedor, cada documento no destruido que tenga un vínculo activo con la persona de la historia o con sus planes y valoraciones. La retención dura, desde el cierre, los `conservacion_anyos` del tipo documental, o es indefinida si el tipo no tiene plazo. No vuelve a retener lo que esa historia ya retiene.
+  - `levantarPorReaperturaDeHistoria()` pone `hasta = ahora` en esas retenciones, sin borrarlas.
+- **`HistoriaSocialPolicy` (Usuarios):** `cerrar()` y `reabrir()` exigen `historia.cerrar` o `historia.reabrir`, poder actuar desde un centro (R1, `CentroDeUsuario::puedeActuar`) y gestionar la historia (`AmbitoUsuario::gestionaHistoria`, con ámbito y RN-17). Cada una exige además el estado adecuado: abierta para cerrar, cerrada para reabrir.
+- **Permiso `historia.reabrir`** para `intervencion`:
+  - Migración `2026_12_03_600001`, que se aplica con el despliegue y solo añade.
+  - En `PermisosSeeder` y `RolesSeeder`.
+  - `historia.cerrar` ya existía y era de `intervencion` y `adm_sistema`. Su descripción pasa a «Cerrar una Historia Social».
+- **Tests:** los cubre `RetencionCierreHistoriaTest` (TF-BLQ-56), que va en el paso 2b con el servicio que los usa.
+- **Documentación:** propuesta `PD-2026-12-03-15`.
+
+---
+
 ## 2026-12-03 — Bloqueantes de la 1.0, fase 6, paso 1b: el certificado tiene que ser el del autor (B18)
 
 `DS-2026-12-03-04` y `DS-2026-12-03-13`: el DNI o NIE del titular del certificado tiene que coincidir con el de la ficha del autor. Si el autor no tiene DNI, se avisa y la firma se para. El PISO firmado no se comprueba.

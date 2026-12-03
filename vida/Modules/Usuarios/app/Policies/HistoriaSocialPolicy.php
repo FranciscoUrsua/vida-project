@@ -8,6 +8,7 @@ use App\Policies\CiudadanoPolicy;
 use App\Services\AmbitoUsuario;
 use App\Support\Ambito\AmbitoGestionUsuarios;
 use Illuminate\Auth\Access\HandlesAuthorization;
+use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Intervencion\Models\PlanDeIntervencion;
 
 /**
@@ -145,6 +146,38 @@ class HistoriaSocialPolicy
         // Paso 2: Solo permite editar si gestiona la historia (ámbito y RN-17)
         if ($historia->unidad_organizativa_id === null) {
             return true;
+        }
+
+        return app(AmbitoUsuario::class)->gestionaHistoria($usuario, $historia);
+    }
+
+    /**
+     * Decide si el usuario puede cerrar la Historia Social (B19, DS-2026-12-03-05).
+     *
+     * Un profesional con `historia.cerrar` (rol `intervencion`) que puede actuar desde un
+     * centro (R1) y gestiona la historia (ámbito y RN-17). No se verifica nada más; la
+     * regla de las prescripciones en curso la aplica `HistoriaSocial::cerrar()`.
+     */
+    public function cerrar(User $usuario, HistoriaSocial $historia): bool
+    {
+        return $historia->estado !== 'cerrada'
+            && $this->gestionaConPermiso($usuario, $historia, 'historia.cerrar');
+    }
+
+    /**
+     * Decide si el usuario puede reabrir una Historia Social cerrada (B19, DS-2026-12-03-05):
+     * con `historia.reabrir` (rol `intervencion`) y las mismas condiciones que para cerrarla.
+     */
+    public function reabrir(User $usuario, HistoriaSocial $historia): bool
+    {
+        return $historia->estado === 'cerrada'
+            && $this->gestionaConPermiso($usuario, $historia, 'historia.reabrir');
+    }
+
+    private function gestionaConPermiso(User $usuario, HistoriaSocial $historia, string $permiso): bool
+    {
+        if (! $usuario->can($permiso) || ! app(CentroDeUsuario::class)->puedeActuar($usuario)) {
+            return false;
         }
 
         return app(AmbitoUsuario::class)->gestionaHistoria($usuario, $historia);

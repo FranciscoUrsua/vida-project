@@ -185,6 +185,7 @@ class RolesSeeder extends Seeder
             'historia.crear',
             'historia.editar',
             'historia.cerrar',
+            'historia.reabrir',
             'apunte.crear',
             'apunte.leer',
             'apunte.leer_propio',

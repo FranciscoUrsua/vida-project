@@ -47,7 +47,8 @@ class PermisosSeeder extends Seeder
         ['historia.abrir',  'Abrir una nueva Historia Social'],
         ['historia.crear',  'Crear una nueva Historia Social (alias de historia.abrir para Policies de seguridad)'],
         ['historia.editar', 'Editar el contenido de una Historia Social asignada'],
-        ['historia.cerrar', 'Cerrar o reactivar una Historia Social'],
+        ['historia.cerrar', 'Cerrar una Historia Social'],
+        ['historia.reabrir', 'Reabrir una Historia Social cerrada (B19, DS-2026-12-03-05)'],
         ['historia.eliminar', 'Eliminar (baja lógica) una Historia Social'],
         ['historia.ver_estado', 'Ver si la persona tiene Historia Social, su estado y el profesional de referencia'],
 

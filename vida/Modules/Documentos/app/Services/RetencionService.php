@@ -2,19 +2,25 @@
 
 namespace Modules\Documentos\Services;
 
+use App\Models\Ciudadano;
+use App\Models\HistoriaSocial;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Modules\Documentos\Enums\EstadoDocumento;
 use Modules\Documentos\Enums\MotivoRetencion;
 use Modules\Documentos\Models\Documento;
 use Modules\Documentos\Models\DocumentoRetencion;
 use Modules\Documentos\Models\DocumentoVersion;
+use Modules\Intervencion\Models\PlanDeIntervencion;
+use Modules\Intervencion\Models\Valoracion;
 
 /**
- * Crea retenciones sobre documentos o versiones concretas.
+ * Crea y levanta retenciones sobre documentos o versiones concretas.
  *
- * Ningún evento lo llama todavía: está pendiente decidir qué hito crea una retención
- * «intervención cerrada» (ver BACKLOG).
+ * El cierre de una Historia Social crea las retenciones «intervención cerrada» y su
+ * reapertura las levanta (B19, DS-2026-12-03-05 y DS-2026-12-03-13).
  */
 class RetencionService
 {
@@ -56,5 +62,70 @@ class RetencionService
             'observaciones' => $observaciones,
             'creado_por' => $usuario->id,
         ]);
+    }
+
+    /**
+     * Retiene los documentos de una Historia Social al cerrarla.
+     *
+     * Son los que tienen un vínculo activo con la persona de la historia o con sus planes
+     * y valoraciones, salvo los destruidos. Cada retención dura, desde el cierre, los
+     * `conservacion_anyos` del tipo documental, o es indefinida si el tipo no tiene plazo
+     * (DS-2026-12-03-13). Un documento ya retenido por esta historia no se vuelve a retener.
+     *
+     * @return int Retenciones creadas.
+     */
+    public function retenerPorCierreDeHistoria(HistoriaSocial $historia, User $usuario): int
+    {
+        $yaRetenidos = DocumentoRetencion::query()
+            ->activas()
+            ->where('motivo', MotivoRetencion::IntervencionCerrada)
+            ->where('retenedor_type', $historia->getMorphClass())
+            ->where('retenedor_id', $historia->getKey())
+            ->pluck('documento_id');
+
+        $documentos = Documento::query()
+            ->with('tipo')
+            ->where('estado', '!=', EstadoDocumento::Destruido)
+            ->whereNotIn('id', $yaRetenidos)
+            ->whereHas('vinculosActivos', function (Builder $vinculo) use ($historia): void {
+                $vinculo->where(function (Builder $q) use ($historia): void {
+                    $q->where(fn (Builder $c) => $c->where('vinculable_type', (new Ciudadano)->getMorphClass())->where('vinculable_id', $historia->ciudadano_id))
+                        ->orWhere(fn (Builder $p) => $p->where('vinculable_type', (new PlanDeIntervencion)->getMorphClass())
+                            ->whereIn('vinculable_id', PlanDeIntervencion::withoutGlobalScopes()->where('historia_id', $historia->id)->select('id')))
+                        ->orWhere(fn (Builder $v) => $v->where('vinculable_type', (new Valoracion)->getMorphClass())
+                            ->whereIn('vinculable_id', Valoracion::withoutGlobalScopes()->where('historia_id', $historia->id)->select('id')));
+                });
+            })
+            ->get();
+
+        foreach ($documentos as $documento) {
+            $anyos = $documento->tipo->conservacion_anyos;
+            $this->retener(
+                $documento,
+                MotivoRetencion::IntervencionCerrada,
+                $usuario,
+                retenedor: $historia,
+                hasta: $anyos !== null ? now()->addYears($anyos) : null,
+            );
+        }
+
+        return $documentos->count();
+    }
+
+    /**
+     * Levanta, al reabrir la Historia Social, las retenciones que creó su cierre.
+     *
+     * No se borran: quedan con `hasta` en este momento (el pasado no se reescribe).
+     *
+     * @return int Retenciones levantadas.
+     */
+    public function levantarPorReaperturaDeHistoria(HistoriaSocial $historia): int
+    {
+        return DocumentoRetencion::query()
+            ->activas()
+            ->where('motivo', MotivoRetencion::IntervencionCerrada)
+            ->where('retenedor_type', $historia->getMorphClass())
+            ->where('retenedor_id', $historia->getKey())
+            ->update(['hasta' => now(), 'updated_at' => now()]);
     }
 }
