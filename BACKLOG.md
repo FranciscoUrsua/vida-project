@@ -31,7 +31,6 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 - **«Ver origen» en las alertas de `AccesoProtegido`** (2026-09-26; 2026-11-29): la bandeja y los toasts ya enlazan al origen con `EnlaceOrigenAlerta` (fase 5 de low hanging fruit); las de `AccesoProtegido` siguen sin enlace hasta que haya pantalla para resolverlas.
 - **Ajuste del cuadrante pendiente tras reprogramar la cita** (2026-12-03, Agenda): un ajuste de la supervisión no se aplica el día en que choca con una cita confirmada. Cuando esa cita se reprograma o se cancela, el ajuste no se aplica solo: hay que volver a guardar un ajuste o regenerar. Se podría aplicar en `CitacionService` al liberar el hueco.
 - **Retirar `horario_centro_tipo_slot`** (2026-12-03, Agenda/Centro): desde la rejilla única (fase 5, paso 2) los tipos de slot están en el tipo de centro (`tipo_centro_tipo_slot`), y la tabla del horario ya no se lee. Hay que borrarla en una migración posterior, cuando staging lleve un tiempo sin ella.
-
 - **Comprobar el DNI o NIE tecleado** (2026-12-03, Ciudadanía): hoy `NormalizadorCiudadano::documento()` solo normaliza el formato (mayúsculas, sin espacios ni guiones) y no comprueba nada. Validar la letra de control del DNI (número módulo 23) y del NIE (X/Y/Z → 0/1/2 y la misma letra) en el alta y la edición de la persona y en la búsqueda por documento, con un mensaje claro si no cuadra. Una sola regla de validación reutilizable para Livewire, Filament y los servicios; el pasaporte no se comprueba.
 
 ## 1.4 Calidad de código, tests y rendimiento
