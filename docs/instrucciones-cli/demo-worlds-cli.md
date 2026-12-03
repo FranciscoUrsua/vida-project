@@ -52,6 +52,7 @@ Validaciones obligatorias:
   con el mensaje: `"El profesional '{login}' tiene rol '{rol}' y no puede tener ciudadanos
   asignados directamente. Solo los profesionales con rol 'intervencion' pueden aparecer
   en la sección 'escenarios'."`.
+- En los mundos aditivos, el escenario de atención informativa (`ciam_informacion`) admite `consulta_basica`; los que asignan referencia, abren planes o prescriben exigen `intervencion`. `consulta_basica` e `intervencion` no se declaran juntos en un profesional. Recargar un mundo no devuelve un rol retirado después de la primera carga.
 - El escenario `compleja` solo puede asignarse a profesionales cuyo centro sea de
   `tipo: especializada`. Si no, emitir un aviso (no excepción) mediante `$this->warn()`.
 - Los campos `meta.nombre`, `meta.descripcion` son obligatorios.

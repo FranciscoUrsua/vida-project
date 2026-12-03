@@ -273,8 +273,10 @@ internas son valores de partida.
 | Psicóloga | Psicóloga | `intervencion` | `psicologa.ciam@vida.local` | `psicologa987` |
 | Administrativa 1 | Administrativa | `tramitacion` | `adm1.ciam@vida.local` | `adm1987` |
 | Administrativa 2 | Administrativa | `tramitacion` | `adm2.ciam@vida.local` | `adm2987` |
-| Auxiliar de SS 1 | Auxiliar de servicios sociales | `intervencion` | `aux1.ciam@vida.local` | `aux1987` |
-| Auxiliar de SS 2 | Auxiliar de servicios sociales | `intervencion` | `aux2.ciam@vida.local` | `aux2987` |
+| Auxiliar de SS 1 | Auxiliar de servicios sociales | `consulta_basica` | `aux1.ciam@vida.local` | `aux1987` |
+| Auxiliar de SS 2 | Auxiliar de servicios sociales | `consulta_basica` | `aux2.ciam@vida.local` | `aux2987` |
+
+Las dos auxiliares atienden sin llevar casos ni agenda propia: registran los contactos informativos (`ciam_informacion`); las prescripciones a actividades de los participantes las hace `ts3`.
 
 Convención: abreviatura del puesto más número, y el número solo cuando hay más de una persona en el
 puesto. La contraseña es el usuario sin el dominio, seguido de `987`.
