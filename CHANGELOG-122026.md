@@ -2,6 +2,22 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-04 — Centro: `CentroDeUsuario` cacheado por petición (techo de consultas de la Historia Social)
+
+- **Qué falló:** en la suite nocturna (run `47218511220`), `ConsultasExpedienteTest::historia_social_dentro_del_techo` dio 63 consultas, con un techo de 60. Lo desbordaron los botones «Cerrar historia» y «Reabrir historia» (B19), cuya policy llama a `CentroDeUsuario::puedeActuar()`, que cuesta tres consultas.
+- **Causa de fondo:** `CentroDeUsuario` no guardaba nada. En una carga de la Historia Social, `centros()` se consultaba 4 veces (barra superior, policies, `adscritoA`) y `centroActivo()` 5 veces, cada una con su consulta de perfiles horarios.
+- **Cambio:**
+  - `CentroDeUsuario` se registra `scoped`, como `AmbitoUsuario`.
+  - Guarda por petición los centros de cada usuario, y el centro activo por usuario, centro elegido en la sesión y minuto, porque el activo depende de la franja horaria.
+  - Nuevo `olvidar()`. `AppServiceProvider` lo llama con los mismos eventos que el de `AmbitoUsuario` (adscripciones, UO, centros, tipos de centro) y además al guardar o borrar perfiles horarios.
+- **Tests:**
+  - `ConsultasExpedienteTest` vuelve a verde.
+  - `SeguimientoCierreEncargoTest` (TF-EAC-36) cambia adscripciones con un `update()` masivo, sin eventos, y ya llamaba a mano a `AmbitoUsuario::olvidar()`. Ahora llama también a `CentroDeUsuario::olvidar()`.
+  - Regresión: los ficheros que usan `CentroDeUsuario` o `olvidar()` (16 en dos ejecuciones), en verde.
+  - Pint y PHPStan sobre los ficheros cambiados salen limpios.
+
+---
+
 ## 2026-12-04 — Bloqueantes de la 1.0, fase 6: corrección de PHPStan tras B20
 
 - **Qué falló:** «Calidad de código» en rojo sobre `a45c1e0` (run `47216320384`). PHPStan analiza el trait `DocumentosTestSetup` una vez por cada clase que lo usa. `ClaveMaestraFicheroTest` es una más, así que el error del baseline de `tipo()` (`TipoDocumental::create()` con `array<string, mixed>`) pasó de 11 a 12.

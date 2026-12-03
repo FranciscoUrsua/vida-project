@@ -259,6 +259,7 @@ class SeguimientoCierreEncargoTest extends TestCase
         UsuarioUo::where('usuario_id', $this->abogadaVallecas->id)->where('unidad_organizativa_id', $uoCiam)
             ->update(['fecha_fin' => today()->subDay()->toDateString()]);
         app(AmbitoUsuario::class)->olvidar();
+        app(CentroDeUsuario::class)->olvidar();
         $this->assertSame($this->cssNorte->id, app(CentroDeUsuario::class)->centroActivo($this->abogadaVallecas)?->id);
 
         $this->expectException(DomainException::class);

@@ -20,8 +20,10 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Component;
 use Livewire\Livewire;
+use Modules\Agenda\Models\PerfilHorarioProfesional;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\TipoCentro;
+use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Throwable;
 
 /**
@@ -39,6 +41,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(AmbitoUsuario::class);
+        $this->app->scoped(CentroDeUsuario::class);
     }
 
     /**
@@ -50,8 +53,11 @@ class AppServiceProvider extends ServiceProvider
     {
         // El ámbito se cachea por petición: cualquier cambio de adscripciones, organigrama,
         // centros o UO funcional de un tipo lo invalida para que no quede desfasado (RN-13)
-        $olvidar = fn () => $this->app->make(AmbitoUsuario::class)->olvidar();
-        foreach ([UsuarioUo::class, UnidadOrganizativa::class, Centro::class, TipoCentro::class] as $modelo) {
+        $olvidar = function () {
+            $this->app->make(AmbitoUsuario::class)->olvidar();
+            $this->app->make(CentroDeUsuario::class)->olvidar();
+        };
+        foreach ([UsuarioUo::class, UnidadOrganizativa::class, Centro::class, TipoCentro::class, PerfilHorarioProfesional::class] as $modelo) {
             $modelo::saved($olvidar);
             $modelo::deleted($olvidar);
         }

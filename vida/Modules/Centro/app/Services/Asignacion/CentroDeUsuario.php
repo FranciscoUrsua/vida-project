@@ -38,6 +38,31 @@ class CentroDeUsuario
     public function __construct(private readonly AmbitoUsuario $ambito) {}
 
     /**
+     * Centros por usuario, cacheados por petición: una página pregunta muchas veces
+     * (menú, barra superior, policies) y cada vez era una consulta (techo de consultas).
+     *
+     * @var array<int, Collection<int, Centro>>
+     */
+    private array $centros = [];
+
+    /**
+     * Centro activo por usuario, centro elegido en la sesión y minuto.
+     *
+     * @var array<string, Centro|null>
+     */
+    private array $activos = [];
+
+    /**
+     * Olvida lo calculado. Lo llama AppServiceProvider al cambiar adscripciones,
+     * centros, tipos de centro o perfiles horarios en la misma petición.
+     */
+    public function olvidar(): void
+    {
+        $this->centros = [];
+        $this->activos = [];
+    }
+
+    /**
      * Centros activos cuya UO es una adscripción vigente directa del usuario.
      *
      * @param User|null $usuario
@@ -50,7 +75,7 @@ class CentroDeUsuario
             return new Collection;
         }
 
-        return Centro::whereIn('unidad_organizativa_id', $usuario->adscripcionesVigentes()->select('unidad_organizativa_id'))
+        return $this->centros[$usuario->id] ??= Centro::whereIn('unidad_organizativa_id', $usuario->adscripcionesVigentes()->select('unidad_organizativa_id'))
             ->where('activo', true)
             ->orderBy('nombre')
             ->get();
@@ -69,12 +94,26 @@ class CentroDeUsuario
      */
     public function centroActivo(?User $usuario): ?Centro
     {
+        if ($usuario === null) {
+            return null;
+        }
+
+        $elegido = Session::get(self::CLAVE_SESION);
+        $clave = $usuario->id.'|'.$elegido.'|'.now()->format('Y-m-d H:i');
+        if (! array_key_exists($clave, $this->activos)) {
+            $this->activos[$clave] = $this->calcularCentroActivo($usuario, $elegido);
+        }
+
+        return $this->activos[$clave];
+    }
+
+    private function calcularCentroActivo(User $usuario, mixed $elegido): ?Centro
+    {
         $centros = $this->centros($usuario);
         if ($centros->isEmpty()) {
             return null;
         }
 
-        $elegido = Session::get(self::CLAVE_SESION);
         if ($elegido !== null && ($centro = $centros->firstWhere('id', (int) $elegido)) !== null) {
             return $centro;
         }
