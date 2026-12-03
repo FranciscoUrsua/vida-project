@@ -83,13 +83,15 @@ class BackofficePermisosTest extends TestCase
             'ProfesionalResource::canCreate' => [fn () => ProfesionalResource::canCreate(), ['adm_sistema', 'adm_usuarios']],
             'UsuarioRolResource::canViewAny (AutorizaGestionUsuarios)' => [fn () => UsuarioRolResource::canViewAny(), ['adm_sistema', 'adm_usuarios']],
             'AuditResource::canAccess' => [fn () => AuditResource::canAccess(), ['adm_sistema', 'supervision']],
-            'DocumentoResource::canViewAny' => [fn () => DocumentoResource::canViewAny(), ['adm_sistema', 'supervision']],
-            'InformeResource::canViewAny' => [fn () => InformeResource::canViewAny(), ['adm_sistema', 'supervision']],
+            // La supervisión sola, ya no (B4 de los bloqueantes de la 1.0, TF-BLQ-14)
+            'DocumentoResource::canViewAny' => [fn () => DocumentoResource::canViewAny(), ['adm_sistema']],
+            'InformeResource::canViewAny' => [fn () => InformeResource::canViewAny(), ['adm_sistema']],
             'PlantillaInformeResource::canCreate' => [fn () => PlantillaInformeResource::canCreate(), ['adm_sistema', 'supervision']],
             'EstiloInformeResource::canViewAny' => [fn () => EstiloInformeResource::canViewAny(), ['adm_sistema', 'supervision']],
             'RedResource::canViewAny' => [fn () => RedResource::canViewAny(), ['adm_sistema', 'supervision']],
             'LogAlertasResource::canViewAny' => [fn () => LogAlertasResource::canViewAny(), ['adm_sistema', 'supervision']],
-            'TipoSlotResource::canViewAny' => [fn () => TipoSlotResource::canViewAny(), ['adm_sistema', 'supervision']],
+            // Solo adm_sistema (B8 de los bloqueantes de la 1.0, TF-BLQ-19)
+            'TipoSlotResource::canViewAny' => [fn () => TipoSlotResource::canViewAny(), ['adm_sistema']],
             'AlertasSistemaWidget::canView' => [fn () => AlertasSistemaWidget::canView(), ['adm_sistema', 'supervision']],
             'EstadoSistemaWidget::canView' => [fn () => EstadoSistemaWidget::canView(), ['adm_sistema', 'adm_usuarios']],
             'ActividadCatalogosWidget::canView' => [fn () => ActividadCatalogosWidget::canView(), ['adm_sistema', 'adm_usuarios']],

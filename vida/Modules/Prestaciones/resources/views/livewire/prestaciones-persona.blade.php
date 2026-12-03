@@ -3,7 +3,7 @@
     <section class="card card-body mb-3" aria-labelledby="titulo-prestaciones-persona">
         <h2 id="titulo-prestaciones-persona" class="h6 fw-semibold d-flex align-items-center gap-2 mb-2">
             <x-heroicon-o-gift class="icon-16" aria-hidden="true"/>
-            Prestaciones
+            {{ $this->detalle ? 'Prestaciones' : 'Prestaciones activas' }}
         </h2>
         @error('accion') <div class="alert alert-danger py-2 small">{{ $message }}</div> @enderror
 
@@ -13,6 +13,8 @@
                     <span class="fw-semibold">{{ $p->prestacion->nombre }}</span>
                     <span class="badge rounded-pill {{ $p->estado->tono()->clasesSuave() }} ms-auto">{{ $p->estado->label() }}</span>
                 </div>
+                {{-- La supervisión sola ve el resumen: nombre y estado, sin fechas ni acciones (B3) --}}
+                @if($this->detalle)
                 <div class="text-body-secondary">
                     @if($p->estado === \Modules\Prestaciones\Enums\EstadoPrestacionPersona::Concedida)
                         Concedida el {{ $p->fecha_concesion?->format('d/m/Y') }} · {{ (int) $p->fecha_concesion?->diffInDays(today()) }} días sin empezar
@@ -52,9 +54,10 @@
                         </div>
                     </div>
                 @endif
+                @endif
             </div>
         @empty
-            <p class="text-body-secondary small mb-0">Sin prestaciones vigentes.</p>
+            <p class="text-body-secondary small mb-0">{{ $this->detalle ? 'Sin prestaciones vigentes.' : 'Sin prestaciones activas.' }}</p>
         @endforelse
 
         @if($this->solicitudes->isNotEmpty())

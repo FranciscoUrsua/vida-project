@@ -114,8 +114,7 @@ class RolesSeeder extends Seeder
             // ve la ficha en lectura; quien necesite la Historia Social tiene además `intervencion`.
             'trazabilidad.consultar',
             'colectivo_protegido.aprobar_acceso',
-            'atencion.leer',
-            'atencion.leer_ajeno',
+            // Sin `atencion.leer` ni `atencion.leer_ajeno`: la supervisión sola no ve las atenciones (B3, 3 dic 2026)
             'citas.solicitar',
             'citas.gestionar',
             'agenda.ver_centro',
@@ -138,7 +137,7 @@ class RolesSeeder extends Seeder
             'backoffice.documentos_ver',
             'red.ver',
             'alertas.log_ver',
-            'agenda.tipos_slot_gestionar',
+            // Sin `agenda.tipos_slot_gestionar`: el catálogo de tipos de slot es de adm_sistema (B8, 3 dic 2026)
             'centro.supervisar',
             'centro.configurar',
             'ciudadano.abrir_ficha',

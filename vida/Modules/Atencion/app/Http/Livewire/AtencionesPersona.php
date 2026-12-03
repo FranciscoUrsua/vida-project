@@ -124,6 +124,10 @@ class AtencionesPersona extends Component
     #[Computed]
     public function historialAtenciones(): Collection
     {
+        if (! Gate::allows('viewAny', RegistroAtencion::class)) {
+            return new Collection;
+        }
+
         return $this->ciudadano
             ->registrosAtencion()
             ->with(['profesional.profesional', 'prestacion'])

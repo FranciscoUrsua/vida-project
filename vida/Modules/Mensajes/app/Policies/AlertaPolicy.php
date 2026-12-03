@@ -31,7 +31,9 @@ class AlertaPolicy
     }
 
     /**
-     * Si el usuario puede enviar un aviso de supervisor a la UO: además, adscripción vigente en ella.
+     * Si el usuario puede enviar un aviso de supervisor a la UO: además, que la UO esté en su ámbito,
+     * su adscripción o una UO descendiente (B10 de los bloqueantes de la 1.0: quien está en una UO
+     * superior actúa según su rol sobre todas las descendientes).
      *
      * @param User $usuario
      * @param UnidadOrganizativa $uo UO destinataria.
@@ -40,7 +42,6 @@ class AlertaPolicy
      */
     public function crearAvisoUo(User $usuario, UnidadOrganizativa $uo): bool
     {
-        return $this->crearAvisoEquipo($usuario)
-            && $usuario->adscripcionesVigentes()->where('unidad_organizativa_id', $uo->id)->exists();
+        return $this->crearAvisoEquipo($usuario) && in_array($uo->id, $usuario->uoSubtreeIds(), true);
     }
 }

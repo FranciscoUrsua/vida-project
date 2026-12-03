@@ -74,15 +74,15 @@ class ControlAlertasPage extends Component
     }
 
     /**
-     * Alertas y avisos recibidos por las personas de las UO del supervisor, en el orden de
-     * la cabecera y paginados.
+     * Alertas y avisos recibidos por las personas de las UO del supervisor y de sus descendientes
+     * (su ámbito, B10 de los bloqueantes de la 1.0), en el orden de la cabecera y paginados.
      *
      * @return LengthAwarePaginator<int, Alerta>
      */
     #[Computed]
     public function alertasEquipo(): LengthAwarePaginator
     {
-        $uoIds = Auth::user()->adscripcionesVigentes()->pluck('unidad_organizativa_id');
+        $uoIds = Auth::user()->uoSubtreeIds();
         $equipo = UsuarioUo::whereIn('unidad_organizativa_id', $uoIds)->vigentes()->pluck('usuario_id');
 
         $consulta = Alerta::whereHas('destinatarios', fn ($d) => $d->whereIn('usuario_id', $equipo))

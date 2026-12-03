@@ -2,6 +2,49 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-03 — Bloqueantes de la 1.0, fase 2: cierre del modelo de permisos (B3–B10)
+
+Fase 2 de `docs/instrucciones-cli/2026-12-bloqueantes-1-0.md`, con las decisiones `DS-2026-12-03-09` y `10`.
+
+- **B3, supervisión sola en la ficha:**
+  - migración `2026_12_03_100001_quita_permisos_a_supervision` (idempotente, deja en el log cuántas filas retira) que quita `atencion.leer` y `atencion.leer_ajeno` al rol `supervision`; `RolesSeeder` al día;
+  - la ficha solo monta las atenciones con `viewAny RegistroAtencion`, y `AtencionesPersona::historialAtenciones()` también lo comprueba;
+  - `PrestacionPersonaPolicy::verDetalle()`: la supervisión sola ve en el bloque «Prestaciones activas» solo las activas, con nombre y estado, sin fechas, acciones ni solicitudes, y tampoco ve «Otras prestaciones»; `gestionar` exige además `verDetalle`.
+- **B4, Documentos e Informes del backoffice:** `BackofficePolicy::verDocumentos()` exige además `documento.ver_carpeta`, que tienen `intervencion` y `adm_sistema` y no la supervisión sola (la misma regla que la carpeta de la ficha desde R2).
+- **B5:** `CiudadanoPolicy::create()` y `delete()` se igualan con `update()`: la supervisión solo bloquea si ningún otro rol del usuario concede el permiso. `otroRolConcede()` pasa al trait `App\Policies\Concerns\ConcedePorOtroRol`, que también usa `PrestacionPersonaPolicy`.
+- **B6:** `PlanDeIntervencionService::exigirAperturaDelPrincipal()` comprueba la adscripción antes que la supervisión: la supervisión de una UO superior no abre el plan principal.
+- **B7 y B9:** sin cambios de código (ya era así); quedan fijados con tests.
+- **B8 (parte de permisos):** la misma migración quita `agenda.tipos_slot_gestionar` a `supervision`, y `TipoSlotResource` queda solo para `adm_sistema`. La parte de Tipo de Centro va en la fase 5.
+- **B10:**
+  - `AlertaPolicy::crearAvisoUo()` admite las UO del ámbito (la propia y las descendientes), y «Nuevo aviso» las ofrece, primero las de adscripción;
+  - `AlertaService::resolverSupervisor()` sube por la UO padre si la del destinatario no tiene otro supervisor;
+  - `ControlAlertasPage::alertasEquipo()` incluye a los equipos de las UO descendientes.
+- **Barrido `role:` (paso 2.3) y comprobaciones de rol en código (paso 2.5):** ya estaban hechos el 1 de diciembre (ninguna ruta usa `role:`); quedan las 5 excepciones de `hasRole()` de la lista del test de arquitectura.
+- **Tests:**
+  - TF-BLQ-12, 13, 15 y 16 (`Ciudadania/…/Bloqueantes/SupervisionEnLaFichaTest`);
+  - TF-BLQ-14 (`Documentos/…/Bloqueantes/DocumentosBackofficeTest`);
+  - TF-BLQ-17 y 18 (`Intervencion/…/Bloqueantes/SupervisionNoAdscritaTest`);
+  - TF-BLQ-19 (`UIAgendaSupervisorTest`: T-AGS-01 a 04 pasan a `adm_sistema` y T-AGS-05 añade la supervisión);
+  - TF-BLQ-20 (`Usuarios/…/Bloqueantes/AprobacionMismaUoTest`);
+  - TF-BLQ-21 (`Mensajes/…/Bloqueantes/SupervisorUoPadreTest`);
+  - TF-BLQ-22 (`tests/Feature/Arquitectura/SinRoleEnRutasTest`, que mira las rutas ya registradas);
+  - TF-BLQ-23 y 24 los cubren TF-AUT-01 a 07 (1 dic) y el test de arquitectura;
+  - `BackofficePermisosTest` (TF-AUT-05) se adapta a B4 y B8;
+  - regresión: 13 ficheros, 138 tests en verde.
+
+  Pint y PHPStan por módulo, limpios; `ui:auditar`, sin infracciones.
+- **Decisiones no previstas:**
+  - B4 se resuelve con el permiso `documento.ver_carpeta` en lugar de `otroRolConcede`: el efecto es el mismo (la supervisión con `intervencion` entra, la sola no) y no compara roles;
+  - en el resumen de B3 tampoco salen las solicitudes en curso ni las concedidas sin empezar («activas» se toma literal);
+  - B10 incluye el seguimiento de alertas del equipo (`ControlAlertasPage`), que miraba solo la adscripción.
+- **Quién lo nota en staging:**
+  - `coo.ciam` (supervisión sola): deja de ver atenciones; en «Prestaciones» solo ve las activas; pierde Documentos, Informes y Tipos de slot en `/admin`;
+  - `dir.ciam` y `dir.css` (supervisión con intervención): ven «Alta de ciudadano/a» y pierden Tipos de slot; las atenciones, prestaciones, documentos e informes siguen igual;
+  - B6 y B10: nadie hoy (no hay supervisores en UO superiores con equipos debajo).
+- **Documentación:** `PD-2026-12-03-05` (`modulo-usuarios-permisos.md`: B3–B10 y §2.8) y `PD-2026-12-03-06` (`modulo-ciudadania.md`: ficha para la supervisión sola).
+
+---
+
 ## 2026-12-03 — `SemanaTypoComponent` pasa a `SemanaTipoComponent` (Agenda)
 
 Petición del desarrollador: errata en el nombre del componente de la semana tipo del centro.

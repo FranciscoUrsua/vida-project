@@ -74,14 +74,17 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 - Desbloquea las notificaciones por correo (alertas, citas) y, más adelante, las comunicaciones con el ciudadano (§3.2).
 
 **B. Cierre del modelo de permisos** (2026-10-02) · Usuarios / Supervisión / transversal
-Decisiones que hay que tomar juntas:
-- Supervisión sola: ¿se le ocultan prestaciones y atenciones en la ficha (`solicitud.ver`, `atencion.leer`)? ¿y los documentos en `DocumentoResource` (desde R2 no los ve en la ficha)?
-- `CiudadanoPolicy::create()` y `delete()` bloquean a todo usuario con `supervision` aunque tenga `intervencion` (`dir.ciam` y `dir.css` no ven «Alta de ciudadano/a»). En `update()` gana el otro rol desde el 12 nov: ¿se igualan?
-- Excepción `supervisa` en `PlanDeIntervencionService::exigirAperturaDelPrincipal`: ¿sigue haciendo falta tras R1?
-- `cambiarManual()` exige supervisión **adscrita** (TF-CIR-37): una coordinación de UO superior ya no resuelve la bandeja «sin referencia». ¿Es lo querido?
-- `TipoSlotResource` es global y lo modifica cualquier supervisión de centro: ¿pasa a `adm_sistema`?
-- Aprobación de roles: §2.8 dice «UO superior», pero la regla admite la misma UO; un supervisor que es `adm_usuarios` puede aprobar lo que asignó él (solo `adm_sistema` tiene esa restricción); con un solo `adm_sistema` nadie resuelve sus asignaciones (caso #41). Nombrar un segundo `adm_sistema` o cambiar el reparto.
-- Supervisor de UO padre: ¿ve a los equipos de las UO hijas en avisos y seguimiento?
+**Hecho el 2026-12-03** (fase 2 de los bloqueantes de la 1.0, B3–B10; detalle en el CHANGELOG):
+- la supervisión sola, sin atenciones, documentos ni informes del backoffice, y con el resumen de las prestaciones activas;
+- alta y baja con otro rol;
+- el plan principal y la referencia, solo para la supervisión adscrita;
+- tipos de slot solo para `adm_sistema`;
+- aprobación de roles en la misma UO;
+- avisos, escalada y seguimiento para la UO padre.
+
+Queda de este bloque:
+- Aprobación de roles: un supervisor que es `adm_usuarios` puede aprobar lo que asignó él (solo `adm_sistema` tiene esa restricción); con un solo `adm_sistema`, nadie resuelve sus asignaciones (caso #41). Nombrar un segundo `adm_sistema` o cambiar el reparto.
+- Tipos de slot por tipo de centro (B8, segunda parte): fase 5 de los bloqueantes.
 
 Trabajo asociado (conviene hacerlo de una vez, después de decidir):
 - **Autorización solo en policies** (2026-12-01) · transversal. 118 comprobaciones fuera de las policies (100 por rol, 11 de ámbito por rol, 7 por el nombramiento de director). Fase 1 (sin cambio de acceso): todo a policies y test de arquitectura con excepciones que solo bajan. Fase 2: permisos nuevos (D-0) y decisiones que cambian el acceso (D-1 director → supervisión adscrita, D-2 ficha y `adm_sistema`, D-3 rutas `role:intervencion`, D-4 tipo de atención y `consulta_basica`, D-5 semana tipo sin ámbito). Instrucciones: `docs/instrucciones-cli/grok/2026-12-autorizacion-policies.md`.

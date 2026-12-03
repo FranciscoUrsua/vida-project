@@ -6,6 +6,7 @@ use App\Filament\Resources\TipoSlotResource\Pages\CreateTipoSlot;
 use App\Filament\Resources\TipoSlotResource\Pages\ListTiposSlot;
 use App\Models\Ciudadano;
 use App\Models\UnidadOrganizativa;
+use App\Models\User;
 use Carbon\Carbon;
 use Database\Seeders\PermisosSeeder;
 use Database\Seeders\RolesSeeder;
@@ -41,12 +42,16 @@ class UIAgendaSupervisorTest extends TestCase
     use AgendaSupervisorTestHelpers;
     use RefreshDatabase;
 
+    private User $admSistema;
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed(PermisosSeeder::class);
         $this->seed(RolesSeeder::class);
         $this->construirFixturesSupervisor();
+        $this->admSistema = User::factory()->create();
+        $this->admSistema->assignRole('adm_sistema');
     }
 
     // =========================================================================
@@ -54,27 +59,27 @@ class UIAgendaSupervisorTest extends TestCase
     // =========================================================================
 
     /**
-     * T-AGS-01 — El supervisor puede listar los tipos de slot de su centro.
+     * T-AGS-01 — `adm_sistema` lista los tipos de slot (B8: el catálogo es solo suyo).
      */
     #[Test]
-    public function supervisor_puede_listar_tipos_slot(): void
+    public function adm_sistema_puede_listar_tipos_slot(): void
     {
         $tipo1 = $this->crearTipoSlotConNombre('Reunión de equipo');
         $tipo2 = $this->crearTipoSlotConNombre('Mesa de coordinación');
 
-        Livewire::actingAs($this->supervisor)
+        Livewire::actingAs($this->admSistema)
             ->test(ListTiposSlot::class)
             ->assertOk()
             ->assertCanSeeTableRecords(TipoSlot::whereIn('id', [$tipo1->id, $tipo2->id])->get());
     }
 
     /**
-     * T-AGS-02 — El supervisor puede crear un tipo de slot válido.
+     * T-AGS-02 — `adm_sistema` puede crear un tipo de slot válido.
      */
     #[Test]
-    public function supervisor_puede_crear_tipo_slot_valido(): void
+    public function adm_sistema_puede_crear_tipo_slot_valido(): void
     {
-        Livewire::actingAs($this->supervisor)
+        Livewire::actingAs($this->admSistema)
             ->test(CreateTipoSlot::class)
             ->fillForm([
                 'nombre' => 'Reunión de equipo',
@@ -98,7 +103,7 @@ class UIAgendaSupervisorTest extends TestCase
     #[Test]
     public function no_se_puede_crear_tipo_slot_sin_nombre(): void
     {
-        Livewire::actingAs($this->supervisor)
+        Livewire::actingAs($this->admSistema)
             ->test(CreateTipoSlot::class)
             ->fillForm([
                 'nombre' => '',
@@ -114,7 +119,7 @@ class UIAgendaSupervisorTest extends TestCase
     #[Test]
     public function no_se_puede_crear_tipo_slot_sin_duracion(): void
     {
-        Livewire::actingAs($this->supervisor)
+        Livewire::actingAs($this->admSistema)
             ->test(CreateTipoSlot::class)
             ->fillForm([
                 'nombre' => 'Reunión de equipo',
@@ -125,14 +130,17 @@ class UIAgendaSupervisorTest extends TestCase
     }
 
     /**
-     * T-AGS-05 — Un profesional sin rol supervisor no puede acceder al resource.
+     * T-AGS-05 y TF-BLQ-19 — Ni un profesional ni la supervisión del centro abren el resource:
+     * los tipos de slot son solo de `adm_sistema` (B8 de los bloqueantes de la 1.0). [negativo]
      */
     #[Test]
-    public function profesional_sin_supervision_no_puede_acceder_al_resource(): void
+    public function solo_adm_sistema_accede_al_resource(): void
     {
-        Livewire::actingAs($this->profesional1)
-            ->test(ListTiposSlot::class)
-            ->assertForbidden();
+        foreach ([$this->profesional1, $this->supervisor] as $usuario) {
+            Livewire::actingAs($usuario)
+                ->test(ListTiposSlot::class)
+                ->assertForbidden();
+        }
     }
 
     // =========================================================================

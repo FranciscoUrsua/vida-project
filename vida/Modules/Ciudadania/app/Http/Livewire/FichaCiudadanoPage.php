@@ -33,6 +33,7 @@ use Modules\Intervencion\Models\AsignacionProfesional;
 use Modules\Intervencion\Models\Ficha;
 use Modules\Intervencion\Services\AperturaHistoriaService;
 use Modules\Intervencion\Services\Asignacion\AsignacionReferenciaService;
+use Modules\Prestaciones\Models\PrestacionPersona;
 
 /**
  * Ficha del ciudadano: vista y edición de Capa 1 (datos identificativos y de contacto).
@@ -420,14 +421,15 @@ class FichaCiudadanoPage extends Component
 
     /**
      * Si el usuario ve las prestaciones de la persona (bloque «Otras prestaciones»).
-     * Consulta básica y tramitación no las ven en la ficha (fase 4, §3.1).
+     * Consulta básica y tramitación no las ven en la ficha (fase 4, §3.1), ni la supervisión sola.
      *
      * @return bool
      */
     #[Computed]
     public function puedeVerPrestaciones(): bool
     {
-        return auth()->user()->can('solicitud.ver');
+        // La supervisión sola solo ve el resumen de las activas del bloque «Prestaciones» (B3)
+        return Gate::allows('verDetalle', PrestacionPersona::class);
     }
 
     /**

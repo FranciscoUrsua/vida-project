@@ -3,6 +3,7 @@
 namespace Modules\Prestaciones\Policies;
 
 use App\Models\User;
+use App\Policies\Concerns\ConcedePorOtroRol;
 use Illuminate\Support\Facades\Gate;
 use Modules\Prestaciones\Enums\EstadoSolicitudPrestacion;
 use Modules\Prestaciones\Models\PrestacionPersona;
@@ -14,9 +15,27 @@ use Modules\Prestaciones\Models\SolicitudPrestacion;
  * Las ve quien ve las solicitudes de la persona (`solicitud.ver`, con la regla de personas
  * protegidas). Las gestionan, con `prestacion_persona.gestionar`, quien las ve y tramitación de
  * la unidad que tramitó la solicitud de origen. `consulta_basica` no tiene ninguno de los dos.
+ * La supervisión sola solo ve el resumen de las activas, sin gestionarlas (B3 de los bloqueantes
+ * de la 1.0).
  */
 class PrestacionPersonaPolicy
 {
+    use ConcedePorOtroRol;
+
+    /**
+     * Si el usuario ve el detalle de las prestaciones de una persona (todas, con sus solicitudes
+     * y acciones) o solo el resumen de las activas: la supervisión sola, salvo que otro rol le
+     * dé `solicitud.ver` (B3).
+     */
+    public function verDetalle(User $usuario): bool
+    {
+        if (! $usuario->can('solicitud.ver')) {
+            return false;
+        }
+
+        return ! $usuario->hasRole('supervision') || $this->otroRolConcede($usuario, 'solicitud.ver', 'supervision');
+    }
+
     /**
      * Ver la prestación de la persona.
      *
@@ -44,7 +63,7 @@ class PrestacionPersonaPolicy
             return false;
         }
 
-        if ($this->view($usuario, $prestacion)) {
+        if ($this->view($usuario, $prestacion) && $this->verDetalle($usuario)) {
             return true;
         }
 

@@ -7,9 +7,9 @@ use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Models\Scopes\AmbitoUoScope;
 use App\Models\User;
+use App\Policies\Concerns\ConcedePorOtroRol;
 use App\Services\AmbitoUsuario;
 use Illuminate\Auth\Access\HandlesAuthorization;
-use Illuminate\Database\Eloquent\Builder;
 use Modules\Intervencion\Services\EncargosDeUsuario;
 
 /**
@@ -42,6 +42,7 @@ use Modules\Intervencion\Services\EncargosDeUsuario;
  */
 class CiudadanoPolicy
 {
+    use ConcedePorOtroRol;
     use HandlesAuthorization;
 
     /** Permiso requerido para leer la ficha del ciudadano. */
@@ -112,14 +113,14 @@ class CiudadanoPolicy
     /**
      * Decide si el usuario puede crear un ciudadano.
      *
-     * El rol supervision no puede crear ciudadanos.
+     * La supervisión no da de alta, salvo que otro rol del usuario lo conceda (B5 de los
+     * bloqueantes de la 1.0, como `update()`).
      *
      * @param User $usuario Usuario autenticado.
      */
     public function create(User $usuario): bool
     {
-        // supervision: solo lectura
-        if ($usuario->hasRole('supervision')) {
+        if ($usuario->hasRole('supervision') && ! $this->otroRolConcede($usuario, self::PERMISO_CREAR, 'supervision')) {
             return false;
         }
 
@@ -197,8 +198,8 @@ class CiudadanoPolicy
      */
     public function delete(User $usuario, Ciudadano $ciudadano): bool
     {
-        // supervision: solo lectura
-        if ($usuario->hasRole('supervision')) {
+        // La supervisión no da de baja, salvo que otro rol del usuario lo conceda (B5)
+        if ($usuario->hasRole('supervision') && ! $this->otroRolConcede($usuario, self::PERMISO_ELIMINAR, 'supervision')) {
             return false;
         }
 
@@ -278,26 +279,6 @@ class CiudadanoPolicy
     // -------------------------------------------------------------------------
     // Métodos privados
     // -------------------------------------------------------------------------
-
-    /**
-     * Indica si algún rol del usuario distinto del excluido concede el permiso.
-     *
-     * Sirve para que una restricción de rol (supervision: solo lectura) no anule
-     * lo que el usuario puede hacer por otro de sus roles.
-     *
-     * @param User $usuario Usuario autenticado.
-     * @param string $permiso Permiso atómico.
-     * @param string $rolExcluido Rol que no cuenta.
-     *
-     * @return bool
-     */
-    private function otroRolConcede(User $usuario, string $permiso, string $rolExcluido): bool
-    {
-        return $usuario->roles()
-            ->where('name', '!=', $rolExcluido)
-            ->whereHas('permissions', fn (Builder $permisos) => $permisos->where('name', $permiso))
-            ->exists();
-    }
 
     /**
      * Resuelve el acceso en consulta libre (Nivel 2).

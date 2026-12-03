@@ -463,7 +463,8 @@
             @endif
 
             {{-- ——— Historial y registro de atenciones: componente del módulo Atención (fase 5) ——— --}}
-            @if(! $this->soloPorEncargo)
+            {{-- Sin `atencion.leer` (la supervisión sola, B3) no se ven las atenciones --}}
+            @if(! $this->soloPorEncargo && auth()->user()->can('viewAny', \Modules\Atencion\Models\RegistroAtencion::class))
                 <livewire:atencion.atenciones-persona :titular="$this->ciudadano" :ciudadano-id="$ciudadanoId" :key="'atenciones-'.$ciudadanoId" />
             @endif
 

@@ -36,7 +36,9 @@ class BackofficePolicy
      */
     public function verDocumentos(User $usuario): bool
     {
-        return $usuario->can('backoffice.documentos_ver');
+        // Además, `documento.ver_carpeta`: la supervisión sola no ve documentos, ni en la ficha (R2)
+        // ni aquí (B4 de los bloqueantes de la 1.0); con `intervencion` o `adm_sistema`, sí
+        return $usuario->can('backoffice.documentos_ver') && $usuario->can('documento.ver_carpeta');
     }
 
     /**

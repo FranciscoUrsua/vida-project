@@ -47,16 +47,22 @@ class NuevoAvisoSupervisor extends Component
     }
 
     /**
-     * UO en las que el supervisor tiene adscripción vigente.
+     * UO a las que el supervisor puede avisar: las de su ámbito (AlertaPolicy::crearAvisoUo, B10).
+     * Primero las de adscripción, que son las de uso diario.
      *
      * @return Collection<int, UnidadOrganizativa>
      */
     #[Computed]
     public function uosPropias(): Collection
     {
-        $ids = auth()->user()->adscripcionesVigentes()->pluck('unidad_organizativa_id');
+        $usuario = auth()->user();
+        $propias = $usuario->adscripcionesVigentes()->pluck('unidad_organizativa_id')->all();
 
-        return UnidadOrganizativa::whereIn('id', $ids)->orderBy('nombre')->get();
+        return UnidadOrganizativa::whereIn('id', $usuario->uoSubtreeIds())
+            ->orderBy('nombre')
+            ->get()
+            ->sortBy(fn (UnidadOrganizativa $uo) => in_array($uo->id, $propias, true) ? 0 : 1)
+            ->values();
     }
 
     /**

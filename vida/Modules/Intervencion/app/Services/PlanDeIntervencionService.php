@@ -158,12 +158,13 @@ class PlanDeIntervencionService
 
         $centrosUsuario = app(CentroDeUsuario::class);
 
-        if ($centrosUsuario->supervisa($actor, $centro)) {
-            return;
-        }
-
+        // Solo la supervisión adscrita al centro: la de una UO superior no atiende (B6 de los bloqueantes de la 1.0)
         if (! $centrosUsuario->adscritoA($actor, $centro)) {
             throw new DomainException("Para abrir el plan principal tienes que estar adscrito a {$centro->nombre}.");
+        }
+
+        if ($centrosUsuario->supervisa($actor, $centro)) {
+            return;
         }
 
         $referencia = app(AsignacionReferenciaService::class)->vigente($historia);

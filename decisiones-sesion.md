@@ -434,3 +434,40 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Pregunta de seguimiento:** ¿el supervisor ajusta con un patrón semanal por profesional que se aplica al generar cada cuadrante, más ajustes sueltos por día, o siempre día a día?
 - **Respuesta (literal):** «Mejor por cuadrante, no uno a uno.»
 - **Interpretación:** el ajuste se define una vez por profesional en el cuadrante mensual (p. ej. descanso a las 10:30 de lunes a viernes) y se aplica a todos sus días; no se marca hueco a hueco ni día a día.
+
+
+---
+
+## DS-2026-12-03-08
+
+- **Fecha y hora:** 2026-12-03 11:44 (Europe/Madrid)
+- **Tarea:** bloqueantes de la 1.0, fase 0 (paso 0.8): huecos del personal nuevo con cuadrante publicado (B16).
+- **Contexto:** al adscribir a un profesional, `UsuarioUoObserver::created()` ya crea un perfil horario por defecto marcado `pendiente_verificar` y avisa a la supervisión.
+- **Pregunta:** ¿se generan los huecos con el perfil por defecto aunque esté pendiente de verificar, o solo cuando la supervisión lo verifica?
+- **Respuesta (literal):** «B16 lo verifica la supervisión»
+- **Estado:** decidida (fase 5): los huecos del cuadrante publicado se generan cuando la supervisión verifica el perfil horario (desde ese día hasta fin de mes, y el mes siguiente si ya está publicado), sin tocar lo existente; mientras el perfil esté pendiente, no se genera nada y el aviso a la supervisión lo dice.
+
+
+---
+
+## DS-2026-12-03-09
+
+- **Fecha y hora:** 2026-12-03 11:47 (Europe/Madrid)
+- **Tarea:** bloqueantes de la 1.0, fase 0 (paso 0.4): B4, B6 y B10.
+- **Preguntas:** (B4) quitar `backoffice.documentos_ver` al rol `supervision` cierra también `InformeResource` (misma comprobación) y deja fuera a la supervisión con `intervencion` (`dir.ciam`, `dir.css`), porque `intervencion` no tiene ese permiso: ¿vale? (B6) la excepción `supervisa` sigue haciendo falta para la supervisión adscrita que no es la referencia: ¿se limita a la supervisión adscrita en vez de quitarla? (B10) ¿se abren los avisos de equipo a las UO descendientes y la escalada sube a la UO padre cuando no hay supervisor en la propia?
+- **Respuesta (literal):** «B4 se cierran informes a profesionales con solo supervision, si tienen también intervención pueden acceder. B6 limitamos a la supervisión adscrita. B10 OK»
+- **Estado:** decidida (fase 2):
+  - B4: Documentos e Informes del backoffice se cierran a la supervisión sola; con `intervencion` además, siguen abiertos. Se resuelve en `BackofficePolicy` (sin quitar el permiso al rol), con el mismo criterio de «otro rol concede» que `CiudadanoPolicy::update()`.
+  - B6: `exigirAperturaDelPrincipal()` exige `supervisa()` y `adscritoA()`.
+  - B10: avisos de equipo a la UO propia y a sus descendientes; la escalada sube a la UO padre si en la del destinatario no hay otro supervisor activo.
+
+
+---
+
+## DS-2026-12-03-10
+
+- **Fecha y hora:** 2026-12-03 11:48 (Europe/Madrid)
+- **Tarea:** bloqueantes de la 1.0, fase 0: confirmaciones pendientes de las instrucciones (B1, B8, C1).
+- **Preguntas:** (B1) ¿se confirma el diseño del módulo `Comunicaciones` de la tabla de decisiones? (B8) ¿cada tipo de centro elige los tipos de slot que pueden usar sus centros (con DS-2026-12-03-07: los tipos con que la supervisión ajusta el cuadrante)? (C1) ¿se queda la cancelación de las sesiones futuras al dar de baja una actividad?
+- **Respuesta (literal):** «B1 lo dejamos para más adelante y hacemos todo lo que no nos bloquee. B8 OK. C1 se queda»
+- **Estado:** decidida. B1 aplazado: de la fase 1 se hace lo que no depende del correo (B2: bloqueo por intentos y cambio obligatorio en el primer acceso); el aviso «contraseña cambiada», la recuperación por correo y el correo de la vigilancia (fase 7) esperan. B8 confirmado (fase 5). C1 confirmada: sin cambios de código, se documenta como regla (fase 6).

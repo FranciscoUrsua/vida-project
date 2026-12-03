@@ -181,7 +181,7 @@ class AlertaService
      */
     public function crearAvisoSupervisor(User $supervisor, UnidadOrganizativa $uo, string $titulo, string $cuerpo): Alerta
     {
-        // AlertaPolicy: la supervisión, y solo a una UO con adscripción vigente (sin UO hijas)
+        // AlertaPolicy: la supervisión, y solo a una UO de su ámbito (la suya o una descendiente, B10)
         if (! Gate::forUser($supervisor)->allows('crearAvisoEquipo', Alerta::class)) {
             throw UnauthorizedException::noEsSupervisor($supervisor->id);
         }
@@ -341,23 +341,33 @@ class AlertaService
     }
 
     /**
-     * Resuelve un supervisor activo de la UO del destinatario, distinto de él.
+     * Resuelve un supervisor activo de la UO del destinatario, distinto de él; si la UO no tiene,
+     * sube a la UO padre (B10 de los bloqueantes de la 1.0: el supervisor de una UO superior
+     * sigue a los equipos de las descendientes).
      */
     private function resolverSupervisor(Alerta $alerta, int $destinatarioId): ?User
     {
         $uo = $this->resolverUoDelDestinatario($alerta, $destinatarioId);
+        $visitadas = [];
 
-        if (! $uo) {
-            return null;
+        while ($uo !== null && ! in_array($uo->id, $visitadas, true)) {
+            $supervisor = User::whereHas('adscripciones', function ($query) use ($uo) {
+                $query->where('unidad_organizativa_id', $uo->id)->vigentes();
+            })
+                ->role('supervision')
+                ->where('id', '!=', $destinatarioId)
+                ->orderBy('id')
+                ->first();
+
+            if ($supervisor !== null) {
+                return $supervisor;
+            }
+
+            $visitadas[] = $uo->id;
+            $uo = $uo->padre;
         }
 
-        return User::whereHas('adscripciones', function ($query) use ($uo) {
-            $query->where('unidad_organizativa_id', $uo->id)->vigentes();
-        })
-            ->role('supervision')
-            ->where('id', '!=', $destinatarioId)
-            ->orderBy('id')
-            ->first();
+        return null;
     }
 
     /**

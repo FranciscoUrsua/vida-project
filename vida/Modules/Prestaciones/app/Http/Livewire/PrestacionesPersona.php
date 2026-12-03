@@ -26,6 +26,7 @@ use Modules\Prestaciones\Services\PrestacionPersonaService;
  * solicitudes en curso. Acciones de registrar inicio, suspender, reanudar y finalizar para
  * quien puede gestionarlas. No se muestra a quien no tiene `solicitud.ver` (`consulta_basica`).
  *
+ * @property-read bool $detalle
  * @property-read Collection<int, PrestacionPersona> $prestaciones
  * @property-read Collection<int, SolicitudPrestacion> $solicitudes
  */
@@ -44,8 +45,15 @@ class PrestacionesPersona extends Component
 
     public string $motivo = '';
 
+    /** Detalle completo o, para la supervisión sola, el resumen de las activas (B3). */
+    #[Computed]
+    public function detalle(): bool
+    {
+        return Gate::allows('verDetalle', PrestacionPersona::class);
+    }
+
     /**
-     * Prestaciones vigentes de la persona (no finalizadas).
+     * Prestaciones vigentes de la persona (no finalizadas); en el resumen, solo las activas.
      *
      * @return Collection<int, PrestacionPersona>
      */
@@ -55,6 +63,7 @@ class PrestacionesPersona extends Component
         return PrestacionPersona::with('prestacion')
             ->where('ciudadano_id', $this->ciudadanoId)
             ->where('estado', '!=', EstadoPrestacionPersona::Finalizada->value)
+            ->when(! $this->detalle, fn ($q) => $q->where('estado', EstadoPrestacionPersona::Activa->value))
             ->orderByRaw("CASE estado WHEN 'activa' THEN 0 WHEN 'concedida' THEN 1 ELSE 2 END")
             ->orderByDesc('id')
             ->get();
@@ -68,6 +77,10 @@ class PrestacionesPersona extends Component
     #[Computed]
     public function solicitudes(): Collection
     {
+        if (! $this->detalle) {
+            return new Collection;
+        }
+
         return SolicitudPrestacion::with('prestacion')
             ->where('ciudadano_id', $this->ciudadanoId)
             ->whereIn('estado', array_map(fn ($e) => $e->value, array_filter(EstadoSolicitudPrestacion::cases(), fn ($e) => $e->enCurso())))

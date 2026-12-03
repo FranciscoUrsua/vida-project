@@ -1,10 +1,25 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-03 (correcciones de la agenda del centro, 5: cabeceras destacadas)
+**Última actualización:** 2026-12-03 (bloqueantes de la 1.0, fase 2: permisos B3–B10)
 
 ---
 
-**Última tarea (3 dic, 4):** cabeceras de columna del día del centro (y de la semana de un profesional) en `bg-primary text-white`, cargo en `opacity-75`; TF-AGC-38 ampliado. **Siguiente paso:** la siguiente corrección que indique el desarrollador.
+**Última tarea (3 dic, 6):** bloqueantes de la 1.0 (`docs/instrucciones-cli/2026-12-bloqueantes-1-0.md`).
+- **Fase 0 hecha:** el informe, sin versionar, está en `informe-fase0-bloqueantes-1-0.md`, en la raíz; las decisiones son `DS-2026-12-03-04` a `10`.
+- **Fase 2 hecha** (B3–B10, TF-BLQ-12 a 22; los 23 y 24 los cubren TF-AUT). La migración `2026_12_03_100001_quita_permisos_a_supervision` se aplica con el despliegue: quita a `supervision` `atencion.leer`, `atencion.leer_ajeno` y `agenda.tipos_slot_gestionar`. Detalle y quién lo nota en staging, en el CHANGELOG. Propuestas `PD-2026-12-03-05` y `06`.
+- **En staging**, tras el despliegue:
+  - con `coo.ciam`: en la ficha de una persona con prestaciones, solo «Prestaciones activas» y sin «Historial de atenciones»; en `/admin`, sin Documentos, Informes ni Tipos de slot;
+  - con `dir.ciam`: «Alta de ciudadano/a» en el menú, y la ficha completa.
+- **Decisiones del 3 dic (anotadas para retomar):**
+  - B1 (correo) aplazado: de la fase 1 solo se hace B2 (bloqueo por intentos y cambio obligatorio de contraseña en el primer acceso);
+  - B17 rediseñado (`DS-2026-12-03-07`): una rejilla de citas por franja, duración y reserva de urgencias en el tipo de centro, y ajustes de la supervisión por cuadrante;
+  - B16: huecos al verificar el perfil;
+  - B18: DNI del profesional, cifrado;
+  - B19: `historia.cerrar` y `historia.reabrir` para `intervencion`;
+  - C1 se queda.
+- **Siguiente paso:** fase 3 (personas protegidas, B11–B13); después, la fase 4 (purga y blind index), la fase 1 parcial (B2), la 5 (agenda: B17 rediseñado, B8 por tipo de centro y B16, con la pantalla de ajustes de la supervisión), la 6 y la 7 sin correo.
+
+**Tarea anterior (3 dic, 4):** cabeceras de columna del día del centro (y de la semana de un profesional) en `bg-primary text-white`, cargo en `opacity-75`; TF-AGC-38 ampliado. **Siguiente paso:** la siguiente corrección que indique el desarrollador.
 
 **Tarea anterior (3 dic, 3):** correcciones de la agenda del centro, **4 hecha** (`DS-2026-12-03-03`): el día del centro (y la semana de un profesional) sin columna de horas; los bloques no repiten en texto su categoría (`BloqueAgenda::texto()`, `detalleVisible()`), que dicen color, icono y leyenda; descripción sin partes repetidas (`descripcion()`); reserva de urgencias en rojo suave sólido. TF-AGC-38 y 39 (39 negativo, comprobado); `InterfazTest`, `QueryTest` y `PrivacidadTest` (28) en verde; `ui:auditar` limpio. Propuesta `PD-2026-12-03-03`. **En staging:** guion en BACKLOG §2.3. **Siguiente paso:** la siguiente corrección que indique el desarrollador.
 
