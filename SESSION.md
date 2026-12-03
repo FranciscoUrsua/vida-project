@@ -6,7 +6,7 @@
 
 **Última tarea (3 dic, 6):** bloqueantes de la 1.0 (`docs/instrucciones-cli/2026-12-bloqueantes-1-0.md`).
 - **Fase 0 hecha:** el informe, sin versionar, está en `informe-fase0-bloqueantes-1-0.md`, en la raíz; las decisiones son `DS-2026-12-03-04` a `10`.
-- **Fase 2 hecha** (B3–B10, TF-BLQ-12 a 22; los 23 y 24 los cubren TF-AUT). La migración `2026_12_03_100001_quita_permisos_a_supervision` se aplica con el despliegue: quita a `supervision` `atencion.leer`, `atencion.leer_ajeno` y `agenda.tipos_slot_gestionar`. Detalle y quién lo nota en staging, en el CHANGELOG. Propuestas `PD-2026-12-03-05` y `06`.
+- **Fase 2 hecha** (B3–B10, TF-BLQ-12 a 22; los 23 y 24 los cubren TF-AUT). La migración `2026_12_03_100001_quita_permisos_a_supervision` se aplica con el despliegue: quita a `supervision` `atencion.leer`, `atencion.leer_ajeno` y `agenda.tipos_slot_gestionar`. Detalle y quién lo nota en staging, en el CHANGELOG. Propuestas `PD-2026-12-03-05` y `06`. «Calidad de código» en verde sobre `b315196` (run `47105086798`), y despliegue en verde (run `47105086772`, con la migración).
 - **En staging**, tras el despliegue:
   - con `coo.ciam`: en la ficha de una persona con prestaciones, solo «Prestaciones activas» y sin «Historial de atenciones»; en `/admin`, sin Documentos, Informes ni Tipos de slot;
   - con `dir.ciam`: «Alta de ciudadano/a» en el menú, y la ficha completa.

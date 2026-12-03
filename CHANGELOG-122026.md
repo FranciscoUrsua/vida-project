@@ -32,7 +32,7 @@ Fase 2 de `docs/instrucciones-cli/2026-12-bloqueantes-1-0.md`, con las decisione
   - `BackofficePermisosTest` (TF-AUT-05) se adapta a B4 y B8;
   - regresión: 13 ficheros, 138 tests en verde.
 
-  Pint y PHPStan por módulo, limpios; `ui:auditar`, sin infracciones.
+  «Calidad de código» en verde sobre `b315196` (run `47105086798`); despliegue en verde (run `47105086772`); `ui:auditar`, sin infracciones.
 - **Decisiones no previstas:**
   - B4 se resuelve con el permiso `documento.ver_carpeta` en lugar de `otroRolConcede`: el efecto es el mismo (la supervisión con `intervencion` entra, la sola no) y no compara roles;
   - en el resumen de B3 tampoco salen las solicitudes en curso ni las concedidas sin empezar («activas» se toma literal);
