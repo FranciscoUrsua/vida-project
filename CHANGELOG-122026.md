@@ -2,6 +2,17 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-03 — `SemanaTypoComponent` pasa a `SemanaTipoComponent` (Agenda)
+
+Petición del desarrollador: errata en el nombre del componente de la semana tipo del centro.
+
+- `git mv` de `SemanaTypoComponent.php` a `SemanaTipoComponent.php` y de `semana-typo.blade.php` a `semana-tipo.blade.php`; clase, vista, alias Livewire (`agenda.semana-typo` → `agenda.semana-tipo`), ruta (`agenda.semana-tipo`, sin cambios de URL ni de nombre) y `UIAgendaSupervisorTest` al día. Sin cambios de comportamiento.
+- **Tests:** `UIAgendaSupervisorTest`, 33 en verde. Pint y PHPStan, limpios.
+- **Documentación:** `PD-2026-12-03-04` (`docs/front/`).
+- Van también las decisiones de la fase 0 de los bloqueantes de la 1.0 tomadas hasta ahora (`DS-2026-12-03-04` a `07`: B18, B19, B14 y B17).
+
+---
+
 ## 2026-12-03 — TF-AGC-38 estable con apellidos con apóstrofo (Agenda, tests)
 
 La suite completa lanzada a mano para la fase 0 de los bloqueantes de la 1.0 (run 47090194050, 2255 tests) dio un solo fallo: TF-AGC-38 comparaba el texto visible del bloque sin decodificar las entidades HTML, y con un apellido aleatorio como «O'Hara» (escapado como `&#039;`) no encontraba el nombre.

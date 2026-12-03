@@ -19,7 +19,7 @@ use Modules\Agenda\Enums\OrigenExcepcion;
 use Modules\Agenda\Livewire\CuadranteMesComponent;
 use Modules\Agenda\Livewire\ExcepcionesComponent;
 use Modules\Agenda\Livewire\PerfilHorarioComponent;
-use Modules\Agenda\Livewire\SemanaTypoComponent;
+use Modules\Agenda\Livewire\SemanaTipoComponent;
 use Modules\Agenda\Models\Cita;
 use Modules\Agenda\Models\CuadranteMes;
 use Modules\Agenda\Models\ExcepcionProfesional;
@@ -33,7 +33,7 @@ use Tests\TestCase;
 /**
  * Tests funcionales T-AGS-01 a T-AGS-33 — UI de supervisión del módulo Agenda.
  *
- * Cubre TipoSlotResource (Filament), SemanaTypoComponent, PerfilHorarioComponent,
+ * Cubre TipoSlotResource (Filament), SemanaTipoComponent, PerfilHorarioComponent,
  * ExcepcionesComponent, CuadranteMesComponent y control de acceso.
  */
 class UIAgendaSupervisorTest extends TestCase
@@ -136,7 +136,7 @@ class UIAgendaSupervisorTest extends TestCase
     }
 
     // =========================================================================
-    // Grupo 2 — Semana tipo (SemanaTypoComponent)
+    // Grupo 2 — Semana tipo (SemanaTipoComponent)
     // =========================================================================
 
     /**
@@ -146,7 +146,7 @@ class UIAgendaSupervisorTest extends TestCase
     public function semana_tipo_carga_para_el_supervisor(): void
     {
         Livewire::actingAs($this->supervisor)
-            ->test(SemanaTypoComponent::class, ['centro' => $this->centro])
+            ->test(SemanaTipoComponent::class, ['centro' => $this->centro])
             ->assertOk()
             ->assertSee('Semana tipo');
     }
@@ -163,7 +163,7 @@ class UIAgendaSupervisorTest extends TestCase
         ];
 
         Livewire::actingAs($this->supervisor)
-            ->test(SemanaTypoComponent::class, ['centro' => $this->centro])
+            ->test(SemanaTipoComponent::class, ['centro' => $this->centro])
             ->set('semana', $semana)
             ->call('guardar')
             ->assertDispatched('toast');
@@ -182,7 +182,7 @@ class UIAgendaSupervisorTest extends TestCase
         $semana = ['base' => [['tipo' => 'atencion', 'inicio' => '13:00', 'fin' => '09:00']]];
 
         Livewire::actingAs($this->supervisor)
-            ->test(SemanaTypoComponent::class, ['centro' => $this->centro])
+            ->test(SemanaTipoComponent::class, ['centro' => $this->centro])
             ->set('semana', $semana)
             ->call('guardar')
             ->assertHasErrors();
@@ -198,7 +198,7 @@ class UIAgendaSupervisorTest extends TestCase
         $semana = ['base' => [['tipo' => 'atencion', 'inicio' => '09:00', 'fin' => '13:00']]];
 
         $component = Livewire::actingAs($this->supervisor)
-            ->test(SemanaTypoComponent::class, ['centro' => $this->centro])
+            ->test(SemanaTipoComponent::class, ['centro' => $this->centro])
             ->set('semana', $semana);
 
         $slots = $component->get('slotsEstimados');
@@ -215,7 +215,7 @@ class UIAgendaSupervisorTest extends TestCase
         $franjas = [['tipo' => 'atencion', 'inicio' => '09:00', 'fin' => '13:00']];
 
         $component = Livewire::actingAs($this->supervisor)
-            ->test(SemanaTypoComponent::class, ['centro' => $this->centro])
+            ->test(SemanaTipoComponent::class, ['centro' => $this->centro])
             ->set('semana', ['1' => $franjas])
             ->call('copiarDia', 1, [2, 3]);
 
@@ -243,7 +243,7 @@ class UIAgendaSupervisorTest extends TestCase
         $semana = ['base' => [['tipo' => 'atencion', 'inicio' => '09:00', 'fin' => '13:00']]];
 
         Livewire::actingAs($this->supervisor)
-            ->test(SemanaTypoComponent::class, ['centro' => $this->centro])
+            ->test(SemanaTipoComponent::class, ['centro' => $this->centro])
             ->set('semana', $semana)
             ->call('guardar')
             ->assertSet('avisoBorrador', true);

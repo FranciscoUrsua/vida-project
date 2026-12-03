@@ -384,3 +384,53 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «Texto del slot (Recomendado)»
 - **Estado:** aplicada (2026-12-03)
 - **Dónde se aplicó:** `BloqueAgenda::texto()`, `detalleVisible()` y `descripcion()`; `bloque.blade.php` (sin el texto de la categoría ni la rama de la semana antigua); `horas.blade.php` sin columna de horas (también en la semana de un profesional, que usa la misma rejilla); `CategoriaBloqueAgenda::Urgencias` sin `op-agenda-trama`; la ventana del día usa `detalleVisible()`. TF-AGC-38 y 39. Documentación: `PD-2026-12-03-03`.
+
+
+---
+
+## DS-2026-12-03-04
+
+- **Fecha y hora:** 2026-12-03 11:15 (Europe/Madrid)
+- **Tarea:** bloqueantes de la 1.0, fase 0 (paso 0.9, parada de B18): los profesionales no tienen DNI en VIDA.
+- **Pregunta:** ¿cómo se resuelve que ningún profesional tenga DNI (columna, quién la rellena, qué hace la comprobación si falta)?
+- **Respuesta (literal):** «B18 - añadimos el DNI de profesional y lo ciframos. Lo rellena la misma persona que da el alta del profesional. La comprobación, en caso de detectar que falta un DNI, avisa y se para.»
+- **Estado:** decidida (se aplica en la fase 6)
+
+---
+
+## DS-2026-12-03-05
+
+- **Fecha y hora:** 2026-12-03 11:15 (Europe/Madrid)
+- **Tarea:** bloqueantes de la 1.0, fase 0 (paso 0.10, parada de B19): no existe el cierre de la Historia Social.
+- **Pregunta:** ¿dónde y quién cierra una Historia Social?
+- **Respuesta (literal):** «B19 la historia social la cierra un usuario con rol intervencion, de momento sin verificar nada aunque más adelante seguramente pondremos condiciones como no haber tenido actividad en x tiempo.»
+- **Preguntas de seguimiento:** (1) ¿se mantiene la regla actual de `HistoriaSocial::cerrar()` (no cerrar con prescripciones en curso)? (2) ¿se puede reabrir una historia cerrada y quién la reabre?
+- **Respuesta (literal):** «B19.1 Mantenemos esa verificación, quería decir que no introducimos verificacione nuevas. B19.2 Sí se puede, la reabre un profesional con rol intervencion (¿permiso historia.reabrir?)»
+- **Estado:** decidida (se aplica en la fase 6): permisos nuevos `historia.cerrar` e `historia.reabrir`, asignados al rol `intervencion`; se mantiene la regla de prescripciones en curso; al cerrar se crea la retención `intervencion_cerrada` y al reabrir se levanta.
+
+
+---
+
+## DS-2026-12-03-06
+
+- **Fecha y hora:** 2026-12-03 11:20 (Europe/Madrid)
+- **Tarea:** bloqueantes de la 1.0, fase 0 (paso 0.6): criterio de purga de las auditorías en claro (B14).
+- **Pregunta:** criterio propuesto por contenido, no por fecha: se borra la fila de `audits` si, para algún campo cifrado de su modelo, `datos_antes` o `datos_despues` tiene un valor no vacío que no tiene el formato del cifrado de Laravel (empieza por `eyJpdiI6`). Hoy son 7 de 350 filas (1 de `Ciudadano`, 6 de `Ficha`).
+- **Respuesta (literal):** «B14. OK.»
+- **Estado:** decidida (se aplica en la fase 4)
+
+
+---
+
+## DS-2026-12-03-07
+
+- **Fecha y hora:** 2026-12-03 11:35 (Europe/Madrid)
+- **Tarea:** bloqueantes de la 1.0, fase 0 (paso 0.8): modelo de slots (B17, con efecto en B8).
+- **Contexto:** el materializador genera una rejilla completa por cada tipo de slot del horario (Descanso, Trabajo propio, Sesión interna y Mesa de trabajo encima de Entrevista): 1936 franjas con huecos superpuestos. Se descartó la propuesta inicial (pivote de tipos por slot con la duración más corta) tras la explicación del desarrollador.
+- **Explicación del desarrollador (literal):** «Un día tipo tiene n slots disponibles para citas, que empiezan en la hora de apertura de atención y acaban en la hora de fin de atención. Hay slots todos los días de pausa/descanso. Esos slots tienen la duración definida en el tipo de centro para las citas (supongamos media hora). Además hay actividades (internas, colectivas, comunitarias) que se programan individualmente y ocupan varios slots de citas según su duración. Estas actividades anulan los slot en los que se superponen. Por ejemplo, si hay slots cada media hora a partir de las 10:00 y pongo una actividad interna de una hora a las 10:00, se anulan los slots de las 10:00 y las 10:30.»
+- **Preguntas:** (1) ¿la duración de la cita y el porcentaje de reserva de urgencias pasan al tipo de centro? (2) ¿qué es la pausa o descanso diario? (3) ¿para qué quedan los tipos de slot?
+- **Respuesta (literal):** «1. OK, la pasamos a tipo de centro. OK tambien a poner en tipo de centro el porcentaje de reserva de urgencias. 2. La pausa o descanso es un slot de media hora, que se define para cada profesional con agenda: uno puede tenerla a las 10:30, otro a las 11:00... Creo que falta el interfaz de supervisión para establecer esto: una vez definido el cuadrante mensual para un profesional, con sus slots de citas, el supervisor marca un slot de 30 minutos a la hora que él decida. Si anula un slot de citas porque las citas son de media hora, todo correcto. Si anula una cita de una hora, hay que reasignar la media hora restante como tiempo de trabajo personal. 3. Los necesitamos para afinar la agenda del profesional: además de citas, nos permite definir tiempo de descanso, tiempo de trabajo personal, slot para urgencias, atención telefónica o domiciliaria... Aquí la idea es que el sistema propone un esquema de slots ideal (todo citas de la duración prefijada) y el supervisor la ajusta a las necesidades reales del centro.»
+- **Estado:** decidida (fase 5). Amplía la fase 5 con una interfaz de supervisión que no estaba en las instrucciones.
+- **Pregunta de seguimiento:** ¿el supervisor ajusta con un patrón semanal por profesional que se aplica al generar cada cuadrante, más ajustes sueltos por día, o siempre día a día?
+- **Respuesta (literal):** «Mejor por cuadrante, no uno a uno.»
+- **Interpretación:** el ajuste se define una vez por profesional en el cuadrante mensual (p. ej. descanso a las 10:30 de lunes a viernes) y se aplica a todos sus días; no se marca hueco a hueco ni día a día.

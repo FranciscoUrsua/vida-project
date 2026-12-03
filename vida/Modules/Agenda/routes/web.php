@@ -6,7 +6,7 @@ use Modules\Agenda\Livewire\Citas\BandejaCitacionPage;
 use Modules\Agenda\Livewire\Citas\CitaDirectaPage;
 use Modules\Agenda\Livewire\Citas\CitaPage;
 use Modules\Agenda\Livewire\CuadranteMesComponent;
-use Modules\Agenda\Livewire\SemanaTypoComponent;
+use Modules\Agenda\Livewire\SemanaTipoComponent;
 use Modules\Agenda\Livewire\Supervisor\AusenciasSupervisorPage;
 use Modules\Agenda\Livewire\Supervisor\CuadranteSupervisorPage;
 use Modules\Agenda\Livewire\Supervisor\EventosSupervisorPage;
@@ -36,7 +36,7 @@ Route::middleware(['web', 'auth', 'permission:supervision.panel'])
 Route::middleware(['web', 'auth'])
     ->prefix('supervisor')
     ->group(function () {
-        Route::get('/centro/{centro}/semana-tipo', SemanaTypoComponent::class)
+        Route::get('/centro/{centro}/semana-tipo', SemanaTipoComponent::class)
             ->name('agenda.semana-tipo');
 
         Route::get('/centro/{centro}/cuadrante/{anyo}/{mes}', CuadranteMesComponent::class)

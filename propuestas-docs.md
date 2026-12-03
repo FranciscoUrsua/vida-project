@@ -425,3 +425,14 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto propuesto:** §2: «| Reserva urgencias | Rojo suave sólido (con su icono) | Slot `bloqueado_urgencia` | Dar cita urgente |»; §3.1 B: «**B. Día del centro.** Columnas = profesionales; los bloques se colocan por su hora y la llevan escrita, sin columna de horas (líneas en las horas en punto). Cada bloque muestra la hora y lo que no dice su categoría: el nombre del ciudadano, la etiqueta pública si no es «Cita», el tipo de evento, «hasta dd/mm». La categoría (libre, cita, atendida…) la dicen el color, el icono y la leyenda, y va en el título y en lo que lee el lector de pantalla. Línea de «ahora» si es hoy.»
 - **Motivo:** petición del desarrollador (`DS-2026-12-03-03`): la columna de horas se solapaba con la del primer profesional y sobra porque cada bloque lleva su hora; el texto «Libre» o «Cita» repetía la leyenda; la trama hacía ilegible el texto de la reserva de urgencias (el icono sigue cumpliendo RN-AC-03). Texto actual comprobado contra el documento el 2026-12-03.
 - **Estado:** aceptada (aplicada en `d9ba9543`, 2026-12-03: `docs/modulo-agenda-centro.md` §2 y §3.1 B; `DS-2026-12-03-03`)
+
+
+## PD-2026-12-03-04
+
+- **Fecha y hora:** 2026-12-03 11:40 (Europe/Madrid)
+- **Tarea:** renombrado de `SemanaTypoComponent` a `SemanaTipoComponent` (petición del desarrollador)
+- **Fichero y sección:** `docs/front/ui-supervisor-agenda.md` (L30) y `docs/front/tests-ui-supervisor-agenda.md` (L68, L75, L327)
+- **Texto actual (literal):** «`SemanaTypoComponent`»
+- **Texto propuesto:** «`SemanaTipoComponent`»
+- **Motivo:** el componente y su vista se llaman ahora `SemanaTipoComponent` y `semana-tipo.blade.php` (alias Livewire `agenda.semana-tipo`). Las instrucciones ya ejecutadas (`claude-cli-agenda-supervisor.md`, `grok/2026-12-autorizacion-policies.md`) son históricas y no se tocan.
+- **Estado:** pendiente

@@ -25,7 +25,7 @@ use Modules\Centro\Models\Centro;
  * @property bool $avisoBorrador
  */
 #[Layout('agenda::layouts.agenda-supervisor')]
-class SemanaTypoComponent extends Component
+class SemanaTipoComponent extends Component
 {
     /** @var Centro Centro al que pertenece la semana tipo */
     public Centro $centro;
@@ -148,7 +148,7 @@ class SemanaTypoComponent extends Component
      */
     public function render(): View
     {
-        return view('agenda::livewire.semana-typo');
+        return view('agenda::livewire.semana-tipo');
     }
 
     /**
