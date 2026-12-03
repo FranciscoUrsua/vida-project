@@ -153,3 +153,23 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto propuesto:** «**Clave maestra (B20).** En servidor, la clave (`base64:` y 32 bytes) está en un fichero fuera del repositorio y del `.env`, propiedad de `www-data` y con permisos `0400` (`DOCUMENTOS_CLAVE_MAESTRA_FICHERO`, p. ej. `/etc/vida/clave-documentos`), con copia de seguridad separada de la BD y de los ficheros. Si está configurado, manda sobre `DOCUMENTOS_CLAVE_MAESTRA`, que queda para local y tests: fuera de ellos funciona, pero deja un aviso en el log. Un fichero ilegible para la custodia con un error que no muestra la ruta (la ruta va al log); un fichero legible por otros deja un aviso. **Rotación:** el cifrado es por sobre, así que rotar solo vuelve a envolver las claves de datos. (1) Se crea el fichero de la clave nueva; (2) `DOCUMENTOS_CLAVE_MAESTRA_FICHERO` apunta a la nueva y `DOCUMENTOS_CLAVES_ANTERIORES_FICHEROS` a la anterior (separadas por comas si hay varias), y `php artisan config:cache`; (3) `php artisan documentos:rotar-clave`, que informa de las versiones rotadas y de las que fallan; (4) con cero fallos, se quita la anterior de la configuración y `config:cache`; la copia de la clave anterior se conserva hasta comprobar las copias de seguridad. KMS o HSM, en la 1.x.»
 - **Motivo:** fase 6 de `2026-12-bloqueantes-1-0.md` (paso 3 y cierre); `ProveedorClavesLocal`, `RotarClaveMaestraCommand`. El runbook de la fase 7 (`puesta-en-produccion.md`) recogerá la creación del fichero.
 - **Estado:** pendiente
+
+## PD-2026-12-03-17
+
+- **Fecha y hora:** 2026-12-04 00:45 (Europe/Madrid)
+- **Tarea:** bloqueantes de la 1.0, fase 6, paso 4 (B23)
+- **Fichero y sección:** `docs/modulo-prestaciones.md` § «Vía de acceso» (último párrafo) y § importación masiva del catálogo (línea «la carga inicial de las 112 prestaciones…»)
+- **Texto actual (literal):** «`PrestacionesSeeder` añade la prestación de prueba `DER-PIA` (derivación al PIA, ofrecida en `css_general`) si existe el tipo de plan `pia`.» · «**Importación masiva del catálogo:** la carga inicial de las 112 prestaciones de Madrid se puede hacer mediante seeder o mediante una funcionalidad de importación desde Excel/CSV en Filament. Se difiere la decisión sobre la herramienta concreta, pero el seeder de datos iniciales es obligatorio para el despliegue base.»
+- **Texto propuesto:** quitar la frase de `DER-PIA` y sustituir el segundo párrafo por: «**Catálogo inicial (B23).** `PrestacionesSeeder` carga las 113 fichas de la Guía de Prestaciones 2026 (`docs/referencia/prestaciones-guia-2026.json`, con vía de acceso, unidad tramitadora y tipos de centro) y las 22 categorías de la guía (`prestacion.categoria`; ya no las carga `CatalogosSistemaSeeder`). **Solo crea lo que falta**, por código, contando las prestaciones dadas de baja: no sobrescribe prestaciones ni categorías existentes, que pueden tener revisiones hechas a mano. No tiene datos de prueba ni la derivación `DER-PIA`: los tests crean sus prestaciones con la factoría. En staging se ejecutó el 4 dic 2026 con `--class` sin cambiar nada (113 prestaciones, 160 tipos de centro y 22 categorías, con la misma suma de comprobación antes y después).»
+- **Motivo:** fase 6 de `2026-12-bloqueantes-1-0.md` (paso 4 y cierre: actualizar `modulo-prestaciones.md`).
+- **Estado:** pendiente
+
+## PD-2026-12-03-18
+
+- **Fecha y hora:** 2026-12-04 00:45 (Europe/Madrid)
+- **Tarea:** bloqueantes de la 1.0, fase 6, paso 5 (C1)
+- **Fichero y sección:** `docs/modulo-centros.md` § «Ciclo de vida (F6-5)»
+- **Texto actual (literal):** «Una actividad se da de baja con motivo (`activa = false`, `fecha_baja`, `motivo_baja`), deja de admitir inscripciones y sus sesiones programadas futuras se cancelan.»
+- **Texto propuesto:** «Una actividad se da de baja con motivo (`activa = false`, `fecha_baja`, `motivo_baja`), deja de admitir inscripciones y sus sesiones programadas futuras se cancelan con el motivo «Actividad dada de baja: <motivo>», con los mismos efectos que cancelar una sesión (inscripciones a baja y aviso a quien inscribió o prescribió). Es regla confirmada (C1, DS-2026-12-03-10); la implementa `CicloVidaActividadService`.»
+- **Motivo:** fase 6 de `2026-12-bloqueantes-1-0.md`, paso 5: «C1 confirmada: sin cambios de código, se documenta como regla».
+- **Estado:** pendiente

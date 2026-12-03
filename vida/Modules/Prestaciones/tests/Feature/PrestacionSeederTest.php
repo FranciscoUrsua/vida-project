@@ -57,8 +57,8 @@ class PrestacionSeederTest extends TestCase
         (new CatalogosSistemaSeeder)->run();
         (new PrestacionesSeeder)->run();
 
-        // El seeder tiene 49 prestaciones implementadas del catálogo oficial
-        $this->assertEquals(49, Prestacion::count());
+        // Las 113 fichas de la Guía de Prestaciones 2026 (B23)
+        $this->assertEquals(113, Prestacion::count());
     }
 
     #[Test]

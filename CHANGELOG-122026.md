@@ -2,6 +2,24 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-04 — Bloqueantes de la 1.0, fase 6, paso 4: `PrestacionesSeeder` desde la Guía 2026, sin sobrescribir (B23)
+
+- **`PrestacionesSeeder`:**
+  - Lee `docs/referencia/prestaciones-guia-2026.json` y crea las prestaciones que faltan, por código y contando las de baja lógica, con sus tipos de centro.
+  - Crea las categorías de la guía (`prestacion.categoria`) que falten.
+  - No toca nada que ya exista.
+  - Ya no hay prestaciones de prueba ni `DER-PIA`, y desaparece el mapeo de vías por código antiguo: la vía y la unidad tramitadora vienen en la guía.
+- **`CatalogosSistemaSeeder`:** quita su lista antigua de `prestacion.categoria`, que no era la de la guía. Ahora la carga `PrestacionesSeeder`.
+- **Tests:**
+  - `PrestacionesSeederGuiaTest` (4) da verde: TF-BLQ-59 (una prestación y una categoría revisadas no cambian, se crean las 113 y las 22, y dos ejecuciones dejan lo mismo), sin datos de prueba, una prestación de baja no se recrea, y los campos de la guía.
+  - TF-BLQ-59 falla si el seeder sobrescribe (comprobado).
+  - `PrestacionSeederTest`: el recuento pasa de 49 a 113. Ningún otro test dependía del seeder: `CircuitoTestSetup` crea su propia `DER-PIA`.
+  - Pint y PHPStan (por rutas) salen limpios.
+- **Staging:** `db:seed --class=…PrestacionesSeeder` sobre la BD compartida. Antes y después hay 113 prestaciones, 160 tipos de centro y 22 categorías, con la misma suma de comprobación (`a7ff41e7…`).
+- **Documentación:** propuestas `PD-2026-12-03-17` (modulo-prestaciones.md) y `PD-2026-12-03-18` (C1, modulo-centros.md: la baja de una actividad cancela sus sesiones futuras, regla confirmada por `DS-2026-12-03-10`, sin cambios de código).
+
+---
+
 ## 2026-12-04 — Bloqueantes de la 1.0, fase 6, paso 3: clave maestra en un fichero y rotación (B20)
 
 - **`ProveedorClavesLocal`:**
