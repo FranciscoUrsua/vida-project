@@ -2,6 +2,51 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-03 — Bloqueantes de la 1.0, fase 3: personas protegidas (B11–B13)
+
+Fase 3 de `docs/instrucciones-cli/2026-12-bloqueantes-1-0.md`.
+
+- **B11, marcar y desmarcar:**
+  - tabla `protecciones_ciudadano` (migración `Modules/Ciudadania/…/2026_12_03_200001`, se aplica con el despliegue) y modelo `ProteccionCiudadano`: historial inmutable (no se edita ni se borra), con el motivo cifrado y auditado («Marcó / Retiró la protección especial»);
+  - `ProteccionCiudadanoService` exige el motivo e iguala `ciudadanos.colectivo_extra_protegido` con el `ciudadano_protegido` de sus historias; una historia nueva hereda la protección de la persona (`HistoriaSocial::creating`);
+  - `CiudadanoPolicy::marcarProtegida()`: intervención que gestiona a la persona (`historia.acceder` más `update`) o la dirección de su centro. `desmarcarProtegida()`: solo la dirección, es decir, la supervisión adscrita al centro de su historia activa;
+  - el alta VVG la protege sola (`marcarPorAltaVvg`), y quien da el alta sigue con la persona y abre su historia;
+  - en la ficha, componente `ProteccionPersona` con ventana de motivo; solo lo ve quien puede marcar o retirar.
+- **B12, agenda:** punto único `PresentacionPersona::nombreEnAgenda()`, que decide con la regla de la ficha (`visible()`). Lo usan:
+  - la agenda del profesional (`AgendaPage`; resuelve el encargo cerrado);
+  - el detalle de la cita;
+  - la bandeja de citación, que además oculta el documento y el teléfono;
+  - las ausencias y la reasignación del supervisor.
+
+  La agenda del centro ya decidía con `visible()`.
+- **B13, documentos compartidos:**
+  - `DocumentoPolicy::vePersonasProtegidas()`: el documento no se abre si alguna protegida vinculada no se puede ver; lo exigen `view`, `download` y `gestionarPropio`;
+  - la carpeta ya filtraba por `view`; el encargo (`EncargoPage`) y la solicitud de prestación tampoco pintan el título de esos documentos.
+- **Tests:**
+  - TF-BLQ-25 a 28 (`Ciudadania/…/Bloqueantes/ProteccionPersonaTest`);
+  - TF-BLQ-29 y 30 (`Agenda/…/Bloqueantes/AgendaProtegidasTest`; incluye el detalle de la cita);
+  - TF-BLQ-31 y 32 (`Documentos/…/Bloqueantes/DocumentoCompartidoTest`; negativo comprobado quitando la restricción);
+  - TF-DOC-75 adaptado: la regla provisional «al menos una persona» pasa a la de la más restrictiva;
+  - regresión: 14 ficheros, 128 tests en verde.
+
+  Pint y PHPStan de lo tocado, limpios; `ui:auditar`, sin infracciones.
+- **Decisiones no previstas:**
+  - **el historial de la protección va en una tabla propia** e inmutable (principio 4.2), además de la auditoría;
+  - **«con acceso» es gestionar a la persona:** la consulta libre no basta, porque cualquiera ve a una persona no protegida;
+  - **«dirección del centro» es la supervisión adscrita al centro de su historia activa** (D-1); sin historia, solo marca quien la gestiona;
+  - **la agenda del centro conserva su rótulo** «Cita» sin nombre (RN-AC-04) para la protegida que no se puede ver; las demás pantallas usan «Persona con protección especial», como el buscador;
+  - **la tabla de `DocumentoResource` en `/admin`** no se filtra (BACKLOG).
+- **Quién lo nota en staging:**
+  - `ts*` e `intervencion`: «Marcar protección especial» en la ficha de sus personas;
+  - `dir.ciam` y `dir.css`: «Retirar protección especial» en las protegidas de su centro;
+  - un profesional de encargo con el encargo cerrado ve la cita enmascarada;
+  - la ventanilla y la tramitación no ven el nombre de una protegida de otro centro en el detalle de la cita ni en la bandeja.
+
+  En staging hay 1 persona VVG y ya estaba protegida.
+- **Documentación:** `PD-2026-12-03-07` (`modulo-ciudadania.md`), `08` (`modulo-documentos.md`) y `09` (`modulo-agenda.md` y `modulo-agenda-centro.md`).
+
+---
+
 ## 2026-12-03 — cross-spawn 7.1.2 (dependencias JS)
 
 Alerta de Dependabot #101 (`cross-spawn`, `vida/package-lock.json`; versión corregida: 7.1.0). El lockfile ya tenía la 7.0.6, que no basta.

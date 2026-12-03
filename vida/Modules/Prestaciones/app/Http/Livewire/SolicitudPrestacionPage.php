@@ -25,6 +25,7 @@ use Modules\Ciudadania\Models\UnidadConvivenciaMiembro;
 use Modules\Documentos\Models\Documento;
 use Modules\Documentos\Models\DocumentoVinculo;
 use Modules\Documentos\Models\TipoDocumental;
+use Modules\Documentos\Policies\DocumentoPolicy;
 use Modules\Prestaciones\Data\ActualizacionExpediente;
 use Modules\Prestaciones\Data\IncidenciaExpediente;
 use Modules\Prestaciones\Data\LineaResolucionDto;
@@ -196,7 +197,10 @@ class SolicitudPrestacionPage extends Component
     #[Computed]
     public function documentosVinculados(): Collection
     {
-        return Documento::with('tipo')->disponibles()->whereIn('id', $this->solicitud->vinculosDocumentos()->pluck('documento_id'))->get();
+        return Documento::with('tipo')->disponibles()->whereIn('id', $this->solicitud->vinculosDocumentos()->pluck('documento_id'))->get()
+            // Ni el título de un documento con una persona protegida que no puede ver (B13)
+            ->filter(fn (Documento $documento): bool => app(DocumentoPolicy::class)->vePersonasProtegidas(Auth::user(), $documento))
+            ->values();
     }
 
     /**
@@ -211,7 +215,10 @@ class SolicitudPrestacionPage extends Component
             ->where('vinculable_type', (new Ciudadano)->getMorphClass())->where('vinculable_id', $this->solicitud->ciudadano_id)
             ->pluck('documento_id');
 
-        return Documento::with('tipo')->disponibles()->whereIn('id', $ids)->whereNotIn('id', $this->documentosVinculados->pluck('id'))->orderByDesc('id')->get();
+        return Documento::with('tipo')->disponibles()->whereIn('id', $ids)->whereNotIn('id', $this->documentosVinculados->pluck('id'))->orderByDesc('id')->get()
+            // Ni el título de un documento con una persona protegida que no puede ver (B13)
+            ->filter(fn (Documento $documento): bool => app(DocumentoPolicy::class)->vePersonasProtegidas(Auth::user(), $documento))
+            ->values();
     }
 
     /**

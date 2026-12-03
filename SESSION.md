@@ -1,10 +1,21 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-03 (bloqueantes de la 1.0, fase 2: permisos B3–B10)
+**Última actualización:** 2026-12-03 (bloqueantes de la 1.0, fase 3: personas protegidas B11–B13)
 
 ---
 
-**Última tarea (3 dic, 6):** bloqueantes de la 1.0 (`docs/instrucciones-cli/2026-12-bloqueantes-1-0.md`).
+**Última tarea (3 dic, 7):** bloqueantes de la 1.0, **fase 3 hecha** (B11–B13, TF-BLQ-25 a 32).
+- **B11:** marcar y retirar la protección desde la ficha, con motivo. El alta VVG protege sola. El historial va en `protecciones_ciudadano`, cuya migración se aplica con el despliegue.
+- **B12:** nombre en la agenda por `PresentacionPersona::nombreEnAgenda()`.
+- **B13:** documento compartido por la persona más restrictiva.
+- Detalle, decisiones no previstas y quién lo nota, en el CHANGELOG. Propuestas `PD-2026-12-03-07` a `09`.
+- **En staging**, tras el despliegue:
+  - con `ts1.ciam`, en la ficha de una persona suya: «Marcar protección especial», con motivo;
+  - con `dir.ciam`, en esa persona: «Retirar protección especial»;
+  - con `aux1.ciam`, en la bandeja de citación: una protegida de otro centro sale sin nombre, documento ni teléfono.
+- **Siguiente paso:** fase 4 (purga de auditorías en claro, B14 con el criterio por contenido, y blind index de búsqueda, B15); después, la fase 1 parcial (B2), la 5, la 6 y la 7 sin correo.
+
+**Tarea anterior (3 dic, 6):** bloqueantes de la 1.0 (`docs/instrucciones-cli/2026-12-bloqueantes-1-0.md`).
 - **Fase 0 hecha:** el informe, sin versionar, está en `informe-fase0-bloqueantes-1-0.md`, en la raíz; las decisiones son `DS-2026-12-03-04` a `10`.
 - **Fase 2 hecha** (B3–B10, TF-BLQ-12 a 22; los 23 y 24 los cubren TF-AUT). La migración `2026_12_03_100001_quita_permisos_a_supervision` se aplica con el despliegue: quita a `supervision` `atencion.leer`, `atencion.leer_ajeno` y `agenda.tipos_slot_gestionar`. Detalle y quién lo nota en staging, en el CHANGELOG. Propuestas `PD-2026-12-03-05` y `06`. «Calidad de código» en verde sobre `b315196` (run `47105086798`), y despliegue en verde (run `47105086772`, con la migración).
 - **En staging**, tras el despliegue:

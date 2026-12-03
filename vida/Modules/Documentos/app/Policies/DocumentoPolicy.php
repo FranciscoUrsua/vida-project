@@ -49,6 +49,12 @@ class DocumentoPolicy
             return false;
         }
 
+        // Un documento compartido manda por la persona más restrictiva (B13 de los bloqueantes
+        // de la 1.0): si hay una protegida vinculada que el usuario no puede ver, no lo abre
+        if (! $this->vePersonasProtegidas($usuario, $documento)) {
+            return false;
+        }
+
         // El PDF de un informe es contenido de la Historia Social (fase 5): solo lo ve quien
         // puede ver el informe, aunque otra vía (carpeta, tramitación…) diera acceso al documento.
         $informe = $documento->informe;
@@ -104,7 +110,8 @@ class DocumentoPolicy
         return $usuario->can('documento.gestionar_propios')
             && $documento->estado === EstadoDocumento::Vigente
             && $documento->esPropioDelDia($usuario)
-            && $this->ciudadanoAccesible($usuario, $documento) !== null;
+            && $this->ciudadanoAccesible($usuario, $documento) !== null
+            && $this->vePersonasProtegidas($usuario, $documento);
     }
 
     /**
@@ -130,5 +137,22 @@ class DocumentoPolicy
             ->orderBy('id')
             ->get()
             ->first(fn (Ciudadano $ciudadano): bool => Gate::forUser($usuario)->allows('view', $ciudadano));
+    }
+
+    /**
+     * Si el usuario puede ver a todas las personas protegidas vinculadas al documento (B13): basta
+     * una que no pueda ver para que el documento no se abra ni salga en los listados.
+     */
+    public function vePersonasProtegidas(User $usuario, Documento $documento): bool
+    {
+        $ids = $documento->vinculosActivos()
+            ->where('vinculable_type', (new Ciudadano)->getMorphClass())
+            ->pluck('vinculable_id');
+
+        return Ciudadano::withoutGlobalScope(AmbitoUoScope::class)
+            ->whereIn('id', $ids)
+            ->where('colectivo_extra_protegido', true)
+            ->get()
+            ->every(fn (Ciudadano $ciudadano): bool => Gate::forUser($usuario)->allows('view', $ciudadano));
     }
 }

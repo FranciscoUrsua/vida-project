@@ -122,9 +122,10 @@ class AccesoDocumentoTest extends TestCase
         $sinPermiso = User::factory()->create();
         $this->assertDenegadoSinDescifrar($sinPermiso, $this->alta([$this->ana]));
 
-        // Negativo (regla provisional «al menos una persona»): vinculado también a Ana, se descarga.
+        // Vinculado también a Ana, sigue sin descargarse: manda la persona más restrictiva (B13 de
+        // los bloqueantes de la 1.0, sustituye a la regla provisional «al menos una persona»)
         $documento->vinculos()->create(['vinculable_type' => $this->ana->getMorphClass(), 'vinculable_id' => $this->ana->id, 'creado_por' => $this->admin->id]);
-        $this->pedir($this->profesional, $documento)->assertOk();
+        $this->assertDenegadoSinDescifrar($this->profesional, $documento->fresh());
 
         // Lectura amplia: un ciudadano no protegido de otra UO también es consultable, como su ficha.
         $this->pedir($this->profesional, $this->alta([$this->ciudadanoAjeno]))->assertOk();

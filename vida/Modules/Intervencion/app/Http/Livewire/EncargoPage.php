@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -31,6 +32,7 @@ use Modules\Documentos\Models\Documento;
 use Modules\Documentos\Models\DocumentoVinculo;
 use Modules\Documentos\Models\Informe;
 use Modules\Documentos\Models\TipoDocumental;
+use Modules\Documentos\Policies\DocumentoPolicy;
 use Modules\Documentos\Services\CicloVidaDocumentoService;
 use Modules\Documentos\Services\InformeService;
 use Modules\Documentos\Services\LecturaDocumentoService;
@@ -146,8 +148,10 @@ class EncargoPage extends Component
             ->where('vinculable_id', $this->encargo->id)
             ->pluck('documento_id');
 
+        // Ni el título de un documento con una persona protegida que no puede ver (B13)
         return Documento::whereKey($ids)->with('tipo')->orderBy('created_at')->get()
-            ->filter(fn (Documento $documento) => $documento->estaDisponible())
+            ->filter(fn (Documento $documento) => $documento->estaDisponible()
+                && app(DocumentoPolicy::class)->vePersonasProtegidas(Auth::user(), $documento))
             ->values()
             ->toBase();
     }
