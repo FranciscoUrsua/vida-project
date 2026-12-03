@@ -70,7 +70,7 @@ Este diseño convierte el tipo de centro en una entidad propia. Cuatro ideas lo 
 
 **RN-17 — Ámbito reducido para personas protegidas.** Para una persona de colectivo especialmente protegido, el ámbito de gestión (nivel 1) se limita a los usuarios **adscritos directamente a la UO del centro** de su Historia Social, según su rol. Para cualquier otro usuario, aunque el centro esté dentro de su ámbito orgánico o funcional (RN-13), la persona está fuera de ámbito: la ve como «Persona con protección especial», sin datos identificativos, y necesita un acceso aprobado y vigente. **Salvedad (12 nov 2026, fase 3 F3-4):** un usuario de una UO superior **con rol `intervencion`** cuyo ámbito (orgánico o funcional, RN-13) incluye el centro de la historia también tiene nivel 1 sobre ella. Los usuarios de UO superiores sin rol `intervencion` (p. ej. solo `supervision`) siguen necesitando acceso concedido (RN-18).
 
-**RN-18 — Concede el director del centro.** Las solicitudes de acceso a una persona protegida, con motivo obligatorio, las resuelve el **director vigente del centro** de su Historia Social (`DirectorCentro`). Si el centro no tiene director registrado, las resuelve quien tenga rol `supervision` adscrito directamente a la UO del centro. Nadie resuelve su propia solicitud. El acceso concedido tiene fecha de caducidad y queda auditado (`acceso_restringido`).
+**RN-18 — Concede la supervisión del centro.** Las solicitudes de acceso a una persona protegida, con motivo obligatorio, las resuelve quien tiene el permiso `colectivo_protegido.aprobar_acceso` (rol `supervision`) con **adscripción directa vigente a la UO del centro** de su Historia Social; si hay varios, cualquiera de ellos, y el aviso llega a todos. La supervisión de una UO superior, que tiene el centro en su ámbito solo por descendencia, no resuelve. El nombramiento de director (`DirectorCentro`) no da permisos. Nadie resuelve su propia solicitud. El acceso concedido tiene fecha de caducidad y queda auditado (`acceso_restringido`).
 
 **RN-19 — Bandeja de asignaciones.** Las entradas de personas protegidas solo las ve con identidad, y solo las resuelve, la supervisión adscrita directamente al centro. Los supervisores que llegan al centro por una UO superior ven «Persona con protección especial» y no pueden resolverlas.
 
@@ -98,6 +98,8 @@ Este diseño convierte el tipo de centro en una entidad propia. Cuatro ideas lo 
 | Horario por defecto | Horario semanal con vigencia (§5) | Sí |
 | Cierres de calendario comunes | Festivos y cierres de todos sus centros (§5.2) | No |
 | Protocolo base | Texto con quién hace qué en los centros del tipo | No |
+| Roles con cita | Roles cuyos profesionales tienen huecos y citas en los centros del tipo (`roles_con_cita`). Por defecto, `intervencion` y `consulta_profesional`. Se edita en Filament, sección «Citas» | No (vacío = nadie tiene cita) |
+| Intervención comunitaria | Si los centros del tipo usan el módulo de intervención comunitaria (`intervencion_comunitaria`; `true` en `ciam`) y los parámetros con que lo hacen (§4) | Sí, por defecto no; parámetros con valor por defecto |
 | Regla de asignación de centro | Por domicilio o libre elección (`inscripcion_libre`) | Sí |
 | Regla de asignación de referencia | Sorteo, libre elección o quien abre | Sí |
 | Parámetros del reparto | Ventana de reparto y meses para considerar un caso dormido (`modulo-asignacion.md` §4.2 y §6) | Sí, con valor por defecto |
@@ -143,8 +145,11 @@ Dos centros pueden compartir dirección postal (p. ej. un CSS y un CIAM en el mi
 | Público destinatario | Solo tipo |  |
 | Regla de asignación de centro | Solo tipo |  |
 | Regla de asignación de referencia y parámetros del reparto | Solo tipo |  |
+| Roles con cita | Solo tipo | Lo aplica Agenda (`ProfesionalesConCita`): agenda del centro, huecos ofrecidos, citación, reprogramación, Cita Previa y reasignación |
 | Horario semanal | Sobrescribible | Sustitución completa (RN-06) |
 | Protocolo | Sobrescribible |  |
+| Intervención comunitaria (activa o no) | Sobrescribible | Valor del tipo en `tipos_centro.intervencion_comunitaria` (`true` en `ciam`); personalización en `centros.intervencion_comunitaria` (null hereda). Valor efectivo: `ConfiguracionEfectivaCentro::intervencionComunitaria()` / `Centro::tieneComunitaria()` |
+| Parámetros de la intervención comunitaria: duración máxima de una reunión o sesión (min), desplazamiento máximo por trayecto (min), desplazamiento de ida y de vuelta por defecto (min), ventana de la portada (días) y duración por defecto de las reuniones y de las sesiones (min) | Sobrescribible | Cada uno es un número; en el centro, vacío hereda el del tipo. Valores iniciales: 240, 60, 30 y 30, 14, 60 y 120 |
 | Cierres de calendario | Acumulable | Prioridad en §5.2 |
 | Prestaciones | Restringible | Solo con RN-08 activo |
 | Tipos de plan | Restringible | Solo con RN-08 activo |
@@ -187,7 +192,7 @@ Días o periodos en que el centro no abre o abre con horario reducido: festivos,
 
 ### 6.3 Restricción en centro
 
-Con el indicador de RN-08 activo, el director del centro puede excluir prestaciones, tipos de plan o fichas del catálogo de su tipo. No puede añadir elementos que el tipo no tenga: si un centro necesita algo que su tipo no ofrece, se amplía el catálogo del tipo o se crea un tipo nuevo.
+Con el indicador de RN-08 activo, la supervisión adscrita a la UO del centro (permiso `centro.configurar`) puede excluir prestaciones, tipos de plan o fichas del catálogo de su tipo. No puede añadir elementos que el tipo no tenga: si un centro necesita algo que su tipo no ofrece, se amplía el catálogo del tipo o se crea un tipo nuevo.
 
 Si el administrador desactiva el indicador, las exclusiones se conservan pero dejan de aplicarse.
 
@@ -235,7 +240,7 @@ No hay operación de "cambiar tipo". Se sigue §8.2 para ese centro.
 
 ## 9. Gestión y permisos
 
-| Acción | Administrador del sistema | Director del centro |
+| Acción | Administrador del sistema | Supervisión del centro (adscrita a su UO, permiso `centro.configurar`) |
 |---|---|---|
 | Crear, modificar, renombrar y dar de baja tipos | Sí | No |
 | Activar la restricción en centro (RN-08) | Sí | No |
@@ -243,10 +248,11 @@ No hay operación de "cambiar tipo". Se sigue §8.2 para ese centro.
 | Ver la configuración que su centro hereda del tipo | Sí | Sí, en lectura |
 | Editar datos de contacto y descripción del centro | Sí | Sí, solo su centro |
 | Personalizar horario, cierres y protocolo del centro | Sí | Sí, solo su centro |
+| Activar o desactivar la intervención comunitaria y personalizar sus parámetros | Sí | Sí, solo su centro |
 | Excluir elementos del catálogo (si RN-08 está activo) | Sí | Sí, solo su centro |
 | Renombrar un centro | Sí | No |
 
-El director solo ve y edita su centro. Las propiedades "solo tipo" no son editables desde el centro por nadie: se cambian en el tipo. Las restricciones se aplican en el servidor, no solo ocultando campos.
+La supervisión del centro solo ve y edita su centro. Las propiedades "solo tipo" no son editables desde el centro por nadie: se cambian en el tipo. Las restricciones se aplican en el servidor, no solo ocultando campos. El nombramiento de director es un dato informativo del centro: no da permisos. La intervención comunitaria y sus parámetros los personaliza la supervisión del centro en **Supervisión → Configuración**; `adm_sistema`, en la ficha del centro de Filament.
 
 Los usuarios con rol `supervision` cuyo ámbito incluye el centro por la jerarquía funcional (RN-13) lo supervisan como si estuvieran en su UO.
 
@@ -265,10 +271,13 @@ Los usuarios con rol `supervision` cuyo ámbito incluye el centro por la jerarqu
 | Tipo | Ventana de reparto (meses) | 12 |
 | Tipo | Meses sin apuntes para caso dormido | 6 |
 | Tipo | Permite restricción en centro | No |
+| Tipo | Intervención comunitaria activa | No; sí en `ciam` |
+| Tipo | Parámetros de la intervención comunitaria: duración máxima de reunión o sesión, desplazamiento máximo por trayecto, desplazamiento de ida y vuelta por defecto, ventana de la portada, duración por defecto de reunión y de sesión | 240 min, 60 min, 30 / 30 min, 14 días, 60 y 120 min |
 | Prestación | Tipos de centro que la ofrecen | — |
 | Centro | Tipo de centro (al alta, inmutable) | — |
 | Centro | Horario: heredado o propio | Heredado |
 | Centro | Cierres propios, protocolo propio, exclusiones | Ninguno |
+| Centro | Intervención comunitaria y sus parámetros, heredados o propios | Heredados |
 
 ## 11. Impacto en otros documentos
 
@@ -307,7 +316,7 @@ Los usuarios con rol `supervision` cuyo ámbito incluye el centro por la jerarqu
 | D1.7 — Barra superior | Tipo y nombre del centro activo, con selector si tiene varios; sin centro, el nombre de su UO |
 | D1.8 — Supervisión de un centro | Rol `supervision` y el centro dentro de su ámbito (RN-13); las operaciones que exigen centro, sobre uno elegido |
 | D2 — Migración (11 nov 2026) | El tipo manda: la migración fija los valores del tipo, descarta los del centro y elimina sus columnas (addenda §6) |
-| D4 — Personas protegidas (11 nov 2026) | Solo las gestiona el personal adscrito al centro; las UO superiores necesitan acceso concedido por el director del centro (RN-17 a RN-19). Salvedad (12 nov): el rol `intervencion` de una UO superior con el centro en su ámbito sí accede |
+| D4 — Personas protegidas (11 nov 2026) | Solo las gestiona el personal adscrito al centro; las UO superiores necesitan acceso concedido por la supervisión adscrita al centro (RN-17 a RN-19; desde el 1 dic 2026, D-1, no por el nombramiento de director). Salvedad (12 nov): el rol `intervencion` de una UO superior con el centro en su ámbito sí accede |
 | D5 — Bajas de profesionales (11 nov 2026) | Sin borrado; no se sale de un centro con casos o citas pendientes; los casos son del centro (RN-20 a RN-23) |
 
 ## 13. Decisiones pendientes
