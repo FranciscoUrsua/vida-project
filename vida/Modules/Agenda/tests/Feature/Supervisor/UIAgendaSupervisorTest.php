@@ -826,7 +826,7 @@ class UIAgendaSupervisorTest extends TestCase
             'porcentaje_urgencias' => 0,
             'bloquea_todos_convocados' => false,
             'activo' => true,
-        ]), fn (TipoSlot $t) => $this->horario->tiposSlot()->attach($t));
+        ]), fn (TipoSlot $t) => $this->configurarRejillaCitas($this->horario->centro_id, $t));
     }
 
     /**

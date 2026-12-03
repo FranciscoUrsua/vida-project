@@ -117,7 +117,7 @@ trait CitasTestSetup
 
         $this->slotEntrevista = TipoSlot::factory()->create(['nombre' => 'Entrevista', 'duracion_minutos' => 45, 'origen_permitido' => OrigenPermitidoSlot::Ambos->value]);
         $this->slotGrupal = TipoSlot::factory()->create(['nombre' => 'Grupal', 'duracion_minutos' => 60]);
-        $this->horario->tiposSlot()->attach([$this->slotEntrevista->id, $this->slotGrupal->id]);
+        $this->configurarRejillaCitas($this->centro, $this->slotEntrevista);
 
         $this->tipoSeguimiento = TipoCita::create([
             'codigo' => 'seguimiento_pia_vg',

@@ -6,6 +6,8 @@ use Illuminate\Support\Carbon;
 use Modules\Agenda\Models\CuadranteMes;
 use Modules\Agenda\Models\HorarioCentro;
 use Modules\Agenda\Models\PerfilHorarioProfesional;
+use Modules\Centro\Models\Centro;
+use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 
 /**
  * Por qué un cuadrante mensual se quedaría (o se ha quedado) sin huecos de agenda: el
@@ -20,7 +22,7 @@ class MotivoCuadranteVacio
 {
     public const SIN_HORARIO = 'sin horario vigente';
 
-    public const SIN_TIPOS_SLOT = 'el horario no tiene tipos de slot';
+    public const SIN_TIPOS_SLOT = 'el tipo de centro no tiene tipo de slot de citas';
 
     public const SIN_PERFILES = 'sin perfiles horarios activos';
 
@@ -78,7 +80,7 @@ class MotivoCuadranteVacio
     {
         $causa = match ($motivo) {
             self::SIN_HORARIO => 'el centro no tiene un horario vigente ese mes',
-            self::SIN_TIPOS_SLOT => 'el horario del centro no tiene tipos de slot',
+            self::SIN_TIPOS_SLOT => 'el tipo de centro no tiene tipo de slot de citas',
             default => 'no hay perfiles horarios activos en el centro ese mes',
         };
 
@@ -109,7 +111,9 @@ class MotivoCuadranteVacio
             return self::SIN_HORARIO;
         }
 
-        // Como el materializador: la tabla intermedia no tiene «activo», no hace falta calificarla
-        return $horario->tiposSlot()->where('activo', true)->exists() ? null : self::SIN_TIPOS_SLOT;
+        // Como el materializador: la rejilla usa el tipo de slot de citas del tipo de centro
+        $tipoSlot = app(ConfiguracionEfectivaCentro::class)->tipoSlotCitas(Centro::findOrFail($centroId));
+
+        return $tipoSlot !== null && $tipoSlot->activo ? null : self::SIN_TIPOS_SLOT;
     }
 }

@@ -68,7 +68,7 @@ class SlotsDisponibilidadTest extends TestCase
             'porcentaje_urgencias' => 20,
             'origen_permitido' => 'ambos',
             'activo' => true,
-        ]), fn (TipoSlot $t) => $horario->tiposSlot()->attach($t));
+        ]), fn (TipoSlot $t) => $this->configurarRejillaCitas($horario->centro_id, $t));
 
         $usuario = User::factory()->create();
         $cuadrante = CuadranteMes::create([
@@ -144,7 +144,7 @@ class SlotsDisponibilidadTest extends TestCase
             'porcentaje_urgencias' => 10,
             'origen_permitido' => 'ambos',
             'activo' => true,
-        ]), fn (TipoSlot $t) => $horario->tiposSlot()->attach($t));
+        ]), fn (TipoSlot $t) => $this->configurarRejillaCitas($horario->centro_id, $t));
 
         $cuadrante = CuadranteMes::create([
             'centro_id' => $centro->id,
@@ -254,7 +254,7 @@ class SlotsDisponibilidadTest extends TestCase
             'porcentaje_urgencias' => 0,
             'origen_permitido' => 'ambos',
             'activo' => true,
-        ]), fn (TipoSlot $t) => $horario->tiposSlot()->attach($t));
+        ]), fn (TipoSlot $t) => $this->configurarRejillaCitas($horario->centro_id, $t));
 
         $linea = LineaCuadrante::create([
             'cuadrante_mes_id' => $cuadrante->id,

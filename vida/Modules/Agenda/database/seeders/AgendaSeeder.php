@@ -9,6 +9,7 @@ use Modules\Agenda\Enums\ModoAgenda;
 use Modules\Agenda\Enums\OrigenPermitidoSlot;
 use Modules\Agenda\Models\HorarioCentro;
 use Modules\Agenda\Models\TipoSlot;
+use Modules\Centro\Models\TipoCentro;
 
 /**
  * Seeder del módulo Agenda.
@@ -32,7 +33,7 @@ class AgendaSeeder extends Seeder
             return;
         }
 
-        $horario = HorarioCentro::firstOrCreate(
+        HorarioCentro::firstOrCreate(
             ['centro_id' => $centro->id, 'nombre' => 'Horario general'],
             [
                 'dias_laborables' => [1, 2, 3, 4, 5],
@@ -80,10 +81,22 @@ class AgendaSeeder extends Seeder
             ],
         ];
 
-        // El tipo de slot es un catálogo global; el horario elige los que ofrece
+        // El tipo de slot es un catálogo global. El tipo de centro elige el de su rejilla de citas
+        // (el primero, si aún no tiene) y los que puede usar la supervisión (DS-2026-12-03-07, B8)
+        $tipoCentro = $centro->tipo_centro_id !== null ? TipoCentro::find($centro->tipo_centro_id) : null;
         foreach ($tipos as $tipo) {
             $tipoSlot = TipoSlot::firstOrCreate(['nombre' => $tipo['nombre']], $tipo);
-            $horario->tiposSlot()->syncWithoutDetaching([$tipoSlot->id]);
+            if ($tipoCentro === null) {
+                continue;
+            }
+            $tipoCentro->tiposSlot()->syncWithoutDetaching([$tipoSlot->id]);
+            if ($tipoCentro->tipo_slot_citas_id === null) {
+                $tipoCentro->update([
+                    'tipo_slot_citas_id' => $tipoSlot->id,
+                    'duracion_cita_min' => $tipoSlot->duracion_minutos,
+                    'porcentaje_urgencias' => $tipoSlot->porcentaje_urgencias,
+                ]);
+            }
         }
 
         // Crear valor en catalogos_sistema para tipo_evento_agenda si la tabla existe

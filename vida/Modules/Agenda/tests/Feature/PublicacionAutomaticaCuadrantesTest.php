@@ -68,28 +68,28 @@ class PublicacionAutomaticaCuadrantesTest extends TestCase
     #[Test]
     public function no_publica_un_cuadrante_vacio(): void
     {
-        // Horario sin tipos de slot: se publicaría sin huecos y ocuparía el mes
-        $this->horario->tiposSlot()->detach();
+        // Tipo de centro sin tipo de slot de citas: se publicaría sin huecos y ocuparía el mes
+        $this->centro->tipoCentro->update(['tipo_slot_citas_id' => null]);
 
         $this->artisan('agenda:publicar-cuadrantes', ['--mes' => '2026-12'])
-            ->expectsOutputToContain('el horario no tiene tipos de slot')
+            ->expectsOutputToContain('el tipo de centro no tiene tipo de slot de citas')
             ->assertSuccessful();
 
         $this->assertFalse(CuadranteMes::delCentro($this->centro->id)->delMes(2026, 12)->exists());
     }
 
-    /** TF-LHF-35 — Un centro saltado sin tipos de slot avisa a su supervisión con el motivo, una sola vez. */
+    /** TF-LHF-35 — Un centro saltado sin tipo de slot de citas avisa a su supervisión con el motivo, una sola vez. */
     #[Test]
     public function tf_lhf_35_centro_saltado_avisa(): void
     {
-        $this->horario->tiposSlot()->detach();
+        $this->centro->tipoCentro->update(['tipo_slot_citas_id' => null]);
 
         $this->artisan('agenda:publicar-cuadrantes', ['--mes' => '2026-12'])->assertSuccessful();
 
         $avisos = Alerta::pendientesPara($this->supervisor)->where('origen_type', Centro::class)->where('origen_id', $this->centro->id)->get();
         $this->assertCount(1, $avisos);
         $this->assertStringContainsString('diciembre de 2026', $avisos->first()->titulo);
-        $this->assertStringContainsString('el horario no tiene tipos de slot', $avisos->first()->cuerpo);
+        $this->assertStringContainsString('el tipo de centro no tiene tipo de slot de citas', $avisos->first()->cuerpo);
         // Solo a la supervisión: el profesional del centro no lo recibe
         $this->assertFalse(Alerta::pendientesPara($this->tsr)->where('origen_type', Centro::class)->exists());
 

@@ -188,6 +188,6 @@ trait AgendaSupervisorTestHelpers
             'duracion_minutos' => $duracionMinutos,
             'porcentaje_urgencias' => $pctUrgencias,
             'activo' => true,
-        ]), fn (TipoSlot $t) => $this->horario->tiposSlot()->attach($t));
+        ]), fn (TipoSlot $t) => $this->configurarRejillaCitas($this->horario->centro_id, $t));
     }
 }

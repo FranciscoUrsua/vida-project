@@ -73,12 +73,6 @@ parameters:
 			path: '../Modules/Agenda/tests/Feature/CuadranteMesTest.php'
 
 		-
-			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Agenda\\Models\\TipoSlot\>\:\:pluck\(\) expects Illuminate\\Contracts\\Database\\Query\\Expression\|model property of Modules\\Agenda\\Models\\TipoSlot, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: '../Modules/Agenda/tests/Feature/HorarioCentroTest.php'
-
-		-
 			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Agenda\\Models\\CuadranteMes\>\:\:create\(\) expects array\<model property of Modules\\Agenda\\Models\\CuadranteMes, mixed\>, array given\.$#'
 			identifier: argument.type
 			count: 1

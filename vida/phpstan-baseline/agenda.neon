@@ -115,12 +115,6 @@ parameters:
 			path: '../Modules/Agenda/app/Services/PerfilHorarioPorDefectoService.php'
 
 		-
-			message: '#^Method Modules\\Agenda\\Services\\SlotMaterializadorService\:\:buildRow\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: '../Modules/Agenda/app/Services/SlotMaterializadorService.php'
-
-		-
 			message: '#^Return type \(array\<string, mixed\>\) of method Modules\\Agenda\\Database\\Factories\\TipoSlotFactory\:\:definition\(\) should be compatible with return type \(array\<model property of Modules\\Agenda\\Models\\TipoSlot, mixed\>\) of method Illuminate\\Database\\Eloquent\\Factories\\Factory\<Modules\\Agenda\\Models\\TipoSlot\>\:\:definition\(\)$#'
 			identifier: method.childReturnType
 			count: 1

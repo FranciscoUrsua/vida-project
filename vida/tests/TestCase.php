@@ -5,6 +5,7 @@ namespace Tests;
 use App\Models\UnidadOrganizativa;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\ParallelTesting;
+use Modules\Agenda\Models\TipoSlot;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\TipoCentro;
 
@@ -63,6 +64,21 @@ abstract class TestCase extends BaseTestCase
             'unidad_organizativa_id' => $uoFuncional->id,
             'fecha_alta' => '2020-01-01',
         ], $atributos))->id;
+    }
+
+    /**
+     * Rejilla de citas del tipo del centro (DS-2026-12-03-07): el tipo de slot de los huecos, su
+     * duración y la reserva de urgencias; por defecto, la duración y el porcentaje del tipo de slot.
+     */
+    protected function configurarRejillaCitas(Centro|int $centro, TipoSlot $tipoSlot, ?int $duracion = null, ?int $porcentajeUrgencias = null): void
+    {
+        $centro = $centro instanceof Centro ? $centro : Centro::findOrFail($centro);
+
+        TipoCentro::findOrFail($centro->tipo_centro_id)->update([
+            'tipo_slot_citas_id' => $tipoSlot->id,
+            'duracion_cita_min' => $duracion ?? $tipoSlot->duracion_minutos,
+            'porcentaje_urgencias' => $porcentajeUrgencias ?? $tipoSlot->porcentaje_urgencias,
+        ]);
     }
 
     /**

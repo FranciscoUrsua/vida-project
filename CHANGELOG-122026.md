@@ -2,6 +2,45 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-03 — Bloqueantes de la 1.0, fase 5, paso 2: rejilla única de citas (B17)
+
+B17 rediseñado (`DS-2026-12-03-07` y `11`).
+
+- **`SlotMaterializadorService`:**
+  - genera una sola rejilla por franja, en lugar de una por cada tipo de slot del horario;
+  - los huecos toman la duración de la cita del tipo de centro y su tipo de slot de citas. El último porcentaje de urgencias del tipo nace en `bloqueado_urgencia`;
+  - no crea un hueco que se solape con otro ya existente del profesional ese día, sea cual sea su estado. Así, rematerializar no duplica nada;
+  - acepta `desde` y `usuarioIds`, que usarán la regeneración y el personal nuevo (B16).
+- **Horario de centro:** deja de pedir tipos de slot. `horario_centro_tipo_slot` se queda sin uso y se borrará en una migración posterior (BACKLOG).
+- **Motivos sin huecos:** `MotivoCuadranteVacio` mira el tipo de slot de citas del tipo de centro («el tipo de centro no tiene tipo de slot de citas»).
+- **`AgendaSeeder`:** configura la rejilla y los tipos de ajuste en el tipo del centro, en lugar de en el horario.
+- **Comando `agenda:regenerar-rejilla [--simular]`** (`RegeneracionRejillaService`):
+  - recorre los cuadrantes publicados del mes en curso en adelante;
+  - desde mañana, borra los huecos libres (disponibles, de urgencias o bloqueados por evento) que no tienen ninguna cita, genera la rejilla y vuelve a bloquear los huecos de los eventos convocados;
+  - no toca los huecos con cita ni los anulados;
+  - `--simular` lo hace todo en una transacción y la deshace, así que da los recuentos exactos.
+- **Decisión no prevista:** la regeneración empieza mañana y no hoy, para no mover la agenda de un día en curso.
+- **Tests:**
+  - TF-BLQ-48: una rejilla, la duración y el tipo del tipo de centro, las urgencias al final y sin solapes;
+  - TF-BLQ-49: rematerializar no duplica (negativo comprobado quitando la comprobación de solapes);
+  - la regeneración, con el simulado, la cita, el anulado, hoy, el evento y la repetición;
+  - sin tipo de slot de citas no hay huecos (negativo).
+
+  Los 4 dan verde.
+- **Adaptados** a la rejilla del tipo de centro (helper `TestCase::configurarRejillaCitas()`):
+  - 12 ficheros de Agenda y `HorarioCalendarioTest`;
+  - `solo_se_materializan_los_tipos_de_slot_del_horario` pasa a `solo_se_materializa_el_tipo_de_slot_de_citas_del_tipo_de_centro`;
+  - `filament_guarda_los_tipos_de_slot_del_horario` pasa a `filament_no_pide_tipos_de_slot_en_el_horario`.
+- **Regresión:** 24 ficheros de la agenda en dos tandas, más `PublicacionAutomaticaCuadrantesTest`. Todo en verde (115 + 62 + 6).
+- **Calidad:** Pint y PHPStan de Agenda salen limpios. Retiradas dos entradas del baseline: `SlotMaterializadorService::buildRow` y `HorarioCentroTest`.
+- **Simulado en staging antes del commit:**
+  - centro 13: 3.293 huecos borrados y 3.293 creados (ya tenía una sola rejilla);
+  - centro 14: 3.078 borrados y 845 creados (tenía cinco rejillas superpuestas);
+  - 173 conservados y 5 eventos rebloqueados.
+- **Quién lo nota:** la agenda de los profesionales de los centros 13 y 14 a partir de mañana. Desaparecen los huecos superpuestos de Descanso, Trabajo propio, Sesión interna y Mesa de trabajo, que volverán como ajustes de la supervisión en el paso 3.
+
+---
+
 ## 2026-12-03 — Bloqueantes de la 1.0, fase 5, paso 1: citas y tipos de slot en el tipo de centro (B8)
 
 Diseño de la fase 5 en `DS-2026-12-03-11`, sobre `DS-2026-12-03-07`. Hay cuatro pasos, cada uno con su commit.

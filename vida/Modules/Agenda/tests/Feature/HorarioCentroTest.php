@@ -63,7 +63,7 @@ class HorarioCentroTest extends TestCase
             'porcentaje_urgencias' => 0,
             'origen_permitido' => 'ambos',
             'activo' => true,
-        ]), fn (TipoSlot $t) => $horario->tiposSlot()->attach($t));
+        ]), fn (TipoSlot $t) => $this->configurarRejillaCitas($horario->centro_id, $t));
 
         $usuario = User::factory()->create();
         $cuadrante = CuadranteMes::create([
@@ -220,7 +220,7 @@ class HorarioCentroTest extends TestCase
             'porcentaje_urgencias' => 0,
             'origen_permitido' => 'ambos',
             'activo' => true,
-        ]), fn (TipoSlot $t) => $horario->tiposSlot()->attach($t));
+        ]), fn (TipoSlot $t) => $this->configurarRejillaCitas($horario->centro_id, $t));
 
         $usuario = User::factory()->create();
         $cuadrante = CuadranteMes::create([
@@ -254,7 +254,8 @@ class HorarioCentroTest extends TestCase
     // =========================================================================
 
     /**
-     * Horario estándar de 9 a 14 con un tipo de slot elegido y otro del catálogo sin elegir.
+     * Horario estándar de 9 a 14; el tipo de centro elige un tipo de slot para su rejilla de citas
+     * y hay otro en el catálogo.
      *
      * @param Centro $centro
      *
@@ -275,13 +276,13 @@ class HorarioCentroTest extends TestCase
 
         $elegido = TipoSlot::factory()->create(['nombre' => 'Entrevista', 'duracion_minutos' => 60]);
         $otro = TipoSlot::factory()->create(['nombre' => 'Grupal', 'duracion_minutos' => 60]);
-        $horario->tiposSlot()->attach($elegido);
+        $this->configurarRejillaCitas($centro, $elegido);
 
         return [$horario, $elegido, $otro];
     }
 
     #[Test]
-    public function solo_se_materializan_los_tipos_de_slot_del_horario(): void
+    public function solo_se_materializa_el_tipo_de_slot_de_citas_del_tipo_de_centro(): void
     {
         $centro = $this->crearCentro();
         [, $elegido, $otro] = $this->horarioConUnTipoElegido($centro);
@@ -306,28 +307,24 @@ class HorarioCentroTest extends TestCase
 
         (new SlotMaterializadorService)->materializar($cuadrante);
 
-        // 9:00-14:00 con slots de 60 minutos: 5, todos del tipo elegido
+        // 9:00-14:00 con huecos de 60 minutos (la duración del tipo de centro): 5, del tipo elegido
         $this->assertSame(5, $cuadrante->slots()->where('tipo_slot_id', $elegido->id)->count());
         $this->assertSame(0, $cuadrante->slots()->where('tipo_slot_id', $otro->id)->count());
     }
 
+    /** El horario ya no elige tipos de slot (DS-2026-12-03-11): los elige el tipo de centro. */
     #[Test]
-    public function filament_guarda_los_tipos_de_slot_del_horario(): void
+    public function filament_no_pide_tipos_de_slot_en_el_horario(): void
     {
         $this->seed(PermisosSeeder::class);
         $this->seed(RolesSeeder::class);
         $admin = User::factory()->create();
         $admin->assignRole('adm_sistema');
 
-        [$horario, $elegido, $otro] = $this->horarioConUnTipoElegido($this->crearCentro());
+        [$horario] = $this->horarioConUnTipoElegido($this->crearCentro());
 
         Livewire::actingAs($admin)
             ->test(EditHorarioCentro::class, ['record' => $horario->getRouteKey()])
-            ->assertFormSet(['tiposSlot' => [$elegido->id]])
-            ->fillForm(['tiposSlot' => [$elegido->id, $otro->id]])
-            ->call('save')
-            ->assertHasNoFormErrors();
-
-        $this->assertEqualsCanonicalizing([$elegido->id, $otro->id], $horario->tiposSlot()->pluck('tipos_slot.id')->all());
+            ->assertFormFieldDoesNotExist('tiposSlot');
     }
 }

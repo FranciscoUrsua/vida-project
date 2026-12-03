@@ -117,7 +117,7 @@ class IntegridadCasosLimiteTest extends TestCase
             'porcentaje_urgencias' => 0,
             'origen_permitido' => 'ambos',
             'activo' => true,
-        ]), fn (TipoSlot $t) => $horario->tiposSlot()->attach($t));
+        ]), fn (TipoSlot $t) => $this->configurarRejillaCitas($horario->centro_id, $t));
 
         $usuario = User::factory()->create();
         $cuadrante = $this->crearCuadrante($centro, 2026, 6);

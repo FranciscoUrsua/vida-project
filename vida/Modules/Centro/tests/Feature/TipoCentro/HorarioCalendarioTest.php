@@ -195,8 +195,8 @@ class HorarioCalendarioTest extends TestCase
     public function tf_tce_18_la_generacion_de_slots_usa_el_calendario_efectivo(): void
     {
         $this->calendarioDeNoviembre();
-        $horario = HorarioCentro::create(['centro_id' => $this->cssSur->id, 'nombre' => 'Agenda', 'vigente_desde' => '2026-01-01']);
-        $horario->tiposSlot()->attach(TipoSlot::factory()->create(['duracion_minutos' => 60, 'porcentaje_urgencias' => 0]));
+        HorarioCentro::create(['centro_id' => $this->cssSur->id, 'nombre' => 'Agenda', 'vigente_desde' => '2026-01-01']);
+        $this->configurarRejillaCitas($this->cssSur, TipoSlot::factory()->create(['duracion_minutos' => 60, 'porcentaje_urgencias' => 0]));
         PerfilHorarioProfesional::factory()->create([
             'usuario_id' => $this->psicologa->id, 'centro_id' => $this->cssSur->id, 'vigente_desde' => '2026-01-01',
             'horario_habitual' => array_fill_keys(['1', '2', '3', '4', '5'], [['inicio' => '09:00', 'fin' => '14:00']]),
