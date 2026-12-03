@@ -329,8 +329,8 @@ class FilamentPanelAccessTest extends TestCase
 
     /**
      * Ningún Resource deja crear a adm_usuarios ni a supervision salvo los de la
-     * gestión de usuarios (adm_usuarios), y los tipos de slot (T-AGS-02) y las plantillas
-     * y estilos de informe de su ámbito (supervision, 25 nov 2026). Recorre todos: un Resource nuevo sin policy ni canCreate()
+     * gestión de usuarios (adm_usuarios) y las plantillas y estilos de informe de su ámbito
+     * (supervision, 25 nov 2026). Los tipos de slot, solo adm_sistema (B8, 3 dic 2026). Recorre todos: un Resource nuevo sin policy ni canCreate()
      * queda abierto a cualquier usuario del panel, y este test lo detecta.
      */
     #[Test]
@@ -348,7 +348,7 @@ class FilamentPanelAccessTest extends TestCase
             $recurso = 'App\\Filament\\Resources\\'.basename($fichero, '.php');
 
             $this->actingAs($this->supervision);
-            $deSupervision = [TipoSlotResource::class, PlantillaInformeResource::class, EstiloInformeResource::class];
+            $deSupervision = [PlantillaInformeResource::class, EstiloInformeResource::class];
             $this->assertSame(in_array($recurso, $deSupervision, true), $recurso::canCreate(), "{$recurso}::canCreate() para supervision");
 
             $this->actingAs($this->admUsuarios);

@@ -2,6 +2,12 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-03 — Tests: `FilamentPanelAccessTest` alineado con B8
+
+- `solo_la_gestion_de_usuarios_admite_altas_fuera_de_adm_sistema` aún esperaba que la supervisión pudiera crear tipos de slot. La fase 2 de los bloqueantes (B8, TF-BLQ-19) se lo quitó, así que el test fallaba. Ahora espera que solo cree plantillas y estilos de informe. Sin cambios de código; el fichero (24 tests) da verde.
+
+---
+
 ## 2026-12-03 — Bloqueantes de la 1.0, fase 4, paso 2: índice ciego de búsqueda de personas (B15)
 
 Con esto queda hecha la fase 4 de `docs/instrucciones-cli/2026-12-bloqueantes-1-0.md`.
