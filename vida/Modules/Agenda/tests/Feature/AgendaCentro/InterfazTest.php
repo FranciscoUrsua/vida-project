@@ -202,7 +202,8 @@ class InterfazTest extends TestCase
         $this->assertStringContainsString('bg-danger-subtle', $atributos);
         $this->assertStringNotContainsString('op-agenda-trama', $atributos, 'Urgencias, color sólido');
 
-        // Lo que no es la categoría sí se ve: el nombre y el tipo de cita
+        // Lo que no es la categoría sí se ve: el nombre y el tipo de cita (con un apóstrofo, que el HTML escapa)
+        $this->maria->update(['apellido1' => "O'Hara"]);
         [, $texto] = $this->bloque($this->pagina($this->consulta, 'dia', '2026-10-07')->html(), 'cita');
         $this->assertStringContainsString($this->maria->nombre_completo, $texto);
         $this->assertStringContainsString('Entrevista', $texto);
@@ -330,7 +331,8 @@ class InterfazTest extends TestCase
         $this->assertMatchesRegularExpression('/<(button|div)([^>]*class="op-agenda-bloque[^>]*data-categoria="'.$categoria.'"[^>]*)>(.*?)<\/\1>/su', $html);
         preg_match('/<(button|div)([^>]*class="op-agenda-bloque[^>]*data-categoria="'.$categoria.'"[^>]*)>(.*?)<\/\1>/su', $html, $m);
 
-        return [$m[2], trim(strip_tags(preg_replace('/<span class="visually-hidden">.*?<\/span>/su', '', $m[3])))];
+        // El texto visible, con las entidades decodificadas: un apellido como «O'Hara» llega como O&#039;Hara
+        return [$m[2], trim(html_entity_decode(strip_tags(preg_replace('/<span class="visually-hidden">.*?<\/span>/su', '', $m[3])), ENT_QUOTES | ENT_HTML5))];
     }
 
     private function ventana(string $html): string

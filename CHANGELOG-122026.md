@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-03 — TF-AGC-38 estable con apellidos con apóstrofo (Agenda, tests)
+
+La suite completa lanzada a mano para la fase 0 de los bloqueantes de la 1.0 (run 47090194050, 2255 tests) dio un solo fallo: TF-AGC-38 comparaba el texto visible del bloque sin decodificar las entidades HTML, y con un apellido aleatorio como «O'Hara» (escapado como `&#039;`) no encontraba el nombre.
+
+- El helper `bloque()` de `InterfazTest` decodifica las entidades del texto visible.
+- TF-AGC-38 fija un apellido con apóstrofo, para que el caso no dependa del azar. TF-AGC-38 y 39 en verde.
+
+---
+
 ## 2026-12-03 — Cabeceras destacadas en el día del centro (Agenda)
 
 Petición del desarrollador: la cabecera de cada columna (nombre y cargo) se veía poco.
