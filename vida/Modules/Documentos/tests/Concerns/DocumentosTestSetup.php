@@ -137,7 +137,7 @@ trait DocumentosTestSetup
      */
     protected function tipo(string $codigo, array $atributos = []): TipoDocumental
     {
-        return TipoDocumental::create([
+        $tipo = new TipoDocumental([
             'codigo' => $codigo,
             'nombre' => ucfirst(str_replace('_', ' ', $codigo)),
             'familia' => FamiliaDocumental::AportadoCiudadano,
@@ -146,8 +146,10 @@ trait DocumentosTestSetup
             'politica_versiones' => PoliticaVersiones::Conservar,
             'vinculables' => ['ciudadano'],
             'activo' => true,
-            ...$atributos,
         ]);
+        $tipo->fill($atributos)->save();
+
+        return $tipo;
     }
 
     /**

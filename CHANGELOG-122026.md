@@ -2,6 +2,14 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-04 — Bloqueantes de la 1.0, fase 6: corrección de PHPStan tras B20
+
+- **Qué falló:** «Calidad de código» en rojo sobre `a45c1e0` (run `47216320384`). PHPStan analiza el trait `DocumentosTestSetup` una vez por cada clase que lo usa. `ClaveMaestraFicheroTest` es una más, así que el error del baseline de `tipo()` (`TipoDocumental::create()` con `array<string, mixed>`) pasó de 11 a 12.
+- **Corrección de fondo:** `tipo()` crea el modelo con los valores por defecto y aplica los atributos del test con `fill()`, que respeta igualmente `$fillable`. Se retira la entrada del baseline de `tests.neon`, que baja en una.
+- **Tests:** `RetencionDestruccionTest`, `ClaveMaestraFicheroTest`, `TiposDocumentalesTest` y `CicloVidaDocumentoTest`, 30 en verde. PHPStan sobre `Modules/Documentos/tests` sale limpio.
+
+---
+
 ## 2026-12-04 — Bloqueantes de la 1.0, fase 6, paso 4: `PrestacionesSeeder` desde la Guía 2026, sin sobrescribir (B23)
 
 - **`PrestacionesSeeder`:**

@@ -240,11 +240,6 @@ parameters:
 			count: 1
 			path: '../Modules/Ciudadania/tests/Feature/Livewire/RelacionesCiudadanoTest.php'
 
-		-
-			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Documentos\\Models\\TipoDocumental\>\:\:create\(\) expects array\<model property of Modules\\Documentos\\Models\\TipoDocumental, mixed\>, array\<string, mixed\> given\.$#'
-			identifier: argument.type
-			count: 11
-			path: '../Modules/Documentos/tests/Concerns/DocumentosTestSetup.php'
 
 		-
 			message: '#^Method Modules\\Documentos\\Tests\\Feature\\AccesoDocumentoTest\:\:pedir\(\) return type with generic class Illuminate\\Testing\\TestResponse does not specify its types\: TResponse$#'
