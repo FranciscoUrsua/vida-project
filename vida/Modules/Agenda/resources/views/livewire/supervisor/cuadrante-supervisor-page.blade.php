@@ -126,6 +126,94 @@
         <span class="badge bg-danger-subtle text-danger-emphasis">Ausencia</span>
     </div>
 
+    {{-- Ajustes de la supervisión sobre la rejilla de citas (DS-2026-12-03-07) --}}
+    @if($this->puedeAjustar)
+    <div class="card mx-3 mb-3">
+        <div class="card-header fw-semibold">Ajustes del cuadrante</div>
+        <div class="card-body">
+            <p class="small text-body-secondary mb-3">
+                El sistema da toda la jornada en huecos de cita. Aquí cambias, para un profesional y los días que elijas de este mes, una hora por otro tipo de slot (descanso, trabajo propio…). Se aplica desde mañana; las citas ya dadas se quedan y se te listan para reprogramarlas.
+            </p>
+
+            @if($errorAjuste)
+            <div class="alert alert-danger py-2" role="alert">{{ $errorAjuste }}</div>
+            @endif
+            @if($conflictosAjuste !== [])
+            <div class="alert alert-warning py-2" role="alert">
+                Ajuste guardado, salvo los días con cita en esa hora. Reprograma estas citas para que se aplique: {{ implode(', ', $conflictosAjuste) }}.
+            </div>
+            @endif
+
+            <form wire:submit="anadirAjuste" class="row g-2 align-items-end mb-3">
+                <div class="col-md-3">
+                    <label for="ajuste-profesional" class="form-label small">Profesional</label>
+                    <select id="ajuste-profesional" class="form-select form-select-sm" wire:model="ajusteUsuarioId">
+                        <option value="">Elige…</option>
+                        @foreach($this->profesionales as $prof)
+                        <option value="{{ $prof->id }}">{{ $prof->profesional?->nombre_completo ?? $prof->email }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="ajuste-tipo" class="form-label small">Tipo de slot</label>
+                    <select id="ajuste-tipo" class="form-select form-select-sm" wire:model="ajusteTipoSlotId">
+                        <option value="">Elige…</option>
+                        @foreach($this->tiposSlotAjuste as $tipo)
+                        <option value="{{ $tipo->id }}">{{ $tipo->nombre }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <span class="form-label small d-block">Días</span>
+                    @foreach([1 => 'L', 2 => 'M', 3 => 'X', 4 => 'J', 5 => 'V', 6 => 'S', 7 => 'D'] as $num => $letra)
+                    <div class="form-check form-check-inline me-1">
+                        <input class="form-check-input" type="checkbox" id="ajuste-dia-{{ $num }}" value="{{ $num }}" wire:model="ajusteDias">
+                        <label class="form-check-label small" for="ajuste-dia-{{ $num }}">{{ $letra }}</label>
+                    </div>
+                    @endforeach
+                </div>
+                <div class="col-md-1">
+                    <label for="ajuste-hora" class="form-label small">Hora</label>
+                    <input id="ajuste-hora" type="time" step="300" class="form-control form-control-sm" wire:model="ajusteHora">
+                </div>
+                <div class="col-md-1">
+                    <label for="ajuste-duracion" class="form-label small">Minutos</label>
+                    <input id="ajuste-duracion" type="number" min="5" max="480" step="5" class="form-control form-control-sm" wire:model="ajusteDuracion">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Añadir ajuste</button>
+                </div>
+            </form>
+
+            @if($this->ajustes->isEmpty())
+            <p class="small text-body-secondary mb-0">Sin ajustes este mes.</p>
+            @else
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                    <tr><th>Profesional</th><th>Tipo de slot</th><th>Días y hora</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach($this->ajustes as $ajuste)
+                    <tr wire:key="ajuste-{{ $ajuste->id }}">
+                        <td class="small">{{ $ajuste->usuario?->profesional?->nombre_completo ?? $ajuste->usuario?->email }}</td>
+                        <td class="small">{{ $ajuste->tipoSlot?->nombre }}</td>
+                        <td class="small">{{ $ajuste->resumen() }}</td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-outline-danger btn-sm"
+                                    wire:click="quitarAjuste({{ $ajuste->id }})"
+                                    wire:confirm="¿Quitar el ajuste? Desde mañana vuelven los huecos de cita en esa hora.">
+                                Quitar
+                            </button>
+                        </td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+            @endif
+        </div>
+    </div>
+    @endif
+
     @endif
 
 </div>

@@ -127,6 +127,9 @@ class CuadranteGeneratorService
         if (! empty($lineasParaCrear)) {
             LineaCuadrante::insert($lineasParaCrear);
         }
+
+        // Los ajustes de la supervisión pasan del mes anterior (DS-2026-12-03-11)
+        app(AjusteCuadranteService::class)->copiarDelMesAnterior($cuadrante);
     }
 
     /**
@@ -160,6 +163,7 @@ class CuadranteGeneratorService
         ]);
 
         (new SlotMaterializadorService)->materializar($cuadrante);
+        app(AjusteCuadranteService::class)->aplicarCuadrante($cuadrante);
 
         return $cuadrante->fresh();
     }

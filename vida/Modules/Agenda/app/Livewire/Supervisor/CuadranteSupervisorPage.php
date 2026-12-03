@@ -11,14 +11,19 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Modules\Agenda\Enums\EstadoCuadrante;
+use Modules\Agenda\Models\AjusteCuadrante;
+use Modules\Agenda\Models\Cita;
 use Modules\Agenda\Models\CuadranteMes;
 use Modules\Agenda\Models\HorarioCentro;
 use Modules\Agenda\Models\LineaCuadrante;
 use Modules\Agenda\Models\PerfilHorarioProfesional;
+use Modules\Agenda\Models\TipoSlot;
+use Modules\Agenda\Services\AjusteCuadranteService;
 use Modules\Agenda\Services\CuadranteGeneratorService;
 use Modules\Agenda\Services\CuadrantePublicadorService;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
+use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 
 /**
  * Página de cuadrante mensual para el supervisor de centro.
@@ -34,6 +39,9 @@ use Modules\Centro\Services\Asignacion\CentroDeUsuario;
  * @property-read bool $modoManual
  * @property string|null $errorPublicacion
  * @property string|null $avisoPublicacion
+ * @property-read bool $puedeAjustar
+ * @property-read Collection<int, TipoSlot> $tiposSlotAjuste
+ * @property-read Collection<int, AjusteCuadrante> $ajustes
  */
 #[Layout('agenda::layouts.agenda-supervisor')]
 class CuadranteSupervisorPage extends Component
@@ -46,6 +54,23 @@ class CuadranteSupervisorPage extends Component
 
     /** Advertencia tras publicar un cuadrante que no ha generado huecos (horario, tipos de slot o perfiles). */
     public ?string $avisoPublicacion = null;
+
+    /** Formulario de ajuste (DS-2026-12-03-07): profesional, tipo de slot, días, hora y duración. */
+    public ?int $ajusteUsuarioId = null;
+
+    public ?int $ajusteTipoSlotId = null;
+
+    /** @var list<int|string> */
+    public array $ajusteDias = [1, 2, 3, 4, 5];
+
+    public string $ajusteHora = '';
+
+    public int $ajusteDuracion = 30;
+
+    public ?string $errorAjuste = null;
+
+    /** @var list<string> Citas que impiden aplicar el último ajuste algún día («15/12 10:30») */
+    public array $conflictosAjuste = [];
 
     // -------------------------------------------------------------------------
     // Computed
@@ -175,9 +200,94 @@ class CuadranteSupervisorPage extends Component
         return $horario !== null && ! $horario->esModoBasico();
     }
 
+    /**
+     * Si el usuario puede ajustar el cuadrante (CuadranteMesPolicy::ajustar).
+     */
+    #[Computed]
+    public function puedeAjustar(): bool
+    {
+        return $this->cuadrante !== null && (auth()->user()?->can('ajustar', $this->cuadrante) ?? false);
+    }
+
+    /**
+     * Tipos de slot con que se puede ajustar: los del tipo de centro (B8).
+     *
+     * @return Collection<int, TipoSlot>
+     */
+    #[Computed]
+    public function tiposSlotAjuste(): Collection
+    {
+        $centro = $this->centroDelSupervisor();
+
+        return $centro === null ? new Collection : app(ConfiguracionEfectivaCentro::class)->tiposSlot($centro);
+    }
+
+    /**
+     * Ajustes del cuadrante, por profesional.
+     *
+     * @return Collection<int, AjusteCuadrante>
+     */
+    #[Computed]
+    public function ajustes(): Collection
+    {
+        if ($this->cuadrante === null) {
+            return new Collection;
+        }
+
+        return AjusteCuadrante::where('cuadrante_mes_id', $this->cuadrante->id)
+            ->with(['usuario.profesional', 'tipoSlot'])
+            ->orderBy('usuario_id')->orderBy('hora_inicio')
+            ->get();
+    }
+
     // -------------------------------------------------------------------------
     // Acciones
     // -------------------------------------------------------------------------
+
+    /**
+     * Añade un ajuste al cuadrante. Las citas que chocan se quedan y se listan para reprogramarlas.
+     */
+    public function anadirAjuste(): void
+    {
+        $this->errorAjuste = null;
+        $this->conflictosAjuste = [];
+        $cuadrante = $this->cuadrante;
+        $profesional = $this->ajusteUsuarioId !== null ? User::find($this->ajusteUsuarioId) : null;
+        $tipo = $this->ajusteTipoSlotId !== null ? TipoSlot::find($this->ajusteTipoSlotId) : null;
+
+        if ($cuadrante === null || $profesional === null || $tipo === null) {
+            $this->errorAjuste = 'Elige el profesional y el tipo de slot.';
+
+            return;
+        }
+
+        try {
+            $resultado = app(AjusteCuadranteService::class)->crear(
+                $cuadrante, $profesional, $tipo, array_map('intval', $this->ajusteDias), $this->ajusteHora, $this->ajusteDuracion, auth()->user()
+            );
+        } catch (DomainException $e) {
+            $this->errorAjuste = $e->getMessage();
+
+            return;
+        }
+
+        $this->conflictosAjuste = $resultado['conflictos']
+            ->map(fn (Cita $c) => $c->fecha->format('d/m').' '.substr((string) $c->hora_inicio, 0, 5))
+            ->values()->all();
+        $this->reset('ajusteHora');
+        unset($this->ajustes);
+    }
+
+    /**
+     * Quita un ajuste: vuelve la rejilla de citas en esas horas desde mañana.
+     */
+    public function quitarAjuste(int $ajusteId): void
+    {
+        $ajuste = AjusteCuadrante::where('cuadrante_mes_id', $this->cuadrante?->id)->findOrFail($ajusteId);
+        app(AjusteCuadranteService::class)->retirar($ajuste, auth()->user());
+        $this->conflictosAjuste = [];
+        unset($this->ajustes);
+    }
 
     /**
      * Publica el cuadrante en borrador y materializa los slots.

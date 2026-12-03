@@ -2,6 +2,29 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-03 — Bloqueantes de la 1.0, fase 5, paso 3b: ajustes de la supervisión al cuadrante
+
+`DS-2026-12-03-07` y `DS-2026-12-03-11`: el sistema propone toda la jornada en huecos de cita y la supervisión la ajusta, por profesional y mes.
+
+- **Migración `2026_12_03_500004`:** tabla `ajustes_cuadrante` (cuadrante, profesional, tipo de slot, días de la semana ISO, hora, duración, autor; borrado lógico) y `slots.ajuste_cuadrante_id`. Se ha ejecutado ya en la BD compartida (es aditiva) para pasar los tests; el despliegue no tiene nada más que hacer.
+- **`AjusteCuadrante`** y **`CuadranteMesPolicy::ajustar`**: puede ajustar quien supervisa el centro y está adscrito a él. No hay permisos nuevos.
+- **`AjusteCuadranteService`:**
+  - `crear` solo acepta los tipos de slot del tipo de centro (TF-BLQ-46). Valida días, hora (HH:MM), duración (5 a 480 min, en múltiplos de 5), que el profesional esté en el cuadrante y que no se solape con otro ajuste suyo. En un cuadrante publicado se aplica desde mañana.
+  - En cada día al que se aplica, y solo dentro de la jornada, los huecos libres del intervalo se sustituyen por uno del tipo del ajuste. La parte de un hueco de cita que el ajuste no cubre pasa al tipo del tiempo sobrante del tipo de centro.
+  - Una cita confirmada en el intervalo se queda: ese día no se aplica y la cita se devuelve como conflicto. Un evento o un hueco que no esté libre también dejan el día sin aplicar.
+  - Aplicarlo otra vez no cambia nada.
+  - `retirar` borra los huecos del ajuste que no tienen cita, desde mañana, y rellena el hueco con la rejilla de citas. El ajuste queda de baja.
+  - `copiarDelMesAnterior` pasa al cuadrante nuevo los ajustes de los profesionales que siguen en él, y no duplica.
+- **Enganches:**
+  - Al generar el borrador se copian los ajustes del mes anterior.
+  - Al publicar, a mano o en la publicación automática, se aplican tras materializar los huecos.
+  - `agenda:regenerar-rejilla` los aplica después de volver a bloquear los eventos.
+- **Interfaz:** la tarjeta «Ajustes del cuadrante» en el cuadrante de la supervisión. Tiene un formulario (profesional, tipo de slot, días, hora y minutos), la lista de ajustes con «Quitar» y un aviso con las citas que hay que reprogramar. Solo la ve quien puede ajustar. Está hecha solo con Bootstrap, sin clases nuevas.
+- **Tests:** `AjustesCuadranteTest` (8: sustitución con el resto en trabajo propio e idempotencia, cita que se queda y se avisa, TF-BLQ-46, solapes, policy, quitar, paso al mes siguiente y pantalla) da verde. Los negativos de la cita y de TF-BLQ-46 fallan si se quita su protección. Regresión: `CuadranteMesTest` (5), `CuadranteSupervisorTest` (9), `RejillaUnicaTest` (4), `PublicacionAutomaticaCuadrantesTest` (6) y `PerfilHorarioPorDefectoTest` (12), todos en verde. Pint, PHPStan (por rutas) y `ui:auditar` salen limpios.
+- **Decisión no prevista:** un ajuste que no se aplicó un día por una cita no se aplica solo cuando la cita se reprograma. Se aplica al volver a guardar ajustes o al regenerar (al BACKLOG).
+
+---
+
 ## 2026-12-03 — Bloqueantes de la 1.0, fase 5, paso 3a: tiempo sobrante y tipo de cita genérico
 
 Preparación de los ajustes de la supervisión (paso 3b), en un commit propio porque toca el tipo de centro (Centro).

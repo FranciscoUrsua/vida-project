@@ -38,6 +38,8 @@ class CuadrantePublicadorService
         ]);
 
         $slots = (new SlotMaterializadorService)->materializar($cuadrante);
+        // Los ajustes de la supervisión sobre la rejilla ideal (DS-2026-12-03-07)
+        app(AjusteCuadranteService::class)->aplicarCuadrante($cuadrante);
 
         if ($slots > 0) {
             return null;

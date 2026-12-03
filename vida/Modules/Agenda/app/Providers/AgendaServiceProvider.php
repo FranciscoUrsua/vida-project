@@ -18,6 +18,7 @@ use Modules\Agenda\Livewire\Supervisor\EventosSupervisorPage;
 use Modules\Agenda\Livewire\Supervisor\ExcepcionesSupervisorPage;
 use Modules\Agenda\Livewire\Supervisor\Partials\ReasignacionPanel;
 use Modules\Agenda\Models\Cita;
+use Modules\Agenda\Models\CuadranteMes;
 use Modules\Agenda\Models\ExcepcionProfesional;
 use Modules\Agenda\Models\SolicitudCita;
 use Modules\Agenda\Observers\CierreCitaObserver;
@@ -26,6 +27,7 @@ use Modules\Agenda\Observers\ExcepcionProfesionalObserver;
 use Modules\Agenda\Observers\UsuarioProfesionalObserver;
 use Modules\Agenda\Observers\UsuarioUoObserver;
 use Modules\Agenda\Policies\CitaPolicy;
+use Modules\Agenda\Policies\CuadranteMesPolicy;
 use Modules\Agenda\Policies\SolicitudCitaPolicy;
 use Modules\Agenda\Services\Citas\AtencionCitaService;
 use Modules\Agenda\Services\Citas\CitaPrevia\AdaptadorCitaPrevia;
@@ -85,6 +87,7 @@ class AgendaServiceProvider extends ServiceProvider
 
         Gate::policy(Cita::class, CitaPolicy::class);
         Gate::policy(SolicitudCita::class, SolicitudCitaPolicy::class);
+        Gate::policy(CuadranteMes::class, CuadranteMesPolicy::class);
 
         Livewire::component('agenda.supervisor.cuadrante-page', CuadranteSupervisorPage::class);
         Livewire::component('agenda.supervisor.ausencias-page', AusenciasSupervisorPage::class);

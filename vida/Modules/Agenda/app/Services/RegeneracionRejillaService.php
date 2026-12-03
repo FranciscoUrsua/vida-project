@@ -14,8 +14,8 @@ use RuntimeException;
 
 /**
  * Paso de los cuadrantes ya publicados a la rejilla única (DS-2026-12-03-11): borra los huecos
- * futuros libres y sin cita, los vuelve a generar con la rejilla del tipo de centro y vuelve a
- * bloquear los de los eventos convocados.
+ * futuros libres y sin cita, los vuelve a generar con la rejilla del tipo de centro, vuelve a
+ * bloquear los de los eventos convocados y aplica los ajustes de la supervisión.
  *
  * Empieza mañana: la agenda del día en curso se queda como está. No toca los huecos con cita
  * (aunque esté cancelada: la cita guarda su hueco), los reservados ni los anulados; la rejilla
@@ -104,6 +104,9 @@ class RegeneracionRejillaService
         foreach ($eventos as $evento) {
             $this->bloqueos->agregarProfesionales($evento, $evento->profesionales()->pluck('users.id')->all());
         }
+
+        // Después de los eventos: un ajuste no se aplica el día que choca con uno
+        app(AjusteCuadranteService::class)->aplicarCuadrante($cuadrante, $desde);
 
         return [
             'centro_id' => $cuadrante->centro_id,
