@@ -2,6 +2,22 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-03 — Bloqueantes de la 1.0, fase 6, paso 1a: DNI del profesional (B18)
+
+`DS-2026-12-03-04`: el DNI del profesional se guarda cifrado y lo rellena quien da el alta. Es lo que necesita la comprobación del titular del certificado (paso 1b).
+
+- **Migración `2026_12_03_220001`:** columna `profesionales.dni` (texto, admite nulos). Se aplica con el despliegue y no toca filas: los 18 profesionales de staging quedan sin DNI.
+- **`Profesional`:** el cast es `encrypted` y el mutador guarda el valor en la forma canónica de L4 (`NormalizadorCiudadano::documentoCanonico`), ya cifrado. Un valor vacío se queda en nulo. El versionado lo copia cifrado (`OriginalSinDescifrar`).
+- **Regla `Modules\Usuarios\Rules\DniNie`:** acepta un DNI o NIE con su letra de control y rechaza lo demás con «El DNI o NIE no es válido: comprueba los números y la letra.».
+- **Alta y edición:**
+  - En el backoffice, campo «DNI o NIE» en `ProfesionalResource`. También sale en el alta rápida desde Usuarios, porque usa los mismos campos.
+  - En «Mi equipo» de la supervisión, el mismo campo en el modal «Añadir profesional».
+  - En los dos sitios es opcional: si falta, la firma se para y lo pide (`DS-2026-12-03-04`, paso 1b).
+- **Tests:** `DniProfesionalTest` (6) da verde: cifrado y forma canónica, versión cifrada, valor vacío, regla y alta desde «Mi equipo», con su negativo. Regresión: `ProfesionalTest`, `SupervisionTest`, `BajasProfesionalesTest` y `ReactivarUsuarioTest`, 61 en verde. Pint, PHPStan (por rutas) y `ui:auditar` salen limpios.
+- **Quién lo nota en staging:** `adm.usuarios` en Profesionales y la supervisión en «Mi equipo». Hay un campo DNI nuevo, y conviene rellenarlo para todos antes de firmar informes.
+
+---
+
 ## 2026-12-03 — Bloqueantes de la 1.0, fase 5, paso 4: personal nuevo con cuadrante publicado (B16)
 
 `DS-2026-12-03-08`: los huecos se generan cuando la supervisión verifica el perfil horario. Con esto se cierra la fase 5 (B8, B17 rediseñado y B16).

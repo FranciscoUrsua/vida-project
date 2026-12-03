@@ -22,6 +22,7 @@ use Modules\Usuarios\Models\Cargo;
 use Modules\Usuarios\Models\Profesional;
 use Modules\Usuarios\Models\TipoRelacionProfesional;
 use Modules\Usuarios\Models\Titulacion;
+use Modules\Usuarios\Rules\DniNie;
 
 /**
  * Pantalla «Mi equipo» para el módulo de Supervisión.
@@ -43,6 +44,7 @@ use Modules\Usuarios\Models\Titulacion;
  * @property bool $modalAltaAbierto
  * @property string $nuevoNombre
  * @property int|null $nuevoCargo
+ * @property string $nuevoDni
  * @property string $nuevaFechaIncorporacion
  * @property int|null $profesionalSeleccionadoId
  * @property bool $modalBajaAbierto
@@ -80,6 +82,9 @@ class EquipoPage extends Component
 
     /** @var int|null ID del cargo seleccionado para el nuevo profesional */
     public ?int $nuevoCargo = null;
+
+    /** DNI o NIE del profesional nuevo (B18): lo rellena quien da el alta (DS-2026-12-03-04). */
+    public string $nuevoDni = '';
 
     /** @var string Fecha de incorporación del nuevo profesional */
     public string $nuevaFechaIncorporacion = '';
@@ -392,7 +397,7 @@ class EquipoPage extends Component
     {
         $this->modalAltaAbierto = true;
         $this->avisoAlta = null;
-        $this->reset(['nuevoNombre', 'nuevoCargo', 'nuevaFechaIncorporacion']);
+        $this->reset(['nuevoNombre', 'nuevoCargo', 'nuevoDni', 'nuevaFechaIncorporacion']);
     }
 
     /**
@@ -405,6 +410,7 @@ class EquipoPage extends Component
         $this->validate([
             'nuevoNombre' => 'required|string|max:255',
             'nuevoCargo' => 'required|integer|exists:cargos,id',
+            'nuevoDni' => ['nullable', 'string', 'max:20', new DniNie],
             'nuevaFechaIncorporacion' => 'required|date',
         ]);
 
@@ -430,6 +436,7 @@ class EquipoPage extends Component
             'nombre' => $partes[0],
             'apellido1' => $partes[1] ?? '',
             'apellido2' => $partes[2] ?? null,
+            'dni' => $this->nuevoDni,
             'sexo' => 'D',
             'cargo_id' => $this->nuevoCargo,
             'tipo_relacion_id' => $tipoRelacionDefault,

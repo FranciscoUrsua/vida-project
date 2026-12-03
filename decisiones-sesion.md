@@ -502,3 +502,20 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - **Regenerar la rejilla en staging:** «Sí, ejecútala» después de desplegar el paso 2. La simulación daba 6.371 huecos borrados, 4.138 creados y 173 conservados.
   - **Tipo de cita genérico:** «Solo Entrevista». En staging admitía los seis tipos de slot, y con los ajustes del paso 3 un Descanso se podría citar. Una migración de datos lo deja enlazado solo a Entrevista (si la tiene) e informa de las filas que quita.
 - **Estado:** decidida.
+
+
+---
+
+## DS-2026-12-03-13
+
+- **Fecha y hora:** 2026-12-03 22:45 (Europe/Madrid)
+- **Tarea:** bloqueantes de la 1.0, fase 6 (`docs/instrucciones-cli/2026-12-bloqueantes-1-0.md`, pasos 1 y 2; TF-BLQ-54 y 56).
+- **Preguntas (literal):**
+  1. (B18, PISO) El PISO firmado es el escaneo de una firma manuscrita (`metodo_conformidad_ciudadano = manuscrita_escaneada`, canal `escaneo`, normalizado a PDF/A con Ghostscript): no lleva certificado y la normalización quitaría cualquier firma digital. ¿Qué hacemos con «se aplica también al PISO firmado»?
+  2. (B19, plazo) ¿La retención `intervencion_cerrada` dura, desde el cierre, los `conservacion_anyos` del tipo documental de cada documento (indefinida si el tipo no lo tiene), y al reabrir se levanta (`hasta = ahora`)?
+  3. (B19, historias ya cerradas) En la BD compartida hay 20 historias en estado `cerrada` sin retenciones. ¿Se retienen sus documentos con una migración de datos?
+- **Respuesta (literal, opciones elegidas):**
+  1. «No se aplica (Recomendado)»: la comprobación del DNI solo para informes firmados con certificado. El PISO sigue igual; se anota como PD y en el BACKLOG para cuando haya PISO con firma digital.
+  2. «Sí, conservacion_anyos (Recomendado)»: hasta = fecha de cierre + conservacion_anyos del tipo; null si el tipo no tiene plazo. Al reabrir, hasta = ahora.
+  3. «No»: solo los cierres a partir de ahora crean retención.
+- **Estado:** decidida (fase 6).

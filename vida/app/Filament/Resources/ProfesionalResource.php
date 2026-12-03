@@ -22,6 +22,7 @@ use Modules\Usuarios\Models\Cargo;
 use Modules\Usuarios\Models\Profesional;
 use Modules\Usuarios\Models\TipoRelacionProfesional;
 use Modules\Usuarios\Models\Titulacion;
+use Modules\Usuarios\Rules\DniNie;
 
 /**
  * Backoffice: gestión de profesionales.
@@ -85,6 +86,13 @@ class ProfesionalResource extends Resource
                         ->label('Segundo apellido')
                         ->maxLength(100)
                         ->nullable(),
+
+                    TextInput::make('dni')
+                        ->label('DNI o NIE')
+                        ->helperText('Necesario para firmar informes: se compara con el certificado de firma.')
+                        ->maxLength(20)
+                        ->nullable()
+                        ->rule(new DniNie),
 
                     Select::make('sexo')
                         ->label('Sexo')

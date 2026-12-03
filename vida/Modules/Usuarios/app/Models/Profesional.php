@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use LogicException;
+use Modules\Ciudadania\Services\NormalizadorCiudadano;
 
 /**
  * Perfil organizativo de una persona en el sistema.
@@ -32,6 +33,7 @@ use LogicException;
  * @property string $nombre
  * @property string $apellido1
  * @property string|null $apellido2
+ * @property string|null $dni DNI o NIE en forma canónica (L4), cifrado (B18, DS-2026-12-03-04)
  * @property string $sexo M|F|D
  * @property int $cargo_id
  * @property string|null $categoria_profesional
@@ -69,6 +71,7 @@ class Profesional extends Model
         'nombre',
         'apellido1',
         'apellido2',
+        'dni',
         'sexo',
         'cargo_id',
         'categoria_profesional',
@@ -89,6 +92,7 @@ class Profesional extends Model
         'fecha_inicio' => 'date',
         'fecha_fin' => 'date',
         'activo' => 'boolean',
+        'dni' => 'encrypted',
     ];
 
     // -------------------------------------------------------------------------
@@ -156,6 +160,17 @@ class Profesional extends Model
     public function getNombreCompletoAttribute(): string
     {
         return trim("{$this->nombre} {$this->apellido1} {$this->apellido2}");
+    }
+
+    /**
+     * Guarda el DNI en su forma canónica (L4) y cifrado: un mutador propio sustituye al
+     * cast, así que el cifrado se aplica aquí.
+     */
+    public function setDniAttribute(?string $valor): void
+    {
+        $canonico = $valor === null || trim($valor) === '' ? null : NormalizadorCiudadano::documentoCanonico($valor);
+
+        $this->attributes['dni'] = $canonico === null ? null : $this->castAttributeAsEncryptedString('dni', $canonico);
     }
 
     // -------------------------------------------------------------------------

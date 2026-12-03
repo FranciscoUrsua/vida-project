@@ -185,6 +185,14 @@
                         @error('nuevoCargo') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                     <div class="mb-3">
+                        <label class="form-label" for="nuevoDni">DNI o NIE</label>
+                        <input id="nuevoDni" type="text"
+                               class="form-control @error('nuevoDni') is-invalid @enderror"
+                               wire:model="nuevoDni" maxlength="20" aria-describedby="nuevoDni-ayuda">
+                        <div id="nuevoDni-ayuda" class="form-text">Necesario para firmar informes: se compara con el certificado de firma.</div>
+                        @error('nuevoDni') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+                    <div class="mb-3">
                         <label class="form-label" for="nuevaFechaIncorporacion">Fecha de incorporación <span class="text-danger">*</span></label>
                         <input id="nuevaFechaIncorporacion" type="date"
                                class="form-control @error('nuevaFechaIncorporacion') is-invalid @enderror"
