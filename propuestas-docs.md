@@ -4,7 +4,7 @@ Claude CLI no edita `CLAUDE.md` ni nada bajo `docs/`. Cuando cree que uno de eso
 
 Formato de identificador: `PD-AAAA-MM-DD-NN` (hora de Madrid; `NN` correlativo del día). Reglas: `docs/instrucciones-cli/grok/2026-12-fuentes-protegidas-decisiones-sesion.md` y `CLAUDE.md` §1.2.
 
-Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El estado lo cambia el desarrollador, no Claude CLI.
+Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El estado lo cambia el desarrollador, no Claude CLI. El 2026-12-03, por encargo de Francisco, Grok Bot revisó todas las propuestas pendientes, aplicó las coherentes con lo decidido y con el código, y anotó en el estado el commit y los cambios respecto al texto propuesto.
 
 ---
 
@@ -42,7 +42,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - El estado de PHPStan que se escribe en SESSION y CHANGELOG es el de `gh run list --workflow quality.yml --limit 1`
     (SHA e id del run), no el de una ejecución local por rutas. Una tarea no se da por cerrada con ese run en rojo.
 - **Motivo:** de `912c894c` a `3384d6a2` (13 pushes, 30 nov y 1 dic) «Calidad de código» estuvo en rojo por dos entradas de `vida/phpstan-baseline/intervencion.neon` que ya no casaban (`CiudadanoPage::relacionesAgrupadas()`, movido a `RelacionesPersona`, y un `nullsafe.neverNull` de `CiudadanoPage.php`). SESSION decía «PHPStan limpio» porque se analizaba por módulo, y con rutas PHPStan no informa de las entradas sin casar (`reportUnmatchedIgnoredErrors: true`, `vida/phpstan.neon` L30).
-- **Estado:** pendiente
+- **Estado:** aceptada (aplicada en `41be8ca0`, 2026-12-03: `CLAUDE.md` § «Análisis estático (PHPStan)»)
 
 ## PD-2026-12-01-02
 
@@ -62,7 +62,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
     cuya lista de excepciones solo puede bajar.
   - Un permiso nuevo o un cambio de los permisos de un rol es una decisión de producto: se pregunta (`DS-…`).
 - **Motivo:** la lista de roles «que pueden leer a una persona» se copió de la ficha a la cabecera (`59bd48ab`) y el rol se coló en una vista (`bb86f8c8`); el 2026-12-01 apareció además autorización por puesto («Director»). El inventario del 2026-12-01 encontró 118 comprobaciones fuera de las policies. La Fase 1 de la instrucción (1 dic) ya las concentra en policies y deja el test de arquitectura en verde.
-- **Estado:** pendiente
+- **Estado:** aceptada (aplicada en `41be8ca0`, 2026-12-03: `CLAUDE.md` § 2, subsección «Autorización»)
 
 ## PD-2026-12-01-03
 
@@ -72,7 +72,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto actual (literal):** «**Los roles se asignan individualmente, por lo que la persona debe hacer en su servicio.** No se deducen de su cargo ni de su titulación: una abogada puede tener rol `intervencion` en un CIAM y `consulta_profesional` en el Servicio de Orientación Jurídica; una directora de centro tiene `supervision` y, si interviene con casos, también `intervencion`. El cargo puede servir para *sugerir* roles en el alta, nunca para asignarlos.»
 - **Texto propuesto:** el mismo párrafo, con esta frase al final: «Tampoco el cargo ni el nombramiento (por ejemplo, director de centro) autorizan nada: autoriza el rol, con sus permisos, en la UO donde el usuario está adscrito».
 - **Motivo:** `CentroPolicy::update`/`view`, `HorarioCentroResource` y `AccesoProtegidoPolicy` deciden hoy por el nombramiento `DirectorCentro` (TF-AUT-07 lo caracteriza). El principio dice que el rol no se deduce del cargo, pero no dice que el nombramiento no autorice. Ligada a D-1 (`DS-2026-12-01-09`).
-- **Estado:** pendiente
+- **Estado:** aceptada (aplicada en `3db86119`, 2026-12-03: `docs/principios-vida360.md` §3.3)
 
 ## PD-2026-12-01-04
 
@@ -94,7 +94,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - `modulo-usuarios-permisos.md` L84: «… el resto necesita un acceso concedido por la supervisión adscrita al centro (RN-18). Ver §3.»
   - `modulo-usuarios-permisos.md` L348: «… (RN-18 de `docs/modulo-tipo-centro.md`, desde el 1 dic 2026): la supervisión con adscripción directa a la UO del centro, toda ella. Nadie resuelve una solicitud propia.»
 - **Motivo:** D-1 aplicada el 1 dic 2026 (`CentroPolicy::update`/`configura`, `AccesoProtegidoPolicy::resolutores`, `AvisoDireccionSalida`; TF-AUT-10 a 13). En la BD compartida no había ningún director vigente: nadie perdió acceso.
-- **Estado:** pendiente
+- **Estado:** aceptada (aplicada en `3db86119` para `modulo-usuarios-permisos.md` y en `994c7d80` para `modulo-tipo-centro.md`, 2026-12-03; D-1, `DS-2026-12-01-09`)
 
 ## PD-2026-12-01-05
 
@@ -133,7 +133,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 
   `adm_sistema` conserva `historia.abrir`, `historia.leer` y `ciudadano.leer` (los usan los seeders), pero sin `ciudadano.abrir_ficha` ni `historia.acceder` no abre la ficha de una persona ni entra en su Historia Social por URL (TF-AUT-14 y 15).
 - **Motivo:** documentar los permisos nuevos y sus roles, como se hizo con los de la fase 4 y los de las fichas de la persona. Respuesta del desarrollador sobre `historia.abrir` (1 dic): «adm_sistema debe tener historia.abrir para los seeders. Habría que asegurar que sólo funciona ahí, y que un adm_sistema no puede ir a una url de un ciudadano y acceder a su historia.»
-- **Estado:** pendiente
+- **Estado:** aceptada (aplicada en `3db86119`, 2026-12-03: `docs/modulo-usuarios-permisos.md` §4.4; permisos comprobados contra la migración `2026_12_01_100001`)
 
 ## PD-2026-12-01-06
 
@@ -148,7 +148,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - Un evento dinamizador no admite ciudadanos referenciados (pivote `EventoCiudadano`, RN-14 de comunitaria).
   - **Calendario:** la agenda dinamizadora lleva color e icono propios, el desplazamiento se pinta delante y detrás con la etiqueta «Desplazamiento» (entradas aparte, sin rayado: el sistema de diseño no admite degradados), hay filtro mostrar / ocultar / solo y total de horas del periodo (reunión y desplazamiento por separado). Los cancelados no se pintan. Los dinamizadores enlazan a su reunión o actividad del módulo y no se editan desde el formulario general.
 - **Motivo:** pasos 1 y 1.3 de las instrucciones implementados el 1 dic 2026.
-- **Estado:** pendiente
+- **Estado:** aceptada con cambios (aplicada en `798de6e4`, 2026-12-03). Cambios: el bloqueo y la liberación ya no están en `EventoAgenda` sino en `BloqueoAgendaEventoService` (informe de calidad del 2 dic, tarea 3); se añade el párrafo de los topes de desplazamiento y duración; se corrigen las dos referencias a `EventoAgenda::agregarProfesionales()` de §2.10 y de la tabla de pruebas
 
 ## PD-2026-12-01-07
 
@@ -161,7 +161,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - §9: fila «Activar o desactivar la intervención comunitaria y sus desplazamientos por defecto | Sí | Sí, solo su centro (supervisión adscrita, `centro.configurar`)». La personaliza la supervisión del centro en **Supervisión → Configuración** (DS-2026-12-01-18); `adm_sistema`, en la ficha del centro de Filament.
   - §10: «Centro (solo centro): `desplazamiento_ida_defecto_min` y `desplazamiento_vuelta_defecto_min` (30 / 30).»
 - **Motivo:** paso 2 de las instrucciones implementado el 1 dic 2026.
-- **Estado:** pendiente
+- **Estado:** aceptada con cambios (aplicada en `994c7d80`, 2026-12-03, junto con `PD-2026-12-02-01`). Cambio: los desplazamientos por defecto ya no son «solo centro» (§10) sino parámetros del tipo, heredables y personalizables (Q-6, `DS-2026-12-02-06`); la fila de §9 recoge activación y parámetros
 
 ## PD-2026-12-01-08
 
@@ -171,7 +171,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto actual (literal):** (no existe)
 - **Texto propuesto:** «**Actividad e intervención comunitaria.** La `Actividad` del centro (con sesiones, aforo, inscripción, prescripción y prestación vinculada) y la **actividad comunitaria** (`Modules\Comunitaria`, `actividades_comunitarias`) son cosas distintas: la comunitaria no tiene participantes identificados, solo un recuento por sexo de cada sesión, y se organiza con espacios o entidades del territorio. El centro guarda además sus **desplazamientos por defecto** (ida y vuelta, 30 / 30) para las reuniones y sesiones comunitarias externas.»
 - **Motivo:** cierre de intervención comunitaria.
-- **Estado:** pendiente
+- **Estado:** aceptada con cambios (aplicada en `798de6e4`, 2026-12-03). Cambio: el centro hereda del tipo los desplazamientos por defecto (ya no los «guarda» él)
 
 ## PD-2026-12-01-09
 
@@ -181,7 +181,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto actual (literal):** (no existe)
 - **Texto propuesto:** «La **agenda dinamizadora** (intervención comunitaria) es un caso más de evento: sin compromiso con el ciudadano, con uno o varios profesionales convocados y **sin ciudadanos referenciados** (se rechaza en el modelo y en el servicio, RN-14 de `docs/modulo-intervencion-comunitaria.md`).»
 - **Motivo:** cierre de intervención comunitaria.
-- **Estado:** pendiente
+- **Estado:** aceptada (aplicada en `798de6e4`, 2026-12-03: `docs/modulo-citas.md` §2.6)
 
 ## PD-2026-12-01-10
 
@@ -191,7 +191,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto actual (literal):** «**Estado:** diseño funcional v1 cerrado (1 diciembre 2026). Sin implementar.»
 - **Texto propuesto:** «**Estado:** implementado el 1 dic 2026 (pasos 1 a 7; TF-COM-01 a 48). Desviaciones: el supervisor del centro es la supervisión adscrita directamente a su UO (DS-2026-12-01-15); los dinamizadores bloquean los slots que se solapan y los internos siguen como antes (DS-16); permisos `comunitaria.ver`, `directorio_editar`, `directorio_baja`, `gestionar` y `vinculos_administrar` (DS-17; `adm_sistema` gestiona vínculos de cualquier centro, no reuniones); la activación, en Supervisión → Configuración (DS-18); el desplazamiento se pinta como entradas «Desplazamiento» sin rayado; «Nueva reunión comunitaria» del calendario del centro lleva a la portada del módulo, desde donde se elige el espacio o la entidad.» En §6, añadir bajo la tabla los permisos de DS-17.
 - **Motivo:** cierre de intervención comunitaria.
-- **Estado:** pendiente
+- **Estado:** aceptada con cambios (aplicada en `798de6e4`, 2026-12-03). Cambios: «TF-COM-01 a 52» (los 49 a 52 son los de `PD-2026-12-01-12`), «en el calendario del profesional» para el desplazamiento sin rayado (la agenda del centro lo pinta con trama), la mención de los parámetros del tipo de centro y «Última revisión» al 3 dic
 
 ## PD-2026-12-01-11
 
@@ -201,7 +201,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto actual (literal):** (no existe la fila)
 - **Texto propuesto:** «| `2026-12-intervencion-comunitaria-implementacion.md` / `-tests.md` | Intervención comunitaria: agenda dinamizadora en `EventoAgenda` (categoría, estado, modalidad, desplazamiento, franja con solape), activación heredable del tipo, módulo `Comunitaria` (directorio, vínculos, reuniones, actividades con recuento), permisos `comunitaria.*`, interfaz y datos «Prueba CIAM»; 48 tests (TF-COM-01 a 48). Hecha el 2026-12-01 |»
 - **Motivo:** cierre de intervención comunitaria.
-- **Estado:** pendiente
+- **Estado:** aceptada (aplicada en `41be8ca0`, 2026-12-03: `CLAUDE.md` §6)
 
 ## PD-2026-12-01-12
 
@@ -227,7 +227,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - §9, fila: «| `reuniones_comunitarias` | 1:1 con el evento: `vinculo_comunitario_id`, `objetivos`, `orden_del_dia`, `notas`, `acuerdos`, `acta`, cierre (quién y cuándo), cancelación |»
   - §12, línea nueva: «- Adjuntar documentos a las reuniones (orden del día, acta firmada, materiales): con la custodia de documentos (`Modules\Documentos`).»
 - **Motivo:** petición del desarrollador del 1 dic 2026 (`DS-2026-12-01-19`), ya implementada (TF-COM-49 a 52). El documento del módulo no recoge los tres campos nuevos ni el aplazamiento de los adjuntos.
-- **Estado:** pendiente
+- **Estado:** aceptada con cambios (aplicada en `798de6e4`, 2026-12-03). Cambio: se quita la frase que define el acta como «el registro de lo tratado» y las notas como «observaciones de quien la cierra» (Francisco pidió tres campos de texto libre, `DS-2026-12-01-19`, sin esa distinción). Pendiente de que Francisco confirme el momento de edición (objetivos y orden del día al programar y mientras está programada; acta al cerrar), que es interpretación de Claude CLI registrada en la `DS`
 
 ## PD-2026-12-01-13
 
@@ -241,7 +241,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - `2026-09-demo-ciam-aditivo.md` §5.2: el rol de las dos auxiliares pasa a `consulta_basica`, con la nota: «Atienden sin llevar casos ni agenda propia: registran los contactos informativos (`ciam_informacion`); las prescripciones a actividades de los participantes las hace `ts3`.»
   - `demo-worlds-cli.md`, tras la regla de `escenarios`: «En los mundos aditivos, el escenario de atención informativa (`ciam_informacion`) admite `consulta_basica`; los que asignan referencia, abren planes o prescriben exigen `intervencion`. `consulta_basica` e `intervencion` no se declaran juntos en un profesional. Recargar un mundo no devuelve un rol retirado después de la primera carga.»
 - **Motivo:** petición del desarrollador del 1 dic 2026 (`DS-2026-12-01-20`), ya implementada (TF-DEMO-CIAM-17 y 18).
-- **Estado:** pendiente
+- **Estado:** aceptada (aplicada en `75f148f6`, 2026-12-03: `2026-09-demo-ciam-aditivo.md` §5.2 y `demo-worlds-cli.md`)
 
 ## PD-2026-12-02-01
 
@@ -258,7 +258,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - §9, fila nueva después de la de horario, cierres y protocolo:
     | Personalizar los parámetros de la intervención comunitaria del centro | Sí | Sí, solo su centro |
 - **Motivo:** la intervención comunitaria (1 dic) añadió `intervencion_comunitaria` como propiedad sobrescribible; la tarea 4 añade siete parámetros más (el 30 + 30, que era solo del centro, pasa a ser del tipo) y la tabla de §4 no recoge ninguno. Francisco decidió el 2026-12-02 que son parámetros del tipo, heredados y personalizables por centro (Q-1, Q-3, Q-6), editables en Filament y, en cada centro, por su supervisión desde la configuración de Livewire (Q-7). La cabecera «Director del centro» de §9 está pendiente de la propuesta D-1 de autorización; esta fila no la cambia. Texto actual comprobado contra el documento el 2026-12-02 (sin cambios respecto a la instrucción).
-- **Estado:** pendiente
+- **Estado:** aceptada con cambios (aplicada en `994c7d80`, 2026-12-03). Cambios: la fila de la intervención comunitaria de §4 incluye lo de `PD-2026-12-01-07`; la cabecera «Director del centro» de §9 ya es «Supervisión del centro» por `PD-2026-12-01-04`; fila de §2.1 y filas de §10
 
 ## PD-2026-12-02-02
 
@@ -277,7 +277,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - §8, filas: sustituir «Centro | Desplazamiento por defecto…| 30 / 30» por «Tipo de centro | Desplazamiento por defecto, ida y vuelta (min) | Adm. sistema | 30 / 30»; añadir «Tipo de centro | Desplazamiento máximo por trayecto (min) | Adm. sistema | 60», «Tipo de centro | Duración máxima de una reunión o sesión (min) | Adm. sistema | 240», «Tipo de centro | Duración por defecto de una reunión y de una sesión (min) | Adm. sistema | 60 / 120», «Tipo de centro | Ventana de la portada (días) | Adm. sistema | 14» y «Centro | Los parámetros anteriores, personalizables (vacío: los del tipo) | Supervisor del centro | Heredados». Se editan en Filament (administración) y en la configuración del centro (supervisión).
   - §11, «Lugar»: «… desplazamiento solo en las externas, 30 + 30 min por defecto (y 60 como máximo por trayecto), y bloquea agenda».
 - **Motivo:** el informe del 2026-12-02 (hallazgo 2) encontró estos valores fijados en el código (`VinculoService`, `FichaPage`, `PortadaPage`, `ReunionPage`, `ActividadPage`) sin ninguna regla en el documento. Francisco decidió el 2026-12-02 que son parámetros del tipo de centro, que reuniones y sesiones no tienen hora de comienzo por defecto sino duración por defecto (1 h y 2 h), que el tope de duración es 240 y el de desplazamiento 60 por trayecto (Q-5), que el 30 + 30 pasa al tipo (Q-6) y que la supervisión los edita en su centro (Q-7). El desplazamiento máximo baja de 240 a 60: la RN-07 actual no daba ningún máximo. Texto actual comprobado contra el documento el 2026-12-02 (sin cambios). **Ojo:** `PD-2026-12-01-12`, también pendiente, propone otro texto para el mismo §3.2 paso 2 (objetivos y orden del día); si se aplican las dos, el paso queda: «Elige el espacio o la entidad, el tipo, la fecha, la hora de inicio (la de fin se propone con la duración por defecto de la reunión y se puede cambiar), la modalidad y **uno o varios profesionales**, y, si quiere, los objetivos y el orden del día.»
-- **Estado:** pendiente
+- **Estado:** aceptada con cambios (aplicada en `798de6e4`, 2026-12-03). Cambios: §3.2 paso 2 con la redacción conjunta con `PD-2026-12-01-12`; §8 con la frase de dónde se editan; «Última revisión» al 3 dic
 
 ## PD-2026-12-02-03
 
@@ -291,7 +291,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - Línea 39: «- No gradients, no glassmorphism, no bounce animation, no decorative SVGs, no emoji in product chrome. Exception: the agenda hatch (`.op-agenda-trama`, a `repeating-linear-gradient` of thin diagonal lines) marks the urgent-care reserve, travel time and pauses in the centre agenda, so that colour never carries the meaning alone (RN-AC-03).»
   - Punto 2, al final: «Agenda tokens: `$vida-evento`, `$vida-evento-soft` and `$vida-evento-ink` (indigo `#4E4A9E` / `#E7E6F5` / `#2F2C6B`) colour internal events in the centre agenda. They are deliberately distinct from the purple used for protected people.»
 - **Motivo:** el diseño de la agenda del centro (`docs/modulo-agenda-centro.md`, RN-AC-03 y tabla de §2: «Pausa | Gris muy claro, trama fina») pide trama además de color, y el design system prohíbe los degradados; la trama es un patrón de líneas, no un degradado decorativo, pero en CSS se escribe con `repeating-linear-gradient`. Los eventos internos necesitaban un color propio que no se confundiera con el morado de las personas protegidas ni con los tonos de Bootstrap ya usados para citas, libres, urgencias y ausencias. Tokens y clases añadidos en el paso 3 (`_vida-sass-tokens.scss`, `_op-agenda-centro.scss` y `config/ui-catalogo.php`). Texto actual comprobado contra el documento el 2026-12-02.
-- **Estado:** pendiente
+- **Estado:** aceptada con cambios (aplicada en `d9ba9543`, 2026-12-03). Cambio: la trama marca solo el desplazamiento y las pausas; la reserva de urgencias es de color sólido desde `DS-2026-12-03-03`. Excepción a «no gradients» del design system: la pide RN-AC-03 de `modulo-agenda-centro.md`; Francisco puede revisarla
 
 ## PD-2026-12-02-04
 
@@ -318,7 +318,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - §7.1, fila AC-5: «| AC-5 Auditoría (2 dic) | Ver la rejilla no registra accesos; abrir el detalle de una cita sí, con `AccesoExpediente` (la bandeja de citación no registra nada; `DS-2026-12-02-08`) |»
   - §7.1, filas nuevas: «| Canal (2 dic) | Presencial o teléfono, en la solicitud; `cita_eventos` sigue con canal interno (`DS-2026-12-02-09`) |», «| Motivo al reprogramar (2 dic) | Obligatorio, «A solicitud del ciudadano» por defecto (`DS-2026-12-02-10`) |», «| Solicitud en gestión por otra persona (2 dic) | Solo aviso (`DS-2026-12-02-11`) |».
 - **Motivo:** la implementación (pasos 1 a 4, 2 dic) siguió el diseño con los ajustes que el desarrollador confirmó en el paso 0 (`DS-2026-12-02-08` a `11`) y dos restricciones del código: un centro por UO (índice `centros_una_por_uo`) y `CitacionService::reprogramar()` acepta citas pasadas, así que la pantalla filtra (BACKLOG). Texto actual comprobado contra el documento el 2026-12-02.
-- **Estado:** pendiente
+- **Estado:** aceptada (aplicada en `d9ba9543`, 2026-12-03: `docs/modulo-agenda-centro.md`; la cabecera añade además las correcciones del 3 dic)
 
 ## PD-2026-12-02-05
 
@@ -328,7 +328,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto actual (literal):** «- Vista de cuadrante del centro — visión agregada del equipo para el supervisor *(modos estandar y avanzado)*»
 - **Texto propuesto:** tras esa línea, una nueva: «- Agenda del centro (`AgendaCentroPage`, `/citacion/agenda`) — gestor de agenda para recepción: semana y día del centro y semana de un profesional, con huecos, citas, eventos y ausencias de todos los profesionales del centro; dar, reprogramar y cancelar citas (todos los modos; en básico, sin tipos de hueco ni urgencias). Permiso `agenda.ver_centro`. Ver `docs/modulo-agenda-centro.md`.»
 - **Motivo:** pantalla nueva de operación del módulo Agenda (2 dic 2026), que §5 no recoge.
-- **Estado:** pendiente
+- **Estado:** aceptada (aplicada en `d9ba9543`, 2026-12-03: `docs/modulo-agenda.md` §5)
 
 ## PD-2026-12-02-06
 
@@ -338,7 +338,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto actual (literal):** «- Desde aquí se toman, se sueltan, se citan, se dan por desistidas o se anulan las solicitudes.»
 - **Texto propuesto:** tras esa línea, un párrafo nuevo: «Junto a la bandeja, en el mismo menú, está la **agenda del centro** (`/citacion/agenda`, permiso `agenda.ver_centro`): la rejilla de todos los profesionales del centro para dar cita en un hueco, reprogramar, cancelar y buscar la cita de una persona. Usa las mismas reglas (`CitacionService`, `CitaPolicy`, RN-05 bis y ter) y, si la persona tiene una solicitud pendiente en esta bandeja, propone citarla. Ver `docs/modulo-agenda-centro.md`.»
 - **Motivo:** el cierre de la instrucción pide enlazar la agenda del centro desde §6; las dos pantallas comparten flujo y menú.
-- **Estado:** pendiente
+- **Estado:** aceptada (aplicada en `d9ba9543`, 2026-12-03: `docs/modulo-citas.md` §6)
 
 ## PD-2026-12-02-07
 
@@ -348,7 +348,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto actual (literal):** «- Gestionar citas según `modulo-citas.md` §7: bandeja de citación, dar citas, reprogramar y cancelar (no las propias), identificar citas externas pendientes.»
 - **Texto propuesto:** «- Gestionar citas según `modulo-citas.md` §7: bandeja de citación, dar citas, reprogramar y cancelar (no las propias), identificar citas externas pendientes. Desde la **agenda del centro** (`agenda.ver_centro`, `docs/modulo-agenda-centro.md`) ve la agenda de todos los profesionales de los centros de sus UO y da, reprograma y cancela citas sobre la rejilla; sin el motivo de la solicitud, el título de los eventos internos ni el tipo de las ausencias, y sin el nombre de las personas protegidas fuera de su centro (F4-1).»
 - **Motivo:** nueva capacidad de `consulta_basica` (2 dic 2026).
-- **Estado:** pendiente
+- **Estado:** aceptada (aplicada en `3db86119`, 2026-12-03: `docs/roles-consulta-basica-tramitacion.md` §3.4)
 
 ## PD-2026-12-02-08
 
@@ -358,7 +358,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto actual (literal):** «Con una persona protegida, `FichaPolicy` exige además `historia.leer` (o `colectivo_protegido.aprobar_acceso` para leer): la consulta básica no ve ni registra sus fichas.»
 - **Texto propuesto:** tras ese párrafo, uno nuevo: «Permiso de la agenda del centro (2 dic 2026; `docs/modulo-agenda-centro.md` §4). En una BD ya sembrada lo añade la migración `2026_12_02_300001`:» seguido del bloque «`agenda.ver_centro  # abrir la agenda del centro (/citacion/agenda): consulta_basica, tramitacion, supervision`». Y la nota: «Solo abre la pantalla; dar, reprogramar y cancelar siguen pidiendo `citas.gestionar` y `CitaPolicy`.»
 - **Motivo:** permiso nuevo del 2 dic 2026, que el catálogo de §4.4 no recoge.
-- **Estado:** pendiente
+- **Estado:** aceptada (aplicada en `3db86119`, 2026-12-03: `docs/modulo-usuarios-permisos.md` §4.4)
 
 ## PD-2026-12-02-09
 
@@ -372,7 +372,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - §2.1, fila nueva después de «Protocolo base»: «| Roles con cita | Roles cuyos profesionales tienen huecos y citas en los centros del tipo (`roles_con_cita`). Por defecto, `intervencion` y `consulta_profesional`. Se edita en Filament, sección «Citas» | No (vacío = nadie tiene cita) |»
   - §4, fila nueva después de «Regla de asignación de referencia…»: «| Roles con cita | Solo tipo | Lo aplica Agenda (`ProfesionalesConCita`): agenda del centro, huecos ofrecidos, citación, reprogramación, Cita Previa y reasignación |»
 - **Motivo:** petición del desarrollador del 2 dic 2026 (`DS-2026-12-02-12`): solo tienen cita los profesionales con `intervencion` o `consulta_profesional`, configurable por tipo de centro y no fijado en el código. Implementado con la columna `tipos_centro.roles_con_cita` (migración `2026_12_02_400001`); sin personalización por centro, porque la petición la sitúa en el tipo. Texto actual comprobado contra el documento el 2026-12-02.
-- **Estado:** pendiente
+- **Estado:** aceptada (aplicada en `994c7d80`, 2026-12-03: `docs/modulo-tipo-centro.md` §2.1 y §4)
 
 ## PD-2026-12-02-10
 
@@ -382,7 +382,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto actual (literal):** «**RN-05 ter — La gestión de citas se ejerce en la UO del usuario.** `consulta_basica` y `tramitacion` solo dan, reprograman y cancelan citas en slots de centros de su UO. Pueden consultar el historial de citas de cualquier ciudadano (§6 bis), aunque sus citas sean de otro centro, para informarle y orientarle.»
 - **Texto propuesto:** a continuación, una regla nueva: «**RN-05 quinquies — Quién tiene cita (2 dic 2026).** Solo tienen huecos y citas en un centro los profesionales con alguno de los roles que configura su tipo de centro (`modulo-tipo-centro.md`, «Roles con cita»; por defecto `intervencion` y `consulta_profesional`). Los huecos de los demás no se ofrecen (bandeja, nueva cita, Cita Previa) ni se pintan en la agenda del centro, y citar, reprogramar o reasignar a uno de ellos se rechaza en el servidor (`CitacionService`, `GestionAusenciaService`). Una auxiliar con `intervencion` y `consulta_basica` (RN-05 bis) tiene cita por `intervencion`.»
 - **Motivo:** `DS-2026-12-02-12` (alcance: toda la citación). Texto actual comprobado contra el documento el 2026-12-02.
-- **Estado:** pendiente
+- **Estado:** aceptada (aplicada en `d9ba9543`, 2026-12-03: `docs/modulo-citas.md` §1, RN-05 quinquies)
 
 ## PD-2026-12-02-11
 
@@ -392,7 +392,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto actual (literal):** «**RN-AC-02 — Qué se ve.** Para cada profesional adscrito al centro con perfil horario en el periodo:»
 - **Texto propuesto:** «**RN-AC-02 — Qué se ve.** Para cada profesional adscrito al centro con perfil horario en el periodo y con cita en el centro (uno de los roles con cita de su tipo, RN-05 quinquies de `modulo-citas.md`):»
 - **Motivo:** `DS-2026-12-02-12`. Complementa `PD-2026-12-02-04`, que propone otros cambios en el mismo documento. Texto actual comprobado contra el documento el 2026-12-02.
-- **Estado:** pendiente
+- **Estado:** aceptada (aplicada en `d9ba9543`, 2026-12-03: `docs/modulo-agenda-centro.md` RN-AC-02)
 
 ## PD-2026-12-03-01
 
@@ -402,7 +402,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto actual (literal):** «**A. Semana del centro.** Filas = profesionales; columnas = días. Cada celda es una **tira horizontal** de la jornada de ese día con los bloques coloreados en proporción a su duración, y debajo un contador: «3 libres». Sin nombres de ciudadanos (no caben y no hacen falta para ver la semana). Pasar el ratón muestra la hora y la categoría; clic en un bloque abre el detalle; clic en la cabecera del día abre la vista de día; clic en el nombre del profesional abre su semana.»
 - **Texto propuesto:** «**A. Semana del centro.** Filas = profesionales; columnas = días. Cada celda **resume el día sin dibujar los huecos**: cuántos libres quedan («3 libres» o «Completo»), una barra de ocupación con el número de citas, y la hora del primer hueco libre. Si no hay jornada en el centro, «No disponible» (con «hasta dd/mm» en una ausencia de varios días) o «En otro centro». En «Nueva cita» y en el modo mover, la celda dice cuántos huecos propuestos tiene («3 propuestos»). Sin nombres de ciudadanos. Clic en la celda o en la cabecera del día abre la vista de día; clic en el nombre del profesional abre su semana.»
 - **Motivo:** con 10 o 12 huecos por profesional y día, la tira dejaba cada bloque en unos pocos píxeles y no se leía nada. El desarrollador eligió el resumen por celda (`DS-2026-12-03-01`) frente a pintar solo los ocupados, usar sliders o quitar la vista. El detalle de cada hueco queda en el día del centro y en la semana de un profesional. La clase `op-agenda-tira` sale del catálogo y entra `op-agenda-ocupacion`. Texto actual comprobado contra el documento el 2026-12-03.
-- **Estado:** pendiente
+- **Estado:** aceptada (aplicada en `d9ba9543`, 2026-12-03: `docs/modulo-agenda-centro.md` §3.1 A; `DS-2026-12-03-01`)
 
 
 ## PD-2026-12-03-02
@@ -413,7 +413,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto actual (literal):** barra común: «- filtros: perfil profesional (trabajo social, educación social, psicología…), tipo de slot (modos estándar y avanzado), «Solo huecos libres», «Mostrar anuladas», agenda dinamizadora (mostrar / ocultar);» y «- leyenda de colores, siempre visible.»; RN-AC-03: «…cada categoría lleva además icono o trama, y la leyenda está siempre visible.»; punto A, según `PD-2026-12-03-01`: «Clic en la celda o en la cabecera del día abre la vista de día; clic en el nombre del profesional abre su semana.»
 - **Texto propuesto:** barra común: «- filtros: perfil profesional (trabajo social, educación social, psicología…); en el día del centro y en la semana de un profesional, además, tipo de slot (modos estándar y avanzado), «Solo huecos libres», «Mostrar anuladas» y agenda dinamizadora (mostrar / ocultar);» y «- leyenda de colores en el día del centro y en la semana de un profesional.»; RN-AC-03: «…cada categoría lleva además icono o trama, y la leyenda está visible en las vistas que pintan bloques.»; punto A: «Clic en la celda abre, en una ventana sobre la semana, el día de ese profesional: sus bloques en orden de hora, con los nombres como en el día del centro; una cita abre su detalle, un hueco libre, dar cita, y un evento, su detalle. Clic en la cabecera del día abre la vista de día; clic en el nombre del profesional abre su semana.»
 - **Motivo:** petición del desarrollador (`DS-2026-12-03-02`): la semana resumida no pinta colores ni le afectan esos filtros, y llevar al día de todo el centro obligaba a buscar al profesional. Texto actual comprobado contra el documento el 2026-12-03.
-- **Estado:** pendiente
+- **Estado:** aceptada (aplicada en `d9ba9543`, 2026-12-03: `docs/modulo-agenda-centro.md` §3 y RN-AC-03; `DS-2026-12-03-02`)
 
 
 ## PD-2026-12-03-03
@@ -424,4 +424,4 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto actual (literal):** §2: «| Reserva urgencias | Trama rayada roja suave | Slot `bloqueado_urgencia` | Dar cita urgente |»; §3.1 B: «**B. Día del centro.** Columnas = profesionales; filas = horas, con la granularidad del slot más corto del día. Bloques con detalle: hora, nombre del ciudadano, etiqueta pública y modalidad. Línea de «ahora» si es hoy. Los huecos libres llevan «+».»
 - **Texto propuesto:** §2: «| Reserva urgencias | Rojo suave sólido (con su icono) | Slot `bloqueado_urgencia` | Dar cita urgente |»; §3.1 B: «**B. Día del centro.** Columnas = profesionales; los bloques se colocan por su hora y la llevan escrita, sin columna de horas (líneas en las horas en punto). Cada bloque muestra la hora y lo que no dice su categoría: el nombre del ciudadano, la etiqueta pública si no es «Cita», el tipo de evento, «hasta dd/mm». La categoría (libre, cita, atendida…) la dicen el color, el icono y la leyenda, y va en el título y en lo que lee el lector de pantalla. Línea de «ahora» si es hoy.»
 - **Motivo:** petición del desarrollador (`DS-2026-12-03-03`): la columna de horas se solapaba con la del primer profesional y sobra porque cada bloque lleva su hora; el texto «Libre» o «Cita» repetía la leyenda; la trama hacía ilegible el texto de la reserva de urgencias (el icono sigue cumpliendo RN-AC-03). Texto actual comprobado contra el documento el 2026-12-03.
-- **Estado:** pendiente
+- **Estado:** aceptada (aplicada en `d9ba9543`, 2026-12-03: `docs/modulo-agenda-centro.md` §2 y §3.1 B; `DS-2026-12-03-03`)
