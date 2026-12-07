@@ -354,6 +354,16 @@ Cuando se detecta que dos registros corresponden a la misma persona — en el al
 
 La fusión es reversible en caso de error. Está restringida a usuarios con el permiso `ciudadano.fusionar`, que se asignará a roles de tramitación avanzada o supervisión.
 
+### 5.5 Búsqueda de personas: índice ciego (B15, 4 dic 2026)
+
+**Cómo funciona.** Nombre, apellidos y fecha de nacimiento están cifrados. Para buscarlos, `ciudadano_tokens_busqueda` guarda por persona huellas HMAC-SHA256 (clave `VIDA_INDICE_BUSQUEDA_CLAVE`, distinta de `APP_KEY` y de `DOCUMENTOS_CLAVE_MAESTRA`) de cada palabra normalizada del nombre, el primer y el segundo apellido (minúsculas, sin tildes ni diéresis, ñ → n, sin signos, separadas por espacios y guiones), de sus prefijos de 3 o más letras y de la fecha de nacimiento. El observer de `Ciudadano` rehace las filas al crear, editar, dar de baja o recuperar. La búsqueda convierte cada palabra escrita de 3 letras o más en su huella y devuelve las personas que tienen todas (AND), con la fecha de nacimiento como filtro opcional; ordena primero por palabras completas y después por apellidos descifrados, solo sobre los resultados. Lo usan el buscador, la citación y la agenda del centro, mensajes, unidad de convivencia, relaciones, Mis casos, el detector de duplicados (`MotorMatching`, por la huella de la fecha) y el filtro por ciudadano de la auditoría de Supervisión. El enmascaramiento de protegidas no cambia. Sustituye al filtrado en PHP sobre 500 registros descifrados.
+
+**Qué revela.** Quien lea la tabla sabe que dos personas comparten una palabra o un prefijo, o la fecha de nacimiento (misma huella), y cuántas palabras y de qué longitud tiene cada nombre; no el texto sin la clave. La DPD tiene que estar informada (lo hace el Delegado Digital).
+
+**Rotar la clave.** Cambiar `VIDA_INDICE_BUSQUEDA_CLAVE` (la misma en todos los entornos que comparten BD) y lanzar `php artisan busqueda:reindexar`, idempotente; hasta que termina, la búsqueda por nombre no encuentra a quien no se ha reindexado. Una persona: `busqueda:reindexar {id}`.
+
+**Límite.** La ordenación por ciudadano de la auditoría de Supervisión sigue descifrando los nombres del ámbito: una huella no se puede ordenar.
+
 ---
 
 ## 6. Casos especiales
