@@ -1,0 +1,26 @@
+# VIDA 360: worker de la cola (bloqueantes de la 1.0, fase 7). Sustituye a PM2.
+# Se instala como /etc/systemd/system/vida-queue.service. Ver deploy/README.md.
+#
+# El despliegue termina con «php artisan queue:restart»: el worker acaba el trabajo en curso y
+# sale, y systemd lo arranca otra vez con el código nuevo (Restart=always).
+
+[Unit]
+Description=VIDA 360 - worker de la cola (queue:work)
+After=network.target redis-server.service postgresql.service
+Wants=redis-server.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/vida-project/vida
+# --max-time recicla el proceso cada hora aunque no haya despliegues (memoria).
+ExecStart=/usr/bin/php artisan queue:work --sleep=3 --tries=3 --max-time=3600
+Restart=always
+RestartSec=5
+# Deja terminar el trabajo en curso al parar el servicio.
+KillSignal=SIGTERM
+TimeoutStopSec=120
+
+[Install]
+WantedBy=multi-user.target

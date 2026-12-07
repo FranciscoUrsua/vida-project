@@ -2,6 +2,17 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-07 — Despliegue: cron.d y systemd para producción (bloqueantes de la 1.0, fase 7, paso 2)
+
+- **`deploy/cron.d/vida`:** `schedule:run` cada minuto y `sistema:vigilar` cada hora (minuto 17), como `www-data`.
+- **`deploy/systemd/vida-queue.service`:** worker `queue:work --sleep=3 --tries=3 --max-time=3600` como `www-data`, con `Restart=always`. El `queue:restart` del despliegue lo hace salir y systemd lo vuelve a arrancar.
+- **`deploy/README.md`:** instalación, retirada previa de PM2 y del crontab personal, comprobaciones y despliegue.
+- Sustituyen, en producción, al crontab y a PM2 del usuario personal (`decisiones-tecnicas.md` §18). **Staging no cambia** en este paso.
+- **Comprobado:** `systemd-analyze verify` no da errores en la unidad.
+- **Decisión no prevista:** los comandos de artisan que se lanzan a mano en producción van con `sudo -u www-data`, para que el log y `storage/` no cambien de dueño. Ya era obligatorio para los comandos que descifran documentos (B20).
+
+---
+
 ## 2026-12-07 — Sistema: vigilancia `sistema:vigilar` y latido del planificador (bloqueantes de la 1.0, fase 7, paso 1)
 
 - **`sistema:vigilar`** (`VigilarSistemaCommand`, `App\Services\Sistema\VigilanciaSistema`) comprueba:

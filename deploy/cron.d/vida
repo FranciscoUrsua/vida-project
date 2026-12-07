@@ -1,0 +1,13 @@
+# VIDA 360: planificador y vigilancia del sistema (bloqueantes de la 1.0, fase 7).
+# Se instala como /etc/cron.d/vida (root:root, 0644, sin punto en el nombre y con salto de
+# línea final, o cron lo ignora). Ver deploy/README.md.
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Planificador de Laravel: cada minuto. Las tareas están en vida/routes/console.php
+# (php artisan schedule:list), incluido el latido que mira sistema:vigilar.
+* * * * * www-data cd /var/www/vida-project/vida && php artisan schedule:run >> /dev/null 2>&1
+
+# Vigilancia: cada hora, fuera del planificador, para poder avisar de que el planificador está
+# parado. Los fallos van como aviso a adm_sistema y al log (storage/logs/laravel.log).
+17 * * * * www-data cd /var/www/vida-project/vida && php artisan sistema:vigilar >> /dev/null 2>&1
