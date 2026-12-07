@@ -16,11 +16,6 @@ enum EstadoSolicitudCita: string
     case Desistida = 'desistida';
     case Anulada = 'anulada';
 
-    /**
-     * Etiqueta para la interfaz.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {
@@ -32,23 +27,13 @@ enum EstadoSolicitudCita: string
         };
     }
 
-    /**
-     * Si es un estado final (no admite más cambios).
-     *
-     * @return bool
-     */
+    /** Si es un estado final (no admite más cambios). */
     public function esFinal(): bool
     {
         return in_array($this, [self::Citada, self::Desistida, self::Anulada], true);
     }
 
-    /**
-     * Si la transición a otro estado es válida.
-     *
-     * @param self $destino
-     *
-     * @return bool
-     */
+    /** Si la transición a otro estado es válida. */
     public function puedePasarA(self $destino): bool
     {
         return match ($this) {
@@ -58,11 +43,6 @@ enum EstadoSolicitudCita: string
         };
     }
 
-    /**
-     * Tono con que se pinta el estado.
-     *
-     * @return Tono
-     */
     public function tono(): Tono
     {
         return match ($this) {

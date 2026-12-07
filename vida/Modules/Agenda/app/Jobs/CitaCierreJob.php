@@ -33,14 +33,7 @@ class CitaCierreJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    /**
-     * Ejecuta las tres comprobaciones.
-     *
-     * @param RegistroEventosCita $eventos
-     * @param AvisosCitas $avisos
-     *
-     * @return void
-     */
+    /** Ejecuta las tres comprobaciones. */
     public function handle(RegistroEventosCita $eventos, AvisosCitas $avisos): void
     {
         $this->marcarPendientes($eventos, $avisos);
@@ -48,12 +41,6 @@ class CitaCierreJob implements ShouldQueue
         $this->avisarSolicitudesFueraDePlazo($avisos);
     }
 
-    /**
-     * @param RegistroEventosCita $eventos
-     * @param AvisosCitas $avisos
-     *
-     * @return void
-     */
     private function marcarPendientes(RegistroEventosCita $eventos, AvisosCitas $avisos): void
     {
         $ahora = now();
@@ -75,11 +62,6 @@ class CitaCierreJob implements ShouldQueue
             });
     }
 
-    /**
-     * @param AvisosCitas $avisos
-     *
-     * @return void
-     */
     private function avisarPendientesProlongadas(AvisosCitas $avisos): void
     {
         Cita::where('estado', EstadoCita::Confirmada)
@@ -100,11 +82,6 @@ class CitaCierreJob implements ShouldQueue
             });
     }
 
-    /**
-     * @param AvisosCitas $avisos
-     *
-     * @return void
-     */
     private function avisarSolicitudesFueraDePlazo(AvisosCitas $avisos): void
     {
         SolicitudCita::abiertas()

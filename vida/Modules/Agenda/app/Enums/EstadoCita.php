@@ -17,11 +17,6 @@ enum EstadoCita: string
     case Reasignada = 'reasignada';
     case Reprogramada = 'reprogramada';
 
-    /**
-     * Etiqueta legible para mostrar el estado de la cita en la interfaz.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {
@@ -35,11 +30,6 @@ enum EstadoCita: string
         };
     }
 
-    /**
-     * Tono con que se pinta el estado.
-     *
-     * @return Tono
-     */
     public function tono(): Tono
     {
         return match ($this) {

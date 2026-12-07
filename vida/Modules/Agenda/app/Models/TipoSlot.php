@@ -70,8 +70,6 @@ class TipoSlot extends Model
     }
 
     /**
-     * Filtra tipos de slot activos.
-     *
      * @param Builder<TipoSlot> $query
      *
      * @return Builder<TipoSlot>

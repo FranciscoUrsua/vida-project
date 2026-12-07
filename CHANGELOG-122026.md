@@ -2,6 +2,32 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-07 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Agenda; limpieza por módulos, paso 2)
+
+Área: `Modules/Agenda/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 2 (`DS-2026-12-03-14`). **Sin cambios de conducta ni de código.** El método es el del paso 1 (Intervención, entrada de abajo).
+
+- **Medición** (`php scripts/calidad/medir-comentarios.php Modules/Agenda/app`):
+
+  | | Antes | Después |
+  |---|---|---|
+  | Líneas de los 108 ficheros | 15 157 | 13 722 |
+  | Líneas de comentario | 5 017 | 3 582 |
+  | `@return void` | 110 | 0 |
+  | `@param` | 488 | 207 |
+  | Docblocks | 796 | 723 |
+
+  Por carpeta, las líneas de comentario: Services 1 537 → 1 130, Livewire 1 523 → 1 082, Models 1 339 → 1 052, Enums 243 → 125, Policies 178 → 61, Observers 97 → 66, Jobs 58 → 35, Providers 24 → 17, Support 18 → 14.
+- **Commits:** tres, como pide la tabla: `Services` (18 ficheros), `Livewire` (17) y el resto (41, con el test).
+- **A mano:**
+  - 52 resúmenes de una línea que solo repiten el nombre: las etiquetas y tonos de 17 enums («Etiqueta para la interfaz.», «Tono con que se pinta el estado.»), los `render()` («Renderiza la vista del componente.», «Pinta la página.»), los `mount()` que «inicializan el componente», `boot()` del provider, `create` y `verBandeja` de `SolicitudCitaPolicy`, `esModoBasico`/`esModoAvanzado` y propiedades como «Centro del cuadrante» o «Cita mostrada».
+  - 50 resúmenes de relaciones y scopes de los modelos («Filtra slots de un centro.», «Usuario que creó la cita.», «Centro al que pertenece el horario.»), que conservan su `@return BelongsTo<…>` o `Builder<…>`. Se quedan los que dicen algo más que el nombre: «Filtra líneas no anuladas.» (`scopeActivas`), «Filtra excepciones vigentes a fecha de hoy.», «Filtra slots bloqueados para urgencias.», «Filtra citas pendientes de reasignación por no-show profesional.», «Profesional asignado a la línea.».
+  - Se quedan las habilidades de policy que llevan su regla (`reprogramar`, `cancelarRetroactiva`, `citar` con RN-05 bis) y los `@property` de los modelos: cinco tienen entrada en el baseline (`missingType.iterableValue`) y no se han tocado.
+- **CI-08:** `php scripts/calidad/ci08.php HEAD <ficheros del commit>` antes de cada commit; en total, «CI-08: OK (76 ficheros, tokens idénticos)».
+- **Test:** `Modules/Agenda/tests/Feature/ComentariosSinRellenoTest.php` (TF-QC-20), con el ayudante `ComentariosDeRelleno` del paso 1. Comprueba que no queda ningún `@return void` y ninguno de diez patrones de relleno del módulo; antes de la limpieza, cada patrón encontraba entre 2 y 14 casos. Negativo comprobado: con el `Slot.php` anterior, el test falla con «Filtra slots de una fecha concreta.» y «Filtra slots disponibles.».
+- **Tests en local:** una tanda de 15 ficheros con `--parallel`: TF-QC-20 y `UIAgendaSupervisorTest`, `InterfazCitasTest`, `AgendaCentro/AccionesTest`, `SlotsDisponibilidadTest`, `HorarioCentroTest`, `PerfilHorarioPorDefectoTest`, `EventoAgendaTest`, `CuadranteMesTest`, `CuadranteSupervisorTest`, `BusquedaHuecosTest`, `AjustesCuadranteTest`, `CitacionTest`, `SolicitudCitaTest` y `VinculaCitaTest`. Resultado: 143 tests en verde (13 min 30 s).
+- **Calidad:** PHPStan de `Modules/Agenda`, sin errores (las cinco entradas de PHPDoc del baseline siguen casando: son `@property` que no se tocan; CI-05: ninguna línea nueva en el baseline). Pint, limpio.
+- **Decisiones de implementación:** como en el paso 1, una tanda local de 15 ficheros, y el módulo entero (48 ficheros de test) en la suite nocturna de GitHub, lanzada a mano tras el push. Al revisar la selección, se repusieron dos resúmenes de `VinculaCita` que sí dicen algo («marcado por defecto», «quita la cita pedida de la URL»), borrados por un error de numeración.
+
 ## 2026-12-07 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Intervención; limpieza por módulos, paso 1)
 
 Área: `Modules/Intervencion/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 1 (aprobada por Francisco el 2026-12-03 11:48, registrada como `DS-2026-12-03-14`). **Sin cambios de conducta ni de código.** Antes, el paso 0: `vida/scripts/calidad/medir-comentarios.php` y `ci08.php` (`8fa155e`), que dan sobre Comunitaria las mismas cifras de su entrada del 2 dic (4 389 líneas, 1 143 de comentario, 319 docblocks, 69 `@param`).

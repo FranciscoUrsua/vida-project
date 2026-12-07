@@ -74,8 +74,6 @@ class TipoCita extends Model
     /**
      * Impide cambiar el código de un tipo con citas: las existentes se clasificaron con él.
      *
-     * @return void
-     *
      * @throws DomainException
      */
     protected static function booted(): void
@@ -83,11 +81,7 @@ class TipoCita extends Model
         static::updating(fn (self $tipo) => $tipo->impedirCambioDeCodigo());
     }
 
-    /**
-     * Tipo genérico «cita».
-     *
-     * @return self
-     */
+    /** Tipo genérico «cita». */
     public static function generico(): self
     {
         return static::where('codigo', self::CODIGO_GENERICO)->firstOrFail();
@@ -119,31 +113,19 @@ class TipoCita extends Model
         return $consulta->where('tipos_slot.activo', true)->pluck('tipos_slot.id')->all();
     }
 
-    /**
-     * Si una cita de este tipo puede darse en un slot del tipo dado.
-     *
-     * @param int $tipoSlotId
-     *
-     * @return bool
-     */
+    /** Si una cita de este tipo puede darse en un slot del tipo dado. */
     public function admiteTipoSlot(int $tipoSlotId): bool
     {
         return $this->esGenericoSinRestriccion() || $this->tiposSlot()->whereKey($tipoSlotId)->exists();
     }
 
-    /**
-     * Citas de este tipo.
-     *
-     * @return HasMany<Cita, $this>
-     */
+    /** @return HasMany<Cita, $this> */
     public function citas(): HasMany
     {
         return $this->hasMany(Cita::class, 'tipo_cita_id');
     }
 
     /**
-     * Filtra los tipos activos.
-     *
      * @param Builder<self> $query
      *
      * @return Builder<self>
@@ -162,10 +144,6 @@ class TipoCita extends Model
      * violencia de género»): la ventanilla ve solo la etiqueta pública. La
      * supervisión sin `intervencion` perdió `historia.leer` con R2, pero sigue
      * viendo el tipo de cita (decisión del desarrollador, 25 nov 2026).
-     *
-     * @param User|null $usuario
-     *
-     * @return string
      */
     public function nombreParaUsuario(?User $usuario): string
     {
@@ -175,11 +153,7 @@ class TipoCita extends Model
         return $veNombreInterno ? $this->nombre : $this->etiqueta_publica;
     }
 
-    /**
-     * @return void
-     *
-     * @throws DomainException Si cambia el código y hay citas del tipo.
-     */
+    /** @throws DomainException Si cambia el código y hay citas del tipo. */
     private function impedirCambioDeCodigo(): void
     {
         if ($this->isDirty('codigo') && $this->citas()->withTrashed()->exists()) {
@@ -187,11 +161,7 @@ class TipoCita extends Model
         }
     }
 
-    /**
-     * Si es el tipo genérico sin tipos de slot enlazados, que admite cualquier tipo de slot.
-     *
-     * @return bool
-     */
+    /** Si es el tipo genérico sin tipos de slot enlazados, que admite cualquier tipo de slot. */
     private function esGenericoSinRestriccion(): bool
     {
         return $this->codigo === self::CODIGO_GENERICO && ! $this->tiposSlot()->exists();

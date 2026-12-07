@@ -12,11 +12,6 @@ enum ModalidadEvento: string
     case Externa = 'externa';
     case EnLinea = 'en_linea';
 
-    /**
-     * Etiqueta legible de la modalidad.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {

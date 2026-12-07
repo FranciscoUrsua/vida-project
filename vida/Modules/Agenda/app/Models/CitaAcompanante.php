@@ -57,31 +57,19 @@ class CitaAcompanante extends Model
         return $this->belongsTo(Ciudadano::class, 'ciudadano_id')->withoutGlobalScope(AmbitoUoScope::class);
     }
 
-    /**
-     * Quién lo registró.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function registradoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'registrado_por_id');
     }
 
-    /**
-     * Nombre para mostrar: el del ciudadano enlazado o el anotado.
-     *
-     * @return string
-     */
+    /** Nombre para mostrar: el del ciudadano enlazado o el anotado. */
     public function nombreVisible(): string
     {
         return $this->ciudadano->nombre_completo ?? (string) $this->nombre;
     }
 
-    /**
-     * Ciudadano para auditoría: la titular de la cita.
-     *
-     * @return int|null
-     */
+    /** Ciudadano para auditoría: la titular de la cita. */
     public function getCiudadanoId(): ?int
     {
         return $this->cita?->ciudadano_id;

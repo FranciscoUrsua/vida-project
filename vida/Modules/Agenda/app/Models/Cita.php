@@ -113,8 +113,6 @@ class Cita extends Model
      * Solo una cita externa puede crearse sin ciudadano (pendiente de identificar).
      * Sin tipo de cita, toma el genérico, como las citas anteriores a los tipos.
      *
-     * @return void
-     *
      * @throws LogicException
      */
     protected static function booted(): void
@@ -125,11 +123,7 @@ class Cita extends Model
         static::saving(fn (self $cita) => $cita->exigirCiudadano());
     }
 
-    /**
-     * Slot reservado por la cita.
-     *
-     * @return BelongsTo<Slot, $this>
-     */
+    /** @return BelongsTo<Slot, $this> */
     public function slot(): BelongsTo
     {
         return $this->belongsTo(Slot::class);
@@ -176,21 +170,13 @@ class Cita extends Model
         return $this->belongsTo(Centro::class);
     }
 
-    /**
-     * Usuario que creó la cita.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function creadoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'creado_por_id');
     }
 
-    /**
-     * Usuario que canceló la cita.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function canceladoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'cancelado_por_id');
@@ -207,8 +193,6 @@ class Cita extends Model
     }
 
     /**
-     * Filtra citas confirmadas.
-     *
      * @param Builder<Cita> $query
      *
      * @return Builder<Cita>
@@ -219,8 +203,6 @@ class Cita extends Model
     }
 
     /**
-     * Filtra citas de una fecha concreta.
-     *
      * @param Builder<Cita> $query
      * @param Carbon|string $fecha
      *
@@ -232,8 +214,6 @@ class Cita extends Model
     }
 
     /**
-     * Filtra citas asignadas a un profesional.
-     *
      * @param Builder<Cita> $query
      *
      * @return Builder<Cita>
@@ -244,8 +224,6 @@ class Cita extends Model
     }
 
     /**
-     * Filtra citas de un ciudadano.
-     *
      * @param Builder<Cita> $query
      *
      * @return Builder<Cita>
@@ -261,7 +239,6 @@ class Cita extends Model
      * pantalla de ausencias y los contadores de los menús.
      *
      * @param Builder<Cita> $query
-     * @param int $centroId
      *
      * @return Builder<Cita>
      */
@@ -382,11 +359,7 @@ class Cita extends Model
         return $this->belongsTo(SolicitudCita::class, 'solicitud_cita_id');
     }
 
-    /**
-     * Tipo de cita.
-     *
-     * @return BelongsTo<TipoCita, $this>
-     */
+    /** @return BelongsTo<TipoCita, $this> */
     public function tipoCita(): BelongsTo
     {
         return $this->belongsTo(TipoCita::class, 'tipo_cita_id')->withTrashed();
@@ -450,31 +423,19 @@ class Cita extends Model
         return $cadena;
     }
 
-    /**
-     * Si es una cita externa aún sin persona identificada.
-     *
-     * @return bool
-     */
+    /** Si es una cita externa aún sin persona identificada. */
     public function pendienteDeIdentificar(): bool
     {
         return $this->ciudadano_id === null;
     }
 
-    /**
-     * Ciudadano para auditoría.
-     *
-     * @return int|null
-     */
+    /** Ciudadano para auditoría. */
     public function getCiudadanoId(): ?int
     {
         return $this->ciudadano_id;
     }
 
-    /**
-     * @return void
-     *
-     * @throws LogicException Si una cita no externa no tiene ciudadano.
-     */
+    /** @throws LogicException Si una cita no externa no tiene ciudadano. */
     private function exigirCiudadano(): void
     {
         if ($this->ciudadano_id === null && $this->origen !== OrigenCita::ApiExterna) {

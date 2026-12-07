@@ -113,8 +113,6 @@ class SolicitudCita extends Model
     /**
      * Valida la transición de estado antes de guardar.
      *
-     * @return void
-     *
      * @throws LogicException
      */
     protected static function booted(): void
@@ -143,11 +141,7 @@ class SolicitudCita extends Model
         return $this->belongsTo(Centro::class, 'centro_id');
     }
 
-    /**
-     * Quién la registró.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function solicitante(): BelongsTo
     {
         return $this->belongsTo(User::class, 'solicitante_id');
@@ -253,31 +247,19 @@ class SolicitudCita extends Model
     /**
      * Motivo profesional si el usuario tiene acceso a la Historia Social; si no, null.
      * Única comprobación: las vistas no deciden.
-     *
-     * @param User|null $usuario
-     *
-     * @return string|null
      */
     public function motivoVisiblePara(?User $usuario): ?string
     {
         return $usuario?->can('historia.leer') ? $this->motivo : null;
     }
 
-    /**
-     * Ciudadano para auditoría.
-     *
-     * @return int|null
-     */
+    /** Ciudadano para auditoría. */
     public function getCiudadanoId(): ?int
     {
         return $this->ciudadano_id;
     }
 
-    /**
-     * @return void
-     *
-     * @throws LogicException Si la transición no es válida.
-     */
+    /** @throws LogicException Si la transición no es válida. */
     private function validarTransicion(): void
     {
         if (! $this->isDirty('estado')) {

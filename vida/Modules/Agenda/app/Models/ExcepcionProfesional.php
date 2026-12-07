@@ -65,21 +65,13 @@ class ExcepcionProfesional extends Model
         return $this->belongsTo(User::class, 'usuario_id');
     }
 
-    /**
-     * Centro al que se aplica la excepción.
-     *
-     * @return BelongsTo<Centro, $this>
-     */
+    /** @return BelongsTo<Centro, $this> */
     public function centro(): BelongsTo
     {
         return $this->belongsTo(Centro::class);
     }
 
-    /**
-     * Usuario que registró la excepción.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function creadoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'creado_por_id');
@@ -110,8 +102,6 @@ class ExcepcionProfesional extends Model
     }
 
     /**
-     * Filtra excepciones de un profesional concreto.
-     *
      * @param Builder<ExcepcionProfesional> $query
      *
      * @return Builder<ExcepcionProfesional>
@@ -125,8 +115,6 @@ class ExcepcionProfesional extends Model
      * Filtra excepciones que solapan con un periodo dado.
      *
      * @param Builder<ExcepcionProfesional> $query
-     * @param Carbon|string $desde
-     * @param Carbon|string $hasta
      *
      * @return Builder<ExcepcionProfesional>
      */

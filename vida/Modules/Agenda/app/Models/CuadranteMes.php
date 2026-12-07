@@ -55,21 +55,13 @@ class CuadranteMes extends Model
         'publicado_en' => 'datetime',
     ];
 
-    /**
-     * Centro al que pertenece el cuadrante mensual.
-     *
-     * @return BelongsTo<Centro, $this>
-     */
+    /** @return BelongsTo<Centro, $this> */
     public function centro(): BelongsTo
     {
         return $this->belongsTo(Centro::class);
     }
 
-    /**
-     * Usuario que publicó el cuadrante.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function publicadoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'publicado_por_id');
@@ -96,8 +88,6 @@ class CuadranteMes extends Model
     }
 
     /**
-     * Filtra cuadrantes publicados.
-     *
      * @param Builder<CuadranteMes> $query
      *
      * @return Builder<CuadranteMes>
@@ -108,8 +98,6 @@ class CuadranteMes extends Model
     }
 
     /**
-     * Filtra cuadrantes en borrador.
-     *
      * @param Builder<CuadranteMes> $query
      *
      * @return Builder<CuadranteMes>
@@ -120,8 +108,6 @@ class CuadranteMes extends Model
     }
 
     /**
-     * Filtra cuadrantes por año y mes.
-     *
      * @param Builder<CuadranteMes> $query
      *
      * @return Builder<CuadranteMes>
@@ -132,8 +118,6 @@ class CuadranteMes extends Model
     }
 
     /**
-     * Filtra cuadrantes de un centro.
-     *
      * @param Builder<CuadranteMes> $query
      *
      * @return Builder<CuadranteMes>

@@ -74,8 +74,6 @@ class CitaEvento extends Model
     /**
      * Rechaza cualquier modificación o borrado.
      *
-     * @return void
-     *
      * @throws LogicException
      */
     protected static function booted(): void
@@ -84,21 +82,13 @@ class CitaEvento extends Model
         static::deleting(fn () => throw new LogicException('El historial de la cita es inmutable: no se borra.'));
     }
 
-    /**
-     * Cita del evento.
-     *
-     * @return BelongsTo<Cita, $this>
-     */
+    /** @return BelongsTo<Cita, $this> */
     public function cita(): BelongsTo
     {
         return $this->belongsTo(Cita::class, 'cita_id')->withTrashed();
     }
 
-    /**
-     * Solicitud del evento.
-     *
-     * @return BelongsTo<SolicitudCita, $this>
-     */
+    /** @return BelongsTo<SolicitudCita, $this> */
     public function solicitud(): BelongsTo
     {
         return $this->belongsTo(SolicitudCita::class, 'solicitud_cita_id')->withTrashed();
@@ -114,11 +104,7 @@ class CitaEvento extends Model
         return $this->belongsTo(User::class, 'actor_id');
     }
 
-    /**
-     * Ciudadano para auditoría.
-     *
-     * @return int|null
-     */
+    /** Ciudadano para auditoría. */
     public function getCiudadanoId(): ?int
     {
         return $this->cita->ciudadano_id ?? $this->solicitud->ciudadano_id;

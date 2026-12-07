@@ -11,18 +11,9 @@ use Modules\Agenda\Services\PerfilHorarioPorDefectoService;
  */
 class UsuarioProfesionalObserver
 {
-    /**
-     * @param PerfilHorarioPorDefectoService $perfiles
-     */
     public function __construct(private readonly PerfilHorarioPorDefectoService $perfiles) {}
 
-    /**
-     * Crea los perfiles por defecto si el usuario acaba de recibir profesional.
-     *
-     * @param User $model
-     *
-     * @return void
-     */
+    /** Crea los perfiles por defecto si el usuario acaba de recibir profesional. */
     public function updated(User $model): void
     {
         if ($model->wasChanged('profesional_id') && $model->profesional_id !== null) {

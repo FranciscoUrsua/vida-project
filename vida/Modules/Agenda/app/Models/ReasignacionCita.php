@@ -34,11 +34,7 @@ class ReasignacionCita extends Model
         'motivo' => MotivoReasignacion::class,
     ];
 
-    /**
-     * Cita afectada por la reasignación.
-     *
-     * @return BelongsTo<Cita, $this>
-     */
+    /** @return BelongsTo<Cita, $this> */
     public function cita(): BelongsTo
     {
         return $this->belongsTo(Cita::class);
@@ -84,11 +80,7 @@ class ReasignacionCita extends Model
         return $this->belongsTo(User::class, 'profesional_nuevo_id');
     }
 
-    /**
-     * Usuario que ejecutó la reasignación.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function realizadaPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'realizada_por_id');

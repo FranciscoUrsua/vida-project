@@ -12,11 +12,6 @@ enum ModalidadCita: string
     case Videollamada = 'videollamada';
     case Domicilio = 'domicilio';
 
-    /**
-     * Etiqueta para la interfaz.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {

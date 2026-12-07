@@ -13,11 +13,6 @@ enum CategoriaEvento: string
     case Interna = 'interna';
     case Dinamizadora = 'dinamizadora';
 
-    /**
-     * Etiqueta legible de la categoría.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {

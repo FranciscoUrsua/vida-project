@@ -18,11 +18,7 @@ class EventoCiudadano extends Pivot
 {
     protected $table = 'evento_ciudadano';
 
-    /**
-     * Rechaza el vínculo si el evento es dinamizador.
-     *
-     * @return void
-     */
+    /** Rechaza el vínculo si el evento es dinamizador. */
     protected static function booted(): void
     {
         static::creating(function (self $pivote): void {

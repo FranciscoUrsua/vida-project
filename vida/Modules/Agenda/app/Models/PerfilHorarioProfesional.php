@@ -94,11 +94,7 @@ class PerfilHorarioProfesional extends Model
         return $this->belongsTo(User::class, 'usuario_id');
     }
 
-    /**
-     * Centro al que pertenece el perfil horario.
-     *
-     * @return BelongsTo<Centro, $this>
-     */
+    /** @return BelongsTo<Centro, $this> */
     public function centro(): BelongsTo
     {
         return $this->belongsTo(Centro::class);
@@ -115,8 +111,6 @@ class PerfilHorarioProfesional extends Model
     }
 
     /**
-     * Filtra perfiles activos.
-     *
      * @param Builder<PerfilHorarioProfesional> $query
      *
      * @return Builder<PerfilHorarioProfesional>
@@ -127,8 +121,6 @@ class PerfilHorarioProfesional extends Model
     }
 
     /**
-     * Filtra perfiles de un centro.
-     *
      * @param Builder<PerfilHorarioProfesional> $query
      *
      * @return Builder<PerfilHorarioProfesional>

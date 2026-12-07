@@ -14,11 +14,6 @@ enum UrgenciaCita: string
     case Preferente = 'preferente';
     case Urgente = 'urgente';
 
-    /**
-     * Etiqueta para la interfaz.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {
@@ -28,11 +23,6 @@ enum UrgenciaCita: string
         };
     }
 
-    /**
-     * Tono con que se pinta la urgencia.
-     *
-     * @return Tono
-     */
     public function tono(): Tono
     {
         return match ($this) {
@@ -42,21 +32,13 @@ enum UrgenciaCita: string
         };
     }
 
-    /**
-     * Si puede consumir slots reservados para urgencias.
-     *
-     * @return bool
-     */
+    /** Si puede consumir slots reservados para urgencias. */
     public function admiteSlotsUrgencia(): bool
     {
         return $this === self::Urgente;
     }
 
-    /**
-     * Orden de prioridad en la bandeja (menor, antes).
-     *
-     * @return int
-     */
+    /** Orden de prioridad en la bandeja (menor, antes). */
     public function prioridad(): int
     {
         return match ($this) {

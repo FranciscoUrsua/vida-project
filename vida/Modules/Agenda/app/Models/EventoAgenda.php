@@ -63,11 +63,7 @@ class EventoAgenda extends Model
 
     use SoftDeletes;
 
-    /**
-     * Factoría del modelo (vive en el módulo).
-     *
-     * @return EventoAgendaFactory
-     */
+    /** Factoría del modelo (vive en el módulo). */
     protected static function newFactory(): EventoAgendaFactory
     {
         return EventoAgendaFactory::new();
@@ -76,8 +72,6 @@ class EventoAgenda extends Model
     /**
      * Al guardar, valida lugar y desplazamiento; al eliminar (baja lógica), sus convocados
      * recuperan los slots que bloqueaba.
-     *
-     * @return void
      */
     protected static function booted(): void
     {
@@ -89,8 +83,6 @@ class EventoAgenda extends Model
      * Invariantes del evento (paso 1.1 de intervención comunitaria): sin modalidad externa no
      * hay desplazamiento (se guarda 0 / 0, TF-COM-22); la externa exige ubicación; un evento
      * dinamizador no tiene ciudadanos referenciados (RN-14).
-     *
-     * @return void
      *
      * @throws DomainException
      */
@@ -132,11 +124,7 @@ class EventoAgenda extends Model
         'desplazamiento_vuelta_min' => 'integer',
     ];
 
-    /**
-     * Centro al que pertenece el evento.
-     *
-     * @return BelongsTo<Centro, $this>
-     */
+    /** @return BelongsTo<Centro, $this> */
     public function centro(): BelongsTo
     {
         return $this->belongsTo(Centro::class);
@@ -152,11 +140,7 @@ class EventoAgenda extends Model
         return $this->belongsTo(Sala::class, 'espacio_id');
     }
 
-    /**
-     * Usuario que creó el evento.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function creadoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'creado_por_id');
@@ -211,10 +195,7 @@ class EventoAgenda extends Model
     }
 
     /**
-     * Filtra eventos de una fecha concreta.
-     *
      * @param Builder<EventoAgenda> $query
-     * @param Carbon|string $fecha
      *
      * @return Builder<EventoAgenda>
      */
@@ -224,8 +205,6 @@ class EventoAgenda extends Model
     }
 
     /**
-     * Filtra eventos de un centro.
-     *
      * @param Builder<EventoAgenda> $query
      *
      * @return Builder<EventoAgenda>
@@ -264,21 +243,13 @@ class EventoAgenda extends Model
         ];
     }
 
-    /**
-     * Si el evento es de la agenda dinamizadora (intervención comunitaria).
-     *
-     * @return bool
-     */
+    /** Si el evento es de la agenda dinamizadora (intervención comunitaria). */
     public function esDinamizadora(): bool
     {
         return $this->categoriaEnum() === CategoriaEvento::Dinamizadora;
     }
 
-    /**
-     * Si el evento está cancelado (no bloquea ni cubre slots).
-     *
-     * @return bool
-     */
+    /** Si el evento está cancelado (no bloquea ni cubre slots). */
     public function estaCancelado(): bool
     {
         return $this->estado === EstadoEvento::Cancelado->value;
@@ -290,8 +261,6 @@ class EventoAgenda extends Model
      *
      * @param string $horaInicio Hora de inicio del slot (H:i o H:i:s).
      * @param string $horaFin Hora de fin del slot.
-     *
-     * @return bool
      */
     public function cubre(string $horaInicio, string $horaFin): bool
     {
@@ -307,11 +276,7 @@ class EventoAgenda extends Model
         return $inicio->gte($franja['inicio']) && $inicio->lt($franja['fin']);
     }
 
-    /**
-     * Categoría como enum (los eventos anteriores a la columna son internos).
-     *
-     * @return CategoriaEvento
-     */
+    /** Categoría como enum (los eventos anteriores a la columna son internos). */
     private function categoriaEnum(): CategoriaEvento
     {
         return CategoriaEvento::tryFrom((string) $this->categoria) ?? CategoriaEvento::Interna;

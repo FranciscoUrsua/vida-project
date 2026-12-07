@@ -57,11 +57,7 @@ class HorarioCentro extends Model
 
     use SoftDeletes;
 
-    /**
-     * Factoría del modelo (vive en el módulo, no en database/factories).
-     *
-     * @return HorarioCentroFactory
-     */
+    /** Factoría del modelo (vive en el módulo, no en database/factories). */
     protected static function newFactory(): HorarioCentroFactory
     {
         return HorarioCentroFactory::new();
@@ -94,8 +90,6 @@ class HorarioCentro extends Model
      * Un horario nuevo hereda el del tipo salvo que traiga su propio horario
      * (compatibilidad con las altas que ya fijan días y horas). Con herencia, los
      * campos de horario quedan a null y no se leen.
-     *
-     * @return void
      */
     protected static function booted(): void
     {
@@ -117,19 +111,13 @@ class HorarioCentro extends Model
     /**
      * Vuelve al horario del tipo: herencia activada y campos de horario vacíos;
      * el resto de parámetros de agenda se conservan (§4, «Volver al valor del tipo»).
-     *
-     * @return void
      */
     public function volverAlTipo(): void
     {
         $this->update(['hereda_horario_tipo' => true]);
     }
 
-    /**
-     * Centro al que pertenece el horario.
-     *
-     * @return BelongsTo<Centro, $this>
-     */
+    /** @return BelongsTo<Centro, $this> */
     public function centro(): BelongsTo
     {
         return $this->belongsTo(Centro::class);
@@ -147,8 +135,6 @@ class HorarioCentro extends Model
     }
 
     /**
-     * Filtra horarios activos.
-     *
      * @param Builder<HorarioCentro> $query
      *
      * @return Builder<HorarioCentro>
@@ -176,8 +162,6 @@ class HorarioCentro extends Model
     }
 
     /**
-     * Filtra horarios de un centro.
-     *
      * @param Builder<HorarioCentro> $query
      *
      * @return Builder<HorarioCentro>
@@ -187,13 +171,7 @@ class HorarioCentro extends Model
         return $query->where('centro_id', $centroId);
     }
 
-    /**
-     * Plazo máximo en días laborables para una urgencia (docs/modulo-citas.md §8).
-     *
-     * @param UrgenciaCita $urgencia
-     *
-     * @return int
-     */
+    /** Plazo máximo en días laborables para una urgencia (docs/modulo-citas.md §8). */
     public function plazoUrgencia(UrgenciaCita $urgencia): int
     {
         $defecto = ['ordinaria' => 20, 'preferente' => 7, 'urgente' => 2];
@@ -201,13 +179,7 @@ class HorarioCentro extends Model
         return (int) (($this->plazos_urgencia ?? [])[$urgencia->value] ?? $defecto[$urgencia->value]);
     }
 
-    /**
-     * Si el centro abre en una fecha: horario efectivo con los cierres de calendario.
-     *
-     * @param Carbon $fecha
-     *
-     * @return bool
-     */
+    /** Si el centro abre en una fecha: horario efectivo con los cierres de calendario. */
     public function esLaborable(Carbon $fecha): bool
     {
         // Horario sin centro guardado (p. ej. el de reserva de SolicitudCitaService): solo sus días
@@ -218,14 +190,7 @@ class HorarioCentro extends Model
         return app(ConfiguracionEfectivaCentro::class)->dia($this->centro, $fecha)->abierto;
     }
 
-    /**
-     * Fecha que resulta de sumar días laborables a otra.
-     *
-     * @param Carbon $desde
-     * @param int $dias
-     *
-     * @return Carbon
-     */
+    /** Fecha que resulta de sumar días laborables a otra. */
     public function sumarDiasLaborables(Carbon $desde, int $dias): Carbon
     {
         $fecha = $desde->copy()->startOfDay();
@@ -240,14 +205,7 @@ class HorarioCentro extends Model
         return $fecha;
     }
 
-    /**
-     * Días laborables entre dos fechas (sin contar la inicial).
-     *
-     * @param Carbon $desde
-     * @param Carbon $hasta
-     *
-     * @return int
-     */
+    /** Días laborables entre dos fechas (sin contar la inicial). */
     public function diasLaborablesEntre(Carbon $desde, Carbon $hasta): int
     {
         $dias = 0;
@@ -267,10 +225,7 @@ class HorarioCentro extends Model
     /**
      * Horario vigente de un centro en una fecha.
      *
-     * @param int $centroId
      * @param Carbon|null $fecha Por defecto, hoy.
-     *
-     * @return self|null
      */
     public static function vigenteDelCentro(int $centroId, ?Carbon $fecha = null): ?self
     {
@@ -284,21 +239,11 @@ class HorarioCentro extends Model
             ->first();
     }
 
-    /**
-     * Indica si el horario usa modo basico.
-     *
-     * @return bool
-     */
     public function esModoBasico(): bool
     {
         return $this->modo_agenda === ModoAgenda::Basico;
     }
 
-    /**
-     * Indica si el horario usa modo avanzado.
-     *
-     * @return bool
-     */
     public function esModoAvanzado(): bool
     {
         return $this->modo_agenda === ModoAgenda::Avanzado;

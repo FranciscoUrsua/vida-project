@@ -71,21 +71,13 @@ class Slot extends Model
         return $this->belongsTo(User::class, 'usuario_id');
     }
 
-    /**
-     * Centro al que pertenece el slot.
-     *
-     * @return BelongsTo<Centro, $this>
-     */
+    /** @return BelongsTo<Centro, $this> */
     public function centro(): BelongsTo
     {
         return $this->belongsTo(Centro::class);
     }
 
-    /**
-     * Tipo de slot del hueco.
-     *
-     * @return BelongsTo<TipoSlot, $this>
-     */
+    /** @return BelongsTo<TipoSlot, $this> */
     public function tipoSlot(): BelongsTo
     {
         return $this->belongsTo(TipoSlot::class, 'tipo_slot_id');
@@ -112,8 +104,6 @@ class Slot extends Model
     }
 
     /**
-     * Filtra slots disponibles.
-     *
      * @param Builder<Slot> $query
      *
      * @return Builder<Slot>
@@ -136,8 +126,6 @@ class Slot extends Model
     }
 
     /**
-     * Filtra slots anulados.
-     *
      * @param Builder<Slot> $query
      *
      * @return Builder<Slot>
@@ -148,10 +136,7 @@ class Slot extends Model
     }
 
     /**
-     * Filtra slots de una fecha concreta.
-     *
      * @param Builder<Slot> $query
-     * @param Carbon|string $fecha
      *
      * @return Builder<Slot>
      */
@@ -161,8 +146,6 @@ class Slot extends Model
     }
 
     /**
-     * Filtra slots de un profesional.
-     *
      * @param Builder<Slot> $query
      *
      * @return Builder<Slot>
@@ -173,8 +156,6 @@ class Slot extends Model
     }
 
     /**
-     * Filtra slots de un centro.
-     *
      * @param Builder<Slot> $query
      *
      * @return Builder<Slot>
@@ -185,8 +166,6 @@ class Slot extends Model
     }
 
     /**
-     * Filtra slots por estado.
-     *
      * @param Builder<Slot> $query
      *
      * @return Builder<Slot>

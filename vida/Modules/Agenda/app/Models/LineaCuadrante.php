@@ -48,11 +48,7 @@ class LineaCuadrante extends Model
         'anulada' => 'boolean',
     ];
 
-    /**
-     * Cuadrante mensual al que pertenece la línea.
-     *
-     * @return BelongsTo<CuadranteMes, $this>
-     */
+    /** @return BelongsTo<CuadranteMes, $this> */
     public function cuadranteMes(): BelongsTo
     {
         return $this->belongsTo(CuadranteMes::class, 'cuadrante_mes_id');
@@ -68,11 +64,7 @@ class LineaCuadrante extends Model
         return $this->belongsTo(User::class, 'usuario_id');
     }
 
-    /**
-     * Centro al que pertenece la línea.
-     *
-     * @return BelongsTo<Centro, $this>
-     */
+    /** @return BelongsTo<Centro, $this> */
     public function centro(): BelongsTo
     {
         return $this->belongsTo(Centro::class);
@@ -111,10 +103,7 @@ class LineaCuadrante extends Model
     }
 
     /**
-     * Filtra líneas de una fecha concreta.
-     *
      * @param Builder<LineaCuadrante> $query
-     * @param Carbon|string $fecha
      *
      * @return Builder<LineaCuadrante>
      */
@@ -124,8 +113,6 @@ class LineaCuadrante extends Model
     }
 
     /**
-     * Filtra líneas de un profesional.
-     *
      * @param Builder<LineaCuadrante> $query
      *
      * @return Builder<LineaCuadrante>

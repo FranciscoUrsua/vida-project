@@ -12,11 +12,6 @@ enum EstadoEvento: string
     case Celebrado = 'celebrado';
     case Cancelado = 'cancelado';
 
-    /**
-     * Etiqueta legible del estado.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {

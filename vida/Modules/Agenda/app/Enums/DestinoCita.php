@@ -12,11 +12,6 @@ enum DestinoCita: string
     case Servicio = 'servicio';
     case PrimerLibre = 'primer_libre';
 
-    /**
-     * Etiqueta para la interfaz.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {

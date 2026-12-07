@@ -25,11 +25,6 @@ enum AccionCitaEvento: string
     case NotificacionExternaEnviada = 'notificacion_externa_enviada';
     case CiudadanoIdentificado = 'ciudadano_identificado';
 
-    /**
-     * Etiqueta para la interfaz.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {

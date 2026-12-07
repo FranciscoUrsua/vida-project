@@ -11,14 +11,7 @@ use Modules\Centro\Models\Centro;
  */
 final class AlcanceCentro
 {
-    /**
-     * Si el usuario está adscrito (adscripción vigente) a la UO del centro.
-     *
-     * @param User $user
-     * @param int $centroId
-     *
-     * @return bool
-     */
+    /** Si el usuario está adscrito (adscripción vigente) a la UO del centro. */
     public static function incluye(User $user, int $centroId): bool
     {
         $uoId = Centro::whereKey($centroId)->value('unidad_organizativa_id');
