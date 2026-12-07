@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-07 — Runbook: datos iniciales y configuración mínima de un centro (runbook de datos iniciales, paso 3)
+
+- **`PD-2026-12-07-03`** (pendiente, `docs/` está protegido): §7 del runbook con un solo seeder, `DatosInicialesSeeder`, y la tabla «Datos iniciales» (elemento, tipo a/b/c, de dónde sale, quién y qué falla si falta, con `AgendaSeeder`, `TipoPlanSeeder` y los mundos demo). También §8 punto 2 (UO raíz y UO funcional de los tipos), la sección nueva «8 bis. Configuración mínima para que un centro funcione» en seis pasos, con quién, dónde y cómo se comprueba, y tres líneas en la checklist de salida.
+- **TF-RBK-04** (`tests/Feature/Sistema/CentroMinimoFuncionalTest.php`): sobre los datos iniciales, los seis pasos bastan para publicar el cuadrante sin advertencia y para que una solicitud de cita encuentre huecos. Negativos:
+  - sin el paso 1, el cuadrante se publica con la advertencia de «ningún hueco» y sin slots (test propio);
+  - sin el enlace del tipo de cita con el tipo de slot (paso 3), la búsqueda no da huecos (comprobado quitándolo).
+- **Hallazgo:** el tipo de cita genérico «Cita», que crea una migración, admite cualquier tipo de slot si no tiene enlaces. Los tipos de cita propios sí necesitan el enlace; el runbook lo dice en el paso 3.
+
+---
+
 ## 2026-12-07 — Seeders: `DatosInicialesSeeder` para producción (runbook de datos iniciales, paso 2)
 
 Encargo `docs/instrucciones-cli/2026-12-runbook-datos-iniciales.md` (criterio RB1). Decisiones aplicadas: `DS-2026-12-07-01` y `DS-2026-12-07-02`.
