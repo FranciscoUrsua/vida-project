@@ -7,7 +7,7 @@
 **Última tarea (7 dic):** bloqueantes de la 1.0, **fase 7 hecha** (preparación de producción, sin correo), con un commit por paso.
 - **Paso 1** (`e1687c0`): `sistema:vigilar`, que comprueba el latido del planificador, los trabajos fallidos, el callejero (más de 40 días), clamd, qpdf/gs en la zona temporal y el disco. Avisa a `adm_sistema` una vez por fallo. El latido es la tarea `sistema:latido`, de cada minuto. TF-BLQ-60 a 62 y tres tests más en verde, con los negativos comprobados. «Calidad de código» en verde (run `47864935201`).
 - **Paso 2** (`afdfa1d`): `deploy/cron.d/vida` (`schedule:run` y `sistema:vigilar`, como `www-data`), `deploy/systemd/vida-queue.service` y `deploy/README.md`.
-- **Pasos 3 y 4:** borrador del runbook con la checklist de salida en `deploy/puesta-en-produccion.md`. Va como `PD-2026-12-07-01`, porque `docs/` está protegido, y §18 como `PD-2026-12-07-02`.
+- **Pasos 3 y 4:** el runbook con la checklist de salida está en `docs/puesta-en-produccion.md` (`PD-2026-12-07-01` aplicada, `0aa0adf8`); §18 de `decisiones-tecnicas.md` actualizado (`PD-2026-12-07-02` aplicada, `000e5a42`). El borrador salió en `deploy/puesta-en-produccion.md` y se movió a `docs/`.
 - **Decisiones no previstas:**
   - `sistema:vigilar` lo lanza cron.d **fuera del planificador**: desde dentro no podría avisar de que el planificador está parado.
   - Avisos de tipo `aviso`, sin correo (B1).
@@ -18,7 +18,7 @@
   - Siguen pendientes, de la fase 6: la clave de documentos a fichero y el DNI de los profesionales.
 - **En staging, tras el despliegue y la línea del crontab:** `php artisan sistema:vigilar` da «Todo en orden.». En local, antes del despliegue, solo fallaba el latido, que aún no existía.
 - **Siguiente paso:**
-  - Revisar el runbook con el Delegado Digital y aplicar `PD-2026-12-07-01` y `02`.
+  - Revisar el runbook con el Delegado Digital (criterio de finalización 4). Las `PD-2026-12-07-01` y `02` ya están aplicadas.
   - Confirmar la lista de la ronda 2 contra el guion.
   - Lanzar la suite nocturna (`gh workflow run nightly-tests.yml`) para cerrar el encargo de los bloqueantes. Faltan B1 y la parte de correo de la fase 1, aplazados.
 
@@ -31,7 +31,7 @@
   - Al cerrar se retienen los documentos de la persona, de sus planes y de sus valoraciones. Al reabrir se levanta la retención.
 - **B20** (`a45c1e0`, con la corrección de PHPStan en `b0cafc3`): `DOCUMENTOS_CLAVE_MAESTRA_FICHERO`, claves anteriores para rotar y `documentos:rotar-clave`. Todas las versiones son por sobre.
 - **B23** (`b50ed2e`): `PrestacionesSeeder` desde la Guía 2026, solo lo que falta. Ejecutado en staging sin cambios: 113 prestaciones, 160 tipos de centro y 22 categorías, con la misma suma de comprobación.
-- **C1:** sin código, propuesta `PD-2026-12-03-18`. El resto de la documentación va en `PD-2026-12-03-14` a `17`.
+- **C1:** sin código; la documentación está en `modulo-centros.md` (`PD-2026-12-03-18` aplicada). El resto de la documentación de la fase 6 (`PD-2026-12-03-14` a `17`) también está aplicada.
 - **Tests:** TF-BLQ-53 a 59 en verde, con los negativos comprobados. CI en verde («Calidad de código» `47227248279` sobre `fd2fec8`).
 - **Pendiente en staging (necesita `sudo`):** pasar la clave de documentos a fichero sin cambiarla.
   - `sudo install -d -m 0755 /etc/vida`
@@ -72,7 +72,7 @@
 
 **Tarea anterior (3 dic, 8):** bloqueantes de la 1.0, **fase 4 hecha** (B14 y B15).
 - **B14:** purga de las auditorías con valores en claro, en el commit `c103e47`. En staging se borraron 7 de 350.
-- **B15:** índice ciego de búsqueda (`ciudadano_tokens_busqueda`, `IndiceBusquedaCiudadanos`, observer y `busqueda:reindexar`), usado en todos los buscadores de personas. Tests TF-BLQ-36 a 44. La documentación va en la propuesta `PD-2026-12-03-10`, pendiente.
+- **B15:** índice ciego de búsqueda (`ciudadano_tokens_busqueda`, `IndiceBusquedaCiudadanos`, observer y `busqueda:reindexar`), usado en todos los buscadores de personas. Tests TF-BLQ-36 a 44. La documentación está en `modulo-ciudadania.md` §5.5 (`PD-2026-12-03-10` aplicada).
 - Commit `1684e13`: «Calidad de código» en verde (run `47144201903`) y despliegue en verde (run `47144202088`). Clave puesta en los dos `.env`. `busqueda:reindexar` lanzado sobre la BD compartida: 175 personas.
 - **Si se rota la clave:** `VIDA_INDICE_BUSQUEDA_CLAVE` tiene que estar en el `.env` local y en el de staging, con el mismo valor porque comparten BD. Si falta, crear o editar personas lanza una excepción. Después del despliegue: `php artisan config:cache` en staging si se añadió la clave a mano, y `php artisan busqueda:reindexar`, una vez. Hasta entonces, la búsqueda por nombre no encuentra a las personas que ya existían.
 - **En staging**, tras reindexar: con `ts1.ciam`, en el buscador, «garc» o «garc lop» encuentra por el principio de las palabras; con menos de 3 letras sale el aviso; la fecha de nacimiento filtra.

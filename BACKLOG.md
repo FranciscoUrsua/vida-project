@@ -142,13 +142,13 @@ Trabajo asociado (conviene hacerlo de una vez, después de decidir):
 - **Hecho el 2026-12-04 (B23):** `PrestacionesSeeder` carga la Guía 2026 creando solo lo que falta, también las categorías.
 - **Objetivos generales del seeder distintos de la guía** (2026-12-04) · Prestaciones. `CatalogosSistemaSeeder` carga `prestacion.objetivo_general` con etiquetas propias. Por ejemplo, «02 Inclusión social y empleo», donde la guía dice «Inclusión. Atención de necesidades básicas». Además usa `updateOrCreate`, así que pisaría las de staging. Valorar cargarlos de la guía, como las categorías, y solo crear los que falten.
 
-**Baja de actividades:** confirmada el 2026-12-03 (C1, `DS-2026-12-03-10`). La documentación va en `PD-2026-12-03-18`.
+**Baja de actividades:** confirmada el 2026-12-03 (C1, `DS-2026-12-03-10`). Documentada en `modulo-centros.md` (`PD-2026-12-03-18` aplicada).
 
 ## 2.2 Preparación de producción
 
-Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, `sistema:vigilar` y el borrador del runbook en `deploy/puesta-en-produccion.md` (`PD-2026-12-07-01` y `02`, pendientes). Lo que queda son tareas del montaje del servidor, recogidas en la checklist del runbook:
+Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, `sistema:vigilar` y el runbook en `docs/puesta-en-produccion.md` (`PD-2026-12-07-01` y `02` aplicadas). Lo que queda son tareas del montaje del servidor, recogidas en la checklist del runbook:
 
-- **Revisar el runbook con el Delegado Digital** (criterio de finalización 4) y moverlo a `docs/` (`PD-2026-12-07-01`).
+- **Revisar el runbook con el Delegado Digital** (criterio de finalización 4).
 - **Staging:** añadir `sistema:vigilar` al crontab de `jupiter` (`17 * * * * cd /var/www/vida-project/vida && php artisan sistema:vigilar >> /dev/null 2>&1`). Decidir si staging pasa también a cron.d y systemd, o sigue con crontab y PM2 hasta producción.
 - **Correo de la vigilancia** (2026-12-07) · Sistema: `sistema:vigilar` solo avisa en VIDA y en el log. Cuando se active el correo (B1), enviar también un correo a `adm_sistema` con los fallos nuevos.
 - **Separar los catálogos base de `CentroSeeder`** (2026-12-07) · Centro: tipos de espacio, tipos de actividad y segmentos de población van en el mismo seeder que tres centros y una red de ejemplo, así que en producción no se puede ejecutar. Lo mismo, en menor medida, `DocumentosSeeder` (plantilla y parámetros de ejemplo) y `DatabaseSeeder` (llama a `UsuariosSeeder`, con contraseñas conocidas). Propuesta: un seeder de catálogos base y otro de ejemplo, y que `UsuariosSeeder` se niegue a correr en producción, como `demo:*`.

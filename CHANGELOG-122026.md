@@ -2,10 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-07 — Documentación: runbook en `docs/` y textos desfasados al día
+
+- El runbook está en `docs/puesta-en-produccion.md` (`PD-2026-12-07-01` aplicada); `decisiones-tecnicas.md` §18 actualizado (`PD-2026-12-07-02` aplicada). El borrador de `deploy/puesta-en-produccion.md` se movió.
+- Ajuste de documentación que no iba en las PD: catálogo de la Guía 2026 (113 prestaciones, 22 categorías), seeder que solo crea lo que falta, índice ciego de búsqueda y clave maestra en fichero.
+
 ## 2026-12-07 — Producción: borrador del runbook y checklist de salida (bloqueantes de la 1.0, fase 7, pasos 3 y 4)
 
-- **`deploy/puesta-en-produccion.md`:** borrador de `docs/puesta-en-produccion.md`, que Claude CLI no puede escribir (`PD-2026-12-07-01`). Contiene requisitos del servidor, variables obligatorias (B15, B20 y las de correo, aplazadas por B1), fichero de la clave maestra, AppArmor de qpdf y gs con su revisión tras cada `apt upgrade`, `StreamMaxLength` de clamd, procesos (`deploy/`), migraciones y seeders que sí y que no, primer `adm_sistema`, callejero, comprobaciones de cada despliegue y la checklist de salida con las tareas manuales.
-- **`PD-2026-12-07-02`:** `decisiones-tecnicas.md` §18 con la configuración de producción y la vigilancia.
+- **`deploy/puesta-en-produccion.md`:** borrador de `docs/puesta-en-produccion.md`, que Claude CLI no puede escribir (`PD-2026-12-07-01`). Contiene requisitos del servidor, variables obligatorias (B15, B20 y las de correo, aplazadas por B1), fichero de la clave maestra, AppArmor de qpdf y gs con su revisión tras cada `apt upgrade`, `StreamMaxLength` de clamd, procesos (`deploy/`), migraciones y seeders que sí y que no, primer `adm_sistema`, callejero, comprobaciones de cada despliegue y la checklist de salida con las tareas manuales. *(Después, el mismo 7 dic: el runbook pasó a `docs/puesta-en-produccion.md`; ver la entrada de más arriba.)*
+- **`PD-2026-12-07-02`:** `decisiones-tecnicas.md` §18 con la configuración de producción y la vigilancia. *(Aplicada el mismo 7 dic.)*
 - **BACKLOG:** sección 2.2 al día (queda revisar el runbook, la línea de staging, el correo de la vigilancia y separar los seeders de ejemplo) y propuesta de casos para la ronda 2 en la 2.3.
 - **Hallazgos al escribir el runbook:**
   - `DatabaseSeeder` no se puede usar en producción: llama a `UsuariosSeeder`, con contraseñas conocidas, y a seeders con datos de ejemplo.
