@@ -24,16 +24,6 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 
 <!-- Las propuestas nuevas se añaden debajo, de la más antigua a la más reciente. Las resueltas se borran (el historial está en git). -->
 
-## PD-2026-12-03-18
-
-- **Fecha y hora:** 2026-12-04 00:45 (Europe/Madrid)
-- **Tarea:** bloqueantes de la 1.0, fase 6, paso 5 (C1)
-- **Fichero y sección:** `docs/modulo-centros.md` § «Ciclo de vida (F6-5)»
-- **Texto actual (literal):** «Una actividad se da de baja con motivo (`activa = false`, `fecha_baja`, `motivo_baja`), deja de admitir inscripciones y sus sesiones programadas futuras se cancelan.»
-- **Texto propuesto:** «Una actividad se da de baja con motivo (`activa = false`, `fecha_baja`, `motivo_baja`), deja de admitir inscripciones y sus sesiones programadas futuras se cancelan con el motivo «Actividad dada de baja: <motivo>», con los mismos efectos que cancelar una sesión (inscripciones a baja y aviso a quien inscribió o prescribió). Es regla confirmada (C1, DS-2026-12-03-10); la implementa `CicloVidaActividadService`.»
-- **Motivo:** fase 6 de `2026-12-bloqueantes-1-0.md`, paso 5: «C1 confirmada: sin cambios de código, se documenta como regla».
-- **Estado:** pendiente
-
 ## PD-2026-12-07-01
 
 - **Fecha y hora:** 2026-12-07 17:25 (Europe/Madrid)
