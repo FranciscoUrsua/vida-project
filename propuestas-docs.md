@@ -24,16 +24,6 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 
 <!-- Las propuestas nuevas se añaden debajo, de la más antigua a la más reciente. Las resueltas se borran (el historial está en git). -->
 
-## PD-2026-12-03-16
-
-- **Fecha y hora:** 2026-12-04 00:20 (Europe/Madrid)
-- **Tarea:** bloqueantes de la 1.0, fase 6, paso 3 (B20)
-- **Fichero y sección:** `docs/modulo-documentos.md` § almacenamiento cifrado (clave maestra, `ProveedorClavesLocal`)
-- **Texto actual (literal):** la clave maestra se lee de `DOCUMENTOS_CLAVE_MAESTRA`.
-- **Texto propuesto:** «**Clave maestra (B20).** En servidor, la clave (`base64:` y 32 bytes) está en un fichero fuera del repositorio y del `.env`, propiedad de `www-data` y con permisos `0400` (`DOCUMENTOS_CLAVE_MAESTRA_FICHERO`, p. ej. `/etc/vida/clave-documentos`), con copia de seguridad separada de la BD y de los ficheros. Si está configurado, manda sobre `DOCUMENTOS_CLAVE_MAESTRA`, que queda para local y tests: fuera de ellos funciona, pero deja un aviso en el log. Un fichero ilegible para la custodia con un error que no muestra la ruta (la ruta va al log); un fichero legible por otros deja un aviso. **Rotación:** el cifrado es por sobre, así que rotar solo vuelve a envolver las claves de datos. (1) Se crea el fichero de la clave nueva; (2) `DOCUMENTOS_CLAVE_MAESTRA_FICHERO` apunta a la nueva y `DOCUMENTOS_CLAVES_ANTERIORES_FICHEROS` a la anterior (separadas por comas si hay varias), y `php artisan config:cache`; (3) `php artisan documentos:rotar-clave`, que informa de las versiones rotadas y de las que fallan; (4) con cero fallos, se quita la anterior de la configuración y `config:cache`; la copia de la clave anterior se conserva hasta comprobar las copias de seguridad. KMS o HSM, en la 1.x.»
-- **Motivo:** fase 6 de `2026-12-bloqueantes-1-0.md` (paso 3 y cierre); `ProveedorClavesLocal`, `RotarClaveMaestraCommand`. El runbook de la fase 7 (`puesta-en-produccion.md`) recogerá la creación del fichero.
-- **Estado:** pendiente
-
 ## PD-2026-12-03-17
 
 - **Fecha y hora:** 2026-12-04 00:45 (Europe/Madrid)
