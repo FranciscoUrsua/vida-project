@@ -109,16 +109,16 @@ Un centro puede tener varios registros de horario a lo largo del tiempo (p. ej.,
 | Método | Tipo | Descripción |
 |---|---|---|
 | `centro()` | `BelongsTo<Centro>` | Centro al que pertenece |
-| `tiposSlot()` | `BelongsToMany<TipoSlot>` | Tipos del catálogo global que ofrece este horario (pivote `horario_centro_tipo_slot`). Son los que se materializan al publicar el cuadrante |
+| `tiposSlot()` | `BelongsToMany<TipoSlot>` | Heredada (pivote `horario_centro_tipo_slot`): desde el 3 dic 2026 el horario del centro ya no tiene tipos de slot ni se leen al materializar; los fija el tipo de centro (`modulo-tipo-centro.md` §2.1) |
 
-**Filament:** `HorarioCentroResource` (grupo *Agenda — Configuración*), con el selector «Tipos de slot que ofrece el centro».
+**Filament:** `HorarioCentroResource` (grupo *Agenda — Configuración*), sin el antiguo selector «Tipos de slot que ofrece el centro» (retirado el 3 dic 2026, DS-2026-12-03-11).
 
 ---
 
 ### 2.2 TipoSlot
 
 **Tabla:** `tipos_slot`  
-**Descripción:** Catálogo global (desde junio de 2026) de los tipos de atención que pueden reservarse como cita; cada horario de centro elige los que ofrece: entrevista con TSR, primera atención SIA, reunión de coordinación con familia, sesión grupal, etc. Cada tipo tiene una duración por defecto y reglas de uso.
+**Descripción:** Catálogo global (desde junio de 2026) de los tipos de atención que pueden reservarse como cita; desde el 3 dic 2026 los elige el tipo de centro (el de la rejilla de citas y los que la supervisión usa al ajustar el cuadrante), no cada horario de centro. Solo `adm_sistema` gestiona el catálogo (B8). Ejemplos: entrevista con TSR, primera atención SIA, reunión de coordinación con familia, sesión grupal, etc. Cada tipo tiene una duración por defecto y reglas de uso.
 
 | Campo | Tipo | Descripción |
 |---|---|---|
@@ -131,9 +131,9 @@ Un centro puede tener varios registros de horario a lo largo del tiempo (p. ej.,
 | `origen_permitido` | enum | `interno` / `api_externa` / `ambos` |
 | `activo` | boolean | |
 
-**Nota sobre `porcentaje_urgencias`:** El sistema calcula cuántos slots de urgencia deben existir por día en función de este porcentaje sobre el total de slots generados de ese tipo. Los slots de urgencia son visibles internamente pero no se exponen al canal externo (API).
+**Nota sobre `porcentaje_urgencias`:** *Heredada: desde el 3 dic 2026 la reserva de urgencias y la duración de la cita son del tipo de centro (`modulo-tipo-centro.md` §2.1) y la materialización ya no lee estos dos campos del tipo de slot (§3.3).* Hasta entonces, el sistema calculaba cuántos slots de urgencia debían existir por día en función de este porcentaje sobre el total de slots generados de ese tipo. Los slots de urgencia son visibles internamente pero no se exponen al canal externo (API).
 
-**Nota sobre modo básico:** El diseño prevé un tipo genérico "Cita" para los centros en `modo_agenda = basico`, pero no se crea automáticamente: el horario también debe tener sus tipos elegidos (pendiente en BACKLOG). Los campos `porcentaje_urgencias` y `requiere_espacio` quedan en sus valores por defecto (0 y false).
+**Nota sobre modo básico:** El diseño prevé un tipo genérico "Cita" para los centros en `modo_agenda = basico`, pero no se crea automáticamente: el tipo de centro también debe tener elegido su tipo de slot de citas (pendiente en BACKLOG). Los campos `porcentaje_urgencias` y `requiere_espacio` quedan en sus valores por defecto (0 y false).
 
 **`genera_apunte_automatico` retirado (2026-09-30):** ahora es el apunte el que completa la cita (§4.4), así que la columna se eliminó.
 
@@ -526,10 +526,18 @@ En modos `estandar` y `avanzado`, la propuesta es siempre un borrador que el sup
 Al publicar un `CuadranteMes`, genera los registros `Slot` a partir de las `LineaCuadrante`. Implementado en `Modules/Agenda/app/Services/SlotMaterializadorService.php`.
 
 - Aplica los buffers del `HorarioCentro` (inicio y fin de jornada).
-- Aplica la duración y el `porcentaje_urgencias` de cada `TipoSlot`. Los slots de urgencia (`floor` del porcentaje) se crean como `bloqueado_urgencia`; el resto como `disponible`.
+- Genera la **rejilla única** descrita abajo: la duración, la reserva de urgencias y el tipo de slot son los del tipo de centro. Los huecos de urgencia (`floor` del porcentaje) se crean como `bloqueado_urgencia`; el resto como `disponible`.
 - Excluye líneas con `anulada = true`.
 
-**Cuadrantes sin huecos** (29 nov 2026): `MotivoCuadranteVacio` dice por qué un cuadrante se queda sin huecos: sin horario vigente ese mes, horario sin tipos de slot activos o sin perfiles horarios (líneas). La publicación automática (`agenda:publicar-cuadrantes`, `PublicacionAutomaticaCuadrantes`) salta el centro y avisa a la supervisión de su UO con el motivo, una vez por centro y mes y solo a centros activos (un centro que ya tiene cuadrante se salta sin aviso). La publicación manual (`CuadrantePublicadorService::publicar`, que ahora devuelve la advertencia) la muestra en la pantalla del cuadrante del supervisor, en el cuadrante mensual y en Filament, en vez de terminar en silencio.
+**Cuadrantes sin huecos** (29 nov 2026): `MotivoCuadranteVacio` dice por qué un cuadrante se queda sin huecos: sin horario vigente ese mes, tipo de centro sin tipo de slot de citas o sin perfiles horarios (líneas). La publicación automática (`agenda:publicar-cuadrantes`, `PublicacionAutomaticaCuadrantes`) salta el centro y avisa a la supervisión de su UO con el motivo, una vez por centro y mes y solo a centros activos (un centro que ya tiene cuadrante se salta sin aviso). La publicación manual (`CuadrantePublicadorService::publicar`, que ahora devuelve la advertencia) la muestra en la pantalla del cuadrante del supervisor, en el cuadrante mensual y en Filament, en vez de terminar en silencio.
+
+**Rejilla única (DS-2026-12-03-07 y 11, 3 dic 2026).** Cada franja de la jornada se divide en huecos de la duración de cita del tipo de centro (`duracion_cita_min`), todos del tipo de slot de las citas (`tipo_slot_citas_id`). El último `porcentaje_urgencias` % de cada franja queda en reserva de urgencias. No se crea un hueco que se solape con otro del profesional. Sin tipo de slot de citas no se genera nada, y la publicación lo avisa. El horario del centro ya no tiene tipos de slot. `agenda:regenerar-rejilla [--simular]` pasa los cuadrantes publicados a la rejilla única: borra desde mañana los huecos libres sin cita, los vuelve a generar, vuelve a bloquear los eventos y aplica los ajustes.
+
+**Ajustes de la supervisión.** En el cuadrante, la supervisión del centro (`CuadranteMesPolicy::ajustar`) cambia una hora por otro de los tipos de slot del tipo de centro, para un profesional y unos días de la semana del mes (`ajustes_cuadrante`). Se aplica desde mañana. La parte de un hueco de cita que el ajuste no cubre pasa al tipo del tiempo sobrante (`tipo_slot_resto_id`). Una cita confirmada se queda: ese día el ajuste no se aplica y se lista para reprogramarla. Quitar el ajuste devuelve, desde mañana, la rejilla de citas. Los ajustes pasan al cuadrante del mes siguiente.
+
+**Personal nuevo (B16, DS-2026-12-03-08).** Al verificar la supervisión el perfil horario, el profesional se añade al cuadrante publicado del mes (y del siguiente si está publicado) desde ese día, sin tocar lo existente, y la supervisión recibe un aviso. Con el perfil pendiente no se añade nada, y el aviso de adscripción lo dice. En el cuadrante, «Añadir al cuadrante publicado» hace lo mismo a mano, y repetirlo no duplica.
+
+**Tipo de cita genérico.** «cita» solo se da en huecos de Entrevista (DS-2026-12-03-12).
 
 ### 3.4 GestionAusenciaService ✅
 

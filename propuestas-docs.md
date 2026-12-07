@@ -24,16 +24,6 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 
 <!-- Las propuestas nuevas se añaden debajo, de la más antigua a la más reciente. Las resueltas se borran (el historial está en git). -->
 
-## PD-2026-12-03-12
-
-- **Fecha y hora:** 2026-12-03 (Europe/Madrid)
-- **Tarea:** bloqueantes de la 1.0, fase 5 (B8, B17 rediseñado, B16)
-- **Fichero y sección:** `docs/modulo-agenda.md`, secciones de materialización de slots y del cuadrante
-- **Texto actual (literal):** la materialización crea una rejilla por cada tipo de slot del horario del centro, con su duración y su porcentaje de urgencias
-- **Texto propuesto:** «**Rejilla única (DS-2026-12-03-07 y 11).** Cada franja de la jornada se divide en huecos de la duración de cita del tipo de centro (`duracion_cita_min`), todos del tipo de slot de las citas (`tipo_slot_citas_id`). El último `porcentaje_urgencias` % de cada franja queda en reserva de urgencias. No se crea un hueco que se solape con otro del profesional. Sin tipo de slot de citas no se genera nada, y la publicación lo avisa. El horario del centro ya no tiene tipos de slot. `agenda:regenerar-rejilla [--simular]` pasa los cuadrantes publicados a la rejilla única: borra desde mañana los huecos libres sin cita, los vuelve a generar, vuelve a bloquear los eventos y aplica los ajustes. **Ajustes de la supervisión.** En el cuadrante, la supervisión del centro (`CuadranteMesPolicy::ajustar`) cambia una hora por otro de los tipos de slot del tipo de centro, para un profesional y unos días de la semana del mes (`ajustes_cuadrante`). Se aplica desde mañana. La parte de un hueco de cita que el ajuste no cubre pasa al tipo del tiempo sobrante (`tipo_slot_resto_id`). Una cita confirmada se queda: ese día el ajuste no se aplica y se lista para reprogramarla. Quitar el ajuste devuelve las citas desde mañana. Los ajustes pasan al cuadrante del mes siguiente. **Personal nuevo (B16, DS-2026-12-03-08).** Al verificar la supervisión el perfil horario, el profesional se añade al cuadrante publicado del mes (y del siguiente si está publicado) desde ese día, sin tocar lo existente, y la supervisión recibe un aviso. Con el perfil pendiente no se añade nada, y el aviso de adscripción lo dice. En el cuadrante, «Añadir al cuadrante publicado» hace lo mismo a mano, y repetirlo no duplica. **Tipo de cita genérico.** «cita» solo se da en huecos de Entrevista (DS-2026-12-03-12).»
-- **Motivo:** fase 5 de `2026-12-bloqueantes-1-0.md` (paso 4: actualizar `modulo-agenda.md`).
-- **Estado:** pendiente
-
 ## PD-2026-12-03-13
 
 - **Fecha y hora:** 2026-12-03 (Europe/Madrid)
