@@ -31,7 +31,6 @@ class BuscadorPersonasCita
      *
      * @param string $termino Documento, o palabras del nombre (de 3 letras o más, también el principio).
      * @param User $usuario Quien busca.
-     * @param int $limite
      *
      * @return Collection<int, Ciudadano>
      */
@@ -63,11 +62,6 @@ class BuscadorPersonasCita
     /**
      * Si se pueden mostrar los datos personales de la persona: siempre, salvo
      * colectivo protegido que la policy no deja ver al usuario.
-     *
-     * @param Ciudadano $ciudadano
-     * @param User $usuario
-     *
-     * @return bool
      */
     public function visible(Ciudadano $ciudadano, User $usuario): bool
     {

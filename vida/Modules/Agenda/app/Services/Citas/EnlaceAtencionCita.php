@@ -25,13 +25,7 @@ use Modules\Intervencion\Models\Derivacion;
  */
 class EnlaceAtencionCita
 {
-    /**
-     * URL de atención de la cita, o null si aún no tiene persona identificada.
-     *
-     * @param Cita $cita
-     *
-     * @return string|null
-     */
+    /** URL de atención de la cita, o null si aún no tiene persona identificada. */
     public function url(Cita $cita): ?string
     {
         if ($cita->ciudadano_id === null) {
@@ -66,10 +60,7 @@ class EnlaceAtencionCita
     /**
      * Encargo al que lleva la cita si su profesional no abre la Historia Social; null si la abre.
      *
-     * @param Cita $cita
      * @param HistoriaSocial $historia Historia Social de la persona de la cita.
-     *
-     * @return Derivacion|null
      */
     private function encargoDe(Cita $cita, HistoriaSocial $historia): ?Derivacion
     {

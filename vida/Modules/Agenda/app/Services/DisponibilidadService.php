@@ -49,7 +49,6 @@ class DisponibilidadService
      * sola consulta (búsqueda de huecos para citas).
      *
      * @param list<int>|null $usuarioIds Null: todos los profesionales del centro.
-     * @param int $centroId
      * @param list<int> $tipoSlotIds
      * @param Carbon $desde Inclusive.
      * @param Carbon $hasta Inclusive.

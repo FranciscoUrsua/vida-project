@@ -32,8 +32,6 @@ class PublicacionAutomaticaCuadrantes
     public const YA_TIENE_CUADRANTE = 'ya tiene cuadrante';
 
     /**
-     * Crea el servicio.
-     *
      * @param CuadranteGeneratorService $generador Generación y publicación del cuadrante.
      * @param MotivoCuadranteVacio $motivos Por qué un cuadrante nacería vacío.
      * @param AlertaService $alertas Aviso a la supervisión del centro saltado.
@@ -90,8 +88,6 @@ class PublicacionAutomaticaCuadrantes
      * @param Centro $centro Centro.
      * @param int $anyo Año.
      * @param int $mes Mes.
-     *
-     * @return string|null
      */
     private function motivoParaSaltar(Centro $centro, int $anyo, int $mes): ?string
     {
@@ -106,12 +102,7 @@ class PublicacionAutomaticaCuadrantes
      * Avisa a la supervisión del centro de que su cuadrante no se ha publicado y por qué. Una
      * sola vez por centro y mes, aunque la tarea se lance de nuevo.
      *
-     * @param Centro $centro
-     * @param int $anyo
-     * @param int $mes
      * @param string $motivo Una de las constantes de MotivoCuadranteVacio.
-     *
-     * @return void
      */
     private function avisarSupervision(Centro $centro, int $anyo, int $mes, string $motivo): void
     {

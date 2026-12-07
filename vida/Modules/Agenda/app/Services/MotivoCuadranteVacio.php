@@ -29,8 +29,6 @@ class MotivoCuadranteVacio
     /**
      * Motivo por el que el centro no tendría huecos ese mes, o null si los tendría.
      *
-     * @param int $centroId
-     * @param int $anyo
      * @param int $mes Mes (1-12).
      *
      * @return string|null Una de las constantes de la clase.
@@ -59,8 +57,6 @@ class MotivoCuadranteVacio
      * Motivo por el que un cuadrante concreto no tiene huecos: el horario, o que no tiene
      * líneas activas (sus perfiles horarios); null si los tendría.
      *
-     * @param CuadranteMes $cuadrante
-     *
      * @return string|null Una de las constantes de la clase.
      */
     public function delCuadrante(CuadranteMes $cuadrante): ?string
@@ -73,8 +69,6 @@ class MotivoCuadranteVacio
      * Texto de la advertencia para la pantalla de publicación.
      *
      * @param string $motivo Una de las constantes de la clase.
-     *
-     * @return string
      */
     public static function advertencia(string $motivo): string
     {
@@ -88,15 +82,7 @@ class MotivoCuadranteVacio
             .'Hasta que se corrija no se pueden dar citas en esas fechas.';
     }
 
-    /**
-     * Motivo que depende del horario del centro (vigente el primer día del mes, como en el materializador).
-     *
-     * @param int $centroId
-     * @param int $anyo
-     * @param int $mes
-     *
-     * @return string|null
-     */
+    /** Motivo que depende del horario del centro (vigente el primer día del mes, como en el materializador). */
     private function delHorario(int $centroId, int $anyo, int $mes): ?string
     {
         $primerDia = Carbon::create($anyo, $mes, 1)->toDateString();

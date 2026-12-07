@@ -22,9 +22,6 @@ use Modules\Mensajes\Services\AlertaService;
  */
 class AvisosCitas
 {
-    /**
-     * @param AlertaService $alertas
-     */
     public function __construct(private readonly AlertaService $alertas) {}
 
     /**
@@ -35,10 +32,6 @@ class AvisosCitas
      * Quien tiene los dos roles recibe un solo aviso (fase 5 de low hanging fruit): el aviso
      * a `tramitacion` deja fuera a quien ya lo recibió como `consulta_basica`, y no se crea si
      * no queda nadie.
-     *
-     * @param SolicitudCita $solicitud
-     *
-     * @return void
      */
     public function solicitudCreada(SolicitudCita $solicitud): void
     {
@@ -66,13 +59,7 @@ class AvisosCitas
         }
     }
 
-    /**
-     * Solicitud sin cita pasada su fecha límite: a supervisión del centro.
-     *
-     * @param SolicitudCita $solicitud
-     *
-     * @return void
-     */
+    /** Solicitud sin cita pasada su fecha límite: a supervisión del centro. */
     public function solicitudFueraDePlazo(SolicitudCita $solicitud): void
     {
         $this->aRol($solicitud->centro, 'supervision', $solicitud,
@@ -80,13 +67,7 @@ class AvisosCitas
             "Una solicitud {$solicitud->urgencia->label()} de «{$solicitud->tipoCita->etiqueta_publica}» superó su fecha límite ({$solicitud->no_despues_de->format('d/m/Y')}) sin cita.");
     }
 
-    /**
-     * Cita pendiente de cierre: a su profesional.
-     *
-     * @param Cita $cita
-     *
-     * @return void
-     */
+    /** Cita pendiente de cierre: a su profesional. */
     public function citaPendienteCierre(Cita $cita): void
     {
         $this->aUsuario($cita->profesional_id, $cita,
@@ -94,13 +75,7 @@ class AvisosCitas
             "La cita del {$cita->fecha->format('d/m/Y')} a las {$this->hora($cita)} no tiene apunte ni incomparecencia. Regístralo desde tu agenda.");
     }
 
-    /**
-     * Cita que sigue pendiente de cierre pasados los días del centro: a supervisión.
-     *
-     * @param Cita $cita
-     *
-     * @return void
-     */
+    /** Cita que sigue pendiente de cierre pasados los días del centro: a supervisión. */
     public function citaPendienteCierreProlongada(Cita $cita): void
     {
         $this->aRol($cita->centro, 'supervision', $cita,
@@ -108,13 +83,7 @@ class AvisosCitas
             "La cita del {$cita->fecha->format('d/m/Y')} a las {$this->hora($cita)} sigue sin apunte ni incomparecencia.");
     }
 
-    /**
-     * Se ha dado una cita en un slot reservado para urgencias: a supervisión.
-     *
-     * @param Cita $cita
-     *
-     * @return void
-     */
+    /** Se ha dado una cita en un slot reservado para urgencias: a supervisión. */
     public function slotUrgenciaConsumido(Cita $cita): void
     {
         $this->aRol($cita->centro, 'supervision', $cita,
@@ -122,13 +91,7 @@ class AvisosCitas
             "Se ha dado una cita urgente en un slot reservado para urgencias el {$cita->fecha->format('d/m/Y')} a las {$this->hora($cita)}.");
     }
 
-    /**
-     * Supervisor del centro para mensajes uno a uno (el de id menor si hay varios).
-     *
-     * @param Centro $centro
-     *
-     * @return User|null
-     */
+    /** Supervisor del centro para mensajes uno a uno (el de id menor si hay varios). */
     public function supervisorDelCentro(Centro $centro): ?User
     {
         return User::role('supervision')
@@ -137,25 +100,11 @@ class AvisosCitas
             ->first();
     }
 
-    /**
-     * @param Cita $cita
-     *
-     * @return string
-     */
     private function hora(Cita $cita): string
     {
         return substr((string) $cita->hora_inicio, 0, 5);
     }
 
-    /**
-     * @param Centro $centro
-     * @param string $rol
-     * @param Model $origen
-     * @param string $titulo
-     * @param string $cuerpo
-     *
-     * @return void
-     */
     private function aRol(Centro $centro, string $rol, Model $origen, string $titulo, string $cuerpo): void
     {
         $this->alertas->crear($this->datosARol($centro, $rol, $origen, $titulo, $cuerpo));
@@ -163,12 +112,6 @@ class AvisosCitas
 
     /**
      * Datos de un aviso al colectivo de un rol en la UO del centro.
-     *
-     * @param Centro $centro
-     * @param string $rol
-     * @param Model $origen
-     * @param string $titulo
-     * @param string $cuerpo
      *
      * @return array<string, mixed>
      */
@@ -186,14 +129,6 @@ class AvisosCitas
         ];
     }
 
-    /**
-     * @param int $usuarioId
-     * @param Model $origen
-     * @param string $titulo
-     * @param string $cuerpo
-     *
-     * @return void
-     */
     private function aUsuario(int $usuarioId, Model $origen, string $titulo, string $cuerpo): void
     {
         $this->alertas->crear([
