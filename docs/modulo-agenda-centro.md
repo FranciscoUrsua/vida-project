@@ -39,7 +39,7 @@ Un profesional multicentro aparece con su jornada en **este** centro; el resto d
 
 **RN-AC-04 — Privacidad de lo que se pinta.**
 - **Cita:** nombre del ciudadano, **etiqueta pública** del tipo, modalidad y estado. Nunca motivo de la solicitud, nombre interno del tipo ni intervención vinculada.
-- **Persona protegida** que el usuario no puede ver (F4-1 de la fase 4, D4): el bloque dice «Cita» y, en el detalle, «Persona con protección especial», sin nombre, documento ni contacto. Las acciones sobre la cita se mantienen (mover o anular una cita no exige ver la identidad), salvo que la policy diga otra cosa.
+- **Persona protegida** que el usuario no puede ver (F4-1 de la fase 4, D4): el bloque dice «Cita» y, en el detalle, «Persona con protección especial», sin nombre, documento ni contacto. Fuera de la agenda del centro rige la misma regla de la ficha para el rol del usuario (B12, 3 dic 2026; `modulo-agenda.md` §4.5). Las acciones sobre la cita se mantienen (mover o anular una cita no exige ver la identidad), salvo que la policy diga otra cosa.
 - **Evento interno:** tipo y horario («Reunión», «Formación»). Ni el título libre ni los ciudadanos referenciados (`modulo-citas.md` §2.6) (AC-2).
 - **Evento dinamizador:** tipo, espacio o entidad y horario, porque el módulo comunitario lo hace visible a todo el centro (RN-11 de comunitaria). El desplazamiento se pinta como banda rayada.
 - **Ausencia:** «No disponible» y, si dura más de un día, «hasta dd/mm». Nunca el tipo de excepción (una baja médica es dato de salud) (AC-1).

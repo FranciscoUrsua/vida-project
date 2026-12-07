@@ -24,17 +24,6 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 
 <!-- Las propuestas nuevas se añaden debajo, de la más antigua a la más reciente. Las resueltas se borran (el historial está en git). -->
 
-## PD-2026-12-03-09
-
-- **Fecha y hora:** 2026-12-03 16:30 (Europe/Madrid)
-- **Tarea:** bloqueantes de la 1.0, fase 3 (B12)
-- **Fichero y sección:** `docs/modulo-agenda.md` (agenda del profesional, detalle de la cita, bandeja, ausencias y reasignación) y `docs/modulo-agenda-centro.md` (privacidad)
-- **Texto actual (literal):** sin regla para el nombre de la persona citada fuera de la agenda del centro
-- **Texto propuesto:** «El nombre de la persona citada sigue la regla de la ficha para el rol del usuario (`PresentacionPersona::nombreEnAgenda`): la protegida que no puede ver sale como "Persona con protección especial", sin documento ni teléfono; en la agenda del centro, como "Cita" (RN-AC-04). Vale también para el profesional de encargo con el encargo cerrado.»
-- **Motivo:** B12 de `2026-12-bloqueantes-1-0.md`.
-- **Estado:** pendiente
-
-
 ## PD-2026-12-03-10
 
 - **Fecha y hora:** 2026-12-03 19:30 (Europe/Madrid)

@@ -590,6 +590,10 @@ La cita y el slot son elementos enlazables de un mensaje (`TipoContextoMensaje::
 
 La integración se invierte (fase Citas): ya no hay apunte automático. Es el **apunte** (o, sin Historia Social, el **registro de atención**) vinculado por `cita_id` el que completa la cita (`CierreCitaObserver` → `AtencionCitaService`). *Atender* abre la ficha con la herramienta del tipo de cita y la cita enlazada; desde la ficha, si hay cita con el profesional hoy o pendiente de cierre, se propone vincularla (marcado por defecto). No se vincula un apunte a una cita con incomparecencia o cancelada, salvo supervisión con motivo. El detalle del apunte en el timeline muestra las secciones *Cita* y *Coordinación*.
 
+### 4.5 Nombre de la persona citada y personas protegidas (B12, 3 dic 2026)
+
+El nombre de la persona citada sigue la regla de la ficha para el rol del usuario (`PresentacionPersona::nombreEnAgenda()`): la persona protegida que el usuario no puede ver sale como «Persona con protección especial», sin documento ni teléfono. Vale en la agenda del profesional, el detalle de la cita, la bandeja de citación, las ausencias y la reasignación, y también para el profesional de encargo con el encargo cerrado. En la agenda del centro, la protegida sale como «Cita» (RN-AC-04 de `modulo-agenda-centro.md`).
+
 ---
 
 ## 5. Interfaz: separación Filament / Livewire
