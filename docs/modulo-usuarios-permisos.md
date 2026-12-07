@@ -343,6 +343,14 @@ Sugerencias iniciales (seeder `RolesSugeridosCargoSeeder`, alineado el 2026-09-2
 
 `adm_usuarios` no se sugiere para la dirección de centro: se añade expresamente cuando procede.
 
+### 2.10 Contraseñas y acceso (B2, 3 dic 2026)
+
+**Política (provisional, B2).** Al menos 12 caracteres, con letras y números, y distinta de la actual. Sin caducidad periódica. La confirmación con el Ayuntamiento la lleva el Delegado Digital.
+
+**Cambio obligatorio.** La contraseña que pone `adm_usuarios` en el backoffice, al dar de alta un usuario o al cambiársela, marca `users.debe_cambiar_contrasena`. Mientras esté marcada, el usuario solo puede abrir «Cambiar contraseña» y cerrar la sesión, tanto en la aplicación como en `/admin` (middleware `ExigirCambioContrasena`). Al cambiarla sigue el acceso normal: la bienvenida si es su primer acceso, o su página de inicio. Los usuarios creados por seeders o por consola no quedan marcados. Recuperar la contraseña por el atajo sin correo (`AvisoContrasenaOlvidada`) termina en una contraseña asignada, así que también obliga a cambiarla.
+
+**Bloqueo por intentos.** Cinco fallos en 15 minutos con el mismo identificador desde la misma IP bloquean ese identificador en esa IP durante 15 minutos, aunque después se escriba la contraseña correcta. El mensaje es el mismo exista o no la cuenta: «Demasiados intentos fallidos. Vuelve a intentarlo dentro de 15 minutos.» El login operativo y el del backoffice comparten la cuenta de fallos (`LimiteIntentosAcceso`). Un acceso correcto antes del bloqueo pone la cuenta a cero. El inicio del bloqueo queda en la auditoría (`acceso_bloqueado`), una sola vez.
+
 ---
 
 ## 3. Acceso a colectivos especialmente protegidos
