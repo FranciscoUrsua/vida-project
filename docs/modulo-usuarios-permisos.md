@@ -470,7 +470,8 @@ ciudadano.ver_datos_contacto
 historia.leer
 historia.editar
 historia.abrir
-historia.cerrar
+historia.cerrar          # cerrar una Historia Social (`intervencion`)
+historia.reabrir         # reabrir una Historia Social cerrada (`intervencion`; B19, 3 dic 2026)
 apunte.crear
 apunte.leer_propio
 apunte.leer_ajeno

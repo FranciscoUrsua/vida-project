@@ -24,16 +24,6 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 
 <!-- Las propuestas nuevas se añaden debajo, de la más antigua a la más reciente. Las resueltas se borran (el historial está en git). -->
 
-## PD-2026-12-03-15
-
-- **Fecha y hora:** 2026-12-03 23:50 (Europe/Madrid)
-- **Tarea:** bloqueantes de la 1.0, fase 6, paso 2 (B19)
-- **Fichero y sección:** `docs/modulo-documentos.md` § retenciones (`documento_retenciones`, motivo `intervencion_cerrada`); `docs/modulo-usuarios-permisos.md` § catálogo de permisos (Historia Social); `docs/modulo-intervencion.md` § Historia Social (estados)
-- **Texto actual (literal):** `historia.cerrar` — «Cerrar o reactivar una Historia Social»; en documentos, la retención `intervencion_cerrada` sin hito que la cree.
-- **Texto propuesto:** «**Cierre y reapertura de la Historia Social (B19, DS-2026-12-03-05).** La cierra un profesional con `historia.cerrar` y la reabre uno con `historia.reabrir` (los dos, del rol `intervencion`), desde un centro (R1) y con la historia en su ámbito (`HistoriaSocialPolicy::cerrar()` y `reabrir()`). No se cierra con prescripciones en curso (`HistoriaSocial::cerrar()`); no hay más condiciones. Al reabrir, vuelve a `abierta`. Lo hace `CierreHistoriaService`, desde la cabecera de la Historia Social («Cerrar historia» / «Reabrir historia»).» En documentos: «Al cerrar, `RetencionService::retenerPorCierreDeHistoria()` crea una retención `intervencion_cerrada` (retenedor: la historia) para cada documento no destruido con un vínculo activo con la persona de la historia o con sus planes y valoraciones. Dura, desde el cierre, los `conservacion_anyos` de su tipo documental, o es indefinida si el tipo no tiene plazo (DS-2026-12-03-13). Al reabrir, `levantarPorReaperturaDeHistoria()` pone `hasta` en ese momento; la retención no se borra. Las historias que ya estaban cerradas antes del 3 dic 2026 no tienen retención (DS-2026-12-03-13).» En permisos: `historia.cerrar` — «Cerrar una Historia Social»; `historia.reabrir` — «Reabrir una Historia Social cerrada» (`intervencion`).
-- **Motivo:** fase 6 de `2026-12-bloqueantes-1-0.md` (cierre: actualizar `modulo-documentos.md`); DS-2026-12-03-05 y 13.
-- **Estado:** pendiente
-
 ## PD-2026-12-03-16
 
 - **Fecha y hora:** 2026-12-04 00:20 (Europe/Madrid)

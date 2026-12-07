@@ -100,6 +100,10 @@ profesional sale del centro es el **reparto por salida** (`RepartoCasosService`,
 pantalla «Asignaciones» de Supervisión): el sistema propone, el supervisor revisa y
 confirma. Ver `docs/modulo-asignacion.md` §5.
 
+### 1.1.4 Cierre y reapertura de la Historia Social (B19, 3 dic 2026)
+
+La cierra un profesional con `historia.cerrar` y la reabre uno con `historia.reabrir` (los dos, del rol `intervencion`), desde un centro (R1) y con la historia en su ámbito (`HistoriaSocialPolicy::cerrar()` y `reabrir()`). No se cierra con prescripciones en curso (`HistoriaSocial::cerrar()`); no hay más condiciones (DS-2026-12-03-05: más adelante se podrán añadir, como no haber tenido actividad en un tiempo). Al reabrir, vuelve a `abierta`. Lo hace `CierreHistoriaService`, desde la cabecera de la Historia Social («Cerrar historia» / «Reabrir historia»). Al cerrar se retienen los documentos de la historia y al reabrir se levanta la retención (`modulo-documentos.md` §2, «Retención por cierre de la Historia Social»).
+
 ---
 
 ## 2. Entidad: Registro de contacto SIA
