@@ -1,10 +1,28 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-04 (bloqueantes de la 1.0, fase 6: B18, B19, B20, B23 y C1)
+**Última actualización:** 2026-12-07 (bloqueantes de la 1.0, fase 7: preparación de producción)
 
 ---
 
-**Última tarea (3–4 dic, 11):** bloqueantes de la 1.0, **fase 6 hecha** (documentos, firma y catálogos: B18, B19, B20, B23 y C1), con un commit por paso. Decisiones: `DS-2026-12-03-04`, `05`, `10` y `13`, esta última tomada hoy: el PISO no se comprueba, la retención dura `conservacion_anyos` desde el cierre y las 20 historias que ya estaban cerradas no se retienen.
+**Última tarea (7 dic):** bloqueantes de la 1.0, **fase 7 hecha** (preparación de producción, sin correo), con un commit por paso.
+- **Paso 1** (`e1687c0`): `sistema:vigilar`, que comprueba el latido del planificador, los trabajos fallidos, el callejero (más de 40 días), clamd, qpdf/gs en la zona temporal y el disco. Avisa a `adm_sistema` una vez por fallo. El latido es la tarea `sistema:latido`, de cada minuto. TF-BLQ-60 a 62 y tres tests más en verde, con los negativos comprobados. «Calidad de código» en verde (run `47864935201`).
+- **Paso 2** (`afdfa1d`): `deploy/cron.d/vida` (`schedule:run` y `sistema:vigilar`, como `www-data`), `deploy/systemd/vida-queue.service` y `deploy/README.md`.
+- **Pasos 3 y 4:** borrador del runbook con la checklist de salida en `deploy/puesta-en-produccion.md`. Va como `PD-2026-12-07-01`, porque `docs/` está protegido, y §18 como `PD-2026-12-07-02`.
+- **Decisiones no previstas:**
+  - `sistema:vigilar` lo lanza cron.d **fuera del planificador**: desde dentro no podría avisar de que el planificador está parado.
+  - Avisos de tipo `aviso`, sin correo (B1).
+  - En producción, los comandos de artisan a mano van con `sudo -u www-data`.
+- **Hallazgos** (al BACKLOG): `DatabaseSeeder` y `CentroSeeder` no se pueden usar en producción. El guion de la ronda 2 no está en el repositorio: la lista de casos (BACKLOG 2.3) es una propuesta para completar con él.
+- **Tareas manuales en staging:**
+  - Añadir al crontab de `jupiter`: `17 * * * * cd /var/www/vida-project/vida && php artisan sistema:vigilar >> /dev/null 2>&1`. Sin ella, la vigilancia no corre en staging. El latido empieza solo con el despliegue.
+  - Siguen pendientes, de la fase 6: la clave de documentos a fichero y el DNI de los profesionales.
+- **En staging, tras el despliegue y la línea del crontab:** `php artisan sistema:vigilar` da «Todo en orden.». En local, antes del despliegue, solo fallaba el latido, que aún no existía.
+- **Siguiente paso:**
+  - Revisar el runbook con el Delegado Digital y aplicar `PD-2026-12-07-01` y `02`.
+  - Confirmar la lista de la ronda 2 contra el guion.
+  - Lanzar la suite nocturna (`gh workflow run nightly-tests.yml`) para cerrar el encargo de los bloqueantes. Faltan B1 y la parte de correo de la fase 1, aplazados.
+
+**Tarea anterior (3–4 dic, 11):** bloqueantes de la 1.0, **fase 6 hecha** (documentos, firma y catálogos: B18, B19, B20, B23 y C1), con un commit por paso. Decisiones: `DS-2026-12-03-04`, `05`, `10` y `13`, esta última tomada hoy: el PISO no se comprueba, la retención dura `conservacion_anyos` desde el cierre y las 20 historias que ya estaban cerradas no se retienen.
 - **B18** (`b9c19f2`, `fc949c6`):
   - `profesionales.dni` cifrado, con la regla `DniNie`. Lo rellena quien da el alta: Profesionales en el backoffice o «Mi equipo».
   - `ValidadorFirmaPdf` compara el DNI del certificado (`serialNumber` o final del CN) con el del autor. Si el autor no tiene DNI, se para y lo pide.

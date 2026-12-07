@@ -146,14 +146,29 @@ Trabajo asociado (conviene hacerlo de una vez, después de decidir):
 
 ## 2.2 Preparación de producción
 
-- **Cron y worker de la cola** con cron.d y supervisor o systemd, no con crontab y PM2 de un usuario personal (`decisiones-tecnicas.md` §18).
-- **Vigilancia del sistema:** avisar si falla el planificador o un job programado, y si la última importación del callejero tiene más de 40 días (`callejero_importaciones`).
+Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, `sistema:vigilar` y el borrador del runbook en `deploy/puesta-en-produccion.md` (`PD-2026-12-07-01` y `02`, pendientes). Lo que queda son tareas del montaje del servidor, recogidas en la checklist del runbook:
+
+- **Revisar el runbook con el Delegado Digital** (criterio de finalización 4) y moverlo a `docs/` (`PD-2026-12-07-01`).
+- **Staging:** añadir `sistema:vigilar` al crontab de `jupiter` (`17 * * * * cd /var/www/vida-project/vida && php artisan sistema:vigilar >> /dev/null 2>&1`). Decidir si staging pasa también a cron.d y systemd, o sigue con crontab y PM2 hasta producción.
+- **Correo de la vigilancia** (2026-12-07) · Sistema: `sistema:vigilar` solo avisa en VIDA y en el log. Cuando se active el correo (B1), enviar también un correo a `adm_sistema` con los fallos nuevos.
+- **Separar los catálogos base de `CentroSeeder`** (2026-12-07) · Centro: tipos de espacio, tipos de actividad y segmentos de población van en el mismo seeder que tres centros y una red de ejemplo, así que en producción no se puede ejecutar. Lo mismo, en menor medida, `DocumentosSeeder` (plantilla y parámetros de ejemplo) y `DatabaseSeeder` (llama a `UsuariosSeeder`, con contraseñas conocidas). Propuesta: un seeder de catálogos base y otro de ejemplo, y que `UsuariosSeeder` se niegue a correr en producción, como `demo:*`.
 - **Callejero:** primera importación en producción y luego `geocoder.proveedor = callejero` (la migración `2026_11_25_100004` solo lo activa si ya está cargado).
 - **Servidor:** `StreamMaxLength` de clamd mayor que el tamaño máximo de subida; reglas AppArmor de qpdf y gs en `/etc/apparmor.d/local/` (comprobarlas tras cada `apt upgrade` o cambio de versión; detalle en `modulo-documentos.md` §3); `APP_DEBUG=false`.
 - **Catálogos y configuración real:** revisar a mano las vías de acceso y los tipos de centro de las 113 prestaciones; unidades tramitadoras reales de las prestaciones de expediente externo (hoy «centro de solicitud»), con formularios y documentos exigidos; centros reales con tipo, ámbito y modo (todos los del mismo tipo con igual modo, ventana y segmentos, o el paso 3 de tipo-centro aborta).
 - **Retirar las herramientas de prueba del área jurídica** (`HerramientasPruebaAreaJuridicaSeeder`: ficha, escala `prueba_riesgo_vivienda` y plantilla) o sustituirlas por las reales.
 
 ## 2.3 Pruebas en staging, ronda 2
+
+**Propuesta de la fase 7 de los bloqueantes (2026-12-07), pendiente de confirmación.** No se ha añadido nada al guion: el guion de 90 casos (`docs/guion-pruebas-staging-2026-11.md`) y los resultados de la ronda 1 no están en el repositorio, así que la lista de casos que se repiten sale de lo que consta aquí y en `2026-11-correcciones-staging-ronda1.md`. Hay que completarla con el guion a mano.
+- **Repetir:** INF-01, INF-08, EST-02 a EST-09, EST-12, VEN-01 a VEN-05, CBA-01 y CBA-21, y los de abajo de la ronda 1 (preferencia de inicio, fases 4 a 6).
+- **Casos nuevos propuestos, por fase de los bloqueantes:**
+  - *Contraseñas (fase 1, B2):* contraseña asignada por `adm.usuarios` → al entrar solo se abre «Cambiar contraseña»; 5 contraseñas erróneas seguidas → «Demasiados intentos fallidos…», también en `/admin`. Sin correo (B1 aplazado): ningún caso de recuperación por correo.
+  - *Permisos (fase 2):* `coo.ciam` solo ve «Prestaciones activas», sin «Historial de atenciones», y en `/admin` no tiene Documentos, Informes ni Tipos de slot; `dir.ciam` tiene «Alta de ciudadano/a» y la ficha completa.
+  - *Protegidas (fase 3):* `ts1.ciam` marca la protección especial con motivo; `dir.ciam` la retira; `aux1.ciam` ve en la bandeja de citación a una protegida de otro centro sin nombre, documento ni teléfono; el nombre en la agenda sigue `nombreEnAgenda()`; un documento compartido por dos personas sigue a la más restrictiva.
+  - *Búsqueda (fase 4):* «garc» y «garc lop» encuentran por el principio de las palabras; con menos de 3 letras, aviso; la fecha de nacimiento filtra.
+  - *Agenda (fase 5):* la duración de la cita sale del tipo de centro; un ajuste del cuadrante («Descanso», martes 10:15, 15 min) cambia la agenda desde el día siguiente y, con una cita en esa hora, el aviso la lista; al verificar el perfil horario, el profesional entra en el cuadrante publicado.
+  - *Documentos y firma (fase 6):* «DNI o NIE» en Profesionales; firmar sin DNI → «Para firmar informes hace falta tu DNI o NIE…»; un PDF firmado con el certificado de otra persona se rechaza; «Cerrar historia» con prescripciones en curso avisa, retiene los documentos y «Reabrir historia» levanta la retención.
+  - *Vigilancia (fase 7):* tras añadir la línea al crontab de staging, `php artisan sistema:vigilar` da «Todo en orden.»; con el planificador parado más de una hora, `adm_sistema` recibe un solo aviso «Vigilancia del sistema: el planificador no se ejecuta».
 
 Repetir INF-01, INF-08, EST-02 a EST-09 y VEN-01 a VEN-05 tras la ronda 1. Añadir:
 - Preferencia de página de inicio con `dir.ciam` y `dir.css`; `coo.ciam` ve la ficha en lectura sin documentos ni enlace a la HS.

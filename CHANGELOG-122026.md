@@ -2,6 +2,19 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-07 — Producción: borrador del runbook y checklist de salida (bloqueantes de la 1.0, fase 7, pasos 3 y 4)
+
+- **`deploy/puesta-en-produccion.md`:** borrador de `docs/puesta-en-produccion.md`, que Claude CLI no puede escribir (`PD-2026-12-07-01`). Contiene requisitos del servidor, variables obligatorias (B15, B20 y las de correo, aplazadas por B1), fichero de la clave maestra, AppArmor de qpdf y gs con su revisión tras cada `apt upgrade`, `StreamMaxLength` de clamd, procesos (`deploy/`), migraciones y seeders que sí y que no, primer `adm_sistema`, callejero, comprobaciones de cada despliegue y la checklist de salida con las tareas manuales.
+- **`PD-2026-12-07-02`:** `decisiones-tecnicas.md` §18 con la configuración de producción y la vigilancia.
+- **BACKLOG:** sección 2.2 al día (queda revisar el runbook, la línea de staging, el correo de la vigilancia y separar los seeders de ejemplo) y propuesta de casos para la ronda 2 en la 2.3.
+- **Hallazgos al escribir el runbook:**
+  - `DatabaseSeeder` no se puede usar en producción: llama a `UsuariosSeeder`, con contraseñas conocidas, y a seeders con datos de ejemplo.
+  - `CentroSeeder` mezcla catálogos base con centros de ejemplo, y `DocumentosSeeder` crea una plantilla y parámetros de ejemplo. El runbook enumera los seeders que se lanzan uno a uno; separar los catálogos queda en el BACKLOG.
+  - `OrganizacionSeeder` sí se ejecuta: trae la configuración inicial, los colectivos protegidos y el territorio de Madrid, aunque su PHPDoc los llame «de ejemplo».
+- **Lista de la ronda 2:** el guion `docs/guion-pruebas-staging-2026-11.md` y los resultados de la ronda 1 no están en el repositorio. La lista sale de BACKLOG 2.3 y de `2026-11-correcciones-staging-ronda1.md`, y hay que completarla con el guion. No se añade nada al guion sin confirmación.
+
+---
+
 ## 2026-12-07 — Despliegue: cron.d y systemd para producción (bloqueantes de la 1.0, fase 7, paso 2)
 
 - **`deploy/cron.d/vida`:** `schedule:run` cada minuto y `sistema:vigilar` cada hora (minuto 17), como `www-data`.
