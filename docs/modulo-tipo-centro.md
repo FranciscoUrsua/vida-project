@@ -99,6 +99,7 @@ Este diseño convierte el tipo de centro en una entidad propia. Cuatro ideas lo 
 | Cierres de calendario comunes | Festivos y cierres de todos sus centros (§5.2) | No |
 | Protocolo base | Texto con quién hace qué en los centros del tipo | No |
 | Roles con cita | Roles cuyos profesionales tienen huecos y citas en los centros del tipo (`roles_con_cita`). Por defecto, `intervencion` y `consulta_profesional`. Se edita en Filament, sección «Citas» | No (vacío = nadie tiene cita) |
+| Citas (B8) | Duración de la cita, reserva de urgencias, tipo de slot de las citas y del tiempo sobrante, y tipos de slot para ajustar el cuadrante (`duracion_cita_min`, `porcentaje_urgencias`, `tipo_slot_citas_id`, `tipo_slot_resto_id`, `tipo_centro_tipo_slot`). Ver §4 | Sí, con valor por defecto (30 min y 20 %); sin tipo de slot de citas no hay huecos |
 | Intervención comunitaria | Si los centros del tipo usan el módulo de intervención comunitaria (`intervencion_comunitaria`; `true` en `ciam`) y los parámetros con que lo hacen (§4) | Sí, por defecto no; parámetros con valor por defecto |
 | Regla de asignación de centro | Por domicilio o libre elección (`inscripcion_libre`) | Sí |
 | Regla de asignación de referencia | Sorteo, libre elección o quien abre | Sí |
@@ -146,6 +147,7 @@ Dos centros pueden compartir dirección postal (p. ej. un CSS y un CIAM en el mi
 | Regla de asignación de centro | Solo tipo |  |
 | Regla de asignación de referencia y parámetros del reparto | Solo tipo |  |
 | Roles con cita | Solo tipo | Lo aplica Agenda (`ProfesionalesConCita`): agenda del centro, huecos ofrecidos, citación, reprogramación, Cita Previa y reasignación |
+| Citas: duración de la cita, reserva de urgencias, tipo de slot de las citas y del tiempo sobrante, tipos de slot para ajustar el cuadrante | Solo tipo | **Citas (B8, 3 dic 2026).** El tipo de centro fija, para todos sus centros, la duración de la cita (`duracion_cita_min`, de 10 a 240, 30 por defecto), la reserva de urgencias (`porcentaje_urgencias`, de 0 a 100, 20 por defecto), el tipo de slot de las citas (`tipo_slot_citas_id`; sin él no hay huecos), el tipo de slot del tiempo sobrante (`tipo_slot_resto_id`) y los tipos de slot con que la supervisión puede ajustar el cuadrante (`tipo_centro_tipo_slot`). Solo los edita `adm_sistema`, en la sección «Citas» del formulario. Se leen por `ConfiguracionEfectivaCentro` (`duracionCita`, `porcentajeUrgencias`, `tipoSlotCitas`, `tipoSlotResto`, `tiposSlot`). Un tipo de slot de baja no se usa. Lo aplica Agenda (`modulo-agenda.md` §3.3) |
 | Horario semanal | Sobrescribible | Sustitución completa (RN-06) |
 | Protocolo | Sobrescribible |  |
 | Intervención comunitaria (activa o no) | Sobrescribible | Valor del tipo en `tipos_centro.intervencion_comunitaria` (`true` en `ciam`); personalización en `centros.intervencion_comunitaria` (null hereda). Valor efectivo: `ConfiguracionEfectivaCentro::intervencionComunitaria()` / `Centro::tieneComunitaria()` |

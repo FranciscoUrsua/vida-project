@@ -24,16 +24,6 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 
 <!-- Las propuestas nuevas se añaden debajo, de la más antigua a la más reciente. Las resueltas se borran (el historial está en git). -->
 
-## PD-2026-12-03-13
-
-- **Fecha y hora:** 2026-12-03 (Europe/Madrid)
-- **Tarea:** bloqueantes de la 1.0, fase 5 (B8)
-- **Fichero y sección:** `docs/modulo-tipo-centro.md`, configuración heredada del tipo
-- **Texto actual (literal):** sin parámetros de citas ni tipos de slot en el tipo de centro
-- **Texto propuesto:** «**Citas (B8).** El tipo de centro fija, para todos sus centros, la duración de la cita (`duracion_cita_min`, de 10 a 240, 30 por defecto), la reserva de urgencias (`porcentaje_urgencias`, de 0 a 100, 20 por defecto), el tipo de slot de las citas (`tipo_slot_citas_id`; sin él no hay huecos), el tipo de slot del tiempo sobrante (`tipo_slot_resto_id`) y los tipos de slot con que la supervisión puede ajustar el cuadrante (`tipo_centro_tipo_slot`). Solo los edita `adm_sistema`, en la sección «Citas» del formulario. Se leen por `ConfiguracionEfectivaCentro` (`duracionCita`, `porcentajeUrgencias`, `tipoSlotCitas`, `tipoSlotResto`, `tiposSlot`). Un tipo de slot de baja no se usa.»
-- **Motivo:** fase 5 de `2026-12-bloqueantes-1-0.md` (paso 4: actualizar `modulo-tipo-centro.md`).
-- **Estado:** pendiente
-
 ## PD-2026-12-03-14
 
 - **Fecha y hora:** 2026-12-03 23:20 (Europe/Madrid)
