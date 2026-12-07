@@ -161,7 +161,7 @@ Criterio (RB1): **(a)** datos institucionales comunes a cualquier organización 
 | Ficha sociodemográfica | a | `FichaSociodemograficaSeeder` | seeder | La tarjeta de la ficha de la persona no tiene ficha |
 | Perfiles de anonimización | a | `PerfilesAnonimizacionSeeder` | seeder | No hay exportaciones anonimizadas |
 | Tipos de slot y su uso en cada tipo de centro (sección «Citas», B8) | b | Backoffice, «Agenda — Configuración › Tipos de slot» y «Centros y Servicios › Tipos de centro» | `adm_sistema` | El cuadrante se publica **sin huecos**: la publicación manual lo advierte y la automática salta el centro y avisa a la supervisión |
-| Tipos de cita y su enlace con los tipos de slot | b | Backoffice, «Agenda — Configuración › Tipos de cita». El genérico «Cita» lo crea una migración y, sin enlaces, admite cualquier tipo de slot | `adm_sistema` | Un tipo de cita sin tipos de slot enlazados no tiene huecos |
+| Tipos de cita y su enlace con los tipos de slot | b | Backoffice, «Agenda — Configuración › Tipos de cita». El genérico «Cita» lo crea una migración y se enlaza solo al tipo de slot «Entrevista» (`DS-2026-12-03-12`); hay que enlazarlo porque, sin enlaces, admite cualquier tipo de slot | `adm_sistema` | Un tipo de cita sin tipos de slot enlazados no tiene huecos |
 | Horario de cada centro | b | Backoffice, «Agenda — Configuración › Horarios de centro» (propio, o heredando el del tipo) | `adm_sistema` o quien configura el centro | Sin huecos de agenda; sin perfil horario al adscribir profesionales |
 | UO, centros, unidades tramitadoras | b | Backoffice (§8) | `adm_sistema` | — |
 | Profesionales, usuarios y perfiles horarios | b | Backoffice, «Usuarios y Profesionales»; el perfil horario lo crea la adscripción y lo verifica la supervisión | `adm_usuarios`, supervisión | Sin perfil horario el profesional no está en el cuadrante |
@@ -171,8 +171,6 @@ Criterio (RB1): **(a)** datos institucionales comunes a cualquier organización 
 | Plantilla, parámetros, fichas y valoración de ejemplo | c | `DocumentosSeeder`, `ParametroInformeSeeder`, `IntervencionSeeder` | nunca | — |
 | Herramientas y agenda de prueba | c | `HerramientasPruebaAreaJuridicaSeeder`, `Demo\AgendaCentroPruebaSeeder` | nunca | — |
 | Mundos demo | c | `demo:load`, `demo:reset`, página de Filament | nunca: se niegan con `APP_ENV=production` | — |
-
-**No se ejecuta nunca `php artisan db:seed` sin `--class`**: `DatabaseSeeder` es el de desarrollo y crea usuarios con contraseñas conocidas y datos de ejemplo.
 
 ## 8. Primer usuario y configuración inicial
 
@@ -188,7 +186,7 @@ En este orden. Lo comprueba el test TF-RBK-04 (`tests/Feature/Sistema/CentroMini
 |---|---|---|---|---|
 | 1 | Tipo de slot de las citas (p. ej. «Entrevista», 45 min, origen interno y externo) y, en el tipo de centro, sección «Citas»: tipos de slot permitidos, tipo de slot de las citas, duración de la cita y reserva de urgencias (B8). Si se quiere, tipo de slot del tiempo sobrante | `adm_sistema` | «Agenda — Configuración › Tipos de slot»; «Centros y Servicios › Tipos de centro › Citas» | El tipo de centro muestra el tipo de slot de las citas |
 | 2 | UO del centro (tipo «Centro») colgada de su UO padre, y el centro con su tipo y esa UO | `adm_sistema` | «Organización › Unidades Organizativas»; «Centros y Servicios › Centros» | El centro aparece activo con su tipo |
-| 3 | Tipos de cita del centro, cada uno enlazado a los tipos de slot en que se puede dar. El genérico «Cita» sin enlaces admite cualquiera | `adm_sistema` | «Agenda — Configuración › Tipos de cita» | Cada tipo de cita tiene al menos un tipo de slot |
+| 3 | Tipos de cita del centro, cada uno enlazado a los tipos de slot en que se puede dar. El genérico «Cita» se enlaza solo al tipo de slot «Entrevista» (`DS-2026-12-03-12`); hay que enlazarlo porque, sin enlaces, admite cualquier tipo de slot | `adm_sistema` | «Agenda — Configuración › Tipos de cita» | Cada tipo de cita tiene al menos un tipo de slot |
 | 4 | Horario del centro, propio o heredando el del tipo, vigente desde el primer día del mes del primer cuadrante | `adm_sistema` o quien configura el centro | «Agenda — Configuración › Horarios de centro» | La ficha del centro muestra el horario |
 | 5 | Profesionales con usuario, rol y adscripción a la UO del centro. La adscripción les da el perfil horario del centro, que la supervisión verifica (o ajusta) | `adm_usuarios`; supervisión | «Usuarios y Profesionales»; Agenda › Cuadrante (operativa) | Cada profesional tiene perfil horario activo en el centro |
 | 6 | Generar y publicar el cuadrante del mes. Los siguientes los publica solo `agenda:publicar-cuadrantes` el día 20 | supervisión | Agenda › Cuadrante (operativa) | La publicación no advierte de «ningún hueco» y la Agenda del centro muestra huecos; una solicitud de cita encuentra huecos |
