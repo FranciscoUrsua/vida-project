@@ -62,7 +62,7 @@ según el contexto de alta; no son consecuencia automática del registro.
 **Decisiones de modelado:**
 - Entidad `Profesional` con campos de categoría, dependencia orgánica (distrito / Área de Gobierno), tipo de vínculo (interno / externo) y centro de adscripción.
 - Los permisos se asignan mediante roles configurables (principio 3.6, 4.15). Ver también `Rol` y `Permiso` en la sección 5.
-- Referencia de código: `App\Models\Profesional`, `Modules\Centro\Models\CentroProfesional`.
+- Referencia de código: `Modules\Usuarios\Models\Profesional`; la adscripción del usuario a una UO es `App\Models\UsuarioUo` (tabla `usuario_uo`).
 
 ---
 
@@ -73,7 +73,7 @@ según el contexto de alta; no son consecuencia automática del registro.
 **Implicaciones para VIDA:** Es el eje de la visión 360. Tiene acceso de lectura a toda la Historia Social del ciudadano, incluidos los planes de especializada. Es quien ve el registro de auditoría de accesos (principio 3.5). La asignación se basa en el domicilio del ciudadano.
 
 **Decisiones de modelado:**
-- Campo `profesional_referencia_id` en `HistoriaSocial`, con historial de asignaciones (el TSR puede cambiar).
+- Asignación del profesional de referencia a la Historia Social en la tabla `asignaciones_profesional` (`Modules\Intervencion\Models\AsignacionProfesional`), con historial: el registro vigente tiene `fecha_fin` nula (el TSR puede cambiar).
 - El TSR tiene permisos de lectura sobre todos los planes vinculados a la Historia, pero solo edición sobre el plan de ASP.
 
 ---
@@ -88,7 +88,7 @@ según el contexto de alta; no son consecuencia automática del registro.
 - Entidad `HistoriaSocial` vinculada a `Ciudadano`, con estado (abierta / en seguimiento / cerrada), fecha de apertura, centro de referencia y TSR asignado.
 - Relación con `PlanDeIntervencion` (varios, de distintos ámbitos), `Apunte` (todos los actos profesionales) y `Ficha Social`.
 - El pasado es inmutable: los cambios de estado generan nuevos registros, no sobrescriben los anteriores (principio 4.2).
-- Referencia de código: `Modules\Intervencion\Models\Historia`.
+- Referencia de código: `App\Models\HistoriaSocial`.
 
 ---
 
@@ -308,7 +308,7 @@ Formulario configurable que el TSR cumplimenta durante una valoración estructur
 
 **Decisiones de modelado:**
 - Entidad `Prestacion` con código, nombre, descripción, categoría, tipo (servicio / económica), requisitos y baremo asociado si aplica.
-- Referencia de código: `App\Models\Prestacion`, `Database\Seeders\PrestacionesSeeder` (catálogo inicial de Madrid).
+- Referencia de código: `Modules\Prestaciones\Models\Prestacion`, `Modules\Prestaciones\Database\Seeders\PrestacionesSeeder` (catálogo inicial de Madrid, Guía 2026).
 
 ---
 
