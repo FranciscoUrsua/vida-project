@@ -15,7 +15,7 @@ Lo que este módulo **no hace**:
 
 ## Estructura del catálogo
 
-El catálogo de referencia es la **Guía de Prestaciones de Servicios Sociales y Educativos del Ayuntamiento de Madrid** (edición 2024), que recoge 112 prestaciones organizadas en ocho objetivos generales. Aunque VIDA toma este catálogo como punto de partida, el diseño permite que cualquier entidad municipal configure su propio catálogo sin dependencia de la estructura madrileña.
+El catálogo de referencia es la **Guía de Prestaciones de Servicios Sociales y Educativos del Ayuntamiento de Madrid** (edición 2026), que recoge 113 prestaciones organizadas en 22 categorías y ocho objetivos generales. Aunque VIDA toma este catálogo como punto de partida, el diseño permite que cualquier entidad municipal configure su propio catálogo sin dependencia de la estructura madrileña.
 
 ### Jerarquía de códigos
 
@@ -403,16 +403,16 @@ Cuando: se ejecuta `CatalogosSistemaSeeder` una segunda vez.
 Entonces: el número de entradas en `catalogos_sistema` no cambia.
 
 **T-PRE-28 — El seeder de prestaciones carga las prestaciones del catálogo**
-Requisito: § 8 — `PrestacionesSeeder` carga las prestaciones del catálogo oficial.
+Requisito: § 8 — `PrestacionesSeeder` carga las 113 prestaciones de la Guía 2026 y las 22 categorías, solo si faltan.
 Dado: la tabla `prestaciones` vacía y `catalogos_sistema` ya poblada.
 Cuando: se ejecuta `PrestacionesSeeder`.
-Entonces: `Prestacion::count()` devuelve 49 (implementación actual; el catálogo completo comprende 112 prestaciones).
+Entonces: `Prestacion::count()` devuelve 113 (las fichas de la Guía de Prestaciones 2026) y se cargan las 22 categorías (`prestacion.categoria`).
 
 **T-PRE-29 — El seeder de prestaciones es idempotente**
-Requisito: § 8 — el seeder usa `updateOrCreate` y no duplica registros.
+Requisito: § 8 — el seeder solo crea lo que falta, por código, y no duplica ni sobrescribe registros.
 Dado: el seeder de prestaciones ya ejecutado una vez.
 Cuando: se ejecuta `PrestacionesSeeder` una segunda vez.
-Entonces: `Prestacion::count()` sigue devolviendo el mismo número.
+Entonces: `Prestacion::count()` sigue devolviendo el mismo número (113), sin cambiar las prestaciones ni las categorías existentes.
 
 **T-PRE-30 — Todas las prestaciones del seeder tienen los campos obligatorios**
 Requisito: § 3, § 8 — integridad de los datos cargados.

@@ -25,8 +25,8 @@ Invoca los seeders en el siguiente orden:
 9. [Crea usuario admin directamente]
 ```
 
-⚠️ **`PrestacionesSeeder`, `CatalogosSistemaSeeder` y `DocumentosSeeder` no están integrados
-en `DatabaseSeeder`** — deben ejecutarse manualmente hasta que se decida incluirlos.
+`CatalogosSistemaSeeder`, `PrestacionesSeeder` y `DocumentosSeeder` **están integrados**
+en `DatabaseSeeder` (el orden actual está en el propio seeder).
 
 ---
 
@@ -165,35 +165,27 @@ Crea sobre el primer centro disponible:
 
 ## Módulo Prestaciones (`Modules/Prestaciones/`)
 
-⚠️ **No integrado en `DatabaseSeeder`.** Ejecutar manualmente:
-```bash
-php artisan db:seed --class="Modules\Prestaciones\Database\Seeders\CatalogosSistemaSeeder"
-php artisan db:seed --class="Modules\Prestaciones\Database\Seeders\PrestacionesSeeder"
-```
-`CatalogosSistemaSeeder` debe ejecutarse antes que `PrestacionesSeeder`.
+Integrados en `DatabaseSeeder`. `CatalogosSistemaSeeder` va antes que `PrestacionesSeeder`.
 
 ### `CatalogosSistemaSeeder`
-Crea el **árbol de categorías y subcategorías** de prestaciones en `catalogos_sistema`
-(grupos `prestacion.categoria` y `prestacion.subcategoria`).
-8 categorías · ~35 subcategorías · tipos de modalidad de gestión.
-
-Categorías: Acceso/información/valoración · Inclusión social y empleo ·
-Familia/infancia/adolescencia · Autonomía personal · Atención a la dependencia ·
-Urgencia social y VG · Desarrollo comunitario · Participación social.
+Crea los **catálogos del módulo** en `catalogos_sistema` (objetivos generales, nivel de
+atención, competencia, forma de gestión, financiación, población, etc.). Idempotente
+con `updateOrCreate`. Las **22 categorías** de la Guía 2026 (`prestacion.categoria`) las
+carga `PrestacionesSeeder`, no este seeder.
 
 ### `PrestacionesSeeder`
-Crea el **catálogo de prestaciones concretas** con código jerárquico (ej. `010101`).
-Incluye SIVOAS, valoración social, informes, derivaciones, atención a personas
-sin hogar, AES, PMC, intervención familiar, protección de menores, dependencia, etc.
+Carga las **113 fichas** de la Guía de Prestaciones 2026
+(`docs/referencia/prestaciones-guia-2026.json`, con vía de acceso, unidad tramitadora
+y tipos de centro) y las **22 categorías** de la guía (`prestacion.categoria`).
+**Solo crea lo que falta**, por código, contando las prestaciones dadas de baja: no
+sobrescribe prestaciones ni categorías existentes. Sin datos de prueba ni la
+derivación `DER-PIA`.
 
 ---
 
 ## Módulo Documentos (`Modules/Documentos/`)
 
-⚠️ **No integrado en `DatabaseSeeder`.** Ejecutar manualmente:
-```bash
-php artisan db:seed --class="Modules\Documentos\Database\Seeders\DocumentosSeeder"
-```
+Integrado en `DatabaseSeeder`.
 
 ### `DocumentosSeeder`
 Crea en `catalogos_sistema` los **7 tipos de documento** (grupo `documento.tipo`):
@@ -212,10 +204,8 @@ También crea una **plantilla de informe social de ejemplo** en `plantillas_info
 # Flujo principal (incluye Organización y Agenda)
 php artisan db:seed
 
-# Módulos no integrados aún en DatabaseSeeder
-php artisan db:seed --class="Modules\Prestaciones\Database\Seeders\CatalogosSistemaSeeder"
-php artisan db:seed --class="Modules\Prestaciones\Database\Seeders\PrestacionesSeeder"
-php artisan db:seed --class="Modules\Documentos\Database\Seeders\DocumentosSeeder"
+# Un seeder concreto, si hace falta (ya van en DatabaseSeeder)
+# php artisan db:seed --class="Modules\Prestaciones\Database\Seeders\PrestacionesSeeder"
 ```
 
 Todos los seeders son **idempotentes**: se pueden ejecutar múltiples veces sin generar duplicados.
@@ -224,7 +214,5 @@ Todos los seeders son **idempotentes**: se pueden ejecutar múltiples veces sin 
 
 ## Pendiente
 
-- Integrar `CatalogosSistemaSeeder`, `PrestacionesSeeder` y `DocumentosSeeder` en `DatabaseSeeder`
-  cuando se decida incluirlos en el flujo estándar de instalación.
 - Crear un `CentroSeeder` de ejemplo para que `AgendaSeeder` siempre encuentre un centro disponible
   (actualmente depende de que exista un centro creado manualmente).
