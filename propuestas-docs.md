@@ -24,25 +24,6 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 
 <!-- Las propuestas nuevas se añaden debajo, de la más antigua a la más reciente. Las resueltas se borran (el historial está en git). -->
 
-## PD-2026-12-03-05
-
-- **Fecha y hora:** 2026-12-03 13:30 (Europe/Madrid)
-- **Tarea:** bloqueantes de la 1.0, fase 2 (B3–B10)
-- **Fichero y sección:** `docs/modulo-usuarios-permisos.md`: §2.8 (aprobación de roles) y matriz de permisos de `supervision`
-- **Texto actual (literal):** §2.8: «UO superior» como única UO cuya supervisión aprueba roles
-- **Texto propuesto:**
-  - §2.8: «Aprueba la supervisión de la misma UO o de una UO superior (la dirección aprueba al coordinador de su centro, B9)».
-  - Matriz de `supervision`: sin `atencion.leer`, `atencion.leer_ajeno` ni `agenda.tipos_slot_gestionar`.
-  - Reglas nuevas:
-    - la supervisión sola no ve atenciones, documentos ni informes del backoffice (este último, por `documento.ver_carpeta`);
-    - de las prestaciones solo ve el resumen de las activas;
-    - con otro rol que lo conceda, da de alta y de baja (B5);
-    - el plan principal y la referencia los toca solo la supervisión adscrita (B6, B7);
-    - el supervisor de una UO superior avisa a las UO descendientes, recibe sus escaladas si no tienen supervisor propio y ve su seguimiento (B10);
-    - ninguna ruta usa `role:` (TF-BLQ-22).
-- **Motivo:** fase 2 de `2026-12-bloqueantes-1-0.md` (punto 3 del cierre de fase).
-- **Estado:** pendiente
-
 ## PD-2026-12-03-06
 
 - **Fecha y hora:** 2026-12-03 13:30 (Europe/Madrid)

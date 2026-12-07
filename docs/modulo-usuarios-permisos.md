@@ -139,8 +139,16 @@ Cada rol tiene configurado su **nivel de supervisión** para la asignación (ver
 - Consulta de trazabilidad: informes de accesos a expedientes por parte de profesionales.
 - Validación de acceso a datos sensibles de ciudadanos especialmente protegidos en su DG.
 - Firma o rechazo de propuestas que requieran aprobación de supervisión.
-- En el backoffice (25 nov 2026): auditoría de accesos de todo el sistema; plantillas y estilos de informe de su ámbito (crea y edita los de su UO y las que dependen de ella; los demás, en solo lectura); parámetros de informe en solo lectura; tipos de slot. Los entornos demo son solo de `adm_sistema`.
+- En el backoffice (25 nov 2026): auditoría de accesos de todo el sistema; plantillas y estilos de informe de su ámbito (crea y edita los de su UO y las que dependen de ella; los demás, en solo lectura); parámetros de informe en solo lectura. Los tipos de slot ya no los gestiona la supervisión: el catálogo es de `adm_sistema` (B8, 3 dic 2026). Los entornos demo son solo de `adm_sistema`.
 - No incluye las funcionalidades completas de gestión o intervención, salvo las estrictamente necesarias para sus responsabilidades.
+
+**Cierre del modelo de la supervisión (bloqueantes de la 1.0, fase 2, 3 dic 2026).** La matriz del rol queda sin `atencion.leer`, `atencion.leer_ajeno` ni `agenda.tipos_slot_gestionar` (migración `2026_12_03_100001`). Reglas que se derivan:
+- La supervisión **sola** no ve atenciones (B3), ni documentos ni informes del backoffice (B4: `BackofficePolicy::verDocumentos()` exige además `documento.ver_carpeta`); con `intervencion` o `adm_sistema` además, sí.
+- De las prestaciones de la persona solo ve el resumen de las activas (B3).
+- Con otro rol que lo conceda, da de alta y de baja a las personas (B5, `CiudadanoPolicy::create()` y `delete()` igualadas con `update()`); sola, no.
+- El plan principal y la referencia los toca solo la supervisión **adscrita** al centro (B6 y B7); las UO superiores no atienden.
+- El supervisor de una UO superior avisa a las UO descendientes, recibe sus escaladas si en ellas no hay otro supervisor activo y ve su seguimiento (B10).
+- Ninguna ruta usa `role:`: las rutas autorizan con permisos y policies (test de arquitectura TF-BLQ-22).
 
 **Ámbito por UO:** Limitado a su DG / departamento y la estructura bajo ella.
 
@@ -289,7 +297,7 @@ Decidida por el Delegado Digital el 23 nov 2026 e implementada el 24 nov (`docs/
 
 La asignación de roles por parte de `adm_usuarios` está sujeta a supervisión para prevenir el uso indebido de privilegios. Se definen dos niveles según la criticidad del rol:
 
-**Aprobación previa** (`adm_sistema`, `supervision`): la asignación no es efectiva hasta que el supervisor de la UO superior la aprueba explícitamente. El rol no se activa en el sistema hasta recibir aprobación. Si se deniega, el usuario no obtiene el rol y el solicitante recibe notificación con la justificación. Este flujo es idéntico al de acceso a colectivos protegidos.
+**Aprobación previa** (`adm_sistema`, `supervision`): la asignación no es efectiva hasta que la aprueba explícitamente la supervisión de la misma UO o de una UO superior (la dirección aprueba al coordinador de su centro, B9, 3 dic 2026). El rol no se activa en el sistema hasta recibir aprobación. Si se deniega, el usuario no obtiene el rol y el solicitante recibe notificación con la justificación. Este flujo es idéntico al de acceso a colectivos protegidos.
 
 **Alerta supervisada** (resto de roles): la asignación es efectiva inmediatamente. Se genera una alerta que el supervisor de la UO superior debe reconocer explícitamente como leída. El módulo de alertas gestiona el escalado si la alerta no se reconoce en el plazo configurado.
 
@@ -487,7 +495,7 @@ documento.gestionar_propios  # ver, sustituir, recatalogar y retirar los documen
 | `consulta_basica` | `ciudadano.crear`, `ciudadano.editar_relaciones`, `historia.ver_estado`, `cita.ver_historial`, `documento.subir`, `documento.gestionar_propios` |
 | `tramitacion` | `ciudadano.editar_relaciones`, `historia.ver_estado`, `cita.ver_historial`, `citas.solicitar`, `citas.gestionar`, `documento.subir`, `documento.gestionar_propios` |
 | `intervencion` | `ciudadano.editar_relaciones`, `historia.ver_estado`, `cita.ver_historial`, `documento.ver_carpeta`, `documento.subir` |
-| `supervision` | `historia.ver_estado`, `cita.ver_historial`, `documento.ver_carpeta` |
+| `supervision` | `historia.ver_estado`, `cita.ver_historial`, `documento.ver_carpeta` (retirado el 24 nov 2026, R2) |
 | `adm_sistema` | `documento.ver_carpeta`, `documento.subir` |
 | `consulta_profesional` | `documento.ver_carpeta` (retirado el 25 nov 2026 con el encargo profesional) |
 
@@ -509,7 +517,7 @@ backoffice.estado_ver                # widgets de estado y actividad de catálog
 informes.plantillas_gestionar        # plantillas, estilos y parámetros de informe: adm_sistema, supervision
 red.ver                              # redes de centros: adm_sistema, supervision
 alertas.log_ver                      # registro de alertas: adm_sistema, supervision
-agenda.tipos_slot_gestionar          # tipos de slot: adm_sistema, supervision
+agenda.tipos_slot_gestionar          # tipos de slot: adm_sistema (la supervisión lo perdió el 3 dic 2026, B8)
 agenda.cuadrante_gestionar           # semana tipo y cuadrante (con el ámbito del centro): adm_sistema, supervision
 referencia.cambiar                   # cambio de referencia y casos del profesional (adscripción directa): supervision
 asignacion_centro.resolver           # bandeja de asignación de centro: supervision
