@@ -1,10 +1,29 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-07 (bloqueantes de la 1.0, fase 7: preparación de producción)
+**Última actualización:** 2026-12-07 (runbook: datos iniciales y configuración mínima)
 
 ---
 
-**Última tarea (7 dic):** bloqueantes de la 1.0, **fase 7 hecha** (preparación de producción, sin correo), con un commit por paso.
+**Última tarea (7 dic, tarde):** encargo **runbook: datos iniciales y configuración mínima** (`docs/instrucciones-cli/2026-12-runbook-datos-iniciales.md`), **pasos 1 a 4 hechos**, con un commit por paso. Decisiones: `DS-2026-12-07-01` y `02`.
+- **Paso 2** (`c11f7db`):
+  - `DatosInicialesSeeder`, la entrada única para producción con solo los datos de tipo (a). Los seeders de tipo (a) solo crean lo que falta.
+  - Seeders nuevos: `CatalogosCentroSeeder`, `TiposUnidadOrganizativaSeeder`, `UnidadOrganizativaRaizSeeder` y `TiposCentroSeeder`.
+  - `TipoPlanSeeder` entra como (a). Las fichas de valoración son configuración de cada organización (b).
+  - TF-RBK-01 y 02 en verde.
+- **Paso 3** (`ed750c0`): `PD-2026-12-07-03` (pendiente) con la tabla «Datos iniciales», la sección «8 bis. Configuración mínima para que un centro funcione» y la checklist. TF-RBK-04 en verde.
+- **Paso 4** (`5dfd5f6`): `sistema:vigilar` avisa a `adm_sistema` de los centros activos sin tipo de slot de citas, sin horario vigente o sin perfiles horarios, sin repetir mientras la lista no cambie. TF-RBK-03 en verde. `PD-2026-12-07-04` (pendiente).
+- **Hallazgos:**
+  - Con el runbook anterior, en producción no se creaba ningún tipo de centro, y las 113 prestaciones quedaban sin tipos de centro sin avisar.
+  - Tampoco había tipos de UO, y sin ellos no se puede crear la estructura.
+  - El tipo de cita genérico «Cita» admite cualquier tipo de slot si no tiene enlaces.
+- **CI:** el push de `c11f7db` dio `startup_failure` en GitHub (CI/CD) y no lanzó «Calidad de código»; las ejecuciones de `ed750c0` y siguientes, que lo incluyen, estaban en cola al cerrar. Comprobar `gh run list --workflow quality.yml --limit 1` antes de dar el encargo por cerrado.
+- **No se ha ejecutado ningún seeder** sobre la BD compartida. Tras el despliegue, `sistema:vigilar` en staging avisará de los centros incompletos de la BD compartida.
+- **Siguiente paso:**
+  - Revisar y aplicar `PD-2026-12-07-03` y `04` en `docs/puesta-en-produccion.md` (y §18).
+  - Responder `DS-2026-12-07-03`: otras comprobaciones de configuración para la vigilancia.
+  - Lanzar la suite nocturna a mano (`gh workflow run nightly-tests.yml`) o esperar a la de esta noche: el encargo cambia seeders compartidos. Siguen pendientes la revisión del runbook con el Delegado Digital y la lista de la ronda 2.
+
+**Tarea anterior (7 dic):** bloqueantes de la 1.0, **fase 7 hecha** (preparación de producción, sin correo), con un commit por paso.
 - **Paso 1** (`e1687c0`): `sistema:vigilar`, que comprueba el latido del planificador, los trabajos fallidos, el callejero (más de 40 días), clamd, qpdf/gs en la zona temporal y el disco. Avisa a `adm_sistema` una vez por fallo. El latido es la tarea `sistema:latido`, de cada minuto. TF-BLQ-60 a 62 y tres tests más en verde, con los negativos comprobados. «Calidad de código» en verde (run `47864935201`).
 - **Paso 2** (`afdfa1d`): `deploy/cron.d/vida` (`schedule:run` y `sistema:vigilar`, como `www-data`), `deploy/systemd/vida-queue.service` y `deploy/README.md`.
 - **Pasos 3 y 4:** el runbook con la checklist de salida está en `docs/puesta-en-produccion.md` (`PD-2026-12-07-01` aplicada, `0aa0adf8`); §18 de `decisiones-tecnicas.md` actualizado (`PD-2026-12-07-02` aplicada, `000e5a42`). El borrador salió en `deploy/puesta-en-produccion.md` y se movió a `docs/`.
