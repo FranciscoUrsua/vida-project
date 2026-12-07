@@ -386,7 +386,11 @@ Dos protecciones específicas en el alta:
 
 **Personas relacionadas protegidas (2026-11-11):** en la ficha y el expediente, un conviviente, una relación o un representante de un colectivo protegido que la policy no deja ver al usuario aparece como «Persona con protección especial»: consta que la relación existe y su tipo, pero no su nombre, documento, fecha de nacimiento, domicilio, alias, contacto ni enlace a su ficha, y no se ofrecen acciones sobre él (editar o cerrar la relación, baja o verificación en la UC); el servidor las rechaza aunque lleguen. Quien puede verla la ve como siempre. Un único presentador decide qué se muestra: `App\Services\PresentacionPersona` (criterio de `CiudadanoPolicy::view()`); lo usan también los buscadores, la bandeja de asignaciones, el PDF y la pantalla del plan, y el alta de documentos (que no ofrece vincular a esa persona).
 
-### 6.3 Ciudadanos sin empadronamiento
+### 6.3 Quién marca y quién retira la protección especial (B11, 3 dic 2026)
+
+El indicador `colectivo_extra_protegido` lo marca el alta VVG y, desde la ficha, intervención que gestiona a la persona o la dirección del centro (la supervisión adscrita al centro de su historia), con motivo obligatorio (`CiudadanoPolicy::marcarProtegida()`). Lo retira solo la dirección del centro, también con motivo (`desmarcarProtegida()`). Cada cambio queda en `protecciones_ciudadano` (inmutable, motivo cifrado) y en la auditoría; la historia social hereda y sigue la protección de la persona. Lo escribe `ProteccionCiudadanoService`.
+
+### 6.4 Ciudadanos sin empadronamiento
 
 Para ciudadanos que no aparecen en el padrón por razones distintas a las anteriores (ciudadanos de otros municipios en urgencia, solicitantes de asilo en proceso, menores en acogida), el alta sin padrón requiere autorización explícita del usuario con permisos suficientes y justificación que queda en la auditoría. No es una excepción estructural como PSH o VVG — es una excepción puntual gestionada caso a caso.
 
