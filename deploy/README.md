@@ -3,7 +3,7 @@
 Configuración del servidor de producción para el planificador, la vigilancia y la cola
 (bloqueantes de la 1.0, fase 7). Sustituyen al crontab y a PM2 del usuario personal con los que
 funciona staging (`docs/decisiones-tecnicas.md` §18). El procedimiento completo de puesta en
-producción va en el runbook.
+producción va en `docs/puesta-en-produccion.md`.
 
 Las rutas suponen la aplicación en `/var/www/vida-project/vida` y PHP en `/usr/bin/php`. Si
 cambian, hay que editarlas en los dos ficheros.

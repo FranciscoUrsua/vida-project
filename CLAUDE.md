@@ -188,6 +188,7 @@ Estas restricciones nunca pueden relajarse sin decisión explícita documentada:
 | `docs/principios-vida360.md` | Siempre, antes de cualquier sesión |
 | `docs/documentacion-proyecto.md` | Siempre, antes de cualquier sesión |
 | `docs/decisiones-tecnicas.md` | Antes de tomar decisiones de arquitectura o elegir herramientas |
+| `docs/puesta-en-produccion.md` | Antes de montar o actualizar un servidor de producción |
 | `docs/modulo-{nombre}.md` | Antes de tocar ese módulo |
 | `docs/roles-consulta-basica-tramitacion.md` | Antes de tocar permisos, ficha del ciudadano o citas para roles administrativos |
 | `docs/estado-proyecto-2026-11-10.md` | Foto del estado del proyecto a noviembre 2026 |

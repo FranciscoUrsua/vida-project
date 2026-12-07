@@ -1,9 +1,5 @@
 # Puesta en producción de VIDA 360 (runbook)
 
-> **Borrador** de `docs/puesta-en-produccion.md` (bloqueantes de la 1.0, fase 7, propuesta `PD-2026-12-07-01`).
-> Claude CLI no escribe en `docs/`: el desarrollador lo revisa, lo mueve allí y borra esta copia.
-> Lo revisa el Delegado Digital (criterio de finalización 4 del encargo).
-
 Procedimiento para montar un servidor de producción y desplegar VIDA por primera vez, y
 comprobaciones de cada despliegue. Termina con la **checklist de salida** (§11).
 
