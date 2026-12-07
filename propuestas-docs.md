@@ -24,16 +24,6 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 
 <!-- Las propuestas nuevas se añaden debajo, de la más antigua a la más reciente. Las resueltas se borran (el historial está en git). -->
 
-## PD-2026-12-03-06
-
-- **Fecha y hora:** 2026-12-03 13:30 (Europe/Madrid)
-- **Tarea:** bloqueantes de la 1.0, fase 2 (B3, B5)
-- **Fichero y sección:** `docs/modulo-ciudadania.md`, ficha de la persona para la supervisión
-- **Texto actual (literal):** la supervisión ve la ficha en lectura con prestaciones y atenciones (R2)
-- **Texto propuesto:** «La supervisión sola ve la ficha en lectura: el bloque "Prestaciones activas" (nombre y estado), sin "Otras prestaciones", solicitudes ni atenciones. Con `intervencion` además, ve la ficha completa y "Alta de ciudadano/a".»
-- **Motivo:** B3 y B5 de `2026-12-bloqueantes-1-0.md`.
-- **Estado:** pendiente
-
 ## PD-2026-12-03-07
 
 - **Fecha y hora:** 2026-12-03 16:30 (Europe/Madrid)
