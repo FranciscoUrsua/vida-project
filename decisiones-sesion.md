@@ -551,3 +551,14 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   2. «Sí, tipo (a) (Recomendado)»
 - **Estado:** aplicada (paso 2 del encargo).
 - **Dónde se aplicó:** paso 2: `UnidadOrganizativaRaizSeeder`, `TiposCentroSeeder` y `TiposUnidadOrganizativaSeeder`, dentro de `DatosInicialesSeeder`.
+
+
+---
+
+## DS-2026-12-07-03
+
+- **Fecha y hora:** 2026-12-07 20:32 (Europe/Madrid)
+- **Tarea:** runbook: datos iniciales y configuración mínima (`docs/instrucciones-cli/2026-12-runbook-datos-iniciales.md`, paso 4.2).
+- **Pregunta (literal):** El inventario encontró otras ausencias que fallan sin avisar. ¿Añado a `sistema:vigilar` alguna de estas comprobaciones? (1) No hay ningún colectivo protegido activo: no se puede marcar a nadie como protegido. (2) No hay ningún tipo de plan activo, o ninguno es principal: «+ Abrir plan» no aparece. (3) Hay prestaciones activas sin ningún tipo de centro: no se ofrecen en ningún centro.
+- **Respuesta (literal):** pendiente
+- **Estado:** `pendiente` (en BACKLOG)

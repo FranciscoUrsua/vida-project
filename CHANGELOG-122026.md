@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-07 — Sistema: `sistema:vigilar` avisa de los centros sin configuración mínima de agenda (runbook de datos iniciales, paso 4)
+
+- **`VigilanciaSistema::configuracionCentros()`**: centros activos sin tipo de slot de citas activo en su tipo de centro, sin horario vigente hoy o sin ningún perfil horario activo y vigente. Usa los motivos de `MotivoCuadranteVacio`, así que el texto coincide con la advertencia al publicar el cuadrante. El aviso va a `adm_sistema` con la lista de centros y lo que falta a cada uno. La huella es la lista: no se repite mientras no cambie y vuelve a avisar si cambia.
+- **TF-RBK-03** y tres tests más en `tests/Feature/Sistema/VigilanciaConfiguracionCentrosTest.php`: avisa una vez, no avisa con la configuración completa, vuelve a avisar cuando cambia la lista y no cuenta los centros inactivos. Negativo comprobado: sin la comprobación, TF-RBK-03 falla. `VigilanciaSistemaTest` sigue en verde.
+- **`PD-2026-12-07-04`** (pendiente): la comprobación en el runbook (§8 bis) y en `decisiones-tecnicas.md` §18.
+- **Paso 4.2:** otras ausencias que fallan sin avisar, propuestas y no añadidas (`DS-2026-12-07-03`, pendiente; BACKLOG): colectivos protegidos vacíos, ningún tipo de plan abrible o sin plan principal, y prestaciones sin tipos de centro.
+- **En staging**, tras el despliegue, `sistema:vigilar` avisará de los centros de la BD compartida a los que les falte algo de esto. Es lo esperado: la lista dice qué completar.
+
+---
+
 ## 2026-12-07 — Runbook: datos iniciales y configuración mínima de un centro (runbook de datos iniciales, paso 3)
 
 - **`PD-2026-12-07-03`** (pendiente, `docs/` está protegido): §7 del runbook con un solo seeder, `DatosInicialesSeeder`, y la tabla «Datos iniciales» (elemento, tipo a/b/c, de dónde sale, quién y qué falla si falta, con `AgendaSeeder`, `TipoPlanSeeder` y los mundos demo). También §8 punto 2 (UO raíz y UO funcional de los tipos), la sección nueva «8 bis. Configuración mínima para que un centro funcione» en seis pasos, con quién, dónde y cómo se comprueba, y tres líneas en la checklist de salida.

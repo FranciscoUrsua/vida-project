@@ -112,3 +112,17 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   > - [ ] Cada centro que da citas, configurado según §8 bis: su Agenda muestra huecos.
 - **Motivo:** el runbook no tenía un inventario de los datos de una instalación nueva. Con la lista de seeders vigente, en producción no se creaba ningún tipo de centro (lo hacía `MigracionTipoCentro`, que solo llama `CentroSeeder`), las 113 prestaciones quedaban sin tipos de centro, no había tipos de UO ni tipos de plan, y nada decía que sin tipos de slot no se genera ningún hueco. Código: `vida/database/seeders/DatosInicialesSeeder.php` (commit `c11f7db`), `DS-2026-12-07-01` y `DS-2026-12-07-02`. TF-RBK-01, 02 y 04 en verde.
 - **Estado:** pendiente
+
+---
+
+## PD-2026-12-07-04
+
+- **Fecha y hora:** 2026-12-07 20:32 (Europe/Madrid)
+- **Tarea:** runbook: datos iniciales y configuración mínima (`docs/instrucciones-cli/2026-12-runbook-datos-iniciales.md`, paso 4; TF-RBK-03).
+- **Fichero y sección:** `docs/puesta-en-produccion.md`, final de la sección «8 bis» propuesta en `PD-2026-12-07-03`, y `docs/decisiones-tecnicas.md` §18 (lista de comprobaciones de `sistema:vigilar`).
+- **Texto actual (literal):** §8 bis no existe aún (`PD-2026-12-07-03`). En §18, la lista de lo que comprueba `sistema:vigilar` no incluye la configuración de los centros.
+- **Texto propuesto:**
+  - Al final de §8 bis: «`sistema:vigilar` avisa a `adm_sistema` de los centros activos a los que les falta el tipo de slot de citas en su tipo, un horario vigente o algún profesional con perfil horario, con la lista de centros y lo que falta a cada uno. No repite el aviso mientras la lista no cambie.»
+  - En §18, añadir a las comprobaciones de `sistema:vigilar`: «centros activos sin la configuración mínima de agenda (tipo de slot de citas en su tipo, horario vigente, algún perfil horario)».
+- **Motivo:** comprobación nueva en `vida/app/Services/Sistema/VigilanciaSistema.php` (`configuracionCentros()`), paso 4.1 del encargo. TF-RBK-03 en verde.
+- **Estado:** pendiente

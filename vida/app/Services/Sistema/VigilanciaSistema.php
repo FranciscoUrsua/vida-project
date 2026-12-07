@@ -10,6 +10,11 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use Modules\Agenda\Models\HorarioCentro;
+use Modules\Agenda\Models\PerfilHorarioProfesional;
+use Modules\Agenda\Services\MotivoCuadranteVacio;
+use Modules\Centro\Models\Centro;
+use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 use Modules\Mensajes\Enums\DestinatarioType;
 use Modules\Mensajes\Enums\TipoAlerta;
 use Modules\Mensajes\Services\AlertaService;
@@ -20,7 +25,8 @@ use Throwable;
  *
  * Mira lo que en staging ha fallado sin que nadie lo notara: el planificador sin cron
  * (`decisiones-tecnicas.md` §18), la cola, la importación del callejero, clamd, los perfiles de
- * AppArmor de qpdf y gs (§14) y el disco.
+ * AppArmor de qpdf y gs (§14), el disco y los centros activos a los que les falta la configuración
+ * sin la que no se genera ningún hueco de agenda (runbook de datos iniciales, paso 4).
  *
  * Un fallo avisa una vez y no vuelve a avisar mientras siga igual; cuando se resuelve y vuelve
  * a aparecer, avisa otra vez. El correo queda para cuando VIDA envíe correos (B1, aplazado en
@@ -50,6 +56,7 @@ class VigilanciaSistema
             $this->antivirus(),
             $this->herramientasPdf(),
             $this->disco(),
+            $this->configuracionCentros(),
         ]));
     }
 
@@ -251,6 +258,52 @@ class VigilanciaSistema
             'La prueba con un PDF mínimo en la zona temporal de ingesta ha fallado: '.implode(' · ', $errores).'. '
                 .'Sin qpdf y gs no se pueden subir PDF. Revisar las reglas de AppArmor en /etc/apparmor.d/local/qpdf y gs '
                 .'(decisiones-tecnicas.md §14), sobre todo tras un apt upgrade.',
+        );
+    }
+
+    /**
+     * Centros activos sin tipo de slot de citas en su tipo de centro, sin horario vigente o sin
+     * ningún profesional con perfil horario: su cuadrante se publicaría sin huecos. La huella es
+     * la lista, así que solo se vuelve a avisar cuando cambia.
+     */
+    private function configuracionCentros(): ?FalloVigilancia
+    {
+        $configuracion = app(ConfiguracionEfectivaCentro::class);
+        $hoy = today()->toDateString();
+        $incompletos = [];
+
+        foreach (Centro::where('activo', true)->orderBy('nombre')->get() as $centro) {
+            $faltan = [];
+            $tipoSlot = $configuracion->tipoSlotCitas($centro);
+            if ($tipoSlot === null || ! $tipoSlot->activo) {
+                $faltan[] = MotivoCuadranteVacio::SIN_TIPOS_SLOT;
+            }
+            if (HorarioCentro::vigenteDelCentro($centro->id) === null) {
+                $faltan[] = MotivoCuadranteVacio::SIN_HORARIO;
+            }
+            $hayPerfiles = PerfilHorarioProfesional::where('centro_id', $centro->id)
+                ->where('activo', true)
+                ->whereDate('vigente_desde', '<=', $hoy)
+                ->where(fn ($q) => $q->whereNull('vigente_hasta')->orWhereDate('vigente_hasta', '>=', $hoy))
+                ->exists();
+            if (! $hayPerfiles) {
+                $faltan[] = MotivoCuadranteVacio::SIN_PERFILES;
+            }
+            if ($faltan !== []) {
+                $incompletos[] = "{$centro->nombre} (#{$centro->id}): ".implode(', ', $faltan);
+            }
+        }
+
+        if ($incompletos === []) {
+            return null;
+        }
+
+        return new FalloVigilancia(
+            'configuracion_centros',
+            'hay centros sin la configuración mínima de agenda',
+            'Centros activos que no generarían ningún hueco de agenda ('.count($incompletos).'): '.implode(' · ', $incompletos).'. '
+                .'Completar la configuración en el backoffice (puesta en producción, «Configuración mínima para que un centro funcione»).',
+            md5(implode("\n", $incompletos)),
         );
     }
 
