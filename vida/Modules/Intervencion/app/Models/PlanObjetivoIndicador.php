@@ -45,11 +45,7 @@ class PlanObjetivoIndicador extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Objetivo del plan al que pertenece este indicador.
-     *
-     * @return BelongsTo<PlanObjetivo, $this>
-     */
+    /** @return BelongsTo<PlanObjetivo, $this> */
     public function planObjetivo(): BelongsTo
     {
         return $this->belongsTo(PlanObjetivo::class, 'plan_objetivo_id');
@@ -106,9 +102,6 @@ class PlanObjetivoIndicador extends Model
      * @param string $valor Valor válido para `tipo_valoracion`.
      * @param int|null $seguimientoId Seguimiento en que se valora, si lo hay.
      * @param int|null $profesionalId Quién valora; por defecto, el usuario autenticado.
-     * @param string|null $comentario
-     *
-     * @return void
      *
      * @throws \InvalidArgumentException Si el valor no es válido para el tipo de valoración.
      */

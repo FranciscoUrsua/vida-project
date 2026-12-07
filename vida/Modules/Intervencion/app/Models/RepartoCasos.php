@@ -55,11 +55,7 @@ class RepartoCasos extends Model
         'confirmado_en' => 'datetime',
     ];
 
-    /**
-     * Centro del reparto.
-     *
-     * @return BelongsTo<Centro, $this>
-     */
+    /** @return BelongsTo<Centro, $this> */
     public function centro(): BelongsTo
     {
         return $this->belongsTo(Centro::class, 'centro_id');

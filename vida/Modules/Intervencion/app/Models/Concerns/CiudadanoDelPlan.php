@@ -13,11 +13,7 @@ use Modules\Intervencion\Models\PlanDeIntervencion;
  */
 trait CiudadanoDelPlan
 {
-    /**
-     * Ciudadano del plan al que pertenece el registro.
-     *
-     * @return int|null
-     */
+    /** Ciudadano del plan al que pertenece el registro. */
     public function getCiudadanoId(): ?int
     {
         $planId = $this->getAttribute($this->columnaPlanAuditoria());
@@ -27,11 +23,7 @@ trait CiudadanoDelPlan
             : PlanDeIntervencion::withoutGlobalScopes()->find($planId)?->getCiudadanoId();
     }
 
-    /**
-     * Columna con el id del plan. Por defecto `plan_id`.
-     *
-     * @return string
-     */
+    /** Columna con el id del plan. Por defecto `plan_id`. */
     protected function columnaPlanAuditoria(): string
     {
         return 'plan_id';

@@ -34,14 +34,6 @@ class FichaPolicy
     /** Registrar y corregir las fichas de la persona. */
     public const PERMISO_REGISTRAR_PERSONA = 'ciudadano.registrar_fichas_persona';
 
-    /**
-     * Decide si el usuario puede ver la ficha.
-     *
-     * @param User $usuario
-     * @param Ficha $ficha
-     *
-     * @return bool
-     */
     public function view(User $usuario, Ficha $ficha): bool
     {
         // Ficha de la persona: solo por su propia vía, nunca por la de historia o encargo
@@ -62,14 +54,7 @@ class FichaPolicy
         return $historia !== null && Gate::forUser($usuario)->allows('view', $historia);
     }
 
-    /**
-     * Si el usuario puede ver las fichas de la persona de este ciudadano (la tarjeta de la ficha).
-     *
-     * @param User $usuario
-     * @param Ciudadano $ciudadano
-     *
-     * @return bool
-     */
+    /** Si el usuario puede ver las fichas de la persona de este ciudadano (la tarjeta de la ficha). */
     public function verDePersona(User $usuario, Ciudadano $ciudadano): bool
     {
         if (! $usuario->can(self::PERMISO_LEER_PERSONA) || ! Gate::forUser($usuario)->allows('view', $ciudadano)) {
@@ -81,14 +66,7 @@ class FichaPolicy
             || $usuario->can('colectivo_protegido.aprobar_acceso');
     }
 
-    /**
-     * Si el usuario puede registrar una ficha de la persona para este ciudadano.
-     *
-     * @param User $usuario
-     * @param Ciudadano $ciudadano
-     *
-     * @return bool
-     */
+    /** Si el usuario puede registrar una ficha de la persona para este ciudadano. */
     public function crearDePersona(User $usuario, Ciudadano $ciudadano): bool
     {
         if (! $usuario->can(self::PERMISO_REGISTRAR_PERSONA) || ! Gate::forUser($usuario)->allows('view', $ciudadano)) {
@@ -99,14 +77,7 @@ class FichaPolicy
         return ! $ciudadano->colectivo_extra_protegido || $usuario->can('historia.leer');
     }
 
-    /**
-     * Si el usuario puede corregir una ficha de la persona (completar un borrador o enmendarla).
-     *
-     * @param User $usuario
-     * @param Ficha $ficha
-     *
-     * @return bool
-     */
+    /** Si el usuario puede corregir una ficha de la persona (completar un borrador o enmendarla). */
     public function corregirDePersona(User $usuario, Ficha $ficha): bool
     {
         if (! $ficha->esDePersona()) {

@@ -47,11 +47,7 @@ class PlanCambio extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Plan al que pertenece este registro de cambio.
-     *
-     * @return BelongsTo<PlanDeIntervencion, $this>
-     */
+    /** @return BelongsTo<PlanDeIntervencion, $this> */
     public function plan(): BelongsTo
     {
         return $this->belongsTo(PlanDeIntervencion::class, 'plan_id');

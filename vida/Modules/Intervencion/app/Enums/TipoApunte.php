@@ -41,11 +41,7 @@ enum TipoApunte: string
         };
     }
 
-    /**
-     * Color del punto del apunte en la línea de tiempo de la historia.
-     *
-     * @return Tono
-     */
+    /** Color del punto del apunte en la línea de tiempo de la historia. */
     public function tono(): Tono
     {
         return match ($this) {
@@ -59,8 +55,6 @@ enum TipoApunte: string
     /**
      * Nombre del tipo con artículo indeterminado, para los resúmenes de auditoría
      * («Registró una anotación»).
-     *
-     * @return string
      */
     public function conArticulo(): string
     {

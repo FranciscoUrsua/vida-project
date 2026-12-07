@@ -47,31 +47,19 @@ class RepartoCasosLinea extends Model
         'modificada_por_supervisor' => 'boolean',
     ];
 
-    /**
-     * Reparto al que pertenece.
-     *
-     * @return BelongsTo<RepartoCasos, $this>
-     */
+    /** @return BelongsTo<RepartoCasos, $this> */
     public function reparto(): BelongsTo
     {
         return $this->belongsTo(RepartoCasos::class, 'reparto_id');
     }
 
-    /**
-     * Historia del caso.
-     *
-     * @return BelongsTo<HistoriaSocial, $this>
-     */
+    /** @return BelongsTo<HistoriaSocial, $this> */
     public function historia(): BelongsTo
     {
         return $this->belongsTo(HistoriaSocial::class, 'historia_id')->withoutGlobalScopes();
     }
 
-    /**
-     * Profesional de destino.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function profesionalDestino(): BelongsTo
     {
         return $this->belongsTo(User::class, 'profesional_destino_id');

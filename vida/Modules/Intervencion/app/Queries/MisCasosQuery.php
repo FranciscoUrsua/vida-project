@@ -19,8 +19,6 @@ class MisCasosQuery
     /**
      * Asignaciones vigentes de referencia del profesional.
      *
-     * @param int $usuarioId
-     *
      * @return Builder Columnas `historia_id` y `fecha_inicio`.
      */
     public static function referencias(int $usuarioId): Builder
@@ -35,8 +33,6 @@ class MisCasosQuery
     /**
      * Una fila por historia del profesional, con la fecha más antigua de las dos vías
      * (inicio de la referencia o del plan), sin las historias dadas de baja.
-     *
-     * @param int $usuarioId
      *
      * @return Builder Columnas `historia_id`, `fecha_inicio` y `ciudadano_id`, sobre el alias `mh`.
      */

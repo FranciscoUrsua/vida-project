@@ -56,13 +56,6 @@ class PlanDeIntervencionPolicy
     /** Permiso requerido para eliminar (baja lógica) un Plan de Intervención. */
     private const PERMISO_ELIMINAR = 'plan.eliminar';
 
-    /**
-     * Decide si el usuario puede listar Planes de Intervención.
-     *
-     * @param User $usuario
-     *
-     * @return bool
-     */
     public function viewAny(User $usuario): bool
     {
         return $usuario->can(self::PERMISO_LEER);
@@ -73,11 +66,6 @@ class PlanDeIntervencionPolicy
      *
      * Permiso → gestión de la historia (ámbito y RN-17) o equipo de un plan en curso
      * de la persona (F3-3) → consulta libre sujeta a colectivo protegido.
-     *
-     * @param User $usuario
-     * @param PlanDeIntervencion $plan
-     *
-     * @return bool
      */
     public function view(User $usuario, PlanDeIntervencion $plan): bool
     {
@@ -105,37 +93,19 @@ class PlanDeIntervencionPolicy
      *
      * Basta el permiso: dónde y qué tipo de plan lo decide PlanDeIntervencionService.
      * `supervision` sin `intervencion` no tiene `plan.crear`.
-     *
-     * @param User $usuario
-     *
-     * @return bool
      */
     public function create(User $usuario): bool
     {
         return $usuario->can(self::PERMISO_CREAR);
     }
 
-    /**
-     * Decide si el usuario puede editar el Plan de Intervención (F3-3).
-     *
-     * @param User $usuario
-     * @param PlanDeIntervencion $plan
-     *
-     * @return bool
-     */
+    /** Decide si el usuario puede editar el Plan de Intervención (F3-3). */
     public function update(User $usuario, PlanDeIntervencion $plan): bool
     {
         return $usuario->can(self::PERMISO_EDITAR) && $this->escribe($usuario, $plan);
     }
 
-    /**
-     * Decide si el usuario puede eliminar (baja lógica) el Plan de Intervención; mismas reglas que editar.
-     *
-     * @param User $usuario
-     * @param PlanDeIntervencion $plan
-     *
-     * @return bool
-     */
+    /** Decide si el usuario puede eliminar (baja lógica) el Plan de Intervención; mismas reglas que editar. */
     public function delete(User $usuario, PlanDeIntervencion $plan): bool
     {
         return $usuario->can(self::PERMISO_ELIMINAR) && $this->escribe($usuario, $plan);
@@ -144,11 +114,6 @@ class PlanDeIntervencionPolicy
     /**
      * Si el usuario puede abrir la pantalla del plan: la condición de las rutas de Historia
      * Social y plan (`HistoriaSocialPolicy::abrirPantallas`) y la policy `view`.
-     *
-     * @param User $usuario
-     * @param PlanDeIntervencion $plan
-     *
-     * @return bool
      */
     public function abrirPantalla(User $usuario, PlanDeIntervencion $plan): bool
     {
@@ -163,11 +128,6 @@ class PlanDeIntervencionPolicy
      * Quién escribe en un plan (F3-3): su responsable, quien supervisa su centro y, en el
      * plan principal, el profesional de referencia vigente. Con persona protegida, además,
      * debe gestionarla (RN-17 ampliada, F3-4).
-     *
-     * @param User $usuario
-     * @param PlanDeIntervencion $plan
-     *
-     * @return bool
      */
     private function escribe(User $usuario, PlanDeIntervencion $plan): bool
     {
@@ -198,13 +158,7 @@ class PlanDeIntervencionPolicy
             && app(AsignacionReferenciaService::class)->vigente($historia)?->profesional_id === $usuario->id;
     }
 
-    /**
-     * Historia del plan, sin scope (la policy decide el acceso, no el scope).
-     *
-     * @param PlanDeIntervencion $plan
-     *
-     * @return HistoriaSocial|null
-     */
+    /** Historia del plan, sin scope (la policy decide el acceso, no el scope). */
     private function historiaDe(PlanDeIntervencion $plan): ?HistoriaSocial
     {
         return $plan->relationLoaded('historia') && $plan->historia !== null
@@ -217,11 +171,6 @@ class PlanDeIntervencionPolicy
      *
      * El criterio de colectivo protegido vive en un solo sitio (CLAUDE.md §3):
      * CiudadanoPolicy::consultaExternaPermitida().
-     *
-     * @param User $usuario
-     * @param HistoriaSocial $historia
-     *
-     * @return bool
      */
     private function resolverConsultaExterna(User $usuario, HistoriaSocial $historia): bool
     {

@@ -20,14 +20,6 @@ use Modules\Intervencion\Services\ActuacionesEncargo;
  */
 class PaseEscalaPolicy
 {
-    /**
-     * Decide si el usuario puede ver el pase.
-     *
-     * @param User $usuario
-     * @param PaseEscala $pase
-     *
-     * @return bool
-     */
     public function view(User $usuario, PaseEscala $pase): bool
     {
         // Vía encargo: lo suyo dentro de sus encargos

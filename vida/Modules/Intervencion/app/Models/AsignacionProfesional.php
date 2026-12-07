@@ -89,8 +89,6 @@ class AsignacionProfesional extends Model
      * centro indicado, el caso es del centro de la UO de su historia (RN-23; centro y
      * UO 1:1, addenda D1). Si la UO no tiene centro, la BD rechaza la fila.
      *
-     * @return void
-     *
      * @throws \DomainException Si el profesional no tiene rol intervención.
      */
     protected static function booted(): void
@@ -109,8 +107,6 @@ class AsignacionProfesional extends Model
      *
      * @param int|null $profesionalId Usuario propuesto como referencia.
      *
-     * @return void
-     *
      * @throws \DomainException
      */
     private static function exigirIntervencion(?int $profesionalId): void
@@ -122,13 +118,7 @@ class AsignacionProfesional extends Model
         }
     }
 
-    /**
-     * Centro de la UO de una historia; el activo si la UO tuviera también uno de baja.
-     *
-     * @param int $historiaId
-     *
-     * @return int|null
-     */
+    /** Centro de la UO de una historia; el activo si la UO tuviera también uno de baja. */
     private static function centroDeLaHistoria(int $historiaId): ?int
     {
         $uoId = HistoriaSocial::withoutGlobalScopes()->whereKey($historiaId)->value('unidad_organizativa_id');
@@ -144,11 +134,7 @@ class AsignacionProfesional extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Historia Social a la que pertenece esta asignación.
-     *
-     * @return BelongsTo<HistoriaSocial, $this>
-     */
+    /** @return BelongsTo<HistoriaSocial, $this> */
     public function historia(): BelongsTo
     {
         return $this->belongsTo(HistoriaSocial::class, 'historia_id');

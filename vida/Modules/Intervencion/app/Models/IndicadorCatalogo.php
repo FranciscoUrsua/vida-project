@@ -31,11 +31,7 @@ class IndicadorCatalogo extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Objetivo del catálogo al que pertenece este indicador.
-     *
-     * @return BelongsTo<ObjetivoCatalogo, $this>
-     */
+    /** @return BelongsTo<ObjetivoCatalogo, $this> */
     public function objetivoCatalogo(): BelongsTo
     {
         return $this->belongsTo(ObjetivoCatalogo::class, 'objetivo_catalogo_id');

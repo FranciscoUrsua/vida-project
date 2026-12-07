@@ -35,11 +35,6 @@ class ApuntePolicy
      * quien lo ve por un encargo (`ActuacionesEncargo::esVisible()`). La policy no se fía
      * del scope `ambito_uo`: un apunte cargado con `withoutGlobalScopes()` de una historia
      * ajena queda denegado. Supervisión sin `intervencion` no lo ve (R2).
-     *
-     * @param User $usuario
-     * @param Apunte $apunte
-     *
-     * @return bool
      */
     public function view(User $usuario, Apunte $apunte): bool
     {

@@ -55,11 +55,7 @@ class Apunte extends Model
     use Auditable;
     use HasFactory;
 
-    /**
-     * Factoría del modelo (vive en el módulo, no en database/factories).
-     *
-     * @return ApunteFactory
-     */
+    /** Factoría del modelo (vive en el módulo, no en database/factories). */
     protected static function newFactory(): ApunteFactory
     {
         return ApunteFactory::new();
@@ -173,8 +169,6 @@ class Apunte extends Model
      * «Encargo · {área} · {centro}». Null si no viene de un encargo.
      *
      * Conviene cargar antes `derivacion.area` y `derivacion.centroDestino`.
-     *
-     * @return string|null
      */
     public function marcaEncargo(): ?string
     {
@@ -200,11 +194,7 @@ class Apunte extends Model
         return $this->belongsTo(EventoAgenda::class, 'evento_agenda_id');
     }
 
-    /**
-     * Historia Social a la que pertenece el apunte.
-     *
-     * @return BelongsTo<HistoriaSocial, $this>
-     */
+    /** @return BelongsTo<HistoriaSocial, $this> */
     public function historia(): BelongsTo
     {
         return $this->belongsTo(HistoriaSocial::class, 'historia_id');
@@ -220,11 +210,7 @@ class Apunte extends Model
         return $this->belongsTo(PlanDeIntervencion::class, 'plan_id');
     }
 
-    /**
-     * Autor del apunte.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function autor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'autor_id');
@@ -279,11 +265,8 @@ class Apunte extends Model
     /**
      * Resumen de auditoría según el tipo de apunte, sin el contenido (U3).
      *
-     * @param AccionAuditEnum $accion
      * @param array<string, mixed> $antes
      * @param array<string, mixed> $despues
-     *
-     * @return string|null
      */
     public function resumenAuditoria(AccionAuditEnum $accion, array $antes, array $despues): ?string
     {

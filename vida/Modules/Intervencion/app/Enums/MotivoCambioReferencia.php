@@ -16,11 +16,7 @@ enum MotivoCambioReferencia: string
     case Correccion = 'correccion';
     case Otro = 'otro';
 
-    /**
-     * Etiqueta para la interfaz y para el motivo guardado.
-     *
-     * @return string
-     */
+    /** Etiqueta para la interfaz y para el motivo guardado. */
     public function label(): string
     {
         return match ($this) {
@@ -32,11 +28,7 @@ enum MotivoCambioReferencia: string
         };
     }
 
-    /**
-     * Si el motivo exige explicarlo con texto.
-     *
-     * @return bool
-     */
+    /** Si el motivo exige explicarlo con texto. */
     public function requiereTexto(): bool
     {
         return $this === self::Otro;

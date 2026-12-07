@@ -96,11 +96,7 @@ class Derivacion extends Model
         'resuelta_en' => 'datetime',
     ];
 
-    /**
-     * Ciudadano de la derivación, para la auditoría.
-     *
-     * @return int|null
-     */
+    /** Ciudadano de la derivación, para la auditoría. */
     public function getCiudadanoId(): ?int
     {
         return HistoriaSocial::withoutGlobalScopes()->whereKey($this->historia_id)->value('ciudadano_id');
@@ -156,11 +152,7 @@ class Derivacion extends Model
         return $this->belongsTo(TipoPlan::class, 'tipo_plan_id');
     }
 
-    /**
-     * Centro de destino.
-     *
-     * @return BelongsTo<Centro, $this>
-     */
+    /** @return BelongsTo<Centro, $this> */
     public function centroDestino(): BelongsTo
     {
         return $this->belongsTo(Centro::class, 'centro_destino_id');
@@ -207,8 +199,6 @@ class Derivacion extends Model
     }
 
     /**
-     * Solo derivaciones pendientes.
-     *
      * @param Builder<self> $query
      *
      * @return Builder<self>
@@ -218,11 +208,7 @@ class Derivacion extends Model
         return $query->where('estado', EstadoDerivacion::Pendiente->value);
     }
 
-    /**
-     * Si es un encargo profesional (EP-1) y no una derivación a atención especializada.
-     *
-     * @return bool
-     */
+    /** Si es un encargo profesional (EP-1) y no una derivación a atención especializada. */
     public function esEncargo(): bool
     {
         return $this->modalidad === ModalidadDerivacion::Encargo;
@@ -239,19 +225,13 @@ class Derivacion extends Model
         return $this->belongsTo(AreaEncargo::class, 'area_encargo_id')->withTrashed();
     }
 
-    /**
-     * Usuario que cerró el encargo.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function cerradaPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'cerrada_por_id');
     }
 
     /**
-     * Solo encargos profesionales.
-     *
      * @param Builder<self> $query
      *
      * @return Builder<self>
@@ -266,7 +246,6 @@ class Derivacion extends Model
      * asignados», EP-6): los pendientes, rechazados o anulados no son suyos.
      *
      * @param Builder<self> $query
-     * @param User $profesional
      *
      * @return Builder<self>
      */

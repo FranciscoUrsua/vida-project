@@ -69,11 +69,6 @@ class PlanDeIntervencion extends Model
     use HasFactory;
     use SoftDeletes;
 
-    /**
-     * Factoría del modelo.
-     *
-     * @return PlanDeIntervencionFactory
-     */
     protected static function newFactory(): PlanDeIntervencionFactory
     {
         return PlanDeIntervencionFactory::new();
@@ -147,8 +142,6 @@ class PlanDeIntervencion extends Model
      * comprueba si cambia `tipo` o `tipo_plan_id`, para no bloquear planes antiguos sin tipo.
      *
      * @param PlanDeIntervencion $plan Plan que se va a guardar.
-     *
-     * @return void
      *
      * @throws \DomainException
      */
@@ -397,11 +390,7 @@ class PlanDeIntervencion extends Model
         return $this->belongsTo(Centro::class, 'centro_id');
     }
 
-    /**
-     * Indica si es el plan principal (el PISO): lo decide su tipo de plan, nunca `tipo` (F3-1).
-     *
-     * @return bool
-     */
+    /** Indica si es el plan principal (el PISO): lo decide su tipo de plan, nunca `tipo` (F3-1). */
     public function esPrincipal(): bool
     {
         return $this->tipo_plan_id !== null && (bool) $this->tipoPlan?->es_principal;
@@ -429,8 +418,6 @@ class PlanDeIntervencion extends Model
      *
      * @param int $historiaId Historia Social.
      * @param int $usuarioId Profesional que registra el apunte.
-     *
-     * @return self|null
      */
     public static function enCursoParaApuntes(int $historiaId, int $usuarioId): ?self
     {
@@ -499,11 +486,7 @@ class PlanDeIntervencion extends Model
         return $this->objetivos()->where('nivel', 'especifico');
     }
 
-    /**
-     * Actuaciones del Ayuntamiento en el plan.
-     *
-     * @return HasMany<PlanActuacionAyuntamiento, $this>
-     */
+    /** @return HasMany<PlanActuacionAyuntamiento, $this> */
     public function actuacionesAyuntamiento(): HasMany
     {
         return $this->hasMany(PlanActuacionAyuntamiento::class, 'plan_id')->orderBy('orden');
@@ -519,11 +502,7 @@ class PlanDeIntervencion extends Model
         return $this->hasMany(PlanActuacionCiudadano::class, 'plan_id')->orderBy('orden');
     }
 
-    /**
-     * Todos los profesionales participantes.
-     *
-     * @return HasMany<PlanParticipante, $this>
-     */
+    /** @return HasMany<PlanParticipante, $this> */
     public function participantes(): HasMany
     {
         return $this->hasMany(PlanParticipante::class, 'plan_id');
@@ -600,8 +579,6 @@ class PlanDeIntervencion extends Model
     // -------------------------------------------------------------------------
 
     /**
-     * Solo planes activos.
-     *
      * @param Builder<PlanDeIntervencion> $query
      *
      * @return Builder<PlanDeIntervencion>
@@ -615,11 +592,8 @@ class PlanDeIntervencion extends Model
      * Resumen de auditoría del plan (U3): «Creó el plan PIA (borrador)», «Activó el plan PIA»,
      * «Pasó el plan PIA a “Cerrado”» o «Modificó el plan PIA».
      *
-     * @param AccionAuditEnum $accion
      * @param array<string, mixed> $antes
      * @param array<string, mixed> $despues
-     *
-     * @return string|null
      */
     public function resumenAuditoria(AccionAuditEnum $accion, array $antes, array $despues): ?string
     {

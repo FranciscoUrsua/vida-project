@@ -1,10 +1,22 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-07 (runbook: datos iniciales y configuración mínima)
+**Última actualización:** 2026-12-07 (limpieza de comentarios por módulos, paso 1: Intervención)
 
 ---
 
-**Última tarea (7 dic, tarde):** encargo **runbook: datos iniciales y configuración mínima** (`docs/instrucciones-cli/2026-12-runbook-datos-iniciales.md`), **pasos 1 a 4 hechos**, con un commit por paso. Decisiones: `DS-2026-12-07-01` y `02`.
+**Última tarea (7 dic, noche):** limpieza de comentarios y PHPDoc por módulos (`docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`), **pasos 0 y 1 hechos**.
+- **Paso 0** (`8fa155e`): `vida/scripts/calidad/medir-comentarios.php` y `ci08.php`.
+- **Paso 1, Intervención**, en tres commits (`Http/Livewire`, `Services` y el resto):
+  - líneas de comentario: de 8 724 a 6 177;
+  - `@return void`: de 240 a 0;
+  - `@param`: de 761 a 340.
+  - CI-08 OK en los 118 ficheros. TF-QC-19 en verde, con el negativo comprobado; el recorrido está en el ayudante `tests/Support/ComentariosDeRelleno.php`, que reutilizan los pasos siguientes.
+  - Tanda local de 15 ficheros: 176 tests en verde. El módulo entero se cubre con la suite nocturna lanzada a mano tras el push.
+- **Antes de seguir:** comprobar `gh run list --workflow quality.yml --limit 1` (en verde sobre el último commit del paso) y la suite nocturna.
+- **Siguiente paso:** paso 2, Agenda (TF-QC-20), en tres commits: `Services`, `Livewire` y el resto. El método está en la entrada del CHANGELOG del paso 1; el script de limpieza mecánica no se versiona, igual que en Comunitaria.
+- Aprobación de Francisco registrada como `DS-2026-12-03-14` (pasa a `aplicada` con el paso 13).
+
+**Tarea anterior (7 dic, tarde):** encargo **runbook: datos iniciales y configuración mínima** (`docs/instrucciones-cli/2026-12-runbook-datos-iniciales.md`), **pasos 1 a 4 hechos**, con un commit por paso. Decisiones: `DS-2026-12-07-01` y `02`.
 - **Paso 2** (`c11f7db`):
   - `DatosInicialesSeeder`, la entrada única para producción con solo los datos de tipo (a). Los seeders de tipo (a) solo crean lo que falta.
   - Seeders nuevos: `CatalogosCentroSeeder`, `TiposUnidadOrganizativaSeeder`, `UnidadOrganizativaRaizSeeder` y `TiposCentroSeeder`.

@@ -36,32 +36,20 @@ class PlanIndicadorValoracion extends Model
     /** @var array<string, string> */
     protected $casts = ['fecha' => 'date'];
 
-    /**
-     * Impide modificar o borrar el historial desde Eloquent.
-     *
-     * @return void
-     */
+    /** Impide modificar o borrar el historial desde Eloquent. */
     protected static function booted(): void
     {
         static::updating(fn () => throw new LogicException('El historial de valoraciones es inmutable: para corregir, valora de nuevo.'));
         static::deleting(fn () => throw new LogicException('El historial de valoraciones es inmutable: no se borra.'));
     }
 
-    /**
-     * Indicador valorado.
-     *
-     * @return BelongsTo<PlanObjetivoIndicador, $this>
-     */
+    /** @return BelongsTo<PlanObjetivoIndicador, $this> */
     public function indicador(): BelongsTo
     {
         return $this->belongsTo(PlanObjetivoIndicador::class, 'plan_objetivo_indicador_id');
     }
 
-    /**
-     * Profesional que valoró.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function profesional(): BelongsTo
     {
         return $this->belongsTo(User::class, 'profesional_id');

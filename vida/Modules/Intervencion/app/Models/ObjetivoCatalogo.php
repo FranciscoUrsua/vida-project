@@ -41,11 +41,7 @@ class ObjetivoCatalogo extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Tipo de plan al que pertenece este objetivo.
-     *
-     * @return BelongsTo<TipoPlan, $this>
-     */
+    /** @return BelongsTo<TipoPlan, $this> */
     public function tipoPlan(): BelongsTo
     {
         return $this->belongsTo(TipoPlan::class, 'tipo_plan_id');

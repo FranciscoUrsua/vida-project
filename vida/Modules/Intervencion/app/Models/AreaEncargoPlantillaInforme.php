@@ -27,11 +27,7 @@ class AreaEncargoPlantillaInforme extends Pivot
     /** @var bool */
     public $timestamps = false;
 
-    /**
-     * Rechaza las plantillas que leen la Historia Social.
-     *
-     * @return void
-     */
+    /** Rechaza las plantillas que leen la Historia Social. */
     protected static function booted(): void
     {
         static::creating(fn (self $pivote) => $pivote->exigirPlantillaAdmisible());
@@ -39,8 +35,6 @@ class AreaEncargoPlantillaInforme extends Pivot
 
     /**
      * Lanza si la plantilla usa datos de la Historia Social.
-     *
-     * @return void
      *
      * @throws DomainException
      */

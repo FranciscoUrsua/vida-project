@@ -45,32 +45,20 @@ class DerivacionEvento extends Model
         'created_at' => 'datetime',
     ];
 
-    /**
-     * Impide modificar o borrar el historial desde Eloquent.
-     *
-     * @return void
-     */
+    /** Impide modificar o borrar el historial desde Eloquent. */
     protected static function booted(): void
     {
         static::updating(fn () => throw new LogicException('El historial de la derivación es inmutable: no se modifica.'));
         static::deleting(fn () => throw new LogicException('El historial de la derivación es inmutable: no se borra.'));
     }
 
-    /**
-     * Derivación del evento.
-     *
-     * @return BelongsTo<Derivacion, $this>
-     */
+    /** @return BelongsTo<Derivacion, $this> */
     public function derivacion(): BelongsTo
     {
         return $this->belongsTo(Derivacion::class, 'derivacion_id');
     }
 
-    /**
-     * Usuario que hizo el cambio.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function actor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'actor_id');

@@ -14,11 +14,6 @@ enum EstadoRepartoCasos: string
     case Confirmado = 'confirmado';
     case Descartado = 'descartado';
 
-    /**
-     * Etiqueta legible del estado.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {
@@ -28,11 +23,6 @@ enum EstadoRepartoCasos: string
         };
     }
 
-    /**
-     * Color del distintivo del estado.
-     *
-     * @return Tono
-     */
     public function tono(): Tono
     {
         return match ($this) {

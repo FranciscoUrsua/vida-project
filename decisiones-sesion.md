@@ -523,6 +523,17 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 
 ---
 
+## DS-2026-12-03-14
+
+- **Fecha y hora:** 2026-12-03 11:48 (Europe/Madrid). Registrada el 2026-12-07 al empezar el paso 1.
+- **Tarea:** limpieza de comentarios y PHPDoc por módulos (`docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`).
+- **Pregunta:** no consta el texto literal; la respuesta aprueba la propuesta de instrucciones de la limpieza por módulos (13 pasos, uno por módulo, `vida/app` al final), tal como la cita la instrucción en «Origen».
+- **Respuesta (literal):** «OK a las instrucciones de limpieza de comentarios por módulos»
+- **Estado:** decidida; pasa a `aplicada` con el paso 13 (`vida/app`). Paso 1 (Intervención) hecho el 2026-12-07.
+
+
+---
+
 ## DS-2026-12-07-01
 
 - **Fecha y hora:** 2026-12-07 hacia las 19:45 (Europe/Madrid; la entrada se escribió al recibir la respuesta, hora aproximada)

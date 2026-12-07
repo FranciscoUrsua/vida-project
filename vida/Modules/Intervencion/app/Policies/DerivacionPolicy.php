@@ -17,21 +17,9 @@ use Modules\Intervencion\Models\Derivacion;
  */
 class DerivacionPolicy
 {
-    /**
-     * Recibe las dependencias de la policy.
-     *
-     * @param CentroDeUsuario $centros
-     */
     public function __construct(private readonly CentroDeUsuario $centros) {}
 
-    /**
-     * Si el actor puede anular la derivación: quien la hizo o la supervisión del centro de origen.
-     *
-     * @param User $actor
-     * @param Derivacion $derivacion
-     *
-     * @return bool
-     */
+    /** Si el actor puede anular la derivación: quien la hizo o la supervisión del centro de origen. */
     public function anular(User $actor, Derivacion $derivacion): bool
     {
         if ($derivacion->derivada_por_id === $actor->id) {
@@ -47,24 +35,14 @@ class DerivacionPolicy
      * Si el usuario resuelve las derivaciones que llegan a un centro (se llama con
      * `[Derivacion::class, $centro]`).
      *
-     * @param User $usuario
      * @param Centro $centro Centro de destino.
-     *
-     * @return bool
      */
     public function resolverEn(User $usuario, Centro $centro): bool
     {
         return $this->supervisaCentro($usuario, $centro);
     }
 
-    /**
-     * Supervisión adscrita directamente al centro (la dirección lo está).
-     *
-     * @param User $usuario
-     * @param Centro $centro
-     *
-     * @return bool
-     */
+    /** Supervisión adscrita directamente al centro (la dirección lo está). */
     private function supervisaCentro(User $usuario, Centro $centro): bool
     {
         return $usuario->can('derivacion.supervisar') && $this->centros->adscritoA($usuario, $centro);

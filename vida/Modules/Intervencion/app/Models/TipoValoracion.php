@@ -61,8 +61,6 @@ class TipoValoracion extends Model
     // -------------------------------------------------------------------------
 
     /**
-     * Solo tipos de valoración activos.
-     *
      * @param Builder<TipoValoracion> $query
      *
      * @return Builder<TipoValoracion>

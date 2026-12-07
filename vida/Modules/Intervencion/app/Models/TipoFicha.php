@@ -59,11 +59,7 @@ class TipoFicha extends Model
     /** Formato del código estable: minúsculas, cifras y guion bajo, empezando por letra. */
     private const FORMATO_CODIGO = '/^[a-z][a-z0-9_]*$/';
 
-    /**
-     * Factoría del modelo (vive en el módulo, no en database/factories).
-     *
-     * @return TipoFichaFactory
-     */
+    /** Factoría del modelo (vive en el módulo, no en database/factories). */
     protected static function newFactory(): TipoFichaFactory
     {
         return TipoFichaFactory::new();
@@ -86,8 +82,6 @@ class TipoFicha extends Model
 
     /**
      * Registra la validación del schema en cada guardado.
-     *
-     * @return void
      *
      * @throws ValidationException Si el schema no es válido (desde validarSchema())
      */
@@ -172,8 +166,6 @@ class TipoFicha extends Model
 
     /**
      * Valida el código estable (SD-6): formato, unicidad e inmutabilidad si hay fichas.
-     *
-     * @return void
      *
      * @throws ValidationException
      */
@@ -341,8 +333,6 @@ class TipoFicha extends Model
      * @param string $prefijo Ruta del campo para el mensaje.
      * @param int|string $i Posición del campo.
      *
-     * @return void
-     *
      * @throws ValidationException
      */
     private function validarCampoCatalogo(array $campo, string $prefijo, int|string $i): void
@@ -398,11 +388,6 @@ class TipoFicha extends Model
         return $query->where($query->qualifyColumn('uso'), 'persona');
     }
 
-    /**
-     * Si es un tipo de ficha de la persona.
-     *
-     * @return bool
-     */
     public function esDePersona(): bool
     {
         return $this->uso === 'persona';

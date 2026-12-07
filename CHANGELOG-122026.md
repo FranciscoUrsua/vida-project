@@ -2,6 +2,34 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-07 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Intervención; limpieza por módulos, paso 1)
+
+Área: `Modules/Intervencion/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 1 (aprobada por Francisco el 2026-12-03 11:48, registrada como `DS-2026-12-03-14`). **Sin cambios de conducta ni de código.** Antes, el paso 0: `vida/scripts/calidad/medir-comentarios.php` y `ci08.php` (`8fa155e`), que dan sobre Comunitaria las mismas cifras de su entrada del 2 dic (4 389 líneas, 1 143 de comentario, 319 docblocks, 69 `@param`).
+
+- **Medición** (`php scripts/calidad/medir-comentarios.php Modules/Intervencion/app`):
+
+  | | Antes | Después |
+  |---|---|---|
+  | Líneas de los 135 ficheros | 22 493 | 19 946 |
+  | Líneas de comentario | 8 724 | 6 177 |
+  | `@return void` | 240 | 0 |
+  | `@param` | 761 | 340 |
+  | Docblocks | 1 289 | 1 172 |
+
+  Por carpeta, las líneas de comentario: Http 3 720 → 2 400, Services 2 533 → 1 735, Models 1 951 → 1 713 (quedan los `@property` y los genéricos de las relaciones), Policies 271 → 156, Enums 156 → 104, Support 44 → 34, Providers 26 → 16, Queries 23 → 19.
+- **Commits:** tres, como pide la tabla: `Http/Livewire` (40 ficheros), `Services` (38) y el resto (40, con el test).
+- **Cómo:**
+  1. Limpieza mecánica por tokens, con un script de un solo uso que no se versiona: fuera los `@return void`; los `@param` y `@return` sin descripción cuyo tipo es exactamente el nativo de la firma, resolviendo los nombres con los `use` del fichero (un `\Illuminate\…\Collection` frente a un `Collection` importado de otro sitio no cuenta como igual y se queda); los `@var T` sin descripción sobre una propiedad tipada igual (con descripción, queda solo la descripción); `@inheritDoc` solo; y los docblocks que se quedan vacíos (los de una línea se compactan a `/** … */`). Los `@var` de propiedades sin tipo nativo (`$table`, `$fillable`, `$casts`) se quedan.
+  2. A mano, sobre la lista de los 528 docblocks de una línea y los 334 de resumen y etiquetas: 105 resúmenes de una línea que solo repiten el nombre (`render()` con «Renderiza la página/el componente/la sección», constructores con «Inyecta/Recibe las dependencias», `volverTexto()`, `label()` y `tono()` de los enums, `newFactory()` con «Factoría del modelo.», `viewAny`/`view` de las policies, `register()`/`boot()` del provider, los `updated*` con «Resetea la paginación…», propiedades como «Pestaña activa» o «Drawer abierto»), 33 resúmenes de relaciones y scopes de modelos («Plan al que pertenece este objetivo.», «Solo tipos activos.», «Usuario que cerró el encargo.»), que conservan su `@return BelongsTo<…>` o `Builder<self>`, y 6 de servicios y componentes con etiquetas («Crea un nuevo apunte.», «Cambia la vista activa.»).
+  3. Se quedan los resúmenes que añaden algo: el estado o la restricción («Cierra el modal sin derivar.», «(la misma vista que desde la Historia)»), las reglas citadas (F3-3, RN-15, EA-4…), los formatos, los genéricos y formas de array, los `@property`, los `@throws` (también sin motivo, como en Comunitaria) y los `@var` en línea que guían a PHPStan. **Los comentarios `//` en línea no se tocan**: casi todos explican un porqué o citan una regla; los separadores de sección de `PlanPage`, `CiudadanoPage`, `RecursosPage` y `PrescribirRecursoModal` también se quedan. No se ha borrado ningún comentario dudoso, así que no hay `DS-…` de dudas.
+- **CI-08:** `php scripts/calidad/ci08.php HEAD $(git diff --name-only -- Modules/Intervencion/app)`, ejecutado antes de cada commit: «CI-08: OK (40 ficheros, tokens idénticos)» (`Http/Livewire`), «CI-08: OK (38 ficheros, tokens idénticos)» (`Services`) y «CI-08: OK (40 ficheros, tokens idénticos)» (el resto); en total, 118 ficheros. Ningún `use` huérfano: Pint (`no_unused_imports`) no quitó ninguno.
+- **Test:** `Modules/Intervencion/tests/Feature/ComentariosSinRellenoTest.php` (TF-QC-19). Comprueba que no queda ningún `@return void` en `Modules/Intervencion/app` (exacto) y ninguno de diez patrones de relleno que había en el módulo, tanto en un docblock de una línea como en uno de varias. Antes de la limpieza, cada patrón encontraba entre 2 y 15 casos. Negativo comprobado: con el `MisCasosPage.php` anterior, el test falla con su `@return void` y su «Resetea la paginación…». El recorrido de ficheros está en el ayudante nuevo `tests/Support/ComentariosDeRelleno.php`, para los pasos 2 a 13 (TF-QC-18 no se toca).
+- **Tests en local:** una tanda de 15 ficheros con `--parallel` (configuración temporal con la lista de ficheros): TF-QC-19 y `CiudadanoPageTest`, `SeccionesPlanTest`, `HerramientasHistoriaTest`, `MisCasosPageTest`, `PlanPageTest`, `AgendaPageTest`, `AccesosExpedienteTest`, `EncargoServiceTest`, `RepartoCasosTest`, `BandejaAsignacionesTest`, `DerivacionTest`, `FichaPersonaTest`, `TipoFichaTest` y `VersionadoPlanTest`. Resultado: 176 tests en verde (7 min 56 s).
+- **Calidad:** PHPStan de `Modules/Intervencion` y del ayudante, sin errores. El baseline de Intervención no tiene entradas sobre etiquetas PHPDoc, así que no se retira ninguna (CI-05: ninguna línea nueva en `vida/phpstan-baseline/`). Pint, limpio.
+- **Decisiones de implementación:**
+  - Los tests del módulo no se pasan enteros en local. La instrucción pide los 76 ficheros en tandas de 15, pero `CLAUDE.md` («Tests») prohíbe lanzar módulos enteros durante el día. CI-08 prueba que no cambia ningún token de código, así que en local va una tanda de 15 ficheros que cubre las tres carpetas, y el módulo entero se pasa en la suite nocturna de GitHub lanzada a mano tras el push.
+  - La `DS` de la aprobación de Francisco se registra con la fecha de la respuesta (`DS-2026-12-03-14`). No consta el texto literal de la pregunta.
+
 ## 2026-12-07 — Sistema: `sistema:vigilar` avisa de los centros sin configuración mínima de agenda (runbook de datos iniciales, paso 4)
 
 - **`VigilanciaSistema::configuracionCentros()`**: centros activos sin tipo de slot de citas activo en su tipo de centro, sin horario vigente hoy o sin ningún perfil horario activo y vigente. Usa los motivos de `MotivoCuadranteVacio`, así que el texto coincide con la advertencia al publicar el cuadrante. El aviso va a `adm_sistema` con la lista de centros y lo que falta a cada uno. La huella es la lista: no se repite mientras no cambie y vuelve a avisar si cambia.

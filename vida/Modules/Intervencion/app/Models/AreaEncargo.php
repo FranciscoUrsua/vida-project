@@ -53,11 +53,7 @@ class AreaEncargo extends Model
         'activa' => 'boolean',
     ];
 
-    /**
-     * Registra las reglas del área: código estable y sin baja si hay encargos.
-     *
-     * @return void
-     */
+    /** Registra las reglas del área: código estable y sin baja si hay encargos. */
     protected static function booted(): void
     {
         static::updating(fn (self $area) => $area->impedirCambioDeCodigo());
@@ -120,8 +116,6 @@ class AreaEncargo extends Model
     /**
      * El código identifica el área en seeders y configuración: no cambia.
      *
-     * @return void
-     *
      * @throws LogicException
      */
     private function impedirCambioDeCodigo(): void
@@ -133,8 +127,6 @@ class AreaEncargo extends Model
 
     /**
      * Un área con encargos no se borra: los encargos tienen que seguir diciendo de qué eran.
-     *
-     * @return void
      *
      * @throws LogicException
      */

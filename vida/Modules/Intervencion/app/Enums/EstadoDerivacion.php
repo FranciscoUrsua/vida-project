@@ -20,11 +20,6 @@ enum EstadoDerivacion: string
     // Solo los encargos profesionales: el profesional lo cierra con su resultado (EP-4)
     case Cerrada = 'cerrada';
 
-    /**
-     * Etiqueta para la interfaz.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {
@@ -36,11 +31,6 @@ enum EstadoDerivacion: string
         };
     }
 
-    /**
-     * Tono de color del estado en la interfaz.
-     *
-     * @return Tono
-     */
     public function tono(): Tono
     {
         return match ($this) {

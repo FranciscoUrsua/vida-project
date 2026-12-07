@@ -16,11 +16,6 @@ enum ModalidadDerivacion: string
     case PlanEspecializado = 'plan_especializado';
     case Encargo = 'encargo';
 
-    /**
-     * Etiqueta para la interfaz.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {

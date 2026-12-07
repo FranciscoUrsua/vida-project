@@ -40,11 +40,6 @@ class TipoPlan extends Model
     /** @use HasFactory<TipoPlanFactory> */
     use HasFactory;
 
-    /**
-     * Factoría del modelo.
-     *
-     * @return TipoPlanFactory
-     */
     protected static function newFactory(): TipoPlanFactory
     {
         return TipoPlanFactory::new();
@@ -67,11 +62,7 @@ class TipoPlan extends Model
     // Hooks
     // -------------------------------------------------------------------------
 
-    /**
-     * Registra las reglas del tipo: no se borran los del sistema y el principal es único y de ASP.
-     *
-     * @return void
-     */
+    /** Registra las reglas del tipo: no se borran los del sistema y el principal es único y de ASP. */
     protected static function booted(): void
     {
         static::saving(fn (self $tipo) => self::verificarPrincipal($tipo));
@@ -89,8 +80,6 @@ class TipoPlan extends Model
      * Impide un tipo principal que no sea de ASP o un segundo tipo principal (F3-1).
      *
      * @param TipoPlan $tipo Tipo que se va a guardar.
-     *
-     * @return void
      *
      * @throws \DomainException
      */
@@ -125,11 +114,7 @@ class TipoPlan extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Planes de intervención que usan este tipo.
-     *
-     * @return HasMany<PlanDeIntervencion, $this>
-     */
+    /** @return HasMany<PlanDeIntervencion, $this> */
     public function planes(): HasMany
     {
         return $this->hasMany(PlanDeIntervencion::class, 'tipo_plan_id');
@@ -163,8 +148,6 @@ class TipoPlan extends Model
     // -------------------------------------------------------------------------
 
     /**
-     * Solo tipos activos.
-     *
      * @param Builder<self> $query
      *
      * @return Builder<self>
@@ -175,8 +158,6 @@ class TipoPlan extends Model
     }
 
     /**
-     * Solo tipos de ámbito ASP.
-     *
      * @param Builder<self> $query
      *
      * @return Builder<self>
@@ -187,8 +168,6 @@ class TipoPlan extends Model
     }
 
     /**
-     * Solo tipos de ámbito especializado.
-     *
      * @param Builder<self> $query
      *
      * @return Builder<self>

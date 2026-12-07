@@ -69,8 +69,6 @@ class Ficha extends Model
     /**
      * Registra la guarda de las fichas de la persona en cada guardado.
      *
-     * @return void
-     *
      * @throws DomainException Si una ficha de uso persona no tiene `ciudadano_id` o al revés (desde exigirCoherenciaDePersona()).
      */
     protected static function booted(): void
@@ -83,8 +81,6 @@ class Ficha extends Model
      * (y el CHECK impide que además cuelgue de una Historia), y una ficha con `ciudadano_id`
      * es de un tipo de uso persona. Así una ficha de la persona no puede entrar por la
      * valoración o la solicitud, ni una de valoración quedarse sin Historia.
-     *
-     * @return void
      *
      * @throws DomainException
      */
@@ -182,11 +178,7 @@ class Ficha extends Model
         return $this->belongsTo(Ciudadano::class, 'ciudadano_id');
     }
 
-    /**
-     * Resuelve el ciudadano_id para la auditoría: el de la ficha de persona o el de su historia.
-     *
-     * @return int|null
-     */
+    /** Resuelve el ciudadano_id para la auditoría: el de la ficha de persona o el de su historia. */
     public function getCiudadanoId(): ?int
     {
         if ($this->ciudadano_id !== null) {
@@ -196,11 +188,7 @@ class Ficha extends Model
         return $this->historia()->withoutGlobalScopes()->value('ciudadano_id');
     }
 
-    /**
-     * Si es una ficha de la persona (no de una Historia Social).
-     *
-     * @return bool
-     */
+    /** Si es una ficha de la persona (no de una Historia Social). */
     public function esDePersona(): bool
     {
         return $this->ciudadano_id !== null;
@@ -230,8 +218,6 @@ class Ficha extends Model
      *
      * @param int $ciudadanoId Persona.
      * @param int $tipoFichaId Tipo de ficha de uso persona.
-     *
-     * @return self|null
      */
     public static function vigentePara(int $ciudadanoId, int $tipoFichaId): ?self
     {
@@ -282,8 +268,6 @@ class Ficha extends Model
      * tampoco hay valoración, la ficha no pertenece a ninguna historia.
      *
      * @param int $historiaId Identificador de la historia social.
-     *
-     * @return bool
      */
     public function perteneceAHistoria(int $historiaId): bool
     {
@@ -384,11 +368,8 @@ class Ficha extends Model
      * Resumen de auditoría (U3): «Registró la valoración X» o, en las fichas de la persona,
      * «Registró la ficha X».
      *
-     * @param AccionAuditEnum $accion
      * @param array<string, mixed> $antes
      * @param array<string, mixed> $despues
-     *
-     * @return string|null
      */
     public function resumenAuditoria(AccionAuditEnum $accion, array $antes, array $despues): ?string
     {

@@ -37,11 +37,7 @@ class PlanFichaDiagnostico extends Model
         return $this->belongsTo(Ficha::class, 'ficha_id');
     }
 
-    /**
-     * Plan al que pertenece esta asociación de ficha.
-     *
-     * @return BelongsTo<PlanDeIntervencion, $this>
-     */
+    /** @return BelongsTo<PlanDeIntervencion, $this> */
     public function plan(): BelongsTo
     {
         return $this->belongsTo(PlanDeIntervencion::class, 'plan_id');
