@@ -127,39 +127,73 @@ sudo -u www-data php artisan storage:link --force
 **No se ejecuta `php artisan db:seed` sin `--class`.** `DatabaseSeeder` mezcla catálogos con datos de
 ejemplo y crea usuarios de desarrollo con contraseñas conocidas.
 
-**Se ejecutan**, en este orden y uno a uno con `sudo -u www-data php artisan db:seed --class=… --force`:
+**Se ejecuta un solo seeder**, `DatosInicialesSeeder`, que carga los datos institucionales (tipo a) y nada más:
 
-| Seeder | Qué carga |
-|---|---|
-| `PermisosSeeder` | Permisos (contratos del sistema) |
-| `RolesSeeder` | Roles y sus permisos (aditivo) |
-| `ConfiguracionRolesSeeder` | Nivel de supervisión de cada rol |
-| `OrganizacionSeeder` | Configuración inicial del sistema, colectivos protegidos, SAMUR Social, los 21 distritos, barrios y secciones censales de Madrid. Revisar después la configuración en el backoffice |
-| `TipoRelacionSeeder` | Tipos de relación entre personas |
-| `CargosSeeder`, `RolesSugeridosCargoSeeder`, `TitulacionesSeeder`, `TiposRelacionProfesionalSeeder` | Catálogos de profesionales |
-| `CatalogosSistemaSeeder` | Catálogos del sistema (`catalogos_sistema`) |
-| `CatalogosOficialesSeeder` | Países, estudios, situación laboral e idiomas (fuentes oficiales) |
-| `TiposDocumentalesSeeder` | Tipos documentales de la custodia |
-| `PrestacionesSeeder` | Las 113 prestaciones de la Guía 2026 y sus 22 categorías; solo crea lo que falta (B23) |
-| `IntervencionSeeder`, `EscalaSeeder`, `AreasEncargoSeeder`, `FichaSociodemograficaSeeder` | Tipos de ficha, valoración, escalas libres, áreas del encargo y ficha sociodemográfica |
-| `PerfilesAnonimizacionSeeder` | Perfiles de anonimización del sistema |
+```bash
+sudo -u www-data php artisan db:seed --class='Database\Seeders\DatosInicialesSeeder' --force
+```
 
-**No se ejecutan nunca en producción:**
+Cada seeder que llama solo crea lo que falta: no sobrescribe lo cambiado en el backoffice ni reactiva lo desactivado. Se puede volver a lanzar después de una actualización para añadir lo nuevo. Las dos cargas desde fuentes oficiales (catálogos oficiales; barrios y secciones censales) sí actualizan desde la fuente.
 
-- `UsuariosSeeder`: usuarios de desarrollo con contraseñas conocidas. El primer `adm_sistema` se crea a mano (§8).
-- `UoSeeder` y `AgendaSeeder`: estructura de UO y horario **de ejemplo**. La estructura real (UO, centros con su tipo, ámbito y modo) se configura en el backoffice.
-- `CentroSeeder`: mezcla catálogos base (tipos de espacio, tipos de actividad, segmentos de población) con tres centros y una red **de ejemplo**. **Pendiente** (BACKLOG): separar los catálogos en un seeder propio; hasta entonces, esos tres catálogos se cargan desde el backoffice.
-- `DocumentosSeeder`: llama a `TiposDocumentalesSeeder` (que sí se ejecuta, arriba), a `ParametroInformeSeeder` (parámetros de informe **de ejemplo**: se configuran en el backoffice) y crea una plantilla de informe de ejemplo.
-- `HerramientasPruebaAreaJuridicaSeeder`: ficha, escala `prueba_riesgo_vivienda` y plantilla de prueba del área jurídica.
-- Mundos demo: `demo:load`, `demo:reset` y la página de Filament se niegan con `APP_ENV=production`.
+### 7.1 Datos iniciales
 
-Algunas migraciones cargan datos por sí solas (distritos, barrios, tipos de cita, áreas del encargo, catálogos oficiales): no hace falta nada más para ellos.
+Criterio (RB1): **(a)** datos institucionales comunes a cualquier organización → `DatosInicialesSeeder`; **(b)** configuración de cada organización → backoffice (§8 y §8 bis); **(c)** datos de prueba o demo → nunca en producción.
+
+| Elemento | Tipo | De dónde sale | Quién | Qué falla si falta |
+|---|---|---|---|---|
+| Permisos, roles y nivel de supervisión de cada rol | a | `PermisosSeeder`, `RolesSeeder`, `ConfiguracionRolesSeeder` | seeder | Nadie puede hacer nada; sin roles no se puede crear el primer `adm_sistema` |
+| Configuración global (nombre de la organización, municipio…) | a | `OrganizacionSeeder` → `ConfiguracionSeeder` | seeder; revisar en «Configuración del sistema» | Nombre de la organización vacío en la UO raíz y en la interfaz |
+| Colectivos protegidos y SAMUR Social | a | `OrganizacionSeeder` | seeder | No se puede marcar a una persona como protegida, **sin aviso** |
+| Distritos, barrios y secciones censales de Madrid | a | `OrganizacionSeeder` (y las migraciones) | seeder | La asignación de centro por domicilio no encuentra centro |
+| Tipos de unidad organizativa | a | `TiposUnidadOrganizativaSeeder` | seeder | El formulario de UO no ofrece tipos: no se puede crear la estructura |
+| UO raíz, con `nombre_organizacion` | a | `UnidadOrganizativaRaizSeeder` (solo si no hay ninguna UO) | seeder; `adm_sistema` la renombra si hace falta | Sin UO no se crean los tipos de centro |
+| Tipos de relación entre personas | a | `TipoRelacionSeeder` | seeder | No se pueden registrar relaciones |
+| Cargos, roles sugeridos por cargo, titulaciones, tipos de relación laboral | a | `CargosSeeder`, `RolesSugeridosCargoSeeder`, `TitulacionesSeeder`, `TiposRelacionProfesionalSeeder` | seeder | El alta de profesionales no ofrece opciones |
+| Catálogos del sistema (incluido `centro.tipo`) | a | `CatalogosSistemaSeeder` | seeder | Formularios de prestaciones sin opciones; sin `centro.tipo` no hay tipos de centro |
+| Países, estudios, situación laboral e idiomas | a | `CatalogosOficialesSeeder` (y una migración) | seeder | Ficha sociodemográfica sin opciones |
+| Catálogos de intervención comunitaria | a | `CatalogosComunitariaSeeder` (y una migración) | seeder | Directorio y actividades comunitarias sin opciones |
+| Tipos de espacio, tipos de actividad y segmentos de población | a | `CatalogosCentroSeeder` | seeder | Centros, espacios y actividades sin opciones |
+| Los 13 tipos de centro base | a | `TiposCentroSeeder`, con la UO raíz como UO funcional si no existe la prevista | seeder; `adm_sistema` ajusta UO funcional, horario y «Citas» en cada tipo (§8 bis) | No se pueden crear centros, y las prestaciones quedan **sin tipos de centro, sin aviso** |
+| Tipos de plan (ASP general y especializados) | a | `TipoPlanSeeder` | seeder | «+ Abrir plan» no aparece, **sin aviso** |
+| Tipos documentales | a | `TiposDocumentalesSeeder` (el del PISO, una migración) | seeder | No se pueden subir documentos |
+| Las 113 prestaciones de la Guía 2026 y sus 22 categorías | a | `PrestacionesSeeder`, después de los tipos de centro | seeder; revisar vías de acceso y tipos de centro (§8) | Catálogo de prestaciones vacío |
+| Escalas (Barthel, Pfeiffer, Lawton-Brody) y áreas del encargo | a | `EscalaSeeder`, `AreasEncargoSeeder` | seeder | Sin escalas; encargos profesionales sin áreas |
+| Ficha sociodemográfica | a | `FichaSociodemograficaSeeder` | seeder | La tarjeta de la ficha de la persona no tiene ficha |
+| Perfiles de anonimización | a | `PerfilesAnonimizacionSeeder` | seeder | No hay exportaciones anonimizadas |
+| Tipos de slot y su uso en cada tipo de centro (sección «Citas», B8) | b | Backoffice, «Agenda — Configuración › Tipos de slot» y «Centros y Servicios › Tipos de centro» | `adm_sistema` | El cuadrante se publica **sin huecos**: la publicación manual lo advierte y la automática salta el centro y avisa a la supervisión |
+| Tipos de cita y su enlace con los tipos de slot | b | Backoffice, «Agenda — Configuración › Tipos de cita». El genérico «Cita» lo crea una migración y, sin enlaces, admite cualquier tipo de slot | `adm_sistema` | Un tipo de cita sin tipos de slot enlazados no tiene huecos |
+| Horario de cada centro | b | Backoffice, «Agenda — Configuración › Horarios de centro» (propio, o heredando el del tipo) | `adm_sistema` o quien configura el centro | Sin huecos de agenda; sin perfil horario al adscribir profesionales |
+| UO, centros, unidades tramitadoras | b | Backoffice (§8) | `adm_sistema` | — |
+| Profesionales, usuarios y perfiles horarios | b | Backoffice, «Usuarios y Profesionales»; el perfil horario lo crea la adscripción y lo verifica la supervisión | `adm_usuarios`, supervisión | Sin perfil horario el profesional no está en el cuadrante |
+| Plantillas de informe, fichas y tipos de valoración, parámetros de informe | b | Backoffice | `adm_sistema` | El asistente de informes y las valoraciones no ofrecen nada; pie de informe sin datos |
+| Usuarios de desarrollo | c | `UsuariosSeeder` | nunca | Contraseñas conocidas |
+| Estructura de UO, centros, red, horario y tipos de slot de ejemplo | c | `UoSeeder`, `CentroSeeder`, `AgendaSeeder` | nunca | — |
+| Plantilla, parámetros, fichas y valoración de ejemplo | c | `DocumentosSeeder`, `ParametroInformeSeeder`, `IntervencionSeeder` | nunca | — |
+| Herramientas y agenda de prueba | c | `HerramientasPruebaAreaJuridicaSeeder`, `Demo\AgendaCentroPruebaSeeder` | nunca | — |
+| Mundos demo | c | `demo:load`, `demo:reset`, página de Filament | nunca: se niegan con `APP_ENV=production` | — |
+
+**No se ejecuta nunca `php artisan db:seed` sin `--class`**: `DatabaseSeeder` es el de desarrollo y crea usuarios con contraseñas conocidas y datos de ejemplo.
 
 ## 8. Primer usuario y configuración inicial
 
 1. Crear el primer usuario `adm_sistema` con `php artisan tinker` como `www-data` (el modelo cifra la contraseña con el cast `hashed`), con `debe_cambiar_contrasena = true`.
-2. Entrar en `/admin` y configurar la estructura real: UO, tipos de centro, centros (tipo, ámbito y modo; todos los del mismo tipo con igual modo, ventana y segmentos), unidades tramitadoras, profesionales y usuarios (con DNI para firmar informes, B18).
+2. Entrar en `/admin` y configurar la estructura real: renombrar la UO raíz si hace falta y crear debajo el resto de UO; en cada tipo de centro, su UO funcional (los tipos nacen colgados de la UO raíz); centros (tipo, ámbito y modo; todos los del mismo tipo con igual modo, ventana y segmentos), unidades tramitadoras, profesionales y usuarios (con DNI para firmar informes, B18). Para que un centro dé citas, seguir §8 bis.
 3. Revisar a mano las vías de acceso y los tipos de centro de las 113 prestaciones.
+
+## 8 bis. Configuración mínima para que un centro funcione
+
+En este orden. Lo comprueba el test TF-RBK-04 (`tests/Feature/Sistema/CentroMinimoFuncionalTest.php`).
+
+| # | Paso | Quién | Dónde | Cómo se comprueba |
+|---|---|---|---|---|
+| 1 | Tipo de slot de las citas (p. ej. «Entrevista», 45 min, origen interno y externo) y, en el tipo de centro, sección «Citas»: tipos de slot permitidos, tipo de slot de las citas, duración de la cita y reserva de urgencias (B8). Si se quiere, tipo de slot del tiempo sobrante | `adm_sistema` | «Agenda — Configuración › Tipos de slot»; «Centros y Servicios › Tipos de centro › Citas» | El tipo de centro muestra el tipo de slot de las citas |
+| 2 | UO del centro (tipo «Centro») colgada de su UO padre, y el centro con su tipo y esa UO | `adm_sistema` | «Organización › Unidades Organizativas»; «Centros y Servicios › Centros» | El centro aparece activo con su tipo |
+| 3 | Tipos de cita del centro, cada uno enlazado a los tipos de slot en que se puede dar. El genérico «Cita» sin enlaces admite cualquiera | `adm_sistema` | «Agenda — Configuración › Tipos de cita» | Cada tipo de cita tiene al menos un tipo de slot |
+| 4 | Horario del centro, propio o heredando el del tipo, vigente desde el primer día del mes del primer cuadrante | `adm_sistema` o quien configura el centro | «Agenda — Configuración › Horarios de centro» | La ficha del centro muestra el horario |
+| 5 | Profesionales con usuario, rol y adscripción a la UO del centro. La adscripción les da el perfil horario del centro, que la supervisión verifica (o ajusta) | `adm_usuarios`; supervisión | «Usuarios y Profesionales»; Agenda › Cuadrante (operativa) | Cada profesional tiene perfil horario activo en el centro |
+| 6 | Generar y publicar el cuadrante del mes. Los siguientes los publica solo `agenda:publicar-cuadrantes` el día 20 | supervisión | Agenda › Cuadrante (operativa) | La publicación no advierte de «ningún hueco» y la Agenda del centro muestra huecos; una solicitud de cita encuentra huecos |
+
+`sistema:vigilar` avisa a `adm_sistema` de los centros activos a los que les falta el tipo de slot de citas en su tipo, un horario vigente o algún profesional con perfil horario, con la lista de centros y lo que falta a cada uno. No repite el aviso mientras la lista no cambie.
 
 ## 9. Callejero
 
@@ -206,7 +240,9 @@ ficha y abrirlos.
 - [ ] `sistema:vigilar` da «Todo en orden.».
 
 **Datos**
-- [ ] Migraciones aplicadas; solo los seeders de §7, ninguno de los prohibidos.
+- [ ] Migraciones aplicadas y `DatosInicialesSeeder` ejecutado; ningún otro seeder ni mundo demo.
+- [ ] Los 13 tipos de centro con su UO funcional real y las prestaciones con sus tipos de centro.
+- [ ] Cada centro que da citas, configurado según §8 bis: su Agenda muestra huecos.
 - [ ] Primer `adm_sistema` creado y contraseña cambiada en el primer acceso.
 - [ ] Callejero importado y `geocoder.proveedor = callejero`.
 - [ ] Estructura real configurada (UO, tipos de centro, centros, unidades tramitadoras).
