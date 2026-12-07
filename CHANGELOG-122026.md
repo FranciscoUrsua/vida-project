@@ -2,6 +2,27 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-07 — Sistema: vigilancia `sistema:vigilar` y latido del planificador (bloqueantes de la 1.0, fase 7, paso 1)
+
+- **`sistema:vigilar`** (`VigilarSistemaCommand`, `App\Services\Sistema\VigilanciaSistema`) comprueba:
+  - el latido del planificador en los últimos 60 minutos;
+  - los trabajos fallidos de la cola (`failed_jobs`);
+  - que la última importación del callejero no tenga más de 40 días (sin ninguna importación, solo avisa si el geocodificador ya es el callejero);
+  - que clamd responde a `PING` (solo con `documentos.antivirus = clamav`);
+  - que qpdf (`--check`) y gs (`nullpage`) leen un PDF mínimo en la zona temporal de ingesta, con el mismo nombre que una subida (`{uuid}/original`);
+  - el espacio libre del disco de `storage/` (mínimo, un 10 %).
+- **Avisos:** aviso de VIDA a cada `adm_sistema` activo y registro en el log. Un fallo no se repite mientras siga igual; cuando se resuelve y vuelve, avisa otra vez. Los trabajos fallidos usan el último id como huella, así que un fallido nuevo avisa. Los fallos activos se guardan en la caché (Redis). Termina con código 1 si hay fallos.
+- **Latido:** `LatidoPlanificador`, tarea `sistema:latido` cada minuto en `routes/console.php`; guarda la hora en la caché.
+- **Configuración:** `config/sistema.php` (`VIGILANCIA_LATIDO_MINUTOS`, `VIGILANCIA_CALLEJERO_DIAS`, `VIGILANCIA_DISCO_MINIMO_PORCENTAJE`).
+- **Tests:** TF-BLQ-60 a 62 y tres más (trabajos fallidos, qpdf/gs, disco) en `tests/Feature/Sistema/VigilanciaSistemaTest.php`, 8 en verde. Negativos comprobados: sin la deduplicación falla TF-BLQ-60 y sin la comprobación del callejero, TF-BLQ-61. `AutorizacionFueraDePoliciesTest` en verde.
+- **Comprobado en esta máquina** (solo las comprobaciones, sin crear avisos en la BD compartida): clamd, qpdf, gs, disco, cola y callejero pasan; falla el latido, que no existe hasta el despliegue.
+- **Decisiones no previstas en las instrucciones:**
+  - `sistema:vigilar` lo lanza **cron.d cada hora, fuera del planificador**: si lo lanzara `schedule:run`, nunca podría avisar de que el planificador está parado. La línea va en `deploy/cron.d/vida` (paso 2).
+  - **Sin correo:** B1 está aplazado (`DS-2026-12-03-10`). El correo de la vigilancia queda en el BACKLOG, junto a B1.
+  - Los avisos son de tipo `aviso` y no `alerta`, que escalaría a la supervisión de una UO que `adm_sistema` no tiene.
+
+---
+
 ## 2026-12-04 — Centro: la caché de `CentroDeUsuario` se olvida con `AmbitoUsuario::olvidar()`
 
 - **Qué falló:** en la nocturna tras `be43002` (run `47225444925`, 3 fallos de 2345) fallaron TF-STG-13 ter, TF-EAC-07 y TF-ENC-10. Los tres quitan una adscripción con un `update()` masivo, sin eventos de modelo, y después llaman, como es costumbre, a `AmbitoUsuario::olvidar()`. La caché nueva de `CentroDeUsuario` seguía dando el centro antiguo.

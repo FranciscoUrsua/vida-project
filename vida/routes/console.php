@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Sistema\LatidoPlanificador;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -39,3 +40,7 @@ Schedule::command('callejero:importar')->weeklyOn(0, '04:30')->withoutOverlappin
 // vencido, que aprueba adm_sistema en Filament (fase 6 de low hanging fruit). Sin tipos con
 // conservacion_anyos no propone nada ni avisa a nadie.
 Schedule::command('documentos:proponer-destruccion')->weeklyOn(1, '03:00')->withoutOverlapping();
+
+// Latido del planificador: sistema:vigilar (cron.d, cada hora y fuera del planificador) avisa
+// a adm_sistema si deja de llegar (bloqueantes de la 1.0, fase 7).
+Schedule::call(fn (LatidoPlanificador $latido) => $latido->registrar())->everyMinute()->name('sistema:latido');
