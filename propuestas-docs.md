@@ -24,16 +24,6 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 
 <!-- Las propuestas nuevas se añaden debajo, de la más antigua a la más reciente. Las resueltas se borran (el historial está en git). -->
 
-## PD-2026-12-03-17
-
-- **Fecha y hora:** 2026-12-04 00:45 (Europe/Madrid)
-- **Tarea:** bloqueantes de la 1.0, fase 6, paso 4 (B23)
-- **Fichero y sección:** `docs/modulo-prestaciones.md` § «Vía de acceso» (último párrafo) y § importación masiva del catálogo (línea «la carga inicial de las 112 prestaciones…»)
-- **Texto actual (literal):** «`PrestacionesSeeder` añade la prestación de prueba `DER-PIA` (derivación al PIA, ofrecida en `css_general`) si existe el tipo de plan `pia`.» · «**Importación masiva del catálogo:** la carga inicial de las 112 prestaciones de Madrid se puede hacer mediante seeder o mediante una funcionalidad de importación desde Excel/CSV en Filament. Se difiere la decisión sobre la herramienta concreta, pero el seeder de datos iniciales es obligatorio para el despliegue base.»
-- **Texto propuesto:** quitar la frase de `DER-PIA` y sustituir el segundo párrafo por: «**Catálogo inicial (B23).** `PrestacionesSeeder` carga las 113 fichas de la Guía de Prestaciones 2026 (`docs/referencia/prestaciones-guia-2026.json`, con vía de acceso, unidad tramitadora y tipos de centro) y las 22 categorías de la guía (`prestacion.categoria`; ya no las carga `CatalogosSistemaSeeder`). **Solo crea lo que falta**, por código, contando las prestaciones dadas de baja: no sobrescribe prestaciones ni categorías existentes, que pueden tener revisiones hechas a mano. No tiene datos de prueba ni la derivación `DER-PIA`: los tests crean sus prestaciones con la factoría. En staging se ejecutó el 4 dic 2026 con `--class` sin cambiar nada (113 prestaciones, 160 tipos de centro y 22 categorías, con la misma suma de comprobación antes y después).»
-- **Motivo:** fase 6 de `2026-12-bloqueantes-1-0.md` (paso 4 y cierre: actualizar `modulo-prestaciones.md`).
-- **Estado:** pendiente
-
 ## PD-2026-12-03-18
 
 - **Fecha y hora:** 2026-12-04 00:45 (Europe/Madrid)
