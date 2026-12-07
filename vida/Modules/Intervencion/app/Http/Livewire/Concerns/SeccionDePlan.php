@@ -51,8 +51,6 @@ trait SeccionDePlan
      *
      * @param PlanDeIntervencion|null $plan Plan autorizado por la página en esta petición.
      * @param bool|null $editable Si la página ya calculó que el usuario puede editarlo.
-     *
-     * @return void
      */
     protected function iniciarSeccion(?PlanDeIntervencion $plan, ?bool $editable = null): void
     {
@@ -64,8 +62,6 @@ trait SeccionDePlan
     /**
      * Autoriza el plan al principio de cada petición posterior al montaje, antes de cualquier
      * acción o propiedad calculada que no pase por `$this->plan` (hook de trait de Livewire).
-     *
-     * @return void
      */
     public function hydrateSeccionDePlan(): void
     {
@@ -73,11 +69,7 @@ trait SeccionDePlan
         $this->planAutorizado ??= $this->autorizarPlan();
     }
 
-    /**
-     * Plan autorizado en cada petición, sin anotar otra lectura (PG-3).
-     *
-     * @return PlanDeIntervencion
-     */
+    /** Plan autorizado en cada petición, sin anotar otra lectura (PG-3). */
     #[Computed]
     public function plan(): PlanDeIntervencion
     {
@@ -87,8 +79,6 @@ trait SeccionDePlan
     /**
      * Si el usuario puede editar el plan: la policy `update` y poder actuar en el centro del plan
      * (R1); la misma regla que la página, que oculta así las acciones.
-     *
-     * @return bool
      */
     #[Computed]
     public function editable(): bool
@@ -98,33 +88,19 @@ trait SeccionDePlan
             && Auth::user()->can('update', $this->plan);
     }
 
-    /**
-     * Si el plan está cerrado (solo lectura en todas sus secciones).
-     *
-     * @return bool
-     */
+    /** Si el plan está cerrado (solo lectura en todas sus secciones). */
     protected function cerrado(): bool
     {
         return $this->plan->estado->value === 'cerrado';
     }
 
-    /**
-     * Avisa a la página de que la sección ha cambiado el plan, con el mensaje para el usuario.
-     *
-     * @param string $mensaje
-     *
-     * @return void
-     */
+    /** Avisa a la página de que la sección ha cambiado el plan, con el mensaje para el usuario. */
     protected function avisarCambio(string $mensaje): void
     {
         $this->dispatch('plan-actualizado', mensaje: $mensaje);
     }
 
-    /**
-     * Carga el plan y lo autoriza: la persona (colectivo protegido) y la policy `view` del plan.
-     *
-     * @return PlanDeIntervencion
-     */
+    /** Carga el plan y lo autoriza: la persona (colectivo protegido) y la policy `view` del plan. */
     private function autorizarPlan(): PlanDeIntervencion
     {
         // El binding encuentra, la policy decide: sin los scopes, para responder 403 y no 404

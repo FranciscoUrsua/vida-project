@@ -67,19 +67,13 @@ class DerivacionesPlan extends Component
      *
      * @param PlanDeIntervencion|null $plan Plan autorizado por la página en esta petición.
      * @param bool|null $editable Si la página ya calculó que el usuario puede editarlo.
-     *
-     * @return void
      */
     public function mount(?PlanDeIntervencion $plan = null, ?bool $editable = null): void
     {
         $this->iniciarSeccion($plan, $editable);
     }
 
-    /**
-     * Si el usuario puede derivar desde este plan: principal, activo y editable por él.
-     *
-     * @return bool
-     */
+    /** Si el usuario puede derivar desde este plan: principal, activo y editable por él. */
     #[Computed]
     public function puedeDerivar(): bool
     {
@@ -155,13 +149,7 @@ class DerivacionesPlan extends Component
             ->get();
     }
 
-    /**
-     * Abre el modal de derivación, opcionalmente desde un objetivo (evento de PlanPage).
-     *
-     * @param int|null $objetivoId
-     *
-     * @return void
-     */
+    /** Abre el modal de derivación, opcionalmente desde un objetivo (evento de PlanPage). */
     #[On('abrir-derivacion')]
     public function abrir(?int $objetivoId = null): void
     {
@@ -183,32 +171,19 @@ class DerivacionesPlan extends Component
         }
     }
 
-    /**
-     * Cierra el modal sin derivar.
-     *
-     * @return void
-     */
+    /** Cierra el modal sin derivar. */
     public function cerrar(): void
     {
         $this->modalAbierto = false;
     }
 
-    /**
-     * Al cambiar de prestación, el centro elegido puede dejar de valer.
-     *
-     * @return void
-     */
+    /** Al cambiar de prestación, el centro elegido puede dejar de valer. */
     public function updatedPrestacionId(): void
     {
         $this->centroDestinoId = null;
         unset($this->centrosDestino);
     }
 
-    /**
-     * Registra la derivación con DerivacionService.
-     *
-     * @return void
-     */
     public function derivar(): void
     {
         $this->validate([
@@ -237,25 +212,13 @@ class DerivacionesPlan extends Component
         $this->dispatch('derivaciones-cambiadas');
     }
 
-    /**
-     * Muestra u oculta el historial de una derivación.
-     *
-     * @param int $derivacionId
-     *
-     * @return void
-     */
+    /** Muestra u oculta el historial de una derivación. */
     public function verHistorial(int $derivacionId): void
     {
         $this->historialDe = $this->historialDe === $derivacionId ? null : $derivacionId;
     }
 
-    /**
-     * Prepara la anulación de una derivación pendiente.
-     *
-     * @param int $derivacionId
-     *
-     * @return void
-     */
+    /** Prepara la anulación de una derivación pendiente. */
     public function prepararAnulacion(int $derivacionId): void
     {
         $this->anularId = $derivacionId;
@@ -263,11 +226,7 @@ class DerivacionesPlan extends Component
         $this->resetErrorBag();
     }
 
-    /**
-     * Anula la derivación preparada (el servicio decide si el usuario puede).
-     *
-     * @return void
-     */
+    /** Anula la derivación preparada (el servicio decide si el usuario puede). */
     public function anular(): void
     {
         $derivacion = Derivacion::where('plan_origen_id', $this->planId)->findOrFail($this->anularId);
@@ -285,23 +244,12 @@ class DerivacionesPlan extends Component
         $this->dispatch('derivaciones-cambiadas');
     }
 
-    /**
-     * Si el usuario puede anular la derivación (para mostrar la acción).
-     *
-     * @param Derivacion $derivacion
-     *
-     * @return bool
-     */
+    /** Si el usuario puede anular la derivación (para mostrar la acción). */
     public function puedeAnular(Derivacion $derivacion): bool
     {
         return $derivacion->estado === EstadoDerivacion::Pendiente && $derivacion->derivada_por_id === Auth::id();
     }
 
-    /**
-     * Pinta la sección y el modal.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('intervencion::livewire.derivaciones-plan');

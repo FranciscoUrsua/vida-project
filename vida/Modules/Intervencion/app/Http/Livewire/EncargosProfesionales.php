@@ -103,8 +103,6 @@ class EncargosProfesionales extends Component
      *
      * @param HistoriaSocial|null $historia Historia autorizada por la página en esta petición.
      * @param PlanDeIntervencion|null $plan Plan autorizado por la página en esta petición.
-     *
-     * @return void
      */
     public function mount(?HistoriaSocial $historia = null, ?PlanDeIntervencion $plan = null): void
     {
@@ -120,32 +118,20 @@ class EncargosProfesionales extends Component
         $this->autorizar();
     }
 
-    /**
-     * Vuelve a autorizar al empezar cada petición posterior al montaje, antes de cualquier acción.
-     *
-     * @return void
-     */
+    /** Vuelve a autorizar al empezar cada petición posterior al montaje, antes de cualquier acción. */
     public function hydrate(): void
     {
         $this->autorizar();
     }
 
-    /**
-     * Historia Social autorizada en esta petición.
-     *
-     * @return HistoriaSocial
-     */
+    /** Historia Social autorizada en esta petición. */
     #[Computed]
     public function historia(): HistoriaSocial
     {
         return $this->historiaAutorizada ??= app(AccesoExpediente::class)->historia(Auth::user(), $this->historiaId, registrar: false);
     }
 
-    /**
-     * Plan principal desde el que se encarga, autorizado en esta petición; null en la Historia Social.
-     *
-     * @return PlanDeIntervencion|null
-     */
+    /** Plan principal desde el que se encarga, autorizado en esta petición; null en la Historia Social. */
     #[Computed]
     public function plan(): ?PlanDeIntervencion
     {
@@ -166,8 +152,6 @@ class EncargosProfesionales extends Component
     /**
      * Si el usuario puede encargar desde aquí: desde el plan, principal, activo y editable;
      * desde la historia, abierta y gestionada por él. En los dos casos, RN-15 en su centro.
-     *
-     * @return bool
      */
     #[Computed]
     public function puedeEncargar(): bool
@@ -281,25 +265,13 @@ class EncargosProfesionales extends Component
             ->groupBy('derivacion_id');
     }
 
-    /**
-     * Enlace al apunte en el timeline de la Historia Social, que abre su detalle.
-     *
-     * @param Apunte $apunte
-     *
-     * @return string
-     */
+    /** Enlace al apunte en el timeline de la Historia Social, que abre su detalle. */
     public function urlApunte(Apunte $apunte): string
     {
         return route('intervencion.ciudadano.show', ['historia' => $this->historiaId, 'apunte' => $apunte->id]);
     }
 
-    /**
-     * Abre el modal del encargo, opcionalmente desde un objetivo (evento de PlanPage).
-     *
-     * @param int|null $objetivoId
-     *
-     * @return void
-     */
+    /** Abre el modal del encargo, opcionalmente desde un objetivo (evento de PlanPage). */
     #[On('abrir-encargo')]
     public function abrir(?int $objetivoId = null): void
     {
@@ -316,21 +288,12 @@ class EncargosProfesionales extends Component
         $this->modalAbierto = true;
     }
 
-    /**
-     * Cierra el modal sin encargar.
-     *
-     * @return void
-     */
+    /** Cierra el modal sin encargar. */
     public function cerrar(): void
     {
         $this->modalAbierto = false;
     }
 
-    /**
-     * Registra el encargo con EncargoService.
-     *
-     * @return void
-     */
     public function encargar(): void
     {
         $this->validate([
@@ -364,25 +327,13 @@ class EncargosProfesionales extends Component
         $this->dispatch('derivaciones-cambiadas');
     }
 
-    /**
-     * Muestra u oculta el historial de un encargo.
-     *
-     * @param int $encargoId
-     *
-     * @return void
-     */
+    /** Muestra u oculta el historial de un encargo. */
     public function verHistorial(int $encargoId): void
     {
         $this->historialDe = $this->historialDe === $encargoId ? null : $encargoId;
     }
 
-    /**
-     * Prepara la anulación de un encargo pendiente.
-     *
-     * @param int $encargoId
-     *
-     * @return void
-     */
+    /** Prepara la anulación de un encargo pendiente. */
     public function prepararAnulacion(int $encargoId): void
     {
         $this->anularId = $encargoId;
@@ -390,11 +341,7 @@ class EncargosProfesionales extends Component
         $this->resetErrorBag();
     }
 
-    /**
-     * Anula el encargo preparado (DerivacionService decide si el usuario puede).
-     *
-     * @return void
-     */
+    /** Anula el encargo preparado (DerivacionService decide si el usuario puede). */
     public function anular(): void
     {
         $encargo = Derivacion::query()->encargos()->where('historia_id', $this->historiaId)->findOrFail($this->anularId);
@@ -412,23 +359,13 @@ class EncargosProfesionales extends Component
         $this->dispatch('derivaciones-cambiadas');
     }
 
-    /**
-     * Si el usuario puede anular el encargo (para mostrar la acción).
-     *
-     * @param Derivacion $encargo
-     *
-     * @return bool
-     */
+    /** Si el usuario puede anular el encargo (para mostrar la acción). */
     public function puedeAnular(Derivacion $encargo): bool
     {
         return $encargo->estado === EstadoDerivacion::Pendiente && $encargo->derivada_por_id === Auth::id();
     }
 
-    /**
-     * Autoriza la historia (la persona, con colectivos protegidos) y, en el plan, la policy `view`.
-     *
-     * @return void
-     */
+    /** Autoriza la historia (la persona, con colectivos protegidos) y, en el plan, la policy `view`. */
     private function autorizar(): void
     {
         // Los métodos guardan lo autorizado: el resto de la petición no repite consultas
@@ -436,11 +373,6 @@ class EncargosProfesionales extends Component
         $this->plan();
     }
 
-    /**
-     * Pinta la lista y el modal.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('intervencion::livewire.encargos-profesionales');

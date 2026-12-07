@@ -67,13 +67,7 @@ class MisEncargosPage extends Component
         return $this->filas(EstadoDerivacion::Cerrada, 'desc');
     }
 
-    /**
-     * Abre el formulario de solicitud de acceso para la persona de un encargo cerrado.
-     *
-     * @param int $encargoId
-     *
-     * @return void
-     */
+    /** Abre el formulario de solicitud de acceso para la persona de un encargo cerrado. */
     public function prepararSolicitud(int $encargoId): void
     {
         $this->personaEnmascaradaDe($encargoId);
@@ -83,11 +77,7 @@ class MisEncargosPage extends Component
         $this->resetErrorBag();
     }
 
-    /**
-     * Cierra el formulario de solicitud sin enviarla.
-     *
-     * @return void
-     */
+    /** Cierra el formulario de solicitud sin enviarla. */
     public function cancelarSolicitud(): void
     {
         $this->solicitarDe = null;
@@ -95,11 +85,7 @@ class MisEncargosPage extends Component
         $this->resetErrorBag();
     }
 
-    /**
-     * Envía la solicitud de acceso a la persona protegida del encargo (RN-18).
-     *
-     * @return void
-     */
+    /** Envía la solicitud de acceso a la persona protegida del encargo (RN-18). */
     public function solicitarAcceso(): void
     {
         abort_if($this->solicitarDe === null, 404);
@@ -118,11 +104,6 @@ class MisEncargosPage extends Component
         unset($this->historico);
     }
 
-    /**
-     * Renderiza la página.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('intervencion::livewire.mis-encargos-page');
@@ -134,7 +115,6 @@ class MisEncargosPage extends Component
      * Las personas se cargan sin AmbitoUoScope: el profesional de encargo no tiene ámbito de
      * UO sobre ellas; lo que se muestra lo decide PresentacionPersona con la policy.
      *
-     * @param EstadoDerivacion $estado
      * @param string $orden 'asc' | 'desc'
      *
      * @return Collection<int, array{encargo: Derivacion, persona: array{visible: bool, id: int|null, nombre: string, url: string|null, ciudadano: Ciudadano|null}, solicitado: bool}>
@@ -176,8 +156,6 @@ class MisEncargosPage extends Component
 
     /**
      * Persona de un encargo cerrado del usuario que ya no puede ver; si no lo es, 403.
-     *
-     * @param int $encargoId
      *
      * @return int Id de la persona.
      */

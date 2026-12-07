@@ -27,19 +27,13 @@ class HerramientaGestion extends Component
      * Toma la historia autorizada por la página (o la autoriza aquí, 403 sin acceso).
      *
      * @param HistoriaSocial|null $historia Historia autorizada por la página en esta petición.
-     *
-     * @return void
      */
     public function mount(?HistoriaSocial $historia = null): void
     {
         $this->iniciarHerramienta($historia);
     }
 
-    /**
-     * Guarda la gestión como apunte de la Historia Social.
-     *
-     * @return void
-     */
+    /** Guarda la gestión como apunte de la Historia Social. */
     public function guardarGestion(): void
     {
         app(GestionService::class)->registrar(
@@ -53,11 +47,6 @@ class HerramientaGestion extends Component
         $this->terminar();
     }
 
-    /**
-     * Renderiza el componente.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('intervencion::livewire.herramientas.gestion');

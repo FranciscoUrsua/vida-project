@@ -30,15 +30,11 @@ use Modules\Intervencion\Services\ActuacionesEncargo;
  */
 trait ConEncargoAutorizado
 {
-    /** @var int Encargo (parámetro de ruta). */
+    /** Encargo (parámetro de ruta). */
     #[Locked]
     public int $encargoId;
 
-    /**
-     * Encargo autorizado para el usuario en cada petición.
-     *
-     * @return Derivacion
-     */
+    /** Encargo autorizado para el usuario en cada petición. */
     #[Computed]
     public function encargo(): Derivacion
     {
@@ -55,35 +51,21 @@ trait ConEncargoAutorizado
         return $encargo;
     }
 
-    /**
-     * Persona del encargo (ya autorizada por encargo()).
-     *
-     * @return Ciudadano
-     */
+    /** Persona del encargo (ya autorizada por encargo()). */
     #[Computed]
     public function persona(): Ciudadano
     {
         return $this->cargarPersona($this->encargo);
     }
 
-    /**
-     * Si el usuario puede registrar actuaciones en el encargo (EA-4); se vuelve a comprobar al guardar.
-     *
-     * @return bool
-     */
+    /** Si el usuario puede registrar actuaciones en el encargo (EA-4); se vuelve a comprobar al guardar. */
     #[Computed]
     public function puedeActuar(): bool
     {
         return app(ActuacionesEncargo::class)->puedeActuar(auth()->user(), $this->encargo);
     }
 
-    /**
-     * Persona de la Historia Social del encargo, sin los scopes de ámbito.
-     *
-     * @param Derivacion $encargo
-     *
-     * @return Ciudadano
-     */
+    /** Persona de la Historia Social del encargo, sin los scopes de ámbito. */
     private function cargarPersona(Derivacion $encargo): Ciudadano
     {
         $ciudadanoId = (int) DB::table('historias_sociales')->where('id', $encargo->historia_id)->value('ciudadano_id');

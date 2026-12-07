@@ -28,13 +28,13 @@ use Modules\Intervencion\Services\AvisoPlazasService;
  */
 class AsignarPlazaModal extends Component
 {
-    /** @var bool Controla la visibilidad del modal */
+    /** Controla la visibilidad del modal */
     public bool $abierto = false;
 
-    /** @var int|null ID de la prescripción que se está asignando */
+    /** ID de la prescripción que se está asignando */
     public ?int $prescripcionId = null;
 
-    /** @var string Nota justificativa cuando el tipo de espacio difiere del solicitado */
+    /** Nota justificativa cuando el tipo de espacio difiere del solicitado */
     public string $notaAsignacion = '';
 
     // -------------------------------------------------------------------------
@@ -188,8 +188,6 @@ class AsignarPlazaModal extends Component
      * del centro de la historia (fase 3, D2): por AlertaService, nunca solo en el log.
      *
      * @param Prescripcion $prescripcion Prescripción recién asignada.
-     *
-     * @return void
      */
     private function notificarTsr(Prescripcion $prescripcion): void
     {

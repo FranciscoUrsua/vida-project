@@ -50,32 +50,27 @@ class DetalleAccesoDrawer extends Component
     /** Accesos por página en «Ver todo». */
     private const POR_PAGINA = 20;
 
-    /** @var int|null Historia Social cuyo expediente se consulta; null en la auditoría de Supervisión */
+    /** Historia Social cuyo expediente se consulta; null en la auditoría de Supervisión */
     #[Locked]
     public ?int $historiaId = null;
 
-    /** @var bool Drawer abierto */
     public bool $abierto = false;
 
-    /** @var string 'detalle' o 'lista' */
+    /** 'detalle' o 'lista' */
     public string $modo = 'detalle';
 
-    /** @var bool El detalle se abrió desde la lista: muestra «← Volver a la lista» */
+    /** El detalle se abrió desde la lista: muestra «← Volver a la lista» */
     public bool $desdeLista = false;
 
-    /** @var int|null Registro de auditoría que se muestra */
+    /** Registro de auditoría que se muestra */
     public ?int $auditId = null;
 
-    /** @var bool Filtro «Solo modificaciones» de la lista */
+    /** Filtro «Solo modificaciones» de la lista */
     public bool $soloModificaciones = false;
 
     /**
      * Comprueba el acceso al contexto: la Historia Social (policy) o, sin ella, la superficie de
      * Supervisión (`supervision.panel`, el permiso de sus rutas).
-     *
-     * @param int|null $historiaId
-     *
-     * @return void
      */
     public function mount(?int $historiaId = null): void
     {
@@ -88,11 +83,7 @@ class DetalleAccesoDrawer extends Component
         }
     }
 
-    /**
-     * Historia Social consultada (sin scopes: la autoriza la policy); null en Supervisión.
-     *
-     * @return HistoriaSocial|null
-     */
+    /** Historia Social consultada (sin scopes: la autoriza la policy); null en Supervisión. */
     #[Computed]
     public function historia(): ?HistoriaSocial
     {
@@ -120,23 +111,13 @@ class DetalleAccesoDrawer extends Component
     /**
      * Historia Social de la persona a la que se refiere un acceso: la del contexto o, en
      * Supervisión, la de esa persona (para clasificar el acceso y enlazar el registro).
-     *
-     * @param Audit $acceso
-     *
-     * @return HistoriaSocial|null
      */
     public function historiaDe(Audit $acceso): ?HistoriaSocial
     {
         return $this->historia ?? HistoriaSocial::withoutGlobalScopes()->where('ciudadano_id', $acceso->ciudadano_id)->first();
     }
 
-    /**
-     * Abre el detalle de un acceso. Un acceso que el usuario no puede ver responde 403.
-     *
-     * @param int $id
-     *
-     * @return void
-     */
+    /** Abre el detalle de un acceso. Un acceso que el usuario no puede ver responde 403. */
     #[On('abrir-detalle-acceso')]
     public function abrirDetalle(int $id): void
     {
@@ -149,11 +130,7 @@ class DetalleAccesoDrawer extends Component
         unset($this->acceso, $this->cambios);
     }
 
-    /**
-     * Abre el historial completo de accesos visibles (U3.3).
-     *
-     * @return void
-     */
+    /** Abre el historial completo de accesos visibles (U3.3). */
     #[On('abrir-historial-accesos')]
     public function abrirLista(): void
     {
@@ -167,11 +144,7 @@ class DetalleAccesoDrawer extends Component
         $this->resetPage('accesos');
     }
 
-    /**
-     * Vuelve del detalle a la lista.
-     *
-     * @return void
-     */
+    /** Vuelve del detalle a la lista. */
     public function volver(): void
     {
         $this->modo = 'lista';
@@ -179,11 +152,6 @@ class DetalleAccesoDrawer extends Component
         $this->desdeLista = false;
     }
 
-    /**
-     * Cierra el drawer.
-     *
-     * @return void
-     */
     public function cerrar(): void
     {
         $this->abierto = false;
@@ -191,21 +159,13 @@ class DetalleAccesoDrawer extends Component
         $this->desdeLista = false;
     }
 
-    /**
-     * Al cambiar el filtro, vuelve a la primera página.
-     *
-     * @return void
-     */
+    /** Al cambiar el filtro, vuelve a la primera página. */
     public function updatedSoloModificaciones(): void
     {
         $this->resetPage('accesos');
     }
 
-    /**
-     * Acceso que se muestra, comprobado otra vez contra la visibilidad del usuario.
-     *
-     * @return Audit|null
-     */
+    /** Acceso que se muestra, comprobado otra vez contra la visibilidad del usuario. */
     #[Computed]
     public function acceso(): ?Audit
     {
@@ -244,13 +204,7 @@ class DetalleAccesoDrawer extends Component
         return $query->paginate(self::POR_PAGINA, pageName: 'accesos');
     }
 
-    /**
-     * UO desde la que se hizo el acceso: la anotada en el contexto o la del profesional.
-     *
-     * @param Audit $acceso
-     *
-     * @return string|null
-     */
+    /** UO desde la que se hizo el acceso: la anotada en el contexto o la del profesional. */
     public function uoDe(Audit $acceso): ?string
     {
         $uoId = $acceso->contexto['unidad_organizativa_id'] ?? $acceso->user?->profesional?->unidad_organizativa_id;
@@ -258,13 +212,7 @@ class DetalleAccesoDrawer extends Component
         return $uoId === null ? null : UnidadOrganizativa::find($uoId)?->nombre;
     }
 
-    /**
-     * Nombre del registro afectado («Registro» en el detalle).
-     *
-     * @param Audit $acceso
-     *
-     * @return string
-     */
+    /** Nombre del registro afectado («Registro» en el detalle). */
     public function nombreRegistro(Audit $acceso): string
     {
         $modelo = ((array) __('auditoria.modelos'))[$acceso->auditable_type] ?? 'un registro';
@@ -272,13 +220,7 @@ class DetalleAccesoDrawer extends Component
         return mb_strtoupper(mb_substr($modelo, 0, 1)).mb_substr($modelo, 1);
     }
 
-    /**
-     * Enlace al registro afectado, si existe y el usuario lo puede ver.
-     *
-     * @param Audit $acceso
-     *
-     * @return string|null
-     */
+    /** Enlace al registro afectado, si existe y el usuario lo puede ver. */
     public function enlaceRegistro(Audit $acceso): ?string
     {
         $historia = $this->historiaDe($acceso);
@@ -296,13 +238,7 @@ class DetalleAccesoDrawer extends Component
         };
     }
 
-    /**
-     * Enlace al plan, si el usuario lo puede ver.
-     *
-     * @param int|null $id
-     *
-     * @return string|null
-     */
+    /** Enlace al plan, si el usuario lo puede ver. */
     private function enlacePlan(?int $id): ?string
     {
         $plan = $id === null ? null : PlanDeIntervencion::withoutGlobalScopes()->find($id);
@@ -310,14 +246,7 @@ class DetalleAccesoDrawer extends Component
         return $plan !== null && Gate::allows('view', $plan) ? route('intervencion.plan.show', $plan) : null;
     }
 
-    /**
-     * Enlace a la ficha de valoración, si es de la historia de la persona.
-     *
-     * @param int|null $id
-     * @param HistoriaSocial $historia
-     *
-     * @return string|null
-     */
+    /** Enlace a la ficha de valoración, si es de la historia de la persona. */
     private function enlaceFicha(?int $id, HistoriaSocial $historia): ?string
     {
         $ficha = $id === null ? null : Ficha::find($id);
@@ -327,14 +256,7 @@ class DetalleAccesoDrawer extends Component
             : null;
     }
 
-    /**
-     * Apunte de la historia de la persona; los privados, solo para su autor.
-     *
-     * @param int|null $id
-     * @param HistoriaSocial $historia
-     *
-     * @return string|null
-     */
+    /** Apunte de la historia de la persona; los privados, solo para su autor. */
     private function enlaceApunte(?int $id, HistoriaSocial $historia): ?string
     {
         $apunte = $id === null ? null : Apunte::withoutGlobalScopes()->find($id);
@@ -350,11 +272,6 @@ class DetalleAccesoDrawer extends Component
         return route('intervencion.ciudadano.show', ['historia' => $historia->id, 'apunte' => $apunte->id]);
     }
 
-    /**
-     * Pinta el drawer.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('intervencion::livewire.detalle-acceso-drawer');

@@ -40,10 +40,10 @@ class RegistrarValoracionPage extends Component
      */
     public int $historiaId;
 
-    /** @var int|null Entrevista que origina esta valoración */
+    /** Entrevista que origina esta valoración */
     public ?int $entrevistaId = null;
 
-    /** @var int|null Cita que atiende la valoración (?cita=, desde la ficha o la agenda). */
+    /** Cita que atiende la valoración (?cita=, desde la ficha o la agenda). */
     #[Url(as: 'cita', except: null)]
     public ?int $citaId = null;
 
@@ -51,8 +51,6 @@ class RegistrarValoracionPage extends Component
      * Inicializa la pantalla con la historia y los parámetros de ficha/entrevista.
      *
      * @param HistoriaSocial $historia Historia social del ciudadano.
-     *
-     * @return void
      */
     public function mount(HistoriaSocial $historia): void
     {
@@ -85,21 +83,12 @@ class RegistrarValoracionPage extends Component
         return TipoFicha::activos()->deValoracion()->orderBy('nombre')->pluck('nombre', 'id')->toArray();
     }
 
-    /**
-     * URL de vuelta: la Historia Social.
-     *
-     * @return string
-     */
+    /** URL de vuelta: la Historia Social. */
     public function volverUrl(): string
     {
         return route('intervencion.ciudadano.show', $this->historiaId);
     }
 
-    /**
-     * Texto del enlace de vuelta.
-     *
-     * @return string
-     */
     public function volverTexto(): string
     {
         return 'Volver a la Historia Social';
@@ -108,8 +97,6 @@ class RegistrarValoracionPage extends Component
     /**
      * Valida campos obligatorios, guarda la ficha completada con su apunte en la Historia
      * Social (ValoracionService) y redirige al expediente del ciudadano.
-     *
-     * @return mixed
      */
     public function guardarDefinitivo(): mixed
     {
@@ -143,11 +130,6 @@ class RegistrarValoracionPage extends Component
         return $this->redirect($this->volverUrl(), navigate: true);
     }
 
-    /**
-     * Renderiza la pantalla de registro de valoración.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('intervencion::livewire.registrar-valoracion-page');

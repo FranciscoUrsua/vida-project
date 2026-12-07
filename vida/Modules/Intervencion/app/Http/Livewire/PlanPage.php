@@ -84,7 +84,7 @@ class PlanPage extends Component
     public ?PlanDeIntervencion $plan = null;
 
     // --- Tipo de plan (solo en modo creación) ---
-    /** @var int|null ID del TipoPlan seleccionado antes de crear el plan */
+    /** ID del TipoPlan seleccionado antes de crear el plan */
     public ?int $tipoPlanId = null;
 
     // --- Estado del drawer ---
@@ -293,11 +293,7 @@ class PlanPage extends Component
         return PlanDeIntervencionService::MOTIVOS_CIERRE;
     }
 
-    /**
-     * Si el plan puede activarse: en borrador y con las dos firmas marcadas.
-     *
-     * @return bool
-     */
+    /** Si el plan puede activarse: en borrador y con las dos firmas marcadas. */
     #[Computed]
     public function puedeActivarse(): bool
     {
@@ -309,8 +305,6 @@ class PlanPage extends Component
      * Registro de firmas de la versión vigente del plan, o null si aún no hay ninguna marca.
      *
      * La vista lo usa para la fecha de cada firma: no consulta `FirmaPlan` por su cuenta.
-     *
-     * @return FirmaPlan|null
      */
     #[Computed]
     public function firmaVigente(): ?FirmaPlan
@@ -381,21 +375,12 @@ class PlanPage extends Component
     // ACCIONES — FICHAS DEL DIAGNÓSTICO
     // =========================================================
 
-    /**
-     * Abre el drawer de selección de fichas del historial.
-     *
-     * @return void
-     */
+    /** Abre el drawer de selección de fichas del historial. */
     public function abrirDrawer(): void
     {
         $this->drawerAbierto = true;
     }
 
-    /**
-     * Cierra el drawer de selección de fichas.
-     *
-     * @return void
-     */
     public function cerrarDrawer(): void
     {
         $this->drawerAbierto = false;
@@ -404,8 +389,6 @@ class PlanPage extends Component
     /**
      * Aplica la selección del drawer al diagnóstico (`wire:model` ya actualizó la selección). En
      * modo creación solo se guarda en la página, hasta crear el plan.
-     *
-     * @return void
      */
     public function aplicarSeleccionFichas(): void
     {
@@ -419,13 +402,7 @@ class PlanPage extends Component
         $this->cerrarDrawer();
     }
 
-    /**
-     * Quita una ficha del diagnóstico; con el plan firmado pide antes el motivo.
-     *
-     * @param int $fichaId
-     *
-     * @return void
-     */
+    /** Quita una ficha del diagnóstico; con el plan firmado pide antes el motivo. */
     public function eliminarFichaDiagnostico(int $fichaId): void
     {
         $this->exigirEdicion();
@@ -447,8 +424,6 @@ class PlanPage extends Component
      * Recibe el HTML del editor (al perder el foco) y guarda la síntesis.
      *
      * @param string $html Contenido HTML del editor.
-     *
-     * @return void
      */
     public function guardarDiagnosticoDesdeEditor(string $html): void
     {
@@ -457,11 +432,7 @@ class PlanPage extends Component
         $this->guardarDiagnostico();
     }
 
-    /**
-     * Guarda la síntesis del diagnóstico; con el plan firmado pide antes el motivo.
-     *
-     * @return void
-     */
+    /** Guarda la síntesis del diagnóstico; con el plan firmado pide antes el motivo. */
     public function guardarDiagnostico(): void
     {
         $this->exigirEdicion();
@@ -479,11 +450,7 @@ class PlanPage extends Component
         $this->plan = $this->plan->fresh();
     }
 
-    /**
-     * Guarda la periodicidad y las observaciones del seguimiento.
-     *
-     * @return void
-     */
+    /** Guarda la periodicidad y las observaciones del seguimiento. */
     public function guardarSeguimiento(): void
     {
         $this->exigirEdicion();
@@ -496,11 +463,7 @@ class PlanPage extends Component
         $this->mensajeExito = 'Condiciones de seguimiento guardadas.';
     }
 
-    /**
-     * «Guardar plan»: síntesis y condiciones de seguimiento; con el plan firmado pide antes el motivo.
-     *
-     * @return void
-     */
+    /** «Guardar plan»: síntesis y condiciones de seguimiento; con el plan firmado pide antes el motivo. */
     public function guardarPlan(): void
     {
         $this->exigirEdicion();
@@ -522,37 +485,20 @@ class PlanPage extends Component
     // ACCIONES — FIRMAS Y ACTIVACIÓN
     // =========================================================
 
-    /**
-     * Marca o desmarca la firma en papel del profesional responsable.
-     *
-     * @param bool $valor
-     *
-     * @return void
-     */
+    /** Marca o desmarca la firma en papel del profesional responsable. */
     public function marcarFirmaProfesional(bool $valor): void
     {
         $this->marcarFirma('profesional', $valor);
         $this->profesionalFirmado = $valor;
     }
 
-    /**
-     * Marca o desmarca la firma en papel de la persona.
-     *
-     * @param bool $valor
-     *
-     * @return void
-     */
+    /** Marca o desmarca la firma en papel de la persona. */
     public function marcarFirmaCiudadano(bool $valor): void
     {
         $this->marcarFirma('ciudadano', $valor);
         $this->ciudadanoFirmado = $valor;
     }
 
-    /**
-     * Guarda la fecha de la firma presencial.
-     *
-     * @return void
-     */
     public function guardarFechaFirma(): void
     {
         $this->exigirEdicion();
@@ -564,11 +510,7 @@ class PlanPage extends Component
         unset($this->firmaVigente);
     }
 
-    /**
-     * Activa el plan cuando las dos firmas están marcadas.
-     *
-     * @return void
-     */
+    /** Activa el plan cuando las dos firmas están marcadas. */
     public function activarPlan(): void
     {
         $this->exigirEdicion();
@@ -588,10 +530,7 @@ class PlanPage extends Component
     /**
      * Encola la acción pendiente y abre el modal de motivo obligatorio.
      *
-     * @param string $accion
      * @param array<string, mixed> $params
-     *
-     * @return void
      */
     private function encolarAccion(string $accion, array $params): void
     {
@@ -604,8 +543,6 @@ class PlanPage extends Component
     /**
      * Ejecuta la acción pendiente con el motivo escrito: el servicio lo exige y lo deja en el
      * historial del plan antes del cambio.
-     *
-     * @return void
      */
     public function confirmarCambioConMotivo(): void
     {
@@ -628,11 +565,7 @@ class PlanPage extends Component
         unset($this->fichasDiagnostico, $this->camposConDatoPorFicha);
     }
 
-    /**
-     * Cancela el cambio pendiente y cierra el modal sin persistir.
-     *
-     * @return void
-     */
+    /** Cancela el cambio pendiente y cierra el modal sin persistir. */
     public function cancelarCambio(): void
     {
         $this->modalMotivoAbierto = false;
@@ -648,8 +581,6 @@ class PlanPage extends Component
     /**
      * Hook de Livewire: crea el borrador en cuanto el usuario elige el tipo de plan.
      * Solo actúa en modo creación (sin plan previo).
-     *
-     * @return void
      */
     public function updatedTipoPlanId(): void
     {
@@ -706,10 +637,6 @@ class PlanPage extends Component
     /**
      * Una sección (objetivos, compromisos, participantes) ha cambiado el plan: se enseña su
      * mensaje y se vuelve a leer el plan para el índice lateral.
-     *
-     * @param string $mensaje
-     *
-     * @return void
      */
     #[On('plan-actualizado')]
     public function alActualizarSeccion(string $mensaje = ''): void
@@ -722,11 +649,7 @@ class PlanPage extends Component
     // ACCIONES — CIERRE DEL PLAN
     // =========================================================
 
-    /**
-     * Abre el modal de cierre del plan limpiando el estado previo.
-     *
-     * @return void
-     */
+    /** Abre el modal de cierre del plan limpiando el estado previo. */
     public function abrirModalCierre(): void
     {
         $this->modalCierreAbierto = true;
@@ -734,11 +657,7 @@ class PlanPage extends Component
         $this->notasCierre = '';
     }
 
-    /**
-     * Cierra el modal de cierre sin persistir ningún cambio.
-     *
-     * @return void
-     */
+    /** Cierra el modal de cierre sin persistir ningún cambio. */
     public function cerrarModalCierre(): void
     {
         $this->modalCierreAbierto = false;
@@ -747,8 +666,6 @@ class PlanPage extends Component
     /**
      * Cierra el plan con el motivo elegido (el servicio deja el cambio en el historial y, con
      * observaciones, una anotación en la Historia Social).
-     *
-     * @return void
      */
     public function confirmarCierrePlan(): void
     {
@@ -768,11 +685,7 @@ class PlanPage extends Component
     // GENERACIÓN PDF
     // =========================================================
 
-    /**
-     * Genera y descarga el PDF del plan de intervención (`PlanPdfService`).
-     *
-     * @return StreamedResponse
-     */
+    /** Genera y descarga el PDF del plan de intervención (`PlanPdfService`). */
     public function generarPdf(): StreamedResponse
     {
         if (! $this->plan) {
@@ -793,24 +706,13 @@ class PlanPage extends Component
     // AYUDAS DE ESCRITURA
     // =========================================================
 
-    /**
-     * Si los cambios con motivo lo exigen en este plan (activo o en revisión).
-     *
-     * @return bool
-     */
+    /** Si los cambios con motivo lo exigen en este plan (activo o en revisión). */
     private function exigeMotivo(): bool
     {
         return $this->plan !== null && app(EdicionPlan::class)->exigeMotivo($this->plan);
     }
 
-    /**
-     * Quita una ficha del diagnóstico (en modo creación, solo de la selección).
-     *
-     * @param int $fichaId
-     * @param string|null $motivo
-     *
-     * @return void
-     */
+    /** Quita una ficha del diagnóstico (en modo creación, solo de la selección). */
     private function quitarFicha(int $fichaId, ?string $motivo): void
     {
         if ($this->plan) {
@@ -821,13 +723,7 @@ class PlanPage extends Component
         unset($this->fichasDiagnostico, $this->camposConDatoPorFicha);
     }
 
-    /**
-     * Guarda síntesis, periodicidad y observaciones con el motivo dado (null si no se exige).
-     *
-     * @param string|null $motivo
-     *
-     * @return void
-     */
+    /** Guarda síntesis, periodicidad y observaciones con el motivo dado (null si no se exige). */
     private function guardarPlanCon(?string $motivo): void
     {
         app(DiagnosticoPlanService::class)->guardarPlan($this->plan, auth()->user(), $this->diagnosticoTexto, $this->periodicidadSeguimiento, $this->observacionesSeguimiento, $motivo);
@@ -839,9 +735,6 @@ class PlanPage extends Component
      * Marca o desmarca una firma por el servicio.
      *
      * @param string $firmante 'profesional' o 'ciudadano'.
-     * @param bool $valor
-     *
-     * @return void
      */
     private function marcarFirma(string $firmante, bool $valor): void
     {
@@ -890,8 +783,6 @@ class PlanPage extends Component
      * Ocultar los botones no basta: quien ve un plan ajeno (el TSR ante el PIA, el
      * psicólogo ante el PISO) no debe poder escribir llamando a la acción por Livewire.
      * En modo creación (sin plan) no hay nada que comprobar todavía.
-     *
-     * @return void
      */
     private function exigirEdicion(): void
     {
@@ -903,11 +794,7 @@ class PlanPage extends Component
         app(CentroDeUsuario::class)->exigirActuacion(auth()->user(), $this->plan?->centro);
     }
 
-    /**
-     * Si el usuario puede editar el plan (para mostrar u ocultar las acciones).
-     *
-     * @return bool
-     */
+    /** Si el usuario puede editar el plan (para mostrar u ocultar las acciones). */
     #[Computed]
     public function puedeEditar(): bool
     {

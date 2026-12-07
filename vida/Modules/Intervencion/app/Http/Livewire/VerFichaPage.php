@@ -24,10 +24,9 @@ class VerFichaPage extends Component
 {
     use MuestraFicha;
 
-    /** @var Ficha Ficha que se visualiza */
     public Ficha $ficha;
 
-    /** @var int ID de la Historia Social, para construir el enlace de vuelta */
+    /** ID de la Historia Social, para construir el enlace de vuelta */
     public int $historiaId;
 
     /**
@@ -38,8 +37,6 @@ class VerFichaPage extends Component
      *
      * @param HistoriaSocial $historia Historia Social propietaria de la ficha.
      * @param Ficha $ficha Ficha que se desea visualizar.
-     *
-     * @return void
      */
     public function mount(HistoriaSocial $historia, Ficha $ficha): void
     {
@@ -51,51 +48,29 @@ class VerFichaPage extends Component
         $this->ficha = $ficha;
     }
 
-    /**
-     * Ficha que se muestra.
-     *
-     * @return Ficha
-     */
     protected function fichaMostrada(): Ficha
     {
         return $this->ficha;
     }
 
-    /**
-     * URL de vuelta: la Historia Social.
-     *
-     * @return string
-     */
+    /** URL de vuelta: la Historia Social. */
     public function volverUrl(): string
     {
         return route('intervencion.ciudadano.show', $this->historiaId);
     }
 
-    /**
-     * Texto del enlace de vuelta.
-     *
-     * @return string
-     */
     public function volverTexto(): string
     {
         return 'Volver a la Historia Social';
     }
 
-    /**
-     * Desde la Historia se puede escribir un mensaje sobre la ficha.
-     *
-     * @return bool
-     */
+    /** Desde la Historia se puede escribir un mensaje sobre la ficha. */
     public function conMensaje(): bool
     {
         return true;
     }
 
-    /**
-     * Renderiza la vista de solo lectura de la ficha.
-     *
-     * @return View
-     */
+    /** Renderiza la vista de solo lectura de la ficha. */
     public function render(): View
     {
         return view('intervencion::livewire.ver-ficha-page');

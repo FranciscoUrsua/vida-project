@@ -32,13 +32,12 @@ class EscalaEncargoPage extends Component
 {
     use ConEncargoAutorizado;
 
-    /** @var int|null ID del TipoEscala seleccionado */
     public ?int $tipoEscalaId = null;
 
     /** @var array<string, mixed> Respuestas del pase [item_id => valor] */
     public array $respuestas = [];
 
-    /** @var int|null Cita propuesta desde el encargo (?cita=). */
+    /** Cita propuesta desde el encargo (?cita=). */
     #[Url(as: 'cita', except: null)]
     public ?int $citaId = null;
 
@@ -46,8 +45,6 @@ class EscalaEncargoPage extends Component
      * Autoriza la apertura: el encargo es suyo y puede actuar en él (si no, 403).
      *
      * @param int $encargo Id del encargo.
-     *
-     * @return void
      */
     public function mount(int $encargo): void
     {
@@ -79,11 +76,7 @@ class EscalaEncargoPage extends Component
         return $this->escalasArea;
     }
 
-    /**
-     * Escala elegida, solo si es del área: una forjada no se pinta.
-     *
-     * @return TipoEscala|null
-     */
+    /** Escala elegida, solo si es del área: una forjada no se pinta. */
     #[Computed]
     public function tipoEscala(): ?TipoEscala
     {
@@ -94,32 +87,19 @@ class EscalaEncargoPage extends Component
         return TipoEscala::find($this->tipoEscalaId);
     }
 
-    /**
-     * Al cambiar de escala se descartan las respuestas de la anterior.
-     *
-     * @return void
-     */
+    /** Al cambiar de escala se descartan las respuestas de la anterior. */
     public function updatedTipoEscalaId(): void
     {
         $this->respuestas = [];
         $this->resetErrorBag('tipoEscalaId');
     }
 
-    /**
-     * URL de vuelta: el encargo.
-     *
-     * @return string
-     */
+    /** URL de vuelta: el encargo. */
     public function volverUrl(): string
     {
         return route('intervencion.encargos.show', $this->encargoId);
     }
 
-    /**
-     * Texto del enlace de vuelta.
-     *
-     * @return string
-     */
     public function volverTexto(): string
     {
         return 'Volver al encargo';
@@ -128,8 +108,6 @@ class EscalaEncargoPage extends Component
     /**
      * Guarda el pase desde el encargo y vuelve a él. Quién actúa, la cita, RN-15 y el área los
      * comprueban también ContextoActuacion y PaseEscalaService.
-     *
-     * @return void
      */
     public function guardar(): void
     {
@@ -159,11 +137,7 @@ class EscalaEncargoPage extends Component
         $this->redirect($this->volverUrl(), navigate: true);
     }
 
-    /**
-     * Renderiza la pantalla (la misma vista que la escala desde la Historia).
-     *
-     * @return View
-     */
+    /** Renderiza la pantalla (la misma vista que la escala desde la Historia). */
     public function render(): View
     {
         return view('intervencion::livewire.registrar-escala-page');

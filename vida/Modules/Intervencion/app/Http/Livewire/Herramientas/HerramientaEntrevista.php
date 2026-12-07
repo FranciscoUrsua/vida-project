@@ -70,8 +70,6 @@ class HerramientaEntrevista extends Component
      *
      * @param HistoriaSocial|null $historia Historia autorizada por la página en esta petición.
      * @param string|null $tipo Tipo de entrevista con que se abre (desde la agenda: inicial o seguimiento).
-     *
-     * @return void
      */
     public function mount(?HistoriaSocial $historia = null, ?string $tipo = null): void
     {
@@ -82,11 +80,7 @@ class HerramientaEntrevista extends Component
         }
     }
 
-    /**
-     * Si el usuario puede registrar seguimientos del plan en curso (lo edita, F3-3).
-     *
-     * @return bool
-     */
+    /** Si el usuario puede registrar seguimientos del plan en curso (lo edita, F3-3). */
     #[Computed]
     public function puedeSeguirPlan(): bool
     {
@@ -112,11 +106,7 @@ class HerramientaEntrevista extends Component
             ->get();
     }
 
-    /**
-     * Si el usuario puede pedir la cita del seguimiento: puede crear solicitudes y tiene centro activo.
-     *
-     * @return bool
-     */
+    /** Si el usuario puede pedir la cita del seguimiento: puede crear solicitudes y tiene centro activo. */
     #[Computed]
     public function puedeSolicitarCita(): bool
     {
@@ -138,14 +128,7 @@ class HerramientaEntrevista extends Component
             ->all();
     }
 
-    /**
-     * Al valorar un indicador, propone el estado de su objetivo (el profesional lo confirma o cambia).
-     *
-     * @param string|null $valor
-     * @param int|string $indicadorId
-     *
-     * @return void
-     */
+    /** Al valorar un indicador, propone el estado de su objetivo (el profesional lo confirma o cambia). */
     public function updatedValoracionesSeguimiento(?string $valor, int|string $indicadorId): void
     {
         $objetivo = $this->objetivosParaEvaluar->first(fn (PlanObjetivo $o) => $o->indicador?->id === (int) $indicadorId);
@@ -156,11 +139,7 @@ class HerramientaEntrevista extends Component
         }
     }
 
-    /**
-     * Guarda la entrevista y, si se programa, el seguimiento con su evaluación y la cita pedida.
-     *
-     * @return void
-     */
+    /** Guarda la entrevista y, si se programa, el seguimiento con su evaluación y la cita pedida. */
     public function guardarEntrevista(): void
     {
         $this->validate([
@@ -218,8 +197,6 @@ class HerramientaEntrevista extends Component
      * con el plazo ordinario a partir de ella. La entrevista ya está guardada; si la solicitud no es
      * válida, se avisa sin deshacerla.
      *
-     * @param SeguimientoPlan $seguimiento
-     *
      * @return string Aviso para la página.
      */
     private function solicitarCitaSeguimiento(SeguimientoPlan $seguimiento): string
@@ -250,11 +227,6 @@ class HerramientaEntrevista extends Component
         }
     }
 
-    /**
-     * Renderiza el componente.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('intervencion::livewire.herramientas.entrevista');

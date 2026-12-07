@@ -19,13 +19,12 @@ use Modules\Intervencion\Models\TipoFicha;
  */
 trait FormularioValoracion
 {
-    /** @var int|null ID del TipoFicha seleccionado */
     public ?int $tipoFichaId = null;
 
     /** @var array<string, mixed> Valores del formulario dinámico, indexados por campo id */
     public array $datos = [];
 
-    /** @var string Notas libres del profesional sobre la valoración */
+    /** Notas libres del profesional sobre la valoración */
     public string $notas = '';
 
     /**
@@ -35,25 +34,12 @@ trait FormularioValoracion
      */
     abstract public function fichasDisponibles(): array;
 
-    /**
-     * URL de vuelta (Historia Social o encargo).
-     *
-     * @return string
-     */
+    /** URL de vuelta (Historia Social o encargo). */
     abstract public function volverUrl(): string;
 
-    /**
-     * Texto del enlace de vuelta.
-     *
-     * @return string
-     */
     abstract public function volverTexto(): string;
 
-    /**
-     * TipoFicha actualmente seleccionado, null si no hay selección.
-     *
-     * @return TipoFicha|null
-     */
+    /** TipoFicha actualmente seleccionado, null si no hay selección. */
     #[Computed]
     public function tipoFicha(): ?TipoFicha
     {
@@ -68,8 +54,6 @@ trait FormularioValoracion
      * Cambia la ficha seleccionada y reinicializa el formulario.
      *
      * @param int $id ID del tipo de ficha seleccionado.
-     *
-     * @return void
      */
     public function seleccionarFicha(int $id): void
     {
@@ -115,11 +99,7 @@ trait FormularioValoracion
         return true;
     }
 
-    /**
-     * Lee `?tipo_ficha=` (Livewire 4 full-page: la query string no llega a mount()) y prepara el formulario.
-     *
-     * @return void
-     */
+    /** Lee `?tipo_ficha=` (Livewire 4 full-page: la query string no llega a mount()) y prepara el formulario. */
     protected function iniciarFormularioValoracion(): void
     {
         $tipoFicha = request()->query('tipo_ficha');
@@ -130,11 +110,7 @@ trait FormularioValoracion
         $this->inicializarDatos();
     }
 
-    /**
-     * Inicializa $datos con null para cada campo del schema del tipo seleccionado.
-     *
-     * @return void
-     */
+    /** Inicializa $datos con null para cada campo del schema del tipo seleccionado. */
     private function inicializarDatos(): void
     {
         foreach ($this->tipoFicha?->schema['campos'] ?? [] as $campo) {

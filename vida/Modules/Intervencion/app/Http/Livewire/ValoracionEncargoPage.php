@@ -30,7 +30,7 @@ class ValoracionEncargoPage extends Component
     use ConEncargoAutorizado;
     use FormularioValoracion;
 
-    /** @var int|null Cita propuesta desde el encargo (?cita=). */
+    /** Cita propuesta desde el encargo (?cita=). */
     #[Url(as: 'cita', except: null)]
     public ?int $citaId = null;
 
@@ -38,8 +38,6 @@ class ValoracionEncargoPage extends Component
      * Autoriza la apertura: el encargo es suyo y puede actuar en él (si no, 403).
      *
      * @param int $encargo Id del encargo.
-     *
-     * @return void
      */
     public function mount(int $encargo): void
     {
@@ -60,21 +58,12 @@ class ValoracionEncargoPage extends Component
         return app(CajaHerramientasEncargo::class)->tiposFicha($this->encargo)->pluck('nombre', 'id')->all();
     }
 
-    /**
-     * URL de vuelta: el encargo.
-     *
-     * @return string
-     */
+    /** URL de vuelta: el encargo. */
     public function volverUrl(): string
     {
         return route('intervencion.encargos.show', $this->encargoId);
     }
 
-    /**
-     * Texto del enlace de vuelta.
-     *
-     * @return string
-     */
     public function volverTexto(): string
     {
         return 'Volver al encargo';
@@ -84,8 +73,6 @@ class ValoracionEncargoPage extends Component
      * Guarda la ficha desde el encargo y vuelve a él. Quién actúa, la cita y RN-15 los
      * comprueban ContextoActuacion y ValoracionService (sus DomainException se avisan como
      * siempre, sin perder el formulario).
-     *
-     * @return mixed
      */
     public function guardarDefinitivo(): mixed
     {
@@ -108,11 +95,7 @@ class ValoracionEncargoPage extends Component
         return $this->redirect($this->volverUrl(), navigate: true);
     }
 
-    /**
-     * Renderiza la pantalla (la misma vista que la valoración desde la Historia).
-     *
-     * @return View
-     */
+    /** Renderiza la pantalla (la misma vista que la valoración desde la Historia). */
     public function render(): View
     {
         return view('intervencion::livewire.registrar-valoracion-page');

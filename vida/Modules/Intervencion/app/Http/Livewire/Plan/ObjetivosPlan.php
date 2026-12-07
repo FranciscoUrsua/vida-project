@@ -74,8 +74,6 @@ class ObjetivosPlan extends Component
      *
      * @param PlanDeIntervencion|null $plan Plan autorizado por la página en esta petición.
      * @param bool|null $editable Si la página ya calculó que el usuario puede editarlo.
-     *
-     * @return void
      */
     public function mount(?PlanDeIntervencion $plan = null, ?bool $editable = null): void
     {
@@ -241,11 +239,7 @@ class ObjetivosPlan extends Component
         )->pluck('nombre', 'id')->all();
     }
 
-    /**
-     * Vuelve a leer las derivaciones cuando el componente de derivaciones avisa.
-     *
-     * @return void
-     */
+    /** Vuelve a leer las derivaciones cuando el componente de derivaciones avisa. */
     #[On('derivaciones-cambiadas')]
     public function refrescarDerivaciones(): void
     {
@@ -256,11 +250,7 @@ class ObjetivosPlan extends Component
     // Alta
     // -------------------------------------------------------------------------
 
-    /**
-     * Abre el modal de alta en modo catálogo.
-     *
-     * @return void
-     */
+    /** Abre el modal de alta en modo catálogo. */
     public function abrirModalObjetivo(): void
     {
         $this->nuevoObjetivoTexto = '';
@@ -270,11 +260,7 @@ class ObjetivosPlan extends Component
         $this->modalObjetivoAbierto = true;
     }
 
-    /**
-     * Añade al plan los objetivos del catálogo elegidos, con sus indicadores.
-     *
-     * @return void
-     */
+    /** Añade al plan los objetivos del catálogo elegidos, con sus indicadores. */
     public function guardarObjetivosDesdeCatalogo(): void
     {
         if ($this->objetivosCatalogoSeleccionados === []) {
@@ -289,11 +275,7 @@ class ObjetivosPlan extends Component
         $this->avisarCambio($anadidos === 1 ? 'Objetivo añadido.' : 'Objetivos añadidos.');
     }
 
-    /**
-     * Añade un objetivo general de texto libre.
-     *
-     * @return void
-     */
+    /** Añade un objetivo general de texto libre. */
     public function guardarObjetivo(): void
     {
         $this->validate(['nuevoObjetivoTexto' => 'required|string|min:3|max:500']);
@@ -306,11 +288,7 @@ class ObjetivosPlan extends Component
         $this->avisarCambio('Objetivo añadido.');
     }
 
-    /**
-     * Asigna el tipo de plan a un plan antiguo sin tipo para poder usar el catálogo.
-     *
-     * @return void
-     */
+    /** Asigna el tipo de plan a un plan antiguo sin tipo para poder usar el catálogo. */
     public function asignarTipoPlan(): void
     {
         $this->validate(['tipoPlanId' => ['required', 'integer', 'exists:tipos_plan,id']]);
@@ -326,13 +304,7 @@ class ObjetivosPlan extends Component
     // Edición
     // -------------------------------------------------------------------------
 
-    /**
-     * Abre el modal de edición de un objetivo del plan.
-     *
-     * @param int $objetivoId
-     *
-     * @return void
-     */
+    /** Abre el modal de edición de un objetivo del plan. */
     public function abrirEditarObjetivo(int $objetivoId): void
     {
         $objetivo = PlanObjetivo::where('plan_id', $this->planId)->find($objetivoId);
@@ -347,11 +319,7 @@ class ObjetivosPlan extends Component
         $this->modalEditarObjetivoAbierto = true;
     }
 
-    /**
-     * Guarda el texto del objetivo en edición.
-     *
-     * @return void
-     */
+    /** Guarda el texto del objetivo en edición. */
     public function guardarEdicionObjetivo(): void
     {
         $this->validate(['editarObjetivoTexto' => 'required|string|max:500']);
@@ -364,11 +332,7 @@ class ObjetivosPlan extends Component
         $this->avisarCambio('Objetivo actualizado.');
     }
 
-    /**
-     * Quita del plan el objetivo en edición.
-     *
-     * @return void
-     */
+    /** Quita del plan el objetivo en edición. */
     public function eliminarObjetivo(): void
     {
         if ($this->editarObjetivoId === null) {
@@ -381,14 +345,7 @@ class ObjetivosPlan extends Component
         $this->avisarCambio('Objetivo eliminado.');
     }
 
-    /**
-     * Registra la valoración de un indicador de un objetivo del plan.
-     *
-     * @param int $indicadorId
-     * @param string $valor
-     *
-     * @return void
-     */
+    /** Registra la valoración de un indicador de un objetivo del plan. */
     public function guardarValoracionIndicador(int $indicadorId, string $valor): void
     {
         if (app(ObjetivosPlanService::class)->valorarIndicador($this->plan, Auth::user(), $indicadorId, $valor)) {
@@ -397,21 +354,12 @@ class ObjetivosPlan extends Component
         }
     }
 
-    /**
-     * Renderiza la sección.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('intervencion::livewire.plan.objetivos');
     }
 
-    /**
-     * Cierra el modal de edición y vuelve a leer los objetivos.
-     *
-     * @return void
-     */
+    /** Cierra el modal de edición y vuelve a leer los objetivos. */
     private function cerrarEdicion(): void
     {
         $this->modalEditarObjetivoAbierto = false;
@@ -420,11 +368,7 @@ class ObjetivosPlan extends Component
         $this->refrescar();
     }
 
-    /**
-     * Vuelve a leer los objetivos tras un cambio.
-     *
-     * @return void
-     */
+    /** Vuelve a leer los objetivos tras un cambio. */
     private function refrescar(): void
     {
         unset($this->objetivosConIndicadores, $this->objetivosEspecificosIndependientes, $this->catalogoIdsEnPlan);

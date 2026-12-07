@@ -90,10 +90,9 @@ class CiudadanoPage extends Component
         'escala' => 'escala',
     ];
 
-    /** @var HistoriaSocial Inyectada por route model binding */
+    /** Inyectada por route model binding */
     public HistoriaSocial $historia;
 
-    /** @var string|null Herramienta activa */
     public ?string $herramientaActiva = null;
 
     /** Tipo de apunte sugerido visualmente según la herramienta activa. No filtra solo. */
@@ -106,7 +105,7 @@ class CiudadanoPage extends Component
     /** Último seguimiento registrado aquí, para solicitar prestaciones desde él (fase 3 bis, paso 7). */
     public ?int $ultimoSeguimientoId = null;
 
-    /** @var string|null Aviso tras solicitar una cita (o por qué no se pudo). */
+    /** Aviso tras solicitar una cita (o por qué no se pudo). */
     public ?string $avisoCita = null;
 
     /** Resultado de cerrar o reabrir la historia (B19), o el motivo por el que no se ha podido. */
@@ -127,8 +126,6 @@ class CiudadanoPage extends Component
     /**
      * Autoriza y audita la apertura; abre la herramienta pedida desde la agenda (?herramienta=) y
      * pasa al timeline el apunte de ?apunte=.
-     *
-     * @return void
      */
     public function mount(): void
     {
@@ -161,8 +158,6 @@ class CiudadanoPage extends Component
     /**
      * Ciudadano titular de la Historia Social, autorizado por la policy en cada
      * petición (la apertura ya se auditó en mount).
-     *
-     * @return Ciudadano|null
      */
     #[Computed]
     public function ciudadano(): ?Ciudadano
@@ -173,8 +168,6 @@ class CiudadanoPage extends Component
     /**
      * Plan principal (el PISO) activo de la Historia Social. Desde la fase 3 (F3-1) el plan
      * principal lo decide su tipo de plan (`tipos_plan.es_principal`).
-     *
-     * @return PlanDeIntervencion|null
      */
     #[Computed]
     public function planPrincipalActivo(): ?PlanDeIntervencion
@@ -190,8 +183,6 @@ class CiudadanoPage extends Component
     /**
      * Plan en curso al que se vinculan las prestaciones pedidas desde un seguimiento: el principal
      * en curso o, si no hay, el último en curso del que el usuario es responsable.
-     *
-     * @return PlanDeIntervencion|null
      */
     #[Computed]
     public function planActivo(): ?PlanDeIntervencion
@@ -258,11 +249,7 @@ class CiudadanoPage extends Component
             ->all();
     }
 
-    /**
-     * Nombre corto (o completo) de la UO responsable de la Historia Social, en la cabecera.
-     *
-     * @return string|null
-     */
+    /** Nombre corto (o completo) de la UO responsable de la Historia Social, en la cabecera. */
     #[Computed]
     public function uoNombre(): ?string
     {
@@ -274,8 +261,6 @@ class CiudadanoPage extends Component
     /**
      * Nombre corto del Plan de Intervención según la UO de la Historia Social, nunca la del
      * profesional (PG-2). Fallback: «Plan».
-     *
-     * @return string
      */
     #[Computed]
     public function planNombreCorto(): string
@@ -298,8 +283,6 @@ class CiudadanoPage extends Component
     /**
      * Si el usuario puede hacer actuaciones desde esta Historia Social (R1): está adscrito al
      * centro de la operación, el activo (RN-16).
-     *
-     * @return bool
      */
     #[Computed]
     public function puedeActuar(): bool
@@ -310,8 +293,6 @@ class CiudadanoPage extends Component
     /**
      * Si se ofrece «+ Abrir plan» (U1): fuera del modo lectura, con centro activo y algún tipo de
      * plan que se pueda abrir para esta historia en ese centro (regla única de `TiposPlanAbribles`).
-     *
-     * @return bool
      */
     #[Computed]
     public function puedeAbrirPlan(): bool
@@ -328,8 +309,6 @@ class CiudadanoPage extends Component
     /**
      * Modo lectura (R1): el usuario no está adscrito a ningún centro, así que la Historia Social
      * se muestra sin ninguna actuación (caja de herramientas, abrir plan, prescribir, solicitar).
-     *
-     * @return bool
      */
     #[Computed]
     public function modoLectura(): bool
@@ -337,11 +316,7 @@ class CiudadanoPage extends Component
         return app(CentroDeUsuario::class)->sinCentro(Auth::user());
     }
 
-    /**
-     * Si el usuario puede pedir citas (herramienta «Solicitar cita»).
-     *
-     * @return bool
-     */
+    /** Si el usuario puede pedir citas (herramienta «Solicitar cita»). */
     #[Computed]
     public function puedeSolicitarCita(): bool
     {
@@ -357,8 +332,6 @@ class CiudadanoPage extends Component
      * (R1), no solo al guardar.
      *
      * @param string $herramienta Identificador de la herramienta.
-     *
-     * @return void
      */
     public function seleccionarHerramienta(string $herramienta): void
     {
@@ -374,11 +347,7 @@ class CiudadanoPage extends Component
         }
     }
 
-    /**
-     * Cierra la herramienta activa: al cancelar o cuando la herramienta avisa de que ha terminado.
-     *
-     * @return void
-     */
+    /** Cierra la herramienta activa: al cancelar o cuando la herramienta avisa de que ha terminado. */
     #[On('herramienta-cerrada')]
     public function cancelarHerramienta(): void
     {
@@ -391,8 +360,6 @@ class CiudadanoPage extends Component
      *
      * @param int|null $seguimientoId Seguimiento registrado con la entrevista, si se programó.
      * @param string|null $aviso Resultado de la solicitud de cita del seguimiento.
-     *
-     * @return void
      */
     #[On('seguimiento-registrado')]
     public function alRegistrarSeguimiento(?int $seguimientoId = null, ?string $aviso = null): void
@@ -404,11 +371,7 @@ class CiudadanoPage extends Component
         }
     }
 
-    /**
-     * Abre el modal de prescripción de recurso si la Historia Social está abierta.
-     *
-     * @return void
-     */
+    /** Abre el modal de prescripción de recurso si la Historia Social está abierta. */
     public function abrirPrescribirRecurso(): void
     {
         if ($this->historia->estado === 'cerrada') {
@@ -450,8 +413,6 @@ class CiudadanoPage extends Component
     /**
      * Crea la solicitud de cita con el formulario de la herramienta: cae en la
      * bandeja de citación del centro (docs/modulo-citas.md §3.1).
-     *
-     * @return void
      */
     public function solicitarCita(): void
     {
@@ -469,21 +430,13 @@ class CiudadanoPage extends Component
         $this->avisoCita = 'Solicitud de cita enviada a la bandeja de citación del centro.';
     }
 
-    /**
-     * Centro en el que se pide la cita: el del profesional que la pide.
-     *
-     * @return Centro|null
-     */
+    /** Centro en el que se pide la cita: el del profesional que la pide. */
     protected function centroDeLaSolicitud(): ?Centro
     {
         return app(CentroDeUsuario::class)->centroActivo(Auth::user());
     }
 
-    /**
-     * Destino por defecto: la referencia si la persona la tiene; si no, el primer libre.
-     *
-     * @return void
-     */
+    /** Destino por defecto: la referencia si la persona la tiene; si no, el primer libre. */
     private function prepararSolicitudCita(): void
     {
         $this->reiniciarFormularioSolicitud();
@@ -495,8 +448,6 @@ class CiudadanoPage extends Component
     /**
      * Rechaza la actuación si el usuario no puede hacerla en su centro activo (R1).
      *
-     * @return void
-     *
      * @throws DomainException Con el mensaje de RN-15; se avisa sin perder el formulario.
      */
     private function exigirActuacion(): void
@@ -504,11 +455,6 @@ class CiudadanoPage extends Component
         app(CentroDeUsuario::class)->exigirActuacion(Auth::user());
     }
 
-    /**
-     * Renderiza la vista principal del expediente del ciudadano.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('intervencion::livewire.ciudadano-page', ['apunteInicial' => $this->apunteInicial]);

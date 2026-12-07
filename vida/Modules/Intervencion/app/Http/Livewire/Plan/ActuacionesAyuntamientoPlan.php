@@ -51,19 +51,13 @@ class ActuacionesAyuntamientoPlan extends Component
      *
      * @param PlanDeIntervencion|null $plan Plan autorizado por la página en esta petición.
      * @param bool|null $editable Si la página ya calculó que el usuario puede editarlo.
-     *
-     * @return void
      */
     public function mount(?PlanDeIntervencion $plan = null, ?bool $editable = null): void
     {
         $this->iniciarSeccion($plan, $editable);
     }
 
-    /**
-     * Actuaciones del Ayuntamiento del plan.
-     *
-     * @return Collection<int, PlanActuacionAyuntamiento>
-     */
+    /** @return Collection<int, PlanActuacionAyuntamiento> */
     #[Computed]
     public function actuacionesAyuntamiento(): Collection
     {
@@ -85,11 +79,6 @@ class ActuacionesAyuntamientoPlan extends Component
         return Prestacion::activas()->orderBy('nombre')->get(['id', 'nombre', 'codigo']);
     }
 
-    /**
-     * Abre el modal de alta.
-     *
-     * @return void
-     */
     public function abrirModalActuacionAyto(): void
     {
         $this->nuevaActuacionPrestacionId = null;
@@ -98,11 +87,6 @@ class ActuacionesAyuntamientoPlan extends Component
         $this->modalActuacionAytoAbierto = true;
     }
 
-    /**
-     * Añade la actuación nueva.
-     *
-     * @return void
-     */
     public function guardarActuacionAyto(): void
     {
         $this->validate(['nuevaActuacionPrestacionId' => 'required|exists:prestaciones,id']);
@@ -116,13 +100,7 @@ class ActuacionesAyuntamientoPlan extends Component
         $this->avisarCambio('Actuación añadida.');
     }
 
-    /**
-     * Abre el modal de edición de una actuación del plan.
-     *
-     * @param int $id
-     *
-     * @return void
-     */
+    /** Abre el modal de edición de una actuación del plan. */
     public function abrirEditarActuacionAyto(int $id): void
     {
         $actuacion = PlanActuacionAyuntamiento::where('plan_id', $this->planId)->find($id);
@@ -138,11 +116,6 @@ class ActuacionesAyuntamientoPlan extends Component
         $this->modalEditarActuacionAytoAbierto = true;
     }
 
-    /**
-     * Guarda los cambios de la actuación en edición.
-     *
-     * @return void
-     */
     public function guardarEdicionActuacionAyto(): void
     {
         $this->validate(['editarActuacionAytoPrestacionId' => 'required|exists:prestaciones,id']);
@@ -155,11 +128,7 @@ class ActuacionesAyuntamientoPlan extends Component
         $this->avisarCambio('Actuación actualizada.');
     }
 
-    /**
-     * Quita del plan la actuación en edición.
-     *
-     * @return void
-     */
+    /** Quita del plan la actuación en edición. */
     public function eliminarActuacionAyto(): void
     {
         if ($this->editarActuacionAytoId === null) {
@@ -172,21 +141,12 @@ class ActuacionesAyuntamientoPlan extends Component
         $this->avisarCambio('Actuación eliminada.');
     }
 
-    /**
-     * Renderiza la sección.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('intervencion::livewire.plan.actuaciones-ayuntamiento');
     }
 
-    /**
-     * Cierra el modal de edición y vuelve a leer las actuaciones.
-     *
-     * @return void
-     */
+    /** Cierra el modal de edición y vuelve a leer las actuaciones. */
     private function cerrarEdicion(): void
     {
         $this->modalEditarActuacionAytoAbierto = false;

@@ -28,8 +28,6 @@ class HerramientaEscala extends Component
      * Toma la historia autorizada por la página (o la autoriza aquí, 403 sin acceso).
      *
      * @param HistoriaSocial|null $historia Historia autorizada por la página en esta petición.
-     *
-     * @return void
      */
     public function mount(?HistoriaSocial $historia = null): void
     {
@@ -47,11 +45,6 @@ class HerramientaEscala extends Component
         return TipoEscala::where('activa', true)->orderBy('nombre')->get();
     }
 
-    /**
-     * Renderiza el componente.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('intervencion::livewire.herramientas.escala');

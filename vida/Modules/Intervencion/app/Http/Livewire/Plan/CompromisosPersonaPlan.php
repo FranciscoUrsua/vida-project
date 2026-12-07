@@ -42,30 +42,19 @@ class CompromisosPersonaPlan extends Component
      *
      * @param PlanDeIntervencion|null $plan Plan autorizado por la página en esta petición.
      * @param bool|null $editable Si la página ya calculó que el usuario puede editarlo.
-     *
-     * @return void
      */
     public function mount(?PlanDeIntervencion $plan = null, ?bool $editable = null): void
     {
         $this->iniciarSeccion($plan, $editable);
     }
 
-    /**
-     * Compromisos de la persona en el plan.
-     *
-     * @return Collection<int, PlanActuacionCiudadano>
-     */
+    /** @return Collection<int, PlanActuacionCiudadano> */
     #[Computed]
     public function actuacionesCiudadano(): Collection
     {
         return $this->plan->actuacionesCiudadano()->with('prestacion')->get();
     }
 
-    /**
-     * Abre el modal de alta.
-     *
-     * @return void
-     */
     public function abrirModalCompromiso(): void
     {
         $this->nuevoCompromisoDescripcion = '';
@@ -73,11 +62,6 @@ class CompromisosPersonaPlan extends Component
         $this->modalCompromisoAbierto = true;
     }
 
-    /**
-     * Añade el compromiso nuevo.
-     *
-     * @return void
-     */
     public function guardarCompromisoCiudadano(): void
     {
         $this->validate(['nuevoCompromisoDescripcion' => 'required|string|min:3|max:500']);
@@ -90,13 +74,7 @@ class CompromisosPersonaPlan extends Component
         $this->avisarCambio('Compromiso añadido.');
     }
 
-    /**
-     * Abre el modal de edición de un compromiso del plan.
-     *
-     * @param int $id
-     *
-     * @return void
-     */
+    /** Abre el modal de edición de un compromiso del plan. */
     public function abrirEditarCompromisoCiudadano(int $id): void
     {
         $compromiso = PlanActuacionCiudadano::where('plan_id', $this->planId)->find($id);
@@ -111,11 +89,7 @@ class CompromisosPersonaPlan extends Component
         $this->modalEditarCompromisoCiudadanoAbierto = true;
     }
 
-    /**
-     * Guarda la descripción del compromiso en edición.
-     *
-     * @return void
-     */
+    /** Guarda la descripción del compromiso en edición. */
     public function guardarEdicionCompromisoCiudadano(): void
     {
         $this->validate(['editarCompromisoCiudadanoDescripcion' => 'required|string|min:3|max:500']);
@@ -128,11 +102,7 @@ class CompromisosPersonaPlan extends Component
         $this->avisarCambio('Compromiso actualizado.');
     }
 
-    /**
-     * Quita del plan el compromiso en edición.
-     *
-     * @return void
-     */
+    /** Quita del plan el compromiso en edición. */
     public function eliminarCompromisoCiudadano(): void
     {
         if ($this->editarCompromisoCiudadanoId === null) {
@@ -145,21 +115,12 @@ class CompromisosPersonaPlan extends Component
         $this->avisarCambio('Compromiso eliminado.');
     }
 
-    /**
-     * Renderiza la sección.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('intervencion::livewire.plan.compromisos-persona');
     }
 
-    /**
-     * Cierra el modal de edición y vuelve a leer los compromisos.
-     *
-     * @return void
-     */
+    /** Cierra el modal de edición y vuelve a leer los compromisos. */
     private function cerrarEdicion(): void
     {
         $this->modalEditarCompromisoCiudadanoAbierto = false;

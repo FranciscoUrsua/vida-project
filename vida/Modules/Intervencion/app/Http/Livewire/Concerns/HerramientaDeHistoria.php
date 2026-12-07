@@ -42,8 +42,6 @@ trait HerramientaDeHistoria
      * Toma la historia autorizada por la página o, si no la da, la autoriza aquí (403 sin acceso).
      *
      * @param HistoriaSocial|null $historia Historia autorizada por la página en esta petición.
-     *
-     * @return void
      */
     protected function iniciarHerramienta(?HistoriaSocial $historia): void
     {
@@ -52,11 +50,7 @@ trait HerramientaDeHistoria
             : app(AccesoExpediente::class)->historia(Auth::user(), $this->historiaId, registrar: false);
     }
 
-    /**
-     * Historia Social autorizada por la policy en cada petición, sin anotar otra lectura (PG-3).
-     *
-     * @return HistoriaSocial
-     */
+    /** Historia Social autorizada por la policy en cada petición, sin anotar otra lectura (PG-3). */
     #[Computed]
     public function historia(): HistoriaSocial
     {
@@ -67,8 +61,6 @@ trait HerramientaDeHistoria
     /**
      * Plan en curso al que se vincula el apunte: el principal en curso o, si no hay, el último en
      * curso del que el usuario es responsable (fase 3, F3-1).
-     *
-     * @return PlanDeIntervencion|null
      */
     #[Computed]
     public function planActivo(): ?PlanDeIntervencion
@@ -76,31 +68,19 @@ trait HerramientaDeHistoria
         return PlanDeIntervencion::enCursoParaApuntes($this->historiaId, (int) Auth::id());
     }
 
-    /**
-     * Persona de la Historia Social, para proponer la cita que se vincula al apunte (`VinculaCita`).
-     *
-     * @return int|null
-     */
+    /** Persona de la Historia Social, para proponer la cita que se vincula al apunte (`VinculaCita`). */
     protected function ciudadanoIdParaCita(): ?int
     {
         return $this->historia->ciudadano_id;
     }
 
-    /**
-     * Contexto de la actuación: la historia, el usuario, el plan en curso y la cita, si se vincula.
-     *
-     * @return ContextoActuacion
-     */
+    /** Contexto de la actuación: la historia, el usuario, el plan en curso y la cita, si se vincula. */
     protected function contextoActuacion(): ContextoActuacion
     {
         return ContextoActuacion::desdeHistoria($this->historia, Auth::user(), $this->planActivo?->id, $this->citaParaVincular());
     }
 
-    /**
-     * Tras guardar: olvida la cita, refresca el timeline y pide a la página que cierre la herramienta.
-     *
-     * @return void
-     */
+    /** Tras guardar: olvida la cita, refresca el timeline y pide a la página que cierre la herramienta. */
     protected function terminar(): void
     {
         $this->olvidarCita();
@@ -108,11 +88,7 @@ trait HerramientaDeHistoria
         $this->dispatch('herramienta-cerrada');
     }
 
-    /**
-     * Cierra la herramienta sin guardar.
-     *
-     * @return void
-     */
+    /** Cierra la herramienta sin guardar. */
     public function cancelar(): void
     {
         $this->dispatch('herramienta-cerrada');

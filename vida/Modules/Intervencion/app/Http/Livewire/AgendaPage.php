@@ -66,35 +66,30 @@ class AgendaPage extends Component
         EstadoCita::NoShowProfesional,
     ];
 
-    /** @var string Vista activa: 'dia' | 'semana' | 'mes' */
+    /** Vista activa: 'dia' | 'semana' | 'mes' */
     public string $vista = 'dia';
 
-    /** @var string Fecha de referencia de navegación (ISO 8601) */
+    /** Fecha de referencia de navegación (ISO 8601) */
     public string $fechaAncla;
 
-    /** @var int|null Cita sobre la que está abierto un formulario. */
+    /** Cita sobre la que está abierto un formulario. */
     public ?int $citaAccionId = null;
 
-    /** @var string|null Formulario abierto: 'acompanantes' o 'cambio'. */
+    /** Formulario abierto: 'acompanantes' o 'cambio'. */
     public ?string $accion = null;
 
     /** @var array{relacion: string, ciudadano_id: int|null, ciudadano_nombre: string, nombre: string} Acompañante que se registra. */
     public array $formAcompanante = ['relacion' => '', 'ciudadano_id' => null, 'ciudadano_nombre' => '', 'nombre' => ''];
 
-    /** @var string Qué cambio se pide al supervisor. */
+    /** Qué cambio se pide al supervisor. */
     public string $textoCambio = '';
 
-    /** @var string|null Resultado de la última acción. */
+    /** Resultado de la última acción. */
     public ?string $aviso = null;
 
-    /** @var string Agenda dinamizadora (intervención comunitaria): 'mostrar' | 'ocultar' | 'solo' */
+    /** Agenda dinamizadora (intervención comunitaria): 'mostrar' | 'ocultar' | 'solo' */
     public string $filtroDinamizadora = 'mostrar';
 
-    /**
-     * Inicializa la fecha ancla al día de hoy.
-     *
-     * @return void
-     */
     public function mount(): void
     {
         $this->fechaAncla = today()->toDateString();
@@ -104,11 +99,7 @@ class AgendaPage extends Component
     // Navegación
     // -------------------------------------------------------------------------
 
-    /**
-     * Retrocede 1 día, semana o mes según la vista activa.
-     *
-     * @return void
-     */
+    /** Retrocede 1 día, semana o mes según la vista activa. */
     public function navegarAnterior(): void
     {
         $fecha = Carbon::parse($this->fechaAncla);
@@ -120,11 +111,7 @@ class AgendaPage extends Component
         };
     }
 
-    /**
-     * Avanza 1 día, semana o mes según la vista activa.
-     *
-     * @return void
-     */
+    /** Avanza 1 día, semana o mes según la vista activa. */
     public function navegarSiguiente(): void
     {
         $fecha = Carbon::parse($this->fechaAncla);
@@ -136,23 +123,12 @@ class AgendaPage extends Component
         };
     }
 
-    /**
-     * Resetea la fecha ancla al día de hoy.
-     *
-     * @return void
-     */
     public function irAHoy(): void
     {
         $this->fechaAncla = today()->toDateString();
     }
 
-    /**
-     * Cambia la vista activa.
-     *
-     * @param string $vista 'dia' | 'semana' | 'mes'
-     *
-     * @return void
-     */
+    /** @param string $vista 'dia' | 'semana' | 'mes' */
     public function setVista(string $vista): void
     {
         $this->vista = $vista;
@@ -162,8 +138,6 @@ class AgendaPage extends Component
      * Al hacer clic en un día en la vista de mes, navega a la vista de día.
      *
      * @param string $fecha ISO 8601
-     *
-     * @return void
      */
     public function irADia(string $fecha): void
     {
@@ -175,11 +149,7 @@ class AgendaPage extends Component
     // Propiedades computadas
     // -------------------------------------------------------------------------
 
-    /**
-     * Título descriptivo de la fecha según la vista activa.
-     *
-     * @return string
-     */
+    /** Título descriptivo de la fecha según la vista activa. */
     #[Computed]
     public function tituloFecha(): string
     {
@@ -245,8 +215,6 @@ class AgendaPage extends Component
     /**
      * Si se ofrece el filtro y el total de la agenda dinamizadora: solo con el módulo de
      * intervención comunitaria disponible para el usuario (paso 1.3 y 2.4).
-     *
-     * @return bool
      */
     #[Computed]
     public function ofreceDinamizadora(): bool
@@ -313,11 +281,7 @@ class AgendaPage extends Component
         ];
     }
 
-    /**
-     * Cita propia sobre la que hay un formulario abierto.
-     *
-     * @return Cita|null
-     */
+    /** Cita propia sobre la que hay un formulario abierto. */
     #[Computed]
     public function citaEnAccion(): ?Cita
     {
@@ -339,13 +303,7 @@ class AgendaPage extends Component
     // Acciones sobre las citas propias
     // -------------------------------------------------------------------------
 
-    /**
-     * Marca que la persona no vino a la cita.
-     *
-     * @param int $citaId
-     *
-     * @return void
-     */
+    /** Marca que la persona no vino a la cita. */
     public function marcarIncomparecencia(int $citaId): void
     {
         $this->ejecutar(
@@ -357,10 +315,7 @@ class AgendaPage extends Component
     /**
      * Abre el formulario de acompañantes o de petición de cambio de una cita.
      *
-     * @param int $citaId
      * @param string $accion 'acompanantes' o 'cambio'.
-     *
-     * @return void
      */
     public function abrirAccion(int $citaId, string $accion): void
     {
@@ -369,11 +324,6 @@ class AgendaPage extends Component
         $this->accion = $accion === 'cambio' ? 'cambio' : 'acompanantes';
     }
 
-    /**
-     * Cierra el formulario abierto.
-     *
-     * @return void
-     */
     public function cerrarAccion(): void
     {
         $this->reset('citaAccionId', 'accion', 'formAcompanante', 'textoCambio');
@@ -382,13 +332,7 @@ class AgendaPage extends Component
         unset($this->citaEnAccion);
     }
 
-    /**
-     * Enlaza el acompañante con una persona que ya está en VIDA.
-     *
-     * @param int $ciudadanoId
-     *
-     * @return void
-     */
+    /** Enlaza el acompañante con una persona que ya está en VIDA. */
     public function elegirAcompanante(int $ciudadanoId): void
     {
         $persona = collect($this->personas ?? [])->firstWhere('id', $ciudadanoId);
@@ -401,22 +345,14 @@ class AgendaPage extends Component
         }
     }
 
-    /**
-     * Quita la persona enlazada para escribir el nombre a mano.
-     *
-     * @return void
-     */
+    /** Quita la persona enlazada para escribir el nombre a mano. */
     public function quitarAcompananteEnlazado(): void
     {
         $this->formAcompanante['ciudadano_id'] = null;
         $this->formAcompanante['ciudadano_nombre'] = '';
     }
 
-    /**
-     * Registra quién acompañó a la persona. Solo registro: no crea citas ni vínculos.
-     *
-     * @return void
-     */
+    /** Registra quién acompañó a la persona. Solo registro: no crea citas ni vínculos. */
     public function guardarAcompanante(): void
     {
         $cita = $this->citaEnAccion;
@@ -435,11 +371,7 @@ class AgendaPage extends Component
         );
     }
 
-    /**
-     * Pide al supervisor del centro un cambio en la cita (le llega un mensaje con enlace).
-     *
-     * @return void
-     */
+    /** Pide al supervisor del centro un cambio en la cita (le llega un mensaje con enlace). */
     public function pedirCambio(): void
     {
         $cita = $this->citaEnAccion;
@@ -456,29 +388,19 @@ class AgendaPage extends Component
     // Consultas KPI — se conectarán con los módulos reales progresivamente
     // -------------------------------------------------------------------------
 
-    /**
-     * @return int
-     */
     private function contarAlertasPendientes(): int
     {
         // TODO: conectar con módulo Mensajes cuando esté disponible
         return 0;
     }
 
-    /**
-     * @return int
-     */
     private function contarSeguimientosVencidos(): int
     {
         // TODO: conectar con módulo Intervencion (planes activos con seguimiento vencido)
         return 0;
     }
 
-    /**
-     * Citas propias (sin eventos) en el periodo de la vista activa.
-     *
-     * @return int
-     */
+    /** Citas propias (sin eventos) en el periodo de la vista activa. */
     private function contarCitasRango(): int
     {
         $ancla = Carbon::parse($this->fechaAncla);
@@ -494,9 +416,6 @@ class AgendaPage extends Component
             ->count();
     }
 
-    /**
-     * @return int
-     */
     private function contarMensajesSinLeer(): int
     {
         // TODO: conectar con módulo Mensajes cuando esté disponible
@@ -510,9 +429,6 @@ class AgendaPage extends Component
     /**
      * Citas del profesional y eventos a los que está convocado, por día (todos
      * los días del rango, aunque estén vacíos) y por hora.
-     *
-     * @param Carbon $desde
-     * @param Carbon $hasta
      *
      * @return array<string, list<array<string, mixed>>>
      */
@@ -554,8 +470,6 @@ class AgendaPage extends Component
     /**
      * Lo que la agenda pinta de un evento: una entrada; si es dinamizador, además las bandas de
      * desplazamiento de ida y de vuelta, y enlaza a su pantalla del módulo (no se edita aquí).
-     *
-     * @param EventoAgenda $evento
      *
      * @return list<array<string, mixed>>
      */
@@ -612,8 +526,6 @@ class AgendaPage extends Component
     /**
      * Lo que la agenda pinta de una cita y las acciones que el usuario tiene sobre ella.
      *
-     * @param Cita $cita
-     *
      * @return array<string, mixed>
      */
     private function entradaDeCita(Cita $cita): array
@@ -641,13 +553,7 @@ class AgendaPage extends Component
         ];
     }
 
-    /**
-     * Clave de color de la cita en la agenda (App\Support\Ui\Tono vía Tonos::tipoCita).
-     *
-     * @param Cita $cita
-     *
-     * @return string
-     */
+    /** Clave de color de la cita en la agenda (App\Support\Ui\Tono vía Tonos::tipoCita). */
     private function tipoVisual(Cita $cita): string
     {
         return match (true) {
@@ -657,13 +563,7 @@ class AgendaPage extends Component
         };
     }
 
-    /**
-     * Cita de la agenda del usuario (una ajena no existe para esta pantalla).
-     *
-     * @param int $citaId
-     *
-     * @return Cita
-     */
+    /** Cita de la agenda del usuario (una ajena no existe para esta pantalla). */
     private function citaPropia(int $citaId): Cita
     {
         return Cita::where('profesional_id', Auth::id())->findOrFail($citaId);
@@ -674,10 +574,6 @@ class AgendaPage extends Component
      * muestra en el campo de error; si va bien, deja el aviso y recarga la agenda.
      *
      * @param callable(): mixed $accion
-     * @param string $ok
-     * @param string $campoError
-     *
-     * @return void
      */
     private function ejecutar(callable $accion, string $ok, string $campoError = 'agenda'): void
     {
@@ -694,11 +590,6 @@ class AgendaPage extends Component
         unset($this->citasDia, $this->citasSemana, $this->datosMes, $this->kpis);
     }
 
-    /**
-     * Renderiza la pantalla de agenda.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('intervencion::livewire.agenda-page');

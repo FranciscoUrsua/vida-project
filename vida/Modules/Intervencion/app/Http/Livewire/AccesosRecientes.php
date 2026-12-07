@@ -34,28 +34,18 @@ class AccesosRecientes extends Component
     /** Accesos que se enseñan en el listado corto (docs/modulo-auditoria.md §5). */
     public const LIMITE = 5;
 
-    /** @var int Historia Social cuyo expediente se consulta */
+    /** Historia Social cuyo expediente se consulta */
     #[Locked]
     public int $historiaId;
 
-    /**
-     * Comprueba que el usuario ve la Historia Social, sin registrar otra apertura.
-     *
-     * @param int $historiaId
-     *
-     * @return void
-     */
+    /** Comprueba que el usuario ve la Historia Social, sin registrar otra apertura. */
     public function mount(int $historiaId): void
     {
         $this->historiaId = $historiaId;
         app(AccesoExpediente::class)->historia(Auth::user(), $historiaId, registrar: false);
     }
 
-    /**
-     * Historia Social consultada, autorizada en cada petición (policy de la persona, sin auditar).
-     *
-     * @return HistoriaSocial
-     */
+    /** Historia Social consultada, autorizada en cada petición (policy de la persona, sin auditar). */
     #[Computed]
     public function historia(): HistoriaSocial
     {
@@ -82,33 +72,20 @@ class AccesosRecientes extends Component
             ->get();
     }
 
-    /**
-     * Si el usuario ve todos los accesos (y no solo los suyos): controla el «Ver todo».
-     *
-     * @return bool
-     */
+    /** Si el usuario ve todos los accesos (y no solo los suyos): controla el «Ver todo». */
     #[Computed]
     public function puedeVerTodos(): bool
     {
         return app(AccesosExpedienteQuery::class)->puedeVerTodos(Auth::user(), $this->historia);
     }
 
-    /**
-     * Vuelve a leer el listado cuando la página registra una actuación (que deja su propio acceso).
-     *
-     * @return void
-     */
+    /** Vuelve a leer el listado cuando la página registra una actuación (que deja su propio acceso). */
     #[On('actuacion-registrada')]
     public function refrescar(): void
     {
         unset($this->accesos);
     }
 
-    /**
-     * Pinta el listado corto.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('intervencion::livewire.accesos-recientes');

@@ -15,32 +15,15 @@ use Modules\Intervencion\Models\TipoFicha;
  */
 trait MuestraFicha
 {
-    /**
-     * Ficha que se muestra (ya autorizada por la página).
-     *
-     * @return Ficha
-     */
+    /** Ficha que se muestra (ya autorizada por la página). */
     abstract protected function fichaMostrada(): Ficha;
 
-    /**
-     * URL de vuelta (Historia Social o encargo).
-     *
-     * @return string
-     */
+    /** URL de vuelta (Historia Social o encargo). */
     abstract public function volverUrl(): string;
 
-    /**
-     * Texto del enlace de vuelta.
-     *
-     * @return string
-     */
     abstract public function volverTexto(): string;
 
-    /**
-     * Si se ofrece escribir un mensaje con la ficha como contexto.
-     *
-     * @return bool
-     */
+    /** Si se ofrece escribir un mensaje con la ficha como contexto. */
     abstract public function conMensaje(): bool;
 
     /**
@@ -53,21 +36,13 @@ trait MuestraFicha
         return $this->fichaMostrada()->camposConValor();
     }
 
-    /**
-     * Rótulo de la cabecera: una ficha de la persona no es una ficha de valoración.
-     *
-     * @return string
-     */
+    /** Rótulo de la cabecera: una ficha de la persona no es una ficha de valoración. */
     public function rotuloFicha(): string
     {
         return $this->fichaMostrada()->esDePersona() ? 'Datos de la persona' : 'Ficha de valoración';
     }
 
-    /**
-     * Nombre del TipoFicha de la ficha, para la cabecera.
-     *
-     * @return string
-     */
+    /** Nombre del TipoFicha de la ficha, para la cabecera. */
     public function nombreFicha(): string
     {
         return TipoFicha::find($this->fichaMostrada()->tipo_ficha_id)->nombre ?? 'Valoración';

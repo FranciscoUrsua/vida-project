@@ -70,7 +70,6 @@ class RegistrarFichaPersonaPage extends Component
     /** @var array<string, bool> «No desea contestar» por id de campo. */
     public array $noContesta = [];
 
-    /** Notas libres. */
     public string $notas = '';
 
     /**
@@ -78,8 +77,6 @@ class RegistrarFichaPersonaPage extends Component
      *
      * @param int $ciudadano Persona (parámetro de ruta).
      * @param TipoFicha $tipoFicha Tipo de ficha (parámetro de ruta).
-     *
-     * @return void
      */
     public function mount(int $ciudadano, TipoFicha $tipoFicha): void
     {
@@ -101,22 +98,14 @@ class RegistrarFichaPersonaPage extends Component
         $this->prepararFormulario($tipoFicha);
     }
 
-    /**
-     * Persona de la ficha, autorizada en cada petición.
-     *
-     * @return Ciudadano
-     */
+    /** Persona de la ficha, autorizada en cada petición. */
     #[Computed]
     public function ciudadano(): Ciudadano
     {
         return app(AccesoExpediente::class)->ciudadano(auth()->user(), $this->ciudadanoId, registrar: false);
     }
 
-    /**
-     * Tipo de ficha que se registra.
-     *
-     * @return TipoFicha
-     */
+    /** Tipo de ficha que se registra. */
     #[Computed]
     public function tipoFicha(): TipoFicha
     {
@@ -143,8 +132,6 @@ class RegistrarFichaPersonaPage extends Component
      *
      * @param mixed $valor Estado de la casilla.
      * @param string $campoId Campo.
-     *
-     * @return void
      */
     public function updatedNoContesta(mixed $valor, string $campoId): void
     {
@@ -154,41 +141,24 @@ class RegistrarFichaPersonaPage extends Component
         }
     }
 
-    /**
-     * Guarda sin completar: no cuenta como situación vigente hasta completarla.
-     *
-     * @return mixed
-     */
+    /** Guarda sin completar: no cuenta como situación vigente hasta completarla. */
     public function guardarBorrador(): mixed
     {
         return $this->guardar(completar: false);
     }
 
-    /**
-     * Guarda la ficha completada: pasa a ser la situación vigente de la persona.
-     *
-     * @return mixed
-     */
+    /** Guarda la ficha completada: pasa a ser la situación vigente de la persona. */
     public function completar(): mixed
     {
         return $this->guardar(completar: true);
     }
 
-    /**
-     * URL de vuelta: la ficha del ciudadano.
-     *
-     * @return string
-     */
+    /** URL de vuelta: la ficha del ciudadano. */
     public function volverUrl(): string
     {
         return route('ciudadania.ciudadano.ficha', $this->ciudadanoId);
     }
 
-    /**
-     * Renderiza el formulario.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('intervencion::livewire.registrar-ficha-persona-page');
@@ -199,8 +169,6 @@ class RegistrarFichaPersonaPage extends Component
      * Los errores de validación se pintan en su campo; RN-15 sale con el aviso de siempre.
      *
      * @param bool $completar Si queda completada.
-     *
-     * @return mixed
      */
     private function guardar(bool $completar): mixed
     {
@@ -224,8 +192,6 @@ class RegistrarFichaPersonaPage extends Component
      * Carga el borrador más reciente o pre-rellena desde la situación vigente.
      *
      * @param TipoFicha $tipo Tipo de ficha.
-     *
-     * @return void
      */
     private function prepararFormulario(TipoFicha $tipo): void
     {

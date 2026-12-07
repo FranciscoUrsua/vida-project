@@ -40,31 +40,29 @@ use Modules\Intervencion\Services\EncargosDeUsuario;
  */
 class BuscarCiudadanoPage extends Component
 {
-    /** @var string Término de búsqueda */
     public string $query = '';
 
-    /** @var string Campo de búsqueda: 'nombre' | 'doc' | 'hsu' | 'alias' */
+    /** Campo de búsqueda: 'nombre' | 'doc' | 'hsu' | 'alias' */
     public string $campoBusqueda = 'nombre';
 
-    /** @var string Fecha de nacimiento (Y-m-d) para acotar la búsqueda por nombre; vacío = sin filtro */
+    /** Fecha de nacimiento (Y-m-d) para acotar la búsqueda por nombre; vacío = sin filtro */
     public string $fechaNacimiento = '';
 
-    /** @var bool La búsqueda por nombre no tenía ninguna palabra de 3 letras o más (B15) */
+    /** La búsqueda por nombre no tenía ninguna palabra de 3 letras o más (B15) */
     public bool $terminoCorto = false;
 
     /** @var array<int, array<string, mixed>> Resultados de la búsqueda */
     public array $resultados = [];
 
-    /** @var bool Se ha ejecutado al menos una búsqueda */
+    /** Se ha ejecutado al menos una búsqueda */
     public bool $buscado = false;
 
-    /** @var bool Modal de solicitud de acceso visible */
+    /** Modal de solicitud de acceso visible */
     public bool $modalSolicitud = false;
 
-    /** @var int|null Ciudadano para el que se solicita acceso */
+    /** Ciudadano para el que se solicita acceso */
     public ?int $ciudadanoSolicitudId = null;
 
-    /** @var string Justificación de la solicitud de acceso */
     public string $justificacion = '';
 
     // -------------------------------------------------------------------------
@@ -131,7 +129,6 @@ class BuscarCiudadanoPage extends Component
     /**
      * Busca ciudadanos cuyo alias contiene el término dado.
      *
-     * @param string $termino
      * @param list<int>|null $limite Personas a las que se limita la búsqueda (null: sin límite).
      *
      * @return Collection<int, Ciudadano>
@@ -251,8 +248,6 @@ class BuscarCiudadanoPage extends Component
      * - `ninguna`: la policy no deja ver a la persona.
      *
      * @param Ciudadano $ciudadano Persona del resultado.
-     *
-     * @return string
      */
     private function accionDe(Ciudadano $ciudadano): string
     {
@@ -292,8 +287,6 @@ class BuscarCiudadanoPage extends Component
      *
      * @param int $ciudadanoId ID del ciudadano protegido.
      * @param string $justificacion Justificación profesional de acceso.
-     *
-     * @return void
      */
     public function solicitarAcceso(int $ciudadanoId, string $justificacion): void
     {

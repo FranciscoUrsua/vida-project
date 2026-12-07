@@ -46,8 +46,6 @@ class FichasPersona extends Component
      * Autoriza y deja en la auditoría la lectura de las situaciones vigentes que se muestran.
      *
      * @param int $ciudadanoId Persona.
-     *
-     * @return void
      */
     public function mount(int $ciudadanoId): void
     {
@@ -63,11 +61,7 @@ class FichasPersona extends Component
         }
     }
 
-    /**
-     * Persona autorizada en cada petición (la ficha ya anotó la apertura).
-     *
-     * @return Ciudadano
-     */
+    /** Persona autorizada en cada petición (la ficha ya anotó la apertura). */
     #[Computed]
     public function ciudadano(): Ciudadano
     {
@@ -114,8 +108,6 @@ class FichasPersona extends Component
     /**
      * Si el usuario puede registrar fichas de esta persona ahora: permiso, persona protegida y
      * centro en el que actuar (R1).
-     *
-     * @return bool
      */
     #[Computed]
     public function puedeRegistrar(): bool
@@ -128,19 +120,12 @@ class FichasPersona extends Component
      * Despliega o pliega el historial de un tipo de ficha.
      *
      * @param int $tipoFichaId Tipo de ficha.
-     *
-     * @return void
      */
     public function alternarHistorial(int $tipoFichaId): void
     {
         $this->historialAbierto[$tipoFichaId] = ! ($this->historialAbierto[$tipoFichaId] ?? false);
     }
 
-    /**
-     * Renderiza las tarjetas.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('intervencion::livewire.fichas-persona');

@@ -31,19 +31,13 @@ class HerramientaAnotacion extends Component
      * Toma la historia autorizada por la página (o la autoriza aquí, 403 sin acceso).
      *
      * @param HistoriaSocial|null $historia Historia autorizada por la página en esta petición.
-     *
-     * @return void
      */
     public function mount(?HistoriaSocial $historia = null): void
     {
         $this->iniciarHerramienta($historia);
     }
 
-    /**
-     * Guarda la anotación en la Historia Social, vinculada al plan en curso y a la cita propuesta.
-     *
-     * @return void
-     */
+    /** Guarda la anotación en la Historia Social, vinculada al plan en curso y a la cita propuesta. */
     public function guardarAnotacion(): void
     {
         $this->validate([
@@ -60,11 +54,6 @@ class HerramientaAnotacion extends Component
         $this->terminar();
     }
 
-    /**
-     * Renderiza el componente.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('intervencion::livewire.herramientas.anotacion');

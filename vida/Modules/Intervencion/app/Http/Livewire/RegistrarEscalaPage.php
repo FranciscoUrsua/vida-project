@@ -28,7 +28,6 @@ class RegistrarEscalaPage extends Component
 {
     public HistoriaSocial $historia;
 
-    /** @var int|null ID del TipoEscala seleccionado */
     public ?int $tipoEscalaId = null;
 
     /** @var array<string, mixed> Respuestas del pase [item_id => valor] */
@@ -52,11 +51,6 @@ class RegistrarEscalaPage extends Component
         $this->tipoEscalaId = $tipoEscala ? (int) $tipoEscala : null;
     }
 
-    /**
-     * Devuelve el instrumento de escala seleccionado.
-     *
-     * @return TipoEscala|null
-     */
     public function getTipoEscalaProperty(): ?TipoEscala
     {
         return $this->tipoEscalaId ? TipoEscala::find($this->tipoEscalaId) : null;
@@ -72,31 +66,18 @@ class RegistrarEscalaPage extends Component
         return null;
     }
 
-    /**
-     * URL de vuelta: la Historia Social.
-     *
-     * @return string
-     */
+    /** URL de vuelta: la Historia Social. */
     public function volverUrl(): string
     {
         return route('intervencion.ciudadano.show', $this->historia->id);
     }
 
-    /**
-     * Texto del enlace de vuelta.
-     *
-     * @return string
-     */
     public function volverTexto(): string
     {
         return 'Volver a la Historia Social';
     }
 
-    /**
-     * Guarda el pase de escala y redirige de vuelta a la pantalla del ciudadano.
-     *
-     * @return void
-     */
+    /** Guarda el pase de escala y redirige de vuelta a la pantalla del ciudadano. */
     public function guardar(): void
     {
         if (! $this->tipoEscalaId) {
@@ -119,11 +100,6 @@ class RegistrarEscalaPage extends Component
         $this->redirect($this->volverUrl());
     }
 
-    /**
-     * Renderiza la pantalla de registro de escala.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('intervencion::livewire.registrar-escala-page');

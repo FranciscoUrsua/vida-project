@@ -113,10 +113,10 @@ class EncargoPage extends Component
     /** @var list<array{slot_id: int, fecha: string, hora: string}>|null Huecos propuestos; null sin buscar. */
     public ?array $huecos = null;
 
-    /** @var string Resultado que se registra al cerrar. */
+    /** Resultado que se registra al cerrar. */
     public string $resultado = '';
 
-    /** @var string|null Confirmación tras cerrar. */
+    /** Confirmación tras cerrar. */
     public ?string $aviso = null;
 
     /** @var array{contenido: string, visibilidad: string} Formulario de la anotación. */
@@ -126,8 +126,6 @@ class EncargoPage extends Component
      * Autoriza la apertura.
      *
      * @param int $encargo Id del encargo.
-     *
-     * @return void
      */
     public function mount(int $encargo): void
     {
@@ -156,35 +154,19 @@ class EncargoPage extends Component
             ->toBase();
     }
 
-    /**
-     * Si el documento se puede abrir (DocumentoPolicy, con la vía AccesoDocumentosEncargo).
-     *
-     * @param Documento $documento
-     *
-     * @return bool
-     */
+    /** Si el documento se puede abrir (DocumentoPolicy, con la vía AccesoDocumentosEncargo). */
     public function puedeVerDocumento(Documento $documento): bool
     {
         return Gate::allows('view', $documento);
     }
 
-    /**
-     * URL firmada para ver un documento.
-     *
-     * @param Documento $documento
-     *
-     * @return string
-     */
+    /** URL firmada para ver un documento. */
     public function urlVer(Documento $documento): string
     {
         return app(LecturaDocumentoService::class)->urlTemporal($documento);
     }
 
-    /**
-     * Si se ofrece registrar el resultado: encargo en curso y permiso para cerrarlo.
-     *
-     * @return bool
-     */
+    /** Si se ofrece registrar el resultado: encargo en curso y permiso para cerrarlo. */
     #[Computed]
     public function puedeCerrar(): bool
     {
@@ -195,8 +177,6 @@ class EncargoPage extends Component
     /**
      * Registra el resultado y cierra el encargo. Las reglas (profesional asignado, RN-15,
      * resultado obligatorio) las aplica EncargoService.
-     *
-     * @return void
      */
     public function cerrar(): void
     {
@@ -218,8 +198,6 @@ class EncargoPage extends Component
     /**
      * Si se ofrece subir documentos: encargo en curso, `documento.subir` y adscripción al
      * centro del encargo (RN-15; se vuelve a comprobar al guardar).
-     *
-     * @return bool
      */
     #[Computed]
     public function puedeSubir(): bool
@@ -246,8 +224,6 @@ class EncargoPage extends Component
     /**
      * Sube un documento a la carpeta de la persona vinculado al encargo. Los rechazos de la
      * tubería de entrada se muestran sin perder el formulario.
-     *
-     * @return void
      */
     public function subir(): void
     {
@@ -314,11 +290,7 @@ class EncargoPage extends Component
         unset($this->documentos);
     }
 
-    /**
-     * Si se ofrece citar desde el encargo (CitasEncargo::puedeCitar()).
-     *
-     * @return bool
-     */
+    /** Si se ofrece citar desde el encargo (CitasEncargo::puedeCitar()). */
     #[Computed]
     public function puedeCitar(): bool
     {
@@ -338,11 +310,7 @@ class EncargoPage extends Component
             ->all();
     }
 
-    /**
-     * Propone huecos propios del centro del encargo para el tipo de cita elegido.
-     *
-     * @return void
-     */
+    /** Propone huecos propios del centro del encargo para el tipo de cita elegido. */
     public function buscarHuecos(): void
     {
         abort_unless($this->puedeCitar, 403);
@@ -367,13 +335,7 @@ class EncargoPage extends Component
             ->all();
     }
 
-    /**
-     * Cita a la persona en uno de los huecos propuestos.
-     *
-     * @param int $slotId
-     *
-     * @return void
-     */
+    /** Cita a la persona en uno de los huecos propuestos. */
     public function citar(int $slotId): void
     {
         abort_unless($this->puedeCitar, 403);
@@ -400,8 +362,6 @@ class EncargoPage extends Component
     /**
      * Persona del encargo, para proponer la cita que se vincula a la actuación (`VinculaCita`, EA-10).
      * Quien no puede actuar en el encargo no recibe propuesta.
-     *
-     * @return int|null
      */
     protected function ciudadanoIdParaCita(): ?int
     {
@@ -446,8 +406,6 @@ class EncargoPage extends Component
      * casilla está marcada (EA-10); el informe, en el asistente de informes (sin cita).
      *
      * @param string $herramienta «valoracion», «escala» o «informe».
-     *
-     * @return void
      */
     public function abrirHerramienta(string $herramienta): void
     {
@@ -484,13 +442,7 @@ class EncargoPage extends Component
             ->values();
     }
 
-    /**
-     * URL para seguir redactando un borrador, si aún se puede editar (encargo en curso).
-     *
-     * @param Informe $informe
-     *
-     * @return string|null
-     */
+    /** URL para seguir redactando un borrador, si aún se puede editar (encargo en curso). */
     public function urlEditarInforme(Informe $informe): ?string
     {
         return Gate::allows('update', $informe)
@@ -498,13 +450,7 @@ class EncargoPage extends Component
             : null;
     }
 
-    /**
-     * URL firmada del PDF de un informe firmado, si puede abrir su documento.
-     *
-     * @param Informe $informe
-     *
-     * @return string|null
-     */
+    /** URL firmada del PDF de un informe firmado, si puede abrir su documento. */
     public function urlPdfInforme(Informe $informe): ?string
     {
         $documento = $informe->documento;
@@ -528,10 +474,6 @@ class EncargoPage extends Component
     /**
      * Descarta un borrador de informe propio del encargo (la eliminación de borradores de la
      * fase 5; solo su autor, InformePolicy::delete).
-     *
-     * @param int $informeId
-     *
-     * @return void
      */
     public function eliminarBorrador(int $informeId): void
     {
@@ -551,8 +493,6 @@ class EncargoPage extends Component
      * URL de la ficha de valoración de una actuación de la lista, en lectura (EA-11).
      *
      * @param Apunte $actuacion Apunte de tipo valoración.
-     *
-     * @return string|null
      */
     public function urlFicha(Apunte $actuacion): ?string
     {
@@ -566,8 +506,6 @@ class EncargoPage extends Component
     /**
      * Guarda una anotación desde el encargo. Quién actúa, la cita y RN-15 los comprueban
      * ContextoActuacion y AnotacionService; sus rechazos se muestran sin perder el texto.
-     *
-     * @return void
      */
     public function guardarAnotacion(): void
     {
@@ -610,8 +548,6 @@ class EncargoPage extends Component
      * @param string $atributo Nombre del campo.
      * @param mixed $valor Fichero subido.
      * @param \Closure(string): mixed $fallo Callback de error de la validación.
-     *
-     * @return void
      */
     private function reglaNoVacio(string $atributo, mixed $valor, \Closure $fallo): void
     {
@@ -620,11 +556,6 @@ class EncargoPage extends Component
         }
     }
 
-    /**
-     * Renderiza la página.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('intervencion::livewire.encargo-page');

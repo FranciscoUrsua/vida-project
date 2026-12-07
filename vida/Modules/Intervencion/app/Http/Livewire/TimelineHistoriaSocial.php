@@ -85,8 +85,6 @@ class TimelineHistoriaSocial extends Component
      *
      * @param HistoriaSocial|null $historia Historia autorizada por la página en esta petición.
      * @param int|null $apunteInicial Apunte cuyo detalle se abre al montar (enlace de un encargo, EA-12).
-     *
-     * @return void
      */
     public function mount(?HistoriaSocial $historia = null, ?int $apunteInicial = null): void
     {
@@ -100,11 +98,7 @@ class TimelineHistoriaSocial extends Component
         }
     }
 
-    /**
-     * Historia Social autorizada por la policy en cada petición, sin anotar otra lectura (PG-3).
-     *
-     * @return HistoriaSocial
-     */
+    /** Historia Social autorizada por la policy en cada petición, sin anotar otra lectura (PG-3). */
     #[Computed]
     public function historia(): HistoriaSocial
     {
@@ -158,8 +152,6 @@ class TimelineHistoriaSocial extends Component
      * Aplica un filtro del timeline; una clave desconocida vuelve a «todos».
      *
      * @param string $filtro Clave del filtro.
-     *
-     * @return void
      */
     public function setFiltroHS(string $filtro): void
     {
@@ -167,11 +159,7 @@ class TimelineHistoriaSocial extends Component
         unset($this->apuntes);
     }
 
-    /**
-     * Vuelve a leer los apuntes tras registrar una actuación en la Historia Social.
-     *
-     * @return void
-     */
+    /** Vuelve a leer los apuntes tras registrar una actuación en la Historia Social. */
     #[On('actuacion-registrada')]
     public function refrescar(): void
     {
@@ -183,8 +171,6 @@ class TimelineHistoriaSocial extends Component
      * Solo lo busca en el timeline visible, así que una anotación privada ajena no se abre.
      *
      * @param int $apunteId ID del apunte.
-     *
-     * @return void
      */
     public function verApunte(int $apunteId): void
     {
@@ -214,11 +200,6 @@ class TimelineHistoriaSocial extends Component
         $this->modalApunteAbierto = true;
     }
 
-    /**
-     * Cierra el detalle del apunte.
-     *
-     * @return void
-     */
     public function cerrarModalApunte(): void
     {
         $this->modalApunteAbierto = false;
@@ -226,11 +207,6 @@ class TimelineHistoriaSocial extends Component
         $this->modalApunteDatos = [];
     }
 
-    /**
-     * Renderiza el timeline.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('intervencion::livewire.timeline-historia-social');
@@ -238,8 +214,6 @@ class TimelineHistoriaSocial extends Component
 
     /**
      * Puntuación y secciones del pase de un apunte de escala; vacío para otros tipos.
-     *
-     * @param Apunte $apunte
      *
      * @return array<string, mixed>
      */
@@ -262,8 +236,6 @@ class TimelineHistoriaSocial extends Component
     /**
      * Campos y notas de la ficha de un apunte de valoración, con el enlace a la ficha completa;
      * vacío para otros tipos.
-     *
-     * @param Apunte $apunte
      *
      * @return array<string, mixed>
      */

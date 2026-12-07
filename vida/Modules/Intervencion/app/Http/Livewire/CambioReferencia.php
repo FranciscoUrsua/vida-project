@@ -42,22 +42,14 @@ class CambioReferencia extends Component
 
     public string $motivoTexto = '';
 
-    /**
-     * Historia, sin scope (la ficha ya ha autorizado la vista).
-     *
-     * @return HistoriaSocial
-     */
+    /** Historia, sin scope (la ficha ya ha autorizado la vista). */
     #[Computed]
     public function historia(): HistoriaSocial
     {
         return HistoriaSocial::withoutGlobalScopes()->findOrFail($this->historiaId);
     }
 
-    /**
-     * Centro de la referencia vigente o, si no hay, el de la historia.
-     *
-     * @return Centro|null
-     */
+    /** Centro de la referencia vigente o, si no hay, el de la historia. */
     #[Computed]
     public function centro(): ?Centro
     {
@@ -66,11 +58,7 @@ class CambioReferencia extends Component
         return $vigente?->centro_id !== null ? Centro::find($vigente->centro_id) : $this->historia->centro;
     }
 
-    /**
-     * Si el usuario puede cambiar la referencia (para mostrar la acción).
-     *
-     * @return bool
-     */
+    /** Si el usuario puede cambiar la referencia (para mostrar la acción). */
     #[Computed]
     public function puedeCambiar(): bool
     {
@@ -98,11 +86,6 @@ class CambioReferencia extends Component
             ->values();
     }
 
-    /**
-     * Abre el formulario.
-     *
-     * @return void
-     */
     public function abrir(): void
     {
         if (! $this->puedeCambiar) {
@@ -114,11 +97,6 @@ class CambioReferencia extends Component
         $this->abierto = true;
     }
 
-    /**
-     * Cambia la referencia con AsignacionReferenciaService::cambiarManual().
-     *
-     * @return void
-     */
     public function cambiar(): void
     {
         $motivo = MotivoCambioReferencia::tryFrom($this->motivo);
@@ -155,11 +133,6 @@ class CambioReferencia extends Component
         $this->dispatch('referencia-cambiada');
     }
 
-    /**
-     * Pinta la acción y su formulario.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('intervencion::livewire.cambio-referencia');

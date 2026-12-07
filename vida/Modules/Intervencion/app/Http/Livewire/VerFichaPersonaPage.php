@@ -27,7 +27,6 @@ class VerFichaPersonaPage extends Component
 {
     use MuestraFicha;
 
-    /** Ficha que se visualiza. */
     #[Locked]
     public Ficha $ficha;
 
@@ -40,8 +39,6 @@ class VerFichaPersonaPage extends Component
      *
      * @param int $ciudadano Persona (parámetro de ruta).
      * @param Ficha $ficha Ficha de la persona.
-     *
-     * @return void
      */
     public function mount(int $ciudadano, Ficha $ficha): void
     {
@@ -60,51 +57,29 @@ class VerFichaPersonaPage extends Component
         $this->ficha = $ficha;
     }
 
-    /**
-     * Ficha que se muestra.
-     *
-     * @return Ficha
-     */
     protected function fichaMostrada(): Ficha
     {
         return $this->ficha;
     }
 
-    /**
-     * URL de vuelta: la ficha del ciudadano.
-     *
-     * @return string
-     */
+    /** URL de vuelta: la ficha del ciudadano. */
     public function volverUrl(): string
     {
         return route('ciudadania.ciudadano.ficha', $this->ciudadanoId);
     }
 
-    /**
-     * Texto del enlace de vuelta.
-     *
-     * @return string
-     */
     public function volverTexto(): string
     {
         return 'Volver a la ficha de la persona';
     }
 
-    /**
-     * Los mensajes sobre fichas van ligados a la Historia Social: aquí no se ofrecen.
-     *
-     * @return bool
-     */
+    /** Los mensajes sobre fichas van ligados a la Historia Social: aquí no se ofrecen. */
     public function conMensaje(): bool
     {
         return false;
     }
 
-    /**
-     * Renderiza la vista de solo lectura (la misma que las fichas de valoración).
-     *
-     * @return View
-     */
+    /** Renderiza la vista de solo lectura (la misma que las fichas de valoración). */
     public function render(): View
     {
         return view('intervencion::livewire.ver-ficha-page');

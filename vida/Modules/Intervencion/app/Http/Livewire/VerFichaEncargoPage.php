@@ -28,7 +28,7 @@ class VerFichaEncargoPage extends Component
     use ConEncargoAutorizado;
     use MuestraFicha;
 
-    /** @var int Ficha (parámetro de ruta). */
+    /** Ficha (parámetro de ruta). */
     #[Locked]
     public int $fichaId;
 
@@ -37,8 +37,6 @@ class VerFichaEncargoPage extends Component
      *
      * @param int $encargo Id del encargo.
      * @param int $ficha Id de la ficha.
-     *
-     * @return void
      */
     public function mount(int $encargo, int $ficha): void
     {
@@ -49,11 +47,7 @@ class VerFichaEncargoPage extends Component
         $this->fichaMostrada();
     }
 
-    /**
-     * Ficha autorizada en cada petición.
-     *
-     * @return Ficha
-     */
+    /** Ficha autorizada en cada petición. */
     #[Computed]
     public function ficha(): Ficha
     {
@@ -66,31 +60,17 @@ class VerFichaEncargoPage extends Component
         return $ficha;
     }
 
-    /**
-     * Ficha que se muestra.
-     *
-     * @return Ficha
-     */
     protected function fichaMostrada(): Ficha
     {
         return $this->ficha;
     }
 
-    /**
-     * URL de vuelta: el encargo.
-     *
-     * @return string
-     */
+    /** URL de vuelta: el encargo. */
     public function volverUrl(): string
     {
         return route('intervencion.encargos.show', $this->encargoId);
     }
 
-    /**
-     * Texto del enlace de vuelta.
-     *
-     * @return string
-     */
     public function volverTexto(): string
     {
         return 'Volver al encargo';
@@ -99,19 +79,13 @@ class VerFichaEncargoPage extends Component
     /**
      * Sin mensaje con la ficha como contexto: el contexto `ficha` se autoriza por la Historia;
      * desde el encargo se escribe al TSR con el contexto del encargo.
-     *
-     * @return bool
      */
     public function conMensaje(): bool
     {
         return false;
     }
 
-    /**
-     * Renderiza la ficha (la misma vista que desde la Historia).
-     *
-     * @return View
-     */
+    /** Renderiza la ficha (la misma vista que desde la Historia). */
     public function render(): View
     {
         return view('intervencion::livewire.ver-ficha-page', ['ficha' => $this->ficha]);

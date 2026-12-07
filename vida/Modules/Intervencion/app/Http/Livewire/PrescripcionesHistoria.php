@@ -55,8 +55,6 @@ class PrescripcionesHistoria extends Component
      * Toma la historia autorizada por la página (o la autoriza aquí, 403 sin acceso).
      *
      * @param HistoriaSocial|null $historia Historia autorizada por la página en esta petición.
-     *
-     * @return void
      */
     public function mount(?HistoriaSocial $historia = null): void
     {
@@ -66,11 +64,7 @@ class PrescripcionesHistoria extends Component
             : app(AccesoExpediente::class)->historia(Auth::user(), $this->historiaId, registrar: false);
     }
 
-    /**
-     * Historia Social autorizada por la policy en cada petición, sin anotar otra lectura (PG-3).
-     *
-     * @return HistoriaSocial
-     */
+    /** Historia Social autorizada por la policy en cada petición, sin anotar otra lectura (PG-3). */
     #[Computed]
     public function historia(): HistoriaSocial
     {
@@ -78,11 +72,7 @@ class PrescripcionesHistoria extends Component
             ?? app(AccesoExpediente::class)->historia(Auth::user(), $this->historiaId, registrar: false);
     }
 
-    /**
-     * Modo lectura (R1): sin centro no se ofrece cancelar.
-     *
-     * @return bool
-     */
+    /** Modo lectura (R1): sin centro no se ofrece cancelar. */
     #[Computed]
     public function modoLectura(): bool
     {
@@ -118,11 +108,7 @@ class PrescripcionesHistoria extends Component
             ->get();
     }
 
-    /**
-     * Prescripción abierta en la modal de resumen, si la hay (U2).
-     *
-     * @return Prescripcion|null
-     */
+    /** Prescripción abierta en la modal de resumen, si la hay (U2). */
     #[Computed]
     public function prescripcionAbierta(): ?Prescripcion
     {
@@ -131,24 +117,14 @@ class PrescripcionesHistoria extends Component
             : $this->prescripcionesActivas->firstWhere('id', $this->prescripcionAbiertaId);
     }
 
-    /**
-     * Vuelve a leer la banda tras prescribir un recurso desde la modal de prescripción.
-     *
-     * @return void
-     */
+    /** Vuelve a leer la banda tras prescribir un recurso desde la modal de prescripción. */
     #[On('prescripcion-creada')]
     public function refrescar(): void
     {
         unset($this->prescripcionesActivas, $this->prescripcionAbierta);
     }
 
-    /**
-     * Abre la modal de resumen de una prescripción de la banda (U2).
-     *
-     * @param int $prescripcionId
-     *
-     * @return void
-     */
+    /** Abre la modal de resumen de una prescripción de la banda (U2). */
     public function verPrescripcion(int $prescripcionId): void
     {
         $this->cerrarPrescripcion();
@@ -158,11 +134,7 @@ class PrescripcionesHistoria extends Component
         }
     }
 
-    /**
-     * Cierra la modal de resumen y descarta el formulario de cancelación.
-     *
-     * @return void
-     */
+    /** Cierra la modal de resumen y descarta el formulario de cancelación. */
     public function cerrarPrescripcion(): void
     {
         $this->prescripcionAbiertaId = null;
@@ -174,8 +146,6 @@ class PrescripcionesHistoria extends Component
 
     /**
      * Muestra el formulario de cancelación en la modal (U2.1), si el usuario puede cancelar.
-     *
-     * @return void
      *
      * @throws AuthorizationException
      */
@@ -194,8 +164,6 @@ class PrescripcionesHistoria extends Component
     /**
      * Cancela la prescripción abierta con un motivo obligatorio (U2.1). Es una actuación: exige la
      * policy y RN-15 (U2.2).
-     *
-     * @return void
      *
      * @throws AuthorizationException Si el usuario no puede cancelarla.
      */
@@ -229,11 +197,6 @@ class PrescripcionesHistoria extends Component
         $this->dispatch('actuacion-registrada');
     }
 
-    /**
-     * Renderiza el componente.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('intervencion::livewire.prescripciones-historia');

@@ -67,34 +67,34 @@ class PrescribirRecursoModal extends Component
     /** Tipo de recurso de las sesiones de actividad en el paso 1. */
     public const RECURSO_ACTIVIDAD = 'actividad';
 
-    /** @var int ID de la Historia Social del ciudadano */
+    /** ID de la Historia Social del ciudadano */
     public int $historiaId;
 
-    /** @var bool Controla la visibilidad del modal */
+    /** Controla la visibilidad del modal */
     public bool $abierto = false;
 
-    /** @var int Paso activo: 1, 2 o 3 */
+    /** Paso activo: 1, 2 o 3 */
     public int $paso = 1;
 
-    /** @var string|null Tipo de plaza seleccionado (p. ej. 'pernocta', 'dia') */
+    /** Tipo de plaza seleccionado (p. ej. 'pernocta', 'dia') */
     public ?string $tipoRecurso = null;
 
-    /** @var int|null ID del destino seleccionado (ColeccionPlazas o Red) */
+    /** ID del destino seleccionado (ColeccionPlazas o Red) */
     public ?int $destinoId = null;
 
-    /** @var int|null Actividad elegida en el paso 2 (tipo de recurso «Actividad»). */
+    /** Actividad elegida en el paso 2 (tipo de recurso «Actividad»). */
     public ?int $actividadId = null;
 
-    /** @var bool Consentimiento para inscribir a la persona en el centro de la actividad (F6-4). */
+    /** Consentimiento para inscribir a la persona en el centro de la actividad (F6-4). */
     public bool $inscribirEnCentro = false;
 
-    /** @var string Tipo de destino: 'coleccion_plazas' | 'red' | 'sesion_actividad' */
+    /** Tipo de destino: 'coleccion_plazas' | 'red' | 'sesion_actividad' */
     public string $tipoDestino = 'coleccion_plazas';
 
-    /** @var int|null ID del compromiso del plan al que se vincula opcionalmente */
+    /** ID del compromiso del plan al que se vincula opcionalmente */
     public ?int $compromisoId = null;
 
-    /** @var string Notas para el TS del centro receptor */
+    /** Notas para el TS del centro receptor */
     public string $notas = '';
 
     /** Prestación del catálogo, si la prescripción nace de «Solicitar prestación» (fase 3 bis). */
@@ -119,11 +119,6 @@ class PrescribirRecursoModal extends Component
      * Abre el modal y resetea su estado interno; con prestación si viene de «Solicitar prestación»
      * y con plan si se abre desde un plan (o un objetivo o seguimiento del plan).
      *
-     * @param int|null $prestacionId
-     * @param int|null $planId
-     *
-     * @return void
-     *
      * @throws DomainException Sin centro de actuación (RN-15) o sin permiso sobre el plan o la historia.
      */
     #[On('abrir-prescribir-recurso')]
@@ -147,33 +142,21 @@ class PrescribirRecursoModal extends Component
         $this->abierto = true;
     }
 
-    /**
-     * Al cambiar de plan elegido se vacía el compromiso, que es de un plan concreto.
-     *
-     * @return void
-     */
+    /** Al cambiar de plan elegido se vacía el compromiso, que es de un plan concreto. */
     public function updatedPlanId(): void
     {
         $this->reset('compromisoId');
         unset($this->compromisosSugeridos, $this->planElegido);
     }
 
-    /**
-     * Al cambiar de tipo de recurso se vacía el destino elegido.
-     *
-     * @return void
-     */
+    /** Al cambiar de tipo de recurso se vacía el destino elegido. */
     public function updatedTipoRecurso(): void
     {
         $this->reset(['destinoId', 'actividadId', 'inscribirEnCentro']);
         unset($this->opcionesDestino, $this->hayPlazaDisponible);
     }
 
-    /**
-     * Al cambiar de actividad se vacía la sesión elegida.
-     *
-     * @return void
-     */
+    /** Al cambiar de actividad se vacía la sesión elegida. */
     public function updatedActividadId(): void
     {
         $this->reset(['destinoId', 'inscribirEnCentro']);
@@ -224,22 +207,14 @@ class PrescribirRecursoModal extends Component
             ->toBase();
     }
 
-    /**
-     * Actividad elegida en el paso 2.
-     *
-     * @return Actividad|null
-     */
+    /** Actividad elegida en el paso 2. */
     #[Computed]
     public function actividadElegida(): ?Actividad
     {
         return $this->actividadesPrescribibles->firstWhere('id', $this->actividadId);
     }
 
-    /**
-     * Si la actividad elegida exige inscripción en el centro y la persona no la tiene (F6-4).
-     *
-     * @return bool
-     */
+    /** Si la actividad elegida exige inscripción en el centro y la persona no la tiene (F6-4). */
     #[Computed]
     public function requiereInscripcionCentro(): bool
     {
@@ -363,11 +338,7 @@ class PrescribirRecursoModal extends Component
             ->values();
     }
 
-    /**
-     * Plan al que se liga la prescripción, para mostrarlo en la confirmación.
-     *
-     * @return PlanDeIntervencion|null
-     */
+    /** Plan al que se liga la prescripción, para mostrarlo en la confirmación. */
     #[Computed]
     public function planElegido(): ?PlanDeIntervencion
     {
@@ -533,11 +504,6 @@ class PrescribirRecursoModal extends Component
      * Prescripción a una sesión de actividad: la crea PrescripcionService con su inscripción
      * por vía de prescripción, y deja el apunte. Sin plaza, o sin el consentimiento para la
      * inscripción en el centro, no se crea nada y se muestra el motivo.
-     *
-     * @param HistoriaSocial $historia
-     * @param int|null $profesionalId
-     *
-     * @return void
      */
     private function confirmarSesion(HistoriaSocial $historia, ?int $profesionalId): void
     {
@@ -582,11 +548,7 @@ class PrescribirRecursoModal extends Component
         $this->dispatch('prescripcion-creada');
     }
 
-    /**
-     * Plan desde el que se prescribe: el de la página del plan o el que trae el evento.
-     *
-     * @return int|null
-     */
+    /** Plan desde el que se prescribe: el de la página del plan o el que trae el evento. */
     public function planDeContexto(): ?int
     {
         return $this->planContextoId ?? $this->planEventoId;
@@ -600,8 +562,6 @@ class PrescribirRecursoModal extends Component
      * activo, gestionar la historia.
      *
      * @param bool $alConfirmar Al confirmar, el plan tiene que estar elegido.
-     *
-     * @return void
      *
      * @throws DomainException Con el motivo en español.
      */
@@ -653,8 +613,6 @@ class PrescribirRecursoModal extends Component
 
     /**
      * Sesiones programadas futuras de una actividad con plaza de prescripción libre.
-     *
-     * @param Actividad $actividad
      *
      * @return Collection<int, SesionActividad>
      */

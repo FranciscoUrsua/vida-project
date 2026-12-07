@@ -41,8 +41,6 @@ class ParticipantesPlan extends Component
      *
      * @param PlanDeIntervencion|null $plan Plan autorizado por la página en esta petición.
      * @param bool|null $editable Si la página ya calculó que el usuario puede editarlo.
-     *
-     * @return void
      */
     public function mount(?PlanDeIntervencion $plan = null, ?bool $editable = null): void
     {
@@ -80,8 +78,6 @@ class ParticipantesPlan extends Component
     /**
      * Si se ofrece «Quitar» en los participantes: plan editable y no cerrado (el servicio lo vuelve
      * a exigir).
-     *
-     * @return bool
      */
     #[Computed]
     public function puedeQuitar(): bool
@@ -89,11 +85,6 @@ class ParticipantesPlan extends Component
         return $this->editable && ! $this->cerrado();
     }
 
-    /**
-     * Abre el modal de alta.
-     *
-     * @return void
-     */
     public function abrirModalParticipante(): void
     {
         $this->nuevoParticipanteUserId = null;
@@ -102,11 +93,6 @@ class ParticipantesPlan extends Component
         $this->modalParticipanteAbierto = true;
     }
 
-    /**
-     * Añade el participante.
-     *
-     * @return void
-     */
     public function guardarParticipante(): void
     {
         $this->validate([
@@ -127,8 +113,6 @@ class ParticipantesPlan extends Component
      * Quita un participante del plan (cierra su participación con la fecha de hoy).
      *
      * @param int $participacionId Participación (`plan_participantes.id`) que se cierra.
-     *
-     * @return void
      */
     public function quitarParticipante(int $participacionId): void
     {
@@ -144,11 +128,6 @@ class ParticipantesPlan extends Component
         $this->avisarCambio('Participante retirado del plan.');
     }
 
-    /**
-     * Renderiza la sección.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('intervencion::livewire.plan.participantes');

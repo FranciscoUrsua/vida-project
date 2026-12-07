@@ -43,47 +43,31 @@ class MisCasosPage extends Component
     /** Valor del filtro de planes para las historias sin ningún plan en curso. */
     public const SIN_PLAN = 'sin';
 
-    /** @var string Búsqueda textual por nombre/apellido; se resuelve en memoria (datos cifrados) */
+    /** Búsqueda textual por nombre/apellido; se resuelve en memoria (datos cifrados) */
     public string $busqueda = '';
 
-    /** @var string Filtro por estado de seguimiento: '' | 'vencido' | 'proximo' | 'programado' | 'sin' */
+    /** Filtro por estado de seguimiento: '' | 'vencido' | 'proximo' | 'programado' | 'sin' */
     public string $filtroSeguimiento = '';
 
-    /** @var string Filtro por planes: '' (todos) | 'sin' (ningún plan en curso) | id de un tipo de plan */
+    /** Filtro por planes: '' (todos) | 'sin' (ningún plan en curso) | id de un tipo de plan */
     public string $filtroPlanes = '';
 
-    /** @var int Número de resultados por página */
     public int $porPagina = 10;
 
     // -------------------------------------------------------------------------
     // Hooks de actualización de propiedades
     // -------------------------------------------------------------------------
 
-    /**
-     * Resetea la paginación al cambiar el filtro de seguimiento.
-     *
-     * @return void
-     */
     public function updatedFiltroSeguimiento(): void
     {
         $this->resetPage();
     }
 
-    /**
-     * Resetea la paginación al cambiar el filtro de planes.
-     *
-     * @return void
-     */
     public function updatedFiltroPlanes(): void
     {
         $this->resetPage();
     }
 
-    /**
-     * Resetea la paginación al cambiar el texto de búsqueda.
-     *
-     * @return void
-     */
     public function updatedBusqueda(): void
     {
         $this->resetPage();
@@ -304,13 +288,7 @@ class MisCasosPage extends Component
         return collect($this->casos->items());
     }
 
-    /**
-     * Si el plan es del tipo principal (el PISO), para ponerlo el primero en «Planes».
-     *
-     * @param PlanDeIntervencion $plan
-     *
-     * @return bool
-     */
+    /** Si el plan es del tipo principal (el PISO), para ponerlo el primero en «Planes». */
     private static function esPrincipal(PlanDeIntervencion $plan): bool
     {
         return $plan->tipoPlan !== null && $plan->tipoPlan->es_principal;
@@ -337,11 +315,6 @@ class MisCasosPage extends Component
         return $personas;
     }
 
-    /**
-     * Renderiza la bandeja de casos del profesional.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('intervencion::livewire.mis-casos-page');

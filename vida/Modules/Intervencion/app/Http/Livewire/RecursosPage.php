@@ -41,16 +41,14 @@ class RecursosPage extends Component
     use OrdenaPorColumnas;
     use WithPagination;
 
-    /** @var string Pestaña activa */
     public string $pestana = 'pendientes';
 
-    /** @var int|null ID de prescripción cuyo modal de asignación está abierto */
+    /** ID de prescripción cuyo modal de asignación está abierto */
     public ?int $prescripcionAsignandoId = null;
 
-    /** @var int|null ID de prescripción en proceso de cancelación */
+    /** ID de prescripción en proceso de cancelación */
     public ?int $prescripcionCancelandoId = null;
 
-    /** @var string Motivo de cancelación */
     public string $motivoCancelacion = '';
 
     // -------------------------------------------------------------------------
@@ -132,11 +130,7 @@ class RecursosPage extends Component
         return ['asignacion', 'desc'];
     }
 
-    /**
-     * La tabla ordenable es la de «Activas», que pagina con su propio nombre.
-     *
-     * @return string
-     */
+    /** La tabla ordenable es la de «Activas», que pagina con su propio nombre. */
     protected function paginaDeLaTablaOrdenable(): string
     {
         return 'activas';
@@ -273,13 +267,7 @@ class RecursosPage extends Component
         unset($this->prescripcionesActivas);
     }
 
-    /**
-     * Cambia la pestaña activa.
-     *
-     * @param string $pestana 'pendientes' | 'activas'
-     *
-     * @return void
-     */
+    /** @param string $pestana 'pendientes' | 'activas' */
     public function cambiarPestana(string $pestana): void
     {
         $this->pestana = $pestana;
