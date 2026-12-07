@@ -8,8 +8,8 @@ use Modules\Ciudadania\Models\TipoRelacion;
 /**
  * Carga el catálogo inicial de tipos de relación entre ciudadanos.
  *
- * Idempotente: usa updateOrCreate con el slug como clave. Los tipos del
- * seeder tienen `eliminable = false` y no pueden borrarse desde backoffice.
+ * Solo crea lo que falta (RB1, DS-2026-12-07-01): no sobrescribe lo cambiado en el backoffice. Clave: el slug.
+ * Los tipos del seeder tienen `eliminable = false` y no pueden borrarse desde backoffice.
  */
 class TipoRelacionSeeder extends Seeder
 {
@@ -34,7 +34,7 @@ class TipoRelacionSeeder extends Seeder
         ];
 
         foreach ($tipos as $datos) {
-            TipoRelacion::updateOrCreate(['slug' => $datos['slug']], $datos);
+            TipoRelacion::firstOrCreate(['slug' => $datos['slug']], $datos);
         }
     }
 }

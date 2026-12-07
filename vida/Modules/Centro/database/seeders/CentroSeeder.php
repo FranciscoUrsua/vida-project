@@ -7,18 +7,14 @@ use Illuminate\Database\Seeder;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\Red;
 use Modules\Centro\Models\SegmentoPoblacion;
-use Modules\Centro\Models\TipoActividad;
 use Modules\Centro\Models\TipoCentro;
-use Modules\Centro\Models\TipoEspacio;
 use Modules\Centro\Support\MigracionTipoCentro;
 
 /**
  * Seeder del módulo Centro.
  *
- * Siembra:
- * 1. Catálogo de tipos de espacio físico (tipos_espacio).
- * 2. Catálogo de tipos de actividad (tipos_actividad).
- * 3. Catálogo de segmentos de población (segmentos_poblacion).
+ * Datos de ejemplo (tipo c, nunca en producción). Siembra:
+ * 1-3. Los catálogos base, con `CatalogosCentroSeeder` (tipo a).
  * 4. Tipos de centro a partir del catálogo `centro.tipo` (MigracionTipoCentro).
  * 5. Tres centros de ejemplo, cada uno con su UO instrumental (RN-14):
  *    - Albergue Municipal San Isidro (personas sin hogar) — en Red de Albergues
@@ -40,95 +36,13 @@ class CentroSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->sembrarTiposEspacio();
-        $this->sembrarTiposActividad();
-        $segmentos = $this->sembrarSegmentosPoblacion();
+        $this->call(CatalogosCentroSeeder::class);
+
+        $segmentos = array_map(
+            fn (array $def): SegmentoPoblacion => SegmentoPoblacion::where('slug', $def['slug'])->firstOrFail(),
+            CatalogosCentroSeeder::SEGMENTOS,
+        );
         $this->sembrarCentrosYRed($segmentos);
-    }
-
-    // -------------------------------------------------------------------------
-    // Catálogos
-    // -------------------------------------------------------------------------
-
-    /**
-     * Tipos de espacio físico gestionable dentro de un centro.
-     */
-    private function sembrarTiposEspacio(): void
-    {
-        $tipos = [
-            ['slug' => 'dormitorio-individual',  'nombre' => 'Dormitorio individual',   'descripcion' => 'Habitación de uso exclusivo para una persona.'],
-            ['slug' => 'dormitorio-compartido',  'nombre' => 'Dormitorio compartido',   'descripcion' => 'Habitación con varias camas de uso compartido.'],
-            ['slug' => 'habitacion-adaptada',    'nombre' => 'Habitación adaptada',     'descripcion' => 'Dormitorio adaptado para personas con movilidad reducida.'],
-            ['slug' => 'sala-comun',             'nombre' => 'Sala común',              'descripcion' => 'Espacio de uso colectivo: comedor, salón, sala de estar.'],
-            ['slug' => 'despacho-profesional',   'nombre' => 'Despacho profesional',    'descripcion' => 'Espacio de atención individualizada o trabajo técnico.'],
-            ['slug' => 'sala-actividades',       'nombre' => 'Sala de actividades',     'descripcion' => 'Sala polivalente para talleres, grupos o formación.'],
-            ['slug' => 'modulo-familiar',        'nombre' => 'Módulo familiar',         'descripcion' => 'Unidad de alojamiento para una unidad familiar.'],
-        ];
-
-        foreach ($tipos as $tipo) {
-            TipoEspacio::updateOrCreate(
-                ['slug' => $tipo['slug']],
-                ['nombre' => $tipo['nombre'], 'descripcion' => $tipo['descripcion'], 'activo' => true]
-            );
-        }
-
-        $this->command->info('✓ Tipos de espacio creados.');
-    }
-
-    /**
-     * Tipos de actividad que pueden ofrecerse en un centro.
-     *
-     * Usa updateOrCreate con slug como clave estable para que re-ejecuciones
-     * del seeder no generen duplicados y rellenen slugs en filas existentes.
-     */
-    private function sembrarTiposActividad(): void
-    {
-        $tipos = [
-            ['slug' => 'taller-empleo',      'nombre' => 'Taller de empleo',           'descripcion' => 'Actividades de orientación e inserción laboral.'],
-            ['slug' => 'grupo-terapeutico',  'nombre' => 'Grupo terapéutico',          'descripcion' => 'Sesiones grupales de apoyo psicosocial.'],
-            ['slug' => 'actividad-deportiva', 'nombre' => 'Actividad deportiva',        'descripcion' => 'Deporte adaptado, fisioterapia y hábitos saludables.'],
-            ['slug' => 'formacion',          'nombre' => 'Formación y alfabetización', 'descripcion' => 'Alfabetización básica, idiomas y competencias digitales.'],
-            ['slug' => 'cultural-ocio',      'nombre' => 'Actividad cultural y ocio',  'descripcion' => 'Talleres artísticos, salidas culturales y tiempo libre.'],
-            ['slug' => 'acompanamiento',     'nombre' => 'Acompañamiento social',      'descripcion' => 'Acompañamiento individualizado en gestiones y citas.'],
-        ];
-
-        foreach ($tipos as $tipo) {
-            TipoActividad::updateOrCreate(
-                ['slug' => $tipo['slug']],
-                ['nombre' => $tipo['nombre'], 'descripcion' => $tipo['descripcion'], 'activo' => true]
-            );
-        }
-
-        $this->command->info('✓ Tipos de actividad creados.');
-    }
-
-    /**
-     * Segmentos de población a los que puede dirigirse un centro.
-     *
-     * @return array<string, SegmentoPoblacion>
-     */
-    private function sembrarSegmentosPoblacion(): array
-    {
-        $definiciones = [
-            'personas_sin_hogar' => ['slug' => 'personas-sin-hogar', 'nombre' => 'Personas sin hogar',         'descripcion' => 'Personas en situación de sinhogarismo o exclusión residencial grave.'],
-            'personas_mayores' => ['slug' => 'personas-mayores',   'nombre' => 'Personas mayores',            'descripcion' => 'Personas de 65 años o más con necesidades de atención o apoyo social.'],
-            'menores_familia' => ['slug' => 'menores-familia',     'nombre' => 'Menores y familia',           'descripcion' => 'Menores en situación de riesgo y sus unidades familiares.'],
-            'discapacidad' => ['slug' => 'discapacidad',        'nombre' => 'Personas con discapacidad',   'descripcion' => 'Personas con discapacidad física, intelectual o del desarrollo.'],
-            'vvg' => ['slug' => 'segmento-vvg',        'nombre' => 'Víctimas de violencia de género', 'descripcion' => 'Mujeres y menores víctimas de violencia de género.'],
-            'atencion_primaria' => ['slug' => 'atencion-primaria',   'nombre' => 'Atención primaria general',   'descripcion' => 'Población general derivada a los servicios sociales de base.'],
-        ];
-
-        $resultado = [];
-        foreach ($definiciones as $clave => $def) {
-            $resultado[$clave] = SegmentoPoblacion::updateOrCreate(
-                ['slug' => $def['slug']],
-                ['nombre' => $def['nombre'], 'descripcion' => $def['descripcion'], 'activo' => true]
-            );
-        }
-
-        $this->command->info('✓ Segmentos de población creados.');
-
-        return $resultado;
     }
 
     // -------------------------------------------------------------------------

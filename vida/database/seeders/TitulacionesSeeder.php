@@ -33,7 +33,7 @@ class TitulacionesSeeder extends Seeder
         ];
 
         foreach ($titulaciones as $titulacion) {
-            Titulacion::updateOrCreate(
+            Titulacion::firstOrCreate(
                 ['slug' => $titulacion['slug']],
                 ['nombre' => $titulacion['nombre'], 'activo' => true]
             );

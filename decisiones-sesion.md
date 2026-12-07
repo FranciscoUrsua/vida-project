@@ -519,3 +519,35 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   2. «Sí, conservacion_anyos (Recomendado)»: hasta = fecha de cierre + conservacion_anyos del tipo; null si el tipo no tiene plazo. Al reabrir, hasta = ahora.
   3. «No»: solo los cierres a partir de ahora crean retención.
 - **Estado:** decidida (fase 6).
+
+
+---
+
+## DS-2026-12-07-01
+
+- **Fecha y hora:** 2026-12-07 hacia las 19:45 (Europe/Madrid; la entrada se escribió al recibir la respuesta, hora aproximada)
+- **Tarea:** runbook: datos iniciales y configuración mínima (`docs/instrucciones-cli/2026-12-runbook-datos-iniciales.md`, paso 1.4, antes del paso 2).
+- **Preguntas (literal):**
+  1. **Seeders que sobrescriben:** propongo que todos los de tipo (a) marcados con «sí» solo creen lo que falta, como `PrestacionesSeeder`. Eso incluye que `CatalogosSistemaSeeder` deje de reactivar valores y que `TiposDocumentalesSeeder` deje de cambiar nombres. Las dos cargas desde fuentes oficiales (catálogos oficiales y unidades territoriales) seguirían actualizando, porque su diseño es seguir a la fuente. ¿De acuerdo?
+  2. **Seeders con datos mezclados:** Propongo sacar de `CentroSeeder` los tres catálogos (tipos de espacio, tipos de actividad y segmentos) a un seeder propio de tipo (a). Los centros y la red de ejemplo se quedarían como (c). `AgendaSeeder` quedaría entero como (b)/(c). Las fichas de `IntervencionSeeder` («Situación económica», «Situación de vivienda», «Valoración social libre») y la «Valoración ASP inicial»: ¿son institucionales (a) o configuración de cada organización (b)? Si son (b), `AreasEncargoSeeder`, que las enlaza, se queda sin fichas.
+  3. **Tipos de centro:** RB1 los pone en (b), pero las prestaciones, que son (a), dependen de ellos. (i) Los 13 tipos base del catálogo pasan a (a): se crean en `DatosInicialesSeeder` antes de las prestaciones, sin UO funcional, y `adm_sistema` la asigna después. (ii) Se quedan en (b) y hace falta un paso posterior que enlace las prestaciones cuando existan los tipos. Recomiendo la (i).
+  4. **`TipoPlanSeeder`:** propongo que sea (a). Los siete tipos entrarían en `DatosInicialesSeeder`, `asp_general` sería el principal y se ofrecerían en `css_general` si ese tipo existe. ¿Te parece bien?
+- **Respuesta (literal):** «1. OK  2. (b) 3. (i) 4. ok (a)»
+- **Estado:** aplicada (pasos 2 a 4 del encargo).
+- **Dónde se aplicó:** paso 2, seeders (`DatosInicialesSeeder` y los que solo crean lo que falta); pasos 3 y 4, en sus commits.
+
+
+---
+
+## DS-2026-12-07-02
+
+- **Fecha y hora:** 2026-12-07 19:56 (Europe/Madrid)
+- **Tarea:** runbook: datos iniciales y configuración mínima (`docs/instrucciones-cli/2026-12-runbook-datos-iniciales.md`, paso 2), al aplicar DS-2026-12-07-01.
+- **Preguntas (literal):**
+  1. Tipos de centro sin UO funcional (DS-2026-12-07-01, punto 3): `tipos_centro.unidad_organizativa_id` es NOT NULL y `MigracionTipoCentro` no crea ningún tipo si no hay ninguna UO. En una instalación nueva, cuando se lanza `DatosInicialesSeeder` no existe ninguna UO. ¿Cómo lo resolvemos? Opciones: (A) `DatosInicialesSeeder` crea la UO raíz si no hay ninguna (nombre = `configuracion.nombre_organizacion`, tipo `ayuntamiento`) y los 13 tipos quedan con esa UO funcional; `adm_sistema` la cambia después en cada tipo. (B) Migración que hace nullable `unidad_organizativa_id`; los tipos nacen sin UO funcional y hay que revisar todo el código que da por hecha la UO funcional (ámbito por jerarquía funcional, RN-03). (C) El runbook pide crear antes la UO raíz en el backoffice y se lanza `DatosInicialesSeeder` después del primer usuario.
+  2. Tipos de UO: el catálogo `tipos_unidad_organizativa` (ayuntamiento, área de gobierno, distrito, DG, SG, departamento, centro) solo lo crea `UoSeeder`, que no se ejecuta en producción. Sin él, el formulario de UO del backoffice no ofrece ningún tipo y no se puede crear la estructura. ¿Lo sacamos de `UoSeeder` a un seeder propio de tipo (a), solo lo que falta, dentro de `DatosInicialesSeeder`?
+- **Respuesta (literal, opciones elegidas):**
+  1. «(A) Crear UO raíz (Recomendado)»
+  2. «Sí, tipo (a) (Recomendado)»
+- **Estado:** aplicada (paso 2 del encargo).
+- **Dónde se aplicó:** paso 2: `UnidadOrganizativaRaizSeeder`, `TiposCentroSeeder` y `TiposUnidadOrganizativaSeeder`, dentro de `DatosInicialesSeeder`.

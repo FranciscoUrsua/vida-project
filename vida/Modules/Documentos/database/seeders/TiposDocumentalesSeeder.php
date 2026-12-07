@@ -15,8 +15,8 @@ use Modules\Documentos\Models\TipoDocumental;
  * retiró el 28 nov 2026 (L11); desde entonces la lista vive aquí. Valores por defecto
  * conservadores, más el tipo genérico informe_profesional que usan los informes firmados.
  * `informe_generado` nace inactivo: los informes de VIDA usan informe_profesional.
- * Idempotente: un tipo que ya existe solo actualiza su nombre, para no pisar la
- * configuración hecha en Filament.
+ * Solo crea lo que falta (RB1, DS-2026-12-07-01): un tipo que ya existe no se toca,
+ * ni siquiera el nombre, para no pisar la configuración hecha en Filament.
  */
 class TiposDocumentalesSeeder extends Seeder
 {
@@ -35,15 +35,10 @@ class TiposDocumentalesSeeder extends Seeder
         ['otro', 'Otro', true],
     ];
 
-    /**
-     * Crea o actualiza los tipos documentales.
-     *
-     * @return void
-     */
     public function run(): void
     {
         foreach (self::APORTADOS as [$codigo, $nombre, $activo]) {
-            $this->crearOActualizar($codigo, $nombre, [
+            $this->crearSiFalta($codigo, $nombre, [
                 'familia' => FamiliaDocumental::AportadoCiudadano,
                 'origen_eni' => OrigenEni::Ciudadano,
                 'caduca' => false,
@@ -54,7 +49,7 @@ class TiposDocumentalesSeeder extends Seeder
             ]);
         }
 
-        $this->crearOActualizar('informe_profesional', 'Informe profesional', [
+        $this->crearSiFalta('informe_profesional', 'Informe profesional', [
             'familia' => FamiliaDocumental::InformeProfesional,
             'origen_eni' => OrigenEni::Administracion,
             'caduca' => false,
@@ -66,20 +61,10 @@ class TiposDocumentalesSeeder extends Seeder
     }
 
     /**
-     * Crea el tipo con sus valores por defecto o, si existe, solo actualiza el nombre.
-     *
-     * @param string $codigo Código del tipo.
-     * @param string $nombre Nombre visible.
-     * @param array<string, mixed> $defectos Valores para un tipo nuevo.
-     *
-     * @return void
+     * @param array<string, mixed> $defectos
      */
-    private function crearOActualizar(string $codigo, string $nombre, array $defectos): void
+    private function crearSiFalta(string $codigo, string $nombre, array $defectos): void
     {
-        $tipo = TipoDocumental::firstOrCreate(['codigo' => $codigo], ['nombre' => $nombre, ...$defectos]);
-
-        if (! $tipo->wasRecentlyCreated && $tipo->nombre !== $nombre) {
-            $tipo->update(['nombre' => $nombre]);
-        }
+        TipoDocumental::firstOrCreate(['codigo' => $codigo], ['nombre' => $nombre, ...$defectos]);
     }
 }

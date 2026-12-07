@@ -62,8 +62,9 @@ class CatalogoCargosSeederTest extends TestCase
     }
 
     #[Test]
-    public function cargos_existentes_se_actualizan_por_slug_sin_duplicarse(): void
+    public function un_cargo_existente_no_se_duplica_ni_se_sobrescribe(): void
     {
+        // El seeder solo crea lo que falta (DS-2026-12-07-01)
         // Dado un cargo ya existente con el slug del catálogo y otra descripción
         Cargo::create(['nombre' => 'Trabajador/a Social', 'slug' => 'ts', 'descripcion' => 'Antigua', 'activo' => true]);
 
@@ -72,6 +73,6 @@ class CatalogoCargosSeederTest extends TestCase
 
         // Entonces no se crea otro «Trabajador/a Social»
         $this->assertSame(1, Cargo::where('nombre', 'Trabajador/a Social')->count());
-        $this->assertNull(Cargo::where('slug', 'ts')->value('descripcion'));
+        $this->assertSame('Antigua', Cargo::where('slug', 'ts')->value('descripcion'));
     }
 }

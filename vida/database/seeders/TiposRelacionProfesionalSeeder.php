@@ -28,7 +28,7 @@ class TiposRelacionProfesionalSeeder extends Seeder
         ];
 
         foreach ($tipos as $tipo) {
-            TipoRelacionProfesional::updateOrCreate(
+            TipoRelacionProfesional::firstOrCreate(
                 ['slug' => $tipo['slug']],
                 ['nombre' => $tipo['nombre'], 'es_externo' => $tipo['es_externo'], 'activo' => true]
             );

@@ -12,9 +12,8 @@ use Modules\Intervencion\Models\TipoPlan;
  * Todos los tipos del seeder tienen eliminable=false para protegerlos
  * de borrados accidentales desde el backoffice.
  *
- * Los datos no incluyen 'admite_entrada_directa' a propósito: ese campo se
- * configura desde el backoffice (o en la migración que marca el tipo 'pia'),
- * y updateOrCreate no debe devolverlo a false en una re-ejecución del seeder.
+ * Solo crea lo que falta (RB1, DS-2026-12-07-01): no sobrescribe lo cambiado en el backoffice.
+ * Es dato institucional de tipo (a) y entra en `DatosInicialesSeeder`.
  *
  * Plan principal (fase 3, F3-1): `asp_general` se marca como principal solo si no
  * hay ya un tipo principal (en staging lo es `piso`, marcado por la migración), para
@@ -23,11 +22,6 @@ use Modules\Intervencion\Models\TipoPlan;
  */
 class TipoPlanSeeder extends Seeder
 {
-    /**
-     * Inserta o actualiza los tipos de plan base del sistema.
-     *
-     * @return void
-     */
     public function run(): void
     {
         $tipos = [
@@ -90,7 +84,7 @@ class TipoPlanSeeder extends Seeder
         ];
 
         foreach ($tipos as $datos) {
-            TipoPlan::updateOrCreate(['slug' => $datos['slug']], $datos);
+            TipoPlan::firstOrCreate(['slug' => $datos['slug']], $datos);
         }
 
         if (TipoPlan::principal() === null) {

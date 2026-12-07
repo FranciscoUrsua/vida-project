@@ -24,7 +24,7 @@ class ServiciosEmergenciaSeeder extends Seeder
      */
     public function run(): void
     {
-        ServicioEmergenciaPreautorizado::updateOrCreate(
+        ServicioEmergenciaPreautorizado::firstOrCreate(
             ['slug' => 'samur-social'],
             [
                 'nombre' => 'SAMUR Social',

@@ -7,7 +7,7 @@ use Modules\Escalas\Models\TipoEscala;
 
 /**
  * Carga los instrumentos de uso libre incluidos en el módulo Escalas.
- * Idempotente: usa updateOrCreate con el campo 'codigo' como clave.
+ * Solo crea lo que falta (RB1, DS-2026-12-07-01): no sobrescribe lo cambiado en el backoffice. Clave: `codigo`.
  *
  * Instrumentos incluidos: Barthel, Pfeiffer SPMSQ, Lawton-Brody AIVD.
  * Instrumentos excluidos por licencia: Zarit ZBI, GHQ-28, Yesavage GDS, Beck BDI-II.
@@ -17,17 +17,17 @@ class EscalaSeeder extends Seeder
 {
     public function run(): void
     {
-        TipoEscala::updateOrCreate(
+        TipoEscala::firstOrCreate(
             ['codigo' => 'barthel'],
             $this->barthel()
         );
 
-        TipoEscala::updateOrCreate(
+        TipoEscala::firstOrCreate(
             ['codigo' => 'pfeiffer_spmsq'],
             $this->pfeifferSpmsq()
         );
 
-        TipoEscala::updateOrCreate(
+        TipoEscala::firstOrCreate(
             ['codigo' => 'lawton_brody'],
             $this->lawtonBrody()
         );

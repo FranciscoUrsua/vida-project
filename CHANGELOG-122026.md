@@ -2,6 +2,27 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-07 — Seeders: `DatosInicialesSeeder` para producción (runbook de datos iniciales, paso 2)
+
+Encargo `docs/instrucciones-cli/2026-12-runbook-datos-iniciales.md` (criterio RB1). Decisiones aplicadas: `DS-2026-12-07-01` y `DS-2026-12-07-02`.
+
+- **Inventario (paso 1):** seeders de tipo (a) que sobrescribían lo cambiado en el backoffice (`updateOrCreate`) y dos huecos que el runbook no cubría:
+  - `tipos_centro` se queda vacía en producción, porque `MigracionTipoCentro` solo se lanza desde `CentroSeeder` (que no se ejecuta) o desde una migración que corre con el catálogo `centro.tipo` aún vacío. `PrestacionesSeeder` creaba entonces las 113 prestaciones sin tipos de centro, sin avisar, y volver a lanzarlo no lo arreglaba.
+  - El catálogo `tipos_unidad_organizativa` solo lo cargaba `UoSeeder` (ejemplo): sin él, el formulario de UO del backoffice no ofrece tipos.
+  - `TipoPlanSeeder` no lo llamaba nadie.
+- **Solo crean lo que falta** (`firstOrCreate`): `TipoRelacionSeeder`, `CargosSeeder`, `TitulacionesSeeder`, `TiposRelacionProfesionalSeeder`, `ColectivosProtegidosSeeder`, `ServiciosEmergenciaSeeder`, `CatalogosSistemaSeeder` (ya no reactiva lo desactivado a mano), `EscalaSeeder` y `TipoPlanSeeder`. `TiposDocumentalesSeeder` ya no cambia el nombre de los existentes. Las cargas desde fuentes oficiales (catálogos oficiales, barrios y secciones) siguen actualizando.
+- **Seeders nuevos:**
+  - `CatalogosCentroSeeder`: tipos de espacio, de actividad y segmentos, separados de `CentroSeeder`, que queda solo con centros y red de ejemplo.
+  - `TiposUnidadOrganizativaSeeder`: separado de `UoSeeder`, que queda solo con la estructura de ejemplo.
+  - `UnidadOrganizativaRaizSeeder`: si no hay ninguna UO, crea la raíz con `configuracion.nombre_organizacion` y tipo `ayuntamiento`.
+  - `TiposCentroSeeder`: los 13 tipos de centro base desde `centro.tipo`, con la UO raíz como UO funcional cuando no existe la prevista; `adm_sistema` la cambia después.
+  - **`DatosInicialesSeeder`**: entrada única para producción, solo con los de tipo (a) y en orden. `DatabaseSeeder` sigue siendo el de desarrollo.
+- **Clasificación:** las fichas de valoración de `IntervencionSeeder` y la «Valoración ASP inicial» son configuración de cada organización (b) y no entran. `AreasEncargoSeeder` sí entra: enlaza las escalas, y las fichas solo si existen. `AgendaSeeder`, `ParametroInformeSeeder` y la plantilla de `DocumentosSeeder` quedan como (b)/(c).
+- **Tests:** TF-RBK-01 y 02 y uno de UO raíz en `tests/Feature/Sistema/DatosInicialesSeederTest.php`, en verde. Negativos comprobados: con `updateOrCreate` en `CatalogosSistemaSeeder` falla TF-RBK-02, y sin `TiposCentroSeeder` falla TF-RBK-01. Adaptado `CatalogoCargosSeederTest` (el cargo existente ya no se sobrescribe). Regresión de los tests de los seeders tocados (8 ficheros, 86 tests) en verde.
+- **No se ha ejecutado** ningún seeder sobre la BD compartida con staging.
+
+---
+
 ## 2026-12-07 — Documentación: runbook en `docs/` y textos desfasados al día
 
 - El runbook está en `docs/puesta-en-produccion.md` (`PD-2026-12-07-01` aplicada); `decisiones-tecnicas.md` §18 actualizado (`PD-2026-12-07-02` aplicada). El borrador de `deploy/puesta-en-produccion.md` se movió.

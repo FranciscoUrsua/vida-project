@@ -9,15 +9,11 @@ use Illuminate\Database\Seeder;
  * Valores iniciales de todos los grupos de catalogos_sistema
  * necesarios para el módulo Prestaciones.
  *
- * Seeder idempotente: usa updateOrCreate, puede ejecutarse múltiples veces.
+ * Solo crea lo que falta (RB1, DS-2026-12-07-01): no sobrescribe lo cambiado en el backoffice.
+ * Tampoco reactiva los valores desactivados a mano.
  */
 class CatalogosSistemaSeeder extends Seeder
 {
-    /**
-     * Crea o actualiza las entradas de catálogo del módulo.
-     *
-     * @return void
-     */
     public function run(): void
     {
         $this->cargarGrupo('prestacion.objetivo_general', [
@@ -92,14 +88,12 @@ class CatalogosSistemaSeeder extends Seeder
     }
 
     /**
-     * Carga un grupo de valores usando updateOrCreate (idempotente).
-     *
      * @param array<int, array{clave: string, etiqueta: string, orden: int}> $valores
      */
     private function cargarGrupo(string $grupo, array $valores): void
     {
         foreach ($valores as $valor) {
-            CatalogoSistema::updateOrCreate(
+            CatalogoSistema::firstOrCreate(
                 ['grupo' => $grupo, 'clave' => $valor['clave']],
                 ['etiqueta' => $valor['etiqueta'], 'orden' => $valor['orden'], 'activo' => true]
             );

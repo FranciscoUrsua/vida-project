@@ -45,7 +45,7 @@ class ColectivosProtegidosSeeder extends Seeder
     public function run(): void
     {
         foreach (self::COLECTIVOS as $datos) {
-            ColectivoProtegido::updateOrCreate(
+            ColectivoProtegido::firstOrCreate(
                 ['slug' => $datos['slug']],
                 ['nombre' => $datos['nombre'], 'descripcion' => $datos['descripcion'], 'requiere_aprobacion_previa' => $datos['requiere_aprobacion_previa'], 'activo' => true]
             );

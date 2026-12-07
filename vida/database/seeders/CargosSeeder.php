@@ -17,11 +17,6 @@ use Modules\Usuarios\Models\Cargo;
  */
 class CargosSeeder extends Seeder
 {
-    /**
-     * Crea o actualiza cada cargo del catálogo por su slug.
-     *
-     * @return void
-     */
     public function run(): void
     {
         $cargos = [
@@ -37,7 +32,7 @@ class CargosSeeder extends Seeder
         ];
 
         foreach ($cargos as $cargo) {
-            Cargo::updateOrCreate(
+            Cargo::firstOrCreate(
                 ['slug' => $cargo['slug']],
                 ['nombre' => $cargo['nombre'], 'descripcion' => $cargo['descripcion'], 'activo' => true]
             );

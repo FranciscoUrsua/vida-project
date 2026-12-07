@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\UnidadOrganizativa;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Seeder de Unidades Organizativas — estructura mínima para desarrollo.
@@ -19,7 +18,8 @@ use Illuminate\Support\Facades\DB;
  *               ├── CSS Arganzuela
  *               └── CSS Retiro
  *
- * También puebla el catálogo de tipos de UO.
+ * Datos de ejemplo (tipo c, nunca en producción). El catálogo de tipos de UO lo carga
+ * `TiposUnidadOrganizativaSeeder` (tipo a, DS-2026-12-07-02).
  */
 class UoSeeder extends Seeder
 {
@@ -28,36 +28,8 @@ class UoSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->crearTipos();
+        $this->call(TiposUnidadOrganizativaSeeder::class);
         $this->crearEstructura();
-    }
-
-    /**
-     * Inserta el catálogo configurable de tipos de Unidad Organizativa.
-     */
-    private function crearTipos(): void
-    {
-        $tipos = [
-            ['codigo' => 'ayuntamiento', 'nombre' => 'Ayuntamiento'],
-            ['codigo' => 'area_gobierno', 'nombre' => 'Área de Gobierno'],
-            ['codigo' => 'distrito', 'nombre' => 'Distrito'],
-            ['codigo' => 'dg',            'nombre' => 'Dirección General'],
-            ['codigo' => 'sg',  'nombre' => 'Subdirección General'],
-            ['codigo' => 'departamento',  'nombre' => 'Departamento'],
-            ['codigo' => 'centro',        'nombre' => 'Centro'],
-        ];
-
-        foreach ($tipos as $tipo) {
-            DB::table('tipos_unidad_organizativa')->updateOrInsert(
-                ['codigo' => $tipo['codigo']],
-                array_merge($tipo, [
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ])
-            );
-        }
-
-        $this->command->info('✓ Tipos de UO creados.');
     }
 
     /**
