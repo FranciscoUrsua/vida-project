@@ -12,7 +12,7 @@
   - `@return void`: de 110 a 0;
   - `@param`: de 488 a 207.
   - CI-08 OK en los 76 ficheros. TF-QC-20 en verde, con el negativo comprobado. Tanda local de 15 ficheros: 143 tests en verde.
-- **Antes de seguir:** comprobar «Calidad de código» y la suite nocturna sobre el último commit del paso 2 (se lanzan tras el push).
+- **CI (`f8eb6ef`):** «Calidad de código» en verde (run `47946784678`) y suite nocturna a mano en verde (run `47946803558`).
 - **Siguiente paso:** paso 3, Documentos (TF-QC-21), en dos commits: `Services` y el resto. El script de limpieza mecánica no se versiona.
 - La aprobación de Francisco está registrada como `DS-2026-12-03-14`; pasa a `aplicada` con el paso 13.
 
