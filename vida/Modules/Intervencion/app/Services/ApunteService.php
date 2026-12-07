@@ -23,8 +23,6 @@ use Modules\Intervencion\Policies\ApuntePolicy;
 class ApunteService
 {
     /**
-     * Crea un nuevo apunte.
-     *
      * @param array<string, mixed> $datos Datos del apunte a crear
      *
      * @throws AuthorizationException Si el usuario no tiene permiso de crear apuntes

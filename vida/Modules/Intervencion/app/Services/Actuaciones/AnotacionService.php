@@ -24,8 +24,6 @@ class AnotacionService
      * @param string $contenido Texto de la anotación.
      * @param VisibilidadApunte $visibilidad Privada o para profesionales.
      *
-     * @return Apunte
-     *
      * @throws DomainException Si el autor no puede actuar en el centro de la operación (RN-15).
      */
     public function registrar(ContextoActuacion $contexto, string $contenido, VisibilidadApunte $visibilidad): Apunte

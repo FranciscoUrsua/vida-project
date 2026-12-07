@@ -46,23 +46,12 @@ class ActuacionesEncargo
         Informe::class => 'autor_id',
     ];
 
-    /**
-     * @param CentroDeUsuario $centros
-     * @param EncargosDeUsuario $encargos
-     */
     public function __construct(
         private readonly CentroDeUsuario $centros,
         private readonly EncargosDeUsuario $encargos,
     ) {}
 
-    /**
-     * Si el usuario puede registrar actuaciones en el encargo (EA-4).
-     *
-     * @param User $usuario
-     * @param Derivacion $encargo
-     *
-     * @return bool
-     */
+    /** Si el usuario puede registrar actuaciones en el encargo (EA-4). */
     public function puedeActuar(User $usuario, Derivacion $encargo): bool
     {
         return $this->motivoSinActuacion($usuario, $encargo) === null;
@@ -70,11 +59,6 @@ class ActuacionesEncargo
 
     /**
      * Exige que el usuario pueda registrar actuaciones en el encargo (EA-4).
-     *
-     * @param User $usuario
-     * @param Derivacion $encargo
-     *
-     * @return void
      *
      * @throws DomainException Con el motivo; el de RN-15 es el de siempre.
      */
@@ -90,11 +74,6 @@ class ActuacionesEncargo
      * El encargo, si es del usuario (aceptado o cerrado) y sigue viendo a su persona; si no, null.
      *
      * Lo usan las páginas que abren un encargo fuera del módulo (el asistente de informes).
-     *
-     * @param User $usuario
-     * @param int $encargoId
-     *
-     * @return Derivacion|null
      */
     public function encargoAutorizado(User $usuario, int $encargoId): ?Derivacion
     {
@@ -110,9 +89,6 @@ class ActuacionesEncargo
      *
      * Vacío si el encargo no es suyo o ya no ve a la persona (EA-11). Incluye sus anotaciones
      * privadas: es el autor.
-     *
-     * @param User $usuario
-     * @param Derivacion $encargo
      *
      * @return Collection<int, Apunte>
      */
@@ -134,8 +110,6 @@ class ActuacionesEncargo
     /**
      * Borradores abiertos del encargo que impiden cerrarlo (EA-11): informes en borrador,
      * fichas sin completar y pases de escala en borrador vinculados al encargo.
-     *
-     * @param Derivacion $encargo
      *
      * @return list<string> Descripción de cada borrador, vacía si no hay ninguno.
      */
@@ -166,10 +140,7 @@ class ActuacionesEncargo
      * Si el usuario ve la actuación por la vía del encargo (EA-7): la registró él desde un
      * encargo suyo cuya persona sigue viendo.
      *
-     * @param User $usuario
      * @param Model $actuacion Apunte, Ficha, PaseEscala o Informe.
-     *
-     * @return bool
      */
     public function esVisible(User $usuario, Model $actuacion): bool
     {
@@ -184,14 +155,7 @@ class ActuacionesEncargo
             && $this->encargoVisible($usuario, (int) $encargoId);
     }
 
-    /**
-     * Por qué el usuario no puede actuar en el encargo, o null si puede.
-     *
-     * @param User $usuario
-     * @param Derivacion $encargo
-     *
-     * @return string|null
-     */
+    /** Por qué el usuario no puede actuar en el encargo, o null si puede. */
     private function motivoSinActuacion(User $usuario, Derivacion $encargo): ?string
     {
         if (! $encargo->esEncargo() || $encargo->profesional_responsable_id !== $usuario->id || ! $usuario->can(EncargoService::PERMISO_PROFESIONAL)) {
@@ -210,14 +174,7 @@ class ActuacionesEncargo
         return null;
     }
 
-    /**
-     * Si el encargo es del usuario (aceptado o cerrado) y sigue viendo a su persona.
-     *
-     * @param User $usuario
-     * @param int $encargoId
-     *
-     * @return bool
-     */
+    /** Si el encargo es del usuario (aceptado o cerrado) y sigue viendo a su persona. */
     private function encargoVisible(User $usuario, int $encargoId): bool
     {
         $historiaId = Derivacion::query()->deProfesional($usuario)->whereKey($encargoId)->value('historia_id');

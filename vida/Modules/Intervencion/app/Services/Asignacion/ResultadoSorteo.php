@@ -20,21 +20,12 @@ final class ResultadoSorteo
         public readonly array $profesionales,
     ) {}
 
-    /**
-     * Resultado sin elegibles: no se asigna a nadie.
-     *
-     * @return self
-     */
+    /** Resultado sin elegibles: no se asigna a nadie. */
     public static function vacio(): self
     {
         return new self(null, []);
     }
 
-    /**
-     * Si hubo a quién asignar.
-     *
-     * @return bool
-     */
     public function hayElegido(): bool
     {
         return $this->elegido !== null;

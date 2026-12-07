@@ -20,22 +20,14 @@ use Modules\Intervencion\Models\PlanParticipante;
  */
 class ParticipantesPlanService
 {
-    /**
-     * Recibe las dependencias del servicio.
-     *
-     * @param EdicionPlan $edicion
-     */
     public function __construct(private readonly EdicionPlan $edicion) {}
 
     /**
      * Añade un profesional al plan con su rol, desde hoy.
      *
-     * @param PlanDeIntervencion $plan
      * @param User $usuario Quien lo añade.
      * @param int $participanteId Usuario que participa (ya validado).
      * @param string $rol Rol en el plan.
-     *
-     * @return PlanParticipante
      *
      * @throws AuthorizationException|DomainException Si no puede editar el plan.
      */
@@ -54,11 +46,8 @@ class ParticipantesPlanService
     /**
      * Quita un profesional del plan: cierra su participación con la fecha de hoy.
      *
-     * @param PlanDeIntervencion $plan
      * @param User $usuario Quien lo quita.
      * @param int $participacionId Participación (`plan_participantes.id`) que se cierra.
-     *
-     * @return PlanParticipante
      *
      * @throws AuthorizationException Si no puede editar el plan (403).
      * @throws DomainException Si no puede actuar en el centro del plan, si el plan está cerrado, si

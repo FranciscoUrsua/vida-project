@@ -45,11 +45,8 @@ final class ContextoActuacion
      * Actuación registrada desde la Historia Social o el plan.
      *
      * @param HistoriaSocial $historia Historia ya autorizada por la pantalla.
-     * @param User $autor
      * @param int|null $planId Plan en curso al que se vincula el apunte, si lo hay.
      * @param int|null $citaId Cita vinculable que ha resuelto la pantalla, si la hay.
-     *
-     * @return self
      */
     public static function desdeHistoria(HistoriaSocial $historia, User $autor, ?int $planId = null, ?int $citaId = null): self
     {
@@ -63,11 +60,7 @@ final class ContextoActuacion
      * cita vinculable suya con la persona del encargo: ni cancelada, ni con incomparecencia, ni
      * de otro profesional (EA-10).
      *
-     * @param Derivacion $encargo
-     * @param User $autor
      * @param int|null $citaId Cita que propone la pantalla, si la hay.
-     *
-     * @return self
      *
      * @throws DomainException Si el autor no puede actuar en el encargo o la cita no es vinculable.
      */
@@ -90,11 +83,7 @@ final class ContextoActuacion
         return new self($historia, $autor, null, $cita, $encargo);
     }
 
-    /**
-     * Centro de la operación para RN-15: el de la cita, el del encargo o el activo del usuario.
-     *
-     * @return Centro|null
-     */
+    /** Centro de la operación para RN-15: el de la cita, el del encargo o el activo del usuario. */
     public function centro(): ?Centro
     {
         return $this->cita->centro
@@ -104,8 +93,6 @@ final class ContextoActuacion
 
     /**
      * Exige que el autor pueda actuar en el centro de la operación (R1, RN-15).
-     *
-     * @return void
      *
      * @throws DomainException Con el mensaje de RN-15.
      */

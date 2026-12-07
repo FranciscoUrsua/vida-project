@@ -57,8 +57,6 @@ class PlanDeIntervencionService
      * @param Centro|null $centro Centro en que se abre; null = centro activo del actor.
      * @param User|null $actor Quien abre el plan; null = usuario autenticado.
      *
-     * @return PlanDeIntervencion
-     *
      * @throws AuthorizationException Si el usuario no tiene permiso de crear planes
      * @throws DomainException Si alguna regla de apertura no se cumple.
      */
@@ -119,11 +117,6 @@ class PlanDeIntervencionService
      * El índice único parcial `planes_intervencion_un_vigente_por_tipo` lo garantiza en la
      * base de datos; esta comprobación da el mensaje legible.
      *
-     * @param int $historiaId
-     * @param TipoPlan $tipoPlan
-     *
-     * @return void
-     *
      * @throws DomainException
      */
     public function exigirSinPlanVigenteDelTipo(int $historiaId, TipoPlan $tipoPlan): void
@@ -142,11 +135,7 @@ class PlanDeIntervencionService
     /**
      * Comprueba que el plan principal se abre en el centro de la historia y por quien puede.
      *
-     * @param HistoriaSocial $historia
      * @param Centro $centro Centro en que se quiere abrir.
-     * @param User $actor
-     *
-     * @return void
      *
      * @throws DomainException
      */
@@ -181,8 +170,6 @@ class PlanDeIntervencionService
      *
      * @param int $tipoPlanId Tipo de plan elegido.
      * @param Centro|null $centro Centro en que se abre el plan.
-     *
-     * @return void
      *
      * @throws DomainException
      */
@@ -253,11 +240,7 @@ class PlanDeIntervencionService
     /**
      * Activa un plan en borrador con las dos firmas en papel marcadas (páginas grandes, fase 6).
      *
-     * @param PlanDeIntervencion $plan
-     * @param User $actor
      * @param string|null $fechaFirma Fecha de la firma presencial; hoy si no se indica.
-     *
-     * @return void
      *
      * @throws AuthorizationException Si no puede editar el plan.
      * @throws DomainException Si no está en borrador, falta alguna firma o no puede actuar (RN-15).
@@ -278,12 +261,8 @@ class PlanDeIntervencionService
      * Cierra el plan con un motivo de `MOTIVOS_CIERRE`: deja el cambio en el historial y, si hay
      * observaciones, una anotación en la Historia Social (páginas grandes, fase 6).
      *
-     * @param PlanDeIntervencion $plan
-     * @param User $actor
      * @param string $motivo Clave de `MOTIVOS_CIERRE`.
      * @param string|null $notas Observaciones del cierre.
-     *
-     * @return void
      *
      * @throws AuthorizationException Si no puede editar el plan.
      * @throws DomainException Si el motivo no es válido, el plan ya está cerrado o no puede actuar.
@@ -316,11 +295,7 @@ class PlanDeIntervencionService
     /**
      * Asigna el tipo de plan a un plan que aún no lo tiene (planes antiguos sin tipo).
      *
-     * @param PlanDeIntervencion $plan
-     * @param User $actor
      * @param int $tipoPlanId Tipo de plan (ya validado).
-     *
-     * @return void
      *
      * @throws AuthorizationException|DomainException Si no puede editar el plan.
      */

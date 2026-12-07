@@ -45,8 +45,6 @@ class AvisoDireccionSalida
      * «CSS Norte (Ana Pérez)» o «CSS Norte (sin supervisión adscrita con cuenta en VIDA)».
      *
      * @param SalidaCentroBloqueada $bloqueo Rechazo con los centros pendientes.
-     *
-     * @return string
      */
     public function describirResponsables(SalidaCentroBloqueada $bloqueo): string
     {

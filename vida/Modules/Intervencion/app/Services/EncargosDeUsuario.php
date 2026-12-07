@@ -31,8 +31,6 @@ class EncargosDeUsuario
      *
      * Incluye las protegidas solo con un encargo aceptado o un acceso protegido vigente.
      *
-     * @param User $usuario
-     *
      * @return list<int>
      */
     public function personaIds(User $usuario): array
@@ -53,8 +51,6 @@ class EncargosDeUsuario
      * Ids de todas las personas de sus encargos aceptados o cerrados, también las protegidas
      * que ya no puede ver: el buscador las devuelve enmascaradas con «Solicitar acceso» (EP-7).
      *
-     * @param User $usuario
-     *
      * @return list<int>
      */
     public function todasLasPersonaIds(User $usuario): array
@@ -62,14 +58,7 @@ class EncargosDeUsuario
         return array_values(array_unique(array_map(fn ($fila) => (int) $fila->ciudadano_id, $this->filas($usuario))));
     }
 
-    /**
-     * Si el usuario ve a la persona por sus encargos.
-     *
-     * @param User $usuario
-     * @param Ciudadano $ciudadano
-     *
-     * @return bool
-     */
+    /** Si el usuario ve a la persona por sus encargos. */
     public function ve(User $usuario, Ciudadano $ciudadano): bool
     {
         foreach ($this->filas($usuario, $ciudadano->id) as $fila) {
@@ -84,7 +73,6 @@ class EncargosDeUsuario
     /**
      * Encargos aceptados o cerrados del usuario con la persona y su protección.
      *
-     * @param User $usuario
      * @param int|null $ciudadanoId Limita a una persona.
      *
      * @return list<object{ciudadano_id: int, estado: string, protegido: bool}>
@@ -112,10 +100,7 @@ class EncargosDeUsuario
     /**
      * Si una fila de encargo da acceso a la persona (EP-7).
      *
-     * @param User $usuario
      * @param object{ciudadano_id: int, estado: string, protegido: bool} $fila
-     *
-     * @return bool
      */
     private function filaVisible(User $usuario, object $fila): bool
     {

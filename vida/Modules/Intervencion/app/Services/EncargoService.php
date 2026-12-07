@@ -48,13 +48,7 @@ class EncargoService
     /** Permiso del profesional que recibe y cierra encargos. */
     public const PERMISO_PROFESIONAL = 'derivacion.registrar_resultado';
 
-    /**
-     * Inyecta las dependencias.
-     *
-     * @param CentroDeUsuario $centros
-     * @param AlertaService $alertas
-     * @param DerivacionService $derivaciones Para saber quién resuelve en el centro de destino.
-     */
+    /** @param DerivacionService $derivaciones Para saber quién resuelve en el centro de destino. */
     public function __construct(
         private readonly CentroDeUsuario $centros,
         private readonly AlertaService $alertas,
@@ -72,8 +66,6 @@ class EncargoService
      * @param string $motivo Motivo y contexto del encargo, visible para el profesional.
      * @param list<int> $documentoIds Documentos de la carpeta de la persona que se adjuntan.
      * @param User $actor Quien encarga.
-     *
-     * @return Derivacion
      *
      * @throws DomainException
      */
@@ -158,8 +150,6 @@ class EncargoService
      * @param User $profesional Adscrito al centro de destino, con `derivacion.registrar_resultado`.
      * @param User $actor Dirección o supervisión adscrita al centro de destino.
      *
-     * @return void
-     *
      * @throws DomainException
      */
     public function aceptar(Derivacion $encargo, User $profesional, User $actor): void
@@ -200,8 +190,6 @@ class EncargoService
      * @param Derivacion $encargo Encargo aceptado.
      * @param string $resultado Resultado de la actuación (obligatorio).
      * @param User $actor Profesional asignado.
-     *
-     * @return void
      *
      * @throws DomainException Si no lo cierra su profesional, RN-15, sin resultado o con borradores abiertos.
      */
@@ -250,8 +238,6 @@ class EncargoService
      * Profesionales del centro que pueden recibir un encargo: adscritos a él y con
      * `derivacion.registrar_resultado`.
      *
-     * @param Centro $centro
-     *
      * @return Collection<int, User>
      */
     public function profesionalesDe(Centro $centro): Collection
@@ -282,10 +268,6 @@ class EncargoService
     /**
      * Comprueba quién puede encargar y devuelve el centro de origen (EP-2).
      *
-     * @param HistoriaSocial $historia
-     * @param PlanDeIntervencion|null $principal
-     * @param User $actor
-     *
      * @return Centro|null Centro del plan o de la historia.
      *
      * @throws DomainException
@@ -314,9 +296,7 @@ class EncargoService
     /**
      * Documentos que se adjuntan: de la carpeta de la persona, disponibles y visibles para quien encarga.
      *
-     * @param HistoriaSocial $historia
      * @param list<int> $documentoIds
-     * @param User $actor
      *
      * @return Collection<int, Documento>
      *
@@ -346,14 +326,7 @@ class EncargoService
         return $documentos->toBase();
     }
 
-    /**
-     * Si el usuario puede recibir encargos en el centro.
-     *
-     * @param User $usuario
-     * @param Centro $centro
-     *
-     * @return bool
-     */
+    /** Si el usuario puede recibir encargos en el centro. */
     private function esProfesionalDelCentro(User $usuario, Centro $centro): bool
     {
         return $usuario->can(self::PERMISO_PROFESIONAL) && $this->centros->adscritoA($usuario, $centro);
@@ -361,10 +334,6 @@ class EncargoService
 
     /**
      * Rechaza operar como encargo sobre una derivación a atención especializada.
-     *
-     * @param Derivacion $derivacion
-     *
-     * @return void
      *
      * @throws DomainException
      */
@@ -378,11 +347,6 @@ class EncargoService
     /**
      * Rechaza operar sobre un encargo que no está en el estado esperado.
      *
-     * @param Derivacion $encargo
-     * @param EstadoDerivacion $esperado
-     *
-     * @return void
-     *
      * @throws DomainException
      */
     private function exigirEstado(Derivacion $encargo, EstadoDerivacion $esperado): void
@@ -392,16 +356,7 @@ class EncargoService
         }
     }
 
-    /**
-     * Inserta un evento en el historial inmutable.
-     *
-     * @param Derivacion $encargo
-     * @param EstadoDerivacion|null $antes
-     * @param User $actor
-     * @param string|null $motivo
-     *
-     * @return void
-     */
+    /** Inserta un evento en el historial inmutable. */
     private function evento(Derivacion $encargo, ?EstadoDerivacion $antes, User $actor, ?string $motivo): void
     {
         DerivacionEvento::create([
@@ -416,13 +371,8 @@ class EncargoService
     /**
      * Apunte en la historia vinculado al encargo, visible para los profesionales.
      *
-     * @param Derivacion $encargo
      * @param TipoApunte $tipo `derivacion` al encargar, `encargo` con el resultado.
      * @param int|null $planId Plan principal de origen, si lo hay.
-     * @param User $autor
-     * @param string $contenido
-     *
-     * @return void
      */
     private function apunte(Derivacion $encargo, TipoApunte $tipo, ?int $planId, User $autor, string $contenido): void
     {
@@ -439,16 +389,6 @@ class EncargoService
         ]);
     }
 
-    /**
-     * Aviso a un usuario sobre el encargo.
-     *
-     * @param int $usuarioId
-     * @param Derivacion $encargo
-     * @param string $titulo
-     * @param string $cuerpo
-     *
-     * @return void
-     */
     private function alertaA(int $usuarioId, Derivacion $encargo, string $titulo, string $cuerpo): void
     {
         $this->alertas->crear([

@@ -17,21 +17,10 @@ use Modules\Intervencion\Models\PlanDeIntervencion;
  */
 class CompromisosPlanService
 {
-    /**
-     * Recibe las dependencias del servicio.
-     *
-     * @param EdicionPlan $edicion
-     */
     public function __construct(private readonly EdicionPlan $edicion) {}
 
     /**
      * Añade un compromiso de la persona al final de la lista.
-     *
-     * @param PlanDeIntervencion $plan
-     * @param User $usuario
-     * @param string $descripcion
-     *
-     * @return PlanActuacionCiudadano
      *
      * @throws AuthorizationException|DomainException Si no puede editar el plan.
      */
@@ -50,13 +39,6 @@ class CompromisosPlanService
     /**
      * Cambia la descripción de un compromiso de la persona.
      *
-     * @param PlanDeIntervencion $plan
-     * @param User $usuario
-     * @param int $id
-     * @param string $descripcion
-     *
-     * @return void
-     *
      * @throws AuthorizationException|DomainException Si no puede editar el plan.
      */
     public function editarCompromisoPersona(PlanDeIntervencion $plan, User $usuario, int $id, string $descripcion): void
@@ -67,12 +49,6 @@ class CompromisosPlanService
 
     /**
      * Quita un compromiso de la persona del plan.
-     *
-     * @param PlanDeIntervencion $plan
-     * @param User $usuario
-     * @param int $id
-     *
-     * @return void
      *
      * @throws AuthorizationException|DomainException Si no puede editar el plan.
      */
@@ -85,12 +61,8 @@ class CompromisosPlanService
     /**
      * Añade una actuación del Ayuntamiento sobre una prestación al final de la lista.
      *
-     * @param PlanDeIntervencion $plan
-     * @param User $usuario
      * @param int $prestacionId Prestación que se compromete (ya validada).
      * @param string|null $descripcion Concreción específica, opcional.
-     *
-     * @return PlanActuacionAyuntamiento
      *
      * @throws AuthorizationException|DomainException Si no puede editar el plan.
      */
@@ -110,13 +82,8 @@ class CompromisosPlanService
     /**
      * Cambia la prestación y la concreción de una actuación del Ayuntamiento.
      *
-     * @param PlanDeIntervencion $plan
-     * @param User $usuario
-     * @param int $id
      * @param int $prestacionId Prestación (ya validada).
      * @param string|null $descripcion Concreción específica, opcional.
-     *
-     * @return void
      *
      * @throws AuthorizationException|DomainException Si no puede editar el plan.
      */
@@ -131,12 +98,6 @@ class CompromisosPlanService
 
     /**
      * Quita una actuación del Ayuntamiento del plan.
-     *
-     * @param PlanDeIntervencion $plan
-     * @param User $usuario
-     * @param int $id
-     *
-     * @return void
      *
      * @throws AuthorizationException|DomainException Si no puede editar el plan.
      */

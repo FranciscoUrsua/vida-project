@@ -24,8 +24,6 @@ class CajaHerramientasEncargo
     /**
      * Fichas de valoración activas del área del encargo.
      *
-     * @param Derivacion $encargo
-     *
      * @return Collection<int, TipoFicha>
      */
     public function tiposFicha(Derivacion $encargo): Collection
@@ -39,8 +37,6 @@ class CajaHerramientasEncargo
 
     /**
      * Escalas activas del área del encargo.
-     *
-     * @param Derivacion $encargo
      *
      * @return Collection<int, TipoEscala>
      */
@@ -56,8 +52,6 @@ class CajaHerramientasEncargo
     /**
      * Plantillas de informe activas del área del encargo.
      *
-     * @param Derivacion $encargo
-     *
      * @return Collection<int, PlantillaInforme>
      */
     public function plantillasInforme(Derivacion $encargo): Collection
@@ -69,40 +63,16 @@ class CajaHerramientasEncargo
         return $encargo->area->plantillasInforme()->where('plantillas_informe.activa', true)->orderBy('nombre')->get();
     }
 
-    /**
-     * Si el encargo ofrece esa ficha de valoración.
-     *
-     * @param Derivacion $encargo
-     * @param int $tipoFichaId
-     *
-     * @return bool
-     */
     public function ofreceFicha(Derivacion $encargo, int $tipoFichaId): bool
     {
         return $this->tiposFicha($encargo)->contains('id', $tipoFichaId);
     }
 
-    /**
-     * Si el encargo ofrece esa escala.
-     *
-     * @param Derivacion $encargo
-     * @param int $tipoEscalaId
-     *
-     * @return bool
-     */
     public function ofreceEscala(Derivacion $encargo, int $tipoEscalaId): bool
     {
         return $this->tiposEscala($encargo)->contains('id', $tipoEscalaId);
     }
 
-    /**
-     * Si el encargo ofrece esa plantilla de informe.
-     *
-     * @param Derivacion $encargo
-     * @param int $plantillaId
-     *
-     * @return bool
-     */
     public function ofrecePlantilla(Derivacion $encargo, int $plantillaId): bool
     {
         return $this->plantillasInforme($encargo)->contains('id', $plantillaId);

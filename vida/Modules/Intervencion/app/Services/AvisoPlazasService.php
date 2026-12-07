@@ -21,24 +21,12 @@ use Modules\Mensajes\Services\AlertaService;
  */
 class AvisoPlazasService
 {
-    /**
-     * Inyecta las dependencias.
-     *
-     * @param AsignacionReferenciaService $referencias
-     * @param AlertaService $alertas
-     */
     public function __construct(
         private readonly AsignacionReferenciaService $referencias,
         private readonly AlertaService $alertas,
     ) {}
 
-    /**
-     * Usuario profesional de referencia vigente de la persona, si lo tiene.
-     *
-     * @param int $ciudadanoId
-     *
-     * @return User|null
-     */
+    /** Usuario profesional de referencia vigente de la persona, si lo tiene. */
     public function referenciaDe(int $ciudadanoId): ?User
     {
         $historia = $this->historiaDe($ciudadanoId);
@@ -50,10 +38,6 @@ class AvisoPlazasService
     /**
      * Ficha de profesional del TSR vigente (lo que guarda `lista_espera.profesional_alerta_id`).
      * Es el resolver que usa PrescripcionService al liberar plazas.
-     *
-     * @param int $ciudadanoId
-     *
-     * @return int|null
      */
     public function profesionalReferenciaDe(int $ciudadanoId): ?int
     {
@@ -63,10 +47,6 @@ class AvisoPlazasService
     /**
      * Avisa de que se ha asignado plaza a una prescripción: al TSR vigente o, sin él, a la
      * supervisión del centro de la historia.
-     *
-     * @param Prescripcion $prescripcion
-     *
-     * @return void
      */
     public function avisarAsignacion(Prescripcion $prescripcion): void
     {
@@ -96,13 +76,7 @@ class AvisoPlazasService
         ] + $datos);
     }
 
-    /**
-     * Avisa al profesional de alerta de una entrada de lista de espera de que hay plaza libre.
-     *
-     * @param ListaEspera $entrada
-     *
-     * @return void
-     */
+    /** Avisa al profesional de alerta de una entrada de lista de espera de que hay plaza libre. */
     public function avisarPlazaLibre(ListaEspera $entrada): void
     {
         $usuario = User::where('profesional_id', $entrada->profesional_alerta_id)->first();
@@ -124,13 +98,7 @@ class AvisoPlazasService
         ]);
     }
 
-    /**
-     * Sin profesional al que avisar de la plaza libre: avisa a la supervisión del centro de la historia.
-     *
-     * @param ListaEspera $entrada
-     *
-     * @return void
-     */
+    /** Sin profesional al que avisar de la plaza libre: avisa a la supervisión del centro de la historia. */
     private function avisarAsignacionPendiente(ListaEspera $entrada): void
     {
         $ciudadanoId = $entrada->prescripcion?->ciudadano_id;
@@ -147,13 +115,7 @@ class AvisoPlazasService
         ]);
     }
 
-    /**
-     * Historia abierta más reciente de la persona, sin scope.
-     *
-     * @param int $ciudadanoId
-     *
-     * @return HistoriaSocial|null
-     */
+    /** Historia abierta más reciente de la persona, sin scope. */
     private function historiaDe(int $ciudadanoId): ?HistoriaSocial
     {
         return HistoriaSocial::withoutGlobalScopes()

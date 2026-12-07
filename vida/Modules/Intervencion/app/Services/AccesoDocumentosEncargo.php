@@ -24,11 +24,6 @@ use Modules\Intervencion\Models\Derivacion;
  */
 class AccesoDocumentosEncargo implements AccesoDocumentoAdicional
 {
-    /**
-     * Inyecta el ámbito del profesional de encargo.
-     *
-     * @param EncargosDeUsuario $encargos
-     */
     public function __construct(private readonly EncargosDeUsuario $encargos) {}
 
     /**
@@ -36,8 +31,6 @@ class AccesoDocumentosEncargo implements AccesoDocumentoAdicional
      *
      * @param User $usuario Usuario.
      * @param Documento $documento Documento disponible.
-     *
-     * @return bool
      */
     public function permite(User $usuario, Documento $documento): bool
     {

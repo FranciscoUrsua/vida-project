@@ -34,10 +34,6 @@ use Modules\Intervencion\Models\TipoFicha;
  */
 class FichaPersonaService
 {
-    /**
-     * @param CentroDeUsuario $centros
-     * @param AuditService $auditoria
-     */
     public function __construct(
         private readonly CentroDeUsuario $centros,
         private readonly AuditService $auditoria,
@@ -53,8 +49,6 @@ class FichaPersonaService
      * @param list<string> $noContesta Campos que la persona no desea contestar.
      * @param string|null $notas Notas libres.
      * @param bool $completar Si queda completada (cuenta como situación vigente) o en borrador.
-     *
-     * @return Ficha
      *
      * @throws DomainException Si el tipo no es de uso persona o no puede actuar en el centro (RN-15).
      * @throws AuthorizationException Si no puede registrar fichas de esta persona.
@@ -95,8 +89,6 @@ class FichaPersonaService
      * @param string|null $notas Notas libres.
      * @param bool $completar Si queda completada; una ficha completada no vuelve a borrador.
      *
-     * @return Ficha
-     *
      * @throws DomainException Si no es una ficha de la persona o no puede actuar (RN-15).
      * @throws AuthorizationException Si no puede corregirla.
      * @throws ValidationException Si algún valor no es válido.
@@ -127,8 +119,6 @@ class FichaPersonaService
      *
      * @param Ficha $ficha Ficha leída.
      * @param User $lector Usuario que la lee.
-     *
-     * @return void
      */
     public function registrarLectura(Ficha $ficha, User $lector): void
     {

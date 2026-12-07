@@ -21,21 +21,13 @@ final class PendientesSalida
         public readonly int $citas,
     ) {}
 
-    /**
-     * Si no queda nada pendiente y la salida es posible.
-     *
-     * @return bool
-     */
+    /** Si no queda nada pendiente y la salida es posible. */
     public function libre(): bool
     {
         return $this->casos === 0 && $this->citas === 0;
     }
 
-    /**
-     * Descripción de lo pendiente en este centro, p. ej. «CIAM Usera: 3 casos y 1 cita».
-     *
-     * @return string
-     */
+    /** Descripción de lo pendiente en este centro, p. ej. «CIAM Usera: 3 casos y 1 cita». */
     public function descripcion(): string
     {
         $partes = [];

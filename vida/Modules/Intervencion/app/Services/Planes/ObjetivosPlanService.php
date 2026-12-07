@@ -21,19 +21,12 @@ use Modules\Intervencion\Models\PlanObjetivoIndicador;
  */
 class ObjetivosPlanService
 {
-    /**
-     * Recibe las dependencias del servicio.
-     *
-     * @param EdicionPlan $edicion
-     */
     public function __construct(private readonly EdicionPlan $edicion) {}
 
     /**
      * Instancia en el plan los objetivos del catálogo elegidos (generales y específicos) con su
      * indicador. Los que ya están en el plan se saltan.
      *
-     * @param PlanDeIntervencion $plan
-     * @param User $usuario
      * @param array<int, int|string> $catalogoIds Objetivos del catálogo elegidos.
      *
      * @return int Objetivos añadidos.
@@ -87,12 +80,6 @@ class ObjetivosPlanService
     /**
      * Añade un objetivo general de texto libre al final del plan.
      *
-     * @param PlanDeIntervencion $plan
-     * @param User $usuario
-     * @param string $texto
-     *
-     * @return PlanObjetivo
-     *
      * @throws AuthorizationException|DomainException Si no puede editar el plan.
      */
     public function crearLibre(PlanDeIntervencion $plan, User $usuario, string $texto): PlanObjetivo
@@ -111,13 +98,6 @@ class ObjetivosPlanService
     /**
      * Cambia el texto de un objetivo del plan.
      *
-     * @param PlanDeIntervencion $plan
-     * @param User $usuario
-     * @param int $objetivoId
-     * @param string $texto
-     *
-     * @return void
-     *
      * @throws AuthorizationException|DomainException Si no puede editar el plan.
      */
     public function editarTexto(PlanDeIntervencion $plan, User $usuario, int $objetivoId, string $texto): void
@@ -129,12 +109,6 @@ class ObjetivosPlanService
     /**
      * Quita un objetivo del plan.
      *
-     * @param PlanDeIntervencion $plan
-     * @param User $usuario
-     * @param int $objetivoId
-     *
-     * @return void
-     *
      * @throws AuthorizationException|DomainException Si no puede editar el plan.
      */
     public function eliminar(PlanDeIntervencion $plan, User $usuario, int $objetivoId): void
@@ -145,11 +119,6 @@ class ObjetivosPlanService
 
     /**
      * Registra la valoración de un indicador de un objetivo del plan (deja historial).
-     *
-     * @param PlanDeIntervencion $plan
-     * @param User $usuario
-     * @param int $indicadorId
-     * @param string $valor
      *
      * @return bool Si el indicador es del plan y se ha valorado.
      *
@@ -169,14 +138,7 @@ class ObjetivosPlanService
         return true;
     }
 
-    /**
-     * Objetivo del plan por su id, o null si no es de este plan.
-     *
-     * @param PlanDeIntervencion $plan
-     * @param int $objetivoId
-     *
-     * @return PlanObjetivo|null
-     */
+    /** Objetivo del plan por su id, o null si no es de este plan. */
     private function objetivo(PlanDeIntervencion $plan, int $objetivoId): ?PlanObjetivo
     {
         return PlanObjetivo::where('plan_id', $plan->id)->find($objetivoId);

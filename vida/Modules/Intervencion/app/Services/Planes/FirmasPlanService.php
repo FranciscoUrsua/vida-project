@@ -23,20 +23,9 @@ class FirmasPlanService
         'ciudadano' => ['ciudadano_firmado', 'ciudadano_firmado_en'],
     ];
 
-    /**
-     * Recibe las dependencias del servicio.
-     *
-     * @param EdicionPlan $edicion
-     */
     public function __construct(private readonly EdicionPlan $edicion) {}
 
-    /**
-     * Registro de firmas de la versión vigente, o null si aún no hay ninguna marca.
-     *
-     * @param PlanDeIntervencion $plan
-     *
-     * @return FirmaPlan|null
-     */
+    /** Registro de firmas de la versión vigente, o null si aún no hay ninguna marca. */
     public function vigente(PlanDeIntervencion $plan): ?FirmaPlan
     {
         return FirmaPlan::where('plan_id', $plan->id)->where('version', $plan->version)->first();
@@ -45,12 +34,7 @@ class FirmasPlanService
     /**
      * Marca o desmarca la firma en papel del profesional o de la persona, con su fecha y hora.
      *
-     * @param PlanDeIntervencion $plan
-     * @param User $usuario
      * @param string $firmante 'profesional' o 'ciudadano'.
-     * @param bool $firmado
-     *
-     * @return FirmaPlan
      *
      * @throws AuthorizationException Si no puede editar el plan.
      * @throws DomainException Si el plan está cerrado, el firmante no existe o no puede actuar (RN-15).
@@ -66,11 +50,7 @@ class FirmasPlanService
     /**
      * Guarda la fecha de la firma presencial.
      *
-     * @param PlanDeIntervencion $plan
-     * @param User $usuario
      * @param string|null $fecha Fecha (Y-m-d) o null para quitarla.
-     *
-     * @return FirmaPlan
      *
      * @throws AuthorizationException|DomainException Si no puede editar el plan o está cerrado.
      */
@@ -84,12 +64,6 @@ class FirmasPlanService
     /**
      * Guarda las observaciones del seguimiento (viven en el registro de firmas de la versión).
      *
-     * @param PlanDeIntervencion $plan
-     * @param User $usuario
-     * @param string $observaciones
-     *
-     * @return FirmaPlan
-     *
      * @throws AuthorizationException|DomainException Si no puede editar el plan.
      */
     public function guardarObservaciones(PlanDeIntervencion $plan, User $usuario, string $observaciones): FirmaPlan
@@ -101,11 +75,6 @@ class FirmasPlanService
 
     /**
      * Exige poder editar el plan y que no esté cerrado.
-     *
-     * @param PlanDeIntervencion $plan
-     * @param User $usuario
-     *
-     * @return void
      *
      * @throws AuthorizationException|DomainException
      */
@@ -121,10 +90,7 @@ class FirmasPlanService
     /**
      * Crea o actualiza el registro de firmas de la versión vigente con los datos dados.
      *
-     * @param PlanDeIntervencion $plan
      * @param array<string, mixed> $datos
-     *
-     * @return FirmaPlan
      */
     private function registrar(PlanDeIntervencion $plan, array $datos): FirmaPlan
     {

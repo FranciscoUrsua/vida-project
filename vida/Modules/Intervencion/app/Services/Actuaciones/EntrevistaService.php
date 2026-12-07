@@ -26,11 +26,6 @@ use Modules\Intervencion\Services\EvaluacionObjetivosService;
  */
 class EntrevistaService
 {
-    /**
-     * Recibe el servicio que registra el seguimiento con la evaluación de objetivos.
-     *
-     * @param EvaluacionObjetivosService $evaluacion
-     */
     public function __construct(private readonly EvaluacionObjetivosService $evaluacion) {}
 
     /**

@@ -17,9 +17,6 @@ use Modules\Intervencion\Models\TipoPlan;
  */
 class TiposPlanAbribles
 {
-    /**
-     * @param ConfiguracionEfectivaCentro $configuracion
-     */
     public function __construct(private readonly ConfiguracionEfectivaCentro $configuracion) {}
 
     /**
@@ -29,7 +26,6 @@ class TiposPlanAbribles
      * un plan vigente en la historia, el principal si el centro no es el de la historia y los
      * especializados sin entrada directa (nacen de una derivación).
      *
-     * @param HistoriaSocial $historia
      * @param Centro $centro Centro de la operación (el centro activo del usuario).
      *
      * @return EloquentCollection<int, TipoPlan>

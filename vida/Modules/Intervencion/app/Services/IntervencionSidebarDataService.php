@@ -18,8 +18,6 @@ class IntervencionSidebarDataService
     /**
      * Número de historias sociales del listado «Mis casos»: de las que es referencia
      * o responsable de un plan en curso. Usado para el badge del ítem "Mis casos".
-     *
-     * @return int
      */
     public function misCasosCount(): int
     {

@@ -29,12 +29,6 @@ use Modules\Intervencion\Models\Derivacion;
  */
 class CitasEncargo
 {
-    /**
-     * @param SolicitudCitaService $solicitudes
-     * @param BusquedaHuecosService $huecos
-     * @param CitacionService $citacion
-     * @param CentroDeUsuario $centros
-     */
     public function __construct(
         private readonly SolicitudCitaService $solicitudes,
         private readonly BusquedaHuecosService $huecos,
@@ -45,11 +39,6 @@ class CitasEncargo
     /**
      * Si el usuario puede citar desde el encargo: profesional asignado, encargo en curso,
      * `citas.solicitar` y adscripción al centro del encargo.
-     *
-     * @param Derivacion $encargo
-     * @param User $usuario
-     *
-     * @return bool
      */
     public function puedeCitar(Derivacion $encargo, User $usuario): bool
     {
@@ -62,10 +51,6 @@ class CitasEncargo
 
     /**
      * Huecos libres del propio profesional en el centro del encargo para el tipo de cita.
-     *
-     * @param Derivacion $encargo
-     * @param int $tipoCitaId
-     * @param User $usuario
      *
      * @return Collection<int, PropuestaHueco>
      */
@@ -80,13 +65,6 @@ class CitasEncargo
 
     /**
      * Da la cita en un hueco propio del centro del encargo.
-     *
-     * @param Derivacion $encargo
-     * @param int $tipoCitaId
-     * @param Slot $slot
-     * @param User $usuario
-     *
-     * @return Cita
      *
      * @throws DomainException Si el encargo no admite cita o el hueco no es del centro del encargo.
      */
@@ -104,11 +82,6 @@ class CitasEncargo
     /**
      * Exige que el usuario pueda citar desde el encargo; RN-15 con el mensaje de siempre.
      *
-     * @param Derivacion $encargo
-     * @param User $usuario
-     *
-     * @return void
-     *
      * @throws DomainException
      */
     private function exigirCitable(Derivacion $encargo, User $usuario): void
@@ -123,10 +96,6 @@ class CitasEncargo
 
     /**
      * Datos de la solicitud: la persona del encargo, en su centro, para el propio profesional.
-     *
-     * @param Derivacion $encargo
-     * @param int $tipoCitaId
-     * @param User $usuario
      *
      * @return array<string, mixed>
      */

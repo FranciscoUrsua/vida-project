@@ -22,8 +22,6 @@ class GestionService
      * @param string $interlocutor Recurso o persona con quien se gestiona.
      * @param string $descripcion Descripción de la gestión.
      *
-     * @return Apunte
-     *
      * @throws DomainException Si el autor no puede actuar en el centro de la operación (RN-15).
      */
     public function registrar(ContextoActuacion $contexto, string $tipoGestion, string $interlocutor, string $descripcion): Apunte

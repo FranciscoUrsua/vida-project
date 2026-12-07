@@ -20,12 +20,6 @@ use Modules\Intervencion\Models\PlanDeIntervencion;
  */
 class DiagnosticoPlanService
 {
-    /**
-     * Recibe las dependencias del servicio.
-     *
-     * @param EdicionPlan $edicion
-     * @param FirmasPlanService $firmas
-     */
     public function __construct(
         private readonly EdicionPlan $edicion,
         private readonly FirmasPlanService $firmas,
@@ -35,8 +29,6 @@ class DiagnosticoPlanService
      * Deja en el diagnóstico exactamente las fichas indicadas (añade las nuevas, quita las que ya
      * no están). Solo fichas de la misma Historia Social que el plan.
      *
-     * @param PlanDeIntervencion $plan
-     * @param User $usuario
      * @param array<int, int|string> $fichaIds
      *
      * @return list<int> Fichas que quedan en el diagnóstico.
@@ -68,13 +60,6 @@ class DiagnosticoPlanService
     /**
      * Quita una ficha del diagnóstico; con el plan firmado, exige motivo.
      *
-     * @param PlanDeIntervencion $plan
-     * @param User $usuario
-     * @param int $fichaId
-     * @param string|null $motivo
-     *
-     * @return void
-     *
      * @throws AuthorizationException|DomainException Si no puede editar el plan o falta el motivo.
      */
     public function quitarFicha(PlanDeIntervencion $plan, User $usuario, int $fichaId, ?string $motivo = null): void
@@ -90,12 +75,7 @@ class DiagnosticoPlanService
     /**
      * Guarda la síntesis profesional del diagnóstico; con el plan firmado, exige motivo.
      *
-     * @param PlanDeIntervencion $plan
-     * @param User $usuario
      * @param string $texto HTML del editor.
-     * @param string|null $motivo
-     *
-     * @return void
      *
      * @throws AuthorizationException|DomainException Si no puede editar el plan o falta el motivo.
      */
@@ -113,15 +93,6 @@ class DiagnosticoPlanService
      * «Guardar plan»: síntesis, periodicidad y observaciones del seguimiento a la vez; con el plan
      * firmado, exige motivo.
      *
-     * @param PlanDeIntervencion $plan
-     * @param User $usuario
-     * @param string $texto
-     * @param string $periodicidad
-     * @param string $observaciones
-     * @param string|null $motivo
-     *
-     * @return void
-     *
      * @throws AuthorizationException|DomainException Si no puede editar el plan o falta el motivo.
      */
     public function guardarPlan(PlanDeIntervencion $plan, User $usuario, string $texto, string $periodicidad, string $observaciones, ?string $motivo = null): void
@@ -138,13 +109,6 @@ class DiagnosticoPlanService
     /**
      * Guarda la periodicidad y las observaciones del seguimiento.
      *
-     * @param PlanDeIntervencion $plan
-     * @param User $usuario
-     * @param string $periodicidad
-     * @param string $observaciones
-     *
-     * @return void
-     *
      * @throws AuthorizationException|DomainException Si no puede editar el plan.
      */
     public function guardarSeguimiento(PlanDeIntervencion $plan, User $usuario, string $periodicidad, string $observaciones): void
@@ -160,7 +124,6 @@ class DiagnosticoPlanService
     /**
      * De las fichas pedidas, las que son de la Historia Social del plan (en el orden pedido).
      *
-     * @param PlanDeIntervencion $plan
      * @param array<int, int|string> $fichaIds
      *
      * @return list<int>

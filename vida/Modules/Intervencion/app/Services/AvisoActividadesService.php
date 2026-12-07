@@ -15,11 +15,6 @@ use Modules\Mensajes\Services\AlertaService;
  */
 class AvisoActividadesService
 {
-    /**
-     * Arranca con el servicio de alertas.
-     *
-     * @param AlertaService $alertas
-     */
     public function __construct(private readonly AlertaService $alertas) {}
 
     /**
@@ -28,8 +23,6 @@ class AvisoActividadesService
      * @param int $usuarioId Destinatario.
      * @param SesionActividad $sesion Sesión cancelada.
      * @param int $personas Personas suyas afectadas.
-     *
-     * @return void
      */
     public function avisarCancelacion(int $usuarioId, SesionActividad $sesion, int $personas): void
     {

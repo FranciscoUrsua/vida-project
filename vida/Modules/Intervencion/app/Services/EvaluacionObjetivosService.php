@@ -29,10 +29,6 @@ class EvaluacionObjetivosService
      * `conseguido` y `si` proponen conseguido; `en_proceso`, `se_mantiene` y `favorable`,
      * en proceso; `no_conseguido`, `desfavorable` y `no`, ninguno. `abandonado` nunca se
      * propone: siempre lo decide el profesional.
-     *
-     * @param string $valoracion
-     *
-     * @return string|null
      */
     public function propuestaDeEstado(string $valoracion): ?string
     {
@@ -50,9 +46,6 @@ class EvaluacionObjetivosService
      * @param array<string, mixed> $datosSeguimiento Campos de SeguimientoPlan (sin plan ni profesional).
      * @param array<int|string, string|null> $valoraciones Valor por id de indicador; vacío = sin valorar.
      * @param array<int|string, string|null> $estados Estado confirmado por id de objetivo; vacío = sin cambio.
-     * @param User $actor
-     *
-     * @return SeguimientoPlan
      *
      * @throws DomainException Si el actor no puede editar el plan o un indicador u objetivo no es suyo.
      * @throws \InvalidArgumentException Si una valoración no es válida para su indicador.

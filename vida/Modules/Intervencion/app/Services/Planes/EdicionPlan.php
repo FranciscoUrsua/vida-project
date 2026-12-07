@@ -26,20 +26,10 @@ class EdicionPlan
     /** Estados en los que el plan ya está firmado y los cambios con motivo lo exigen. */
     private const ESTADOS_CON_MOTIVO = [EstadoPlan::Activo, EstadoPlan::EnRevision];
 
-    /**
-     * Recibe las dependencias del servicio.
-     *
-     * @param CentroDeUsuario $centros
-     */
     public function __construct(private readonly CentroDeUsuario $centros) {}
 
     /**
      * Exige que el usuario pueda editar el plan.
-     *
-     * @param PlanDeIntervencion $plan
-     * @param User $usuario
-     *
-     * @return void
      *
      * @throws AuthorizationException Si la policy no le deja editarlo (403).
      * @throws DomainException Con el mensaje de RN-15 si no puede actuar en el centro del plan.
@@ -50,13 +40,7 @@ class EdicionPlan
         $this->centros->exigirActuacion($usuario, $plan->centro);
     }
 
-    /**
-     * Si los cambios con motivo lo exigen en este plan (activo o en revisión).
-     *
-     * @param PlanDeIntervencion $plan
-     *
-     * @return bool
-     */
+    /** Si los cambios con motivo lo exigen en este plan (activo o en revisión). */
     public function exigeMotivo(PlanDeIntervencion $plan): bool
     {
         return in_array($plan->estado, self::ESTADOS_CON_MOTIVO, true);
@@ -65,11 +49,7 @@ class EdicionPlan
     /**
      * Exige el motivo si el plan lo pide y lo deja en su historial antes del cambio.
      *
-     * @param PlanDeIntervencion $plan
-     * @param User $usuario
      * @param string|null $motivo Motivo del cambio; null o vacío si no se ha dado.
-     *
-     * @return void
      *
      * @throws DomainException Si el plan exige motivo y no se ha dado.
      */

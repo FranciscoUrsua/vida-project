@@ -41,14 +41,6 @@ use Modules\Prestaciones\Models\Prestacion;
  */
 class DerivacionService
 {
-    /**
-     * Inyecta las dependencias.
-     *
-     * @param CentroDeUsuario $centros
-     * @param ConfiguracionEfectivaCentro $configuracion
-     * @param AlertaService $alertas
-     * @param PlanDeIntervencionService $planes
-     */
     public function __construct(
         private readonly CentroDeUsuario $centros,
         private readonly ConfiguracionEfectivaCentro $configuracion,
@@ -65,8 +57,6 @@ class DerivacionService
      * @param string $motivo Motivo, visible para el centro de destino.
      * @param PlanObjetivo|null $objetivo Objetivo del plan principal, si se deriva desde él.
      * @param User $actor Quien deriva (debe poder editar el plan principal).
-     *
-     * @return Derivacion
      *
      * @throws DomainException
      */
@@ -204,8 +194,6 @@ class DerivacionService
      * @param string $motivo Motivo del rechazo (obligatorio).
      * @param User $actor Dirección o supervisión adscrita al centro de destino.
      *
-     * @return void
-     *
      * @throws DomainException
      */
     public function rechazar(Derivacion $derivacion, string $motivo, User $actor): void
@@ -226,9 +214,6 @@ class DerivacionService
      *
      * @param Derivacion $derivacion Derivación pendiente.
      * @param string $motivo Motivo de la anulación (obligatorio).
-     * @param User $actor
-     *
-     * @return void
      *
      * @throws DomainException
      */
@@ -249,11 +234,6 @@ class DerivacionService
     /**
      * Si el usuario resuelve derivaciones de un centro: rol `supervision` y adscrito directamente
      * a él (la dirección lo está). La supervisión de UO superiores no resuelve (TF-CIR-21).
-     *
-     * @param User $usuario
-     * @param Centro $centro
-     *
-     * @return bool
      */
     public function resuelveEn(User $usuario, Centro $centro): bool
     {
@@ -263,10 +243,6 @@ class DerivacionService
 
     /**
      * Rechaza operar sobre una derivación que ya no está pendiente.
-     *
-     * @param Derivacion $derivacion
-     *
-     * @return void
      *
      * @throws DomainException
      */
@@ -280,11 +256,6 @@ class DerivacionService
     /**
      * Rechaza que resuelva quien no es la dirección o la supervisión adscrita al centro de destino.
      *
-     * @param Derivacion $derivacion
-     * @param User $actor
-     *
-     * @return void
-     *
      * @throws DomainException
      */
     private function exigirDestino(Derivacion $derivacion, User $actor): void
@@ -297,10 +268,7 @@ class DerivacionService
     /**
      * Devuelve el motivo sin espacios sobrantes o rechaza uno vacío.
      *
-     * @param string $motivo
      * @param string $que Para el mensaje: «rechazo», «anulación».
-     *
-     * @return string
      *
      * @throws DomainException
      */
@@ -318,13 +286,7 @@ class DerivacionService
     /**
      * Cambia el estado, guarda los datos de la resolución y deja el evento.
      *
-     * @param Derivacion $derivacion
-     * @param EstadoDerivacion $nuevo
-     * @param User $actor
-     * @param string|null $motivo
      * @param array<string, mixed> $datos Campos de la resolución.
-     *
-     * @return void
      */
     private function cambiarEstado(Derivacion $derivacion, EstadoDerivacion $nuevo, User $actor, ?string $motivo, array $datos): void
     {
@@ -339,16 +301,7 @@ class DerivacionService
         $this->evento($derivacion, $antes, $actor, $motivo);
     }
 
-    /**
-     * Inserta un evento en el historial inmutable.
-     *
-     * @param Derivacion $derivacion
-     * @param EstadoDerivacion|null $antes
-     * @param User $actor
-     * @param string|null $motivo
-     *
-     * @return void
-     */
+    /** Inserta un evento en el historial inmutable. */
     private function evento(Derivacion $derivacion, ?EstadoDerivacion $antes, User $actor, ?string $motivo): void
     {
         DerivacionEvento::create([
@@ -360,16 +313,7 @@ class DerivacionService
         ]);
     }
 
-    /**
-     * Apunte `derivacion` en la historia, vinculado al plan indicado.
-     *
-     * @param Derivacion $derivacion
-     * @param int $planId
-     * @param User $autor
-     * @param string $contenido
-     *
-     * @return void
-     */
+    /** Apunte `derivacion` en la historia, vinculado al plan indicado. */
     private function apunte(Derivacion $derivacion, int $planId, User $autor, string $contenido): void
     {
         Apunte::create([
@@ -385,16 +329,6 @@ class DerivacionService
         ]);
     }
 
-    /**
-     * Alerta a un usuario sobre la derivación.
-     *
-     * @param int $usuarioId
-     * @param Derivacion $derivacion
-     * @param string $titulo
-     * @param string $cuerpo
-     *
-     * @return void
-     */
     private function alertaA(int $usuarioId, Derivacion $derivacion, string $titulo, string $cuerpo): void
     {
         $this->alertas->crear([

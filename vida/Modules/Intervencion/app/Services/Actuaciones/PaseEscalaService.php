@@ -21,9 +21,6 @@ use Modules\Intervencion\Services\CajaHerramientasEncargo;
  */
 class PaseEscalaService
 {
-    /**
-     * @param CajaHerramientasEncargo $caja
-     */
     public function __construct(private readonly CajaHerramientasEncargo $caja) {}
 
     /**
@@ -32,8 +29,6 @@ class PaseEscalaService
      * @param ContextoActuacion $contexto Historia, autor, plan, cita y encargo.
      * @param TipoEscala $tipoEscala Instrumento aplicado.
      * @param array<string, mixed> $respuestas Respuestas por id de ítem.
-     *
-     * @return PaseEscala
      *
      * @throws DomainException Si no puede actuar (RN-15, EA-4) o la escala no es del área del encargo.
      */
@@ -76,8 +71,6 @@ class PaseEscalaService
      *
      * @param array<string, mixed> $schema Schema del tipo de escala.
      * @param array<string, mixed> $respuestas Respuestas por id de ítem.
-     *
-     * @return int
      */
     public function puntuacion(array $schema, array $respuestas): int
     {

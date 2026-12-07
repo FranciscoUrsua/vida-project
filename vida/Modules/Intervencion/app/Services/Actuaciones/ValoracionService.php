@@ -24,9 +24,6 @@ use Modules\Intervencion\Services\CajaHerramientasEncargo;
  */
 class ValoracionService
 {
-    /**
-     * @param CajaHerramientasEncargo $caja
-     */
     public function __construct(private readonly CajaHerramientasEncargo $caja) {}
 
     /**
@@ -36,8 +33,6 @@ class ValoracionService
      * @param TipoFicha $tipoFicha Tipo de ficha de valoración.
      * @param array<string, mixed> $datos Valores del formulario, por id de campo.
      * @param string|null $notas Notas libres del profesional.
-     *
-     * @return Ficha
      *
      * @throws DomainException Si no puede actuar (RN-15, EA-4), la ficha no es del área del encargo o es de uso persona.
      * @throws ValidationException Si un campo de catálogo no trae una clave vigente de su grupo.

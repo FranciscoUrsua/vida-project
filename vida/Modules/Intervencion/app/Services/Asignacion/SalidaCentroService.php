@@ -41,14 +41,7 @@ class SalidaCentroService
      */
     public function __construct(private readonly ActividadCasosService $actividad) {}
 
-    /**
-     * Casos y citas que impiden al profesional salir del centro.
-     *
-     * @param User $profesional
-     * @param Centro $centro
-     *
-     * @return PendientesSalida
-     */
+    /** Casos y citas que impiden al profesional salir del centro. */
     public function pendientes(User $profesional, Centro $centro): PendientesSalida
     {
         return new PendientesSalida(
@@ -66,10 +59,6 @@ class SalidaCentroService
      * Exige RN-21 para cerrar una adscripción: si su UO es la de un centro, el
      * profesional no puede tener casos ni citas pendientes en él. Lo llama el
      * modelo UsuarioUo al cambiar la fecha de fin.
-     *
-     * @param UsuarioUo $adscripcion
-     *
-     * @return void
      *
      * @throws SalidaCentroBloqueada Si queda algo pendiente.
      */
@@ -97,10 +86,7 @@ class SalidaCentroService
      * el centro de esa UO, para que deje de entrar en el sorteo y el reparto.
      * No toca sus casos (RN-23).
      *
-     * @param UsuarioUo $adscripcion
      * @param Carbon|null $fecha Fecha de fin; hoy por defecto.
-     *
-     * @return UsuarioUo
      *
      * @throws SalidaCentroBloqueada Si queda algo pendiente en el centro.
      */
@@ -119,10 +105,6 @@ class SalidaCentroService
     /**
      * Cierra los perfiles horarios del usuario en los centros de la UO de una
      * adscripción que se cierra. Lo llama el modelo UsuarioUo tras guardarla.
-     *
-     * @param UsuarioUo $adscripcion
-     *
-     * @return void
      */
     public function cerrarPerfilesHorarios(UsuarioUo $adscripcion): void
     {
@@ -149,11 +131,6 @@ class SalidaCentroService
      * Desactiva un usuario (RN-20 y RN-22): exige RN-21 en todos sus centros,
      * cierra sus adscripciones vigentes y le quita el acceso. Sus registros siguen
      * apuntando a él.
-     *
-     * @param User $usuario
-     * @param User $actor
-     *
-     * @return User
      *
      * @throws AuthorizationException Si el actor no puede desactivarlo.
      * @throws SalidaCentroBloqueada Si queda algo pendiente en alguno de sus centros.
@@ -191,8 +168,6 @@ class SalidaCentroService
      * Centros del usuario (los de sus adscripciones vigentes) con casos o citas
      * pendientes: lo que impide desactivarlo (RN-22). Vacío si puede desactivarse.
      *
-     * @param User $usuario
-     *
      * @return list<PendientesSalida>
      */
     public function pendientesDeUsuario(User $usuario): array
@@ -212,8 +187,6 @@ class SalidaCentroService
      * roles y el observer de usuario_rol, para que valga en cualquier camino.
      *
      * @param User $usuario Profesional al que se retira el rol.
-     *
-     * @return void
      *
      * @throws SalidaCentroBloqueada Si es referencia de algún caso.
      */
@@ -241,11 +214,6 @@ class SalidaCentroService
     /**
      * Desactiva un profesional (RN-20): si tiene cuenta, la desactiva antes con
      * RN-22; después lo marca inactivo con fecha de fin.
-     *
-     * @param Profesional $profesional
-     * @param User $actor
-     *
-     * @return Profesional
      *
      * @throws AuthorizationException Si el actor no puede desactivarlo.
      * @throws SalidaCentroBloqueada Si su cuenta tiene casos o citas pendientes.
@@ -276,11 +244,6 @@ class SalidaCentroService
     /**
      * Reactiva un usuario desactivado (L9): vuelve a poder entrar. No restaura sus
      * adscripciones ni sus perfiles horarios: hay que adscribirlo de nuevo. Queda auditado.
-     *
-     * @param User $usuario
-     * @param User $actor
-     *
-     * @return User
      *
      * @throws AuthorizationException Si el actor no puede reactivarlo.
      */
@@ -314,11 +277,6 @@ class SalidaCentroService
      * Reactiva un profesional desactivado y, si la tiene, su cuenta (L9). Como al
      * reactivar un usuario, sin adscripciones.
      *
-     * @param Profesional $profesional
-     * @param User $actor
-     *
-     * @return Profesional
-     *
      * @throws AuthorizationException Si el actor no puede reactivarlo.
      */
     public function reactivarProfesional(Profesional $profesional, User $actor): Profesional
@@ -346,8 +304,6 @@ class SalidaCentroService
      * Adscripciones que se cerraron al desactivar al usuario: las que terminan el día de
      * la desactivación (desactivarUsuario las cierra con fecha de hoy).
      *
-     * @param User $usuario
-     *
      * @return HasMany<UsuarioUo, User>
      */
     public function adscripcionesCerradasAlDesactivar(User $usuario): HasMany
@@ -357,8 +313,6 @@ class SalidaCentroService
 
     /**
      * Centros de una UO (uno, por D1; ninguno si la UO no es de centro).
-     *
-     * @param int $uoId
      *
      * @return Collection<int, Centro>
      */
