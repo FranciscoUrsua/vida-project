@@ -12,7 +12,7 @@
   - `@param`: de 761 a 340.
   - CI-08 OK en los 118 ficheros. TF-QC-19 en verde, con el negativo comprobado; el recorrido está en el ayudante `tests/Support/ComentariosDeRelleno.php`, que reutilizan los pasos siguientes.
   - Tanda local de 15 ficheros: 176 tests en verde. El módulo entero se cubre con la suite nocturna lanzada a mano tras el push.
-- **Antes de seguir:** comprobar `gh run list --workflow quality.yml --limit 1` (en verde sobre el último commit del paso) y la suite nocturna.
+- **CI (`6977db3`):** «Calidad de código» en verde (run `47936431722`) y suite nocturna a mano en verde (run `47936449024`, 2 363 tests sin fallos).
 - **Siguiente paso:** paso 2, Agenda (TF-QC-20), en tres commits: `Services`, `Livewire` y el resto. El método está en la entrada del CHANGELOG del paso 1; el script de limpieza mecánica no se versiona, igual que en Comunitaria.
 - Aprobación de Francisco registrada como `DS-2026-12-03-14` (pasa a `aplicada` con el paso 13).
 
