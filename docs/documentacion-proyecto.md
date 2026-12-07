@@ -225,7 +225,7 @@ Gestiona roles, permisos atómicos, adscripciones UO y acceso a colectivos prote
 
 **Namespace:** `Modules\Prestaciones`
 
-Catálogo de ~112 prestaciones organizadas en 8 objetivos generales. 13 tests funcionales (TF-PRE-01..13). TF-PRE-13 con stub de integración de Intervención.
+Catálogo de 113 prestaciones de la Guía 2026, con 22 categorías y 8 objetivos generales. 13 tests funcionales (TF-PRE-01..13). TF-PRE-13 con stub de integración de Intervención.
 
 **Tipos de centro (12 nov 2026):** `prestacion_tipo_centro` apunta a `TipoCentro` (`tipo_centro_id`); el grupo `centro.tipo` de `catalogos_sistema` se retiró (claves inactivas). Las prestaciones de un centro son las de su tipo menos sus exclusiones (`ConfiguracionEfectivaCentro::prestaciones()`).
 
@@ -293,7 +293,7 @@ Gestión de plantillas de informe, generación de documentos y merge tags.
 
 **Merge tags (mayo 2026):** `MergeTagsCatalogo` con 26 variables en 6 categorías. `PlantillaInformeResource` con campo `secciones` como Builder de dos tipos de bloque (automatico / texto_libre con RichEditor y merge tags). Variables pendientes de módulo Intervención devuelven `'—'`.
 
-**Custodia v2 (septiembre 2026, implementada):** tipos documentales configurables (`TipoDocumentalResource`), documento lógico con versiones cifradas una a una (AES-256-GCM con clave maestra en `DOCUMENTOS_CLAVE_MAESTRA`) y vínculos n:M a personas. Disco `documentos` fuera del proyecto (`DOCUMENTOS_RUTA`). Tubería de entrada con antivirus ClamAV, conversión de imágenes y ODT/DOCX a PDF, saneado a PDF/A-2b y recompresión. Ciclo de vida con nuevas versiones y purga, baja de ciudadano, retenciones, y destrucción con propuesta, aprobación de `adm_sistema` y acta. Acceso por `DocumentoPolicy` (la regla de la ficha), con auditoría de ver, descargar y borrar. Tarjeta «Documentos» en la ficha del ciudadano. Detalle en `docs/modulo-documentos.md`.
+**Custodia v2 (septiembre 2026, implementada):** tipos documentales configurables (`TipoDocumentalResource`), documento lógico con versiones cifradas una a una (AES-256-GCM con clave maestra en un fichero, `DOCUMENTOS_CLAVE_MAESTRA_FICHERO`; en local y tests, `DOCUMENTOS_CLAVE_MAESTRA`) y vínculos n:M a personas. Disco `documentos` fuera del proyecto (`DOCUMENTOS_RUTA`). Tubería de entrada con antivirus ClamAV, conversión de imágenes y ODT/DOCX a PDF, saneado a PDF/A-2b y recompresión. Ciclo de vida con nuevas versiones y purga, baja de ciudadano, retenciones, y destrucción con propuesta, aprobación de `adm_sistema` y acta. Acceso por `DocumentoPolicy` (la regla de la ficha), con auditoría de ver, descargar y borrar. Tarjeta «Documentos» en la ficha del ciudadano. Detalle en `docs/modulo-documentos.md`.
 
 **Sin UI operativa:** los profesionales aún no pueden subir documentos ni redactar informes desde la superficie Livewire.
 

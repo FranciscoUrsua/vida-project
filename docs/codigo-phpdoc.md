@@ -2109,7 +2109,7 @@ Metodos publicos:
 - Fichero: `vida/Modules/Intervencion/app/Http/Livewire/BuscarCiudadanoPage.php:36`.
 - Resumen: Pantalla de búsqueda de ciudadanos del interfaz operativo de Intervención.
 
-Implementa tres niveles de acceso a los resultados según UO y colectivo: Nivel 1 (propio): Historia Social en la UO del profesional. Nivel 2 (otra UO): Historia Social en otra UO sin colectivo protegido. Nivel 3 (protegido): Ciudadano con colectivo_extra_protegido activo.  Nota: la búsqueda por nombre opera sobre datos cifrados. Se implementa cargando un máximo de 500 registros y filtrando en PHP — es aceptable para el volumen esperado en una UO. Un índice hash búsqueda-eficiente es la solución de producción correcta. TODO: Implementar índice hash determinista para búsqueda de nombre cifrado.
+Implementa tres niveles de acceso a los resultados según UO y colectivo: Nivel 1 (propio): Historia Social en la UO del profesional. Nivel 2 (otra UO): Historia Social en otra UO sin colectivo protegido. Nivel 3 (protegido): Ciudadano con colectivo_extra_protegido activo.  Nota: la búsqueda por nombre opera sobre el índice ciego `ciudadano_tokens_busqueda` (`IndiceBusquedaCiudadanos`, B15): huellas HMAC-SHA256 de las palabras normalizadas, de sus prefijos de 3 o más letras y de la fecha de nacimiento. Ya no se cargan 500 registros para filtrar en PHP. Detalle en `docs/modulo-ciudadania.md` §5.5.
 
 Metodos publicos:
 
