@@ -27,25 +27,19 @@ use Modules\Centro\Models\Centro;
 #[Layout('agenda::layouts.agenda-supervisor')]
 class SemanaTipoComponent extends Component
 {
-    /** @var Centro Centro al que pertenece la semana tipo */
+    /** Centro al que pertenece la semana tipo */
     public Centro $centro;
 
     /** @var array<int|string, array<int, array<string, mixed>>> Estructura editable: claves 'base' y/o '1'-'5' con arrays de franjas */
     public array $semana = [];
 
-    /** @var string Estado de la operación: '' | 'guardado' | 'error' */
+    /** Estado de la operación: '' | 'guardado' | 'error' */
     public string $estado = '';
 
-    /** @var bool true si hay un CuadranteMes en borrador al guardar */
+    /** true si hay un CuadranteMes en borrador al guardar */
     public bool $avisoBorrador = false;
 
-    /**
-     * Inicializa el componente con el centro y carga la semana tipo vigente.
-     *
-     * @param Centro $centro Centro del supervisor
-     *
-     * @return void
-     */
+    /** @param Centro $centro Centro del supervisor */
     public function mount(Centro $centro): void
     {
         $this->centro = $centro;
@@ -62,8 +56,6 @@ class SemanaTipoComponent extends Component
      *
      * Valida coherencia temporal de las franjas. Si hay un cuadrante en borrador
      * para el mes siguiente, activa el aviso correspondiente.
-     *
-     * @return void
      */
     public function guardar(): void
     {
@@ -96,8 +88,6 @@ class SemanaTipoComponent extends Component
      *
      * @param int $diaOrigen Día a copiar (1=lunes…5=viernes)
      * @param array<int> $diasDestino Días de destino
-     *
-     * @return void
      */
     public function copiarDia(int $diaOrigen, array $diasDestino): void
     {
@@ -141,21 +131,12 @@ class SemanaTipoComponent extends Component
         return $resultado;
     }
 
-    /**
-     * Renderiza la vista del componente.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('agenda::livewire.semana-tipo');
     }
 
-    /**
-     * Obtiene el HorarioCentro activo y vigente para el centro.
-     *
-     * @return HorarioCentro|null
-     */
+    /** Obtiene el HorarioCentro activo y vigente para el centro. */
     private function horarioActivo(): ?HorarioCentro
     {
         return HorarioCentro::where('centro_id', $this->centro->id)
@@ -188,24 +169,14 @@ class SemanaTipoComponent extends Component
         return true;
     }
 
-    /**
-     * Verifica que el usuario gestiona la agenda del centro: administración o supervisión con el centro en su ámbito.
-     *
-     * @return void
-     */
+    /** Verifica que el usuario gestiona la agenda del centro: administración o supervisión con el centro en su ámbito. */
     private function autorizarAcceso(): void
     {
         // CentroPolicy::gestionarSemanaTipo: mismo criterio que el cuadrante (D-5, DS-2026-12-01-14)
         abort_unless(auth()->user()?->can('gestionarSemanaTipo', $this->centro) ?? false, 403);
     }
 
-    /**
-     * Convierte "HH:MM" a minutos desde medianoche.
-     *
-     * @param string $time
-     *
-     * @return int
-     */
+    /** Convierte "HH:MM" a minutos desde medianoche. */
     private function toMinutos(string $time): int
     {
         [$h, $m] = explode(':', $time);

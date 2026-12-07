@@ -38,25 +38,22 @@ use Modules\Centro\Models\Centro;
 #[Layout('agenda::layouts.agenda-supervisor')]
 class CuadranteMesComponent extends Component
 {
-    /** @var Centro Centro del cuadrante */
     public Centro $centro;
 
-    /** @var int Año del cuadrante */
     public int $anyo;
 
-    /** @var int Mes del cuadrante (1-12) */
+    /** Mes del cuadrante (1-12) */
     public int $mes;
 
-    /** @var int Semana visible actualmente (0-4) */
+    /** Semana visible actualmente (0-4) */
     public int $semanaActual = 0;
 
-    /** @var CuadranteMes|null Cuadrante cargado */
     public ?CuadranteMes $cuadrante = null;
 
-    /** @var string|null Advertencia tras publicar un cuadrante que no ha generado huecos */
+    /** Advertencia tras publicar un cuadrante que no ha generado huecos */
     public ?string $avisoPublicacion = null;
 
-    /** @var bool Controla la visibilidad del modal de registrar ausencia */
+    /** Controla la visibilidad del modal de registrar ausencia */
     public bool $modalAusenciaAbierto = false;
 
     /**
@@ -66,13 +63,13 @@ class CuadranteMesComponent extends Component
      */
     public array $ausenciaForm = [];
 
-    /** @var int|null ID de usuario del profesional para el que se registra la ausencia */
+    /** ID de usuario del profesional para el que se registra la ausencia */
     public ?int $ausenciaProf = null;
 
-    /** @var int|null Día del mes para el que se registra la ausencia */
+    /** Día del mes para el que se registra la ausencia */
     public ?int $ausenciaDay = null;
 
-    /** @var bool Controla la visibilidad del modal de detalle de excepción */
+    /** Controla la visibilidad del modal de detalle de excepción */
     public bool $modalExcAbierto = false;
 
     /**
@@ -82,15 +79,6 @@ class CuadranteMesComponent extends Component
      */
     public array $excDetalle = [];
 
-    /**
-     * Inicializa el componente verificando autorización y cargando el cuadrante.
-     *
-     * @param Centro $centro
-     * @param int $anyo
-     * @param int $mes
-     *
-     * @return void
-     */
     public function mount(Centro $centro, int $anyo, int $mes): void
     {
         $this->autorizarAcceso($centro);
@@ -106,11 +94,7 @@ class CuadranteMesComponent extends Component
             ->first();
     }
 
-    /**
-     * Avanza a la semana siguiente (máximo 4).
-     *
-     * @return void
-     */
+    /** Avanza a la semana siguiente (máximo 4). */
     public function nextSemana(): void
     {
         if ($this->semanaActual < 4) {
@@ -118,11 +102,7 @@ class CuadranteMesComponent extends Component
         }
     }
 
-    /**
-     * Retrocede a la semana anterior (mínimo 0).
-     *
-     * @return void
-     */
+    /** Retrocede a la semana anterior (mínimo 0). */
     public function prevSemana(): void
     {
         if ($this->semanaActual > 0) {
@@ -134,8 +114,6 @@ class CuadranteMesComponent extends Component
      * Salta directamente a una semana del mes.
      *
      * @param int $idx Índice de semana (0-4)
-     *
-     * @return void
      */
     public function goSemana(int $idx): void
     {
@@ -208,8 +186,6 @@ class CuadranteMesComponent extends Component
      *
      * @param int $profId ID de usuario del profesional
      * @param int $dayNum Día del mes
-     *
-     * @return void
      */
     public function abrirModalAusencia(int $profId, int $dayNum): void
     {
@@ -226,11 +202,7 @@ class CuadranteMesComponent extends Component
         $this->modalAusenciaAbierto = true;
     }
 
-    /**
-     * Persiste la excepción/ausencia del profesional creada desde el cuadrante.
-     *
-     * @return void
-     */
+    /** Persiste la excepción/ausencia del profesional creada desde el cuadrante. */
     public function registrarAusencia(): void
     {
         $this->validate([
@@ -264,8 +236,6 @@ class CuadranteMesComponent extends Component
      *
      * @param int $profId ID del profesional
      * @param int $dayNum Día del mes
-     *
-     * @return void
      */
     public function abrirModalExc(int $profId, int $dayNum): void
     {
@@ -287,8 +257,6 @@ class CuadranteMesComponent extends Component
      * Publica el cuadrante en borrador y materializa los slots.
      *
      * @param string $notasEquipo Notas opcionales para el equipo
-     *
-     * @return void
      */
     public function publicar(string $notasEquipo = ''): void
     {
@@ -355,23 +323,12 @@ class CuadranteMesComponent extends Component
             ->get();
     }
 
-    /**
-     * Renderiza la vista del cuadrante mensual.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('agenda::livewire.cuadrante-mes');
     }
 
-    /**
-     * Verifica que el usuario autenticado es supervisor asignado al centro dado.
-     *
-     * @param Centro $centro
-     *
-     * @return void
-     */
+    /** Verifica que el usuario autenticado es supervisor asignado al centro dado. */
     private function autorizarAcceso(Centro $centro): void
     {
         // Administración del sistema, o supervisión de los centros que supervisa (D1.8): CentroPolicy::gestionarCuadrante

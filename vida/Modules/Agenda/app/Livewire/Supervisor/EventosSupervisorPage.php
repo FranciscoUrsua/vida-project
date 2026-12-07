@@ -38,16 +38,16 @@ class EventosSupervisorPage extends Component
 {
     use OrdenaPorColumnas;
 
-    /** @var bool Controla la visibilidad del formulario de nuevo evento */
+    /** Controla la visibilidad del formulario de nuevo evento */
     public bool $mostrarFormulario = false;
 
-    /** @var bool Controla la visibilidad del modal de edición */
+    /** Controla la visibilidad del modal de edición */
     public bool $mostrarModalEdicion = false;
 
-    /** @var int|null ID del evento que se está editando */
+    /** ID del evento que se está editando */
     public ?int $editandoId = null;
 
-    /** @var bool Aviso de conflicto de espacio detectado al crear */
+    /** Aviso de conflicto de espacio detectado al crear */
     public bool $hayConflictoEspacio = false;
 
     /**
@@ -188,8 +188,6 @@ class EventosSupervisorPage extends Component
      * Crea el evento y bloquea los slots de los convocados.
      *
      * Muestra aviso si hay conflicto de espacio pero no bloquea la creación.
-     *
-     * @return void
      */
     public function crear(): void
     {
@@ -246,10 +244,6 @@ class EventosSupervisorPage extends Component
      *
      * Solo actúa si el evento existe en el centro del supervisor y su fecha
      * es igual o posterior a hoy (no se editan eventos ya ocurridos).
-     *
-     * @param int $eventoId
-     *
-     * @return void
      */
     public function abrirEdicion(int $eventoId): void
     {
@@ -287,8 +281,6 @@ class EventosSupervisorPage extends Component
      * Los convocados se sincronizan (sync) sin tocar el estado de los slots,
      * que ya fueron gestionados al crear el evento o al eliminar convocados
      * previos. La hora de fin se recalcula a partir de la nueva duración.
-     *
-     * @return void
      */
     public function actualizar(): void
     {
@@ -337,11 +329,7 @@ class EventosSupervisorPage extends Component
         unset($this->eventosProximos);
     }
 
-    /**
-     * Cierra el modal de edición sin guardar cambios.
-     *
-     * @return void
-     */
+    /** Cierra el modal de edición sin guardar cambios. */
     public function cerrarEdicion(): void
     {
         $this->mostrarModalEdicion = false;
@@ -353,13 +341,7 @@ class EventosSupervisorPage extends Component
     // Acciones — eliminar
     // -------------------------------------------------------------------------
 
-    /**
-     * Elimina el evento y libera los slots bloqueados.
-     *
-     * @param int $eventoId
-     *
-     * @return void
-     */
+    /** Elimina el evento y libera los slots bloqueados. */
     public function eliminar(int $eventoId): void
     {
         $centro = $this->centroDelSupervisor();
@@ -380,11 +362,6 @@ class EventosSupervisorPage extends Component
         unset($this->eventosProximos);
     }
 
-    /**
-     * Renderiza la pantalla de eventos internos.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('agenda::livewire.supervisor.eventos-supervisor-page');
@@ -394,11 +371,7 @@ class EventosSupervisorPage extends Component
     // Helpers
     // -------------------------------------------------------------------------
 
-    /**
-     * Centro supervisado por el usuario autenticado (activo o elegido en el selector).
-     *
-     * @return Centro|null
-     */
+    /** Centro supervisado por el usuario autenticado (activo o elegido en el selector). */
     private function centroDelSupervisor(): ?Centro
     {
         return app(CentroDeUsuario::class)->centroSupervisado(auth()->user());
@@ -408,7 +381,6 @@ class EventosSupervisorPage extends Component
      * Calcula la hora de fin sumando los minutos de duración a la hora de inicio.
      *
      * @param string $horaInicio Formato HH:MM o HH:MM:SS
-     * @param int $duracionMinutos
      *
      * @return string Formato HH:MM
      */
@@ -420,14 +392,7 @@ class EventosSupervisorPage extends Component
         return sprintf('%02d:%02d', intdiv($totalMin, 60) % 24, $totalMin % 60);
     }
 
-    /**
-     * Calcula los minutos de duración entre dos horas en formato HH:MM o HH:MM:SS.
-     *
-     * @param string $horaInicio
-     * @param string $horaFin
-     *
-     * @return int
-     */
+    /** Calcula los minutos de duración entre dos horas en formato HH:MM o HH:MM:SS. */
     private function calcularDuracion(string $horaInicio, string $horaFin): int
     {
         [$hi, $mi] = explode(':', $horaInicio);

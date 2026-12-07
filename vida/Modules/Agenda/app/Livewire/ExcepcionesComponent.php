@@ -31,13 +31,13 @@ use Modules\Centro\Models\Centro;
 #[Layout('agenda::layouts.agenda-supervisor')]
 class ExcepcionesComponent extends Component
 {
-    /** @var User Profesional al que pertenecen las excepciones */
+    /** Profesional al que pertenecen las excepciones */
     public User $profesional;
 
-    /** @var Centro Centro al que aplican las excepciones */
+    /** Centro al que aplican las excepciones */
     public Centro $centro;
 
-    /** @var bool Controla la visibilidad del modal de registro */
+    /** Controla la visibilidad del modal de registro */
     public bool $modalAbierto = false;
 
     /**
@@ -53,20 +53,12 @@ class ExcepcionesComponent extends Component
         'notas' => '',
     ];
 
-    /** @var int|null ID de la excepción que se está editando; null si es creación */
+    /** ID de la excepción que se está editando; null si es creación */
     public ?int $editandoId = null;
 
-    /** @var int Número de citas confirmadas afectadas por la excepción en curso */
+    /** Número de citas confirmadas afectadas por la excepción en curso */
     public int $citasAfectadas = 0;
 
-    /**
-     * Inicializa el componente con el profesional y su centro.
-     *
-     * @param User $profesional
-     * @param Centro $centro
-     *
-     * @return void
-     */
     public function mount(User $profesional, Centro $centro): void
     {
         $this->profesional = $profesional;
@@ -77,8 +69,6 @@ class ExcepcionesComponent extends Component
      * Abre el modal de registro o edición de una excepción.
      *
      * @param int|null $excepcionId ID a editar; null para creación
-     *
-     * @return void
      */
     public function abrirModal(?int $excepcionId = null): void
     {
@@ -109,8 +99,6 @@ class ExcepcionesComponent extends Component
      *
      * Si hay citas confirmadas en el período y aún no se ha mostrado el aviso,
      * establece $citasAfectadas y detiene el guardado para mostrar la advertencia.
-     *
-     * @return void
      */
     public function guardar(): void
     {
@@ -165,8 +153,6 @@ class ExcepcionesComponent extends Component
      * Elimina la excepción indicada si pertenece al profesional y centro actuales.
      *
      * @param int $id ID de la excepción a eliminar
-     *
-     * @return void
      */
     public function eliminar(int $id): void
     {
@@ -208,11 +194,6 @@ class ExcepcionesComponent extends Component
             ->get();
     }
 
-    /**
-     * Renderiza la vista del componente.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('agenda::livewire.excepciones');

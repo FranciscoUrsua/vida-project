@@ -49,8 +49,6 @@ class HistorialCitasFicha extends Component
      * Recibe la persona y comprueba que el usuario puede ver su historial.
      *
      * @param int $ciudadanoId Persona.
-     *
-     * @return void
      */
     public function mount(int $ciudadanoId): void
     {
@@ -119,22 +117,13 @@ class HistorialCitasFicha extends Component
         return $this->todas ? $pasadas : $pasadas->take(self::PASADAS_INICIALES);
     }
 
-    /**
-     * Número de citas pasadas que «Ver más» mostraría.
-     *
-     * @return int
-     */
+    /** Número de citas pasadas que «Ver más» mostraría. */
     #[Computed]
     public function pasadasOcultas(): int
     {
         return $this->todas ? 0 : max(0, $this->todasLasPasadas()->count() - self::PASADAS_INICIALES);
     }
 
-    /**
-     * Muestra todas las citas pasadas.
-     *
-     * @return void
-     */
     public function verMas(): void
     {
         $this->autorizar();
@@ -146,8 +135,6 @@ class HistorialCitasFicha extends Component
      * Si el usuario puede reprogramar o cancelar la cita (en su UO y no las propias).
      *
      * @param Cita $cita Cita.
-     *
-     * @return bool
      */
     public function gestionable(Cita $cita): bool
     {
@@ -160,11 +147,7 @@ class HistorialCitasFicha extends Component
         return $usuario->can('reprogramar', $cita) || $usuario->can('cancelar', $cita);
     }
 
-    /**
-     * Renderiza el bloque (vuelve a comprobar el acceso en cada petición).
-     *
-     * @return View
-     */
+    /** Renderiza el bloque (vuelve a comprobar el acceso en cada petición). */
     public function render(): View
     {
         $this->autorizar();
@@ -172,11 +155,7 @@ class HistorialCitasFicha extends Component
         return view('agenda::livewire.citas.historial-citas-ficha', ['usuario' => Auth::user()]);
     }
 
-    /**
-     * Exige `cita.ver_historial` y poder ver a la persona (CiudadanoPolicy::view).
-     *
-     * @return void
-     */
+    /** Exige `cita.ver_historial` y poder ver a la persona (CiudadanoPolicy::view). */
     private function autorizar(): void
     {
         /** @var User $usuario */
@@ -203,8 +182,6 @@ class HistorialCitasFicha extends Component
      * Fecha y hora de inicio de la cita, comparable como texto.
      *
      * @param Cita $cita Cita.
-     *
-     * @return string
      */
     private function momento(Cita $cita): string
     {

@@ -49,10 +49,10 @@ use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 #[Layout('agenda::layouts.agenda-supervisor')]
 class CuadranteSupervisorPage extends Component
 {
-    /** @var string Vista activa del grid: 'semana' o 'mes' */
+    /** Vista activa del grid: 'semana' o 'mes' */
     public string $vistaActiva = 'semana';
 
-    /** @var string|null Mensaje de error al intentar publicar */
+    /** Mensaje de error al intentar publicar */
     public ?string $errorPublicacion = null;
 
     /** Advertencia tras publicar un cuadrante que no ha generado huecos (horario, tipos de slot o perfiles). */
@@ -86,8 +86,6 @@ class CuadranteSupervisorPage extends Component
      * Cuadrante del mes actual para el centro del supervisor.
      *
      * Devuelve el borrador o el publicado; prioriza el borrador si ambos existen.
-     *
-     * @return CuadranteMes|null
      */
     #[Computed]
     public function cuadrante(): ?CuadranteMes
@@ -184,11 +182,7 @@ class CuadranteSupervisorPage extends Component
             ->all();
     }
 
-    /**
-     * Indica si el modo de agenda del centro permite gestión manual del cuadrante.
-     *
-     * @return bool
-     */
+    /** Indica si el modo de agenda del centro permite gestión manual del cuadrante. */
     #[Computed]
     public function modoManual(): bool
     {
@@ -336,11 +330,7 @@ class CuadranteSupervisorPage extends Component
         unset($this->ajustes);
     }
 
-    /**
-     * Publica el cuadrante en borrador y materializa los slots.
-     *
-     * @return void
-     */
+    /** Publica el cuadrante en borrador y materializa los slots. */
     public function publicar(): void
     {
         $cuadrante = $this->cuadrante;
@@ -362,8 +352,6 @@ class CuadranteSupervisorPage extends Component
      * Regenera el borrador del cuadrante a partir de los perfiles horarios actuales.
      *
      * Elimina las líneas existentes y recalcula desde cero. Solo disponible en borrador.
-     *
-     * @return void
      */
     public function regenerar(): void
     {
@@ -379,11 +367,6 @@ class CuadranteSupervisorPage extends Component
         unset($this->lineasIndexadas);
     }
 
-    /**
-     * Renderiza la pantalla del cuadrante.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('agenda::livewire.supervisor.cuadrante-supervisor-page');
@@ -393,11 +376,7 @@ class CuadranteSupervisorPage extends Component
     // Helpers
     // -------------------------------------------------------------------------
 
-    /**
-     * Resuelve el Centro del supervisor autenticado.
-     *
-     * @return Centro|null
-     */
+    /** Resuelve el Centro del supervisor autenticado. */
     private function centroDelSupervisor(): ?Centro
     {
         return app(CentroDeUsuario::class)->centroSupervisado(auth()->user());

@@ -45,27 +45,25 @@ class CitaDirectaPage extends Component
     use ConLayoutDeCitas;
     use FormularioSolicitudCita;
 
-    /** @var int|null Persona a la que se da la cita. */
+    /** Persona a la que se da la cita. */
     #[Url(as: 'ciudadano', except: null)]
     public ?int $ciudadanoId = null;
 
-    /** @var int|null Registro de atención del que nace la cita, si lo hay. */
+    /** Registro de atención del que nace la cita, si lo hay. */
     #[Url(as: 'atencion', except: null)]
     public ?int $atencionId = null;
 
-    /** @var string Canal: 'presencial' o 'telefonico'. */
+    /** Canal: 'presencial' o 'telefonico'. */
     public string $canal = 'presencial';
 
     /** @var list<array{slot_id: int, fecha: string, hora: string, profesional: string, modo: string, modo_valor: string}>|null */
     public ?array $propuestas = null;
 
-    /** @var bool El centro no tiene agenda publicada en la ventana de la búsqueda (sin cuadrante ni slots). */
+    /** El centro no tiene agenda publicada en la ventana de la búsqueda (sin cuadrante ni slots). */
     public bool $sinAgenda = false;
 
     /**
      * Solo quien da citas en su centro.
-     *
-     * @return void
      *
      * @throws AuthorizationException
      */
@@ -82,35 +80,19 @@ class CitaDirectaPage extends Component
         $this->formSolicitud['destino'] = 'primer_libre';
     }
 
-    /**
-     * Persona elegida.
-     *
-     * @return Ciudadano|null
-     */
     #[Computed]
     public function persona(): ?Ciudadano
     {
         return $this->ciudadanoId ? Ciudadano::withoutGlobalScopes()->with('documentoVigente')->find($this->ciudadanoId) : null;
     }
 
-    /**
-     * Centro de quien da la cita.
-     *
-     * @return Centro|null
-     */
+    /** Centro de quien da la cita. */
     #[Computed]
     public function centro(): ?Centro
     {
         return app(CentroDeUsuario::class)->centroActivo(Auth::user());
     }
 
-    /**
-     * Elige a la persona encontrada.
-     *
-     * @param int $ciudadanoId
-     *
-     * @return void
-     */
     public function elegirPersona(int $ciudadanoId): void
     {
         $this->ciudadanoId = $ciudadanoId;
@@ -119,11 +101,7 @@ class CitaDirectaPage extends Component
         unset($this->persona);
     }
 
-    /**
-     * Vuelve a buscar a otra persona.
-     *
-     * @return void
-     */
+    /** Vuelve a buscar a otra persona. */
     public function cambiarPersona(): void
     {
         $this->ciudadanoId = null;
@@ -131,11 +109,7 @@ class CitaDirectaPage extends Component
         unset($this->persona);
     }
 
-    /**
-     * Propone huecos con los datos del formulario (sin guardar nada).
-     *
-     * @return void
-     */
+    /** Propone huecos con los datos del formulario (sin guardar nada). */
     public function buscarHuecos(): void
     {
         if ($this->persona === null) {
@@ -158,13 +132,7 @@ class CitaDirectaPage extends Component
             ->all();
     }
 
-    /**
-     * Da la cita en el hueco elegido: solicitud y cita a la vez, o ninguna.
-     *
-     * @param int $slotId
-     *
-     * @return void
-     */
+    /** Da la cita en el hueco elegido: solicitud y cita a la vez, o ninguna. */
     public function citar(int $slotId): void
     {
         $propuesta = collect($this->propuestas ?? [])->firstWhere('slot_id', $slotId);
@@ -193,19 +161,11 @@ class CitaDirectaPage extends Component
         $this->redirectRoute('agenda.citas.show', $cita, navigate: true);
     }
 
-    /**
-     * Pinta la página.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return $this->vistaConLayout('agenda::livewire.citas.cita-directa-page');
     }
 
-    /**
-     * @return Centro|null
-     */
     protected function centroDeLaSolicitud(): ?Centro
     {
         return $this->centro;
@@ -226,10 +186,6 @@ class CitaDirectaPage extends Component
     /**
      * Si la cita nace de un registro de atención de la misma persona, queda
      * como su cita generada (distinta de la cita que el registro atiende).
-     *
-     * @param int $citaId
-     *
-     * @return void
      */
     private function anotarEnAtencion(int $citaId): void
     {

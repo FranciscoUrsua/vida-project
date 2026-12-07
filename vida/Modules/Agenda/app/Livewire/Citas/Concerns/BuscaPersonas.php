@@ -13,17 +13,13 @@ use Modules\Agenda\Services\Citas\BuscadorPersonasCita;
  */
 trait BuscaPersonas
 {
-    /** @var string Documento o nombre buscado. */
+    /** Documento o nombre buscado. */
     public string $busquedaPersona = '';
 
     /** @var list<array{id: int, nombre: string|null, documento: string|null, telefono: string|null, restringido: bool}>|null Resultados; null si no se ha buscado. */
     public ?array $personas = null;
 
-    /**
-     * Busca personas por documento o nombre.
-     *
-     * @return void
-     */
+    /** Busca personas por documento o nombre. */
     public function buscarPersona(): void
     {
         $buscador = app(BuscadorPersonasCita::class);
@@ -43,11 +39,6 @@ trait BuscaPersonas
             ->all();
     }
 
-    /**
-     * Limpia la búsqueda.
-     *
-     * @return void
-     */
     public function limpiarBusquedaPersona(): void
     {
         $this->busquedaPersona = '';

@@ -31,10 +31,10 @@ use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 #[Layout('agenda::layouts.agenda-supervisor')]
 class AusenciasSupervisorPage extends Component
 {
-    /** @var int ID de la cita seleccionada para reasignar (0 = ninguna) */
+    /** ID de la cita seleccionada para reasignar (0 = ninguna) */
     public int $citaSeleccionadaId = 0;
 
-    /** @var bool Indica si el panel lateral de reasignación está visible */
+    /** Indica si el panel lateral de reasignación está visible */
     public bool $panelAbierto = false;
 
     // -------------------------------------------------------------------------
@@ -113,13 +113,7 @@ class AusenciasSupervisorPage extends Component
     // Acciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Abre el panel de reasignación para la cita indicada.
-     *
-     * @param int $citaId
-     *
-     * @return void
-     */
+    /** Abre el panel de reasignación para la cita indicada. */
     public function abrirReasignacion(int $citaId): void
     {
         $this->citaSeleccionadaId = $citaId;
@@ -131,10 +125,6 @@ class AusenciasSupervisorPage extends Component
      *
      * La cita permanece cancelada con un motivo que indica el descarte explícito.
      * No crea ReasignacionCita.
-     *
-     * @param int $citaId
-     *
-     * @return void
      */
     public function descartar(int $citaId): void
     {
@@ -158,13 +148,7 @@ class AusenciasSupervisorPage extends Component
         unset($this->citasPendientes);
     }
 
-    /**
-     * Libera el slot de un no-show ciudadano, devolviéndolo a estado disponible.
-     *
-     * @param int $citaId
-     *
-     * @return void
-     */
+    /** Libera el slot de un no-show ciudadano, devolviéndolo a estado disponible. */
     public function liberarSlot(int $citaId): void
     {
         $centro = $this->centroDelSupervisor();
@@ -189,11 +173,7 @@ class AusenciasSupervisorPage extends Component
         unset($this->noshowsCiudadanos);
     }
 
-    /**
-     * Recibe el evento del panel hijo cuando se confirma una reasignación.
-     *
-     * @return void
-     */
+    /** Recibe el evento del panel hijo cuando se confirma una reasignación. */
     public function cerrarPanelReasignacion(): void
     {
         $this->panelAbierto = false;
@@ -201,11 +181,6 @@ class AusenciasSupervisorPage extends Component
         unset($this->citasPendientes);
     }
 
-    /**
-     * Renderiza la pantalla de ausencias del día.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('agenda::livewire.supervisor.ausencias-supervisor-page');
@@ -215,11 +190,7 @@ class AusenciasSupervisorPage extends Component
     // Helpers
     // -------------------------------------------------------------------------
 
-    /**
-     * Centro supervisado por el usuario autenticado (activo o elegido en el selector).
-     *
-     * @return Centro|null
-     */
+    /** Centro supervisado por el usuario autenticado (activo o elegido en el selector). */
     private function centroDelSupervisor(): ?Centro
     {
         return app(CentroDeUsuario::class)->centroSupervisado(auth()->user());

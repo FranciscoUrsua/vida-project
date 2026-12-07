@@ -81,8 +81,6 @@ trait FormularioSolicitudCita
     /**
      * Datos para SolicitudCitaService a partir del formulario.
      *
-     * @param int $ciudadanoId
-     * @param int $centroId
      * @param string $canal Valor de CanalSolicitudCita.
      *
      * @return array<string, mixed>
@@ -107,20 +105,11 @@ trait FormularioSolicitudCita
         ];
     }
 
-    /**
-     * Vacía el formulario.
-     *
-     * @return void
-     */
     protected function reiniciarFormularioSolicitud(): void
     {
         $this->reset('formSolicitud');
     }
 
-    /**
-     * Centro en el que se pedirá la cita.
-     *
-     * @return Centro|null
-     */
+    /** Centro en el que se pedirá la cita. */
     abstract protected function centroDeLaSolicitud(): ?Centro;
 }

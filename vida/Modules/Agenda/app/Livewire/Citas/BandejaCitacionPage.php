@@ -52,35 +52,33 @@ class BandejaCitacionPage extends Component
     use BuscaPersonas;
     use ConLayoutDeCitas;
 
-    /** @var string Pestaña: 'solicitudes', 'identificar' o 'citas'. */
+    /** Pestaña: 'solicitudes', 'identificar' o 'citas'. */
     #[Url(as: 'ver', except: 'solicitudes')]
     public string $pestana = 'solicitudes';
 
-    /** @var string Día de la lista de citas del centro (Y-m-d). */
+    /** Día de la lista de citas del centro (Y-m-d). */
     public string $dia = '';
 
-    /** @var int|null Solicitud para la que se muestran huecos. */
+    /** Solicitud para la que se muestran huecos. */
     public ?int $solicitudCitando = null;
 
     /** @var list<array{slot_id: int, fecha: string, hora: string, profesional: string, modo: string, modo_valor: string}>|null */
     public ?array $propuestas = null;
 
-    /** @var bool El centro no tiene agenda publicada en la ventana de la búsqueda (sin cuadrante ni slots). */
+    /** El centro no tiene agenda publicada en la ventana de la búsqueda (sin cuadrante ni slots). */
     public bool $sinAgenda = false;
 
     /** @var array{id: int|null, accion: string, texto: string} Soltar, desistir o anular: nota o motivo. */
     public array $cierre = ['id' => null, 'accion' => '', 'texto' => ''];
 
-    /** @var int|null Cita externa que se está identificando. */
+    /** Cita externa que se está identificando. */
     public ?int $citaIdentificando = null;
 
-    /** @var string|null Resultado de la última acción. */
+    /** Resultado de la última acción. */
     public ?string $aviso = null;
 
     /**
      * Comprueba que el usuario ve la bandeja de su centro.
-     *
-     * @return void
      *
      * @throws AuthorizationException
      */
@@ -95,11 +93,7 @@ class BandejaCitacionPage extends Component
         $this->dia = today()->toDateString();
     }
 
-    /**
-     * Centro de la UO activa del usuario.
-     *
-     * @return Centro
-     */
+    /** Centro de la UO activa del usuario. */
     #[Computed]
     public function centro(): Centro
     {
@@ -165,26 +159,13 @@ class BandejaCitacionPage extends Component
             ->get();
     }
 
-    /**
-     * Cambia de pestaña.
-     *
-     * @param string $pestana
-     *
-     * @return void
-     */
     public function verPestana(string $pestana): void
     {
         $this->pestana = in_array($pestana, ['solicitudes', 'identificar', 'citas'], true) ? $pestana : 'solicitudes';
         $this->reiniciarPaneles();
     }
 
-    /**
-     * Toma una solicitud para gestionarla (nadie más la llamará mientras tanto).
-     *
-     * @param int $id
-     *
-     * @return void
-     */
+    /** Toma una solicitud para gestionarla (nadie más la llamará mientras tanto). */
     public function tomar(int $id): void
     {
         $this->ejecutar(fn () => app(SolicitudCitaService::class)->tomar($this->solicitud($id), Auth::user()), 'Solicitud tomada.');
@@ -193,10 +174,7 @@ class BandejaCitacionPage extends Component
     /**
      * Abre el formulario de soltar, desistir o anular.
      *
-     * @param int $id
      * @param string $accion 'soltar', 'desistir' o 'anular'.
-     *
-     * @return void
      */
     public function prepararCierre(int $id, string $accion): void
     {
@@ -204,11 +182,7 @@ class BandejaCitacionPage extends Component
         $this->cierre = ['id' => $id, 'accion' => in_array($accion, ['soltar', 'desistir', 'anular'], true) ? $accion : 'soltar', 'texto' => ''];
     }
 
-    /**
-     * Suelta (con nota opcional), desiste o anula (con motivo obligatorio).
-     *
-     * @return void
-     */
+    /** Suelta (con nota opcional), desiste o anula (con motivo obligatorio). */
     public function confirmarCierre(): void
     {
         $solicitud = $this->solicitud((int) $this->cierre['id']);
@@ -233,10 +207,6 @@ class BandejaCitacionPage extends Component
     /**
      * Propone huecos para una solicitud.
      *
-     * @param int $id
-     *
-     * @return void
-     *
      * @throws AuthorizationException
      */
     public function buscarHuecos(int $id): void
@@ -260,13 +230,6 @@ class BandejaCitacionPage extends Component
             ->all();
     }
 
-    /**
-     * Da la cita en el hueco elegido.
-     *
-     * @param int $slotId
-     *
-     * @return void
-     */
     public function citar(int $slotId): void
     {
         $propuesta = collect($this->propuestas ?? [])->firstWhere('slot_id', $slotId);
@@ -285,26 +248,14 @@ class BandejaCitacionPage extends Component
         ), "Cita dada: {$propuesta['fecha']} a las {$propuesta['hora']} con {$propuesta['profesional']}.");
     }
 
-    /**
-     * Abre la identificación de una cita externa.
-     *
-     * @param int $citaId
-     *
-     * @return void
-     */
+    /** Abre la identificación de una cita externa. */
     public function prepararIdentificacion(int $citaId): void
     {
         $this->reiniciarPaneles();
         $this->citaIdentificando = $citaId;
     }
 
-    /**
-     * Asocia la cita externa a la persona elegida.
-     *
-     * @param int $ciudadanoId
-     *
-     * @return void
-     */
+    /** Asocia la cita externa a la persona elegida. */
     public function identificar(int $ciudadanoId): void
     {
         $cita = Cita::where('centro_id', $this->centro->id)->findOrFail($this->citaIdentificando);
@@ -313,11 +264,7 @@ class BandejaCitacionPage extends Component
         $this->ejecutar(fn () => app(AtencionCitaService::class)->identificarCiudadano($cita, $ciudadano, Auth::user()), 'Persona identificada.');
     }
 
-    /**
-     * Cierra los paneles abiertos.
-     *
-     * @return void
-     */
+    /** Cierra los paneles abiertos. */
     public function reiniciarPaneles(): void
     {
         $this->solicitudCitando = null;
@@ -328,23 +275,12 @@ class BandejaCitacionPage extends Component
         $this->resetErrorBag();
     }
 
-    /**
-     * Pinta la bandeja.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return $this->vistaConLayout('agenda::livewire.citas.bandeja-citacion-page');
     }
 
-    /**
-     * Solicitud del centro (una de otro centro no existe para esta pantalla).
-     *
-     * @param int $id
-     *
-     * @return SolicitudCita
-     */
+    /** Solicitud del centro (una de otro centro no existe para esta pantalla). */
     private function solicitud(int $id): SolicitudCita
     {
         return SolicitudCita::where('centro_id', $this->centro->id)->findOrFail($id);
@@ -355,9 +291,6 @@ class BandejaCitacionPage extends Component
      * muestra; si va bien, deja el aviso y recarga las listas.
      *
      * @param callable(): mixed $accion
-     * @param string $ok
-     *
-     * @return bool
      */
     private function ejecutar(callable $accion, string $ok): bool
     {
@@ -376,9 +309,6 @@ class BandejaCitacionPage extends Component
         return true;
     }
 
-    /**
-     * @return Centro|null
-     */
     private function centroOrNull(): ?Centro
     {
         return app(CentroDeUsuario::class)->centroActivo(Auth::user());

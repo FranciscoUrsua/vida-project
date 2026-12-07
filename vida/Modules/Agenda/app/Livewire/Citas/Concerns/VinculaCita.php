@@ -23,26 +23,22 @@ use Modules\Agenda\Services\Citas\AtencionCitaService;
  */
 trait VinculaCita
 {
-    /** @var int|null Cita con la que se abrió la pantalla desde la agenda (?cita=). */
+    /** Cita con la que se abrió la pantalla desde la agenda (?cita=). */
     #[Url(as: 'cita', except: null)]
     public ?int $citaPedida = null;
 
-    /** @var bool Si la actuación que se guarde se vincula a la cita propuesta (marcado por defecto). */
+    /** Si la actuación que se guarde se vincula a la cita propuesta (marcado por defecto). */
     public bool $vincularCita = true;
 
     /**
      * Persona de la pantalla a la que pertenece la cita, o null si en esta pantalla no se propone
      * ninguna (p. ej. quien no puede actuar en el encargo).
-     *
-     * @return int|null
      */
     abstract protected function ciudadanoIdParaCita(): ?int;
 
     /**
      * Cita que se propone vincular: la pedida por la agenda o la de hoy (o pendiente de cierre)
      * del usuario con la persona; null si no hay ninguna vinculable.
-     *
-     * @return Cita|null
      */
     #[Computed]
     public function citaVinculable(): ?Cita
@@ -56,21 +52,13 @@ trait VinculaCita
         return app(AtencionCitaService::class)->citaVinculable($ciudadanoId, Auth::user(), $this->citaPedida);
     }
 
-    /**
-     * Id de la cita a la que se vincula lo que se va a guardar: la propuesta, si la casilla está marcada.
-     *
-     * @return int|null
-     */
+    /** Id de la cita a la que se vincula lo que se va a guardar: la propuesta, si la casilla está marcada. */
     protected function citaParaVincular(): ?int
     {
         return $this->vincularCita ? $this->citaVinculable?->id : null;
     }
 
-    /**
-     * Tras guardar, quita la cita pedida de la URL y vuelve a calcular la propuesta.
-     *
-     * @return void
-     */
+    /** Tras guardar, quita la cita pedida de la URL y vuelve a calcular la propuesta. */
     protected function olvidarCita(): void
     {
         $this->citaPedida = null;

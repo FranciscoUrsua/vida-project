@@ -12,13 +12,7 @@ use Illuminate\View\View;
  */
 trait ConLayoutDeCitas
 {
-    /**
-     * Pinta la vista con el layout que corresponde al usuario.
-     *
-     * @param string $vista
-     *
-     * @return View
-     */
+    /** Pinta la vista con el layout que corresponde al usuario. */
     protected function vistaConLayout(string $vista): View
     {
         // Cada rol trabaja la citación dentro de su superficie (User::layoutOperativo())

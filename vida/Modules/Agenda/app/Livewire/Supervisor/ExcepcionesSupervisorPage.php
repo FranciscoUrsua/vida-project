@@ -155,8 +155,6 @@ class ExcepcionesSupervisorPage extends Component
      *
      * Si hay cuadrante publicado con líneas afectadas, el Observer de
      * ExcepcionProfesional las anulará automáticamente.
-     *
-     * @return void
      */
     public function guardar(): void
     {
@@ -201,13 +199,7 @@ class ExcepcionesSupervisorPage extends Component
         unset($this->excepcionesActivas);
     }
 
-    /**
-     * Elimina la excepción indicada si pertenece al centro del supervisor.
-     *
-     * @param int $excepcionId
-     *
-     * @return void
-     */
+    /** Elimina la excepción indicada si pertenece al centro del supervisor. */
     public function eliminar(int $excepcionId): void
     {
         $centro = $this->centroDelSupervisor();
@@ -227,11 +219,6 @@ class ExcepcionesSupervisorPage extends Component
         unset($this->excepcionesActivas);
     }
 
-    /**
-     * Renderiza la pantalla de excepciones.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('agenda::livewire.supervisor.excepciones-supervisor-page');
@@ -241,11 +228,7 @@ class ExcepcionesSupervisorPage extends Component
     // Helpers
     // -------------------------------------------------------------------------
 
-    /**
-     * Centro supervisado por el usuario autenticado (activo o elegido en el selector).
-     *
-     * @return Centro|null
-     */
+    /** Centro supervisado por el usuario autenticado (activo o elegido en el selector). */
     private function centroDelSupervisor(): ?Centro
     {
         return app(CentroDeUsuario::class)->centroSupervisado(auth()->user());

@@ -27,18 +27,14 @@ use Modules\Centro\Services\Asignacion\CentroDeUsuario;
  */
 class ReasignacionPanel extends Component
 {
-    /** @var int ID de la cita a reasignar */
+    /** ID de la cita a reasignar */
     public int $citaId = 0;
 
     // -------------------------------------------------------------------------
     // Computed
     // -------------------------------------------------------------------------
 
-    /**
-     * Cita que se va a reasignar, con sus relaciones cargadas.
-     *
-     * @return Cita|null
-     */
+    /** Cita que se va a reasignar, con sus relaciones cargadas. */
     #[Computed]
     public function cita(): ?Cita
     {
@@ -103,8 +99,6 @@ class ReasignacionPanel extends Component
      * y actualiza la cita y el slot. Despacha 'citaReasignada' al componente padre.
      *
      * @param int $slotId ID del slot destino
-     *
-     * @return void
      */
     public function confirmarReasignacion(int $slotId): void
     {
@@ -140,11 +134,6 @@ class ReasignacionPanel extends Component
         $this->dispatch('citaReasignada', citaId: $this->citaId);
     }
 
-    /**
-     * Renderiza el panel de reasignación.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('agenda::livewire.supervisor.partials.reasignacion-panel');
@@ -154,11 +143,7 @@ class ReasignacionPanel extends Component
     // Helpers
     // -------------------------------------------------------------------------
 
-    /**
-     * Centro supervisado por el usuario autenticado (activo o elegido en el selector).
-     *
-     * @return Centro|null
-     */
+    /** Centro supervisado por el usuario autenticado (activo o elegido en el selector). */
     private function centroDelSupervisor(): ?Centro
     {
         return app(CentroDeUsuario::class)->centroSupervisado(auth()->user());
