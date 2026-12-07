@@ -24,16 +24,6 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 
 <!-- Las propuestas nuevas se añaden debajo, de la más antigua a la más reciente. Las resueltas se borran (el historial está en git). -->
 
-## PD-2026-12-03-14
-
-- **Fecha y hora:** 2026-12-03 23:20 (Europe/Madrid)
-- **Tarea:** bloqueantes de la 1.0, fase 6, paso 1 (B18)
-- **Fichero y sección:** `docs/modulo-documentos.md` § 2.4 Informe (fila `firmante_certificado` y párrafo «Transiciones»), y `docs/modulo-usuarios-permisos.md` § Profesional
-- **Texto actual (literal):** «Titular (nombre común) del certificado de la firma, según `pdfsig` (fase 5, F5-2)» · «`borrador → firmado` (PDF firmado que supera `ValidadorFirmaPdf`, solo el autor)»
-- **Texto propuesto:** añadir tras «Transiciones»: «**Titular del certificado (B18).** `ValidadorFirmaPdf` lee el DNI o NIE del titular del `serialNumber` del sujeto (`IDCES-12345678Z` en los certificados de la FNMT) o, si no está, del final del nombre común (`APELLIDOS NOMBRE - 12345678Z`), y lo compara en forma canónica (L4) con `profesionales.dni` del autor. Si no coinciden: «El certificado con el que se ha firmado no es el del autor del informe.» Si el certificado no trae DNI, se rechaza (`titular_sin_dni`). Si el autor no tiene DNI en su ficha, se para antes de abrir el PDF y le pide completarlo (`autor_sin_dni`, DS-2026-12-03-04). El PISO firmado (2.5) es un escaneo con firma manuscrita y no se comprueba (DS-2026-12-03-13).» En Profesional: «`dni` (texto, cifrado con el cast `encrypted`, forma canónica de L4, regla `DniNie` con letra de control). Lo rellena quien da el alta: `ProfesionalResource` en el backoffice y «Añadir profesional» en «Mi equipo». Opcional; sin él no se firman informes.»
-- **Motivo:** fase 6 de `2026-12-bloqueantes-1-0.md` (cierre: actualizar `modulo-documentos.md`); `ValidadorFirmaPdf::validar()` y `dniDelTitular()`, `Profesional::setDniAttribute()`.
-- **Estado:** pendiente
-
 ## PD-2026-12-03-15
 
 - **Fecha y hora:** 2026-12-03 23:50 (Europe/Madrid)

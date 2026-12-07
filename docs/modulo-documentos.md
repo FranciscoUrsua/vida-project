@@ -156,7 +156,7 @@ El campo `contenido_plantilla` de las secciones de tipo `texto_libre` almacena H
 | `documento_id` | bigint FK nullable | PDF firmado; null hasta firma |
 | `firmado_en` | timestamp nullable | |
 | `metodo_firma` | enum nullable | `pdf_firmado_externamente` (subida del PDF firmado fuera de VIDA, el activo) o `autofirma_certificado_empleado_publico` (AutoFirma integrada, inactiva por configuración) |
-| `firmante_certificado` | text nullable | Titular (nombre común) del certificado de la firma, según `pdfsig` (fase 5, F5-2) |
+| `firmante_certificado` | text nullable | Titular (nombre común) del certificado de la firma, según `pdfsig` (fase 5, F5-2); desde B18 su DNI o NIE tiene que ser el del autor (ver «Titular del certificado» tras «Transiciones») |
 | `numero_colegiado_firmante` | varchar nullable | Sin rellenar: la extracción del número de colegiado está pendiente (BACKLOG) |
 | `motivo_anulacion` | text nullable | Obligatorio si estado = `anulado` |
 | `anulado_en` | timestamp nullable | |
@@ -166,6 +166,8 @@ El campo `contenido_plantilla` de las secciones de tipo `texto_libre` almacena H
 **Identificador:** `Informe::identificador()` = `INF-` + id con 6 dígitos. Se imprime en el pie de cada página del PDF («Ref. INF-000123») y el validador de firma lo busca en el PDF subido.
 
 **Transiciones:** `borrador → firmado` (PDF firmado que supera `ValidadorFirmaPdf`, solo el autor) · `firmado → anulado` (solo el autor, con motivo). Un informe anulado no puede reabrirse. Un borrador puede eliminarlo su autor (baja lógica); un firmado o anulado, no.
+
+**Titular del certificado (B18, 3 dic 2026).** `ValidadorFirmaPdf` lee el DNI o NIE del titular del `serialNumber` del sujeto (`IDCES-12345678Z` en los certificados de la FNMT) o, si no está, del final del nombre común (`APELLIDOS NOMBRE - 12345678Z`), y lo compara en forma canónica (L4) con `profesionales.dni` del autor. Si no coinciden: «El certificado con el que se ha firmado no es el del autor del informe.» Si el certificado no trae DNI, se rechaza (`titular_sin_dni`). Si el autor no tiene DNI en su ficha, se para antes de abrir el PDF y le pide completarlo (`autor_sin_dni`, DS-2026-12-03-04). El PISO firmado (2.5) es un escaneo con firma manuscrita y no se comprueba (DS-2026-12-03-13).
 
 ### 2.5 PisoFirmado
 
@@ -264,6 +266,7 @@ Validación mínima con poppler-utils, ejecutados con `LC_ALL=C` y el timeout `d
 1. `pdfinfo` abre el PDF (si no, `pdf_ilegible`).
 2. `pdfsig`: al menos una firma con «Signature is Valid» (`sin_firma` o `firma_no_integra`). Devuelve el titular («Signer Certificate Common Name»). `pdfsig` sale con 1 tanto si una firma es inválida como si no puede abrir el fichero, así que se interpreta la salida, no el código.
 3. Mismo número de páginas que el PDF para firmar generado ahora, el identificador del informe en todas las páginas y sin la marca de borrador (`pdftotext`; `no_corresponde` o `es_borrador`).
+4. Desde el 3 dic 2026 (B18), que lo ha firmado el autor: el DNI o NIE del titular del certificado coincide con el de `profesionales.dni` del autor (`titular_distinto`, `titular_sin_dni`, `autor_sin_dni`; ver «Titular del certificado» en §2.4).
 
 Rechaza con `FirmaRechazadaException` (código estable y mensaje llano). Un fallo de binario es `fallo_tecnico` con la causa (`FalloHerramientaExterna`) como excepción previa; el asistente la registra con `report()`. No valida la cadena de confianza (CRL/OCSP) ni extrae el número de colegiado (BACKLOG).
 

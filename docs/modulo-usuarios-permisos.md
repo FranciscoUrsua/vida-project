@@ -633,6 +633,7 @@ profesionales
 - nombre
 - apellido1
 - apellido2
+- dni (nullable, cifrado)                    — DNI o NIE en forma canónica (B18)
 - sexo (M / F / D)                          — principio 4.14
 - cargo_id (FK a cargos)                    — catálogo configurable
 - categoria_profesional                     — nivel administrativo: A1, A2, C1...
@@ -668,6 +669,8 @@ titulaciones  (catálogo configurable)
 - activo (boolean)
 - created_at, updated_at
 ```
+
+**DNI del profesional (B18, 3 dic 2026).** `dni` (texto, cifrado con el cast `encrypted`, forma canónica de L4, regla `DniNie` con letra de control). Lo rellena quien da el alta: `ProfesionalResource` en el backoffice y «Añadir profesional» en «Mi equipo». Opcional; sin él no se firman informes (el validador de la firma lo compara con el titular del certificado, `modulo-documentos.md` §2.4).
 
 ### 5.3 Versionado de Profesional
 
