@@ -24,16 +24,6 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 
 <!-- Las propuestas nuevas se añaden debajo, de la más antigua a la más reciente. Las resueltas se borran (el historial está en git). -->
 
-## PD-2026-12-03-08
-
-- **Fecha y hora:** 2026-12-03 16:30 (Europe/Madrid)
-- **Tarea:** bloqueantes de la 1.0, fase 3 (B13)
-- **Fichero y sección:** `docs/modulo-documentos.md`, acceso a un documento vinculado a varias personas
-- **Texto actual (literal):** regla provisional «basta con poder ver a una persona vinculada»
-- **Texto propuesto:** «Un documento compartido manda por la persona más restrictiva: si el usuario no puede ver a alguna persona protegida vinculada, no lo abre, no lo descarga y no le aparece en la carpeta, el encargo ni la solicitud de prestación (`DocumentoPolicy::vePersonasProtegidas`).»
-- **Motivo:** B13 de `2026-12-bloqueantes-1-0.md`.
-- **Estado:** pendiente
-
 ## PD-2026-12-03-09
 
 - **Fecha y hora:** 2026-12-03 16:30 (Europe/Madrid)
