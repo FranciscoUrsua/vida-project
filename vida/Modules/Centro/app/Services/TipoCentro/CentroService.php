@@ -32,10 +32,6 @@ class CentroService
      *
      * @param array<string, mixed> $datos Datos del centro (nombre, nombre_corto, tipo_gestion, UO, contacto…).
      * @param TipoCentro $tipo Tipo del centro (debe estar activo).
-     * @param Centro|null $antecesor Centro al que sustituye.
-     * @param User|null $actor Usuario que lo crea.
-     *
-     * @return Centro
      *
      * @throws DomainException Si el tipo está de baja o falta el nombre.
      * @throws AuthorizationException Si el actor no es administrador.
@@ -93,11 +89,8 @@ class CentroService
      * si quien cambia es la supervisión del centro (no administrador), cualquier campo fuera
      * de CAMPOS_DEL_DIRECTOR. Si se rechaza, no cambia nada.
      *
-     * @param Centro $centro Centro.
      * @param array<string, mixed> $datos Campos a cambiar.
      * @param User|null $actor Usuario que lo cambia (queda en la versión).
-     *
-     * @return Centro
      *
      * @throws DomainException Si incluye propiedades del tipo.
      * @throws AuthorizationException Si el actor no puede editar el centro o esos campos.
@@ -155,13 +148,9 @@ class CentroService
     /**
      * Programa una denominación nueva del centro (solo administrador).
      *
-     * @param Centro $centro Centro.
      * @param string $nombre Denominación completa.
      * @param string $corto Denominación corta.
      * @param Carbon $desde Fecha de entrada en vigor.
-     * @param User|null $actor Usuario que la programa.
-     *
-     * @return Denominacion
      *
      * @throws AuthorizationException Si el actor no es administrador.
      */
@@ -176,11 +165,7 @@ class CentroService
      * Da de baja un centro (baja lógica): sigue existiendo con sus historias,
      * asignaciones y prescripciones.
      *
-     * @param Centro $centro Centro que se da de baja.
-     * @param Carbon $fecha Fecha de baja.
      * @param User|null $actor Usuario que la ejecuta (queda en la versión).
-     *
-     * @return Centro
      *
      * @throws AuthorizationException Si el actor no es administrador.
      */
@@ -196,11 +181,8 @@ class CentroService
     /**
      * Comprueba la policy si hay actor; sin actor es un proceso del sistema.
      *
-     * @param User|null $actor
      * @param string $accion Acción de CentroPolicy.
      * @param Centro|class-string<Centro> $objetivo
-     *
-     * @return void
      *
      * @throws AuthorizationException
      */

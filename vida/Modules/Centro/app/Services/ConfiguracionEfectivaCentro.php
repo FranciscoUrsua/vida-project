@@ -37,13 +37,6 @@ use Modules\Prestaciones\Models\Prestacion;
  */
 class ConfiguracionEfectivaCentro
 {
-    /**
-     * Tipo del centro.
-     *
-     * @param Centro $centro
-     *
-     * @return TipoCentro
-     */
     public function tipo(Centro $centro): TipoCentro
     {
         $tipo = $centro->tipoCentro;
@@ -54,13 +47,7 @@ class ConfiguracionEfectivaCentro
         return $tipo;
     }
 
-    /**
-     * UO funcional de la que depende el centro (solo tipo, RN-03).
-     *
-     * @param Centro $centro
-     *
-     * @return UnidadOrganizativa
-     */
+    /** UO funcional de la que depende el centro (solo tipo, RN-03). */
     public function uoFuncional(Centro $centro): UnidadOrganizativa
     {
         return $this->tipo($centro)->unidadOrganizativa()->firstOrFail();
@@ -69,8 +56,6 @@ class ConfiguracionEfectivaCentro
     /**
      * Público destinatario (solo tipo).
      *
-     * @param Centro $centro
-     *
      * @return EloquentCollection<int, SegmentoPoblacion>
      */
     public function segmentos(Centro $centro): EloquentCollection
@@ -78,49 +63,25 @@ class ConfiguracionEfectivaCentro
         return $this->tipo($centro)->segmentos()->get();
     }
 
-    /**
-     * Si el centro se elige libremente en lugar de asignarse por domicilio (solo tipo, RN-09).
-     *
-     * @param Centro $centro
-     *
-     * @return bool
-     */
+    /** Si el centro se elige libremente en lugar de asignarse por domicilio (solo tipo, RN-09). */
     public function inscripcionLibre(Centro $centro): bool
     {
         return $this->tipo($centro)->inscripcion_libre;
     }
 
-    /**
-     * Cómo se asigna el profesional de referencia al abrir una historia (solo tipo, RN-09).
-     *
-     * @param Centro $centro
-     *
-     * @return ModoAsignacionReferenciaCentro
-     */
+    /** Cómo se asigna el profesional de referencia al abrir una historia (solo tipo, RN-09). */
     public function modoAsignacionReferencia(Centro $centro): ModoAsignacionReferenciaCentro
     {
         return $this->tipo($centro)->modo_asignacion_referencia;
     }
 
-    /**
-     * Meses hacia atrás que cuenta el reparto de referencias (solo tipo).
-     *
-     * @param Centro $centro
-     *
-     * @return int
-     */
+    /** Meses hacia atrás que cuenta el reparto de referencias (solo tipo). */
     public function ventanaRepartoMeses(Centro $centro): int
     {
         return $this->tipo($centro)->ventana_reparto_meses;
     }
 
-    /**
-     * Meses sin apuntes para considerar dormido un caso (solo tipo).
-     *
-     * @param Centro $centro
-     *
-     * @return int
-     */
+    /** Meses sin apuntes para considerar dormido un caso (solo tipo). */
     public function mesesInactividadCaso(Centro $centro): int
     {
         return $this->tipo($centro)->meses_inactividad_caso;
@@ -131,11 +92,6 @@ class ConfiguracionEfectivaCentro
      *
      * Toma el HorarioCentro vigente del centro; si hereda (o el centro no tiene
      * horario propio), el del tipo vigente en esa fecha. Null si no hay ninguno.
-     *
-     * @param Centro $centro
-     * @param CarbonInterface $fecha Fecha de referencia.
-     *
-     * @return HorarioEfectivo|null
      *
      * @throws \RuntimeException Si el centro hereda y el tipo no tiene horario vigente.
      */
@@ -177,11 +133,6 @@ class ConfiguracionEfectivaCentro
     /**
      * Cómo abre el centro un día: cierre del centro > cierre del tipo > horario efectivo (§5.2).
      * Los cierres anulados no cuentan.
-     *
-     * @param Centro $centro
-     * @param CarbonInterface $fecha Día.
-     *
-     * @return DiaCalendario
      */
     public function dia(Centro $centro, CarbonInterface $fecha): DiaCalendario
     {
@@ -212,11 +163,7 @@ class ConfiguracionEfectivaCentro
     /**
      * Fecha que resulta de sumar días en que el centro abre (con cierres aplicados).
      *
-     * @param Centro $centro
      * @param CarbonInterface $desde Fecha de partida (no cuenta).
-     * @param int $dias Días a sumar.
-     *
-     * @return Carbon
      */
     public function sumarDiasLaborables(Centro $centro, CarbonInterface $desde, int $dias): Carbon
     {
@@ -232,15 +179,7 @@ class ConfiguracionEfectivaCentro
         return $fecha;
     }
 
-    /**
-     * Días en que el centro abre entre dos fechas (sin contar la inicial).
-     *
-     * @param Centro $centro
-     * @param CarbonInterface $desde
-     * @param CarbonInterface $hasta
-     *
-     * @return int
-     */
+    /** Días en que el centro abre entre dos fechas (sin contar la inicial). */
     public function diasLaborablesEntre(Centro $centro, CarbonInterface $desde, CarbonInterface $hasta): int
     {
         $dias = 0;
@@ -256,13 +195,7 @@ class ConfiguracionEfectivaCentro
         return $dias;
     }
 
-    /**
-     * Protocolo del centro, o el del tipo si no tiene propio (sobrescribible).
-     *
-     * @param Centro $centro
-     *
-     * @return string|null
-     */
+    /** Protocolo del centro, o el del tipo si no tiene propio (sobrescribible). */
     public function protocolo(Centro $centro): ?string
     {
         return $centro->protocolo ?? $this->tipo($centro)->protocolo;
@@ -271,10 +204,6 @@ class ConfiguracionEfectivaCentro
     /**
      * Si el centro tiene la intervención comunitaria activa (sobrescribible): la del centro si
      * la personaliza; si no, la del tipo.
-     *
-     * @param Centro $centro
-     *
-     * @return bool
      */
     public function intervencionComunitaria(Centro $centro): bool
     {
@@ -395,8 +324,6 @@ class ConfiguracionEfectivaCentro
     /**
      * Prestaciones activas del catálogo del tipo (restringible, RN-08).
      *
-     * @param Centro $centro
-     *
      * @return EloquentCollection<int, Prestacion>
      */
     public function prestaciones(Centro $centro): EloquentCollection
@@ -409,8 +336,6 @@ class ConfiguracionEfectivaCentro
     /**
      * Tipos de plan que se pueden abrir en el centro (restringible, RN-08).
      *
-     * @param Centro $centro
-     *
      * @return EloquentCollection<int, TipoPlan>
      */
     public function tiposPlan(Centro $centro): EloquentCollection
@@ -422,8 +347,6 @@ class ConfiguracionEfectivaCentro
 
     /**
      * Fichas de valoración disponibles en el centro; sin filas en el tipo, todas las activas (restringible).
-     *
-     * @param Centro $centro
      *
      * @return EloquentCollection<int, TipoFicha>
      */
@@ -440,7 +363,6 @@ class ConfiguracionEfectivaCentro
     /**
      * De dónde sale el valor efectivo de una propiedad, para la interfaz.
      *
-     * @param Centro $centro
      * @param string $propiedad `protocolo`, `horario` u otra; las «solo tipo» siempre son del tipo.
      *
      * @return string 'tipo' | 'centro'
@@ -461,9 +383,6 @@ class ConfiguracionEfectivaCentro
      * Ids que el centro excluye del catálogo del tipo; solo si el tipo lo permite (RN-08).
      * Las exclusiones se conservan aunque el tipo desactive la restricción.
      *
-     * @param Centro $centro
-     * @param ElementoCatalogo $tipo
-     *
      * @return list<int>
      */
     private function excluidos(Centro $centro, ElementoCatalogo $tipo): array
@@ -479,10 +398,7 @@ class ConfiguracionEfectivaCentro
     /**
      * Día abierto o cerrado según un cierre de calendario.
      *
-     * @param CierreCalendario $cierre
      * @param string $origen 'cierre_centro' | 'cierre_tipo'.
-     *
-     * @return DiaCalendario
      */
     private function aplicarCierre(CierreCalendario $cierre, string $origen): DiaCalendario
     {

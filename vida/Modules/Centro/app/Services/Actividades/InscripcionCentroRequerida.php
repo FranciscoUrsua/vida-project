@@ -13,11 +13,6 @@ use Modules\Centro\Models\Centro;
  */
 class InscripcionCentroRequerida extends DomainException
 {
-    /**
-     * Construye el aviso con el centro que pide la inscripción.
-     *
-     * @param Centro $centro
-     */
     public function __construct(public readonly Centro $centro)
     {
         parent::__construct("La actividad exige que la persona esté inscrita en {$centro->nombre}.");

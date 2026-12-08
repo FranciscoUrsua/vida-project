@@ -36,7 +36,6 @@ class AmbitoTerritorialService
     /**
      * Sustituye el ámbito del centro por el nivel y las unidades indicados.
      *
-     * @param Centro $centro Centro que se configura.
      * @param string $nivel Uno de NIVELES.
      * @param list<int> $unidades Ids de las unidades del nivel (vacío para ciudad completa).
      *
@@ -85,13 +84,7 @@ class AmbitoTerritorialService
         });
     }
 
-    /**
-     * Nivel con el que trabaja el centro, o null si no tiene ámbito.
-     *
-     * @param Centro $centro
-     *
-     * @return string|null
-     */
+    /** Nivel con el que trabaja el centro, o null si no tiene ámbito. */
     public function nivel(Centro $centro): ?string
     {
         return $centro->ambitosTeritoriales()->value('tipo');
@@ -101,8 +94,6 @@ class AmbitoTerritorialService
      * Nombre legible de una unidad territorial, con su código.
      *
      * @param Model $unidad Distrito, barrio o sección censal.
-     *
-     * @return string
      */
     public static function etiqueta(Model $unidad): string
     {

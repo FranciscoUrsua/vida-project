@@ -28,7 +28,6 @@ class CierreCalendarioService
      *
      * @param TipoCentro|Centro $titular Tipo (afecta a todos sus centros) o centro.
      * @param array{fecha_desde: string, fecha_hasta: string, tipo: string, hora_inicio?: string|null, hora_fin?: string|null, motivo: string} $datos
-     * @param User|null $actor Usuario que lo registra.
      *
      * @return array{cierre: CierreCalendario, avisos: list<string>} Avisos del tipo «3 citas afectadas en CSS Norte».
      *
@@ -68,10 +67,7 @@ class CierreCalendarioService
     /**
      * Anula un cierre futuro: queda con fecha y autor y deja de aplicarse (0.8 bis).
      *
-     * @param CierreCalendario $cierre
      * @param User $actor Usuario que lo anula; tiene que gestionar el calendario del titular (§9).
-     *
-     * @return CierreCalendario
      *
      * @throws AuthorizationException Si el actor no gestiona el calendario del titular.
      * @throws DomainException Si el cierre ya está anulado o no empieza después de hoy.

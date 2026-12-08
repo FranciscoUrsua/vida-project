@@ -52,13 +52,7 @@ class InscripcionActividadService
         $this->alInscribir = fn (InscripcionSesion $inscripcion): null => null;
     }
 
-    /**
-     * Inyecta lo que se hace al crear una inscripción.
-     *
-     * @param callable(InscripcionSesion): void $accion
-     *
-     * @return void
-     */
+    /** @param callable(InscripcionSesion): void $accion */
     public function setAlInscribir(callable $accion): void
     {
         $this->alInscribir = $accion;
@@ -67,12 +61,8 @@ class InscripcionActividadService
     /**
      * Inscribe a una persona en una sesión por acceso libre.
      *
-     * @param SesionActividad $sesion
-     * @param Ciudadano $ciudadano
      * @param User $actor Personal adscrito al centro de la actividad, o su supervisión.
      * @param bool $inscribirEnCentro Consentimiento para inscribirla antes en el centro si la actividad lo exige (F6-4).
-     *
-     * @return InscripcionSesion
      *
      * @throws AuthorizationException Si el actor no puede inscribir en el centro o no puede ver a la persona.
      * @throws InscripcionCentroRequerida Si hace falta la inscripción en el centro y no se ha consentido.
@@ -99,10 +89,7 @@ class InscripcionActividadService
      * deshace también la prescripción.
      *
      * @param Prescripcion $prescripcion Prescripción a una sesión, ya guardada.
-     * @param User $actor Quien prescribe.
      * @param bool $inscribirEnCentro Consentimiento para la inscripción en el centro (F6-4).
-     *
-     * @return InscripcionSesion
      *
      * @throws InscripcionCentroRequerida|DomainException
      */
@@ -121,12 +108,6 @@ class InscripcionActividadService
      * Da de baja una inscripción y libera su plaza. Si nació de una prescripción, la
      * prescripción se cancela con el mismo motivo.
      *
-     * @param InscripcionSesion $inscripcion
-     * @param string $motivo Obligatorio.
-     * @param User $actor
-     *
-     * @return void
-     *
      * @throws AuthorizationException|DomainException
      */
     public function darDeBaja(InscripcionSesion $inscripcion, string $motivo, User $actor): void
@@ -142,11 +123,7 @@ class InscripcionActividadService
      * Da de baja una inscripción sin comprobar permisos: para la cancelación de una sesión
      * (ya autorizada) y la cancelación de su prescripción.
      *
-     * @param InscripcionSesion $inscripcion
-     * @param string $motivo
      * @param User|null $actor Null si la baja la provoca un proceso sin usuario.
-     *
-     * @return void
      *
      * @throws DomainException Si no hay motivo o la inscripción ya está de baja.
      */
@@ -179,15 +156,6 @@ class InscripcionActividadService
 
     /**
      * Comprueba y escribe la inscripción con la sesión bloqueada.
-     *
-     * @param SesionActividad $sesion
-     * @param int $ciudadanoId
-     * @param ViaInscripcion $via
-     * @param User $actor
-     * @param Prescripcion|null $prescripcion
-     * @param bool $inscribirEnCentro
-     *
-     * @return InscripcionSesion
      *
      * @throws InscripcionCentroRequerida|DomainException
      */
@@ -260,11 +228,6 @@ class InscripcionActividadService
 
     /**
      * Rechaza inscribir a una persona protegida que el actor no puede ver (RN-17).
-     *
-     * @param Ciudadano $ciudadano
-     * @param User $actor
-     *
-     * @return void
      *
      * @throws AuthorizationException
      */

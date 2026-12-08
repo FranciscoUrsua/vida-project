@@ -57,43 +57,24 @@ class PrescripcionService
      */
     public function __construct()
     {
-        // Por defecto no hay resolución de TSR hasta que se configure.
         $this->tsrResolver = fn (int $ciudadanoId): ?int => null;
         $this->avisoPlazaLibre = fn (ListaEspera $entrada): null => null;
         $this->alAsignarPlaza = fn (Prescripcion $prescripcion): null => null;
     }
 
-    /**
-     * Inyecta lo que se hace al asignar plaza a una prescripción.
-     *
-     * @param callable(Prescripcion): void $accion
-     *
-     * @return void
-     */
+    /** @param callable(Prescripcion): void $accion */
     public function setAlAsignarPlaza(callable $accion): void
     {
         $this->alAsignarPlaza = $accion;
     }
 
-    /**
-     * Avisa de que una prescripción ha quedado con plaza asignada (desde aquí o desde la pantalla).
-     *
-     * @param Prescripcion $prescripcion
-     *
-     * @return void
-     */
+    /** Avisa de que una prescripción ha quedado con plaza asignada (desde aquí o desde la pantalla). */
     public function plazaAsignada(Prescripcion $prescripcion): void
     {
         ($this->alAsignarPlaza)($prescripcion);
     }
 
-    /**
-     * Inyecta el aviso de plaza libre a la lista de espera.
-     *
-     * @param callable(ListaEspera): void $aviso
-     *
-     * @return void
-     */
+    /** @param callable(ListaEspera): void $aviso */
     public function setAvisoPlazaLibre(callable $aviso): void
     {
         $this->avisoPlazaLibre = $aviso;
@@ -105,8 +86,6 @@ class PrescripcionService
      * (AvisoPlazasService, fase 3, D1); los tests pueden sustituirla.
      *
      * @param callable(int): int|null $resolver Devuelve el id de la ficha de profesional.
-     *
-     * @return void
      */
     public function setTsrResolver(callable $resolver): void
     {
@@ -123,8 +102,6 @@ class PrescripcionService
      * @param array<string, mixed> $datos Atributos de la Prescripcion (sin estado, plaza_id, fecha_asignacion)
      * @param User|null $actor Quien prescribe; obligatorio para las sesiones.
      * @param bool $inscribirEnCentro Consentimiento para inscribir a la persona en el centro de la actividad (F6-4).
-     *
-     * @return Prescripcion
      *
      * @throws \InvalidArgumentException Si el tipo_destino no es coleccion_plazas ni sesion_actividad.
      * @throws InscripcionCentroRequerida|DomainException En una sesión sin plaza o que no la admite.
@@ -183,10 +160,6 @@ class PrescripcionService
      * nada (F6-3).
      *
      * @param array<string, mixed> $datos
-     * @param User $actor
-     * @param bool $inscribirEnCentro
-     *
-     * @return Prescripcion
      *
      * @throws InscripcionCentroRequerida|DomainException
      */
@@ -240,11 +213,6 @@ class PrescripcionService
      * Cancela una prescripción y libera la plaza si tenía una asignada. Cancela su entrada
      * activa en la lista de espera y, en una sesión de actividad, da de baja su inscripción
      * vigente (la plaza), con el mismo motivo. Todo en una transacción.
-     *
-     * @param Prescripcion $prescripcion Prescripción que se cancela.
-     * @param string|null $motivo Motivo opcional de la cancelación.
-     *
-     * @return void
      */
     public function cancelar(Prescripcion $prescripcion, ?string $motivo = null): void
     {

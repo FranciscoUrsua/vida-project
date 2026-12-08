@@ -22,12 +22,7 @@ class ExclusionCatalogoService
     /**
      * Excluye un elemento del catálogo del tipo en el centro.
      *
-     * @param Centro $centro Centro.
-     * @param ElementoCatalogo $tipo Clase de elemento.
      * @param int $elementoId Id de la prestación, tipo de plan o ficha.
-     * @param User|null $actor Usuario que la crea.
-     *
-     * @return ExclusionCatalogo
      *
      * @throws DomainException Si el tipo no permite restricción o el elemento no es del tipo.
      * @throws AuthorizationException Si el actor no es el administrador ni el director del centro.
@@ -64,14 +59,7 @@ class ExclusionCatalogoService
     }
 
     /**
-     * Quita una exclusión.
-     *
-     * @param Centro $centro Centro.
-     * @param ElementoCatalogo $tipo Clase de elemento.
-     * @param int $elementoId Id del elemento.
      * @param User|null $actor Usuario que la quita (sin actor, proceso del sistema).
-     *
-     * @return void
      *
      * @throws AuthorizationException Si el actor no es el administrador ni el director del centro.
      */
@@ -84,11 +72,6 @@ class ExclusionCatalogoService
 
     /**
      * Comprueba CentroPolicy::excluirCatalogo() si hay actor.
-     *
-     * @param User|null $actor
-     * @param Centro $centro
-     *
-     * @return void
      *
      * @throws AuthorizationException
      */

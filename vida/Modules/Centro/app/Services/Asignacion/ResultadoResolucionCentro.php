@@ -25,28 +25,12 @@ final class ResultadoResolucionCentro
         public readonly ?string $seccionCensal,
     ) {}
 
-    /**
-     * Resultado con un único centro.
-     *
-     * @param Centro $centro
-     * @param string|null $seccionCensal
-     *
-     * @return self
-     */
     public static function centro(Centro $centro, ?string $seccionCensal): self
     {
         return new self($centro, null, collect(), $seccionCensal);
     }
 
-    /**
-     * Resultado sin centro asignable.
-     *
-     * @param MotivoAsignacionPendiente $motivo
-     * @param Collection<int, Centro>|null $candidatos
-     * @param string|null $seccionCensal
-     *
-     * @return self
-     */
+    /** @param Collection<int, Centro>|null $candidatos */
     public static function pendiente(MotivoAsignacionPendiente $motivo, ?Collection $candidatos = null, ?string $seccionCensal = null): self
     {
         return new self(null, $motivo, $candidatos ?? collect(), $seccionCensal);

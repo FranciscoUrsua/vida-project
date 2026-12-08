@@ -35,12 +35,7 @@ class CicloVidaActividadService
      */
     private $avisoCancelacion;
 
-    /**
-     * Arranca con las dependencias y sin aviso hasta que se configure.
-     *
-     * @param InscripcionActividadService $inscripciones
-     * @param PrescripcionService $prescripciones
-     */
+    /** Arranca con las dependencias y sin aviso hasta que se configure. */
     public function __construct(
         private readonly InscripcionActividadService $inscripciones,
         private readonly PrescripcionService $prescripciones,
@@ -48,13 +43,7 @@ class CicloVidaActividadService
         $this->avisoCancelacion = fn (int $usuarioId, SesionActividad $sesion, int $personas): null => null;
     }
 
-    /**
-     * Inyecta el aviso de sesión cancelada.
-     *
-     * @param callable(int, SesionActividad, int): void $aviso
-     *
-     * @return void
-     */
+    /** @param callable(int, SesionActividad, int): void $aviso */
     public function setAvisoCancelacion(callable $aviso): void
     {
         $this->avisoCancelacion = $aviso;
@@ -63,12 +52,6 @@ class CicloVidaActividadService
     /**
      * Da de baja una actividad: deja de admitir inscripciones y sus sesiones programadas
      * futuras se cancelan con el mismo motivo. La actividad sigue existiendo.
-     *
-     * @param Actividad $actividad
-     * @param string $motivo Obligatorio.
-     * @param User $actor
-     *
-     * @return void
      *
      * @throws AuthorizationException|DomainException
      */
@@ -97,12 +80,6 @@ class CicloVidaActividadService
      * Cancela una sesión programada: da de baja sus inscripciones, cancela sus
      * prescripciones en curso y avisa a quien las hizo.
      *
-     * @param SesionActividad $sesion
-     * @param string $motivo Obligatorio.
-     * @param User $actor
-     *
-     * @return void
-     *
      * @throws AuthorizationException|DomainException
      */
     public function cancelarSesion(SesionActividad $sesion, string $motivo, User $actor): void
@@ -120,11 +97,6 @@ class CicloVidaActividadService
     /**
      * Elimina una sesión que no tiene ninguna inscripción ni prescripción (F6-5).
      *
-     * @param SesionActividad $sesion
-     * @param User $actor
-     *
-     * @return void
-     *
      * @throws AuthorizationException|DomainException
      */
     public function eliminarSesion(SesionActividad $sesion, User $actor): void
@@ -140,11 +112,6 @@ class CicloVidaActividadService
 
     /**
      * Marca como celebrada una sesión programada que ya ha empezado. No registra asistencia (F6-6).
-     *
-     * @param SesionActividad $sesion
-     * @param User $actor
-     *
-     * @return void
      *
      * @throws AuthorizationException|DomainException
      */
@@ -166,12 +133,6 @@ class CicloVidaActividadService
     /**
      * Cancela la sesión dentro de una transacción ya abierta y avisa a quien inscribió o
      * prescribió (un aviso por usuario, con el número de personas).
-     *
-     * @param SesionActividad $sesion
-     * @param string $motivo
-     * @param User $actor
-     *
-     * @return void
      */
     private function cancelarSinAutorizar(SesionActividad $sesion, string $motivo, User $actor): void
     {
@@ -214,11 +175,6 @@ class CicloVidaActividadService
     /**
      * Rechaza la gestión de la actividad a quien no supervisa su centro.
      *
-     * @param Actividad $actividad
-     * @param User $actor
-     *
-     * @return void
-     *
      * @throws AuthorizationException
      */
     private function exigirGestion(Actividad $actividad, User $actor): void
@@ -230,11 +186,6 @@ class CicloVidaActividadService
 
     /**
      * Motivo sin espacios sobrantes, o rechazo si está vacío.
-     *
-     * @param string $motivo
-     * @param string $mensaje
-     *
-     * @return string
      *
      * @throws DomainException
      */

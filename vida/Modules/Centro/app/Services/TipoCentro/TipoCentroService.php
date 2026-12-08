@@ -30,9 +30,6 @@ class TipoCentroService
      *
      * @param array<string, mixed> $datos codigo, nombre, siglas, unidad_organizativa_id, configuración opcional y
      *                                    `horario` opcional (dias_laborables, hora_apertura, hora_cierre, hora_inicio_atencion, hora_fin_atencion).
-     * @param User|null $actor Usuario que lo crea.
-     *
-     * @return TipoCentro
      *
      * @throws DomainException Si falta un dato obligatorio.
      * @throws AuthorizationException Si el actor no es administrador.
@@ -80,12 +77,9 @@ class TipoCentroService
      * Programa un horario nuevo del tipo desde una fecha: cierra el vigente el día
      * anterior. Se aplica de inmediato a los centros que heredan (RN-07).
      *
-     * @param TipoCentro $tipo Tipo de centro.
      * @param array{dias_laborables: list<int>, hora_apertura: string, hora_cierre: string, hora_inicio_atencion: string, hora_fin_atencion: string, nombre?: string} $horario
      * @param Carbon $desde Fecha de entrada en vigor.
      * @param User|null $actor Usuario que lo programa (queda en la versión del horario cerrado).
-     *
-     * @return HorarioTipoCentro
      *
      * @throws DomainException Si empieza antes que el vigente o se solapa con otro.
      * @throws AuthorizationException Si el actor no es administrador.
@@ -115,11 +109,7 @@ class TipoCentroService
     /**
      * Da de baja un tipo sin centros activos (RN-11). El tipo sigue existiendo.
      *
-     * @param TipoCentro $tipo Tipo que se da de baja.
-     * @param Carbon $fecha Fecha de baja.
      * @param User|null $actor Usuario que la ejecuta (queda en la versión).
-     *
-     * @return TipoCentro
      *
      * @throws LogicException Si tiene centros activos.
      * @throws AuthorizationException Si el actor no es administrador.
@@ -137,11 +127,7 @@ class TipoCentroService
      * Cambia la configuración del tipo (UO funcional, asignación, restricción, protocolo…).
      * El código es inmutable (lo rechaza el modelo) y la denominación va por renombrar().
      *
-     * @param TipoCentro $tipo Tipo.
      * @param array<string, mixed> $datos Campos a cambiar.
-     * @param User|null $actor Usuario que lo cambia.
-     *
-     * @return TipoCentro
      *
      * @throws DomainException Si incluye la denominación.
      * @throws AuthorizationException Si el actor no es administrador.
@@ -206,13 +192,8 @@ class TipoCentroService
     /**
      * Programa una denominación nueva del tipo.
      *
-     * @param TipoCentro $tipo Tipo.
      * @param string $nombre Denominación completa.
-     * @param string $siglas Siglas.
      * @param Carbon $desde Fecha de entrada en vigor.
-     * @param User|null $actor Usuario que la programa.
-     *
-     * @return Denominacion
      *
      * @throws AuthorizationException Si el actor no es administrador.
      */
@@ -226,11 +207,7 @@ class TipoCentroService
     /**
      * Comprueba TipoCentroPolicy si hay actor; sin actor es un proceso del sistema.
      *
-     * @param User|null $actor
-     * @param string $accion
      * @param TipoCentro|class-string<TipoCentro> $objetivo
-     *
-     * @return void
      *
      * @throws AuthorizationException
      */
