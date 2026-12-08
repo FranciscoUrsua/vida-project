@@ -4,10 +4,10 @@
 
 ---
 
-**Última tarea (8 dic):** limpieza de comentarios y PHPDoc por módulos (`docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`), **paso 3 hecho** (Documentos, TF-QC-21), en dos commits: `Services` (`3a619013`) y el resto.
+**Última tarea (8 dic):** limpieza de comentarios y PHPDoc por módulos (`docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`), **paso 3 hecho** (Documentos, TF-QC-21), en dos commits: `Services` (`3a619013`) y el resto (`da15818f`).
 - Líneas de comentario: de 3 836 a 2 621; `@return void`: de 66 a 0; `@param`: de 380 a 194 (aquí casi todos llevaban descripción: se quitaron a mano los 179 que solo repetían tipo o nombre).
 - CI-08 OK en los 69 ficheros. TF-QC-21 en verde, con el negativo comprobado. Tanda local de 15 ficheros: 119 tests en verde.
-- **CI:** CI_SESSION
+- **CI (`da15818`):** «Calidad de código» en verde sobre `da15818` (run `48096687247`). Suite nocturna lanzada a mano sobre el mismo commit (run `48097113272`), en verde.
 - **Abierta:** `DS-2026-12-08-01` (pendiente): cuatro comentarios de `ResolverFuentesInforme` que dan un porqué ya falso para los merge tags a «—»; no se han tocado.
 - **Siguiente paso:** paso 4, Centro (TF-QC-22), en dos commits: `Services` y el resto. El script de limpieza mecánica no se versiona; en esta sesión ganó las acciones `drop` (quitar una etiqueta), `nosum` (quitar el resumen) y `set`.
 
