@@ -4,10 +4,10 @@
 
 ---
 
-**Última tarea (8 dic, noche):** limpieza de comentarios y PHPDoc por módulos (instrucción `2026-12-limpieza-comentarios-modulos.md` de `instrucciones-cli/grok`), **paso 4 hecho** (Centro, TF-QC-22), en dos commits: `Services` (`8fa6b921`) y el resto.
+**Última tarea (8 dic, noche):** limpieza de comentarios y PHPDoc por módulos (instrucción `2026-12-limpieza-comentarios-modulos.md` de `instrucciones-cli/grok`), **paso 4 hecho** (Centro, TF-QC-22), en dos commits: `Services` (`8fa6b921`) y el resto (`293e8185`).
 - Líneas de comentario: de 3 738 a 2 606; `@return void`: de 48 a 0; `@param`: de 359 a 125 (48 de ellos, con descripción trivial, quitados a mano).
 - CI-08 OK en los 61 ficheros. TF-QC-22 en verde, con el negativo comprobado. Tanda local de 15 ficheros: 81 tests en verde.
-- **CI:** pendiente del push del resto; comprobar `gh run list --workflow quality.yml --limit 1` antes del paso 5.
+- **CI (`293e818`):** «Calidad de código» en verde (run `48190068986`). La suite nocturna de las 3:00 cubre el módulo entero.
 - Sin dudas nuevas (no hay `DS` del paso 4). Sigue abierta `DS-2026-12-08-01` (paso 3, `ResolverFuentesInforme`).
 - **Siguiente paso:** paso 5, Prestaciones (TF-QC-23), en un commit. El script de limpieza mecánica no se versiona: está en el scratchpad de la sesión (`limpiar.php`, `editar.php` con `drop`, `nosum`, `del` y `set`, `params.php`, `multi.php`, `pares.php`, `pat.php`).
 
