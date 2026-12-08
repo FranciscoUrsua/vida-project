@@ -23,12 +23,6 @@ use Modules\Documentos\Models\DocumentoVersion;
  */
 class DestructorVersiones
 {
-    /**
-     * Inyecta el almacén y la auditoría.
-     *
-     * @param AlmacenDocumentos $almacen Almacén de objetos cifrados.
-     * @param AuditService $auditoria Registro de la acción «borrar».
-     */
     public function __construct(
         private readonly AlmacenDocumentos $almacen,
         private readonly AuditService $auditoria,
@@ -41,8 +35,6 @@ class DestructorVersiones
      * @param EstadoVersion $estadoFinal Purgada o Destruida.
      * @param User $usuario Quien provoca el borrado.
      * @param string $motivo Motivo que consta en la auditoría.
-     *
-     * @return void
      *
      * @throws \DomainException si la versión ya no tiene contenido o el estado final no es de destrucción
      */
@@ -64,8 +56,6 @@ class DestructorVersiones
      * @param EstadoVersion $estadoFinal Purgada o Destruida.
      * @param User $usuario Quien provoca el borrado.
      * @param string $motivo Motivo que consta en la auditoría.
-     *
-     * @return void
      *
      * @throws \DomainException si la versión ya no tiene contenido o el estado final no es de destrucción
      */
@@ -98,8 +88,6 @@ class DestructorVersiones
      * Elimina del almacén el objeto de una versión ya triturada.
      *
      * @param DocumentoVersion $version Versión purgada o destruida.
-     *
-     * @return void
      */
     public function eliminarObjeto(DocumentoVersion $version): void
     {

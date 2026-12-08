@@ -29,11 +29,6 @@ class DestruccionDocumentosService
     /** Motivo del acta cuando quien aprueba no indica otro. */
     public const MOTIVO_DEFECTO = 'Plazo de conservación vencido.';
 
-    /**
-     * Inyecta el destructor de versiones.
-     *
-     * @param DestructorVersiones $destructor Crypto-shredding y borrado del objeto.
-     */
     public function __construct(private readonly DestructorVersiones $destructor) {}
 
     /**
@@ -136,8 +131,6 @@ class DestruccionDocumentosService
      * @param User $usuario Quien rechaza; debe ser adm_sistema.
      * @param string|null $observaciones Motivo del rechazo.
      *
-     * @return PropuestaEliminacion
-     *
      * @throws AuthorizationException si el usuario no es adm_sistema
      * @throws \DomainException si la propuesta ya está resuelta
      */
@@ -180,10 +173,6 @@ class DestruccionDocumentosService
     /**
      * Comprueba en el momento de aprobar que la versión aún tiene contenido, sigue
      * vencida y no está retenida.
-     *
-     * @param DocumentoVersion $version Versión propuesta.
-     *
-     * @return bool
      */
     private function sigueSiendoDestruible(DocumentoVersion $version): bool
     {
@@ -194,8 +183,6 @@ class DestruccionDocumentosService
 
     /**
      * Entrada del acta para una versión: solo metadatos, nunca contenido ni nombre original.
-     *
-     * @param DocumentoVersion $version Versión que se va a destruir.
      *
      * @return array{documento_uuid: string, numero_version: int, tipo_documental_codigo: string, fecha_captura: string, hash_sha256: string, ids_ciudadanos_vinculados: list<int>}
      */
@@ -225,8 +212,6 @@ class DestruccionDocumentosService
      * Marca el documento como destruido si ya no le queda ninguna versión con contenido.
      *
      * @param DocumentoVersion $version Versión recién destruida.
-     *
-     * @return void
      */
     private function marcarDocumentoSiDestruido(DocumentoVersion $version): void
     {
@@ -243,10 +228,6 @@ class DestruccionDocumentosService
     /**
      * Relee la propuesta con bloqueo y exige que siga pendiente.
      *
-     * @param PropuestaEliminacion $propuesta Propuesta.
-     *
-     * @return PropuestaEliminacion
-     *
      * @throws \DomainException si ya está resuelta
      */
     private function bloquearPendiente(PropuestaEliminacion $propuesta): PropuestaEliminacion
@@ -262,10 +243,6 @@ class DestruccionDocumentosService
 
     /**
      * Solo adm_sistema aprueba o rechaza propuestas de destrucción.
-     *
-     * @param User $usuario Usuario que actúa.
-     *
-     * @return void
      *
      * @throws AuthorizationException
      */

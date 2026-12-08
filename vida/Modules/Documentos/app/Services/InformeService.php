@@ -31,11 +31,6 @@ use Modules\Intervencion\Services\CajaHerramientasEncargo;
  */
 class InformeService
 {
-    /**
-     * Crea el servicio.
-     *
-     * @param SaneadorHtmlInforme $saneador Saneado del HTML del texto libre.
-     */
     public function __construct(private SaneadorHtmlInforme $saneador) {}
 
     /**
@@ -44,10 +39,7 @@ class InformeService
      * El texto libre parte del `contenido_plantilla` de cada sección (con sus merge tags).
      *
      * @param PlantillaInforme $plantilla Plantilla activa.
-     * @param HistoriaSocial $historia Historia Social de la persona.
      * @param User $autor Quien redacta.
-     *
-     * @return Informe
      *
      * @throws AuthorizationException si no puede redactar informes de esta persona
      * @throws \DomainException si la plantilla no está activa
@@ -84,8 +76,6 @@ class InformeService
      * @param PlantillaInforme $plantilla Plantilla del área del encargo.
      * @param Derivacion $encargo Encargo en curso.
      * @param User $autor Quien redacta (el profesional asignado).
-     *
-     * @return Informe
      *
      * @throws \DomainException si no puede actuar en el encargo o la plantilla no sirve para él
      */
@@ -127,11 +117,7 @@ class InformeService
      * desde el navegador (TF-INF-06).
      *
      * @param Informe $informe Borrador.
-     * @param string $seccionId Id de la sección.
-     * @param string|null $html HTML del editor.
      * @param User $actor Quien guarda (el autor).
-     *
-     * @return Informe
      *
      * @throws AuthorizationException si no es el autor o el informe no está en borrador
      */
@@ -178,8 +164,6 @@ class InformeService
      * @param Informe $informe Borrador.
      * @param User $actor Quien lo elimina.
      *
-     * @return void
-     *
      * @throws AuthorizationException si no es el autor o el informe no está en borrador
      */
     public function eliminarBorrador(Informe $informe, User $actor): void
@@ -191,8 +175,6 @@ class InformeService
 
     /**
      * Texto libre de partida: el `contenido_plantilla` de cada sección (con sus merge tags), saneado.
-     *
-     * @param PlantillaInforme $plantilla Plantilla.
      *
      * @return array<string, string> Id de sección → HTML.
      */
@@ -210,8 +192,6 @@ class InformeService
 
     /**
      * Ids de las secciones de texto libre de la plantilla del informe.
-     *
-     * @param Informe $informe Informe.
      *
      * @return list<string>
      */

@@ -30,12 +30,6 @@ class ServicioGeneracionPDF
     /** Marca impresa en cada página de la vista previa; un PDF que la lleve no se acepta firmado. */
     public const MARCA_BORRADOR = 'BORRADOR · sin validez';
 
-    /**
-     * Crea el servicio con sus dependencias de resolución.
-     *
-     * @param ResolverEstiloInforme $resolverEstilo Resolutor de estilos.
-     * @param ResolverFuentesInforme $resolverFuentes Resolutor de fuentes de informe.
-     */
     public function __construct(
         private ResolverEstiloInforme $resolverEstilo,
         private ResolverFuentesInforme $resolverFuentes,
@@ -75,8 +69,6 @@ class ServicioGeneracionPDF
     /**
      * Datos de las secciones automáticas de la plantilla, por id de sección.
      *
-     * @param Informe $informe Informe del que se resuelven las fuentes.
-     *
      * @return array<string, array<string, string>> Id de sección → etiqueta → valor.
      */
     public function datosAutomaticos(Informe $informe): array
@@ -100,8 +92,6 @@ class ServicioGeneracionPDF
 
     /**
      * HTML de las secciones de texto libre ya saneado y con los merge tags sustituidos.
-     *
-     * @param Informe $informe Informe del que se toma el contenido.
      *
      * @return array<string, string> Id de sección → HTML.
      */
@@ -132,7 +122,6 @@ class ServicioGeneracionPDF
     /**
      * Renderiza el informe con el estilo de la UO del autor.
      *
-     * @param Informe $informe Informe que se pinta.
      * @param bool $borrador true para la vista previa con marca de borrador.
      *
      * @return string Contenido binario del PDF.
@@ -177,10 +166,6 @@ class ServicioGeneracionPDF
      * `users` no tiene UO propia: hasta la fase 5 se leía un atributo inexistente y
      * siempre se aplicaba el estilo de la UO 1. Se conserva la UO 1 como último recurso
      * (autor sin adscripciones).
-     *
-     * @param Informe $informe Informe.
-     *
-     * @return int
      */
     private function uoDelAutor(Informe $informe): int
     {
@@ -205,8 +190,6 @@ class ServicioGeneracionPDF
      * @param Informe $informe Informe (para el identificador).
      * @param bool $borrador Si se añade la marca de borrador.
      * @param bool $numeroPagina Si se añade «Página X».
-     *
-     * @return void
      */
     private function dibujarMarcas(PdfDocument $pdf, ?array $tipografia, Informe $informe, bool $borrador, bool $numeroPagina): void
     {

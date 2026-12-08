@@ -40,16 +40,6 @@ use Modules\Documentos\Services\Ingesta\SaneadorPdf;
  */
 class IngestaDocumentoService
 {
-    /**
-     * Inyecta almacén, cifrador y las herramientas de la tubería.
-     *
-     * @param AlmacenDocumentos $almacen Almacén de objetos cifrados.
-     * @param CifradorDocumentos $cifrador Cifrado por versión.
-     * @param DetectorFormato $detector Detección del formato por contenido.
-     * @param EscanerAntivirus $antivirus Escáner antivirus.
-     * @param ConversorPdf $conversor Conversión de imágenes y ofimática a PDF.
-     * @param SaneadorPdf $saneador Saneado y normalización a PDF/A.
-     */
     public function __construct(
         private readonly AlmacenDocumentos $almacen,
         private readonly CifradorDocumentos $cifrador,
@@ -68,8 +58,6 @@ class IngestaDocumentoService
      *                            tipo, usuario, canal y nombre original.
      * @param bool $esContenido true si $origen es el contenido binario y no una ruta.
      * @param Documento|null $documento Documento al que se añade la versión; null = documento nuevo.
-     *
-     * @return DocumentoVersion
      *
      * @throws IngestaRechazadaException
      */
@@ -134,8 +122,6 @@ class IngestaDocumentoService
      *
      * @param string $ruta Fichero original en la zona temporal.
      *
-     * @return void
-     *
      * @throws IngestaRechazadaException virus_detectado o antivirus_no_disponible
      */
     private function analizarAntivirus(string $ruta): void
@@ -155,7 +141,6 @@ class IngestaDocumentoService
      * Rechaza PDF protegidos y reescribe a PDF/A sin contenido activo.
      *
      * @param string $pdf PDF original o convertido.
-     * @param string $directorio Directorio de trabajo.
      * @param bool $firmado true para PDF firmados, que no se reescriben.
      *
      * @return string Ruta del PDF que sigue por la tubería.
@@ -188,8 +173,6 @@ class IngestaDocumentoService
      *
      * @param string $pdf PDF normalizado.
      *
-     * @return void
-     *
      * @throws IngestaRechazadaException pdf_sin_contenido o pdf_no_normalizable
      */
     private function rechazarSiSinContenido(string $pdf): void
@@ -203,7 +186,6 @@ class IngestaDocumentoService
      * Aplica el máximo de bytes del tipo, con un único intento de recompresión.
      *
      * @param string $pdf PDF normalizado.
-     * @param string $directorio Directorio de trabajo.
      * @param DatosIngesta $datos Datos del alta (tipo).
      * @param bool $firmado true para PDF firmados, que no se recomprimen.
      *
@@ -234,18 +216,14 @@ class IngestaDocumentoService
     /**
      * Crea documento, versión y vínculos, o añade la versión vigente a un documento existente.
      *
-     * @param DatosIngesta $datos Datos del alta.
      * @param string $clave Clave de almacenamiento del objeto ya escrito.
      * @param string $hash SHA-256 del PDF en claro.
      * @param int $bytes Tamaño del PDF en claro.
-     * @param int $paginas Número de páginas.
      * @param string $mime MIME detectado en la entrada.
      * @param bool $convertido true si la entrada no era PDF y se convirtió.
      * @param array{contenido: string, clave_cifrada: string, id_clave_maestra: string} $cifrado Resultado del cifrado.
      * @param UploadedFile|string $origen Fichero de origen, para el nombre original.
      * @param Documento|null $existente Documento al que se añade la versión; null = documento nuevo.
-     *
-     * @return DocumentoVersion
      */
     private function registrar(
         DatosIngesta $datos,
@@ -308,10 +286,7 @@ class IngestaDocumentoService
     /**
      * Crea el documento lógico de un alta.
      *
-     * @param DatosIngesta $datos Datos del alta.
      * @param Carbon $ahora Momento del alta, base de la fecha de validez.
-     *
-     * @return Documento
      */
     private function crearDocumento(DatosIngesta $datos, Carbon $ahora): Documento
     {
@@ -335,7 +310,6 @@ class IngestaDocumentoService
      * no pueden tomar el mismo número. La vigente se sustituye antes de insertar la
      * nueva porque el índice parcial único solo admite una vigente por documento.
      *
-     * @param Documento $documento Documento que recibe la versión.
      * @param Carbon $ahora Momento de la nueva versión, base de la fecha de validez.
      *
      * @return array{0: Documento, 1: int} Documento bloqueado y número de la nueva versión.
@@ -359,11 +333,6 @@ class IngestaDocumentoService
         return [$bloqueado, $numero];
     }
 
-    /**
-     * Crea el directorio de trabajo de esta ingesta dentro de la zona temporal.
-     *
-     * @return string
-     */
     private function crearDirectorioTrabajo(): string
     {
         $directorio = rtrim((string) config('documentos.ingesta.directorio_temporal'), '/').'/'.Str::uuid();
@@ -377,7 +346,6 @@ class IngestaDocumentoService
      *
      * @param UploadedFile|string $origen Fichero, ruta o contenido.
      * @param bool $esContenido true si $origen es contenido binario.
-     * @param string $directorio Directorio de trabajo.
      *
      * @return string Ruta del original en la zona temporal.
      *

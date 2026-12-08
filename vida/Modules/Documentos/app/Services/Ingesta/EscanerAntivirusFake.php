@@ -18,13 +18,7 @@ class EscanerAntivirusFake implements EscanerAntivirus
     /** @var list<string> Contenido de cada fichero analizado, en orden. */
     public array $analizados = [];
 
-    /**
-     * Hace que todos los análisis den positivo.
-     *
-     * @param string $firma Nombre de la firma que se devuelve.
-     *
-     * @return static
-     */
+    /** Hace que todos los análisis den positivo. */
     public function infectado(string $firma = 'Vida-Test-Signature'): static
     {
         $this->firma = $firma;
@@ -32,11 +26,7 @@ class EscanerAntivirusFake implements EscanerAntivirus
         return $this;
     }
 
-    /**
-     * Hace que todos los análisis fallen como si clamd no respondiera.
-     *
-     * @return static
-     */
+    /** Hace que todos los análisis fallen como si clamd no respondiera. */
     public function fallando(): static
     {
         $this->falla = true;

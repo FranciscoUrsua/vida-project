@@ -31,8 +31,6 @@ class DetectorFormato
     /**
      * Detecta y valida el formato.
      *
-     * @param string $ruta Fichero en la zona temporal.
-     *
      * @return string MIME normalizado (una de las constantes de esta clase).
      *
      * @throws IngestaRechazadaException formato_no_admitido o macros_no_admitidas
@@ -53,10 +51,6 @@ class DetectorFormato
 
     /**
      * Identifica un paquete zip como ODT o DOCX y comprueba que no lleva macros.
-     *
-     * @param string $ruta Fichero en la zona temporal.
-     *
-     * @return string
      *
      * @throws IngestaRechazadaException
      */
@@ -103,9 +97,6 @@ class DetectorFormato
      * Rechaza el paquete si alguna entrada corresponde a macros.
      *
      * @param list<string> $entradas Nombres de las entradas del zip.
-     * @param string $patron Expresión regular de las entradas de macros.
-     *
-     * @return void
      *
      * @throws IngestaRechazadaException
      */

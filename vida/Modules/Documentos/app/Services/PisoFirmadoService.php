@@ -34,20 +34,8 @@ use Modules\Intervencion\Models\PlanDeIntervencion;
  */
 class PisoFirmadoService
 {
-    /**
-     * Crea el servicio.
-     *
-     * @param CicloVidaDocumentoService $cicloVida Alta y versiones de documentos.
-     */
     public function __construct(private CicloVidaDocumentoService $cicloVida) {}
 
-    /**
-     * PISO firmado activo del plan, si lo hay.
-     *
-     * @param PlanDeIntervencion $plan Plan.
-     *
-     * @return PisoFirmado|null
-     */
     public function activo(PlanDeIntervencion $plan): ?PisoFirmado
     {
         return PisoFirmado::query()
@@ -112,13 +100,7 @@ class PisoFirmadoService
         });
     }
 
-    /**
-     * Persona del plan (sin el scope de ámbito: la autorización ya se ha decidido).
-     *
-     * @param PlanDeIntervencion $plan Plan.
-     *
-     * @return Ciudadano
-     */
+    /** Persona del plan (sin el scope de ámbito: la autorización ya se ha decidido). */
     private function ciudadanoDe(PlanDeIntervencion $plan): Ciudadano
     {
         $historia = HistoriaSocial::withoutGlobalScopes()->findOrFail($plan->historia_id);

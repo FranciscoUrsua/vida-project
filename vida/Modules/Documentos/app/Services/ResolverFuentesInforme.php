@@ -39,7 +39,6 @@ class ResolverFuentesInforme
      * resuelve devuelve un array vacío («Sin datos disponibles»).
      *
      * @param string $fuente Referencia de fuente (ej: 'ciudadano.datos_basicos')
-     * @param int $ciudadanoId ID del ciudadano
      * @param int|null $profesionalId Autor del informe (para `profesional.datos`).
      * @param Derivacion|null $encargo Encargo del informe, si se redacta desde un encargo.
      *
@@ -94,7 +93,6 @@ class ResolverFuentesInforme
                 'Cargo' => $v['cargo_profesional'],
                 'Número de colegiado' => $v['numero_colegiado'],
             ],
-            // Solo en el contexto de un encargo
             'encargo.datos' => $encargo !== null ? $this->datosEncargo($encargo) : [],
             default => [],
         };
@@ -103,8 +101,6 @@ class ResolverFuentesInforme
     /**
      * Datos del encargo para la fuente `encargo.datos` (EA-9): área, centro, motivo, quién lo
      * encargó y fechas. No lee nada de la Historia Social.
-     *
-     * @param Derivacion $encargo Encargo del informe.
      *
      * @return array<string, string>
      */
@@ -122,8 +118,6 @@ class ResolverFuentesInforme
 
     /**
      * Datos de la Historia Social abierta de la persona para la fuente `historia_social.resumen`.
-     *
-     * @param int $ciudadanoId ID del ciudadano.
      *
      * @return array<string, string>
      */
@@ -149,8 +143,6 @@ class ResolverFuentesInforme
     /**
      * Prestaciones concedidas o activas de la persona para `historia_social.prestaciones_activas`.
      *
-     * @param int $ciudadanoId ID del ciudadano.
-     *
      * @return array<string, string> Nombre de la prestación → estado y fecha.
      */
     private function prestacionesActivas(int $ciudadanoId): array
@@ -173,9 +165,7 @@ class ResolverFuentesInforme
      * devolviendo el HTML con los valores reales del informe.
      *
      * @param string $html HTML con tags {{ clave }} de TipTap
-     * @param int $ciudadanoId ID del ciudadano del informe.
      * @param int $profesionalId ID del profesional emisor.
-     * @param Carbon $fechaInforme Fecha del informe.
      * @param Derivacion|null $encargo Encargo del informe, si se redacta desde un encargo.
      *
      * @return string HTML con valores sustituidos

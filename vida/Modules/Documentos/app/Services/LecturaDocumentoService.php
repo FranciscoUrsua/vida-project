@@ -18,12 +18,6 @@ use Modules\Documentos\Services\Almacenamiento\CifradorDocumentos;
  */
 class LecturaDocumentoService
 {
-    /**
-     * Inyecta el almacén y el cifrador.
-     *
-     * @param AlmacenDocumentos $almacen Almacén de objetos cifrados.
-     * @param CifradorDocumentos $cifrador Cifrado por versión.
-     */
     public function __construct(
         private readonly AlmacenDocumentos $almacen,
         private readonly CifradorDocumentos $cifrador,
@@ -33,8 +27,6 @@ class LecturaDocumentoService
      * PDF en claro de una versión, verificado contra su hash.
      *
      * @param DocumentoVersion $version Versión con contenido (vigente o sustituida).
-     *
-     * @return string
      *
      * @throws IntegridadDocumentoException si falta, no se descifra o no coincide con el hash
      */
@@ -61,13 +53,7 @@ class LecturaDocumentoService
         return $claro;
     }
 
-    /**
-     * Indica si una versión se puede leer y coincide con su hash.
-     *
-     * @param DocumentoVersion $version Versión que se comprueba.
-     *
-     * @return bool
-     */
+    /** Indica si una versión se puede leer y coincide con su hash. */
     public function verificarIntegridad(DocumentoVersion $version): bool
     {
         try {
@@ -83,9 +69,6 @@ class LecturaDocumentoService
      * URL firmada temporal para visualizar el documento en el navegador (nunca al objeto del almacén).
      *
      * @param Documento $documento Documento cuya versión vigente se descargará.
-     * @param int $minutos Minutos de validez.
-     *
-     * @return string
      */
     public function urlTemporal(Documento $documento, int $minutos = 30): string
     {
@@ -96,22 +79,13 @@ class LecturaDocumentoService
      * URL firmada temporal a la ruta de descarga como fichero (auditada como «exportar»).
      *
      * @param Documento $documento Documento cuya versión vigente se descargará.
-     * @param int $minutos Minutos de validez.
-     *
-     * @return string
      */
     public function urlDescarga(Documento $documento, int $minutos = 30): string
     {
         return URL::temporarySignedRoute('documentos.descargar', now()->addMinutes($minutos), ['documento' => $documento->id]);
     }
 
-    /**
-     * Nombre genérico de descarga: código del tipo y fecha de captura.
-     *
-     * @param DocumentoVersion $version Versión descargada.
-     *
-     * @return string
-     */
+    /** Nombre genérico de descarga: código del tipo y fecha de captura. */
     public function nombreDescarga(DocumentoVersion $version): string
     {
         return $version->documento->tipo->codigo.'-'.$version->fecha_captura->format('Y-m-d').'.pdf';

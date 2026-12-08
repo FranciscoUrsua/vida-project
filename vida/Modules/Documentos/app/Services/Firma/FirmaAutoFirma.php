@@ -21,21 +21,12 @@ use Modules\Documentos\Models\Informe;
  */
 class FirmaAutoFirma implements FirmadorInforme
 {
-    /**
-     * Método de firma que se guarda en el informe.
-     *
-     * @return MetodoFirma
-     */
     public function metodo(): MetodoFirma
     {
         return MetodoFirma::AutofirmaCertificadoEmpleadoPublico;
     }
 
-    /**
-     * Activa solo por configuración.
-     *
-     * @return bool
-     */
+    /** Activa solo por configuración. */
     public function activo(): bool
     {
         return (bool) config('documentos.firma.autofirma_activa', false);
@@ -44,10 +35,7 @@ class FirmaAutoFirma implements FirmadorInforme
     /**
      * Decodifica el PDF firmado en base64 que devuelve AutoFirma.
      *
-     * @param Informe $informe Informe que se firma.
      * @param mixed $entrada PDF firmado en base64.
-     *
-     * @return string
      *
      * @throws FirmaRechazadaException metodo_inactivo o pdf_ilegible
      */

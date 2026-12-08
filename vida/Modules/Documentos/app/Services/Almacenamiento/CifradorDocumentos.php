@@ -20,17 +20,10 @@ class CifradorDocumentos
 
     private const LONGITUD_CABECERA = 28;
 
-    /**
-     * Inyecta el proveedor de la clave maestra.
-     *
-     * @param ProveedorClavesMaestras $claves Custodio de la clave maestra.
-     */
     public function __construct(private readonly ProveedorClavesMaestras $claves) {}
 
     /**
      * Cifra un contenido con una clave de datos nueva.
-     *
-     * @param string $claro Contenido en claro.
      *
      * @return array{contenido: string, clave_cifrada: string, id_clave_maestra: string}
      */

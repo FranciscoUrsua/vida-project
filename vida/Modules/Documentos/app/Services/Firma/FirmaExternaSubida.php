@@ -16,21 +16,12 @@ use Modules\Documentos\Models\Informe;
  */
 class FirmaExternaSubida implements FirmadorInforme
 {
-    /**
-     * Método de firma que se guarda en el informe.
-     *
-     * @return MetodoFirma
-     */
     public function metodo(): MetodoFirma
     {
         return MetodoFirma::PdfFirmadoExternamente;
     }
 
-    /**
-     * Siempre disponible: es la forma de firma por defecto.
-     *
-     * @return bool
-     */
+    /** Siempre disponible: es la forma de firma por defecto. */
     public function activo(): bool
     {
         return true;
@@ -39,10 +30,7 @@ class FirmaExternaSubida implements FirmadorInforme
     /**
      * Lee el PDF subido.
      *
-     * @param Informe $informe Informe que se firma.
      * @param mixed $entrada Fichero subido (UploadedFile).
-     *
-     * @return string
      *
      * @throws FirmaRechazadaException pdf_ilegible si no llega un fichero legible
      */

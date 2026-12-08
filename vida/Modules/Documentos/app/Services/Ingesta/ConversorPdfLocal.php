@@ -37,11 +37,7 @@ class ConversorPdfLocal implements ConversorPdf
      * Se eliminan los metadatos (EXIF, que puede incluir la ubicación GPS) y se
      * respeta la orientación de la cámara.
      *
-     * @param string $ruta Imagen de entrada.
      * @param string $mime MIME detectado, que fija el decodificador.
-     * @param string $directorio Directorio de trabajo.
-     *
-     * @return string
      *
      * @throws IngestaRechazadaException
      */
@@ -85,11 +81,6 @@ class ConversorPdfLocal implements ConversorPdf
      *
      * Todo fallo lleva como excepción previa una FalloHerramientaExterna con el
      * comando, el código de salida y la salida de error de LibreOffice.
-     *
-     * @param string $ruta Documento de entrada.
-     * @param string $directorio Directorio de trabajo.
-     *
-     * @return string
      *
      * @throws IngestaRechazadaException
      */

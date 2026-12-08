@@ -28,11 +28,7 @@ class ResolverEstiloInforme
         'html_pie',
     ];
 
-    /**
-     * Resuelve el estilo efectivo para una UO, usando caché.
-     *
-     * @param int $uoId ID de la unidad organizativa.
-     */
+    /** Resuelve el estilo efectivo para una UO, usando caché. */
     public function resolver(int $uoId): array
     {
         return Cache::remember(
@@ -42,11 +38,6 @@ class ResolverEstiloInforme
         );
     }
 
-    /**
-     * Resuelve el estilo efectivo sin utilizar caché.
-     *
-     * @param int $uoId ID de la unidad organizativa.
-     */
     public function resolverSinCache(int $uoId): array
     {
         $uo = UnidadOrganizativa::find($uoId);
@@ -83,11 +74,7 @@ class ResolverEstiloInforme
         return $resultado;
     }
 
-    /**
-     * Invalida la caché de una UO y todas sus descendientes.
-     *
-     * @param int $uoId ID de la unidad organizativa.
-     */
+    /** Invalida la caché de una UO y todas sus descendientes. */
     public function invalidarCacheUo(int $uoId): void
     {
         $uo = UnidadOrganizativa::find($uoId);

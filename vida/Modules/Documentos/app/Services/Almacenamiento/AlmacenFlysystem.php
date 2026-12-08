@@ -74,13 +74,7 @@ class AlmacenFlysystem implements AlmacenDocumentos
         return $objetos;
     }
 
-    /**
-     * Ruta del objeto en el disco: subdirectorio con los dos primeros caracteres y el UUID.
-     *
-     * @param string $clave Clave de almacenamiento.
-     *
-     * @return string
-     */
+    /** Ruta del objeto en el disco: subdirectorio con los dos primeros caracteres y el UUID. */
     public function ruta(string $clave): string
     {
         return substr($clave, 0, 2).'/'.$clave;
@@ -93,8 +87,6 @@ class AlmacenFlysystem implements AlmacenDocumentos
      * crea la raíz al instanciarse, y no debe crearse en ninguna ubicación por sorpresa.
      *
      * @param string|null $disco Disco concreto; null = disco configurado.
-     *
-     * @return Filesystem
      *
      * @throws ConfiguracionDocumentosException si la raíz no existe o no se puede escribir
      */

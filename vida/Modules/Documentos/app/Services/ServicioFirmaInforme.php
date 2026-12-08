@@ -34,24 +34,11 @@ use Modules\Intervencion\Models\Apunte;
  */
 class ServicioFirmaInforme
 {
-    /**
-     * Crea el servicio.
-     *
-     * @param ServicioGeneracionPDF $generacionPdf Generador y custodia de PDFs.
-     * @param ValidadorFirmaPdf $validador Validación mínima de la firma.
-     */
     public function __construct(
         private ServicioGeneracionPDF $generacionPdf,
         private ValidadorFirmaPdf $validador,
     ) {}
 
-    /**
-     * Firmador que corresponde a un método de firma.
-     *
-     * @param MetodoFirma $metodo Método de firma.
-     *
-     * @return FirmadorInforme
-     */
     public function firmador(MetodoFirma $metodo): FirmadorInforme
     {
         return match ($metodo) {
@@ -65,7 +52,6 @@ class ServicioFirmaInforme
      *
      * @param Informe $informe Informe en estado borrador.
      * @param MetodoFirma $metodo Método con el que se ha obtenido el PDF firmado.
-     * @param string $pdfFirmado Contenido binario del PDF firmado.
      * @param User $actor Quien firma (debe ser el autor).
      *
      * @return Informe Informe actualizado a estado firmado.
@@ -113,8 +99,6 @@ class ServicioFirmaInforme
      * @param int $usuarioId ID del usuario que solicita la anulación.
      * @param string $motivo Motivo de anulación (obligatorio).
      *
-     * @return Informe
-     *
      * @throws \DomainException si el informe no está firmado, el usuario no es el autor o falta el motivo
      */
     public function anular(Informe $informe, int $usuarioId, string $motivo): Informe
@@ -143,11 +127,6 @@ class ServicioFirmaInforme
     /**
      * Comprueba que el informe está en borrador y que quien actúa es su autor.
      *
-     * @param Informe $informe Informe.
-     * @param User $actor Usuario que actúa.
-     *
-     * @return void
-     *
      * @throws \DomainException si no se cumple
      */
     private function exigirBorradorDelAutor(Informe $informe, User $actor): void
@@ -168,9 +147,6 @@ class ServicioFirmaInforme
      * Deja en la Historia Social un apunte que enlaza el informe firmado.
      *
      * @param Informe $informe Informe recién firmado.
-     * @param User $actor Autor.
-     *
-     * @return void
      */
     private function apuntarEnHistoria(Informe $informe, User $actor): void
     {

@@ -34,11 +34,7 @@ use Modules\Documentos\Services\ServicioGeneracionPDF;
  */
 class ValidadorFirmaPdf
 {
-    /**
-     * Crea el validador.
-     *
-     * @param ServicioGeneracionPDF $generacionPdf Para regenerar el PDF que se firmó.
-     */
+    /** @param ServicioGeneracionPDF $generacionPdf Para regenerar el PDF que se firmó. */
     public function __construct(private ServicioGeneracionPDF $generacionPdf) {}
 
     /**
@@ -95,8 +91,6 @@ class ValidadorFirmaPdf
      * `pdfsig` sale con 0 si todas las firmas son válidas, con 1 si alguna no lo es o
      * no puede abrir el fichero, y con 2 si no hay firmas. Por eso se interpreta la
      * salida y no solo el código. Se ejecuta con `LC_ALL=C` para leerla en inglés.
-     *
-     * @param string $ruta PDF subido.
      *
      * @return array{0: string, 1: string|null} Nombre común y DNI o NIE canónico (null si no se lee).
      *
@@ -169,12 +163,6 @@ class ValidadorFirmaPdf
      * Comprueba que todas las páginas llevan el identificador del informe y ninguna
      * la marca de borrador.
      *
-     * @param string $ruta PDF subido.
-     * @param int $paginas Número de páginas.
-     * @param Informe $informe Informe esperado.
-     *
-     * @return void
-     *
      * @throws FirmaRechazadaException no_corresponde, es_borrador o fallo_tecnico
      */
     private function comprobarContenido(string $ruta, int $paginas, Informe $informe): void
@@ -206,10 +194,7 @@ class ValidadorFirmaPdf
     /**
      * Número de páginas de un PDF con `pdfinfo`.
      *
-     * @param string $ruta PDF.
      * @param string $motivo Código de rechazo si no se puede leer.
-     *
-     * @return int
      *
      * @throws FirmaRechazadaException con el motivo indicado
      */
@@ -232,8 +217,6 @@ class ValidadorFirmaPdf
      * Ejecuta un binario con salida en inglés y el timeout de la firma.
      *
      * @param list<string> $comando Comando y argumentos.
-     *
-     * @return ProcessResult
      *
      * @throws FirmaRechazadaException fallo_tecnico si el proceso no termina
      */

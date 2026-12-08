@@ -27,15 +27,10 @@ class RetencionService
     /**
      * Retiene un documento entero o una de sus versiones.
      *
-     * @param Documento $documento Documento retenido.
-     * @param MotivoRetencion $motivo Motivo de la retención.
      * @param User $usuario Quien la crea.
      * @param DocumentoVersion|null $version Versión concreta; null = todo el documento.
      * @param Model|null $retenedor Entidad que causa la retención.
      * @param Carbon|null $hasta Fin; null = indefinida.
-     * @param string|null $observaciones Observaciones libres.
-     *
-     * @return DocumentoRetencion
      *
      * @throws \InvalidArgumentException si la versión no es de ese documento
      */
