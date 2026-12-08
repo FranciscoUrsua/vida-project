@@ -12,11 +12,6 @@ enum ElementoCatalogo: string
     case TipoPlan = 'tipo_plan';
     case TipoFicha = 'tipo_ficha';
 
-    /**
-     * Etiqueta legible.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {

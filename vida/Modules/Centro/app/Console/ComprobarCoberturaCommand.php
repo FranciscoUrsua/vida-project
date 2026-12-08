@@ -18,13 +18,6 @@ class ComprobarCoberturaCommand extends Command
     /** @var string */
     protected $description = 'Lista las secciones censales sin centro del tipo indicado';
 
-    /**
-     * Ejecuta la comprobación y muestra los huecos.
-     *
-     * @param ResolucionCentroService $resolucion
-     *
-     * @return int
-     */
     public function handle(ResolucionCentroService $resolucion): int
     {
         $huecos = $resolucion->seccionesSinCobertura($this->argument('tipo_centro'));

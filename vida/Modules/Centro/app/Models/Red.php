@@ -47,11 +47,7 @@ class Red extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Centros que pertenecen a esta red.
-     *
-     * @return BelongsToMany<Centro, self>
-     */
+    /** @return BelongsToMany<Centro, self> */
     public function centros(): BelongsToMany
     {
         return $this->belongsToMany(Centro::class, 'red_centro', 'red_id', 'centro_id');
@@ -83,8 +79,6 @@ class Red extends Model
     // -------------------------------------------------------------------------
 
     /**
-     * Filtra redes activas.
-     *
      * @param Builder<static> $query
      *
      * @return Builder<static>

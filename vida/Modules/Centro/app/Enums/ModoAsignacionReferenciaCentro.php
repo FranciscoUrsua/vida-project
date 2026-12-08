@@ -17,11 +17,6 @@ enum ModoAsignacionReferenciaCentro: string
     case LibreEleccion = 'libre_eleccion';
     case QuienAbre = 'quien_abre';
 
-    /**
-     * Etiqueta legible del modo.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {

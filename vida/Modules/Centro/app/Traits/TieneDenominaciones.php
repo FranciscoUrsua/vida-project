@@ -36,23 +36,13 @@ trait TieneDenominaciones
         return $this->morphMany(Denominacion::class, 'denominable')->orderBy('vigente_desde');
     }
 
-    /**
-     * Denominación vigente en una fecha, o null si no había ninguna.
-     *
-     * @param Carbon|string $fecha Fecha de referencia.
-     *
-     * @return Denominacion|null
-     */
+    /** Denominación vigente en una fecha, o null si no había ninguna. */
     public function denominacionEn(Carbon|string $fecha): ?Denominacion
     {
         return $this->denominaciones()->vigentesEn(Carbon::parse($fecha))->first();
     }
 
-    /**
-     * Denominación vigente hoy.
-     *
-     * @return Denominacion|null
-     */
+    /** Denominación vigente hoy. */
     public function denominacionVigente(): ?Denominacion
     {
         return $this->denominacionEn(today());
@@ -65,9 +55,6 @@ trait TieneDenominaciones
      * @param string $nombre Nombre completo.
      * @param string $corto Siglas del tipo o nombre corto del centro.
      * @param Carbon $desde Fecha de entrada en vigor.
-     * @param User|null $actor Usuario que la programa.
-     *
-     * @return Denominacion
      *
      * @throws DomainException
      */

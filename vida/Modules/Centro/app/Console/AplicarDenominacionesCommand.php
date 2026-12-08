@@ -19,11 +19,7 @@ class AplicarDenominacionesCommand extends Command
     /** @var string */
     protected $description = 'Actualiza el nombre de tipos de centro y centros con la denominación vigente hoy';
 
-    /**
-     * Recorre tipos y centros y actualiza los que han cambiado.
-     *
-     * @return int
-     */
+    /** Recorre tipos y centros y actualiza los que han cambiado. */
     public function handle(): int
     {
         $cambiados = 0;

@@ -70,11 +70,7 @@ class ResponsableServicio extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Servicio al que pertenece este registro.
-     *
-     * @return BelongsTo<Servicio, self>
-     */
+    /** @return BelongsTo<Servicio, self> */
     public function servicio(): BelongsTo
     {
         return $this->belongsTo(Servicio::class, 'servicio_id');

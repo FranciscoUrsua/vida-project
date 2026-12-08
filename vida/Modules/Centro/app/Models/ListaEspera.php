@@ -82,11 +82,7 @@ class ListaEspera extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Prescripción que originó la entrada en lista de espera.
-     *
-     * @return BelongsTo<Prescripcion, self>
-     */
+    /** @return BelongsTo<Prescripcion, self> */
     public function prescripcion(): BelongsTo
     {
         return $this->belongsTo(Prescripcion::class, 'prescripcion_id');
@@ -127,8 +123,6 @@ class ListaEspera extends Model
     // -------------------------------------------------------------------------
 
     /**
-     * Filtra registros de lista de espera con estado activa.
-     *
      * @param Builder<static> $query
      *
      * @return Builder<static>

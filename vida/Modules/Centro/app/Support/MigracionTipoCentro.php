@@ -84,9 +84,6 @@ class MigracionTipoCentro
     ];
 
     /**
-     * Ejecuta la migración de datos.
-     *
-     *
      * @return array{tipos: int, descartes: list<array{tipo: string, centro: string, propiedad: string, valor: string}>, uo_creadas: list<string>}
      *
      * @throws RuntimeException Si un centro queda sin tipo deducible.
@@ -178,11 +175,7 @@ class MigracionTipoCentro
         return $informe;
     }
 
-    /**
-     * Pone `tipo_centro` a los centros que no lo tenían, según el mapeo decidido.
-     *
-     * @return void
-     */
+    /** Pone `tipo_centro` a los centros que no lo tenían, según el mapeo decidido. */
     private function asignarTipoACentrosSinTipo(): void
     {
         foreach (self::TIPO_DE_CENTROS_SIN_TIPO as $nombre => $clave) {
@@ -220,11 +213,7 @@ class MigracionTipoCentro
         return $creadas;
     }
 
-    /**
-     * Denominación inicial de cada centro, vigente desde su alta.
-     *
-     * @return void
-     */
+    /** Denominación inicial de cada centro, vigente desde su alta. */
     private function crearDenominacionesDeCentros(): void
     {
         $conDenominacion = DB::table('denominaciones')->where('denominable_type', Centro::class)->pluck('denominable_id');
@@ -244,7 +233,6 @@ class MigracionTipoCentro
     /**
      * Propiedades del centro que difieren de las del tipo y se descartan.
      *
-     * @param string $clave Clave del tipo.
      * @param object $centro Fila de `centros`.
      * @param array<string, mixed> $config Configuración del tipo.
      *
@@ -267,8 +255,6 @@ class MigracionTipoCentro
      * Id de la UO con ese nombre, o null.
      *
      * @param string $nombre Nombre exacto.
-     *
-     * @return int|null
      */
     private function uoPorNombre(string $nombre): ?int
     {

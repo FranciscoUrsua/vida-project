@@ -63,11 +63,7 @@ class InscripcionSesion extends Model
         'fecha_baja' => 'datetime',
     ];
 
-    /**
-     * Sesión en la que está inscrita la persona.
-     *
-     * @return BelongsTo<SesionActividad, $this>
-     */
+    /** @return BelongsTo<SesionActividad, $this> */
     public function sesion(): BelongsTo
     {
         return $this->belongsTo(SesionActividad::class, 'sesion_actividad_id')->withTrashed();
@@ -104,21 +100,13 @@ class InscripcionSesion extends Model
         return $this->belongsTo(User::class, 'inscrita_por_id');
     }
 
-    /**
-     * Usuario que dio de baja la inscripción.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function bajaPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'baja_por_id');
     }
 
-    /**
-     * Si la inscripción ocupa plaza.
-     *
-     * @return bool
-     */
+    /** Si la inscripción ocupa plaza. */
     public function vigente(): bool
     {
         return $this->estado === EstadoInscripcionSesion::Inscrita;
@@ -136,11 +124,7 @@ class InscripcionSesion extends Model
         return $query->where('estado', EstadoInscripcionSesion::Inscrita->value);
     }
 
-    /**
-     * Ciudadano al que pertenece el registro (auditoría).
-     *
-     * @return int|null
-     */
+    /** Ciudadano al que pertenece el registro (auditoría). */
     public function getCiudadanoId(): ?int
     {
         return $this->ciudadano_id;

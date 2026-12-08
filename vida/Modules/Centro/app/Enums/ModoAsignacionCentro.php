@@ -13,11 +13,7 @@ enum ModoAsignacionCentro: string
     case Eleccion = 'eleccion';
     case Manual = 'manual';
 
-    /**
-     * Etiqueta legible, tal como se muestra en la ficha («por domicilio»…).
-     *
-     * @return string
-     */
+    /** Etiqueta legible, tal como se muestra en la ficha («por domicilio»…). */
     public function label(): string
     {
         return match ($this) {

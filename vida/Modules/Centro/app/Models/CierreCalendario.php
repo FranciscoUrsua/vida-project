@@ -64,9 +64,6 @@ class CierreCalendario extends Model
     /**
      * Valida fechas y horas al guardar.
      *
-     *
-     * @return void
-     *
      * @throws DomainException
      */
     protected static function booted(): void
@@ -92,41 +89,25 @@ class CierreCalendario extends Model
         return $this->morphTo();
     }
 
-    /**
-     * Usuario que lo registró.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function creadoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'creado_por_id');
     }
 
-    /**
-     * Usuario que lo anuló.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function anuladoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'anulado_por_id');
     }
 
-    /**
-     * Si está anulado: ya no se aplica.
-     *
-     * @return bool
-     */
+    /** Si está anulado: ya no se aplica. */
     public function estaAnulado(): bool
     {
         return $this->anulado_en !== null;
     }
 
-    /**
-     * Si se puede anular: no anulado y con fecha de inicio posterior a hoy (0.8 bis).
-     *
-     * @return bool
-     */
+    /** Si se puede anular: no anulado y con fecha de inicio posterior a hoy (0.8 bis). */
     public function esAnulable(): bool
     {
         return ! $this->estaAnulado() && $this->fecha_desde->gt(today());
@@ -147,11 +128,8 @@ class CierreCalendario extends Model
     /**
      * Resumen legible para la auditoría: alta y anulación del cierre (U3).
      *
-     * @param AccionAuditEnum $accion
      * @param array<string, mixed> $antes
      * @param array<string, mixed> $despues
-     *
-     * @return string|null
      */
     public function resumenAuditoria(AccionAuditEnum $accion, array $antes, array $despues): ?string
     {
@@ -168,10 +146,7 @@ class CierreCalendario extends Model
     }
 
     /**
-     * Cierres que cubren una fecha.
-     *
      * @param Builder<self> $query
-     * @param Carbon $fecha Fecha.
      *
      * @return Builder<self>
      */

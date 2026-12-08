@@ -46,11 +46,7 @@ class Plaza extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Espacio físico en el que se encuentra la plaza.
-     *
-     * @return BelongsTo<Espacio, self>
-     */
+    /** @return BelongsTo<Espacio, self> */
     public function espacio(): BelongsTo
     {
         return $this->belongsTo(Espacio::class, 'espacio_id');
@@ -72,8 +68,6 @@ class Plaza extends Model
     // -------------------------------------------------------------------------
 
     /**
-     * Filtra plazas con estado libre.
-     *
      * @param Builder<static> $query
      *
      * @return Builder<static>
@@ -84,8 +78,6 @@ class Plaza extends Model
     }
 
     /**
-     * Filtra plazas con estado ocupada.
-     *
      * @param Builder<static> $query
      *
      * @return Builder<static>

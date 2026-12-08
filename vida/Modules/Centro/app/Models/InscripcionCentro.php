@@ -48,21 +48,13 @@ class InscripcionCentro extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Centro al que está inscrito el ciudadano.
-     *
-     * @return BelongsTo<Centro, self>
-     */
+    /** @return BelongsTo<Centro, self> */
     public function centro(): BelongsTo
     {
         return $this->belongsTo(Centro::class, 'centro_id');
     }
 
-    /**
-     * Ciudadano inscrito en el centro.
-     *
-     * @return BelongsTo<Ciudadano, self>
-     */
+    /** @return BelongsTo<Ciudadano, self> */
     public function ciudadano(): BelongsTo
     {
         return $this->belongsTo(Ciudadano::class, 'ciudadano_id');

@@ -89,21 +89,13 @@ class Prescripcion extends Model implements AuditableModel
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Profesional que emite la prescripción.
-     *
-     * @return BelongsTo<Profesional, self>
-     */
+    /** @return BelongsTo<Profesional, self> */
     public function profesional(): BelongsTo
     {
         return $this->belongsTo(Profesional::class, 'profesional_id');
     }
 
-    /**
-     * Ciudadano beneficiario de la prescripción.
-     *
-     * @return BelongsTo<Ciudadano, self>
-     */
+    /** @return BelongsTo<Ciudadano, self> */
     public function ciudadano(): BelongsTo
     {
         return $this->belongsTo(Ciudadano::class, 'ciudadano_id');
@@ -130,21 +122,13 @@ class Prescripcion extends Model implements AuditableModel
         return $this->belongsTo(PlanActuacionAyuntamiento::class, 'compromiso_id');
     }
 
-    /**
-     * Registro de lista de espera generado por esta prescripción.
-     *
-     * @return HasOne<ListaEspera, self>
-     */
+    /** @return HasOne<ListaEspera, self> */
     public function listaEspera(): HasOne
     {
         return $this->hasOne(ListaEspera::class, 'prescripcion_id');
     }
 
-    /**
-     * Prestación que se prescribe.
-     *
-     * @return BelongsTo<Prestacion, $this>
-     */
+    /** @return BelongsTo<Prestacion, $this> */
     public function prestacion(): BelongsTo
     {
         return $this->belongsTo(Prestacion::class, 'prestacion_id');
@@ -186,8 +170,6 @@ class Prescripcion extends Model implements AuditableModel
      * Resuelve el destino de la prescripción según tipo_destino.
      * Devuelve la ColeccionPlazas o la SesionActividad correspondiente (cargada si se pidió con
      * eager loading).
-     *
-     * @return ColeccionPlazas|SesionActividad|null
      */
     public function destino(): ColeccionPlazas|SesionActividad|null
     {
@@ -201,8 +183,6 @@ class Prescripcion extends Model implements AuditableModel
     /**
      * Nombre legible del recurso prescrito: la actividad o la colección de plazas y, si no
      * se puede resolver, la prestación.
-     *
-     * @return string
      */
     public function nombreRecurso(): string
     {
@@ -217,11 +197,7 @@ class Prescripcion extends Model implements AuditableModel
         return $nombre ?? $this->prestacion->nombre ?? 'Recurso';
     }
 
-    /**
-     * Centro del recurso de destino (el de la actividad o el de la colección de plazas).
-     *
-     * @return Centro|null
-     */
+    /** Centro del recurso de destino (el de la actividad o el de la colección de plazas). */
     public function centroDestino(): ?Centro
     {
         $destino = $this->destino();
@@ -233,11 +209,6 @@ class Prescripcion extends Model implements AuditableModel
         };
     }
 
-    /**
-     * Etiqueta del estado de la prescripción para la interfaz.
-     *
-     * @return string
-     */
     public function etiquetaEstado(): string
     {
         return self::ETIQUETAS_ESTADO[$this->estado] ?? ucfirst(str_replace('_', ' ', $this->estado));
@@ -258,8 +229,6 @@ class Prescripcion extends Model implements AuditableModel
     // -------------------------------------------------------------------------
 
     /**
-     * Filtra prescripciones con estado activa.
-     *
      * @param Builder<static> $query
      *
      * @return Builder<static>
@@ -270,8 +239,6 @@ class Prescripcion extends Model implements AuditableModel
     }
 
     /**
-     * Filtra prescripciones con estado pendiente.
-     *
      * @param Builder<static> $query
      *
      * @return Builder<static>
@@ -294,11 +261,7 @@ class Prescripcion extends Model implements AuditableModel
         return $query->whereIn('estado', ['pendiente', 'en_lista_espera', 'asignada', 'activa']);
     }
 
-    /**
-     * Ciudadano al que pertenece la prescripción (auditoría).
-     *
-     * @return int|null
-     */
+    /** Ciudadano al que pertenece la prescripción (auditoría). */
     public function getCiudadanoId(): ?int
     {
         return $this->ciudadano_id;
@@ -308,11 +271,8 @@ class Prescripcion extends Model implements AuditableModel
      * Resumen de auditoría (U3): «Prescribió “X”», «Canceló la prescripción de “X”» o
      * «Modificó la prescripción de “X”». El motivo de la cancelación va en `datos_despues`.
      *
-     * @param AccionAuditEnum $accion
      * @param array<string, mixed> $antes
      * @param array<string, mixed> $despues
-     *
-     * @return string|null
      */
     public function resumenAuditoria(AccionAuditEnum $accion, array $antes, array $despues): ?string
     {

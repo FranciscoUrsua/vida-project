@@ -34,11 +34,7 @@ class ListaEsperaMovimiento extends Model
         'posicion_nueva' => 'integer',
     ];
 
-    /**
-     * Registro de lista de espera al que pertenece este movimiento.
-     *
-     * @return BelongsTo<ListaEspera, $this>
-     */
+    /** @return BelongsTo<ListaEspera, $this> */
     public function listaEspera(): BelongsTo
     {
         return $this->belongsTo(ListaEspera::class, 'lista_espera_id');

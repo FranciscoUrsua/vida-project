@@ -14,11 +14,6 @@ enum ViaInscripcion: string
     case Libre = 'libre';
     case Prescripcion = 'prescripcion';
 
-    /**
-     * Etiqueta para la interfaz.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {
@@ -31,8 +26,6 @@ enum ViaInscripcion: string
      * Si una actividad con ese modo de acceso admite la vía.
      *
      * @param string $modoAcceso libre | prescripcion | mixta
-     *
-     * @return bool
      */
     public function admitidaEn(string $modoAcceso): bool
     {

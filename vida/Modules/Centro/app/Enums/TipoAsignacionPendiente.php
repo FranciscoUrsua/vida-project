@@ -13,11 +13,6 @@ enum TipoAsignacionPendiente: string
     case SinReferencia = 'sin_referencia';
     case CambioDomicilio = 'cambio_domicilio';
 
-    /**
-     * Etiqueta legible del tipo de pendiente.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {

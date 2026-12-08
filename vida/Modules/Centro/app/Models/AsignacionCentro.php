@@ -66,11 +66,7 @@ class AsignacionCentro extends Model
         'fecha_fin' => 'date',
     ];
 
-    /**
-     * Tipo de centro de la asignación.
-     *
-     * @return BelongsTo<TipoCentro, $this>
-     */
+    /** @return BelongsTo<TipoCentro, $this> */
     public function tipoCentro(): BelongsTo
     {
         return $this->belongsTo(TipoCentro::class, 'tipo_centro_id');
@@ -89,21 +85,13 @@ class AsignacionCentro extends Model
         return $query->whereIn('tipo_centro_id', TipoCentro::where('codigo', $codigoTipo)->select('id'));
     }
 
-    /**
-     * Persona asignada.
-     *
-     * @return BelongsTo<Ciudadano, $this>
-     */
+    /** @return BelongsTo<Ciudadano, $this> */
     public function ciudadano(): BelongsTo
     {
         return $this->belongsTo(Ciudadano::class, 'ciudadano_id');
     }
 
-    /**
-     * Centro asignado.
-     *
-     * @return BelongsTo<Centro, $this>
-     */
+    /** @return BelongsTo<Centro, $this> */
     public function centro(): BelongsTo
     {
         return $this->belongsTo(Centro::class, 'centro_id');

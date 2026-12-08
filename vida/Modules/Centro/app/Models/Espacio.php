@@ -52,31 +52,19 @@ class Espacio extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Colección de plazas a la que pertenece este espacio.
-     *
-     * @return BelongsTo<ColeccionPlazas, self>
-     */
+    /** @return BelongsTo<ColeccionPlazas, self> */
     public function coleccionPlazas(): BelongsTo
     {
         return $this->belongsTo(ColeccionPlazas::class, 'coleccion_plazas_id');
     }
 
-    /**
-     * Tipo de espacio que clasifica este espacio físico.
-     *
-     * @return BelongsTo<TipoEspacio, self>
-     */
+    /** @return BelongsTo<TipoEspacio, self> */
     public function tipoEspacio(): BelongsTo
     {
         return $this->belongsTo(TipoEspacio::class, 'tipo_espacio_id');
     }
 
-    /**
-     * Plazas individuales contenidas en este espacio.
-     *
-     * @return HasMany<Plaza, self>
-     */
+    /** @return HasMany<Plaza, self> */
     public function plazas(): HasMany
     {
         return $this->hasMany(Plaza::class, 'espacio_id');
@@ -102,7 +90,6 @@ class Espacio extends Model
      * Filtra espacios compatibles con el género indicado (incluye mixtos y sin género).
      *
      * @param Builder<static> $query
-     * @param string $genero Género solicitado.
      *
      * @return Builder<static>
      */

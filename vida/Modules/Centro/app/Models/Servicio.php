@@ -121,11 +121,7 @@ class Servicio extends Model
             ->whereNull('profesional_servicio.fecha_baja');
     }
 
-    /**
-     * Prestaciones que tramita este servicio.
-     *
-     * @return BelongsToMany<Prestacion, self>
-     */
+    /** @return BelongsToMany<Prestacion, self> */
     public function prestaciones(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -154,7 +150,6 @@ class Servicio extends Model
      * El nombre del cargo se toma de $this->cargo_nombre.
      *
      * @param Profesional $profesional Profesional nombrado responsable.
-     * @param string|null $notas Notas opcionales del nombramiento.
      */
     public function nombrarResponsable(Profesional $profesional, ?string $notas = null): ResponsableServicio
     {

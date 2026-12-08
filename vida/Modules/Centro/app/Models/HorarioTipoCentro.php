@@ -53,9 +53,6 @@ class HorarioTipoCentro extends Model
     /**
      * Rechaza solapes de vigencia dentro del mismo tipo.
      *
-     *
-     * @return void
-     *
      * @throws DomainException
      */
     protected static function booted(): void
@@ -75,21 +72,14 @@ class HorarioTipoCentro extends Model
         });
     }
 
-    /**
-     * Tipo de centro del horario.
-     *
-     * @return BelongsTo<TipoCentro, $this>
-     */
+    /** @return BelongsTo<TipoCentro, $this> */
     public function tipoCentro(): BelongsTo
     {
         return $this->belongsTo(TipoCentro::class, 'tipo_centro_id');
     }
 
     /**
-     * Horario del tipo vigente en una fecha.
-     *
      * @param Builder<self> $query
-     * @param Carbon $fecha Fecha de referencia.
      *
      * @return Builder<self>
      */

@@ -81,11 +81,7 @@ class DirectorCentro extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Centro que dirige este registro.
-     *
-     * @return BelongsTo<Centro, self>
-     */
+    /** @return BelongsTo<Centro, self> */
     public function centro(): BelongsTo
     {
         return $this->belongsTo(Centro::class, 'centro_id');

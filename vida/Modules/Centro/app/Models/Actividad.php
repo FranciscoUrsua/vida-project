@@ -75,21 +75,13 @@ class Actividad extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Centro en el que se desarrolla la actividad.
-     *
-     * @return BelongsTo<Centro, $this>
-     */
+    /** @return BelongsTo<Centro, $this> */
     public function centro(): BelongsTo
     {
         return $this->belongsTo(Centro::class, 'centro_id');
     }
 
-    /**
-     * Tipo de actividad que clasifica esta actividad.
-     *
-     * @return BelongsTo<TipoActividad, $this>
-     */
+    /** @return BelongsTo<TipoActividad, $this> */
     public function tipoActividad(): BelongsTo
     {
         return $this->belongsTo(TipoActividad::class, 'tipo_actividad_id');
@@ -106,11 +98,7 @@ class Actividad extends Model
         return $this->belongsTo(Prestacion::class, 'prestacion_id');
     }
 
-    /**
-     * Sesiones concretas planificadas para esta actividad.
-     *
-     * @return HasMany<SesionActividad, $this>
-     */
+    /** @return HasMany<SesionActividad, $this> */
     public function sesiones(): HasMany
     {
         return $this->hasMany(SesionActividad::class, 'actividad_id');
@@ -132,43 +120,25 @@ class Actividad extends Model
     // Métodos de negocio
     // -------------------------------------------------------------------------
 
-    /**
-     * Aforo total de la actividad; las sesiones pueden sobrescribirlo. Null = sin límite.
-     *
-     * @return int|null
-     */
+    /** Aforo total de la actividad; las sesiones pueden sobrescribirlo. Null = sin límite. */
     public function aforoEfectivo(): ?int
     {
         return $this->aforo_total;
     }
 
-    /**
-     * Cupo de prescripción; solo en las mixtas (en las demás, todo el aforo es de su vía).
-     *
-     * @return int|null
-     */
+    /** Cupo de prescripción; solo en las mixtas (en las demás, todo el aforo es de su vía). */
     public function aforoPrescripcionEfectivo(): ?int
     {
         return $this->modo_acceso === 'mixta' ? $this->aforo_prescripcion : null;
     }
 
-    /**
-     * Si admite inscripciones: activa y sin baja (F6-5).
-     *
-     * @return bool
-     */
+    /** Si admite inscripciones: activa y sin baja (F6-5). */
     public function admiteInscripciones(): bool
     {
         return $this->activa && $this->fecha_baja === null;
     }
 
-    /**
-     * Si el ciudadano tiene inscripción activa en el centro de la actividad.
-     *
-     * @param int $ciudadanoId
-     *
-     * @return bool
-     */
+    /** Si el ciudadano tiene inscripción activa en el centro de la actividad. */
     public function ciudadanoInscritoEnCentro(int $ciudadanoId): bool
     {
         return InscripcionCentro::where('centro_id', $this->centro_id)
@@ -180,8 +150,6 @@ class Actividad extends Model
     /**
      * Verifica que el ciudadano tiene inscripción activa en este centro.
      * Solo aplica si requiere_inscripcion_centro = true.
-     *
-     * @param int $ciudadanoId ID del ciudadano a comprobar.
      *
      * @throws \InvalidArgumentException Si se requiere inscripción y el ciudadano no la tiene.
      */

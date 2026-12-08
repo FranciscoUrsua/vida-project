@@ -21,21 +21,9 @@ use Modules\Centro\Services\Asignacion\CentroDeUsuario;
  */
 class InscripcionSesionPolicy
 {
-    /**
-     * Arranca con el cálculo de centros del usuario.
-     *
-     * @param CentroDeUsuario $centros
-     */
     public function __construct(private readonly CentroDeUsuario $centros) {}
 
-    /**
-     * Si el usuario puede inscribir por acceso libre en una sesión.
-     *
-     * @param User $usuario
-     * @param SesionActividad $sesion
-     *
-     * @return bool
-     */
+    /** Si el usuario puede inscribir por acceso libre en una sesión. */
     public function inscribir(User $usuario, SesionActividad $sesion): bool
     {
         $centro = $sesion->actividad->centro;
@@ -47,11 +35,6 @@ class InscripcionSesionPolicy
      * Si el usuario puede inscribir por acceso libre en las actividades de un centro: está
      * adscrito a él (RN-15) con `intervencion`, `consulta_basica` o `supervision`. La
      * supervisión que llega al centro desde una UO superior no está adscrita y no inscribe.
-     *
-     * @param User $usuario
-     * @param Centro $centro
-     *
-     * @return bool
      */
     public function inscribirEnCentro(User $usuario, Centro $centro): bool
     {
@@ -62,11 +45,6 @@ class InscripcionSesionPolicy
     /**
      * Si el usuario puede dar de baja una inscripción: quien puede inscribir en la sesión
      * o quien la hizo (el autor de una prescripción desde otro centro).
-     *
-     * @param User $usuario
-     * @param InscripcionSesion $inscripcion
-     *
-     * @return bool
      */
     public function darDeBaja(User $usuario, InscripcionSesion $inscripcion): bool
     {
@@ -76,11 +54,6 @@ class InscripcionSesionPolicy
     /**
      * Si el usuario ve la lista de inscritos de una sesión: el personal del centro de la
      * actividad y su supervisión.
-     *
-     * @param User $usuario
-     * @param SesionActividad $sesion
-     *
-     * @return bool
      */
     public function verInscritos(User $usuario, SesionActividad $sesion): bool
     {
@@ -93,11 +66,6 @@ class InscripcionSesionPolicy
     /**
      * Si el usuario gestiona la actividad y sus sesiones (baja, cancelación, celebrada,
      * borrado de sesiones vacías): la supervisión del centro.
-     *
-     * @param User $usuario
-     * @param Actividad $actividad
-     *
-     * @return bool
      */
     public function gestionarActividad(User $usuario, Actividad $actividad): bool
     {

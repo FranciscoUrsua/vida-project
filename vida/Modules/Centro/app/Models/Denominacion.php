@@ -50,9 +50,6 @@ class Denominacion extends Model
     /**
      * Valida el solape de vigencias y la inmutabilidad del nombre al guardar.
      *
-     *
-     * @return void
-     *
      * @throws DomainException
      */
     protected static function booted(): void
@@ -72,21 +69,14 @@ class Denominacion extends Model
         return $this->morphTo();
     }
 
-    /**
-     * Usuario que registró la denominación.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function creadoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'creado_por_id');
     }
 
     /**
-     * Denominaciones vigentes en una fecha.
-     *
      * @param Builder<self> $query
-     * @param Carbon $fecha Fecha de referencia.
      *
      * @return Builder<self>
      */
@@ -101,9 +91,6 @@ class Denominacion extends Model
     /**
      * Rechaza vigencias invertidas, solapes con otra denominación del mismo
      * titular y cambios de nombre en una denominación que ya ha entrado en vigor.
-     *
-     *
-     * @return void
      *
      * @throws DomainException
      */

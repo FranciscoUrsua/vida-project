@@ -24,13 +24,7 @@ final readonly class DiaCalendario
         public string $origen,
     ) {}
 
-    /**
-     * Día cerrado.
-     *
-     * @param string $origen Motivo del cierre.
-     *
-     * @return self
-     */
+    /** @param string $origen Motivo del cierre. */
     public static function cerrado(string $origen): self
     {
         return new self(false, null, null, null, null, $origen);

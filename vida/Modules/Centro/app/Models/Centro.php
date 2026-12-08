@@ -140,9 +140,6 @@ class Centro extends Model implements DireccionableModel
     /**
      * Protege el tipo (RN-01) y la relación 1:1 con la UO (RN-14).
      *
-     *
-     * @return void
-     *
      * @throws DomainException|LogicException
      */
     protected static function booted(): void
@@ -181,21 +178,13 @@ class Centro extends Model implements DireccionableModel
         ];
     }
 
-    /**
-     * Código del tipo del centro (estable, RN-02), p. ej. `css_general`.
-     *
-     * @return string
-     */
+    /** Código del tipo del centro (estable, RN-02), p. ej. `css_general`. */
     public function codigoTipo(): string
     {
         return app(ConfiguracionEfectivaCentro::class)->tipo($this)->codigo;
     }
 
-    /**
-     * Columnas que guardan la denominación vigente.
-     *
-     * @return array{0: string, 1: string}
-     */
+    /** @return array{0: string, 1: string} */
     public function columnasCacheDenominacion(): array
     {
         return ['nombre', 'nombre_corto'];
@@ -225,21 +214,13 @@ class Centro extends Model implements DireccionableModel
         return $this->belongsTo(self::class, 'centro_antecesor_id')->withTrashed();
     }
 
-    /**
-     * Unidad organizativa a la que pertenece el centro.
-     *
-     * @return BelongsTo<UnidadOrganizativa, $this>
-     */
+    /** @return BelongsTo<UnidadOrganizativa, $this> */
     public function unidadOrganizativa(): BelongsTo
     {
         return $this->belongsTo(UnidadOrganizativa::class, 'unidad_organizativa_id');
     }
 
-    /**
-     * Ámbitos territoriales de atención del centro.
-     *
-     * @return HasMany<AmbitoTerritorial, $this>
-     */
+    /** @return HasMany<AmbitoTerritorial, $this> */
     public function ambitosTeritoriales(): HasMany
     {
         return $this->hasMany(AmbitoTerritorial::class, 'centro_id');
@@ -255,11 +236,7 @@ class Centro extends Model implements DireccionableModel
         return $this->belongsTo(Distrito::class, 'distrito_id');
     }
 
-    /**
-     * Colecciones de plazas del centro.
-     *
-     * @return HasMany<ColeccionPlazas, $this>
-     */
+    /** @return HasMany<ColeccionPlazas, $this> */
     public function coleccionesPlazas(): HasMany
     {
         return $this->hasMany(ColeccionPlazas::class, 'centro_id');
@@ -275,11 +252,7 @@ class Centro extends Model implements DireccionableModel
         return $this->hasMany(Sala::class, 'centro_id');
     }
 
-    /**
-     * Actividades programadas en el centro.
-     *
-     * @return HasMany<Actividad, $this>
-     */
+    /** @return HasMany<Actividad, $this> */
     public function actividades(): HasMany
     {
         return $this->hasMany(Actividad::class, 'centro_id');
@@ -305,21 +278,13 @@ class Centro extends Model implements DireccionableModel
         return $this->hasMany(ContactoCentro::class, 'centro_id');
     }
 
-    /**
-     * Inscripciones de ciudadanos al centro.
-     *
-     * @return HasMany<InscripcionCentro, $this>
-     */
+    /** @return HasMany<InscripcionCentro, $this> */
     public function inscripciones(): HasMany
     {
         return $this->hasMany(InscripcionCentro::class, 'centro_id');
     }
 
-    /**
-     * Redes a las que pertenece el centro.
-     *
-     * @return BelongsToMany<Red, $this>
-     */
+    /** @return BelongsToMany<Red, $this> */
     public function redes(): BelongsToMany
     {
         return $this->belongsToMany(Red::class, 'red_centro', 'centro_id', 'red_id');
@@ -332,8 +297,6 @@ class Centro extends Model implements DireccionableModel
     /**
      * Si el centro tiene activa la intervención comunitaria: el valor efectivo (el del centro
      * si lo personaliza; si no, el de su tipo, RN-01 del módulo).
-     *
-     * @return bool
      */
     public function tieneComunitaria(): bool
     {
@@ -343,8 +306,6 @@ class Centro extends Model implements DireccionableModel
     /**
      * Devuelve el DirectorCentro activo (fecha_fin null), o null si no lo hay. Es un dato
      * informativo del centro: no autoriza nada (D-1, DS-2026-12-01-09).
-     *
-     * @return DirectorCentro|null
      */
     public function directorActivo(): ?DirectorCentro
     {
@@ -358,8 +319,6 @@ class Centro extends Model implements DireccionableModel
      * y opcionalmente fecha_inicio (por defecto hoy).
      *
      * @param array{profesional_id?: int|null, nombre?: string|null, telefono?: string|null, email?: string|null, fecha_inicio?: \DateTimeInterface|string|null, fecha_fin?: \DateTimeInterface|string|null, notas?: string|null} $datos Datos del nuevo director.
-     *
-     * @return DirectorCentro
      */
     public function nombrarDirector(array $datos): DirectorCentro
     {
@@ -394,9 +353,6 @@ class Centro extends Model implements DireccionableModel
     /**
      * Todo centro nace con un tipo activo (RN-01, RN-11).
      *
-     *
-     * @return void
-     *
      * @throws DomainException
      */
     private function exigirTipoActivo(): void
@@ -413,9 +369,6 @@ class Centro extends Model implements DireccionableModel
     /**
      * Una UO tiene como mucho un centro (RN-14). El índice único parcial
      * `centros_una_por_uo` lo garantiza también en base de datos.
-     *
-     *
-     * @return void
      *
      * @throws DomainException
      */

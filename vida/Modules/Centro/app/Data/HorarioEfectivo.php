@@ -28,13 +28,7 @@ final readonly class HorarioEfectivo
         public string $origen,
     ) {}
 
-    /**
-     * Si el día de la semana de la fecha es laborable en este horario.
-     *
-     * @param Carbon $fecha
-     *
-     * @return bool
-     */
+    /** Si el día de la semana de la fecha es laborable en este horario. */
     public function abreEl(Carbon $fecha): bool
     {
         return in_array($fecha->isoWeekday(), $this->diasLaborables, true);

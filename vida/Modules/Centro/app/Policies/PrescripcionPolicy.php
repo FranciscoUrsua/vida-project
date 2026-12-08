@@ -17,19 +17,11 @@ use Modules\Centro\Services\Asignacion\CentroDeUsuario;
  */
 class PrescripcionPolicy
 {
-    /**
-     * @param CentroDeUsuario $centros
-     */
     public function __construct(private readonly CentroDeUsuario $centros) {}
 
     /**
      * Si el usuario puede cancelar la prescripción: está en curso, ve la Historia Social de la
      * persona y puede actuar en su centro activo.
-     *
-     * @param User $usuario
-     * @param Prescripcion $prescripcion
-     *
-     * @return bool
      */
     public function cancel(User $usuario, Prescripcion $prescripcion): bool
     {

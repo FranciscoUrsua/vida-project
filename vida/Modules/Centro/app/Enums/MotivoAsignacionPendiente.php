@@ -20,11 +20,6 @@ enum MotivoAsignacionPendiente: string
     /** El centro no tiene profesionales en el reparto. */
     case SinElegibles = 'sin_elegibles';
 
-    /**
-     * Etiqueta legible del motivo.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {
@@ -35,11 +30,7 @@ enum MotivoAsignacionPendiente: string
         };
     }
 
-    /**
-     * Color del distintivo del motivo en la bandeja.
-     *
-     * @return Tono
-     */
+    /** Color del distintivo del motivo en la bandeja. */
     public function tono(): Tono
     {
         return match ($this) {

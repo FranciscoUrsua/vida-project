@@ -119,8 +119,6 @@ class AsignacionPendiente extends Model
     }
 
     /**
-     * Filtra las entradas abiertas.
-     *
      * @param Builder<self> $query
      *
      * @return Builder<self>

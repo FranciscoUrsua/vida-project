@@ -62,52 +62,32 @@ class ColeccionPlazas extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Centro al que pertenece la colección de plazas.
-     *
-     * @return BelongsTo<Centro, self>
-     */
+    /** @return BelongsTo<Centro, self> */
     public function centro(): BelongsTo
     {
         return $this->belongsTo(Centro::class, 'centro_id');
     }
 
-    /**
-     * Espacios físicos que componen esta colección.
-     *
-     * @return HasMany<Espacio, self>
-     */
+    /** @return HasMany<Espacio, self> */
     public function espacios(): HasMany
     {
         return $this->hasMany(Espacio::class, 'coleccion_plazas_id');
     }
 
-    /**
-     * Plazas individuales de todos los espacios de la colección.
-     *
-     * @return HasManyThrough<Plaza, Espacio, self>
-     */
+    /** @return HasManyThrough<Plaza, Espacio, self> */
     public function plazas(): HasManyThrough
     {
         return $this->hasManyThrough(Plaza::class, Espacio::class, 'coleccion_plazas_id', 'espacio_id');
     }
 
-    /**
-     * Prescripciones dirigidas a esta colección de plazas.
-     *
-     * @return HasMany<Prescripcion, self>
-     */
+    /** @return HasMany<Prescripcion, self> */
     public function prescripciones(): HasMany
     {
         return $this->hasMany(Prescripcion::class, 'destino_id')
             ->where('tipo_destino', 'coleccion_plazas');
     }
 
-    /**
-     * Lista de espera asociada a esta colección de plazas.
-     *
-     * @return HasOne<ListaEspera, self>
-     */
+    /** @return HasOne<ListaEspera, self> */
     public function listaEspera(): HasOne
     {
         return $this->hasOne(ListaEspera::class, 'coleccion_plazas_id');
@@ -143,8 +123,6 @@ class ColeccionPlazas extends Model
     // -------------------------------------------------------------------------
 
     /**
-     * Filtra colecciones de plazas activas.
-     *
      * @param Builder<static> $query
      *
      * @return Builder<static>

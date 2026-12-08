@@ -140,9 +140,6 @@ class TipoCentro extends Model
     /**
      * Protege el código (RN-02) y la baja con centros activos (RN-11).
      *
-     *
-     * @return void
-     *
      * @throws LogicException
      */
     protected static function booted(): void
@@ -157,11 +154,7 @@ class TipoCentro extends Model
         });
     }
 
-    /**
-     * Columnas que guardan la denominación vigente.
-     *
-     * @return array{0: string, 1: string}
-     */
+    /** @return array{0: string, 1: string} */
     public function columnasCacheDenominacion(): array
     {
         return ['nombre', 'siglas'];
@@ -181,11 +174,7 @@ class TipoCentro extends Model
         return $this->belongsTo(UnidadOrganizativa::class, 'unidad_organizativa_id');
     }
 
-    /**
-     * Centros del tipo.
-     *
-     * @return HasMany<Centro, $this>
-     */
+    /** @return HasMany<Centro, $this> */
     public function centros(): HasMany
     {
         return $this->hasMany(Centro::class, 'tipo_centro_id');
@@ -268,8 +257,6 @@ class TipoCentro extends Model
     // -------------------------------------------------------------------------
 
     /**
-     * Tipos activos.
-     *
      * @param Builder<self> $query
      *
      * @return Builder<self>
@@ -286,9 +273,6 @@ class TipoCentro extends Model
     /**
      * El código identifica al tipo para siempre (RN-02).
      *
-     *
-     * @return void
-     *
      * @throws LogicException
      */
     private function impedirCambioDeCodigo(): void
@@ -300,9 +284,6 @@ class TipoCentro extends Model
 
     /**
      * Un tipo con centros activos no se da de baja (RN-11).
-     *
-     *
-     * @return void
      *
      * @throws LogicException
      */

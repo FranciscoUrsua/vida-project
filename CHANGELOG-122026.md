@@ -2,6 +2,36 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-08 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Centro; limpieza por módulos, paso 4)
+
+Área: `Modules/Centro/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 4 (`DS-2026-12-03-14`). **Sin cambios de conducta ni de código.** El método es el de los pasos 1 a 3.
+
+- **Medición** (`php scripts/calidad/medir-comentarios.php Modules/Centro/app`):
+
+  | | Antes | Después |
+  |---|---|---|
+  | Líneas de los 65 ficheros | 9 028 | 7 896 |
+  | Líneas de comentario | 3 738 | 2 606 |
+  | `@return void` | 48 | 0 |
+  | `@param` | 359 | 125 |
+  | Docblocks | 485 | 459 |
+
+  Por carpeta, las líneas de comentario: Models 1 796 → 1 409, Services 1 294 → 864, Policies 314 → 114, Enums 115 → 65, Support 70 → 56, Traits 50 → 37, Data 38 → 26, Console 26 → 15, Providers 18 → 14, Listeners 17 → 6.
+- **Commits:** dos, como pide la tabla: `Services` (14 ficheros cambiados de 16, `8fa6b921`) y el resto (47, con el test).
+- **Limpieza mecánica** (`@return void`, `@param`/`@return`/`@var` sin descripción con el tipo de la firma, docblocks vacíos): la mayor parte de la bajada, sobre todo en las policies y los modelos.
+- **A mano:**
+  - `@param` con descripción cuyo tipo coincide con el nativo: de 113, fuera 48 que solo repetían tipo o nombre («`$centro` Centro.», «`$tipo` Clase de elemento.», «`$actor` Usuario que lo crea.», «`$fecha` Fecha de referencia.», «`$motivo` Obligatorio.»). Se quedan los que dicen algo: precondiciones («debe estar activo», «debe ser de libre elección», «ya guardada»), qué significa `null` («sin actor, proceso del sistema», «Null si la resolvió el sistema»), qué queda en la versión, los formatos («HH:MM», «'tipo' | 'centro'») y las citas (F6-4, §9).
+  - 22 docblocks borrados: habilidades de policy que repiten el nombre («Ver el listado de centros.», «Crear un tipo.», «Dar de alta un centro.»), etiquetas y tonos de los enums, constructores («Arranca con el cálculo de centros del usuario.», «Construye el aviso con el centro que pide la inscripción.»), `handle()` y fábricas de resultado («Resultado con un único centro.»).
+  - 74 resúmenes de relaciones, scopes y setters que conservan sus etiquetas (`BelongsTo<…>`, `Builder<self>`, `callable(…): void`): «Centro al que pertenece esta sala.», «Usuario que lo anuló.», «Filtra plazas con estado libre.», «Inyecta el aviso de sesión cancelada.». Se quedan los que dicen algo más que el nombre: «mutuamente excluyente con red», «(null si fue automática)», «vigentes y dadas de baja», «sin filas, todas», los que citan una RN.
+  - Un comentario en línea que repetía el docblock del constructor (`PrescripcionService`).
+  - Se quedan los `@throws`, los `@var` de `$signature`, `$table`, `$fillable` y `$casts`, los separadores de sección de los modelos y las habilidades de policy con su regla (`view` con D1.8, `darDeBaja` con RN-11, `excluirCatalogo` con RN-08, `delete` «no se borran: solo se dan de baja»).
+- **Dudas (regla 4):** ninguna en este módulo; no se abre `DS`.
+- **CI-08:** `php scripts/calidad/ci08.php HEAD <ficheros del commit>` antes de cada commit: «CI-08: OK (14 ficheros, tokens idénticos)» en `Services` y «CI-08: OK (47 ficheros, tokens idénticos)» en el resto. CI-09: `rg -n "@return\s+void" Modules/Centro/app`, sin resultados.
+- **Test:** `Modules/Centro/tests/Feature/ComentariosSinRellenoTest.php` (TF-QC-22), con el ayudante `ComentariosDeRelleno`: ningún `@return void` y ninguno de diez patrones de relleno del módulo (uno, el de los `@param` cuya descripción es solo «Centro.», «Tipo.», «Fecha.», «Obligatorio.», «Usuario que lo crea.»…); antes de la limpieza, cada patrón encontraba entre 1 y 31 casos. Negativo comprobado: con los `Plaza.php` y `TipoCierre.php` anteriores, el test falla con «Filtra plazas con estado» y «Etiqueta legible.».
+- **Tests en local:** una tanda de 15 ficheros con `--parallel` (configuración temporal con la lista): `Asignacion/AsignacionCentroTest`, `Actividades/` `CicloVidaActividadTest`, `InscripcionLibreTest`, `InscripcionPrescripcionTest` y `AforoTest`, `PrescripcionTest`, `AmbitoTerritorialTest` y `TipoCentro/` `TipoCentroTest`, `CentroTipoTest`, `ConfiguracionEfectivaTest`, `HorarioCalendarioTest`, `AnularCierreTest`, `CatalogoEfectivoTest`, `PermisosTest` y `MigracionTipoCentroTest`. Resultado: 81 tests en verde (3 min 58 s). TF-QC-22, aparte: en verde.
+- **Calidad:** PHPStan de `Modules/Centro`, sin errores. Las dos entradas del baseline sobre PHPDoc (`@property $geojson` de `AmbitoTerritorial` y `@param $resolver` de `PrescripcionService`) siguen en su sitio: esas etiquetas no se han tocado. CI-05: ninguna línea nueva en el baseline. Pint, limpio.
+- **CI:** pendiente del push (se apunta en SESSION).
+
 ## 2026-12-08 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Documentos; limpieza por módulos, paso 3)
 
 Área: `Modules/Documentos/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 3 (`DS-2026-12-03-14`). **Sin cambios de conducta ni de código.** El método es el de los pasos 1 y 2.

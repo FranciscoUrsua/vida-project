@@ -74,11 +74,7 @@ class AmbitoTerritorial extends Model
 
     // ── Relaciones ─────────────────────────────────────────────────────
 
-    /**
-     * Centro asociado al ámbito territorial.
-     *
-     * @return BelongsTo<Centro, $this>
-     */
+    /** @return BelongsTo<Centro, $this> */
     public function centro(): BelongsTo
     {
         return $this->belongsTo(Centro::class);
@@ -96,11 +92,7 @@ class AmbitoTerritorial extends Model
 
     // ── Validaciones de modelo ──────────────────────────────────────────
 
-    /**
-     * Registra la validación de coherencia antes de crear o actualizar.
-     *
-     * @return void
-     */
+    /** Registra la validación de coherencia antes de crear o actualizar. */
     protected static function booted(): void
     {
         static::creating(function (AmbitoTerritorial $ambito) {
@@ -119,8 +111,6 @@ class AmbitoTerritorial extends Model
      * - poligono_gis requiere geojson.
      * - la unidad no puede estar ya en otro centro del mismo tipo con
      *   adscripción por domicilio (RN-02).
-     *
-     * @return void
      *
      * @throws \InvalidArgumentException
      */
@@ -166,8 +156,6 @@ class AmbitoTerritorial extends Model
      * Comprueba que el tipo de ámbito y la clase referenciada coinciden y que la
      * unidad existe. Si la clase no viene informada, la deduce del tipo.
      *
-     * @return void
-     *
      * @throws \InvalidArgumentException
      */
     private function validarReferencia(): void
@@ -198,8 +186,6 @@ class AmbitoTerritorial extends Model
      * mismo tipo con adscripción por domicilio: la persona de esa unidad tendría
      * dos centros y la asignación sería ambigua. Unidades de distinto nivel no
      * cuentan como solapamiento (se resuelve por la más específica).
-     *
-     * @return void
      *
      * @throws \InvalidArgumentException
      */

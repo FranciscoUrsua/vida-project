@@ -27,11 +27,7 @@ class ExclusionCatalogo extends Model
 
     protected $casts = ['elemento_tipo' => ElementoCatalogo::class];
 
-    /**
-     * Centro que excluye el elemento.
-     *
-     * @return BelongsTo<Centro, $this>
-     */
+    /** @return BelongsTo<Centro, $this> */
     public function centro(): BelongsTo
     {
         return $this->belongsTo(Centro::class);

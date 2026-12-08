@@ -11,11 +11,6 @@ enum TipoCierre: string
     case Cierre = 'cierre';
     case HorarioReducido = 'horario_reducido';
 
-    /**
-     * Etiqueta legible.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {

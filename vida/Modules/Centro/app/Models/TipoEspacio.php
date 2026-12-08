@@ -25,11 +25,7 @@ class TipoEspacio extends Model
 
     protected $casts = ['activo' => 'boolean'];
 
-    /**
-     * Espacios físicos clasificados con este tipo.
-     *
-     * @return HasMany<Espacio, self>
-     */
+    /** @return HasMany<Espacio, self> */
     public function espacios(): HasMany
     {
         return $this->hasMany(Espacio::class, 'tipo_espacio_id');

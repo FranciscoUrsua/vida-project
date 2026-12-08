@@ -47,29 +47,19 @@ class Sala extends Model
         'capacidad' => 'integer',
     ];
 
-    /**
-     * Centro al que pertenece esta sala.
-     *
-     * @return BelongsTo<Centro, $this>
-     */
+    /** @return BelongsTo<Centro, $this> */
     public function centro(): BelongsTo
     {
         return $this->belongsTo(Centro::class);
     }
 
-    /**
-     * Sesiones de actividad que se celebran en esta sala.
-     *
-     * @return HasMany<SesionActividad, $this>
-     */
+    /** @return HasMany<SesionActividad, $this> */
     public function sesiones(): HasMany
     {
         return $this->hasMany(SesionActividad::class);
     }
 
     /**
-     * Filtra solo las salas activas.
-     *
      * @param Builder<self> $query
      *
      * @return Builder<self>

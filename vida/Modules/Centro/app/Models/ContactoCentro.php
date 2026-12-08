@@ -38,11 +38,7 @@ class ContactoCentro extends Model
         'activo' => 'boolean',
     ];
 
-    /**
-     * Centro al que pertenece este contacto.
-     *
-     * @return BelongsTo<Centro, self>
-     */
+    /** @return BelongsTo<Centro, self> */
     public function centro(): BelongsTo
     {
         return $this->belongsTo(Centro::class, 'centro_id');

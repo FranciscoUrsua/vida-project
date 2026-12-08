@@ -70,11 +70,7 @@ class SesionActividad extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Actividad a la que pertenece esta sesión.
-     *
-     * @return BelongsTo<Actividad, $this>
-     */
+    /** @return BelongsTo<Actividad, $this> */
     public function actividad(): BelongsTo
     {
         return $this->belongsTo(Actividad::class, 'actividad_id');
@@ -104,11 +100,7 @@ class SesionActividad extends Model
             ->withTimestamps();
     }
 
-    /**
-     * Prescripciones dirigidas a esta sesión de actividad.
-     *
-     * @return HasMany<Prescripcion, $this>
-     */
+    /** @return HasMany<Prescripcion, $this> */
     public function prescripciones(): HasMany
     {
         return $this->hasMany(Prescripcion::class, 'destino_id')
@@ -125,11 +117,7 @@ class SesionActividad extends Model
         return $this->hasMany(InscripcionSesion::class, 'sesion_actividad_id');
     }
 
-    /**
-     * Usuario que canceló la sesión.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function canceladaPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'cancelada_por_id');
@@ -139,11 +127,7 @@ class SesionActividad extends Model
     // Aforo (fase 6, paso 1)
     // -------------------------------------------------------------------------
 
-    /**
-     * Aforo total de la sesión: el suyo o, si no lo tiene, el de la actividad. Null = sin límite.
-     *
-     * @return int|null
-     */
+    /** Aforo total de la sesión: el suyo o, si no lo tiene, el de la actividad. Null = sin límite. */
     public function aforoEfectivo(): ?int
     {
         return $this->aforo_total ?? $this->actividad->aforoEfectivo();
@@ -152,8 +136,6 @@ class SesionActividad extends Model
     /**
      * Cupo de prescripción de la sesión: el suyo o el de la actividad. Solo tiene sentido
      * en las mixtas; null en una mixta = sin cupo reservado (bolsa común, F6-8).
-     *
-     * @return int|null
      */
     public function aforoPrescripcionEfectivo(): ?int
     {
@@ -167,10 +149,6 @@ class SesionActividad extends Model
      * - Libre o prescripción puras: todo el aforo es de esa vía.
      * - Mixta con cupo de prescripción: prescripción = cupo; libre = aforo total − cupo.
      * - Mixta sin cupo de prescripción (F6-8): las dos vías comparten el aforo total.
-     *
-     * @param ViaInscripcion $via
-     *
-     * @return int|null
      */
     public function capacidad(ViaInscripcion $via): ?int
     {
@@ -196,8 +174,6 @@ class SesionActividad extends Model
     /**
      * Si las vías comparten el aforo: siempre que no haya un cupo de prescripción
      * reservado, es decir, salvo en una mixta con cupo (F6-8).
-     *
-     * @return bool
      */
     public function aforoCompartido(): bool
     {
@@ -207,10 +183,6 @@ class SesionActividad extends Model
     /**
      * Inscripciones que cuentan contra la capacidad de una vía: las de la vía, o todas si
      * el aforo es compartido.
-     *
-     * @param ViaInscripcion $via
-     *
-     * @return int
      */
     public function ocupadasContra(ViaInscripcion $via): int
     {
@@ -222,10 +194,6 @@ class SesionActividad extends Model
      *
      * Para decidir una inscripción hay que llamarlo dentro de la transacción que
      * bloquea la sesión (InscripcionActividadService), no antes.
-     *
-     * @param ViaInscripcion $via
-     *
-     * @return int|null
      */
     public function plazasLibres(ViaInscripcion $via): ?int
     {
@@ -234,13 +202,7 @@ class SesionActividad extends Model
         return $capacidad === null ? null : max(0, $capacidad - $this->ocupadasContra($via));
     }
 
-    /**
-     * Inscripciones vigentes, de una vía o de todas.
-     *
-     * @param ViaInscripcion|null $via
-     *
-     * @return int
-     */
+    /** Inscripciones vigentes, de una vía o de todas. */
     public function ocupadas(?ViaInscripcion $via = null): int
     {
         return $this->inscripciones()
@@ -249,21 +211,12 @@ class SesionActividad extends Model
             ->count();
     }
 
-    /**
-     * Si la sesión está programada y aún no ha empezado: solo entonces admite inscripciones.
-     *
-     * @return bool
-     */
+    /** Si la sesión está programada y aún no ha empezado: solo entonces admite inscripciones. */
     public function admiteInscripciones(): bool
     {
         return $this->estado === 'programada' && $this->inicio()->isFuture();
     }
 
-    /**
-     * Fecha y hora de inicio de la sesión.
-     *
-     * @return Carbon
-     */
     public function inicio(): Carbon
     {
         return $this->fecha->copy()->setTimeFromTimeString((string) $this->hora_inicio);
@@ -272,8 +225,6 @@ class SesionActividad extends Model
     /**
      * Si tiene inscripciones o prescripciones (de cualquier estado): entonces no se borra,
      * se cancela (F6-5).
-     *
-     * @return bool
      */
     public function tieneParticipantes(): bool
     {
@@ -285,8 +236,6 @@ class SesionActividad extends Model
     // -------------------------------------------------------------------------
 
     /**
-     * Filtra sesiones con estado programada.
-     *
      * @param Builder<static> $query
      *
      * @return Builder<static>
