@@ -52,31 +52,19 @@ class PisoFirmado extends Model
         'sustituido_en' => 'datetime',
     ];
 
-    /**
-     * Plan de intervención al que pertenece el PISO firmado.
-     *
-     * @return BelongsTo<PlanDeIntervencion, $this>
-     */
+    /** @return BelongsTo<PlanDeIntervencion, $this> */
     public function planDeIntervencion(): BelongsTo
     {
         return $this->belongsTo(PlanDeIntervencion::class, 'plan_de_intervencion_id');
     }
 
-    /**
-     * Documento custodiado del PISO.
-     *
-     * @return BelongsTo<Documento, $this>
-     */
+    /** @return BelongsTo<Documento, $this> */
     public function documento(): BelongsTo
     {
         return $this->belongsTo(Documento::class, 'documento_id');
     }
 
-    /**
-     * Usuario que subió el escaneo.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function subidoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'subido_por');
@@ -85,7 +73,7 @@ class PisoFirmado extends Model
     /**
      * Filtra los PISO firmados activos (no sustituidos).
      *
-     * @param Builder<self> $query Consulta base.
+     * @param Builder<self> $query
      *
      * @return Builder<self>
      */
@@ -94,11 +82,7 @@ class PisoFirmado extends Model
         return $query->whereNull('sustituido_en');
     }
 
-    /**
-     * El PISO firmado guarda el plan en `plan_de_intervencion_id`.
-     *
-     * @return string
-     */
+    /** El PISO firmado guarda el plan en `plan_de_intervencion_id`. */
     protected function columnaPlanAuditoria(): string
     {
         return 'plan_de_intervencion_id';

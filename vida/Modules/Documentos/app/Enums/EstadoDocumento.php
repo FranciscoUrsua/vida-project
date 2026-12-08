@@ -17,11 +17,6 @@ enum EstadoDocumento: string
     /** Baja lógica con quién, cuándo y motivo (fase 4): no se lista ni se sirve, queda en el historial. */
     case Retirado = 'retirado';
 
-    /**
-     * Etiqueta legible para la interfaz.
-     *
-     * @return string
-     */
     public function etiqueta(): string
     {
         return match ($this) {

@@ -54,11 +54,7 @@ class DocumentoRetencion extends Model
         'hasta' => 'datetime',
     ];
 
-    /**
-     * Documento retenido.
-     *
-     * @return BelongsTo<Documento, $this>
-     */
+    /** @return BelongsTo<Documento, $this> */
     public function documento(): BelongsTo
     {
         return $this->belongsTo(Documento::class);

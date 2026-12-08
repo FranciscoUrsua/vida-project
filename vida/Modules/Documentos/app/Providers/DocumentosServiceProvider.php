@@ -47,11 +47,6 @@ class DocumentosServiceProvider extends ServiceProvider
 {
     protected string $moduleName = 'Documentos';
 
-    /**
-     * Registra configuración y servicios del módulo.
-     *
-     * @return void
-     */
     public function register(): void
     {
         $this->mergeConfigFrom(
@@ -76,9 +71,6 @@ class DocumentosServiceProvider extends ServiceProvider
      * El simulado solo se admite en tests: en cualquier otro entorno dejaría entrar
      * ficheros sin analizar, así que la custodia se niega a funcionar.
      *
-     *
-     * @return EscanerAntivirus
-     *
      * @throws ConfiguracionDocumentosException
      */
     private function escanerAntivirus(): EscanerAntivirus
@@ -92,11 +84,6 @@ class DocumentosServiceProvider extends ServiceProvider
         };
     }
 
-    /**
-     * Arranca el módulo Documentos: migraciones, observers, baja de ciudadano, vistas, rutas, Livewire y comandos.
-     *
-     * @return void
-     */
     public function boot(): void
     {
         $this->loadMigrationsFrom(module_path($this->moduleName, 'database/migrations'));

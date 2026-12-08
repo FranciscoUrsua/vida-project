@@ -1,10 +1,17 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-07 (limpieza de comentarios por módulos, paso 2: Agenda)
+**Última actualización:** 2026-12-08 (limpieza de comentarios por módulos, paso 3: Documentos)
 
 ---
 
-**Última tarea (7 dic, noche):** limpieza de comentarios y PHPDoc por módulos (`docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`), **pasos 0, 1 y 2 hechos**.
+**Última tarea (8 dic):** limpieza de comentarios y PHPDoc por módulos (`docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`), **paso 3 hecho** (Documentos, TF-QC-21), en dos commits: `Services` (`3a619013`) y el resto.
+- Líneas de comentario: de 3 836 a 2 621; `@return void`: de 66 a 0; `@param`: de 380 a 194 (aquí casi todos llevaban descripción: se quitaron a mano los 179 que solo repetían tipo o nombre).
+- CI-08 OK en los 69 ficheros. TF-QC-21 en verde, con el negativo comprobado. Tanda local de 15 ficheros: 119 tests en verde.
+- **CI:** CI_SESSION
+- **Abierta:** `DS-2026-12-08-01` (pendiente): cuatro comentarios de `ResolverFuentesInforme` que dan un porqué ya falso para los merge tags a «—»; no se han tocado.
+- **Siguiente paso:** paso 4, Centro (TF-QC-22), en dos commits: `Services` y el resto. El script de limpieza mecánica no se versiona; en esta sesión ganó las acciones `drop` (quitar una etiqueta), `nosum` (quitar el resumen) y `set`.
+
+**Tarea anterior (7 dic, noche):** limpieza de comentarios y PHPDoc por módulos (`docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`), **pasos 0, 1 y 2 hechos**.
 - **Paso 0** (`8fa155e`): `vida/scripts/calidad/medir-comentarios.php` y `ci08.php`.
 - **Paso 1, Intervención** (`044e7b6`, `86da613`, `6977db3`): líneas de comentario de 8 724 a 6 177, `@return void` de 240 a 0. «Calidad de código» en verde (run `47936431722`) y suite nocturna a mano en verde (run `47936449024`).
 - **Paso 2, Agenda**, en tres commits (`Services`, `Livewire` y el resto):
@@ -13,7 +20,6 @@
   - `@param`: de 488 a 207.
   - CI-08 OK en los 76 ficheros. TF-QC-20 en verde, con el negativo comprobado. Tanda local de 15 ficheros: 143 tests en verde.
 - **CI (`f8eb6ef`):** «Calidad de código» en verde (run `47946784678`) y suite nocturna a mano en verde (run `47946803558`).
-- **Siguiente paso:** paso 3, Documentos (TF-QC-21), en dos commits: `Services` y el resto. El script de limpieza mecánica no se versiona.
 - La aprobación de Francisco está registrada como `DS-2026-12-03-14`; pasa a `aplicada` con el paso 13.
 
 **Tarea anterior (7 dic, tarde):** encargo **runbook: datos iniciales y configuración mínima** (`docs/instrucciones-cli/2026-12-runbook-datos-iniciales.md`), **pasos 1 a 4 hechos**, con un commit por paso. Decisiones: `DS-2026-12-07-01` y `02`.

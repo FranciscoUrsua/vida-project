@@ -33,8 +33,6 @@ class FirmaRechazadaException extends RuntimeException
     ];
 
     /**
-     * Crea el rechazo a partir de su código de motivo.
-     *
      * @param string $codigo Código de motivo (clave de MENSAJES).
      * @param \Throwable|null $previa Causa técnica, solo para registros.
      */
@@ -43,11 +41,7 @@ class FirmaRechazadaException extends RuntimeException
         parent::__construct(self::MENSAJES[$codigo] ?? 'No se ha podido firmar el informe.', 0, $previa);
     }
 
-    /**
-     * Indica si el rechazo se debe a un fallo técnico que hay que registrar.
-     *
-     * @return bool
-     */
+    /** Indica si el rechazo se debe a un fallo técnico que hay que registrar. */
     public function tieneCausaTecnica(): bool
     {
         return $this->getPrevious() instanceof FalloHerramientaExterna;

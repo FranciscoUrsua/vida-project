@@ -33,59 +33,38 @@ class PisoFirmadoUpload extends Component
 {
     use WithFileUploads;
 
-    /** Plan de intervención. */
     public int $planId;
 
-    /** Modal de subida abierto. */
     public bool $modalAbierto = false;
 
     /** Escaneo del PISO firmado. */
     public ?TemporaryUploadedFile $fichero = null;
 
-    /** Observaciones de quien sube. */
     public string $observaciones = '';
 
     /** Motivo del último rechazo de la ingesta. */
     public ?string $errorSubida = null;
 
-    /**
-     * Plan (sin scope: decide la policy).
-     *
-     * @return PlanDeIntervencion|null
-     */
+    /** Plan (sin scope: decide la policy). */
     #[Computed]
     public function plan(): ?PlanDeIntervencion
     {
         return PlanDeIntervencion::withoutGlobalScopes()->find($this->planId);
     }
 
-    /**
-     * PISO firmado activo del plan.
-     *
-     * @return PisoFirmado|null
-     */
     #[Computed]
     public function activo(): ?PisoFirmado
     {
         return $this->plan !== null ? app(PisoFirmadoService::class)->activo($this->plan) : null;
     }
 
-    /**
-     * Si el usuario puede subir o sustituir el PISO firmado.
-     *
-     * @return bool
-     */
     #[Computed]
     public function puedeSubir(): bool
     {
         return $this->plan !== null && Gate::forUser($this->usuario())->allows('subir', [PisoFirmado::class, $this->plan]);
     }
 
-    /**
-     * URL firmada del documento del PISO firmado activo, si el usuario puede verlo.
-     *
-     * @return string|null
-     */
+    /** URL firmada del documento del PISO firmado activo, si el usuario puede verlo. */
     public function urlDocumento(): ?string
     {
         $documento = $this->activo?->documento;
@@ -95,11 +74,6 @@ class PisoFirmadoUpload extends Component
             : null;
     }
 
-    /**
-     * Abre el modal de subida.
-     *
-     * @return void
-     */
     public function abrir(): void
     {
         abort_unless($this->puedeSubir, 403);
@@ -109,23 +83,12 @@ class PisoFirmadoUpload extends Component
         $this->modalAbierto = true;
     }
 
-    /**
-     * Cierra el modal de subida.
-     *
-     * @return void
-     */
     public function cerrar(): void
     {
         $this->modalAbierto = false;
     }
 
-    /**
-     * Sube el escaneo del PISO firmado.
-     *
-     * @return void
-     *
-     * @throws ValidationException si falta el fichero o excede el tamaño
-     */
+    /** @throws ValidationException si falta el fichero o excede el tamaño */
     public function subir(): void
     {
         abort_unless($this->plan !== null && $this->puedeSubir, 403);
@@ -158,21 +121,12 @@ class PisoFirmadoUpload extends Component
         session()->flash('piso-ok', 'PISO firmado guardado.');
     }
 
-    /**
-     * Renderiza el bloque (vacío si el plan no es el principal).
-     *
-     * @return View
-     */
+    /** Renderiza el bloque (vacío si el plan no es el principal). */
     public function render(): View
     {
         return view('documentos::livewire.piso-firmado-upload');
     }
 
-    /**
-     * Usuario autenticado.
-     *
-     * @return User
-     */
     private function usuario(): User
     {
         /** @var User $usuario */

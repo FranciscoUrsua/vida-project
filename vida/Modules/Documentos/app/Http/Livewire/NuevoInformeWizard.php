@@ -100,8 +100,6 @@ class NuevoInformeWizard extends Component
      * @param HistoriaSocial|null $historia Historia (ruta «nuevo»).
      * @param Informe|null $informe Borrador (rutas «editar»).
      * @param int|null $encargo Encargo (rutas del modo encargo).
-     *
-     * @return void
      */
     public function mount(?HistoriaSocial $historia = null, ?Informe $informe = null, ?int $encargo = null): void
     {
@@ -130,33 +128,21 @@ class NuevoInformeWizard extends Component
         abort_unless(Gate::forUser($usuario)->allows('crear', [Informe::class, $this->historia]), 403);
     }
 
-    /**
-     * Historia Social del informe (ya autorizada en mount(), por la historia o por el encargo).
-     *
-     * @return HistoriaSocial
-     */
+    /** Historia Social del informe (ya autorizada en mount(), por la historia o por el encargo). */
     #[Computed]
     public function historia(): HistoriaSocial
     {
         return HistoriaSocial::withoutGlobalScopes()->findOrFail($this->historiaId);
     }
 
-    /**
-     * Persona del informe, para la cabecera.
-     *
-     * @return Ciudadano
-     */
+    /** Persona del informe, para la cabecera. */
     #[Computed]
     public function persona(): Ciudadano
     {
         return Ciudadano::withoutGlobalScope(AmbitoUoScope::class)->findOrFail($this->historia->ciudadano_id);
     }
 
-    /**
-     * Encargo del modo encargo, autorizado en cada petición (suyo y persona visible); null fuera de él.
-     *
-     * @return Derivacion|null
-     */
+    /** Encargo del modo encargo, autorizado en cada petición (suyo y persona visible); null fuera de él. */
     #[Computed]
     public function encargo(): ?Derivacion
     {
@@ -170,11 +156,7 @@ class NuevoInformeWizard extends Component
         return $encargo;
     }
 
-    /**
-     * URL de vuelta: el encargo o los informes de la Historia Social.
-     *
-     * @return string
-     */
+    /** URL de vuelta: el encargo o los informes de la Historia Social. */
     public function volverUrl(): string
     {
         return $this->encargoId !== null
@@ -182,21 +164,12 @@ class NuevoInformeWizard extends Component
             : route('intervencion.ciudadano.show', ['historia' => $this->historiaId, 'herramienta' => 'informes']);
     }
 
-    /**
-     * Texto del enlace de vuelta.
-     *
-     * @return string
-     */
     public function volverTexto(): string
     {
         return $this->encargoId !== null ? 'Volver al encargo' : 'Volver a la Historia Social';
     }
 
-    /**
-     * Borrador en curso.
-     *
-     * @return Informe|null
-     */
+    /** Borrador en curso. */
     #[Computed]
     public function informe(): ?Informe
     {
@@ -289,11 +262,7 @@ class NuevoInformeWizard extends Component
         return $this->informe !== null ? app(InformeService::class)->obligatoriasVacias($this->informe) : [];
     }
 
-    /**
-     * Si AutoFirma integrada está activa (F5-1 b).
-     *
-     * @return bool
-     */
+    /** Si AutoFirma integrada está activa (F5-1 b). */
     #[Computed]
     public function autofirmaActiva(): bool
     {
@@ -304,8 +273,6 @@ class NuevoInformeWizard extends Component
      * Crea el borrador con la plantilla elegida y pasa a la redacción.
      *
      * @param int $plantillaId Plantilla activa.
-     *
-     * @return void
      */
     public function elegirPlantilla(int $plantillaId): void
     {
@@ -324,14 +291,7 @@ class NuevoInformeWizard extends Component
         $this->redirectRoute('intervencion.informes.editar', ['informe' => $informe->id], navigate: true);
     }
 
-    /**
-     * Guardado automático del texto de una sección libre.
-     *
-     * @param string $seccionId Sección.
-     * @param string|null $html HTML del editor.
-     *
-     * @return void
-     */
+    /** Guardado automático del texto de una sección libre. */
     public function guardarSeccion(string $seccionId, ?string $html): void
     {
         $informe = $this->informeEditable();
@@ -345,8 +305,6 @@ class NuevoInformeWizard extends Component
      * Va a un paso anterior o a la vista previa.
      *
      * @param int $paso 2 o 3.
-     *
-     * @return void
      */
     public function irAPaso(int $paso): void
     {
@@ -357,11 +315,7 @@ class NuevoInformeWizard extends Component
         $this->paso = $paso;
     }
 
-    /**
-     * Pasa de la vista previa a la firma si no quedan secciones obligatorias vacías.
-     *
-     * @return void
-     */
+    /** Pasa de la vista previa a la firma si no quedan secciones obligatorias vacías. */
     public function irAFirma(): void
     {
         $informe = $this->informeEditable();
@@ -376,11 +330,7 @@ class NuevoInformeWizard extends Component
         $this->paso = 4;
     }
 
-    /**
-     * Firma con el PDF firmado fuera de VIDA que sube el autor (F5-1 a).
-     *
-     * @return void
-     */
+    /** Firma con el PDF firmado fuera de VIDA que sube el autor (F5-1 a). */
     public function subirFirmado(): void
     {
         $this->validate(
@@ -398,8 +348,6 @@ class NuevoInformeWizard extends Component
      * Firma con el PDF que devuelve AutoFirma integrada (F5-1 b). Rechazada si no está activa.
      *
      * @param string $pdfBase64 PDF firmado en base64.
-     *
-     * @return void
      */
     public function firmarConAutoFirma(string $pdfBase64): void
     {
@@ -411,11 +359,6 @@ class NuevoInformeWizard extends Component
         $this->firmar($metodo, fn (Informe $informe): string => $servicio->firmador($metodo)->pdfFirmado($informe, $pdfBase64));
     }
 
-    /**
-     * Renderiza el asistente.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('documentos::livewire.nuevo-informe-wizard');
@@ -427,10 +370,7 @@ class NuevoInformeWizard extends Component
      * Un rechazo deja el informe en borrador y muestra el motivo; la causa técnica va al
      * log, como en la subida de documentos.
      *
-     * @param MetodoFirma $metodo Método de firma.
      * @param \Closure(Informe): string $obtenerPdf Obtiene el PDF firmado del navegador.
-     *
-     * @return void
      */
     private function firmar(MetodoFirma $metodo, \Closure $obtenerPdf): void
     {
@@ -466,8 +406,6 @@ class NuevoInformeWizard extends Component
      *
      * @param int $encargoId Encargo de la ruta.
      * @param Informe|null $informe Borrador, en la ruta «editar».
-     *
-     * @return void
      */
     private function montarDesdeEncargo(int $encargoId, ?Informe $informe): void
     {
@@ -487,11 +425,7 @@ class NuevoInformeWizard extends Component
         abort_unless(app(ActuacionesEncargo::class)->puedeActuar($this->usuario(), $encargo), 403);
     }
 
-    /**
-     * Borrador que el usuario puede seguir editando (autor y en borrador), o 403.
-     *
-     * @return Informe
-     */
+    /** Borrador que el usuario puede seguir editando (autor y en borrador), o 403. */
     private function informeEditable(): Informe
     {
         $informe = $this->informe;
@@ -501,11 +435,6 @@ class NuevoInformeWizard extends Component
         return $informe;
     }
 
-    /**
-     * Usuario autenticado.
-     *
-     * @return User
-     */
     private function usuario(): User
     {
         /** @var User $usuario */

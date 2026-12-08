@@ -33,42 +33,26 @@ use Modules\Documentos\Services\ServicioFirmaInforme;
  */
 class InformesHistorial extends Component
 {
-    /** Historia Social de la persona. */
     public int $historiaId;
 
     /** Informe firmado que se va a anular (modal abierto), o null. */
     public ?int $anularId = null;
 
-    /** Motivo de anulación que escribe el autor. */
     public string $motivoAnulacion = '';
 
-    /**
-     * Historia Social (sin scope: decide la policy).
-     *
-     * @return HistoriaSocial|null
-     */
+    /** Historia Social (sin scope: decide la policy). */
     #[Computed]
     public function historia(): ?HistoriaSocial
     {
         return HistoriaSocial::withoutGlobalScopes()->find($this->historiaId);
     }
 
-    /**
-     * Si el usuario puede ver los informes de la historia.
-     *
-     * @return bool
-     */
     #[Computed]
     public function puedeVer(): bool
     {
         return $this->historia !== null && Gate::forUser($this->usuario())->allows('verDeHistoria', [Informe::class, $this->historia]);
     }
 
-    /**
-     * Si el usuario puede redactar un informe nuevo de la persona.
-     *
-     * @return bool
-     */
     #[Computed]
     public function puedeCrear(): bool
     {
@@ -102,8 +86,6 @@ class InformesHistorial extends Component
      * URL firmada para ver el PDF firmado, si el usuario puede verlo.
      *
      * @param Informe $informe Informe firmado o anulado.
-     *
-     * @return string|null
      */
     public function urlPdf(Informe $informe): ?string
     {
@@ -114,13 +96,6 @@ class InformesHistorial extends Component
         return app(LecturaDocumentoService::class)->urlTemporal($informe->documento);
     }
 
-    /**
-     * Elimina un borrador propio.
-     *
-     * @param int $informeId Borrador.
-     *
-     * @return void
-     */
     public function eliminarBorrador(int $informeId): void
     {
         $informe = $this->informeDeLaHistoria($informeId);
@@ -136,8 +111,6 @@ class InformesHistorial extends Component
      * Abre el modal para anular un informe firmado propio.
      *
      * @param int $informeId Informe firmado.
-     *
-     * @return void
      */
     public function abrirAnulacion(int $informeId): void
     {
@@ -149,22 +122,12 @@ class InformesHistorial extends Component
         $this->motivoAnulacion = '';
     }
 
-    /**
-     * Cierra el modal de anulación.
-     *
-     * @return void
-     */
     public function cerrarAnulacion(): void
     {
         $this->anularId = null;
         $this->motivoAnulacion = '';
     }
 
-    /**
-     * Anula el informe firmado con el motivo indicado.
-     *
-     * @return void
-     */
     public function anular(): void
     {
         abort_if($this->anularId === null, 404);
@@ -186,33 +149,18 @@ class InformesHistorial extends Component
         unset($this->informes);
     }
 
-    /**
-     * Renderiza el historial (vacío si el usuario no puede ver los informes).
-     *
-     * @return View
-     */
+    /** Renderiza el historial (vacío si el usuario no puede ver los informes). */
     public function render(): View
     {
         return view('documentos::livewire.informes-historial');
     }
 
-    /**
-     * Informe de esta historia, o 404 (no se actúa sobre informes de otra persona).
-     *
-     * @param int $informeId Informe.
-     *
-     * @return Informe
-     */
+    /** Informe de esta historia, o 404 (no se actúa sobre informes de otra persona). */
     private function informeDeLaHistoria(int $informeId): Informe
     {
         return Informe::query()->where('historia_social_id', $this->historiaId)->findOrFail($informeId);
     }
 
-    /**
-     * Usuario autenticado.
-     *
-     * @return User
-     */
     private function usuario(): User
     {
         /** @var User $usuario */

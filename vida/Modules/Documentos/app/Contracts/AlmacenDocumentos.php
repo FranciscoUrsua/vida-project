@@ -10,51 +10,19 @@ namespace Modules\Documentos\Contracts;
  */
 interface AlmacenDocumentos
 {
-    /**
-     * Nombre del disco donde se escriben los objetos nuevos.
-     *
-     * @return string
-     */
+    /** Nombre del disco donde se escriben los objetos nuevos. */
     public function disco(): string;
 
-    /**
-     * Guarda un objeto cifrado.
-     *
-     * @param string $clave Clave de almacenamiento (UUID).
-     * @param string $contenidoCifrado Contenido ya cifrado.
-     *
-     * @return void
-     */
+    /** @param string $clave Clave de almacenamiento (UUID). */
     public function guardar(string $clave, string $contenidoCifrado): void;
 
-    /**
-     * Lee un objeto cifrado.
-     *
-     * @param string $clave Clave de almacenamiento.
-     * @param string|null $disco Disco donde se guardó; null = disco actual.
-     *
-     * @return string
-     */
+    /** @param string|null $disco Disco donde se guardó; null = disco actual. */
     public function leer(string $clave, ?string $disco = null): string;
 
-    /**
-     * Indica si existe el objeto.
-     *
-     * @param string $clave Clave de almacenamiento.
-     * @param string|null $disco Disco donde se guardó; null = disco actual.
-     *
-     * @return bool
-     */
+    /** @param string|null $disco Disco donde se guardó; null = disco actual. */
     public function existe(string $clave, ?string $disco = null): bool;
 
-    /**
-     * Elimina el objeto si existe.
-     *
-     * @param string $clave Clave de almacenamiento.
-     * @param string|null $disco Disco donde se guardó; null = disco actual.
-     *
-     * @return void
-     */
+    /** @param string|null $disco Disco donde se guardó; null = disco actual. */
     public function eliminar(string $clave, ?string $disco = null): void;
 
     /**

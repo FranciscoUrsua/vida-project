@@ -14,14 +14,10 @@ use Modules\Documentos\Models\TipoDocumental;
 final readonly class DatosIngesta
 {
     /**
-     * @param TipoDocumental $tipo Tipo documental del documento.
      * @param User $usuario Quien recibe o sube el documento.
-     * @param CanalCaptura $canal Canal de entrada.
      * @param list<Model> $vinculos Entidades a las que se vincula (personas, intervenciones, valoraciones).
      * @param string|null $nombreOriginal Nombre original del fichero; se guarda cifrado.
      * @param string|null $titulo Descripción libre breve.
-     * @param Carbon|null $fechaEmision Fecha de emisión del documento.
-     * @param string|null $organoEmisor Órgano que lo emitió.
      * @param array<string, mixed> $metadatos Metadatos adicionales exigidos por el tipo.
      * @param bool|null $visibleCiudadano null = el valor por defecto del tipo.
      * @param int|null $informeId Informe firmado de origen (solo canal generado).
@@ -46,8 +42,6 @@ final readonly class DatosIngesta
      * Valor de un metadato, buscando primero en los campos propios del documento.
      *
      * @param string $clave Clave del metadato (p. ej. fecha_emision, organo_emisor).
-     *
-     * @return mixed
      */
     public function metadato(string $clave): mixed
     {

@@ -35,14 +35,6 @@ class DocumentoPolicy
     /** Etiqueta del contenedor con las vías de acceso de otros módulos. */
     public const ETIQUETA_ACCESOS = 'documentos.accesos_adicionales';
 
-    /**
-     * Decide si el usuario puede visualizar el documento.
-     *
-     * @param User $usuario Usuario autenticado.
-     * @param Documento $documento Documento solicitado.
-     *
-     * @return bool
-     */
     public function view(User $usuario, Documento $documento): bool
     {
         if (! $documento->estaDisponible()) {
@@ -80,14 +72,7 @@ class DocumentoPolicy
         return false;
     }
 
-    /**
-     * Decide si el usuario puede descargar el documento. Misma regla que visualizar.
-     *
-     * @param User $usuario Usuario autenticado.
-     * @param Documento $documento Documento solicitado.
-     *
-     * @return bool
-     */
+    /** Misma regla que visualizar. */
     public function download(User $usuario, Documento $documento): bool
     {
         return $this->view($usuario, $documento);
@@ -99,11 +84,6 @@ class DocumentoPolicy
      *
      * Exige `documento.gestionar_propios`, que lo haya subido él hoy, que siga vigente y
      * que pueda ver a alguna de sus personas (una persona protegida fuera de su ámbito, no).
-     *
-     * @param User $usuario Usuario autenticado.
-     * @param Documento $documento Documento.
-     *
-     * @return bool
      */
     public function gestionarPropio(User $usuario, Documento $documento): bool
     {
@@ -119,11 +99,6 @@ class DocumentoPolicy
      *
      * La cargan sin AmbitoUoScope porque la decisión es de CiudadanoPolicy, no del
      * filtro de listados (que es más estricto que el acceso de lectura).
-     *
-     * @param User $usuario Usuario.
-     * @param Documento $documento Documento.
-     *
-     * @return Ciudadano|null
      */
     public function ciudadanoAccesible(User $usuario, Documento $documento): ?Ciudadano
     {

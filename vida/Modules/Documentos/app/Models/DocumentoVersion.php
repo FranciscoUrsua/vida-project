@@ -86,21 +86,13 @@ class DocumentoVersion extends Model
     /** @var list<string> */
     protected $hidden = ['clave_cifrada'];
 
-    /**
-     * Documento al que pertenece la versión.
-     *
-     * @return BelongsTo<Documento, $this>
-     */
+    /** @return BelongsTo<Documento, $this> */
     public function documento(): BelongsTo
     {
         return $this->belongsTo(Documento::class);
     }
 
-    /**
-     * Usuario que subió la versión.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function subidoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'subido_por');
@@ -136,11 +128,7 @@ class DocumentoVersion extends Model
         return $this->hasMany(DocumentoRetencion::class, 'documento_version_id');
     }
 
-    /**
-     * Indica si la versión está retenida, por una retención suya o del documento entero.
-     *
-     * @return bool
-     */
+    /** Indica si la versión está retenida, por una retención suya o del documento entero. */
     public function estaRetenida(): bool
     {
         return DocumentoRetencion::query()
@@ -150,11 +138,7 @@ class DocumentoVersion extends Model
             ->exists();
     }
 
-    /**
-     * Indica si la versión aún tiene clave y objeto (no está purgada ni destruida).
-     *
-     * @return bool
-     */
+    /** Indica si la versión aún tiene clave y objeto (no está purgada ni destruida). */
     public function tieneContenido(): bool
     {
         return in_array($this->estado, [EstadoVersion::Vigente, EstadoVersion::Sustituida], true);

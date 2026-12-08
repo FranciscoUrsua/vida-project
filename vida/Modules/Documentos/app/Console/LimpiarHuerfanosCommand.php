@@ -24,13 +24,6 @@ class LimpiarHuerfanosCommand extends Command
     /** @var string */
     protected $description = 'Informa de objetos sin registro y registros sin objeto en la custodia de documentos';
 
-    /**
-     * Ejecuta la comprobación.
-     *
-     * @param AlmacenDocumentos $almacen Almacén de objetos.
-     *
-     * @return int
-     */
     public function handle(AlmacenDocumentos $almacen): int
     {
         $conContenido = [EstadoVersion::Vigente->value, EstadoVersion::Sustituida->value];

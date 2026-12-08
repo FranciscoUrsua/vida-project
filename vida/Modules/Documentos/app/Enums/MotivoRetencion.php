@@ -12,11 +12,6 @@ enum MotivoRetencion: string
     case IntervencionCerrada = 'intervencion_cerrada';
     case Manual = 'manual';
 
-    /**
-     * Etiqueta legible para la interfaz.
-     *
-     * @return string
-     */
     public function etiqueta(): string
     {
         return match ($this) {

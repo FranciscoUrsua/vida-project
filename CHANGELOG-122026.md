@@ -2,6 +2,36 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-08 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Documentos; limpieza por módulos, paso 3)
+
+Área: `Modules/Documentos/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 3 (`DS-2026-12-03-14`). **Sin cambios de conducta ni de código.** El método es el de los pasos 1 y 2.
+
+- **Medición** (`php scripts/calidad/medir-comentarios.php Modules/Documentos/app`):
+
+  | | Antes | Después |
+  |---|---|---|
+  | Líneas de los 80 ficheros | 9 805 | 8 590 |
+  | Líneas de comentario | 3 836 | 2 621 |
+  | `@return void` | 66 | 0 |
+  | `@param` | 380 | 194 |
+  | Docblocks | 565 | 496 |
+
+  Por carpeta, las líneas de comentario: Services 1 493 → 1 142, Models 807 → 596, Http 681 → 328, Policies 213 → 102, Enums 151 → 96, Contracts 145 → 90, Support 127 → 113, Exceptions 85 → 71, Console 57 → 38, Providers 32 → 19, Data 24 → 18, Observers 21 → 8.
+- **Commits:** dos, como pide la tabla: `Services` (22 ficheros) y el resto (47, con el test).
+- **A diferencia de Intervención y Agenda**, casi todos los `@param` de Documentos llevaban descripción, así que la limpieza mecánica no los quitaba. Se revisaron a mano los 345 `@param` con descripción cuyo tipo coincide con el nativo: fuera 179 que solo repetían tipo o nombre («`$informe` Informe.», «`$usuario` Usuario autenticado.», «`$plan` Plan.», los de los constructores como «Resolutor de estilos.» o «Almacén de objetos cifrados.»). Se quedan los que dicen algo: qué significa `null` («null = disco actual», «null = todo el documento»), precondiciones («ya validado y analizado por el antivirus», «Quien aprueba; debe ser adm_sistema»), formatos («inline o attachment», «2 o 3»), el porqué («Para regenerar el PDF que se firmó») y los de `mixed`.
+- **A mano, además:**
+  - 71 docblocks que solo repiten el nombre (borrados, o reducidos a la línea que dice algo): los constructores («Crea el servicio.», «Inyecta el almacén y el cifrador.»), las etiquetas y tonos de los enums, los `render()`, `register()`/`boot()` del provider, `ver` de `PisoFirmadoPolicy` y `view` de `DocumentoPolicy`, `esBorrador`/`estaFirmado`/`estaAnulado`, `metodo()` de los firmadores (ya documentado en el contrato), los `usuario()` de Livewire («Usuario autenticado.») y propiedades y acciones de Livewire como «Modal de subida abierto.», «Abre el modal de subida.» o «Ciudadano de la ficha.».
+  - 38 resúmenes de relaciones, scopes, constructores de excepciones e interfaces («Usuario que subió la versión.», «Filtra los informes en estado borrador.», «Crea el rechazo a partir de su código de motivo.», «Guarda un objeto cifrado.»), que conservan sus etiquetas (`@return BelongsTo<…>`, `Builder<self>`, `@param` con descripción, `@throws`). Se quedan los que dicen algo más que el nombre: «Todas las versiones, de la más reciente a la más antigua.», «Versión vigente (como mucho una, garantizado por índice parcial único).», «Retenciones activas a fecha actual.», «Acta levantada al aprobar la propuesta.».
+  - Un comentario en línea que repetía la línea siguiente (`ResolverFuentesInforme`, «Solo en el contexto de un encargo»).
+  - Se quedan las habilidades de policy que llevan su regla (`subir` «(o sustituir)», `crear` con F5-3, `firmar` y `anular` «el autor, sobre su…»), los `@throws`, los `@var` de las propiedades sin tipo nativo (`$signature`, `$table`, `$fillable`, `$casts`) y los separadores de sección de los modelos y de `DocumentosCiudadano`.
+- **Dudas (regla 4):** `DS-2026-12-08-01` (pendiente): cuatro comentarios de `ResolverFuentesInforme::construirMapaValores()` dan como motivo de los merge tags a «—» módulos que ya existen (Intervención, la relación usuario → centro). Lo pendiente sigue siendo verdad (BACKLOG), el porqué no; se han dejado sin tocar.
+- **CI-08:** `php scripts/calidad/ci08.php HEAD <ficheros del commit>` antes de cada commit: «CI-08: OK (22 ficheros, tokens idénticos)» en `Services` y «CI-08: OK (47 ficheros, tokens idénticos)» en el resto. CI-09: `rg -n "@return\s+void" Modules/Documentos/app`, sin resultados.
+- **Test:** `Modules/Documentos/tests/Feature/ComentariosSinRellenoTest.php` (TF-QC-21), con el ayudante `ComentariosDeRelleno`. Comprueba que no queda ningún `@return void` y ninguno de diez patrones de relleno del módulo (uno de ellos, el de los `@param` cuya descripción es solo «Usuario.», «Informe.», «Documento.», «Plan.», «Petición.»…); antes de la limpieza, cada patrón encontraba entre 1 y 51 casos. Negativo comprobado: con el `Informe.php` anterior, el test falla con «Indica si el informe está en borrador.» y «Filtra los informes en estado borrador.».
+- **Tests en local:** una tanda de 15 ficheros con `--parallel` (configuración temporal con la lista): `AccesoDocumentoTest`, `AlmacenamientoCifradoTest`, `CicloVidaDocumentoTest`, `DocumentosCiudadanoTest`, `DocumentosPropiosTest`, `IngestaDocumentoTest`, `RetencionDestruccionTest`, `VinculosDocumentoTest`, `VariablesAuxiliaresTest`, `Bloqueantes/ClaveMaestraFicheroTest` e `Informes/` `FirmaInformeTest`, `HistorialInformesTest`, `NuevoInformeWizardTest`, `PisoFirmadoTest` y `ValidadorFirmaPdfTest`. Resultado: 119 tests en verde (7 min 40 s). TF-QC-21, aparte: en verde.
+- **Calidad:** PHPStan de `Modules/Documentos`, sin errores (las diez entradas del baseline no son de PHPDoc; CI-05: ninguna línea nueva en el baseline). Pint, limpio.
+- **CI:** CI_PENDIENTE
+- **Decisiones de implementación:** los `@param` con descripción trivial se quitan aunque la limpieza mecánica no los toque: son el grueso del relleno de este módulo (179 de 380). Para ese criterio y para los resúmenes, el script de un solo uso que no se versiona ganó una acción «quitar solo el resumen y dejar las etiquetas».
+
 ## 2026-12-07 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Agenda; limpieza por módulos, paso 2)
 
 Área: `Modules/Agenda/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 2 (`DS-2026-12-03-14`). **Sin cambios de conducta ni de código.** El método es el del paso 1 (Intervención, entrada de abajo).

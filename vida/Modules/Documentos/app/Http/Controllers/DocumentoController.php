@@ -27,27 +27,13 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class DocumentoController extends Controller
 {
-    /**
-     * Muestra el PDF en el navegador (auditado como «ver»).
-     *
-     * @param Request $request Petición.
-     * @param Documento $documento Documento solicitado.
-     *
-     * @return Response
-     */
+    /** Muestra el PDF en el navegador (auditado como «ver»). */
     public function ver(Request $request, Documento $documento): Response
     {
         return $this->entregar($request, $documento, AccionAuditEnum::Ver, 'inline');
     }
 
-    /**
-     * Descarga el PDF como fichero (auditado como «exportar»).
-     *
-     * @param Request $request Petición.
-     * @param Documento $documento Documento solicitado.
-     *
-     * @return Response
-     */
+    /** Descarga el PDF como fichero (auditado como «exportar»). */
     public function descargar(Request $request, Documento $documento): Response
     {
         return $this->entregar($request, $documento, AccionAuditEnum::Exportar, 'attachment');
@@ -56,12 +42,8 @@ class DocumentoController extends Controller
     /**
      * Autoriza, descifra la versión vigente, registra el acceso y construye la respuesta.
      *
-     * @param Request $request Petición.
-     * @param Documento $documento Documento solicitado.
      * @param AccionAuditEnum $accion Ver o Exportar.
      * @param string $disposicion inline o attachment.
-     *
-     * @return Response
      */
     private function entregar(Request $request, Documento $documento, AccionAuditEnum $accion, string $disposicion): Response
     {

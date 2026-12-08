@@ -12,11 +12,6 @@ enum EstadoVersion: string
     case Purgada = 'purgada';
     case Destruida = 'destruida';
 
-    /**
-     * Etiqueta legible para la interfaz.
-     *
-     * @return string
-     */
     public function etiqueta(): string
     {
         return match ($this) {

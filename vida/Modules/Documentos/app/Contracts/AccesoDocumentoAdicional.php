@@ -18,10 +18,7 @@ interface AccesoDocumentoAdicional
     /**
      * Indica si esta vía da acceso de lectura al documento.
      *
-     * @param User $usuario Usuario.
      * @param Documento $documento Documento disponible (ni destruido ni retirado).
-     *
-     * @return bool
      */
     public function permite(User $usuario, Documento $documento): bool;
 }

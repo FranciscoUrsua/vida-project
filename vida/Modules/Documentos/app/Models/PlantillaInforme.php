@@ -40,31 +40,19 @@ class PlantillaInforme extends Model
         'tipo_informe' => TipoInforme::class,
     ];
 
-    /**
-     * Unidad organizativa propietaria de la plantilla.
-     *
-     * @return BelongsTo<UnidadOrganizativa, $this>
-     */
+    /** @return BelongsTo<UnidadOrganizativa, $this> */
     public function unidadOrganizativa(): BelongsTo
     {
         return $this->belongsTo(UnidadOrganizativa::class, 'unidad_organizativa_id');
     }
 
-    /**
-     * Usuario que creó la plantilla.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function creadaPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'creada_por');
     }
 
-    /**
-     * Informes generados a partir de esta plantilla.
-     *
-     * @return HasMany<Informe, $this>
-     */
+    /** @return HasMany<Informe, $this> */
     public function informes(): HasMany
     {
         return $this->hasMany(Informe::class, 'plantilla_id');

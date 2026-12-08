@@ -57,9 +57,6 @@ class PropuestaEliminacion extends Model
     /**
      * Impide borrar propuestas: son parte del rastro de la destrucción.
      *
-     *
-     * @return void
-     *
      * @throws \LogicException al intentar borrar
      */
     protected static function booted(): void
@@ -90,8 +87,6 @@ class PropuestaEliminacion extends Model
     }
 
     /**
-     * Propuestas pendientes de resolver.
-     *
      * @param Builder<self> $query
      *
      * @return Builder<self>
@@ -111,11 +106,7 @@ class PropuestaEliminacion extends Model
         return DocumentoVersion::query()->with('documento.tipo')->whereIn('id', $this->versiones)->orderBy('id')->get();
     }
 
-    /**
-     * Indica si la propuesta aún se puede aprobar o rechazar.
-     *
-     * @return bool
-     */
+    /** Indica si la propuesta aún se puede aprobar o rechazar. */
     public function estaPendiente(): bool
     {
         return $this->estado === EstadoPropuestaEliminacion::Pendiente;

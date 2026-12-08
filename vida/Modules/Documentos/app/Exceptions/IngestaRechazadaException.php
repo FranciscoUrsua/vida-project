@@ -33,8 +33,6 @@ class IngestaRechazadaException extends RuntimeException
     ];
 
     /**
-     * Crea el rechazo a partir de su código de motivo.
-     *
      * @param string $codigo Código de motivo (clave de MENSAJES).
      * @param \Throwable|null $previa Causa técnica, solo para registros.
      */

@@ -13,11 +13,6 @@ enum EstadoPropuestaEliminacion: string
     case Aprobada = 'aprobada';
     case Rechazada = 'rechazada';
 
-    /**
-     * Etiqueta legible para la interfaz.
-     *
-     * @return string
-     */
     public function etiqueta(): string
     {
         return match ($this) {

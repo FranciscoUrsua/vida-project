@@ -25,8 +25,6 @@ class SaneadorHtmlInforme
      * Devuelve el HTML con solo las etiquetas de formato admitidas.
      *
      * @param string|null $html HTML recibido del editor.
-     *
-     * @return string
      */
     public function sanear(?string $html): string
     {
@@ -39,13 +37,7 @@ class SaneadorHtmlInforme
         return trim((new HtmlSanitizer($config))->sanitize((string) $html));
     }
 
-    /**
-     * Indica si el HTML no tiene texto visible (una sección obligatoria «vacía»).
-     *
-     * @param string|null $html HTML de la sección.
-     *
-     * @return bool
-     */
+    /** Indica si el HTML no tiene texto visible (una sección obligatoria «vacía»). */
     public function estaVacio(?string $html): bool
     {
         $texto = html_entity_decode(strip_tags((string) $html), ENT_QUOTES | ENT_HTML5, 'UTF-8');

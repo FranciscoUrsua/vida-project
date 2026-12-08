@@ -19,13 +19,7 @@ class ProponerDestruccionCommand extends Command
     /** @var string */
     protected $description = 'Propone destruir las versiones de documentos con el plazo de conservación vencido y sin retenciones';
 
-    /**
-     * Crea la propuesta e informa de cuántas versiones incluye (solo ids, nunca contenido).
-     *
-     * @param DestruccionDocumentosService $servicio Servicio de destrucción.
-     *
-     * @return int
-     */
+    /** Crea la propuesta e informa de cuántas versiones incluye (solo ids, nunca contenido). */
     public function handle(DestruccionDocumentosService $servicio): int
     {
         $propuesta = $servicio->proponer();

@@ -573,3 +573,16 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Pregunta (literal):** El inventario encontró otras ausencias que fallan sin avisar. ¿Añado a `sistema:vigilar` alguna de estas comprobaciones? (1) No hay ningún colectivo protegido activo: no se puede marcar a nadie como protegido. (2) No hay ningún tipo de plan activo, o ninguno es principal: «+ Abrir plan» no aparece. (3) Hay prestaciones activas sin ningún tipo de centro: no se ofrecen en ningún centro.
 - **Respuesta (literal):** pendiente
 - **Estado:** `pendiente` (en BACKLOG)
+
+## DS-2026-12-08-01
+
+- **Fecha y hora:** 2026-12-08 16:33 (Europe/Madrid)
+- **Tarea:** limpieza de comentarios y PHPDoc por módulos (`docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 3, Documentos; regla 4: los comentarios dudosos se preguntan y no se tocan).
+- **Pregunta (literal):** En `vida/Modules/Documentos/app/Services/ResolverFuentesInforme.php` (`construirMapaValores()`), cuatro comentarios dan como motivo de los merge tags a «—» algo que ya no es cierto: el módulo Intervención existe, y la relación usuario → centro también (centro de trabajo, `CentroDeUsuario`). Los valores siguen a «—» y la entrada del BACKLOG (§ fuentes automáticas sin resolver) sigue abierta, así que lo pendiente es verdad; el porqué no. Los he dejado como estaban. ¿Los reescribo para que solo remitan al BACKLOG («pendiente (BACKLOG)»), o prefieres resolver antes esos merge tags?
+  - `:239` `// Expediente — pendiente hasta módulo Intervención (BACKLOG)` (`numero_expediente`, `motivo_demanda`)
+  - `:257` `// Plan de intervención — pendiente hasta módulo Intervención (BACKLOG)` (`lista_prestaciones`, `fecha_inicio_plan`, `objetivos_plan`)
+  - `:262` `// Profesional — campos extendidos pendientes de módulo Usuarios completo (BACKLOG)` (`numero_colegiado`)
+  - `:267` `// Centro — pendiente de relación User→Centro en módulo Usuarios (BACKLOG)` (`nombre_centro`, `direccion_centro`, `telefono_centro`)
+- **Respuesta (literal):** pendiente
+- **Estado:** pendiente
+- **Dónde se aplicó:**

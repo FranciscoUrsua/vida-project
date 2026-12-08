@@ -12,11 +12,6 @@ enum PoliticaVersiones: string
     case Conservar = 'conservar';
     case PurgarNoRetenidas = 'purgar_no_retenidas';
 
-    /**
-     * Etiqueta legible para la interfaz.
-     *
-     * @return string
-     */
     public function etiqueta(): string
     {
         return match ($this) {

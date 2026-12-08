@@ -107,10 +107,6 @@ class TipoDocumental extends Model
     /**
      * Aplica los valores por defecto de configuración y protege código, familia y origen.
      *
-     *
-     *
-     * @return void
-     *
      * @throws \DomainException al cambiar un campo inmutable o borrar un tipo con documentos
      */
     protected static function booted(): void
@@ -141,9 +137,6 @@ class TipoDocumental extends Model
     /**
      * Rechaza el cambio de código, familia u origen ENI cuando el tipo ya tiene documentos.
      *
-     *
-     * @return void
-     *
      * @throws \DomainException
      */
     private function impedirCambiosInmutables(): void
@@ -161,11 +154,7 @@ class TipoDocumental extends Model
     // Relaciones y scopes
     // -------------------------------------------------------------------------
 
-    /**
-     * Documentos de este tipo.
-     *
-     * @return HasMany<Documento, $this>
-     */
+    /** @return HasMany<Documento, $this> */
     public function documentos(): HasMany
     {
         return $this->hasMany(Documento::class, 'tipo_documental_id');
@@ -192,8 +181,6 @@ class TipoDocumental extends Model
      * Una solicitud de prestación admite los tipos que admite la persona.
      *
      * @param class-string<Model> $clase Clase Eloquent de la entidad.
-     *
-     * @return bool
      */
     public function permiteVincularA(string $clase): bool
     {
@@ -229,11 +216,6 @@ class TipoDocumental extends Model
         return $desde->copy()->startOfDay()->addDays($this->validez_dias);
     }
 
-    /**
-     * Indica si los documentos de este tipo son informes profesionales.
-     *
-     * @return bool
-     */
     public function esInforme(): bool
     {
         return $this->familia === FamiliaDocumental::InformeProfesional;

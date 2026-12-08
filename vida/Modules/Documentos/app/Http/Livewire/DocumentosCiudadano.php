@@ -53,11 +53,9 @@ class DocumentosCiudadano extends Component
 {
     use WithFileUploads;
 
-    /** Ciudadano de la ficha. */
     #[Locked]
     public int $ciudadanoId;
 
-    /** Controla la visibilidad del modal de subida. */
     public bool $modalAbierto = false;
 
     /** Documento que recibe una nueva versión; null = alta de documento nuevo. */
@@ -75,7 +73,6 @@ class DocumentosCiudadano extends Component
     /** Motivo de la retirada (obligatorio). */
     public string $motivoRetirada = '';
 
-    /** Tipo documental elegido en el alta. */
     public ?int $tipoId = null;
 
     /** Fichero subido (temporal de Livewire). */
@@ -87,7 +84,6 @@ class DocumentosCiudadano extends Component
     /** Fecha de emisión (Y-m-d). */
     public string $fechaEmision = '';
 
-    /** Órgano emisor. */
     public string $organoEmisor = '';
 
     /** @var array<string, string> Metadatos adicionales que exige el tipo, por clave. */
@@ -105,13 +101,6 @@ class DocumentosCiudadano extends Component
     /** @var list<int> Documentos con el historial de versiones desplegado. */
     public array $historialAbierto = [];
 
-    /**
-     * Recibe el ciudadano de la ficha.
-     *
-     * @param int $ciudadanoId Ciudadano.
-     *
-     * @return void
-     */
     public function mount(int $ciudadanoId): void
     {
         $this->ciudadanoId = $ciudadanoId;
@@ -121,22 +110,13 @@ class DocumentosCiudadano extends Component
     // Datos
     // -------------------------------------------------------------------------
 
-    /**
-     * Ciudadano de la ficha, sin ámbito de UO (la ficha ya lo ha cargado igual).
-     *
-     * @return Ciudadano
-     */
+    /** Ciudadano de la ficha, sin ámbito de UO (la ficha ya lo ha cargado igual). */
     #[Computed]
     public function ciudadano(): Ciudadano
     {
         return Ciudadano::withoutGlobalScope(AmbitoUoScope::class)->findOrFail($this->ciudadanoId);
     }
 
-    /**
-     * Indica si el usuario puede subir documentos a la carpeta de la persona.
-     *
-     * @return bool
-     */
     #[Computed]
     public function puedeSubir(): bool
     {
@@ -147,30 +127,20 @@ class DocumentosCiudadano extends Component
     /**
      * Si el usuario puede subir documentos por sus permisos y su ámbito, sin mirar su centro:
      * lo que no se cumple es un 403; lo que sí, pero sin centro, un aviso con el motivo de RN-15.
-     *
-     * @return bool
      */
     private function puedeSubirPorPermiso(): bool
     {
         return auth()->user()->can('documento.subir') && Gate::allows('update', $this->ciudadano);
     }
 
-    /**
-     * Indica si el usuario ve la carpeta completa de la persona.
-     *
-     * @return bool
-     */
+    /** Indica si el usuario ve la carpeta completa de la persona. */
     #[Computed]
     public function veCarpeta(): bool
     {
         return auth()->user()->can('documento.ver_carpeta');
     }
 
-    /**
-     * Indica si el usuario sube versiones y desvincula cualquier documento de la carpeta.
-     *
-     * @return bool
-     */
+    /** Indica si el usuario sube versiones y desvincula cualquier documento de la carpeta. */
     #[Computed]
     public function puedeGestionarCarpeta(): bool
     {
@@ -198,13 +168,7 @@ class DocumentosCiudadano extends Component
             ->values();
     }
 
-    /**
-     * Indica si el documento es propio del día del usuario (sustituir, cambiar datos, retirar).
-     *
-     * @param Documento $documento Documento.
-     *
-     * @return bool
-     */
+    /** Indica si el documento es propio del día del usuario (sustituir, cambiar datos, retirar). */
     public function esPropio(Documento $documento): bool
     {
         return Gate::allows('gestionarPropio', $documento);
@@ -223,11 +187,6 @@ class DocumentosCiudadano extends Component
             ->values();
     }
 
-    /**
-     * Tipo documental elegido en el formulario.
-     *
-     * @return TipoDocumental|null
-     */
     #[Computed]
     public function tipoSeleccionado(): ?TipoDocumental
     {
@@ -270,49 +229,25 @@ class DocumentosCiudadano extends Component
         return array_values(array_diff($this->tipoSeleccionado->metadatos_requeridos ?? [], $propios));
     }
 
-    /**
-     * Indica si el tipo elegido exige un dato.
-     *
-     * @param string $clave Clave del metadato.
-     *
-     * @return bool
-     */
+    /** Indica si el tipo elegido exige un dato. */
     public function exige(string $clave): bool
     {
         return in_array($clave, $this->tipoSeleccionado->metadatos_requeridos ?? [], true);
     }
 
-    /**
-     * URL firmada para ver el documento en el navegador.
-     *
-     * @param Documento $documento Documento.
-     *
-     * @return string
-     */
+    /** URL firmada para ver el documento en el navegador. */
     public function urlVer(Documento $documento): string
     {
         return app(LecturaDocumentoService::class)->urlTemporal($documento);
     }
 
-    /**
-     * URL firmada para descargar el documento.
-     *
-     * @param Documento $documento Documento.
-     *
-     * @return string
-     */
+    /** URL firmada para descargar el documento. */
     public function urlDescarga(Documento $documento): string
     {
         return app(LecturaDocumentoService::class)->urlDescarga($documento);
     }
 
-    /**
-     * Indica si el documento admite versiones nuevas (no procede de un informe firmado).
-     *
-     * @param Documento $documento Documento.
-     *
-     * @return bool
-     */
+    /** Indica si el documento admite versiones nuevas (no procede de un informe firmado). */
     public function admiteVersiones(Documento $documento): bool
     {
         return $documento->versiones->whereNotNull('informe_id')->isEmpty();
@@ -322,11 +257,6 @@ class DocumentosCiudadano extends Component
     // Acciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Abre el modal para dar de alta un documento nuevo.
-     *
-     * @return void
-     */
     public function abrirAlta(): void
     {
         abort_unless($this->puedeSubirPorPermiso(), 403);
@@ -335,13 +265,6 @@ class DocumentosCiudadano extends Component
         $this->modalAbierto = true;
     }
 
-    /**
-     * Abre el modal para subir una nueva versión de un documento.
-     *
-     * @param int $documentoId Documento.
-     *
-     * @return void
-     */
     public function abrirNuevaVersion(int $documentoId): void
     {
         $documento = $this->documentoDeLaFicha($documentoId);
@@ -352,13 +275,7 @@ class DocumentosCiudadano extends Component
         $this->modalAbierto = true;
     }
 
-    /**
-     * Abre el modal para cambiar los datos de un documento propio del día.
-     *
-     * @param int $documentoId Documento.
-     *
-     * @return void
-     */
+    /** Abre el modal para cambiar los datos de un documento propio del día. */
     public function abrirEdicion(int $documentoId): void
     {
         $documento = $this->documentoDeLaFicha($documentoId);
@@ -380,13 +297,7 @@ class DocumentosCiudadano extends Component
         $this->modalAbierto = true;
     }
 
-    /**
-     * Abre la confirmación de retirada de un documento propio del día.
-     *
-     * @param int $documentoId Documento.
-     *
-     * @return void
-     */
+    /** Abre la confirmación de retirada de un documento propio del día. */
     public function abrirRetirada(int $documentoId): void
     {
         $documento = $this->documentoDeLaFicha($documentoId);
@@ -397,22 +308,13 @@ class DocumentosCiudadano extends Component
         $this->resetValidation();
     }
 
-    /**
-     * Cierra la confirmación de retirada.
-     *
-     * @return void
-     */
     public function cerrarRetirada(): void
     {
         $this->reset(['documentoRetiradaId', 'motivoRetirada']);
         $this->resetValidation();
     }
 
-    /**
-     * Retira el documento con su motivo (baja lógica: queda en el historial y la auditoría).
-     *
-     * @return void
-     */
+    /** Retira el documento con su motivo (baja lógica: queda en el historial y la auditoría). */
     public function retirar(): void
     {
         $documento = $this->documentoDeLaFicha((int) $this->documentoRetiradaId);
@@ -432,24 +334,13 @@ class DocumentosCiudadano extends Component
         session()->flash('documentos-ok', 'Documento retirado.');
     }
 
-    /**
-     * Cierra el modal y limpia el formulario.
-     *
-     * @return void
-     */
+    /** Cierra el modal y limpia el formulario. */
     public function cerrarModal(): void
     {
         $this->modalAbierto = false;
         $this->limpiarFormulario();
     }
 
-    /**
-     * Despliega o pliega el historial de versiones de un documento.
-     *
-     * @param int $documentoId Documento.
-     *
-     * @return void
-     */
     public function alternarHistorial(int $documentoId): void
     {
         $this->historialAbierto = in_array($documentoId, $this->historialAbierto, true)
@@ -457,11 +348,7 @@ class DocumentosCiudadano extends Component
             : [...$this->historialAbierto, $documentoId];
     }
 
-    /**
-     * Guarda el alta o la nueva versión. Los rechazos de la ingesta se muestran en el modal.
-     *
-     * @return void
-     */
+    /** Guarda el alta o la nueva versión. Los rechazos de la ingesta se muestran en el modal. */
     public function guardar(): void
     {
         if ($this->documentoEdicionId !== null) {
@@ -536,11 +423,8 @@ class DocumentosCiudadano extends Component
     /**
      * Regla de validación: el fichero subido no puede tener 0 bytes.
      *
-     * @param string $atributo Nombre del campo.
      * @param mixed $valor Fichero subido.
      * @param \Closure(string): mixed $fallo Callback de error de la validación.
-     *
-     * @return void
      */
     private function reglaNoVacio(string $atributo, mixed $valor, \Closure $fallo): void
     {
@@ -549,13 +433,7 @@ class DocumentosCiudadano extends Component
         }
     }
 
-    /**
-     * Da de baja el vínculo del documento con este ciudadano. No borra el documento.
-     *
-     * @param int $documentoId Documento.
-     *
-     * @return void
-     */
+    /** Da de baja el vínculo del documento con este ciudadano. No borra el documento. */
     public function desvincular(int $documentoId): void
     {
         abort_unless($this->puedeGestionarCarpeta, 403);
@@ -568,11 +446,6 @@ class DocumentosCiudadano extends Component
         session()->flash('documentos-ok', 'El documento ya no está asociado a esta persona.');
     }
 
-    /**
-     * Renderiza la tarjeta.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('documentos::livewire.documentos-ciudadano');
@@ -586,9 +459,6 @@ class DocumentosCiudadano extends Component
      * Datos del alta a partir del formulario.
      *
      * @param User $usuario Quien sube el documento.
-     * @param CanalCaptura $canal Canal de entrada.
-     *
-     * @return DatosIngesta
      */
     private function datosAlta(User $usuario, CanalCaptura $canal): DatosIngesta
     {
@@ -631,13 +501,7 @@ class DocumentosCiudadano extends Component
             ->all();
     }
 
-    /**
-     * Documento con vínculo activo a este ciudadano; cualquier otro id se rechaza.
-     *
-     * @param int $documentoId Documento.
-     *
-     * @return Documento
-     */
+    /** Documento con vínculo activo a este ciudadano; cualquier otro id se rechaza. */
     private function documentoDeLaFicha(int $documentoId): Documento
     {
         return Documento::query()->vinculadosA($this->ciudadano)->disponibles()->findOrFail($documentoId);
@@ -646,8 +510,6 @@ class DocumentosCiudadano extends Component
     /**
      * Guarda los nuevos datos de un documento propio del día (tipo, descripción, emisión,
      * metadatos y miembros de la unidad de convivencia vinculados).
-     *
-     * @return void
      */
     private function guardarEdicion(): void
     {
@@ -690,23 +552,13 @@ class DocumentosCiudadano extends Component
         session()->flash('documentos-ok', 'Datos del documento guardados.');
     }
 
-    /**
-     * Exige poder subir una versión del documento: gestión de la carpeta o propio del día.
-     *
-     * @param Documento $documento Documento.
-     *
-     * @return void
-     */
+    /** Exige poder subir una versión del documento: gestión de la carpeta o propio del día. */
     private function autorizarVersion(Documento $documento): void
     {
         abort_unless($this->puedeGestionarCarpeta || $this->esPropio($documento), 403);
     }
 
-    /**
-     * Vacía el formulario y el último rechazo.
-     *
-     * @return void
-     */
+    /** Vacía el formulario y el último rechazo. */
     private function limpiarFormulario(): void
     {
         $this->reset(['documentoVersionId', 'documentoEdicionId', 'tipoId', 'fichero', 'titulo', 'fechaEmision', 'organoEmisor', 'metadatos', 'otrosVinculados', 'canal', 'errorIngesta']);

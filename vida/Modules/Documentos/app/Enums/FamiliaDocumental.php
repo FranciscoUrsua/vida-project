@@ -12,11 +12,6 @@ enum FamiliaDocumental: string
     case AportadoCiudadano = 'aportado_ciudadano';
     case InformeProfesional = 'informe_profesional';
 
-    /**
-     * Etiqueta legible para la interfaz.
-     *
-     * @return string
-     */
     public function etiqueta(): string
     {
         return match ($this) {

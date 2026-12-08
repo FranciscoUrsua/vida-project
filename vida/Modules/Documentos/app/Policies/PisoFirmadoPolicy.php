@@ -20,14 +20,7 @@ use Modules\Intervencion\Models\PlanDeIntervencion;
  */
 class PisoFirmadoPolicy
 {
-    /**
-     * Decide si el usuario puede subir (o sustituir) el PISO firmado del plan.
-     *
-     * @param User $usuario Usuario autenticado.
-     * @param PlanDeIntervencion $plan Plan de intervención.
-     *
-     * @return bool
-     */
+    /** Decide si el usuario puede subir (o sustituir) el PISO firmado del plan. */
     public function subir(User $usuario, PlanDeIntervencion $plan): bool
     {
         if (! $plan->esPrincipal() || $plan->estado !== EstadoPlan::Activo) {
@@ -53,14 +46,6 @@ class PisoFirmadoPolicy
         return $centro !== null && app(CentroDeUsuario::class)->supervisa($usuario, $centro);
     }
 
-    /**
-     * Decide si el usuario puede ver el PISO firmado del plan.
-     *
-     * @param User $usuario Usuario autenticado.
-     * @param PlanDeIntervencion $plan Plan de intervención.
-     *
-     * @return bool
-     */
     public function ver(User $usuario, PlanDeIntervencion $plan): bool
     {
         return Gate::forUser($usuario)->allows('view', $plan);

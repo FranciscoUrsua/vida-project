@@ -51,8 +51,6 @@ final class InformeEncargo
      * Indica si una fuente automática se puede resolver en un informe del encargo.
      *
      * @param string $fuente Referencia de fuente (p. ej. `ciudadano.datos_basicos`).
-     *
-     * @return bool
      */
     public static function fuentePermitida(string $fuente): bool
     {
@@ -63,10 +61,6 @@ final class InformeEncargo
      * Indica si la plantilla es «de encargo»: alguna sección automática usa una fuente
      * `encargo.*`, que fuera de un encargo sale vacía (L10). Se deduce del contenido de la
      * plantilla, sin campo propio; el asistente de la Historia Social no las ofrece.
-     *
-     * @param PlantillaInforme $plantilla
-     *
-     * @return bool
      */
     public static function usaFuentesDeEncargo(PlantillaInforme $plantilla): bool
     {

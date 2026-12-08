@@ -44,10 +44,6 @@ class ActaEliminacion extends Model
     /**
      * Impide modificar o borrar un acta.
      *
-     *
-     *
-     * @return void
-     *
      * @throws \LogicException al intentar actualizar o borrar
      */
     protected static function booted(): void
@@ -61,13 +57,7 @@ class ActaEliminacion extends Model
         });
     }
 
-    /**
-     * Siguiente número de acta del año indicado (formato AAAA/NNNN).
-     *
-     * @param int $anyo Año del acta.
-     *
-     * @return string
-     */
+    /** Siguiente número de acta del año indicado (formato AAAA/NNNN). */
     public static function siguienteNumero(int $anyo): string
     {
         $ultimo = self::where('numero', 'like', "{$anyo}/%")->orderByDesc('numero')->value('numero');
@@ -76,11 +66,7 @@ class ActaEliminacion extends Model
         return sprintf('%d/%04d', $anyo, $siguiente);
     }
 
-    /**
-     * Usuario que aprobó la eliminación.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function aprobadaPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'aprobada_por');

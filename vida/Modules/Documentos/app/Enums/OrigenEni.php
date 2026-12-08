@@ -10,11 +10,6 @@ enum OrigenEni: string
     case Ciudadano = 'ciudadano';
     case Administracion = 'administracion';
 
-    /**
-     * Etiqueta legible para la interfaz.
-     *
-     * @return string
-     */
     public function etiqueta(): string
     {
         return match ($this) {

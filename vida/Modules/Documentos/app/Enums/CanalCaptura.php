@@ -12,11 +12,6 @@ enum CanalCaptura: string
     case Generado = 'generado';
     case Portal = 'portal';
 
-    /**
-     * Etiqueta legible para la interfaz.
-     *
-     * @return string
-     */
     public function etiqueta(): string
     {
         return match ($this) {

@@ -32,14 +32,7 @@ use Modules\Intervencion\Services\ActuacionesEncargo;
  */
 class InformePolicy
 {
-    /**
-     * Decide si el usuario puede ver el informe (y su PDF firmado).
-     *
-     * @param User $usuario Usuario autenticado.
-     * @param Informe $informe Informe.
-     *
-     * @return bool
-     */
+    /** Decide si el usuario puede ver el informe (y su PDF firmado). */
     public function view(User $usuario, Informe $informe): bool
     {
         // Vía encargo: lo suyo dentro de sus encargos
@@ -52,27 +45,13 @@ class InformePolicy
         return $historia !== null && Gate::forUser($usuario)->allows('view', $historia);
     }
 
-    /**
-     * Decide si el usuario puede ver los informes de una historia (el historial).
-     *
-     * @param User $usuario Usuario autenticado.
-     * @param HistoriaSocial $historia Historia Social de la persona.
-     *
-     * @return bool
-     */
+    /** Decide si el usuario puede ver los informes de una historia (el historial). */
     public function verDeHistoria(User $usuario, HistoriaSocial $historia): bool
     {
         return Gate::forUser($usuario)->allows('view', $historia);
     }
 
-    /**
-     * Decide si el usuario puede redactar un informe de la persona de esta historia (F5-3).
-     *
-     * @param User $usuario Usuario autenticado.
-     * @param HistoriaSocial $historia Historia Social de la persona.
-     *
-     * @return bool
-     */
+    /** Decide si el usuario puede redactar un informe de la persona de esta historia (F5-3). */
     public function crear(User $usuario, HistoriaSocial $historia): bool
     {
         if (Gate::forUser($usuario)->allows('update', $historia)) {
@@ -82,14 +61,7 @@ class InformePolicy
         return $usuario->can('plan.editar') && $this->equipoDePlanActivo($usuario, $historia);
     }
 
-    /**
-     * Decide si el usuario puede seguir redactando el borrador (y verlo en el asistente).
-     *
-     * @param User $usuario Usuario autenticado.
-     * @param Informe $informe Informe.
-     *
-     * @return bool
-     */
+    /** Decide si el usuario puede seguir redactando el borrador (y verlo en el asistente). */
     public function update(User $usuario, Informe $informe): bool
     {
         if ($informe->estado !== EstadoInforme::Borrador || $informe->autor_id !== $usuario->id || ! $this->view($usuario, $informe)) {
@@ -102,40 +74,19 @@ class InformePolicy
         return $encargo === null || app(ActuacionesEncargo::class)->puedeActuar($usuario, $encargo);
     }
 
-    /**
-     * Decide si el usuario puede firmar el informe: el autor, sobre su borrador.
-     *
-     * @param User $usuario Usuario autenticado.
-     * @param Informe $informe Informe.
-     *
-     * @return bool
-     */
+    /** Decide si el usuario puede firmar el informe: el autor, sobre su borrador. */
     public function firmar(User $usuario, Informe $informe): bool
     {
         return $this->update($usuario, $informe);
     }
 
-    /**
-     * Decide si el usuario puede eliminar el borrador (no es un documento custodiado).
-     *
-     * @param User $usuario Usuario autenticado.
-     * @param Informe $informe Informe.
-     *
-     * @return bool
-     */
+    /** Decide si el usuario puede eliminar el borrador (no es un documento custodiado). */
     public function delete(User $usuario, Informe $informe): bool
     {
         return $informe->estado === EstadoInforme::Borrador && $informe->autor_id === $usuario->id;
     }
 
-    /**
-     * Decide si el usuario puede anular el informe: el autor, sobre su firmado.
-     *
-     * @param User $usuario Usuario autenticado.
-     * @param Informe $informe Informe.
-     *
-     * @return bool
-     */
+    /** Decide si el usuario puede anular el informe: el autor, sobre su firmado. */
     public function anular(User $usuario, Informe $informe): bool
     {
         return $informe->estado === EstadoInforme::Firmado && $informe->autor_id === $usuario->id;
@@ -144,11 +95,6 @@ class InformePolicy
     /**
      * Anular un informe firmado desde el backoffice (acción «Anular» de `InformeResource`): solo
      * la administración del sistema. No es `anular()`, que es la del autor.
-     *
-     * @param User $usuario
-     * @param Informe $informe
-     *
-     * @return bool
      */
     public function anularDesdeBackoffice(User $usuario, Informe $informe): bool
     {
@@ -161,11 +107,6 @@ class InformePolicy
      * Equipo = adscrito a la UO del centro del plan (como `AmbitoUsuario::leePorPlan`),
      * contando solo planes activos. Para personas protegidas la adscripción es la misma
      * que exige RN-17 ampliada (`uoIdsProtegidos`).
-     *
-     * @param User $usuario Usuario.
-     * @param HistoriaSocial $historia Historia.
-     *
-     * @return bool
      */
     private function equipoDePlanActivo(User $usuario, HistoriaSocial $historia): bool
     {
@@ -181,13 +122,7 @@ class InformePolicy
             || in_array($plan->centro?->unidad_organizativa_id, $uoIds, true));
     }
 
-    /**
-     * Historia del informe; si no la tiene, la última de la persona.
-     *
-     * @param Informe $informe Informe.
-     *
-     * @return HistoriaSocial|null
-     */
+    /** Historia del informe; si no la tiene, la última de la persona. */
     private function historiaDe(Informe $informe): ?HistoriaSocial
     {
         return $informe->historia_social_id !== null

@@ -12,11 +12,6 @@ enum MetodoFirma: string
     case AutofirmaCertificadoEmpleadoPublico = 'autofirma_certificado_empleado_publico';
     case PdfFirmadoExternamente = 'pdf_firmado_externamente';
 
-    /**
-     * Etiqueta legible para mostrar el método de firma.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {

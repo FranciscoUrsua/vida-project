@@ -40,21 +40,13 @@ class EstiloInforme extends Model
      */
     public const MARCADOR_NUMERO_PAGINA = '{{ numero_pagina }}';
 
-    /**
-     * Unidad organizativa dueña del estilo.
-     *
-     * @return BelongsTo<UnidadOrganizativa, $this>
-     */
+    /** @return BelongsTo<UnidadOrganizativa, $this> */
     public function unidadOrganizativa(): BelongsTo
     {
         return $this->belongsTo(UnidadOrganizativa::class, 'unidad_organizativa_id');
     }
 
-    /**
-     * Usuario que creó el estilo.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function creadoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'creado_por');

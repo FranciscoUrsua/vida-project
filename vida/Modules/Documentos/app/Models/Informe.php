@@ -65,31 +65,18 @@ class Informe extends Model
         'anulado_en' => 'datetime',
     ];
 
-    /**
-     * Plantilla utilizada para construir el informe.
-     *
-     * @return BelongsTo<PlantillaInforme, $this>
-     */
+    /** @return BelongsTo<PlantillaInforme, $this> */
     public function plantilla(): BelongsTo
     {
         return $this->belongsTo(PlantillaInforme::class, 'plantilla_id');
     }
 
-    /**
-     * Historia social vinculada al informe, si existe.
-     *
-     * @return BelongsTo<HistoriaSocial, $this>
-     */
+    /** @return BelongsTo<HistoriaSocial, $this> */
     public function historiaSocial(): BelongsTo
     {
         return $this->belongsTo(HistoriaSocial::class, 'historia_social_id');
     }
 
-    /**
-     * ID del ciudadano asociado al informe.
-     *
-     * @return int|null
-     */
     public function getCiudadanoId(): ?int
     {
         return $this->ciudadano_id;
@@ -105,11 +92,7 @@ class Informe extends Model
         return $this->belongsTo(Ciudadano::class, 'ciudadano_id');
     }
 
-    /**
-     * Autor que creó el informe.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function autor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'autor_id');
@@ -125,20 +108,14 @@ class Informe extends Model
         return $this->belongsTo(Derivacion::class, 'derivacion_id');
     }
 
-    /**
-     * Documento PDF asociado al informe, si existe.
-     *
-     * @return BelongsTo<Documento, $this>
-     */
+    /** @return BelongsTo<Documento, $this> */
     public function documento(): BelongsTo
     {
         return $this->belongsTo(Documento::class, 'documento_id');
     }
 
     /**
-     * Filtra los informes en estado borrador.
-     *
-     * @param Builder<self> $query Consulta base.
+     * @param Builder<self> $query
      *
      * @return Builder<self>
      */
@@ -148,9 +125,7 @@ class Informe extends Model
     }
 
     /**
-     * Filtra los informes en estado firmado.
-     *
-     * @param Builder<self> $query Consulta base.
+     * @param Builder<self> $query
      *
      * @return Builder<self>
      */
@@ -160,9 +135,7 @@ class Informe extends Model
     }
 
     /**
-     * Filtra los informes por identificador de autor.
-     *
-     * @param Builder<self> $query Consulta base.
+     * @param Builder<self> $query
      * @param int $userId ID del usuario autor.
      *
      * @return Builder<self>
@@ -176,39 +149,22 @@ class Informe extends Model
      * Identificador del informe que se imprime en el pie de cada página del PDF.
      *
      * Permite comprobar que un PDF firmado que se sube corresponde a este informe (F5-2).
-     *
-     * @return string
      */
     public function identificador(): string
     {
         return self::PREFIJO_IDENTIFICADOR.str_pad((string) $this->id, 6, '0', STR_PAD_LEFT);
     }
 
-    /**
-     * Indica si el informe está en borrador.
-     *
-     * @return bool
-     */
     public function esBorrador(): bool
     {
         return $this->estado === EstadoInforme::Borrador;
     }
 
-    /**
-     * Indica si el informe está firmado.
-     *
-     * @return bool
-     */
     public function estaFirmado(): bool
     {
         return $this->estado === EstadoInforme::Firmado;
     }
 
-    /**
-     * Indica si el informe está anulado.
-     *
-     * @return bool
-     */
     public function estaAnulado(): bool
     {
         return $this->estado === EstadoInforme::Anulado;

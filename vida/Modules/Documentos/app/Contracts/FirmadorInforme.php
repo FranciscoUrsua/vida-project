@@ -15,27 +15,16 @@ use Modules\Documentos\Models\Informe;
  */
 interface FirmadorInforme
 {
-    /**
-     * Método de firma que se guarda en el informe.
-     *
-     * @return MetodoFirma
-     */
+    /** Método de firma que se guarda en el informe. */
     public function metodo(): MetodoFirma;
 
-    /**
-     * Indica si este método se ofrece en la interfaz y admite peticiones.
-     *
-     * @return bool
-     */
+    /** Indica si este método se ofrece en la interfaz y admite peticiones. */
     public function activo(): bool;
 
     /**
      * Contenido binario del PDF firmado a partir de la entrada del navegador.
      *
-     * @param Informe $informe Informe que se firma.
      * @param mixed $entrada Lo recibido del navegador (depende del método).
-     *
-     * @return string
      *
      * @throws FirmaRechazadaException si la entrada no es utilizable o el método no está activo
      */

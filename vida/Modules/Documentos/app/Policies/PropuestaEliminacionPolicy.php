@@ -15,13 +15,7 @@ use App\Models\User;
  */
 class PropuestaEliminacionPolicy
 {
-    /**
-     * Si el usuario puede ver y resolver las propuestas de destrucción.
-     *
-     * @param User $usuario
-     *
-     * @return bool
-     */
+    /** Si el usuario puede ver y resolver las propuestas de destrucción. */
     public function resolver(User $usuario): bool
     {
         return $usuario->can('documento.resolver_destruccion');

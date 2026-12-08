@@ -60,10 +60,6 @@ class DocumentoVinculo extends Model
     /**
      * Valida la entidad vinculada antes de crear el vínculo.
      *
-     *
-     *
-     * @return void
-     *
      * @throws \DomainException si la entidad es una unidad de convivencia o el tipo no la admite
      */
     protected static function booted(): void
@@ -77,9 +73,6 @@ class DocumentoVinculo extends Model
 
     /**
      * Rechaza vínculos a unidades de convivencia y a entidades que el tipo documental no admite.
-     *
-     *
-     * @return void
      *
      * @throws \DomainException
      */
@@ -98,39 +91,25 @@ class DocumentoVinculo extends Model
         }
     }
 
-    /**
-     * Documento vinculado.
-     *
-     * @return BelongsTo<Documento, $this>
-     */
+    /** @return BelongsTo<Documento, $this> */
     public function documento(): BelongsTo
     {
         return $this->belongsTo(Documento::class);
     }
 
-    /**
-     * Entidad vinculada.
-     *
-     * @return MorphTo<Model, $this>
-     */
+    /** @return MorphTo<Model, $this> */
     public function vinculable(): MorphTo
     {
         return $this->morphTo();
     }
 
-    /**
-     * Usuario que dio de baja el vínculo.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function bajaPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'baja_por');
     }
 
     /**
-     * Vínculos activos.
-     *
      * @param Builder<self> $query
      *
      * @return Builder<self>
@@ -140,11 +119,7 @@ class DocumentoVinculo extends Model
         return $query->where('activo', true);
     }
 
-    /**
-     * Ciudadano del vínculo, para la auditoría automática.
-     *
-     * @return ?int
-     */
+    /** Ciudadano del vínculo, para la auditoría automática. */
     public function getCiudadanoId(): ?int
     {
         return $this->vinculable_type === (new Ciudadano)->getMorphClass() ? $this->vinculable_id : null;

@@ -23,27 +23,13 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class InformePdfController extends Controller
 {
-    /**
-     * Vista previa del borrador, en línea (lleva la marca de borrador).
-     *
-     * @param Request $request Petición.
-     * @param Informe $informe Borrador.
-     *
-     * @return Response
-     */
+    /** Vista previa del borrador, en línea (lleva la marca de borrador). */
     public function vistaPrevia(Request $request, Informe $informe): Response
     {
         return $this->entregar($request, $informe, 'update', borrador: true);
     }
 
-    /**
-     * PDF final sin firmar, como descarga, para firmarlo fuera de VIDA (F5-1).
-     *
-     * @param Request $request Petición.
-     * @param Informe $informe Borrador.
-     *
-     * @return Response
-     */
+    /** PDF final sin firmar, como descarga, para firmarlo fuera de VIDA (F5-1). */
     public function paraFirmar(Request $request, Informe $informe): Response
     {
         return $this->entregar($request, $informe, 'firmar', borrador: false);
@@ -52,12 +38,8 @@ class InformePdfController extends Controller
     /**
      * Autoriza, genera, audita y construye la respuesta.
      *
-     * @param Request $request Petición.
-     * @param Informe $informe Borrador.
      * @param string $habilidad Habilidad de InformePolicy que se exige.
      * @param bool $borrador true para la vista previa.
-     *
-     * @return Response
      */
     private function entregar(Request $request, Informe $informe, string $habilidad, bool $borrador): Response
     {

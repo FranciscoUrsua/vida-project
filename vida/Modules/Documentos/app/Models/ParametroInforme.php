@@ -58,22 +58,14 @@ class ParametroInforme extends Model
         return Cache::remember(self::CACHE_ETIQUETAS, now()->addHour(), fn (): array => static::pluck('etiqueta', 'clave')->all());
     }
 
-    /**
-     * Invalida las cachés al guardar o borrar un parámetro.
-     *
-     * @return void
-     */
+    /** Invalida las cachés al guardar o borrar un parámetro. */
     protected static function booted(): void
     {
         static::saved(fn () => self::olvidarCache());
         static::deleted(fn () => self::olvidarCache());
     }
 
-    /**
-     * Borra los dos mapas cacheados.
-     *
-     * @return void
-     */
+    /** Borra los dos mapas cacheados. */
     private static function olvidarCache(): void
     {
         Cache::forget(self::CACHE_MAPA);

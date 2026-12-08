@@ -20,13 +20,7 @@ class VerificarIntegridadCommand extends Command
     /** @var string */
     protected $description = 'Verifica la integridad de los documentos custodiados (descifra y compara el hash)';
 
-    /**
-     * Ejecuta la verificación.
-     *
-     * @param LecturaDocumentoService $lectura Lectura y verificación de versiones.
-     *
-     * @return int Código de salida: fallo si alguna versión no es íntegra.
-     */
+    /** @return int Código de salida: fallo si alguna versión no es íntegra. */
     public function handle(LecturaDocumentoService $lectura): int
     {
         $consulta = DocumentoVersion::query()

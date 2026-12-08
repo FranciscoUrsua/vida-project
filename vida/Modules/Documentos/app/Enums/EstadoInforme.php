@@ -13,11 +13,6 @@ enum EstadoInforme: string
     case Firmado = 'firmado';
     case Anulado = 'anulado';
 
-    /**
-     * Etiqueta legible para mostrar el estado del informe.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {
@@ -27,11 +22,6 @@ enum EstadoInforme: string
         };
     }
 
-    /**
-     * Tono con el que se pinta el estado en la interfaz operativa.
-     *
-     * @return Tono
-     */
     public function tono(): Tono
     {
         return match ($this) {

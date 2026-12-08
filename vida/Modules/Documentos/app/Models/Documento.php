@@ -81,11 +81,7 @@ class Documento extends Model
         'retirado_en' => 'datetime',
     ];
 
-    /**
-     * Asigna el identificador estable (futuro identificador ENI) al crear.
-     *
-     * @return void
-     */
+    /** Asigna el identificador estable (futuro identificador ENI) al crear. */
     protected static function booted(): void
     {
         static::creating(function (self $documento): void {
@@ -98,11 +94,7 @@ class Documento extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Tipo documental.
-     *
-     * @return BelongsTo<TipoDocumental, $this>
-     */
+    /** @return BelongsTo<TipoDocumental, $this> */
     public function tipo(): BelongsTo
     {
         return $this->belongsTo(TipoDocumental::class, 'tipo_documental_id');
@@ -138,11 +130,7 @@ class Documento extends Model
         return $this->hasMany(DocumentoVinculo::class);
     }
 
-    /**
-     * Vínculos activos.
-     *
-     * @return HasMany<DocumentoVinculo, $this>
-     */
+    /** @return HasMany<DocumentoVinculo, $this> */
     public function vinculosActivos(): HasMany
     {
         return $this->vinculos()->where('activo', true);
@@ -168,11 +156,7 @@ class Documento extends Model
         return $this->belongsTo(User::class, 'retirado_por_id');
     }
 
-    /**
-     * Usuario que dio de alta el documento.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function creador(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
@@ -235,21 +219,13 @@ class Documento extends Model
     // Consultas
     // -------------------------------------------------------------------------
 
-    /**
-     * Indica si el documento ha superado su fecha de validez.
-     *
-     * @return bool
-     */
+    /** Indica si el documento ha superado su fecha de validez. */
     public function estaCaducado(): bool
     {
         return $this->fecha_validez !== null && $this->fecha_validez->lt(today());
     }
 
-    /**
-     * Indica si el documento se puede listar y servir (ni destruido ni retirado).
-     *
-     * @return bool
-     */
+    /** Indica si el documento se puede listar y servir (ni destruido ni retirado). */
     public function estaDisponible(): bool
     {
         return ! in_array($this->estado, [EstadoDocumento::Destruido, EstadoDocumento::Retirado], true);
@@ -259,21 +235,13 @@ class Documento extends Model
      * Indica si lo subió el usuario hoy (día natural, zona horaria de la aplicación).
      *
      * Base de la gestión de los documentos propios del día (fase 4, documento.gestionar_propios).
-     *
-     * @param User $usuario Usuario.
-     *
-     * @return bool
      */
     public function esPropioDelDia(User $usuario): bool
     {
         return $this->created_by === $usuario->id && $this->created_at->isSameDay(now());
     }
 
-    /**
-     * Indica si hay alguna retención activa sobre el documento entero (no sobre una versión concreta).
-     *
-     * @return bool
-     */
+    /** Indica si hay alguna retención activa sobre el documento entero (no sobre una versión concreta). */
     public function estaRetenido(): bool
     {
         return $this->retenciones()->activas()->whereNull('documento_version_id')->exists();
@@ -284,8 +252,6 @@ class Documento extends Model
      *
      * Un documento compartido afecta a varias personas; la auditoría de accesos
      * registra cada una por separado (paso 6).
-     *
-     * @return ?int
      */
     public function getCiudadanoId(): ?int
     {
@@ -301,11 +267,8 @@ class Documento extends Model
      * Resumen de auditoría (U3): «Subió el documento X», «Retiró el documento X» o «Eliminó el
      * documento X», con el tipo documental.
      *
-     * @param AccionAuditEnum $accion
      * @param array<string, mixed> $antes
      * @param array<string, mixed> $despues
-     *
-     * @return string|null
      */
     public function resumenAuditoria(AccionAuditEnum $accion, array $antes, array $despues): ?string
     {

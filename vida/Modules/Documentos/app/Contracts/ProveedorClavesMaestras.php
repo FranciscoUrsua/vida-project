@@ -19,19 +19,10 @@ interface ProveedorClavesMaestras
     /**
      * Cifra una clave de datos con la clave maestra vigente.
      *
-     * @param string $claveDatos Clave de datos en binario.
-     *
      * @return array{clave_cifrada: string, id_clave_maestra: string}
      */
     public function cifrarClave(string $claveDatos): array;
 
-    /**
-     * Descifra una clave de datos.
-     *
-     * @param string $claveCifrada Clave de datos cifrada (tal como se guardó).
-     * @param string $idClaveMaestra Clave maestra que la cifró.
-     *
-     * @return string Clave de datos en binario.
-     */
+    /** @return string Clave de datos en binario. */
     public function descifrarClave(string $claveCifrada, string $idClaveMaestra): string;
 }

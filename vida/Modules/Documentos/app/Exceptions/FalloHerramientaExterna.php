@@ -27,11 +27,8 @@ class FalloHerramientaExterna extends RuntimeException
     public readonly string $salidaError;
 
     /**
-     * Crea la causa a partir de los datos del proceso.
-     *
      * @param list<string> $comando Comando y argumentos ejecutados; del binario se queda el nombre.
      * @param int|null $codigoSalida Código de salida; null si el proceso no llegó a terminar (timeout).
-     * @param string $salidaError Salida de error del proceso.
      * @param string $motivo Qué se esperaba y no se obtuvo.
      * @param \Throwable|null $previa Excepción original (p. ej. el timeout de Symfony Process).
      */
@@ -61,10 +58,7 @@ class FalloHerramientaExterna extends RuntimeException
      * Crea la causa a partir del resultado de un proceso terminado.
      *
      * @param list<string> $comando Comando y argumentos ejecutados.
-     * @param ProcessResult $resultado Resultado del proceso.
      * @param string $motivo Qué se esperaba y no se obtuvo.
-     *
-     * @return self
      */
     public static function desde(array $comando, ProcessResult $resultado, string $motivo): self
     {
