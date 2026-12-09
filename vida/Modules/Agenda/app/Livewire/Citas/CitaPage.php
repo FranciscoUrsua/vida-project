@@ -176,7 +176,7 @@ class CitaPage extends Component
                 $this->formReprogramar['motivo'],
                 Auth::user(),
             );
-        } catch (LogicException|InvalidArgumentException $e) {
+        } catch (LogicException|InvalidArgumentException|AuthorizationException $e) {
             $this->addError('reprogramar', $e->getMessage());
 
             return;

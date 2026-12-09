@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-09 — Reprogramar una cita pasada, solo la supervisión (cierre de la 1.0, fase 1, P2)
+
+Área: Agenda (citas). Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 1, paso 4 (P2; `DS-2026-12-09-07`).
+
+- **`CitaPolicy::reprogramar`:** devuelve una respuesta; si la hora de la cita ya llegó, exige la regla de la cancelación retroactiva (`citas.supervisar` y ser del centro) y niega con el mensaje «Solo la supervisión puede reprogramar una cita cuya hora ya pasó.».
+- **`CitacionService::reprogramar()`:** comprueba además `cancelarRetroactiva` para una cita pasada, como ya hacía `cancelar()`. `yaEmpezo()` pasa del servicio al modelo (`Cita::yaEmpezo()`), para que lo usen la policy y el servicio.
+- **Pantallas:** el detalle de la cita (`CitaPage`) ya escondía «Reprogramar» por la policy: ahora un profesional no lo ve en una cita pasada y la supervisión sí; si la petición llega igualmente, sale el mensaje de la policy como error del formulario. La Agenda del centro sigue moviendo solo citas futuras (TF-AGC-27).
+- **Test:** `Modules/Agenda/tests/Feature/Citas/ReprogramarPasadaTest.php` (TF-CIE-09 y 10), en verde; negativo comprobado (sin la comprobación en la policy y el servicio, TF-CIE-09 falla). Regresión: `CitacionTest`, `PermisosCitaTest`, `InterfazCitasTest`, `CitaCicloVidaTest` y `AgendaCentro/InterfazTest` (45), en verde. PHPStan de lo tocado, con el test, sin errores.
+- **CI del paso 3:** «Calidad de código» y despliegue en verde sobre `22635c8d`.
+
 ## 2026-12-09 — Anular un cierre repone los huecos de esos días (cierre de la 1.0, fase 1, paso 3: Centro)
 
 Área: Centro y backoffice (tipo de centro y centro). Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 1, paso 3.

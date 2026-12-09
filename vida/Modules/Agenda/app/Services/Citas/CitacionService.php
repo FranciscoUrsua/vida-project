@@ -5,7 +5,6 @@ namespace Modules\Agenda\Services\Citas;
 use App\Models\Ciudadano;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -192,6 +191,10 @@ class CitacionService
         app(CentroDeUsuario::class)->exigirAtencion($usuario, $nuevo->centro);
 
         Gate::forUser($usuario)->authorize('reprogramar', $cita);
+        // P2 del cierre de la 1.0: también aquí, aunque la policy ya lo incluye
+        if ($cita->yaEmpezo()) {
+            Gate::forUser($usuario)->authorize('cancelarRetroactiva', $cita);
+        }
         Gate::forUser($usuario)->authorize('citar', [Cita::class, $nuevo]);
         $motivo = $this->exigirMotivo($motivo);
 
@@ -251,7 +254,7 @@ class CitacionService
         Gate::forUser($usuario)->authorize('cancelar', $cita);
         $motivo = $this->exigirMotivo($motivo);
 
-        if ($this->yaEmpezo($cita)) {
+        if ($cita->yaEmpezo()) {
             Gate::forUser($usuario)->authorize('cancelarRetroactiva', $cita);
         }
 
@@ -405,16 +408,11 @@ class CitacionService
     private function liberarSlot(Cita $cita): void
     {
         Slot::whereKey($cita->slot_id)->update([
-            'estado' => $this->yaEmpezo($cita) ? EstadoSlot::NoOcupado->value : EstadoSlot::Disponible->value,
+            'estado' => $cita->yaEmpezo() ? EstadoSlot::NoOcupado->value : EstadoSlot::Disponible->value,
         ]);
     }
 
     /** Si la hora de la cita ya pasó. */
-    private function yaEmpezo(Cita $cita): bool
-    {
-        return now()->isAfter(Carbon::parse($cita->fecha->toDateString().' '.$cita->hora_inicio));
-    }
-
     /**
      * Solicitud nueva tras cancelar: mismo tipo, urgencia y destino, enlazada a la anterior.
      *

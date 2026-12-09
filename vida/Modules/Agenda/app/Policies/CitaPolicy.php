@@ -4,6 +4,7 @@ namespace Modules\Agenda\Policies;
 
 use App\Models\HistoriaSocial;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 use Modules\Agenda\Models\Cita;
 use Modules\Agenda\Models\Slot;
 
@@ -66,9 +67,18 @@ class CitaPolicy
     }
 
     /** Reprogramar: gestión del centro y no en la agenda propia (salvo supervisión). */
-    public function reprogramar(User $user, Cita $cita): bool
+    public function reprogramar(User $user, Cita $cita): Response
     {
-        return $this->gestionaAjena($user, $cita);
+        if (! $this->gestionaAjena($user, $cita)) {
+            return Response::deny();
+        }
+
+        // P2 del cierre de la 1.0: una cita cuya hora ya pasó solo la mueve la supervisión, como la cancelación retroactiva
+        if ($cita->yaEmpezo() && ! $this->cancelarRetroactiva($user, $cita)) {
+            return Response::deny('Solo la supervisión puede reprogramar una cita cuya hora ya pasó.');
+        }
+
+        return Response::allow();
     }
 
     /** Cancelar: igual que reprogramar. */

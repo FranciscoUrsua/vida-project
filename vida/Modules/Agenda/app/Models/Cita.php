@@ -123,6 +123,12 @@ class Cita extends Model
         static::saving(fn (self $cita) => $cita->exigirCiudadano());
     }
 
+    /** Si la hora de la cita ya llegó: reprogramarla o cancelarla es entonces retroactivo (solo supervisión). */
+    public function yaEmpezo(): bool
+    {
+        return now()->isAfter(Carbon::parse($this->fecha->toDateString().' '.$this->hora_inicio));
+    }
+
     /** @return BelongsTo<Slot, $this> */
     public function slot(): BelongsTo
     {

@@ -125,8 +125,8 @@ trait MueveCitasEnAgenda
             return;
         }
 
-        // La pantalla solo mueve citas confirmadas futuras, también si la petición llega directa:
-        // CitacionService::reprogramar() no mira la hora (TF-AGC-27)
+        // La pantalla solo mueve citas confirmadas futuras, también si la petición llega directa (TF-AGC-27);
+        // las pasadas, solo la supervisión desde el detalle de la cita (P2 del cierre de la 1.0)
         if (! $this->gestionable($this->citaDelCentro($this->moviendoCitaId), 'reprogramar')) {
             $this->addError('reprogramar', 'No puedes reprogramar esta cita.');
 
