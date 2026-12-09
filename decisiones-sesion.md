@@ -688,3 +688,12 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** 1. «Manda el tipo (Recomendado)». 2. «Quitar también ver_carpeta (Recomendado)». 3. «Interno (Recomendado)».
 - **Estado:** confirmada
 - **Dónde se aplicó:** fase 1 (1 y 3) y fase 2 (2) del encargo.
+
+## DS-2026-12-09-09
+
+- **Fecha y hora:** 2026-12-09 23:30 (Europe/Madrid)
+- **Tarea:** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), fase 2, P3. Caso que el código no encaja con la instrucción: retirado `documento.ver_carpeta` (`DS-2026-12-09-08`, respuesta 2), `adm_sistema` deja de ver también las listas de documentos e informes del backoffice, que P3 quiere conservar (metadatos).
+- **Pregunta (literal):** «Cierre 1.0, P3: al retirar `documento.ver_carpeta` a `adm_sistema`, deja de ver incluso la lista de documentos e informes del backoffice, porque `BackofficePolicy::verDocumentos` exige `backoffice.documentos_ver` y además `ver_carpeta` (así B4 excluye a la supervisión sola). Ahora `adm_sistema` y `supervision` tienen los mismos permisos de backoffice. ¿Qué hacemos?» Opciones: «Quitar documentos_ver a supervisión» (la regla pasa a ser `backoffice.acceder` y además `documentos_ver` o `ver_carpeta`; nadie gana ni pierde acceso) o «adm_sistema sin listas».
+- **Respuesta (literal):** «Quitar documentos_ver a supervisión (Recomendado)».
+- **Estado:** confirmada
+- **Dónde se aplicó:** fase 2, P3: migración `2026_12_09_200001`, `RolesSeeder` y `BackofficePolicy::verDocumentos`.

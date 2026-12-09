@@ -30,9 +30,10 @@ class BackofficePolicy
     /** Listados de documentos e informes del backoffice (`DocumentoResource`, `InformeResource`). */
     public function verDocumentos(User $usuario): bool
     {
-        // Además, `documento.ver_carpeta`: la supervisión sola no ve documentos, ni en la ficha (R2)
-        // ni aquí (B4 de los bloqueantes de la 1.0); con `intervencion` o `adm_sistema`, sí
-        return $usuario->can('backoffice.documentos_ver') && $usuario->can('documento.ver_carpeta');
+        // `adm_sistema` ve los metadatos sin leer la carpeta (P3 del cierre de la 1.0); la supervisión
+        // solo con `intervencion`, como en la ficha (B4, R2; DS-2026-12-09-09). El contenido decide DocumentoPolicy
+        return $usuario->can('backoffice.acceder')
+            && ($usuario->can('backoffice.documentos_ver') || $usuario->can('documento.ver_carpeta'));
     }
 
     /**

@@ -43,7 +43,7 @@ class RolesSeeder extends Seeder
             'ciudadano.crear',
             'ciudadano.editar',
             'ciudadano.eliminar',
-            'historia.leer',
+            // Sin `historia.leer` ni `documento.ver_carpeta`: no lee el contenido de la Historia Social (P3 del cierre de la 1.0)
             'historia.abrir',
             'historia.crear',
             'historia.editar',
@@ -68,7 +68,6 @@ class RolesSeeder extends Seeder
             'trazabilidad.consultar',
             'colectivo_protegido.solicitar_acceso',
             'colectivo_protegido.aprobar_acceso',
-            'documento.ver_carpeta',
             'documento.subir',
             // Autorización solo en policies, Fase 2 (DS-2026-12-01-09 a 14)
             'backoffice.acceder',
@@ -134,7 +133,7 @@ class RolesSeeder extends Seeder
             'solicitud.anular_supervision',
             'ciudadano.alta_sin_padron_protegida',
             'informes.plantillas_gestionar',
-            'backoffice.documentos_ver',
+            // Sin `backoffice.documentos_ver`: documentos del backoffice solo con `intervencion` (DS-2026-12-09-09)
             'red.ver',
             'alertas.log_ver',
             // Sin `agenda.tipos_slot_gestionar`: el catálogo de tipos de slot es de adm_sistema (B8, 3 dic 2026)

@@ -9,8 +9,8 @@ use Tests\TestCase;
 
 /**
  * TF-AUT-14 y 15 — D-2 (DS-2026-12-01-11) y D-3 (DS-2026-12-01-12): `adm_sistema` no trabaja con
- * personas. Aunque tiene `ciudadano.leer` e `historia.leer` (y `historia.abrir`, que usan los
- * seeders), no abre la ficha ni la cabecera (`ciudadano.abrir_ficha`) ni entra por URL en la
+ * personas. Aunque tiene `ciudadano.leer` (y `historia.abrir`, que usan los seeders; `historia.leer`
+ * se le retiró en el cierre de la 1.0, P3), no abre la ficha ni la cabecera (`ciudadano.abrir_ficha`) ni entra por URL en la
  * Historia Social, el plan o los informes de una persona (`historia.acceder`, solo
  * `intervencion`).
  *
@@ -47,11 +47,12 @@ class AdmSistemaSinPersonasTest extends TestCase
         $this->get(route('ciudadania.ciudadano.cabecera', $this->ana->id))->assertOk();
     }
 
-    /** TF-AUT-15 — Historia Social, plan, valoración e informes por URL: `adm_sistema`, 403 aunque tenga `historia.leer` e `historia.abrir`; el TS de referencia, 200. [negativo] */
+    /** TF-AUT-15 — Historia Social, plan, valoración e informes por URL: `adm_sistema`, 403 aunque tenga `historia.abrir` (sin `historia.leer` desde P3); el TS de referencia, 200. [negativo] */
     #[Test]
     public function tf_aut_15_adm_sistema_no_entra_en_la_historia_por_url(): void
     {
-        $this->assertTrue($this->admin->can('historia.leer') && $this->admin->can('historia.abrir'));
+        $this->assertTrue($this->admin->can('historia.abrir'));
+        $this->assertFalse($this->admin->can('historia.leer'));
 
         $urls = [
             route('intervencion.ciudadano.show', $this->historiaAna),

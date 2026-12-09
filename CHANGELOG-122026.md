@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-09 — `adm_sistema` sin contenido de la Historia Social (cierre de la 1.0, fase 2, P3)
+
+Área: Autorización (roles y backoffice). Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 2, paso 1 (P3; `DS-2026-12-09-07`, `DS-2026-12-09-08`, respuesta 2, y `DS-2026-12-09-09`).
+
+- **Migración `2026_12_09_200001_adm_sistema_sin_contenido_de_la_historia`** (idempotente, deja en el log las filas que retira por rol): retira `historia.leer` y `documento.ver_carpeta` a `adm_sistema` y `backoffice.documentos_ver` a `supervision`. `RolesSeeder`, igual.
+- **`BackofficePolicy::verDocumentos`** pasa a exigir `backoffice.acceder` y además `backoffice.documentos_ver` o `documento.ver_carpeta`. Así `adm_sistema` sigue viendo las listas de documentos e informes con sus metadatos y la supervisión las ve solo con `intervencion`, como hasta ahora (B4). Nadie más gana ni pierde acceso a las listas (`DS-2026-12-09-09`: antes, los dos roles se distinguían por `ver_carpeta`).
+- **Contenido:** sin `historia.leer` ni `ver_carpeta`, `HistoriaSocialPolicy::view`, `InformePolicy::view` y `DocumentoPolicy::view` niegan a `adm_sistema`. En el backoffice no abre el detalle de un documento o un informe, ni el contenido, ni «Ver PDF», y la descarga directa da 403. No hizo falta tocar los recursos de Filament, que ya pasaban por la policy.
+- **Tests:** nuevo `Modules/Documentos/tests/Feature/Cierre/AdmSistemaSinContenidoTest.php` (TF-CIE-15 a 17), en verde; negativos comprobados: con los permisos de vuelta en el seeder fallan TF-CIE-15 y 16; con la regla antigua de `verDocumentos`, TF-CIE-16. TF-AUT-15 adaptado (`adm_sistema` ya no tiene `historia.leer`). Regresión: `AdmSistemaSinPersonasTest`, `DocumentosBackofficeTest` (TF-BLQ-14, la supervisión sola sigue fuera), `BackofficePermisosTest`, `RolesBackofficeTest` y `AccesoDocumentoTest` (21), en verde. PHPStan de lo tocado, sin errores.
+
 ## 2026-12-09 — Filtro «Tipo de hueco» con los tipos de slot del tipo de centro (cierre de la 1.0, fase 1, P6)
 
 Área: Agenda (Agenda del centro). Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 1, paso 6 (P6; `DS-2026-12-09-07`).
