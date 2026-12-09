@@ -7,7 +7,7 @@
 **Última tarea (9 dic, mediodía):** limpieza de comentarios y PHPDoc por módulos (instrucción `2026-12-limpieza-comentarios-modulos.md` de `instrucciones-cli/grok`), **paso 7 hecho** (Supervisión, TF-QC-25), en un commit.
 - Líneas de comentario: de 1 649 a 1 142; `@return void`: de 75 a 0; `@param`: de 74 a 31; docblocks: de 296 a 273.
 - CI-08 OK en los 17 ficheros. TF-QC-25 en verde, con el negativo comprobado. Tanda local de 15 ficheros (6 del módulo y 9 de otros módulos que montan sus pantallas): 124 tests en verde.
-- **CI:** pendiente del push (ver abajo).
+- **CI (`2e454bf`):** «Calidad de código» en verde (run `48292816539`). La suite nocturna de las 3:00 cubre el módulo entero.
 - **Abiertas:** `DS-2026-12-09-03` (pendiente): el resumen de `centroDelSupervisor()` habla de «la primera UO activa» y el método devuelve el centro supervisado. Siguen abiertas `DS-2026-12-09-02` (paso 6), `DS-2026-12-09-01` (paso 5) y `DS-2026-12-08-01` (paso 3).
 - **Siguiente paso:** paso 8, Mensajes (TF-QC-26), en un commit. Los scripts de limpieza (`limpiar.php`, `editar.php` con `fichero:línea[:regex]`, `dump.php`, `dump2.php`) no se versionan: están en el scratchpad de la sesión y se reescriben si se pierden.
 - **Para revisar:** la última ejecución de la suite nocturna es la lanzada a mano el 8 dic a las 15:43; no aparece la de las 3:00 del 9 dic. Comprobar que la programación sigue activa.

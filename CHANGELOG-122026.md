@@ -28,7 +28,7 @@
 - **Test:** `Modules/Supervision/tests/Feature/ComentariosSinRellenoTest.php` (TF-QC-25), con el ayudante `ComentariosDeRelleno`: ningún `@return void` y ninguno de cuatro patrones de relleno del módulo. Negativo comprobado: con los ficheros de `app/` anteriores (`git stash`), el test falla con 30 hallazgos («Renderiza la pantalla de aprobaciones.», «Pinta la lista.», «Registra los servicios singleton del módulo.», «`@param int $uoId` ID de la Unidad Organizativa», entre otros). En la primera pasada el test encontró un segundo «ID de la Unidad Organizativa» que la revisión había pasado por alto; se quitó.
 - **Tests en local:** una tanda de 15 ficheros con `--parallel` (configuración temporal con la lista): TF-QC-25, los cinco del módulo (`OrdenacionTablasTest`, `DetalleAccesoSupervisionTest`, `ContadorDerivacionesTest`, `SupervisionTest`, `CasosProfesionalTest`) y nueve de otros módulos que montan sus pantallas (`BandejaAsignacionesTest`, `BandejaDerivacionesTest`, `CicloVidaActividadTest`, `ParametrosComunitariosTest`, `ActivacionTest`, `ReactivarUsuarioTest`, `ResolucionRolesTest`, `PerfilHorarioPorDefectoTest`, `CentroTrabajoInterfazTest`). Resultado: 124 tests en verde (6 min 21 s).
 - **Calidad:** PHPStan de `Modules/Supervision`, sin errores. Ninguna de las 11 entradas del baseline es de PHPDoc; CI-05: ninguna línea nueva en el baseline. Pint, limpio.
-- **CI:** pendiente del push; se anota en SESSION.
+- **CI (`2e454bf`):** «Calidad de código» en verde sobre `2e454bf` (run `48292816539`).
 
 ## 2026-12-09 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Ciudadanía; limpieza por módulos, paso 6)
 
