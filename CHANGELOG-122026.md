@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-09 — Canal real de cada acción en el historial de la cita (cierre de la 1.0, fase 1, P7)
+
+Área: Agenda (citas). Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 1, paso 5 (P7; `DS-2026-12-09-07` y `DS-2026-12-09-08`, respuesta 3: citar desde la bandeja, interno).
+
+- **`CitacionService`:** `citar()`, `reprogramar()` y `cancelar()` reciben el canal de la acción (por defecto, interno) y lo guardan en `cita_eventos`. `citarDirecto()` (ventanilla o teléfono) usa el canal de la solicitud que crea en ese momento. `citarEnAgendaPropia()` y la bandeja de citación, interno.
+- **`RegistroEventosCita::registrar()`:** sin canal conocido guarda `interno` (antes, null en las acciones automáticas: marcar pendiente de cierre, identificar a la persona, incomparecencia…).
+- **`CanalCitaEvento`:** `desdeFormulario()`, `desdeSolicitud()` y los valores que ofrecen las pantallas (presencial, teléfono, interno; `api` queda para el canal externo).
+- **Pantallas:** la Agenda del centro pasa el canal elegido al dar una cita (también al citar la solicitud que ya estaba en la bandeja, RN-AC-07) y pide el canal al reprogramar y al cancelar (por defecto, presencial); el detalle de la cita (`CitaPage`) lo pide al reprogramar y al cancelar (por defecto, «Sin la persona», interno).
+- **Test:** `Modules/Agenda/tests/Feature/AgendaCentro/CanalHistorialTest.php` (TF-CIE-11 y 12), en verde; negativos comprobados (con el canal fijo en la cancelación y sin el valor por defecto del registro, fallan los dos). Regresión: `AccionesTest`, `CitacionTest`, `InterfazCitasTest`, `HistorialFichaTest`, `TramitacionCitasTest` y `ReprogramarPasadaTest` (46), en verde. PHPStan de lo tocado, con el test, sin errores. `npm run build` y `ui:auditar`: sin infracciones.
+
 ## 2026-12-09 — Reprogramar una cita pasada, solo la supervisión (cierre de la 1.0, fase 1, P2)
 
 Área: Agenda (citas). Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 1, paso 4 (P2; `DS-2026-12-09-07`).

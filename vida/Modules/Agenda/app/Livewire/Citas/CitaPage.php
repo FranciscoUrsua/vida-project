@@ -12,6 +12,7 @@ use InvalidArgumentException;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 use LogicException;
+use Modules\Agenda\Enums\CanalCitaEvento;
 use Modules\Agenda\Enums\EstadoCita;
 use Modules\Agenda\Enums\PedidoPor;
 use Modules\Agenda\Livewire\Citas\Concerns\ConLayoutDeCitas;
@@ -46,11 +47,11 @@ class CitaPage extends Component
     /** Acción abierta: 'reprogramar' o 'cancelar'. */
     public ?string $accion = null;
 
-    /** @var array{alcance: string, hasta: string, pedido_por: string, motivo: string} Formulario de reprogramación. */
-    public array $formReprogramar = ['alcance' => 'mismo', 'hasta' => '', 'pedido_por' => 'ciudadano', 'motivo' => ''];
+    /** @var array{alcance: string, hasta: string, pedido_por: string, canal: string, motivo: string} Formulario de reprogramación. */
+    public array $formReprogramar = ['alcance' => 'mismo', 'hasta' => '', 'pedido_por' => 'ciudadano', 'canal' => 'interno', 'motivo' => ''];
 
-    /** @var array{pedido_por: string, motivo: string, abrir_solicitud: bool} Formulario de cancelación. */
-    public array $formCancelar = ['pedido_por' => 'ciudadano', 'motivo' => '', 'abrir_solicitud' => false];
+    /** @var array{pedido_por: string, canal: string, motivo: string, abrir_solicitud: bool} Formulario de cancelación. */
+    public array $formCancelar = ['pedido_por' => 'ciudadano', 'canal' => 'interno', 'motivo' => '', 'abrir_solicitud' => false];
 
     /** @var list<array{slot_id: int, fecha: string, hora: string, profesional: string, modo: string}>|null Huecos propuestos para reprogramar. */
     public ?array $propuestas = null;
@@ -165,6 +166,7 @@ class CitaPage extends Component
     {
         $this->validate([
             'formReprogramar.pedido_por' => ['required', 'in:ciudadano,centro,profesional'],
+            'formReprogramar.canal' => ['required', 'in:'.CanalCitaEvento::VALORES_FORMULARIO],
             'formReprogramar.motivo' => ['required', 'string', 'max:1000'],
         ], ['formReprogramar.motivo.required' => 'Indica el motivo del cambio.']);
 
@@ -175,6 +177,7 @@ class CitaPage extends Component
                 PedidoPor::from($this->formReprogramar['pedido_por']),
                 $this->formReprogramar['motivo'],
                 Auth::user(),
+                CanalCitaEvento::desdeFormulario($this->formReprogramar['canal']),
             );
         } catch (LogicException|InvalidArgumentException|AuthorizationException $e) {
             $this->addError('reprogramar', $e->getMessage());
@@ -190,6 +193,7 @@ class CitaPage extends Component
     {
         $this->validate([
             'formCancelar.pedido_por' => ['required', 'in:ciudadano,centro,profesional'],
+            'formCancelar.canal' => ['required', 'in:'.CanalCitaEvento::VALORES_FORMULARIO],
             'formCancelar.motivo' => ['required', 'string', 'max:1000'],
         ], ['formCancelar.motivo.required' => 'Indica el motivo de la cancelación.']);
 
@@ -200,6 +204,7 @@ class CitaPage extends Component
                 $this->formCancelar['motivo'],
                 Auth::user(),
                 (bool) $this->formCancelar['abrir_solicitud'],
+                CanalCitaEvento::desdeFormulario($this->formCancelar['canal']),
             );
         } catch (LogicException|InvalidArgumentException|ValidationException $e) {
             $this->addError('cancelar', $e->getMessage());

@@ -4,6 +4,7 @@ namespace Modules\Agenda\Livewire\Citas\Concerns;
 
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Modules\Agenda\Enums\CanalCitaEvento;
 use Modules\Agenda\Enums\EstadoCita;
 use Modules\Agenda\Enums\PedidoPor;
 use Modules\Agenda\Models\Cita;
@@ -28,11 +29,11 @@ trait MueveCitasEnAgenda
 
     public ?int $destinoId = null;
 
-    /** @var array{pedido_por: string, motivo: string} */
-    public array $mover = ['pedido_por' => 'ciudadano', 'motivo' => self::MOTIVO_POR_DEFECTO];
+    /** @var array{pedido_por: string, canal: string, motivo: string} */
+    public array $mover = ['pedido_por' => 'ciudadano', 'canal' => 'presencial', 'motivo' => self::MOTIVO_POR_DEFECTO];
 
-    /** @var array{pedido_por: string, motivo: string, abrir_solicitud: bool} */
-    public array $cancelacion = ['pedido_por' => 'ciudadano', 'motivo' => '', 'abrir_solicitud' => false];
+    /** @var array{pedido_por: string, canal: string, motivo: string, abrir_solicitud: bool} */
+    public array $cancelacion = ['pedido_por' => 'ciudadano', 'canal' => 'presencial', 'motivo' => '', 'abrir_solicitud' => false];
 
     public function empezarModoMover(int $citaId): void
     {
@@ -47,7 +48,7 @@ trait MueveCitasEnAgenda
         $this->citaId = $cita->id;
         $this->destinoId = null;
         $this->alcanceMover = 'mismo';
-        $this->mover = ['pedido_por' => 'ciudadano', 'motivo' => self::MOTIVO_POR_DEFECTO];
+        $this->mover = ['pedido_por' => 'ciudadano', 'canal' => 'presencial', 'motivo' => self::MOTIVO_POR_DEFECTO];
         $this->panel = 'mover';
         unset($this->huecosResaltados);
     }
@@ -118,8 +119,9 @@ trait MueveCitasEnAgenda
     {
         $this->validate([
             'mover.pedido_por' => ['required', 'in:ciudadano,centro'],
+            'mover.canal' => ['required', 'in:'.CanalCitaEvento::VALORES_FORMULARIO],
             'mover.motivo' => ['required', 'string', 'max:500'],
-        ], [], ['mover.pedido_por' => 'a petición de quién', 'mover.motivo' => 'motivo']);
+        ], [], ['mover.pedido_por' => 'a petición de quién', 'mover.canal' => 'canal', 'mover.motivo' => 'motivo']);
 
         if ($this->moviendoCitaId === null || $this->destinoId === null) {
             return;
@@ -141,6 +143,7 @@ trait MueveCitasEnAgenda
                 PedidoPor::from($this->mover['pedido_por']),
                 $this->mover['motivo'],
                 Auth::user(),
+                CanalCitaEvento::desdeFormulario($this->mover['canal']),
             );
         }, 'reprogramar', $this->destinoId);
 
@@ -182,7 +185,7 @@ trait MueveCitasEnAgenda
         }
 
         $this->citaId = $cita->id;
-        $this->cancelacion = ['pedido_por' => 'ciudadano', 'motivo' => '', 'abrir_solicitud' => false];
+        $this->cancelacion = ['pedido_por' => 'ciudadano', 'canal' => 'presencial', 'motivo' => '', 'abrir_solicitud' => false];
         $this->panel = 'cancelar';
     }
 
@@ -190,9 +193,10 @@ trait MueveCitasEnAgenda
     {
         $this->validate([
             'cancelacion.pedido_por' => ['required', 'in:ciudadano,centro'],
+            'cancelacion.canal' => ['required', 'in:'.CanalCitaEvento::VALORES_FORMULARIO],
             'cancelacion.motivo' => ['required', 'string', 'max:500'],
             'cancelacion.abrir_solicitud' => ['boolean'],
-        ], [], ['cancelacion.pedido_por' => 'a petición de quién', 'cancelacion.motivo' => 'motivo']);
+        ], [], ['cancelacion.pedido_por' => 'a petición de quién', 'cancelacion.canal' => 'canal', 'cancelacion.motivo' => 'motivo']);
 
         if ($this->citaId === null) {
             return;
@@ -211,6 +215,7 @@ trait MueveCitasEnAgenda
             $this->cancelacion['motivo'],
             Auth::user(),
             (bool) $this->cancelacion['abrir_solicitud'],
+            CanalCitaEvento::desdeFormulario($this->cancelacion['canal']),
         ), 'cancelar');
 
         if ($ok) {

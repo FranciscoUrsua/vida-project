@@ -54,11 +54,12 @@ class CitacionService
      *
      * @param SolicitudCita $solicitud Pendiente o en gestión (por quien cita).
      * @param ModoAsignacionCita $modo El de la propuesta elegida.
+     * @param CanalCitaEvento $canal Canal real de la acción (P7); desde la bandeja, interno (DS-2026-12-09-08).
      *
      * @throws AuthorizationException
      * @throws LogicException Si la solicitud ya no admite cita o el slot no es válido o ya está ocupado.
      */
-    public function citar(SolicitudCita $solicitud, Slot $slot, ModoAsignacionCita $modo, User $usuario): Cita
+    public function citar(SolicitudCita $solicitud, Slot $slot, ModoAsignacionCita $modo, User $usuario, CanalCitaEvento $canal = CanalCitaEvento::Interno): Cita
     {
         // RN-15: dar, mover o anular una cita exige adscripción al centro de la cita
         app(CentroDeUsuario::class)->exigirAtencion($usuario, $slot->centro);
@@ -66,7 +67,7 @@ class CitacionService
         Gate::forUser($usuario)->authorize('gestionar', $solicitud);
         Gate::forUser($usuario)->authorize('citar', [Cita::class, $slot]);
 
-        return DB::transaction(fn () => $this->darCita($solicitud, $slot, $modo, $usuario));
+        return DB::transaction(fn () => $this->darCita($solicitud, $slot, $modo, $usuario, $canal));
     }
 
     /**
@@ -88,7 +89,8 @@ class CitacionService
         return DB::transaction(function () use ($datos, $slot, $modo, $usuario) {
             $solicitud = $this->solicitudes->crear($datos + ['canal' => CanalSolicitudCita::Presencial->value], $usuario, avisar: false);
 
-            return $this->citar($solicitud, $slot, $modo, $usuario);
+            // La cita se da en el momento por el canal de la solicitud: ventanilla o teléfono (P7)
+            return $this->citar($solicitud, $slot, $modo, $usuario, CanalCitaEvento::desdeSolicitud($solicitud->canal));
         });
     }
 
@@ -127,7 +129,7 @@ class CitacionService
      *
      * @throws LogicException Si la solicitud ya no admite cita o el slot no es válido o ya está ocupado.
      */
-    private function darCita(SolicitudCita $solicitud, Slot $slot, ModoAsignacionCita $modo, User $usuario): Cita
+    private function darCita(SolicitudCita $solicitud, Slot $slot, ModoAsignacionCita $modo, User $usuario, CanalCitaEvento $canal = CanalCitaEvento::Interno): Cita
     {
         $solicitud = SolicitudCita::whereKey($solicitud->id)->lockForUpdate()->firstOrFail();
 
@@ -158,7 +160,7 @@ class CitacionService
             cita: $cita,
             solicitud: $solicitud,
             actor: $usuario,
-            canal: CanalCitaEvento::Interno,
+            canal: $canal,
             estadoAntes: $antes->value,
             estadoDespues: EstadoSolicitudCita::Citada->value,
             datos: RegistroEventosCita::datosSlot($cita) + ['modo_asignacion' => $modo->value, 'slot_urgencia' => $eraUrgencia],
@@ -185,7 +187,7 @@ class CitacionService
      * @throws InvalidArgumentException
      * @throws LogicException
      */
-    public function reprogramar(Cita $cita, Slot $nuevo, PedidoPor $pedidoPor, string $motivo, User $usuario): Cita
+    public function reprogramar(Cita $cita, Slot $nuevo, PedidoPor $pedidoPor, string $motivo, User $usuario, CanalCitaEvento $canal = CanalCitaEvento::Interno): Cita
     {
         // RN-15: dar, mover o anular una cita exige adscripción al centro de la cita
         app(CentroDeUsuario::class)->exigirAtencion($usuario, $nuevo->centro);
@@ -198,7 +200,7 @@ class CitacionService
         Gate::forUser($usuario)->authorize('citar', [Cita::class, $nuevo]);
         $motivo = $this->exigirMotivo($motivo);
 
-        return DB::transaction(function () use ($cita, $nuevo, $pedidoPor, $motivo, $usuario) {
+        return DB::transaction(function () use ($cita, $nuevo, $pedidoPor, $motivo, $usuario, $canal) {
             $cita = Cita::whereKey($cita->id)->lockForUpdate()->firstOrFail();
 
             if ($cita->estado !== EstadoCita::Confirmada) {
@@ -223,7 +225,7 @@ class CitacionService
             $datos = ['origen' => RegistroEventosCita::datosSlot($cita), 'destino' => RegistroEventosCita::datosSlot($nueva)];
 
             foreach ([[$cita, EstadoCita::Confirmada, EstadoCita::Reprogramada], [$nueva, null, EstadoCita::Confirmada]] as [$afectada, $antes, $despues]) {
-                $this->eventos->registrar(AccionCitaEvento::CitaReprogramada, cita: $afectada, actor: $usuario, canal: CanalCitaEvento::Interno,
+                $this->eventos->registrar(AccionCitaEvento::CitaReprogramada, cita: $afectada, actor: $usuario, canal: $canal,
                     pedidoPor: $pedidoPor, estadoAntes: $antes?->value, estadoDespues: $despues->value, motivo: $motivo, datos: $datos);
             }
 
@@ -246,7 +248,7 @@ class CitacionService
      * @throws InvalidArgumentException
      * @throws LogicException
      */
-    public function cancelar(Cita $cita, PedidoPor $pedidoPor, string $motivo, User $usuario, bool $abrirSolicitud = false): ?SolicitudCita
+    public function cancelar(Cita $cita, PedidoPor $pedidoPor, string $motivo, User $usuario, bool $abrirSolicitud = false, CanalCitaEvento $canal = CanalCitaEvento::Interno): ?SolicitudCita
     {
         // RN-15: dar, mover o anular una cita exige adscripción al centro de la cita
         app(CentroDeUsuario::class)->exigirAtencion($usuario, $cita->centro);
@@ -258,7 +260,7 @@ class CitacionService
             Gate::forUser($usuario)->authorize('cancelarRetroactiva', $cita);
         }
 
-        return DB::transaction(function () use ($cita, $pedidoPor, $motivo, $usuario, $abrirSolicitud) {
+        return DB::transaction(function () use ($cita, $pedidoPor, $motivo, $usuario, $abrirSolicitud, $canal) {
             $cita = Cita::whereKey($cita->id)->lockForUpdate()->firstOrFail();
 
             if ($cita->estado !== EstadoCita::Confirmada) {
@@ -268,7 +270,7 @@ class CitacionService
             $cita->cancelar($usuario, $motivo);
             $cita->update(['pedido_por_cancelacion' => $pedidoPor, 'pendiente_cierre' => false]);
 
-            $this->eventos->registrar(AccionCitaEvento::CitaCancelada, cita: $cita, actor: $usuario, canal: CanalCitaEvento::Interno,
+            $this->eventos->registrar(AccionCitaEvento::CitaCancelada, cita: $cita, actor: $usuario, canal: $canal,
                 pedidoPor: $pedidoPor, estadoAntes: EstadoCita::Confirmada->value, estadoDespues: EstadoCita::Cancelada->value,
                 motivo: $motivo, datos: RegistroEventosCita::datosSlot($cita));
 

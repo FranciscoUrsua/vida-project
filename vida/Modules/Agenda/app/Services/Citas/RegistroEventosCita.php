@@ -48,7 +48,8 @@ class RegistroEventosCita
             'accion' => $accion,
             'actor_id' => $actor?->id,
             'actor_tipo' => $actorTipo ?? ($actor !== null ? ActorTipoCitaEvento::Usuario : ActorTipoCitaEvento::Sistema),
-            'canal' => $canal,
+            // Sin canal conocido (acciones automáticas incluidas), interno (P7 del cierre de la 1.0)
+            'canal' => $canal ?? CanalCitaEvento::Interno,
             'pedido_por' => $pedidoPor,
             'estado_antes' => $estadoAntes,
             'estado_despues' => $estadoDespues,

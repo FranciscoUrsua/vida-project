@@ -7,6 +7,7 @@
         'centro' => 'El centro',
         'profesional' => 'El profesional',
     ];
+    $canales = ['interno' => 'Sin la persona', 'presencial' => 'Presencial', 'telefonico' => 'Teléfono'];
 @endphp
 
 <div class="op-page d-flex flex-column gap-3 p-3">
@@ -73,6 +74,14 @@
                         @endforeach
                     </select>
                 </div>
+                <div class="col-md-4">
+                    <label for="rep-canal" class="form-label small fw-semibold mb-1">Canal</label>
+                    <select id="rep-canal" wire:model="formReprogramar.canal" class="form-select form-select-sm">
+                        @foreach($canales as $valor => $etiqueta)
+                            <option value="{{ $valor }}">{{ $etiqueta }}</option>
+                        @endforeach
+                    </select>
+                </div>
                 <div class="col-12">
                     <label for="rep-motivo" class="form-label small fw-semibold mb-1">Motivo</label>
                     <input id="rep-motivo" type="text" wire:model="formReprogramar.motivo" class="form-control form-control-sm" maxlength="1000">
@@ -116,7 +125,15 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="col-md-8">
+                <div class="col-md-4">
+                    <label for="can-canal" class="form-label small fw-semibold mb-1">Canal</label>
+                    <select id="can-canal" wire:model="formCancelar.canal" class="form-select form-select-sm">
+                        @foreach($canales as $valor => $etiqueta)
+                            <option value="{{ $valor }}">{{ $etiqueta }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-12">
                     <label for="can-motivo" class="form-label small fw-semibold mb-1">Motivo</label>
                     <input id="can-motivo" type="text" wire:model="formCancelar.motivo" class="form-control form-control-sm" maxlength="1000">
                     @error('formCancelar.motivo') <div class="small text-danger">{{ $message }}</div> @enderror

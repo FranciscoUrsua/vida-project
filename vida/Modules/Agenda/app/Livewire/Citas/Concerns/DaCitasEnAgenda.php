@@ -6,6 +6,7 @@ use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
+use Modules\Agenda\Enums\CanalCitaEvento;
 use Modules\Agenda\Enums\CanalSolicitudCita;
 use Modules\Agenda\Enums\DestinoCita;
 use Modules\Agenda\Enums\EstadoCita;
@@ -248,6 +249,7 @@ trait DaCitasEnAgenda
                 Slot::findOrFail($this->huecoId),
                 $esReferencia ? ModoAsignacionCita::Referencia : ModoAsignacionCita::ProfesionalConcreto,
                 Auth::user(),
+                CanalCitaEvento::desdeFormulario($this->dar['canal']),
             );
         }, 'dar', $this->huecoId);
 

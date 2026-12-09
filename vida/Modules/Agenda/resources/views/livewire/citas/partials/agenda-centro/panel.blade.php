@@ -212,6 +212,21 @@
                     <label class="form-check-label" for="mover-centro">El centro</label>
                 </div>
             </fieldset>
+            <fieldset class="mb-2">
+                <legend class="form-label fw-semibold mb-1 fs-6">Canal</legend>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" id="mover-canal-presencial" value="presencial" wire:model="mover.canal">
+                    <label class="form-check-label" for="mover-canal-presencial">Presencial</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" id="mover-canal-telefono" value="telefonico" wire:model="mover.canal">
+                    <label class="form-check-label" for="mover-canal-telefono">Teléfono</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" id="mover-canal-interno" value="interno" wire:model="mover.canal">
+                    <label class="form-check-label" for="mover-canal-interno">Sin la persona</label>
+                </div>
+            </fieldset>
             <div class="mb-3">
                 <label for="mover-motivo" class="form-label fw-semibold mb-1">Motivo</label>
                 <input id="mover-motivo" type="text" wire:model="mover.motivo" class="form-control form-control-sm" maxlength="500">
@@ -238,6 +253,21 @@
                 <div class="form-check form-check-inline">
                     <input class="form-check-input" type="radio" id="cancelar-centro" value="centro" wire:model="cancelacion.pedido_por">
                     <label class="form-check-label" for="cancelar-centro">El centro</label>
+                </div>
+            </fieldset>
+            <fieldset class="mb-2">
+                <legend class="form-label fw-semibold mb-1 fs-6">Canal</legend>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" id="cancelar-canal-presencial" value="presencial" wire:model="cancelacion.canal">
+                    <label class="form-check-label" for="cancelar-canal-presencial">Presencial</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" id="cancelar-canal-telefono" value="telefonico" wire:model="cancelacion.canal">
+                    <label class="form-check-label" for="cancelar-canal-telefono">Teléfono</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" id="cancelar-canal-interno" value="interno" wire:model="cancelacion.canal">
+                    <label class="form-check-label" for="cancelar-canal-interno">Sin la persona</label>
                 </div>
             </fieldset>
             <div class="form-check mb-3">
