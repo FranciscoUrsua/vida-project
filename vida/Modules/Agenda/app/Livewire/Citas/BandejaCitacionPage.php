@@ -4,6 +4,7 @@ namespace Modules\Agenda\Livewire\Citas;
 
 use App\Exceptions\ActuacionNoPermitida;
 use App\Models\Ciudadano;
+use App\Services\AccesoExpediente;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -205,7 +206,8 @@ class BandejaCitacionPage extends Component
     }
 
     /**
-     * Propone huecos para una solicitud.
+     * Abre la solicitud para proponerle huecos y registra el acceso a la persona, como la Agenda
+     * del centro (P5 del cierre de la 1.0). Ver la lista no registra nada.
      *
      * @throws AuthorizationException
      */
@@ -215,6 +217,11 @@ class BandejaCitacionPage extends Component
         $this->authorize('gestionar', $solicitud);
         $this->reiniciarPaneles();
         $this->solicitudCitando = $id;
+
+        $usuario = Auth::user();
+        if ($usuario?->can('view', $solicitud->ciudadano)) {
+            app(AccesoExpediente::class)->ciudadano($usuario, $solicitud->ciudadano_id, contexto: ['pantalla' => 'bandeja_citacion', 'solicitud_id' => $solicitud->id]);
+        }
 
         $this->sinAgenda = ! app(BusquedaHuecosService::class)->hayAgendaPublicada($solicitud);
 

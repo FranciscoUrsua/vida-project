@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-09 — Registro de acceso en la bandeja de citación y en el detalle de la cita (cierre de la 1.0, fase 2, P5)
+
+Área: Agenda (citas) y auditoría. Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 2, paso 3 (P5; `DS-2026-12-09-07`).
+
+- **`BandejaCitacionPage::buscarHuecos()`:** abrir una solicitud registra el acceso a la persona con `AccesoExpediente::ciudadano()` (contexto `pantalla: bandeja_citacion` y `solicitud_id`). Ver la lista, tomar, soltar, desistir o anular no registran nada. **Decisión de implementación:** la bandeja no tiene un detalle de solicitud; la apertura es «Buscar huecos», que despliega el panel de esa solicitud. «Tomar» es un cambio de estado que ya queda en el historial de la solicitud.
+- **`CitaPage::mount()`:** abrir el detalle de una cita registra el acceso (contexto `pantalla: cita` y `cita_id`). Las acciones posteriores de la página no vuelven a registrarlo.
+- **Solo si el usuario puede ver a la persona** (`can('view')`). Para una protegida es lo mismo que la Agenda del centro (`PresentacionPersona::visible`); para las demás, evita que la página falle si a alguien le faltara `ciudadano.leer` (`AccesoExpediente` autoriza y lanza la excepción). Una fila por apertura: `AccesoExpediente` ya no repite la fila dentro de la misma petición.
+- **Test:** nuevo `Modules/Agenda/tests/Feature/Cierre/AccesoCitacionTest.php` (TF-CIE-20 y 21), en verde; negativos comprobados: sin el registro, fallan los dos. Regresión: `HistorialFichaTest`, `TramitacionCitasTest`, `InterfazCitasTest`, `ReprogramarPasadaTest`, `AgendaPublicadaTest` y `AccesoExpedienteTest` (42 con los nuevos), en verde. PHPStan de lo tocado, sin errores.
+
 ## 2026-12-09 — Lista de documentos sin los de personas protegidas que el usuario no ve (cierre de la 1.0, fase 2, P4)
 
 Área: Documentos (backoffice) y autorización. Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 2, paso 2 (P4; `DS-2026-12-09-07`).

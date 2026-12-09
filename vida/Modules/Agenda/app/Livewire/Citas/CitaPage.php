@@ -2,6 +2,7 @@
 
 namespace Modules\Agenda\Livewire\Citas;
 
+use App\Services\AccesoExpediente;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -60,10 +61,16 @@ class CitaPage extends Component
     public ?string $aviso = null;
 
     /** Carga la cita (la ruta ya ha comprobado `view`). */
+    /** Abrir la cita registra el acceso a la persona, como la Agenda del centro (P5 del cierre de la 1.0, AC-5). */
     public function mount(Cita $cita): void
     {
         $this->cita = $cita;
         $this->aviso = session('aviso-cita');
+
+        $usuario = Auth::user();
+        if ($cita->ciudadano !== null && $usuario?->can('view', $cita->ciudadano)) {
+            app(AccesoExpediente::class)->ciudadano($usuario, $cita->ciudadano_id, contexto: ['pantalla' => 'cita', 'cita_id' => $cita->id]);
+        }
     }
 
     /**
