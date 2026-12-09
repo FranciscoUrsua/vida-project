@@ -105,3 +105,53 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Estado:** pendiente
 
 ---
+
+## PD-2026-12-09-09
+
+- **Fecha y hora:** 2026-12-10 01:00 (Europe/Madrid)
+- **Tarea:** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), fase 2
+- **Fichero y sección:** `docs/modulo-usuarios-permisos.md`, §3 (supervisión), viñeta «La supervisión **sola** no ve atenciones (B3)…»
+- **Texto actual (literal):** - La supervisión **sola** no ve atenciones (B3), ni documentos ni informes del backoffice (B4: `BackofficePolicy::verDocumentos()` exige además `documento.ver_carpeta`); con `intervencion` o `adm_sistema` además, sí.
+- **Texto propuesto:** - La supervisión **sola** no ve atenciones (B3), ni documentos ni informes del backoffice (B4). Desde el 9 dic 2026 (`DS-2026-12-09-09`) `BackofficePolicy::verDocumentos()` exige `backoffice.acceder` y además `backoffice.documentos_ver` (solo `adm_sistema`) o `documento.ver_carpeta` (lo da `intervencion`): con `intervencion` además, la supervisión sí los ve.
+- **Motivo:** P3 del cierre de la 1.0: `adm_sistema` pierde `documento.ver_carpeta` y la supervisión, `backoffice.documentos_ver`.
+- **Estado:** pendiente
+
+## PD-2026-12-09-10
+
+- **Fecha y hora:** 2026-12-10 01:00 (Europe/Madrid)
+- **Tarea:** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), fase 2
+- **Fichero y sección:** `docs/modulo-usuarios-permisos.md`, §4 (catálogo de permisos): tabla de documentos (fila `adm_sistema`) y línea de `backoffice.documentos_ver`; y la descripción del rol `adm_sistema`
+- **Texto actual (literal):** | `adm_sistema` | `documento.ver_carpeta`, `documento.subir` | / backoffice.documentos_ver            # listados de documentos e informes del backoffice: adm_sistema, supervision
+- **Texto propuesto:** | `adm_sistema` | `documento.subir` (`documento.ver_carpeta` retirado el 9 dic 2026, P3) | / backoffice.documentos_ver            # listados de documentos e informes del backoffice (metadatos): adm_sistema (retirado a supervision el 9 dic 2026, DS-2026-12-09-09). Y en la descripción de `adm_sistema`: sin `historia.leer` ni `documento.ver_carpeta` (P3): no lee la Historia Social ni abre el contenido de documentos e informes; en el backoffice ve las listas con sus metadatos (tipo, estado, fechas, autor), no su detalle, «Ver PDF» ni la descarga.
+- **Motivo:** P3 del cierre de la 1.0 (`DS-2026-12-09-08`, respuesta 2, y `DS-2026-12-09-09`).
+- **Estado:** pendiente
+
+## PD-2026-12-09-11
+
+- **Fecha y hora:** 2026-12-10 01:00 (Europe/Madrid)
+- **Tarea:** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), fase 2
+- **Fichero y sección:** `docs/modulo-documentos.md`, §Filament (backoffice), viñeta `DocumentoResource`, y párrafo «Acceso a documentos compartidos (B13…)»
+- **Texto actual (literal):** - **`DocumentoResource`** — listado de documentos custodiados. / … no lo abre, no lo descarga y no le aparece en la carpeta, el encargo ni la solicitud de prestación (`DocumentoPolicy::vePe…
+- **Texto propuesto:** - **`DocumentoResource`** — listado de documentos custodiados, sin los vinculados a una persona protegida que el usuario no puede ver (P4, 9 dic 2026: `getEloquentQuery()` con `CiudadanoPolicy::protegidasNoVisibles()`, la regla de `CiudadanoPolicy::view()` en SQL; unos 25 ms con 5.000 documentos). / (Añadir a la lista de sitios donde no aparece:) … ni en la lista de documentos del backoffice (P4).
+- **Motivo:** P4 del cierre de la 1.0. La lista de informes del backoffice queda en el BACKLOG.
+- **Estado:** pendiente
+
+## PD-2026-12-09-12
+
+- **Fecha y hora:** 2026-12-10 01:00 (Europe/Madrid)
+- **Tarea:** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), fase 2
+- **Fichero y sección:** `docs/modulo-auditoria.md`, §3.5 `AccesoExpediente`, primer párrafo
+- **Texto actual (literal):** `App\Services\AccesoExpediente` es el punto único por el que las pantallas abren a una persona (cabecera de la persona, ficha, expediente, plan, valoración y ficha de valoración). …
+- **Texto propuesto:** (Añadir:) Desde el 9 dic 2026 (P5 del cierre de la 1.0) también la anotan, con `contexto['pantalla']`, la Agenda del centro al abrir el detalle de una cita (`agenda_centro`, AC-5), la bandeja de citación al abrir una solicitud con «Buscar huecos» (`bandeja_citacion`, con `solicitud_id`) y el detalle de la cita (`cita`, con `cita_id`), solo si el usuario puede ver a la persona. Ver las listas no anota nada.
+- **Motivo:** P5 del cierre de la 1.0.
+- **Estado:** pendiente
+
+## PD-2026-12-09-13
+
+- **Fecha y hora:** 2026-12-10 01:00 (Europe/Madrid)
+- **Tarea:** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), fase 2
+- **Fichero y sección:** `docs/modulo-agenda-centro.md`, RN-AC-09, última frase
+- **Texto actual (literal):** La bandeja de citación hoy no registra ningún acceso.
+- **Texto propuesto:** La bandeja de citación (al abrir una solicitud con «Buscar huecos») y el detalle de la cita (`CitaPage`) registran el acceso igual desde el 9 dic 2026 (P5 del cierre de la 1.0).
+- **Motivo:** P5 del cierre de la 1.0.
+- **Estado:** pendiente

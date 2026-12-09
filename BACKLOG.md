@@ -15,9 +15,8 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 ## 1.1 Seguridad y privacidad: cambios pequeños
 
+- **Lista de informes del backoffice con personas protegidas** (2026-12-09) · Documentos. P4 del cierre de la 1.0 aplica la regla de la persona más restrictiva a la lista de documentos (`DocumentoResource::getEloquentQuery()` con `CiudadanoPolicy::protegidasNoVisibles()`). `InformeResource` no filtra: `adm_sistema` y la supervisión con `intervencion` ven en la lista el nombre de la persona protegida y la plantilla de sus informes, aunque no puedan abrirlos (`InformePolicy::view`). Aplicarle el mismo filtro por `informes.ciudadano_id` es un cambio pequeño; no se hizo porque P4 solo nombraba la lista de documentos.
 - **Symfony 8 (actualización mayor)** (2026-12-03) · Dependencias PHP. `composer update laravel/framework --with-dependencies` subía los componentes de Symfony de 7.4 a 8.2; se descartó al corregir los avisos de Laravel y solo se subió el framework (12.75.0). Hacerlo aparte, con la suite nocturna a mano.
-- **Listado de documentos del backoffice con personas protegidas** (2026-12-03) · Documentos. B13 (fase 3 de los bloqueantes de la 1.0) cierra el documento compartido en `DocumentoPolicy::view()` y en los listados operativos (carpeta, encargo, solicitud de prestación), pero la tabla de `DocumentoResource` en `/admin` sigue listando títulos sin pasar por la regla de la persona más restrictiva (abrirlo sí la aplica). Decidir si la tabla filtra también (coste: una comprobación por fila) o si basta con que `adm_sistema` y la supervisión con intervención vean el título.
-- **La bandeja de citación no registra accesos** (2026-12-02) · Agenda. Ni `BandejaCitacionPage` ni `CitaPage` llaman a `AccesoExpediente` al abrir una solicitud o una cita. La agenda del centro registra al abrir el detalle de una cita (`DS-2026-12-02-08`); decidir si la bandeja y el detalle hacen lo mismo.
 
 ## 1.2 Operación sin código (servidor y staging)
 
@@ -85,7 +84,6 @@ Trabajo asociado (conviene hacerlo de una vez, después de decidir):
 - **Autorización solo en policies** (2026-12-01) · transversal. 118 comprobaciones fuera de las policies (100 por rol, 11 de ámbito por rol, 7 por el nombramiento de director). Fase 1 (sin cambio de acceso): todo a policies y test de arquitectura con excepciones que solo bajan. Fase 2: permisos nuevos (D-0) y decisiones que cambian el acceso (D-1 director → supervisión adscrita, D-2 ficha y `adm_sistema`, D-3 rutas `role:intervencion`, D-4 tipo de atención y `consulta_basica`, D-5 semana tipo sin ámbito). Instrucciones: `docs/instrucciones-cli/grok/2026-12-autorizacion-policies.md`.
   - **Fases 1 y 2 hechas** (2026-12-01): D-0 a D-5 aplicadas (`DS-2026-12-01-09` a `14`), TF-AUT-01 a 16 en verde.
   - Queda: `AmbitoUsuario::uoIdsProtegidos()` (L109) decide el ámbito ampliado de RN-17 por el rol `intervencion`, sin permiso propio; es punto único y excepción de TF-AUT-01. Decidir si pasa a un permiso.
-  - Queda (decisión): `HistoriaSocialPolicy::view` sigue dejando pasar a `adm_sistema` por la consulta libre (tiene `historia.leer`); lo que le cierra la Historia Social son las rutas (`historia.acceder`, TF-AUT-15). Cerrarlo también en la policy (exigir `historia.acceder` en `view`, o quitar `historia.leer` a `adm_sistema`) puede cambiar lo que ve en el backoffice («Ver documento», informes). Revisar con el desarrollador.
   - Quedan fuera de esta tarea los roles dentro de policies de la categoría P (`CiudadanoPolicy` L122/L146/L201, `HistoriaSocialPolicy` L117/L121/L136/L164, `InscripcionSesionPolicy` L58).
 
 

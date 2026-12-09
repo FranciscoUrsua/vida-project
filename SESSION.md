@@ -1,10 +1,10 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-09 (cierre de la 1.0: fases 0 y 1 hechas, empezando la fase 2)
+**Última actualización:** 2026-12-10 (cierre de la 1.0: fases 0 a 2 hechas; fase 3 en curso)
 
 ---
 
-**Tarea en curso (9 dic, noche):** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), seis fases. **Fases 0 y 1 hechas.**
+**Tarea en curso (10 dic):** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), seis fases. **Fases 0 a 2 hechas.**
 - Fase 0 (inventario), sin commits. Las decisiones P1 a P9f están en `DS-2026-12-09-07`. Las tres respuestas a casos no previstos están en `DS-2026-12-09-08`: el modo de agenda lo manda el tipo; a `adm_sistema` se le retira también `documento.ver_carpeta`; citar desde la bandeja guarda el canal interno. Hallazgos para las fases que quedan: ningún seeder se niega en producción; en staging, 14 documentos (ninguno con persona protegida) y 17 usuarios, todos con correo `@vida.local`.
 - Fase 1 (agenda), un commit por paso, TF-CIE-01 a 14 con negativos comprobados:
   - P1: el modo de agenda pasa al tipo de centro y los umbrales del panel van por centro (`2db8939c` Centro, `fa8fa961` Supervisión, `4384e9df`).
@@ -15,7 +15,14 @@
   - P6: el filtro «Tipo de hueco» sale del tipo de centro (`e72b4a4e`).
   - Suite completa a mano sobre `e72b4a4e`: en verde (run `48358889466`). «Calidad de código» en verde (run `48358497379`) y despliegue en verde (`48358497697`).
   - Propuestas `PD-2026-12-09-01` a `08`. BACKLOG: cerradas las seis entradas que resuelve la fase; nueva, retirar `horarios_centro.modo_agenda`.
-- **Siguiente paso:** fase 2 (P3, P4, P5; TF-CIE-15 a 21). P3 está en marcha: migración `2026_12_09_200001` y `RolesSeeder`. `DS-2026-12-09-09` (respuesta del 9 dic): se retira `backoffice.documentos_ver` a `supervision` y `BackofficePolicy::verDocumentos` pasa a ser `backoffice.acceder` y además `documentos_ver` o `ver_carpeta`.
+- Fase 2 (privacidad y trazabilidad), un commit por paso, TF-CIE-15 a 21 con negativos comprobados:
+  - P3: `adm_sistema` sin `historia.leer` ni `documento.ver_carpeta`; la supervisión, sin `backoffice.documentos_ver` (`DS-2026-12-09-09`); `BackofficePolicy::verDocumentos` pasa a ser `backoffice.acceder` y además `documentos_ver` o `ver_carpeta` (`a52a2938`). En staging, 3 filas retiradas.
+  - P4: la lista de documentos del backoffice excluye los de protegidas que el usuario no ve, con `CiudadanoPolicy::protegidasNoVisibles()`; unos 25 ms con 5.000 documentos (`0a512972`).
+  - P5: la bandeja de citación («Buscar huecos») y `CitaPage` registran el acceso (`26105c97`).
+  - Suite completa a mano: en verde (run `48417167954`). «Calidad de código» (`48416492724`) y despliegue (`48416492876`), en verde.
+  - Propuestas `PD-2026-12-09-09` a `13`. BACKLOG: cerradas tres entradas; nueva, la lista de informes del backoffice con protegidas (P4 solo nombraba la de documentos).
+- Fase 3 (seeders y vigilancia), en curso: los seeders de desarrollo ya se niegan en producción (trait `SoloFueraDeProduccion`, `2d1b6b18`, TF-CIE-22 y 23).
+- **Siguiente paso:** P8, las tres comprobaciones nuevas de `sistema:vigilar` (TF-CIE-24 a 26; hecho, sin commit); después, cerrar la fase 3 y pasar a la fase 4 (módulo Comunicaciones, P9a a P9f).
 
 **Tarea anterior (9 dic, tarde):** limpieza de comentarios y PHPDoc por módulos (instrucción `2026-12-limpieza-comentarios-modulos.md` de `instrucciones-cli/grok`), **paso 13 hecho** (`vida/app`, TF-QC-31), en siete commits. **La limpieza está terminada** (`DS-2026-12-03-14` aplicada; BACKLOG cerrado).
 - `vida/app`: líneas de comentario de 9 007 a 5 753; `@return void` de 63 a 0; `@param` de 757 a 370; docblocks de 1 425 a 1 041.
