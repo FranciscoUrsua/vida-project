@@ -19,18 +19,9 @@
             <h2 class="h6 fw-semibold mb-3" id="agenda-heading">Horario y agenda</h2>
             <div class="row g-3">
                 <div class="col-md-4">
-                    <label class="form-label" for="modoAgenda">Modo de agenda</label>
-                    <select id="modoAgenda" class="form-select" wire:model.live="modoAgenda">
-                        <option value="basico">Básico</option>
-                        <option value="estandar">Estándar</option>
-                        <option value="avanzado">Avanzado</option>
-                    </select>
-                    @if($mostrarAdvertenciaModoAgenda)
-                    <div class="alert alert-warning d-flex align-items-start gap-2 mt-2 mb-0 py-2">
-                        <x-heroicon-o-exclamation-triangle class="icon-16 flex-shrink-0 mt-1" aria-hidden="true"/>
-                        <small>Este cambio afectará a la interfaz de todos los profesionales del centro.</small>
-                    </div>
-                    @endif
+                    <span class="form-label d-block">Modo de agenda</span>
+                    <p class="mb-0">{{ $this->modoAgenda ?? '—' }}</p>
+                    <div class="form-text">Lo fija el tipo de centro para todos sus centros.</div>
                 </div>
                 <div class="col-md-4">
                     <label class="form-label" for="umbralRatio">Umbral ratio personas/profesional</label>
@@ -57,9 +48,11 @@
         </section>
         @endif
 
+        @if($this->puedeConfigurarCentro)
         <div class="d-flex gap-2 p-3 border-bottom">
             <button type="submit" class="btn btn-primary btn-sm">Guardar cambios</button>
         </div>
+        @endif
 
     </form>
 

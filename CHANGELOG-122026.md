@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-09 — Configuración del centro en Supervisión sin valores globales (cierre de la 1.0, fase 1, P1: Supervisión)
+
+Área: Supervisión. Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 1, paso 1 (P1; `DS-2026-12-09-07`).
+
+- **`ConfiguracionCentroPage`:** deja de llamar a `ConfiguracionService::set()`. Los umbrales se guardan en el centro con `CentroService::actualizar()` y el nombre corto en su UO, las dos cosas con la regla de D-1 (`CentroPolicy::update`, antes por ámbito con `uoSubtreeIds()`). El modo de agenda se muestra («Lo fija el tipo de centro») y ya no se edita; desaparece el aviso de impacto. «Guardar cambios» solo sale a quien puede configurar el centro.
+- **`InicioPage`:** el umbral del ratio es el del centro supervisado. `umbral_espera_dias` no lo lee ninguna pantalla (fase 0): se guarda por centro igualmente.
+- **Tests:** `Modules/Supervision/tests/Feature/Cierre/ConfiguracionCentroTest.php` (TF-CIE-01 a 04), en verde; negativos comprobados (con `guardar()` escribiendo el global y por ámbito, fallan TF-CIE-01 y 03). Adaptado TF-SUP-G03 (`SupervisionTest`): la página muestra el modo del tipo sin editarlo.
+- **Regresión local:** los 9 ficheros afectados (96 tests) y `HorarioCentroTest`, `InterfazTipoCentroTest` y `PermisosTest` (14), en verde. PHPStan de lo tocado, sin errores. `npm run build` y `ui:auditar`: sin infracciones.
+
 ## 2026-12-09 — Modo de agenda en el tipo de centro y umbrales del panel por centro (cierre de la 1.0, fase 1, P1: Centro y Agenda)
 
 Área: Centro, Agenda y backoffice (tipo de centro, horarios). Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 1, paso 1 (P1; `DS-2026-12-09-07` y `DS-2026-12-09-08`, respuesta 1: «Manda el tipo»). Commit propio de los modelos y servicios compartidos, antes de la página de Supervisión que los usa.

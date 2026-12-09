@@ -1127,17 +1127,15 @@ class SupervisionTest extends TestCase
     }
 
     /**
-     * TF-SUP-G03 — Cambiar modo de agenda muestra advertencia de impacto.
+     * TF-SUP-G03 — El modo de agenda lo fija el tipo de centro: la página lo muestra y no lo edita
+     * (P1 del cierre de la 1.0; antes, aviso de impacto al cambiarlo aquí).
      */
     #[Test]
-    public function cambiar_modo_agenda_muestra_advertencia(): void
+    public function modo_agenda_se_muestra_del_tipo_sin_editarlo(): void
     {
-        app(ConfiguracionService::class)->set('modo_agenda', 'basico');
-        app()->forgetInstance(ConfiguracionService::class);
-
         $this->montarComponente(ConfiguracionCentroPage::class)
-            ->set('modoAgenda', 'avanzado')
-            ->assertSee('afectará a la interfaz de todos los profesionales');
+            ->assertSee('Lo fija el tipo de centro')
+            ->assertDontSeeHtml('id="modoAgenda"');
     }
 
     /**

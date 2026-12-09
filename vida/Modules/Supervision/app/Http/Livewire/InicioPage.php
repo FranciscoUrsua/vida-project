@@ -12,6 +12,7 @@ use Modules\Agenda\Enums\EstadoSlot;
 use Modules\Agenda\Models\Slot;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
+use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 use Modules\Organizacion\Services\ConfiguracionService;
 use Modules\Supervision\Services\IndicadoresCentroService;
 use Modules\Supervision\Services\SupervisionSidebarDataService;
@@ -32,13 +33,15 @@ use Modules\Usuarios\Models\UsuarioRol;
 #[Layout('layouts.supervision')]
 class InicioPage extends Component
 {
-    /**
-     * Umbral de ratio personas/profesional para mostrar advertencia visual.
-     */
+    /** Umbral de ratio personas/profesional para la advertencia: el del centro supervisado (P1). */
     #[Computed]
     public function umbralRatio(): float
     {
-        return (float) app(ConfiguracionService::class)->get('umbral_ratio_carga', 5);
+        $centro = app(CentroDeUsuario::class)->centroSupervisado(auth()->user());
+
+        return $centro !== null
+            ? app(ConfiguracionEfectivaCentro::class)->umbralRatioCarga($centro)
+            : (float) app(ConfiguracionService::class)->get('umbral_ratio_carga', 5);
     }
 
     /**

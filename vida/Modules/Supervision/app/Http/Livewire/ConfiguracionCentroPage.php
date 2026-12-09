@@ -21,13 +21,12 @@ use Modules\Organizacion\Services\ConfiguracionService;
  * Pantalla de configuración del centro para el módulo de Supervisión.
  *
  * Permite al supervisor modificar los parámetros del centro bajo su ámbito
- * sin acceder al backoffice Filament: nombre, plan, horario, modo agenda
- * y umbrales de alerta del dashboard.
+ * sin acceder al backoffice Filament: nombre y umbrales de alerta del dashboard (del centro, P1 del
+ * cierre de la 1.0; el modo de agenda lo fija el tipo de centro y aquí solo se muestra).
  *
  * También gestiona las salas físicas del centro (CRUD completo).
  *
  * @property string $nombreCorto
- * @property string $modoAgenda
  * @property float $umbralRatio
  * @property int $umbralEsperaDias
  * @property bool $mostrarAdvertenciaModoAgenda
@@ -55,19 +54,14 @@ class ConfiguracionCentroPage extends Component
     public string $nombreCorto = '';
 
     /** Modo de agenda: basico | estandar | avanzado */
-    public string $modoAgenda = 'basico';
 
     /** Modo de agenda anterior al cambio (para comparación) */
-    private string $modoAgendaOriginal = '';
 
     /** Umbral de ratio personas/profesional para alerta en el dashboard */
     public float $umbralRatio = 5;
 
     /** Umbral de espera media para alerta en el dashboard (días) */
     public int $umbralEsperaDias = 14;
-
-    /** Indica que el modo agenda ha cambiado y debe mostrarse la advertencia */
-    public bool $mostrarAdvertenciaModoAgenda = false;
 
     // -------------------------------------------------------------------------
     // Intervención comunitaria (paso 2.3; DS-2026-12-01-18)
@@ -203,22 +197,14 @@ class ConfiguracionCentroPage extends Component
             $this->nombreCorto = $uo->nombre_corto ?? '';
         }
 
-        $config = app(ConfiguracionService::class);
-
-        $this->modoAgenda = $config->get('modo_agenda', 'basico');
-        $this->modoAgendaOriginal = $this->modoAgenda;
-        $this->umbralRatio = (float) $config->get('umbral_ratio_carga', 5);
-        $this->umbralEsperaDias = (int) $config->get('umbral_espera_dias', 14);
+        $centro = $this->centroDelSupervisor();
+        if ($centro !== null) {
+            $config = app(ConfiguracionEfectivaCentro::class);
+            $this->umbralRatio = $config->umbralRatioCarga($centro);
+            $this->umbralEsperaDias = $config->umbralEsperaDias($centro);
+        }
 
         $this->cargarComunitaria();
-    }
-
-    /**
-     * Detecta el cambio de modo de agenda para mostrar la advertencia de impacto.
-     */
-    public function updatedModoAgenda(): void
-    {
-        $this->mostrarAdvertenciaModoAgenda = ($this->modoAgenda !== $this->modoAgendaOriginal);
     }
 
     // -------------------------------------------------------------------------
@@ -226,41 +212,33 @@ class ConfiguracionCentroPage extends Component
     // -------------------------------------------------------------------------
 
     /**
-     * Persiste los cambios de configuración del centro.
-     *
-     * Solo actúa sobre la UO del supervisor autenticado; lanza 403
-     * si se intenta modificar una UO fuera del ámbito.
+     * Nombre corto de la UO y umbrales del panel, guardados en el centro (P1 del cierre de la 1.0):
+     * nada de esta página se escribe como configuración global. Regla de D-1 (CentroPolicy::update).
      */
     public function guardar(): void
     {
         $this->validate([
             'nombreCorto' => 'nullable|string|max:50',
-            'modoAgenda' => 'required|in:basico,estandar,avanzado',
             'umbralRatio' => 'required|numeric|min:1|max:100',
             'umbralEsperaDias' => 'required|integer|min:1|max:365',
         ]);
 
-        $uo = app(CentroDeUsuario::class)->centroSupervisado(auth()->user())?->unidadOrganizativa;
+        $centro = $this->centroAConfigurar();
 
-        if ($uo === null) {
-            $this->addError('nombreCorto', 'No hay un centro supervisado que configurar.');
+        $centro->unidadOrganizativa?->update(['nombre_corto' => $this->nombreCorto ?: null]);
+        app(CentroService::class)->actualizar($centro, [
+            'umbral_ratio_carga' => $this->umbralRatio,
+            'umbral_espera_dias' => $this->umbralEsperaDias,
+        ], auth()->user());
+    }
 
-            return;
-        }
+    /** Modo de agenda del centro: lo fija el tipo de centro (P1), aquí solo se muestra. */
+    #[Computed]
+    public function modoAgenda(): ?string
+    {
+        $centro = $this->centroDelSupervisor();
 
-        if (! in_array($uo->id, auth()->user()->uoSubtreeIds())) {
-            abort(403, 'No tiene permisos para modificar la configuración de esta UO.');
-        }
-
-        $uo->update(['nombre_corto' => $this->nombreCorto ?: null]);
-
-        $config = app(ConfiguracionService::class);
-        $config->set('modo_agenda', $this->modoAgenda);
-        $config->set('umbral_ratio_carga', $this->umbralRatio);
-        $config->set('umbral_espera_dias', $this->umbralEsperaDias);
-
-        $this->modoAgendaOriginal = $this->modoAgenda;
-        $this->mostrarAdvertenciaModoAgenda = false;
+        return $centro === null ? null : app(ConfiguracionEfectivaCentro::class)->modoAgenda($centro)->label();
     }
 
     // -------------------------------------------------------------------------
