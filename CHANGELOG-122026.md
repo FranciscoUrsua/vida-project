@@ -29,7 +29,7 @@
 - **Test:** `Modules/Organizacion/tests/Feature/ComentariosSinRellenoTest.php` (TF-QC-28), con el ayudante `ComentariosDeRelleno`: ningún `@return void` y ninguno de cuatro patrones de relleno del módulo. Negativo comprobado: con los ficheros de `app/` anteriores (`git stash`), el test falla con 13 hallazgos («Distrito al que pertenece el barrio.», «Filtra únicamente los colectivos activos.», el `@return void` de `Configuracion`, entre otros).
 - **Tests en local:** una tanda de 9 ficheros con `--parallel` (configuración temporal con la lista): TF-QC-28, `ConfiguracionTest` (el único otro test del módulo), `DatosInicialesSeederTest` y los de Centro que cargan y usan distritos, barrios y secciones (`AmbitoTerritorialTest`, `AmbitoCoberturaTest`, `AmbitoTerritorialInterfazTest`, `AsignacionCentroTest`, `GeocodificacionCodigosTest`, `UnidadesTerritorialesTest`). Resultado: 40 tests en verde (2 min).
 - **Calidad:** PHPStan de `Modules/Organizacion`, sin errores; el baseline del módulo no tiene entradas de PHPDoc. CI-05: ninguna línea nueva en el baseline. Pint, limpio.
-- **CI:** pendiente del push; se anota en SESSION.
+- **CI (`57f8931`):** «Calidad de código» en verde sobre `57f8931` (run `48300743519`).
 
 ## 2026-12-09 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Usuarios; limpieza por módulos, paso 9)
 
