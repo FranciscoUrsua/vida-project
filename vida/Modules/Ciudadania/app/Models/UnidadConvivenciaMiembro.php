@@ -91,8 +91,6 @@ class UnidadConvivenciaMiembro extends Model
     /**
      * Marca la membresía como verificada por el profesional dado.
      * Operación idempotente: no lanza excepción si ya estaba verificada.
-     *
-     * @param User $profesional Profesional que verifica la residencia.
      */
     public function verificar(User $profesional): void
     {
@@ -120,11 +118,7 @@ class UnidadConvivenciaMiembro extends Model
         return $this->estaActiva() && $this->verificado;
     }
 
-    /**
-     * Ciudadano al que pertenece el registro (auditoría).
-     *
-     * @return int|null
-     */
+    /** Ciudadano al que pertenece el registro (auditoría). */
     public function getCiudadanoId(): ?int
     {
         return $this->ciudadano_id;

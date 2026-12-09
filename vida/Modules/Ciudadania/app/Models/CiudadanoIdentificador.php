@@ -65,19 +65,13 @@ class CiudadanoIdentificador extends Model
      * valor ya canónico coincide con el cálculo anterior (solo minúsculas).
      *
      * @param string $valor Valor del identificador, tal como se escribe o se guarda.
-     *
-     * @return string
      */
     public static function hashDe(string $valor): string
     {
         return hash('sha256', strtolower(NormalizadorCiudadano::documentoCanonico($valor)));
     }
 
-    /**
-     * Guarda el valor en su forma canónica (L4) y calcula `valor_hash` al crear o al cambiar el valor.
-     *
-     * @return void
-     */
+    /** Guarda el valor en su forma canónica (L4) y calcula `valor_hash` al crear o al cambiar el valor. */
     protected static function booted(): void
     {
         static::creating(function (self $model): void {
@@ -95,19 +89,12 @@ class CiudadanoIdentificador extends Model
         });
     }
 
-    /**
-     * ID del ciudadano titular del documento.
-     */
     public function getCiudadanoId(): ?int
     {
         return $this->ciudadano_id;
     }
 
-    /**
-     * Ciudadano titular del identificador.
-     *
-     * @return BelongsTo<Ciudadano, $this>
-     */
+    /** @return BelongsTo<Ciudadano, $this> */
     public function ciudadano(): BelongsTo
     {
         return $this->belongsTo(Ciudadano::class);

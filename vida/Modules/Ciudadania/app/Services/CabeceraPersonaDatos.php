@@ -20,17 +20,9 @@ namespace Modules\Ciudadania\Services;
 final class CabeceraPersonaDatos
 {
     /**
-     * @param int $ciudadanoId
-     * @param bool $esMenor
      * @param string $nombre Nombre completo, o iniciales si es menor.
      * @param string|null $fechaNacimiento d/m/Y; null en menores o sin dato.
-     * @param int|null $edad
      * @param string|null $documento Tipo y número; null en menores o sin documento.
-     * @param bool $documentoVerificado
-     * @param string|null $direccion
-     * @param bool $direccionVerificada
-     * @param string|null $telefono
-     * @param string|null $email
      * @param list<string> $colectivos
      * @param list<array<string, mixed>> $representantes
      * @param list<array{tipo: string, centro: string}> $centrosAsignados
@@ -39,8 +31,6 @@ final class CabeceraPersonaDatos
      * @param array{estado: string, url: string|null}|null $historia
      * @param list<array{tipo: string, url: string|null}> $planes
      * @param array{fecha: string, hora: string, centro: string, profesional: string, puesto: string|null}|null $proximaCita
-     * @param string|null $urlFicha
-     * @param string|null $urlCita
      */
     public function __construct(
         public readonly int $ciudadanoId,

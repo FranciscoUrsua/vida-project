@@ -137,10 +137,6 @@ class UnidadConvivencia extends Model
     /**
      * Añade un ciudadano como miembro activo.
      *
-     * @param int $ciudadanoId ID del ciudadano que se incorpora.
-     * @param string $fuente Fuente de la incorporación.
-     * @param \DateTimeInterface|null $fechaInicio Fecha de inicio de la membresía.
-     *
      * @throws \LogicException Si el ciudadano ya es miembro activo.
      */
     public function agregarMiembro(
@@ -168,9 +164,6 @@ class UnidadConvivencia extends Model
 
     /**
      * Da de baja a un miembro (fecha_fin = hoy o la fecha indicada).
-     *
-     * @param int $ciudadanoId ID del ciudadano que causa baja.
-     * @param \DateTimeInterface|null $fechaFin Fecha de fin de la membresía.
      *
      * @throws \LogicException Si el ciudadano no es miembro activo.
      */
@@ -200,8 +193,6 @@ class UnidadConvivencia extends Model
      * La unidad de convivencia no es de una sola persona: su auditoría queda sin ciudadano.
      * Los cambios de cada persona (altas y bajas de miembros) se auditan en
      * `UnidadConvivenciaMiembro`, con su `ciudadano_id`.
-     *
-     * @return int|null
      */
     public function getCiudadanoId(): ?int
     {

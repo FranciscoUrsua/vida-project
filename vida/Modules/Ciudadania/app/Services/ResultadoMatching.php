@@ -16,11 +16,8 @@ namespace Modules\Ciudadania\Services;
 readonly class ResultadoMatching
 {
     /**
-     * @param int $ciudadanoId ID del ciudadano candidato.
-     * @param string $nombreCompleto Nombre completo mostrado.
      * @param string|null $documento Documento coincidente, si existe.
      * @param string|null $fechaNacimiento Fecha de nacimiento coincidente, si existe.
-     * @param float $score Score de similitud.
      * @param list<string> $camposCoincidentes Campos que coincidieron.
      * @param bool $bloquea True si supera el umbral de bloqueo.
      */

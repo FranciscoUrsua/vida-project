@@ -123,11 +123,7 @@ class FichaCiudadanoPage extends Component
     // Ciclo de vida
     // -------------------------------------------------------------------------
 
-    /**
-     * @param int $ciudadano ID del ciudadano (parámetro de ruta {ciudadano})
-     *
-     * @return void
-     */
+    /** @param int $ciudadano ID del ciudadano (parámetro de ruta {ciudadano}) */
     public function mount(int $ciudadano): void
     {
         /** @var User $user */
@@ -160,11 +156,7 @@ class FichaCiudadanoPage extends Component
     // Propiedades computadas
     // -------------------------------------------------------------------------
 
-    /**
-     * Ciudadano autorizado por la policy en cada petición (la apertura ya se auditó en mount).
-     *
-     * @return Ciudadano
-     */
+    /** Ciudadano autorizado por la policy en cada petición (la apertura ya se auditó en mount). */
     #[Computed]
     public function ciudadano(): Ciudadano
     {
@@ -187,8 +179,6 @@ class FichaCiudadanoPage extends Component
      *
      * Delega en CiudadanoPolicy::update, el mismo criterio con el que guardar() autoriza:
      * ámbito de la UO propia (o persona sin historia); fuera de él, solo lectura.
-     *
-     * @return bool
      */
     #[Computed]
     public function puedeEditar(): bool
@@ -199,8 +189,6 @@ class FichaCiudadanoPage extends Component
     /**
      * Historia social de la persona, para saber si existe y de qué UO es.
      * La historia es única y permanente: nunca se cierra.
-     *
-     * @return HistoriaSocial|null
      */
     #[Computed]
     public function historiaSocial(): ?HistoriaSocial
@@ -233,8 +221,6 @@ class FichaCiudadanoPage extends Component
      * bandeja del supervisor (decisión del desarrollador, 27 nov 2026). Exige además poder editar
      * a la persona, poder actuar en ese centro (RN-15) y que la persona no tenga ningún centro
      * vigente, que es cuando la ficha dice «Sin centro asignado».
-     *
-     * @return Centro|null
      */
     #[Computed]
     public function centroParaAsignar(): ?Centro
@@ -265,8 +251,6 @@ class FichaCiudadanoPage extends Component
     /**
      * Asigna la persona al centro activo del usuario por libre elección.
      *
-     * @return void
-     *
      * @throws AuthorizationException Si el usuario no puede asignarla a su centro.
      */
     public function asignarAEsteCentro(): void
@@ -286,11 +270,7 @@ class FichaCiudadanoPage extends Component
         unset($this->asignacionesCentro, $this->centroParaAsignar);
     }
 
-    /**
-     * Refresca el bloque «Centro y referencia» tras un cambio de referencia (fase 3, bloque E).
-     *
-     * @return void
-     */
+    /** Refresca el bloque «Centro y referencia» tras un cambio de referencia (fase 3, bloque E). */
     #[On('referencia-cambiada')]
     public function refrescarReferencia(): void
     {
@@ -323,8 +303,6 @@ class FichaCiudadanoPage extends Component
      *
      * Mira el rol porque reproduce el middleware `role:intervencion` de las rutas de
      * Intervención: con otro rol el enlace llevaría a un 403.
-     *
-     * @return bool
      */
     #[Computed]
     public function puedeVerHistoria(): bool
@@ -340,8 +318,6 @@ class FichaCiudadanoPage extends Component
      * Si el usuario ve el detalle de la historia en la ficha: la referencia con su
      * origen, fechas e historial. Sin `historia.leer` (consulta básica, tramitación)
      * solo se ve el estado (fase 4, TF-CBA-02).
-     *
-     * @return bool
      */
     #[Computed]
     public function puedeVerDetalleHistoria(): bool
@@ -349,11 +325,7 @@ class FichaCiudadanoPage extends Component
         return auth()->user()->can('historia.leer');
     }
 
-    /**
-     * Si el usuario ve el bloque «Historia Social» (existencia, estado y referencia).
-     *
-     * @return bool
-     */
+    /** Si el usuario ve el bloque «Historia Social» (existencia, estado y referencia). */
     #[Computed]
     public function puedeVerEstadoHistoria(): bool
     {
@@ -387,8 +359,6 @@ class FichaCiudadanoPage extends Component
      * Si el usuario solo ve a la persona por sus encargos profesionales (EP-6): ficha en
      * lectura con identificación, contacto, unidad de convivencia y relaciones; nada de
      * centro y referencia, prestaciones, actividades ni carpeta.
-     *
-     * @return bool
      */
     #[Computed]
     public function soloPorEncargo(): bool
@@ -402,8 +372,6 @@ class FichaCiudadanoPage extends Component
      * Si el usuario ve el bloque de documentos: la carpeta completa, sus documentos del día o
      * la subida. La supervisión sola no tiene ninguno de esos permisos y no ve documentos (R2).
      * El profesional de encargo trabaja los documentos desde el encargo (bloque D), no aquí.
-     *
-     * @return bool
      */
     #[Computed]
     public function puedeVerDocumentos(): bool
@@ -422,8 +390,6 @@ class FichaCiudadanoPage extends Component
     /**
      * Si el usuario ve las prestaciones de la persona (bloque «Otras prestaciones»).
      * Consulta básica y tramitación no las ven en la ficha (fase 4, §3.1), ni la supervisión sola.
-     *
-     * @return bool
      */
     #[Computed]
     public function puedeVerPrestaciones(): bool
@@ -435,8 +401,6 @@ class FichaCiudadanoPage extends Component
     /**
      * Si el usuario ve las fichas de la persona («Datos sociodemográficos» y demás tipos de uso
      * persona): `FichaPolicy::verDePersona` (permiso, ámbito y personas protegidas, SD-10).
-     *
-     * @return bool
      */
     #[Computed]
     public function puedeVerFichasPersona(): bool
@@ -444,11 +408,7 @@ class FichaCiudadanoPage extends Component
         return Gate::allows('verDePersona', [Ficha::class, $this->ciudadano]);
     }
 
-    /**
-     * Si el usuario ve el historial de citas de la persona (modulo-citas.md §6 bis).
-     *
-     * @return bool
-     */
+    /** Si el usuario ve el historial de citas de la persona (modulo-citas.md §6 bis). */
     #[Computed]
     public function puedeVerHistorialCitas(): bool
     {
@@ -489,8 +449,6 @@ class FichaCiudadanoPage extends Component
     /**
      * Activa el modo edición simultáneo de todos los campos de Capa 1.
      * Solo si puedeEditar — supervision no puede modificar datos.
-     *
-     * @return void
      */
     public function activarEdicion(): void
     {
@@ -500,11 +458,7 @@ class FichaCiudadanoPage extends Component
         $this->modoEdicion = true;
     }
 
-    /**
-     * Cancela la edición y recarga los datos desde BD.
-     *
-     * @return void
-     */
+    /** Cancela la edición y recarga los datos desde BD. */
     public function cancelarEdicion(): void
     {
         $c = $this->ciudadano;
@@ -526,9 +480,6 @@ class FichaCiudadanoPage extends Component
      * Valida, normaliza y persiste los campos de Capa 1.
      * Autoriza con CiudadanoPolicy::update (403 si no puede editar).
      * DireccionObserver procesará geocodificación si cambia direccion_texto.
-     *
-     *
-     * @return void
      *
      * @throws AuthorizationException
      * @throws ValidationException
@@ -581,13 +532,7 @@ class FichaCiudadanoPage extends Component
         $this->dispatch('ciudadano-actualizado');
     }
 
-    /**
-     * Prepara el campo de domicilio con el guardado y recuerda cómo estaba.
-     *
-     * @param Ciudadano $ciudadano
-     *
-     * @return void
-     */
+    /** Prepara el campo de domicilio con el guardado y recuerda cómo estaba. */
     private function cargarDomicilio(Ciudadano $ciudadano): void
     {
         $this->domicilio = app(SeleccionDomicilio::class)->desdeModelo($ciudadano);
@@ -598,11 +543,7 @@ class FichaCiudadanoPage extends Component
     // Documentos de identidad
     // -------------------------------------------------------------------------
 
-    /**
-     * Abre el modal de añadir documento. Solo si puedeEditar.
-     *
-     * @return void
-     */
+    /** Abre el modal de añadir documento. Solo si puedeEditar. */
     public function abrirModalDocumento(): void
     {
         if (! $this->puedeEditar) {
@@ -611,11 +552,7 @@ class FichaCiudadanoPage extends Component
         $this->modalDocumento = true;
     }
 
-    /**
-     * Cierra el modal y limpia el formulario.
-     *
-     * @return void
-     */
+    /** Cierra el modal y limpia el formulario. */
     public function cerrarModalDocumento(): void
     {
         $this->nuevoTipoDocumento = 'nif';
@@ -627,9 +564,6 @@ class FichaCiudadanoPage extends Component
      * Cierra el documento activo anterior y crea el nuevo.
      * El historial se mantiene íntegro (principio 4.2 — el pasado es inmutable):
      * los documentos anteriores reciben fecha_fin pero no se eliminan.
-     *
-     *
-     * @return void
      *
      * @throws ValidationException
      */
@@ -670,8 +604,6 @@ class FichaCiudadanoPage extends Component
      * Indica si el usuario puede abrir la Historia Social del ciudadano.
      * Solo cuando el ciudadano no tiene historia y la policy lo permite (solo un
      * profesional con rol intervención; HistoriaSocialPolicy::create).
-     *
-     * @return bool
      */
     #[Computed]
     public function puedeAbrirHistoria(): bool
@@ -691,8 +623,6 @@ class FichaCiudadanoPage extends Component
      * Solo ejecutable si el ciudadano no tiene historia social previa. Si el
      * usuario no está adscrito a un centro (RN-15), deja el motivo en el error
      * `abrirHistoria`.
-     *
-     * @return void
      */
     public function abrirHistoriaSocial(): void
     {
@@ -721,11 +651,6 @@ class FichaCiudadanoPage extends Component
     // Render
     // -------------------------------------------------------------------------
 
-    /**
-     * Renderiza la ficha del ciudadano.
-     *
-     * @return View
-     */
     public function render(): View
     {
         // Cada rol la ve dentro de su superficie: tramitación con la suya (fase 5 de low hanging fruit)

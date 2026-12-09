@@ -27,8 +27,6 @@ class NormalizadorCiudadano
      * y `CiudadanoIdentificador::hashDe()` al calcular el hash con que se guarda y se busca.
      *
      * @param string $valor Valor tal como lo introduce el profesional.
-     *
-     * @return string
      */
     public static function documentoCanonico(string $valor): string
     {
@@ -40,8 +38,6 @@ class NormalizadorCiudadano
      *
      * @param string $tipo nif | nie | pasaporte (la forma canónica es la misma para todos)
      * @param string $valor Valor tal como lo introduce el profesional.
-     *
-     * @return string
      */
     public static function documento(string $tipo, string $valor): string
     {
@@ -51,8 +47,6 @@ class NormalizadorCiudadano
     /**
      * Normaliza un nombre o apellido a Title Case, eliminando espacios múltiples
      * y expandiendo abreviaturas unívocas.
-     *
-     * @param string $valor Nombre o apellido original.
      */
     public static function nombre(string $valor): string
     {
@@ -68,8 +62,6 @@ class NormalizadorCiudadano
     /**
      * Normaliza un número de teléfono eliminando espacios, guiones y paréntesis.
      * Añade prefijo +34 si empieza por 6, 7, 8 o 9 sin prefijo internacional.
-     *
-     * @param string $valor Teléfono original.
      */
     public static function telefono(string $valor): string
     {
@@ -82,11 +74,7 @@ class NormalizadorCiudadano
         return $limpio;
     }
 
-    /**
-     * Normaliza un email a minúsculas sin espacios.
-     *
-     * @param string $valor Email original.
-     */
+    /** Normaliza un email a minúsculas sin espacios. */
     public static function email(string $valor): string
     {
         return strtolower(trim($valor));

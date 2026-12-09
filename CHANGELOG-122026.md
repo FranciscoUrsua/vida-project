@@ -2,6 +2,35 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-09 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Ciudadanía; limpieza por módulos, paso 6)
+
+Área: `Modules/Ciudadania/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 6 (`DS-2026-12-03-14`). **Sin cambios de conducta ni de código.** El método es el de los pasos 1 a 5.
+
+- **Medición** (`php scripts/calidad/medir-comentarios.php Modules/Ciudadania/app`):
+
+  | | Antes | Después |
+  |---|---|---|
+  | Líneas de los 30 ficheros | 5 853 | 5 266 |
+  | Líneas de comentario | 2 112 | 1 525 |
+  | `@return void` | 71 | 0 |
+  | `@param` | 139 | 66 |
+  | Docblocks | 339 | 314 |
+
+  Por carpeta, las líneas de comentario: Http 1 197 → 784, Services 419 → 325, Models 371 → 327, Support 76 → 53, Contracts 20 → 20, Providers 15 → 9, Enums 14 → 9.
+- **Commit:** uno, como pide la tabla (24 ficheros de `app/` cambiados de 30, más el test).
+- **Limpieza mecánica** (`@return void`, `@param`/`@return`/`@var` sin descripción con el tipo de la firma, docblocks vacíos): 19 ficheros, de 2 112 a 1 631 líneas de comentario.
+- **A mano:**
+  - 36 `@param` con descripción trivial: «`$usuario` Usuario que actúa.» (nueve, en los servicios de relaciones y de unidad de convivencia), «`$ciudadano` Persona.», «`$hoy` Fecha de referencia.» (se queda el que añade «para los tests»), «`$implicacion` Implicación funcional requerida.», «`$valor` Email original.», «`$ciudadanoId` ID del ciudadano que se incorpora.», «`$score` Score de similitud.», «`$mensaje` Aviso para el usuario.». Se quedan los que dicen algo: «Persona ya autorizada», «Membresía», «Persona conviviente», los formatos («d/m/Y; null en menores o sin dato», «psh | vvg | representante | otra») y los `@param` con tipo genérico.
+  - 25 docblocks borrados: `render()` («Renderiza el bloque.», «Pinta el campo.»), `usuario()` («Usuario autenticado.»), `register()`/`boot()` del provider, la etiqueta del enum, propiedades de una palabra («Persona.», «Titular.», «Superficies admitidas.») y acciones que repiten el método («Cierra el modal de gestión.», «Vacía el formulario del modal.», «Despliega o pliega el historial de relaciones cerradas.»).
+  - 3 resúmenes de relación o scope que conservan sus etiquetas («Ciudadano titular del identificador.», «Tipo de relación asociado al vínculo.», «Filtra tipos activos.»).
+  - Se quedan los separadores de sección (bien puestos, como en Centro), los `@var` de `$table`, `$fillable` y `$casts`, los `@var User` en línea que guían a PHPStan, los `@throws` y todos los comentarios en línea (todos dan un porqué o una regla: VVG y principio 4.1, RN-15, RN-18, C7, B11, EP-6).
+- **Dudas (regla 4):** `DS-2026-12-09-02` (pendiente): cuatro comentarios de `FichaCiudadanoPage`, `CabeceraPersona` y `AltaCiudadano` que explican la decisión por un rol (y por un middleware `role:intervencion` que ya no existe en ninguna ruta), cuando el código decide por policy. No se han tocado.
+- **CI-08:** `php scripts/calidad/ci08.php HEAD <ficheros del commit>`: «CI-08: OK (24 ficheros, tokens idénticos)». Además, `git diff -U0` del módulo sin ninguna línea que no sea de comentario o en blanco. CI-09: `rg -n "@return\s+void" Modules/Ciudadania/app`, sin resultados.
+- **Test:** `Modules/Ciudadania/tests/Feature/ComentariosSinRellenoTest.php` (TF-QC-24), con el ayudante `ComentariosDeRelleno`: ningún `@return void` y ninguno de seis patrones de relleno del módulo. Negativo comprobado: con los ficheros de `app/` anteriores (`git stash`), el test falla con 45 hallazgos («Etiqueta legible para mostrar en backoffice.», «Pinta el bloque.», «`/** Persona. */`», «`@param User $usuario` Usuario que actúa.», entre otros).
+- **Tests en local:** una tanda de 15 ficheros con `--parallel` (configuración temporal con la lista): TF-QC-24 y `AbrirFichaPorRolTest`, `Bloqueantes/` `ProteccionPersonaTest` y `SupervisionEnLaFichaTest`, `CabeceraPersonaTest`, `ConsultaBasica/` `ProtegidosConsultaBasicaTest` y `RelacionesAltaTest`, `Livewire/` `AltaCiudadanoTest`, `DomicilioCallejeroTest`, `FichaAtencionTest`, `FichaCiudadanoPageTest`, `RelacionesCiudadanoTest` y `RelacionesYUnidadConvivenciaTest`, `TipoRelacionTest` y `UnidadConvivenciaTest`. Resultado: 166 tests en verde (7 min 36 s). Los otros cuatro ficheros del módulo (`EstadoHistoriaTest`, `FichaPorRolTest`, `PermisosConsultaBasicaTest`, `LayoutTramitacionTest`) quedan para la suite nocturna.
+- **Calidad:** PHPStan de `Modules/Ciudadania`, sin errores. Las dos entradas del baseline no son de PHPDoc; CI-05: ninguna línea nueva en el baseline. Pint, limpio.
+- **CI:** pendiente del push; se anota en SESSION.
+
 ## 2026-12-09 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Prestaciones; limpieza por módulos, paso 5)
 
 Área: `Modules/Prestaciones/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 5 (`DS-2026-12-03-14`). **Sin cambios de conducta ni de código.** El método es el de los pasos 1 a 4.

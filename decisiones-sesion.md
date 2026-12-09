@@ -595,3 +595,15 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** pendiente
 - **Estado:** pendiente
 - **Dónde se aplicó:**
+
+## DS-2026-12-09-02
+
+- **Fecha y hora:** 2026-12-09 11:16 (Europe/Madrid)
+- **Tarea:** limpieza de comentarios y PHPDoc por módulos (`docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 6, Ciudadanía; regla 4: los comentarios dudosos se preguntan y no se tocan).
+- **Pregunta (literal):** En `vida/Modules/Ciudadania/app` hay comentarios que explican la decisión por un rol, pero el código ya decide por policy, y ninguna ruta usa ya el middleware `role:intervencion`. Los he dejado como estaban. ¿Los reescribo para que nombren la policy que decide, sin hablar de roles (por ejemplo, «Si se ofrece el enlace a la historia social: la condición de la ruta, `HistoriaSocialPolicy::abrirPantallas`»)?
+  - `Http/Livewire/FichaCiudadanoPage.php:304-305` (`puedeVerHistoria()`): «Mira el rol porque reproduce el middleware `role:intervencion` de las rutas de Intervención: con otro rol el enlace llevaría a un 403.» El código llama a `can('abrirPantallas', HistoriaSocial::class)`, y el comentario en línea de debajo lo dice bien.
+  - `Services/CabeceraPersona.php:214-215` (`estadoHistoria()`): «(la ruta exige además el rol `intervencion`, como la ficha)». El código solo llama a `can('abrirPantalla', $historia)`.
+  - `Http/Livewire/AltaCiudadano.php:276` (`seleccionarExcepcionPadron()`): «PSH y VVG solo están disponibles para roles intervencion y supervision.», y `:286`: «PSH y VVG requieren rol profesional». El código llama a `can('altaSinPadronProtegida', Ciudadano::class)`.
+- **Respuesta (literal):** pendiente
+- **Estado:** pendiente
+- **Dónde se aplicó:**

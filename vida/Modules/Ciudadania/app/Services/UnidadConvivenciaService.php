@@ -27,10 +27,7 @@ class UnidadConvivenciaService
     /**
      * Si el usuario puede ver a la persona con id dado (que puede ser de otra UO).
      *
-     * @param User $usuario Usuario que actúa.
      * @param int $ciudadanoId Persona conviviente.
-     *
-     * @return bool
      */
     public function personaVisible(User $usuario, int $ciudadanoId): bool
     {
@@ -44,8 +41,6 @@ class UnidadConvivenciaService
      * Constituye la UC con el domicilio del titular y lo añade como primer miembro.
      *
      * @param Ciudadano $titular Titular (ya autorizado).
-     *
-     * @return UnidadConvivencia
      *
      * @throws DomainException Si el titular ya tiene una UC vigente.
      */
@@ -70,11 +65,8 @@ class UnidadConvivenciaService
     /**
      * Añade una persona como miembro activo de la UC.
      *
-     * @param User $usuario Usuario que actúa.
      * @param UnidadConvivencia $uc Unidad vigente.
      * @param int $ciudadanoId Persona que se incorpora.
-     *
-     * @return UnidadConvivenciaMiembro
      *
      * @throws AuthorizationException Si es un colectivo protegido que el usuario no puede ver.
      * @throws LogicException Si ya es miembro activo.
@@ -91,11 +83,8 @@ class UnidadConvivenciaService
     /**
      * Da de baja a un miembro de la UC con fecha de hoy.
      *
-     * @param User $usuario Usuario que actúa.
      * @param UnidadConvivencia $uc Unidad vigente.
      * @param UnidadConvivenciaMiembro $miembro Membresía activa de esa unidad.
-     *
-     * @return void
      *
      * @throws AuthorizationException Si el miembro es de otra UC o un protegido que no puede ver.
      */
@@ -113,8 +102,6 @@ class UnidadConvivenciaService
      * @param UnidadConvivencia $uc Unidad vigente.
      * @param UnidadConvivenciaMiembro $miembro Membresía de esa unidad.
      *
-     * @return void
-     *
      * @throws AuthorizationException Si el miembro es de otra UC o un protegido que no puede ver.
      */
     public function verificar(User $usuario, UnidadConvivencia $uc, UnidadConvivenciaMiembro $miembro): void
@@ -127,11 +114,8 @@ class UnidadConvivenciaService
     /**
      * Rechaza actuar sobre un miembro de otra UC o un conviviente protegido que no se puede ver.
      *
-     * @param User $usuario Usuario que actúa.
      * @param UnidadConvivencia $uc Unidad sobre la que se actúa.
      * @param UnidadConvivenciaMiembro $miembro Membresía.
-     *
-     * @return void
      *
      * @throws AuthorizationException
      */

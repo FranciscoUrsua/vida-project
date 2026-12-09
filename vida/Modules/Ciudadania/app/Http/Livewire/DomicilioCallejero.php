@@ -49,13 +49,7 @@ class DomicilioCallejero extends Component
     /** Si hay callejero cargado; sin él solo se escribe a mano. */
     public bool $hayCallejero = true;
 
-    /**
-     * Completa el estado y, si ya hay un número elegido, recupera su vía.
-     *
-     * @param SeleccionDomicilio $seleccion
-     *
-     * @return void
-     */
+    /** Completa el estado y, si ya hay un número elegido, recupera su vía. */
     public function mount(SeleccionDomicilio $seleccion): void
     {
         $this->hayCallejero = $seleccion->hayCallejero();
@@ -97,11 +91,7 @@ class DomicilioCallejero extends Component
             : [];
     }
 
-    /**
-     * Número elegido, para mostrarlo («Calle Mayor 15 · 28013»), o null.
-     *
-     * @return string|null
-     */
+    /** Número elegido, para mostrarlo («Calle Mayor 15 · 28013»), o null. */
     #[Computed]
     public function elegido(): ?string
     {
@@ -115,13 +105,7 @@ class DomicilioCallejero extends Component
             .($portal->codigo_postal ? " · {$portal->codigo_postal}" : '');
     }
 
-    /**
-     * Elige la vía y pasa a los números.
-     *
-     * @param string $codVia
-     *
-     * @return void
-     */
+    /** Elige la vía y pasa a los números. */
     public function elegirVia(string $codVia): void
     {
         $portal = CallejeroPortal::where('cod_via', $codVia)->first();
@@ -136,13 +120,7 @@ class DomicilioCallejero extends Component
         $this->domicilio['portal_id'] = null;
     }
 
-    /**
-     * Elige el número; tiene que ser de la vía elegida.
-     *
-     * @param int $portalId
-     *
-     * @return void
-     */
+    /** Elige el número; tiene que ser de la vía elegida. */
     public function elegirNumero(int $portalId): void
     {
         if ($this->codVia === null || ! CallejeroPortal::whereKey($portalId)->where('cod_via', $this->codVia)->exists()) {
@@ -153,11 +131,7 @@ class DomicilioCallejero extends Component
         $this->domicilio['manual'] = false;
     }
 
-    /**
-     * Vuelve a buscar la vía.
-     *
-     * @return void
-     */
+    /** Vuelve a buscar la vía. */
     public function cambiarVia(): void
     {
         $this->codVia = null;
@@ -166,21 +140,13 @@ class DomicilioCallejero extends Component
         $this->domicilio['portal_id'] = null;
     }
 
-    /**
-     * Vuelve a elegir el número de la misma vía.
-     *
-     * @return void
-     */
+    /** Vuelve a elegir el número de la misma vía. */
     public function cambiarNumero(): void
     {
         $this->domicilio['portal_id'] = null;
     }
 
-    /**
-     * Pasa al texto libre, con lo elegido como punto de partida si lo había.
-     *
-     * @return void
-     */
+    /** Pasa al texto libre, con lo elegido como punto de partida si lo había. */
     public function escribirAMano(): void
     {
         if (! empty($this->domicilio['portal_id']) && trim((string) $this->domicilio['texto']) === '') {
@@ -192,11 +158,7 @@ class DomicilioCallejero extends Component
         $this->cambiarVia();
     }
 
-    /**
-     * Vuelve al autocompletado del callejero.
-     *
-     * @return void
-     */
+    /** Vuelve al autocompletado del callejero. */
     public function buscarEnCallejero(): void
     {
         if ($this->hayCallejero) {
@@ -204,11 +166,6 @@ class DomicilioCallejero extends Component
         }
     }
 
-    /**
-     * Pinta el campo.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('ciudadania::livewire.domicilio-callejero');

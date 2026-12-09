@@ -28,7 +28,6 @@ class ColectivosCalculados
     /**
      * Colectivos de la persona a la fecha dada (hoy por defecto).
      *
-     * @param Ciudadano $ciudadano Persona.
      * @param CarbonInterface|null $hoy Fecha de referencia (para los tests).
      *
      * @return list<string>
@@ -54,11 +53,6 @@ class ColectivosCalculados
     /**
      * Si la persona es menor de edad a la fecha dada. Sin fecha de nacimiento, no se la trata
      * como menor.
-     *
-     * @param Ciudadano $ciudadano Persona.
-     * @param CarbonInterface|null $hoy Fecha de referencia.
-     *
-     * @return bool
      */
     public static function esMenor(Ciudadano $ciudadano, ?CarbonInterface $hoy = null): bool
     {
@@ -67,14 +61,7 @@ class ColectivosCalculados
         return $edad !== null && $edad < 18;
     }
 
-    /**
-     * Edad en años cumplidos a la fecha dada (la fecha de nacimiento está cifrada en la BD).
-     *
-     * @param Ciudadano $ciudadano Persona.
-     * @param CarbonInterface|null $hoy Fecha de referencia.
-     *
-     * @return int|null
-     */
+    /** Edad en años cumplidos a la fecha dada (la fecha de nacimiento está cifrada en la BD). */
     public static function edad(Ciudadano $ciudadano, ?CarbonInterface $hoy = null): ?int
     {
         if (blank($ciudadano->fecha_nacimiento)) {

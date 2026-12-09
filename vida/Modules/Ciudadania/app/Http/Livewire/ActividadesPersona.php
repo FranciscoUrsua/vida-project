@@ -43,7 +43,6 @@ use Modules\Centro\Services\Asignacion\CentroDeUsuario;
  */
 class ActividadesPersona extends Component
 {
-    /** Persona de la ficha. */
     #[Locked]
     public int $ciudadanoId;
 
@@ -62,13 +61,7 @@ class ActividadesPersona extends Component
 
     public string $motivoBaja = '';
 
-    /**
-     * Recibe la persona y comprueba que el usuario la puede ver.
-     *
-     * @param int $ciudadanoId
-     *
-     * @return void
-     */
+    /** Recibe la persona y comprueba que el usuario la puede ver. */
     public function mount(int $ciudadanoId): void
     {
         $this->ciudadanoId = $ciudadanoId;
@@ -104,25 +97,13 @@ class ActividadesPersona extends Component
         return $this->inscripciones()->reject(fn (InscripcionSesion $i) => $proximas->contains($i->id))->sortByDesc(fn (InscripcionSesion $i) => $i->sesion->inicio())->values();
     }
 
-    /**
-     * Si el usuario puede dar de baja una inscripción (policy).
-     *
-     * @param InscripcionSesion $inscripcion
-     *
-     * @return bool
-     */
+    /** Si el usuario puede dar de baja una inscripción (policy). */
     public function puedeDarDeBaja(InscripcionSesion $inscripcion): bool
     {
         return Gate::allows('darDeBaja', $inscripcion);
     }
 
-    /**
-     * Abre la confirmación de baja de una inscripción de la persona.
-     *
-     * @param int $id
-     *
-     * @return void
-     */
+    /** Abre la confirmación de baja de una inscripción de la persona. */
     public function abrirBaja(int $id): void
     {
         $this->bajaId = $this->inscripcionDeLaPersona($id)->id;
@@ -130,11 +111,7 @@ class ActividadesPersona extends Component
         $this->resetErrorBag();
     }
 
-    /**
-     * Da de baja la inscripción con el motivo indicado.
-     *
-     * @return void
-     */
+    /** Da de baja la inscripción con el motivo indicado. */
     public function confirmarBaja(): void
     {
         if ($this->bajaId === null) {
@@ -160,11 +137,7 @@ class ActividadesPersona extends Component
     // Inscribir en actividad
     // -------------------------------------------------------------------------
 
-    /**
-     * Centro activo del usuario: el único en que puede inscribir por acceso libre.
-     *
-     * @return Centro|null
-     */
+    /** Centro activo del usuario: el único en que puede inscribir por acceso libre. */
     #[Computed]
     public function centroActivo(): ?Centro
     {
@@ -174,8 +147,6 @@ class ActividadesPersona extends Component
     /**
      * Si se ofrece «Inscribir en actividad»: hay centro activo y la policy deja inscribir
      * en él (el servidor vuelve a comprobarlo al inscribir).
-     *
-     * @return bool
      */
     #[Computed]
     public function puedeInscribir(): bool
@@ -220,11 +191,6 @@ class ActividadesPersona extends Component
         return $actividad === null ? collect() : $this->sesionesConPlaza($actividad);
     }
 
-    /**
-     * Abre el formulario de inscripción.
-     *
-     * @return void
-     */
     public function abrirInscripcion(): void
     {
         $this->reset(['actividadId', 'sesionId', 'pideInscripcionCentro']);
@@ -232,11 +198,7 @@ class ActividadesPersona extends Component
         $this->inscribiendo = true;
     }
 
-    /**
-     * Al cambiar de actividad se vacía la sesión elegida.
-     *
-     * @return void
-     */
+    /** Al cambiar de actividad se vacía la sesión elegida. */
     public function updatedActividadId(): void
     {
         $this->sesionId = null;
@@ -249,8 +211,6 @@ class ActividadesPersona extends Component
      * el centro y no la tiene, pide el consentimiento antes (F6-4).
      *
      * @param bool $inscribirEnCentro Consentimiento ya dado.
-     *
-     * @return void
      */
     public function inscribir(bool $inscribirEnCentro = false): void
     {
@@ -280,11 +240,6 @@ class ActividadesPersona extends Component
         unset($this->proximas, $this->anteriores, $this->actividadesDisponibles, $this->sesionesDisponibles);
     }
 
-    /**
-     * Renderiza el bloque.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('ciudadania::livewire.actividades-persona');
@@ -314,8 +269,6 @@ class ActividadesPersona extends Component
      * Sesiones programadas futuras de una actividad con plaza de acceso libre y sin la
      * persona ya inscrita.
      *
-     * @param Actividad $actividad
-     *
      * @return Collection<int, SesionActividad>
      */
     private function sesionesConPlaza(Actividad $actividad): Collection
@@ -333,13 +286,7 @@ class ActividadesPersona extends Component
             ->values();
     }
 
-    /**
-     * Inscripción de esta persona; 404 si es de otra.
-     *
-     * @param int $id
-     *
-     * @return InscripcionSesion
-     */
+    /** Inscripción de esta persona; 404 si es de otra. */
     private function inscripcionDeLaPersona(int $id): InscripcionSesion
     {
         return InscripcionSesion::where('id', $id)->where('ciudadano_id', $this->ciudadanoId)->firstOrFail();
@@ -348,8 +295,6 @@ class ActividadesPersona extends Component
     /**
      * Persona de la ficha, autorizada por AccesoExpediente sin anotar otra lectura.
      *
-     * @return Ciudadano
-     *
      * @throws AuthorizationException Si la policy no deja ver a la persona.
      */
     private function ciudadano(): Ciudadano
@@ -357,11 +302,6 @@ class ActividadesPersona extends Component
         return app(AccesoExpediente::class)->ciudadano($this->usuario(), $this->ciudadanoId, registrar: false);
     }
 
-    /**
-     * Usuario autenticado.
-     *
-     * @return User
-     */
     private function usuario(): User
     {
         /** @var User */

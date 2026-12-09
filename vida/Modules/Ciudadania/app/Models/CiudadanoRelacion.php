@@ -95,11 +95,7 @@ class CiudadanoRelacion extends Model
         return $this->belongsTo(Ciudadano::class, 'ciudadano_relacionado_id');
     }
 
-    /**
-     * Tipo de relación asociado al vínculo.
-     *
-     * @return BelongsTo<TipoRelacion, $this>
-     */
+    /** @return BelongsTo<TipoRelacion, $this> */
     public function tipoRelacion(): BelongsTo
     {
         return $this->belongsTo(TipoRelacion::class, 'tipo_relacion', 'slug');
@@ -226,11 +222,7 @@ class CiudadanoRelacion extends Model
         }
     }
 
-    /**
-     * Ciudadano al que pertenece el registro (auditoría).
-     *
-     * @return int|null
-     */
+    /** Ciudadano al que pertenece el registro (auditoría). */
     public function getCiudadanoId(): ?int
     {
         return $this->ciudadano_id;

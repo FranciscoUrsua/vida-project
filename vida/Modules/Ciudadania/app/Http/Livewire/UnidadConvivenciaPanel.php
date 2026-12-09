@@ -53,10 +53,8 @@ use Modules\Ciudadania\Services\UnidadConvivenciaService;
  */
 class UnidadConvivenciaPanel extends Component
 {
-    /** Superficies admitidas. */
     public const SUPERFICIES = ['historia', 'ficha', 'plan'];
 
-    /** Titular. */
     #[Locked]
     public int $ciudadanoId;
 
@@ -100,8 +98,6 @@ class UnidadConvivenciaPanel extends Component
      * repetir la policy en el primer pintado.
      *
      * @param Ciudadano|null $titular Titular autorizado por la página en esta petición.
-     *
-     * @return void
      */
     public function mount(?Ciudadano $titular = null): void
     {
@@ -113,11 +109,7 @@ class UnidadConvivenciaPanel extends Component
     // Datos
     // -------------------------------------------------------------------------
 
-    /**
-     * Titular autorizado por la policy en cada petición, sin anotar otra lectura (PG-3).
-     *
-     * @return Ciudadano
-     */
+    /** Titular autorizado por la policy en cada petición, sin anotar otra lectura (PG-3). */
     #[Computed]
     public function ciudadano(): Ciudadano
     {
@@ -128,8 +120,6 @@ class UnidadConvivenciaPanel extends Component
     /**
      * UC que se muestra: la del plan si se indicó, o la vigente del titular.
      * Sin AmbitoUoScope: la UC no tiene ámbito propio.
-     *
-     * @return UnidadConvivencia|null
      */
     #[Computed]
     public function ucVigente(): ?UnidadConvivencia
@@ -204,8 +194,6 @@ class UnidadConvivenciaPanel extends Component
     /**
      * Si se ofrece la gestión: solo en la Historia Social, pudiendo actuar en el centro (RN-15/R1)
      * y con la policy `update` del titular.
-     *
-     * @return bool
      */
     #[Computed]
     public function puedeGestionar(): bool
@@ -243,8 +231,6 @@ class UnidadConvivenciaPanel extends Component
     /**
      * Persona elegida para añadir, pendiente de confirmar. Sin AmbitoUoScope (puede ser de otra
      * UO: antes salía sin nombre) y null si es un protegido que no se puede ver.
-     *
-     * @return Ciudadano|null
      */
     #[Computed]
     public function ciudadanoSeleccionadoUc(): ?Ciudadano
@@ -258,11 +244,7 @@ class UnidadConvivenciaPanel extends Component
         return $persona !== null && PresentacionPersona::visible($persona, $this->usuario()) ? $persona : null;
     }
 
-    /**
-     * Recarga las etiquetas de relación cuando cambian las relaciones del titular.
-     *
-     * @return void
-     */
+    /** Recarga las etiquetas de relación cuando cambian las relaciones del titular. */
     #[On('relaciones-cambiadas')]
     public function refrescarRelaciones(): void
     {
@@ -273,21 +255,13 @@ class UnidadConvivenciaPanel extends Component
     // Interfaz
     // -------------------------------------------------------------------------
 
-    /**
-     * Despliega o pliega el acordeón de la Historia Social.
-     *
-     * @return void
-     */
+    /** Despliega o pliega el acordeón de la Historia Social. */
     public function toggleUC(): void
     {
         $this->ucExpandida = ! $this->ucExpandida;
     }
 
-    /**
-     * Abre el modal de gestión con el estado limpio.
-     *
-     * @return void
-     */
+    /** Abre el modal de gestión con el estado limpio. */
     public function abrirModalUc(): void
     {
         if (! $this->puedeGestionar) {
@@ -302,34 +276,19 @@ class UnidadConvivenciaPanel extends Component
         $this->ucError = '';
     }
 
-    /**
-     * Cierra el modal de gestión.
-     *
-     * @return void
-     */
     public function cerrarModalUc(): void
     {
         $this->modalUcAbierto = false;
     }
 
-    /**
-     * Elige una persona del buscador para confirmar su incorporación.
-     *
-     * @param int $ciudadanoId Persona elegida.
-     *
-     * @return void
-     */
+    /** Elige una persona del buscador para confirmar su incorporación. */
     public function seleccionarCiudadanoUc(int $ciudadanoId): void
     {
         $this->ucCiudadanoSeleccionado = $ciudadanoId;
         $this->ucBusqueda = '';
     }
 
-    /**
-     * Descarta la persona elegida.
-     *
-     * @return void
-     */
+    /** Descarta la persona elegida. */
     public function cancelarSeleccionUc(): void
     {
         $this->ucCiudadanoSeleccionado = null;
@@ -339,8 +298,6 @@ class UnidadConvivenciaPanel extends Component
      * Prepara la confirmación de baja de un miembro (no de un protegido que no se puede ver).
      *
      * @param int $miembroId Membresía.
-     *
-     * @return void
      */
     public function iniciarBajaMiembro(int $miembroId): void
     {
@@ -351,11 +308,7 @@ class UnidadConvivenciaPanel extends Component
         $this->ucMiembroParaBaja = $miembroId;
     }
 
-    /**
-     * Descarta la baja pendiente.
-     *
-     * @return void
-     */
+    /** Descarta la baja pendiente. */
     public function cancelarBajaMiembro(): void
     {
         $this->ucMiembroParaBaja = null;
@@ -365,11 +318,7 @@ class UnidadConvivenciaPanel extends Component
     // Escrituras (vía UnidadConvivenciaService)
     // -------------------------------------------------------------------------
 
-    /**
-     * Constituye la UC con el domicilio del titular, si no tiene una vigente.
-     *
-     * @return void
-     */
+    /** Constituye la UC con el domicilio del titular, si no tiene una vigente. */
     public function crearUc(): void
     {
         if ($this->ucVigente !== null || ! $this->autorizarGestion()) {
@@ -380,11 +329,7 @@ class UnidadConvivenciaPanel extends Component
         $this->trasCambio('Unidad de convivencia creada.');
     }
 
-    /**
-     * Añade a la UC la persona elegida.
-     *
-     * @return void
-     */
+    /** Añade a la UC la persona elegida. */
     public function confirmarAnadirMiembro(): void
     {
         if ($this->ucCiudadanoSeleccionado === null || $this->ucVigente === null || ! $this->autorizarGestion()) {
@@ -403,11 +348,7 @@ class UnidadConvivenciaPanel extends Component
         $this->trasCambio('Miembro añadido correctamente.');
     }
 
-    /**
-     * Da de baja al miembro pendiente de confirmar.
-     *
-     * @return void
-     */
+    /** Da de baja al miembro pendiente de confirmar. */
     public function confirmarBajaMiembro(): void
     {
         $miembroId = $this->ucMiembroParaBaja;
@@ -430,8 +371,6 @@ class UnidadConvivenciaPanel extends Component
      * Verifica manualmente la residencia de un miembro.
      *
      * @param int $miembroId Membresía.
-     *
-     * @return void
      */
     public function verificarMiembro(int $miembroId): void
     {
@@ -448,11 +387,6 @@ class UnidadConvivenciaPanel extends Component
         $this->trasCambio('Residencia verificada.');
     }
 
-    /**
-     * Pinta el bloque.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('ciudadania::livewire.unidad-convivencia-panel');
@@ -462,11 +396,6 @@ class UnidadConvivenciaPanel extends Component
     // Auxiliares
     // -------------------------------------------------------------------------
 
-    /**
-     * Usuario autenticado.
-     *
-     * @return User
-     */
     private function usuario(): User
     {
         /** @var User */
@@ -503,8 +432,6 @@ class UnidadConvivenciaPanel extends Component
      * verificación (CLAUDE.md §3).
      *
      * @param int $miembroId Membresía.
-     *
-     * @return UnidadConvivenciaMiembro|null
      */
     private function miembroGestionable(int $miembroId): ?UnidadConvivenciaMiembro
     {
@@ -517,13 +444,7 @@ class UnidadConvivenciaPanel extends Component
         return $miembro;
     }
 
-    /**
-     * Tras una escritura: aviso, recarga de los datos y evento para la página.
-     *
-     * @param string $mensaje Aviso para el usuario.
-     *
-     * @return void
-     */
+    /** Tras una escritura: aviso, recarga de los datos y evento para la página. */
     private function trasCambio(string $mensaje): void
     {
         $this->ucMensaje = $mensaje;

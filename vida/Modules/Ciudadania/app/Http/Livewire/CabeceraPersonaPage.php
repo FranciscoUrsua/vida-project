@@ -31,7 +31,6 @@ use Modules\Ciudadania\Services\CabeceraPersonaDatos;
  */
 class CabeceraPersonaPage extends Component
 {
-    /** Persona. */
     #[Locked]
     public int $ciudadanoId;
 
@@ -52,8 +51,6 @@ class CabeceraPersonaPage extends Component
      * Autoriza y audita la apertura.
      *
      * @param int $ciudadano Id de la persona (parámetro de ruta).
-     *
-     * @return void
      *
      * @throws AuthorizationException
      */
@@ -80,11 +77,7 @@ class CabeceraPersonaPage extends Component
         }
     }
 
-    /**
-     * Datos de la cabecera; null en la vista enmascarada.
-     *
-     * @return CabeceraPersonaDatos|null
-     */
+    /** Datos de la cabecera; null en la vista enmascarada. */
     #[Computed]
     public function datos(): ?CabeceraPersonaDatos
     {
@@ -98,11 +91,7 @@ class CabeceraPersonaPage extends Component
         return app(CabeceraPersona::class)->para($persona, $this->usuario());
     }
 
-    /**
-     * Abre el modal de solicitud de acceso (solo en la vista enmascarada).
-     *
-     * @return void
-     */
+    /** Abre el modal de solicitud de acceso (solo en la vista enmascarada). */
     public function abrirModalSolicitud(): void
     {
         if (! $this->protegida) {
@@ -114,21 +103,13 @@ class CabeceraPersonaPage extends Component
         $this->modalSolicitud = true;
     }
 
-    /**
-     * Cierra el modal sin enviar.
-     *
-     * @return void
-     */
+    /** Cierra el modal sin enviar. */
     public function cerrarModalSolicitud(): void
     {
         $this->modalSolicitud = false;
     }
 
-    /**
-     * Envía la solicitud de acceso a la persona protegida (RN-18).
-     *
-     * @return void
-     */
+    /** Envía la solicitud de acceso a la persona protegida (RN-18). */
     public function solicitarAcceso(): void
     {
         if (! $this->protegida) {
@@ -147,22 +128,13 @@ class CabeceraPersonaPage extends Component
         $this->solicitudEnviada = true;
     }
 
-    /**
-     * Pinta la cabecera dentro de la superficie del usuario (R4).
-     *
-     * @return View
-     */
+    /** Pinta la cabecera dentro de la superficie del usuario (R4). */
     public function render(): View
     {
         return view('ciudadania::livewire.cabecera-persona-page')
             ->layout(Auth::user()?->layoutOperativo() ?? 'layouts.operativo');
     }
 
-    /**
-     * Usuario autenticado.
-     *
-     * @return User
-     */
     private function usuario(): User
     {
         /** @var User */

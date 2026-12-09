@@ -99,8 +99,6 @@ class RelacionesPersona extends Component
      * primer pintado.
      *
      * @param Ciudadano|null $titular Titular autorizado por la página en esta petición.
-     *
-     * @return void
      */
     public function mount(?Ciudadano $titular = null): void
     {
@@ -111,11 +109,7 @@ class RelacionesPersona extends Component
     // Datos
     // -------------------------------------------------------------------------
 
-    /**
-     * Titular autorizado por la policy en cada petición, sin anotar otra lectura (PG-3).
-     *
-     * @return Ciudadano
-     */
+    /** Titular autorizado por la policy en cada petición, sin anotar otra lectura (PG-3). */
     #[Computed]
     public function ciudadano(): Ciudadano
     {
@@ -126,8 +120,6 @@ class RelacionesPersona extends Component
     /**
      * Si el usuario puede crear, editar y cerrar relaciones: fuera de la consulta compacta y con
      * `CiudadanoPolicy::editarRelaciones` (permiso `ciudadano.editar_relaciones` y su ámbito).
-     *
-     * @return bool
      */
     #[Computed]
     public function puedeEditarRelaciones(): bool
@@ -198,8 +190,6 @@ class RelacionesPersona extends Component
     /**
      * Representante vigente del titular: la primera relación activa cuyo tipo tiene la
      * implicación funcional de representante (nunca por slug).
-     *
-     * @return Ciudadano|null
      */
     #[Computed]
     public function representante(): ?Ciudadano
@@ -253,11 +243,7 @@ class RelacionesPersona extends Component
             ->values();
     }
 
-    /**
-     * Persona elegida para el alta; null si no la hay o si es un protegido que no se puede ver.
-     *
-     * @return Ciudadano|null
-     */
+    /** Persona elegida para el alta; null si no la hay o si es un protegido que no se puede ver. */
     #[Computed]
     public function ciudadanoSeleccionadoRelacion(): ?Ciudadano
     {
@@ -274,11 +260,7 @@ class RelacionesPersona extends Component
     // Ficha: alta, edición y cierre
     // -------------------------------------------------------------------------
 
-    /**
-     * Abre el modal para crear una relación.
-     *
-     * @return void
-     */
+    /** Abre el modal para crear una relación. */
     public function abrirModalNuevaRelacion(): void
     {
         if (! $this->puedeEditarRelaciones) {
@@ -294,8 +276,6 @@ class RelacionesPersona extends Component
      * Abre el modal con una relación del titular para cambiar sus observaciones o cerrarla.
      *
      * @param int $relacionId Relación del titular.
-     *
-     * @return void
      */
     public function abrirModalEditarRelacion(int $relacionId): void
     {
@@ -319,11 +299,7 @@ class RelacionesPersona extends Component
         $this->modalRelacionAbierto = true;
     }
 
-    /**
-     * Cierra el modal y limpia el formulario.
-     *
-     * @return void
-     */
+    /** Cierra el modal y limpia el formulario. */
     public function cerrarModalRelacion(): void
     {
         $this->modalRelacionAbierto = false;
@@ -331,11 +307,6 @@ class RelacionesPersona extends Component
         $this->relacionFechaInicio = '';
     }
 
-    /**
-     * Despliega o pliega el historial de relaciones cerradas.
-     *
-     * @return void
-     */
     public function toggleHistorialRelaciones(): void
     {
         $this->mostrarHistorialRelaciones = ! $this->mostrarHistorialRelaciones;
@@ -345,8 +316,6 @@ class RelacionesPersona extends Component
      * Elige la persona del buscador para el alta.
      *
      * @param int $ciudadanoId Persona relacionada.
-     *
-     * @return void
      */
     public function seleccionarCiudadanoRelacion(int $ciudadanoId): void
     {
@@ -358,11 +327,7 @@ class RelacionesPersona extends Component
         $this->relacionBusqueda = '';
     }
 
-    /**
-     * Crea la relación (sin `relacionId`) o guarda sus observaciones (con `relacionId`).
-     *
-     * @return void
-     */
+    /** Crea la relación (sin `relacionId`) o guarda sus observaciones (con `relacionId`). */
     public function guardarRelacion(): void
     {
         if (! $this->puedeEditarRelaciones) {
@@ -410,8 +375,6 @@ class RelacionesPersona extends Component
      * Cierra una relación vigente con fecha de hoy (el modelo cierra también la recíproca).
      *
      * @param int $relacionId Relación vigente del titular.
-     *
-     * @return void
      */
     public function cerrarRelacion(int $relacionId): void
     {
@@ -433,31 +396,18 @@ class RelacionesPersona extends Component
     // Historia Social: modales de consulta
     // -------------------------------------------------------------------------
 
-    /**
-     * Abre el modal con todas las relaciones vigentes.
-     *
-     * @return void
-     */
+    /** Abre el modal con todas las relaciones vigentes. */
     public function abrirModalRelaciones(): void
     {
         $this->modalRelacionesAbierto = true;
     }
 
-    /**
-     * Cierra el modal con todas las relaciones vigentes.
-     *
-     * @return void
-     */
     public function cerrarModalRelaciones(): void
     {
         $this->modalRelacionesAbierto = false;
     }
 
-    /**
-     * Abre el modal de contacto del representante; no con un protegido que no se puede ver.
-     *
-     * @return void
-     */
+    /** Abre el modal de contacto del representante; no con un protegido que no se puede ver. */
     public function abrirModalRepresentante(): void
     {
         if ($this->representante === null || ! PresentacionPersona::visible($this->representante, $this->usuario())) {
@@ -467,21 +417,11 @@ class RelacionesPersona extends Component
         $this->modalRepresentanteAbierto = true;
     }
 
-    /**
-     * Cierra el modal de contacto del representante.
-     *
-     * @return void
-     */
     public function cerrarModalRepresentante(): void
     {
         $this->modalRepresentanteAbierto = false;
     }
 
-    /**
-     * Pinta el bloque.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('ciudadania::livewire.relaciones-persona');
@@ -491,34 +431,18 @@ class RelacionesPersona extends Component
     // Auxiliares
     // -------------------------------------------------------------------------
 
-    /**
-     * Usuario autenticado.
-     *
-     * @return User
-     */
     private function usuario(): User
     {
         /** @var User */
         return auth()->user();
     }
 
-    /**
-     * Relación del titular con id dado (cualquier otra se ignora).
-     *
-     * @param int $relacionId
-     *
-     * @return CiudadanoRelacion|null
-     */
+    /** Relación del titular con id dado (cualquier otra se ignora). */
     private function relacionDelTitular(int $relacionId): ?CiudadanoRelacion
     {
         return CiudadanoRelacion::where('ciudadano_id', $this->ciudadanoId)->where('id', $relacionId)->first();
     }
 
-    /**
-     * Vacía el formulario del modal.
-     *
-     * @return void
-     */
     private function limpiarFormulario(): void
     {
         $this->relacionId = null;
@@ -531,8 +455,6 @@ class RelacionesPersona extends Component
     /**
      * Tras una escritura: cierra el modal, recarga los listados y avisa a la página y a los
      * bloques que dependen de las relaciones (la UC muestra el tipo de relación de cada conviviente).
-     *
-     * @return void
      */
     private function trasCambio(): void
     {

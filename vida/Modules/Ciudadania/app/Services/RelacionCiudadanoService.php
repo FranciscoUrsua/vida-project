@@ -27,10 +27,7 @@ class RelacionCiudadanoService
     /**
      * Si el usuario puede ver a la persona con id dado (que puede ser de otra UO).
      *
-     * @param User $usuario Usuario que actúa.
      * @param int $ciudadanoId Persona relacionada.
-     *
-     * @return bool
      */
     public function personaVisible(User $usuario, int $ciudadanoId): bool
     {
@@ -43,14 +40,11 @@ class RelacionCiudadanoService
     /**
      * Crea una relación vigente del titular con otra persona.
      *
-     * @param User $usuario Usuario que actúa.
      * @param Ciudadano $titular Titular de la relación (ya autorizado).
      * @param int $relacionadoId Persona relacionada.
      * @param string $tipo Slug del tipo de relación.
      * @param string $fechaInicio Fecha de inicio (Y-m-d).
      * @param string|null $observaciones Observaciones libres.
-     *
-     * @return CiudadanoRelacion
      *
      * @throws AuthorizationException Si la persona relacionada es un colectivo protegido que no puede ver.
      * @throws DomainException Si el tipo no está activo o ya hay una relación vigente de ese tipo.
@@ -87,11 +81,8 @@ class RelacionCiudadanoService
     /**
      * Cambia las observaciones de una relación del titular (lo único editable de una relación).
      *
-     * @param User $usuario Usuario que actúa.
      * @param CiudadanoRelacion $relacion Relación del titular.
      * @param string|null $observaciones Observaciones nuevas.
-     *
-     * @return void
      *
      * @throws AuthorizationException Si la persona relacionada es un colectivo protegido que no puede ver.
      */
@@ -105,10 +96,7 @@ class RelacionCiudadanoService
     /**
      * Cierra una relación vigente con fecha de hoy (el modelo cierra también la recíproca).
      *
-     * @param User $usuario Usuario que actúa.
      * @param CiudadanoRelacion $relacion Relación vigente del titular.
-     *
-     * @return void
      *
      * @throws AuthorizationException Si la persona relacionada es un colectivo protegido que no puede ver.
      */
@@ -122,10 +110,7 @@ class RelacionCiudadanoService
     /**
      * Rechaza la acción sobre una relación con una persona protegida que el usuario no puede ver.
      *
-     * @param User $usuario Usuario que actúa.
      * @param CiudadanoRelacion $relacion Relación del titular.
-     *
-     * @return void
      *
      * @throws AuthorizationException
      */

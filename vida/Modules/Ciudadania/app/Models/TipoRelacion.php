@@ -80,8 +80,6 @@ class TipoRelacion extends Model
     // -------------------------------------------------------------------------
 
     /**
-     * Filtra tipos activos.
-     *
      * @param Builder<self> $query
      *
      * @return Builder<self>
@@ -93,7 +91,6 @@ class TipoRelacion extends Model
 
     /**
      * @param Builder<self> $query
-     * @param ImplicacionFuncional $implicacion Implicación funcional requerida.
      *
      * @return Builder<self>
      */
@@ -127,8 +124,6 @@ class TipoRelacion extends Model
      * Tipos activos que tienen la implicación funcional indicada.
      * El código debe usar este método, nunca comparar slugs directamente.
      *
-     * @param ImplicacionFuncional $implicacion Implicación funcional requerida.
-     *
      * @return Collection<int, self>
      */
     public static function conImplicacionFuncional(ImplicacionFuncional $implicacion): Collection
@@ -138,11 +133,7 @@ class TipoRelacion extends Model
             ->get();
     }
 
-    /**
-     * ¿Existe al menos un tipo activo con esta implicación funcional?
-     *
-     * @param ImplicacionFuncional $implicacion Implicación funcional requerida.
-     */
+    /** ¿Existe al menos un tipo activo con esta implicación funcional? */
     public static function existeImplicacion(ImplicacionFuncional $implicacion): bool
     {
         return static::where('implicacion_funcional', $implicacion->value)

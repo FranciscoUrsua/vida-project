@@ -48,10 +48,7 @@ class CabeceraPersona
      * Datos de la cabecera.
      *
      * @param Ciudadano $ciudadano Persona ya autorizada.
-     * @param User $usuario Quien consulta.
      * @param CarbonInterface|null $hoy Fecha de referencia (para los tests).
-     *
-     * @return CabeceraPersonaDatos
      */
     public function para(Ciudadano $ciudadano, User $usuario, ?CarbonInterface $hoy = null): CabeceraPersonaDatos
     {
@@ -88,10 +85,6 @@ class CabeceraPersona
     /**
      * Iniciales del menor: primera letra del nombre y de cada apellido, en mayúsculas y con punto
      * («J. P. G.»).
-     *
-     * @param Ciudadano $ciudadano
-     *
-     * @return string
      */
     private function iniciales(Ciudadano $ciudadano): string
     {
@@ -101,13 +94,7 @@ class CabeceraPersona
             ->implode(' ');
     }
 
-    /**
-     * Historia Social de la persona (puede ser de otra UO: solo se lee su estado).
-     *
-     * @param Ciudadano $ciudadano
-     *
-     * @return HistoriaSocial|null
-     */
+    /** Historia Social de la persona (puede ser de otra UO: solo se lee su estado). */
     private function historia(Ciudadano $ciudadano): ?HistoriaSocial
     {
         return HistoriaSocial::withoutGlobalScope(AmbitoUoScope::class)
@@ -120,10 +107,6 @@ class CabeceraPersona
     /**
      * Representantes vigentes. De un adulto basta nombre y relación; de un menor, sus datos de
      * contacto (C5). Uno protegido que no se puede ver, sin datos (C8).
-     *
-     * @param Ciudadano $ciudadano
-     * @param User $usuario
-     * @param bool $esMenor
      *
      * @return list<array<string, mixed>>
      */
@@ -177,8 +160,6 @@ class CabeceraPersona
     /**
      * Centro asignado vigente por tipo de centro.
      *
-     * @param Ciudadano $ciudadano
-     *
      * @return list<array{tipo: string, centro: string}>
      */
     private function centrosAsignados(Ciudadano $ciudadano): array
@@ -198,8 +179,6 @@ class CabeceraPersona
     /**
      * Centros en los que la persona está inscrita (activas).
      *
-     * @param Ciudadano $ciudadano
-     *
      * @return list<string>
      */
     private function inscripciones(Ciudadano $ciudadano): array
@@ -216,8 +195,6 @@ class CabeceraPersona
 
     /**
      * Profesional de referencia vigente: nombre y puesto (cargo).
-     *
-     * @param HistoriaSocial $historia
      *
      * @return array{nombre: string, puesto: string|null}|null
      */
@@ -237,9 +214,6 @@ class CabeceraPersona
      * Estado de la Historia Social y enlace si el usuario puede abrirla (la ruta exige además el
      * rol `intervencion`, como la ficha).
      *
-     * @param HistoriaSocial $historia
-     * @param User $usuario
-     *
      * @return array{estado: string, url: string|null}
      */
     private function estadoHistoria(HistoriaSocial $historia, User $usuario): array
@@ -254,9 +228,6 @@ class CabeceraPersona
 
     /**
      * Planes vigentes, uno por tipo: solo el nombre del tipo (C2) y si el usuario puede abrirlo.
-     *
-     * @param HistoriaSocial $historia
-     * @param User $usuario
      *
      * @return list<array{tipo: string, url: string|null}>
      */
@@ -279,9 +250,6 @@ class CabeceraPersona
 
     /**
      * Primera cita futura confirmada: fecha, hora, centro y profesional. Ni tipo, ni motivo, ni notas.
-     *
-     * @param Ciudadano $ciudadano
-     * @param CarbonInterface $ahora
      *
      * @return array{fecha: string, hora: string, centro: string, profesional: string, puesto: string|null}|null
      */
@@ -313,10 +281,6 @@ class CabeceraPersona
     /**
      * Si el usuario puede dar cita: la misma comprobación que `CitaDirectaPage` (centro activo,
      * RN-15, y `SolicitudCitaPolicy::verBandeja`).
-     *
-     * @param User $usuario
-     *
-     * @return bool
      */
     private function puedeDarCita(User $usuario): bool
     {

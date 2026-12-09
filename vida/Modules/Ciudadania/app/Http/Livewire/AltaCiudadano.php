@@ -48,14 +48,14 @@ class AltaCiudadano extends Component
     // Control de flujo
     // -------------------------------------------------------------------------
 
-    /** @var string busqueda | padron | formulario | confirmacion */
+    /** busqueda | padron | formulario | confirmacion */
     public string $fase = 'busqueda';
 
     // -------------------------------------------------------------------------
     // Fase busqueda
     // -------------------------------------------------------------------------
 
-    /** @var string nif | nie | pasaporte */
+    /** nif | nie | pasaporte */
     public string $busquedaTipoDoc = 'nif';
 
     public string $busquedaValorDoc = '';
@@ -77,7 +77,7 @@ class AltaCiudadano extends Component
     // Fase padron
     // -------------------------------------------------------------------------
 
-    /** @var string|null psh | vvg | representante | otra */
+    /** psh | vvg | representante | otra */
     public ?string $excepcionPadron = null;
 
     public bool $padronConsultado = false;
@@ -142,8 +142,6 @@ class AltaCiudadano extends Component
     /**
      * Comprueba que el usuario puede dar altas (CiudadanoPolicy::create: `ciudadano.crear`,
      * nunca supervisión sola). Consulta básica las da desde la fase 4.
-     *
-     * @return void
      */
     public function mount(): void
     {
@@ -154,8 +152,6 @@ class AltaCiudadano extends Component
     /**
      * Busca posibles duplicados usando el motor de matching.
      * No transiciona de fase. Solo requiere al menos un criterio.
-     *
-     * @return void
      */
     public function buscar(): void
     {
@@ -193,13 +189,7 @@ class AltaCiudadano extends Component
         $this->busquedaRealizada = true;
     }
 
-    /**
-     * Lleva a una persona ya existente a su cabecera (C7 de la cabecera de la persona).
-     *
-     * @param int $ciudadanoId ID del ciudadano seleccionado.
-     *
-     * @return void
-     */
+    /** Lleva a una persona ya existente a su cabecera (C7 de la cabecera de la persona). */
     public function seleccionarExistente(int $ciudadanoId): void
     {
         // A la cabecera de la persona, para todos los roles (C7)
@@ -209,8 +199,6 @@ class AltaCiudadano extends Component
     /**
      * Precarga datos de búsqueda en el formulario y transiciona a la fase padron.
      * Requiere que la búsqueda haya sido realizada.
-     *
-     * @return void
      */
     public function continuarConNuevoAlta(): void
     {
@@ -241,8 +229,6 @@ class AltaCiudadano extends Component
      * RESTRICCIÓN DE SEGURIDAD VVG: si la excepción es 'vvg', este método
      * no invoca FuenteIdentidadInterface bajo ninguna circunstancia.
      * La condición se evalúa antes de cualquier llamada HTTP.
-     *
-     * @return void
      */
     public function consultarPadron(): void
     {
@@ -286,8 +272,6 @@ class AltaCiudadano extends Component
      * PSH y VVG solo están disponibles para roles intervencion y supervision.
      *
      * @param string $excepcion psh | vvg | representante | otra
-     *
-     * @return void
      */
     public function seleccionarExcepcionPadron(string $excepcion): void
     {
@@ -308,11 +292,7 @@ class AltaCiudadano extends Component
         $this->fase = 'formulario';
     }
 
-    /**
-     * Valida, normaliza, ejecuta segunda pasada de matching y guarda el ciudadano.
-     *
-     * @return void
-     */
+    /** Valida, normaliza, ejecuta segunda pasada de matching y guarda el ciudadano. */
     public function guardar(): void
     {
         Gate::authorize('create', Ciudadano::class);
@@ -421,8 +401,6 @@ class AltaCiudadano extends Component
      * el rol intervención; el servidor lo comprueba aunque el navegador mande
      * `abrirHistoria = true`. Si no está adscrito a un centro (RN-15), no abre
      * ni redirige: deja el motivo en el error `abrirHistoria`.
-     *
-     * @return void
      */
     public function confirmarAlta(): void
     {
@@ -515,8 +493,6 @@ class AltaCiudadano extends Component
     /**
      * Si el usuario puede usar las excepciones de padrón protegidas (persona sin hogar, víctima
      * de violencia de género): CiudadanoPolicy::altaSinPadronProtegida, la misma que el servidor.
-     *
-     * @return bool
      */
     #[Computed]
     public function puedeAltaSinPadronProtegida(): bool
@@ -527,8 +503,6 @@ class AltaCiudadano extends Component
     /**
      * Modo de asignación de referencia del centro de quien da el alta. Null si
      * su UO no tiene centro: se comporta como «quien abre».
-     *
-     * @return ModoAsignacionReferenciaCentro|null
      */
     #[Computed]
     public function modoReferencia(): ?ModoAsignacionReferenciaCentro
@@ -539,11 +513,7 @@ class AltaCiudadano extends Component
         return app(AperturaHistoriaService::class)->modoDelCentro($usuario);
     }
 
-    /**
-     * Si quien abre la historia queda como referencia (centro «quien abre» o sin centro).
-     *
-     * @return bool
-     */
+    /** Si quien abre la historia queda como referencia (centro «quien abre» o sin centro). */
     #[Computed]
     public function referenciaQuienAbre(): bool
     {
@@ -570,13 +540,7 @@ class AltaCiudadano extends Component
             ->all();
     }
 
-    /**
-     * Texto que informa, tras abrir la historia, de quién ha quedado como referencia y cómo.
-     *
-     * @param HistoriaSocial $historia
-     *
-     * @return string
-     */
+    /** Texto que informa, tras abrir la historia, de quién ha quedado como referencia y cómo. */
     private function textoReferencia(HistoriaSocial $historia): string
     {
         $referencia = AsignacionProfesional::vigente()->where('historia_id', $historia->id)->with('profesional.profesional')->first();
@@ -590,13 +554,6 @@ class AltaCiudadano extends Component
             .' ('.mb_strtolower($referencia->origen->label()).').';
     }
 
-    /**
-     * Nombre visible de un usuario profesional.
-     *
-     * @param User $usuario
-     *
-     * @return string
-     */
     private function nombreProfesional(User $usuario): string
     {
         $profesional = $usuario->profesional;
@@ -607,8 +564,6 @@ class AltaCiudadano extends Component
     /**
      * Indica si quien da el alta puede abrir la historia: rol intervención y
      * permiso de crear historias.
-     *
-     * @return bool
      */
     #[Computed]
     public function puedeAbrirHistoria(): bool
@@ -630,11 +585,6 @@ class AltaCiudadano extends Component
         return CatalogoSistema::opcionesParaSelect('ciudadano.sexo');
     }
 
-    /**
-     * Renderiza la vista de alta de ciudadano.
-     *
-     * @return View
-     */
     public function render(): View
     {
         // Cada rol la ve dentro de su superficie: tramitación con la suya (fase 5 de low hanging fruit)
