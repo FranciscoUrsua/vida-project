@@ -30,7 +30,7 @@
 - **Test:** `Modules/Atencion/tests/Feature/ComentariosSinRellenoTest.php` (TF-QC-29), con el ayudante `ComentariosDeRelleno`: ningún `@return void` y ninguno de cinco patrones de relleno del módulo. Negativo comprobado: con los ficheros de `app/` anteriores (`git stash`), el test falla («Si el formulario de nueva atención está abierto.», «Ciudadano titular de la atención.», «`@var string` Tabla de la base de datos», los `@return void`, entre otros).
 - **Tests en local:** una tanda de 7 ficheros con `--parallel` (configuración temporal con la lista): TF-QC-29, los dos del módulo (`RegistroAtencionTest`, `ElegirTipoAtencionTest`) y los que montan las atenciones de la ficha o vinculan citas (`VinculaCitaTest`, `InterfazCitasTest`, `FichaAtencionTest`, `UsuarioSinCentroTest`). Resultado: 66 tests en verde (4 min 24 s).
 - **Calidad:** PHPStan de `Modules/Atencion`, sin errores; el módulo no tiene baseline propio. CI-05: ninguna línea nueva en el baseline. Pint, limpio.
-- **CI:** pendiente del push; se anota en SESSION.
+- **CI (`5372ed8`):** «Calidad de código» en verde sobre `5372ed8` (run `48303067697`).
 
 ## 2026-12-09 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Organización; limpieza por módulos, paso 10)
 
