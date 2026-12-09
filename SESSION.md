@@ -1,13 +1,21 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-09 (cierre de la 1.0: fase 0 hecha, empezando la fase 1)
+**Última actualización:** 2026-12-09 (cierre de la 1.0: fases 0 y 1 hechas, empezando la fase 2)
 
 ---
 
-**Tarea en curso (9 dic, tarde):** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), seis fases. **Fase 0 (inventario) hecha**, sin commits.
-- Decisiones P1 a P9f registradas en `DS-2026-12-09-07`. Tres respuestas a casos no previstos en `DS-2026-12-09-08`: el modo de agenda lo manda el tipo y el del horario deja de leerse; a `adm_sistema` se le retira además `documento.ver_carpeta`; citar desde la bandeja guarda canal `Interno`.
-- Hallazgos de la fase 0: el `modo_agenda` global no lo lee nadie (el efectivo está en `horarios_centro`); `umbral_espera_dias` se guarda pero no se lee; editar un evento no recalcula los huecos; «Anular cierre» no repone huecos y el materializador no evita duplicados; ningún seeder se niega en producción; staging: 14 documentos, ninguno con persona protegida; 17 usuarios, todos con correo `@vida.local`.
-- **Siguiente paso:** fase 1 (P1, P2, P6, P7, eventos y cierres; TF-CIE-01 a 14).
+**Tarea en curso (9 dic, noche):** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), seis fases. **Fases 0 y 1 hechas.**
+- Fase 0 (inventario), sin commits. Las decisiones P1 a P9f están en `DS-2026-12-09-07`. Las tres respuestas a casos no previstos están en `DS-2026-12-09-08`: el modo de agenda lo manda el tipo; a `adm_sistema` se le retira también `documento.ver_carpeta`; citar desde la bandeja guarda el canal interno. Hallazgos para las fases que quedan: ningún seeder se niega en producción; en staging, 14 documentos (ninguno con persona protegida) y 17 usuarios, todos con correo `@vida.local`.
+- Fase 1 (agenda), un commit por paso, TF-CIE-01 a 14 con negativos comprobados:
+  - P1: el modo de agenda pasa al tipo de centro y los umbrales del panel van por centro (`2db8939c` Centro, `fa8fa961` Supervisión, `4384e9df`).
+  - Editar un evento interno recalcula sus huecos (`ab940e26`).
+  - Anular un cierre repone los huecos de esos días (`0118a079` Agenda, `22635c8d` Centro).
+  - P2: una cita cuya hora ya pasó solo la reprograma la supervisión (`f04b98d0`).
+  - P7: el canal real de cada acción queda en el historial de la cita (`2ae641c6`).
+  - P6: el filtro «Tipo de hueco» sale del tipo de centro (`e72b4a4e`).
+  - Suite completa a mano sobre `e72b4a4e`: en verde (run `48358889466`). «Calidad de código» en verde (run `48358497379`) y despliegue en verde (`48358497697`).
+  - Propuestas `PD-2026-12-09-01` a `08`. BACKLOG: cerradas las seis entradas que resuelve la fase; nueva, retirar `horarios_centro.modo_agenda`.
+- **Siguiente paso:** fase 2 (P3, P4, P5; TF-CIE-15 a 21). P3 está en marcha: migración `2026_12_09_200001` y `RolesSeeder`. `DS-2026-12-09-09` (respuesta del 9 dic): se retira `backoffice.documentos_ver` a `supervision` y `BackofficePolicy::verDocumentos` pasa a ser `backoffice.acceder` y además `documentos_ver` o `ver_carpeta`.
 
 **Tarea anterior (9 dic, tarde):** limpieza de comentarios y PHPDoc por módulos (instrucción `2026-12-limpieza-comentarios-modulos.md` de `instrucciones-cli/grok`), **paso 13 hecho** (`vida/app`, TF-QC-31), en siete commits. **La limpieza está terminada** (`DS-2026-12-03-14` aplicada; BACKLOG cerrado).
 - `vida/app`: líneas de comentario de 9 007 a 5 753; `@return void` de 63 a 0; `@param` de 757 a 370; docblocks de 1 425 a 1 041.
