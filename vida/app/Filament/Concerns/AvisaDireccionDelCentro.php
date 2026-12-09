@@ -22,8 +22,6 @@ trait AvisaDireccionDelCentro
      * @param int $usuarioId Profesional al que se intentaba desactivar o sacar del centro.
      * @param string $accion Operación intentada, para el texto del aviso.
      * @param list<int> $centroIds Centros con lo pendiente.
-     *
-     * @return void
      */
     #[On('avisar-direccion-salida')]
     public function avisarDireccionSalida(int $usuarioId, string $accion, array $centroIds = []): void

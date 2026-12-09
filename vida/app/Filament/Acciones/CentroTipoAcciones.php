@@ -31,11 +31,7 @@ use Modules\Centro\Services\TipoCentro\TipoCentroService;
  */
 final class CentroTipoAcciones
 {
-    /**
-     * «Programar nueva denominación» (§8.1): la vigente se cierra el día anterior.
-     *
-     * @return Action
-     */
+    /** «Programar nueva denominación» (§8.1): la vigente se cierra el día anterior. */
     public static function renombrar(): Action
     {
         return Action::make('renombrar')
@@ -62,8 +58,6 @@ final class CentroTipoAcciones
     /**
      * «Añadir cierre» de calendario: comunes del tipo o propios del centro (§5.2).
      * Avisa de las citas confirmadas afectadas, que no se cancelan.
-     *
-     * @return Action
      */
     public static function anadirCierre(): Action
     {
@@ -111,8 +105,6 @@ final class CentroTipoAcciones
      * «Anular cierre»: anula un cierre futuro del tipo o del centro (0.8 bis), con
      * confirmación. No lo borra y queda auditado. Solo se ofrecen los que empiezan después
      * de hoy; si no hay ninguno, la acción no aparece.
-     *
-     * @return Action
      */
     public static function anularCierre(): Action
     {
@@ -144,8 +136,6 @@ final class CentroTipoAcciones
     /**
      * Cierres del titular que se pueden anular (no anulados y que empiezan después de hoy).
      *
-     * @param TipoCentro|Centro $titular
-     *
      * @return array<int, string> Id => descripción.
      */
     public static function cierresAnulables(TipoCentro|Centro $titular): array
@@ -160,11 +150,7 @@ final class CentroTipoAcciones
             ->all();
     }
 
-    /**
-     * «Dar de baja» un tipo (sin centros activos, RN-11) o un centro. No borra nada.
-     *
-     * @return Action
-     */
+    /** «Dar de baja» un tipo (sin centros activos, RN-11) o un centro. No borra nada. */
     public static function darDeBaja(): Action
     {
         return Action::make('darDeBaja')
@@ -185,13 +171,7 @@ final class CentroTipoAcciones
             ));
     }
 
-    /**
-     * Historial de denominaciones, de la más reciente a la más antigua.
-     *
-     * @param TipoCentro|Centro|null $record
-     *
-     * @return HtmlString|string
-     */
+    /** Historial de denominaciones, de la más reciente a la más antigua. */
     public static function historialDenominaciones(TipoCentro|Centro|null $record): HtmlString|string
     {
         if ($record === null) {
@@ -206,13 +186,7 @@ final class CentroTipoAcciones
         )));
     }
 
-    /**
-     * Cierres de un titular, de los próximos a los pasados recientes.
-     *
-     * @param TipoCentro|Centro|null $titular
-     *
-     * @return HtmlString|string
-     */
+    /** Cierres de un titular, de los próximos a los pasados recientes. */
     public static function cierres(TipoCentro|Centro|null $titular): HtmlString|string
     {
         if ($titular === null) {
@@ -229,13 +203,7 @@ final class CentroTipoAcciones
             .($c->estaAnulado() ? ' · anulado el '.$c->anulado_en->format('d/m/Y') : '')));
     }
 
-    /**
-     * Descripción de un cierre: «24/12/2026 · Cierre · Nochebuena».
-     *
-     * @param CierreCalendario $c
-     *
-     * @return string
-     */
+    /** Descripción de un cierre: «24/12/2026 · Cierre · Nochebuena». */
     private static function describirCierre(CierreCalendario $c): string
     {
         return sprintf(
@@ -247,14 +215,7 @@ final class CentroTipoAcciones
         );
     }
 
-    /**
-     * Texto de vigencia «desde 01/01/2026» o «01/01/2026 – 31/12/2026».
-     *
-     * @param Carbon $desde
-     * @param Carbon|null $hasta
-     *
-     * @return string
-     */
+    /** Texto de vigencia «desde 01/01/2026» o «01/01/2026 – 31/12/2026». */
     public static function vigencia(Carbon $desde, ?Carbon $hasta): string
     {
         return $hasta === null ? 'desde '.$desde->format('d/m/Y') : $desde->format('d/m/Y').' – '.$hasta->format('d/m/Y');
@@ -264,8 +225,6 @@ final class CentroTipoAcciones
      * Una línea por elemento, escapada; «—» si no hay ninguno.
      *
      * @param iterable<string> $lineas
-     *
-     * @return HtmlString|string
      */
     public static function lineas(iterable $lineas): HtmlString|string
     {
@@ -274,14 +233,7 @@ final class CentroTipoAcciones
         return $escapadas->isEmpty() ? '—' : new HtmlString($escapadas->implode('<br>'));
     }
 
-    /**
-     * Ejecuta una operación de servicio y notifica el resultado o el rechazo.
-     *
-     * @param callable(): mixed $operacion
-     * @param string $exito
-     *
-     * @return void
-     */
+    /** @param callable(): mixed $operacion */
     private static function ejecutar(callable $operacion, string $exito): void
     {
         try {

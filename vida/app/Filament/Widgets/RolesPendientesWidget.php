@@ -31,23 +31,12 @@ class RolesPendientesWidget extends BaseWidget
 
     protected static ?string $heading = 'Roles pendientes de aprobación';
 
-    /**
-     * Lo ven quienes gestionan usuarios.
-     *
-     * @return bool
-     */
+    /** Lo ven quienes gestionan usuarios. */
     public static function canView(): bool
     {
         return auth()->user()?->can('usuario.editar') ?? false;
     }
 
-    /**
-     * Tabla de solicitudes pendientes con quién las resuelve y las acciones permitidas.
-     *
-     * @param Table $table
-     *
-     * @return Table
-     */
     public function table(Table $table): Table
     {
         $servicio = app(ResolucionRolesService::class);
@@ -96,14 +85,7 @@ class RolesPendientesWidget extends BaseWidget
             ->emptyStateDescription('Todas las asignaciones están al día.');
     }
 
-    /**
-     * Ejecuta la resolución y muestra el resultado o el rechazo del servicio.
-     *
-     * @param callable(): void $accion
-     * @param string $exito
-     *
-     * @return void
-     */
+    /** @param callable(): void $accion */
     private function resolver(callable $accion, string $exito): void
     {
         try {

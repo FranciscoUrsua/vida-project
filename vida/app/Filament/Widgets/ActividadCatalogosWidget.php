@@ -22,19 +22,11 @@ class ActividadCatalogosWidget extends BaseWidget
 
     protected static ?string $heading = 'Actividad reciente en catálogos';
 
-    /**
-     * Determina si el widget de actividad puede verse.
-     */
     public static function canView(): bool
     {
         return auth()->user()?->can('verEstadoSistema') ?? false;
     }
 
-    /**
-     * Configura la tabla del widget de actividad reciente.
-     *
-     * @param Table $table Tabla base.
-     */
     public function table(Table $table): Table
     {
         // TODO: sustituir por la query real cuando exista App\Models\Audit

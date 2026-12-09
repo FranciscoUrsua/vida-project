@@ -28,13 +28,6 @@ use Modules\Centro\Models\Centro;
  */
 final class CampoDomicilioCallejero
 {
-    /**
-     * Grupo de campos del domicilio.
-     *
-     * @param string $clave Clave del estado en el formulario.
-     *
-     * @return Group
-     */
     public static function make(string $clave = 'domicilio'): Group
     {
         $seleccion = app(SeleccionDomicilio::class);
@@ -82,8 +75,6 @@ final class CampoDomicilioCallejero
      * Estado del campo a partir de la dirección guardada (el número elegido vuelve a aparecer
      * elegido, con su vía).
      *
-     * @param Ciudadano|Centro|null $modelo
-     *
      * @return array<string, mixed>
      */
     public static function estadoDesde(Ciudadano|Centro|null $modelo): array
@@ -110,9 +101,6 @@ final class CampoDomicilioCallejero
     /**
      * Números de la vía elegida, filtrados por lo que se escribe.
      *
-     * @param string|null $codVia
-     * @param string $texto
-     *
      * @return array<int, string> Id del portal => etiqueta.
      */
     private static function numeros(?string $codVia, string $texto = ''): array
@@ -126,13 +114,6 @@ final class CampoDomicilioCallejero
             ->all();
     }
 
-    /**
-     * Nombre de una vía a partir de su código.
-     *
-     * @param string|null $codVia
-     *
-     * @return string|null
-     */
     private static function etiquetaVia(?string $codVia): ?string
     {
         $portal = blank($codVia) ? null : CallejeroPortal::where('cod_via', $codVia)->first();
@@ -140,13 +121,7 @@ final class CampoDomicilioCallejero
         return $portal === null ? null : app(SeleccionDomicilio::class)->etiquetaVia($portal->clase_via, $portal->particula_via, $portal->nombre_via_mostrar);
     }
 
-    /**
-     * Etiqueta de un número elegido («15 · 28013»).
-     *
-     * @param int|string|null $portalId
-     *
-     * @return string|null
-     */
+    /** Etiqueta de un número elegido («15 · 28013»). */
     private static function etiquetaNumero(int|string|null $portalId): ?string
     {
         $portal = blank($portalId) ? null : CallejeroPortal::find((int) $portalId);

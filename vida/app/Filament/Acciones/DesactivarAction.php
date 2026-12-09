@@ -18,11 +18,6 @@ use Modules\Usuarios\Models\Profesional;
  */
 final class DesactivarAction
 {
-    /**
-     * Acción de desactivar un usuario.
-     *
-     * @return Action
-     */
     public static function usuario(): Action
     {
         return Action::make('desactivar')
@@ -41,11 +36,7 @@ final class DesactivarAction
             ));
     }
 
-    /**
-     * Acción de desactivar un profesional (y su cuenta, si la tiene).
-     *
-     * @return Action
-     */
+    /** Acción de desactivar un profesional (y su cuenta, si la tiene). */
     public static function profesional(): Action
     {
         return Action::make('desactivar')
@@ -64,12 +55,8 @@ final class DesactivarAction
     }
 
     /**
-     * Ejecuta la desactivación y notifica el resultado o el motivo del rechazo.
-     *
      * @param callable(): mixed $desactivar
      * @param string $exito Título de la notificación de éxito.
-     *
-     * @return void
      */
     private static function ejecutar(callable $desactivar, string $exito): void
     {
@@ -90,10 +77,6 @@ final class DesactivarAction
      * casos y a la gestión de ausencias. A quien no (p. ej. `adm_sistema`), qué dirección de centro
      * tiene que hacerlo y el botón «Avisar a la dirección del centro», que envía el aviso con el
      * profesional y sus casos y citas (lo recibe `AvisaDireccionDelCentro` en la página).
-     *
-     * @param SalidaCentroBloqueada $e
-     *
-     * @return void
      */
     public static function notificarBloqueo(SalidaCentroBloqueada $e): void
     {

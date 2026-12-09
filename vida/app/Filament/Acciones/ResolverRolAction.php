@@ -27,11 +27,6 @@ use Modules\Usuarios\Services\ResolucionRolesService;
  */
 final class ResolverRolAction
 {
-    /**
-     * Acción sobre un usuario con solicitudes de rol pendientes.
-     *
-     * @return Action
-     */
     public static function make(): Action
     {
         return Action::make('resolverRol')
@@ -66,8 +61,6 @@ final class ResolverRolAction
     /**
      * Solicitudes pendientes del usuario que el actor puede resolver.
      *
-     * @param User $usuario
-     *
      * @return Collection<int, UsuarioRol>
      */
     public static function resolubles(User $usuario): Collection
@@ -90,10 +83,7 @@ final class ResolverRolAction
     /**
      * Aprueba o deniega la solicitud elegida y notifica el resultado o el motivo del rechazo.
      *
-     * @param User $usuario
      * @param array{solicitud_id: int|string, decision: string, motivo?: string|null} $data
-     *
-     * @return void
      */
     private static function resolver(User $usuario, array $data): void
     {

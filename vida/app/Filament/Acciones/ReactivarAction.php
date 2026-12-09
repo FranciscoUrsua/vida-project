@@ -20,11 +20,6 @@ final class ReactivarAction
     public const AVISO = 'Podrá volver a iniciar sesión, pero no recupera sus adscripciones ni sus horarios: '
         .'hay que adscribirlo de nuevo a su unidad o centro para que trabaje en VIDA.';
 
-    /**
-     * Acción de reactivar un usuario.
-     *
-     * @return Action
-     */
     public static function usuario(): Action
     {
         return Action::make('reactivar')
@@ -42,11 +37,7 @@ final class ReactivarAction
             ));
     }
 
-    /**
-     * Acción de reactivar un profesional (y su cuenta, si la tiene).
-     *
-     * @return Action
-     */
+    /** Acción de reactivar un profesional (y su cuenta, si la tiene). */
     public static function profesional(): Action
     {
         return Action::make('reactivar')
@@ -65,12 +56,8 @@ final class ReactivarAction
     }
 
     /**
-     * Ejecuta la reactivación y notifica el resultado o el motivo del rechazo.
-     *
      * @param callable(): mixed $reactivar
      * @param string $exito Título de la notificación de éxito.
-     *
-     * @return void
      */
     private static function ejecutar(callable $reactivar, string $exito): void
     {

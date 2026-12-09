@@ -44,14 +44,11 @@ class DemoWorldsPage extends Page implements HasActions
 
     protected static ?string $title = 'Entornos de Demo';
 
-    /** @var string Vista Blade de la página */
     protected string $view = 'filament.pages.demo-worlds-page';
 
     /**
      * Solo `adm_sistema` y solo fuera de producción: cargar o reiniciar un mundo
      * borra y crea datos en la BD, que en desarrollo es la compartida con staging.
-     *
-     * @return bool
      */
     public static function canAccess(): bool
     {

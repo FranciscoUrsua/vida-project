@@ -26,17 +26,11 @@ class Dashboard extends BaseDashboard
 
     protected static ?int $navigationSort = -10;
 
-    /**
-     * Devuelve el número de columnas del dashboard.
-     */
     public function getColumns(): int|array
     {
         return 4;
     }
 
-    /**
-     * Devuelve los widgets visibles en el dashboard.
-     */
     public function getWidgets(): array
     {
         return [

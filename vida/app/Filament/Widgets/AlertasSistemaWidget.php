@@ -31,23 +31,12 @@ class AlertasSistemaWidget extends BaseWidget
 
     protected static ?string $heading = 'Alertas del sistema';
 
-    /**
-     * Lo ven administración y supervisión.
-     *
-     * @return bool
-     */
+    /** Lo ven administración y supervisión. */
     public static function canView(): bool
     {
         return auth()->user()?->can('verLogAlertas') ?? false;
     }
 
-    /**
-     * Tabla de las alertas pendientes del usuario con «Ver» y «Reconocer».
-     *
-     * @param Table $table Tabla base.
-     *
-     * @return Table
-     */
     public function table(Table $table): Table
     {
         return $table
@@ -91,13 +80,7 @@ class AlertasSistemaWidget extends BaseWidget
             ->emptyStateHeading('Sin alertas pendientes');
     }
 
-    /**
-     * Reconoce (alerta) o descarta (aviso) la parte del usuario.
-     *
-     * @param Alerta $alerta
-     *
-     * @return void
-     */
+    /** Reconoce (alerta) o descarta (aviso) la parte del usuario. */
     private function reconocer(Alerta $alerta): void
     {
         try {
@@ -108,13 +91,7 @@ class AlertasSistemaWidget extends BaseWidget
         }
     }
 
-    /**
-     * Usuario al que se refiere una alerta de asignación de rol.
-     *
-     * @param Alerta $alerta
-     *
-     * @return int|null
-     */
+    /** Usuario al que se refiere una alerta de asignación de rol. */
     private function usuarioDeOrigen(Alerta $alerta): ?int
     {
         return UsuarioRol::whereKey($alerta->origen_id)->value('usuario_id');

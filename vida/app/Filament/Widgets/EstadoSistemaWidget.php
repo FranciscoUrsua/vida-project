@@ -20,9 +20,6 @@ class EstadoSistemaWidget extends BaseWidget
 
     protected int|string|array $columnSpan = 'full';
 
-    /**
-     * Determina si el widget de estado puede verse.
-     */
     public static function canView(): bool
     {
         return auth()->user()?->can('verEstadoSistema') ?? false;
