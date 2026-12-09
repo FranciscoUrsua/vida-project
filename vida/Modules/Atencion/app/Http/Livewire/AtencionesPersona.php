@@ -42,7 +42,6 @@ class AtencionesPersona extends Component
     #[Locked]
     public int $ciudadanoId;
 
-    /** Si el formulario de nueva atención está abierto. */
     public bool $modalAtencionAbierto = false;
 
     /** Tipo de atención: información u orientación, o contacto. */
@@ -74,10 +73,6 @@ class AtencionesPersona extends Component
     /**
      * Si el usuario puede registrar atenciones: permiso `atencion.crear` y algún centro (R1). La
      * ficha lo usa para su botón «Nueva atención».
-     *
-     * @param User $usuario
-     *
-     * @return bool
      */
     public static function puedeCrear(User $usuario): bool
     {
@@ -89,8 +84,6 @@ class AtencionesPersona extends Component
      * (?cita=), abre el registro con la cita propuesta.
      *
      * @param Ciudadano|null $titular Persona autorizada por la ficha en esta petición.
-     *
-     * @return void
      */
     public function mount(?Ciudadano $titular = null): void
     {
@@ -104,11 +97,7 @@ class AtencionesPersona extends Component
         }
     }
 
-    /**
-     * Persona autorizada por la policy en cada petición, sin anotar otra lectura (PG-3).
-     *
-     * @return Ciudadano
-     */
+    /** Persona autorizada por la policy en cada petición, sin anotar otra lectura (PG-3). */
     #[Computed]
     public function ciudadano(): Ciudadano
     {
@@ -134,11 +123,6 @@ class AtencionesPersona extends Component
             ->get();
     }
 
-    /**
-     * Si el usuario puede registrar una atención nueva.
-     *
-     * @return bool
-     */
     #[Computed]
     public function puedeCrearAtencion(): bool
     {
@@ -148,8 +132,6 @@ class AtencionesPersona extends Component
     /**
      * Si el usuario da citas: tras registrar una atención se le ofrece dar cita (queda como cita
      * generada del registro).
-     *
-     * @return bool
      */
     #[Computed]
     public function puedeDarCita(): bool
@@ -160,8 +142,6 @@ class AtencionesPersona extends Component
     /**
      * Abre el formulario de nueva atención con los valores por defecto. RN-15 se exige al abrirlo,
      * no solo al guardar (R1).
-     *
-     * @return void
      *
      * @throws DomainException Con el mensaje de RN-15.
      */
@@ -178,11 +158,6 @@ class AtencionesPersona extends Component
         $this->atencionMensaje = '';
     }
 
-    /**
-     * Cierra el formulario de nueva atención.
-     *
-     * @return void
-     */
     public function cerrarModalAtencion(): void
     {
         $this->modalAtencionAbierto = false;
@@ -191,8 +166,6 @@ class AtencionesPersona extends Component
     /**
      * Valida y registra la atención. Si el usuario no puede actuar en el centro (RN-15), deja el
      * motivo en el error `atencion` sin cerrar el formulario.
-     *
-     * @return void
      */
     public function guardarAtencion(): void
     {
@@ -233,21 +206,12 @@ class AtencionesPersona extends Component
         unset($this->historialAtenciones);
     }
 
-    /**
-     * Persona de la ficha, para proponer la cita que completa el registro (`VinculaCita`).
-     *
-     * @return int|null
-     */
+    /** Persona de la ficha, para proponer la cita que completa el registro (`VinculaCita`). */
     protected function ciudadanoIdParaCita(): ?int
     {
         return $this->ciudadanoId;
     }
 
-    /**
-     * Renderiza el componente.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('atencion::livewire.atenciones-persona');
@@ -256,8 +220,6 @@ class AtencionesPersona extends Component
     /**
      * Centro de la cita que se vincularía a la atención, si la hay: es el centro de la operación
      * (RN-16), el mismo que comprueba `RegistroAtencion` al crearse.
-     *
-     * @return Centro|null
      */
     private function centroDeLaAtencion(): ?Centro
     {

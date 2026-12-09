@@ -14,24 +14,14 @@ use Modules\Atencion\Models\RegistroAtencion;
  */
 class RegistroAtencionPolicy
 {
-    /**
-     * Determina si el usuario puede crear un registro de atención.
-     *
-     * @param User $user Usuario autenticado.
-     */
     public function create(User $user): bool
     {
         return $user->can('atencion.crear');
     }
 
     /**
-     * Determina si el usuario puede ver un registro de atención concreto.
-     *
      * El profesional autor del registro puede verlo siempre.
      * Ver registros ajenos requiere atencion.leer_ajeno.
-     *
-     * @param User $user Usuario autenticado.
-     * @param RegistroAtencion $registro Registro de atención a consultar.
      */
     public function view(User $user, RegistroAtencion $registro): bool
     {
@@ -46,11 +36,6 @@ class RegistroAtencionPolicy
         return $user->can('atencion.leer_ajeno');
     }
 
-    /**
-     * Determina si el usuario puede listar registros de atención.
-     *
-     * @param User $user Usuario autenticado.
-     */
     public function viewAny(User $user): bool
     {
         return $user->can('atencion.leer');

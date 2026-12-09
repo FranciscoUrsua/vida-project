@@ -45,20 +45,15 @@ class RegistroAtencion extends Model
     /** @use HasFactory<RegistroAtencionFactory> */
     use HasFactory;
 
-    /** @var string Tabla de la base de datos */
+    /** @var string */
     protected $table = 'registros_atencion';
 
-    /**
-     * Devuelve la factory específica del módulo Atencion.
-     *
-     * @return RegistroAtencionFactory
-     */
     protected static function newFactory(): RegistroAtencionFactory
     {
         return RegistroAtencionFactory::new();
     }
 
-    /** @var list<string> Campos asignables en masa */
+    /** @var list<string> */
     protected $fillable = [
         'ciudadano_id',
         'tipo',
@@ -74,7 +69,7 @@ class RegistroAtencion extends Model
         'cita_id',
     ];
 
-    /** @var array<string, string> Conversiones de tipo */
+    /** @var array<string, string> */
     protected $casts = [
         'fecha' => 'date',
     ];
@@ -134,11 +129,7 @@ class RegistroAtencion extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Ciudadano titular de la atención.
-     *
-     * @return BelongsTo<Ciudadano, $this>
-     */
+    /** @return BelongsTo<Ciudadano, $this> */
     public function ciudadano(): BelongsTo
     {
         return $this->belongsTo(Ciudadano::class, 'ciudadano_id');
@@ -154,11 +145,7 @@ class RegistroAtencion extends Model
         return $this->belongsTo(User::class, 'profesional_id');
     }
 
-    /**
-     * Prestación del catálogo vinculada a la atención.
-     *
-     * @return BelongsTo<Prestacion, $this>
-     */
+    /** @return BelongsTo<Prestacion, $this> */
     public function prestacion(): BelongsTo
     {
         return $this->belongsTo(Prestacion::class, 'prestacion_id');

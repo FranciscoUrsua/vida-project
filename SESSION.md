@@ -1,17 +1,19 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-09 (limpieza de comentarios por módulos, paso 10: Organización)
+**Última actualización:** 2026-12-09 (limpieza de comentarios por módulos, paso 11: Atención)
 
 ---
 
-**Última tarea (9 dic, mediodía):** limpieza de comentarios y PHPDoc por módulos (instrucción `2026-12-limpieza-comentarios-modulos.md` de `instrucciones-cli/grok`), **paso 10 hecho** (Organización, TF-QC-28), en un commit.
-- Líneas de comentario: de 373 a 321; `@return void`: de 1 a 0; `@param`: de 14 a 13; docblocks: de 59 a 56.
-- CI-08 OK en los 8 ficheros. TF-QC-28 en verde, con el negativo comprobado. Tanda local de 9 ficheros (los del módulo y los de Centro que usan distritos, barrios y secciones): 40 tests en verde.
-- **CI (`57f8931`):** «Calidad de código» en verde (run `48300743519`).
-- Sin dudas nuevas. Siguen abiertas `DS-2026-12-09-04` (paso 8), `DS-2026-12-09-03` (paso 7), `DS-2026-12-09-02` (paso 6), `DS-2026-12-09-01` (paso 5) y `DS-2026-12-08-01` (paso 3).
-- **Siguiente paso:** paso 11, Atención (TF-QC-29), en un commit. Los scripts de limpieza (`limpiar.php`, `editar.php` con `fichero:línea[:regex]`, `dellines.php` con `fichero:línea`, `dump.php`, `dump2.php`) no se versionan: están en el scratchpad de la sesión y se reescriben si se pierden.
+**Última tarea (9 dic, mediodía):** limpieza de comentarios y PHPDoc por módulos (instrucción `2026-12-limpieza-comentarios-modulos.md` de `instrucciones-cli/grok`), **paso 11 hecho** (Atención, TF-QC-29), en un commit.
+- Líneas de comentario: de 258 a 178; `@return void`: de 6 a 0; `@param`: de 14 a 8; docblocks: de 48 a 38.
+- CI-08 OK en los 5 ficheros. TF-QC-29 en verde, con el negativo comprobado. Tanda local de 7 ficheros: 66 tests en verde.
+- **CI:** pendiente del push (ver abajo).
+- Abre `DS-2026-12-09-05`: el docblock de `RegistroAtencion::crearDesdeOrigen()` dice que lo llama Centro y no lo llama nadie. Siguen abiertas `DS-2026-12-09-04` (paso 8), `DS-2026-12-09-03` (paso 7), `DS-2026-12-09-02` (paso 6), `DS-2026-12-09-01` (paso 5) y `DS-2026-12-08-01` (paso 3).
+- **Siguiente paso:** paso 12, Escalas (TF-QC-30), en un commit. Después, el 13 (`vida/app`, TF-QC-31), en varios. Los scripts de limpieza (`limpiar.php`, `editar.php` con `fichero:línea[:regex]`, `dellines.php` con `fichero:línea`, `dump.php`, `dump2.php`) no se versionan: están en el scratchpad de la sesión y se reescriben si se pierden.
 - **Para revisar:** la última ejecución de la suite nocturna es la lanzada a mano el 8 dic a las 15:43; no aparece la de las 3:00 del 9 dic. Comprobar que la programación sigue activa.
 - Francisco subió `docs/instrucciones-cli/2026-12-cierre-1-0.md` (`2a45c27a`, 9 dic); no se ha leído en esta sesión.
+
+**Tarea anterior (9 dic, mediodía):** paso 10 hecho (Organización, TF-QC-28, `57f89319`): líneas de comentario de 373 a 321, `@return void` de 1 a 0. «Calidad de código» en verde (run `48300743519`).
 
 **Tarea anterior (9 dic, mediodía):** paso 9 hecho (Usuarios, TF-QC-27, `0d8373bd`): líneas de comentario de 973 a 760, `@return void` de 8 a 0. «Calidad de código» en verde (run `48298925925`).
 

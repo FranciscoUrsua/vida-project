@@ -22,11 +22,8 @@ class RegistroAtencionService
      * Guarda el registro de atención; si se vincula una cita, la completa (docs/modulo-citas.md §3.5.2).
      *
      * @param int $ciudadanoId Persona atendida, ya autorizada por la pantalla.
-     * @param User $autor Profesional que atiende.
      * @param array{tipo: string, fecha: string, prestacion_id: int|null, demanda: string, respuesta: string|null} $datos
      * @param int|null $citaId Cita vinculable que completa la atención, si la hay.
-     *
-     * @return RegistroAtencion
      *
      * @throws AuthorizationException Si el usuario no puede registrar atenciones.
      * @throws DomainException Si no puede actuar en el centro de la operación (RN-15).

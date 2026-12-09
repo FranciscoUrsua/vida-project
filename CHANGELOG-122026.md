@@ -2,6 +2,36 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-09 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Atención; limpieza por módulos, paso 11)
+
+Área: `Modules/Atencion/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 11 (`DS-2026-12-03-14`). **Sin cambios de conducta ni de código.** El método es el de los pasos 1 a 10.
+
+- **Medición** (`php scripts/calidad/medir-comentarios.php Modules/Atencion/app`):
+
+  | | Antes | Después |
+  |---|---|---|
+  | Líneas de los 5 ficheros | 663 | 583 |
+  | Líneas de comentario | 258 | 178 |
+  | `@return void` | 6 | 0 |
+  | `@param` | 14 | 8 |
+  | Docblocks | 48 | 38 |
+
+  Por carpeta, las líneas de comentario: Http 100 → 62, Models 93 → 80, Policies 26 → 11, Services 21 → 18, Providers 18 → 7.
+- **Commit:** uno, como pide la tabla (los 5 ficheros de `app/`, más el test).
+- **Limpieza mecánica:** 4 ficheros, de 258 a 210 líneas de comentario.
+- **A mano:**
+  - 10 docblocks borrados: en `AtencionesPersona`, la propiedad `$modalAtencionAbierto`, `puedeCrearAtencion()`, `cerrarModalAtencion()` y `render()`; `newFactory()` de `RegistroAtencion`; `create()` y `viewAny()` de la policy; y los tres del provider.
+  - 3 resúmenes que repetían el nombre: «Ciudadano titular de la atención.», «Prestación del catálogo vinculada a la atención.» y «Determina si el usuario puede ver un registro de atención concreto.» (en `view()` se queda la regla del autor y de `atencion.leer_ajeno`).
+  - Las descripciones de relleno de tres `@var` («Tabla de la base de datos», «Campos asignables en masa», «Conversiones de tipo»); las etiquetas se quedan.
+  - 4 `@param` triviales («Usuario autenticado.», «Registro de atención a consultar.», «Profesional que atiende.»).
+  - Se quedan las propiedades de Livewire que dicen algo (formato `Y-m-d`, qué es demanda y qué respuesta, por qué `$titularAutorizado` no se serializa), los `@throws`, RN-15, RN-16, PG-3 y la cita atendida frente a la generada.
+- **Dudas (regla 4):** `DS-2026-12-09-05`. El docblock de `RegistroAtencion::crearDesdeOrigen()` dice que lo llama el módulo Centro, pero fuera de su test no lo llama nadie. Lo he dejado como estaba, con sus `@param`.
+- **CI-08:** `php scripts/calidad/ci08.php HEAD <ficheros del commit>`: «CI-08: OK (5 ficheros, tokens idénticos)». Además, `git diff -U0` del módulo sin ninguna línea que no sea de comentario o en blanco. CI-09: `rg -n "@return\s+void" Modules/Atencion/app`, sin resultados.
+- **Test:** `Modules/Atencion/tests/Feature/ComentariosSinRellenoTest.php` (TF-QC-29), con el ayudante `ComentariosDeRelleno`: ningún `@return void` y ninguno de cinco patrones de relleno del módulo. Negativo comprobado: con los ficheros de `app/` anteriores (`git stash`), el test falla («Si el formulario de nueva atención está abierto.», «Ciudadano titular de la atención.», «`@var string` Tabla de la base de datos», los `@return void`, entre otros).
+- **Tests en local:** una tanda de 7 ficheros con `--parallel` (configuración temporal con la lista): TF-QC-29, los dos del módulo (`RegistroAtencionTest`, `ElegirTipoAtencionTest`) y los que montan las atenciones de la ficha o vinculan citas (`VinculaCitaTest`, `InterfazCitasTest`, `FichaAtencionTest`, `UsuarioSinCentroTest`). Resultado: 66 tests en verde (4 min 24 s).
+- **Calidad:** PHPStan de `Modules/Atencion`, sin errores; el módulo no tiene baseline propio. CI-05: ninguna línea nueva en el baseline. Pint, limpio.
+- **CI:** pendiente del push; se anota en SESSION.
+
 ## 2026-12-09 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Organización; limpieza por módulos, paso 10)
 
 Área: `Modules/Organizacion/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 10 (`DS-2026-12-03-14`). **Sin cambios de conducta ni de código.** El método es el de los pasos 1 a 9.

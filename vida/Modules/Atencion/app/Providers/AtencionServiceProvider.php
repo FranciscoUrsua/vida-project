@@ -17,21 +17,10 @@ use Modules\Atencion\Policies\RegistroAtencionPolicy;
  */
 class AtencionServiceProvider extends ServiceProvider
 {
-    /** @var string Nombre del módulo nwidart */
     protected string $moduleName = 'Atencion';
 
-    /**
-     * Registra dependencias del módulo.
-     *
-     * @return void
-     */
     public function register(): void {}
 
-    /**
-     * Carga migraciones y vistas, y registra policies y componentes Livewire del módulo.
-     *
-     * @return void
-     */
     public function boot(): void
     {
         $this->loadMigrationsFrom(module_path($this->moduleName, 'database/migrations'));

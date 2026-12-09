@@ -628,3 +628,12 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** pendiente
 - **Estado:** pendiente
 - **Dónde se aplicó:**
+
+## DS-2026-12-09-05
+
+- **Fecha y hora:** 2026-12-09 12:50 (Europe/Madrid)
+- **Tarea:** limpieza de comentarios y PHPDoc por módulos (`docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 11, Atención; regla 4: los comentarios dudosos se preguntan y no se tocan).
+- **Pregunta (literal):** El docblock de `RegistroAtencion::crearDesdeOrigen()` (`vida/Modules/Atencion/app/Models/RegistroAtencion.php:208-209`) dice «Crea un RegistroAtencion desde la inscripción en una actividad. Llamado por el módulo Centro (fase 2) — no requiere profesional.». Fuera de su test (TF-AT-05) no lo llama nadie: ni Centro ni otro módulo crean registros de atención con origen (la inscripción en actividades de la fase 6 no lo usa). Lo he dejado como estaba. ¿Reescribo el comentario para quitar la referencia a Centro, o el método es código muerto que hay que retirar en otra tarea (eso sería un cambio de código, fuera de esta limpieza)?
+- **Respuesta (literal):** pendiente
+- **Estado:** pendiente
+- **Dónde se aplicó:**
