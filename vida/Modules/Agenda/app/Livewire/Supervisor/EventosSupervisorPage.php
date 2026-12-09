@@ -9,7 +9,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Modules\Agenda\Models\EventoAgenda;
-use Modules\Agenda\Services\BloqueoAgendaEventoService;
+use Modules\Agenda\Services\EventoInternoService;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\Sala;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
@@ -210,20 +210,14 @@ class EventosSupervisorPage extends Component
         $horaFin = $this->calcularHoraFin($this->form['hora_inicio'], (int) $this->form['duracion_minutos']);
         $espacioId = filled($this->form['espacio_id']) ? (int) $this->form['espacio_id'] : null;
 
-        $evento = EventoAgenda::create([
-            'centro_id' => $centro->id,
+        $evento = app(EventoInternoService::class)->crear($centro, [
             'titulo' => trim($this->form['nombre']),
             'fecha' => $this->form['fecha'],
             'hora_inicio' => $this->form['hora_inicio'],
             'hora_fin' => $horaFin,
             'tipo_evento' => $this->form['tipo_evento'],
             'espacio_id' => $espacioId,
-            'creado_por_id' => auth()->id(),
-        ]);
-
-        if (! empty($this->form['profesionales_ids'])) {
-            app(BloqueoAgendaEventoService::class)->agregarProfesionales($evento, $this->form['profesionales_ids']);
-        }
+        ], array_map('intval', $this->form['profesionales_ids']), auth()->user())['evento'];
 
         $this->hayConflictoEspacio = $evento->detectarConflictoEspacio();
 
@@ -312,17 +306,14 @@ class EventosSupervisorPage extends Component
         $horaFin = $this->calcularHoraFin($this->formEdicion['hora_inicio'], (int) $this->formEdicion['duracion_minutos']);
         $espacioId = filled($this->formEdicion['espacio_id']) ? (int) $this->formEdicion['espacio_id'] : null;
 
-        $evento->update([
+        app(EventoInternoService::class)->modificar($evento, [
             'titulo' => trim($this->formEdicion['nombre']),
             'fecha' => $this->formEdicion['fecha'],
             'hora_inicio' => $this->formEdicion['hora_inicio'],
             'hora_fin' => $horaFin,
             'tipo_evento' => $this->formEdicion['tipo_evento'],
             'espacio_id' => $espacioId,
-        ]);
-
-        // Sincroniza convocados sin volver a bloquear slots (mantiene el estado actual de los slots)
-        $evento->profesionales()->sync($this->formEdicion['profesionales_ids']);
+        ], array_map('intval', $this->formEdicion['profesionales_ids']));
 
         $this->mostrarModalEdicion = false;
         $this->editandoId = null;

@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-09 — Eventos internos por un servicio y una transacción (cierre de la 1.0, fase 1, paso 2)
+
+Área: Agenda (agenda de la supervisión). Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 1, paso 2.
+
+- **`EventoInternoService`** (nuevo): `crear()` y `modificar()` en una transacción, con `BloqueoAgendaEventoService`. Al editar, quien sale de la convocatoria recupera su franja anterior; el resto, `recalcular()`: se liberan los huecos de la franja antigua y se bloquean los de la nueva (cambio de fecha, hora o convocados). Con citas confirmadas en la franja nueva, lo mismo que al crear: el hueco reservado no se toca y las citas se devuelven como conflicto. Es el mismo esquema que `AgendaDinamizadoraService::modificar()` (Comunitaria).
+- **`EventosSupervisorPage`:** `crear()` y `actualizar()` llaman al servicio; antes, `actualizar()` solo sincronizaba los convocados y no movía ningún hueco.
+- **Tests:** `Modules/Agenda/tests/Feature/Supervisor/EventosEdicionTest.php` (TF-CIE-05 a 07), en verde; negativos comprobados (sin recalcular fallan TF-CIE-05 y 06; sin transacción, TF-CIE-07). Regresión: `EventosSupervisorTest` (5) y `UIAgendaSupervisorTest` (33), en verde. PHPStan de lo tocado, con los tests, sin errores.
+- **CI del paso anterior:** «Calidad de código» en verde tras el `fix(calidad)` (`4384e9df`, run `48347203992`); despliegue en verde (run `48347203889`).
+
 ## 2026-12-09 — Configuración del centro en Supervisión sin valores globales (cierre de la 1.0, fase 1, P1: Supervisión)
 
 Área: Supervisión. Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 1, paso 1 (P1; `DS-2026-12-09-07`).
