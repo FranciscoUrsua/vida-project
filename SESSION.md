@@ -1,10 +1,10 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-10 (cierre de la 1.0: fases 0 a 4 hechas; siguiente, la fase 5)
+**Última actualización:** 2026-12-10 (cierre de la 1.0: las seis fases hechas)
 
 ---
 
-**Tarea en curso (9 dic, noche):** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), seis fases. **Fases 0 a 4 hechas.**
+**Tarea completada (9 y 10 dic):** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), seis fases. **Hecho entero.**
 - Fase 0 (inventario), sin commits. Las decisiones P1 a P9f están en `DS-2026-12-09-07`. Las tres respuestas a casos no previstos están en `DS-2026-12-09-08`: el modo de agenda lo manda el tipo; a `adm_sistema` se le retira también `documento.ver_carpeta`; citar desde la bandeja guarda el canal interno. Hallazgos para las fases que quedan: ningún seeder se niega en producción; en staging, 14 documentos (ninguno con persona protegida) y 17 usuarios, todos con correo `@vida.local`.
 - Fase 1 (agenda), un commit por paso, TF-CIE-01 a 14 con negativos comprobados:
   - P1: el modo de agenda pasa al tipo de centro y los umbrales del panel van por centro (`2db8939c` Centro, `fa8fa961` Supervisión, `4384e9df`).
@@ -37,7 +37,13 @@
   - **En staging el correo está inactivo** (`COMUNICACIONES_CORREO_ACTIVO=false`): la recuperación sigue avisando a la supervisión. Activarlo es manual (BACKLOG 1.2).
   - Suite completa a mano sobre `9d1835aa`: en verde (run `48429832864`). «Calidad de código» (`48429298218`) y despliegue (`48429298246`), en verde.
   - Propuestas `PD-2026-12-10-01` (`docs/modulo-comunicaciones.md`), `02` y `03` (runbook). BACKLOG: bloque A reducido a lo manual; retiradas «Correo de la vigilancia» y la de los seeders en producción (hecha en la fase 3); nueva en 1.2, activar el correo en staging; casos de recuperación en la ronda 2.
-- **Siguiente paso:** fase 5, el orden del BACKLOG (retirar, corregir, recolocar y añadir, según la fase 5 de la instrucción).
+- Fase 5 (orden del BACKLOG): lo hecho, retirado; ENS, entornos y correo, corregidos; cada entrada en su bloque; las entradas nuevas de Ley 39/2015, comunicaciones con el ciudadano y tareas manuales. En 2.1 quedan solo A (SMTP de IAM y política de contraseñas, manual) y B (autoaprobación de roles por un supervisor que es `adm_usuarios`).
+- **Siguiente paso:**
+  - que Francisco aplique las propuestas `PD-2026-12-09-01` a `15` y `PD-2026-12-10-01` a `03`;
+  - las tareas manuales de 1.2: activar el correo en staging, el DNI de los profesionales, la clave en fichero, el segundo `adm_sistema` y subir el guion de staging;
+  - decidir B de 2.1;
+  - preparar la ronda 2 de staging (2.3).
+  - Abiertas de antes: las `DS` de la limpieza de comentarios.
 
 **Tarea anterior (9 dic, tarde):** limpieza de comentarios y PHPDoc por módulos (instrucción `2026-12-limpieza-comentarios-modulos.md` de `instrucciones-cli/grok`), **paso 13 hecho** (`vida/app`, TF-QC-31), en siete commits. **La limpieza está terminada** (`DS-2026-12-03-14` aplicada; BACKLOG cerrado).
 - `vida/app`: líneas de comentario de 9 007 a 5 753; `@return void` de 63 a 0; `@param` de 757 a 370; docblocks de 1 425 a 1 041.

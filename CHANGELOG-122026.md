@@ -2,6 +2,31 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-10 — Orden del BACKLOG (cierre de la 1.0, fase 5)
+
+Área: BACKLOG. Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 5.
+
+- **Retirado lo hecho:** los «Hecho el…» de los bloques A, B, F y G y la entrada de la limpieza de comentarios. Sus dudas abiertas siguen en `decisiones-sesion.md`.
+- **Corregido:**
+  - «H. ENS»: aplazado mientras VIDA esté en desarrollo (B21).
+  - «I. Entornos»: la BD compartida por decisión (B22), manteniendo las precauciones.
+  - «A. Correo»: sustituido por el módulo `Comunicaciones`; queda solo lo manual (SMTP de IAM y política de contraseñas).
+- **Recolocado:**
+  - Symfony 8, a 1.4.
+  - De la intervención comunitaria, la prueba en staging va a 2.3 y el resto a 3.1, en un apartado propio.
+  - Las prescripciones de `aux1.ciam`, a 3.1 Demo.
+  - Lo que quedaba de la autorización en policies, a 3.1 Deuda técnica.
+  - Lo de después de la 1.0 de firma y custodia, a 3.1 Documentos.
+  - Los objetivos generales del seeder, a 3.1 Prestaciones.
+  - ENS, entornos y el proveedor de la clave maestra, a 2.2.
+  - El DNI de los profesionales y la clave en fichero de staging, a 1.2.
+  - En 2.1 quedan solo A (correo y contraseñas, lo manual) y B (autoaprobación de roles por un supervisor que es `adm_usuarios`).
+- **Añadido:**
+  - en 3.2, «Notificaciones formales (Ley 39/2015)» y, en «Comunicaciones con el ciudadano», las preferencias y el consentimiento (P9e) y los adaptadores reales de SMS y WhatsApp;
+  - en 1.2, subir el guion y los resultados de staging al repositorio y nombrar un segundo `adm_sistema`.
+- **Limpieza:** la lista duplicada de «Repetir» de 2.3.
+- **Criterio propio:** las entradas de agenda de 1.3 (ajuste del cuadrante, retirar columnas y tablas) se quedan: son cambios pequeños, no decisiones aplazadas.
+
 ## 2026-12-10 — Avisos, no notificaciones, y propuesta de documentación del módulo (cierre de la 1.0, fase 4, pasos 9 y 10)
 
 Área: Comunicaciones. Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 4, pasos 9 (P9f) y 10.
