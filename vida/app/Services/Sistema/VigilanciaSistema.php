@@ -15,6 +15,10 @@ use Modules\Agenda\Models\PerfilHorarioProfesional;
 use Modules\Agenda\Services\MotivoCuadranteVacio;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
+use Modules\Comunicaciones\Avisos\Aviso;
+use Modules\Comunicaciones\Avisos\Destinatario;
+use Modules\Comunicaciones\Avisos\TextoCorreo;
+use Modules\Comunicaciones\Services\Comunicaciones;
 use Modules\Intervencion\Models\TipoPlan;
 use Modules\Mensajes\Enums\DestinatarioType;
 use Modules\Mensajes\Enums\TipoAlerta;
@@ -47,6 +51,7 @@ class VigilanciaSistema
     public function __construct(
         private readonly LatidoPlanificador $latido,
         private readonly AlertaService $alertas,
+        private readonly Comunicaciones $comunicaciones,
     ) {}
 
     /**
@@ -118,6 +123,12 @@ class VigilanciaSistema
                 'destinatario_type' => DestinatarioType::Usuario,
                 'destinatario_usuario_id' => $destinatario->id,
             ]);
+
+            // P9d del cierre de la 1.0: además, por correo, por si nadie entra en VIDA a mirar las alertas
+            $this->comunicaciones->avisar(Destinatario::deUsuario($destinatario), new Aviso(
+                tipo: 'vigilancia_sistema',
+                correo: new TextoCorreo(self::TITULO_PREFIJO.$fallo->titulo, [$fallo->detalle]),
+            ));
         }
     }
 

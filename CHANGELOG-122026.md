@@ -2,6 +2,17 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-09 — Vigilancia del sistema también por correo (cierre de la 1.0, fase 4, paso 8c)
+
+Área: Sistema y Comunicaciones. Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 4, paso 8 (P9d, `sistema:vigilar`).
+
+- **`VigilanciaSistema::avisarAdmSistema()`:** además de la alerta en VIDA, envía a cada `adm_sistema` activo un aviso por correo (`vigilancia_sistema`) con el título y el detalle del fallo, a través de `Comunicaciones::avisar()`.
+- Solo para los fallos nuevos: la deduplicación por huella que ya existía vale para los dos canales. Con el correo inactivo, el aviso queda registrado como `sin_canal` y la alerta en VIDA se mantiene.
+- **Test:** TF-CIE-39 en `tests/Feature/Sistema/VigilanciaSistemaTest.php`, en verde: dos `adm_sistema` reciben un correo cada uno y la segunda ejecución con el mismo fallo no envía nada.
+- Negativos comprobados: sin el envío, y sin la deduplicación, el test falla.
+- Regresión: `VigilanciaSistemaTest`, `VigilanciaCatalogosTest` y `VigilanciaConfiguracionCentrosTest` (16), en verde.
+- PHPStan de lo tocado, sin errores.
+
 ## 2026-12-09 — Aviso «Tu contraseña se ha cambiado» (cierre de la 1.0, fase 4, paso 8b)
 
 Área: Autenticación y Comunicaciones. Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 4, paso 8 (P9d, contraseña cambiada).

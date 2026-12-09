@@ -11,8 +11,12 @@ use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use Modules\Comunicaciones\Enums\CanalAviso;
+use Modules\Comunicaciones\Models\EnvioAviso;
+use Modules\Comunicaciones\Notifications\AvisoNotification;
 use Modules\Mensajes\Models\Alerta;
 use Modules\Mensajes\Models\AlertaDestinatario;
 use PHPUnit\Framework\Attributes\Test;
@@ -76,6 +80,27 @@ class VigilanciaSistemaTest extends TestCase
         // [negativo] El mismo fallo en la siguiente ejecución no repite el aviso.
         $this->artisan('sistema:vigilar')->assertFailed();
         $this->assertCount(1, $this->avisosDe($this->admSistema));
+    }
+
+    /** TF-CIE-39 — Un fallo nuevo avisa por correo a cada `adm_sistema`; el mismo fallo repetido no. [negativo] */
+    #[Test]
+    public function tf_cie_39_vigilancia_por_correo(): void
+    {
+        config(['comunicaciones.canales' => ['correo' => true, 'sms' => false, 'whatsapp' => false]]);
+        Notification::fake();
+        $otroAdm = User::factory()->create();
+        $otroAdm->assignRole('adm_sistema');
+
+        $this->artisan('sistema:vigilar')->assertFailed();
+
+        $envios = EnvioAviso::where('tipo', 'vigilancia_sistema')->get();
+        $this->assertEqualsCanonicalizing([$this->admSistema->id, $otroAdm->id], $envios->pluck('user_id')->all());
+        $this->assertSame([CanalAviso::Correo], $envios->pluck('canal')->unique()->values()->all());
+        Notification::assertSentOnDemandTimes(AvisoNotification::class, 2);
+
+        $this->artisan('sistema:vigilar')->assertFailed();
+        $this->assertSame(2, EnvioAviso::where('tipo', 'vigilancia_sistema')->count());
+        $this->assertSame(0, EnvioAviso::where('user_id', $this->intervencion->id)->count());
     }
 
     #[Test]
