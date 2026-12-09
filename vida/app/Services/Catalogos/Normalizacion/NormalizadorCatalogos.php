@@ -209,8 +209,6 @@ class NormalizadorCatalogos
      *
      * @param string $destino Ruta del CSV.
      * @param list<array{clave: string, etiqueta: string, orden: int, atributos: array<string, mixed>, equivalencias: array<string, mixed>, fuente: string}> $filas
-     *
-     * @return void
      */
     public function escribir(string $destino, array $filas): void
     {
@@ -375,8 +373,6 @@ class NormalizadorCatalogos
      *
      * @param string $fichero Fichero original.
      *
-     * @return string
-     *
      * @throws RuntimeException Si el fichero no está en el manifiesto.
      */
     private function fuente(string $fichero): string
@@ -388,8 +384,6 @@ class NormalizadorCatalogos
      * Ruta de un fichero original, comprobando que existe.
      *
      * @param string $fichero Nombre del fichero.
-     *
-     * @return string
      *
      * @throws RuntimeException Si no existe.
      */

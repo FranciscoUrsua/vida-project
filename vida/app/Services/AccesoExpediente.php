@@ -36,22 +36,13 @@ class AccesoExpediente
     /** Atributo de la petición con las lecturas ya anotadas en ella. */
     private const ANOTADOS = 'acceso_expediente.anotados';
 
-    /**
-     * Inyecta el servicio de auditoría, único que escribe en `audits`.
-     *
-     * @param AuditService $auditoria
-     */
     public function __construct(private readonly AuditService $auditoria) {}
 
     /**
      * Ciudadano autorizado para el usuario, con la lectura auditada.
      *
-     * @param User $user Quien lee.
-     * @param int $ciudadanoId Persona.
      * @param bool $registrar false en las recargas que no son una apertura.
      * @param array<string, mixed> $contexto Datos extra de la fila de auditoría (p. ej. la pantalla).
-     *
-     * @return Ciudadano
      *
      * @throws AuthorizationException Si la policy deniega la lectura (tras anotarla).
      */
@@ -67,11 +58,7 @@ class AccesoExpediente
     /**
      * Historia social autorizada para el usuario, con la lectura auditada.
      *
-     * @param User $user Quien lee.
-     * @param int $historiaId Historia social.
      * @param bool $registrar false en las recargas que no son una apertura.
-     *
-     * @return HistoriaSocial
      *
      * @throws AuthorizationException Si la policy deniega la lectura (tras anotarla).
      */
@@ -92,11 +79,6 @@ class AccesoExpediente
      * y a qué UO pertenece: autoriza a la persona (sin anotar otra lectura) y no
      * exige `historia.leer`, que tramitación no tiene.
      *
-     * @param User $user Quien lee.
-     * @param int $ciudadanoId Persona.
-     *
-     * @return HistoriaSocial|null
-     *
      * @throws AuthorizationException Si la policy deniega la lectura de la persona.
      */
     public function historiaDe(User $user, int $ciudadanoId): ?HistoriaSocial
@@ -112,11 +94,6 @@ class AccesoExpediente
      * Deniega la lectura de un ciudadano por una regla de la pantalla (p. ej. rol
      * no operativo), dejando la misma fila que una denegación de la policy.
      *
-     * @param User $user Quien lee.
-     * @param int $ciudadanoId Persona.
-     *
-     * @return never
-     *
      * @throws AuthorizationException Siempre.
      */
     public function denegarCiudadano(User $user, int $ciudadanoId): never
@@ -131,13 +108,9 @@ class AccesoExpediente
     /**
      * Aplica la policy y anota el resultado.
      *
-     * @param User $user
      * @param Model $modelo Registro que se abre (ciudadano o historia).
      * @param Ciudadano|null $ciudadano Persona a la que pertenece.
-     * @param bool $registrar
      * @param array<string, mixed> $contexto Datos extra de la fila de auditoría.
-     *
-     * @return void
      *
      * @throws AuthorizationException
      */
@@ -159,13 +132,7 @@ class AccesoExpediente
     /**
      * Deja la fila de auditoría de la lectura, una sola vez por registro y petición.
      *
-     * @param User $user
-     * @param Model $modelo
-     * @param Ciudadano|null $ciudadano
-     * @param bool $autorizado
      * @param array<string, mixed> $extra Datos extra del contexto (p. ej. `pantalla`).
-     *
-     * @return void
      */
     private function anotar(User $user, Model $modelo, ?Ciudadano $ciudadano, bool $autorizado, array $extra = []): void
     {

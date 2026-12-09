@@ -51,8 +51,6 @@ class ParserDireccion
      * Analiza el texto de una dirección.
      *
      * @param string $direccionTexto Texto libre tal como lo escribe el profesional.
-     *
-     * @return DireccionAnalizada
      */
     public function analizar(string $direccionTexto): DireccionAnalizada
     {
@@ -88,8 +86,6 @@ class ParserDireccion
 
     /**
      * Extrae el tipo de vía del principio del texto.
-     *
-     * @param string $texto
      *
      * @return array{0: string|null, 1: string} Tipo (null si no se reconoce) y resto del texto.
      */
@@ -156,8 +152,6 @@ class ParserDireccion
      *
      * @param string $texto Texto tras el tipo de vía.
      * @param int|null $posicionNumero Posición en bytes donde empieza el número.
-     *
-     * @return string
      */
     private function extraerNombreVia(string $texto, ?int $posicionNumero): string
     {
@@ -217,8 +211,6 @@ class ParserDireccion
      * Extrae el código postal de Madrid (cinco cifras que empiezan por 28).
      *
      * @param string $texto Texto completo.
-     *
-     * @return string|null
      */
     private function extraerCodigoPostal(string $texto): ?string
     {
@@ -230,8 +222,6 @@ class ParserDireccion
      * una parte del domicilio («…, 15, 2º B, Alcalá de Henares» → «Alcalá de Henares»).
      *
      * @param string $texto Texto tras el número.
-     *
-     * @return string|null
      */
     private function extraerLocalidad(string $texto): ?string
     {

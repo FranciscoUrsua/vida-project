@@ -38,13 +38,7 @@ class GeocodificadorService implements GeocodificadorInterface
         // 'bdc'   => BdcGeocodificador::class,   // pendiente
     ];
 
-    /**
-     * Normaliza la dirección delegando en el adaptador activo.
-     *
-     * @param string $direccionTexto Texto libre tal como lo introduce el profesional.
-     *
-     * @return ResultadoGeocodificacion
-     */
+    /** @param string $direccionTexto Texto libre tal como lo introduce el profesional. */
     public function normalizar(string $direccionTexto): ResultadoGeocodificacion
     {
         return $this->resolverAdaptador(self::proveedorActivo())->normalizar($direccionTexto);
@@ -53,8 +47,6 @@ class GeocodificadorService implements GeocodificadorInterface
     /**
      * Proveedor que se usa de verdad: el configurado si tiene adaptador; el simulador
      * solo en los tests; en cualquier otro caso, `ninguno`.
-     *
-     * @return string
      */
     public static function proveedorActivo(): string
     {
@@ -76,21 +68,12 @@ class GeocodificadorService implements GeocodificadorInterface
     /**
      * Si hay un geocodificador que pueda normalizar. Sin él no tiene sentido encolar
      * reintentos: fallarían siempre.
-     *
-     * @return bool
      */
     public static function hayGeocodificador(): bool
     {
         return self::proveedorActivo() !== SinGeocodificador::IDENTIFICADOR;
     }
 
-    /**
-     * Resuelve el adaptador correspondiente a la clave de proveedor.
-     *
-     * @param string $proveedor Clave de configuración del proveedor.
-     *
-     * @return GeocodificadorInterface
-     */
     private function resolverAdaptador(string $proveedor): GeocodificadorInterface
     {
         try {

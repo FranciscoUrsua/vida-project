@@ -54,10 +54,6 @@ class MockGeocodificador implements GeocodificadorInterface
 
     private const LNG_MAX = -3.52;
 
-    // -------------------------------------------------------------------------
-    // Interfaz pública
-    // -------------------------------------------------------------------------
-
     /**
      * Normaliza una dirección en texto libre.
      *
@@ -116,8 +112,6 @@ class MockGeocodificador implements GeocodificadorInterface
      * @param string|null $tipoVia Tipo de vía extraído.
      * @param string|null $nombreVia Nombre de vía extraído.
      * @param string|null $numero Número extraído.
-     *
-     * @return string
      */
     private function clavePortal(string $texto, ?string $tipoVia, ?string $nombreVia, ?string $numero): string
     {
@@ -131,8 +125,6 @@ class MockGeocodificador implements GeocodificadorInterface
      * portal da siempre la misma sección mientras no cambie el catálogo.
      *
      * @param string $clavePortal Clave del portal.
-     *
-     * @return SeccionCensal|null
      */
     private function seccionDeterminista(string $clavePortal): ?SeccionCensal
     {
@@ -160,10 +152,6 @@ class MockGeocodificador implements GeocodificadorInterface
             ->offset($hash % $total)
             ->first();
     }
-
-    // -------------------------------------------------------------------------
-    // Coordenadas
-    // -------------------------------------------------------------------------
 
     /**
      * Genera coordenadas aleatorias dentro del bbox del municipio de Madrid.

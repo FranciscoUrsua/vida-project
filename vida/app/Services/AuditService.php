@@ -94,8 +94,6 @@ class AuditService
      * @param User|null $actor Quien lo hace (null en un intento fallido sin usuario).
      * @param Model|null $sujeto Usuario o rol afectado.
      * @param array<string, mixed> $contexto Detalle del evento.
-     *
-     * @return void
      */
     public function registrarEvento(AccionAuditEnum $accion, ?User $actor, ?Model $sujeto = null, array $contexto = []): void
     {

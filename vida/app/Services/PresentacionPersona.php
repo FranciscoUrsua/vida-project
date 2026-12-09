@@ -31,9 +31,6 @@ class PresentacionPersona
      * Sin usuario (p. ej. un proceso sin sesión) un colectivo protegido nunca se muestra.
      *
      * @param Ciudadano $ciudadano Persona relacionada.
-     * @param User|null $usuario Usuario que consulta.
-     *
-     * @return bool
      */
     public static function visible(Ciudadano $ciudadano, ?User $usuario): bool
     {
@@ -47,7 +44,6 @@ class PresentacionPersona
      * ni enlace, ni el modelo, para que la vista no pueda mostrar nada más.
      *
      * @param Ciudadano|null $ciudadano Persona relacionada (null si no se pudo cargar).
-     * @param User|null $usuario Usuario que consulta.
      *
      * @return array{visible: bool, id: int|null, nombre: string, url: string|null, ciudadano: Ciudadano|null}
      */
@@ -77,7 +73,6 @@ class PresentacionPersona
      * (`visible()`); la persona que no puede ver sale como en el buscador.
      *
      * @param Ciudadano|null $ciudadano Persona citada; null si la cita aún no la tiene.
-     * @param User|null $usuario Usuario que consulta.
      * @param string $sinPersona Texto sin persona («Pendiente de identificar», «—»…).
      */
     public static function nombreEnAgenda(?Ciudadano $ciudadano, ?User $usuario, string $sinPersona = '—'): string

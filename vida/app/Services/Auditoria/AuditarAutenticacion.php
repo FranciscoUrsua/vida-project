@@ -20,33 +20,15 @@ use Illuminate\Events\Dispatcher;
  */
 class AuditarAutenticacion
 {
-    /**
-     * Inyecta el servicio de auditoría.
-     *
-     * @param AuditService $auditoria
-     */
     public function __construct(private readonly AuditService $auditoria) {}
 
-    /**
-     * Inicio de sesión correcto.
-     *
-     * @param Login $evento
-     *
-     * @return void
-     */
     public function alIniciarSesion(Login $evento): void
     {
         $usuario = $evento->user instanceof User ? $evento->user : null;
         $this->auditoria->registrarEvento(AccionAuditEnum::InicioSesion, $usuario, $usuario, ['recordar' => $evento->remember]);
     }
 
-    /**
-     * Intento fallido: el identificador escrito y, si existe, el usuario; la contraseña nunca.
-     *
-     * @param Failed $evento
-     *
-     * @return void
-     */
+    /** Intento fallido: el identificador escrito y, si existe, el usuario; la contraseña nunca. */
     public function alFallar(Failed $evento): void
     {
         $usuario = $evento->user instanceof User ? $evento->user : null;
@@ -57,13 +39,6 @@ class AuditarAutenticacion
         ]);
     }
 
-    /**
-     * Cierre de sesión.
-     *
-     * @param Logout $evento
-     *
-     * @return void
-     */
     public function alCerrarSesion(Logout $evento): void
     {
         $usuario = $evento->user instanceof User ? $evento->user : null;
@@ -72,26 +47,14 @@ class AuditarAutenticacion
         }
     }
 
-    /**
-     * Restablecimiento de contraseña por el flujo estándar de Laravel (hoy no se usa).
-     *
-     * @param PasswordReset $evento
-     *
-     * @return void
-     */
+    /** Restablecimiento de contraseña por el flujo estándar de Laravel (hoy no se usa). */
     public function alRestablecer(PasswordReset $evento): void
     {
         $usuario = $evento->user instanceof User ? $evento->user : null;
         $this->auditoria->registrarEvento(AccionAuditEnum::CambioContrasena, $usuario, $usuario, ['via' => 'restablecimiento']);
     }
 
-    /**
-     * Suscribe los métodos a sus eventos.
-     *
-     * @param Dispatcher $eventos
-     *
-     * @return array<class-string, string>
-     */
+    /** @return array<class-string, string> */
     public function subscribe(Dispatcher $eventos): array
     {
         return [

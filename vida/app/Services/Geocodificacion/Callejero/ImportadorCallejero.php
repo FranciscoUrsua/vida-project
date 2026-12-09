@@ -42,8 +42,6 @@ class ImportadorCallejero
      * @param string $version AAAAMM del fichero, o «local».
      * @param string $origen URL de la que se descargó, o la ruta local.
      *
-     * @return CallejeroImportacion
-     *
      * @throws ImportacionCallejeroException Si el fichero no es válido; la tabla no cambia.
      */
     public function importar(string $ruta, string $version, string $origen): CallejeroImportacion
@@ -101,8 +99,6 @@ class ImportadorCallejero
      *
      * @param resource $fichero Posicionado tras la cabecera.
      * @param list<string> $cabecera
-     *
-     * @return CallejeroImportacion
      *
      * @throws ImportacionCallejeroException Si hay demasiadas filas ilegibles (deshace la transacción).
      */
@@ -213,8 +209,6 @@ class ImportadorCallejero
     /**
      * Interpreta el literal del número: `NUM000015`, `NUM000076 B`, `NUM000008 Ñ`, `KM.001000EN`.
      *
-     * @param string $literal
-     *
      * @return array{clase: TipoNumeracion, numero: string, calificador: string|null}|null
      */
     private function numero(string $literal): ?array
@@ -233,8 +227,6 @@ class ImportadorCallejero
 
     /**
      * Convierte grados, minutos y segundos (`3º42'27.5'' W`) a grados decimales WGS84.
-     *
-     * @param string $texto
      *
      * @return float|false|null Null si viene vacío; false si no se entiende.
      */
@@ -281,10 +273,7 @@ class ImportadorCallejero
     /**
      * Pasa un valor del fichero a UTF-8 (el portal publica en Windows-1252).
      *
-     * @param string $valor
      * @param bool $esUtf8 Si el fichero ya viene en UTF-8.
-     *
-     * @return string
      */
     private function aUtf8(string $valor, bool $esUtf8): string
     {

@@ -41,23 +41,8 @@ use App\Enums\TipoNumeracion;
 final class ResultadoGeocodificacion
 {
     /**
-     * Crea una instancia inmutable con los datos geocodificados.
-     *
-     * @param bool $exito Indica si la geocodificación fue exitosa.
-     * @param string|null $tipoVia Tipo de vía.
-     * @param string|null $nombreVia Nombre de la vía.
-     * @param TipoNumeracion|null $tipoNumeracion Tipo de numeración.
      * @param string|null $numero Número de portal.
-     * @param string|null $portal Portal.
-     * @param string|null $escalera Escalera.
-     * @param string|null $piso Piso.
-     * @param string|null $puerta Puerta.
-     * @param string|null $codigoPostal Código postal.
-     * @param string|null $municipio Municipio.
-     * @param float|null $latitud Latitud.
-     * @param float|null $longitud Longitud.
      * @param string $proveedor Identificador del adaptador.
-     * @param string|null $errorMensaje Mensaje de error.
      * @param string|null $codigoNdp Identificador del portal.
      * @param string|null $codigoDistrito Código de distrito (dos dígitos).
      * @param string|null $codigoBarrio Código de barrio completo (tres dígitos).
@@ -94,8 +79,6 @@ final class ResultadoGeocodificacion
      * @param string $proveedor Identificador del adaptador.
      * @param string $errorMensaje Descripción del fallo.
      * @param bool $reintentable Si es un error transitorio que merece reintento.
-     *
-     * @return self
      */
     public static function fallo(string $proveedor, string $errorMensaje, bool $reintentable = false): self
     {

@@ -53,8 +53,6 @@ class AmbitoUsuario
     /**
      * UO del ámbito del usuario (orgánica + funcional).
      *
-     * @param User $usuario
-     *
      * @return list<int>
      */
     public function uoIds(User $usuario): array
@@ -62,14 +60,7 @@ class AmbitoUsuario
         return $this->cache[$usuario->id] ??= $this->calcular($usuario);
     }
 
-    /**
-     * Si el centro está dentro del ámbito del usuario.
-     *
-     * @param User $usuario
-     * @param Centro $centro
-     *
-     * @return bool
-     */
+    /** Si el centro está dentro del ámbito del usuario. */
     public function incluyeCentro(User $usuario, Centro $centro): bool
     {
         return $centro->unidad_organizativa_id !== null && in_array($centro->unidad_organizativa_id, $this->uoIds($usuario), true);
@@ -78,8 +69,6 @@ class AmbitoUsuario
     /**
      * Centros activos dentro del ámbito del usuario.
      *
-     * @param User $usuario
-     *
      * @return Collection<int, Centro>
      */
     public function centrosEnAmbito(User $usuario): Collection
@@ -87,11 +76,7 @@ class AmbitoUsuario
         return Centro::whereIn('unidad_organizativa_id', $this->uoIds($usuario))->where('activo', true)->orderBy('nombre')->get();
     }
 
-    /**
-     * Olvida lo calculado (tras cambiar adscripciones o la UO funcional de un tipo en la misma petición).
-     *
-     * @return void
-     */
+    /** Olvida lo calculado (tras cambiar adscripciones o la UO funcional de un tipo en la misma petición). */
     public function olvidar(): void
     {
         $this->cache = [];
@@ -109,8 +94,6 @@ class AmbitoUsuario
      * UO en las que el usuario gestiona personas protegidas (RN-17): sus
      * adscripciones directas vigentes y, con rol `intervencion`, todo su ámbito.
      *
-     * @param User $usuario
-     *
      * @return list<int>
      */
     public function uoIdsProtegidos(User $usuario): array
@@ -120,14 +103,7 @@ class AmbitoUsuario
             : array_values(array_map('intval', $usuario->adscripcionesVigentes()->pluck('unidad_organizativa_id')->all()));
     }
 
-    /**
-     * Si el usuario tiene nivel 1 (gestión) sobre una persona de la historia (RN-13 y RN-17).
-     *
-     * @param User $usuario
-     * @param HistoriaSocial $historia
-     *
-     * @return bool
-     */
+    /** Si el usuario tiene nivel 1 (gestión) sobre una persona de la historia (RN-13 y RN-17). */
     public function gestionaHistoria(User $usuario, HistoriaSocial $historia): bool
     {
         $uoId = $historia->unidad_organizativa_id;
@@ -142,11 +118,6 @@ class AmbitoUsuario
      * Si el usuario gestiona a la persona protegida de esta historia o ciudadano
      * (RN-17): la UO de la historia está entre sus adscripciones directas o, con
      * rol `intervencion`, en su ámbito. Sin historia, nadie la gestiona por ámbito.
-     *
-     * @param User $usuario
-     * @param Ciudadano|HistoriaSocial $objetivo
-     *
-     * @return bool
      */
     public function gestionaProtegido(User $usuario, Ciudadano|HistoriaSocial $objetivo): bool
     {
@@ -167,11 +138,6 @@ class AmbitoUsuario
      * Si el usuario lee la historia por ser del equipo de un plan en curso de la persona (F3-3).
      *
      * Solo lectura: no da gestión de la ficha ni de la historia.
-     *
-     * @param User $usuario
-     * @param HistoriaSocial $historia
-     *
-     * @return bool
      */
     public function leePorPlan(User $usuario, HistoriaSocial $historia): bool
     {
@@ -180,8 +146,6 @@ class AmbitoUsuario
 
     /**
      * Centros de la persona: el de su historia y los de sus planes en curso (F3-3, A3.1).
-     *
-     * @param Ciudadano|HistoriaSocial $objetivo
      *
      * @return Collection<int, Centro>
      */
@@ -201,8 +165,6 @@ class AmbitoUsuario
     /**
      * UO de los centros de los planes no cerrados de la historia.
      *
-     * @param HistoriaSocial $historia
-     *
      * @return list<int>
      */
     public function uoIdsPlanesEnCurso(HistoriaSocial $historia): array
@@ -221,10 +183,6 @@ class AmbitoUsuario
     /**
      * Si la persona de la historia es de colectivo especialmente protegido. Manda
      * el indicador de la persona; el de la historia se suma por si lo tuviera.
-     *
-     * @param HistoriaSocial $historia
-     *
-     * @return bool
      */
     public function historiaProtegida(HistoriaSocial $historia): bool
     {
@@ -240,9 +198,6 @@ class AmbitoUsuario
      * policy). La usan AmbitoUoScope y el scope de apuntes.
      *
      * @param QueryBuilder $historias Subconsulta sobre la tabla historias_sociales.
-     * @param User $usuario
-     *
-     * @return QueryBuilder
      */
     public function restringirHistoriasGestionables(QueryBuilder $historias, User $usuario): QueryBuilder
     {
@@ -269,13 +224,7 @@ class AmbitoUsuario
         });
     }
 
-    /**
-     * Historia abierta más reciente de una persona, sin scope.
-     *
-     * @param int $ciudadanoId
-     *
-     * @return HistoriaSocial|null
-     */
+    /** Historia abierta más reciente de una persona, sin scope. */
     private function historiaAbiertaDe(int $ciudadanoId): ?HistoriaSocial
     {
         return HistoriaSocial::withoutGlobalScope(AmbitoUoScope::class)
@@ -287,8 +236,6 @@ class AmbitoUsuario
 
     /**
      * Calcula el ámbito con una CTE recursiva (orgánica) unida a los centros por la funcional.
-     *
-     * @param User $usuario
      *
      * @return list<int>
      */

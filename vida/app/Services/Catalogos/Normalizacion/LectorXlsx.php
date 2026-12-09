@@ -90,8 +90,6 @@ class LectorXlsx
      * @param string|null $hoja Nombre de la hoja o nulo para la primera.
      * @param string $ruta Ruta del libro, para el mensaje de error.
      *
-     * @return string
-     *
      * @throws RuntimeException Si la hoja no existe.
      */
     private function rutaHoja(ZipArchive $zip, ?string $hoja, string $ruta): string
@@ -118,8 +116,6 @@ class LectorXlsx
      *
      * @param SimpleXMLElement $celda Elemento `<c>`.
      * @param list<string> $compartidas Cadenas compartidas.
-     *
-     * @return string
      */
     private function texto(SimpleXMLElement $celda, array $compartidas): string
     {
@@ -136,8 +132,6 @@ class LectorXlsx
      * Índice de columna (0 = A) a partir de la referencia de la celda («C12» → 2).
      *
      * @param string $referencia Referencia de la celda.
-     *
-     * @return int
      */
     private function columna(string $referencia): int
     {
@@ -155,8 +149,6 @@ class LectorXlsx
      *
      * @param ZipArchive $zip Libro abierto.
      * @param string $ruta Ruta interna.
-     *
-     * @return SimpleXMLElement
      *
      * @throws RuntimeException Si no existe o no es XML.
      */

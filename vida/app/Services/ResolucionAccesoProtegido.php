@@ -36,10 +36,6 @@ class ResolucionAccesoProtegido
     /** Días de validez si no hay configuración. */
     public const DIAS_POR_DEFECTO = 30;
 
-    /**
-     * @param AuditService $auditoria
-     * @param AlertaService $alertas
-     */
     public function __construct(
         private readonly AuditService $auditoria,
         private readonly AlertaService $alertas,
@@ -56,8 +52,6 @@ class ResolucionAccesoProtegido
      * @param User $solicitante Quien pide el acceso (y quien lo tendrá si se aprueba).
      * @param int $ciudadanoId Persona protegida.
      * @param string $justificacion Motivo asistencial (al menos MIN_JUSTIFICACION caracteres).
-     *
-     * @return AccesoProtegido
      *
      * @throws DomainException
      */
@@ -92,14 +86,7 @@ class ResolucionAccesoProtegido
         return $acceso;
     }
 
-    /**
-     * Si el usuario ya tiene una solicitud pendiente sobre la persona.
-     *
-     * @param User $usuario
-     * @param int $ciudadanoId
-     *
-     * @return bool
-     */
+    /** Si el usuario ya tiene una solicitud pendiente sobre la persona. */
     public function tienePendiente(User $usuario, int $ciudadanoId): bool
     {
         return AccesoProtegido::where('usuario_id', $usuario->id)
@@ -111,8 +98,6 @@ class ResolucionAccesoProtegido
     /**
      * Usuarios que pueden resolver solicitudes sobre una persona (RN-18).
      *
-     * @param int $ciudadanoId
-     *
      * @return Collection<int, User>
      */
     public function resolutores(int $ciudadanoId): Collection
@@ -121,14 +106,7 @@ class ResolucionAccesoProtegido
         return app(AccesoProtegidoPolicy::class)->resolutores($ciudadanoId);
     }
 
-    /**
-     * Si el usuario puede resolver la solicitud: es resolutor y no es la suya.
-     *
-     * @param User $usuario
-     * @param AccesoProtegido $acceso
-     *
-     * @return bool
-     */
+    /** Si el usuario puede resolver la solicitud: es resolutor y no es la suya. */
     public function puedeResolver(User $usuario, AccesoProtegido $acceso): bool
     {
         return Gate::forUser($usuario)->allows('resolver', $acceso);
@@ -136,8 +114,6 @@ class ResolucionAccesoProtegido
 
     /**
      * Solicitudes pendientes que el usuario puede resolver.
-     *
-     * @param User $usuario
      *
      * @return Collection<int, AccesoProtegido>
      */
@@ -151,11 +127,7 @@ class ResolucionAccesoProtegido
             ->values();
     }
 
-    /**
-     * Fecha de caducidad por defecto de un acceso aprobado hoy.
-     *
-     * @return Carbon
-     */
+    /** Fecha de caducidad por defecto de un acceso aprobado hoy. */
     public function caducidadPorDefecto(): Carbon
     {
         $dias = (int) app(ConfiguracionService::class)->get(self::CLAVE_DIAS, self::DIAS_POR_DEFECTO);
@@ -166,11 +138,7 @@ class ResolucionAccesoProtegido
     /**
      * Aprueba la solicitud hasta la fecha indicada (o la de por defecto).
      *
-     * @param AccesoProtegido $acceso
-     * @param User $resolutor
      * @param Carbon|null $hasta Caducidad del acceso; debe ser futura.
-     *
-     * @return AccesoProtegido
      *
      * @throws AuthorizationException Si el usuario no puede resolverla.
      * @throws DomainException Si ya está resuelta o la caducidad no es futura.
@@ -192,12 +160,6 @@ class ResolucionAccesoProtegido
     /**
      * Deniega la solicitud con motivo obligatorio.
      *
-     * @param AccesoProtegido $acceso
-     * @param User $resolutor
-     * @param string $motivo
-     *
-     * @return AccesoProtegido
-     *
      * @throws AuthorizationException Si el usuario no puede resolverla.
      * @throws DomainException Si ya está resuelta o falta el motivo.
      */
@@ -217,11 +179,6 @@ class ResolucionAccesoProtegido
     /**
      * Comprueba que la solicitud sigue pendiente y que el usuario la puede resolver.
      *
-     * @param AccesoProtegido $acceso
-     * @param User $resolutor
-     *
-     * @return void
-     *
      * @throws AuthorizationException|DomainException
      */
     private function comprobar(AccesoProtegido $acceso, User $resolutor): void
@@ -237,12 +194,7 @@ class ResolucionAccesoProtegido
     /**
      * Guarda la resolución, la audita y avisa al solicitante.
      *
-     * @param AccesoProtegido $acceso
-     * @param User $resolutor
      * @param array<string, mixed> $cambios
-     * @param string $aviso
-     *
-     * @return AccesoProtegido
      */
     private function resolver(AccesoProtegido $acceso, User $resolutor, array $cambios, string $aviso): AccesoProtegido
     {

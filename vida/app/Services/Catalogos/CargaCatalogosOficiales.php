@@ -53,8 +53,6 @@ class CargaCatalogosOficiales
     /**
      * Carga los países (ISO 3166-1 alfa-3, M49).
      *
-     * @return ResultadoCargaCatalogo
-     *
      * @throws RuntimeException Si falta el fichero o tiene errores.
      */
     public function paises(): ResultadoCargaCatalogo
@@ -64,8 +62,6 @@ class CargaCatalogosOficiales
 
     /**
      * Carga los niveles de formación alcanzados (CNED-A 2014).
-     *
-     * @return ResultadoCargaCatalogo
      *
      * @throws RuntimeException Si falta el fichero o tiene errores.
      */
@@ -77,8 +73,6 @@ class CargaCatalogosOficiales
     /**
      * Carga las situaciones de actividad autopercibidas (EPA, SIDAC y SIDI).
      *
-     * @return ResultadoCargaCatalogo
-     *
      * @throws RuntimeException Si falta el fichero o tiene errores.
      */
     public function situacionesLaborales(): ResultadoCargaCatalogo
@@ -88,8 +82,6 @@ class CargaCatalogosOficiales
 
     /**
      * Carga los idiomas (ISO 639-1, o 639-2 si no hay código de dos letras).
-     *
-     * @return ResultadoCargaCatalogo
      *
      * @throws RuntimeException Si falta el fichero o tiene errores.
      */
@@ -129,8 +121,6 @@ class CargaCatalogosOficiales
      * @param string $grupo Grupo de `catalogos_sistema`.
      * @param string $fichero Nombre del CSV dentro del directorio de datos.
      *
-     * @return ResultadoCargaCatalogo
-     *
      * @throws RuntimeException Si falta el fichero o tiene errores (clave duplicada, JSON inválido…).
      */
     public function cargar(string $grupo, string $fichero): ResultadoCargaCatalogo
@@ -145,8 +135,6 @@ class CargaCatalogosOficiales
      *
      * @param string $grupo Grupo de `catalogos_sistema`.
      * @param array<string, array{etiqueta: string, orden: int, atributos: array<string, mixed>|null, equivalencias: array<string, mixed>|null, fuente: string|null}> $filas Filas por clave.
-     *
-     * @return ResultadoCargaCatalogo
      */
     private function aplicar(string $grupo, array $filas): ResultadoCargaCatalogo
     {

@@ -42,11 +42,7 @@ class CallejeroMadridGeocodificador implements GeocodificadorInterface
     /** Palabras que no van en mayúscula inicial en el nombre para mostrar. */
     private const PALABRAS_MENORES = ['de', 'del', 'la', 'las', 'los', 'el', 'y', 'a', 'al', 'en'];
 
-    /**
-     * Crea el adaptador.
-     *
-     * @param ParserDireccion $parser Análisis del texto, compartido con el simulador.
-     */
+    /** @param ParserDireccion $parser Análisis del texto, compartido con el simulador. */
     public function __construct(private readonly ParserDireccion $parser = new ParserDireccion) {}
 
     /**
@@ -68,13 +64,7 @@ class CallejeroMadridGeocodificador implements GeocodificadorInterface
         }
     }
 
-    /**
-     * Busca el número del callejero que corresponde a la dirección analizada.
-     *
-     * @param DireccionAnalizada $direccion
-     *
-     * @return ResultadoGeocodificacion
-     */
+    /** Busca el número del callejero que corresponde a la dirección analizada. */
     private function casar(DireccionAnalizada $direccion): ResultadoGeocodificacion
     {
         if ($direccion->numero === null || ! in_array($direccion->tipoNumeracion, [TipoNumeracion::Numero, TipoNumeracion::Km], true)) {
@@ -132,7 +122,6 @@ class CallejeroMadridGeocodificador implements GeocodificadorInterface
     /**
      * Vías con alguno de esos nombres (y la clase escrita, si la hay).
      *
-     * @param DireccionAnalizada $direccion
      * @param list<string> $nombres Nombres normalizados.
      *
      * @return Builder<CallejeroPortal>
@@ -151,7 +140,6 @@ class CallejeroMadridGeocodificador implements GeocodificadorInterface
     /**
      * Números de esas vías que coinciden con el número y el calificador escritos.
      *
-     * @param DireccionAnalizada $direccion
      * @param list<string> $nombres Nombres normalizados.
      *
      * @return Builder<CallejeroPortal>
@@ -177,7 +165,6 @@ class CallejeroMadridGeocodificador implements GeocodificadorInterface
      * transposiciones) para decidir. La similitud por trigramas sola no basta: «Mayro»
      * está más cerca de «Mayo» que de «Mayor» por trigramas, y las dos calles existen.
      *
-     * @param DireccionAnalizada $direccion
      * @param list<string> $nombres Nombres normalizados.
      *
      * @return Collection<int, CallejeroPortal> Vacía si no hay candidato; con varios si es ambigua.
@@ -228,8 +215,6 @@ class CallejeroMadridGeocodificador implements GeocodificadorInterface
      * Erratas que se admiten según la longitud del nombre: ninguna en nombres cortos.
      *
      * @param string $nombre Nombre normalizado.
-     *
-     * @return int
      */
     private function erratasAdmitidas(string $nombre): int
     {
@@ -249,8 +234,6 @@ class CallejeroMadridGeocodificador implements GeocodificadorInterface
      *
      * @param string $a Texto normalizado (ASCII).
      * @param string $b Texto normalizado (ASCII).
-     *
-     * @return int
      */
     public static function distancia(string $a, string $b): int
     {
@@ -283,8 +266,6 @@ class CallejeroMadridGeocodificador implements GeocodificadorInterface
     /**
      * Número sin «bis» y calificador escritos, en la forma del callejero.
      *
-     * @param DireccionAnalizada $direccion
-     *
      * @return array{0: string, 1: string|null}
      */
     private function numeroYCalificador(DireccionAnalizada $direccion): array
@@ -309,11 +290,6 @@ class CallejeroMadridGeocodificador implements GeocodificadorInterface
      * @param CallejeroPortal $portal Número del callejero.
      * @param string|null $tipoVia Tipo de vía como se escribió; si no, el del callejero.
      * @param string|null $portalInterior Portal dentro del número.
-     * @param string|null $escalera
-     * @param string|null $piso
-     * @param string|null $puerta
-     *
-     * @return ResultadoGeocodificacion
      */
     public static function resultadoDePortal(
         CallejeroPortal $portal,
@@ -350,8 +326,6 @@ class CallejeroMadridGeocodificador implements GeocodificadorInterface
      * Clase de vía del callejero para mostrar («TRAVESIA» → «Travesía»).
      *
      * @param string $clase Clase como viene en el fichero, en mayúsculas sin tildes.
-     *
-     * @return string
      */
     public static function claseParaMostrar(string $clase): string
     {
@@ -363,10 +337,6 @@ class CallejeroMadridGeocodificador implements GeocodificadorInterface
     /**
      * Nombre en mayúsculas del callejero con mayúscula inicial («ABAD JUAN CATALÁN» →
      * «Abad Juan Catalán», «DOS DE MAYO» → «Dos de Mayo»).
-     *
-     * @param string $nombre
-     *
-     * @return string
      */
     public static function nombreParaMostrar(string $nombre): string
     {
@@ -381,13 +351,6 @@ class CallejeroMadridGeocodificador implements GeocodificadorInterface
         return implode(' ', $palabras);
     }
 
-    /**
-     * Resultado de fallo de este adaptador.
-     *
-     * @param string $motivo
-     *
-     * @return ResultadoGeocodificacion
-     */
     private function fallo(string $motivo): ResultadoGeocodificacion
     {
         return ResultadoGeocodificacion::fallo(self::IDENTIFICADOR, $motivo);

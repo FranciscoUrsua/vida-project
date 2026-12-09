@@ -20,13 +20,7 @@ class SinGeocodificador implements GeocodificadorInterface
     /** Identificador del adaptador en `geocoder.proveedor` y `geocoder_proveedor`. */
     public const IDENTIFICADOR = 'ninguno';
 
-    /**
-     * No normaliza: deja la dirección como texto libre.
-     *
-     * @param string $direccionTexto
-     *
-     * @return ResultadoGeocodificacion
-     */
+    /** No normaliza: deja la dirección como texto libre. */
     public function normalizar(string $direccionTexto): ResultadoGeocodificacion
     {
         return ResultadoGeocodificacion::fallo(self::IDENTIFICADOR, 'No hay geocodificador configurado.');

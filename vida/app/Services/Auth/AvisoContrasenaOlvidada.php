@@ -34,9 +34,6 @@ class AvisoContrasenaOlvidada
     /** Minutos durante los que no se repite el aviso de una misma cuenta. */
     private const MINUTOS_SIN_REPETIR = 60;
 
-    /**
-     * @param AlertaService $alertas
-     */
     public function __construct(private readonly AlertaService $alertas) {}
 
     /**
@@ -108,8 +105,6 @@ class AvisoContrasenaOlvidada
      * Si ya se avisó de esta cuenta hace menos de una hora.
      *
      * @param User $usuario Cuenta bloqueada.
-     *
-     * @return bool
      */
     private function avisadoHacePoco(User $usuario): bool
     {
@@ -125,8 +120,6 @@ class AvisoContrasenaOlvidada
      * Texto del aviso: quién es y qué hacer, sin pedir ni enviar contraseñas por mensaje.
      *
      * @param User $usuario Cuenta bloqueada.
-     *
-     * @return string
      */
     private function cuerpo(User $usuario): string
     {

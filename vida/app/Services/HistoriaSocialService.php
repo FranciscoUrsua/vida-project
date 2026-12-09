@@ -69,9 +69,6 @@ class HistoriaSocialService
     /**
      * Verifica si un usuario es el TSR responsable de la Historia Social
      * de un ciudadano concreto.
-     *
-     * @param User $usuario Usuario autenticado.
-     * @param Ciudadano $ciudadano Ciudadano objetivo.
      */
     public function esTsr(User $usuario, Ciudadano $ciudadano): bool
     {

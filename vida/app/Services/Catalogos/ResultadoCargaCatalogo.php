@@ -21,11 +21,7 @@ final readonly class ResultadoCargaCatalogo
         public int $sinVigencia,
     ) {}
 
-    /**
-     * Resumen legible para la consola.
-     *
-     * @return string
-     */
+    /** Resumen legible para la consola. */
     public function resumen(): string
     {
         return "{$this->grupo}: {$this->creados} creados, {$this->actualizados} actualizados, {$this->sinVigencia} sin vigencia";

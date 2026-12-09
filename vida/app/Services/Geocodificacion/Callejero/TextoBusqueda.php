@@ -17,8 +17,6 @@ final class TextoBusqueda
      * Normaliza el texto para compararlo con `callejero_portales.nombre_via_busqueda`.
      *
      * @param string $texto Texto en cualquier forma («ABAD JUAN CATALÁN», «Abuñol»…).
-     *
-     * @return string
      */
     public static function normalizar(string $texto): string
     {

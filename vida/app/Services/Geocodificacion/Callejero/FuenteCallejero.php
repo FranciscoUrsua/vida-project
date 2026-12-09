@@ -47,8 +47,6 @@ class FuenteCallejero
      *
      * @param mixed $recursos `result.resources` de la respuesta, sin garantías de forma.
      * @param string $id Identificador del recurso.
-     *
-     * @return string|null
      */
     private function urlDelRecurso(mixed $recursos, string $id): ?string
     {
@@ -66,8 +64,6 @@ class FuenteCallejero
      *
      * @param string $url URL del recurso.
      * @param string $destino Ruta local donde se guarda.
-     *
-     * @return void
      *
      * @throws ImportacionCallejeroException Si la descarga falla.
      */
@@ -90,8 +86,6 @@ class FuenteCallejero
      * Versión (AAAAMM) que indica el nombre del fichero, o «local» si no la lleva.
      *
      * @param string $nombre Nombre o URL del fichero.
-     *
-     * @return string
      */
     public static function versionDe(string $nombre): string
     {

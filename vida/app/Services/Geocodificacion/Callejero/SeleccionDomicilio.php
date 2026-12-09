@@ -31,11 +31,7 @@ class SeleccionDomicilio
     /** Caracteres mínimos para buscar vías. */
     public const MINIMO_BUSQUEDA = 3;
 
-    /**
-     * Si hay callejero cargado; sin él solo se puede escribir a mano.
-     *
-     * @return bool
-     */
+    /** Si hay callejero cargado; sin él solo se puede escribir a mano. */
     public function hayCallejero(): bool
     {
         return CallejeroPortal::query()->exists();
@@ -90,7 +86,6 @@ class SeleccionDomicilio
      * Vías cuyo nombre contiene el texto buscado, primero las que empiezan por él.
      *
      * @param string $texto Lo que escribe el profesional («albuf»).
-     * @param int $limite
      *
      * @return list<array{cod_via: string, etiqueta: string, distritos: string}>
      */
@@ -129,9 +124,7 @@ class SeleccionDomicilio
      * Números de una vía, filtrados por lo que se escribe; en orden numérico y, dentro de
      * cada número, primero portales y parcelas (donde vive la gente).
      *
-     * @param string $codVia
      * @param string $texto Número tecleado («12»), o vacío para los primeros.
-     * @param int $limite
      *
      * @return list<array{id: int, etiqueta: string, tipo: string|null}>
      */
@@ -160,11 +153,7 @@ class SeleccionDomicilio
     /**
      * Texto con el que se muestra una vía («Avenida de la Albufera»).
      *
-     * @param string $clase
-     * @param string|null $particula
      * @param string $nombre Nombre con tildes, en mayúsculas.
-     *
-     * @return string
      */
     public function etiquetaVia(string $clase, ?string $particula, string $nombre): string
     {
@@ -230,19 +219,7 @@ class SeleccionDomicilio
         return ['direccion_texto' => $texto, 'origen_direccion' => OrigenDireccion::Profesional];
     }
 
-    /**
-     * Texto del domicilio elegido: «Avenida de la Albufera 120, esc. A, 3º izq».
-     *
-     * @param string|null $tipoVia
-     * @param string|null $nombreVia
-     * @param string|null $numero
-     * @param string|null $portal
-     * @param string|null $escalera
-     * @param string|null $piso
-     * @param string|null $puerta
-     *
-     * @return string
-     */
+    /** Texto del domicilio elegido: «Avenida de la Albufera 120, esc. A, 3º izq». */
     private function textoDe(?string $tipoVia, ?string $nombreVia, ?string $numero, ?string $portal, ?string $escalera, ?string $piso, ?string $puerta): string
     {
         $partes = [trim("{$tipoVia} {$nombreVia} {$numero}")];

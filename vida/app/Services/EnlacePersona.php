@@ -16,14 +16,6 @@ use App\Models\User;
  */
 class EnlacePersona
 {
-    /**
-     * URL de destino para una persona.
-     *
-     * @param User $usuario Usuario que sigue el enlace.
-     * @param int $ciudadanoId Persona.
-     *
-     * @return string
-     */
     public function url(User $usuario, int $ciudadanoId): string
     {
         $historia = HistoriaSocial::withoutGlobalScope(AmbitoUoScope::class)

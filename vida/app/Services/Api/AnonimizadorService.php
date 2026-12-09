@@ -65,8 +65,6 @@ class AnonimizadorService
     }
 
     /**
-     * Elimina el campo del array resultado.
-     *
      * @param array<string, mixed> $registro
      *
      * @return array<string, mixed>
@@ -213,8 +211,6 @@ class AnonimizadorService
     }
 
     /**
-     * No modifica el campo.
-     *
      * @param array<string, mixed> $registro
      *
      * @return array<string, mixed>

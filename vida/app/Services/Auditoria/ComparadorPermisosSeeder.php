@@ -39,8 +39,6 @@ class ComparadorPermisosSeeder
     /**
      * Diferencias de un rol con el seeder.
      *
-     * @param Role $rol
-     *
      * @return array{de_mas: list<string>, de_menos: list<string>}
      */
     public function diferenciaDe(Role $rol): array

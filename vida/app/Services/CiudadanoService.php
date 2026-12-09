@@ -53,7 +53,6 @@ class CiudadanoService
      * si el usuario tiene acceso al ámbito de UO (vía Historia Social).
      * La Policy verifica adicionalmente el permiso de edición.
      *
-     * @param int $id ID del ciudadano
      * @param array<string, mixed> $datos Campos a actualizar
      *
      * @throws AuthorizationException Si el usuario no tiene permiso de editar
@@ -75,8 +74,6 @@ class CiudadanoService
      *
      * Solo aplica soft delete. Los datos históricos se conservan
      * por principio de inmutabilidad del pasado (principio 4.2).
-     *
-     * @param int $id ID del ciudadano
      *
      * @throws AuthorizationException Si el usuario no tiene permiso de eliminar
      * @throws ModelNotFoundException Si el ciudadano no existe o no está en el ámbito del usuario
