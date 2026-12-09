@@ -2,6 +2,7 @@
 
 namespace Modules\Documentos\Database\Seeders;
 
+use Database\Seeders\Concerns\SoloFueraDeProduccion;
 use Illuminate\Database\Seeder;
 use Modules\Documentos\Models\ParametroInforme;
 
@@ -10,6 +11,8 @@ use Modules\Documentos\Models\ParametroInforme;
  */
 class ParametroInformeSeeder extends Seeder
 {
+    use SoloFueraDeProduccion;
+
     /**
      * Crea o actualiza los parámetros de ejemplo.
      *

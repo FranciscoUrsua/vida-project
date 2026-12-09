@@ -6,6 +6,7 @@ use App\Models\Ciudadano;
 use App\Models\DemoWorldRegistro;
 use App\Models\HistoriaSocial;
 use App\Models\User;
+use Database\Seeders\Concerns\SoloFueraDeProduccion;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Modules\Agenda\Enums\EstadoSlot;
@@ -42,6 +43,8 @@ use RuntimeException;
  */
 class AgendaCentroPruebaSeeder extends Seeder
 {
+    use SoloFueraDeProduccion;
+
     private const ETIQUETA = 'TEST_CIAM';
 
     private const NOTAS = 'Datos de prueba de la agenda del centro (TEST_CIAM)';

@@ -2,6 +2,14 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-10 — Los seeders de desarrollo se niegan en producción (cierre de la 1.0, fase 3, paso 1)
+
+Área: datos iniciales (seeders). Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 3, paso 1.
+
+- **Trait `Database\Seeders\Concerns\SoloFueraDeProduccion`:** sobrescribe `Seeder::__invoke()`, por donde pasan `db:seed --class` y `$this->call()`. Con `APP_ENV=production` lanza una `RuntimeException` antes de crear nada, con un mensaje que remite a `php artisan db:seed --class=DatosInicialesSeeder --force`.
+- **Lo usan los diez seeders de tipo «c» del runbook** (inventario de la fase 0): `DatabaseSeeder`, `UsuariosSeeder`, `UoSeeder`, `CentroSeeder`, `AgendaSeeder`, `DocumentosSeeder`, `ParametroInformeSeeder`, `IntervencionSeeder`, `HerramientasPruebaAreaJuridicaSeeder` y `Demo\AgendaCentroPruebaSeeder`. Ninguno lo llama `DatosInicialesSeeder`, ni una migración, un comando o el despliegue. `demo:reset` y `demo:load` corren en staging (`APP_ENV=staging`) y no cambian.
+- **Test:** nuevo `tests/Feature/Cierre/SeedersProduccionTest.php` (TF-CIE-22 y 23), en verde: en producción, `DatabaseSeeder` y `UsuariosSeeder` se niegan y no cambian permisos, roles, usuarios, UO ni centros; `DatosInicialesSeeder` corre. Negativo comprobado: sin el trait en `DatabaseSeeder`, crea los permisos antes de que se niegue el primer seeder de desarrollo que llama, y TF-CIE-22 falla. Regresión: `ConfiguracionTest` y `HerramientasPruebaAreaJuridicaTest` de Intervención (4), en verde. PHPStan de lo tocado, sin errores.
+
 ## 2026-12-09 — Registro de acceso en la bandeja de citación y en el detalle de la cita (cierre de la 1.0, fase 2, P5)
 
 Área: Agenda (citas) y auditoría. Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 2, paso 3 (P5; `DS-2026-12-09-07`).

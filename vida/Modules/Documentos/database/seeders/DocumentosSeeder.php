@@ -4,6 +4,7 @@ namespace Modules\Documentos\Database\Seeders;
 
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
+use Database\Seeders\Concerns\SoloFueraDeProduccion;
 use Illuminate\Database\Seeder;
 use Modules\Documentos\Enums\TipoInforme;
 use Modules\Documentos\Models\PlantillaInforme;
@@ -18,6 +19,8 @@ use Modules\Documentos\Models\PlantillaInforme;
  */
 class DocumentosSeeder extends Seeder
 {
+    use SoloFueraDeProduccion;
+
     /**
      * Siembra tipos documentales, parámetros y plantilla de ejemplo.
      *

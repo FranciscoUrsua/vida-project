@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\UnidadOrganizativa;
+use Database\Seeders\Concerns\SoloFueraDeProduccion;
 use Illuminate\Database\Seeder;
 
 /**
@@ -23,6 +24,8 @@ use Illuminate\Database\Seeder;
  */
 class UoSeeder extends Seeder
 {
+    use SoloFueraDeProduccion;
+
     /**
      * Crea los tipos de UO y la estructura mínima de ejemplo.
      */

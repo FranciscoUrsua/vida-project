@@ -4,6 +4,7 @@ namespace Modules\Intervencion\Database\Seeders;
 
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
+use Database\Seeders\Concerns\SoloFueraDeProduccion;
 use Illuminate\Database\Seeder;
 use Modules\Documentos\Enums\TipoInforme;
 use Modules\Documentos\Models\PlantillaInforme;
@@ -26,6 +27,8 @@ use Modules\Intervencion\Models\TipoFicha;
  */
 class HerramientasPruebaAreaJuridicaSeeder extends Seeder
 {
+    use SoloFueraDeProduccion;
+
     /** Nombre de la ficha de valoración. */
     public const FICHA = 'Valoración jurídica inicial (prueba)';
 

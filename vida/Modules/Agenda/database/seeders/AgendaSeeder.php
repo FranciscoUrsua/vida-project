@@ -2,6 +2,7 @@
 
 namespace Modules\Agenda\Database\Seeders;
 
+use Database\Seeders\Concerns\SoloFueraDeProduccion;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -23,6 +24,8 @@ use Modules\Centro\Models\TipoCentro;
  */
 class AgendaSeeder extends Seeder
 {
+    use SoloFueraDeProduccion;
+
     public function run(): void
     {
         $centro = DB::table('centros')->first();

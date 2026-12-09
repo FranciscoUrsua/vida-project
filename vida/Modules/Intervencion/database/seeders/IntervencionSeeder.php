@@ -2,6 +2,7 @@
 
 namespace Modules\Intervencion\Database\Seeders;
 
+use Database\Seeders\Concerns\SoloFueraDeProduccion;
 use Illuminate\Database\Seeder;
 use Modules\Intervencion\Models\TipoFicha;
 use Modules\Intervencion\Models\TipoValoracion;
@@ -15,6 +16,8 @@ use Modules\Intervencion\Models\TipoValoracionFicha;
  */
 class IntervencionSeeder extends Seeder
 {
+    use SoloFueraDeProduccion;
+
     public function run(): void
     {
         $this->call(IntervencionFichaSeeder::class);

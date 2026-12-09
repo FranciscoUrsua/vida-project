@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use Database\Seeders\Concerns\SoloFueraDeProduccion;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Modules\Agenda\Database\Seeders\AgendaSeeder;
@@ -25,6 +26,7 @@ use Modules\Prestaciones\Database\Seeders\PrestacionesSeeder;
  */
 class DatabaseSeeder extends Seeder
 {
+    use SoloFueraDeProduccion;
     use WithoutModelEvents;
 
     /**

@@ -3,6 +3,7 @@
 namespace Modules\Centro\Database\Seeders;
 
 use App\Models\UnidadOrganizativa;
+use Database\Seeders\Concerns\SoloFueraDeProduccion;
 use Illuminate\Database\Seeder;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\Red;
@@ -29,6 +30,8 @@ use Modules\Centro\Support\MigracionTipoCentro;
  */
 class CentroSeeder extends Seeder
 {
+    use SoloFueraDeProduccion;
+
     /**
      * Crea o actualiza los centros de ejemplo con su configuración.
      *

@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
 use App\Models\UsuarioUo;
+use Database\Seeders\Concerns\SoloFueraDeProduccion;
 use Illuminate\Database\Seeder;
 use Modules\Usuarios\Models\UsuarioRol;
 use Spatie\Permission\Models\Role;
@@ -30,6 +31,8 @@ use Spatie\Permission\PermissionRegistrar;
  */
 class UsuariosSeeder extends Seeder
 {
+    use SoloFueraDeProduccion;
+
     /**
      * Definición de los usuarios de desarrollo.
      *
