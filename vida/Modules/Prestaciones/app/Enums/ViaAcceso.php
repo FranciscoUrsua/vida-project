@@ -17,11 +17,6 @@ enum ViaAcceso: string
     case ExpedienteExterno = 'expediente_externo';
     case Derivacion = 'derivacion';
 
-    /**
-     * Etiqueta para la interfaz.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {
@@ -33,11 +28,7 @@ enum ViaAcceso: string
         };
     }
 
-    /**
-     * Si la vía crea una solicitud que tramita una unidad (RN-02).
-     *
-     * @return bool
-     */
+    /** Si la vía crea una solicitud que tramita una unidad (RN-02). */
     public function esTramitacion(): bool
     {
         return $this === self::TramitacionInterna || $this === self::ExpedienteExterno;

@@ -29,12 +29,6 @@ use Modules\Prestaciones\Models\SolicitudPrestacionEvento;
  */
 class ResolucionService
 {
-    /**
-     * Inyecta las dependencias.
-     *
-     * @param PrestacionPersonaService $prestaciones
-     * @param AlertaService $alertas
-     */
     public function __construct(
         private readonly PrestacionPersonaService $prestaciones,
         private readonly AlertaService $alertas,
@@ -44,11 +38,8 @@ class ResolucionService
      * Incorpora la resolución y deja la solicitud resuelta.
      *
      * @param SolicitudPrestacion $solicitud Solicitud enviada sin resolución.
-     * @param ResolucionDto $dto
      * @param OrigenActualizacion $origen Gestor (aviso o consulta) o registro manual.
      * @param User|null $actor Quien la registra (null si llegó del gestor).
-     *
-     * @return ResolucionSolicitud
      *
      * @throws DomainException
      */

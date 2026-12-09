@@ -13,9 +13,7 @@ final readonly class ActualizacionExpediente
     /**
      * @param string|null $estadoCodigo Código del estado en el gestor (se guarda tal cual).
      * @param string|null $estadoTexto Texto del estado en el gestor.
-     * @param Carbon $fecha Fecha de la actualización.
      * @param list<IncidenciaExpediente> $incidencias Incidencias nuevas.
-     * @param ResolucionDto|null $resolucion Resolución, si la hay.
      * @param string|null $estadoNormalizado Normalizado ya resuelto (registro manual); si no, por configuración.
      */
     public function __construct(

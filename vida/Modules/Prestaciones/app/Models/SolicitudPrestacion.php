@@ -92,21 +92,13 @@ class SolicitudPrestacion extends Model
         'motivo_cierre' => 'encrypted',
     ];
 
-    /**
-     * Ciudadano titular, para la auditoría.
-     *
-     * @return int|null
-     */
+    /** Ciudadano titular, para la auditoría. */
     public function getCiudadanoId(): ?int
     {
         return $this->ciudadano_id;
     }
 
-    /**
-     * Prestación solicitada.
-     *
-     * @return BelongsTo<Prestacion, $this>
-     */
+    /** @return BelongsTo<Prestacion, $this> */
     public function prestacion(): BelongsTo
     {
         return $this->belongsTo(Prestacion::class, 'prestacion_id')->withTrashed();
@@ -132,31 +124,19 @@ class SolicitudPrestacion extends Model
         return $this->belongsTo(HistoriaSocial::class, 'historia_id')->withoutGlobalScopes();
     }
 
-    /**
-     * Plan desde el que se solicita, si lo hay.
-     *
-     * @return BelongsTo<PlanDeIntervencion, $this>
-     */
+    /** @return BelongsTo<PlanDeIntervencion, $this> */
     public function plan(): BelongsTo
     {
         return $this->belongsTo(PlanDeIntervencion::class, 'plan_id')->withoutGlobalScopes();
     }
 
-    /**
-     * Objetivo del plan desde el que se solicita, si lo hay.
-     *
-     * @return BelongsTo<PlanObjetivo, $this>
-     */
+    /** @return BelongsTo<PlanObjetivo, $this> */
     public function objetivo(): BelongsTo
     {
         return $this->belongsTo(PlanObjetivo::class, 'plan_objetivo_id');
     }
 
-    /**
-     * Centro desde el que se crea.
-     *
-     * @return BelongsTo<Centro, $this>
-     */
+    /** @return BelongsTo<Centro, $this> */
     public function centroSolicitud(): BelongsTo
     {
         return $this->belongsTo(Centro::class, 'centro_solicitud_id');
@@ -172,11 +152,7 @@ class SolicitudPrestacion extends Model
         return $this->belongsTo(UnidadOrganizativa::class, 'unidad_tramitadora_id');
     }
 
-    /**
-     * Trabajador social que la crea.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function creadaPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'creada_por_id')->withTrashed();
@@ -232,11 +208,7 @@ class SolicitudPrestacion extends Model
         return $this->hasMany(SolicitudPrestacionEvento::class, 'solicitud_id')->orderBy('id');
     }
 
-    /**
-     * Resolución incorporada, si la hay.
-     *
-     * @return HasOne<ResolucionSolicitud, $this>
-     */
+    /** @return HasOne<ResolucionSolicitud, $this> */
     public function resolucion(): HasOne
     {
         return $this->hasOne(ResolucionSolicitud::class, 'solicitud_id');
@@ -270,8 +242,6 @@ class SolicitudPrestacion extends Model
     }
 
     /**
-     * Solo solicitudes con alguna incidencia abierta.
-     *
      * @param Builder<self> $query
      *
      * @return Builder<self>

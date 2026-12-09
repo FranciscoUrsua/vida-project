@@ -20,11 +20,6 @@ enum EstadoSolicitudPrestacion: string
     case CerradaSinResolucion = 'cerrada_sin_resolucion';
     case Anulada = 'anulada';
 
-    /**
-     * Etiqueta para la interfaz.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {
@@ -38,11 +33,6 @@ enum EstadoSolicitudPrestacion: string
         };
     }
 
-    /**
-     * Tono de color del estado.
-     *
-     * @return Tono
-     */
     public function tono(): Tono
     {
         return match ($this) {
@@ -55,21 +45,13 @@ enum EstadoSolicitudPrestacion: string
         };
     }
 
-    /**
-     * Si todavía no se ha enviado (se puede anular).
-     *
-     * @return bool
-     */
+    /** Si todavía no se ha enviado (se puede anular). */
     public function antesDelEnvio(): bool
     {
         return in_array($this, [self::Borrador, self::EnBandeja, self::EnPreparacion], true);
     }
 
-    /**
-     * Si la solicitud está en curso (ni resuelta, ni cerrada, ni anulada).
-     *
-     * @return bool
-     */
+    /** Si la solicitud está en curso (ni resuelta, ni cerrada, ni anulada). */
     public function enCurso(): bool
     {
         return in_array($this, [self::Borrador, self::EnBandeja, self::EnPreparacion, self::Enviada], true);

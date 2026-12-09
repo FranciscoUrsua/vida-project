@@ -1,10 +1,17 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-08 (limpieza de comentarios por módulos, paso 4: Centro)
+**Última actualización:** 2026-12-09 (limpieza de comentarios por módulos, paso 5: Prestaciones)
 
 ---
 
-**Última tarea (8 dic, noche):** limpieza de comentarios y PHPDoc por módulos (instrucción `2026-12-limpieza-comentarios-modulos.md` de `instrucciones-cli/grok`), **paso 4 hecho** (Centro, TF-QC-22), en dos commits: `Services` (`8fa6b921`) y el resto (`293e8185`).
+**Última tarea (9 dic):** limpieza de comentarios y PHPDoc por módulos (instrucción `2026-12-limpieza-comentarios-modulos.md` de `instrucciones-cli/grok`), **paso 5 hecho** (Prestaciones, TF-QC-23), en un commit.
+- Líneas de comentario: de 1 961 a 1 121; `@return void`: de 70 a 0; `@param`: de 256 a 75; docblocks: de 295 a 259.
+- CI-08 OK en los 35 ficheros. TF-QC-23 en verde, con el negativo comprobado. Los 15 ficheros de test del módulo en una tanda local: 101 tests en verde.
+- **CI:** pendiente del push (ver abajo).
+- **Abiertas:** `DS-2026-12-09-01` (pendiente): el resumen de `PrestacionPersona::origen()` no cuenta la inscripción en una actividad; no se ha tocado. Sigue abierta `DS-2026-12-08-01` (paso 3).
+- **Siguiente paso:** paso 6, Ciudadanía (TF-QC-24), en un commit. Los scripts de limpieza (`limpiar.php`, `editar.php` con `fichero:línea[:regex]`, `dump.php`) no se versionan: están en el scratchpad de la sesión y se reescriben si se pierden.
+
+**Tarea anterior (8 dic, noche):** limpieza de comentarios y PHPDoc por módulos (instrucción `2026-12-limpieza-comentarios-modulos.md` de `instrucciones-cli/grok`), **paso 4 hecho** (Centro, TF-QC-22), en dos commits: `Services` (`8fa6b921`) y el resto (`293e8185`).
 - Líneas de comentario: de 3 738 a 2 606; `@return void`: de 48 a 0; `@param`: de 359 a 125 (48 de ellos, con descripción trivial, quitados a mano).
 - CI-08 OK en los 61 ficheros. TF-QC-22 en verde, con el negativo comprobado. Tanda local de 15 ficheros: 81 tests en verde.
 - **CI (`293e818`):** «Calidad de código» en verde (run `48190068986`). La suite nocturna de las 3:00 cubre el módulo entero.

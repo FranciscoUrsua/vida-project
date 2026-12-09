@@ -81,11 +81,7 @@ class BandejaTramitacionPage extends Component
             ->pipe(fn (Collection $solicitudes) => $this->ordenarEnMemoria($solicitudes));
     }
 
-    /**
-     * Columnas ordenables de la bandeja.
-     *
-     * @return array<string, 'asc'|'desc'>
-     */
+    /** @return array<string, 'asc'|'desc'> */
     protected function columnasOrdenables(): array
     {
         return ['persona' => 'asc', 'prestacion' => 'asc', 'centro' => 'asc', 'estado' => 'asc', 'responsable' => 'asc', 'movimiento' => 'asc'];
@@ -161,23 +157,13 @@ class BandejaTramitacionPage extends Component
         return $consulta->orderBy("{$tabla}.updated_at")->orderBy("{$tabla}.id");
     }
 
-    /**
-     * Nombre del paginador que vuelve a la primera página al cambiar el orden.
-     *
-     * @return string
-     */
+    /** Nombre del paginador que vuelve a la primera página al cambiar el orden. */
     protected function paginaDeLaTablaOrdenable(): string
     {
         return self::PAGINA_ENVIADAS;
     }
 
-    /**
-     * Vuelve a la primera página de «Enviadas» al cambiar cualquier filtro.
-     *
-     * @param string $propiedad Propiedad que ha cambiado.
-     *
-     * @return void
-     */
+    /** Vuelve a la primera página de «Enviadas» al cambiar cualquier filtro. */
     public function updated(string $propiedad): void
     {
         if (in_array($propiedad, ['prestacionId', 'antiguedad', 'soloMias'], true)) {
@@ -185,11 +171,7 @@ class BandejaTramitacionPage extends Component
         }
     }
 
-    /**
-     * Número de solicitudes por pestaña.
-     *
-     * @return array<string, int>
-     */
+    /** @return array<string, int> */
     #[Computed]
     public function contadores(): array
     {
@@ -208,13 +190,6 @@ class BandejaTramitacionPage extends Component
         return Prestacion::whereIn('id', $this->base()->select('prestacion_id'))->orderBy('nombre')->get(['id', 'nombre']);
     }
 
-    /**
-     * Cambia de pestaña.
-     *
-     * @param string $pestana
-     *
-     * @return void
-     */
     public function verPestana(string $pestana): void
     {
         if (in_array($pestana, ['pendientes', 'preparacion', 'incidencias', 'enviadas'], true)) {
@@ -223,23 +198,12 @@ class BandejaTramitacionPage extends Component
         }
     }
 
-    /**
-     * Pinta la bandeja.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('prestaciones::livewire.bandeja-tramitacion')->layout('layouts.tramitacion');
     }
 
-    /**
-     * Consulta de una pestaña.
-     *
-     * @param string $pestana
-     *
-     * @return Builder<SolicitudPrestacion>
-     */
+    /** @return Builder<SolicitudPrestacion> */
     private function consulta(string $pestana): Builder
     {
         $q = $this->base();

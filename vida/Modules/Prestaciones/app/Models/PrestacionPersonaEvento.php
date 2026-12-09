@@ -23,7 +23,6 @@ use Modules\Prestaciones\Enums\EstadoPrestacionPersona;
  */
 class PrestacionPersonaEvento extends Model
 {
-    /** Solo created_at. */
     public const UPDATED_AT = null;
 
     /** @var string */
@@ -40,22 +39,13 @@ class PrestacionPersonaEvento extends Model
         'created_at' => 'datetime',
     ];
 
-    /**
-     * Impide modificar o borrar el historial desde Eloquent.
-     *
-     * @return void
-     */
     protected static function booted(): void
     {
         static::updating(fn () => throw new LogicException('El historial de la prestación es inmutable.'));
         static::deleting(fn () => throw new LogicException('El historial de la prestación es inmutable.'));
     }
 
-    /**
-     * Usuario que hizo el cambio.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class, 'usuario_id')->withTrashed();

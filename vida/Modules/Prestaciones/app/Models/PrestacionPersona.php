@@ -65,21 +65,13 @@ class PrestacionPersona extends Model
         'condiciones' => 'array',
     ];
 
-    /**
-     * Ciudadano, para la auditoría.
-     *
-     * @return int|null
-     */
+    /** Ciudadano, para la auditoría. */
     public function getCiudadanoId(): ?int
     {
         return $this->ciudadano_id;
     }
 
-    /**
-     * Prestación del catálogo.
-     *
-     * @return BelongsTo<Prestacion, $this>
-     */
+    /** @return BelongsTo<Prestacion, $this> */
     public function prestacion(): BelongsTo
     {
         return $this->belongsTo(Prestacion::class, 'prestacion_id')->withTrashed();
@@ -95,11 +87,7 @@ class PrestacionPersona extends Model
         return $this->belongsTo(Ciudadano::class, 'ciudadano_id')->withoutGlobalScopes();
     }
 
-    /**
-     * Plan al que se vincula, si lo hay.
-     *
-     * @return BelongsTo<PlanDeIntervencion, $this>
-     */
+    /** @return BelongsTo<PlanDeIntervencion, $this> */
     public function plan(): BelongsTo
     {
         return $this->belongsTo(PlanDeIntervencion::class, 'plan_id')->withoutGlobalScopes();
@@ -115,31 +103,20 @@ class PrestacionPersona extends Model
         return $this->morphTo();
     }
 
-    /**
-     * Quien la registró.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function registradaPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'registrada_por_id')->withTrashed();
     }
 
-    /**
-     * Historial de estados.
-     *
-     * @return HasMany<PrestacionPersonaEvento, $this>
-     */
+    /** @return HasMany<PrestacionPersonaEvento, $this> */
     public function eventos(): HasMany
     {
         return $this->hasMany(PrestacionPersonaEvento::class, 'prestacion_persona_id')->orderBy('id');
     }
 
     /**
-     * Solo las de un estado.
-     *
      * @param Builder<self> $query
-     * @param EstadoPrestacionPersona $estado
      *
      * @return Builder<self>
      */

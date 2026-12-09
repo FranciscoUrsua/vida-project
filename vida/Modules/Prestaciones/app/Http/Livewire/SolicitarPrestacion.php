@@ -67,11 +67,7 @@ class SolicitarPrestacion extends Component
     /** Enlace del aviso (el plan principal, para derivar). */
     public ?string $avisoUrl = null;
 
-    /**
-     * Centro activo del usuario (el del contexto).
-     *
-     * @return Centro|null
-     */
+    /** Centro activo del usuario (el del contexto). */
     #[Computed]
     public function centro(): ?Centro
     {
@@ -98,11 +94,6 @@ class SolicitarPrestacion extends Component
             ->values();
     }
 
-    /**
-     * Abre el selector.
-     *
-     * @return void
-     */
     public function abrir(): void
     {
         // R1: solicitar una prestación es una actuación; se rechaza al abrir, con el mensaje de RN-15
@@ -113,23 +104,12 @@ class SolicitarPrestacion extends Component
         $this->abierto = true;
     }
 
-    /**
-     * Cierra el selector.
-     *
-     * @return void
-     */
     public function cerrar(): void
     {
         $this->abierto = false;
     }
 
-    /**
-     * Sigue el camino de la vía de la prestación elegida.
-     *
-     * @param int $prestacionId
-     *
-     * @return mixed
-     */
+    /** Sigue el camino de la vía de la prestación elegida. */
     public function elegir(int $prestacionId): mixed
     {
         app(CentroDeUsuario::class)->exigirActuacion(Auth::user());
@@ -148,11 +128,7 @@ class SolicitarPrestacion extends Component
         };
     }
 
-    /**
-     * Registra la prestación directa elegida (activa desde hoy).
-     *
-     * @return void
-     */
+    /** Registra la prestación directa elegida (activa desde hoy). */
     public function registrarDirecta(): void
     {
         app(CentroDeUsuario::class)->exigirActuacion(Auth::user());
@@ -176,23 +152,12 @@ class SolicitarPrestacion extends Component
         $this->dispatch('prestaciones-cambiadas');
     }
 
-    /**
-     * Pinta el botón y el selector.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('prestaciones::livewire.solicitar-prestacion');
     }
 
-    /**
-     * Plaza: abre la prescripción con la prestación.
-     *
-     * @param Prestacion $prestacion
-     *
-     * @return null
-     */
+    /** Plaza: abre la prescripción con la prestación. */
     private function abrirPrescripcion(Prestacion $prestacion): null
     {
         $this->abierto = false;
@@ -202,11 +167,7 @@ class SolicitarPrestacion extends Component
         return null;
     }
 
-    /**
-     * Derivación: el modal del plan principal (desde el plan) o un aviso con el enlace (desde la ficha).
-     *
-     * @return null
-     */
+    /** Derivación: el modal del plan principal (desde el plan) o un aviso con el enlace (desde la ficha). */
     private function abrirDerivacion(): null
     {
         $plan = $this->plan();
@@ -227,13 +188,7 @@ class SolicitarPrestacion extends Component
         return null;
     }
 
-    /**
-     * Tramitación: crea la solicitud en borrador y abre su pantalla.
-     *
-     * @param Prestacion $prestacion
-     *
-     * @return mixed
-     */
+    /** Tramitación: crea la solicitud en borrador y abre su pantalla. */
     private function crearSolicitud(Prestacion $prestacion): mixed
     {
         try {
@@ -250,31 +205,17 @@ class SolicitarPrestacion extends Component
         return $this->redirect(route('prestaciones.solicitud', $solicitud), navigate: true);
     }
 
-    /**
-     * Historia del contexto (sin scope: la pantalla que incrusta el componente ya la ha autorizado).
-     *
-     * @return HistoriaSocial
-     */
+    /** Historia del contexto (sin scope: la pantalla que incrusta el componente ya la ha autorizado). */
     private function historia(): HistoriaSocial
     {
         return HistoriaSocial::withoutGlobalScopes()->findOrFail($this->historiaId);
     }
 
-    /**
-     * Plan del contexto, si lo hay.
-     *
-     * @return PlanDeIntervencion|null
-     */
     private function plan(): ?PlanDeIntervencion
     {
         return $this->planId ? PlanDeIntervencion::withoutGlobalScopes()->find($this->planId) : null;
     }
 
-    /**
-     * Objetivo del contexto, si lo hay.
-     *
-     * @return PlanObjetivo|null
-     */
     private function objetivo(): ?PlanObjetivo
     {
         return $this->objetivoId ? PlanObjetivo::find($this->objetivoId) : null;

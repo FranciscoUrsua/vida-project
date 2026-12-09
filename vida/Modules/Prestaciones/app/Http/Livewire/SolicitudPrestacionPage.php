@@ -101,13 +101,7 @@ class SolicitudPrestacionPage extends Component
 
     public string $mensaje = '';
 
-    /**
-     * Autoriza y audita el acceso; carga los datos del formulario.
-     *
-     * @param SolicitudPrestacion $solicitud
-     *
-     * @return void
-     */
+    /** Autoriza y audita el acceso; carga los datos del formulario. */
     public function mount(SolicitudPrestacion $solicitud): void
     {
         $this->authorize('view', $solicitud);
@@ -117,11 +111,6 @@ class SolicitudPrestacionPage extends Component
         $this->auditarAcceso($solicitud);
     }
 
-    /**
-     * Solicitud con sus relaciones.
-     *
-     * @return SolicitudPrestacion
-     */
     #[Computed]
     public function solicitud(): SolicitudPrestacion
     {
@@ -129,11 +118,7 @@ class SolicitudPrestacionPage extends Component
             ->findOrFail($this->solicitudId);
     }
 
-    /**
-     * Persona titular (identificación y contacto, RN-10).
-     *
-     * @return Ciudadano
-     */
+    /** Persona titular (identificación y contacto, RN-10). */
     #[Computed]
     public function persona(): Ciudadano
     {
@@ -189,11 +174,7 @@ class SolicitudPrestacionPage extends Component
         ]);
     }
 
-    /**
-     * Documentos vinculados a la solicitud.
-     *
-     * @return Collection<int, Documento>
-     */
+    /** @return Collection<int, Documento> */
     #[Computed]
     public function documentosVinculados(): Collection
     {
@@ -272,21 +253,12 @@ class SolicitudPrestacionPage extends Component
         return Prestacion::query()->activas()->orderBy('nombre')->get(['id', 'nombre']);
     }
 
-    /**
-     * Guarda los datos del formulario.
-     *
-     * @return void
-     */
     public function guardarDatos(): void
     {
         $this->ejecutar(fn (SolicitudPrestacionService $s) => $s->guardarDatos($this->solicitud, $this->datos, Auth::user()), 'Datos guardados.');
     }
 
-    /**
-     * Vincula el documento elegido de la carpeta.
-     *
-     * @return void
-     */
+    /** Vincula el documento elegido de la carpeta. */
     public function vincularDocumento(): void
     {
         $documento = $this->documentosCarpeta->firstWhere('id', $this->documentoId);
@@ -300,11 +272,7 @@ class SolicitudPrestacionPage extends Component
         $this->documentoId = null;
     }
 
-    /**
-     * Sube un documento para la solicitud (queda también en la carpeta de la persona).
-     *
-     * @return void
-     */
+    /** Sube un documento para la solicitud (queda también en la carpeta de la persona). */
     public function subirDocumento(): void
     {
         $this->validate(['fichero' => ['required', 'file', 'max:20480'], 'tipoDocumentalId' => ['required', 'integer']], [], ['fichero' => 'fichero', 'tipoDocumentalId' => 'tipo documental']);
@@ -320,13 +288,6 @@ class SolicitudPrestacionPage extends Component
         $this->reset(['fichero', 'tipoDocumentalId']);
     }
 
-    /**
-     * Quita un documento de la solicitud.
-     *
-     * @param int $documentoId
-     *
-     * @return void
-     */
     public function desvincularDocumento(int $documentoId): void
     {
         $documento = $this->documentosVinculados->firstWhere('id', $documentoId);
@@ -335,11 +296,7 @@ class SolicitudPrestacionPage extends Component
         }
     }
 
-    /**
-     * Añade una persona afectada.
-     *
-     * @return void
-     */
+    /** Añade una persona afectada. */
     public function anadirPersona(): void
     {
         $persona = Ciudadano::withoutGlobalScopes()->find($this->personaId);
@@ -353,21 +310,13 @@ class SolicitudPrestacionPage extends Component
         $this->personaId = null;
     }
 
-    /**
-     * Guarda la sugerencia de tramitador.
-     *
-     * @return void
-     */
+    /** Guarda la sugerencia de tramitador. */
     public function sugerir(): void
     {
         $this->ejecutar(fn (SolicitudPrestacionService $s) => $s->sugerir($this->solicitud, $this->sugeridaId ? User::find($this->sugeridaId) : null, Auth::user()), 'Sugerencia guardada.');
     }
 
-    /**
-     * Pasa la solicitud a la bandeja (guardando antes los datos).
-     *
-     * @return void
-     */
+    /** Pasa la solicitud a la bandeja (guardando antes los datos). */
     public function pasarABandeja(): void
     {
         $this->ejecutar(function (SolicitudPrestacionService $s): void {
@@ -378,23 +327,11 @@ class SolicitudPrestacionPage extends Component
         }, 'Solicitud en la bandeja de tramitación.');
     }
 
-    /**
-     * Toma la solicitud.
-     *
-     * @return void
-     */
     public function tomar(): void
     {
         $this->ejecutar(fn (SolicitudPrestacionService $s) => $s->tomar($this->solicitud, Auth::user()), 'Solicitud tomada.');
     }
 
-    /**
-     * Abre el panel de una acción.
-     *
-     * @param string $panel
-     *
-     * @return void
-     */
     public function abrirPanel(string $panel): void
     {
         $this->resetErrorBag();
@@ -409,11 +346,7 @@ class SolicitudPrestacionPage extends Component
         };
     }
 
-    /**
-     * Confirma la acción del panel abierto.
-     *
-     * @return void
-     */
+    /** Confirma la acción del panel abierto. */
     public function confirmar(): void
     {
         $u = Auth::user();
@@ -435,31 +368,19 @@ class SolicitudPrestacionPage extends Component
         }
     }
 
-    /**
-     * Añade una línea a la resolución manual.
-     *
-     * @return void
-     */
+    /** Añade una línea a la resolución manual. */
     public function anadirLinea(): void
     {
         $this->lineas[] = ['prestacion_id' => $this->solicitud->prestacion_id, 'concedida' => true, 'motivo' => '', 'importe' => '', 'intensidad' => ''];
     }
 
-    /**
-     * «Consultar ahora» el estado del expediente.
-     *
-     * @return void
-     */
+    /** «Consultar ahora» el estado del expediente. */
     public function consultarAhora(): void
     {
         $this->ejecutar(fn (SolicitudPrestacionService $s) => $s->consultarAhora($this->solicitud, Auth::user()), 'Estado consultado.');
     }
 
-    /**
-     * Pinta la pantalla con el layout del rol (Intervención o Tramitación).
-     *
-     * @return View
-     */
+    /** Pinta la pantalla con el layout del rol (Intervención o Tramitación). */
     public function render(): View
     {
         return view('prestaciones::livewire.solicitud-page')
@@ -468,8 +389,6 @@ class SolicitudPrestacionPage extends Component
 
     /**
      * Construye la actualización del registro manual según el panel.
-     *
-     * @return ActualizacionExpediente
      *
      * @throws DomainException
      */
@@ -498,9 +417,6 @@ class SolicitudPrestacionPage extends Component
      * Ejecuta una operación del servicio y traduce sus rechazos a errores de la pantalla.
      *
      * @param callable(SolicitudPrestacionService): mixed $operacion
-     * @param string $mensaje
-     *
-     * @return bool
      */
     private function ejecutar(callable $operacion, string $mensaje): bool
     {
@@ -526,13 +442,7 @@ class SolicitudPrestacionPage extends Component
         return true;
     }
 
-    /**
-     * Audita la apertura de la solicitud de una persona protegida como acceso restringido (RN-10).
-     *
-     * @param SolicitudPrestacion $solicitud
-     *
-     * @return void
-     */
+    /** Audita la apertura de la solicitud de una persona protegida como acceso restringido (RN-10). */
     private function auditarAcceso(SolicitudPrestacion $solicitud): void
     {
         $historia = $solicitud->historia;

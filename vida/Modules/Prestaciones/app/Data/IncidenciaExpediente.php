@@ -11,8 +11,6 @@ final readonly class IncidenciaExpediente
 {
     /**
      * @param string $tipo Clave del catálogo `expediente.incidencia`.
-     * @param Carbon $fecha Fecha de la incidencia.
-     * @param string $descripcion Descripción.
      * @param Carbon|null $plazo Fecha límite, si la hay.
      * @param string|null $idExterno Identificador en el gestor (idempotencia).
      */

@@ -55,24 +55,13 @@ use Throwable;
  */
 class SolicitudPrestacionService
 {
-    /**
-     * Inyecta las dependencias.
-     *
-     * @param AdaptadorGestorExpedientes $gestor
-     * @param AlertaService $alertas
-     * @param ResolucionService $resoluciones
-     */
     public function __construct(
         private readonly AdaptadorGestorExpedientes $gestor,
         private readonly AlertaService $alertas,
         private readonly ResolucionService $resoluciones,
     ) {}
 
-    /**
-     * Adaptador del gestor activo (para que la interfaz sepa qué operaciones ofrecer).
-     *
-     * @return AdaptadorGestorExpedientes
-     */
+    /** Adaptador del gestor activo (para que la interfaz sepa qué operaciones ofrecer). */
     public function gestor(): AdaptadorGestorExpedientes
     {
         return $this->gestor;
@@ -84,12 +73,9 @@ class SolicitudPrestacionService
      * @param Ciudadano $ciudadano Titular.
      * @param Prestacion $prestacion Prestación de tramitación que ofrece el centro.
      * @param User $ts Quien la crea (con `solicitud.crear`).
-     * @param PlanDeIntervencion|null $plan
      * @param PlanObjetivo|null $objetivo Debe ser del plan.
      * @param Centro|null $contexto Centro desde el que se solicita; null = centro activo del usuario.
      * @param SeguimientoPlan|null $seguimiento Seguimiento desde el que se solicita (paso 7).
-     *
-     * @return SolicitudPrestacion
      *
      * @throws AuthorizationException|DomainException
      */
@@ -160,11 +146,7 @@ class SolicitudPrestacionService
     /**
      * Guarda los datos del formulario (en borrador, quien la creó; en preparación, la responsable).
      *
-     * @param SolicitudPrestacion $solicitud
      * @param array<string, mixed> $datos
-     * @param User $actor
-     *
-     * @return void
      *
      * @throws AuthorizationException|DomainException
      * @throws ValidationException Si un campo de catálogo no trae una clave vigente de su grupo.
@@ -186,11 +168,7 @@ class SolicitudPrestacionService
     /**
      * Vincula a la solicitud un documento de la carpeta de la persona.
      *
-     * @param SolicitudPrestacion $solicitud
      * @param Documento $documento Vinculado (activo) a la persona titular.
-     * @param User $actor
-     *
-     * @return void
      *
      * @throws AuthorizationException|DomainException
      */
@@ -229,13 +207,6 @@ class SolicitudPrestacionService
     /**
      * Sube un documento para la solicitud: queda en la carpeta de la persona y vinculado a la solicitud.
      *
-     * @param SolicitudPrestacion $solicitud
-     * @param UploadedFile $fichero
-     * @param TipoDocumental $tipo
-     * @param User $actor
-     *
-     * @return Documento
-     *
      * @throws AuthorizationException|DomainException
      */
     public function subirDocumento(SolicitudPrestacion $solicitud, UploadedFile $fichero, TipoDocumental $tipo, User $actor): Documento
@@ -259,12 +230,6 @@ class SolicitudPrestacionService
     /**
      * Retira un documento de la solicitud (sigue en la carpeta de la persona).
      *
-     * @param SolicitudPrestacion $solicitud
-     * @param Documento $documento
-     * @param User $actor
-     *
-     * @return void
-     *
      * @throws AuthorizationException|DomainException
      */
     public function desvincularDocumento(SolicitudPrestacion $solicitud, Documento $documento, User $actor): void
@@ -285,12 +250,6 @@ class SolicitudPrestacionService
     /**
      * Sugiere una persona de tramitación (no es asignación: sigue en la bandeja, RN-03).
      *
-     * @param SolicitudPrestacion $solicitud
-     * @param User|null $sugerida
-     * @param User $actor
-     *
-     * @return void
-     *
      * @throws AuthorizationException|DomainException
      */
     public function sugerir(SolicitudPrestacion $solicitud, ?User $sugerida, User $actor): void
@@ -306,12 +265,6 @@ class SolicitudPrestacionService
 
     /**
      * Añade una persona afectada: solo miembros activos de la unidad de convivencia del titular.
-     *
-     * @param SolicitudPrestacion $solicitud
-     * @param Ciudadano $persona
-     * @param User $actor
-     *
-     * @return void
      *
      * @throws AuthorizationException|DomainException
      */
@@ -336,8 +289,6 @@ class SolicitudPrestacionService
      * @param SolicitudPrestacion $solicitud En borrador.
      * @param User $actor Quien la creó (o puede editar el borrador).
      *
-     * @return void
-     *
      * @throws AuthorizationException|DomainException
      */
     public function pasarABandeja(SolicitudPrestacion $solicitud, User $actor): void
@@ -359,8 +310,6 @@ class SolicitudPrestacionService
      * @param SolicitudPrestacion $solicitud En bandeja.
      * @param User $actor De tramitación de la unidad.
      *
-     * @return void
-     *
      * @throws AuthorizationException|DomainException
      */
     public function tomar(SolicitudPrestacion $solicitud, User $actor): void
@@ -374,11 +323,7 @@ class SolicitudPrestacionService
     /**
      * Suelta una solicitud tomada: vuelve a la bandeja sin responsable.
      *
-     * @param SolicitudPrestacion $solicitud
      * @param User $actor La responsable.
-     * @param string|null $nota
-     *
-     * @return void
      *
      * @throws AuthorizationException|DomainException
      */
@@ -392,11 +337,8 @@ class SolicitudPrestacionService
     /**
      * Devuelve la solicitud al trabajador social con una nota (a borrador) y le avisa.
      *
-     * @param SolicitudPrestacion $solicitud
      * @param User $actor La responsable.
      * @param string $nota Obligatoria.
-     *
-     * @return void
      *
      * @throws AuthorizationException|DomainException
      */
@@ -419,8 +361,6 @@ class SolicitudPrestacionService
      * @param string|null $justificacion Obligatoria si faltan documentos obligatorios.
      * @param string|null $numeroExpediente Obligatorio con el adaptador manual (expediente externo).
      * @param Carbon|null $fechaPresentacion Obligatoria con el adaptador manual.
-     *
-     * @return void
      *
      * @throws AuthorizationException|DomainException
      */
@@ -465,11 +405,6 @@ class SolicitudPrestacionService
      * resolución. Idempotente: la misma actualización no se registra dos veces.
      *
      * @param SolicitudPrestacion $solicitud Enviada.
-     * @param ActualizacionExpediente $dto
-     * @param OrigenActualizacion $origen
-     * @param User|null $actor
-     *
-     * @return void
      *
      * @throws DomainException
      */
@@ -501,11 +436,6 @@ class SolicitudPrestacionService
     /**
      * Procesa un aviso del gestor sobre un expediente (lo usará el endpoint; hoy, el simulador).
      *
-     * @param string $numeroExpediente
-     * @param ActualizacionExpediente $dto
-     *
-     * @return void
-     *
      * @throws DomainException Si no hay ninguna solicitud enviada con ese expediente.
      */
     public function procesarAviso(string $numeroExpediente, ActualizacionExpediente $dto): void
@@ -518,11 +448,6 @@ class SolicitudPrestacionService
 
     /**
      * «Consultar ahora» (RN-07.3): solo con un adaptador que admita la consulta.
-     *
-     * @param SolicitudPrestacion $solicitud
-     * @param User $actor
-     *
-     * @return void
      *
      * @throws AuthorizationException|DomainException
      */
@@ -571,11 +496,7 @@ class SolicitudPrestacionService
     /**
      * Registro manual de estado, incidencia o resolución por tramitación (RN-07.4).
      *
-     * @param SolicitudPrestacion $solicitud
-     * @param ActualizacionExpediente $dto
      * @param User $actor Con `solicitud.registrar_manual` en la unidad.
-     *
-     * @return void
      *
      * @throws AuthorizationException|DomainException
      */
@@ -591,12 +512,9 @@ class SolicitudPrestacionService
     /**
      * Marca una incidencia como atendida, con los documentos aportados (y se los envía al gestor si lo admite).
      *
-     * @param SolicitudPrestacion $solicitud
      * @param int $incidenciaEventoId Evento `incidencia` abierto.
      * @param User $actor De tramitación de la unidad.
      * @param list<int> $documentoIds Documentos de la persona que se aportan.
-     *
-     * @return void
      *
      * @throws AuthorizationException|DomainException
      */
@@ -627,12 +545,6 @@ class SolicitudPrestacionService
     /**
      * Anula una solicitud antes del envío, con motivo: quien la creó o tramitación de la unidad.
      *
-     * @param SolicitudPrestacion $solicitud
-     * @param User $actor
-     * @param string $motivo
-     *
-     * @return void
-     *
      * @throws AuthorizationException|DomainException
      */
     public function anular(SolicitudPrestacion $solicitud, User $actor, string $motivo): void
@@ -652,13 +564,6 @@ class SolicitudPrestacionService
     /**
      * Cierra una solicitud enviada sin resolución (desistida o archivada), con motivo, y avisa al TS.
      *
-     * @param SolicitudPrestacion $solicitud
-     * @param string $motivo
-     * @param OrigenActualizacion $origen
-     * @param User|null $actor
-     *
-     * @return void
-     *
      * @throws DomainException
      */
     public function cerrarSinResolucion(SolicitudPrestacion $solicitud, string $motivo, OrigenActualizacion $origen, ?User $actor = null): void
@@ -675,8 +580,6 @@ class SolicitudPrestacionService
     /**
      * Nombres de los documentos obligatorios de la configuración que no están vinculados.
      *
-     * @param SolicitudPrestacion $solicitud
-     *
      * @return list<string>
      */
     public function documentosObligatoriosPendientes(SolicitudPrestacion $solicitud): array
@@ -690,8 +593,6 @@ class SolicitudPrestacionService
 
     /**
      * Copia de la configuración de la prestación al crear la solicitud (RN-04).
-     *
-     * @param Prestacion $prestacion
      *
      * @return array<string, mixed>
      */
@@ -712,13 +613,7 @@ class SolicitudPrestacionService
         ];
     }
 
-    /**
-     * Datos que se envían al gestor.
-     *
-     * @param SolicitudPrestacion $solicitud
-     *
-     * @return SolicitudParaGestor
-     */
+    /** Datos que se envían al gestor. */
     private function paraGestor(SolicitudPrestacion $solicitud): SolicitudParaGestor
     {
         return new SolicitudParaGestor(
@@ -730,16 +625,7 @@ class SolicitudPrestacionService
         );
     }
 
-    /**
-     * Registra el estado externo (idempotente por código y fecha) y avisa al TS si cambia el normalizado.
-     *
-     * @param SolicitudPrestacion $solicitud
-     * @param ActualizacionExpediente $dto
-     * @param OrigenActualizacion $origen
-     * @param User|null $actor
-     *
-     * @return void
-     */
+    /** Registra el estado externo (idempotente por código y fecha) y avisa al TS si cambia el normalizado. */
     private function actualizarEstado(SolicitudPrestacion $solicitud, ActualizacionExpediente $dto, OrigenActualizacion $origen, ?User $actor): void
     {
         $fecha = $dto->fecha->toDateString();
@@ -772,13 +658,6 @@ class SolicitudPrestacionService
     /**
      * Registra una incidencia (idempotente por identificador externo o por tipo, fecha y descripción)
      * y avisa al TS y a la responsable de tramitación.
-     *
-     * @param SolicitudPrestacion $solicitud
-     * @param IncidenciaExpediente $incidencia
-     * @param OrigenActualizacion $origen
-     * @param User|null $actor
-     *
-     * @return void
      */
     private function registrarIncidencia(SolicitudPrestacion $solicitud, IncidenciaExpediente $incidencia, OrigenActualizacion $origen, ?User $actor): void
     {
@@ -809,16 +688,8 @@ class SolicitudPrestacionService
     /**
      * Cambia el estado con sus datos y deja el evento.
      *
-     * @param SolicitudPrestacion $solicitud
-     * @param EstadoSolicitudPrestacion $nuevo
-     * @param AccionEventoSolicitud $accion
-     * @param User|null $actor
      * @param array<string, mixed> $datos
      * @param array<string, mixed> $detalle
-     * @param string|null $nota
-     * @param OrigenActualizacion $origen
-     *
-     * @return void
      */
     private function cambiar(SolicitudPrestacion $solicitud, EstadoSolicitudPrestacion $nuevo, AccionEventoSolicitud $accion, ?User $actor, array $datos = [], array $detalle = [], ?string $nota = null, OrigenActualizacion $origen = OrigenActualizacion::Usuario): void
     {
@@ -832,15 +703,7 @@ class SolicitudPrestacionService
     /**
      * Inserta un evento en el historial.
      *
-     * @param SolicitudPrestacion $solicitud
-     * @param AccionEventoSolicitud $accion
-     * @param EstadoSolicitudPrestacion|null $antes
-     * @param User|null $actor
      * @param array<string, mixed> $detalle
-     * @param string|null $nota
-     * @param OrigenActualizacion $origen
-     *
-     * @return void
      */
     private function evento(SolicitudPrestacion $solicitud, AccionEventoSolicitud $accion, ?EstadoSolicitudPrestacion $antes, ?User $actor, array $detalle = [], ?string $nota = null, OrigenActualizacion $origen = OrigenActualizacion::Usuario): void
     {
@@ -856,17 +719,7 @@ class SolicitudPrestacionService
         ]);
     }
 
-    /**
-     * Aviso a un profesional sobre la solicitud (sin nombrar a la persona; nunca al ciudadano, RN-06).
-     *
-     * @param int $usuarioId
-     * @param SolicitudPrestacion $solicitud
-     * @param string $titulo
-     * @param string $cuerpo
-     * @param TipoAlerta $tipo
-     *
-     * @return void
-     */
+    /** Aviso a un profesional sobre la solicitud (sin nombrar a la persona; nunca al ciudadano, RN-06). */
     private function avisar(int $usuarioId, SolicitudPrestacion $solicitud, string $titulo, string $cuerpo, TipoAlerta $tipo = TipoAlerta::Aviso): void
     {
         $this->alertas->crear([
@@ -883,11 +736,6 @@ class SolicitudPrestacionService
     /**
      * Quién edita datos, personas y sugerencia: en borrador, quien la creó (o puede crear y ve la
      * historia); en preparación, la responsable.
-     *
-     * @param SolicitudPrestacion $solicitud
-     * @param User $actor
-     *
-     * @return void
      *
      * @throws AuthorizationException|DomainException
      */
@@ -907,11 +755,6 @@ class SolicitudPrestacionService
     /**
      * Quién vincula documentos: lo mismo que para editar y, enviada, tramitación (incidencias).
      *
-     * @param SolicitudPrestacion $solicitud
-     * @param User $actor
-     *
-     * @return void
-     *
      * @throws AuthorizationException|DomainException
      */
     private function exigirDocumentos(SolicitudPrestacion $solicitud, User $actor): void
@@ -928,11 +771,6 @@ class SolicitudPrestacionService
     /**
      * Exige que el usuario tramite la unidad de la solicitud.
      *
-     * @param SolicitudPrestacion $solicitud
-     * @param User $actor
-     *
-     * @return void
-     *
      * @throws AuthorizationException
      */
     private function exigirTramitacion(SolicitudPrestacion $solicitud, User $actor): void
@@ -944,11 +782,6 @@ class SolicitudPrestacionService
 
     /**
      * Exige que el usuario sea la responsable de la solicitud en preparación.
-     *
-     * @param SolicitudPrestacion $solicitud
-     * @param User $actor
-     *
-     * @return void
      *
      * @throws AuthorizationException|DomainException
      */
@@ -965,11 +798,7 @@ class SolicitudPrestacionService
     /**
      * Rechaza la operación si la solicitud no está en uno de los estados dados.
      *
-     * @param SolicitudPrestacion $solicitud
      * @param list<EstadoSolicitudPrestacion> $estados
-     * @param string|null $mensaje
-     *
-     * @return void
      *
      * @throws DomainException
      */
@@ -982,11 +811,6 @@ class SolicitudPrestacionService
 
     /**
      * Devuelve el texto recortado o rechaza uno vacío.
-     *
-     * @param string $texto
-     * @param string $mensaje
-     *
-     * @return string
      *
      * @throws DomainException
      */

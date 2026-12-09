@@ -11,11 +11,6 @@ enum SentidoResolucion: string
     case Parcial = 'parcial';
     case Desfavorable = 'desfavorable';
 
-    /**
-     * Etiqueta para la interfaz.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {

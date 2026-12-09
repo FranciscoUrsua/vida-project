@@ -31,7 +31,6 @@ use Modules\Prestaciones\Enums\OrigenActualizacion;
  */
 class SolicitudPrestacionEvento extends Model
 {
-    /** Solo created_at. */
     public const UPDATED_AT = null;
 
     /** @var string */
@@ -51,22 +50,13 @@ class SolicitudPrestacionEvento extends Model
         'created_at' => 'datetime',
     ];
 
-    /**
-     * Impide modificar o borrar el historial desde Eloquent.
-     *
-     * @return void
-     */
     protected static function booted(): void
     {
         static::updating(fn () => throw new LogicException('El historial de la solicitud es inmutable.'));
         static::deleting(fn () => throw new LogicException('El historial de la solicitud es inmutable.'));
     }
 
-    /**
-     * Usuario que actuó, si lo hubo.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class, 'usuario_id')->withTrashed();

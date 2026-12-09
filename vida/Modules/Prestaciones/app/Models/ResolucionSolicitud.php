@@ -31,21 +31,13 @@ class ResolucionSolicitud extends Model
     /** @var array<string, string> */
     protected $casts = ['fecha' => 'date', 'sentido' => SentidoResolucion::class, 'origen' => OrigenActualizacion::class];
 
-    /**
-     * Solicitud resuelta.
-     *
-     * @return BelongsTo<SolicitudPrestacion, $this>
-     */
+    /** @return BelongsTo<SolicitudPrestacion, $this> */
     public function solicitud(): BelongsTo
     {
         return $this->belongsTo(SolicitudPrestacion::class, 'solicitud_id');
     }
 
-    /**
-     * Líneas de la resolución.
-     *
-     * @return HasMany<ResolucionLinea, $this>
-     */
+    /** @return HasMany<ResolucionLinea, $this> */
     public function lineas(): HasMany
     {
         return $this->hasMany(ResolucionLinea::class, 'resolucion_id')->orderBy('id');

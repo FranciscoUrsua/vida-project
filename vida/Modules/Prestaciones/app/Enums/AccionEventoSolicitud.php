@@ -26,11 +26,6 @@ enum AccionEventoSolicitud: string
     case CerradaSinResolucion = 'cerrada_sin_resolucion';
     case Anulada = 'anulada';
 
-    /**
-     * Etiqueta para el historial.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {

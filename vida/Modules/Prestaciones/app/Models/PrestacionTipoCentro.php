@@ -23,21 +23,13 @@ class PrestacionTipoCentro extends Model
 
     protected $fillable = ['prestacion_id', 'tipo_centro_id'];
 
-    /**
-     * Prestación a la que pertenece este tipo de centro.
-     *
-     * @return BelongsTo<Prestacion, self>
-     */
+    /** @return BelongsTo<Prestacion, self> */
     public function prestacion(): BelongsTo
     {
         return $this->belongsTo(Prestacion::class, 'prestacion_id');
     }
 
-    /**
-     * Tipo de centro que ofrece la prestación.
-     *
-     * @return BelongsTo<TipoCentro, $this>
-     */
+    /** @return BelongsTo<TipoCentro, $this> */
     public function tipoCentro(): BelongsTo
     {
         return $this->belongsTo(TipoCentro::class, 'tipo_centro_id');

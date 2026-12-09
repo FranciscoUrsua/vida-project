@@ -22,47 +22,26 @@ interface AdaptadorGestorExpedientes
 
     public const APORTAR = 'aportar';
 
-    /**
-     * Inicia el expediente y devuelve su número.
-     *
-     * @param SolicitudParaGestor $solicitud
-     *
-     * @return string
-     */
+    /** Inicia el expediente y devuelve su número. */
     public function iniciarSolicitud(SolicitudParaGestor $solicitud): string;
 
     /**
      * Estado actual del expediente, incidencias nuevas y resolución si la hay.
      *
      * @param string $expediente Número de expediente.
-     *
-     * @return ActualizacionExpediente
      */
     public function consultarEstado(string $expediente): ActualizacionExpediente;
 
     /**
      * Envía documentos para atender una incidencia.
      *
-     * @param string $expediente
      * @param list<int> $documentoIds
-     *
-     * @return void
      */
     public function aportarDocumentacion(string $expediente, array $documentoIds): void;
 
-    /**
-     * Si el adaptador admite la operación (INICIAR, CONSULTAR o APORTAR).
-     *
-     * @param string $operacion
-     *
-     * @return bool
-     */
+    /** Si el adaptador admite la operación (INICIAR, CONSULTAR o APORTAR). */
     public function admite(string $operacion): bool;
 
-    /**
-     * Nombre del adaptador (clave de configuración y del mapeo de estados).
-     *
-     * @return string
-     */
+    /** Nombre del adaptador (clave de configuración y del mapeo de estados). */
     public function nombre(): string;
 }

@@ -21,14 +21,7 @@ use Modules\Prestaciones\Models\SolicitudPrestacion;
  */
 class AccesoDocumentosTramitacion implements AccesoDocumentoAdicional
 {
-    /**
-     * Indica si el usuario tramita alguna solicitud vinculada al documento o de una de sus personas.
-     *
-     * @param User $usuario Usuario.
-     * @param Documento $documento Documento disponible.
-     *
-     * @return bool
-     */
+    /** Indica si el usuario tramita alguna solicitud vinculada al documento o de una de sus personas. */
     public function permite(User $usuario, Documento $documento): bool
     {
         if (! $usuario->can('solicitud.tramitar')) {

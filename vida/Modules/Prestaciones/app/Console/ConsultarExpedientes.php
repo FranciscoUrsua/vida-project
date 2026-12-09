@@ -20,13 +20,6 @@ class ConsultarExpedientes extends Command
     /** @var string */
     protected $description = 'Consulta en el gestor el estado de los expedientes enviados';
 
-    /**
-     * Ejecuta la consulta.
-     *
-     * @param SolicitudPrestacionService $solicitudes
-     *
-     * @return int
-     */
     public function handle(SolicitudPrestacionService $solicitudes): int
     {
         if (! $solicitudes->gestor()->admite(AdaptadorGestorExpedientes::CONSULTAR)) {

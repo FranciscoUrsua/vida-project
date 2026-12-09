@@ -88,14 +88,7 @@ class PrestacionesPersona extends Component
             ->get();
     }
 
-    /**
-     * Abre una acción sobre una prestación.
-     *
-     * @param int $id
-     * @param string $accion
-     *
-     * @return void
-     */
+    /** Abre una acción sobre una prestación. */
     public function preparar(int $id, string $accion): void
     {
         $this->resetErrorBag();
@@ -105,11 +98,7 @@ class PrestacionesPersona extends Component
         $this->motivo = '';
     }
 
-    /**
-     * Ejecuta la acción preparada.
-     *
-     * @return void
-     */
+    /** Ejecuta la acción preparada. */
     public function confirmar(): void
     {
         $prestacion = $this->prestaciones->firstWhere('id', $this->accionId);
@@ -138,34 +127,19 @@ class PrestacionesPersona extends Component
         unset($this->prestaciones);
     }
 
-    /**
-     * Si el usuario puede gestionar la prestación.
-     *
-     * @param PrestacionPersona $prestacion
-     *
-     * @return bool
-     */
     public function puedeGestionar(PrestacionPersona $prestacion): bool
     {
         return Gate::allows('gestionar', $prestacion);
     }
 
-    /**
-     * Recarga tras registrar una prestación o una solicitud.
-     *
-     * @return void
-     */
+    /** Recarga tras registrar una prestación o una solicitud. */
     #[On('prestaciones-cambiadas')]
     public function refrescar(): void
     {
         unset($this->prestaciones, $this->solicitudes);
     }
 
-    /**
-     * Pinta el bloque (nada si el usuario no ve prestaciones).
-     *
-     * @return View
-     */
+    /** Pinta el bloque (nada si el usuario no ve prestaciones). */
     public function render(): View
     {
         return view('prestaciones::livewire.prestaciones-persona', ['visible' => Auth::user()->can('solicitud.ver')]);

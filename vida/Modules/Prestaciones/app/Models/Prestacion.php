@@ -82,11 +82,6 @@ class Prestacion extends Model
     use SoftDeletes;
     use Versionable;
 
-    /**
-     * Factoría del modelo.
-     *
-     * @return PrestacionFactory
-     */
     protected static function newFactory(): PrestacionFactory
     {
         return PrestacionFactory::new();
@@ -139,11 +134,6 @@ class Prestacion extends Model
         'via_acceso' => ViaAcceso::class,
     ];
 
-    /**
-     * Registra la validación de las prestaciones de derivación.
-     *
-     * @return void
-     */
     protected static function booted(): void
     {
         static::saving(function (self $prestacion): void {
@@ -154,10 +144,6 @@ class Prestacion extends Model
 
     /**
      * Una prestación de derivación exige un tipo de plan especializado; las demás no llevan ninguno.
-     *
-     * @param Prestacion $prestacion
-     *
-     * @return void
      *
      * @throws \DomainException
      */
@@ -178,18 +164,10 @@ class Prestacion extends Model
         }
     }
 
-    // -------------------------------------------------------------------------
-    // Relaciones
-    // -------------------------------------------------------------------------
-
     /**
      * Coherencia de la vía de acceso (fase 3 bis, TF-SOL-01): unidad tramitadora solo y siempre
      * en las vías de tramitación; código del gestor solo en expediente externo. Lo que no
      * corresponde a la vía se rechaza, no se borra.
-     *
-     * @param Prestacion $prestacion
-     *
-     * @return void
      *
      * @throws \DomainException
      */
@@ -258,23 +236,13 @@ class Prestacion extends Model
         return $this->belongsTo(TipoPlan::class, 'tipo_plan_derivacion_id');
     }
 
-    /**
-     * Tipos de centro vinculados a esta prestación.
-     *
-     * @return HasMany<PrestacionTipoCentro, self>
-     */
+    /** @return HasMany<PrestacionTipoCentro, self> */
     public function tiposCentro(): HasMany
     {
         return $this->hasMany(PrestacionTipoCentro::class, 'prestacion_id');
     }
 
-    // -------------------------------------------------------------------------
-    // Scopes
-    // -------------------------------------------------------------------------
-
     /**
-     * Solo prestaciones de derivación.
-     *
      * @param Builder<static> $query
      *
      * @return Builder<static>
@@ -285,8 +253,6 @@ class Prestacion extends Model
     }
 
     /**
-     * Filtra prestaciones activas.
-     *
      * @param Builder<static> $query
      *
      * @return Builder<static>
@@ -297,8 +263,6 @@ class Prestacion extends Model
     }
 
     /**
-     * Filtra prestaciones de tipo servicio (no económicas).
-     *
      * @param Builder<static> $query
      *
      * @return Builder<static>
@@ -309,8 +273,6 @@ class Prestacion extends Model
     }
 
     /**
-     * Filtra prestaciones de tipo económico.
-     *
      * @param Builder<static> $query
      *
      * @return Builder<static>

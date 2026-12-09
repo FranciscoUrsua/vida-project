@@ -26,21 +26,13 @@ class PrestacionDocumentoExigido extends Model
     /** @var array<string, string> */
     protected $casts = ['obligatorio' => 'boolean'];
 
-    /**
-     * Prestación que lo exige.
-     *
-     * @return BelongsTo<Prestacion, $this>
-     */
+    /** @return BelongsTo<Prestacion, $this> */
     public function prestacion(): BelongsTo
     {
         return $this->belongsTo(Prestacion::class, 'prestacion_id');
     }
 
-    /**
-     * Tipo documental exigido.
-     *
-     * @return BelongsTo<TipoDocumental, $this>
-     */
+    /** @return BelongsTo<TipoDocumental, $this> */
     public function tipoDocumental(): BelongsTo
     {
         return $this->belongsTo(TipoDocumental::class, 'tipo_documental_id');

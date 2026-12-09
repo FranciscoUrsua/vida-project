@@ -36,11 +36,6 @@ class PrestacionesServiceProvider extends ServiceProvider
 {
     protected string $moduleName = 'Prestaciones';
 
-    /**
-     * Liga el adaptador del gestor de expedientes.
-     *
-     * @return void
-     */
     public function register(): void
     {
         $this->app->singleton(AdaptadorGestorExpedientes::class, fn () => match (config('prestaciones.gestor_expedientes')) {
@@ -62,11 +57,6 @@ class PrestacionesServiceProvider extends ServiceProvider
         });
     }
 
-    /**
-     * Registra policies, rutas, vistas, componentes y el comando del módulo.
-     *
-     * @return void
-     */
     public function boot(): void
     {
         Gate::policy(SolicitudPrestacion::class, SolicitudPrestacionPolicy::class);

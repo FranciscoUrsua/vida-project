@@ -2,6 +2,36 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-09 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Prestaciones; limpieza por módulos, paso 5)
+
+Área: `Modules/Prestaciones/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 5 (`DS-2026-12-03-14`). **Sin cambios de conducta ni de código.** El método es el de los pasos 1 a 4.
+
+- **Medición** (`php scripts/calidad/medir-comentarios.php Modules/Prestaciones/app`):
+
+  | | Antes | Después |
+  |---|---|---|
+  | Líneas de los 36 ficheros | 5 044 | 4 202 |
+  | Líneas de comentario | 1 961 | 1 121 |
+  | `@return void` | 70 | 0 |
+  | `@param` | 256 | 75 |
+  | Docblocks | 295 | 259 |
+
+  Por carpeta, las líneas de comentario: Services 760 → 417, Models 505 → 364, Http 419 → 208, Policies 98 → 36, Enums 90 → 38, Data 53 → 39, Providers 21 → 11, Console 15 → 8.
+- **Commit:** uno, como pide la tabla (35 ficheros de `app/` cambiados de 36, más el test).
+- **Limpieza mecánica** (`@return void`, `@param`/`@return`/`@var` sin descripción con el tipo de la firma, docblocks vacíos): 29 ficheros, la mayor parte de la bajada (de 1 961 a 1 294 líneas de comentario).
+- **A mano:**
+  - `@param` con descripción trivial: «`$descripcion` Descripción.», «`$fecha` Fecha de la incidencia / de la actualización.», «`$resolucion` Resolución, si la hay.», «`$usuario` Usuario.», «`$documento` Documento disponible.», «`$prestacion` Prestación.», «`$actor` Usuario que hace el cambio.», «`$propiedad` Propiedad que ha cambiado.», y los `@param Prestacion $prestacion` sobre una firma `self`. Se quedan los que dicen algo: precondiciones («Debe ser de vía directa y ofrecerse en el centro», «En borrador», «Enviada»), qué significa `null` («null si llegó del gestor», «null = centro activo del usuario»), obligatoriedad condicionada y las claves de catálogo.
+  - 36 docblocks borrados: etiquetas y tonos de los enums, `Inyecta las dependencias.`, `Nombre del adaptador.`, `Factoría del modelo.`, `Solo created_at.`, `handle()`, `register()`/`boot()` del provider, `booted()` de los modelos, habilidades de policy que repiten el nombre («Ver la prestación de la persona.», «Ver la solicitud y su historial.») y acciones de Livewire que repiten el método («Cambia de pestaña.», «Toma la solicitud.», «Abre el selector.», «Pinta la bandeja.»).
+  - 31 resúmenes de relaciones, scopes y propiedades calculadas que conservan sus etiquetas (`BelongsTo<…>`, `Builder<static>`, `Collection<…>`): «Prestación del catálogo.», «Usuario que hizo el cambio.», «Historial de estados.», «Filtra prestaciones activas.», «Solo las de un estado.». Se quedan los que dicen algo más que el nombre: «sin scope: el acceso lo decide la policy», «resuelta al pasar a bandeja», «no es asignación, RN-03», «del más antiguo al más reciente», «Ciudadano, para la auditoría».
+  - Los separadores `// Relaciones` y `// Scopes` de `Prestacion`: el de «Relaciones» estaba encima de `verificarAcceso()`, un método de validación, y despistaba. (En Centro se dejaron porque estaban bien puestos.)
+  - Se quedan los `@throws`, los `@var` de `$signature`, `$table`, `$fillable` y `$casts`, todos los comentarios en línea (todos dan un porqué: R1, SD-4, SD-7, B13, L3, fase 4/6) y las descripciones de las clases.
+- **Dudas (regla 4):** `DS-2026-12-09-01` (pendiente): el resumen de `PrestacionPersona::origen()` no cuenta la inscripción en una actividad (fase 6) como origen; no se ha tocado.
+- **CI-08:** `php scripts/calidad/ci08.php HEAD <ficheros del commit>`: «CI-08: OK (35 ficheros, tokens idénticos)». Además, `git diff -U0` del módulo sin ninguna línea que no sea de comentario o en blanco. CI-09: `rg -n "@return\s+void" Modules/Prestaciones/app`, sin resultados.
+- **Test:** `Modules/Prestaciones/tests/Feature/ComentariosSinRellenoTest.php` (TF-QC-23), con el ayudante `ComentariosDeRelleno`: ningún `@return void` y ninguno de siete patrones de relleno del módulo. Negativo comprobado: con los ficheros de `app/` anteriores (`git stash`), el test falla con 44 hallazgos (los `@return void` de 29 ficheros y, entre otros, «Etiqueta para la interfaz.», «Inyecta las dependencias.», «// Relaciones», «`@param User $usuario` Usuario.»).
+- **Tests en local:** los 15 ficheros de test del módulo (incluido TF-QC-23) en una tanda con `--parallel` (configuración temporal con la lista): 101 tests en verde (4 min 20 s).
+- **Calidad:** PHPStan de `Modules/Prestaciones`, sin errores. Las entradas del baseline sobre PHPDoc (`@property` de `$modalidades` y `$poblacion_destinataria`, `HasMany<…, self>` de `tiposCentro()` y `BelongsTo<…, self>` de `PrestacionTipoCentro::prestacion()`) siguen en su sitio: esas etiquetas no se han tocado. CI-05: ninguna línea nueva en el baseline. Pint, limpio.
+- **CI:** pendiente del push; se anota en SESSION.
+
 ## 2026-12-08 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Centro; limpieza por módulos, paso 4)
 
 Área: `Modules/Centro/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 4 (`DS-2026-12-03-14`). **Sin cambios de conducta ni de código.** El método es el de los pasos 1 a 3.

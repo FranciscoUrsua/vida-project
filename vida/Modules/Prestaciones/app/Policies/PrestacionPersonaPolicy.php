@@ -36,27 +36,12 @@ class PrestacionPersonaPolicy
         return ! $usuario->hasRole('supervision') || $this->otroRolConcede($usuario, 'solicitud.ver', 'supervision');
     }
 
-    /**
-     * Ver la prestación de la persona.
-     *
-     * @param User $usuario
-     * @param PrestacionPersona $prestacion
-     *
-     * @return bool
-     */
     public function view(User $usuario, PrestacionPersona $prestacion): bool
     {
         return $usuario->can('solicitud.ver') && Gate::forUser($usuario)->allows('view', $prestacion->ciudadano);
     }
 
-    /**
-     * Registrar inicio, suspender, reanudar o finalizar.
-     *
-     * @param User $usuario
-     * @param PrestacionPersona $prestacion
-     *
-     * @return bool
-     */
+    /** Registrar inicio, suspender, reanudar o finalizar. */
     public function gestionar(User $usuario, PrestacionPersona $prestacion): bool
     {
         if (! $usuario->can('prestacion_persona.gestionar')) {

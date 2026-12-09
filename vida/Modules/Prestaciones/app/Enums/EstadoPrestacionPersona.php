@@ -17,11 +17,6 @@ enum EstadoPrestacionPersona: string
     case Suspendida = 'suspendida';
     case Finalizada = 'finalizada';
 
-    /**
-     * Etiqueta para la interfaz.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {
@@ -32,11 +27,6 @@ enum EstadoPrestacionPersona: string
         };
     }
 
-    /**
-     * Tono de color del estado.
-     *
-     * @return Tono
-     */
     public function tono(): Tono
     {
         return match ($this) {

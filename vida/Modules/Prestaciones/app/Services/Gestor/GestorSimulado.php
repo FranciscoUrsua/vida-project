@@ -33,10 +33,6 @@ class GestorSimulado implements AdaptadorGestorExpedientes
     /**
      * Inicia el expediente con un número determinista.
      *
-     * @param SolicitudParaGestor $solicitud
-     *
-     * @return string
-     *
      * @throws RuntimeException Si se programó un fallo.
      */
     public function iniciarSolicitud(SolicitudParaGestor $solicitud): string
@@ -53,10 +49,6 @@ class GestorSimulado implements AdaptadorGestorExpedientes
     /**
      * Devuelve la actualización programada o «en trámite».
      *
-     * @param string $expediente
-     *
-     * @return ActualizacionExpediente
-     *
      * @throws RuntimeException Si se programó un fallo para ese expediente.
      */
     public function consultarEstado(string $expediente): ActualizacionExpediente
@@ -71,71 +63,37 @@ class GestorSimulado implements AdaptadorGestorExpedientes
     /**
      * Registra la aportación.
      *
-     * @param string $expediente
      * @param list<int> $documentoIds
-     *
-     * @return void
      */
     public function aportarDocumentacion(string $expediente, array $documentoIds): void
     {
         $this->aportaciones[] = ['expediente' => $expediente, 'documentos' => $documentoIds];
     }
 
-    /**
-     * Admite todas las operaciones.
-     *
-     * @param string $operacion
-     *
-     * @return bool
-     */
+    /** Admite todas las operaciones. */
     public function admite(string $operacion): bool
     {
         return true;
     }
 
-    /**
-     * Nombre del adaptador.
-     *
-     * @return string
-     */
     public function nombre(): string
     {
         return 'simulado';
     }
 
-    /**
-     * Programa la respuesta de `consultarEstado()` para un expediente.
-     *
-     * @param string $expediente
-     * @param ActualizacionExpediente $actualizacion
-     *
-     * @return void
-     */
+    /** Programa la respuesta de `consultarEstado()` para un expediente. */
     public function programar(string $expediente, ActualizacionExpediente $actualizacion): void
     {
         $this->respuestas[$expediente] = $actualizacion;
     }
 
-    /**
-     * Programa un fallo: `iniciar` para el envío, o un número de expediente para su consulta.
-     *
-     * @param string $operacionOExpediente
-     *
-     * @return void
-     */
+    /** Programa un fallo: `iniciar` para el envío, o un número de expediente para su consulta. */
     public function fallarEn(string $operacionOExpediente): void
     {
         $this->fallos[$operacionOExpediente] = true;
     }
 
-    /**
-     * Simula un aviso entrante del gestor sobre la solicitud.
-     *
-     * @param SolicitudPrestacion $solicitud
-     * @param ActualizacionExpediente $actualizacion
-     *
-     * @return void
-     */
+    /** Simula un aviso entrante del gestor sobre la solicitud. */
     public function simularAviso(SolicitudPrestacion $solicitud, ActualizacionExpediente $actualizacion): void
     {
         app(SolicitudPrestacionService::class)->procesarAviso((string) $solicitud->numero_expediente, $actualizacion);

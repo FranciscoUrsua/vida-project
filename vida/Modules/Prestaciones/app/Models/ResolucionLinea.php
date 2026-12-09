@@ -38,21 +38,13 @@ class ResolucionLinea extends Model
         'observaciones' => 'encrypted',
     ];
 
-    /**
-     * Resolución a la que pertenece.
-     *
-     * @return BelongsTo<ResolucionSolicitud, $this>
-     */
+    /** @return BelongsTo<ResolucionSolicitud, $this> */
     public function resolucion(): BelongsTo
     {
         return $this->belongsTo(ResolucionSolicitud::class, 'resolucion_id');
     }
 
-    /**
-     * Prestación resuelta.
-     *
-     * @return BelongsTo<Prestacion, $this>
-     */
+    /** @return BelongsTo<Prestacion, $this> */
     public function prestacion(): BelongsTo
     {
         return $this->belongsTo(Prestacion::class, 'prestacion_id')->withTrashed();

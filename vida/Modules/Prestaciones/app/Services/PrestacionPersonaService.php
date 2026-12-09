@@ -34,14 +34,9 @@ class PrestacionPersonaService
     /**
      * Registra una prestación directa: activa desde hoy, sin concesión ni origen.
      *
-     * @param Ciudadano $ciudadano
      * @param Prestacion $prestacion Debe ser de vía directa y ofrecerse en el centro.
      * @param User $actor Quien la presta (con `solicitud.crear`).
      * @param Centro|null $centro Centro en que se presta (comprueba el catálogo efectivo).
-     * @param PlanDeIntervencion|null $plan
-     * @param PlanObjetivo|null $objetivo
-     *
-     * @return PrestacionPersona
      *
      * @throws AuthorizationException|DomainException
      */
@@ -70,13 +65,9 @@ class PrestacionPersonaService
      * Crea la prestación concedida de una línea de resolución (la llama ResolucionService).
      *
      * @param ResolucionLinea $linea Línea concedida.
-     * @param int $ciudadanoId
      * @param PlanDeIntervencion|null $plan Plan de la solicitud, si lo tenía.
-     * @param int|null $objetivoId
      * @param User|null $actor Quien registró la resolución (null si llegó del gestor).
      * @param int $registradaPorId Usuario al que se atribuye el registro.
-     *
-     * @return PrestacionPersona
      */
     public function desdeResolucion(ResolucionLinea $linea, int $ciudadanoId, ?PlanDeIntervencion $plan, ?int $objetivoId, ?User $actor, int $registradaPorId): PrestacionPersona
     {
@@ -100,8 +91,6 @@ class PrestacionPersonaService
      * prestación (decisión del 15 nov 2026). Sin prestación, no hace nada. Idempotente.
      *
      * @param Prescripcion $prescripcion Prescripción con plaza asignada.
-     *
-     * @return PrestacionPersona|null
      */
     public function desdePrescripcion(Prescripcion $prescripcion): ?PrestacionPersona
     {
@@ -131,8 +120,6 @@ class PrestacionPersonaService
      * esa. Sin prestación vinculada, no hace nada.
      *
      * @param InscripcionSesion $inscripcion Inscripción recién creada.
-     *
-     * @return PrestacionPersona|null
      */
     public function desdeInscripcion(InscripcionSesion $inscripcion): ?PrestacionPersona
     {
@@ -169,11 +156,7 @@ class PrestacionPersonaService
     /**
      * Registra el inicio efectivo de una prestación concedida: pasa a activa (RN-08).
      *
-     * @param PrestacionPersona $prestacion
      * @param Carbon $fecha Fecha en que la persona empieza a percibirla.
-     * @param User $actor
-     *
-     * @return void
      *
      * @throws AuthorizationException|DomainException
      */
@@ -187,12 +170,6 @@ class PrestacionPersonaService
 
     /**
      * Suspende una prestación activa, con motivo.
-     *
-     * @param PrestacionPersona $prestacion
-     * @param string $motivo
-     * @param User $actor
-     *
-     * @return void
      *
      * @throws AuthorizationException|DomainException
      */
@@ -208,11 +185,6 @@ class PrestacionPersonaService
     /**
      * Reanuda una prestación suspendida.
      *
-     * @param PrestacionPersona $prestacion
-     * @param User $actor
-     *
-     * @return void
-     *
      * @throws AuthorizationException|DomainException
      */
     public function reanudar(PrestacionPersona $prestacion, User $actor): void
@@ -225,13 +197,6 @@ class PrestacionPersonaService
 
     /**
      * Finaliza una prestación (desde concedida, activa o suspendida), con fecha y motivo. Es final.
-     *
-     * @param PrestacionPersona $prestacion
-     * @param Carbon $fecha
-     * @param string $motivo
-     * @param User $actor
-     *
-     * @return void
      *
      * @throws AuthorizationException|DomainException
      */
@@ -250,14 +215,8 @@ class PrestacionPersonaService
     /**
      * Crea la prestación y su primer evento.
      *
-     * @param int $ciudadanoId
-     * @param int $prestacionId
-     * @param EstadoPrestacionPersona $estado
-     * @param User|null $actor
      * @param array<string, mixed> $datos
      * @param int|null $registradaPorId Por defecto, el actor.
-     *
-     * @return PrestacionPersona
      */
     private function crear(int $ciudadanoId, int $prestacionId, EstadoPrestacionPersona $estado, ?User $actor, array $datos, ?int $registradaPorId = null): PrestacionPersona
     {
@@ -283,13 +242,7 @@ class PrestacionPersonaService
     /**
      * Cambia el estado con sus datos y deja el evento.
      *
-     * @param PrestacionPersona $prestacion
-     * @param EstadoPrestacionPersona $nuevo
-     * @param User $actor
-     * @param string|null $motivo
      * @param array<string, mixed> $datos
-     *
-     * @return void
      */
     private function cambiar(PrestacionPersona $prestacion, EstadoPrestacionPersona $nuevo, User $actor, ?string $motivo, array $datos): void
     {
@@ -310,11 +263,6 @@ class PrestacionPersonaService
     /**
      * Exige poder gestionar esta prestación (PrestacionPersonaPolicy::gestionar).
      *
-     * @param PrestacionPersona $prestacion
-     * @param User $actor
-     *
-     * @return void
-     *
      * @throws AuthorizationException
      */
     private function exigirPermiso(PrestacionPersona $prestacion, User $actor): void
@@ -327,12 +275,6 @@ class PrestacionPersonaService
     /**
      * Rechaza el cambio si la prestación no está en el estado esperado.
      *
-     * @param PrestacionPersona $prestacion
-     * @param EstadoPrestacionPersona $esperado
-     * @param string $mensaje
-     *
-     * @return void
-     *
      * @throws DomainException
      */
     private function exigirEstado(PrestacionPersona $prestacion, EstadoPrestacionPersona $esperado, string $mensaje): void
@@ -344,10 +286,6 @@ class PrestacionPersonaService
 
     /**
      * Devuelve el motivo recortado o rechaza uno vacío.
-     *
-     * @param string $motivo
-     *
-     * @return string
      *
      * @throws DomainException
      */

@@ -20,39 +20,18 @@ use Modules\Prestaciones\Models\SolicitudPrestacion;
  */
 class SolicitudPrestacionPolicy
 {
-    /**
-     * Crear solicitudes: trabajador social y supervisión.
-     *
-     * @param User $usuario
-     *
-     * @return bool
-     */
+    /** Crear solicitudes: trabajador social y supervisión. */
     public function create(User $usuario): bool
     {
         return $usuario->can('solicitud.crear');
     }
 
-    /**
-     * Ver la solicitud y su historial.
-     *
-     * @param User $usuario
-     * @param SolicitudPrestacion $solicitud
-     *
-     * @return bool
-     */
     public function view(User $usuario, SolicitudPrestacion $solicitud): bool
     {
         return $this->delLadoDelTs($usuario, $solicitud) || $this->tramitar($usuario, $solicitud);
     }
 
-    /**
-     * Tramitar: está en la bandeja de una unidad del usuario.
-     *
-     * @param User $usuario
-     * @param SolicitudPrestacion $solicitud
-     *
-     * @return bool
-     */
+    /** Tramitar: está en la bandeja de una unidad del usuario. */
     public function tramitar(User $usuario, SolicitudPrestacion $solicitud): bool
     {
         return $usuario->can('solicitud.tramitar')
@@ -60,14 +39,7 @@ class SolicitudPrestacionPolicy
             && in_array($solicitud->unidad_tramitadora_id, $usuario->uoSubtreeIds(), true);
     }
 
-    /**
-     * Editar el borrador: quien lo creó, o quien puede crear solicitudes y ve la historia.
-     *
-     * @param User $usuario
-     * @param SolicitudPrestacion $solicitud
-     *
-     * @return bool
-     */
+    /** Editar el borrador: quien lo creó, o quien puede crear solicitudes y ve la historia. */
     public function editarBorrador(User $usuario, SolicitudPrestacion $solicitud): bool
     {
         return $solicitud->estado === EstadoSolicitudPrestacion::Borrador
@@ -75,14 +47,7 @@ class SolicitudPrestacionPolicy
             && $this->delLadoDelTs($usuario, $solicitud);
     }
 
-    /**
-     * Registrar a mano estado, incidencia o resolución (RN-07.4).
-     *
-     * @param User $usuario
-     * @param SolicitudPrestacion $solicitud
-     *
-     * @return bool
-     */
+    /** Registrar a mano estado, incidencia o resolución (RN-07.4). */
     public function registrarManual(User $usuario, SolicitudPrestacion $solicitud): bool
     {
         return $usuario->can('solicitud.registrar_manual') && $this->tramitar($usuario, $solicitud);
@@ -92,11 +57,6 @@ class SolicitudPrestacionPolicy
      * Si el usuario puede anular la solicitud: quien la creó, tramitación con la solicitud ya en
      * una unidad, o la supervisión que la ve. El estado (solo antes del envío) lo exige el
      * servicio. Antes repetido en `SolicitudPrestacionService::anular()` y en la página.
-     *
-     * @param User $usuario
-     * @param SolicitudPrestacion $solicitud
-     *
-     * @return bool
      */
     public function anular(User $usuario, SolicitudPrestacion $solicitud): bool
     {
@@ -111,14 +71,7 @@ class SolicitudPrestacionPolicy
         return $usuario->can('solicitud.anular_supervision') && $this->view($usuario, $solicitud);
     }
 
-    /**
-     * Acceso del lado del trabajador social: la creó o ve la Historia Social de la persona.
-     *
-     * @param User $usuario
-     * @param SolicitudPrestacion $solicitud
-     *
-     * @return bool
-     */
+    /** Acceso del lado del trabajador social: la creó o ve la Historia Social de la persona. */
     private function delLadoDelTs(User $usuario, SolicitudPrestacion $solicitud): bool
     {
         if (! $usuario->can('solicitud.ver')) {

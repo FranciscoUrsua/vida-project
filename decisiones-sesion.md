@@ -586,3 +586,12 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** pendiente
 - **Estado:** pendiente
 - **Dónde se aplicó:**
+
+## DS-2026-12-09-01
+
+- **Fecha y hora:** 2026-12-09 10:58 (Europe/Madrid)
+- **Tarea:** limpieza de comentarios y PHPDoc por módulos (`docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 5, Prestaciones; regla 4: los comentarios dudosos se preguntan y no se tocan).
+- **Pregunta (literal):** En `vida/Modules/Prestaciones/app/Models/PrestacionPersona.php:97` (`origen()`), el resumen dice «Origen: línea de resolución o prescripción (null en las directas).», pero desde la fase 6 el origen también puede ser una `InscripcionSesion` (así lo dice el `@property $origen_type` del mismo modelo y lo hace `PrestacionPersonaService::desdeInscripcion()`). Lo he dejado como estaba. ¿Lo reescribo como «Origen: línea de resolución, prescripción o inscripción en una actividad (null en las directas).», o lo quito y dejo que lo diga el `@property`?
+- **Respuesta (literal):** pendiente
+- **Estado:** pendiente
+- **Dónde se aplicó:**

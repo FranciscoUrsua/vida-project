@@ -17,10 +17,6 @@ class GestorManual implements AdaptadorGestorExpedientes
     /**
      * Sin gestor no hay envío automático.
      *
-     * @param SolicitudParaGestor $solicitud
-     *
-     * @return string
-     *
      * @throws LogicException
      */
     public function iniciarSolicitud(SolicitudParaGestor $solicitud): string
@@ -30,10 +26,6 @@ class GestorManual implements AdaptadorGestorExpedientes
 
     /**
      * Sin gestor no hay consulta.
-     *
-     * @param string $expediente
-     *
-     * @return ActualizacionExpediente
      *
      * @throws LogicException
      */
@@ -45,33 +37,19 @@ class GestorManual implements AdaptadorGestorExpedientes
     /**
      * Sin gestor no se aporta documentación por esta vía.
      *
-     * @param string $expediente
      * @param list<int> $documentoIds
-     *
-     * @return void
      */
     public function aportarDocumentacion(string $expediente, array $documentoIds): void
     {
         // Nada que hacer: tramitación la aporta en la otra aplicación.
     }
 
-    /**
-     * No admite ninguna operación automática.
-     *
-     * @param string $operacion
-     *
-     * @return bool
-     */
+    /** No admite ninguna operación automática. */
     public function admite(string $operacion): bool
     {
         return false;
     }
 
-    /**
-     * Nombre del adaptador.
-     *
-     * @return string
-     */
     public function nombre(): string
     {
         return 'manual';
