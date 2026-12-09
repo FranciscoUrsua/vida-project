@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\User;
+use App\Services\Auth\AvisoContrasenaCambiada;
 use App\Support\Superficie\DestinoInicial;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -61,6 +62,7 @@ class CambiarContrasena extends Component
 
         // El cast `hashed` del modelo la cifra (CLAUDE.md: sin bcrypt() manual)
         $usuario->update(['password' => $this->nueva, 'debe_cambiar_contrasena' => false]);
+        app(AvisoContrasenaCambiada::class)->avisar($usuario);
 
         // Quien tuviera la contraseña anterior pierde las sesiones que hubiera abierto con ella
         DB::table('sessions')

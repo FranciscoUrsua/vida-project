@@ -9,6 +9,7 @@ use App\Filament\Concerns\AvisaDireccionDelCentro;
 use App\Filament\Resources\UsuarioResource;
 use App\Models\User;
 use App\Models\UsuarioUo;
+use App\Services\Auth\AvisoContrasenaCambiada;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\EditRecord;
 use Modules\Intervencion\Services\Asignacion\SalidaCentroBloqueada;
@@ -40,6 +41,8 @@ class EditUsuario extends EditRecord
      * @var list<int>
      */
     protected array $rolesMarcados = [];
+
+    private bool $contrasenaAsignada = false;
 
     /**
      * Acciones de cabecera: descartar el aviso de cambio de cargo, desactivar (RN-20), reactivar (L9)
@@ -92,6 +95,7 @@ class EditUsuario extends EditRecord
         // usuario: UsuarioResource::canEdit)
         if (filled($data['password'] ?? null)) {
             $data['debe_cambiar_contrasena'] = true;
+            $this->contrasenaAsignada = true;
         }
 
         return $data;
@@ -148,7 +152,8 @@ class EditUsuario extends EditRecord
     }
 
     /**
-     * Sincroniza los roles y, si han cambiado, da por revisado el cargo actual.
+     * Sincroniza los roles y, si han cambiado, da por revisado el cargo actual. Si se asignó una
+     * contraseña, avisa al usuario (P9d del cierre de la 1.0).
      */
     protected function afterSave(): void
     {
@@ -159,6 +164,11 @@ class EditUsuario extends EditRecord
 
         if ($cambiado) {
             app(RolesSugeridosService::class)->marcarRevisado($this->usuario());
+        }
+
+        if ($this->contrasenaAsignada) {
+            app(AvisoContrasenaCambiada::class)->avisar($this->usuario());
+            $this->contrasenaAsignada = false;
         }
     }
 

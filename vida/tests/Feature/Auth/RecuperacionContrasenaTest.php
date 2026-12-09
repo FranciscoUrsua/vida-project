@@ -71,6 +71,7 @@ class RecuperacionContrasenaTest extends TestCase
 
         $this->assertTrue(Hash::check('NuevaClave2026x', (string) $this->tsNorte->fresh()?->password));
         $this->assertSame(0, DB::table('password_reset_tokens')->count(), 'El enlace solo sirve una vez.');
+        $this->assertSame(1, EnvioAviso::where('tipo', 'contrasena_cambiada')->where('user_id', $this->tsNorte->id)->count(), 'Aviso de contraseña cambiada (TF-CIE-38).');
     }
 
     /** TF-CIE-36 — Sin el correo activo, `AvisoContrasenaOlvidada` avisa a la supervisión y la pantalla dice lo mismo. */

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Auth\AvisoContrasenaCambiada;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -45,6 +46,7 @@ class RestablecerContrasenaController extends Controller
             // Quien tuviera la contraseña anterior pierde las sesiones que hubiera abierto con ella
             DB::table('sessions')->where('user_id', $usuario->id)->delete();
             event(new PasswordReset($usuario));
+            app(AvisoContrasenaCambiada::class)->avisar($usuario);
         });
 
         if ($estado !== Password::PASSWORD_RESET) {

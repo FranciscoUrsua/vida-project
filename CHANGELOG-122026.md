@@ -2,6 +2,22 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-09 — Aviso «Tu contraseña se ha cambiado» (cierre de la 1.0, fase 4, paso 8b)
+
+Área: Autenticación y Comunicaciones. Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 4, paso 8 (P9d, contraseña cambiada).
+
+- **`App\Services\Auth\AvisoContrasenaCambiada`:** avisa al usuario por `Comunicaciones::avisar()` (aviso `contrasena_cambiada`, con texto de correo, SMS y plantilla de WhatsApp). Es informativo: sin canal no hay alternativa y queda registrado como `sin_canal`.
+- **Lo llaman tres sitios:**
+  - el cambio propio (`CambiarContrasena::guardar()`);
+  - la recuperación por enlace (`RestablecerContrasenaController`);
+  - la asignación por `adm_usuarios` en el backoffice (`EditUsuario::afterSave()`, solo si se rellenó la contraseña).
+- **Tests:**
+  - nuevo `tests/Feature/Auth/AvisoContrasenaCambiadaTest.php` (TF-CIE-38), en verde: cambio propio y asignación sí, edición sin contraseña no;
+  - `RecuperacionContrasenaTest` (TF-CIE-35) comprueba también el aviso tras el enlace;
+  - negativos comprobados: sin la llamada en cada uno de los tres sitios, su test falla;
+  - regresión: `RecuperacionContrasenaTest`, `PoliticaAccesoTest`, `MenuUsuarioYContrasenaTest` y `AutenticacionYRolesTest` (26 con el nuevo), en verde.
+- PHPStan de lo tocado, sin errores.
+
 ## 2026-12-09 — Recuperación de contraseña por correo con el módulo Comunicaciones (cierre de la 1.0, fase 4, paso 8a)
 
 Área: Autenticación y Comunicaciones. Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 4, paso 8 (P9d, recuperación de contraseña; sustituye en parte a B1).
