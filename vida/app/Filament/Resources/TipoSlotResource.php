@@ -42,57 +42,26 @@ class TipoSlotResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
-    /**
-     * Indica si el usuario puede ver el listado de tipos de slot.
-     *
-     * @return bool
-     */
     public static function canViewAny(): bool
     {
         return auth()->user()?->can('gestionarTiposSlot') ?? false;
     }
 
-    /**
-     * Indica si el usuario puede crear un tipo de slot.
-     *
-     * @return bool
-     */
     public static function canCreate(): bool
     {
         return auth()->user()?->can('gestionarTiposSlot') ?? false;
     }
 
-    /**
-     * Indica si el usuario puede editar un tipo de slot.
-     *
-     * @param Model $record
-     *
-     * @return bool
-     */
     public static function canEdit(Model $record): bool
     {
         return auth()->user()?->can('gestionarTiposSlot') ?? false;
     }
 
-    /**
-     * Indica si el usuario puede eliminar un tipo de slot.
-     *
-     * @param Model $record
-     *
-     * @return bool
-     */
     public static function canDelete(Model $record): bool
     {
         return auth()->user()?->can('gestionarTiposSlot') ?? false;
     }
 
-    /**
-     * Define el formulario de creación y edición de tipos de slot.
-     *
-     * @param Schema $schema
-     *
-     * @return Schema
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -158,13 +127,6 @@ class TipoSlotResource extends Resource
         ]);
     }
 
-    /**
-     * Define la tabla de listado de tipos de slot.
-     *
-     * @param Table $table
-     *
-     * @return Table
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -209,11 +171,7 @@ class TipoSlotResource extends Resource
             ->defaultSort('nombre');
     }
 
-    /**
-     * Define las páginas del recurso de tipos de slot.
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public static function getPages(): array
     {
         return [

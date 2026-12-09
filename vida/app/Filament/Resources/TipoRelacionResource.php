@@ -40,15 +40,6 @@ class TipoRelacionResource extends Resource
 
     protected static ?int $navigationSort = 9;
 
-    // -------------------------------------------------------------------------
-    // Formulario
-    // -------------------------------------------------------------------------
-
-    /**
-     * Define el formulario de tipos de relación entre ciudadanos.
-     *
-     * @param Schema $schema Esquema base del formulario.
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -112,15 +103,6 @@ class TipoRelacionResource extends Resource
         ]);
     }
 
-    // -------------------------------------------------------------------------
-    // Tabla
-    // -------------------------------------------------------------------------
-
-    /**
-     * Configura el listado de tipos de relación entre ciudadanos.
-     *
-     * @param Table $table Tabla base.
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -185,53 +167,28 @@ class TipoRelacionResource extends Resource
             ->defaultSort('etiqueta');
     }
 
-    // -------------------------------------------------------------------------
-    // Autorización
-    // -------------------------------------------------------------------------
-
-    /**
-     * Determina si el usuario puede ver el listado de tipos de relación.
-     */
     public static function canViewAny(): bool
     {
         return auth()->user()?->can('configuracion.acceder') ?? false;
     }
 
-    /**
-     * Determina si el usuario puede crear tipos de relación.
-     */
     public static function canCreate(): bool
     {
         return auth()->user()?->can('configuracion.acceder') ?? false;
     }
 
-    /**
-     * Determina si el usuario puede editar un tipo de relación.
-     *
-     * @param mixed $record Registro objetivo.
-     */
+    /** @param mixed $record */
     public static function canEdit($record): bool
     {
         return auth()->user()?->can('configuracion.acceder') ?? false;
     }
 
-    /**
-     * Determina si el usuario puede eliminar un tipo de relación.
-     *
-     * @param mixed $record Registro objetivo.
-     */
+    /** @param mixed $record */
     public static function canDelete($record): bool
     {
         return (auth()->user()?->can('configuracion.acceder') ?? false) && $record->eliminable;
     }
 
-    // -------------------------------------------------------------------------
-    // Páginas
-    // -------------------------------------------------------------------------
-
-    /**
-     * Declara las páginas del catálogo de tipos de relación.
-     */
     public static function getPages(): array
     {
         return [

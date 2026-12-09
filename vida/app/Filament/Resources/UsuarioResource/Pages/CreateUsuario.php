@@ -9,8 +9,6 @@ use Modules\Usuarios\Services\AsignacionRolesService;
 use Modules\Usuarios\Services\RolesSugeridosService;
 
 /**
- * Página de creación de usuarios.
- *
  * Los roles marcados (pre-rellenados con las sugerencias del cargo o elegidos
  * a mano) se asignan tras crear el usuario y sus adscripciones, por el flujo
  * supervisado de AsignacionRolesService.
@@ -29,7 +27,7 @@ class CreateUsuario extends CreateRecord
     /**
      * Separa los roles del resto de datos: no son un atributo de User.
      *
-     * @param array<string, mixed> $data Datos del formulario.
+     * @param array<string, mixed> $data
      *
      * @return array<string, mixed>
      */

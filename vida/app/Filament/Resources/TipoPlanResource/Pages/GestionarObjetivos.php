@@ -39,17 +39,11 @@ class GestionarObjetivos extends Page implements HasTable
 
     public TipoPlan $record;
 
-    /**
-     * Título dinámico con el nombre del tipo de plan.
-     */
     public function getTitle(): string
     {
         return "Objetivos: {$this->record->nombre}";
     }
 
-    /**
-     * Configuración completa de la tabla de objetivos del catálogo.
-     */
     public function table(Table $table): Table
     {
         $tipoPlanId = $this->record->id;

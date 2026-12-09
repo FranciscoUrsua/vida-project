@@ -63,11 +63,6 @@ class UsuarioResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
-    /**
-     * Define el formulario de usuarios.
-     *
-     * @param Schema $schema Esquema base del formulario.
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -203,11 +198,7 @@ class UsuarioResource extends Resource
         ]);
     }
 
-    /**
-     * Texto del aviso de cambio de cargo con los roles sugeridos del nuevo cargo.
-     *
-     * @param User|null $record Usuario en edición.
-     */
+    /** Texto del aviso de cambio de cargo con los roles sugeridos del nuevo cargo. */
     private static function textoAvisoCambioCargo(?User $record): string
     {
         $aviso = $record === null ? null : app(RolesSugeridosService::class)->avisoCambioCargo($record);
@@ -222,11 +213,6 @@ class UsuarioResource extends Resource
             .'Revisa si procede ajustarlos. Los roles actuales no se han modificado.';
     }
 
-    /**
-     * Configura el listado de usuarios.
-     *
-     * @param Table $table Tabla base.
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -292,9 +278,6 @@ class UsuarioResource extends Resource
             ->defaultSort('name');
     }
 
-    /**
-     * Declara las páginas del catálogo de usuarios.
-     */
     public static function getPages(): array
     {
         return [
@@ -304,29 +287,19 @@ class UsuarioResource extends Resource
         ];
     }
 
-    /**
-     * Determina si el usuario puede ver el listado de usuarios.
-     */
     public static function canViewAny(): bool
     {
         return auth()->user()?->can('usuario.editar') ?? false;
     }
 
-    /**
-     * Determina si el usuario puede crear usuarios.
-     */
     public static function canCreate(): bool
     {
         return auth()->user()?->can('usuario.crear') ?? false;
     }
 
     /**
-     * Determina si el usuario puede editar el registro.
-     *
      * Nadie puede editar su propio usuario desde el backoffice: podría darse o
      * quitarse roles sin supervisión (sección 2.8) o dejarse sin acceso.
-     *
-     * @param Model $record Registro objetivo.
      */
     public static function canEdit(Model $record): bool
     {
@@ -353,21 +326,13 @@ class UsuarioResource extends Resource
     /**
      * Los usuarios no se borran, ni siquiera con borrado lógico (RN-20): se
      * desactivan con DesactivarAction.
-     *
-     * @param Model $record Registro objetivo.
-     *
-     * @return bool
      */
     public static function canDelete(Model $record): bool
     {
         return false;
     }
 
-    /**
-     * Tampoco el borrado masivo (RN-20).
-     *
-     * @return bool
-     */
+    /** Tampoco el borrado masivo (RN-20). */
     public static function canDeleteAny(): bool
     {
         return false;
@@ -378,8 +343,6 @@ class UsuarioResource extends Resource
      *
      * En Filament 5 las acciones consultan este método, no canEdit(): se delega
      * en canEdit() para que ambas vías apliquen las mismas reglas.
-     *
-     * @param Model $record Registro objetivo.
      */
     public static function getEditAuthorizationResponse(Model $record): Response
     {
@@ -390,23 +353,12 @@ class UsuarioResource extends Resource
         return static::canEdit($record) ? Response::allow() : Response::deny();
     }
 
-    /**
-     * Respuesta de autorización para borrar: siempre denegada (RN-20).
-     *
-     * @param Model $record Registro objetivo.
-     *
-     * @return Response
-     */
+    /** Respuesta de autorización para borrar: siempre denegada (RN-20). */
     public static function getDeleteAuthorizationResponse(Model $record): Response
     {
         return Response::deny('Los usuarios no se borran: se desactivan.');
     }
 
-    /**
-     * Indica si el registro es el usuario autenticado.
-     *
-     * @param Model $record Registro objetivo.
-     */
     private static function esElPropioUsuario(Model $record): bool
     {
         return $record instanceof User && $record->getKey() === auth()->id();

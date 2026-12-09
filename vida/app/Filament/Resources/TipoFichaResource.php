@@ -32,8 +32,6 @@ use Modules\Escalas\Models\TipoEscala;
 use Modules\Intervencion\Models\TipoFicha;
 
 /**
- * Recurso Filament para la gestión de fichas de valoración configurables.
- *
  * Cada TipoFicha define un formulario con campos tipados: texto, número, select,
  * booleano, fecha, escala y catálogo (valores de un grupo de `catalogos_sistema`, SD-4).
  * Tres usos: valoración, formulario de solicitud de prestación y ficha de la persona
@@ -59,22 +57,12 @@ class TipoFichaResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
-    /** Etiquetas de los usos del tipo de ficha. */
     private const USOS = [
         'valoracion' => 'Ficha de valoración',
         'solicitud' => 'Formulario de solicitud de prestación',
         'persona' => 'Ficha de la persona (datos sociodemográficos…)',
     ];
 
-    // -------------------------------------------------------------------------
-    // Listado
-    // -------------------------------------------------------------------------
-
-    /**
-     * Configura el listado de tipos de ficha.
-     *
-     * @param Table $table Tabla base.
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -128,15 +116,6 @@ class TipoFichaResource extends Resource
             ->defaultSort('nombre');
     }
 
-    // -------------------------------------------------------------------------
-    // Formulario
-    // -------------------------------------------------------------------------
-
-    /**
-     * Define el formulario de tipos de ficha.
-     *
-     * @param Schema $schema Esquema base del formulario.
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -315,15 +294,7 @@ class TipoFichaResource extends Resource
         ]);
     }
 
-    // -------------------------------------------------------------------------
-    // Páginas
-    // -------------------------------------------------------------------------
-
-    /**
-     * Declara las páginas del catálogo de tipos de ficha.
-     *
-     * @return array<string, PageRegistration>
-     */
+    /** @return array<string, PageRegistration> */
     public static function getPages(): array
     {
         return [
@@ -333,10 +304,6 @@ class TipoFichaResource extends Resource
         ];
     }
 
-    // -------------------------------------------------------------------------
-    // Helpers públicos (usados por las páginas)
-    // -------------------------------------------------------------------------
-
     /**
      * Convierte el estado crudo del Builder (bloques `type`/`data`, con clave uuid) al
      * schema canónico del modelo (`['campos' => [...]]`). Es la única conversión: la
@@ -345,8 +312,6 @@ class TipoFichaResource extends Resource
      *
      * Un bloque con otra forma es un error, no un campo que se descarta: descartarlo en
      * silencio guardaba la ficha sin campos.
-     *
-     * @param mixed $state Estado crudo del Builder.
      *
      * @return array{campos: array<int, array<string, mixed>>}
      *
@@ -402,10 +367,6 @@ class TipoFichaResource extends Resource
 
         return ['campos' => $campos];
     }
-
-    // -------------------------------------------------------------------------
-    // Helpers privados
-    // -------------------------------------------------------------------------
 
     /**
      * Transforma las opciones de un campo select de strings planos al formato

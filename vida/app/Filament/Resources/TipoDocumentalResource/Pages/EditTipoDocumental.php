@@ -7,9 +7,6 @@ use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Modules\Documentos\Models\TipoDocumental;
 
-/**
- * Página de edición de tipos documentales.
- */
 class EditTipoDocumental extends EditRecord
 {
     protected static string $resource = TipoDocumentalResource::class;

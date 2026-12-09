@@ -26,9 +26,6 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Modules\Escalas\Models\TipoEscala;
 
-/**
- * Recurso Filament para la gestión de tipos de escala.
- */
 class TipoEscalaResource extends Resource
 {
     use AutorizaGestion;
@@ -47,15 +44,6 @@ class TipoEscalaResource extends Resource
 
     protected static ?int $navigationSort = 4;
 
-    // -------------------------------------------------------------------------
-    // Listado
-    // -------------------------------------------------------------------------
-
-    /**
-     * Configura el listado de tipos de escala.
-     *
-     * @param Table $table Tabla base.
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -107,12 +95,6 @@ class TipoEscalaResource extends Resource
             ]);
     }
 
-    // -------------------------------------------------------------------------
-    /**
-     * Define el formulario de tipos de escala.
-     *
-     * @param Schema $schema Esquema base del formulario.
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -363,13 +345,6 @@ class TipoEscalaResource extends Resource
         ]);
     }
 
-    // -------------------------------------------------------------------------
-    // Páginas
-    // -------------------------------------------------------------------------
-
-    /**
-     * Declara las páginas del catálogo de tipos de escala.
-     */
     public static function getPages(): array
     {
         return [

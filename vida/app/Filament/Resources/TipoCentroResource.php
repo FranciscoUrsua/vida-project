@@ -61,13 +61,6 @@ class TipoCentroResource extends Resource
     /** Días de la semana ISO para los horarios. */
     public const DIAS = [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes', 6 => 'Sábado', 7 => 'Domingo'];
 
-    /**
-     * Formulario de alta y edición de un tipo de centro.
-     *
-     * @param Schema $schema
-     *
-     * @return Schema
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -291,8 +284,6 @@ class TipoCentroResource extends Resource
     /**
      * Campos de un horario semanal, con un prefijo de estado (`horario.` en el alta).
      *
-     * @param string $prefijo
-     *
      * @return list<Field>
      */
     public static function camposHorario(string $prefijo = ''): array
@@ -312,13 +303,7 @@ class TipoCentroResource extends Resource
         ];
     }
 
-    /**
-     * Prestaciones del tipo, cada una enlazada a su ficha en PrestacionResource.
-     *
-     * @param TipoCentro|null $record
-     *
-     * @return HtmlString|string
-     */
+    /** Prestaciones del tipo, cada una enlazada a su ficha en PrestacionResource. */
     private static function prestacionesConEnlace(?TipoCentro $record): HtmlString|string
     {
         if ($record === null) {
@@ -331,13 +316,7 @@ class TipoCentroResource extends Resource
         return $enlaces->isEmpty() ? '—' : new HtmlString($enlaces->implode('<br>'));
     }
 
-    /**
-     * Horarios del tipo con su vigencia, del más reciente al más antiguo.
-     *
-     * @param TipoCentro|null $record
-     *
-     * @return HtmlString|string
-     */
+    /** Horarios del tipo con su vigencia, del más reciente al más antiguo. */
     private static function horarios(?TipoCentro $record): HtmlString|string
     {
         if ($record === null) {
@@ -387,13 +366,6 @@ class TipoCentroResource extends Resource
         );
     }
 
-    /**
-     * Listado de tipos de centro.
-     *
-     * @param Table $table
-     *
-     * @return Table
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -415,65 +387,37 @@ class TipoCentroResource extends Resource
             ->defaultSort('nombre');
     }
 
-    /**
-     * Solo el administrador del sistema gestiona los tipos (TipoCentroPolicy::create).
-     *
-     * @return bool
-     */
+    /** Solo el administrador del sistema gestiona los tipos (TipoCentroPolicy::create). */
     public static function canViewAny(): bool
     {
         return auth()->user()?->can('create', TipoCentro::class) ?? false;
     }
 
-    /**
-     * Crear tipos: administrador.
-     *
-     * @return bool
-     */
+    /** Crear tipos: administrador. */
     public static function canCreate(): bool
     {
         return auth()->user()?->can('create', TipoCentro::class) ?? false;
     }
 
-    /**
-     * Editar un tipo: administrador (TipoCentroPolicy::update).
-     *
-     * @param Model $record
-     *
-     * @return bool
-     */
+    /** Editar un tipo: administrador (TipoCentroPolicy::update). */
     public static function canEdit(Model $record): bool
     {
         return auth()->user()?->can('update', $record) ?? false;
     }
 
-    /**
-     * Los tipos no se borran: se dan de baja (RN-11).
-     *
-     * @param Model $record
-     *
-     * @return bool
-     */
+    /** Los tipos no se borran: se dan de baja (RN-11). */
     public static function canDelete(Model $record): bool
     {
         return false;
     }
 
-    /**
-     * Tampoco el borrado masivo.
-     *
-     * @return bool
-     */
+    /** Tampoco el borrado masivo. */
     public static function canDeleteAny(): bool
     {
         return false;
     }
 
-    /**
-     * Páginas del recurso.
-     *
-     * @return array<string, PageRegistration>
-     */
+    /** @return array<string, PageRegistration> */
     public static function getPages(): array
     {
         return [

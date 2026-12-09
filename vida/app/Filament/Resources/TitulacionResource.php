@@ -38,11 +38,6 @@ class TitulacionResource extends Resource
 
     protected static ?int $navigationSort = 7;
 
-    /**
-     * Define el formulario de titulaciones.
-     *
-     * @param Schema $schema Esquema base del formulario.
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -67,11 +62,6 @@ class TitulacionResource extends Resource
         ]);
     }
 
-    /**
-     * Configura el listado de titulaciones.
-     *
-     * @param Table $table Tabla base.
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -107,9 +97,6 @@ class TitulacionResource extends Resource
             ->defaultSort('nombre');
     }
 
-    /**
-     * Declara las páginas del catálogo de titulaciones.
-     */
     public static function getPages(): array
     {
         return [

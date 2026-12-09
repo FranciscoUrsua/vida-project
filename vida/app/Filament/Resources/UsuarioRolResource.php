@@ -42,11 +42,6 @@ class UsuarioRolResource extends Resource
 
     protected static ?int $navigationSort = 4;
 
-    /**
-     * Configura el listado de asignaciones de rol.
-     *
-     * @param Table $table Tabla base.
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -108,9 +103,6 @@ class UsuarioRolResource extends Resource
             ->defaultSort('created_at', 'desc');
     }
 
-    /**
-     * Declara las páginas del catálogo de asignaciones de rol.
-     */
     public static function getPages(): array
     {
         return [
@@ -118,35 +110,19 @@ class UsuarioRolResource extends Resource
         ];
     }
 
-    /**
-     * El historial no admite altas manuales: se asigna desde el formulario de usuarios.
-     *
-     * @return bool
-     */
+    /** El historial no admite altas manuales: se asigna desde el formulario de usuarios. */
     public static function canCreate(): bool
     {
         return false;
     }
 
-    /**
-     * El historial no se edita: el pasado es inmutable y las aprobaciones van por Supervisión.
-     *
-     * @param Model $record Registro objetivo.
-     *
-     * @return bool
-     */
+    /** El historial no se edita: el pasado es inmutable y las aprobaciones van por Supervisión. */
     public static function canEdit(Model $record): bool
     {
         return false;
     }
 
-    /**
-     * El historial no se borra.
-     *
-     * @param Model $record Registro objetivo.
-     *
-     * @return bool
-     */
+    /** El historial no se borra. */
     public static function canDelete(Model $record): bool
     {
         return false;

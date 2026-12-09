@@ -44,13 +44,6 @@ class TipoCitaResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
-    /**
-     * Formulario del tipo de cita.
-     *
-     * @param Schema $schema
-     *
-     * @return Schema
-     */
     public static function form(Schema $schema): Schema
     {
         $conCitas = fn (?TipoCita $record): bool => $record !== null && $record->citas()->withTrashed()->exists();
@@ -101,13 +94,6 @@ class TipoCitaResource extends Resource
         ]);
     }
 
-    /**
-     * Listado de tipos de cita.
-     *
-     * @param Table $table
-     *
-     * @return Table
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -128,11 +114,7 @@ class TipoCitaResource extends Resource
             ->defaultSort('codigo');
     }
 
-    /**
-     * Páginas del recurso.
-     *
-     * @return array<string, PageRegistration>
-     */
+    /** @return array<string, PageRegistration> */
     public static function getPages(): array
     {
         return [
@@ -142,53 +124,30 @@ class TipoCitaResource extends Resource
         ];
     }
 
-    /**
-     * Solo adm_sistema ve el catálogo.
-     *
-     * @return bool
-     */
+    /** Solo adm_sistema ve el catálogo. */
     public static function canViewAny(): bool
     {
         return self::esAdmSistema();
     }
 
-    /**
-     * Solo adm_sistema crea tipos.
-     *
-     * @return bool
-     */
+    /** Solo adm_sistema crea tipos. */
     public static function canCreate(): bool
     {
         return self::esAdmSistema();
     }
 
-    /**
-     * Solo adm_sistema edita tipos.
-     *
-     * @param Model $record
-     *
-     * @return bool
-     */
+    /** Solo adm_sistema edita tipos. */
     public static function canEdit(Model $record): bool
     {
         return self::esAdmSistema();
     }
 
-    /**
-     * Solo adm_sistema borra, y solo tipos sin citas (con citas, se desactivan).
-     *
-     * @param Model $record
-     *
-     * @return bool
-     */
+    /** Solo adm_sistema borra, y solo tipos sin citas (con citas, se desactivan). */
     public static function canDelete(Model $record): bool
     {
         return self::esAdmSistema() && $record instanceof TipoCita && ! $record->citas()->withTrashed()->exists();
     }
 
-    /**
-     * @return bool
-     */
     private static function esAdmSistema(): bool
     {
         return auth()->user()?->can('configuracion.acceder') ?? false;

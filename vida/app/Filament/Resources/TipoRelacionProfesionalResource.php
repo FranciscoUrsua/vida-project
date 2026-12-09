@@ -38,11 +38,6 @@ class TipoRelacionProfesionalResource extends Resource
 
     protected static ?int $navigationSort = 10;
 
-    /**
-     * Define el formulario de relaciones profesionales.
-     *
-     * @param Schema $schema Esquema base del formulario.
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -72,11 +67,6 @@ class TipoRelacionProfesionalResource extends Resource
         ]);
     }
 
-    /**
-     * Configura el listado de relaciones profesionales.
-     *
-     * @param Table $table Tabla base.
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -118,9 +108,6 @@ class TipoRelacionProfesionalResource extends Resource
             ->defaultSort('nombre');
     }
 
-    /**
-     * Declara las páginas del catálogo de relaciones profesionales.
-     */
     public static function getPages(): array
     {
         return [

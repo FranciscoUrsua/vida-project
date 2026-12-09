@@ -48,13 +48,6 @@ class TipoDocumentalResource extends Resource
 
     protected static ?int $navigationSort = 5;
 
-    /**
-     * Define el formulario de tipos documentales.
-     *
-     * @param Schema $schema Esquema base del formulario.
-     *
-     * @return Schema
-     */
     public static function form(Schema $schema): Schema
     {
         $bloqueadoConDocumentos = fn (?TipoDocumental $record): bool => $record !== null && $record->documentos()->exists();
@@ -166,13 +159,6 @@ class TipoDocumentalResource extends Resource
         ]);
     }
 
-    /**
-     * Configura el listado de tipos documentales.
-     *
-     * @param Table $table Tabla base.
-     *
-     * @return Table
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -196,11 +182,7 @@ class TipoDocumentalResource extends Resource
             ->defaultSort('nombre');
     }
 
-    /**
-     * Declara las páginas del recurso.
-     *
-     * @return array<string, PageRegistration>
-     */
+    /** @return array<string, PageRegistration> */
     public static function getPages(): array
     {
         return [
@@ -210,55 +192,30 @@ class TipoDocumentalResource extends Resource
         ];
     }
 
-    /**
-     * Solo adm_sistema ve el recurso.
-     *
-     * @return bool
-     */
+    /** Solo adm_sistema ve el recurso. */
     public static function canViewAny(): bool
     {
         return self::esAdmSistema();
     }
 
-    /**
-     * Solo adm_sistema crea tipos.
-     *
-     * @return bool
-     */
+    /** Solo adm_sistema crea tipos. */
     public static function canCreate(): bool
     {
         return self::esAdmSistema();
     }
 
-    /**
-     * Solo adm_sistema edita tipos.
-     *
-     * @param Model $record Registro objetivo.
-     *
-     * @return bool
-     */
+    /** Solo adm_sistema edita tipos. */
     public static function canEdit(Model $record): bool
     {
         return self::esAdmSistema();
     }
 
-    /**
-     * Solo adm_sistema borra, y solo tipos sin documentos.
-     *
-     * @param Model $record Registro objetivo.
-     *
-     * @return bool
-     */
+    /** Solo adm_sistema borra, y solo tipos sin documentos. */
     public static function canDelete(Model $record): bool
     {
         return self::esAdmSistema() && $record instanceof TipoDocumental && ! $record->documentos()->exists();
     }
 
-    /**
-     * Indica si el usuario autenticado es adm_sistema.
-     *
-     * @return bool
-     */
     private static function esAdmSistema(): bool
     {
         return auth()->user()?->can('configuracion.acceder') ?? false;
@@ -267,7 +224,7 @@ class TipoDocumentalResource extends Resource
     /**
      * Opciones de un select a partir de los casos de un enum con etiqueta().
      *
-     * @param array<FamiliaDocumental|OrigenEni|PoliticaVersiones> $casos Casos del enum.
+     * @param array<FamiliaDocumental|OrigenEni|PoliticaVersiones> $casos
      *
      * @return array<string, string>
      */

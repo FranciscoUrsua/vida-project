@@ -17,13 +17,7 @@ class CreateTipoCentro extends CreateRecord
 {
     protected static string $resource = TipoCentroResource::class;
 
-    /**
-     * Da de alta el tipo con su denominación y su horario inicial.
-     *
-     * @param array<string, mixed> $data Datos del formulario.
-     *
-     * @return Model
-     */
+    /** @param array<string, mixed> $data */
     protected function handleRecordCreation(array $data): Model
     {
         $horario = $data['horario'] ?? [];

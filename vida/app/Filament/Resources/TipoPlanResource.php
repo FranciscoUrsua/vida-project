@@ -43,9 +43,6 @@ class TipoPlanResource extends Resource
 
     protected static ?int $navigationSort = 10;
 
-    /**
-     * Formulario de creación y edición de tipos de plan.
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -92,9 +89,6 @@ class TipoPlanResource extends Resource
         ]);
     }
 
-    /**
-     * Tabla de listado de tipos de plan.
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -146,11 +140,7 @@ class TipoPlanResource extends Resource
         return $record->eliminable && (auth()->user()?->can('configuracion.acceder') ?? false);
     }
 
-    /**
-     * Páginas del recurso.
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public static function getPages(): array
     {
         return [

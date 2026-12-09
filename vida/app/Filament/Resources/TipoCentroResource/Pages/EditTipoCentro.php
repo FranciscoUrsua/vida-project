@@ -45,10 +45,7 @@ class EditTipoCentro extends EditRecord
      * Guarda por TipoCentroService solo la configuración que cambia; el código
      * no se envía y la denominación tiene su propia acción.
      *
-     * @param Model $record
      * @param array<string, mixed> $data
-     *
-     * @return Model
      */
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
@@ -63,13 +60,7 @@ class EditTipoCentro extends EditRecord
         return $cambios === [] ? $record : app(TipoCentroService::class)->actualizar($record, $cambios, auth()->user());
     }
 
-    /**
-     * Valor comparable con el del formulario (los enums llegan como su valor).
-     *
-     * @param mixed $valor
-     *
-     * @return mixed
-     */
+    /** Valor comparable con el del formulario (los enums llegan como su valor). */
     private static function valor(mixed $valor): mixed
     {
         return $valor instanceof \BackedEnum ? $valor->value : $valor;
@@ -78,8 +69,6 @@ class EditTipoCentro extends EditRecord
     /**
      * «Programar horario»: el vigente se cierra el día anterior y los centros que
      * heredan aplican el nuevo desde esa fecha (RN-07).
-     *
-     * @return Action
      */
     private function programarHorario(): Action
     {

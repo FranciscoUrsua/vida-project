@@ -18,8 +18,6 @@ use Modules\Usuarios\Services\RolesSugeridosService;
 use Spatie\Permission\Models\Role;
 
 /**
- * Página de edición de usuarios.
- *
  * Los cambios de roles pasan por AsignacionRolesService (historial y
  * supervisión). Si el cargo del profesional ha cambiado desde la última
  * revisión de roles, el formulario muestra un aviso que desaparece al editar
@@ -67,7 +65,7 @@ class EditUsuario extends EditRecord
     /**
      * Carga en el selector los roles efectivos y los pendientes de aprobación.
      *
-     * @param array<string, mixed> $data Datos del registro.
+     * @param array<string, mixed> $data
      *
      * @return array<string, mixed>
      */
@@ -81,7 +79,7 @@ class EditUsuario extends EditRecord
     /**
      * Separa los roles del resto de datos: no son un atributo de User.
      *
-     * @param array<string, mixed> $data Datos del formulario.
+     * @param array<string, mixed> $data
      *
      * @return array<string, mixed>
      */
@@ -103,8 +101,6 @@ class EditUsuario extends EditRecord
      * Antes de guardar, rechaza la retirada del rol intervención a quien es referencia
      * de algún caso (RN-03 bis) y el cierre de una adscripción a un centro con casos o
      * citas pendientes (RN-21), para no guardar el resto del formulario a medias.
-     *
-     * @return void
      */
     protected function beforeSave(): void
     {

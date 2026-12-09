@@ -16,12 +16,6 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Modules\Centro\Models\TipoEspacio;
 
-/**
- * Recurso Filament para la gestión de tipos de espacio.
- */
-/**
- * Recurso Filament para la gestión de tipos de espacio.
- */
 class TipoEspacioResource extends Resource
 {
     use AutorizaGestion;
@@ -40,11 +34,6 @@ class TipoEspacioResource extends Resource
 
     protected static ?int $navigationSort = 4;
 
-    /**
-     * Define el formulario de tipos de espacio.
-     *
-     * @param Schema $schema Esquema base del formulario.
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -74,11 +63,6 @@ class TipoEspacioResource extends Resource
         ]);
     }
 
-    /**
-     * Configura el listado de tipos de espacio.
-     *
-     * @param Table $table Tabla base.
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -109,9 +93,6 @@ class TipoEspacioResource extends Resource
             ->defaultSort('nombre');
     }
 
-    /**
-     * Declara las páginas del catálogo de tipos de espacio.
-     */
     public static function getPages(): array
     {
         return [
