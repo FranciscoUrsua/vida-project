@@ -16,9 +16,6 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Modules\Centro\Models\SegmentoPoblacion;
 
-/**
- * Recurso Filament para la gestión de segmentos de población.
- */
 class SegmentoPoblacionResource extends Resource
 {
     use AutorizaGestion;
@@ -37,11 +34,6 @@ class SegmentoPoblacionResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
-    /**
-     * Define el formulario de segmentos de población.
-     *
-     * @param Schema $schema Esquema base del formulario.
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -72,11 +64,6 @@ class SegmentoPoblacionResource extends Resource
         ]);
     }
 
-    /**
-     * Configura el listado de segmentos de población.
-     *
-     * @param Table $table Tabla base.
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -112,9 +99,6 @@ class SegmentoPoblacionResource extends Resource
             ->defaultSort('nombre');
     }
 
-    /**
-     * Declara las páginas del catálogo de segmentos de población.
-     */
     public static function getPages(): array
     {
         return [

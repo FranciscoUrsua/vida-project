@@ -49,11 +49,6 @@ class ProfesionalResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
-    /**
-     * Define el formulario de profesionales.
-     *
-     * @param Schema $schema Esquema base del formulario.
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components(self::camposFormulario());
@@ -196,11 +191,6 @@ class ProfesionalResource extends Resource
         ];
     }
 
-    /**
-     * Configura el listado de profesionales.
-     *
-     * @param Table $table Tabla base.
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -249,9 +239,6 @@ class ProfesionalResource extends Resource
             ->defaultSort('apellido1');
     }
 
-    /**
-     * Declara las páginas del directorio de profesionales.
-     */
     public static function getPages(): array
     {
         return [
@@ -261,17 +248,11 @@ class ProfesionalResource extends Resource
         ];
     }
 
-    /**
-     * Determina si el usuario puede ver el directorio de profesionales.
-     */
     public static function canViewAny(): bool
     {
         return auth()->check();
     }
 
-    /**
-     * Determina si el usuario puede crear profesionales.
-     */
     public static function canCreate(): bool
     {
         return auth()->user()?->can('usuario.crear') ?? false;
@@ -280,8 +261,6 @@ class ProfesionalResource extends Resource
     /**
      * Determina si el usuario puede editar el profesional: `adm_sistema`, cualquiera;
      * `adm_usuarios`, los de su ámbito (AmbitoGestionUsuarios).
-     *
-     * @param Model $record Registro objetivo.
      */
     public static function canEdit(Model $record): bool
     {
@@ -297,21 +276,13 @@ class ProfesionalResource extends Resource
     /**
      * Los profesionales no se borran, ni siquiera con borrado lógico (RN-20): se
      * desactivan con DesactivarAction.
-     *
-     * @param Model $record Registro objetivo.
-     *
-     * @return bool
      */
     public static function canDelete(Model $record): bool
     {
         return false;
     }
 
-    /**
-     * Tampoco el borrado masivo (RN-20).
-     *
-     * @return bool
-     */
+    /** Tampoco el borrado masivo (RN-20). */
     public static function canDeleteAny(): bool
     {
         return false;

@@ -22,11 +22,7 @@ class EditRol extends EditRecord
     /** @var list<string> Permisos del rol antes de guardar, para auditar el cambio (L6). */
     private array $permisosAntes = [];
 
-    /**
-     * Aviso cuando los permisos del rol se apartan de `RolesSeeder` (L6).
-     *
-     * @return string|null
-     */
+    /** Aviso cuando los permisos del rol se apartan de `RolesSeeder` (L6). */
     public function getSubheading(): ?string
     {
         /** @var Role $rol */
@@ -48,11 +44,6 @@ class EditRol extends EditRecord
         return 'Los permisos de este rol no coinciden con los del código (RolesSeeder); '.implode('; ', $partes).'.';
     }
 
-    /**
-     * Guarda los permisos que tenía el rol antes del cambio.
-     *
-     * @return void
-     */
     protected function beforeSave(): void
     {
         /** @var Role $rol */
@@ -60,11 +51,7 @@ class EditRol extends EditRecord
         $this->permisosAntes = $rol->permissions()->pluck('name')->all();
     }
 
-    /**
-     * Deja en auditoría los permisos añadidos y quitados, con quién lo hizo (L6).
-     *
-     * @return void
-     */
+    /** Deja en auditoría los permisos añadidos y quitados, con quién lo hizo (L6). */
     protected function afterSave(): void
     {
         /** @var Role $rol */
@@ -105,10 +92,7 @@ class EditRol extends EditRecord
     /**
      * Guarda el rol y, aparte, su nivel de supervisión en configuracion_roles.
      *
-     * @param Model $record
      * @param array<string, mixed> $data
-     *
-     * @return Model
      */
     protected function handleRecordUpdate(Model $record, array $data): Model
     {

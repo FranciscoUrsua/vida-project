@@ -35,47 +35,24 @@ class SeccionCensalResource extends Resource
 
     protected static ?int $navigationSort = 4;
 
-    /**
-     * El catálogo no se da de alta a mano.
-     *
-     * @return bool
-     */
+    /** El catálogo no se da de alta a mano. */
     public static function canCreate(): bool
     {
         return false;
     }
 
-    /**
-     * El catálogo no se edita a mano (salvo activar/desactivar desde el listado).
-     *
-     * @param Model $record Registro objetivo.
-     *
-     * @return bool
-     */
+    /** El catálogo no se edita a mano (salvo activar/desactivar desde el listado). */
     public static function canEdit(Model $record): bool
     {
         return false;
     }
 
-    /**
-     * Las secciones no se borran: se desactivan.
-     *
-     * @param Model $record Registro objetivo.
-     *
-     * @return bool
-     */
+    /** Las secciones no se borran: se desactivan. */
     public static function canDelete(Model $record): bool
     {
         return false;
     }
 
-    /**
-     * Configura el listado de secciones censales.
-     *
-     * @param Table $table Tabla base.
-     *
-     * @return Table
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -111,11 +88,7 @@ class SeccionCensalResource extends Resource
             ->defaultSort('codigo_ine');
     }
 
-    /**
-     * Declara las páginas del catálogo de secciones censales.
-     *
-     * @return array<string, PageRegistration>
-     */
+    /** @return array<string, PageRegistration> */
     public static function getPages(): array
     {
         return [

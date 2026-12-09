@@ -51,11 +51,6 @@ class PlantillaInformeResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
-    /**
-     * Define el formulario de plantillas de informe.
-     *
-     * @param Schema $schema Esquema base del formulario.
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -204,11 +199,6 @@ class PlantillaInformeResource extends Resource
         ]);
     }
 
-    /**
-     * Configura el listado de plantillas de informe.
-     *
-     * @param Table $table Tabla base.
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -265,9 +255,6 @@ class PlantillaInformeResource extends Resource
             ->defaultSort('nombre');
     }
 
-    /**
-     * Declara las páginas del recurso de plantillas de informe.
-     */
     public static function getPages(): array
     {
         return [
@@ -278,9 +265,6 @@ class PlantillaInformeResource extends Resource
         ];
     }
 
-    /**
-     * Determina si el usuario puede ver el listado de plantillas de informe.
-     */
     public static function canViewAny(): bool
     {
         return auth()->user()?->can('gestionarPlantillasInforme') ?? false;
@@ -289,8 +273,6 @@ class PlantillaInformeResource extends Resource
     /**
      * Alta: adm_sistema y la supervisión (esta, solo en su ámbito: el formulario no
      * ofrece otras UO). Decisión del desarrollador, 25 nov 2026.
-     *
-     * @return bool
      */
     public static function canCreate(): bool
     {
@@ -300,10 +282,6 @@ class PlantillaInformeResource extends Resource
     /**
      * Edición: adm_sistema, cualquiera; la supervisión, las de su UO y de las que
      * dependen de ella. Las demás las abre en la página de solo lectura.
-     *
-     * @param Model $record Registro objetivo.
-     *
-     * @return bool
      */
     public static function canEdit(Model $record): bool
     {
@@ -314,11 +292,6 @@ class PlantillaInformeResource extends Resource
             && app(AmbitoGestionUsuarios::class)->uoEnAmbito($usuario, $record->getAttribute('unidad_organizativa_id'));
     }
 
-    /**
-     * Determina si el usuario puede eliminar una plantilla de informe.
-     *
-     * @param Model $record Registro objetivo.
-     */
     public static function canDelete(Model $record): bool
     {
         return static::canEdit($record);

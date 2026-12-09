@@ -7,18 +7,11 @@ use Filament\Resources\Pages\CreateRecord;
 use Modules\Prestaciones\Models\Prestacion;
 use Modules\Prestaciones\Services\TiposCentroPrestacionService;
 
-/**
- * Página de creación de prestaciones.
- */
 class CreatePrestacion extends CreateRecord
 {
     protected static string $resource = PrestacionResource::class;
 
-    /**
-     * Guarda los tipos de centro que ofrecen la prestación recién creada.
-     *
-     * @return void
-     */
+    /** Guarda los tipos de centro que ofrecen la prestación recién creada. */
     protected function afterCreate(): void
     {
         /** @var Prestacion $prestacion */

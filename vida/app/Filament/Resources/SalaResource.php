@@ -18,9 +18,6 @@ use Filament\Tables\Table;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\Sala;
 
-/**
- * Recurso Filament para la gestión de salas funcionales de los centros.
- */
 class SalaResource extends Resource
 {
     use AutorizaGestion;
@@ -39,11 +36,6 @@ class SalaResource extends Resource
 
     protected static ?int $navigationSort = 5;
 
-    /**
-     * Define el formulario de salas.
-     *
-     * @param Schema $schema Esquema base del formulario.
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -87,11 +79,6 @@ class SalaResource extends Resource
         ]);
     }
 
-    /**
-     * Configura el listado de salas.
-     *
-     * @param Table $table Tabla base.
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -135,9 +122,6 @@ class SalaResource extends Resource
             ->defaultSort('centro.nombre');
     }
 
-    /**
-     * Declara las páginas del recurso de salas.
-     */
     public static function getPages(): array
     {
         return [

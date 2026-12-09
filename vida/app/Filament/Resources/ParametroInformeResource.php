@@ -37,13 +37,6 @@ class ParametroInformeResource extends Resource
 
     protected static ?int $navigationSort = 5;
 
-    /**
-     * Define el formulario del parámetro.
-     *
-     * @param Schema $schema Esquema base del formulario.
-     *
-     * @return Schema
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(2)->components([
@@ -81,13 +74,6 @@ class ParametroInformeResource extends Resource
         ]);
     }
 
-    /**
-     * Define la tabla de parámetros.
-     *
-     * @param Table $table Tabla base.
-     *
-     * @return Table
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -121,11 +107,7 @@ class ParametroInformeResource extends Resource
             ->defaultSort('clave');
     }
 
-    /**
-     * Declara las páginas del recurso.
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public static function getPages(): array
     {
         return [
@@ -136,45 +118,25 @@ class ParametroInformeResource extends Resource
         ];
     }
 
-    /**
-     * Pueden ver el listado la administración del sistema y la supervisión.
-     *
-     * @return bool
-     */
+    /** Pueden ver el listado la administración del sistema y la supervisión. */
     public static function canViewAny(): bool
     {
         return auth()->user()?->can('gestionarPlantillasInforme') ?? false;
     }
 
-    /**
-     * Solo `adm_sistema` crea parámetros.
-     *
-     * @return bool
-     */
+    /** Solo `adm_sistema` crea parámetros. */
     public static function canCreate(): bool
     {
         return auth()->user()?->can('configuracion.acceder') ?? false;
     }
 
-    /**
-     * Solo `adm_sistema` edita parámetros.
-     *
-     * @param Model $record Registro objetivo.
-     *
-     * @return bool
-     */
+    /** Solo `adm_sistema` edita parámetros. */
     public static function canEdit(Model $record): bool
     {
         return auth()->user()?->can('configuracion.acceder') ?? false;
     }
 
-    /**
-     * Solo `adm_sistema` borra parámetros.
-     *
-     * @param Model $record Registro objetivo.
-     *
-     * @return bool
-     */
+    /** Solo `adm_sistema` borra parámetros. */
     public static function canDelete(Model $record): bool
     {
         return static::canEdit($record);

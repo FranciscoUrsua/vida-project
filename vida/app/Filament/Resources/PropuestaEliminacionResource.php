@@ -40,13 +40,6 @@ class PropuestaEliminacionResource extends Resource
 
     protected static ?int $navigationSort = 7;
 
-    /**
-     * Tabla de propuestas con las acciones de aprobar y rechazar.
-     *
-     * @param Table $table Tabla base.
-     *
-     * @return Table
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -82,11 +75,7 @@ class PropuestaEliminacionResource extends Resource
             ->defaultSort('created_at', 'desc');
     }
 
-    /**
-     * Acción de aprobación: destruye las versiones que sigan siendo destruibles y levanta el acta.
-     *
-     * @return Action
-     */
+    /** Acción de aprobación: destruye las versiones que sigan siendo destruibles y levanta el acta. */
     public static function accionAprobar(): Action
     {
         return Action::make('aprobar')
@@ -116,11 +105,7 @@ class PropuestaEliminacionResource extends Resource
             });
     }
 
-    /**
-     * Acción de rechazo: la propuesta se cierra sin destruir nada.
-     *
-     * @return Action
-     */
+    /** Acción de rechazo: la propuesta se cierra sin destruir nada. */
     public static function accionRechazar(): Action
     {
         return Action::make('rechazar')
@@ -138,11 +123,7 @@ class PropuestaEliminacionResource extends Resource
             });
     }
 
-    /**
-     * Páginas del recurso: listado y detalle.
-     *
-     * @return array<string, PageRegistration>
-     */
+    /** @return array<string, PageRegistration> */
     public static function getPages(): array
     {
         return [
@@ -151,45 +132,24 @@ class PropuestaEliminacionResource extends Resource
         ];
     }
 
-    /**
-     * Solo adm_sistema ve las propuestas.
-     *
-     * @return bool
-     */
+    /** Solo adm_sistema ve las propuestas. */
     public static function canViewAny(): bool
     {
         return auth()->user()?->can('resolver', PropuestaEliminacion::class) ?? false;
     }
 
-    /**
-     * Las propuestas las crea el comando, nunca el formulario.
-     *
-     * @return bool
-     */
+    /** Las propuestas las crea el comando, nunca el formulario. */
     public static function canCreate(): bool
     {
         return false;
     }
 
-    /**
-     * Una propuesta no se edita: se aprueba o se rechaza.
-     *
-     * @param Model $record Registro objetivo.
-     *
-     * @return bool
-     */
+    /** Una propuesta no se edita: se aprueba o se rechaza. */
     public static function canEdit(Model $record): bool
     {
         return false;
     }
 
-    /**
-     * Una propuesta no se borra.
-     *
-     * @param Model $record Registro objetivo.
-     *
-     * @return bool
-     */
     public static function canDelete(Model $record): bool
     {
         return false;

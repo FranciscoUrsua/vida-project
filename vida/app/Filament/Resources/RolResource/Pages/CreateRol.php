@@ -18,11 +18,7 @@ class CreateRol extends CreateRecord
 {
     protected static string $resource = RolResource::class;
 
-    /**
-     * Deja en auditoría los permisos con que nace el rol (L6).
-     *
-     * @return void
-     */
+    /** Deja en auditoría los permisos con que nace el rol (L6). */
     protected function afterCreate(): void
     {
         /** @var Role $rol */
@@ -41,8 +37,6 @@ class CreateRol extends CreateRecord
      * Crea el rol y, aparte, su nivel de supervisión en configuracion_roles.
      *
      * @param array<string, mixed> $data
-     *
-     * @return Model
      */
     protected function handleRecordCreation(array $data): Model
     {

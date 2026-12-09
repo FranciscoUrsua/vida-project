@@ -7,9 +7,6 @@ use App\Filament\Resources\Pages\ListRecords;
 use App\Filament\Resources\ProfesionalResource;
 use Filament\Actions;
 
-/**
- * Página de listado de profesionales.
- */
 class ListProfesionales extends ListRecords
 {
     // R3: botón «Avisar a la dirección del centro» de una desactivación bloqueada

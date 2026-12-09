@@ -45,11 +45,6 @@ class RolResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
-    /**
-     * Define el formulario de roles.
-     *
-     * @param Schema $schema Esquema base del formulario.
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -87,11 +82,6 @@ class RolResource extends Resource
         ]);
     }
 
-    /**
-     * Configura el listado de roles.
-     *
-     * @param Table $table Tabla base.
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -125,9 +115,6 @@ class RolResource extends Resource
             ->defaultSort('name');
     }
 
-    /**
-     * Declara las páginas del recurso de roles.
-     */
     public static function getPages(): array
     {
         return [
@@ -138,37 +125,21 @@ class RolResource extends Resource
     }
 
     // Solo adm_sistema puede ver y modificar la matriz de roles y permisos.
-    /**
-     * Determina si el usuario puede ver el listado de roles.
-     */
     public static function canViewAny(): bool
     {
         return auth()->user()?->can('configuracion.acceder') ?? false;
     }
 
-    /**
-     * Determina si el usuario puede crear roles.
-     */
     public static function canCreate(): bool
     {
         return auth()->user()?->can('configuracion.acceder') ?? false;
     }
 
-    /**
-     * Determina si el usuario puede editar roles.
-     *
-     * @param Model $record Registro objetivo.
-     */
     public static function canEdit(Model $record): bool
     {
         return auth()->user()?->can('configuracion.acceder') ?? false;
     }
 
-    /**
-     * Determina si el usuario puede eliminar roles.
-     *
-     * @param Model $record Registro objetivo.
-     */
     public static function canDelete(Model $record): bool
     {
         return auth()->user()?->can('configuracion.acceder') ?? false;

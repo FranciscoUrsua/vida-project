@@ -18,9 +18,6 @@ use Filament\Tables\Table;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\Red;
 
-/**
- * Recurso Filament para la gestión de redes.
- */
 class RedResource extends Resource
 {
     use AutorizaGestion;
@@ -39,11 +36,6 @@ class RedResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
-    /**
-     * Define el formulario de redes.
-     *
-     * @param Schema $schema Esquema base del formulario.
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -86,19 +78,11 @@ class RedResource extends Resource
         ]);
     }
 
-    /**
-     * Determina si el usuario puede ver el listado de redes.
-     */
     public static function canViewAny(): bool
     {
         return auth()->user()?->can('verRedes') ?? false;
     }
 
-    /**
-     * Configura el listado de redes.
-     *
-     * @param Table $table Tabla base.
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -129,9 +113,6 @@ class RedResource extends Resource
             ->defaultSort('nombre');
     }
 
-    /**
-     * Declara las páginas del recurso de redes.
-     */
     public static function getPages(): array
     {
         return [

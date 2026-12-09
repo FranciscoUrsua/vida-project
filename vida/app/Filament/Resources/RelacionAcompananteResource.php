@@ -26,7 +26,6 @@ use Illuminate\Database\Eloquent\Model;
  */
 class RelacionAcompananteResource extends Resource
 {
-    /** Grupo del catálogo. */
     public const GRUPO = 'cita.relacion_acompanante';
 
     protected static ?string $model = CatalogoSistema::class;
@@ -45,13 +44,6 @@ class RelacionAcompananteResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
-    /**
-     * Formulario de un valor del catálogo.
-     *
-     * @param Schema $schema
-     *
-     * @return Schema
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -67,13 +59,6 @@ class RelacionAcompananteResource extends Resource
         ]);
     }
 
-    /**
-     * Listado del catálogo.
-     *
-     * @param Table $table
-     *
-     * @return Table
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -87,21 +72,13 @@ class RelacionAcompananteResource extends Resource
             ->defaultSort('orden');
     }
 
-    /**
-     * Solo los valores del grupo.
-     *
-     * @return Builder<CatalogoSistema>
-     */
+    /** @return Builder<CatalogoSistema> */
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()->where('grupo', self::GRUPO);
     }
 
-    /**
-     * Páginas del recurso.
-     *
-     * @return array<string, PageRegistration>
-     */
+    /** @return array<string, PageRegistration> */
     public static function getPages(): array
     {
         return [
@@ -111,11 +88,7 @@ class RelacionAcompananteResource extends Resource
         ];
     }
 
-    /**
-     * Solo adm_sistema.
-     *
-     * @return bool
-     */
+    /** Solo adm_sistema. */
     public static function canViewAny(): bool
     {
         return auth()->user()?->can('configuracion.acceder') ?? false;
@@ -124,33 +97,19 @@ class RelacionAcompananteResource extends Resource
     /**
      * Solo adm_sistema. Sin esta comprobación Filament abría el alta a cualquier
      * usuario del panel: el recurso no tiene policy.
-     *
-     * @return bool
      */
     public static function canCreate(): bool
     {
         return auth()->user()?->can('configuracion.acceder') ?? false;
     }
 
-    /**
-     * Solo adm_sistema (mismo motivo que canCreate()).
-     *
-     * @param Model $record
-     *
-     * @return bool
-     */
+    /** Solo adm_sistema (mismo motivo que canCreate()). */
     public static function canEdit(Model $record): bool
     {
         return auth()->user()?->can('configuracion.acceder') ?? false;
     }
 
-    /**
-     * Los valores no se borran: se desactivan.
-     *
-     * @param Model $record
-     *
-     * @return bool
-     */
+    /** Los valores no se borran: se desactivan. */
     public static function canDelete(Model $record): bool
     {
         return false;

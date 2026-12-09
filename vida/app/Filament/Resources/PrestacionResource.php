@@ -28,9 +28,6 @@ use Modules\Intervencion\Models\TipoPlan;
 use Modules\Prestaciones\Enums\ViaAcceso;
 use Modules\Prestaciones\Models\Prestacion;
 
-/**
- * Recurso Filament para la gestión de prestaciones.
- */
 class PrestacionResource extends Resource
 {
     use AutorizaGestion;
@@ -49,11 +46,6 @@ class PrestacionResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
-    /**
-     * Define el formulario de prestaciones.
-     *
-     * @param Schema $schema Esquema base del formulario.
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -320,11 +312,6 @@ class PrestacionResource extends Resource
         ]);
     }
 
-    /**
-     * Configura el listado de prestaciones.
-     *
-     * @param Table $table Tabla base.
-     */
     public static function table(Table $table): Table
     {
         $objetivos = CatalogoSistema::opcionesParaSelect('prestacion.objetivo_general');
@@ -418,11 +405,7 @@ class PrestacionResource extends Resource
             ->defaultSort('codigo');
     }
 
-    /**
-     * Declara los relation managers del recurso de prestaciones.
-     *
-     * @return array<int, class-string>
-     */
+    /** @return array<int, class-string> */
     public static function getRelations(): array
     {
         return [
@@ -430,9 +413,6 @@ class PrestacionResource extends Resource
         ];
     }
 
-    /**
-     * Declara las páginas del recurso de prestaciones.
-     */
     public static function getPages(): array
     {
         return [
@@ -442,13 +422,7 @@ class PrestacionResource extends Resource
         ];
     }
 
-    /**
-     * Vía de acceso del estado del formulario (puede llegar como enum o como valor).
-     *
-     * @param ViaAcceso|string|null $via
-     *
-     * @return ViaAcceso|null
-     */
+    /** Vía de acceso del estado del formulario (puede llegar como enum o como valor). */
     private static function via(ViaAcceso|string|null $via): ?ViaAcceso
     {
         return $via instanceof ViaAcceso ? $via : ViaAcceso::tryFrom((string) $via);

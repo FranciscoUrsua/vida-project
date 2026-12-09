@@ -44,11 +44,6 @@ class ServicioEmergenciaResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
-    /**
-     * Define el formulario de servicios de emergencia.
-     *
-     * @param Schema $schema Esquema base del formulario.
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -77,11 +72,6 @@ class ServicioEmergenciaResource extends Resource
         ]);
     }
 
-    /**
-     * Configura el listado de servicios de emergencia.
-     *
-     * @param Table $table Tabla base.
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -117,9 +107,6 @@ class ServicioEmergenciaResource extends Resource
             ->defaultSort('nombre');
     }
 
-    /**
-     * Declara las páginas del catálogo de servicios de emergencia.
-     */
     public static function getPages(): array
     {
         return [

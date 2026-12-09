@@ -9,9 +9,6 @@ use App\Filament\Resources\ProfesionalResource;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\EditRecord;
 
-/**
- * Página de edición de profesionales.
- */
 class EditProfesional extends EditRecord
 {
     // R3: botón «Avisar a la dirección del centro» de una desactivación bloqueada

@@ -7,18 +7,11 @@ use Filament\Resources\Pages\EditRecord;
 use Modules\Prestaciones\Models\Prestacion;
 use Modules\Prestaciones\Services\TiposCentroPrestacionService;
 
-/**
- * Página de edición de prestaciones.
- */
 class EditPrestacion extends EditRecord
 {
     protected static string $resource = PrestacionResource::class;
 
-    /**
-     * Guarda los tipos de centro que ofrecen la prestación, con versión del estado anterior.
-     *
-     * @return void
-     */
+    /** Guarda los tipos de centro que ofrecen la prestación, con versión del estado anterior. */
     protected function afterSave(): void
     {
         /** @var Prestacion $prestacion */

@@ -6,18 +6,11 @@ use App\Filament\Resources\PerfilHorarioProfesionalResource;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
-/**
- * Página de edición de perfiles horarios profesionales.
- */
 class EditPerfilHorarioProfesional extends EditRecord
 {
     protected static string $resource = PerfilHorarioProfesionalResource::class;
 
-    /**
-     * Acciones de cabecera.
-     *
-     * @return array<int, DeleteAction>
-     */
+    /** @return array<int, DeleteAction> */
     protected function getHeaderActions(): array
     {
         return [DeleteAction::make()];
