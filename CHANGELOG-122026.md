@@ -2,7 +2,34 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
-## 2026-12-10 — `sistema:vigilar` vigila los catálogos mínimos (cierre de la 1.0, fase 3, P8)
+## 2026-12-09 — Módulo Comunicaciones: avisos con un único punto de entrada (cierre de la 1.0, fase 4, pasos 1 a 4, 6 y 7)
+
+Área: Comunicaciones (módulo nuevo). Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 4 (P9a, P9b, P9c y P9e; `DS-2026-12-09-07`).
+
+- **Módulo `Comunicaciones`** (nwidart): `composer.json`, `modules_statuses.json`, `bootstrap/providers.php` y la configuración de tests. Su proveedor:
+  - registra la migración, las vistas (`comunicaciones::`) y los comandos;
+  - marca como enviado el correo que Laravel entrega (`NotificationSent`);
+  - programa la purga diaria (03:40).
+- **Punto de entrada único:** `Comunicaciones::avisar(Destinatario, Aviso): ResultadoAviso`.
+  - **Elección de canal (`canalPara()`):** el preferido si está activo, el aviso tiene texto para él y el destinatario sus datos; si no, el siguiente del orden configurado.
+  - **Sin canal:** queda registrado como `sin_canal` y el resultado lo dice, para que quien llama aplique su alternativa.
+  - El envío va por una notificación de Laravel en cola (`AvisoNotification`, que para VIDA es un aviso): correo real con 3 intentos (60 s y 300 s de espera); SMS y WhatsApp por canales simulados que no envían nada.
+- **`Aviso`:** su texto por canal: correo (`TextoCorreo`: asunto, párrafos y botón opcional), SMS (de 1 a 160 caracteres, validado al construirlo) y WhatsApp (`PlantillaWhatsapp`: nombre y variables). Solo sale por los canales para los que tiene texto.
+- **`Destinatario`:** usuario o referencia, correo, teléfono y canal preferido opcional, que nadie rellena todavía (P9e). `Destinatario::deUsuario()` toma el correo del usuario y el teléfono profesional de su ficha.
+- **Registro `envios_aviso`** (migración `2026_12_09_300001`): tipo, canal, usuario o referencia, estado (`encolado`, `enviado`, `simulado`, `fallido`, `sin_canal`), error y fechas.
+  - Del correo nunca se guarda el cuerpo ni tokens; de los simulados, el texto.
+  - `EnvioAviso::textoVisible()` enmascara los tokens y las firmas de los enlaces, para la bandeja de pruebas.
+  - `comunicaciones:purgar-simulados` borra los simulados de más de 30 días.
+- **Configuración:** `config/comunicaciones.php` y `.env.example`. Se activa cada canal por separado (`COMUNICACIONES_*_ACTIVO`, todos `false`), con el orden de canales, el remitente (por defecto el de `MAIL_FROM_*`) y un ejemplo de SMTP comentado.
+- **Comando `comunicaciones:probar {canal} {destino}`:** envía un aviso de prueba que solo puede salir por ese canal y muestra el resultado.
+- **Decisiones de implementación:**
+  - El registro de envíos es auxiliar: sin versionado ni baja lógica, porque los simulados se purgan.
+  - El correo usa una plantilla propia en castellano (`comunicaciones::correo.aviso`).
+  - En staging no cambia nada mientras no se active ningún canal en el `.env`.
+- **Tests:** nuevo `Modules/Comunicaciones/tests/Feature/AvisosTest.php` (TF-CIE-27 a 32 y 34, el correo enviado y el comando de prueba; 9 tests), en verde. Negativos comprobados (fallan con el cuerpo del correo guardado, sin el límite del SMS, sin el preferido, sin mirar los datos del destinatario y purgando sin mirar el estado).
+- PHPStan del módulo y `ui:auditar`, sin errores.
+
+## 2026-12-09 — `sistema:vigilar` vigila los catálogos mínimos (cierre de la 1.0, fase 3, P8)
 
 Área: operación (vigilancia del sistema). Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 3, paso 2 (P8; `DS-2026-12-07-03`, que estaba pendiente, resuelta en `DS-2026-12-09-07`).
 
@@ -18,7 +45,7 @@
   - regresión: `VigilanciaSistemaTest` y `VigilanciaConfiguracionCentrosTest` (12), en verde.
 - PHPStan de lo tocado, sin errores.
 
-## 2026-12-10 — Los seeders de desarrollo se niegan en producción (cierre de la 1.0, fase 3, paso 1)
+## 2026-12-09 — Los seeders de desarrollo se niegan en producción (cierre de la 1.0, fase 3, paso 1)
 
 Área: datos iniciales (seeders). Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 3, paso 1.
 

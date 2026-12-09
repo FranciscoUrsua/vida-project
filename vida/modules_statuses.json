@@ -9,5 +9,6 @@
     "Intervencion": true,
     "Atencion": true,
     "Supervision": true,
-    "Comunitaria": true
+    "Comunitaria": true,
+    "Comunicaciones": true
 }

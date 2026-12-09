@@ -6,6 +6,7 @@ use App\Providers\GeocodificacionServiceProvider;
 use Modules\Agenda\Providers\AgendaServiceProvider;
 use Modules\Atencion\Providers\AtencionServiceProvider;
 use Modules\Centro\Providers\CentroServiceProvider;
+use Modules\Comunicaciones\Providers\ComunicacionesServiceProvider;
 use Modules\Ciudadania\Providers\CiudadaniaServiceProvider;
 use Modules\Comunitaria\Providers\ComunitariaServiceProvider;
 use Modules\Documentos\Providers\DocumentosServiceProvider;
@@ -25,6 +26,7 @@ return [
     CentroServiceProvider::class,
     PrestacionesServiceProvider::class,
     MensajesServiceProvider::class,
+    ComunicacionesServiceProvider::class,
     AgendaServiceProvider::class,
     DocumentosServiceProvider::class,
     CiudadaniaServiceProvider::class,

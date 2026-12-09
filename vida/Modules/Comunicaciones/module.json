@@ -1,0 +1,9 @@
+{
+    "name": "Comunicaciones",
+    "alias": "comunicaciones",
+    "description": "Avisos de VIDA por correo, SMS y WhatsApp con un único punto de entrada (cierre de la 1.0, P9)",
+    "keywords": [],
+    "priority": 0,
+    "providers": [],
+    "files": []
+}

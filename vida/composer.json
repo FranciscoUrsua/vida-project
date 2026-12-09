@@ -104,6 +104,8 @@
             "Modules\\Comunitaria\\Database\\": "Modules/Comunitaria/database/",
             "Modules\\Comunitaria\\Database\\Migrations\\": "Modules/Comunitaria/database/migrations/",
             "Modules\\Comunitaria\\Database\\Seeders\\": "Modules/Comunitaria/database/seeders/",
+            "Modules\\Comunicaciones\\": "Modules/Comunicaciones/app/",
+            "Modules\\Comunicaciones\\Database\\Migrations\\": "Modules/Comunicaciones/database/migrations/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/"
         }
@@ -123,7 +125,8 @@
             "Modules\\Supervision\\Tests\\": "Modules/Supervision/tests/",
             "Modules\\Prestaciones\\Tests\\": "Modules/Prestaciones/tests/",
             "Modules\\Organizacion\\Tests\\": "Modules/Organizacion/tests/",
-            "Modules\\Comunitaria\\Tests\\": "Modules/Comunitaria/tests/"
+            "Modules\\Comunitaria\\Tests\\": "Modules/Comunitaria/tests/",
+            "Modules\\Comunicaciones\\Tests\\": "Modules/Comunicaciones/tests/"
         }
     },
     "scripts": {
