@@ -42,11 +42,6 @@ use Illuminate\Database\Eloquent\Builder;
  */
 trait TieneDireccion
 {
-    /**
-     * Inyecta los casts de los campos de dirección al instanciar el modelo.
-     *
-     * @return void
-     */
     public function initializeTieneDireccion(): void
     {
         $this->mergeCasts([
@@ -58,17 +53,11 @@ trait TieneDireccion
         ]);
     }
 
-    // -------------------------------------------------------------------------
-    // Métodos de acceso
-    // -------------------------------------------------------------------------
-
     /**
      * Devuelve la dirección estructurada como cadena legible.
      *
      * Construye la representación a partir de los campos normalizados cuando
      * están disponibles. Usa el texto libre como fallback.
-     *
-     * @return string
      */
     public function direccionFormateada(): string
     {
@@ -109,10 +98,6 @@ trait TieneDireccion
 
         return $linea;
     }
-
-    // -------------------------------------------------------------------------
-    // Scopes
-    // -------------------------------------------------------------------------
 
     /**
      * Filtra entidades cuya dirección aún no ha sido normalizada por el geocoder.

@@ -62,21 +62,13 @@ class AccesoProtegido extends Model
         'acceso_valido_hasta' => 'datetime',
     ];
 
-    /**
-     * Profesional que solicitó el acceso.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class, 'usuario_id');
     }
 
-    /**
-     * Supervisor que aprobó o denegó la solicitud.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function aprobador(): BelongsTo
     {
         return $this->belongsTo(User::class, 'aprobado_por');
@@ -88,8 +80,6 @@ class AccesoProtegido extends Model
      * Único criterio de vigencia: lo usan CiudadanoPolicy y AccesoExpediente.
      *
      * @param Builder<self> $query
-     * @param int $usuarioId
-     * @param int $ciudadanoId
      *
      * @return Builder<self>
      */

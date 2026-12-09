@@ -24,9 +24,6 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  */
 trait Versionable
 {
-    /**
-     * Registra el hook de versionado al arrancar el modelo.
-     */
     protected static function bootVersionable(): void
     {
         static::updating(function ($model) {
@@ -40,11 +37,7 @@ trait Versionable
         });
     }
 
-    /**
-     * Todas las versiones históricas de este registro.
-     *
-     * @return MorphMany<Version, $this>
-     */
+    /** @return MorphMany<Version, $this> */
     public function versiones(): MorphMany
     {
         return $this->morphMany(Version::class, 'versionable')->latest();

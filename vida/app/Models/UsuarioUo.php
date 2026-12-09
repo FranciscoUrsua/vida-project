@@ -63,8 +63,6 @@ class UsuarioUo extends Model
     /**
      * Restricciones del ciclo de vida: sin borrado y salida de centro con RN-21.
      *
-     * @return void
-     *
      * @throws SalidaCentroBloqueada Al cerrar con casos o citas pendientes en el centro.
      * @throws LogicException Al borrar.
      */
@@ -91,8 +89,6 @@ class UsuarioUo extends Model
     /**
      * Si el cambio pendiente de guardar adelanta el fin de la adscripción
      * (de abierta a cerrada, o a una fecha anterior), que es una salida.
-     *
-     * @return bool
      */
     public function seCierra(): bool
     {

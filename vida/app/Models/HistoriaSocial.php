@@ -76,9 +76,6 @@ class HistoriaSocial extends Model implements AuditableModel
         'ciudadano_protegido' => 'boolean',
     ];
 
-    /**
-     * Registra el Global Scope de ámbito de UO para filtrado automático.
-     */
     protected static function booted(): void
     {
         static::addGlobalScope(new AmbitoUoScope);
@@ -93,9 +90,6 @@ class HistoriaSocial extends Model implements AuditableModel
         });
     }
 
-    /**
-     * {@inheritDoc}
-     */
     public function getCiudadanoId(): ?int
     {
         return $this->ciudadano_id;
@@ -112,11 +106,7 @@ class HistoriaSocial extends Model implements AuditableModel
         return $this->belongsTo(Ciudadano::class, 'ciudadano_id');
     }
 
-    /**
-     * UO responsable de la Historia Social.
-     *
-     * @return BelongsTo<UnidadOrganizativa, $this>
-     */
+    /** @return BelongsTo<UnidadOrganizativa, $this> */
     public function unidadOrganizativa(): BelongsTo
     {
         return $this->belongsTo(UnidadOrganizativa::class, 'unidad_organizativa_id');
@@ -143,11 +133,7 @@ class HistoriaSocial extends Model implements AuditableModel
         return $this->hasMany(PaseEscala::class, 'historia_id');
     }
 
-    /**
-     * Historial completo de asignaciones de profesional de referencia.
-     *
-     * @return HasMany<AsignacionProfesional, $this>
-     */
+    /** @return HasMany<AsignacionProfesional, $this> */
     public function asignaciones(): HasMany
     {
         return $this->hasMany(AsignacionProfesional::class, 'historia_id');
@@ -163,11 +149,7 @@ class HistoriaSocial extends Model implements AuditableModel
         return $this->hasOne(AsignacionProfesional::class, 'historia_id')->whereNull('fecha_fin');
     }
 
-    /**
-     * Prescripciones de recursos asociadas a esta Historia Social.
-     *
-     * @return HasMany<Prescripcion, $this>
-     */
+    /** @return HasMany<Prescripcion, $this> */
     public function prescripciones(): HasMany
     {
         return $this->hasMany(Prescripcion::class, 'ciudadano_id', 'ciudadano_id');
@@ -195,8 +177,6 @@ class HistoriaSocial extends Model implements AuditableModel
     /**
      * Etiqueta del estado para mostrarlo a quien solo ve la existencia de la historia
      * (fase 4, `historia.ver_estado`).
-     *
-     * @return string
      */
     public function etiquetaEstado(): string
     {

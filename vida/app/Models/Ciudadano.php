@@ -80,11 +80,6 @@ class Ciudadano extends Model implements AuditableModel, DireccionableModel
     /** @var string */
     protected $table = 'ciudadanos';
 
-    /**
-     * Registra el Global Scope de ámbito de UO para filtrado automático.
-     *
-     * @return void
-     */
     protected static function booted(): void
     {
         static::addGlobalScope(new AmbitoUoScope);
@@ -154,19 +149,13 @@ class Ciudadano extends Model implements AuditableModel, DireccionableModel
     /**
      * Nombre completo del ciudadano: nombre + apellido1 [+ apellido2].
      * Los campos están cifrados — solo accesible mediante Eloquent ORM.
-     *
-     * @return string
      */
     public function getNombreCompletoAttribute(): string
     {
         return trim("{$this->nombre} {$this->apellido1} {$this->apellido2}");
     }
 
-    /**
-     * El ciudadano es la entidad raíz: su propio id es el ciudadano_id.
-     *
-     * @return int|null
-     */
+    /** El ciudadano es la entidad raíz: su propio id es el ciudadano_id. */
     public function getCiudadanoId(): ?int
     {
         return $this->id;
@@ -232,11 +221,7 @@ class Ciudadano extends Model implements AuditableModel, DireccionableModel
             ->orderByDesc('created_at');
     }
 
-    /**
-     * Última atención recibida por el ciudadano.
-     *
-     * @return HasOne<RegistroAtencion, $this>
-     */
+    /** @return HasOne<RegistroAtencion, $this> */
     public function ultimaAtencion(): HasOne
     {
         return $this->hasOne(RegistroAtencion::class, 'ciudadano_id')
@@ -258,8 +243,6 @@ class Ciudadano extends Model implements AuditableModel, DireccionableModel
     /**
      * Indica si el ciudadano tiene verificada su residencia en alguna UC activa.
      * Determina si puede ser perceptor de prestaciones municipales.
-     *
-     * @return bool
      */
     public function tieneResidenciaVerificada(): bool
     {

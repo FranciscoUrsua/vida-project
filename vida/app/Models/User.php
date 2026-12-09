@@ -100,10 +100,6 @@ class User extends Authenticatable implements FilamentUser
         ];
     }
 
-    // -------------------------------------------------------------------------
-    // Ciclo de vida
-    // -------------------------------------------------------------------------
-
     /**
      * Asigna automáticamente el rol consulta_basica al crear un usuario sin roles.
      *
@@ -146,8 +142,6 @@ class User extends Authenticatable implements FilamentUser
      *
      * @param User $usuario Usuario cuya contraseña se ha guardado.
      * @param bool $alta Si se acaba de crear.
-     *
-     * @return void
      */
     private static function auditarContrasena(User $usuario, bool $alta): void
     {
@@ -164,10 +158,6 @@ class User extends Authenticatable implements FilamentUser
             $alta ? ['alta' => true] : [],
         );
     }
-
-    // -------------------------------------------------------------------------
-    // Filament
-    // -------------------------------------------------------------------------
 
     /**
      * Rótulo del layout operativo en la barra superior y en el título de la página. Quien no
@@ -209,13 +199,7 @@ class User extends Authenticatable implements FilamentUser
         return Superficie::Supervision->accesiblePara($this) || Superficie::Agenda->accesiblePara($this);
     }
 
-    /**
-     * Solo roles de gestión y supervisión pueden acceder al panel de administración.
-     *
-     * @param Panel $panel Panel de Filament a evaluar.
-     *
-     * @return bool
-     */
+    /** Solo roles de gestión y supervisión pueden acceder al panel de administración. */
     public function canAccessPanel(Panel $panel): bool
     {
         return ! $this->estaDesactivado() && $this->accedeAlBackoffice();
@@ -224,23 +208,13 @@ class User extends Authenticatable implements FilamentUser
     /**
      * Si el usuario entra al backoffice (permiso `backoffice.acceder`: gestión y supervisión,
      * D-0). Lo usan el panel y las policies de lectura del backoffice.
-     *
-     * @return bool
      */
     public function accedeAlBackoffice(): bool
     {
         return $this->can('backoffice.acceder');
     }
 
-    // -------------------------------------------------------------------------
-    // Desactivación (RN-20)
-    // -------------------------------------------------------------------------
-
-    /**
-     * Si la cuenta está desactivada y, por tanto, sin acceso.
-     *
-     * @return bool
-     */
+    /** Si la cuenta está desactivada y, por tanto, sin acceso. */
     public function estaDesactivado(): bool
     {
         return $this->desactivado_en !== null;
@@ -262,8 +236,6 @@ class User extends Authenticatable implements FilamentUser
      * Un usuario no se borra (RN-20). Restricción de dominio: el historial y la
      * auditoría apuntan a él; la baja es la desactivación.
      *
-     * @return bool|null
-     *
      * @throws LogicException Siempre.
      */
     public function delete(): ?bool
@@ -274,18 +246,12 @@ class User extends Authenticatable implements FilamentUser
     /**
      * Tampoco se borra físicamente (RN-20).
      *
-     * @return bool|null
-     *
      * @throws LogicException Siempre.
      */
     public function forceDelete(): ?bool
     {
         throw new LogicException('Los usuarios no se borran: se desactivan (RN-20).');
     }
-
-    // -------------------------------------------------------------------------
-    // Accesores
-    // -------------------------------------------------------------------------
 
     /**
      * Nombre completo del profesional asociado, o email si no tiene perfil asistencial.
@@ -296,10 +262,6 @@ class User extends Authenticatable implements FilamentUser
 
         return $profesional !== null ? $profesional->nombre_completo : $this->email;
     }
-
-    // -------------------------------------------------------------------------
-    // Relaciones
-    // -------------------------------------------------------------------------
 
     /**
      * Perfil organizativo del usuario.
@@ -320,8 +282,6 @@ class User extends Authenticatable implements FilamentUser
      * `name` no sirve para esto: booted() lo rellena siempre con el email porque la
      * columna no se expone en formularios. La identidad visible es la del Profesional
      * vinculado; los perfiles técnicos sin Profesional se muestran por su email.
-     *
-     * @return string
      */
     public function nombreVisible(): string
     {

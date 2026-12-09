@@ -61,15 +61,10 @@ class CatalogoSistema extends Model
         'equivalencias' => 'array',
     ];
 
-    // -------------------------------------------------------------------------
-    // Scopes
-    // -------------------------------------------------------------------------
-
     /**
      * Filtra el catálogo por grupo, vigentes hoy (activos y dentro de vigencia) y orden visible.
      *
-     * @param Builder<CatalogoSistema> $query Consulta base.
-     * @param string $grupo Grupo a filtrar.
+     * @param Builder<CatalogoSistema> $query
      *
      * @return Builder<CatalogoSistema>
      */
@@ -84,7 +79,7 @@ class CatalogoSistema extends Model
      * Un valor sin fechas de vigencia está vigente siempre (todos los catálogos que no
      * se cargan desde una fuente oficial).
      *
-     * @param Builder<CatalogoSistema> $query Consulta base.
+     * @param Builder<CatalogoSistema> $query
      * @param Carbon|null $fecha Fecha de referencia; hoy si es nula.
      *
      * @return Builder<CatalogoSistema>
@@ -98,10 +93,6 @@ class CatalogoSistema extends Model
             ->where(fn (Builder $q) => $q->whereNull($q->qualifyColumn('vigente_desde'))->orWhereDate($q->qualifyColumn('vigente_desde'), '<=', $dia))
             ->where(fn (Builder $q) => $q->whereNull($q->qualifyColumn('vigente_hasta'))->orWhereDate($q->qualifyColumn('vigente_hasta'), '>=', $dia));
     }
-
-    // -------------------------------------------------------------------------
-    // Helpers estáticos
-    // -------------------------------------------------------------------------
 
     /**
      * Devuelve las opciones vigentes de un grupo en formato [clave => etiqueta]
@@ -138,8 +129,6 @@ class CatalogoSistema extends Model
      *
      * @param string $clave Clave única del catálogo.
      * @param string $defecto Valor por defecto si la clave no existe o está inactiva.
-     *
-     * @return string
      */
     public static function valor(string $clave, string $defecto = ''): string
     {

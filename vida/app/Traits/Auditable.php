@@ -24,19 +24,12 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  */
 trait Auditable
 {
-    /**
-     * Registra el observer de auditoría al arrancar el modelo.
-     */
     public static function bootAuditable(): void
     {
         static::observe(AuditObserver::class);
     }
 
-    /**
-     * Todos los registros de auditoría de este modelo.
-     *
-     * @return MorphMany<Audit, $this>
-     */
+    /** @return MorphMany<Audit, $this> */
     public function audits(): MorphMany
     {
         return $this->morphMany(Audit::class, 'auditable');
@@ -72,11 +65,8 @@ trait Auditable
      * nombre del modelo de `lang/es/auditoria.php` (`modelos`). Cada modelo lo concreta si
      * hace falta (p. ej. «Canceló la prescripción de “X”»).
      *
-     * @param AccionAuditEnum $accion
      * @param array<string, mixed> $antes
      * @param array<string, mixed> $despues
-     *
-     * @return string|null
      */
     public function resumenAuditoria(AccionAuditEnum $accion, array $antes, array $despues): ?string
     {

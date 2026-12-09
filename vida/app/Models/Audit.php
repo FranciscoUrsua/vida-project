@@ -65,8 +65,8 @@ class Audit extends Model
     ];
 
     /**
-     * @param array<string, mixed> $attributes Atributos a actualizar.
-     * @param array<string, mixed> $options Opciones de persistencia.
+     * @param array<string, mixed> $attributes
+     * @param array<string, mixed> $options
      *
      * @throws LogicException Los registros de auditoría son inmutables.
      */
@@ -83,31 +83,19 @@ class Audit extends Model
         throw new LogicException('Los registros de auditoría no pueden eliminarse individualmente. Use AuditPurgeCommand.');
     }
 
-    /**
-     * Modelo afectado (polimórfico).
-     *
-     * @return MorphTo<Model, $this>
-     */
+    /** @return MorphTo<Model, $this> */
     public function auditable(): MorphTo
     {
         return $this->morphTo();
     }
 
-    /**
-     * Profesional que realizó la acción.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * Ciudadano al que pertenece el dato accedido.
-     *
-     * @return BelongsTo<Ciudadano, $this>
-     */
+    /** @return BelongsTo<Ciudadano, $this> */
     public function ciudadano(): BelongsTo
     {
         return $this->belongsTo(Ciudadano::class);

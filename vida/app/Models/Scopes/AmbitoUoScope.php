@@ -65,12 +65,7 @@ class AmbitoUoScope implements Scope
      */
     public const ATTR_CIUDADANO_PK = 'ambitoCiudadanoPk';
 
-    /**
-     * Aplica el filtro de ámbito de UO a la consulta.
-     *
-     * @param Builder<Model> $builder Consulta a modificar.
-     * @param Model $model Modelo al que se aplica el scope.
-     */
+    /** @param Builder<Model> $builder */
     public function apply(Builder $builder, Model $model): void
     {
         // Sin usuario autenticado → no filtrar (consola, artisan, tests sin login)
@@ -125,7 +120,6 @@ class AmbitoUoScope implements Scope
      * solo por el ámbito.
      *
      * @param Builder<Model> $builder
-     * @param Model $model
      * @param string $uoColumn Nombre de la columna FK a UO
      * @param array<int> $uoIds IDs de UO del ámbito
      * @param array<int> $ciudadanosConAcceso IDs de ciudadanos con acceso protegido vigente
@@ -161,7 +155,6 @@ class AmbitoUoScope implements Scope
      * no tiene FK directa a unidades_organizativas.
      *
      * @param Builder<Model> $builder
-     * @param Model $model
      * @param string $historiaColumn Nombre de la columna FK a historias_sociales
      * @param array<int> $ciudadanosConAcceso IDs de ciudadanos con acceso protegido vigente
      * @param Closure $gestionables Subconsulta de historias gestionables
@@ -200,7 +193,6 @@ class AmbitoUoScope implements Scope
      * También se incluyen ciudadanos con AccesoProtegido vigente.
      *
      * @param Builder<Model> $builder
-     * @param Model $model
      * @param string $ciudadanoPk Columna PK del ciudadano (normalmente 'id')
      * @param array<int> $ciudadanosConAcceso IDs de ciudadanos con acceso protegido vigente
      * @param Closure $gestionables Subconsulta de historias gestionables

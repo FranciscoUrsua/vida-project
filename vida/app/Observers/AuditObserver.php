@@ -26,15 +26,10 @@ use Throwable;
  */
 class AuditObserver
 {
-    /**
-     * Inyecta el servicio de auditoría.
-     */
     public function __construct(private readonly AuditService $service) {}
 
     /**
      * Registra la creación de un modelo auditable.
-     *
-     * @param Model $model Modelo afectado.
      *
      * @phpstan-param Model&AuditableModel $model
      */
@@ -57,8 +52,6 @@ class AuditObserver
 
     /**
      * Registra la edición de un modelo auditable con diff de campos cambiados.
-     *
-     * @param Model $model Modelo afectado.
      *
      * @phpstan-param Model&AuditableModel $model
      */
@@ -94,8 +87,6 @@ class AuditObserver
     /**
      * Registra la eliminación (soft o hard) de un modelo auditable.
      *
-     * @param Model $model Modelo afectado.
-     *
      * @phpstan-param Model&AuditableModel $model
      */
     public function deleting(Model $model): void
@@ -120,8 +111,6 @@ class AuditObserver
      * registro de auditoría es inmutable y el texto vale aunque el recurso cambie después.
      * Un fallo al componer el resumen no impide auditar (el widget cae a la etiqueta).
      *
-     * @param Model $model
-     * @param AccionAuditEnum $accion
      * @param array<string, mixed> $antes
      * @param array<string, mixed> $despues
      *
@@ -143,8 +132,6 @@ class AuditObserver
 
     /**
      * Snapshot de todos los campos auditables del modelo.
-     *
-     * @param Model $model
      *
      * @phpstan-param Model&AuditableModel $model
      *

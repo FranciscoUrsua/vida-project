@@ -20,14 +20,7 @@ use Illuminate\Database\Eloquent\Collection;
  */
 class AccesoProtegidoPolicy
 {
-    /**
-     * Si el usuario puede aprobar o denegar la solicitud: es resolutor y no es la suya.
-     *
-     * @param User $usuario
-     * @param AccesoProtegido $acceso
-     *
-     * @return bool
-     */
+    /** Si el usuario puede aprobar o denegar la solicitud: es resolutor y no es la suya. */
     public function resolver(User $usuario, AccesoProtegido $acceso): bool
     {
         return $acceso->usuario_id !== $usuario->id
@@ -37,8 +30,6 @@ class AccesoProtegidoPolicy
 
     /**
      * Usuarios que resuelven las solicitudes sobre una persona (y reciben su aviso).
-     *
-     * @param int $ciudadanoId
      *
      * @return Collection<int, User>
      */

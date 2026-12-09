@@ -42,11 +42,7 @@ class DemoWorldRegistro extends Model
         'registrable_id',
     ];
 
-    /**
-     * Entidad de dominio registrada.
-     *
-     * @return MorphTo<Model, $this>
-     */
+    /** @return MorphTo<Model, $this> */
     public function registrable(): MorphTo
     {
         return $this->morphTo();

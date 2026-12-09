@@ -27,13 +27,7 @@ class BackofficePolicy
         'verEstadoSistema' => 'verEstadoSistema',
     ];
 
-    /**
-     * Listados de documentos e informes del backoffice (`DocumentoResource`, `InformeResource`).
-     *
-     * @param User $usuario
-     *
-     * @return bool
-     */
+    /** Listados de documentos e informes del backoffice (`DocumentoResource`, `InformeResource`). */
     public function verDocumentos(User $usuario): bool
     {
         // Además, `documento.ver_carpeta`: la supervisión sola no ve documentos, ni en la ficha (R2)
@@ -44,47 +38,25 @@ class BackofficePolicy
     /**
      * Plantillas, estilos y parámetros de informe (`PlantillaInformeResource`,
      * `EstiloInformeResource`, `ParametroInformeResource`).
-     *
-     * @param User $usuario
-     *
-     * @return bool
      */
     public function gestionarPlantillasInforme(User $usuario): bool
     {
         return $usuario->can('informes.plantillas_gestionar');
     }
 
-    /**
-     * Redes de centros (`RedResource`).
-     *
-     * @param User $usuario
-     *
-     * @return bool
-     */
+    /** Redes de centros (`RedResource`). */
     public function verRedes(User $usuario): bool
     {
         return $usuario->can('red.ver');
     }
 
-    /**
-     * Registro de alertas (`LogAlertasResource`, `AlertasSistemaWidget`).
-     *
-     * @param User $usuario
-     *
-     * @return bool
-     */
+    /** Registro de alertas (`LogAlertasResource`, `AlertasSistemaWidget`). */
     public function verLogAlertas(User $usuario): bool
     {
         return $usuario->can('alertas.log_ver');
     }
 
-    /**
-     * Tipos de slot de agenda (`TipoSlotResource`).
-     *
-     * @param User $usuario
-     *
-     * @return bool
-     */
+    /** Tipos de slot de agenda (`TipoSlotResource`). */
     public function gestionarTiposSlot(User $usuario): bool
     {
         return $usuario->can('agenda.tipos_slot_gestionar');
@@ -93,10 +65,6 @@ class BackofficePolicy
     /**
      * Widgets de estado del sistema y actividad de catálogos (`EstadoSistemaWidget`,
      * `ActividadCatalogosWidget`).
-     *
-     * @param User $usuario
-     *
-     * @return bool
      */
     public function verEstadoSistema(User $usuario): bool
     {

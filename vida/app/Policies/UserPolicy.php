@@ -24,8 +24,6 @@ class UserPolicy
      *
      * @param User $actor Quien desactiva.
      * @param User $usuario Cuenta que se desactiva.
-     *
-     * @return bool
      */
     public function desactivar(User $actor, User $usuario): bool
     {
@@ -50,8 +48,6 @@ class UserPolicy
      *
      * @param User $actor Quien reactiva.
      * @param User $usuario Cuenta desactivada.
-     *
-     * @return bool
      */
     public function reactivar(User $actor, User $usuario): bool
     {
@@ -75,10 +71,6 @@ class UserPolicy
     /**
      * Si el actor gestiona cuentas de su ámbito: la administración de usuarios (`usuario.dar_baja`;
      * la del sistema ya pasó por el ámbito global) o la supervisión.
-     *
-     * @param User $actor
-     *
-     * @return bool
      */
     private function gestionaEquipo(User $actor): bool
     {

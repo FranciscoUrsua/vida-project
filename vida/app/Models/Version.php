@@ -51,21 +51,13 @@ class Version extends Model
         'datos' => 'array',
     ];
 
-    /**
-     * Entidad a la que pertenece esta versión.
-     *
-     * @return MorphTo<Model, $this>
-     */
+    /** @return MorphTo<Model, $this> */
     public function versionable(): MorphTo
     {
         return $this->morphTo();
     }
 
-    /**
-     * Usuario que realizó el cambio que generó esta versión.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class, 'usuario_id');

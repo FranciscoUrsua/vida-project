@@ -73,21 +73,13 @@ class Apunte extends Model
         static::addGlobalScope(new AmbitoUoScope);
     }
 
-    /**
-     * Historia Social a la que pertenece este apunte.
-     *
-     * @return BelongsTo<HistoriaSocial, $this>
-     */
+    /** @return BelongsTo<HistoriaSocial, $this> */
     public function historiaSocial(): BelongsTo
     {
         return $this->belongsTo(HistoriaSocial::class, 'historia_social_id');
     }
 
-    /**
-     * Profesional autor del apunte.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function profesional(): BelongsTo
     {
         return $this->belongsTo(User::class, 'profesional_id');

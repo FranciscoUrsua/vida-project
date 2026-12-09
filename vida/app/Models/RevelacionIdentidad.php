@@ -39,11 +39,7 @@ class RevelacionIdentidad extends Model
         'justificacion',
     ];
 
-    /**
-     * Usuario que realizó la revelación.
-     *
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class, 'usuario_id');

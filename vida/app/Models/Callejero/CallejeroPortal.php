@@ -46,11 +46,7 @@ class CallejeroPortal extends Model
 
     protected $guarded = ['id'];
 
-    /**
-     * Conversión de tipos de las columnas.
-     *
-     * @return array<string, string>
-     */
+    /** @return array<string, string> */
     protected function casts(): array
     {
         return [

@@ -46,26 +46,17 @@ class CiudadanoPolicy
     use ConcedePorOtroRol;
     use HandlesAuthorization;
 
-    /** Permiso requerido para leer la ficha del ciudadano. */
     private const PERMISO_LEER = 'ciudadano.leer';
 
     /** Lectura limitada a las personas de los encargos profesionales del usuario (EP-6). */
     private const PERMISO_LEER_POR_ENCARGO = 'ciudadano.leer_por_encargo';
 
-    /** Permiso requerido para crear un ciudadano. */
     private const PERMISO_CREAR = 'ciudadano.crear';
 
-    /** Permiso requerido para editar un ciudadano. */
     private const PERMISO_EDITAR = 'ciudadano.editar';
 
-    /** Permiso requerido para eliminar (baja lógica) un ciudadano. */
     private const PERMISO_ELIMINAR = 'ciudadano.eliminar';
 
-    /**
-     * Decide si el usuario puede listar ciudadanos.
-     *
-     * @param User $usuario Usuario autenticado.
-     */
     public function viewAny(User $usuario): bool
     {
         return $usuario->can(self::PERMISO_LEER);
@@ -77,11 +68,6 @@ class CiudadanoPolicy
      * Evaluación en tres pasos estándar más verificación de colectivo protegido.
      * El equipo de un plan en curso de la persona también la consulta (fase 3, F3-3), y el
      * profesional de encargo a las personas de sus encargos (EP-6, EP-7).
-     *
-     * @param User $usuario Usuario autenticado.
-     * @param Ciudadano $ciudadano Ciudadano objetivo.
-     *
-     * @return bool
      */
     public function view(User $usuario, Ciudadano $ciudadano): bool
     {
@@ -137,8 +123,6 @@ class CiudadanoPolicy
      *
      * La supervisión no da de alta, salvo que otro rol del usuario lo conceda (B5 de los
      * bloqueantes de la 1.0, como `update()`).
-     *
-     * @param User $usuario Usuario autenticado.
      */
     public function create(User $usuario): bool
     {
@@ -157,11 +141,6 @@ class CiudadanoPolicy
      * también para un colectivo protegido con acceso aprobado.
      * El rol supervision no edita, salvo que el usuario tenga además otro rol que
      * conceda la edición (decisión del 2026-11-12, B3 de estabilización).
-     *
-     * @param User $usuario Usuario autenticado.
-     * @param Ciudadano $ciudadano Ciudadano objetivo.
-     *
-     * @return bool
      */
     public function update(User $usuario, Ciudadano $ciudadano): bool
     {
@@ -194,10 +173,7 @@ class CiudadanoPolicy
      * operación que la Capa 1: dentro de su ámbito (y RN-17 si la persona está protegida)
      * o sobre una persona sin historia. Fuera de él, solo lectura.
      *
-     * @param User $usuario Usuario autenticado.
      * @param Ciudadano $ciudadano Ciudadano titular de las relaciones.
-     *
-     * @return bool
      */
     public function editarRelaciones(User $usuario, Ciudadano $ciudadano): bool
     {
@@ -214,9 +190,6 @@ class CiudadanoPolicy
      * Decide si el usuario puede eliminar (baja lógica) el ciudadano.
      *
      * La eliminación solo está permitida dentro del ámbito de UO del usuario.
-     *
-     * @param User $usuario Usuario autenticado.
-     * @param Ciudadano $ciudadano Ciudadano objetivo.
      */
     public function delete(User $usuario, Ciudadano $ciudadano): bool
     {
@@ -252,8 +225,6 @@ class CiudadanoPolicy
      * @param User $usuario Usuario que consulta.
      * @param int $ciudadanoId Persona consultada.
      * @param bool $protegidoSegunRecurso Indicador de protección del recurso (historia o plan).
-     *
-     * @return bool
      */
     public function consultaExternaPermitida(User $usuario, int $ciudadanoId, bool $protegidoSegunRecurso = false): bool
     {
@@ -274,10 +245,6 @@ class CiudadanoPolicy
      * personas, EP-6). Las páginas lo preguntan antes de `AccesoExpediente` para que el intento
      * denegado quede auditado. Antes repetido en `FichaCiudadanoPage` y `CabeceraPersonaPage`.
      * Se llama con `Ciudadano::class`.
-     *
-     * @param User $usuario
-     *
-     * @return bool
      */
     public function abrirFicha(User $usuario): bool
     {
@@ -288,19 +255,11 @@ class CiudadanoPolicy
      * Si el usuario puede dar de alta a una persona sin padrón por las excepciones protegidas
      * (persona sin hogar, víctima de violencia de género): los roles profesionales. Lo usan la
      * vista y el servidor del alta. Se llama con `Ciudadano::class`.
-     *
-     * @param User $usuario
-     *
-     * @return bool
      */
     public function altaSinPadronProtegida(User $usuario): bool
     {
         return $usuario->can('ciudadano.alta_sin_padron_protegida');
     }
-
-    // -------------------------------------------------------------------------
-    // Métodos privados
-    // -------------------------------------------------------------------------
 
     /**
      * Resuelve el acceso en consulta libre (Nivel 2).
