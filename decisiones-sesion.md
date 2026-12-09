@@ -572,8 +572,9 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Fecha y hora:** 2026-12-07 20:32 (Europe/Madrid)
 - **Tarea:** runbook: datos iniciales y configuración mínima (`docs/instrucciones-cli/2026-12-runbook-datos-iniciales.md`, paso 4.2).
 - **Pregunta (literal):** El inventario encontró otras ausencias que fallan sin avisar. ¿Añado a `sistema:vigilar` alguna de estas comprobaciones? (1) No hay ningún colectivo protegido activo: no se puede marcar a nadie como protegido. (2) No hay ningún tipo de plan activo, o ninguno es principal: «+ Abrir plan» no aparece. (3) Hay prestaciones activas sin ningún tipo de centro: no se ofrecen en ningún centro.
-- **Respuesta (literal):** pendiente
-- **Estado:** `pendiente` (en BACKLOG)
+- **Respuesta (literal):** pendiente; resuelta con P8 del cierre de la 1.0 (`DS-2026-12-09-07`): las tres.
+- **Estado:** confirmada
+- **Dónde se aplicó:** `VigilanciaSistema` (cierre de la 1.0, fase 3, P8).
 
 ## DS-2026-12-08-01
 

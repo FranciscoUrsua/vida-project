@@ -2,6 +2,22 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-10 — `sistema:vigilar` vigila los catálogos mínimos (cierre de la 1.0, fase 3, P8)
+
+Área: operación (vigilancia del sistema). Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 3, paso 2 (P8; `DS-2026-12-07-03`, que estaba pendiente, resuelta en `DS-2026-12-09-07`).
+
+- **`VigilanciaSistema`**, tres comprobaciones nuevas con la regla de siempre (aviso a `adm_sistema` y al log; no se repite mientras la huella no cambie):
+  - ningún colectivo protegido activo (no se puede marcar a nadie como protegido);
+  - ningún tipo de plan activo (huella `sin_activos`) o ninguno principal activo (`sin_principal`), porque sin él la Historia Social no ofrece «+ Abrir plan»;
+  - prestaciones activas sin ningún tipo de centro, con la lista como huella: una prestación nueva en la lista vuelve a avisar.
+- La descripción del comando las menciona.
+- **Staging** (lectura): 2 colectivos activos, 3 tipos de plan activos con uno principal, y 0 de 113 prestaciones activas sin tipo de centro. No saltará ninguna.
+- **Tests:**
+  - nuevo trait `tests/Concerns/CatalogosVigilados`: un colectivo protegido activo y un tipo de plan principal activo. Lo usan `VigilanciaSistemaTest` y `VigilanciaConfiguracionCentrosTest`, que esperan «todo en orden» o un único aviso;
+  - nuevo `tests/Feature/Sistema/VigilanciaCatalogosTest.php` (TF-CIE-24 a 26), en verde. Negativos comprobados: sin las comprobaciones fallan los tres; con una huella que cambia en cada ejecución, TF-CIE-26 repite el aviso y falla;
+  - regresión: `VigilanciaSistemaTest` y `VigilanciaConfiguracionCentrosTest` (12), en verde.
+- PHPStan de lo tocado, sin errores.
+
 ## 2026-12-10 — Los seeders de desarrollo se niegan en producción (cierre de la 1.0, fase 3, paso 1)
 
 Área: datos iniciales (seeders). Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 3, paso 1.

@@ -15,7 +15,7 @@ class VigilarSistemaCommand extends Command
     protected $signature = 'sistema:vigilar';
 
     /** @var string */
-    protected $description = 'Comprueba planificador, cola, callejero, clamd, qpdf/gs y disco, y avisa a adm_sistema de los fallos nuevos';
+    protected $description = 'Comprueba planificador, cola, callejero, clamd, qpdf/gs, disco, centros y catálogos mínimos, y avisa a adm_sistema de los fallos nuevos';
 
     public function handle(VigilanciaSistema $vigilancia): int
     {

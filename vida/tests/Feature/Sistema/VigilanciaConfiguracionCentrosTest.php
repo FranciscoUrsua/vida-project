@@ -20,6 +20,7 @@ use Modules\Centro\Models\Centro;
 use Modules\Mensajes\Models\Alerta;
 use Modules\Mensajes\Models\AlertaDestinatario;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\CatalogosVigilados;
 use Tests\TestCase;
 
 /**
@@ -31,6 +32,7 @@ use Tests\TestCase;
  */
 class VigilanciaConfiguracionCentrosTest extends TestCase
 {
+    use CatalogosVigilados;
     use RefreshDatabase;
 
     private User $admSistema;
@@ -44,6 +46,7 @@ class VigilanciaConfiguracionCentrosTest extends TestCase
         parent::setUp();
         $this->seed(PermisosSeeder::class);
         $this->seed(RolesSeeder::class);
+        $this->catalogosMinimosVigilados();
 
         $this->admSistema = User::factory()->create();
         $this->admSistema->assignRole('adm_sistema');

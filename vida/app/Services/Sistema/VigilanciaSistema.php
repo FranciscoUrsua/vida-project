@@ -15,9 +15,12 @@ use Modules\Agenda\Models\PerfilHorarioProfesional;
 use Modules\Agenda\Services\MotivoCuadranteVacio;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
+use Modules\Intervencion\Models\TipoPlan;
 use Modules\Mensajes\Enums\DestinatarioType;
 use Modules\Mensajes\Enums\TipoAlerta;
 use Modules\Mensajes\Services\AlertaService;
+use Modules\Organizacion\Models\ColectivoProtegido;
+use Modules\Prestaciones\Models\Prestacion;
 use Throwable;
 
 /**
@@ -25,8 +28,10 @@ use Throwable;
  *
  * Mira lo que en staging ha fallado sin que nadie lo notara: el planificador sin cron
  * (`decisiones-tecnicas.md` §18), la cola, la importación del callejero, clamd, los perfiles de
- * AppArmor de qpdf y gs (§14), el disco y los centros activos a los que les falta la configuración
- * sin la que no se genera ningún hueco de agenda (runbook de datos iniciales, paso 4).
+ * AppArmor de qpdf y gs (§14), el disco, los centros activos a los que les falta la configuración
+ * sin la que no se genera ningún hueco de agenda (runbook de datos iniciales, paso 4) y los
+ * catálogos sin los que una función no aparece: colectivos protegidos, plan principal y
+ * prestaciones sin tipo de centro (P8 del cierre de la 1.0).
  *
  * Un fallo avisa una vez y no vuelve a avisar mientras siga igual; cuando se resuelve y vuelve
  * a aparecer, avisa otra vez. El correo queda para cuando VIDA envíe correos (B1, aplazado en
@@ -57,6 +62,9 @@ class VigilanciaSistema
             $this->herramientasPdf(),
             $this->disco(),
             $this->configuracionCentros(),
+            $this->colectivosProtegidos(),
+            $this->tiposPlan(),
+            $this->prestacionesSinTipoCentro(),
         ]));
     }
 
@@ -304,6 +312,67 @@ class VigilanciaSistema
             'Centros activos que no generarían ningún hueco de agenda ('.count($incompletos).'): '.implode(' · ', $incompletos).'. '
                 .'Completar la configuración en el backoffice (puesta en producción, «Configuración mínima para que un centro funcione»).',
             md5(implode("\n", $incompletos)),
+        );
+    }
+
+    /** P8 del cierre de la 1.0 (`DS-2026-12-07-03`, `DS-2026-12-09-07`). */
+    private function colectivosProtegidos(): ?FalloVigilancia
+    {
+        if (ColectivoProtegido::activos()->exists()) {
+            return null;
+        }
+
+        return new FalloVigilancia(
+            'colectivos_protegidos',
+            'no hay ningún colectivo protegido activo',
+            'Sin un colectivo protegido activo no se puede marcar a nadie como persona protegida. '
+                .'Activar o crear uno en el backoffice (Colectivos protegidos).',
+        );
+    }
+
+    /** Sin un tipo de plan principal activo, la Historia Social no ofrece «+ Abrir plan» (P8). */
+    private function tiposPlan(): ?FalloVigilancia
+    {
+        if (! TipoPlan::activos()->exists()) {
+            return new FalloVigilancia(
+                'tipos_plan',
+                'no hay ningún tipo de plan activo',
+                'Sin tipos de plan activos no se puede abrir ningún plan de intervención. Activarlos en el backoffice (Tipos de plan).',
+                'sin_activos',
+            );
+        }
+
+        if (TipoPlan::activos()->where('es_principal', true)->exists()) {
+            return null;
+        }
+
+        return new FalloVigilancia(
+            'tipos_plan',
+            'no hay ningún tipo de plan principal activo',
+            'Ningún tipo de plan activo es el principal (el PISO): la Historia Social no ofrece «+ Abrir plan». '
+                .'Marcar el principal en el backoffice (Tipos de plan).',
+            'sin_principal',
+        );
+    }
+
+    /** Prestaciones activas que no se ofrecen en ningún centro (P8). La huella es la lista. */
+    private function prestacionesSinTipoCentro(): ?FalloVigilancia
+    {
+        $sinTipo = Prestacion::activas()->whereDoesntHave('tiposCentro')->orderBy('nombre')
+            ->get(['id', 'nombre'])
+            ->map(fn (Prestacion $prestacion): string => "{$prestacion->nombre} (#{$prestacion->id})")
+            ->all();
+
+        if ($sinTipo === []) {
+            return null;
+        }
+
+        return new FalloVigilancia(
+            'prestaciones_sin_tipo_centro',
+            'hay prestaciones activas sin ningún tipo de centro',
+            'Prestaciones activas que no se ofrecen en ningún centro ('.count($sinTipo).'): '.implode(' · ', $sinTipo).'. '
+                .'Asignarles los tipos de centro en el backoffice (Prestaciones) o desactivarlas.',
+            md5(implode("\n", $sinTipo)),
         );
     }
 
