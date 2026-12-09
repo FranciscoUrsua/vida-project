@@ -2,6 +2,19 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-09 — Bandeja de pruebas de los avisos (cierre de la 1.0, fase 4, paso 5)
+
+Área: Comunicaciones (backoffice). Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 4, paso 5 (P9b).
+
+- **`BandejaPruebasAvisosResource`** (Sistema → «Bandeja de pruebas de avisos», `/admin/bandeja-pruebas-avisos`): lista de solo lectura de los avisos simulados (SMS y WhatsApp), con fecha, canal, destinatario (usuario o referencia), tipo de aviso y «texto que se habría enviado». Se filtra por canal.
+- **Solo `adm_sistema`**, con el permiso que ya tenía (`configuracion.acceder`): sin permiso nuevo.
+- **Enlaces enmascarados:** el texto pasa por `EnvioAviso::textoVisible()`, que oculta los tokens y las firmas de los enlaces.
+- Los correos reales no aparecen: de ellos no se guarda el texto.
+- **Test:** nuevo `Modules/Comunicaciones/tests/Feature/BandejaPruebasTest.php` (TF-CIE-33), en verde. Negativos comprobados: sin enmascarar, el token aparece; con la bandeja abierta a todos, `adm_usuarios` entra.
+- Regresión: `FilamentPanelAccessTest` y `BackofficePermisosTest` (26 con el nuevo), en verde.
+- PHPStan de lo tocado, sin errores.
+- La tabla `envios_aviso` ya está en staging (lote 82; despliegue `48423684918`).
+
 ## 2026-12-09 — Módulo Comunicaciones: avisos con un único punto de entrada (cierre de la 1.0, fase 4, pasos 1 a 4, 6 y 7)
 
 Área: Comunicaciones (módulo nuevo). Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 4 (P9a, P9b, P9c y P9e; `DS-2026-12-09-07`).
