@@ -2,6 +2,29 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-09 — Recuperación de contraseña por correo con el módulo Comunicaciones (cierre de la 1.0, fase 4, paso 8a)
+
+Área: Autenticación y Comunicaciones. Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 4, paso 8 (P9d, recuperación de contraseña; sustituye en parte a B1).
+
+- **`ContrasenaOlvidadaController::enviar()`:**
+  - con el correo activo y una cuenta activa, sigue el flujo estándar de Laravel (`Password::broker()->sendResetLink()`);
+  - si el aviso no tiene canal (correo inactivo), avisa a la supervisión con `AvisoContrasenaOlvidada`, como hasta ahora;
+  - si la cuenta no existe, no se envía nada.
+- **La pantalla dice lo mismo en los tres casos**, con un texto nuevo: «…te hemos enviado un enlace para restablecer la contraseña o hemos avisado a la supervisión de tu centro». El botón pasa a «Recuperar el acceso».
+- **`User::sendPasswordResetNotification()`:** el enlace sale por `Comunicaciones::avisar()` (aviso `recuperacion_contrasena`) y no por la notificación de Laravel. Del correo no se guarda el cuerpo, que lleva el token.
+- **`App\Services\Auth\AvisosContrasena`:** los textos de los avisos de contraseña. El de recuperación tiene solo texto de correo: el enlace no puede ir por un canal simulado, que no llega a nadie.
+- **Pantalla para restablecer** (`/restablecer-contrasena/{token}`, rutas `password.reset` y `password.update`, `RestablecerContrasenaController`):
+  - las mismas reglas que «Cambiar contraseña» (12 caracteres, letras y números);
+  - quita la obligación de cambiarla y cierra todas las sesiones del usuario;
+  - el enlace caduca a los 60 minutos y sirve una vez (broker de Laravel).
+  - La pantalla de acceso muestra ahora el mensaje de estado («Contraseña cambiada. Ya puedes entrar con la nueva.»).
+- **Tests:**
+  - nuevo `tests/Feature/Auth/RecuperacionContrasenaTest.php` (TF-CIE-35 a 37 y un token falso; 4 tests), en verde, con el flujo completo: pedir el enlace, abrirlo y cambiar la contraseña;
+  - negativos comprobados: con el aviso a la supervisión siempre, falla TF-CIE-35; con el enlace siempre, TF-CIE-36;
+  - `ContrasenaOlvidadaTest` adaptado (texto del botón);
+  - regresión: `ContrasenaOlvidadaTest`, `LoginTest` y `AutenticacionTest`, en verde.
+- PHPStan de lo tocado y `ui:auditar`, sin errores.
+
 ## 2026-12-09 — Bandeja de pruebas de los avisos (cierre de la 1.0, fase 4, paso 5)
 
 Área: Comunicaciones (backoffice). Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 4, paso 5 (P9b).

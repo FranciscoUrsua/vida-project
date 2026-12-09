@@ -44,6 +44,9 @@
                                 <p class="text-body-secondary mb-0">Introduce tus credenciales para acceder</p>
                             </header>
 
+                            @if (session('status'))
+                                <div class="alert alert-success small py-2" role="status">{{ session('status') }}</div>
+                            @endif
                             @if ($errors->any())
                                 <div class="alert alert-danger small py-2" role="alert">
                                     {{ $errors->first() }}

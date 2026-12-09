@@ -1,6 +1,6 @@
 @extends('layouts.public', ['title' => 'Contraseña olvidada — VIDA 360'])
 
-{{-- «¿Olvidaste tu contraseña?» sin correo: avisa a la supervisión del centro (ContrasenaOlvidadaController) --}}
+{{-- «¿Olvidaste tu contraseña?»: enlace por correo o aviso a la supervisión (ContrasenaOlvidadaController); el texto no dice cuál --}}
 @section('content')
 <main class="container py-5">
     <div class="row justify-content-center">
@@ -11,14 +11,14 @@
 
                     @if (session('contrasena-olvidada-enviada'))
                         <div class="alert alert-success small" role="status">
-                            Si el correo corresponde a una cuenta de VIDA, hemos avisado a la supervisión de tu centro y a la administración de usuarios.
+                            Si el correo corresponde a una cuenta de VIDA, te hemos enviado un enlace para restablecer la contraseña o hemos avisado a la supervisión de tu centro.
                         </div>
                         <p class="small text-body-secondary">
-                            Habla con tu supervisor/a: comprobará que eres tú y te asignarán una contraseña nueva. Cuando entres, cámbiala desde tu menú («Cambiar contraseña»).
+                            Mira tu correo. Si en unos minutos no te llega nada, habla con tu supervisor/a: comprobará que eres tú y te ayudará a recuperar el acceso.
                         </p>
                     @else
                         <p class="small text-body-secondary mb-4">
-                            Escribe el correo con el que entras en VIDA. Avisaremos a la supervisión de tu centro para que te ayude a recuperar el acceso.
+                            Escribe el correo con el que entras en VIDA. Te enviaremos un enlace para restablecer la contraseña o, si no es posible, avisaremos a la supervisión de tu centro.
                         </p>
 
                         <form method="POST" action="{{ route('contrasena.olvidada.enviar') }}">
@@ -33,7 +33,7 @@
                                 @enderror
                             </div>
                             <div class="d-grid">
-                                <button type="submit" class="btn btn-primary fw-semibold">Avisar a mi supervisor/a</button>
+                                <button type="submit" class="btn btn-primary fw-semibold">Recuperar el acceso</button>
                             </div>
                         </form>
                     @endif

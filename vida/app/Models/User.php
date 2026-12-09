@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\AccionAuditEnum;
 use App\Services\AuditService;
+use App\Services\Auth\AvisosContrasena;
 use App\Support\Superficie\Superficie;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
@@ -16,6 +17,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use LogicException;
+use Modules\Comunicaciones\Avisos\Destinatario;
+use Modules\Comunicaciones\Services\Comunicaciones;
 use Modules\Usuarios\Models\Profesional;
 use Modules\Usuarios\Traits\TieneRoles;
 use Modules\Usuarios\Traits\TieneUO;
@@ -200,6 +203,17 @@ class User extends Authenticatable implements FilamentUser
     }
 
     /** Solo roles de gestión y supervisión pueden acceder al panel de administración. */
+    /**
+     * El enlace de recuperación sale por el módulo Comunicaciones, el único que envía (P9a), y no
+     * por la notificación de Laravel.
+     */
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $enlace = route('password.reset', ['token' => $token, 'email' => $this->email]);
+
+        app(Comunicaciones::class)->avisar(Destinatario::deUsuario($this), AvisosContrasena::recuperacion($enlace));
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         return ! $this->estaDesactivado() && $this->accedeAlBackoffice();

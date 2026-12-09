@@ -51,7 +51,7 @@ class ContrasenaOlvidadaTest extends TestCase
     public function el_enlace_del_login_lleva_al_formulario(): void
     {
         $this->get(route('login'))->assertSee(route('contrasena.olvidada'), false);
-        $this->get(route('contrasena.olvidada'))->assertOk()->assertSee('Avisar a mi supervisor/a');
+        $this->get(route('contrasena.olvidada'))->assertOk()->assertSee('Recuperar el acceso');
     }
 
     #[Test]
