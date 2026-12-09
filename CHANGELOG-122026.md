@@ -30,7 +30,7 @@
 - **Test:** `Modules/Mensajes/tests/Feature/ComentariosSinRellenoTest.php` (TF-QC-26), con el ayudante `ComentariosDeRelleno`: ningún `@return void` y ninguno de siete patrones de relleno del módulo. Negativo comprobado: con los ficheros de `app/` anteriores (`git stash`), el test falla con 52 hallazgos («Color del badge de estado de un destinatario de la alerta.», «Renderiza la pila de toasts.», «`@param int $usuarioId` ID del usuario.», entre otros).
 - **Tests en local:** los 14 ficheros de test del módulo (incluido TF-QC-26) en una tanda con `--parallel` (configuración temporal con la lista): 137 tests en verde (4 min 18 s).
 - **Calidad:** PHPStan de `Modules/Mensajes`, sin errores. La entrada del baseline sobre PHPDoc (`HasOne<Mensaje>` de `MensajeHilo::ultimoMensaje()`) sigue en su sitio: esa etiqueta no se ha tocado. CI-05: ninguna línea nueva en el baseline. Pint, limpio.
-- **CI:** pendiente del push; se anota en SESSION.
+- **CI (`f69575e`):** «Calidad de código» en verde sobre `f69575e` (run `48296532829`).
 
 ## 2026-12-09 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Supervisión; limpieza por módulos, paso 7)
 
