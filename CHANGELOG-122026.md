@@ -30,7 +30,7 @@
 - **Test:** `Modules/Usuarios/tests/Feature/ComentariosSinRellenoTest.php` (TF-QC-27), con el ayudante `ComentariosDeRelleno`: ningún `@return void` y ninguno de cinco patrones de relleno del módulo. Negativo comprobado: con los ficheros de `app/` anteriores (`git stash`), el test falla con 29 hallazgos («Ejecuta el comando.», «Profesionales con este cargo.», «`@param string $rol` Nombre del rol.», entre otros).
 - **Tests en local:** una tanda de 15 ficheros con `--parallel` (configuración temporal con la lista): TF-QC-27 y 14 de los 17 del módulo (fuera `CatalogoCargosSeederTest`, `AlertasSistemaWidgetTest` y `UnidadOrganizativaTest`, que no ejercitan lo tocado y quedan para la suite nocturna). Resultado: 76 tests en verde (2 min 54 s).
 - **Calidad:** PHPStan de `Modules/Usuarios`: solo los dos `trait.unused` de `TieneRoles` y `TieneUO`, propios del análisis por módulo (los traits se usan en `App\Models\User`; ver «Análisis estático» en las instrucciones del proyecto). CI-05: ninguna línea nueva en el baseline. Pint, limpio.
-- **CI:** pendiente del push; se anota en SESSION.
+- **CI (`0d8373b`):** «Calidad de código» en verde sobre `0d8373b` (run `48298925925`).
 
 ## 2026-12-09 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Mensajes; limpieza por módulos, paso 8)
 
