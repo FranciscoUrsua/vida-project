@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-10 — Avisos, no notificaciones, y propuesta de documentación del módulo (cierre de la 1.0, fase 4, pasos 9 y 10)
+
+Área: Comunicaciones. Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 4, pasos 9 (P9f) y 10.
+
+- **Revisión P9f:** ningún texto visible del módulo, de los correos, de la bandeja de pruebas ni de las pantallas de contraseña dice «notificación». Los resultados de la búsqueda son nombres internos de Laravel (`Notification`, `$notificacion`) y comentarios que explican la distinción; no se cambian (P9f).
+- **Test:** nuevo `Modules/Comunicaciones/tests/Feature/SinNotificacionesTest.php` (TF-CIE-40), en verde. Comprueba las vistas y traducciones del módulo, el correo renderizado de los avisos de contraseña y la página de la bandeja de pruebas. Negativo comprobado: con «notificación» en la plantilla del correo, falla.
+- **Propuestas:** `PD-2026-12-10-01` (documento nuevo `docs/modulo-comunicaciones.md`: qué hace, avisos frente a notificaciones, variables, cómo probarlo y qué no hace todavía) y `PD-2026-12-10-02` y `03` (runbook: variables de §2 y comprobación con `comunicaciones:probar` en la lista de salida).
+- PHPStan de lo tocado, sin errores.
+
 ## 2026-12-09 — Vigilancia del sistema también por correo (cierre de la 1.0, fase 4, paso 8c)
 
 Área: Sistema y Comunicaciones. Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 4, paso 8 (P9d, `sistema:vigilar`).
