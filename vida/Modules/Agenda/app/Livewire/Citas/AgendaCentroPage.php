@@ -37,6 +37,7 @@ use Modules\Agenda\Services\Citas\AgendaCentro\PermisosAgendaCentro;
 use Modules\Agenda\Services\Citas\AgendaCentro\ProfesionalAgenda;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
+use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 use Modules\Usuarios\Models\Cargo;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -250,12 +251,14 @@ class AgendaCentroPage extends Component
     }
 
     /**
+     * Tipos de slot permitidos del tipo de centro (P6 del cierre de la 1.0, B8); sin ellos no hay filtro.
+     *
      * @return array<int, string>
      */
     #[Computed]
     public function opcionesTipoSlot(): array
     {
-        return $this->modoBasico || $this->horario === null ? [] : $this->horario->tiposSlot()->orderBy('nombre')->pluck('nombre', 'tipos_slot.id')->all();
+        return $this->modoBasico ? [] : app(ConfiguracionEfectivaCentro::class)->tiposSlot($this->centro)->pluck('nombre', 'id')->all();
     }
 
     /**

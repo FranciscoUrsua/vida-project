@@ -267,8 +267,7 @@ class InterfazTest extends TestCase
     #[Test]
     public function tf_agc_31_modo_basico(): void
     {
-        // Desde la rejilla única (B17) el horario no enlaza tipos de slot y el filtro tampoco sale
-        // en modo estándar; queda la parte de este test que no depende de eso (ver BACKLOG).
+        // En modo básico no hay filtro de tipo de hueco; en estándar sale de los tipos del tipo de centro (P6, TF-CIE-13)
         $this->horario->centro->tipoCentro->update(['modo_agenda' => ModoAgenda::Basico]);
         $slot = $this->slotDe($this->tsr, '2026-10-12', '09:00');
 

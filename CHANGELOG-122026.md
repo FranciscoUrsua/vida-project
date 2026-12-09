@@ -2,6 +2,14 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-09 — Filtro «Tipo de hueco» con los tipos de slot del tipo de centro (cierre de la 1.0, fase 1, P6)
+
+Área: Agenda (Agenda del centro). Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 1, paso 6 (P6; `DS-2026-12-09-07`).
+
+- **`AgendaCentroPage::opcionesTipoSlot()`:** sale de `ConfiguracionEfectivaCentro::tiposSlot()` (los tipos de slot activos que el tipo de centro permite, B8) y deja de leer `HorarioCentro::tiposSlot()`. Elegir uno muestra solo los huecos de ese tipo (el filtro de `AgendaCentroQuery` ya era por `tipo_slot_id`). Sin tipos de slot en el tipo, o en modo básico, no hay filtro.
+- **`HorarioCentro::tiposSlot()`** no se retira: la sigue usando `CitasYTiposSlotTipoCentroTest`, el test de la migración de B8 (`TiposSlotEnUso`), y la tabla se queda (BACKLOG). Ninguna pantalla la lee ya.
+- **Test:** `Modules/Agenda/tests/Feature/AgendaCentro/FiltroTipoHuecoTest.php` (TF-CIE-13 y 14), en verde; negativos comprobados (con los tipos del horario falla TF-CIE-13; con todos los tipos de slot, TF-CIE-14). Comentario de TF-AGC-31 al día. Regresión: `AgendaCentro/InterfazTest`, `QueryTest` y `CitasYTiposSlotTipoCentroTest` (28), en verde. PHPStan de lo tocado, sin errores.
+
 ## 2026-12-09 — Canal real de cada acción en el historial de la cita (cierre de la 1.0, fase 1, P7)
 
 Área: Agenda (citas). Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 1, paso 5 (P7; `DS-2026-12-09-07` y `DS-2026-12-09-08`, respuesta 3: citar desde la bandeja, interno).
