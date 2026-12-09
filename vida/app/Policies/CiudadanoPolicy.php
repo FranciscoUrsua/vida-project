@@ -10,6 +10,8 @@ use App\Models\User;
 use App\Policies\Concerns\ConcedePorOtroRol;
 use App\Services\AmbitoUsuario;
 use Illuminate\Auth\Access\HandlesAuthorization;
+use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Support\Facades\DB;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Intervencion\Services\EncargosDeUsuario;
 
@@ -237,6 +239,55 @@ class CiudadanoPolicy
 
         // Nivel 3: requiere aprobación vigente
         return AccesoProtegido::vigentePara($usuario->id, $ciudadanoId)->exists();
+    }
+
+    /**
+     * Ids de las personas protegidas que el usuario no puede ver: la regla de `view()` en SQL, para
+     * listados (P4 del cierre de la 1.0). Una protegida se ve por su encargo, por gestionar su
+     * historia principal o un plan en curso en una UO de protegidas (RN-17, F3-3), o con un acceso
+     * aprobado vigente. Si se toca `view()`, se toca esto.
+     */
+    public function protegidasNoVisibles(User $usuario): QueryBuilder
+    {
+        $consulta = DB::table('ciudadanos as cp')
+            ->select('cp.id')
+            ->where('cp.colectivo_extra_protegido', true)
+            ->whereNull('cp.deleted_at');
+
+        if ($usuario->can(self::PERMISO_LEER_POR_ENCARGO)) {
+            $consulta->whereNotIn('cp.id', app(EncargosDeUsuario::class)->personaIds($usuario));
+        }
+
+        if (! $usuario->can(self::PERMISO_LEER)) {
+            return $consulta;
+        }
+
+        $protegidas = app(AmbitoUsuario::class)->uoIdsProtegidos($usuario);
+
+        return $consulta
+            ->whereNotExists(function (QueryBuilder $historia) use ($protegidas): void {
+                $historia->from('historias_sociales as h')
+                    // La historia principal, como obtenerHistoriaPrincipal()
+                    ->whereRaw("h.id = (SELECT h2.id FROM historias_sociales h2 WHERE h2.ciudadano_id = cp.id AND h2.deleted_at IS NULL AND h2.estado IN ('abierta', 'en_seguimiento') ORDER BY h2.created_at DESC, h2.id DESC LIMIT 1)")
+                    ->where(function (QueryBuilder $q) use ($protegidas): void {
+                        $q->whereIn('h.unidad_organizativa_id', $protegidas)
+                            ->orWhereExists(function (QueryBuilder $planes) use ($protegidas): void {
+                                $planes->from('planes_intervencion as p')
+                                    ->join('centros as c', 'c.id', '=', 'p.centro_id')
+                                    ->whereColumn('p.historia_id', 'h.id')
+                                    ->where('p.estado', '<>', 'cerrado')
+                                    ->whereNull('p.deleted_at')
+                                    ->whereIn('c.unidad_organizativa_id', $protegidas);
+                            });
+                    });
+            })
+            ->whereNotExists(function (QueryBuilder $acceso) use ($usuario): void {
+                $acceso->from('accesos_protegidos as ap')
+                    ->whereColumn('ap.ciudadano_id', 'cp.id')
+                    ->where('ap.usuario_id', $usuario->id)
+                    ->where('ap.estado', 'aprobado')
+                    ->where(fn (QueryBuilder $q) => $q->whereNull('ap.acceso_valido_hasta')->orWhere('ap.acceso_valido_hasta', '>=', now()));
+            });
     }
 
     /**

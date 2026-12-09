@@ -4,6 +4,9 @@ namespace App\Filament\Resources;
 
 use App\Filament\Concerns\AutorizaGestion;
 use App\Filament\Resources\DocumentoResource\Pages;
+use App\Models\Ciudadano;
+use App\Models\User;
+use App\Policies\CiudadanoPolicy;
 use App\Support\Ambito\AmbitoGestionUsuarios;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
@@ -14,6 +17,8 @@ use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Modules\Documentos\Enums\CanalCaptura;
 use Modules\Documentos\Enums\EstadoDocumento;
 use Modules\Documentos\Models\Documento;
@@ -112,6 +117,31 @@ class DocumentoResource extends Resource
                         ->dateTime('d/m/Y H:i'),
                 ]),
         ]);
+    }
+
+    /**
+     * Sin los documentos vinculados a una persona protegida que el usuario no puede ver: la regla
+     * de la persona más restrictiva de `DocumentoPolicy::view()` (B13), en la consulta (P4 del cierre de la 1.0).
+     *
+     * @return Builder<Model>
+     */
+    public static function getEloquentQuery(): Builder
+    {
+        $usuario = auth()->user();
+        $query = parent::getEloquentQuery();
+
+        if (! $usuario instanceof User) {
+            return $query->whereRaw('false');
+        }
+
+        $ocultas = app(CiudadanoPolicy::class)->protegidasNoVisibles($usuario);
+
+        return $query->whereNotExists(fn (QueryBuilder $vinculos) => $vinculos
+            ->from('documento_vinculos as dv')
+            ->whereColumn('dv.documento_id', 'documentos.id')
+            ->where('dv.activo', true)
+            ->where('dv.vinculable_type', (new Ciudadano)->getMorphClass())
+            ->whereIn('dv.vinculable_id', $ocultas));
     }
 
     public static function canViewAny(): bool

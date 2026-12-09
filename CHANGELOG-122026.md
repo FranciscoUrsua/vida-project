@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-09 — Lista de documentos sin los de personas protegidas que el usuario no ve (cierre de la 1.0, fase 2, P4)
+
+Área: Documentos (backoffice) y autorización. Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 2, paso 2 (P4; `DS-2026-12-09-07`).
+
+- **`CiudadanoPolicy::protegidasNoVisibles(User)`:** subconsulta con los ids de las personas protegidas que el usuario no puede ver. Es la regla de `view()` en SQL, junto a ella para que se mantengan a la vez. Una protegida se ve por su encargo (`EncargosDeUsuario::personaIds()`, una lista corta que se calcula una vez); con `ciudadano.leer`, si su historia principal (la abierta más reciente) es de una UO donde el usuario gestiona protegidas o tiene un plan en curso en un centro de esas UO (RN-17, F3-3); o con un acceso aprobado vigente.
+- **`DocumentoResource::getEloquentQuery()`** excluye los documentos con un vínculo activo a una de esas personas: la regla de la persona más restrictiva de `DocumentoPolicy::view()` (B13), ahora en la lista. Abrirlo por URL ya lo negaba la policy. Con la consulta base, el detalle de un documento oculto da 404.
+- **Medida** (test temporal, no subido; PostgreSQL de test): con 5.001 documentos, 5.501 vínculos y 500 documentos compartidos con alguna de 50 protegidas, contar y paginar la lista tarda unos 25 a 30 ms para `adm_sistema` y para intervención de las dos UO (4.501 y 5.001 visibles, lo esperado). En staging no hay ningún documento compartido con una protegida (inventario de la fase 0).
+- **Test:** nuevo `Modules/Documentos/tests/Feature/Cierre/DocumentosProtegidasListaTest.php` (TF-CIE-18 y 19), en verde. Comprueba la tabla y la consulta, y que la lista coincide con `DocumentoPolicy::vePersonasProtegidas()` para cada usuario. Negativos comprobados: sin el filtro falla TF-CIE-18; sin la vía del acceso aprobado o la de la historia, TF-CIE-19. Regresión: `AdmSistemaSinContenidoTest`, `DocumentosBackofficeTest`, `FilamentPanelAccessTest` y `BackofficePermisosTest` (31 con los nuevos), en verde. PHPStan de lo tocado, sin errores.
+- **P3 en staging** (despliegue `48412912424`): la migración retiró 3 filas, 2 de `adm_sistema` y 1 de `supervision`. «Calidad de código» de P3 en verde (run `48412912309`).
+
 ## 2026-12-09 — `adm_sistema` sin contenido de la Historia Social (cierre de la 1.0, fase 2, P3)
 
 Área: Autorización (roles y backoffice). Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 2, paso 1 (P3; `DS-2026-12-09-07`, `DS-2026-12-09-08`, respuesta 2, y `DS-2026-12-09-09`).
