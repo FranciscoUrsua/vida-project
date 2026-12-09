@@ -2,6 +2,14 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-09 — Reponer los huecos de unos días con el cuadrante publicado (cierre de la 1.0, fase 1, paso 3: Agenda)
+
+Área: Agenda. Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 1, paso 3. Commit propio del servicio compartido, antes de Centro, que lo usa al anular un cierre.
+
+- **`SlotMaterializadorService::materializar()`:** nuevo parámetro `$fechas` (solo esos días). No duplica: ya se saltaba los huecos que solapan con otro del profesional ese día, en cualquier estado (fase 0).
+- **`ReposicionHuecosService`** (nuevo): para un centro y unos días futuros, en cada cuadrante publicado de esos meses materializa esos días, vuelve a bloquear los huecos de sus eventos y aplica los ajustes del cuadrante (`AjusteCuadranteService::aplicarCuadrante()`, que no repite un ajuste ya aplicado). Mismo orden que `RegeneracionRejillaService`.
+- **CI del paso 2:** «Calidad de código» en verde sobre `ab940e26` (run `48348464807`); despliegue en verde (run `48348464823`).
+
 ## 2026-12-09 — Eventos internos por un servicio y una transacción (cierre de la 1.0, fase 1, paso 2)
 
 Área: Agenda (agenda de la supervisión). Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 1, paso 2.

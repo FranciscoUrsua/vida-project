@@ -31,10 +31,11 @@ class SlotMaterializadorService
      * @param CuadranteMes $cuadrante Cuadrante (idealmente en estado 'publicado')
      * @param Carbon|null $desde Solo los días desde esta fecha (regeneración, personal nuevo)
      * @param list<int>|null $usuarioIds Solo las líneas de estos profesionales
+     * @param list<string>|null $fechas Solo estos días (Y-m-d), p. ej. los de un cierre anulado
      *
      * @return int Número de slots creados
      */
-    public function materializar(CuadranteMes $cuadrante, ?Carbon $desde = null, ?array $usuarioIds = null): int
+    public function materializar(CuadranteMes $cuadrante, ?Carbon $desde = null, ?array $usuarioIds = null, ?array $fechas = null): int
     {
         $primerDia = Carbon::create($cuadrante->anyo, $cuadrante->mes, 1)->toDateString();
 
@@ -70,6 +71,7 @@ class SlotMaterializadorService
         $lineas = $cuadrante->lineas()->activas()
             ->when($desde !== null, fn ($q) => $q->whereDate('fecha', '>=', $desde->toDateString()))
             ->when($usuarioIds !== null, fn ($q) => $q->whereIn('usuario_id', $usuarioIds))
+            ->when($fechas !== null, fn ($q) => $q->whereIn('fecha', $fechas))
             ->get();
 
         foreach ($lineas as $linea) {
