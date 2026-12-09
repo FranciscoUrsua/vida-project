@@ -30,7 +30,7 @@
 - **Test:** `Modules/Prestaciones/tests/Feature/ComentariosSinRellenoTest.php` (TF-QC-23), con el ayudante `ComentariosDeRelleno`: ningún `@return void` y ninguno de siete patrones de relleno del módulo. Negativo comprobado: con los ficheros de `app/` anteriores (`git stash`), el test falla con 44 hallazgos (los `@return void` de 29 ficheros y, entre otros, «Etiqueta para la interfaz.», «Inyecta las dependencias.», «// Relaciones», «`@param User $usuario` Usuario.»).
 - **Tests en local:** los 15 ficheros de test del módulo (incluido TF-QC-23) en una tanda con `--parallel` (configuración temporal con la lista): 101 tests en verde (4 min 20 s).
 - **Calidad:** PHPStan de `Modules/Prestaciones`, sin errores. Las entradas del baseline sobre PHPDoc (`@property` de `$modalidades` y `$poblacion_destinataria`, `HasMany<…, self>` de `tiposCentro()` y `BelongsTo<…, self>` de `PrestacionTipoCentro::prestacion()`) siguen en su sitio: esas etiquetas no se han tocado. CI-05: ninguna línea nueva en el baseline. Pint, limpio.
-- **CI:** pendiente del push; se anota en SESSION.
+- **CI (`f66f321`):** «Calidad de código» en verde sobre `f66f321` (run `48286493735`).
 
 ## 2026-12-08 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Centro; limpieza por módulos, paso 4)
 
