@@ -49,11 +49,7 @@ class ControlAlertasPage extends Component
     /** Parte escalada cuyo cierre está pendiente de confirmar. */
     public ?int $cierreConfirmandoId = null;
 
-    /**
-     * Exige el rol de supervisión.
-     *
-     * @return void
-     */
+    /** Exige el rol de supervisión. */
     public function mount(): void
     {
         abort_unless(Auth::user()?->can('supervision.panel') ?? false, 403);
@@ -103,11 +99,7 @@ class ControlAlertasPage extends Component
             ->paginate(self::POR_PAGINA);
     }
 
-    /**
-     * Vuelve a la primera página al cambiar el filtro.
-     *
-     * @return void
-     */
+    /** Vuelve a la primera página al cambiar el filtro. */
     public function updatedFiltro(): void
     {
         $this->resetPage();
@@ -137,19 +129,13 @@ class ControlAlertasPage extends Component
      * Pide confirmación antes de cerrar una parte escalada.
      *
      * @param int $destinatarioId ID de la parte escalada.
-     *
-     * @return void
      */
     public function confirmarCierre(int $destinatarioId): void
     {
         $this->cierreConfirmandoId = $destinatarioId;
     }
 
-    /**
-     * Cancela el diálogo de confirmación.
-     *
-     * @return void
-     */
+    /** Cancela el diálogo de confirmación. */
     public function cancelarCierre(): void
     {
         $this->cierreConfirmandoId = null;
@@ -157,10 +143,6 @@ class ControlAlertasPage extends Component
 
     /**
      * Cierra la parte escalada confirmada («Cerrar alerta»).
-     *
-     * @param AlertaService $alertaService Servicio de ciclo de vida de alertas.
-     *
-     * @return void
      *
      * @throws AuthorizationException Si la parte no está escalada a este supervisor.
      */
@@ -182,22 +164,13 @@ class ControlAlertasPage extends Component
         unset($this->escaladas, $this->alertasEquipo);
     }
 
-    /**
-     * Refresca el seguimiento tras enviar un aviso al equipo.
-     *
-     * @return void
-     */
+    /** Refresca el seguimiento tras enviar un aviso al equipo. */
     #[On('aviso-enviado')]
     public function refrescar(): void
     {
         unset($this->alertasEquipo);
     }
 
-    /**
-     * Renderiza la pantalla.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('mensajes::livewire.control-alertas-page');

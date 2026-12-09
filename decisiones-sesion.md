@@ -616,3 +616,15 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** pendiente
 - **Estado:** pendiente
 - **Dónde se aplicó:**
+
+## DS-2026-12-09-04
+
+- **Fecha y hora:** 2026-12-09 11:55 (Europe/Madrid)
+- **Tarea:** limpieza de comentarios y PHPDoc por módulos (`docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 8, Mensajes; regla 4: los comentarios dudosos se preguntan y no se tocan).
+- **Pregunta (literal):** En `vida/Modules/Mensajes/app` hay cuatro comentarios que hablan de «el rol de supervisión» o de «la UO del supervisor», mientras que el código ya decide por permiso y por policy con ámbito (B10: su UO o una descendiente). Los he dejado como estaban. ¿Los reescribo para que nombren el permiso o la policy y el ámbito?
+  - `Http/Livewire/ControlAlertasPage.php:52` (`mount()`): «Exige el rol de supervisión.». El código comprueba el permiso `supervision.panel`.
+  - `Livewire/NuevoAvisoSupervisor.php:35` (`mount()`): «Exige el rol de supervisión y preselecciona la UO del supervisor.». El código comprueba `AlertaPolicy::crearAvisoEquipo`.
+  - `Services/AlertaService.php:161` (`crearAvisoSupervisor()`): «`@param` … `$uo` UO del equipo; debe ser la del supervisor.», y `:163`: «`@throws` … Si no tiene el rol de supervisión o la UO no es la suya.». El comentario en línea de `:167` y el código (`AlertaPolicy::crearAvisoUo`) admiten también una UO descendiente.
+- **Respuesta (literal):** pendiente
+- **Estado:** pendiente
+- **Dónde se aplicó:**

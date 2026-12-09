@@ -70,11 +70,7 @@ class Alerta extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Reconocimientos registrados para esta alerta.
-     *
-     * @return HasMany<AlertaReconocimiento, self>
-     */
+    /** @return HasMany<AlertaReconocimiento, self> */
     public function reconocimientos(): HasMany
     {
         return $this->hasMany(AlertaReconocimiento::class, 'alerta_id');
@@ -138,8 +134,6 @@ class Alerta extends Model
     // -------------------------------------------------------------------------
 
     /**
-     * Filtra alertas en estado pendiente.
-     *
      * @param Builder<static> $query
      *
      * @return Builder<static>

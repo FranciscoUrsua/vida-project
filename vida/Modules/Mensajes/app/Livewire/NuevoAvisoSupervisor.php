@@ -25,20 +25,14 @@ class NuevoAvisoSupervisor extends Component
     /** UO destinataria; se elige entre las del supervisor. */
     public ?int $uoId = null;
 
-    /** Título del aviso. */
     public string $titulo = '';
 
-    /** Texto del aviso. */
     public string $cuerpo = '';
 
     /** Confirmación del último envío. */
     public ?string $confirmacion = null;
 
-    /**
-     * Exige el rol de supervisión y preselecciona la UO del supervisor.
-     *
-     * @return void
-     */
+    /** Exige el rol de supervisión y preselecciona la UO del supervisor. */
     public function mount(): void
     {
         abort_unless(auth()->user()?->can('crearAvisoEquipo', Alerta::class) ?? false, 403);
@@ -65,13 +59,7 @@ class NuevoAvisoSupervisor extends Component
             ->values();
     }
 
-    /**
-     * Envía el aviso a todo el equipo de la UO elegida.
-     *
-     * @param AlertaService $alertaService Servicio de ciclo de vida de alertas.
-     *
-     * @return void
-     */
+    /** Envía el aviso a todo el equipo de la UO elegida. */
     public function enviar(AlertaService $alertaService): void
     {
         abort_unless(auth()->user()->can('crearAvisoEquipo', Alerta::class), 403);
@@ -100,11 +88,6 @@ class NuevoAvisoSupervisor extends Component
         $this->dispatch('aviso-enviado');
     }
 
-    /**
-     * Renderiza el formulario.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('mensajes::livewire.nuevo-aviso-supervisor');

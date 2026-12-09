@@ -18,11 +18,6 @@ enum TipoContextoMensaje: string
     case Slot = 'slot';
     case Encargo = 'encargo';
 
-    /**
-     * Nombre del tipo de elemento para la interfaz.
-     *
-     * @return string
-     */
     public function etiqueta(): string
     {
         return match ($this) {

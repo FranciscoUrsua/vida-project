@@ -27,12 +27,8 @@ class MensajeriaService
      *
      * @param User $remitente Usuario que inicia la conversación.
      * @param User $destinatario Usuario que recibe el primer mensaje.
-     * @param string $asunto Asunto del hilo.
-     * @param string $cuerpo Cuerpo del primer mensaje.
      * @param int[] $ciudadanoIds IDs de ciudadanos referenciados en el mensaje
      * @param array{tipo: string, id: int}|null $contexto Elemento vinculado, ya resuelto y autorizado por ContextoMensajeService.
-     *
-     * @return MensajeHilo
      */
     public function crearHilo(
         User $remitente,
@@ -49,7 +45,6 @@ class MensajeriaService
             'contexto_id' => $contexto['id'] ?? null,
         ]);
 
-        // Crear los dos participantes del hilo
         MensajeParticipante::create([
             'hilo_id' => $hilo->id,
             'usuario_id' => $remitente->id,
@@ -67,15 +62,7 @@ class MensajeriaService
         return $hilo->fresh(['participantes', 'mensajes']);
     }
 
-    /**
-     * Añade un mensaje de respuesta a un hilo existente.
-     *
-     * @param MensajeHilo $hilo Hilo al que se responde.
-     * @param User $remitente Usuario que responde.
-     * @param string $cuerpo Texto de la respuesta.
-     *
-     * @return Mensaje
-     */
+    /** Añade un mensaje de respuesta a un hilo existente. */
     public function responder(MensajeHilo $hilo, User $remitente, string $cuerpo): Mensaje
     {
         return $this->crearMensaje($hilo, $remitente, $cuerpo, []);

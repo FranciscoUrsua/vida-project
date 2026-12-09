@@ -38,8 +38,6 @@ class BandejaAlertasYMensajes extends Component
      * Fija la pestaña activa y el interfaz desde el que se abre.
      *
      * @param string $pestana Pestaña pedida por la ruta.
-     *
-     * @return void
      */
     public function mount(string $pestana = 'alertas'): void
     {
@@ -60,11 +58,7 @@ class BandejaAlertasYMensajes extends Component
         return app(ContadoresBandejaService::class)->para(Auth::user());
     }
 
-    /**
-     * Renderiza la bandeja con el layout del interfaz desde el que se abre.
-     *
-     * @return View
-     */
+    /** Renderiza la bandeja con el layout del interfaz desde el que se abre. */
     public function render(): View
     {
         // Fuera de Supervisión, cada rol la ve dentro de su superficie (tramitación incluida, L8)

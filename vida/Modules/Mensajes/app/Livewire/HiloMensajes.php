@@ -44,11 +44,7 @@ class HiloMensajes extends Component
 
     public string $visibilidadSeleccionada = 'profesionales';
 
-    /**
-     * Inicializa la vista del hilo y marca sus mensajes como leídos.
-     *
-     * @param int $hiloId ID del hilo.
-     */
+    /** Inicializa la vista del hilo y marca sus mensajes como leídos. */
     public function mount(int $hiloId): void
     {
         abort_unless(auth()->check(), 401);
@@ -60,15 +56,10 @@ class HiloMensajes extends Component
 
         $this->hiloId = $hiloId;
 
-        // Marcar como leído al abrir
         app(MensajeriaService::class)->marcarComoLeido($hilo, auth()->user());
     }
 
-    /**
-     * Hilo de mensajes cargado con sus relaciones.
-     *
-     * @return MensajeHilo
-     */
+    /** Hilo de mensajes cargado con sus relaciones. */
     #[Computed]
     public function hilo(): MensajeHilo
     {
@@ -190,11 +181,7 @@ class HiloMensajes extends Component
             ->exists();
     }
 
-    /**
-     * Opciones de visibilidad disponibles.
-     *
-     * @return array<string, string>
-     */
+    /** @return array<string, string> */
     public function opcionesVisibilidad(): array
     {
         return [
@@ -203,9 +190,6 @@ class HiloMensajes extends Component
         ];
     }
 
-    /**
-     * Renderiza la vista del hilo de mensajes.
-     */
     public function render(): View
     {
         return view('mensajes::livewire.hilo-mensajes');

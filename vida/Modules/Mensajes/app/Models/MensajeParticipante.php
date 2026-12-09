@@ -42,21 +42,13 @@ class MensajeParticipante extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Hilo de mensajes al que pertenece esta participación.
-     *
-     * @return BelongsTo<MensajeHilo, self>
-     */
+    /** @return BelongsTo<MensajeHilo, self> */
     public function hilo(): BelongsTo
     {
         return $this->belongsTo(MensajeHilo::class, 'hilo_id');
     }
 
-    /**
-     * Usuario participante del hilo.
-     *
-     * @return BelongsTo<User, self>
-     */
+    /** @return BelongsTo<User, self> */
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class, 'usuario_id');

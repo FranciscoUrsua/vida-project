@@ -2,6 +2,36 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-09 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Mensajes; limpieza por módulos, paso 8)
+
+Área: `Modules/Mensajes/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 8 (`DS-2026-12-03-14`). **Sin cambios de conducta ni de código.** El método es el de los pasos 1 a 7.
+
+- **Medición** (`php scripts/calidad/medir-comentarios.php Modules/Mensajes/app`):
+
+  | | Antes | Después |
+  |---|---|---|
+  | Líneas de los 33 ficheros | 3 855 | 3 482 |
+  | Líneas de comentario | 1 428 | 1 055 |
+  | `@return void` | 36 | 0 |
+  | `@param` | 86 | 37 |
+  | Docblocks | 221 | 202 |
+
+  Por carpeta, las líneas de comentario: Livewire 497 → 317, Models 339 → 297, Services 322 → 251, Http 114 → 81, Enums 71 → 61, Exceptions 28 → 10, Policies 28 → 17, Jobs 15 → 15, Providers 14 → 6.
+- **Commit:** uno, como pide la tabla (25 ficheros de `app/` cambiados de 33, más el test).
+- **Limpieza mecánica** (`@return void`, `@param`/`@return`/`@var` sin descripción con el tipo de la firma, docblocks vacíos): 18 ficheros, de 1 428 a 1 246 líneas de comentario.
+- **A mano:**
+  - 40 `@param` con descripción trivial: «ID del usuario.», «ID de la alerta.», «ID del hilo.», «Servicio de ciclo de vida de alertas.», «Servicio de mensajería.», «IP de origen.», «Título del aviso.», «Usuario autenticado.». Se quedan los que dicen algo: «Pestaña pedida por la ruta», «ID del aviso» (no es una alerta), «ID de la parte escalada», «Destinatario que reconoce», «Alerta vencida», «Alerta dirigida a un colectivo», «Valor de TipoContextoMensaje», «Resolutor de contextos (con su autorización)», los que dan el rol en la conversación («Usuario que inicia la conversación») y los de tipo genérico.
+  - 19 docblocks borrados: los `render()`, `register()`/`boot()` y el constructor de `AlertaService` («Inyecta el servicio de horario laboral.»), la etiqueta y el tono de los enums, y propiedades de Livewire de una línea («Panel visible.», «Filtro por UO.», «Asunto del mensaje.», «Título del aviso.»).
+  - 13 resúmenes de relaciones, scopes y métodos que conservan sus etiquetas («Usuario que envió el mensaje.», «Participantes del hilo de conversación.», «Filtra alertas en estado pendiente.», «Opciones de visibilidad disponibles.», el constructor de `EnlaceOrigenAlerta`). Se queda la etiqueta `@return HasOne<Mensaje>` de `MensajeHilo::ultimoMensaje()`, que tiene entrada en el baseline.
+  - Cuatro comentarios en línea que contaban la línea siguiente («Registrar componentes Livewire del módulo», «Crear los dos participantes del hilo», «Marcar como leído al abrir») y un separador de sección repetido dos veces seguidas en `HorarioLaboralService`.
+  - Se quedan los separadores de sección, los `@var` de propiedades y de `$listeners`, los `@throws` y los comentarios en línea que dan un porqué (concurrencia de las actualizaciones condicionadas, el `orWhere` agrupado, B10, B15, EP-7, L8).
+- **Dudas (regla 4):** `DS-2026-12-09-04` (pendiente): cuatro comentarios de `ControlAlertasPage`, `NuevoAvisoSupervisor` y `AlertaService` que hablan del «rol de supervisión» o de «la UO del supervisor» cuando el código decide por permiso y policy con ámbito (B10). No se han tocado.
+- **CI-08:** `php scripts/calidad/ci08.php HEAD <ficheros del commit>`: «CI-08: OK (25 ficheros, tokens idénticos)». Además, `git diff -U0` del módulo sin ninguna línea que no sea de comentario o en blanco. CI-09: `rg -n "@return\s+void" Modules/Mensajes/app`, sin resultados.
+- **Test:** `Modules/Mensajes/tests/Feature/ComentariosSinRellenoTest.php` (TF-QC-26), con el ayudante `ComentariosDeRelleno`: ningún `@return void` y ninguno de siete patrones de relleno del módulo. Negativo comprobado: con los ficheros de `app/` anteriores (`git stash`), el test falla con 52 hallazgos («Color del badge de estado de un destinatario de la alerta.», «Renderiza la pila de toasts.», «`@param int $usuarioId` ID del usuario.», entre otros).
+- **Tests en local:** los 14 ficheros de test del módulo (incluido TF-QC-26) en una tanda con `--parallel` (configuración temporal con la lista): 137 tests en verde (4 min 18 s).
+- **Calidad:** PHPStan de `Modules/Mensajes`, sin errores. La entrada del baseline sobre PHPDoc (`HasOne<Mensaje>` de `MensajeHilo::ultimoMensaje()`) sigue en su sitio: esa etiqueta no se ha tocado. CI-05: ninguna línea nueva en el baseline. Pint, limpio.
+- **CI:** pendiente del push; se anota en SESSION.
+
 ## 2026-12-09 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Supervisión; limpieza por módulos, paso 7)
 
 Área: `Modules/Supervision/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 7 (`DS-2026-12-03-14`). **Sin cambios de conducta ni de código.** El método es el de los pasos 1 a 6.

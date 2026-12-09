@@ -18,13 +18,7 @@ use App\Models\User;
  */
 class AlertaPolicy
 {
-    /**
-     * Si el usuario puede enviar avisos de supervisor (abrir el formulario y enviar).
-     *
-     * @param User $usuario
-     *
-     * @return bool
-     */
+    /** Si el usuario puede enviar avisos de supervisor (abrir el formulario y enviar). */
     public function crearAvisoEquipo(User $usuario): bool
     {
         return $usuario->can('mensajes.aviso_uo');
@@ -34,11 +28,6 @@ class AlertaPolicy
      * Si el usuario puede enviar un aviso de supervisor a la UO: además, que la UO esté en su ámbito,
      * su adscripción o una UO descendiente (B10 de los bloqueantes de la 1.0: quien está en una UO
      * superior actúa según su rol sobre todas las descendientes).
-     *
-     * @param User $usuario
-     * @param UnidadOrganizativa $uo UO destinataria.
-     *
-     * @return bool
      */
     public function crearAvisoUo(User $usuario, UnidadOrganizativa $uo): bool
     {

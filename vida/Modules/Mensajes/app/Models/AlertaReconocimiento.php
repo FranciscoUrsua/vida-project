@@ -44,11 +44,7 @@ class AlertaReconocimiento extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Alerta a la que pertenece este reconocimiento.
-     *
-     * @return BelongsTo<Alerta, self>
-     */
+    /** @return BelongsTo<Alerta, self> */
     public function alerta(): BelongsTo
     {
         return $this->belongsTo(Alerta::class, 'alerta_id');

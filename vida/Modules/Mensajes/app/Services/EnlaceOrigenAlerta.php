@@ -22,21 +22,10 @@ use Modules\Usuarios\Models\UsuarioRol;
  */
 class EnlaceOrigenAlerta
 {
-    /**
-     * Inyecta el resolutor de contextos de mensaje.
-     *
-     * @param ContextoMensajeService $contextos Resolutor de contextos (con su autorización).
-     */
+    /** @param ContextoMensajeService $contextos Resolutor de contextos (con su autorización). */
     public function __construct(private readonly ContextoMensajeService $contextos) {}
 
-    /**
-     * URL del origen de la alerta para el usuario, o null si no puede abrirlo o no hay destino.
-     *
-     * @param Alerta $alerta Alerta o aviso.
-     * @param User $usuario Usuario que lo ve.
-     *
-     * @return string|null
-     */
+    /** URL del origen de la alerta para el usuario, o null si no puede abrirlo o no hay destino. */
     public function para(Alerta $alerta, User $usuario): ?string
     {
         $contexto = match ($alerta->origen_type) {

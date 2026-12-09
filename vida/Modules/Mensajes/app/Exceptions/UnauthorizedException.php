@@ -13,12 +13,7 @@ use RuntimeException;
  */
 class UnauthorizedException extends RuntimeException
 {
-    /**
-     * Construye la excepción cuando el usuario no es TSR responsable.
-     *
-     * @param int $usuarioId ID del usuario.
-     * @param int $ciudadanoId ID del ciudadano.
-     */
+    /** Construye la excepción cuando el usuario no es TSR responsable. */
     public static function noEsTsr(int $usuarioId, int $ciudadanoId): self
     {
         return new self(
@@ -26,26 +21,13 @@ class UnauthorizedException extends RuntimeException
         );
     }
 
-    /**
-     * Construye la excepción cuando el usuario no tiene el rol de supervisión.
-     *
-     * @param int $usuarioId ID del usuario.
-     *
-     * @return self
-     */
+    /** Construye la excepción cuando el usuario no tiene el rol de supervisión. */
     public static function noEsSupervisor(int $usuarioId): self
     {
         return new self("El usuario #{$usuarioId} no tiene el rol de supervisión.");
     }
 
-    /**
-     * Construye la excepción cuando el supervisor no está adscrito a la UO.
-     *
-     * @param int $usuarioId ID del supervisor.
-     * @param int $uoId ID de la UO.
-     *
-     * @return self
-     */
+    /** Construye la excepción cuando el supervisor no está adscrito a la UO. */
     public static function uoAjena(int $usuarioId, int $uoId): self
     {
         return new self("El usuario #{$usuarioId} no puede enviar avisos a la UO #{$uoId}: no es su UO.");

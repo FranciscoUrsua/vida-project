@@ -70,8 +70,6 @@ class AlertaToast extends Component
      * Fija el enlace a la bandeja según el interfaz de la página (Supervisión
      * o Intervención). Se calcula aquí porque en las peticiones de polling
      * la ruta actual es la de Livewire.
-     *
-     * @return void
      */
     public function mount(): void
     {
@@ -139,13 +137,7 @@ class AlertaToast extends Component
         return $this->alertas->filter(fn (Alerta $alerta): bool => isset($minimizadas[$alerta->id]))->values();
     }
 
-    /**
-     * Vuelve a desplegar el toast de una alerta minimizada.
-     *
-     * @param int $alertaId ID de la alerta.
-     *
-     * @return void
-     */
+    /** Vuelve a desplegar el toast de una alerta minimizada. */
     public function restaurar(int $alertaId): void
     {
         $minimizadas = $this->minimizadas();
@@ -155,11 +147,7 @@ class AlertaToast extends Component
         unset($this->visibles, $this->minimizadasPendientes);
     }
 
-    /**
-     * Vuelve a desplegar todos los toasts minimizados.
-     *
-     * @return void
-     */
+    /** Vuelve a desplegar todos los toasts minimizados. */
     public function restaurarTodas(): void
     {
         session()->forget($this->claveSesion());
@@ -169,21 +157,13 @@ class AlertaToast extends Component
     /**
      * Minimiza el toast de una alerta: pasa a la barra del pie y se despliega de nuevo a los 30 minutos
      * si sigue pendiente. No cambia el estado de la alerta.
-     *
-     * @param int $alertaId ID de la alerta.
-     *
-     * @return void
      */
     public function minimizar(int $alertaId): void
     {
         $this->guardarMinimizadas([$alertaId]);
     }
 
-    /**
-     * Minimiza todos los toasts visibles.
-     *
-     * @return void
-     */
+    /** Minimiza todos los toasts visibles. */
     public function minimizarTodas(): void
     {
         $this->guardarMinimizadas($this->visibles->pluck('id')->all());
@@ -192,33 +172,19 @@ class AlertaToast extends Component
     /**
      * Enlace al elemento que originó la alerta, solo si el usuario puede abrirlo
      * (`EnlaceOrigenAlerta`, compartido con la bandeja).
-     *
-     * @param Alerta $alerta Alerta del toast.
-     *
-     * @return string|null
      */
     public function enlaceOrigen(Alerta $alerta): ?string
     {
         return app(EnlaceOrigenAlerta::class)->para($alerta, auth()->user());
     }
 
-    /**
-     * Pide confirmación antes de reconocer una alerta desde su toast.
-     *
-     * @param int $alertaId ID de la alerta.
-     *
-     * @return void
-     */
+    /** Pide confirmación antes de reconocer una alerta desde su toast. */
     public function confirmarReconocimiento(int $alertaId): void
     {
         $this->alertaConfirmandoId = $alertaId;
     }
 
-    /**
-     * Cancela el diálogo de confirmación.
-     *
-     * @return void
-     */
+    /** Cancela el diálogo de confirmación. */
     public function cancelarReconocimiento(): void
     {
         $this->alertaConfirmandoId = null;
@@ -227,10 +193,6 @@ class AlertaToast extends Component
     /**
      * Reconoce la alerta confirmada y avisa al resto de componentes (menú,
      * bandeja) para que actualicen sus contadores.
-     *
-     * @param AlertaService $alertaService Servicio de ciclo de vida de alertas.
-     *
-     * @return void
      *
      * @throws AuthorizationException Si el usuario no la tiene pendiente.
      */
@@ -255,11 +217,6 @@ class AlertaToast extends Component
         $this->dispatch('alerta-reconocida');
     }
 
-    /**
-     * Renderiza la pila de toasts.
-     *
-     * @return View
-     */
     public function render(): View
     {
         $this->alertaIds = $this->alertas->pluck('id')->all();
@@ -285,8 +242,6 @@ class AlertaToast extends Component
     /**
      * Clave de sesión de lo minimizado, por usuario: una alerta a un
      * colectivo tiene el mismo ID para todos sus destinatarios.
-     *
-     * @return string
      */
     private function claveSesion(): string
     {
@@ -297,8 +252,6 @@ class AlertaToast extends Component
      * Añade alertas a las minimizadas de la sesión con el instante actual.
      *
      * @param list<int> $alertaIds IDs de las alertas.
-     *
-     * @return void
      */
     private function guardarMinimizadas(array $alertaIds): void
     {

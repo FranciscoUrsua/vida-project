@@ -1,16 +1,19 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-09 (limpieza de comentarios por módulos, paso 7: Supervisión)
+**Última actualización:** 2026-12-09 (limpieza de comentarios por módulos, paso 8: Mensajes)
 
 ---
 
-**Última tarea (9 dic, mediodía):** limpieza de comentarios y PHPDoc por módulos (instrucción `2026-12-limpieza-comentarios-modulos.md` de `instrucciones-cli/grok`), **paso 7 hecho** (Supervisión, TF-QC-25), en un commit.
-- Líneas de comentario: de 1 649 a 1 142; `@return void`: de 75 a 0; `@param`: de 74 a 31; docblocks: de 296 a 273.
-- CI-08 OK en los 17 ficheros. TF-QC-25 en verde, con el negativo comprobado. Tanda local de 15 ficheros (6 del módulo y 9 de otros módulos que montan sus pantallas): 124 tests en verde.
-- **CI (`2e454bf`):** «Calidad de código» en verde (run `48292816539`). La suite nocturna de las 3:00 cubre el módulo entero.
-- **Abiertas:** `DS-2026-12-09-03` (pendiente): el resumen de `centroDelSupervisor()` habla de «la primera UO activa» y el método devuelve el centro supervisado. Siguen abiertas `DS-2026-12-09-02` (paso 6), `DS-2026-12-09-01` (paso 5) y `DS-2026-12-08-01` (paso 3).
-- **Siguiente paso:** paso 8, Mensajes (TF-QC-26), en un commit. Los scripts de limpieza (`limpiar.php`, `editar.php` con `fichero:línea[:regex]`, `dump.php`, `dump2.php`) no se versionan: están en el scratchpad de la sesión y se reescriben si se pierden.
+**Última tarea (9 dic, mediodía):** limpieza de comentarios y PHPDoc por módulos (instrucción `2026-12-limpieza-comentarios-modulos.md` de `instrucciones-cli/grok`), **paso 8 hecho** (Mensajes, TF-QC-26), en un commit.
+- Líneas de comentario: de 1 428 a 1 055; `@return void`: de 36 a 0; `@param`: de 86 a 37; docblocks: de 221 a 202.
+- CI-08 OK en los 25 ficheros. TF-QC-26 en verde, con el negativo comprobado. Los 14 ficheros de test del módulo en una tanda local: 137 tests en verde.
+- **CI:** pendiente del push (ver abajo).
+- **Abiertas:** `DS-2026-12-09-04` (pendiente): cuatro comentarios de Mensajes que hablan del «rol de supervisión» o de «la UO del supervisor» donde el código decide por permiso y policy con ámbito. Siguen abiertas `DS-2026-12-09-03` (paso 7), `DS-2026-12-09-02` (paso 6), `DS-2026-12-09-01` (paso 5) y `DS-2026-12-08-01` (paso 3).
+- **Siguiente paso:** paso 9, Usuarios (TF-QC-27), en un commit. Los scripts de limpieza (`limpiar.php`, `editar.php` con `fichero:línea[:regex]`, `dellines.php` con `fichero:línea`, `dump.php`, `dump2.php`) no se versionan: están en el scratchpad de la sesión y se reescriben si se pierden.
 - **Para revisar:** la última ejecución de la suite nocturna es la lanzada a mano el 8 dic a las 15:43; no aparece la de las 3:00 del 9 dic. Comprobar que la programación sigue activa.
+- Francisco subió `docs/instrucciones-cli/2026-12-cierre-1-0.md` (`2a45c27a`, 9 dic); no se ha leído en esta sesión.
+
+**Tarea anterior (9 dic, mediodía):** paso 7 hecho (Supervisión, TF-QC-25, `2e454bf6`): líneas de comentario de 1 649 a 1 142, `@return void` de 75 a 0. «Calidad de código» en verde (run `48292816539`). Abrió `DS-2026-12-09-03`.
 
 **Tarea anterior (9 dic, mañana):** paso 6 hecho (Ciudadanía, TF-QC-24, `b6f926c8`): líneas de comentario de 2 112 a 1 525, `@return void` de 71 a 0. «Calidad de código» en verde (run `48289993298`). Abrió `DS-2026-12-09-02`.
 

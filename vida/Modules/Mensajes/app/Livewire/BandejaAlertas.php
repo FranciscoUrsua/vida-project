@@ -44,8 +44,6 @@ class BandejaAlertas extends Component
      * Comprueba la sesión y el tipo de la pestaña.
      *
      * @param string $tipo Tipo que muestra la pestaña.
-     *
-     * @return void
      */
     public function mount(string $tipo = 'alerta'): void
     {
@@ -73,23 +71,13 @@ class BandejaAlertas extends Component
     /**
      * Enlace al origen de la alerta o aviso («Ver origen»), solo si el usuario puede abrirlo
      * (`EnlaceOrigenAlerta`, el mismo que los toasts).
-     *
-     * @param Alerta $alerta Alerta o aviso de la lista.
-     *
-     * @return string|null
      */
     public function enlaceOrigen(Alerta $alerta): ?string
     {
         return app(EnlaceOrigenAlerta::class)->para($alerta, auth()->user());
     }
 
-    /**
-     * Pide confirmación antes de reconocer una alerta.
-     *
-     * @param int $alertaId ID de la alerta.
-     *
-     * @return void
-     */
+    /** Pide confirmación antes de reconocer una alerta. */
     public function confirmarReconocimiento(int $alertaId): void
     {
         $this->alertaConfirmandoId = $alertaId;
@@ -97,10 +85,6 @@ class BandejaAlertas extends Component
 
     /**
      * Reconoce la alerta confirmada.
-     *
-     * @param AlertaService $alertaService Servicio de ciclo de vida de alertas.
-     *
-     * @return void
      *
      * @throws AuthorizationException Si el usuario no la tiene pendiente.
      */
@@ -122,9 +106,6 @@ class BandejaAlertas extends Component
      * exigen reconocimiento.
      *
      * @param int $alertaId ID del aviso.
-     * @param AlertaService $alertaService Servicio de ciclo de vida de alertas.
-     *
-     * @return void
      *
      * @throws AuthorizationException Si no es un aviso pendiente del usuario.
      */
@@ -142,21 +123,12 @@ class BandejaAlertas extends Component
         $this->dispatch('alerta-reconocida');
     }
 
-    /**
-     * Cancela el diálogo de confirmación.
-     *
-     * @return void
-     */
+    /** Cancela el diálogo de confirmación. */
     public function cancelarReconocimiento(): void
     {
         $this->alertaConfirmandoId = null;
     }
 
-    /**
-     * Renderiza la pestaña.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('mensajes::livewire.bandeja-alertas');

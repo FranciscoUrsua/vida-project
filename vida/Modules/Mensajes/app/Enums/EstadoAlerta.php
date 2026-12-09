@@ -22,11 +22,6 @@ enum EstadoAlerta: string
     case Escalada = 'escalada';
     case Vencida = 'vencida';
 
-    /**
-     * Color del badge de estado de un destinatario de la alerta.
-     *
-     * @return Tono
-     */
     public function tono(): Tono
     {
         return match ($this) {

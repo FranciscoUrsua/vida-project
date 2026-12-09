@@ -48,11 +48,6 @@ class BandejaMensajes extends Component
             ->values();
     }
 
-    /**
-     * Abre un hilo de mensajes en la bandeja.
-     *
-     * @param int $hiloId ID del hilo.
-     */
     public function abrirHilo(int $hiloId): void
     {
         $this->hiloActivoId = $hiloId;
@@ -61,7 +56,6 @@ class BandejaMensajes extends Component
     /**
      * Archiva el hilo seleccionado para el usuario actual.
      *
-     * @param int $hiloId ID del hilo.
      * @param MensajeriaService $mensajeriaService Servicio de mensajería.
      */
     public function archivarHilo(int $hiloId, MensajeriaService $mensajeriaService): void
@@ -77,23 +71,13 @@ class BandejaMensajes extends Component
         unset($this->hilos);
     }
 
-    /**
-     * Abre el panel de redacción global, sin contexto.
-     *
-     * @return void
-     */
+    /** Abre el panel de redacción global, sin contexto. */
     public function nuevaMensaje(): void
     {
         $this->dispatch('abrir-panel-redaccion');
     }
 
-    /**
-     * Abre la conversación recién creada desde el formulario de mensaje nuevo.
-     *
-     * @param int $hiloId ID del hilo creado.
-     *
-     * @return void
-     */
+    /** Abre la conversación recién creada desde el formulario de mensaje nuevo. */
     #[On('hilo-creado')]
     public function hiloCreado(int $hiloId): void
     {
@@ -101,9 +85,6 @@ class BandejaMensajes extends Component
         $this->abrirHilo($hiloId);
     }
 
-    /**
-     * Renderiza la bandeja de mensajes.
-     */
     public function render(): View
     {
         return view('mensajes::livewire.bandeja-mensajes');

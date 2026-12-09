@@ -35,11 +35,7 @@ class MensajeHilo extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Participantes del hilo de conversación.
-     *
-     * @return HasMany<MensajeParticipante, self>
-     */
+    /** @return HasMany<MensajeParticipante, self> */
     public function participantes(): HasMany
     {
         return $this->hasMany(MensajeParticipante::class, 'hilo_id');
@@ -55,11 +51,7 @@ class MensajeHilo extends Model
         return $this->hasMany(Mensaje::class, 'hilo_id')->orderBy('created_at');
     }
 
-    /**
-     * Usuario que creó el hilo de conversación.
-     *
-     * @return BelongsTo<User, self>
-     */
+    /** @return BelongsTo<User, self> */
     public function creadoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'creado_por_id');

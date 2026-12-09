@@ -28,11 +28,6 @@ class AlertaService
     /** Valor de `origen_type` de los avisos creados a mano por un supervisor. */
     public const ORIGEN_SUPERVISOR = 'supervisor_manual';
 
-    /**
-     * Inyecta el servicio de horario laboral.
-     *
-     * @param HorarioLaboralService $horarioLaboral Servicio de horario laboral.
-     */
     public function __construct(
         private readonly HorarioLaboralService $horarioLaboral
     ) {}
@@ -51,8 +46,6 @@ class AlertaService
      * @param array<string, mixed> $datos Datos de la alerta.
      * @param list<int> $excluirUsuarioIds Usuarios del colectivo que no la reciben porque ya
      *                                     tienen el mismo aviso por otro rol (un aviso por persona).
-     *
-     * @return Alerta
      */
     public function crear(array $datos, array $excluirUsuarioIds = []): Alerta
     {
@@ -97,11 +90,7 @@ class AlertaService
      * No afecta a los demás destinatarios: la alerta solo deja de estar
      * pendiente cuando todos la han atendido.
      *
-     * @param Alerta $alerta Alerta objetivo.
      * @param User $usuario Destinatario que reconoce.
-     * @param string $ipAddress IP de origen.
-     *
-     * @return AlertaReconocimiento
      *
      * @throws LogicException Si el usuario no es destinatario o ya no tiene la alerta pendiente.
      */
@@ -151,8 +140,6 @@ class AlertaService
      *   la parte sigue abierta hasta que la cierra (`cerrarEscalada()`).
      *
      * @param Alerta $alerta Alerta vencida.
-     *
-     * @return void
      */
     public function escalar(Alerta $alerta): void
     {
@@ -172,10 +159,6 @@ class AlertaService
      *
      * @param User $supervisor Supervisor que envía el aviso.
      * @param UnidadOrganizativa $uo UO del equipo; debe ser la del supervisor.
-     * @param string $titulo Título del aviso.
-     * @param string $cuerpo Texto del aviso.
-     *
-     * @return Alerta
      *
      * @throws UnauthorizedException Si no tiene el rol de supervisión o la UO no es la suya.
      */
@@ -207,9 +190,6 @@ class AlertaService
      *
      * @param AlertaDestinatario $destinatario Parte escalada.
      * @param User $supervisor Supervisor que la cierra.
-     * @param string $ipAddress IP de origen.
-     *
-     * @return AlertaReconocimiento
      *
      * @throws LogicException Si la parte no está escalada a este supervisor.
      */

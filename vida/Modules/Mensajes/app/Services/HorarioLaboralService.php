@@ -37,21 +37,13 @@ class HorarioLaboralService
 
     private array $horario;
 
-    /**
-     * Carga el horario laboral por defecto al inicializar el servicio.
-     *
-     * @return void
-     */
+    /** Carga el horario laboral por defecto al inicializar el servicio. */
     public function __construct()
     {
         $this->horario = $this->cargarHorario();
     }
 
-    /**
-     * Calcula la fecha de vencimiento en horas laborales.
-     *
-     * @param Carbon $desde Momento de inicio.
-     */
+    /** Calcula la fecha de vencimiento en horas laborales. */
     public function calcularExpiracion(Carbon $desde): Carbon
     {
         $cursor = $desde->copy();
@@ -95,9 +87,6 @@ class HorarioLaboralService
         return $cursor;
     }
 
-    // -------------------------------------------------------------------------
-    // Métodos privados auxiliares
-    // -------------------------------------------------------------------------
     // -------------------------------------------------------------------------
     // Métodos privados auxiliares
     // -------------------------------------------------------------------------

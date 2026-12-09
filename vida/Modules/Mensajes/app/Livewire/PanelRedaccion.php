@@ -45,7 +45,6 @@ use Modules\Usuarios\Models\Cargo;
  */
 class PanelRedaccion extends Component
 {
-    /** Panel visible. */
     public bool $abierto = false;
 
     /** Elemento vinculado, resuelto en el servidor. @var array{tipo: string, id: int, etiqueta: string, url: string}|null */
@@ -66,13 +65,10 @@ class PanelRedaccion extends Component
     /** Filtro por cargo, para cuando no se conoce el nombre. */
     public ?int $filtroCargoId = null;
 
-    /** Filtro por UO. */
     public ?int $filtroUoId = null;
 
-    /** Asunto del mensaje. */
     public string $asunto = '';
 
-    /** Texto del mensaje. */
     public string $cuerpo = '';
 
     /** Ciudadanos referenciados. @var list<int> */
@@ -90,8 +86,6 @@ class PanelRedaccion extends Component
      *
      * @param array<string, mixed> $contexto ['tipo' => 'historia'|'ficha'|'plan', 'id' => int]
      * @param int|null $sugerirDestinatarioId Sugerencia explícita; si falta, el autor del elemento.
-     *
-     * @return void
      */
     #[On('abrir-panel-redaccion')]
     public function abrir(array $contexto = [], ?int $sugerirDestinatarioId = null): void
@@ -124,21 +118,13 @@ class PanelRedaccion extends Component
         }
     }
 
-    /**
-     * Cierra el panel sin enviar.
-     *
-     * @return void
-     */
+    /** Cierra el panel sin enviar. */
     public function cerrar(): void
     {
         $this->abierto = false;
     }
 
-    /**
-     * Confirma el destinatario sugerido (el chip pasa de gris a normal).
-     *
-     * @return void
-     */
+    /** Confirma el destinatario sugerido (el chip pasa de gris a normal). */
     public function confirmarSugerencia(): void
     {
         if ($this->destinatarioSugerido !== null) {
@@ -147,24 +133,14 @@ class PanelRedaccion extends Component
         }
     }
 
-    /**
-     * Quita el destinatario, sugerido o confirmado, para buscar otro.
-     *
-     * @return void
-     */
+    /** Quita el destinatario, sugerido o confirmado, para buscar otro. */
     public function quitarDestinatario(): void
     {
         $this->destinatarioSugerido = null;
         $this->destinatarioConfirmado = null;
     }
 
-    /**
-     * Elige un destinatario de los resultados de búsqueda.
-     *
-     * @param int $usuarioId ID del usuario.
-     *
-     * @return void
-     */
+    /** Elige un destinatario de los resultados de búsqueda. */
     public function seleccionarDestinatario(int $usuarioId): void
     {
         if ($usuarioId === Auth::id()) {
@@ -180,23 +156,13 @@ class PanelRedaccion extends Component
         }
     }
 
-    /**
-     * Quita el elemento vinculado.
-     *
-     * @return void
-     */
+    /** Quita el elemento vinculado. */
     public function quitarContexto(): void
     {
         $this->contexto = null;
     }
 
-    /**
-     * Añade un ciudadano a las referencias, si el usuario puede verlo.
-     *
-     * @param int $ciudadanoId ID del ciudadano.
-     *
-     * @return void
-     */
+    /** Añade un ciudadano a las referencias, si el usuario puede verlo. */
     public function agregarCiudadano(int $ciudadanoId): void
     {
         $ciudadano = Ciudadano::findOrFail($ciudadanoId);
@@ -209,13 +175,7 @@ class PanelRedaccion extends Component
         $this->busquedaCiudadano = '';
     }
 
-    /**
-     * Quita un ciudadano de las referencias.
-     *
-     * @param int $ciudadanoId ID del ciudadano.
-     *
-     * @return void
-     */
+    /** Quita un ciudadano de las referencias. */
     public function quitarCiudadano(int $ciudadanoId): void
     {
         $this->ciudadanoIds = array_values(array_diff($this->ciudadanoIds, [$ciudadanoId]));
@@ -225,8 +185,6 @@ class PanelRedaccion extends Component
      * Envía el mensaje: crea el hilo con su elemento vinculado y cierra el panel.
      *
      * @param MensajeriaService $mensajeriaService Servicio de mensajería.
-     *
-     * @return void
      *
      * @throws ValidationException Si falta el destinatario confirmado, el asunto o el cuerpo.
      */
@@ -370,23 +328,12 @@ class PanelRedaccion extends Component
         return UnidadOrganizativa::where('activa', true)->orderBy('nombre')->get();
     }
 
-    /**
-     * Nombre completo del ciudadano para listas y chips.
-     *
-     * @param Ciudadano $ciudadano Ciudadano.
-     *
-     * @return string
-     */
+    /** Nombre completo del ciudadano para listas y chips. */
     public function nombreCiudadano(Ciudadano $ciudadano): string
     {
         return trim(($ciudadano->nombre ?? '').' '.($ciudadano->apellido1 ?? '').' '.($ciudadano->apellido2 ?? ''));
     }
 
-    /**
-     * Renderiza el panel.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('mensajes::livewire.panel-redaccion');

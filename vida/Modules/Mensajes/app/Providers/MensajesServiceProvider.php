@@ -29,9 +29,6 @@ class MensajesServiceProvider extends ServiceProvider
 {
     protected string $moduleName = 'Mensajes';
 
-    /**
-     * Registra los servicios singleton del módulo.
-     */
     public function register(): void
     {
         $this->app->singleton(HorarioLaboralService::class);
@@ -39,9 +36,6 @@ class MensajesServiceProvider extends ServiceProvider
         $this->app->singleton(MensajeriaService::class);
     }
 
-    /**
-     * Carga migraciones, vistas, componentes y scheduler del módulo.
-     */
     public function boot(): void
     {
         $this->loadMigrationsFrom(module_path($this->moduleName, 'database/migrations'));
@@ -50,7 +44,6 @@ class MensajesServiceProvider extends ServiceProvider
 
         Gate::policy(Alerta::class, AlertaPolicy::class);
 
-        // Registrar componentes Livewire del módulo
         Livewire::component('mensajes-bandeja-alertas', BandejaAlertas::class);
         Livewire::component('mensajes-bandeja-mensajes', BandejaMensajes::class);
         Livewire::component('mensajes-hilo-mensajes', HiloMensajes::class);
@@ -58,7 +51,6 @@ class MensajesServiceProvider extends ServiceProvider
         Livewire::component('mensajes-alerta-toast', AlertaToast::class);
         Livewire::component('mensajes-nuevo-aviso-supervisor', NuevoAvisoSupervisor::class);
 
-        // Registrar el job de escalada en el scheduler
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->job(EscalarAlertasVencidasJob::class)->everyFifteenMinutes();
         });
