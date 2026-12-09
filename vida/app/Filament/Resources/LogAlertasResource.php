@@ -35,11 +35,6 @@ class LogAlertasResource extends Resource
 
     protected static ?int $navigationSort = 5;
 
-    /**
-     * Configura el listado de alertas para auditoría.
-     *
-     * @param Table $table Tabla base.
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -118,12 +113,9 @@ class LogAlertasResource extends Resource
             ])
             ->defaultSort('created_at', 'desc')
             ->actions([])    // Solo lectura: sin acciones de edición
-            ->bulkActions([]); // Sin acciones masivas
+            ->bulkActions([]);
     }
 
-    /**
-     * Declara las páginas del log de alertas.
-     */
     public static function getPages(): array
     {
         return [
@@ -131,37 +123,21 @@ class LogAlertasResource extends Resource
         ];
     }
 
-    /**
-     * Determina si el usuario puede ver el log de alertas.
-     */
     public static function canViewAny(): bool
     {
         return auth()->user()?->can('verLogAlertas') ?? false;
     }
 
-    /**
-     * Indica que no se permite crear alertas desde este recurso.
-     */
     public static function canCreate(): bool
     {
         return false;
     }
 
-    /**
-     * Indica que no se permite editar alertas desde este recurso.
-     *
-     * @param Model $record Registro objetivo.
-     */
     public static function canEdit(Model $record): bool
     {
         return false;
     }
 
-    /**
-     * Indica que no se permite eliminar alertas desde este recurso.
-     *
-     * @param Model $record Registro objetivo.
-     */
     public static function canDelete(Model $record): bool
     {
         return false;

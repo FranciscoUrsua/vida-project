@@ -8,9 +8,6 @@ use Filament\Resources\Pages\ViewRecord;
 use Modules\Documentos\Models\Documento;
 use Modules\Documentos\Services\LecturaDocumentoService;
 
-/**
- * Página de detalle de documentos.
- */
 class ViewDocumento extends ViewRecord
 {
     protected static string $resource = DocumentoResource::class;

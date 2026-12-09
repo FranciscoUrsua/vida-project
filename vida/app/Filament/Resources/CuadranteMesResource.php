@@ -25,9 +25,6 @@ use Modules\Agenda\Models\CuadranteMes;
 use Modules\Agenda\Services\CuadrantePublicadorService;
 use Modules\Centro\Models\Centro;
 
-/**
- * Recurso Filament para la gestión de cuadrantes mensuales.
- */
 class CuadranteMesResource extends Resource
 {
     use AutorizaGestionUsuarios;
@@ -48,11 +45,6 @@ class CuadranteMesResource extends Resource
 
     protected static ?int $navigationSort = 40;
 
-    /**
-     * Define el formulario del cuadrante mensual.
-     *
-     * @param Schema $schema Esquema base del formulario.
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -112,11 +104,6 @@ class CuadranteMesResource extends Resource
         ]);
     }
 
-    /**
-     * Configura el listado de cuadrantes mensuales.
-     *
-     * @param Table $table Tabla base.
-     */
     public static function table(Table $table): Table
     {
         $mesesEs = [
@@ -209,11 +196,7 @@ class CuadranteMesResource extends Resource
             ->defaultSort('anyo', 'desc');
     }
 
-    /**
-     * Declara los relation managers del recurso.
-     *
-     * @return array<int, class-string>
-     */
+    /** @return array<int, class-string> */
     public static function getRelations(): array
     {
         return [
@@ -221,9 +204,6 @@ class CuadranteMesResource extends Resource
         ];
     }
 
-    /**
-     * Declara las páginas del recurso de cuadrantes mensuales.
-     */
     public static function getPages(): array
     {
         return [
@@ -249,37 +229,19 @@ class CuadranteMesResource extends Resource
             : app(AmbitoGestionUsuarios::class)->limitarPorCentro($query, $usuario);
     }
 
-    /**
-     * Edición: gestión de usuarios y, además, centro del ámbito.
-     *
-     * @param Model $record
-     *
-     * @return bool
-     */
+    /** Edición: gestión de usuarios y, además, centro del ámbito. */
     public static function canEdit(Model $record): bool
     {
         return self::gestionaElCentroDe($record);
     }
 
-    /**
-     * Borrado: gestión de usuarios y, además, centro del ámbito.
-     *
-     * @param Model $record
-     *
-     * @return bool
-     */
+    /** Borrado: gestión de usuarios y, además, centro del ámbito. */
     public static function canDelete(Model $record): bool
     {
         return self::gestionaElCentroDe($record);
     }
 
-    /**
-     * Si el usuario gestiona usuarios y el registro es de un centro de su ámbito.
-     *
-     * @param Model $record
-     *
-     * @return bool
-     */
+    /** Si el usuario gestiona usuarios y el registro es de un centro de su ámbito. */
     private static function gestionaElCentroDe(Model $record): bool
     {
         $usuario = auth()->user();

@@ -12,9 +12,6 @@ use Modules\Centro\Models\TipoCentro;
 use Modules\Centro\Services\Asignacion\ResolucionCentroService;
 use Modules\Organizacion\Models\SeccionCensal;
 
-/**
- * Página de listado de centros.
- */
 class ListCentros extends ListRecords
 {
     protected static string $resource = CentroResource::class;
@@ -22,11 +19,7 @@ class ListCentros extends ListRecords
     /** Secciones sin centro que se nombran en el aviso; el resto, con `centros:comprobar-cobertura`. */
     private const MAX_SECCIONES_EN_AVISO = 20;
 
-    /**
-     * Alta de centro y comprobación de cobertura territorial.
-     *
-     * @return array<int, Action>
-     */
+    /** @return array<int, Action> */
     protected function getHeaderActions(): array
     {
         return [
@@ -49,13 +42,6 @@ class ListCentros extends ListRecords
         ];
     }
 
-    /**
-     * Muestra el resultado de la comprobación de cobertura de un tipo de centro.
-     *
-     * @param string $tipoCentro
-     *
-     * @return void
-     */
     private function notificarCobertura(string $tipoCentro): void
     {
         $huecos = app(ResolucionCentroService::class)->seccionesSinCobertura($tipoCentro);

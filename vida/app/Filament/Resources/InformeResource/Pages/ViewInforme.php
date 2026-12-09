@@ -10,9 +10,6 @@ use Modules\Documentos\Models\Informe;
 use Modules\Documentos\Services\LecturaDocumentoService;
 use Modules\Documentos\Services\ServicioFirmaInforme;
 
-/**
- * Página de detalle de informes.
- */
 class ViewInforme extends ViewRecord
 {
     protected static string $resource = InformeResource::class;

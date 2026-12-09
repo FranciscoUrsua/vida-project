@@ -16,20 +16,12 @@ use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
 
-/**
- * Gestor de relación de colecciones de plazas de un centro.
- */
 class ColeccionesPlazasRelationManager extends RelationManager
 {
     protected static string $relationship = 'coleccionesPlazas';
 
     protected static ?string $title = 'Colecciones de plazas';
 
-    /**
-     * Define el formulario del relation manager de colecciones de plazas.
-     *
-     * @param Schema $schema Esquema base.
-     */
     public function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -87,11 +79,6 @@ class ColeccionesPlazasRelationManager extends RelationManager
         ]);
     }
 
-    /**
-     * Define la tabla del relation manager de colecciones de plazas.
-     *
-     * @param Table $table Tabla base.
-     */
     public function table(Table $table): Table
     {
         return $table

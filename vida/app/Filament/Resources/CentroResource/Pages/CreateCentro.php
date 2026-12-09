@@ -16,13 +16,7 @@ class CreateCentro extends CreateRecord
 {
     protected static string $resource = CentroResource::class;
 
-    /**
-     * Da de alta el centro con su tipo y su denominación inicial.
-     *
-     * @param array<string, mixed> $data Datos del formulario.
-     *
-     * @return Model
-     */
+    /** @param array<string, mixed> $data */
     protected function handleRecordCreation(array $data): Model
     {
         $data = EditCentro::conDireccion($data);

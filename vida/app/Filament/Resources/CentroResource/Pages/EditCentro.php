@@ -56,7 +56,7 @@ class EditCentro extends EditRecord
     /**
      * Rellena el campo del callejero con la dirección guardada.
      *
-     * @param array<string, mixed> $data Datos del registro.
+     * @param array<string, mixed> $data
      *
      * @return array<string, mixed>
      */
@@ -73,7 +73,7 @@ class EditCentro extends EditRecord
      * Convierte el estado del campo del callejero en atributos de dirección. Si el campo no
      * llega (deshabilitado para quien no administra), la dirección no cambia.
      *
-     * @param array<string, mixed> $data Datos del formulario.
+     * @param array<string, mixed> $data
      *
      * @return array<string, mixed>
      */
@@ -96,10 +96,7 @@ class EditCentro extends EditRecord
      * Guarda por CentroService solo los campos que cambian: así se aplican en el
      * servidor los límites del director y de las propiedades «solo tipo» (§9).
      *
-     * @param Model $record
      * @param array<string, mixed> $data
-     *
-     * @return Model
      */
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
@@ -118,11 +115,7 @@ class EditCentro extends EditRecord
         return $cambios === [] ? $record : app(CentroService::class)->actualizar($record, $cambios, auth()->user());
     }
 
-    /**
-     * «Volver al valor del tipo» del protocolo: vacía el propio (§4).
-     *
-     * @return Action
-     */
+    /** «Volver al valor del tipo» del protocolo: vacía el propio (§4). */
     private function volverAlProtocoloDelTipo(): Action
     {
         return Action::make('volverProtocolo')
@@ -165,8 +158,6 @@ class EditCentro extends EditRecord
     /**
      * «Volver al valor del tipo» del horario: el horario vigente del centro pasa a
      * heredar el del tipo y conserva sus parámetros de agenda (§4, RN-06).
-     *
-     * @return Action
      */
     private function volverAlHorarioDelTipo(): Action
     {
@@ -193,8 +184,6 @@ class EditCentro extends EditRecord
     /**
      * «Exclusiones de catálogo»: solo si el tipo lo permite (RN-08). Las marcadas
      * se excluyen y las desmarcadas vuelven al catálogo.
-     *
-     * @return Action
      */
     private function exclusiones(): Action
     {
@@ -234,14 +223,7 @@ class EditCentro extends EditRecord
             });
     }
 
-    /**
-     * Ejecuta una operación de servicio y notifica el resultado o el rechazo.
-     *
-     * @param callable(): mixed $operacion
-     * @param string $exito
-     *
-     * @return void
-     */
+    /** @param callable(): mixed $operacion */
     private function ejecutar(callable $operacion, string $exito): void
     {
         try {

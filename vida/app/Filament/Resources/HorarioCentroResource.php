@@ -30,9 +30,6 @@ use Modules\Centro\Models\Centro;
 use Modules\Centro\Policies\CentroPolicy;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 
-/**
- * Recurso Filament para la gestión de horarios de centro.
- */
 class HorarioCentroResource extends Resource
 {
     use AutorizaGestion;
@@ -51,13 +48,6 @@ class HorarioCentroResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
-    /**
-     * Define el formulario de horarios de centro.
-     *
-     * @param Schema $schema Esquema base del formulario.
-     *
-     * @return Schema
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -221,13 +211,6 @@ class HorarioCentroResource extends Resource
         ]);
     }
 
-    /**
-     * Configura el listado de horarios de centro.
-     *
-     * @param Table $table Tabla base.
-     *
-     * @return Table
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -283,11 +266,7 @@ class HorarioCentroResource extends Resource
             ->defaultSort('nombre');
     }
 
-    /**
-     * Ver el listado: los roles de gestión y los directores de centro (§9).
-     *
-     * @return bool
-     */
+    /** Ver el listado: los roles de gestión y los directores de centro (§9). */
     public static function canViewAny(): bool
     {
         $usuario = auth()->user();
@@ -295,23 +274,13 @@ class HorarioCentroResource extends Resource
         return $usuario !== null && $usuario->can('gestionarAlgunCalendario', Centro::class);
     }
 
-    /**
-     * Crear un horario: quien pueda ver el listado (el centro se limita en el formulario y al guardar).
-     *
-     * @return bool
-     */
+    /** Crear un horario: quien pueda ver el listado (el centro se limita en el formulario y al guardar). */
     public static function canCreate(): bool
     {
         return static::canViewAny();
     }
 
-    /**
-     * Editar un horario: gestión, o el director de su centro (CentroPolicy::gestionarCalendario).
-     *
-     * @param Model $record
-     *
-     * @return bool
-     */
+    /** Editar un horario: gestión, o el director de su centro (CentroPolicy::gestionarCalendario). */
     public static function canEdit(Model $record): bool
     {
         $usuario = auth()->user();
@@ -319,13 +288,7 @@ class HorarioCentroResource extends Resource
         return $usuario !== null && (self::esGestion($usuario) || ($record->centro !== null && $usuario->can('gestionarCalendario', $record->centro)));
     }
 
-    /**
-     * Borrar un horario: lo mismo que editarlo.
-     *
-     * @param Model $record
-     *
-     * @return bool
-     */
+    /** Borrar un horario: lo mismo que editarlo. */
     public static function canDelete(Model $record): bool
     {
         return static::canEdit($record);
@@ -364,33 +327,18 @@ class HorarioCentroResource extends Resource
         return app(CentroPolicy::class)->centrosConCalendario($usuario)->where('activo', true)->orderBy('nombre')->get();
     }
 
-    /**
-     * Roles de gestión con acceso a todos los horarios (los de AutorizaGestion).
-     *
-     * @param User $usuario
-     *
-     * @return bool
-     */
+    /** Roles de gestión con acceso a todos los horarios (los de AutorizaGestion). */
     private static function esGestion(User $usuario): bool
     {
         return $usuario->can('centro.gestionar');
     }
 
-    /**
-     * Declara los relation managers del recurso.
-     *
-     * @return array<int, class-string>
-     */
+    /** @return array<int, class-string> */
     public static function getRelations(): array
     {
         return [];
     }
 
-    /**
-     * Declara las páginas del recurso de horarios de centro.
-     *
-     * @return array
-     */
     public static function getPages(): array
     {
         return [

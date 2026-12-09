@@ -52,11 +52,6 @@ class EstiloInformeResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
-    /**
-     * Define el formulario de estilos de informe.
-     *
-     * @param Schema $schema Esquema base del formulario.
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -128,11 +123,6 @@ class EstiloInformeResource extends Resource
         ]);
     }
 
-    /**
-     * Configura el listado de estilos de informe.
-     *
-     * @param Table $table Tabla base.
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -172,9 +162,6 @@ class EstiloInformeResource extends Resource
             ->defaultSort('unidadOrganizativa.nombre');
     }
 
-    /**
-     * Declara las páginas del recurso de estilos de informe.
-     */
     public static function getPages(): array
     {
         return [
@@ -185,9 +172,6 @@ class EstiloInformeResource extends Resource
         ];
     }
 
-    /**
-     * Determina si el usuario puede ver el listado de estilos de informe.
-     */
     public static function canViewAny(): bool
     {
         return auth()->user()?->can('gestionarPlantillasInforme') ?? false;
@@ -196,8 +180,6 @@ class EstiloInformeResource extends Resource
     /**
      * Alta: adm_sistema y la supervisión (esta, solo en su ámbito: el formulario no
      * ofrece otras UO). Decisión del desarrollador, 25 nov 2026.
-     *
-     * @return bool
      */
     public static function canCreate(): bool
     {
@@ -207,10 +189,6 @@ class EstiloInformeResource extends Resource
     /**
      * Edición: adm_sistema, cualquiera; la supervisión, las de su UO y de las que
      * dependen de ella. Las demás las abre en la página de solo lectura.
-     *
-     * @param Model $record Registro objetivo.
-     *
-     * @return bool
      */
     public static function canEdit(Model $record): bool
     {
@@ -221,11 +199,6 @@ class EstiloInformeResource extends Resource
             && app(AmbitoGestionUsuarios::class)->uoEnAmbito($usuario, $record->getAttribute('unidad_organizativa_id'));
     }
 
-    /**
-     * Determina si el usuario puede eliminar un estilo de informe.
-     *
-     * @param Model $record Registro objetivo.
-     */
     public static function canDelete(Model $record): bool
     {
         return static::canEdit($record);

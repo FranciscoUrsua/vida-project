@@ -38,11 +38,6 @@ class DistritoResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
-    /**
-     * Define el formulario de distritos.
-     *
-     * @param Schema $schema Esquema base del formulario.
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -73,11 +68,6 @@ class DistritoResource extends Resource
         ]);
     }
 
-    /**
-     * Configura el listado de distritos.
-     *
-     * @param Table $table Tabla base.
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -117,9 +107,6 @@ class DistritoResource extends Resource
             ->defaultSort('codigo');
     }
 
-    /**
-     * Declara las páginas del catálogo de distritos.
-     */
     public static function getPages(): array
     {
         return [

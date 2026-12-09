@@ -47,13 +47,6 @@ class DocumentoResource extends Resource
 
     protected static bool $shouldRegisterNavigation = false;
 
-    /**
-     * Construye la vista de detalle de documentos custodiados.
-     *
-     * @param Schema $schema Esquema base del infolist.
-     *
-     * @return Schema
-     */
     public static function infolist(Schema $schema): Schema
     {
         return $schema->components([
@@ -121,23 +114,11 @@ class DocumentoResource extends Resource
         ]);
     }
 
-    /**
-     * Determina si el usuario puede ver el listado de documentos.
-     *
-     * @return bool
-     */
     public static function canViewAny(): bool
     {
         return auth()->user()?->can('verDocumentosBackoffice') ?? false;
     }
 
-    /**
-     * Configura el listado de documentos.
-     *
-     * @param Table $table Tabla base.
-     *
-     * @return Table
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -206,11 +187,6 @@ class DocumentoResource extends Resource
             ->defaultSort('created_at', 'desc');
     }
 
-    /**
-     * Declara las páginas del visor de documentos.
-     *
-     * @return array
-     */
     public static function getPages(): array
     {
         return [
@@ -219,13 +195,7 @@ class DocumentoResource extends Resource
         ];
     }
 
-    /**
-     * Tamaño legible (B, KB, MB).
-     *
-     * @param int $bytes Tamaño en bytes.
-     *
-     * @return string
-     */
+    /** Tamaño legible (B, KB, MB). */
     private static function formatearTamano(int $bytes): string
     {
         if ($bytes < 1024) {

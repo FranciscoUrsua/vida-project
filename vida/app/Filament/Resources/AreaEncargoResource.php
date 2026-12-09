@@ -49,13 +49,6 @@ class AreaEncargoResource extends Resource
 
     protected static ?int $navigationSort = 12;
 
-    /**
-     * Formulario del área: identificación y caja de herramientas.
-     *
-     * @param Schema $schema
-     *
-     * @return Schema
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -111,13 +104,6 @@ class AreaEncargoResource extends Resource
         ]);
     }
 
-    /**
-     * Tabla de áreas.
-     *
-     * @param Table $table
-     *
-     * @return Table
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -156,11 +142,7 @@ class AreaEncargoResource extends Resource
         };
     }
 
-    /**
-     * Páginas del recurso.
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public static function getPages(): array
     {
         return [

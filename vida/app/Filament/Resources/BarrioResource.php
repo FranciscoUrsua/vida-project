@@ -35,47 +35,24 @@ class BarrioResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
-    /**
-     * El catálogo no se da de alta a mano.
-     *
-     * @return bool
-     */
+    /** El catálogo no se da de alta a mano. */
     public static function canCreate(): bool
     {
         return false;
     }
 
-    /**
-     * El catálogo no se edita a mano (salvo activar/desactivar desde el listado).
-     *
-     * @param Model $record Registro objetivo.
-     *
-     * @return bool
-     */
+    /** El catálogo no se edita a mano (salvo activar/desactivar desde el listado). */
     public static function canEdit(Model $record): bool
     {
         return false;
     }
 
-    /**
-     * Los barrios no se borran: se desactivan.
-     *
-     * @param Model $record Registro objetivo.
-     *
-     * @return bool
-     */
+    /** Los barrios no se borran: se desactivan. */
     public static function canDelete(Model $record): bool
     {
         return false;
     }
 
-    /**
-     * Configura el listado de barrios.
-     *
-     * @param Table $table Tabla base.
-     *
-     * @return Table
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -113,11 +90,7 @@ class BarrioResource extends Resource
             ->defaultSort('codigo');
     }
 
-    /**
-     * Declara las páginas del catálogo de barrios.
-     *
-     * @return array<string, PageRegistration>
-     */
+    /** @return array<string, PageRegistration> */
     public static function getPages(): array
     {
         return [

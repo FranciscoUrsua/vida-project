@@ -9,18 +9,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 use Modules\Centro\Models\Centro;
 
-/**
- * Página de edición de horarios de centro.
- */
 class EditHorarioCentro extends EditRecord
 {
     protected static string $resource = HorarioCentroResource::class;
 
-    /**
-     * Acciones de la cabecera.
-     *
-     * @return array<int, DeleteAction>
-     */
+    /** @return array<int, DeleteAction> */
     protected function getHeaderActions(): array
     {
         return [DeleteAction::make()];
@@ -30,10 +23,7 @@ class EditHorarioCentro extends EditRecord
      * Guarda si el usuario gestiona el calendario del centro del horario y del
      * centro al que lo mueve (§9), aunque la petición traiga otro centro.
      *
-     * @param Model $record
      * @param array<string, mixed> $data
-     *
-     * @return Model
      */
     protected function handleRecordUpdate(Model $record, array $data): Model
     {

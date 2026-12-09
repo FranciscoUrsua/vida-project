@@ -56,15 +56,6 @@ class AuditResource extends Resource
         return parent::getEloquentQuery()->latest('created_at');
     }
 
-    // -------------------------------------------------------------------------
-    // Tabla (solo lectura)
-    // -------------------------------------------------------------------------
-
-    /**
-     * Configura la tabla de auditoría en modo solo lectura.
-     *
-     * @param Table $table Tabla base.
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -147,13 +138,6 @@ class AuditResource extends Resource
             ->bulkActions([]);
     }
 
-    // -------------------------------------------------------------------------
-    // Sin crear ni editar — solo ver el listado y el detalle
-    // -------------------------------------------------------------------------
-
-    /**
-     * Define las páginas disponibles del recurso de auditoría.
-     */
     public static function getPages(): array
     {
         return [
@@ -172,29 +156,19 @@ class AuditResource extends Resource
         return $user?->can('trazabilidad.consultar') ?? false;
     }
 
-    /** Registro de auditoría — inmutable. Nunca se crean desde el backoffice.
-     *
-     */
+    /** Registro de auditoría — inmutable. Nunca se crean desde el backoffice. */
     public static function canCreate(): bool
     {
         return false;
     }
 
-    /**
-     * Indica que la edición está deshabilitada en auditoría.
-     *
-     * @param Audit $record Registro objetivo.
-     */
+    /** @param Audit $record */
     public static function canEdit($record): bool
     {
         return false;
     }
 
-    /**
-     * Indica que la edición está deshabilitada en auditoría.
-     *
-     * @param Audit $record Registro objetivo.
-     */
+    /** @param Audit $record */
     public static function canDelete($record): bool
     {
         return false;

@@ -40,13 +40,6 @@ class AmbitosTerritorialesRelationManager extends RelationManager
     /** Resultados del buscador de secciones censales. */
     private const MAX_RESULTADOS = 50;
 
-    /**
-     * Tabla de las unidades del ámbito, con la acción de definirlo.
-     *
-     * @param Table $table Tabla base.
-     *
-     * @return Table
-     */
     public function table(Table $table): Table
     {
         return $table
@@ -70,11 +63,7 @@ class AmbitosTerritorialesRelationManager extends RelationManager
             ->paginated([25, 50, 100]);
     }
 
-    /**
-     * Acción «Definir ámbito territorial»: nivel y unidades, precargados con el ámbito actual.
-     *
-     * @return Action
-     */
+    /** Acción «Definir ámbito territorial»: nivel y unidades, precargados con el ámbito actual. */
     private function accionDefinir(): Action
     {
         return Action::make('definir')
@@ -158,11 +147,7 @@ class AmbitosTerritorialesRelationManager extends RelationManager
             });
     }
 
-    /**
-     * Valores del formulario a partir del ámbito actual del centro.
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     private function estadoActual(): array
     {
         $ambitos = $this->centro()->ambitosTeritoriales()->get();
@@ -180,8 +165,6 @@ class AmbitosTerritorialesRelationManager extends RelationManager
     /**
      * Texto bajo el título: el nivel con que trabaja el centro y, en los de libre elección, que
      * el ámbito no se usa para asignar.
-     *
-     * @return string|null
      */
     private function descripcion(): ?string
     {
@@ -196,11 +179,6 @@ class AmbitosTerritorialesRelationManager extends RelationManager
             : null;
     }
 
-    /**
-     * Centro propietario.
-     *
-     * @return Centro
-     */
     private function centro(): Centro
     {
         /** @var Centro */
@@ -209,8 +187,6 @@ class AmbitosTerritorialesRelationManager extends RelationManager
 
     /**
      * Secciones censales por código INE, nombre de barrio o de distrito.
-     *
-     * @param string $texto
      *
      * @return array<int, string>
      */
@@ -230,8 +206,6 @@ class AmbitosTerritorialesRelationManager extends RelationManager
     }
 
     /**
-     * Etiquetas de las secciones ya elegidas.
-     *
      * @param array<int, int|string> $ids
      *
      * @return array<int, string>

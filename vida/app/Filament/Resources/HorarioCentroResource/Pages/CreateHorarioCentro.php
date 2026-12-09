@@ -8,9 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 use Modules\Centro\Models\Centro;
 
-/**
- * Página de creación de horarios de centro.
- */
 class CreateHorarioCentro extends CreateRecord
 {
     protected static string $resource = HorarioCentroResource::class;
@@ -20,8 +17,6 @@ class CreateHorarioCentro extends CreateRecord
      * (el director, solo el suyo: §9), aunque la petición traiga otro centro.
      *
      * @param array<string, mixed> $data
-     *
-     * @return Model
      */
     protected function handleRecordCreation(array $data): Model
     {

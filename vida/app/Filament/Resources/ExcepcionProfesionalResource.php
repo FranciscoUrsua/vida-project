@@ -24,9 +24,6 @@ use Modules\Agenda\Enums\TipoExcepcion;
 use Modules\Agenda\Models\ExcepcionProfesional;
 use Modules\Centro\Models\Centro;
 
-/**
- * Recurso Filament para la gestión de excepciones profesionales.
- */
 class ExcepcionProfesionalResource extends Resource
 {
     use AutorizaGestionUsuarios;
@@ -47,11 +44,6 @@ class ExcepcionProfesionalResource extends Resource
 
     protected static ?int $navigationSort = 60;
 
-    /**
-     * Define el formulario de excepciones de profesionales.
-     *
-     * @param Schema $schema Esquema base del formulario.
-     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -129,11 +121,6 @@ class ExcepcionProfesionalResource extends Resource
         ]);
     }
 
-    /**
-     * Configura el listado de excepciones de profesionales.
-     *
-     * @param Table $table Tabla base.
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -221,9 +208,6 @@ class ExcepcionProfesionalResource extends Resource
             ->defaultSort('fecha_inicio', 'desc');
     }
 
-    /**
-     * Declara las páginas del recurso de excepciones de profesionales.
-     */
     public static function getPages(): array
     {
         return [
@@ -249,37 +233,19 @@ class ExcepcionProfesionalResource extends Resource
             : app(AmbitoGestionUsuarios::class)->limitarPorCentro($query, $usuario);
     }
 
-    /**
-     * Edición: gestión de usuarios y, además, centro del ámbito.
-     *
-     * @param Model $record
-     *
-     * @return bool
-     */
+    /** Edición: gestión de usuarios y, además, centro del ámbito. */
     public static function canEdit(Model $record): bool
     {
         return self::gestionaElCentroDe($record);
     }
 
-    /**
-     * Borrado: gestión de usuarios y, además, centro del ámbito.
-     *
-     * @param Model $record
-     *
-     * @return bool
-     */
+    /** Borrado: gestión de usuarios y, además, centro del ámbito. */
     public static function canDelete(Model $record): bool
     {
         return self::gestionaElCentroDe($record);
     }
 
-    /**
-     * Si el usuario gestiona usuarios y el registro es de un centro de su ámbito.
-     *
-     * @param Model $record
-     *
-     * @return bool
-     */
+    /** Si el usuario gestiona usuarios y el registro es de un centro de su ámbito. */
     private static function gestionaElCentroDe(Model $record): bool
     {
         $usuario = auth()->user();

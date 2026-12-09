@@ -60,13 +60,6 @@ class CentroResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
-    /**
-     * Formulario de alta y edición de centros, con la configuración de asignación.
-     *
-     * @param Schema $schema
-     *
-     * @return Schema
-     */
     public static function form(Schema $schema): Schema
     {
         // Lo que no es de la dirección del centro (§9), deshabilitado para quien no administra
@@ -308,11 +301,7 @@ class CentroResource extends Resource
         ]);
     }
 
-    /**
-     * Si el usuario administra centros (alta, baja, renombrado y todos los campos).
-     *
-     * @return bool
-     */
+    /** Si el usuario administra centros (alta, baja, renombrado y todos los campos). */
     public static function administra(): bool
     {
         return auth()->user()?->can('create', Centro::class) ?? false;
@@ -351,21 +340,13 @@ class CentroResource extends Resource
      * Texto de la insignia de una propiedad sobrescribible (§4).
      *
      * @param string $origen 'tipo' o 'centro'.
-     *
-     * @return string
      */
     public static function insigniaOrigen(string $origen): string
     {
         return $origen === 'centro' ? 'Personalizado' : 'Heredado del tipo';
     }
 
-    /**
-     * Horario efectivo de hoy, con enlace al horario del centro para cambiarlo.
-     *
-     * @param Centro|null $record
-     *
-     * @return HtmlString|string
-     */
+    /** Horario efectivo de hoy, con enlace al horario del centro para cambiarlo. */
     private static function horarioEfectivo(?Centro $record): HtmlString|string
     {
         if ($record === null) {
@@ -395,13 +376,6 @@ class CentroResource extends Resource
         return new HtmlString(e($texto).'<br><a href="'.e(HorarioCentroResource::getUrl('edit', ['record' => $propio])).'">Abrir el horario del centro</a>');
     }
 
-    /**
-     * Exclusiones del catálogo vigentes en el centro.
-     *
-     * @param Centro|null $record
-     *
-     * @return HtmlString|string
-     */
     private static function exclusiones(?Centro $record): HtmlString|string
     {
         if ($record === null) {
@@ -418,8 +392,6 @@ class CentroResource extends Resource
      * Catálogo del tipo del centro por clase de elemento (id => nombre), sin
      * aplicar exclusiones: lo que el centro puede excluir.
      *
-     * @param Centro $centro
-     *
      * @return array<string, array<int, string>>
      */
     public static function opcionesCatalogo(Centro $centro): array
@@ -435,13 +407,6 @@ class CentroResource extends Resource
         ];
     }
 
-    /**
-     * Listado de centros.
-     *
-     * @param Table $table
-     *
-     * @return Table
-     */
     public static function table(Table $table): Table
     {
         return $table
@@ -503,21 +468,13 @@ class CentroResource extends Resource
             ->defaultSort('nombre');
     }
 
-    /**
-     * Cualquier usuario autenticado del backoffice puede ver los centros.
-     *
-     * @return bool
-     */
+    /** Cualquier usuario autenticado del backoffice puede ver los centros. */
     public static function canViewAny(): bool
     {
         return auth()->check();
     }
 
-    /**
-     * Dar de alta centros: solo el administrador (CentroPolicy::create).
-     *
-     * @return bool
-     */
+    /** Dar de alta centros: solo el administrador (CentroPolicy::create). */
     public static function canCreate(): bool
     {
         return auth()->user()?->can('create', Centro::class) ?? false;
@@ -526,33 +483,19 @@ class CentroResource extends Resource
     /**
      * Editar: el administrador o el director del centro (CentroPolicy::update);
      * CentroService limita lo que cambia el director.
-     *
-     * @param Model $record
-     *
-     * @return bool
      */
     public static function canEdit(Model $record): bool
     {
         return auth()->user()?->can('update', $record) ?? false;
     }
 
-    /**
-     * Los centros no se borran: se dan de baja (CentroPolicy::delete).
-     *
-     * @param Model $record
-     *
-     * @return bool
-     */
+    /** Los centros no se borran: se dan de baja (CentroPolicy::delete). */
     public static function canDelete(Model $record): bool
     {
         return false;
     }
 
-    /**
-     * Define los relation managers del recurso de centros.
-     *
-     * @return array<int, class-string>
-     */
+    /** @return array<int, class-string> */
     public static function getRelations(): array
     {
         return [
@@ -561,11 +504,7 @@ class CentroResource extends Resource
         ];
     }
 
-    /**
-     * Páginas del recurso.
-     *
-     * @return array<string, PageRegistration>
-     */
+    /** @return array<string, PageRegistration> */
     public static function getPages(): array
     {
         return [
