@@ -117,7 +117,7 @@ final class CentroTipoAcciones
             ->requiresConfirmation()
             ->modalHeading('Anular un cierre futuro')
             ->modalDescription('El cierre deja de aplicarse y se conserva como anulado. Las citas no cambian. '
-                .'Si el cuadrante de esas fechas ya está publicado, sus huecos no se generan solos: habrá que añadirlos aparte.')
+                .'Si el cuadrante de esas fechas ya está publicado, se generan sus huecos.')
             ->form(fn (TipoCentro|Centro $record) => [
                 Select::make('cierre_id')
                     ->label('Cierre')

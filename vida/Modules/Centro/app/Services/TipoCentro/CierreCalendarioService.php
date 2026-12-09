@@ -3,12 +3,15 @@
 namespace Modules\Centro\Services\TipoCentro;
 
 use App\Models\User;
+use Carbon\CarbonPeriod;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Modules\Agenda\Enums\EstadoCita;
 use Modules\Agenda\Models\Cita;
+use Modules\Agenda\Services\ReposicionHuecosService;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\CierreCalendario;
 use Modules\Centro\Models\TipoCentro;
@@ -91,8 +94,20 @@ class CierreCalendarioService
             throw new DomainException('Solo se pueden anular los cierres que empiezan después de hoy.');
         }
 
-        $cierre->update(['anulado_en' => now(), 'anulado_por_id' => $actor->id]);
+        return DB::transaction(function () use ($cierre, $actor, $titular): CierreCalendario {
+            $cierre->update(['anulado_en' => now(), 'anulado_por_id' => $actor->id]);
 
-        return $cierre;
+            // Con el cuadrante ya publicado, esos días recuperan sus huecos (cierre de la 1.0, fase 1, paso 3)
+            $fechas = [];
+            foreach (CarbonPeriod::create($cierre->fecha_desde, $cierre->fecha_hasta) as $dia) {
+                $fechas[] = $dia->toDateString();
+            }
+            $centros = $titular instanceof Centro ? collect([$titular]) : $titular->centros()->where('activo', true)->get();
+            foreach ($centros as $centro) {
+                app(ReposicionHuecosService::class)->reponer($centro, $fechas);
+            }
+
+            return $cierre;
+        });
     }
 }

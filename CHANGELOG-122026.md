@@ -2,6 +2,14 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-09 — Anular un cierre repone los huecos de esos días (cierre de la 1.0, fase 1, paso 3: Centro)
+
+Área: Centro y backoffice (tipo de centro y centro). Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 1, paso 3.
+
+- **`CierreCalendarioService::anular()`:** en una transacción, marca el cierre como anulado y repone los huecos de sus días con `ReposicionHuecosService`: en el centro titular o, si el cierre es del tipo, en cada centro activo del tipo. Sin cuadrante publicado no hace nada (los huecos saldrán al publicarlo).
+- **«Anular cierre»:** la confirmación ya no avisa de que los huecos no se generan solos («Si el cuadrante de esas fechas ya está publicado, se generan sus huecos»).
+- **Test:** `Modules/Centro/tests/Feature/Cierre/AnularCierreHuecosTest.php` (TF-CIE-08), en verde; negativos comprobados (sin reponer, el día queda con 0 huecos; sin el control de solapes del materializador, una segunda anulación del mismo día da 8 en vez de 4). Regresión: `AnularCierreTest`, `CuadranteMesTest` y `SlotsDisponibilidadTest` (12), en verde. PHPStan de lo tocado, con el test, sin errores.
+
 ## 2026-12-09 — Reponer los huecos de unos días con el cuadrante publicado (cierre de la 1.0, fase 1, paso 3: Agenda)
 
 Área: Agenda. Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 1, paso 3. Commit propio del servicio compartido, antes de Centro, que lo usa al anular un cierre.
