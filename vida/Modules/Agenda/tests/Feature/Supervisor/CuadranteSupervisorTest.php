@@ -236,8 +236,8 @@ class CuadranteSupervisorTest extends TestCase
     #[Test]
     public function modo_basico_no_muestra_boton_publicar(): void
     {
-        // Dado: el horario del centro está en modo básico
-        $this->horario->update(['modo_agenda' => 'basico']);
+        // Dado: el tipo del centro está en modo básico (P1: el tipo manda)
+        $this->horario->centro->tipoCentro->update(['modo_agenda' => 'basico']);
 
         // Cuando: el supervisor accede al cuadrante
         $component = Livewire::actingAs($this->supervisor)

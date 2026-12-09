@@ -39,6 +39,9 @@ class NoShowProfesionalTest extends TestCase
 
     private function crearHorario(Centro $centro, string $modo = 'estandar'): HorarioCentro
     {
+        // El modo de agenda lo manda el tipo de centro (P1 del cierre de la 1.0)
+        $centro->tipoCentro?->update(['modo_agenda' => $modo]);
+
         return HorarioCentro::create([
             'centro_id' => $centro->id,
             'nombre' => 'Horario',

@@ -1,10 +1,15 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-09 (limpieza de comentarios por módulos, paso 13: `vida/app`; limpieza terminada)
+**Última actualización:** 2026-12-09 (cierre de la 1.0: fase 0 hecha, empezando la fase 1)
 
 ---
 
-**Última tarea (9 dic, tarde):** limpieza de comentarios y PHPDoc por módulos (instrucción `2026-12-limpieza-comentarios-modulos.md` de `instrucciones-cli/grok`), **paso 13 hecho** (`vida/app`, TF-QC-31), en siete commits. **La limpieza está terminada** (`DS-2026-12-03-14` aplicada; BACKLOG cerrado).
+**Tarea en curso (9 dic, tarde):** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), seis fases. **Fase 0 (inventario) hecha**, sin commits.
+- Decisiones P1 a P9f registradas en `DS-2026-12-09-07`. Tres respuestas a casos no previstos en `DS-2026-12-09-08`: el modo de agenda lo manda el tipo y el del horario deja de leerse; a `adm_sistema` se le retira además `documento.ver_carpeta`; citar desde la bandeja guarda canal `Interno`.
+- Hallazgos de la fase 0: el `modo_agenda` global no lo lee nadie (el efectivo está en `horarios_centro`); `umbral_espera_dias` se guarda pero no se lee; editar un evento no recalcula los huecos; «Anular cierre» no repone huecos y el materializador no evita duplicados; ningún seeder se niega en producción; staging: 14 documentos, ninguno con persona protegida; 17 usuarios, todos con correo `@vida.local`.
+- **Siguiente paso:** fase 1 (P1, P2, P6, P7, eventos y cierres; TF-CIE-01 a 14).
+
+**Tarea anterior (9 dic, tarde):** limpieza de comentarios y PHPDoc por módulos (instrucción `2026-12-limpieza-comentarios-modulos.md` de `instrucciones-cli/grok`), **paso 13 hecho** (`vida/app`, TF-QC-31), en siete commits. **La limpieza está terminada** (`DS-2026-12-03-14` aplicada; BACKLOG cerrado).
 - `vida/app`: líneas de comentario de 9 007 a 5 753; `@return void` de 63 a 0; `@param` de 757 a 370; docblocks de 1 425 a 1 041.
 - Total de los 13 pasos: líneas de comentario de 39 220 a 26 945, `@return void` de 794 a 0.
 - CI-08 OK en todos los commits. TF-QC-31 en verde, con el negativo comprobado (277 hallazgos con los ficheros anteriores). Tanda local de 4 ficheros: 27 tests en verde.

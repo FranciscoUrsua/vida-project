@@ -175,12 +175,14 @@ class IntegridadCasosLimiteTest extends TestCase
 
         $totalSlots = Slot::count();
 
-        // Cambiar modo de agenda a estándar
-        $horario->update(['modo_agenda' => ModoAgenda::Estandar->value]);
+        // Cambiar modo de agenda a estándar: lo manda el tipo de centro (P1 del cierre de la 1.0)
+        $centro->tipoCentro->update(['modo_agenda' => ModoAgenda::Basico->value]);
+        $this->assertTrue($horario->fresh()->esModoBasico());
+        $centro->tipoCentro->update(['modo_agenda' => ModoAgenda::Estandar->value]);
 
         $this->assertEquals(
             ModoAgenda::Estandar,
-            $horario->fresh()->modo_agenda,
+            $horario->fresh()->modoAgenda(),
             'El modo de agenda debe haber cambiado a estándar'
         );
 

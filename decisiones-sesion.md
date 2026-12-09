@@ -653,3 +653,38 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** pendiente
 - **Estado:** pendiente
 - **Dónde se aplicó:**
+
+## DS-2026-12-09-07
+
+- **Fecha y hora:** 2026-12-09 16:00 (Europe/Madrid)
+- **Tarea:** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), al empezar.
+- **Pregunta (literal):** Registro de las decisiones P1 a P9f del encargo, confirmadas por el Delegado Digital el 9 dic 2026.
+- **Respuesta (literal):** la de la instrucción:
+  - **P1:** el modo de agenda pasa al tipo de centro (el tipo manda; lo gestiona `adm_sistema`). Los umbrales del panel de supervisión pasan a ser de cada centro, con el valor global actual como defecto; los edita la supervisión con la regla de D-1. `ConfiguracionCentroPage` deja de escribir valores globales.
+  - **P2:** una cita confirmada cuya hora ya pasó solo la reprograma la supervisión, como la cancelación retroactiva; lo comprueban el servicio y la policy.
+  - **P3:** `adm_sistema` sin `historia.leer`; en el backoffice ve metadatos, no contenido de documentos ni informes.
+  - **P4:** la tabla de `DocumentoResource` aplica la regla de la persona más restrictiva (B13).
+  - **P5:** `BandejaCitacionPage` (al abrir una solicitud) y `CitaPage` registran el acceso con `AccesoExpediente`; los listados, no.
+  - **P6:** el filtro «Tipo de hueco» de la Agenda del centro sale de los tipos de slot del tipo de centro y filtra los huecos que admiten el elegido; deja de leer `HorarioCentro::tiposSlot()`.
+  - **P7:** `cita_eventos` guarda el canal real de cada acción (presencial, teléfono o interno) al crear, reprogramar y cancelar; las automáticas, `Interno`.
+  - **P8:** `sistema:vigilar` añade tres comprobaciones: ningún colectivo protegido activo; ningún tipo de plan activo o sin principal; prestaciones activas sin tipos de centro.
+  - **P9a:** módulo `Comunicaciones` sobre las notificaciones de Laravel, con un único punto de entrada.
+  - **P9b:** correo real configurable en `.env`; SMS y WhatsApp simulados con bandeja de pruebas; cada canal se activa por separado.
+  - **P9c:** texto por canal y orden de canales configurable.
+  - **P9d:** usos en la 1.0, solo profesionales: recuperación de contraseña, aviso de contraseña cambiada y correo de la vigilancia a `adm_sistema`.
+  - **P9e:** sin preferencias ni consentimientos de ciudadanos todavía.
+  - **P9f:** «aviso», nunca «notificación» (reservado a la Ley 39/2015).
+- **Estado:** confirmada
+- **Dónde se aplicó:** fases 1 a 5 del encargo (se anota en cada una).
+
+## DS-2026-12-09-08
+
+- **Fecha y hora:** 2026-12-09 16:00 (Europe/Madrid)
+- **Tarea:** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), fase 0 (inventario). Tres casos en que el código no encaja con la instrucción.
+- **Pregunta (literal):**
+  1. P1: el modo de agenda que usa VIDA hoy está en cada horario de centro (`horarios_centro.modo_agenda`), no en el valor global, que no lee nadie. Al pasarlo al tipo de centro, ¿qué se hace con el modo del horario? Opciones: «Manda el tipo» (el modo efectivo sale del tipo; se quita el campo de `HorarioCentroResource` y el código deja de leer `horarios_centro.modo_agenda`; la columna se queda y su retirada va al BACKLOG) o «El horario puede sobrescribir».
+  2. P3: con `historia.leer` retirado, `adm_sistema` sigue abriendo 11 de los 14 documentos de staging gracias a `documento.ver_carpeta` y `ciudadano.leer`. Para cumplir TF-CIE-16 (sin «Ver documento» y descarga con 403), ¿qué se hace? Opciones: «Quitar también `documento.ver_carpeta`», «Regla en `DocumentoPolicy`» o «Solo `historia.leer`».
+  3. P7: al citar desde la bandeja de citación, la solicitud ya trae su canal. ¿Qué canal se guarda en `cita_eventos` para esa acción? Opciones: «Interno» o «El de la solicitud».
+- **Respuesta (literal):** 1. «Manda el tipo (Recomendado)». 2. «Quitar también ver_carpeta (Recomendado)». 3. «Interno (Recomendado)».
+- **Estado:** confirmada
+- **Dónde se aplicó:** fase 1 (1 y 3) y fase 2 (2) del encargo.

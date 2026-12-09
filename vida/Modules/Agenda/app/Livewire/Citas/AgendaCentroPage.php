@@ -19,7 +19,6 @@ use Livewire\Component;
 use LogicException;
 use Modules\Agenda\Enums\EstadoCita;
 use Modules\Agenda\Enums\EstadoSlot;
-use Modules\Agenda\Enums\ModoAgenda;
 use Modules\Agenda\Livewire\Citas\Concerns\BuscaCitasEnAgenda;
 use Modules\Agenda\Livewire\Citas\Concerns\BuscaPersonas;
 use Modules\Agenda\Livewire\Citas\Concerns\ConLayoutDeCitas;
@@ -247,7 +246,7 @@ class AgendaCentroPage extends Component
     #[Computed]
     public function modoBasico(): bool
     {
-        return $this->horario?->modo_agenda === ModoAgenda::Basico;
+        return $this->horario?->esModoBasico() ?? false;
     }
 
     /**

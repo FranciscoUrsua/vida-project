@@ -24,7 +24,6 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
-use Modules\Agenda\Enums\ModoAgenda;
 use Modules\Agenda\Models\HorarioCentro;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Policies\CentroPolicy;
@@ -67,22 +66,6 @@ class HorarioCentroResource extends Resource
                         ->required()
                         ->maxLength(200)
                         ->placeholder('Ej: Horario general, Horario verano 2025'),
-                ]),
-
-            Section::make('Modo de agenda')
-                ->schema([
-                    Select::make('modo_agenda')
-                        ->label('Modo de agenda')
-                        ->options(collect(ModoAgenda::cases())->mapWithKeys(
-                            fn (ModoAgenda $m) => [$m->value => $m->label()]
-                        ))
-                        ->required()
-                        ->default(ModoAgenda::Estandar->value)
-                        ->helperText(
-                            'Básico: cuadrante automático sin supervisión, sin tipos de slot configurables. '.
-                            'Estándar: supervisor genera y publica cuadrante, tipos de slot y urgencias. '.
-                            'Avanzado: todo lo anterior más propuesta IA y profesionales itinerantes.'
-                        ),
                 ]),
 
             Section::make('Días y horario')
@@ -224,16 +207,6 @@ class HorarioCentroResource extends Resource
                     ->label('Centro')
                     ->sortable()
                     ->searchable(),
-
-                Tables\Columns\TextColumn::make('modo_agenda')
-                    ->label('Modo')
-                    ->badge()
-                    ->formatStateUsing(fn (ModoAgenda $state) => $state->label())
-                    ->color(fn (ModoAgenda $state) => match ($state) {
-                        ModoAgenda::Basico => 'gray',
-                        ModoAgenda::Estandar => 'info',
-                        ModoAgenda::Avanzado => 'success',
-                    }),
 
                 Tables\Columns\TextColumn::make('horario')
                     ->label('Horario de atención')

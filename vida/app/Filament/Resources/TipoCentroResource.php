@@ -22,6 +22,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\HtmlString;
+use Modules\Agenda\Enums\ModoAgenda;
 use Modules\Agenda\Models\TipoSlot;
 use Modules\Centro\Enums\ModoAsignacionReferenciaCentro;
 use Modules\Centro\Models\Centro;
@@ -212,6 +213,16 @@ class TipoCentroResource extends Resource
             Section::make('Citas')
                 ->columns(2)
                 ->schema([
+                    // P1 del cierre de la 1.0: el tipo manda sobre el modo de agenda de sus centros
+                    Select::make('modo_agenda')
+                        ->label('Modo de agenda')
+                        ->options(collect(ModoAgenda::cases())->mapWithKeys(fn (ModoAgenda $m) => [$m->value => $m->label()]))
+                        ->default(ModoAgenda::Estandar->value)
+                        ->required()
+                        ->columnSpanFull()
+                        ->helperText('Básico: cuadrante automático sin supervisión. Estándar: la supervisión genera y publica el cuadrante y ajusta los huecos. '
+                            .'Avanzado: todo lo anterior más los profesionales itinerantes. Se aplica a todos los centros del tipo.'),
+
                     // Rejilla de citas de los cuadrantes (DS-2026-12-03-07)
                     TextInput::make('duracion_cita_min')
                         ->label('Duración de la cita (minutos)')

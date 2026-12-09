@@ -269,7 +269,7 @@ class InterfazTest extends TestCase
     {
         // Desde la rejilla única (B17) el horario no enlaza tipos de slot y el filtro tampoco sale
         // en modo estándar; queda la parte de este test que no depende de eso (ver BACKLOG).
-        $this->horario->update(['modo_agenda' => ModoAgenda::Basico]);
+        $this->horario->centro->tipoCentro->update(['modo_agenda' => ModoAgenda::Basico]);
         $slot = $this->slotDe($this->tsr, '2026-10-12', '09:00');
 
         $this->pagina($this->consulta, 'dia', '2026-10-12')

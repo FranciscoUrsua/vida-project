@@ -74,14 +74,16 @@ class CentroService
     /** Propiedades «solo tipo»: el centro no las fija (docs/modulo-tipo-centro.md §4; addenda §6.2). */
     public const PROPIEDADES_DEL_TIPO = [
         'tipo_centro_id', 'inscripcion_libre', 'modo_asignacion_referencia', 'ventana_reparto_meses',
-        'meses_inactividad_caso', 'segmentos', 'segmentosPoblacion', 'prestaciones', 'uo_funcional',
+        'meses_inactividad_caso', 'segmentos', 'segmentosPoblacion', 'prestaciones', 'uo_funcional', 'modo_agenda',
     ];
 
-    /** Campos que la supervisión adscrita (`centro.configurar`, D-1) edita en su centro (§9): contacto, notas, protocolo e intervención comunitaria con sus parámetros. El nombre se conserva. */
+    /** Campos que la supervisión adscrita (`centro.configurar`, D-1) edita en su centro (§9): contacto, notas, protocolo e intervención comunitaria con sus parámetros y umbrales del panel. El nombre se conserva. */
     public const CAMPOS_DEL_DIRECTOR = [
         'telefono', 'email', 'web', 'notas', 'protocolo', 'intervencion_comunitaria',
         // Parámetros comunitarios: la supervisión del centro los personaliza (DS-2026-12-02-07)
         ...ConfiguracionEfectivaCentro::PARAMETROS_COMUNITARIOS,
+        // Umbrales del panel de supervisión (P1 del cierre de la 1.0)
+        'umbral_ratio_carga', 'umbral_espera_dias',
     ];
 
     /**

@@ -7,6 +7,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
+use Modules\Agenda\Enums\ModoAgenda;
 use Modules\Agenda\Models\HorarioCentro;
 use Modules\Agenda\Models\TipoSlot;
 use Modules\Centro\Data\DiaCalendario;
@@ -22,6 +23,7 @@ use Modules\Centro\Models\SegmentoPoblacion;
 use Modules\Centro\Models\TipoCentro;
 use Modules\Intervencion\Models\TipoFicha;
 use Modules\Intervencion\Models\TipoPlan;
+use Modules\Organizacion\Services\ConfiguracionService;
 use Modules\Prestaciones\Models\Prestacion;
 
 /**
@@ -218,6 +220,24 @@ class ConfiguracionEfectivaCentro
     public function rolesConCita(Centro $centro): array
     {
         return $this->tipo($centro)->roles_con_cita;
+    }
+
+    /** Modo de agenda: el del tipo; el de `horarios_centro` ya no se lee (P1 del cierre de la 1.0, DS-2026-12-09-08). */
+    public function modoAgenda(Centro $centro): ModoAgenda
+    {
+        return $this->tipo($centro)->modo_agenda;
+    }
+
+    /** Umbral de personas por profesional del panel de supervisión: el del centro o, sin él, el global (P1). */
+    public function umbralRatioCarga(Centro $centro): float
+    {
+        return (float) ($centro->umbral_ratio_carga ?? app(ConfiguracionService::class)->get('umbral_ratio_carga', 5));
+    }
+
+    /** Umbral de espera media en días del panel de supervisión: el del centro o, sin él, el global (P1). */
+    public function umbralEsperaDias(Centro $centro): int
+    {
+        return (int) ($centro->umbral_espera_dias ?? app(ConfiguracionService::class)->get('umbral_espera_dias', 14));
     }
 
     /** Duración de cada hueco de la rejilla de citas: la del tipo (DS-2026-12-03-07). */

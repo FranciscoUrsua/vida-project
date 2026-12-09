@@ -62,6 +62,8 @@ use Modules\Organizacion\Models\Distrito;
  * @property int|null $ventana_portada_dias
  * @property int|null $duracion_reunion_defecto_min
  * @property int|null $duracion_sesion_defecto_min
+ * @property string|null $umbral_ratio_carga Umbral del panel de supervisión; null: el global (P1 del cierre de la 1.0).
+ * @property int|null $umbral_espera_dias Ídem.
  * @property-read Collection<int, Sala> $salas
  * @property-read TipoCentro $tipoCentro
  * @property-read array<string, mixed>|null $horario Horario efectivo de hoy (accesor).
@@ -118,6 +120,8 @@ class Centro extends Model implements DireccionableModel
         'ventana_portada_dias',
         'duracion_reunion_defecto_min',
         'duracion_sesion_defecto_min',
+        'umbral_ratio_carga',
+        'umbral_espera_dias',
         'activo',
         'fecha_alta',
         'fecha_baja',
@@ -133,6 +137,7 @@ class Centro extends Model implements DireccionableModel
         'ventana_portada_dias' => 'integer',
         'duracion_reunion_defecto_min' => 'integer',
         'duracion_sesion_defecto_min' => 'integer',
+        'umbral_espera_dias' => 'integer',
         'fecha_alta' => 'date',
         'fecha_baja' => 'date',
     ];

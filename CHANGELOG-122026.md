@@ -2,6 +2,17 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-09 — Modo de agenda en el tipo de centro y umbrales del panel por centro (cierre de la 1.0, fase 1, P1: Centro y Agenda)
+
+Área: Centro, Agenda y backoffice (tipo de centro, horarios). Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 1, paso 1 (P1; `DS-2026-12-09-07` y `DS-2026-12-09-08`, respuesta 1: «Manda el tipo»). Commit propio de los modelos y servicios compartidos, antes de la página de Supervisión que los usa.
+
+- **Fase 0 (inventario, sin commits):** informe en la sesión; tres casos no previstos preguntados y respondidos en `DS-2026-12-09-08`. Decisiones P1 a P9f registradas en `DS-2026-12-09-07`.
+- **Migración** `2026_12_09_100001_modo_agenda_en_tipo_y_umbrales_por_centro`: `tipos_centro.modo_agenda` (con el modo global anterior en todos los tipos; en staging, 14 tipos y `estandar`), `centros.umbral_ratio_carga` y `centros.umbral_espera_dias` (null: el global) y retirada de la clave global `modo_agenda` (1 fila).
+- **El tipo manda:** `ConfiguracionEfectivaCentro::modoAgenda()`; `HorarioCentro::esModoBasico()`/`esModoAvanzado()` y la Agenda del centro leen el del tipo; la columna `horarios_centro.modo_agenda` deja de leerse (se queda; su retirada, al BACKLOG). `CentroService` rechaza `modo_agenda` en el centro (propiedad del tipo).
+- **Umbrales:** `ConfiguracionEfectivaCentro::umbralRatioCarga()` y `umbralEsperaDias()` (el del centro o, sin él, el global); la supervisión adscrita los edita (`CentroService::CAMPOS_DEL_DIRECTOR`).
+- **Backoffice:** el modo de agenda pasa del formulario y la tabla de horarios al formulario del tipo de centro (sección «Citas»), que gestiona `adm_sistema`.
+- **Tests adaptados** (el modo se fija en el tipo): `EventoAgendaTest`, `NoShowProfesionalTest`, `CuadranteMesTest`, `AgendaCentro/InterfazTest` (TF-AGC-31), `IntegridadCasosLimiteTest` (PF-10.3) y `CuadranteSupervisorTest`.
+
 ## 2026-12-09 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (`vida/app`; limpieza por módulos, paso 13, último)
 
 Área: `vida/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 13 (`DS-2026-12-03-14`, que pasa a `aplicada`). **Sin cambios de conducta ni de código.** El método es el de los pasos 1 a 12.
