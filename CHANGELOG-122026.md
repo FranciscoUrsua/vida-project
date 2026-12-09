@@ -10,6 +10,7 @@
 - **`InicioPage`:** el umbral del ratio es el del centro supervisado. `umbral_espera_dias` no lo lee ninguna pantalla (fase 0): se guarda por centro igualmente.
 - **Tests:** `Modules/Supervision/tests/Feature/Cierre/ConfiguracionCentroTest.php` (TF-CIE-01 a 04), en verde; negativos comprobados (con `guardar()` escribiendo el global y por ámbito, fallan TF-CIE-01 y 03). Adaptado TF-SUP-G03 (`SupervisionTest`): la página muestra el modo del tipo sin editarlo.
 - **Regresión local:** los 9 ficheros afectados (96 tests) y `HorarioCentroTest`, `InterfazTipoCentroTest` y `PermisosTest` (14), en verde. PHPStan de lo tocado, sin errores. `npm run build` y `ui:auditar`: sin infracciones.
+- **CI:** «Calidad de código» en rojo sobre `fa8fa961` (run `48345799300`): «Using nullsafe method call on non-nullable type TipoCentro» en los tres tests adaptados que fijan el modo en el tipo (`EventoAgendaTest`, `NoShowProfesionalTest`, `CuadranteMesTest`); el PHPStan local se pasó sobre el código y no sobre los tests. Corregido en un commit `fix(calidad)` aparte.
 
 ## 2026-12-09 — Modo de agenda en el tipo de centro y umbrales del panel por centro (cierre de la 1.0, fase 1, P1: Centro y Agenda)
 
