@@ -2,6 +2,36 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-09 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Usuarios; limpieza por módulos, paso 9)
+
+Área: `Modules/Usuarios/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 9 (`DS-2026-12-03-14`). **Sin cambios de conducta ni de código.** El método es el de los pasos 1 a 8.
+
+- **Medición** (`php scripts/calidad/medir-comentarios.php Modules/Usuarios/app`):
+
+  | | Antes | Después |
+  |---|---|---|
+  | Líneas de los 19 ficheros | 2 235 | 2 022 |
+  | Líneas de comentario | 973 | 760 |
+  | `@return void` | 8 | 0 |
+  | `@param` | 71 | 14 |
+  | Docblocks | 131 | 122 |
+
+  Por carpeta, las líneas de comentario: Models 436 → 372, Policies 198 → 141, Services 198 → 127, Observers 56 → 48, Traits 35 → 35, Providers 19 → 9, Console 18 → 15, Rules 13 → 13.
+- **Commit:** uno, como pide la tabla (16 ficheros de `app/` cambiados de 19, más el test).
+- **Limpieza mecánica** (`@return void`, `@param`/`@return`/`@var` sin descripción con el tipo de la firma, docblocks vacíos): 9 ficheros, de 973 a 895 líneas de comentario.
+- **A mano:**
+  - 38 `@param` con descripción trivial: «Usuario autenticado.» (en `HistoriaSocialPolicy`), «Historia social consultada.», «Usuario destinatario.», «Rol asignado.», «Asignación creada.», «Quien desactiva.», «Obligatorio.» (como en Centro). Se quedan los que dicen algo: «Profesional inactivo», «Asignación pendiente de aprobación», «APROBACION_PREVIA o ALERTA_SUPERVISADA», «Profesional elegido en el formulario» y los de tipo genérico.
+  - 9 docblocks borrados: `handle()`, `$moduleName`, `register()`/`boot()` del provider, el constructor de `AsignacionRolesService`, `viewAny()` de `HistoriaSocialPolicy` y tres constantes de permiso que repetían su valor («Permiso requerido para consultar una Historia Social.»; se queda el de `historia.eliminar`, que aclara que es baja lógica).
+  - 15 resúmenes de relaciones y scopes que conservan sus etiquetas («Profesionales con este cargo.», «Solo cargos activos.», «Rol de Spatie asignado.», «Registros pendientes de aprobación.»). Las cuatro etiquetas con entrada en el baseline (`HasMany<Profesional>` de `Cargo`, `TipoRelacionProfesional` y `Titulacion`, y `HasOne<User>` de `Profesional`) siguen tal cual; las tres primeras quedan en una línea.
+  - Un comentario en línea que repetía lo que hace el bloque siguiente («Registrar Policies de autorización del módulo.»); el que explica por qué las policies viven ahí se queda.
+  - Se quedan los separadores de sección, el `//` del `register()` vacío (quitarlo invitaría a Pint a reescribir el cuerpo), los pasos numerados de las policies y del observer, los `@throws` y todos los comentarios en línea que dan un porqué (RN-17, RN-20, F3-3, B19, `chk_alertas_destinatario`).
+- **Dudas (regla 4):** ninguna en este módulo; no se abre `DS`.
+- **CI-08:** `php scripts/calidad/ci08.php HEAD <ficheros del commit>`: «CI-08: OK (16 ficheros, tokens idénticos)». Además, `git diff -U0` del módulo sin ninguna línea que no sea de comentario o en blanco. CI-09: `rg -n "@return\s+void" Modules/Usuarios/app`, sin resultados.
+- **Test:** `Modules/Usuarios/tests/Feature/ComentariosSinRellenoTest.php` (TF-QC-27), con el ayudante `ComentariosDeRelleno`: ningún `@return void` y ninguno de cinco patrones de relleno del módulo. Negativo comprobado: con los ficheros de `app/` anteriores (`git stash`), el test falla con 29 hallazgos («Ejecuta el comando.», «Profesionales con este cargo.», «`@param string $rol` Nombre del rol.», entre otros).
+- **Tests en local:** una tanda de 15 ficheros con `--parallel` (configuración temporal con la lista): TF-QC-27 y 14 de los 17 del módulo (fuera `CatalogoCargosSeederTest`, `AlertasSistemaWidgetTest` y `UnidadOrganizativaTest`, que no ejercitan lo tocado y quedan para la suite nocturna). Resultado: 76 tests en verde (2 min 54 s).
+- **Calidad:** PHPStan de `Modules/Usuarios`: solo los dos `trait.unused` de `TieneRoles` y `TieneUO`, propios del análisis por módulo (los traits se usan en `App\Models\User`; ver «Análisis estático» en las instrucciones del proyecto). CI-05: ninguna línea nueva en el baseline. Pint, limpio.
+- **CI:** pendiente del push; se anota en SESSION.
+
 ## 2026-12-09 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Mensajes; limpieza por módulos, paso 8)
 
 Área: `Modules/Mensajes/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 8 (`DS-2026-12-03-14`). **Sin cambios de conducta ni de código.** El método es el de los pasos 1 a 7.

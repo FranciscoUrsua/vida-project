@@ -25,22 +25,13 @@ use Modules\Usuarios\Policies\UsuarioRolPolicy;
  */
 class UsuariosServiceProvider extends ServiceProvider
 {
-    /**
-     * Nombre del módulo.
-     */
     protected string $moduleName = 'Usuarios';
 
-    /**
-     * Registra servicios en el contenedor.
-     */
     public function register(): void
     {
         //
     }
 
-    /**
-     * Arranca los servicios del módulo y registra las Policies.
-     */
     public function boot(): void
     {
         $this->loadMigrationsFrom(module_path($this->moduleName, 'database/migrations'));
@@ -49,7 +40,6 @@ class UsuariosServiceProvider extends ServiceProvider
             ReconciliarRoles::class,
         ]);
 
-        // Registrar Policies de autorización del módulo.
         // Las Policies viven aquí porque implementan el modelo de permisos de rol
         // definido en este módulo (docs/modulo-usuarios-permisos.md). La de los
         // apuntes está en Intervencion (Modules\Intervencion\Policies\ApuntePolicy).

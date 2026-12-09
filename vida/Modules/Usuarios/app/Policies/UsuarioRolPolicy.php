@@ -22,10 +22,7 @@ class UsuarioRolPolicy
     /**
      * Si el actor puede aprobar o denegar la solicitud de rol.
      *
-     * @param User $actor Quien resuelve.
      * @param UsuarioRol $solicitud Asignación pendiente de aprobación.
-     *
-     * @return bool
      */
     public function resolver(User $actor, UsuarioRol $solicitud): bool
     {

@@ -25,18 +25,12 @@ use Modules\Usuarios\Models\UsuarioRol;
  */
 class ResolucionRolesService
 {
-    /**
-     * Arranca con el servicio de alertas, para avisar al usuario del resultado.
-     *
-     * @param AlertaService $alertas
-     */
+    /** Arranca con el servicio de alertas, para avisar al usuario del resultado. */
     public function __construct(private readonly AlertaService $alertas) {}
 
     /**
      * Supervisores (permiso `rol.aprobar`) que tienen alguna UO de adscripción del usuario en
      * su ámbito, sin contar al propio usuario.
-     *
-     * @param UsuarioRol $solicitud
      *
      * @return Collection<int, User>
      */
@@ -55,14 +49,7 @@ class ResolucionRolesService
             ->values();
     }
 
-    /**
-     * Si el usuario puede aprobar o denegar la solicitud.
-     *
-     * @param User $actor
-     * @param UsuarioRol $solicitud
-     *
-     * @return bool
-     */
+    /** Si el usuario puede aprobar o denegar la solicitud. */
     public function puedeResolver(User $actor, UsuarioRol $solicitud): bool
     {
         // La regla vive en UsuarioRolPolicy::resolver (autorización solo en policies)
@@ -71,8 +58,6 @@ class ResolucionRolesService
 
     /**
      * Solicitudes pendientes que resuelve `adm_sistema` porque nadie más puede.
-     *
-     * @param User $actor
      *
      * @return Collection<int, UsuarioRol>
      */
@@ -91,11 +76,6 @@ class ResolucionRolesService
      * Aprueba la solicitud: el rol pasa a efectivo (el observer sincroniza Spatie) y se
      * avisa al usuario.
      *
-     * @param UsuarioRol $solicitud
-     * @param User $actor
-     *
-     * @return void
-     *
      * @throws AuthorizationException
      */
     public function aprobar(UsuarioRol $solicitud, User $actor): void
@@ -110,12 +90,6 @@ class ResolucionRolesService
 
     /**
      * Deniega la solicitud con motivo: el usuario no obtiene el rol y se le avisa.
-     *
-     * @param UsuarioRol $solicitud
-     * @param string $motivo Obligatorio.
-     * @param User $actor
-     *
-     * @return void
      *
      * @throws AuthorizationException|DomainException
      */
@@ -142,11 +116,6 @@ class ResolucionRolesService
     /**
      * Rechaza a quien no puede resolver la solicitud, con el motivo concreto.
      *
-     * @param User $actor
-     * @param UsuarioRol $solicitud
-     *
-     * @return void
-     *
      * @throws AuthorizationException
      */
     private function exigir(User $actor, UsuarioRol $solicitud): void
@@ -169,8 +138,6 @@ class ResolucionRolesService
     /**
      * UO de adscripción vigente del usuario de la solicitud.
      *
-     * @param UsuarioRol $solicitud
-     *
      * @return list<int>
      */
     public function uosDelUsuario(UsuarioRol $solicitud): array
@@ -178,14 +145,7 @@ class ResolucionRolesService
         return $solicitud->usuario?->adscripcionesVigentes()->pluck('unidad_organizativa_id')->map(fn ($id) => (int) $id)->all() ?? [];
     }
 
-    /**
-     * Aviso al usuario con el resultado de su solicitud.
-     *
-     * @param UsuarioRol $solicitud
-     * @param string $titulo
-     *
-     * @return void
-     */
+    /** Aviso al usuario con el resultado de su solicitud. */
     private function avisar(UsuarioRol $solicitud, string $titulo): void
     {
         $this->alertas->crear([

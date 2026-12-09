@@ -43,11 +43,7 @@ class Titulacion extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Profesionales con esta titulación.
-     *
-     * @return HasMany<Profesional>
-     */
+    /** @return HasMany<Profesional> */
     public function profesionales(): HasMany
     {
         return $this->hasMany(Profesional::class, 'titulacion_id');
@@ -58,8 +54,6 @@ class Titulacion extends Model
     // -------------------------------------------------------------------------
 
     /**
-     * Solo titulaciones activas.
-     *
      * @param Builder<Titulacion> $consulta
      *
      * @return Builder<Titulacion>

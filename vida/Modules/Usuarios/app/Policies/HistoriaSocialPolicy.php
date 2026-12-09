@@ -41,23 +41,15 @@ class HistoriaSocialPolicy
 {
     use HandlesAuthorization;
 
-    /** Permiso requerido para consultar una Historia Social. */
     private const PERMISO_LEER = 'historia.leer';
 
-    /** Permiso requerido para crear una Historia Social. */
     private const PERMISO_CREAR = 'historia.crear';
 
-    /** Permiso requerido para editar una Historia Social. */
     private const PERMISO_EDITAR = 'historia.editar';
 
     /** Permiso requerido para eliminar (baja lógica) una Historia Social. */
     private const PERMISO_ELIMINAR = 'historia.eliminar';
 
-    /**
-     * Decide si el usuario puede listar Historias Sociales.
-     *
-     * @param User $usuario Usuario autenticado.
-     */
     public function viewAny(User $usuario): bool
     {
         return $usuario->can(self::PERMISO_LEER);
@@ -72,11 +64,6 @@ class HistoriaSocialPolicy
      *      consulta libre (Nivel 2)
      *   3. Si Nivel 2: ¿el ciudadano es colectivo protegido? → requiere
      *      aprobación vigente (Nivel 3)
-     *
-     * @param User $usuario Usuario autenticado.
-     * @param HistoriaSocial $historia Historia social consultada.
-     *
-     * @return bool
      */
     public function view(User $usuario, HistoriaSocial $historia): bool
     {
@@ -107,10 +94,6 @@ class HistoriaSocialPolicy
      * como profesional de referencia. Ningún otro rol la abre, aunque tenga el permiso
      * (`tramitacion` lo tuvo por error hasta el 25 nov 2026). El rol supervision no
      * puede crear aunque tenga UO.
-     *
-     * @param User $usuario Usuario autenticado.
-     *
-     * @return bool
      */
     public function create(User $usuario): bool
     {
@@ -127,9 +110,6 @@ class HistoriaSocialPolicy
      *
      * La edición solo está permitida dentro del ámbito de UO del usuario.
      * El rol supervision no puede editar.
-     *
-     * @param User $usuario Usuario autenticado.
-     * @param HistoriaSocial $historia Historia social a editar.
      */
     public function update(User $usuario, HistoriaSocial $historia): bool
     {
@@ -187,9 +167,6 @@ class HistoriaSocialPolicy
      * Decide si el usuario puede eliminar (baja lógica) la Historia Social.
      *
      * La eliminación solo está permitida dentro del ámbito de UO del usuario.
-     *
-     * @param User $usuario Usuario autenticado.
-     * @param HistoriaSocial $historia Historia social a eliminar.
      */
     public function delete(User $usuario, HistoriaSocial $historia): bool
     {
@@ -218,11 +195,6 @@ class HistoriaSocialPolicy
      * plan de la historia (TSR) y quien consulta la trazabilidad (`trazabilidad.consultar`,
      * hoy la supervisión) con la UO de la historia en su subárbol. El resto, solo los propios.
      * Misma regla que tenía `AccesosExpedienteQuery` (autorización solo en policies, Fase 1).
-     *
-     * @param User $usuario Usuario autenticado.
-     * @param HistoriaSocial $historia Historia social consultada.
-     *
-     * @return bool
      */
     public function verAccesos(User $usuario, HistoriaSocial $historia): bool
     {
@@ -247,10 +219,6 @@ class HistoriaSocialPolicy
      * Si el usuario puede abrir las pantallas de Historia Social, plan e informes: la condición
      * de sus rutas (`permission:historia.acceder`, solo `intervencion`: D-3, DS-2026-12-01-12). Los enlaces a esas pantallas la usan para no ofrecer
      * lo que la ruta rechazaría. Se llama con `HistoriaSocial::class`.
-     *
-     * @param User $usuario
-     *
-     * @return bool
      */
     public function abrirPantallas(User $usuario): bool
     {
@@ -260,11 +228,6 @@ class HistoriaSocialPolicy
     /**
      * Si el usuario puede abrir la pantalla de esta Historia Social: la condición de la ruta y
      * la policy `view`.
-     *
-     * @param User $usuario
-     * @param HistoriaSocial $historia
-     *
-     * @return bool
      */
     public function abrirPantalla(User $usuario, HistoriaSocial $historia): bool
     {

@@ -20,14 +20,7 @@ use Modules\Usuarios\Models\Profesional;
  */
 class ProfesionalPolicy
 {
-    /**
-     * Si el actor puede desactivar al profesional.
-     *
-     * @param User $actor Quien desactiva.
-     * @param Profesional $profesional Profesional que se desactiva.
-     *
-     * @return bool
-     */
+    /** Si el actor puede desactivar al profesional. */
     public function desactivar(User $actor, Profesional $profesional): bool
     {
         $usuario = $profesional->usuario;
@@ -41,10 +34,7 @@ class ProfesionalPolicy
      * Si el actor puede reactivar al profesional: por su cuenta, si la tiene (L9 bis); si no,
      * por la UO de adscripción directa, como al desactivarlo.
      *
-     * @param User $actor Quien reactiva.
      * @param Profesional $profesional Profesional inactivo.
-     *
-     * @return bool
      */
     public function reactivar(User $actor, Profesional $profesional): bool
     {
@@ -66,14 +56,7 @@ class ProfesionalPolicy
                 && (app(AmbitoGestionUsuarios::class)->esGlobal($actor) || Gate::forUser($actor)->allows('desactivar', $usuario));
     }
 
-    /**
-     * Profesional sin cuenta: por la UO de su adscripción directa.
-     *
-     * @param User $actor
-     * @param Profesional $profesional
-     *
-     * @return bool
-     */
+    /** Profesional sin cuenta: por la UO de su adscripción directa. */
     private function porUoDeAdscripcion(User $actor, Profesional $profesional): bool
     {
         if (app(AmbitoGestionUsuarios::class)->esGlobal($actor)) {

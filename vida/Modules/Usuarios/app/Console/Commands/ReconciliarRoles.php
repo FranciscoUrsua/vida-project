@@ -27,9 +27,6 @@ class ReconciliarRoles extends Command
     /** @var string */
     protected $description = 'Sincroniza model_has_roles de Spatie con el estado actual de usuario_rol';
 
-    /**
-     * Ejecuta el comando.
-     */
     public function handle(): int
     {
         // Paso 1: asignar todos los roles vigentes

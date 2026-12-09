@@ -41,8 +41,6 @@ class RolesSugeridosService
      * Existe cuando el cargo actual de su profesional difiere del cargo para el
      * que se revisaron por última vez sus roles.
      *
-     * @param User $usuario Usuario consultado.
-     *
      * @return array{cargo: string, roles: list<string>}|null
      */
     public function avisoCambioCargo(User $usuario): ?array
@@ -63,8 +61,6 @@ class RolesSugeridosService
      * Marca los roles del usuario como revisados para el cargo actual de su profesional.
      *
      * Se llama al dar de alta, al editar los roles o al descartar el aviso.
-     *
-     * @param User $usuario Usuario revisado.
      */
     public function marcarRevisado(User $usuario): void
     {
@@ -73,8 +69,6 @@ class RolesSugeridosService
 
     /**
      * Nombres de los roles sugeridos de un cargo, en orden alfabético.
-     *
-     * @param int $cargoId Cargo consultado.
      *
      * @return list<string>
      */

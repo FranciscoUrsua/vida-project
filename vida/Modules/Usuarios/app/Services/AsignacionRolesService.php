@@ -29,19 +29,12 @@ use Spatie\Permission\Models\Role;
  */
 class AsignacionRolesService
 {
-    /**
-     * Inyecta el servicio de alertas.
-     *
-     * @param AlertaService $alertas Servicio de ciclo de vida de alertas.
-     */
     public function __construct(private readonly AlertaService $alertas) {}
 
     /**
      * Ids de los roles que el usuario tiene efectivos o solicitados (pendientes de aprobación).
      *
      * Es el estado que muestra el selector de roles al editar un usuario.
-     *
-     * @param User $usuario Usuario consultado.
      *
      * @return list<int>
      */
@@ -56,9 +49,7 @@ class AsignacionRolesService
     /**
      * Deja al usuario con exactamente los roles indicados, asignando y retirando por el flujo supervisado.
      *
-     * @param User $usuario Usuario destinatario.
      * @param list<int> $rolIds Roles que deben quedar efectivos o solicitados.
-     * @param User|null $asignadoPor Usuario que realiza el cambio.
      *
      * @return bool true si ha habido algún cambio.
      */
@@ -87,13 +78,7 @@ class AsignacionRolesService
         return true;
     }
 
-    /**
-     * Registra la asignación de un rol con el nivel de supervisión que le corresponde.
-     *
-     * @param User $usuario Usuario destinatario.
-     * @param Role $rol Rol asignado.
-     * @param User|null $asignadoPor Usuario que realiza la asignación.
-     */
+    /** Registra la asignación de un rol con el nivel de supervisión que le corresponde. */
     public function asignar(User $usuario, Role $rol, ?User $asignadoPor): UsuarioRol
     {
         $requiereAprobacion = ConfiguracionRol::nivelPara($rol) === ConfiguracionRol::APROBACION_PREVIA;
@@ -119,11 +104,6 @@ class AsignacionRolesService
      *
      * El rol intervención no se retira a quien es referencia de algún caso hasta
      * repartirlos (RN-03 bis).
-     *
-     * @param User $usuario Usuario afectado.
-     * @param Role $rol Rol retirado.
-     *
-     * @return void
      *
      * @throws SalidaCentroBloqueada Si se retira intervención a un profesional con casos de referencia.
      */
@@ -157,11 +137,6 @@ class AsignacionRolesService
      * Sin adscripción vigente se dirige a la supervisión de la UO raíz. Si no
      * existe ninguna UO (instalación vacía), se registra en el log y el rol queda
      * igualmente trazado en usuario_rol.
-     *
-     * @param User $usuario Usuario destinatario del rol.
-     * @param Role $rol Rol asignado.
-     * @param User|null $asignadoPor Usuario que realizó la asignación.
-     * @param UsuarioRol $asignacion Registro de historial creado.
      */
     private function alertarSupervision(User $usuario, Role $rol, ?User $asignadoPor, UsuarioRol $asignacion): void
     {

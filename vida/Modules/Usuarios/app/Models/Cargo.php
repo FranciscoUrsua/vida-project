@@ -51,11 +51,7 @@ class Cargo extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Profesionales con este cargo.
-     *
-     * @return HasMany<Profesional>
-     */
+    /** @return HasMany<Profesional> */
     public function profesionales(): HasMany
     {
         return $this->hasMany(Profesional::class, 'cargo_id');
@@ -86,8 +82,6 @@ class Cargo extends Model
      *
      * @param list<string> $roles Nombres de roles Spatie.
      *
-     * @return void
-     *
      * @throws \InvalidArgumentException si algún rol no existe.
      */
     public function sincronizarRolesSugeridos(array $roles): void
@@ -111,8 +105,6 @@ class Cargo extends Model
     // -------------------------------------------------------------------------
 
     /**
-     * Solo cargos activos.
-     *
      * @param Builder<Cargo> $consulta
      *
      * @return Builder<Cargo>

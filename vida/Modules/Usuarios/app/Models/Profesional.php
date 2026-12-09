@@ -110,21 +110,13 @@ class Profesional extends Model
         return $this->belongsTo(UnidadOrganizativa::class, 'unidad_organizativa_id');
     }
 
-    /**
-     * Cargo que ocupa este profesional.
-     *
-     * @return BelongsTo<Cargo, Profesional>
-     */
+    /** @return BelongsTo<Cargo, Profesional> */
     public function cargo(): BelongsTo
     {
         return $this->belongsTo(Cargo::class, 'cargo_id');
     }
 
-    /**
-     * Titulación académica del profesional.
-     *
-     * @return BelongsTo<Titulacion, Profesional>
-     */
+    /** @return BelongsTo<Titulacion, Profesional> */
     public function titulacion(): BelongsTo
     {
         return $this->belongsTo(Titulacion::class, 'titulacion_id');
@@ -178,8 +170,6 @@ class Profesional extends Model
     // -------------------------------------------------------------------------
 
     /**
-     * Solo profesionales activos.
-     *
      * @param Builder<Profesional> $consulta
      *
      * @return Builder<Profesional>
@@ -197,8 +187,6 @@ class Profesional extends Model
      * Un profesional no se borra (RN-20): se desactiva. Restricción de dominio:
      * sus registros y su historial siguen apuntando a él.
      *
-     * @return bool|null
-     *
      * @throws LogicException Siempre.
      */
     public function delete(): ?bool
@@ -208,8 +196,6 @@ class Profesional extends Model
 
     /**
      * Tampoco se borra físicamente (RN-20).
-     *
-     * @return bool|null
      *
      * @throws LogicException Siempre.
      */

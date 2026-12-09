@@ -72,31 +72,19 @@ class UsuarioRol extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Usuario al que corresponde este historial de rol.
-     *
-     * @return BelongsTo<User, UsuarioRol>
-     */
+    /** @return BelongsTo<User, UsuarioRol> */
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class, 'usuario_id');
     }
 
-    /**
-     * Rol de Spatie asignado.
-     *
-     * @return BelongsTo<Role, UsuarioRol>
-     */
+    /** @return BelongsTo<Role, UsuarioRol> */
     public function rol(): BelongsTo
     {
         return $this->belongsTo(Role::class, 'rol_id');
     }
 
-    /**
-     * Usuario que realizó la asignación.
-     *
-     * @return BelongsTo<User, UsuarioRol>
-     */
+    /** @return BelongsTo<User, UsuarioRol> */
     public function asignadoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'asignado_por');
@@ -124,8 +112,6 @@ class UsuarioRol extends Model
     }
 
     /**
-     * Registros pendientes de aprobación.
-     *
      * @param Builder<UsuarioRol> $consulta
      *
      * @return Builder<UsuarioRol>
@@ -142,7 +128,6 @@ class UsuarioRol extends Model
      * nadie aprueba ni deniega su propia solicitud de rol (2.8).
      *
      * @param Builder<UsuarioRol> $consulta
-     * @param User $supervisor Supervisor que las revisa.
      *
      * @return Builder<UsuarioRol>
      */

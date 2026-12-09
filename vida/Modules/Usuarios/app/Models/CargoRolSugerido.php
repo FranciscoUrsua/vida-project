@@ -53,11 +53,7 @@ class CargoRolSugerido extends Model implements AuditableModel
         });
     }
 
-    /**
-     * Cargo al que pertenece la sugerencia.
-     *
-     * @return BelongsTo<Cargo, $this>
-     */
+    /** @return BelongsTo<Cargo, $this> */
     public function cargo(): BelongsTo
     {
         return $this->belongsTo(Cargo::class, 'cargo_id');
@@ -65,8 +61,6 @@ class CargoRolSugerido extends Model implements AuditableModel
 
     /**
      * Lanza una excepción si el rol no existe en el catálogo de roles de Spatie.
-     *
-     * @param string $rol Nombre del rol.
      *
      * @throws InvalidArgumentException si el rol no existe.
      */

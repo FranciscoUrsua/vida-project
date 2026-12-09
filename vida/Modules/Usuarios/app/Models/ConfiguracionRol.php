@@ -69,11 +69,7 @@ class ConfiguracionRol extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Rol de Spatie al que corresponde esta configuración.
-     *
-     * @return BelongsTo<Role, ConfiguracionRol>
-     */
+    /** @return BelongsTo<Role, ConfiguracionRol> */
     public function rol(): BelongsTo
     {
         return $this->belongsTo(Role::class, 'rol_id');
@@ -87,8 +83,6 @@ class ConfiguracionRol extends Model
      * Nivel de supervisión que aplica a la asignación de un rol.
      *
      * Usa la configuración del backoffice si existe; si no, el nivel por defecto de 2.8.
-     *
-     * @param Role $rol Rol que se asigna.
      *
      * @return string APROBACION_PREVIA o ALERTA_SUPERVISADA.
      */
@@ -108,10 +102,7 @@ class ConfiguracionRol extends Model
     /**
      * Fija el nivel de supervisión de un rol: una sola fila por rol.
      *
-     * @param Role $rol Rol configurado.
      * @param string $nivel APROBACION_PREVIA o ALERTA_SUPERVISADA.
-     *
-     * @return void
      */
     public static function fijarNivel(Role $rol, string $nivel): void
     {

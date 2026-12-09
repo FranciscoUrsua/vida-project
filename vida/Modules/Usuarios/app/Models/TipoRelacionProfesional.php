@@ -50,11 +50,7 @@ class TipoRelacionProfesional extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Profesionales con este tipo de relación.
-     *
-     * @return HasMany<Profesional>
-     */
+    /** @return HasMany<Profesional> */
     public function profesionales(): HasMany
     {
         return $this->hasMany(Profesional::class, 'tipo_relacion_id');
@@ -65,8 +61,6 @@ class TipoRelacionProfesional extends Model
     // -------------------------------------------------------------------------
 
     /**
-     * Solo tipos de relación activos.
-     *
      * @param Builder<TipoRelacionProfesional> $consulta
      *
      * @return Builder<TipoRelacionProfesional>
