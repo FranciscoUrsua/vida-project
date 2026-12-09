@@ -108,7 +108,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 
 ## PD-2026-12-09-09
 
-- **Fecha y hora:** 2026-12-10 01:00 (Europe/Madrid)
+- **Fecha y hora:** 2026-12-09 22:30 (Europe/Madrid)
 - **Tarea:** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), fase 2
 - **Fichero y sección:** `docs/modulo-usuarios-permisos.md`, §3 (supervisión), viñeta «La supervisión **sola** no ve atenciones (B3)…»
 - **Texto actual (literal):** - La supervisión **sola** no ve atenciones (B3), ni documentos ni informes del backoffice (B4: `BackofficePolicy::verDocumentos()` exige además `documento.ver_carpeta`); con `intervencion` o `adm_sistema` además, sí.
@@ -118,7 +118,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 
 ## PD-2026-12-09-10
 
-- **Fecha y hora:** 2026-12-10 01:00 (Europe/Madrid)
+- **Fecha y hora:** 2026-12-09 22:30 (Europe/Madrid)
 - **Tarea:** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), fase 2
 - **Fichero y sección:** `docs/modulo-usuarios-permisos.md`, §4 (catálogo de permisos): tabla de documentos (fila `adm_sistema`) y línea de `backoffice.documentos_ver`; y la descripción del rol `adm_sistema`
 - **Texto actual (literal):** | `adm_sistema` | `documento.ver_carpeta`, `documento.subir` | / backoffice.documentos_ver            # listados de documentos e informes del backoffice: adm_sistema, supervision
@@ -128,7 +128,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 
 ## PD-2026-12-09-11
 
-- **Fecha y hora:** 2026-12-10 01:00 (Europe/Madrid)
+- **Fecha y hora:** 2026-12-09 22:30 (Europe/Madrid)
 - **Tarea:** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), fase 2
 - **Fichero y sección:** `docs/modulo-documentos.md`, §Filament (backoffice), viñeta `DocumentoResource`, y párrafo «Acceso a documentos compartidos (B13…)»
 - **Texto actual (literal):** - **`DocumentoResource`** — listado de documentos custodiados. / … no lo abre, no lo descarga y no le aparece en la carpeta, el encargo ni la solicitud de prestación (`DocumentoPolicy::vePe…
@@ -138,7 +138,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 
 ## PD-2026-12-09-12
 
-- **Fecha y hora:** 2026-12-10 01:00 (Europe/Madrid)
+- **Fecha y hora:** 2026-12-09 22:30 (Europe/Madrid)
 - **Tarea:** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), fase 2
 - **Fichero y sección:** `docs/modulo-auditoria.md`, §3.5 `AccesoExpediente`, primer párrafo
 - **Texto actual (literal):** `App\Services\AccesoExpediente` es el punto único por el que las pantallas abren a una persona (cabecera de la persona, ficha, expediente, plan, valoración y ficha de valoración). …
@@ -148,10 +148,30 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 
 ## PD-2026-12-09-13
 
-- **Fecha y hora:** 2026-12-10 01:00 (Europe/Madrid)
+- **Fecha y hora:** 2026-12-09 22:30 (Europe/Madrid)
 - **Tarea:** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), fase 2
 - **Fichero y sección:** `docs/modulo-agenda-centro.md`, RN-AC-09, última frase
 - **Texto actual (literal):** La bandeja de citación hoy no registra ningún acceso.
 - **Texto propuesto:** La bandeja de citación (al abrir una solicitud con «Buscar huecos») y el detalle de la cita (`CitaPage`) registran el acceso igual desde el 9 dic 2026 (P5 del cierre de la 1.0).
 - **Motivo:** P5 del cierre de la 1.0.
+- **Estado:** pendiente
+
+## PD-2026-12-09-14
+
+- **Fecha y hora:** 2026-12-09 23:25 (Europe/Madrid)
+- **Tarea:** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), fase 3
+- **Fichero y sección:** `docs/puesta-en-produccion.md`, §7 (datos iniciales), párrafo «**No se ejecuta `php artisan db:seed` sin `--class`.**…» y criterio RB1 (c)
+- **Texto actual (literal):** **No se ejecuta `php artisan db:seed` sin `--class`.** `DatabaseSeeder` mezcla catálogos con datos de ejemplo y crea usuarios de desarrollo con contraseñas conocidas. / … **(c)** datos de prueba o demo → nunca en producción.
+- **Texto propuesto:** (Añadir tras el primer párrafo:) Desde el 9 dic 2026 (cierre de la 1.0, fase 3) los seeders de desarrollo o de prueba se niegan con `APP_ENV=production` antes de crear nada, con un mensaje que remite a `DatosInicialesSeeder` (trait `Database\Seeders\Concerns\SoloFueraDeProduccion`): `DatabaseSeeder`, `UsuariosSeeder`, `UoSeeder`, `CentroSeeder`, `AgendaSeeder`, `DocumentosSeeder`, `ParametroInformeSeeder`, `IntervencionSeeder`, `HerramientasPruebaAreaJuridicaSeeder` y `Demo\AgendaCentroPruebaSeeder`. Un seeder nuevo de tipo (c) usa el trait.
+- **Motivo:** Fase 3, paso 1 del cierre de la 1.0 (TF-CIE-22 y 23).
+- **Estado:** pendiente
+
+## PD-2026-12-09-15
+
+- **Fecha y hora:** 2026-12-09 23:25 (Europe/Madrid)
+- **Tarea:** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), fase 3
+- **Fichero y sección:** `docs/puesta-en-produccion.md`, §6 (planificador, vigilancia y cola), viñeta «`sistema:vigilar` cada hora…»
+- **Texto actual (literal):** - `sistema:vigilar` cada hora, **fuera del planificador**: comprueba el latido, los trabajos fallidos, la antigüedad del callejero (más de 40 días), clamd, qpdf/gs en la zona temporal y el disco (menos del 10 % libre). …
+- **Texto propuesto:** - `sistema:vigilar` cada hora, **fuera del planificador**: comprueba el latido, los trabajos fallidos, la antigüedad del callejero (más de 40 días), clamd, qpdf/gs en la zona temporal, el disco (menos del 10 % libre), los centros activos sin la configuración mínima de agenda y, desde el 9 dic 2026 (P8), que haya algún colectivo protegido activo, algún tipo de plan principal activo y ninguna prestación activa sin tipo de centro. …
+- **Motivo:** P8 del cierre de la 1.0 (`DS-2026-12-07-03`). La viñeta tampoco nombraba la configuración de centros (runbook, paso 4).
 - **Estado:** pendiente
