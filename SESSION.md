@@ -1,10 +1,10 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-09 (cierre de la 1.0: fases 0 a 3 hechas; siguiente, la fase 4)
+**Última actualización:** 2026-12-10 (cierre de la 1.0: fases 0 a 4 hechas; siguiente, la fase 5)
 
 ---
 
-**Tarea en curso (9 dic, noche):** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), seis fases. **Fases 0 a 2 hechas.**
+**Tarea en curso (9 dic, noche):** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), seis fases. **Fases 0 a 4 hechas.**
 - Fase 0 (inventario), sin commits. Las decisiones P1 a P9f están en `DS-2026-12-09-07`. Las tres respuestas a casos no previstos están en `DS-2026-12-09-08`: el modo de agenda lo manda el tipo; a `adm_sistema` se le retira también `documento.ver_carpeta`; citar desde la bandeja guarda el canal interno. Hallazgos para las fases que quedan: ningún seeder se niega en producción; en staging, 14 documentos (ninguno con persona protegida) y 17 usuarios, todos con correo `@vida.local`.
 - Fase 1 (agenda), un commit por paso, TF-CIE-01 a 14 con negativos comprobados:
   - P1: el modo de agenda pasa al tipo de centro y los umbrales del panel van por centro (`2db8939c` Centro, `fa8fa961` Supervisión, `4384e9df`).
@@ -27,7 +27,17 @@
   - Trait de test nuevo, `tests/Concerns/CatalogosVigilados`: los tests de vigilancia lo usan para tener los catálogos mínimos.
   - Suite completa a mano sobre `abd90dbc`: en verde (run `48420796703`). «Calidad de código» (`48420263955`) y despliegue (`48420263574`), en verde.
   - Propuestas `PD-2026-12-09-14` y `15` (`puesta-en-produccion.md`).
-- **Siguiente paso:** fase 4, el módulo Comunicaciones (P9a a P9f; TF-CIE-27 a 40). Leer la fase 4 de la instrucción, `DS-2026-12-09-07` (P9a a P9f) y lo que queda de B1 (`ContrasenaOlvidadaController`, `AvisoContrasenaOlvidada`).
+- Fase 4 (módulo Comunicaciones, P9a a P9f), un commit por paso, TF-CIE-27 a 40 con negativos comprobados:
+  - Módulo `Comunicaciones`: `Comunicaciones::avisar(Destinatario, Aviso)`, con correo real (en cola, 3 intentos) y SMS y WhatsApp simulados, registro en `envios_aviso`, purga de los simulados a los 30 días y `comunicaciones:probar` (`75573f9d`). El primer push dejó «Calidad de código» en rojo por el orden de imports de `bootstrap/providers.php` (`7565c513`).
+  - Bandeja de pruebas de avisos en el backoffice, solo `adm_sistema`, con los tokens enmascarados (`ac3a5f7e`).
+  - Recuperación de contraseña por enlace con el correo activo; sin canal, `AvisoContrasenaOlvidada`; la pantalla no dice qué camino se siguió (`e14abff0`).
+  - Aviso «Tu contraseña se ha cambiado» tras el cambio propio, el enlace y la asignación por `adm_usuarios` (`c06fc7e4`).
+  - `sistema:vigilar` también por correo a cada `adm_sistema`, solo para los fallos nuevos (`2af8561f`).
+  - P9f: ningún texto visible dice «notificación», TF-CIE-40 (`9d1835aa`).
+  - **En staging el correo está inactivo** (`COMUNICACIONES_CORREO_ACTIVO=false`): la recuperación sigue avisando a la supervisión. Activarlo es manual (BACKLOG 1.2).
+  - Suite completa a mano sobre `9d1835aa`: en verde (run `48429832864`). «Calidad de código» (`48429298218`) y despliegue (`48429298246`), en verde.
+  - Propuestas `PD-2026-12-10-01` (`docs/modulo-comunicaciones.md`), `02` y `03` (runbook). BACKLOG: bloque A reducido a lo manual; retiradas «Correo de la vigilancia» y la de los seeders en producción (hecha en la fase 3); nueva en 1.2, activar el correo en staging; casos de recuperación en la ronda 2.
+- **Siguiente paso:** fase 5, el orden del BACKLOG (retirar, corregir, recolocar y añadir, según la fase 5 de la instrucción).
 
 **Tarea anterior (9 dic, tarde):** limpieza de comentarios y PHPDoc por módulos (instrucción `2026-12-limpieza-comentarios-modulos.md` de `instrucciones-cli/grok`), **paso 13 hecho** (`vida/app`, TF-QC-31), en siete commits. **La limpieza está terminada** (`DS-2026-12-03-14` aplicada; BACKLOG cerrado).
 - `vida/app`: líneas de comentario de 9 007 a 5 753; `@return void` de 63 a 0; `@param` de 757 a 370; docblocks de 1 425 a 1 041.

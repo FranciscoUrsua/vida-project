@@ -22,6 +22,7 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 - **Ámbitos territoriales de staging** (2026-11-25): CSS Arganzuela y CSS Entrevías tienen adscripción por domicilio sin ámbito, y `ambitos_territoriales` está vacía. Configurarlos en `CentroResource` y reevaluar a las 74 personas con domicilio normalizado. Sin esto no se puede probar la asignación por domicilio.
 - **Casos de `abogada.ciam`** (2026-11-25): la supervisión del CIAM Puente de Vallecas reparte HS 941–944 desde Supervisión → Asignaciones (si la abogada debe seguir, el TSR que los reciba le hace un encargo).
+- **Activar el correo en staging** (2026-12-09) · Comunicaciones: rellenar `MAIL_*` con un SMTP de pruebas y `COMUNICACIONES_CORREO_ACTIVO=true` en el `.env` de staging, y comprobarlo con `php artisan comunicaciones:probar correo <dirección>`. Hasta entonces, la recuperación de contraseña sigue avisando a la supervisión y los avisos de correo quedan como `sin_canal`.
 - **Prestación de derivación al PIA** (2026-11-18): `DER-PIA` no existe en staging (confirmado el 28 nov: no hay ninguna prestación de derivación, ni retirada); configurar una en Filament para probar la derivación.
 
 ## 1.3 Funcionalidad pequeña con mucho uso
@@ -62,8 +63,8 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 
 **A. Correo electrónico y contraseñas** (2026-11-27) · Autenticación / notificaciones
-- VIDA no envía correo (ni SMTP ni proveedor). Atajo actual: «¿Olvidaste tu contraseña?» avisa a la supervisión y a `adm_usuarios` (`App\Services\Auth\AvisoContrasenaOlvidada`), que comprueban la identidad y asignan una nueva.
-- Decidir: servidor (¿SMTP del Ayuntamiento?), remitente, plantillas, y si la identidad se federa con el directorio corporativo (LDAP/AD, `modulo-usuarios-permisos.md`). Con correo: flujo estándar de Laravel (`Password::sendResetLink`). Es B1 de los bloqueantes, aplazado el 3 dic (`DS-2026-12-03-10`); también esperan el aviso «Tu contraseña se ha cambiado» y el correo de la vigilancia (fase 7).
+- **Hecho el 2026-12-09 (cierre de la 1.0, fase 4):** módulo `Comunicaciones` con correo real y SMS y WhatsApp simulados. Usa el correo para la recuperación de contraseña por enlace (sin canal, sigue `AvisoContrasenaOlvidada`), para el aviso «Tu contraseña se ha cambiado» y para el correo de la vigilancia. Detalle en el CHANGELOG.
+- Queda lo manual: las credenciales SMTP de IAM y la activación (`COMUNICACIONES_CORREO_ACTIVO=true`; en staging, ver 1.2).
 - **Hecho el 2026-12-03 (B2, sin correo):** cambio obligatorio de la contraseña asignada en el primer acceso, y bloqueo de 15 minutos tras 5 fallos en 15 minutos por identificador e IP, también en `/admin`. Detalle en el CHANGELOG.
 - Confirmar la política de contraseñas con el Ayuntamiento (hoy provisional: 12 caracteres con letras y números, `App\Livewire\CambiarContrasena`). Es tarea manual del Delegado Digital.
 - Desbloquea las notificaciones por correo (alertas, citas) y, más adelante, las comunicaciones con el ciudadano (§3.2).
@@ -117,8 +118,6 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
 
 - **Revisar el runbook con el Delegado Digital** (criterio de finalización 4).
 - **Staging:** añadir `sistema:vigilar` al crontab de `jupiter` (`17 * * * * cd /var/www/vida-project/vida && php artisan sistema:vigilar >> /dev/null 2>&1`). Decidir si staging pasa también a cron.d y systemd, o sigue con crontab y PM2 hasta producción.
-- **Correo de la vigilancia** (2026-12-07) · Sistema: `sistema:vigilar` solo avisa en VIDA y en el log. Cuando se active el correo (B1), enviar también un correo a `adm_sistema` con los fallos nuevos.
-- **`UsuariosSeeder` y `DatabaseSeeder` en producción** (2026-12-07): que se nieguen a correr con `APP_ENV=production`, como `demo:*` (el runbook de datos iniciales ya usa `DatosInicialesSeeder`).
 - **UO funcional de los tipos de centro en producción** (2026-12-07) · Centro: `TiposCentroSeeder` cuelga de la UO raíz los tipos cuya UO funcional prevista no existe. `MigracionTipoCentro::UO_FUNCIONAL` busca nombres de UO de Madrid en el código. Tras crear la estructura real, `adm_sistema` tiene que asignar la UO funcional a cada tipo (checklist del runbook, §11 «Datos»).
 - **Callejero:** primera importación en producción y luego `geocoder.proveedor = callejero` (la migración `2026_11_25_100004` solo lo activa si ya está cargado).
 - **Servidor:** `StreamMaxLength` de clamd mayor que el tamaño máximo de subida; reglas AppArmor de qpdf y gs en `/etc/apparmor.d/local/` (comprobarlas tras cada `apt upgrade` o cambio de versión; detalle en `modulo-documentos.md` §3); `APP_DEBUG=false`.
@@ -130,7 +129,7 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
 **Propuesta de la fase 7 de los bloqueantes (2026-12-07), pendiente de confirmación.** No se ha añadido nada al guion: el guion de 90 casos (`docs/guion-pruebas-staging-2026-11.md`) y los resultados de la ronda 1 no están en el repositorio, así que la lista de casos que se repiten sale de lo que consta aquí y en `2026-11-correcciones-staging-ronda1.md`. Hay que completarla con el guion a mano.
 - **Repetir:** INF-01, INF-08, EST-02 a EST-09, EST-12, VEN-01 a VEN-05, CBA-01 y CBA-21, y los de abajo de la ronda 1 (preferencia de inicio, fases 4 a 6).
 - **Casos nuevos propuestos, por fase de los bloqueantes:**
-  - *Contraseñas (fase 1, B2):* contraseña asignada por `adm.usuarios` → al entrar solo se abre «Cambiar contraseña»; 5 contraseñas erróneas seguidas → «Demasiados intentos fallidos…», también en `/admin`. Sin correo (B1 aplazado): ningún caso de recuperación por correo.
+  - *Contraseñas (fase 1, B2):* contraseña asignada por `adm.usuarios` → al entrar solo se abre «Cambiar contraseña»; 5 contraseñas erróneas seguidas → «Demasiados intentos fallidos…», también en `/admin`. Con el correo activo en staging (1.2): «¿Olvidaste tu contraseña?» → llega el enlace, se cambia la contraseña y llega «Tu contraseña se ha cambiado»; con un correo que no existe, el mismo mensaje y nada enviado. `adm.sistema` ve en «Bandeja de pruebas de avisos» los SMS simulados de `comunicaciones:probar sms`.
   - *Permisos (fase 2):* `coo.ciam` solo ve «Prestaciones activas», sin «Historial de atenciones», y en `/admin` no tiene Documentos, Informes ni Tipos de slot; `dir.ciam` tiene «Alta de ciudadano/a» y la ficha completa.
   - *Protegidas (fase 3):* `ts1.ciam` marca la protección especial con motivo; `dir.ciam` la retira; `aux1.ciam` ve en la bandeja de citación a una protegida de otro centro sin nombre, documento ni teléfono; el nombre en la agenda sigue `nombreEnAgenda()`; un documento compartido por dos personas sigue a la más restrictiva.
   - *Búsqueda (fase 4):* «garc» y «garc lop» encuentran por el principio de las palabras; con menos de 3 letras, aviso; la fecha de nacimiento filtra.
