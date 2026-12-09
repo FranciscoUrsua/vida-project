@@ -7,7 +7,7 @@
 **Última tarea (9 dic, mediodía):** limpieza de comentarios y PHPDoc por módulos (instrucción `2026-12-limpieza-comentarios-modulos.md` de `instrucciones-cli/grok`), **paso 6 hecho** (Ciudadanía, TF-QC-24), en un commit.
 - Líneas de comentario: de 2 112 a 1 525; `@return void`: de 71 a 0; `@param`: de 139 a 66; docblocks: de 339 a 314.
 - CI-08 OK en los 24 ficheros. TF-QC-24 en verde, con el negativo comprobado. Tanda local de 15 ficheros: 166 tests en verde.
-- **CI:** pendiente del push (ver abajo).
+- **CI (`b6f926c`):** «Calidad de código» en verde (run `48289993298`). La suite nocturna de las 3:00 cubre el módulo entero.
 - **Abiertas:** `DS-2026-12-09-02` (pendiente): cuatro comentarios que explican por rol (y por un `role:intervencion` que ya no existe) decisiones que toma una policy; no se han tocado. Siguen abiertas `DS-2026-12-09-01` (paso 5) y `DS-2026-12-08-01` (paso 3).
 - **Siguiente paso:** paso 7, Supervisión (TF-QC-25), en un commit. Los scripts de limpieza (`limpiar.php`, `editar.php` con `fichero:línea[:regex]`, `dump.php`, `dump2.php`) no se versionan: están en el scratchpad de la sesión y se reescriben si se pierden.
 

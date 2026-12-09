@@ -29,7 +29,7 @@
 - **Test:** `Modules/Ciudadania/tests/Feature/ComentariosSinRellenoTest.php` (TF-QC-24), con el ayudante `ComentariosDeRelleno`: ningún `@return void` y ninguno de seis patrones de relleno del módulo. Negativo comprobado: con los ficheros de `app/` anteriores (`git stash`), el test falla con 45 hallazgos («Etiqueta legible para mostrar en backoffice.», «Pinta el bloque.», «`/** Persona. */`», «`@param User $usuario` Usuario que actúa.», entre otros).
 - **Tests en local:** una tanda de 15 ficheros con `--parallel` (configuración temporal con la lista): TF-QC-24 y `AbrirFichaPorRolTest`, `Bloqueantes/` `ProteccionPersonaTest` y `SupervisionEnLaFichaTest`, `CabeceraPersonaTest`, `ConsultaBasica/` `ProtegidosConsultaBasicaTest` y `RelacionesAltaTest`, `Livewire/` `AltaCiudadanoTest`, `DomicilioCallejeroTest`, `FichaAtencionTest`, `FichaCiudadanoPageTest`, `RelacionesCiudadanoTest` y `RelacionesYUnidadConvivenciaTest`, `TipoRelacionTest` y `UnidadConvivenciaTest`. Resultado: 166 tests en verde (7 min 36 s). Los otros cuatro ficheros del módulo (`EstadoHistoriaTest`, `FichaPorRolTest`, `PermisosConsultaBasicaTest`, `LayoutTramitacionTest`) quedan para la suite nocturna.
 - **Calidad:** PHPStan de `Modules/Ciudadania`, sin errores. Las dos entradas del baseline no son de PHPDoc; CI-05: ninguna línea nueva en el baseline. Pint, limpio.
-- **CI:** pendiente del push; se anota en SESSION.
+- **CI (`b6f926c`):** «Calidad de código» en verde sobre `b6f926c` (run `48289993298`).
 
 ## 2026-12-09 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Prestaciones; limpieza por módulos, paso 5)
 
