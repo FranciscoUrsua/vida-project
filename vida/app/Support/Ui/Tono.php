@@ -20,11 +20,7 @@ enum Tono: string implements FuenteClasesCss
     case Neutro = 'secondary';
     case Protegido = 'protected';
 
-    /**
-     * Fondo suave con texto de énfasis: badges de estado y de tipo.
-     *
-     * @return string
-     */
+    /** Fondo suave con texto de énfasis: badges de estado y de tipo. */
     public function clasesSuave(): string
     {
         return match ($this) {
@@ -38,11 +34,7 @@ enum Tono: string implements FuenteClasesCss
         };
     }
 
-    /**
-     * Fondo lleno con texto de contraste: badges que tienen que destacar.
-     *
-     * @return string
-     */
+    /** Fondo lleno con texto de contraste: badges que tienen que destacar. */
     public function clasesFuerte(): string
     {
         return match ($this) {
@@ -56,11 +48,7 @@ enum Tono: string implements FuenteClasesCss
         };
     }
 
-    /**
-     * Solo el fondo lleno: puntos y muestras de color sin texto.
-     *
-     * @return string
-     */
+    /** Solo el fondo lleno: puntos y muestras de color sin texto. */
     public function clasesPunto(): string
     {
         return match ($this) {
@@ -77,8 +65,6 @@ enum Tono: string implements FuenteClasesCss
     /**
      * Fondo suave con borde del color: bloques de la agenda (el grosor y el lado
      * del borde los pone la vista).
-     *
-     * @return string
      */
     public function clasesBloque(): string
     {

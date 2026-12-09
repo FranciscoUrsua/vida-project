@@ -39,8 +39,6 @@ enum Superficie: string
     /**
      * Superficies a las que el usuario tiene acceso, en el orden de la enumeración.
      *
-     * @param User $usuario
-     *
      * @return list<self>
      */
     public static function accesiblesPara(User $usuario): array
@@ -54,10 +52,6 @@ enum Superficie: string
      * La agenda solo lo es para quien lleva casos (`plan.leer`): el profesional de encargo tiene
      * agenda (bloque E) pero entra en «Mis derivaciones» (EP-10, decisión del 25 nov 2026). Como
      * preferencia sí puede elegir la agenda: para eso basta accesiblePara().
-     *
-     * @param User $usuario
-     *
-     * @return bool
      */
     public function inicioPorDefectoPara(User $usuario): bool
     {
@@ -67,11 +61,7 @@ enum Superficie: string
         };
     }
 
-    /**
-     * Nombre visible de la superficie en el menú de usuario.
-     *
-     * @return string
-     */
+    /** Nombre visible de la superficie en el menú de usuario. */
     public function etiqueta(): string
     {
         return match ($this) {
@@ -85,13 +75,7 @@ enum Superficie: string
         };
     }
 
-    /**
-     * Si el usuario puede abrir la superficie: el mismo permiso que protege su ruta.
-     *
-     * @param User $usuario
-     *
-     * @return bool
-     */
+    /** Si el usuario puede abrir la superficie: el mismo permiso que protege su ruta. */
     public function accesiblePara(User $usuario): bool
     {
         return match ($this) {
@@ -106,11 +90,7 @@ enum Superficie: string
         };
     }
 
-    /**
-     * URL de la superficie.
-     *
-     * @return string
-     */
+    /** URL de la superficie. */
     public function url(): string
     {
         return match ($this) {

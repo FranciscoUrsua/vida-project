@@ -39,11 +39,7 @@ class UiAuditarCommand extends Command
         'R7' => 'Clase exigida ausente del CSS compilado',
     ];
 
-    /**
-     * Ejecuta la auditoría y muestra el resultado.
-     *
-     * @return int Código de salida (0 = sin infracciones o modo informe, 1 = infracciones o error)
-     */
+    /** @return int Código de salida (0 = sin infracciones o modo informe, 1 = infracciones o error) */
     public function handle(): int
     {
         $auditor = new AuditorUi(
@@ -92,8 +88,6 @@ class UiAuditarCommand extends Command
      *
      * @param list<Infraccion> $infracciones
      * @param list<Infraccion> $avisos
-     *
-     * @return void
      */
     private function mostrarDetalle(array $infracciones, array $avisos): void
     {
@@ -124,8 +118,6 @@ class UiAuditarCommand extends Command
      *
      * @param list<Infraccion> $infracciones
      * @param list<Infraccion> $avisos
-     *
-     * @return void
      */
     private function mostrarResumen(array $infracciones, array $avisos): void
     {
@@ -156,8 +148,6 @@ class UiAuditarCommand extends Command
     /**
      * Imprime las entradas de catálogo que faltan, como `pendiente`, para
      * pegarlas en config/ui-catalogo.php.
-     *
-     * @return int
      */
     private function generarCatalogo(AuditorUi $auditor): int
     {

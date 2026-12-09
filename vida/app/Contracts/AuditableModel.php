@@ -23,8 +23,6 @@ interface AuditableModel
      * @param AccionAuditEnum $accion Crear, editar o eliminar.
      * @param array<string, mixed> $antes Valores anteriores de los campos auditados.
      * @param array<string, mixed> $despues Valores nuevos de los campos auditados.
-     *
-     * @return string|null
      */
     public function resumenAuditoria(AccionAuditEnum $accion, array $antes, array $despues): ?string;
 }

@@ -28,7 +28,6 @@ class AccesosExpedienteQuery
     /**
      * Construye el Builder de auditoría filtrado según el rol del usuario.
      *
-     * @param User $user Usuario autenticado
      * @param Ciudadano $ciudadano Ciudadano cuyo expediente se consulta
      * @param HistoriaSocial $historia Historia social asociada
      *
@@ -68,14 +67,7 @@ class AccesosExpedienteQuery
                 ->whereIn('unidad_organizativa_id', $uoIds));
     }
 
-    /**
-     * Indica si el usuario puede ver todos los accesos o únicamente los propios.
-     *
-     * @param User $user Usuario autenticado.
-     * @param HistoriaSocial $historia Historia social consultada.
-     *
-     * @return bool
-     */
+    /** Indica si el usuario puede ver todos los accesos o únicamente los propios. */
     public function puedeVerTodos(User $user, HistoriaSocial $historia): bool
     {
         return Gate::forUser($user)->allows('verAccesos', $historia);

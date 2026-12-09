@@ -48,7 +48,6 @@ class SelectorCatalogo extends Component
     /** Si el formulario está en lectura. */
     public bool $deshabilitado = false;
 
-    /** Texto de búsqueda. */
     public string $busqueda = '';
 
     /**
@@ -89,11 +88,7 @@ class SelectorCatalogo extends Component
         return $resultados;
     }
 
-    /**
-     * Etiqueta del valor elegido (aunque ya no esté vigente, para fichas pre-rellenadas), o null.
-     *
-     * @return string|null
-     */
+    /** Etiqueta del valor elegido (aunque ya no esté vigente, para fichas pre-rellenadas), o null. */
     #[Computed]
     public function etiquetaElegida(): ?string
     {
@@ -102,23 +97,13 @@ class SelectorCatalogo extends Component
             : (CatalogoSistema::etiquetaDe($this->grupo, $this->valor) ?? $this->valor);
     }
 
-    /**
-     * Si el catálogo es largo y hay que escribir para ver valores.
-     *
-     * @return bool
-     */
+    /** Si el catálogo es largo y hay que escribir para ver valores. */
     public function hayQueEscribir(): bool
     {
         return count($this->opciones) > self::LISTA_COMPLETA_HASTA;
     }
 
-    /**
-     * Elige un valor de la lista.
-     *
-     * @param string $clave Clave elegida.
-     *
-     * @return void
-     */
+    /** Elige un valor de la lista. */
     public function elegir(string $clave): void
     {
         if ($this->deshabilitado || ! array_key_exists($clave, $this->opciones)) {
@@ -129,11 +114,7 @@ class SelectorCatalogo extends Component
         $this->busqueda = '';
     }
 
-    /**
-     * Quita el valor elegido para buscar otro.
-     *
-     * @return void
-     */
+    /** Quita el valor elegido para buscar otro. */
     public function quitar(): void
     {
         if (! $this->deshabilitado) {
@@ -141,23 +122,12 @@ class SelectorCatalogo extends Component
         }
     }
 
-    /**
-     * Pinta el selector.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('livewire.fichas.selector-catalogo');
     }
 
-    /**
-     * Texto en minúsculas y sin acentos, para comparar.
-     *
-     * @param string $texto Texto original.
-     *
-     * @return string
-     */
+    /** Texto en minúsculas y sin acentos, para comparar. */
     private function normalizar(string $texto): string
     {
         return Str::lower(Str::ascii(trim($texto)));

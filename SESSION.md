@@ -1,17 +1,18 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-09 (limpieza de comentarios por módulos, paso 12: Escalas)
+**Última actualización:** 2026-12-09 (limpieza de comentarios por módulos, paso 13: `vida/app`; limpieza terminada)
 
 ---
 
-**Última tarea (9 dic, tarde):** limpieza de comentarios y PHPDoc por módulos (instrucción `2026-12-limpieza-comentarios-modulos.md` de `instrucciones-cli/grok`), **paso 12 hecho** (Escalas, TF-QC-30), en un commit.
-- Líneas de comentario: de 144 a 104; `@param`: de 5 a 3; docblocks: de 24 a 19 (no tenía `@return void`).
-- CI-08 OK en los 3 ficheros. TF-QC-30 en verde, con el negativo comprobado. Tests del módulo: 19 en verde.
-- **CI (`130d8a6`):** «Calidad de código» en verde (run `48324297427`).
-- Sin dudas nuevas. Siguen abiertas `DS-2026-12-09-05` (paso 11), `DS-2026-12-09-04` (paso 8), `DS-2026-12-09-03` (paso 7), `DS-2026-12-09-02` (paso 6), `DS-2026-12-09-01` (paso 5) y `DS-2026-12-08-01` (paso 3).
-- **Siguiente paso:** paso 13 (`vida/app`, TF-QC-31), en varios commits: `Filament/Resources` en tandas de 60 ficheros como máximo y el resto por carpeta. Los scripts de limpieza (`limpiar.php`, `editar.php` con `fichero:línea[:regex]`, `dellines.php` con `fichero:línea`, `dump.php`, `dump2.php`) no se versionan: están en el scratchpad de la sesión y se reescriben si se pierden.
-- La suite nocturna del 9 dic corrió y salió en verde (run `48318996267`).
-- Francisco subió `docs/instrucciones-cli/2026-12-cierre-1-0.md` (`2a45c27a`, 9 dic); no se ha leído en esta sesión.
+**Última tarea (9 dic, tarde):** limpieza de comentarios y PHPDoc por módulos (instrucción `2026-12-limpieza-comentarios-modulos.md` de `instrucciones-cli/grok`), **paso 13 hecho** (`vida/app`, TF-QC-31), en siete commits. **La limpieza está terminada** (`DS-2026-12-03-14` aplicada; BACKLOG cerrado).
+- `vida/app`: líneas de comentario de 9 007 a 5 753; `@return void` de 63 a 0; `@param` de 757 a 370; docblocks de 1 425 a 1 041.
+- Total de los 13 pasos: líneas de comentario de 39 220 a 26 945, `@return void` de 794 a 0.
+- CI-08 OK en todos los commits. TF-QC-31 en verde, con el negativo comprobado (277 hallazgos con los ficheros anteriores). Tanda local de 4 ficheros: 27 tests en verde.
+- **CI:** pendiente del push (ver abajo). **Suite nocturna:** la instrucción pide la suite completa para `vida/app`; se lanza a mano tras el push (`gh workflow run nightly-tests.yml`), en lugar de barrerla en local (CLAUDE.md, «Tests»).
+- Abre `DS-2026-12-09-06` (seis comentarios de `vida/app` que describen algo que el código ya no hace). Siguen abiertas `DS-2026-12-09-05` (paso 11), `DS-2026-12-09-04` (paso 8), `DS-2026-12-09-03` (paso 7), `DS-2026-12-09-02` (paso 6), `DS-2026-12-09-01` (paso 5) y `DS-2026-12-08-01` (paso 3).
+- **Siguiente paso:** comprobar «Calidad de código» y la suite nocturna lanzada a mano sobre el último commit; después, que Francisco responda las `DS` de la limpieza. Francisco subió `docs/instrucciones-cli/2026-12-cierre-1-0.md` (`2a45c27a`, 9 dic); no se ha leído en esta sesión.
+
+**Tarea anterior (9 dic, tarde):** paso 12 hecho (Escalas, TF-QC-30, `130d8a6e`): líneas de comentario de 144 a 104. «Calidad de código» en verde (run `48324297427`).
 
 **Tarea anterior (9 dic, mediodía):** paso 11 hecho (Atención, TF-QC-29, `5372ed8b`): líneas de comentario de 258 a 178, `@return void` de 6 a 0. «Calidad de código» en verde (run `48303067697`). Abrió `DS-2026-12-09-05`.
 

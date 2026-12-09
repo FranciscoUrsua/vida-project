@@ -23,8 +23,6 @@ enum TipoNumeroCallejero: string
      * Tipo correspondiente al literal del fichero municipal; `Otro` si viene vacío o es nuevo.
      *
      * @param string $tipologia Valor de «Tipologia del numero», p. ej. «Frente fachada».
-     *
-     * @return self
      */
     public static function desdeTipologia(string $tipologia): self
     {
@@ -38,11 +36,6 @@ enum TipoNumeroCallejero: string
         };
     }
 
-    /**
-     * Etiqueta legible del tipo de número.
-     *
-     * @return string
-     */
     public function etiqueta(): string
     {
         return match ($this) {

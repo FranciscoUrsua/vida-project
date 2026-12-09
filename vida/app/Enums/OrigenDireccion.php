@@ -20,11 +20,6 @@ enum OrigenDireccion: string
     /** Elegida en el autocompletado del callejero oficial: ya normalizada, no se geocodifica. */
     case Callejero = 'callejero';
 
-    /**
-     * Devuelve la etiqueta legible del origen de la dirección.
-     *
-     * @return string
-     */
     public function label(): string
     {
         return match ($this) {

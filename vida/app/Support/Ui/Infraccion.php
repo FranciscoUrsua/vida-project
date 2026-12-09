@@ -29,11 +29,7 @@ final class Infraccion
         public readonly bool $esAviso = false,
     ) {}
 
-    /**
-     * Posición legible (`fichero:línea`) para la salida de consola.
-     *
-     * @return string
-     */
+    /** Posición legible (`fichero:línea`) para la salida de consola. */
     public function posicion(): string
     {
         return $this->linea > 0 ? "{$this->fichero}:{$this->linea}" : $this->fichero;

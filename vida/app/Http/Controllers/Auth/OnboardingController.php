@@ -15,9 +15,6 @@ use Illuminate\View\View;
  */
 class OnboardingController extends Controller
 {
-    /**
-     * Muestra la pantalla de bienvenida con el contexto del usuario.
-     */
     public function mostrar(): View
     {
         $usuario = Auth::user();
@@ -26,11 +23,7 @@ class OnboardingController extends Controller
         return view('auth.onboarding', compact('usuario', 'centro'));
     }
 
-    /**
-     * Marca el onboarding como completado y lleva al usuario a su página de inicio (DestinoInicial).
-     *
-     * @param Request $request Petición entrante.
-     */
+    /** Marca el onboarding como completado y lleva al usuario a su página de inicio (DestinoInicial). */
     public function completar(Request $request): RedirectResponse
     {
         $usuario = Auth::user();

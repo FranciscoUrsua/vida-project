@@ -22,10 +22,10 @@ use Illuminate\Support\Str;
  */
 trait OrdenaPorColumnas
 {
-    /** @var string Columna de ordenación (clave de columnasOrdenables()) */
+    /** Columna de ordenación (clave de columnasOrdenables()) */
     public string $ordenarPor = '';
 
-    /** @var string Dirección de ordenación: asc | desc */
+    /** Dirección de ordenación: asc | desc */
     public string $direccion = 'asc';
 
     /**
@@ -42,11 +42,7 @@ trait OrdenaPorColumnas
      */
     abstract protected function ordenInicial(): array;
 
-    /**
-     * Fija el orden inicial al montar el componente (hook de Livewire por trait).
-     *
-     * @return void
-     */
+    /** Fija el orden inicial al montar el componente (hook de Livewire por trait). */
     public function mountOrdenaPorColumnas(): void
     {
         if ($this->ordenarPor === '' || ! array_key_exists($this->ordenarPor, $this->columnasOrdenables())) {
@@ -58,10 +54,6 @@ trait OrdenaPorColumnas
      * Ordena por la columna indicada; si ya era la activa, invierte la dirección.
      *
      * Una columna fuera de la lista blanca se ignora.
-     *
-     * @param string $columna
-     *
-     * @return void
      */
     public function ordenar(string $columna): void
     {
@@ -86,8 +78,6 @@ trait OrdenaPorColumnas
     /**
      * Nombre del paginador de la tabla ordenable, que vuelve a la primera página al
      * cambiar el orden. Se sobrescribe si el componente pagina con otro nombre.
-     *
-     * @return string
      */
     protected function paginaDeLaTablaOrdenable(): string
     {
@@ -118,8 +108,6 @@ trait OrdenaPorColumnas
      * @param Builder<TModelo> $query Consulta a ordenar (sin paginar).
      * @param string $relacion Nombre de la relación BelongsTo del modelo de la consulta.
      * @param 'asc'|'desc' $dir
-     *
-     * @return void
      */
     protected function ordenarPorNombreCifrado(Builder $query, string $relacion, string $dir): void
     {
@@ -161,8 +149,6 @@ trait OrdenaPorColumnas
      *                                (p. ej. `tabla.*`), porque se le añaden joins.
      * @param string $columnaUsuario Columna cualificada con el id del usuario (`audits.user_id`).
      * @param 'asc'|'desc' $dir
-     *
-     * @return void
      */
     protected function ordenarPorNombreDeUsuario(Builder $query, string $columnaUsuario, string $dir): void
     {

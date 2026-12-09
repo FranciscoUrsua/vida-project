@@ -2,6 +2,37 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-09 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (`vida/app`; limpieza por módulos, paso 13, último)
+
+Área: `vida/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 13 (`DS-2026-12-03-14`, que pasa a `aplicada`). **Sin cambios de conducta ni de código.** El método es el de los pasos 1 a 12.
+
+- **Medición** (`php scripts/calidad/medir-comentarios.php app`; el antes, sobre `0da675c2`):
+
+  | | Antes | Después |
+  |---|---|---|
+  | Líneas de los 317 ficheros | 31 819 | 28 530 |
+  | Líneas de comentario | 9 007 | 5 753 |
+  | `@return void` | 63 | 0 |
+  | `@param` | 757 | 370 |
+  | Docblocks | 1 425 | 1 041 |
+
+  Por carpeta, las líneas de comentario: Filament 3 248 → 1 229 (de ellas, `Filament/Resources` 2 767 → 972), Services 2 062 → 1 682, Models 1 055 → 903, Support 875 → 629, Livewire 378 → 228, Console 334 → 274, Policies 296 → 207, Observers 160 → 139, Http 147 → 98, Traits 133 → 103, Providers 64 → 36, Enums 59 → 44, Exceptions 51 → 47, Jobs 44 → 42, Queries 41 → 34, Contracts 36 → 34, raíz 14 → 14, Events 10 → 10.
+- **Commits** (siete, como pide la tabla: `Filament/Resources` en tandas de 60 como máximo y el resto por carpeta): `Filament/Resources` tanda 1 (`4346f923`, 59 ficheros), tanda 2 (`c627222b`, 54) y tanda 3 (`5de32e7e`, 55; los ficheros de `TipoCentroResource` van juntos en esta), el resto de Filament (`e24df432`, 14), `Services` (`f64f5ca2`, 27), Models, Traits, Observers y Policies (`d10fa98d`, 24) y el resto de carpetas con el test (este, 49).
+- **Limpieza mecánica:** la de siempre (`@return void`, `@param`/`@return`/`@var` que repiten la firma, docblocks vacíos) y, para Filament, un paso de patrones que quita un resumen de plantilla solo cuando es un párrafo de una línea («Define el formulario de…», «Configura el listado de…», «Declara las páginas del…», «Página de listado de…», «Determina si el usuario puede ver el listado de…», «Indica que no se permite editar…», «Gestor de relación de…») y las descripciones triviales de `@param` («Tabla base.», «Esquema base del formulario.», «Registro objetivo.», «Datos del formulario.»). Después de quitar la descripción, la etiqueta se va solo si repite el tipo nativo: `@param Audit $record` y `@param mixed $record` sobre parámetros sin tipo se quedan.
+- **A mano:**
+  - los separadores `// ----` con título de sección (AuditResource, TipoEscala, TipoFicha, TipoRelacion, CatalogoSistema, User, CiudadanoPolicy, TieneDireccion, MockGeocodificador, GestorUnidadesOrganizativas y AuditorUi);
+  - resúmenes que repiten el nombre: relaciones («Profesional que solicitó el acceso.», «UO responsable de la Historia Social.»), `booted()` y `boot()`/`register()` de providers y traits («Registra el Global Scope de ámbito de UO para filtrado automático.», «Arranca los servicios de la aplicación.»), constructores («Inyecta el servicio de auditoría.»), `handle()` de comandos («Ejecuta el comando.»), `render()` («Renderiza el componente.», «Pinta el menú.»), `form()`/`table()` con nombre propio («Tabla de áreas.», «Listado de centros.»), acciones de cabecera triviales y propiedades Livewire que repiten su nombre («Contraseña actual.»);
+  - `@param` con descripción trivial («Petición entrante.», «Usuario autenticado.», «Persona.», «Quien lee.», «Siguiente middleware.»): en `array<…>` y `Closure(…)` se quita solo la descripción;
+  - el comentario de final de línea `// Sin acciones masivas` de `LogAlertasResource`.
+  - Se quedan los porqués y las reglas con su cita (RN-, EA-, B-, L-, R-, DS-, SD-, F3-), los docblocks de clase, los `@throws`, los genéricos y formas de array, `@property`/`@method`, `@phpstan-*` y los `@var` de variables.
+- **Dudas (regla 4):** `DS-2026-12-09-06`, con seis comentarios que describen algo que el código ya no hace (roles en vez de permisos en AuditResource, Plantilla y Estilo de informe; el flujo de informes «pendiente»; Agenda «no disponible»; el TODO de `ActividadCatalogosWidget` sobre un modelo `Audit` que ya existe; «según el rol» en `AccesosExpedienteQuery`). Los he dejado como estaban.
+- **CI-08:** `php scripts/calidad/ci08.php HEAD <ficheros del commit>` antes de cada commit: «CI-08: OK (59 / 54 / 55 / 14 / 27 / 24 / 49 ficheros, tokens idénticos)». Además, `git diff -U0 -- app` de cada commit sin ninguna línea que no sea de comentario o en blanco (salvo la del comentario de final de línea, que pierde solo el comentario). CI-09: `rg -n "@return\s+void" app`, sin resultados.
+- **Test:** `tests/Feature/Arquitectura/ComentariosSinRellenoTest.php` (TF-QC-31), con el ayudante `ComentariosDeRelleno`: ningún `@return void` en `app/` y ninguno de seis patrones de relleno que había (resúmenes de Filament, «Indica/Determina si el usuario puede…», resúmenes de plantilla de providers, comandos y componentes, `@param` triviales y los separadores `// ----`). Negativo comprobado: con los ficheros de `app/` de `0da675c2` (`git checkout 0da675c2 -- app` sobre un `stash`, y vuelta a `HEAD`), el test da 277 hallazgos (37 `@return void`, 22 «`@param Schema $schema` Esquema base del formulario.», 11 separadores…).
+- **Tests en local:** una tanda de 4 ficheros: TF-QC-31, `AutorizacionFueraDePoliciesTest`, `SinRoleEnRutasTest` y `FilamentPanelAccessTest`: 27 tests en verde (63 s). La instrucción pide para `vida/app` la suite completa en tandas de 15, pero `CLAUDE.md` («Tests») prohíbe barrer la suite en local y manda, para más cobertura, lanzar la suite nocturna a mano: se lanza tras el push (ver SESSION). CI-08 garantiza que ningún token de código ha cambiado.
+- **Calidad:** PHPStan de los ficheros cambiados de cada commit, sin errores; el análisis por rutas no informa de entradas sobrantes del baseline: lo comprueba el CI («Calidad de código»). CI-05: ninguna línea nueva en el baseline. Pint, limpio (solo líneas en blanco sobrantes tras quitar separadores).
+- **CI:** pendiente del push; se anota en SESSION.
+- **Total de la limpieza por módulos** (pasos 1 a 13, del 7 al 9 dic): líneas de comentario de 39 220 a 26 945 en los doce módulos y `vida/app` (Comunitaria aparte, ya limpia el 2 dic); `@return void` de 794 a 0.
+
 ## 2026-12-09 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Escalas; limpieza por módulos, paso 12)
 
 Área: `Modules/Escalas/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 12 (`DS-2026-12-03-14`). **Sin cambios de conducta ni de código.** El método es el de los pasos 1 a 11; con 4 ficheros, todo a mano.

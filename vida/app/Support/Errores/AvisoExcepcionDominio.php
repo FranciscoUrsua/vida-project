@@ -26,8 +26,6 @@ class AvisoExcepcionDominio
      * @param Component $componente Componente cuya acción ha lanzado la excepción.
      * @param Throwable $excepcion Excepción lanzada.
      * @param callable $detenerPropagacion Llamada que impide que Livewire relance la excepción.
-     *
-     * @return void
      */
     public function manejar(Component $componente, Throwable $excepcion, callable $detenerPropagacion): void
     {

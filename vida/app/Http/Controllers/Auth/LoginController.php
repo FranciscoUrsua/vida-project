@@ -25,21 +25,12 @@ class LoginController extends Controller
     /** Un año: basta con que dure más que cualquier sesión. */
     private const DURACION_COOKIE_MINUTOS = 60 * 24 * 365;
 
-    /**
-     * Muestra el formulario de login.
-     */
     public function mostrar(): View
     {
         return view('auth.login');
     }
 
-    /**
-     * Procesa el intento de autenticación.
-     *
-     * @param Request $request Petición entrante.
-     *
-     * @throws ValidationException
-     */
+    /** @throws ValidationException */
     public function autenticar(Request $request): RedirectResponse
     {
         $credenciales = $request->validate([
@@ -87,8 +78,6 @@ class LoginController extends Controller
      * el navegador), el enlace se respeta, como un enlace de una alerta o un correo.
      *
      * @param Request $request Petición del login, ya autenticada.
-     *
-     * @return void
      */
     private function descartarEnlaceDeOtroUsuario(Request $request): void
     {
@@ -102,11 +91,6 @@ class LoginController extends Controller
         Cookie::queue(self::COOKIE_ULTIMO_USUARIO, $usuarioId, self::DURACION_COOKIE_MINUTOS);
     }
 
-    /**
-     * Cierra la sesión activa.
-     *
-     * @param Request $request Petición entrante.
-     */
     public function cerrarSesion(Request $request): RedirectResponse
     {
         Auth::logout();

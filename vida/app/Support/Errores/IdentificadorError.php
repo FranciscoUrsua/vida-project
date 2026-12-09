@@ -18,8 +18,6 @@ class IdentificadorError
      * Identificador de la petición en curso; se genera la primera vez que se pide.
      *
      * Formato corto y legible por teléfono: `ERR-` y ocho caracteres en mayúsculas.
-     *
-     * @return string
      */
     public static function actual(): string
     {
@@ -34,11 +32,7 @@ class IdentificadorError
         return $id;
     }
 
-    /**
-     * Si en esta petición ya se ha generado un identificador (se ha pintado una pantalla de error).
-     *
-     * @return bool
-     */
+    /** Si en esta petición ya se ha generado un identificador (se ha pintado una pantalla de error). */
     public static function generado(): bool
     {
         return is_string(request()->attributes->get(self::ATRIBUTO));

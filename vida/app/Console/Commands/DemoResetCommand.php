@@ -60,11 +60,7 @@ class DemoResetCommand extends Command
         'centros',      // CASCADE vacía ambitos_territoriales, colecciones_plazas, horarios, etc.
     ];
 
-    /**
-     * Ejecuta el comando de reset del mundo demo.
-     *
-     * @return int Código de salida (0 = éxito, 1 = error)
-     */
+    /** @return int Código de salida (0 = éxito, 1 = error) */
     public function handle(): int
     {
         // El reset puede crear cientos de registros con casts encrypted y bcrypt;

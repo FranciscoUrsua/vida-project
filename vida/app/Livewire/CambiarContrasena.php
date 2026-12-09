@@ -23,13 +23,10 @@ use Livewire\Component;
 #[Layout('layouts.operativo')]
 class CambiarContrasena extends Component
 {
-    /** Contraseña actual. */
     public string $actual = '';
 
-    /** Contraseña nueva. */
     public string $nueva = '';
 
-    /** Contraseña nueva, repetida. */
     public string $nuevaConfirmacion = '';
 
     /** Si se acaba de cambiar (mensaje de confirmación). */
@@ -83,11 +80,6 @@ class CambiarContrasena extends Component
         }
     }
 
-    /**
-     * Renderiza el formulario.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('livewire.cambiar-contrasena');

@@ -29,31 +29,19 @@ use stdClass;
  */
 class GestorUnidadesOrganizativas extends Component
 {
-    // -------------------------------------------------------------------------
-    // Propiedades del formulario
-    // -------------------------------------------------------------------------
-
-    /** @var int|null ID de la UO en edición (null = creación) */
+    /** ID de la UO en edición (null = creación) */
     public ?int $editandoId = null;
 
-    /** @var string Nombre de la UO en el formulario */
     public string $nombre = '';
 
-    /** @var string Tipo de UO (código de tipos_unidad_organizativa) */
+    /** Tipo de UO (código de tipos_unidad_organizativa) */
     public string $tipo = '';
 
-    /** @var int|null ID de la UO padre seleccionada */
     public ?int $parentId = null;
 
-    /** @var bool Controla visibilidad del modal de formulario */
     public bool $mostrarFormulario = false;
 
-    /** @var string Búsqueda para filtrar el árbol */
     public string $busqueda = '';
-
-    // -------------------------------------------------------------------------
-    // Ciclo de vida
-    // -------------------------------------------------------------------------
 
     /**
      * Valida que el usuario autenticado tiene el permiso requerido.
@@ -69,10 +57,6 @@ class GestorUnidadesOrganizativas extends Component
             'No tienes permiso para acceder a la configuración del sistema.'
         );
     }
-
-    // -------------------------------------------------------------------------
-    // Propiedades computadas
-    // -------------------------------------------------------------------------
 
     /**
      * Devuelve el árbol de UO desde los nodos raíz.
@@ -122,24 +106,13 @@ class GestorUnidadesOrganizativas extends Component
             ->get();
     }
 
-    // -------------------------------------------------------------------------
-    // Acciones
-    // -------------------------------------------------------------------------
-
-    /**
-     * Abre el formulario para crear una nueva UO.
-     */
     public function abrirFormularioCreacion(): void
     {
         $this->resetFormulario();
         $this->mostrarFormulario = true;
     }
 
-    /**
-     * Abre el formulario cargando los datos de una UO existente para editarla.
-     *
-     * @param int $id ID de la UO a editar
-     */
+    /** Abre el formulario cargando los datos de una UO existente para editarla. */
     public function abrirFormularioEdicion(int $id): void
     {
         $uo = UnidadOrganizativa::findOrFail($id);
@@ -176,8 +149,6 @@ class GestorUnidadesOrganizativas extends Component
     /**
      * Desactiva una UO (la marca como inactiva; no la elimina).
      * El historial de adscripciones y la estructura quedan preservados.
-     *
-     * @param int $id ID de la UO a desactivar
      */
     public function desactivar(int $id): void
     {
@@ -187,11 +158,6 @@ class GestorUnidadesOrganizativas extends Component
         session()->flash('exito', "La UO '{$uo->nombre}' ha sido desactivada.");
     }
 
-    /**
-     * Reactiva una UO previamente desactivada.
-     *
-     * @param int $id ID de la UO a reactivar
-     */
     public function reactivar(int $id): void
     {
         $uo = UnidadOrganizativa::findOrFail($id);
@@ -200,36 +166,18 @@ class GestorUnidadesOrganizativas extends Component
         session()->flash('exito', "La UO '{$uo->nombre}' ha sido reactivada.");
     }
 
-    /**
-     * Cierra el formulario sin guardar.
-     */
     public function cancelar(): void
     {
         $this->mostrarFormulario = false;
         $this->resetFormulario();
     }
 
-    // -------------------------------------------------------------------------
-    // Render
-    // -------------------------------------------------------------------------
-
-    /**
-     * Renderiza el componente.
-     */
     public function render(): View
     {
         return view('livewire.admin.gestor-unidades-organizativas');
     }
 
-    // -------------------------------------------------------------------------
-    // Métodos privados
-    // -------------------------------------------------------------------------
-
-    /**
-     * Valida el formulario y devuelve los datos validados.
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     private function validar(): array
     {
         return $this->validate([
@@ -249,9 +197,6 @@ class GestorUnidadesOrganizativas extends Component
         ]);
     }
 
-    /**
-     * Resetea los campos del formulario a sus valores iniciales.
-     */
     private function resetFormulario(): void
     {
         $this->editandoId = null;

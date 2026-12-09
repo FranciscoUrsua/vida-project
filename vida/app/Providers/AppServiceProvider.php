@@ -33,22 +33,12 @@ use Throwable;
  */
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Registra los servicios de la aplicación.
-     *
-     * @return void
-     */
     public function register(): void
     {
         $this->app->scoped(AmbitoUsuario::class);
         $this->app->scoped(CentroDeUsuario::class);
     }
 
-    /**
-     * Arranca los servicios de la aplicación.
-     *
-     * @return void
-     */
     public function boot(): void
     {
         // El ámbito se cachea por petición: cualquier cambio de adscripciones, organigrama,
@@ -90,8 +80,6 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Registra las habilidades de Gate de las superficies del backoffice sin modelo propio
      * (`BackofficePolicy`).
-     *
-     * @return void
      */
     private function registrarHabilidadesBackoffice(): void
     {

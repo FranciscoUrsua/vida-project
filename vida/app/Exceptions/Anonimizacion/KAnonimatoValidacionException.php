@@ -22,11 +22,7 @@ class KAnonimatoValidacionException extends RuntimeException
         parent::__construct("Validación de k-anonimato fallida: {$n} combinación(es) con frecuencia insuficiente tras la cascada completa");
     }
 
-    /**
-     * Devuelve el detalle de las combinaciones que no alcanzaron K.
-     *
-     * @return array<string>
-     */
+    /** @return array<string> */
     public function getCombinaciones(): array
     {
         return $this->combinacionesProblematicas;

@@ -37,8 +37,6 @@ final class OriginalSinDescifrar
     /**
      * Atributos del modelo con un cast cifrado.
      *
-     * @param Model $modelo
-     *
      * @return list<string>
      */
     public static function atributosCifrados(Model $modelo): array

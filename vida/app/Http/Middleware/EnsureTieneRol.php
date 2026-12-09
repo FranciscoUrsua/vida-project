@@ -20,8 +20,7 @@ class EnsureTieneRol
     /**
      * Redirige al usuario asistencial sin roles a la ruta informativa.
      *
-     * @param Request $request Petición entrante.
-     * @param Closure(Request): Response $next Siguiente middleware.
+     * @param Closure(Request): Response $next
      */
     public function handle(Request $request, Closure $next): Response
     {

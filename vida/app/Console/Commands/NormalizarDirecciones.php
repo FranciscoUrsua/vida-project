@@ -38,7 +38,6 @@ class NormalizarDirecciones extends Command
 
     protected $description = 'Normaliza las direcciones de ciudadanos y/o centros mediante el geocoder activo';
 
-    /** Tamaño de los batches de procesamiento. */
     private const BATCH_SIZE = 100;
 
     /**
@@ -51,11 +50,6 @@ class NormalizarDirecciones extends Command
         'centro' => Centro::class,
     ];
 
-    /**
-     * Ejecuta el comando.
-     *
-     * @param GeocodificadorInterface $geocodificador Servicio de geocodificación.
-     */
     public function handle(GeocodificadorInterface $geocodificador): int
     {
         $entidadClave = $this->option('entidad');

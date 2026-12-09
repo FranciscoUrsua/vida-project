@@ -51,13 +51,7 @@ class MenuOperativo extends Component
         return RegistroMenu::para($this->usuario());
     }
 
-    /**
-     * Contador de una entrada; solo se calcula si la entrada se pinta.
-     *
-     * @param string $clave
-     *
-     * @return int
-     */
+    /** Contador de una entrada; solo se calcula si la entrada se pinta. */
     public function contador(string $clave): int
     {
         if (! array_key_exists($clave, $this->contadores)) {
@@ -67,11 +61,6 @@ class MenuOperativo extends Component
         return $this->contadores[$clave] ?? 0;
     }
 
-    /**
-     * Pinta el menú.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('livewire.menu-operativo', ['usuario' => $this->usuario()]);
@@ -79,8 +68,6 @@ class MenuOperativo extends Component
 
     /**
      * Calcula un contador (los de la bandeja salen juntos).
-     *
-     * @param string $clave
      *
      * @return array<string, int>
      */
@@ -113,11 +100,7 @@ class MenuOperativo extends Component
         };
     }
 
-    /**
-     * Usuario autenticado (el menú solo se pinta con sesión).
-     *
-     * @return User
-     */
+    /** Usuario autenticado (el menú solo se pinta con sesión). */
     private function usuario(): User
     {
         /** @var User */

@@ -22,8 +22,6 @@ final class CambiosAuditoria
     /**
      * Filas de cambios del registro.
      *
-     * @param Audit $audit
-     *
      * @return list<array{campo: string, etiqueta: string, antes: string, despues: string, protegido: bool}>
      */
     public static function de(Audit $audit): array
@@ -77,11 +75,6 @@ final class CambiosAuditoria
     /**
      * Valor legible de un campo: etiqueta del valor si la hay, Sí/No, fecha en formato español
      * o el valor tal cual.
-     *
-     * @param string $campo
-     * @param mixed $valor
-     *
-     * @return string
      */
     private static function valor(string $campo, mixed $valor): string
     {
@@ -112,8 +105,6 @@ final class CambiosAuditoria
 
     /**
      * Atributos cifrados del modelo auditado (si la clase sigue existiendo).
-     *
-     * @param string|null $clase
      *
      * @return list<string>
      */

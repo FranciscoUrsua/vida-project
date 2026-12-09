@@ -24,13 +24,6 @@ class PublicarCuadrantesCommand extends Command
 
     protected $description = 'Genera y publica el cuadrante mensual de los centros que no lo tienen';
 
-    /**
-     * Ejecuta el comando.
-     *
-     * @param PublicacionAutomaticaCuadrantes $publicacion
-     *
-     * @return int
-     */
     public function handle(PublicacionAutomaticaCuadrantes $publicacion): int
     {
         $opcion = (string) $this->option('mes');

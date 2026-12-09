@@ -15,13 +15,7 @@ use App\Models\User;
  */
 final class DestinoInicial
 {
-    /**
-     * URL de la página de inicio del usuario.
-     *
-     * @param User $usuario
-     *
-     * @return string
-     */
+    /** URL de la página de inicio del usuario. */
     public static function para(User $usuario): string
     {
         return self::superficie($usuario)?->url()
@@ -33,10 +27,6 @@ final class DestinoInicial
      *
      * Una preferencia que ya no es accesible se ignora sin aviso y no se borra: si el usuario
      * recupera el acceso, vuelve a valer (R4.6).
-     *
-     * @param User $usuario
-     *
-     * @return Superficie|null
      */
     public static function superficie(User $usuario): ?Superficie
     {
@@ -60,8 +50,6 @@ final class DestinoInicial
      *
      * Superficies operativas son las de la prioridad (R4.5). El buscador es elegible, pero no
      * cuenta como una más: la ventanilla (citación y buscador) no ve la opción (TF-STG-28).
-     *
-     * @param User $usuario
      *
      * @return list<Superficie>
      */

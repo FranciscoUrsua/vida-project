@@ -34,35 +34,19 @@ final class EntradaMenu
         public readonly bool $contadorAlerta = false,
     ) {}
 
-    /**
-     * Si el usuario ve la entrada.
-     *
-     * @param User $usuario
-     *
-     * @return bool
-     */
+    /** Si el usuario ve la entrada. */
     public function visiblePara(User $usuario): bool
     {
         return ($this->visible)($usuario);
     }
 
-    /**
-     * URL de la entrada para el usuario.
-     *
-     * @param User $usuario
-     *
-     * @return string
-     */
+    /** URL de la entrada para el usuario. */
     public function url(User $usuario): string
     {
         return ($this->url)($usuario);
     }
 
-    /**
-     * Si la entrada corresponde a la pantalla actual.
-     *
-     * @return bool
-     */
+    /** Si la entrada corresponde a la pantalla actual. */
     public function activa(): bool
     {
         return ($this->activa)();

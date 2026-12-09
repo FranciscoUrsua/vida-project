@@ -20,13 +20,6 @@ class PaginaInicioController extends Controller
     /** Valor del formulario que equivale a la página automática (`null` en la BD). */
     public const AUTOMATICA = 'automatica';
 
-    /**
-     * Valida y guarda la preferencia del usuario autenticado.
-     *
-     * @param Request $request
-     *
-     * @return RedirectResponse
-     */
     public function guardar(Request $request): RedirectResponse
     {
         $usuario = $request->user();

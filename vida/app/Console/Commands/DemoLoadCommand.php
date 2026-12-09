@@ -41,11 +41,7 @@ class DemoLoadCommand extends Command
      */
     private const DRY_RUN = 'dry-run: rollback';
 
-    /**
-     * Ejecuta la carga aditiva del mundo.
-     *
-     * @return int Código de salida (0 = éxito, 1 = error)
-     */
+    /** @return int Código de salida (0 = éxito, 1 = error) */
     public function handle(): int
     {
         set_time_limit(0);

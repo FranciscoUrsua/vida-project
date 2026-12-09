@@ -17,13 +17,6 @@ class CompararPermisosSeederCommand extends Command
     /** @var string */
     protected $description = 'Compara los permisos de cada rol en la BD con RolesSeeder (solo lectura)';
 
-    /**
-     * Imprime las diferencias por rol.
-     *
-     * @param ComparadorPermisosSeeder $comparador
-     *
-     * @return int
-     */
     public function handle(ComparadorPermisosSeeder $comparador): int
     {
         $diferencias = $comparador->diferencias();

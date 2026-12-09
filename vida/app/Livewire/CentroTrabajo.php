@@ -35,8 +35,6 @@ class CentroTrabajo extends Component
     /**
      * Recuerda la pantalla actual; el cuadrante de un centro concreto vuelve al
      * cuadrante genérico, que redirige al del centro nuevo.
-     *
-     * @return void
      */
     public function mount(): void
     {
@@ -56,11 +54,7 @@ class CentroTrabajo extends Component
         return app(CentroDeUsuario::class)->centros($this->usuario())->load('tipoCentro');
     }
 
-    /**
-     * Centro en que trabaja ahora el usuario, o null.
-     *
-     * @return Centro|null
-     */
+    /** Centro en que trabaja ahora el usuario, o null. */
     #[Computed]
     public function centroActivo(): ?Centro
     {
@@ -69,24 +63,14 @@ class CentroTrabajo extends Component
         return $activo === null ? null : $this->centros->firstWhere('id', $activo->id);
     }
 
-    /**
-     * UO que se muestra cuando el usuario no está adscrito a ningún centro.
-     *
-     * @return UnidadOrganizativa|null
-     */
+    /** UO que se muestra cuando el usuario no está adscrito a ningún centro. */
     #[Computed]
     public function uoSinCentro(): ?UnidadOrganizativa
     {
         return $this->centros->isEmpty() ? $this->usuario()?->uosActivas()->first() : null;
     }
 
-    /**
-     * Texto «Siglas del tipo · Nombre corto del centro» (denominaciones vigentes).
-     *
-     * @param Centro $centro
-     *
-     * @return string
-     */
+    /** Texto «Siglas del tipo · Nombre corto del centro» (denominaciones vigentes). */
     public function etiqueta(Centro $centro): string
     {
         $nombre = $centro->nombre_corto ?: $centro->nombre;
@@ -94,13 +78,7 @@ class CentroTrabajo extends Component
         return $centro->tipoCentro?->siglas ? $centro->tipoCentro->siglas.' · '.$nombre : $nombre;
     }
 
-    /**
-     * Cambia el centro de trabajo y recarga la pantalla.
-     *
-     * @param int $centroId
-     *
-     * @return void
-     */
+    /** Cambia el centro de trabajo y recarga la pantalla. */
     public function elegir(int $centroId): void
     {
         $usuario = $this->usuario();
@@ -116,21 +94,11 @@ class CentroTrabajo extends Component
         $this->redirect($this->volverA ?: url('/'));
     }
 
-    /**
-     * Pinta el centro de trabajo.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('livewire.centro-trabajo');
     }
 
-    /**
-     * Usuario autenticado.
-     *
-     * @return User|null
-     */
     private function usuario(): ?User
     {
         $usuario = Auth::user();

@@ -21,17 +21,11 @@ use Modules\Centro\Models\Centro;
  */
 class GeocodificacionServiceProvider extends ServiceProvider
 {
-    /**
-     * Registra el binding de la interfaz en el contenedor.
-     */
     public function register(): void
     {
         $this->app->bind(GeocodificadorInterface::class, GeocodificadorService::class);
     }
 
-    /**
-     * Registra el observer en los modelos con dirección.
-     */
     public function boot(): void
     {
         Ciudadano::observe(DireccionObserver::class);

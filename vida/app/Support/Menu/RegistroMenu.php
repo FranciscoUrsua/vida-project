@@ -31,8 +31,6 @@ final class RegistroMenu
     /**
      * Secciones con las entradas visibles para el usuario; sin las secciones vacías.
      *
-     * @param User $usuario
-     *
      * @return array<string, list<EntradaMenu>> Clave de sección => entradas.
      */
     public static function para(User $usuario): array

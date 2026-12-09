@@ -30,12 +30,8 @@ class ImportarCallejeroCommand extends Command
     protected $description = 'Importa el callejero oficial de Madrid (números con distrito, barrio, sección y coordenadas)';
 
     /**
-     * Ejecuta la importación.
-     *
      * @param FuenteCallejero $fuente Localiza y descarga el fichero vigente.
      * @param ImportadorCallejero $importador Carga el fichero en la tabla.
-     *
-     * @return int
      */
     public function handle(FuenteCallejero $fuente, ImportadorCallejero $importador): int
     {

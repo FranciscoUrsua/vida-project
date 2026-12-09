@@ -28,11 +28,7 @@ class NormalizarCatalogosCommand extends Command
 
     protected $description = 'Genera los CSV de los catálogos comunes (países, estudios, situación laboral, idiomas) desde las fuentes oficiales';
 
-    /**
-     * Normaliza los cuatro catálogos y escribe sus CSV.
-     *
-     * @return int
-     */
+    /** Normaliza los cuatro catálogos y escribe sus CSV. */
     public function handle(): int
     {
         $destino = rtrim($this->option('destino') ?? database_path('data/catalogos'), '/');

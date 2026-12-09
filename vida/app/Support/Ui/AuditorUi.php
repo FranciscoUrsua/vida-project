@@ -146,14 +146,8 @@ final class AuditorUi
         return $clases;
     }
 
-    // -------------------------------------------------------------------------
-    // Carga de CSS compilado y vistas
-    // -------------------------------------------------------------------------
-
     /**
      * Lee el manifest de Vite y extrae clases y variables del CSS de cada bundle.
-     *
-     * @return void
      *
      * @throws RuntimeException Si falta el manifest o el CSS de una entrada.
      */
@@ -217,11 +211,7 @@ final class AuditorUi
         return $vistas;
     }
 
-    /**
-     * Primer bundle cuyo patrón de vistas encaja con la ruta.
-     *
-     * @return ?string
-     */
+    /** Primer bundle cuyo patrón de vistas encaja con la ruta. */
     private function bundleDe(string $relativa): ?string
     {
         foreach ($this->config['bundles'] as $nombre => $bundle) {
@@ -233,16 +223,10 @@ final class AuditorUi
         return null;
     }
 
-    // -------------------------------------------------------------------------
-    // R1 a R3 sobre vistas
-    // -------------------------------------------------------------------------
-
     /**
      * Aplica R1, R2 y R3 a una vista.
      *
      * @param array{ruta: string, contenido: string, bundle: string, modulo: string} $vista
-     *
-     * @return void
      */
     private function auditarVista(array $vista): void
     {
@@ -314,11 +298,7 @@ final class AuditorUi
         }
     }
 
-    /**
-     * Colores hexadecimales y rgb()/hsl() con valores literales dentro de CSS.
-     *
-     * @return void
-     */
+    /** Colores hexadecimales y rgb()/hsl() con valores literales dentro de CSS. */
     private function coloresLiterales(string $css, string $ruta, int $linea, string $ambito): void
     {
         $css = preg_replace('/\{\{.*?\}\}|\{!!.*?!!\}/s', '', $css) ?? $css;
@@ -444,8 +424,6 @@ final class AuditorUi
      * ramas lo son. Las condiciones de los ternarios no cuentan.
      *
      * @param string $expresion Código PHP de dentro de `{{ }}`.
-     *
-     * @return bool
      */
     private function esResultadoComprobable(string $expresion): bool
     {
@@ -463,8 +441,6 @@ final class AuditorUi
      * Parte recursiva de {@see esResultadoComprobable()} sobre tokens de PHP.
      *
      * @param list<string|array{0: int, 1: string, 2: int}> $tokens
-     *
-     * @return bool
      */
     private function tokensComprobables(array $tokens): bool
     {
@@ -524,8 +500,6 @@ final class AuditorUi
      *
      * @param list<string|array{0: int, 1: string, 2: int}> $tokens
      * @param callable(string|array{0: int, 1: string, 2: int}): bool $condicion
-     *
-     * @return int|null
      */
     private function posicionNivelSuperior(array $tokens, callable $condicion): ?int
     {
@@ -547,8 +521,6 @@ final class AuditorUi
      * Posición del paréntesis que cierra el que abre en `$inicio`.
      *
      * @param list<string|array{0: int, 1: string, 2: int}> $tokens
-     *
-     * @return int|null
      */
     private function cierreDe(array $tokens, int $inicio): ?int
     {
@@ -569,8 +541,6 @@ final class AuditorUi
      * Posición del paréntesis que abre el que cierra en `$fin`.
      *
      * @param list<string|array{0: int, 1: string, 2: int}> $tokens
-     *
-     * @return int
      */
     private function aperturaDe(array $tokens, int $fin): int
     {
@@ -648,10 +618,6 @@ final class AuditorUi
         return $clases;
     }
 
-    // -------------------------------------------------------------------------
-    // R3 y R4 sobre SCSS
-    // -------------------------------------------------------------------------
-
     /**
      * Aplica R3 a los parciales SCSS y devuelve las clases propias definidas.
      *
@@ -699,8 +665,6 @@ final class AuditorUi
      * R4: catálogo y SCSS deben coincidir, sin clases pendientes.
      *
      * @param array<string, array{0: string, 1: int}> $definidas
-     *
-     * @return void
      */
     private function auditarCatalogo(array $definidas): void
     {
@@ -815,15 +779,7 @@ final class AuditorUi
         return $resueltos;
     }
 
-    // -------------------------------------------------------------------------
-    // R5 y R6
-    // -------------------------------------------------------------------------
-
-    /**
-     * R5: cada clase del catálogo aparece en alguna vista, clase PHP o JS.
-     *
-     * @return void
-     */
+    /** R5: cada clase del catálogo aparece en alguna vista, clase PHP o JS. */
     private function auditarUso(): void
     {
         $tokens = [];
@@ -852,11 +808,7 @@ final class AuditorUi
         }
     }
 
-    /**
-     * R6: ninguna hoja del ámbito carga Tailwind.
-     *
-     * @return void
-     */
+    /** R6: ninguna hoja del ámbito carga Tailwind. */
     private function auditarTailwind(): void
     {
         $ficheros = [];
@@ -875,11 +827,7 @@ final class AuditorUi
         }
     }
 
-    /**
-     * R7: toda clase exigida existe en el CSS compilado de su bundle.
-     *
-     * @return void
-     */
+    /** R7: toda clase exigida existe en el CSS compilado de su bundle. */
     private function auditarClasesExigidas(): void
     {
         foreach ($this->config['clases_exigidas'] ?? [] as $bundle => $clases) {
@@ -898,8 +846,6 @@ final class AuditorUi
      * Las fuentes se localizan buscando `implements … FuenteClasesCss` en los
      * directorios de uso, de modo que una fuente nueva queda auditada sin
      * registrarla en ningún sitio.
-     *
-     * @return void
      */
     private function auditarFuentesClases(): void
     {
@@ -934,10 +880,6 @@ final class AuditorUi
             }
         }
     }
-
-    // -------------------------------------------------------------------------
-    // Utilidades
-    // -------------------------------------------------------------------------
 
     /**
      * Parciales SCSS propios (`_*.scss`), con ruta relativa.
@@ -1058,11 +1000,7 @@ final class AuditorUi
         return $partes;
     }
 
-    /**
-     * Contenido entre el paréntesis de apertura en `$apertura` y su cierre.
-     *
-     * @return string
-     */
+    /** Contenido entre el paréntesis de apertura en `$apertura` y su cierre. */
     private function entreParentesis(string $texto, int $apertura): string
     {
         $nivel = 0;
@@ -1078,31 +1016,19 @@ final class AuditorUi
         return '';
     }
 
-    /**
-     * Quita comentarios Blade conservando los saltos de línea.
-     *
-     * @return string
-     */
+    /** Quita comentarios Blade conservando los saltos de línea. */
     private function sinComentariosBlade(string $contenido): string
     {
         return preg_replace_callback('/\{\{--.*?--\}\}/s', fn (array $m) => preg_replace('/[^\n]/', ' ', $m[0]) ?? '', $contenido) ?? $contenido;
     }
 
-    /**
-     * Quita comentarios SCSS (de bloque y de línea, salvo `//` en URLs) conservando los saltos de línea.
-     *
-     * @return string
-     */
+    /** Quita comentarios SCSS (de bloque y de línea, salvo `//` en URLs) conservando los saltos de línea. */
     private function sinComentariosScss(string $contenido): string
     {
         return preg_replace_callback('#/\*.*?\*/|(?<![:"\'])//[^\n]*#s', fn (array $m) => preg_replace('/[^\n]/', ' ', $m[0]) ?? '', $contenido) ?? $contenido;
     }
 
-    /**
-     * Número de línea (desde 1) de un offset.
-     *
-     * @return int
-     */
+    /** Número de línea (desde 1) de un offset. */
     private function linea(string $texto, int $offset): int
     {
         return substr_count($texto, "\n", 0, min($offset, strlen($texto))) + 1;
@@ -1112,8 +1038,6 @@ final class AuditorUi
      * Si una ruta relativa encaja con alguno de los patrones fnmatch().
      *
      * @param list<string> $patrones
-     *
-     * @return bool
      */
     private function encaja(string $ruta, array $patrones): bool
     {
@@ -1129,8 +1053,6 @@ final class AuditorUi
     /**
      * Lee un fichero relativo a la base o lanza una excepción con `$mensaje`.
      *
-     * @return string
-     *
      * @throws RuntimeException
      */
     private function leerObligatorio(string $relativa, string $mensaje): string
@@ -1143,11 +1065,6 @@ final class AuditorUi
         return (string) file_get_contents($ruta);
     }
 
-    /**
-     * Registra un hallazgo.
-     *
-     * @return void
-     */
     private function anotar(string $regla, string $fichero, int $linea, string $detalle, string $ambito, bool $esAviso = false): void
     {
         $this->hallazgos[] = new Infraccion($regla, $fichero, $linea, $detalle, $ambito, $esAviso);

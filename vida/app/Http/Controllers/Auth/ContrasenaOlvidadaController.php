@@ -22,11 +22,6 @@ class ContrasenaOlvidadaController extends Controller
     /** Intentos por IP y hora. */
     private const INTENTOS_POR_HORA = 5;
 
-    /**
-     * Muestra el formulario.
-     *
-     * @return View
-     */
     public function mostrar(): View
     {
         return view('auth.contrasena-olvidada');
@@ -34,11 +29,6 @@ class ContrasenaOlvidadaController extends Controller
 
     /**
      * Avisa a quien puede ayudar y responde siempre lo mismo.
-     *
-     * @param Request $request Petición con el correo.
-     * @param AvisoContrasenaOlvidada $aviso Servicio de aviso.
-     *
-     * @return RedirectResponse
      *
      * @throws ValidationException Si el correo no es válido o se superan los intentos.
      */

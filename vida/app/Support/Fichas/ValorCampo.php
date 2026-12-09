@@ -22,8 +22,6 @@ final class ValorCampo
      * @param array<string, mixed> $campo Definición del campo (del `schema_snapshot`).
      * @param mixed $valor Valor guardado en `datos`.
      * @param string $formatoFecha Formato de Carbon para las fechas (el PDF usa `d/m/Y`).
-     *
-     * @return string
      */
     public static function mostrar(array $campo, mixed $valor, string $formatoFecha = 'j M Y'): string
     {
@@ -43,8 +41,6 @@ final class ValorCampo
      * Si un valor guardado cuenta como respuesta (nulo, cadena vacía o lista vacía no cuentan).
      *
      * @param mixed $valor Valor guardado.
-     *
-     * @return bool
      */
     public static function tieneValor(mixed $valor): bool
     {
@@ -56,8 +52,6 @@ final class ValorCampo
      *
      * @param mixed $valor Fecha guardada.
      * @param string $formato Formato de Carbon.
-     *
-     * @return string
      */
     private static function fecha(mixed $valor, string $formato): string
     {
@@ -73,8 +67,6 @@ final class ValorCampo
      *
      * @param array<string, mixed> $campo Definición del campo.
      * @param mixed $valor Clave guardada.
-     *
-     * @return string
      */
     private static function catalogo(array $campo, mixed $valor): string
     {

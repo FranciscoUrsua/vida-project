@@ -529,7 +529,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** limpieza de comentarios y PHPDoc por módulos (`docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`).
 - **Pregunta:** no consta el texto literal; la respuesta aprueba la propuesta de instrucciones de la limpieza por módulos (13 pasos, uno por módulo, `vida/app` al final), tal como la cita la instrucción en «Origen».
 - **Respuesta (literal):** «OK a las instrucciones de limpieza de comentarios por módulos»
-- **Estado:** decidida; pasa a `aplicada` con el paso 13 (`vida/app`). Paso 1 (Intervención) hecho el 2026-12-07.
+- **Estado:** aplicada (2026-12-09).
+- **Dónde se aplicó:** los 13 pasos de la instrucción, del 7 al 9 dic de 2026; el último, `vida/app` (paso 13, TF-QC-31). Detalle y commits en `CHANGELOG-122026.md`.
 
 
 ---
@@ -634,6 +635,21 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Fecha y hora:** 2026-12-09 12:50 (Europe/Madrid)
 - **Tarea:** limpieza de comentarios y PHPDoc por módulos (`docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 11, Atención; regla 4: los comentarios dudosos se preguntan y no se tocan).
 - **Pregunta (literal):** El docblock de `RegistroAtencion::crearDesdeOrigen()` (`vida/Modules/Atencion/app/Models/RegistroAtencion.php:208-209`) dice «Crea un RegistroAtencion desde la inscripción en una actividad. Llamado por el módulo Centro (fase 2) — no requiere profesional.». Fuera de su test (TF-AT-05) no lo llama nadie: ni Centro ni otro módulo crean registros de atención con origen (la inscripción en actividades de la fase 6 no lo usa). Lo he dejado como estaba. ¿Reescribo el comentario para quitar la referencia a Centro, o el método es código muerto que hay que retirar en otra tarea (eso sería un cambio de código, fuera de esta limpieza)?
+- **Respuesta (literal):** pendiente
+- **Estado:** pendiente
+- **Dónde se aplicó:**
+
+## DS-2026-12-09-06
+
+- **Fecha y hora:** 2026-12-09 17:30 (Europe/Madrid)
+- **Tarea:** limpieza de comentarios y PHPDoc por módulos (`docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 13, `vida/app`; regla 4: los comentarios dudosos se preguntan y no se tocan).
+- **Pregunta (literal):** En `vida/app` hay comentarios que parecen describir algo que el código ya no hace. Los he dejado como estaban. ¿Los reescribo (o los quito) en una tarea aparte?
+  1. `app/Filament/Resources/AuditResource.php:149` — «Solo accesible para roles supervision y adm_sistema.»: `canAccess()` decide por el permiso `trazabilidad.consultar`, no por roles.
+  2. `app/Filament/Resources/PlantillaInformeResource.php:34` y `EstiloInformeResource.php:31` — «Accesible solo a usuarios con rol supervisor o admin_sistema.»: los roles se llaman `supervision` y `adm_sistema`, y el acceso lo deciden los métodos `can*()` (que ya llevan su propio comentario correcto).
+  3. `app/Filament/Resources/InformeResource.php:29` — «Los informes se crean desde el expediente del ciudadano (flujo Livewire, pendiente).»: el asistente de informes existe desde la fase 5.
+  4. `app/Filament/Resources/ConfiguracionHorarioLaboralResource.php:24` — «hasta que el módulo de Agenda esté disponible»: Agenda existe (la misma frase sale en la descripción del formulario, línea 48, que es texto de pantalla y no se toca aquí).
+  5. `app/Filament/Widgets/ActividadCatalogosWidget.php:10` y `:32` — el TODO dice que falta un modelo de auditoría («no está instalado»; «cuando exista App\Models\Audit»): `App\Models\Audit` existe.
+  6. `app/Queries/AccesosExpedienteQuery.php:29` — «Construye el Builder de auditoría filtrado según el rol del usuario.»: quién ve todos los accesos lo decide la policy (`HistoriaSocialPolicy::verAccesos`), como dice el comentario de la línea 43.
 - **Respuesta (literal):** pendiente
 - **Estado:** pendiente
 - **Dónde se aplicó:**

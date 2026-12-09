@@ -22,8 +22,6 @@ final class ValidadorDatosFicha
      * @param array<string, mixed> $datos Valores por id de campo.
      * @param string $prefijo Prefijo de las claves de error (la ruta `wire:model` de los datos).
      *
-     * @return void
-     *
      * @throws ValidationException Si algún valor no es válido.
      */
     public static function validar(array $campos, array $datos, string $prefijo = 'datos'): void
@@ -60,8 +58,6 @@ final class ValidadorDatosFicha
      * @param array<string, mixed> $datos Valores por id de campo.
      * @param string $prefijo Prefijo de las claves de error.
      *
-     * @return void
-     *
      * @throws ValidationException Si algún valor no tiene la forma de su tipo.
      */
     public static function validarTipos(array $campos, array $datos, string $prefijo = 'datos'): void
@@ -90,8 +86,6 @@ final class ValidadorDatosFicha
      *
      * @param array<string, mixed> $campo Definición del campo.
      * @param mixed $valor Valor (no vacío).
-     *
-     * @return string|null
      */
     private static function errorDeTipo(array $campo, mixed $valor): ?string
     {

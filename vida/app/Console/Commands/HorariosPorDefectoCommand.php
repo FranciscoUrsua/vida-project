@@ -26,13 +26,6 @@ class HorariosPorDefectoCommand extends Command
 
     protected $description = 'Asigna el horario del centro a los profesionales adscritos sin perfil horario';
 
-    /**
-     * Ejecuta el comando.
-     *
-     * @param PerfilHorarioPorDefectoService $perfiles
-     *
-     * @return int
-     */
     public function handle(PerfilHorarioPorDefectoService $perfiles): int
     {
         $ids = array_map('intval', (array) $this->option('centro'));

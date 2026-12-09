@@ -21,26 +21,13 @@ use Modules\Usuarios\Models\Profesional;
  */
 final class AmbitoGestionUsuarios
 {
-    /**
-     * Si el gestor no tiene límite de ámbito: permiso `ambito.global` (solo `adm_sistema`, D-0).
-     *
-     * @param User $gestor
-     *
-     * @return bool
-     */
+    /** Si el gestor no tiene límite de ámbito: permiso `ambito.global` (solo `adm_sistema`, D-0). */
     public function esGlobal(User $gestor): bool
     {
         return $gestor->can('ambito.global');
     }
 
-    /**
-     * Si el usuario indicado está adscrito (adscripción vigente) a una UO del ámbito del gestor.
-     *
-     * @param User $gestor
-     * @param int|null $usuarioId
-     *
-     * @return bool
-     */
+    /** Si el usuario indicado está adscrito (adscripción vigente) a una UO del ámbito del gestor. */
     public function usuarioEnAmbito(User $gestor, ?int $usuarioId): bool
     {
         if ($this->esGlobal($gestor)) {
@@ -54,11 +41,6 @@ final class AmbitoGestionUsuarios
     /**
      * Si el profesional es del ámbito del gestor: por la adscripción de su usuario o,
      * si aún no tiene cuenta, por su UO de adscripción directa.
-     *
-     * @param User $gestor
-     * @param Profesional $profesional
-     *
-     * @return bool
      */
     public function profesionalEnAmbito(User $gestor, Profesional $profesional): bool
     {
@@ -75,14 +57,7 @@ final class AmbitoGestionUsuarios
             && in_array($profesional->unidad_organizativa_id, $gestor->uoSubtreeIds(), true);
     }
 
-    /**
-     * Si la UO está en el ámbito del usuario (su UO y las que dependen de ella).
-     *
-     * @param User $gestor
-     * @param int|null $uoId
-     *
-     * @return bool
-     */
+    /** Si la UO está en el ámbito del usuario (su UO y las que dependen de ella). */
     public function uoEnAmbito(User $gestor, ?int $uoId): bool
     {
         if ($this->esGlobal($gestor)) {
@@ -92,14 +67,7 @@ final class AmbitoGestionUsuarios
         return $uoId !== null && in_array($uoId, $gestor->uoSubtreeIds(), true);
     }
 
-    /**
-     * Si el centro pertenece a una UO del ámbito del gestor.
-     *
-     * @param User $gestor
-     * @param int|null $centroId
-     *
-     * @return bool
-     */
+    /** Si el centro pertenece a una UO del ámbito del gestor. */
     public function centroEnAmbito(User $gestor, ?int $centroId): bool
     {
         if ($this->esGlobal($gestor)) {
@@ -115,7 +83,6 @@ final class AmbitoGestionUsuarios
      * @template TModelo of \Illuminate\Database\Eloquent\Model
      *
      * @param Builder<TModelo> $query
-     * @param User $gestor
      * @param string $columnaCentro Columna con el id del centro.
      *
      * @return Builder<TModelo>
@@ -131,8 +98,6 @@ final class AmbitoGestionUsuarios
 
     /**
      * Centros activos del ámbito, para los desplegables (id → nombre).
-     *
-     * @param User $gestor
      *
      * @return Collection<int, string>
      */
@@ -150,8 +115,6 @@ final class AmbitoGestionUsuarios
     /**
      * Usuarios del ámbito, para los desplegables (id → nombre).
      *
-     * @param User $gestor
-     *
      * @return Collection<int, string>
      */
     public function opcionesUsuarios(User $gestor): Collection
@@ -168,8 +131,6 @@ final class AmbitoGestionUsuarios
     /**
      * Adscripciones vigentes a UO del ámbito del gestor.
      *
-     * @param User $gestor
-     *
      * @return Builder<UsuarioUo>
      */
     private function adscripcionesDelAmbito(User $gestor): Builder
@@ -179,8 +140,6 @@ final class AmbitoGestionUsuarios
 
     /**
      * Centros (de cualquier estado) cuyas UO están en el ámbito del gestor.
-     *
-     * @param User $gestor
      *
      * @return Builder<Centro>
      */

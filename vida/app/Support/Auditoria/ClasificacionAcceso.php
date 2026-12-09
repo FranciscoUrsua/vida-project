@@ -16,11 +16,6 @@ final class ClasificacionAcceso
     /** Acciones que modifican el expediente. */
     public const ACCIONES_CAMBIO = ['crear', 'editar', 'eliminar', 'borrar'];
 
-    /**
-     * @param bool $esPropio
-     * @param bool $esOtraUo
-     * @param bool $esCambio
-     */
     private function __construct(
         public readonly bool $esPropio,
         public readonly bool $esOtraUo,
@@ -30,10 +25,7 @@ final class ClasificacionAcceso
     /**
      * Clasifica un acceso respecto de la Historia Social consultada.
      *
-     * @param Audit $acceso
      * @param HistoriaSocial|null $historia Sin historia no se sabe si es de otra UO: no se marca.
-     *
-     * @return self
      */
     public static function de(Audit $acceso, ?HistoriaSocial $historia): self
     {
@@ -47,31 +39,19 @@ final class ClasificacionAcceso
         );
     }
 
-    /**
-     * Modificación desde otra UO: anomalía grave que hay que revisar.
-     *
-     * @return bool
-     */
+    /** Modificación desde otra UO: anomalía grave que hay que revisar. */
     public function esAnomalo(): bool
     {
         return $this->esOtraUo && $this->esCambio;
     }
 
-    /**
-     * Lectura desde otra UO: sospechosa.
-     *
-     * @return bool
-     */
+    /** Lectura desde otra UO: sospechosa. */
     public function esSospechoso(): bool
     {
         return $this->esOtraUo && ! $this->esCambio;
     }
 
-    /**
-     * Tipo para el atributo `data-acceso` del widget.
-     *
-     * @return string
-     */
+    /** Tipo para el atributo `data-acceso` del widget. */
     public function tipo(): string
     {
         return match (true) {
@@ -82,13 +62,7 @@ final class ClasificacionAcceso
         };
     }
 
-    /**
-     * Texto de la segunda línea: el resumen guardado al escribir (U3.1) o la etiqueta de la acción.
-     *
-     * @param Audit $acceso
-     *
-     * @return string
-     */
+    /** Texto de la segunda línea: el resumen guardado al escribir (U3.1) o la etiqueta de la acción. */
     public static function texto(Audit $acceso): string
     {
         $resumen = $acceso->contexto['resumen'] ?? null;

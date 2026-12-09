@@ -23,18 +23,8 @@ use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
-/**
- * Proveedor del panel de administración de Filament.
- */
 class AdminPanelProvider extends PanelProvider
 {
-    /**
-     * Construye el panel de administración.
-     *
-     * @param Panel $panel Panel base.
-     *
-     * @return Panel
-     */
     public function panel(Panel $panel): Panel
     {
         return $panel

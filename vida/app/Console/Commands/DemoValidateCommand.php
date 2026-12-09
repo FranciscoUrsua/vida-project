@@ -21,11 +21,7 @@ class DemoValidateCommand extends Command
     /** @var string */
     protected $description = 'Valida un fichero YAML de mundo demo sin modificar la base de datos.';
 
-    /**
-     * Ejecuta la validación del mundo YAML.
-     *
-     * @return int Código de salida (0 = válido, 1 = inválido)
-     */
+    /** @return int Código de salida (0 = válido, 1 = inválido) */
     public function handle(): int
     {
         $loader = new DemoWorldLoader(null, fn (string $msg) => $this->warn($msg));
