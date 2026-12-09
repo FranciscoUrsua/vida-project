@@ -28,6 +28,7 @@
   - En staging no cambia nada mientras no se active ningún canal en el `.env`.
 - **Tests:** nuevo `Modules/Comunicaciones/tests/Feature/AvisosTest.php` (TF-CIE-27 a 32 y 34, el correo enviado y el comando de prueba; 9 tests), en verde. Negativos comprobados (fallan con el cuerpo del correo guardado, sin el límite del SMS, sin el preferido, sin mirar los datos del destinatario y purgando sin mirar el estado).
 - PHPStan del módulo y `ui:auditar`, sin errores.
+- **Corrección (`fix(calidad)`):** «Calidad de código» falló en `75573f9d` por el orden de los `use` en `bootstrap/providers.php`, que no pasé por Pint. Corregido.
 
 ## 2026-12-09 — `sistema:vigilar` vigila los catálogos mínimos (cierre de la 1.0, fase 3, P8)
 
