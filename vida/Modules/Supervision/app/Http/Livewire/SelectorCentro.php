@@ -33,8 +33,6 @@ class SelectorCentro extends Component
     /**
      * Recuerda la pantalla actual; el cuadrante de un centro concreto vuelve al
      * cuadrante genérico, que redirige al del centro elegido.
-     *
-     * @return void
      */
     public function mount(): void
     {
@@ -54,24 +52,14 @@ class SelectorCentro extends Component
         return app(CentroDeUsuario::class)->centrosSupervisables($this->usuario());
     }
 
-    /**
-     * Centro con el que trabajan ahora las pantallas de supervisión.
-     *
-     * @return Centro|null
-     */
+    /** Centro con el que trabajan ahora las pantallas de supervisión. */
     #[Computed]
     public function centroSupervisado(): ?Centro
     {
         return app(CentroDeUsuario::class)->centroSupervisado($this->usuario());
     }
 
-    /**
-     * Cambia el centro supervisado y recarga la pantalla.
-     *
-     * @param int|string $centroId
-     *
-     * @return void
-     */
+    /** Cambia el centro supervisado y recarga la pantalla. */
     public function elegir(int|string $centroId): void
     {
         $centro = Centro::find((int) $centroId);
@@ -91,21 +79,11 @@ class SelectorCentro extends Component
         $this->redirect($this->volverA ?: route('supervision.inicio'));
     }
 
-    /**
-     * Pinta el selector.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('supervision::livewire.selector-centro');
     }
 
-    /**
-     * Usuario autenticado.
-     *
-     * @return User|null
-     */
     private function usuario(): ?User
     {
         $usuario = Auth::user();

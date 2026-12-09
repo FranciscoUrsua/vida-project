@@ -99,10 +99,10 @@ class ActividadesPage extends Component
     // Actividad — propiedades del formulario
     // =========================================================================
 
-    /** @var bool Controla visibilidad del modal de actividad. */
+    /** Controla visibilidad del modal de actividad. */
     public bool $modalAbierto = false;
 
-    /** @var int|null Id de la actividad en edición; null al crear. */
+    /** Id de la actividad en edición; null al crear. */
     public ?int $editandoId = null;
 
     public string $nombre = '';
@@ -119,13 +119,13 @@ class ActividadesPage extends Component
 
     public bool $requiereInscripcion = false;
 
-    /** @var int|null Prestación del catálogo vinculada: al inscribir se crea la de la persona. */
+    /** Prestación del catálogo vinculada: al inscribir se crea la de la persona. */
     public ?int $prestacionId = null;
 
-    /** @var bool Si el listado muestra también las actividades dadas de baja. */
+    /** Si el listado muestra también las actividades dadas de baja. */
     public bool $verBajas = false;
 
-    /** @var int|null Actividad que se va a dar de baja (modal de confirmación). */
+    /** Actividad que se va a dar de baja (modal de confirmación). */
     public ?int $bajaActividadId = null;
 
     public string $motivoBaja = '';
@@ -133,26 +133,26 @@ class ActividadesPage extends Component
     /** @var list<int> IDs de profesionales responsables asignados a la actividad. */
     public array $profesionalesIds = [];
 
-    /** @var string Búsqueda libre para el picker de profesionales de la actividad. */
+    /** Búsqueda libre para el picker de profesionales de la actividad. */
     public string $busquedaProfesional = '';
 
-    /** @var bool Si true, el picker de actividad busca en toda la organización. */
+    /** Si true, el picker de actividad busca en toda la organización. */
     public bool $buscarEnTodo = false;
 
     // =========================================================================
     // Sesiones — propiedades del modal
     // =========================================================================
 
-    /** @var bool Controla visibilidad del modal de sesiones. */
+    /** Controla visibilidad del modal de sesiones. */
     public bool $modalSesionesAbierto = false;
 
-    /** @var int|null Actividad cuyas sesiones se están gestionando. */
+    /** Actividad cuyas sesiones se están gestionando. */
     public ?int $actividadIdSesiones = null;
 
-    /** @var string Vista activa dentro del modal: lista | formulario */
+    /** Vista activa dentro del modal: lista | formulario */
     public string $sesionesModo = 'lista';
 
-    /** @var int|null Id de la sesión en edición; null al crear. */
+    /** Id de la sesión en edición; null al crear. */
     public ?int $editandoSesionId = null;
 
     public string $sesionFecha = '';
@@ -163,12 +163,12 @@ class ActividadesPage extends Component
 
     public ?int $sesionSalaId = null;
 
-    /** @var int|null Sesión que se va a cancelar (formulario de motivo en la lista). */
+    /** Sesión que se va a cancelar (formulario de motivo en la lista). */
     public ?int $cancelandoSesionId = null;
 
     public string $motivoCancelacion = '';
 
-    /** @var int|null Sesión cuyos inscritos se muestran. */
+    /** Sesión cuyos inscritos se muestran. */
     public ?int $inscritosSesionId = null;
 
     public ?int $sesionAforoTotal = null;
@@ -180,10 +180,10 @@ class ActividadesPage extends Component
     /** @var list<int> IDs de profesionales que dirigen esta sesión. */
     public array $sesionProfesionalesIds = [];
 
-    /** @var string Búsqueda libre para el picker de profesionales de la sesión. */
+    /** Búsqueda libre para el picker de profesionales de la sesión. */
     public string $sesionBusquedaProfesional = '';
 
-    /** @var bool Si true, el picker de sesión busca en toda la organización. */
+    /** Si true, el picker de sesión busca en toda la organización. */
     public bool $sesionBuscarEnTodo = false;
 
     // =========================================================================
@@ -309,11 +309,7 @@ class ActividadesPage extends Component
     // Computed — sesiones
     // =========================================================================
 
-    /**
-     * Actividad cuyas sesiones se están gestionando en el modal.
-     *
-     * @return Actividad|null
-     */
+    /** Actividad cuyas sesiones se están gestionando en el modal. */
     #[Computed]
     public function actividadParaSesiones(): ?Actividad
     {
@@ -344,11 +340,7 @@ class ActividadesPage extends Component
             ->get();
     }
 
-    /**
-     * Sesión cuyos inscritos se muestran, con la comprobación de la policy.
-     *
-     * @return SesionActividad|null
-     */
+    /** Sesión cuyos inscritos se muestran, con la comprobación de la policy. */
     #[Computed]
     public function sesionInscritos(): ?SesionActividad
     {
@@ -483,11 +475,7 @@ class ActividadesPage extends Component
     // Acciones — modal actividad
     // =========================================================================
 
-    /**
-     * Abre el modal en modo alta con el formulario limpio.
-     *
-     * @return void
-     */
+    /** Abre el modal en modo alta con el formulario limpio. */
     public function abrirModal(): void
     {
         $this->reset([
@@ -504,8 +492,6 @@ class ActividadesPage extends Component
      * Solo permite editar actividades del propio centro del supervisor.
      *
      * @param int $id Id de la actividad a editar.
-     *
-     * @return void
      */
     public function abrirEdicion(int $id): void
     {
@@ -530,13 +516,7 @@ class ActividadesPage extends Component
         $this->modalAbierto = true;
     }
 
-    /**
-     * Añade el profesional indicado a la lista de la actividad.
-     *
-     * @param int $profesionalId
-     *
-     * @return void
-     */
+    /** Añade el profesional indicado a la lista de la actividad. */
     public function agregarProfesional(int $profesionalId): void
     {
         if (! in_array($profesionalId, $this->profesionalesIds, true)) {
@@ -548,13 +528,7 @@ class ActividadesPage extends Component
         }
     }
 
-    /**
-     * Quita el profesional indicado de la lista de la actividad.
-     *
-     * @param int $profesionalId
-     *
-     * @return void
-     */
+    /** Quita el profesional indicado de la lista de la actividad. */
     public function quitarProfesional(int $profesionalId): void
     {
         $this->profesionalesIds = array_values(
@@ -562,11 +536,7 @@ class ActividadesPage extends Component
         );
     }
 
-    /**
-     * Guarda el formulario de actividad (crea o actualiza) y sincroniza profesionales.
-     *
-     * @return void
-     */
+    /** Guarda el formulario de actividad (crea o actualiza) y sincroniza profesionales. */
     public function guardar(): void
     {
         $this->validate(
@@ -630,13 +600,7 @@ class ActividadesPage extends Component
     // Acciones — baja de actividad (F6-5)
     // =========================================================================
 
-    /**
-     * Abre la confirmación de baja de una actividad del centro.
-     *
-     * @param int $id
-     *
-     * @return void
-     */
+    /** Abre la confirmación de baja de una actividad del centro. */
     public function abrirBaja(int $id): void
     {
         $this->bajaActividadId = $this->actividadDelCentro($id)->id;
@@ -644,11 +608,7 @@ class ActividadesPage extends Component
         $this->resetErrorBag('motivoBaja');
     }
 
-    /**
-     * Da de baja la actividad: deja de admitir inscripciones y sus sesiones futuras se cancelan.
-     *
-     * @return void
-     */
+    /** Da de baja la actividad: deja de admitir inscripciones y sus sesiones futuras se cancelan. */
     public function confirmarBaja(): void
     {
         if ($this->bajaActividadId === null) {
@@ -670,11 +630,7 @@ class ActividadesPage extends Component
         unset($this->actividades);
     }
 
-    /**
-     * Muestra u oculta las actividades dadas de baja.
-     *
-     * @return void
-     */
+    /** Muestra u oculta las actividades dadas de baja. */
     public function updatedVerBajas(): void
     {
         $this->resetPage();
@@ -685,13 +641,7 @@ class ActividadesPage extends Component
     // Acciones — modal sesiones
     // =========================================================================
 
-    /**
-     * Abre el modal de sesiones para la actividad indicada en modo lista.
-     *
-     * @param int $actividadId
-     *
-     * @return void
-     */
+    /** Abre el modal de sesiones para la actividad indicada en modo lista. */
     public function abrirSesiones(int $actividadId): void
     {
         $this->actividadIdSesiones = $actividadId;
@@ -707,8 +657,6 @@ class ActividadesPage extends Component
     /**
      * Cambia el modal de sesiones al formulario en modo alta, con los profesionales de la
      * actividad ya seleccionados.
-     *
-     * @return void
      */
     public function nuevaSesion(): void
     {
@@ -724,13 +672,7 @@ class ActividadesPage extends Component
         $this->sesionesModo = 'formulario';
     }
 
-    /**
-     * Carga los datos de la sesión indicada y abre el formulario en modo edición.
-     *
-     * @param int $sesionId
-     *
-     * @return void
-     */
+    /** Carga los datos de la sesión indicada y abre el formulario en modo edición. */
     public function editarSesion(int $sesionId): void
     {
         $sesion = SesionActividad::where('id', $sesionId)
@@ -751,11 +693,7 @@ class ActividadesPage extends Component
         $this->sesionesModo = 'formulario';
     }
 
-    /**
-     * Guarda el formulario de sesión (crea o actualiza) y sincroniza profesionales.
-     *
-     * @return void
-     */
+    /** Guarda el formulario de sesión (crea o actualiza) y sincroniza profesionales. */
     public function guardarSesion(): void
     {
         $this->validate([
@@ -809,25 +747,13 @@ class ActividadesPage extends Component
         unset($this->sesiones);
     }
 
-    /**
-     * Elimina la sesión indicada si no tiene inscripciones ni prescripciones (F6-5).
-     *
-     * @param int $sesionId
-     *
-     * @return void
-     */
+    /** Elimina la sesión indicada si no tiene inscripciones ni prescripciones (F6-5). */
     public function eliminarSesion(int $sesionId): void
     {
         $this->accionSesion($sesionId, fn (SesionActividad $sesion, CicloVidaActividadService $ciclo) => $ciclo->eliminarSesion($sesion, auth()->user()));
     }
 
-    /**
-     * Abre el formulario de motivo para cancelar una sesión.
-     *
-     * @param int $sesionId
-     *
-     * @return void
-     */
+    /** Abre el formulario de motivo para cancelar una sesión. */
     public function abrirCancelacion(int $sesionId): void
     {
         $this->cancelandoSesionId = $this->sesionDeLaActividad($sesionId)->id;
@@ -835,11 +761,7 @@ class ActividadesPage extends Component
         $this->resetErrorBag();
     }
 
-    /**
-     * Cancela la sesión: sus inscripciones se dan de baja y se avisa a quien las hizo.
-     *
-     * @return void
-     */
+    /** Cancela la sesión: sus inscripciones se dan de baja y se avisa a quien las hizo. */
     public function confirmarCancelacion(): void
     {
         if ($this->cancelandoSesionId === null) {
@@ -854,25 +776,12 @@ class ActividadesPage extends Component
         }
     }
 
-    /**
-     * Marca como celebrada una sesión que ya ha empezado (sin asistencia, F6-6).
-     *
-     * @param int $sesionId
-     *
-     * @return void
-     */
+    /** Marca como celebrada una sesión que ya ha empezado (sin asistencia, F6-6). */
     public function marcarCelebrada(int $sesionId): void
     {
         $this->accionSesion($sesionId, fn (SesionActividad $sesion, CicloVidaActividadService $ciclo) => $ciclo->marcarCelebrada($sesion, auth()->user()));
     }
 
-    /**
-     * Muestra los inscritos de una sesión.
-     *
-     * @param int $sesionId
-     *
-     * @return void
-     */
     public function verInscritos(int $sesionId): void
     {
         $this->inscritosSesionId = $this->sesionDeLaActividad($sesionId)->id;
@@ -880,24 +789,14 @@ class ActividadesPage extends Component
         $this->sesionesModo = 'inscritos';
     }
 
-    /**
-     * Vuelve a la vista de lista dentro del modal de sesiones.
-     *
-     * @return void
-     */
+    /** Vuelve a la vista de lista dentro del modal de sesiones. */
     public function volverALista(): void
     {
         $this->sesionesModo = 'lista';
         $this->inscritosSesionId = null;
     }
 
-    /**
-     * Añade el profesional indicado a la lista de la sesión.
-     *
-     * @param int $profesionalId
-     *
-     * @return void
-     */
+    /** Añade el profesional indicado a la lista de la sesión. */
     public function agregarSesionProfesional(int $profesionalId): void
     {
         if (! in_array($profesionalId, $this->sesionProfesionalesIds, true)) {
@@ -909,13 +808,7 @@ class ActividadesPage extends Component
         }
     }
 
-    /**
-     * Quita el profesional indicado de la lista de la sesión.
-     *
-     * @param int $profesionalId
-     *
-     * @return void
-     */
+    /** Quita el profesional indicado de la lista de la sesión. */
     public function quitarSesionProfesional(int $profesionalId): void
     {
         $this->sesionProfesionalesIds = array_values(
@@ -927,11 +820,6 @@ class ActividadesPage extends Component
     // Render
     // =========================================================================
 
-    /**
-     * Renderiza la pantalla de actividades grupales.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('supervision::livewire.actividades-page');
@@ -982,8 +870,6 @@ class ActividadesPage extends Component
     }
 
     /**
-     * Devuelve una colección de profesionales a partir de una lista de IDs.
-     *
      * @param list<int> $ids
      *
      * @return Collection<int, Profesional>
@@ -1005,7 +891,6 @@ class ActividadesPage extends Component
      * Ejecuta una acción del ciclo de vida sobre una sesión de la actividad abierta y
      * muestra el rechazo del servicio como error de la lista.
      *
-     * @param int $sesionId
      * @param callable(SesionActividad, CicloVidaActividadService): void $accion
      *
      * @return bool Si la acción se ha hecho.
@@ -1026,13 +911,7 @@ class ActividadesPage extends Component
         return true;
     }
 
-    /**
-     * Sesión de la actividad abierta en el modal; 404 si es de otra.
-     *
-     * @param int $sesionId
-     *
-     * @return SesionActividad
-     */
+    /** Sesión de la actividad abierta en el modal; 404 si es de otra. */
     private function sesionDeLaActividad(int $sesionId): SesionActividad
     {
         return SesionActividad::where('id', $sesionId)
@@ -1040,13 +919,7 @@ class ActividadesPage extends Component
             ->firstOrFail();
     }
 
-    /**
-     * Actividad del centro supervisado; 404 si es de otro.
-     *
-     * @param int $id
-     *
-     * @return Actividad
-     */
+    /** Actividad del centro supervisado; 404 si es de otro. */
     private function actividadDelCentro(int $id): Actividad
     {
         $centro = $this->centroDelSupervisor();
@@ -1056,11 +929,7 @@ class ActividadesPage extends Component
             ->firstOrFail();
     }
 
-    /**
-     * Resuelve el Centro asociado a la primera UO activa del supervisor autenticado.
-     *
-     * @return Centro|null
-     */
+    /** Resuelve el Centro asociado a la primera UO activa del supervisor autenticado. */
     private function centroDelSupervisor(): ?Centro
     {
         return app(CentroDeUsuario::class)->centroSupervisado(auth()->user());

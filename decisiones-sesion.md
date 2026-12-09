@@ -607,3 +607,12 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** pendiente
 - **Estado:** pendiente
 - **Dónde se aplicó:**
+
+## DS-2026-12-09-03
+
+- **Fecha y hora:** 2026-12-09 11:33 (Europe/Madrid)
+- **Tarea:** limpieza de comentarios y PHPDoc por módulos (`docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 7, Supervisión; regla 4: los comentarios dudosos se preguntan y no se tocan).
+- **Pregunta (literal):** En `vida/Modules/Supervision/app/Http/Livewire/ActividadesPage.php:932` y `ConfiguracionCentroPage.php:450`, el resumen de `centroDelSupervisor()` dice «Resuelve el Centro asociado a la primera UO activa del supervisor autenticado.», pero el método llama a `CentroDeUsuario::centroSupervisado()`, que devuelve el centro activo o el elegido en el selector de Supervisión (paso 8 ter.2 de Tipo de Centro), no el de la primera UO. Los he dejado como estaban. ¿Los reescribo como «Centro supervisado: el activo o el elegido en el selector de Supervisión.» (como ya dice `EquipoPage::centroActivo()`), o los quito?
+- **Respuesta (literal):** pendiente
+- **Estado:** pendiente
+- **Dónde se aplicó:**

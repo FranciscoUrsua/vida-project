@@ -52,73 +52,60 @@ class AuditoriaPage extends Component
     use OrdenaPorColumnas;
     use WithPagination;
 
-    /** @var string Fecha de inicio del rango de filtro (por defecto: 30 días atrás) */
+    /** Fecha de inicio del rango de filtro (por defecto: 30 días atrás) */
     public string $fechaDesde = '';
 
-    /** @var string Fecha de fin del rango de filtro */
+    /** Fecha de fin del rango de filtro */
     public string $fechaHasta = '';
 
-    /** @var bool Filtrar solo accesos a ciudadanos de colectivos protegidos */
+    /** Filtrar solo accesos a ciudadanos de colectivos protegidos */
     public bool $soloProtegidos = false;
 
-    /** @var bool Filtrar solo accesos sin autorización (accion = acceso_restringido) */
+    /** Filtrar solo accesos sin autorización (accion = acceso_restringido) */
     public bool $soloSinAutorizacion = false;
 
-    /** @var string Usuario (users.id) cuyos accesos se muestran; vacío = todos */
+    /** Usuario (users.id) cuyos accesos se muestran; vacío = todos */
     public string $profesionalId = '';
 
-    /** @var string Texto buscado en el nombre del ciudadano; vacío = todos */
+    /** Texto buscado en el nombre del ciudadano; vacío = todos */
     public string $ciudadano = '';
 
     /** @var array<int, string>|null Nombres descifrados del ámbito, memorizados durante la petición */
     private ?array $nombresCiudadanos = null;
 
-    /**
-     * Inicializa las fechas del filtro por defecto (últimos 30 días).
-     *
-     * @return void
-     */
+    /** Inicializa las fechas del filtro por defecto (últimos 30 días). */
     public function mount(): void
     {
         $this->fechaHasta = now()->toDateString();
         $this->fechaDesde = now()->subDays(30)->toDateString();
     }
 
-    /**
-     * Resetea la paginación cuando cambia cualquier filtro.
-     *
-     * @return void
-     */
+    /** Resetea la paginación cuando cambia cualquier filtro. */
     public function updatedFechaDesde(): void
     {
         $this->resetPage();
     }
 
-    /** @return void */
     public function updatedFechaHasta(): void
     {
         $this->resetPage();
     }
 
-    /** @return void */
     public function updatedSoloProtegidos(): void
     {
         $this->resetPage();
     }
 
-    /** @return void */
     public function updatedSoloSinAutorizacion(): void
     {
         $this->resetPage();
     }
 
-    /** @return void */
     public function updatedProfesionalId(): void
     {
         $this->resetPage();
     }
 
-    /** @return void */
     public function updatedCiudadano(): void
     {
         $this->resetPage();
@@ -147,8 +134,6 @@ class AuditoriaPage extends Component
     /**
      * Indica si el centro tiene colectivos protegidos configurados.
      * Condiciona la visibilidad de columnas y filtros.
-     *
-     * @return bool
      */
     #[Computed]
     public function tieneColectivosProtegidos(): bool
@@ -317,8 +302,6 @@ class AuditoriaPage extends Component
      *
      * @param Builder<Audit> $query
      * @param list<int> $uoIds
-     *
-     * @return void
      */
     private function aplicarOrden(Builder $query, array $uoIds): void
     {
@@ -344,8 +327,6 @@ class AuditoriaPage extends Component
      * @param Builder<Audit> $query
      * @param list<int> $uoIds
      * @param string $dir asc | desc
-     *
-     * @return void
      */
     private function ordenarPorCiudadano(Builder $query, array $uoIds, string $dir): void
     {
@@ -366,8 +347,6 @@ class AuditoriaPage extends Component
      *
      * @param Builder<Audit> $query
      * @param string $dir asc | desc
-     *
-     * @return void
      */
     private function ordenarPorAccion(Builder $query, string $dir): void
     {
@@ -383,13 +362,7 @@ class AuditoriaPage extends Component
         $query->orderByRaw('CASE audits.accion '.implode(' ', $casos)." END {$dir}", $bindings);
     }
 
-    /**
-     * Normaliza un texto para comparar y ordenar sin mayúsculas ni tildes.
-     *
-     * @param string $texto
-     *
-     * @return string
-     */
+    /** Normaliza un texto para comparar y ordenar sin mayúsculas ni tildes. */
     private static function normalizar(string $texto): string
     {
         return Str::lower(Str::ascii(trim($texto)));
@@ -418,11 +391,6 @@ class AuditoriaPage extends Component
             ->all();
     }
 
-    /**
-     * Renderiza la pantalla de auditoría de accesos.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('supervision::livewire.auditoria-page');

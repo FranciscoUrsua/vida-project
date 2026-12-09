@@ -2,6 +2,34 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-09 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Supervisión; limpieza por módulos, paso 7)
+
+Área: `Modules/Supervision/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 7 (`DS-2026-12-03-14`). **Sin cambios de conducta ni de código.** El método es el de los pasos 1 a 6.
+
+- **Medición** (`php scripts/calidad/medir-comentarios.php Modules/Supervision/app`):
+
+  | | Antes | Después |
+  |---|---|---|
+  | Líneas de los 17 ficheros | 4 676 | 4 169 |
+  | Líneas de comentario | 1 649 | 1 142 |
+  | `@return void` | 75 | 0 |
+  | `@param` | 74 | 31 |
+  | Docblocks | 296 | 273 |
+
+  Por carpeta, las líneas de comentario: Http 1 573 → 1 084, Services 53 → 43, Providers 12 → 6, Support 11 → 9.
+- **Commit:** uno, como pide la tabla (los 17 ficheros de `app/`, más el test).
+- **Limpieza mecánica** (`@return void`, `@param`/`@return`/`@var` sin descripción con el tipo de la firma, docblocks vacíos): 13 ficheros, de 1 649 a 1 180 líneas de comentario (7 docblocks se quedaron vacíos y se borraron).
+- **A mano:**
+  - 16 docblocks borrados: los `render()` («Renderiza la pantalla de inicio.», «Pinta la bandeja.», «Pinta el selector.»), `usuario()`, `register()`/`boot()` del provider y acciones que repiten el método («Muestra los inscritos de una sesión.», «Abre el modal de alta de profesional.», «Centro de los casos.»).
+  - Un resumen que repetía el nombre y conserva sus etiquetas (`profesionalesPorIds()`), y tres `@param` triviales («`$salaId` ID de la sala a eliminar.», «`$uoId` ID de la Unidad Organizativa», dos veces).
+  - Se quedan los separadores de sección (bien puestos), las descripciones de las propiedades de Livewire que dicen para qué sirven o sus valores («lista | formulario», «vacío = todos», «Y-m-d»), los `@var` en línea, los `@throws` y todos los comentarios en línea (RN-19, RN-20, RN-22, F6-5, EP-1, EA-3, D-1).
+- **Dudas (regla 4):** `DS-2026-12-09-03` (pendiente): el resumen de `centroDelSupervisor()` en `ActividadesPage` y `ConfiguracionCentroPage` habla de «la primera UO activa», pero el método devuelve el centro supervisado (activo o elegido en el selector). No se ha tocado.
+- **CI-08:** `php scripts/calidad/ci08.php HEAD <ficheros del commit>`: «CI-08: OK (17 ficheros, tokens idénticos)». Además, `git diff -U0` del módulo sin ninguna línea que no sea de comentario o en blanco. CI-09: `rg -n "@return\s+void" Modules/Supervision/app`, sin resultados.
+- **Test:** `Modules/Supervision/tests/Feature/ComentariosSinRellenoTest.php` (TF-QC-25), con el ayudante `ComentariosDeRelleno`: ningún `@return void` y ninguno de cuatro patrones de relleno del módulo. Negativo comprobado: con los ficheros de `app/` anteriores (`git stash`), el test falla con 30 hallazgos («Renderiza la pantalla de aprobaciones.», «Pinta la lista.», «Registra los servicios singleton del módulo.», «`@param int $uoId` ID de la Unidad Organizativa», entre otros). En la primera pasada el test encontró un segundo «ID de la Unidad Organizativa» que la revisión había pasado por alto; se quitó.
+- **Tests en local:** una tanda de 15 ficheros con `--parallel` (configuración temporal con la lista): TF-QC-25, los cinco del módulo (`OrdenacionTablasTest`, `DetalleAccesoSupervisionTest`, `ContadorDerivacionesTest`, `SupervisionTest`, `CasosProfesionalTest`) y nueve de otros módulos que montan sus pantallas (`BandejaAsignacionesTest`, `BandejaDerivacionesTest`, `CicloVidaActividadTest`, `ParametrosComunitariosTest`, `ActivacionTest`, `ReactivarUsuarioTest`, `ResolucionRolesTest`, `PerfilHorarioPorDefectoTest`, `CentroTrabajoInterfazTest`). Resultado: 124 tests en verde (6 min 21 s).
+- **Calidad:** PHPStan de `Modules/Supervision`, sin errores. Ninguna de las 11 entradas del baseline es de PHPDoc; CI-05: ninguna línea nueva en el baseline. Pint, limpio.
+- **CI:** pendiente del push; se anota en SESSION.
+
 ## 2026-12-09 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Ciudadanía; limpieza por módulos, paso 6)
 
 Área: `Modules/Ciudadania/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 6 (`DS-2026-12-03-14`). **Sin cambios de conducta ni de código.** El método es el de los pasos 1 a 5.

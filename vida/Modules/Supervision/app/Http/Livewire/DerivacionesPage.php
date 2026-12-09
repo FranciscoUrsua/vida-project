@@ -59,11 +59,7 @@ class DerivacionesPage extends Component
 
     public string $aviso = '';
 
-    /**
-     * Centro supervisado (el elegido en el selector de Supervisión), si lo supervisa.
-     *
-     * @return Centro|null
-     */
+    /** Centro supervisado (el elegido en el selector de Supervisión), si lo supervisa. */
     #[Computed]
     public function centro(): ?Centro
     {
@@ -74,11 +70,7 @@ class DerivacionesPage extends Component
         return $centro !== null && $servicio->supervisa($usuario, $centro) ? $centro : null;
     }
 
-    /**
-     * Si el usuario resuelve las derivaciones del centro (adscrito a él).
-     *
-     * @return bool
-     */
+    /** Si el usuario resuelve las derivaciones del centro (adscrito a él). */
     #[Computed]
     public function resuelve(): bool
     {
@@ -165,11 +157,7 @@ class DerivacionesPage extends Component
         return $filas->sortBy($clave, SORT_REGULAR, $this->direccionSql() === 'desc')->values();
     }
 
-    /**
-     * Derivación que se está aceptando, para saber si es un encargo.
-     *
-     * @return Derivacion|null
-     */
+    /** Derivación que se está aceptando, para saber si es un encargo. */
     #[Computed]
     public function enAceptacion(): ?Derivacion
     {
@@ -204,13 +192,7 @@ class DerivacionesPage extends Component
             ->values();
     }
 
-    /**
-     * Abre la aceptación de una derivación.
-     *
-     * @param int $derivacionId
-     *
-     * @return void
-     */
+    /** Abre la aceptación de una derivación. */
     public function prepararAceptacion(int $derivacionId): void
     {
         $this->reset(['rechazarId', 'responsableId', 'aviso']);
@@ -219,11 +201,7 @@ class DerivacionesPage extends Component
         unset($this->enAceptacion, $this->profesionales);
     }
 
-    /**
-     * Acepta la derivación con el responsable elegido (el servicio comprueba permisos y adscripción).
-     *
-     * @return void
-     */
+    /** Acepta la derivación con el responsable elegido (el servicio comprueba permisos y adscripción). */
     public function aceptar(): void
     {
         $this->validate(['responsableId' => ['required', 'integer']], [], ['responsableId' => 'profesional responsable']);
@@ -249,13 +227,7 @@ class DerivacionesPage extends Component
         unset($this->pendientes);
     }
 
-    /**
-     * Abre el rechazo de una derivación.
-     *
-     * @param int $derivacionId
-     *
-     * @return void
-     */
+    /** Abre el rechazo de una derivación. */
     public function prepararRechazo(int $derivacionId): void
     {
         $this->reset(['aceptarId', 'motivoRechazo', 'aviso']);
@@ -263,11 +235,7 @@ class DerivacionesPage extends Component
         $this->rechazarId = $derivacionId;
     }
 
-    /**
-     * Rechaza la derivación con motivo.
-     *
-     * @return void
-     */
+    /** Rechaza la derivación con motivo. */
     public function rechazar(): void
     {
         try {
@@ -283,34 +251,19 @@ class DerivacionesPage extends Component
         unset($this->pendientes);
     }
 
-    /**
-     * Cancela la acción en curso.
-     *
-     * @return void
-     */
+    /** Cancela la acción en curso. */
     public function cancelar(): void
     {
         $this->reset(['aceptarId', 'rechazarId', 'responsableId', 'motivoRechazo']);
         $this->resetErrorBag();
     }
 
-    /**
-     * Pinta la bandeja.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('supervision::livewire.derivaciones-page');
     }
 
-    /**
-     * Recarga la derivación dentro del centro supervisado (nunca una de otro centro por id).
-     *
-     * @param int|null $id
-     *
-     * @return Derivacion
-     */
+    /** Recarga la derivación dentro del centro supervisado (nunca una de otro centro por id). */
     private function derivacionDelCentro(?int $id): Derivacion
     {
         return Derivacion::where('centro_destino_id', $this->centro?->id)->findOrFail($id);
@@ -319,11 +272,6 @@ class DerivacionesPage extends Component
     /**
      * Nombre de la persona en la bandeja: la supervisión adscrita al destino ve siempre la
      * identidad (RN-19); el resto, según la regla general de personas protegidas.
-     *
-     * @param Ciudadano|null $persona
-     * @param User $usuario
-     *
-     * @return string
      */
     private function nombrePersona(?Ciudadano $persona, User $usuario): string
     {

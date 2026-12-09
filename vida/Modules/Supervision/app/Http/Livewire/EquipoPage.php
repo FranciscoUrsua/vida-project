@@ -74,43 +74,43 @@ class EquipoPage extends Component
 {
     use OrdenaPorColumnas;
 
-    /** @var bool Estado del modal de alta de profesional */
+    /** Estado del modal de alta de profesional */
     public bool $modalAltaAbierto = false;
 
-    /** @var string Nombre completo del nuevo profesional */
+    /** Nombre completo del nuevo profesional */
     public string $nuevoNombre = '';
 
-    /** @var int|null ID del cargo seleccionado para el nuevo profesional */
+    /** ID del cargo seleccionado para el nuevo profesional */
     public ?int $nuevoCargo = null;
 
     /** DNI o NIE del profesional nuevo (B18): lo rellena quien da el alta (DS-2026-12-03-04). */
     public string $nuevoDni = '';
 
-    /** @var string Fecha de incorporación del nuevo profesional */
+    /** Fecha de incorporación del nuevo profesional */
     public string $nuevaFechaIncorporacion = '';
 
-    /** @var int|null ID del profesional en proceso de baja */
+    /** ID del profesional en proceso de baja */
     public ?int $profesionalSeleccionadoId = null;
 
-    /** @var bool Estado del modal de confirmación de baja */
+    /** Estado del modal de confirmación de baja */
     public bool $modalBajaAbierto = false;
 
-    /** @var bool Estado del modal de perfil horario */
+    /** Estado del modal de perfil horario */
     public bool $modalHorarioAbierto = false;
 
-    /** @var int|null ID de usuario (User) del profesional en edición de horario */
+    /** ID de usuario (User) del profesional en edición de horario */
     public ?int $horarioUserId = null;
 
-    /** @var string|null Nombre del profesional cuyo perfil horario se está editando */
+    /** Nombre del profesional cuyo perfil horario se está editando */
     public ?string $horarioNombreProfesional = null;
 
-    /** @var string|null Aviso posterior al alta (cuenta de usuario pendiente de vinculación) */
+    /** Aviso posterior al alta (cuenta de usuario pendiente de vinculación) */
     public ?string $avisoAlta = null;
 
-    /** @var bool Estado del modal de edición de profesional */
+    /** Estado del modal de edición de profesional */
     public bool $modalEdicionAbierto = false;
 
-    /** @var int|null ID del profesional en edición */
+    /** ID del profesional en edición */
     public ?int $editandoProfesionalId = null;
 
     public string $editNombre = '';
@@ -139,13 +139,13 @@ class EquipoPage extends Component
 
     public string $editFechaInicio = '';
 
-    /** @var bool Filtro «Desactivados»: lista a los profesionales desactivados en lugar del equipo (L9 bis) */
+    /** Filtro «Desactivados»: lista a los profesionales desactivados en lugar del equipo (L9 bis) */
     public bool $verDesactivados = false;
 
-    /** @var int|null Profesional cuyos casos están desplegados («Casos») */
+    /** Profesional cuyos casos están desplegados («Casos») */
     public ?int $casosDeProfesionalId = null;
 
-    /** @var string|null Aviso tras reactivar (recordatorio de adscribirlo de nuevo) */
+    /** Aviso tras reactivar (recordatorio de adscribirlo de nuevo) */
     public ?string $avisoReactivacion = null;
 
     /**
@@ -306,11 +306,7 @@ class EquipoPage extends Component
         return $this->pendientesBaja === [] ? [] : (new SalidaCentroBloqueada($this->pendientesBaja, 'desactivar al usuario'))->enlaces(auth()->user());
     }
 
-    /**
-     * Centro supervisado: el activo o el elegido en el selector de supervisión.
-     *
-     * @return Centro|null
-     */
+    /** Centro supervisado: el activo o el elegido en el selector de supervisión. */
     #[Computed]
     public function centroActivo(): ?Centro
     {
@@ -356,8 +352,6 @@ class EquipoPage extends Component
      * requisito para asociar un PerfilHorarioProfesional.
      *
      * @param int $profesionalId ID del profesional
-     *
-     * @return void
      */
     public function abrirModalHorario(int $profesionalId): void
     {
@@ -377,8 +371,6 @@ class EquipoPage extends Component
      *
      * Se invoca por el botón Cancelar del modal y por el evento
      * 'perfil-horario-guardado' que dispara el componente hijo al guardar.
-     *
-     * @return void
      */
     #[On('perfil-horario-guardado')]
     public function cerrarModalHorario(): void
@@ -388,11 +380,6 @@ class EquipoPage extends Component
         $this->horarioNombreProfesional = null;
     }
 
-    /**
-     * Abre el modal de alta de profesional.
-     *
-     * @return void
-     */
     public function abrirModalAlta(): void
     {
         $this->modalAltaAbierto = true;
@@ -400,11 +387,7 @@ class EquipoPage extends Component
         $this->reset(['nuevoNombre', 'nuevoCargo', 'nuevoDni', 'nuevaFechaIncorporacion']);
     }
 
-    /**
-     * Crea un nuevo profesional en la UO del supervisor sin cuenta de usuario vinculada.
-     *
-     * @return void
-     */
+    /** Crea un nuevo profesional en la UO del supervisor sin cuenta de usuario vinculada. */
     public function crearProfesional(): void
     {
         $this->validate([
@@ -457,8 +440,6 @@ class EquipoPage extends Component
      * Rechaza la desactivación si el profesional es el propio supervisor autenticado.
      *
      * @param int $profesionalId ID del profesional a desactivar.
-     *
-     * @return void
      */
     public function iniciarBaja(int $profesionalId): void
     {
@@ -478,8 +459,6 @@ class EquipoPage extends Component
      * Desactiva al profesional y su cuenta (RN-20). No se puede con casos o citas
      * pendientes en alguno de sus centros (RN-22): hay que repartirlos y
      * reasignarlas antes. El servicio comprueba el ámbito del supervisor.
-     *
-     * @return void
      */
     public function confirmarBaja(): void
     {
@@ -503,13 +482,7 @@ class EquipoPage extends Component
         unset($this->profesionales);
     }
 
-    /**
-     * Cambia entre el equipo y los desactivados.
-     *
-     * @param bool $desactivados
-     *
-     * @return void
-     */
+    /** Cambia entre el equipo y los desactivados. */
     public function filtrar(bool $desactivados): void
     {
         $this->verDesactivados = $desactivados;
@@ -517,13 +490,7 @@ class EquipoPage extends Component
         $this->avisoReactivacion = null;
     }
 
-    /**
-     * Despliega o recoge los casos de un profesional del equipo.
-     *
-     * @param int $profesionalId
-     *
-     * @return void
-     */
+    /** Despliega o recoge los casos de un profesional del equipo. */
     public function verCasos(int $profesionalId): void
     {
         $this->casosDeProfesionalId = $this->casosDeProfesionalId === $profesionalId ? null : $profesionalId;
@@ -532,10 +499,6 @@ class EquipoPage extends Component
     /**
      * Reactiva un profesional desactivado y su cuenta (L9). No restaura adscripciones: el
      * aviso recuerda que hay que adscribirlo de nuevo. El servicio comprueba quién puede.
-     *
-     * @param int $profesionalId
-     *
-     * @return void
      */
     public function reactivar(int $profesionalId): void
     {
@@ -560,8 +523,6 @@ class EquipoPage extends Component
      * Solo actúa si el profesional está dentro del ámbito de la UO del supervisor.
      *
      * @param int $profesionalId ID del profesional a editar.
-     *
-     * @return void
      */
     public function abrirEdicion(int $profesionalId): void
     {
@@ -588,11 +549,7 @@ class EquipoPage extends Component
         $this->modalEdicionAbierto = true;
     }
 
-    /**
-     * Valida y persiste los cambios sobre el profesional en edición.
-     *
-     * @return void
-     */
+    /** Valida y persiste los cambios sobre el profesional en edición. */
     public function guardarEdicion(): void
     {
         $this->validate([
@@ -639,11 +596,6 @@ class EquipoPage extends Component
         unset($this->profesionales);
     }
 
-    /**
-     * Renderiza la pantalla de equipo.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('supervision::livewire.equipo-page');
@@ -654,10 +606,6 @@ class EquipoPage extends Component
      *
      * Comprueba primero la adscripción vigente del usuario vinculado y,
      * si el profesional no tiene cuenta, verifica el campo unidad_organizativa_id.
-     *
-     * @param int|null $profesionalId
-     *
-     * @return Profesional|null
      */
     private function profesionalEnAmbito(?int $profesionalId): ?Profesional
     {

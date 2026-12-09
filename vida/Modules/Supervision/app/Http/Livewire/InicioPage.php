@@ -133,9 +133,6 @@ class InicioPage extends Component
         return $this->ratioCarga > $this->umbralRatio;
     }
 
-    /**
-     * Renderiza la pantalla de inicio.
-     */
     public function render(): View
     {
         return view('supervision::livewire.inicio-page');

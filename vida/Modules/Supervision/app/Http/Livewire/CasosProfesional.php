@@ -40,22 +40,13 @@ class CasosProfesional extends Component
     #[Locked]
     public int $centroId;
 
-    /**
-     * Centro de los casos.
-     *
-     * @return Centro|null
-     */
     #[Computed]
     public function centro(): ?Centro
     {
         return Centro::find($this->centroId);
     }
 
-    /**
-     * Si el usuario puede ver la lista: la supervisión adscrita al centro, como en la ficha.
-     *
-     * @return bool
-     */
+    /** Si el usuario puede ver la lista: la supervisión adscrita al centro, como en la ficha. */
     #[Computed]
     public function autorizado(): bool
     {
@@ -93,22 +84,13 @@ class CasosProfesional extends Component
             ->values();
     }
 
-    /**
-     * Vuelve a calcular la lista cuando se cambia una referencia: el caso deja de ser suyo.
-     *
-     * @return void
-     */
+    /** Vuelve a calcular la lista cuando se cambia una referencia: el caso deja de ser suyo. */
     #[On('referencia-cambiada')]
     public function refrescar(): void
     {
         unset($this->casos);
     }
 
-    /**
-     * Pinta la lista.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('supervision::livewire.casos-profesional');

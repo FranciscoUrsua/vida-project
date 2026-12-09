@@ -40,13 +40,13 @@ use Modules\Usuarios\Services\ResolucionRolesService;
 #[Layout('layouts.supervision')]
 class AprobacionesPage extends Component
 {
-    /** @var string Pestaña activa: todas | roles | accesos */
+    /** Pestaña activa: todas | roles | accesos */
     public string $tabActiva = 'todas';
 
-    /** @var string Motivo de denegación al denegar una solicitud */
+    /** Motivo de denegación al denegar una solicitud */
     public string $motivoDenegacion = '';
 
-    /** @var int|null ID de la solicitud de rol expandida/activa */
+    /** ID de la solicitud de rol expandida/activa */
     public ?int $solicitudActivaId = null;
 
     /** Solicitud de acceso abierta para resolver. */
@@ -89,10 +89,7 @@ class AprobacionesPage extends Component
     /**
      * Abre el formulario para aprobar o denegar una solicitud de acceso.
      *
-     * @param int $accesoId
      * @param string $accion aprobar | denegar
-     *
-     * @return void
      */
     public function iniciarAcceso(int $accesoId, string $accion): void
     {
@@ -103,11 +100,7 @@ class AprobacionesPage extends Component
         $this->motivoAcceso = '';
     }
 
-    /**
-     * Cierra el formulario de la solicitud de acceso sin resolverla.
-     *
-     * @return void
-     */
+    /** Cierra el formulario de la solicitud de acceso sin resolverla. */
     public function cancelarAcceso(): void
     {
         $this->reset(['accesoActivoId', 'accionAcceso', 'caducidadAcceso', 'motivoAcceso']);
@@ -117,8 +110,6 @@ class AprobacionesPage extends Component
     /**
      * Resuelve la solicitud de acceso abierta. Quién puede y las reglas las
      * comprueba ResolucionAccesoProtegido, aunque la petición llegue manipulada.
-     *
-     * @return void
      */
     public function resolverAcceso(): void
     {
@@ -147,13 +138,7 @@ class AprobacionesPage extends Component
         unset($this->accesosPendientes);
     }
 
-    /**
-     * Persona de la solicitud tal como la puede ver el usuario (PresentacionPersona).
-     *
-     * @param AccesoProtegido $acceso
-     *
-     * @return string
-     */
+    /** Persona de la solicitud tal como la puede ver el usuario (PresentacionPersona). */
     public function personaDe(AccesoProtegido $acceso): string
     {
         $ciudadano = Ciudadano::withoutGlobalScope(AmbitoUoScope::class)->find($acceso->ciudadano_id);
@@ -185,8 +170,6 @@ class AprobacionesPage extends Component
      * Aprueba una solicitud de asignación de rol (ResolucionRolesService: ámbito y no la propia).
      *
      * @param int $solicitudId ID del registro UsuarioRol
-     *
-     * @return void
      */
     public function aprobarSolicitud(int $solicitudId): void
     {
@@ -202,8 +185,6 @@ class AprobacionesPage extends Component
      *
      * @param int $solicitudId ID del registro UsuarioRol
      * @param string $motivo Motivo de la denegación (requerido)
-     *
-     * @return void
      *
      * @throws ValidationException si el motivo es vacío
      */
@@ -225,9 +206,6 @@ class AprobacionesPage extends Component
         $this->motivoDenegacion = '';
     }
 
-    /**
-     * Renderiza la pantalla de aprobaciones.
-     */
     public function render(): View
     {
         return view('supervision::livewire.aprobaciones-page');

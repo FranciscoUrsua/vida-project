@@ -26,8 +26,6 @@ class SupervisionSidebarDataService
      * a colectivos protegidos pendientes de ese mismo ámbito.
      *
      * @param int $usuarioId ID del usuario supervisor
-     *
-     * @return int
      */
     public function aprobacionesPendientes(int $usuarioId): int
     {
@@ -58,8 +56,6 @@ class SupervisionSidebarDataService
      * derivaciones de Supervisión (centro elegido en el selector, si lo supervisa).
      *
      * @param User $usuario Supervisor.
-     *
-     * @return int
      */
     public function derivacionesPendientes(User $usuario): int
     {

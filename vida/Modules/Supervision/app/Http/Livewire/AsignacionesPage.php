@@ -68,53 +68,43 @@ class AsignacionesPage extends Component
 {
     use OrdenaPorColumnas;
 
-    /** @var string Pestaña activa: pendientes o actividad. */
+    /** Pestaña activa: pendientes o actividad. */
     public string $pestana = 'pendientes';
 
-    /** @var int|null Entrada de la bandeja que se está resolviendo. */
+    /** Entrada de la bandeja que se está resolviendo. */
     public ?int $resolviendoId = null;
 
-    /** @var string Acción sobre la entrada: asignar, confirmar o descartar. */
+    /** Acción sobre la entrada: asignar, confirmar o descartar. */
     public string $accion = '';
 
-    /** @var int|null Centro elegido en una asignación manual de centro. */
+    /** Centro elegido en una asignación manual de centro. */
     public ?int $centroElegidoId = null;
 
-    /** @var int|null Profesional elegido como referencia. */
+    /** Profesional elegido como referencia. */
     public ?int $profesionalElegidoId = null;
 
-    /** @var string Motivo de la decisión, obligatorio. */
+    /** Motivo de la decisión, obligatorio. */
     public string $motivo = '';
 
-    /** @var int|null Profesional cuyos casos se van a repartir. */
+    /** Profesional cuyos casos se van a repartir. */
     public ?int $repartoOrigenId = null;
 
-    /** @var string Motivo del reparto, obligatorio. */
+    /** Motivo del reparto, obligatorio. */
     public string $motivoReparto = '';
 
-    /** @var string|null Confirmación de la última decisión. */
+    /** Confirmación de la última decisión. */
     public ?string $aviso = null;
 
-    /** @var int|null Profesional cuyos casos están desplegados («Casos», con «Cambiar referencia» en cada uno). */
+    /** Profesional cuyos casos están desplegados («Casos», con «Cambiar referencia» en cada uno). */
     public ?int $casosDeUsuarioId = null;
 
-    /**
-     * Fija la pestaña de la ruta.
-     *
-     * @param string|null $pestana
-     *
-     * @return void
-     */
+    /** Fija la pestaña de la ruta. */
     public function mount(?string $pestana = null): void
     {
         $this->pestana = $pestana ?? 'pendientes';
     }
 
-    /**
-     * Centro que supervisa el usuario, o null si no supervisa ninguno.
-     *
-     * @return Centro|null
-     */
+    /** Centro que supervisa el usuario, o null si no supervisa ninguno. */
     #[Computed]
     public function centro(): ?Centro
     {
@@ -234,11 +224,7 @@ class AsignacionesPage extends Component
         return TipoCentro::orderBy('nombre')->pluck('nombre', 'codigo')->all();
     }
 
-    /**
-     * Meses sin apuntes para considerar dormido un caso en el centro de la bandeja.
-     *
-     * @return int|null
-     */
+    /** Meses sin apuntes para considerar dormido un caso en el centro de la bandeja. */
     #[Computed]
     public function mesesInactividad(): ?int
     {
@@ -247,8 +233,6 @@ class AsignacionesPage extends Component
 
     /**
      * Centros activos de un tipo, para asignar a mano una persona sin centro.
-     *
-     * @param string|null $tipoCentro
      *
      * @return EloquentCollection<int, Centro>
      */
@@ -260,10 +244,7 @@ class AsignacionesPage extends Component
     /**
      * Abre el formulario de una entrada de la bandeja.
      *
-     * @param int $id
      * @param string $accion asignar, confirmar o descartar.
-     *
-     * @return void
      */
     public function iniciar(int $id, string $accion): void
     {
@@ -280,22 +261,14 @@ class AsignacionesPage extends Component
         }
     }
 
-    /**
-     * Cierra el formulario abierto sin hacer nada.
-     *
-     * @return void
-     */
+    /** Cierra el formulario abierto sin hacer nada. */
     public function cancelar(): void
     {
         $this->reset(['resolviendoId', 'accion', 'centroElegidoId', 'profesionalElegidoId', 'motivo', 'repartoOrigenId', 'motivoReparto']);
         $this->resetErrorBag();
     }
 
-    /**
-     * Aplica la decisión del supervisor sobre la entrada abierta.
-     *
-     * @return void
-     */
+    /** Aplica la decisión del supervisor sobre la entrada abierta. */
     public function resolver(): void
     {
         $this->validate(['motivo' => 'required|string|max:1000'], ['motivo.required' => 'Indica el motivo de la decisión.']);
@@ -327,13 +300,7 @@ class AsignacionesPage extends Component
         $this->dispatch('asignaciones-actualizadas');
     }
 
-    /**
-     * Abre el formulario para repartir los casos de un profesional.
-     *
-     * @param int $usuarioId
-     *
-     * @return void
-     */
+    /** Abre el formulario para repartir los casos de un profesional. */
     public function iniciarReparto(int $usuarioId): void
     {
         $this->cancelar();
@@ -344,32 +311,20 @@ class AsignacionesPage extends Component
     /**
      * Despliega o recoge los casos de un profesional (decisión 0.9 bis). El cambio de
      * referencia lo hace el componente compartido, con sus propias reglas.
-     *
-     * @param int $usuarioId
-     *
-     * @return void
      */
     public function verCasos(int $usuarioId): void
     {
         $this->casosDeUsuarioId = $this->casosDeUsuarioId === $usuarioId ? null : $usuarioId;
     }
 
-    /**
-     * Al cambiar una referencia desde «Casos», los recuentos de la actividad cambian.
-     *
-     * @return void
-     */
+    /** Al cambiar una referencia desde «Casos», los recuentos de la actividad cambian. */
     #[On('referencia-cambiada')]
     public function referenciaCambiada(): void
     {
         unset($this->actividad);
     }
 
-    /**
-     * Propone el reparto y lleva a la pantalla de revisión. No cambia ninguna asignación.
-     *
-     * @return void
-     */
+    /** Propone el reparto y lleva a la pantalla de revisión. No cambia ninguna asignación. */
     public function proponerReparto(): void
     {
         $this->validate(['motivoReparto' => 'required|string|max:1000'], ['motivoReparto.required' => 'Indica el motivo del reparto.']);
@@ -393,9 +348,6 @@ class AsignacionesPage extends Component
         $this->redirectRoute('supervision.asignaciones.reparto', $reparto, navigate: true);
     }
 
-    /**
-     * @return View
-     */
     public function render(): View
     {
         return view('supervision::livewire.asignaciones-page');
@@ -403,11 +355,6 @@ class AsignacionesPage extends Component
 
     /**
      * Ejecuta la acción abierta con el servicio que corresponde.
-     *
-     * @param AsignacionPendiente $pendiente
-     * @param User $supervisor
-     *
-     * @return void
      *
      * @throws AuthorizationException|InvalidArgumentException|LogicException
      */
@@ -457,8 +404,6 @@ class AsignacionesPage extends Component
     /**
      * Entradas abiertas de un tipo del alcance del centro.
      *
-     * @param TipoAsignacionPendiente $tipo
-     *
      * @return EloquentCollection<int, AsignacionPendiente>
      */
     private function pendientesDe(TipoAsignacionPendiente $tipo): EloquentCollection
@@ -466,23 +411,13 @@ class AsignacionesPage extends Component
         return $this->centro ? app(BandejaAsignacionesService::class)->pendientes($this->centro, $tipo) : new EloquentCollection;
     }
 
-    /**
-     * Carga una entrada abierta solo si es del alcance del centro.
-     *
-     * @param int $id
-     *
-     * @return AsignacionPendiente|null
-     */
+    /** Carga una entrada abierta solo si es del alcance del centro. */
     private function cargarPendiente(int $id): ?AsignacionPendiente
     {
         return $this->centro ? app(BandejaAsignacionesService::class)->pendiente($this->centro, $id) : null;
     }
 
-    /**
-     * Olvida las listas calculadas para que la vista refleje la decisión.
-     *
-     * @return void
-     */
+    /** Olvida las listas calculadas para que la vista refleje la decisión. */
     private function limpiarCache(): void
     {
         unset($this->sinCentro, $this->sinReferencia, $this->cambiosDomicilio, $this->repartos, $this->actividad);

@@ -34,19 +34,13 @@ use Modules\Intervencion\Services\Asignacion\RepartoCasosService;
 #[Layout('layouts.supervision')]
 class RepartoCasosPage extends Component
 {
-    /** @var int Reparto que se revisa. */
+    /** Reparto que se revisa. */
     public int $repartoId;
 
-    /** @var string|null Resultado de la última acción. */
+    /** Resultado de la última acción. */
     public ?string $aviso = null;
 
-    /**
-     * Comprueba que el reparto es del centro que supervisa el usuario.
-     *
-     * @param RepartoCasos $reparto
-     *
-     * @return void
-     */
+    /** Comprueba que el reparto es del centro que supervisa el usuario. */
     public function mount(RepartoCasos $reparto): void
     {
         $this->repartoId = $reparto->id;
@@ -55,11 +49,7 @@ class RepartoCasosPage extends Component
         $this->reparto();
     }
 
-    /**
-     * Reparto, cargado siempre con el alcance del centro del supervisor.
-     *
-     * @return RepartoCasos
-     */
+    /** Reparto, cargado siempre con el alcance del centro del supervisor. */
     #[Computed]
     public function reparto(): RepartoCasos
     {
@@ -106,24 +96,13 @@ class RepartoCasosPage extends Component
         return app(RepartoCasosService::class)->destinosPosibles($this->reparto);
     }
 
-    /**
-     * Si el reparto aún se puede cambiar, confirmar o descartar.
-     *
-     * @return bool
-     */
+    /** Si el reparto aún se puede cambiar, confirmar o descartar. */
     public function esPropuesto(): bool
     {
         return $this->reparto->estado === EstadoRepartoCasos::Propuesto;
     }
 
-    /**
-     * Cambia el destino de un caso de la propuesta.
-     *
-     * @param int $lineaId
-     * @param int|string $destinoId
-     *
-     * @return void
-     */
+    /** Cambia el destino de un caso de la propuesta. */
     public function cambiarDestino(int $lineaId, int|string $destinoId): void
     {
         $linea = $this->reparto->lineas()->findOrFail($lineaId);
@@ -138,11 +117,7 @@ class RepartoCasosPage extends Component
         $this->ejecutar(fn (RepartoCasosService $s) => $s->modificarLinea($linea, $destino, auth()->user()));
     }
 
-    /**
-     * Aplica el reparto: cierra las referencias del profesional de origen y crea las nuevas.
-     *
-     * @return void
-     */
+    /** Aplica el reparto: cierra las referencias del profesional de origen y crea las nuevas. */
     public function confirmar(): void
     {
         if ($this->ejecutar(fn (RepartoCasosService $s) => $s->confirmar($this->reparto, auth()->user()))) {
@@ -150,11 +125,7 @@ class RepartoCasosPage extends Component
         }
     }
 
-    /**
-     * Descarta la propuesta sin cambiar ninguna asignación.
-     *
-     * @return void
-     */
+    /** Descarta la propuesta sin cambiar ninguna asignación. */
     public function descartar(): void
     {
         if ($this->ejecutar(fn (RepartoCasosService $s) => $s->descartar($this->reparto, auth()->user()))) {
@@ -162,9 +133,6 @@ class RepartoCasosPage extends Component
         }
     }
 
-    /**
-     * @return View
-     */
     public function render(): View
     {
         return view('supervision::livewire.reparto-casos-page');

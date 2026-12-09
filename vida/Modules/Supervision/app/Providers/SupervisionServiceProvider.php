@@ -27,18 +27,12 @@ class SupervisionServiceProvider extends ServiceProvider
 {
     protected string $moduleName = 'Supervision';
 
-    /**
-     * Registra los servicios singleton del módulo.
-     */
     public function register(): void
     {
         $this->app->singleton(SupervisionSidebarDataService::class);
         $this->app->singleton(IndicadoresCentroService::class);
     }
 
-    /**
-     * Carga configuración, rutas, vistas y componentes del módulo.
-     */
     public function boot(): void
     {
         $this->loadMigrationsFrom(module_path($this->moduleName, 'database/migrations'));

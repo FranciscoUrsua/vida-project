@@ -21,8 +21,6 @@ class IndicadoresCentroService
      * Historias sociales no cerradas con asignación vigente a un profesional de la UO,
      * divididas entre el número de profesionales distintos con asignación vigente en esa UO.
      * Devuelve 0.0 si no hay profesionales activos para evitar división por cero.
-     *
-     * @param int $uoId ID de la Unidad Organizativa
      */
     public function ratioCarga(int $uoId): float
     {
@@ -53,11 +51,7 @@ class IndicadoresCentroService
         return round($historiasActivas / $totalProfesionales, 1);
     }
 
-    /**
-     * Número de profesionales de la UO con asignación vigente.
-     *
-     * @param int $uoId ID de la Unidad Organizativa
-     */
+    /** Número de profesionales de la UO con asignación vigente. */
     public function profesionalesActivos(int $uoId): int
     {
         return UsuarioUo::where('unidad_organizativa_id', $uoId)

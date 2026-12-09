@@ -42,11 +42,7 @@ class CuadrantePage extends Component
         );
     }
 
-    /**
-     * Renderiza la vista de espera mientras se resuelve la redirección.
-     *
-     * @return View
-     */
+    /** Renderiza la vista de espera mientras se resuelve la redirección. */
     public function render(): View
     {
         return view('supervision::livewire.cuadrante-page');

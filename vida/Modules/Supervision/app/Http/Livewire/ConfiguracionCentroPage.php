@@ -51,29 +51,29 @@ class ConfiguracionCentroPage extends Component
     // Configuración general
     // -------------------------------------------------------------------------
 
-    /** @var string Nombre corto del centro (badge y cabeceras) */
+    /** Nombre corto del centro (badge y cabeceras) */
     public string $nombreCorto = '';
 
-    /** @var string Modo de agenda: basico | estandar | avanzado */
+    /** Modo de agenda: basico | estandar | avanzado */
     public string $modoAgenda = 'basico';
 
-    /** @var string Modo de agenda anterior al cambio (para comparación) */
+    /** Modo de agenda anterior al cambio (para comparación) */
     private string $modoAgendaOriginal = '';
 
-    /** @var float Umbral de ratio personas/profesional para alerta en el dashboard */
+    /** Umbral de ratio personas/profesional para alerta en el dashboard */
     public float $umbralRatio = 5;
 
-    /** @var int Umbral de espera media para alerta en el dashboard (días) */
+    /** Umbral de espera media para alerta en el dashboard (días) */
     public int $umbralEsperaDias = 14;
 
-    /** @var bool Indica que el modo agenda ha cambiado y debe mostrarse la advertencia */
+    /** Indica que el modo agenda ha cambiado y debe mostrarse la advertencia */
     public bool $mostrarAdvertenciaModoAgenda = false;
 
     // -------------------------------------------------------------------------
     // Intervención comunitaria (paso 2.3; DS-2026-12-01-18)
     // -------------------------------------------------------------------------
 
-    /** @var bool Valor efectivo de la intervención comunitaria en el centro */
+    /** Valor efectivo de la intervención comunitaria en el centro */
     public bool $comunitariaActiva = false;
 
     /** @var array<string, int|string|null> Parámetros comunitarios, con su valor efectivo (DS-2026-12-02-07) */
@@ -83,10 +83,10 @@ class ConfiguracionCentroPage extends Component
     // Salas
     // -------------------------------------------------------------------------
 
-    /** @var bool Estado del modal de alta/edición de sala */
+    /** Estado del modal de alta/edición de sala */
     public bool $modalSalaAbierto = false;
 
-    /** @var int|null ID de la sala en edición; null cuando se está creando */
+    /** ID de la sala en edición; null cuando se está creando */
     public ?int $editandoSalaId = null;
 
     public string $salaNombre = '';
@@ -108,8 +108,6 @@ class ConfiguracionCentroPage extends Component
     /**
      * Indica si el centro tiene plazas configuradas.
      * Condiciona la sección «Plazas» del formulario.
-     *
-     * @return bool
      */
     #[Computed]
     public function tienePlazas(): bool
@@ -139,8 +137,6 @@ class ConfiguracionCentroPage extends Component
     /**
      * Si el usuario configura su centro (supervisión adscrita directamente, D-1): decide si ve
      * el bloque de intervención comunitaria.
-     *
-     * @return bool
      */
     #[Computed]
     public function puedeConfigurarCentro(): bool
@@ -150,11 +146,7 @@ class ConfiguracionCentroPage extends Component
         return $centro !== null && Gate::allows('update', $centro);
     }
 
-    /**
-     * De dónde sale el valor de la intervención comunitaria: `tipo` (heredado) o `centro`.
-     *
-     * @return string
-     */
+    /** De dónde sale el valor de la intervención comunitaria: `tipo` (heredado) o `centro`. */
     #[Computed]
     public function origenComunitaria(): string
     {
@@ -279,8 +271,6 @@ class ConfiguracionCentroPage extends Component
      * Guarda la intervención comunitaria como personalizada del centro y los parámetros que la
      * supervisión cambia: un parámetro heredado que no se toca sigue heredando. Solo la
      * supervisión adscrita a su centro (CentroPolicy::update, que también exige CentroService).
-     *
-     * @return void
      */
     public function guardarComunitaria(): void
     {
@@ -311,11 +301,7 @@ class ConfiguracionCentroPage extends Component
         session()->flash('comunitaria-guardada', 'Intervención comunitaria guardada.');
     }
 
-    /**
-     * Vuelve a heredar del tipo el valor de la intervención comunitaria.
-     *
-     * @return void
-     */
+    /** Vuelve a heredar del tipo el valor de la intervención comunitaria. */
     public function volverComunitariaAlTipo(): void
     {
         $centro = $this->centroAConfigurar();
@@ -346,11 +332,7 @@ class ConfiguracionCentroPage extends Component
     // Salas — acciones
     // -------------------------------------------------------------------------
 
-    /**
-     * Abre el modal en modo alta con el formulario de sala limpio.
-     *
-     * @return void
-     */
+    /** Abre el modal en modo alta con el formulario de sala limpio. */
     public function abrirModalSala(): void
     {
         $this->reset(['editandoSalaId', 'salaNombre', 'salaCapacidad', 'salaDescripcion', 'salaNotes']);
@@ -365,8 +347,6 @@ class ConfiguracionCentroPage extends Component
      * Solo actúa si la sala pertenece al centro del supervisor.
      *
      * @param int $salaId ID de la sala a editar.
-     *
-     * @return void
      */
     public function abrirEdicionSala(int $salaId): void
     {
@@ -386,11 +366,7 @@ class ConfiguracionCentroPage extends Component
         $this->modalSalaAbierto = true;
     }
 
-    /**
-     * Crea o actualiza la sala con los datos del formulario.
-     *
-     * @return void
-     */
+    /** Crea o actualiza la sala con los datos del formulario. */
     public function guardarSala(): void
     {
         $this->validate([
@@ -431,13 +407,7 @@ class ConfiguracionCentroPage extends Component
         unset($this->salas);
     }
 
-    /**
-     * Elimina (soft-delete) la sala indicada si pertenece al centro del supervisor.
-     *
-     * @param int $salaId ID de la sala a eliminar.
-     *
-     * @return void
-     */
+    /** Elimina (soft-delete) la sala indicada si pertenece al centro del supervisor. */
     public function eliminarSala(int $salaId): void
     {
         $sala = $this->salaEnAmbito($salaId);
@@ -454,11 +424,6 @@ class ConfiguracionCentroPage extends Component
     // Render
     // -------------------------------------------------------------------------
 
-    /**
-     * Renderiza la pantalla de configuración del centro.
-     *
-     * @return View
-     */
     public function render(): View
     {
         return view('supervision::livewire.configuracion-centro-page');
@@ -468,13 +433,7 @@ class ConfiguracionCentroPage extends Component
     // Helpers privados
     // -------------------------------------------------------------------------
 
-    /**
-     * Devuelve la Sala solo si pertenece al centro del supervisor.
-     *
-     * @param int $salaId
-     *
-     * @return Sala|null
-     */
+    /** Devuelve la Sala solo si pertenece al centro del supervisor. */
     private function salaEnAmbito(int $salaId): ?Sala
     {
         $centro = $this->centroDelSupervisor();
@@ -488,21 +447,13 @@ class ConfiguracionCentroPage extends Component
             ->first();
     }
 
-    /**
-     * Resuelve el Centro asociado a la primera UO activa del supervisor autenticado.
-     *
-     * @return Centro|null
-     */
+    /** Resuelve el Centro asociado a la primera UO activa del supervisor autenticado. */
     private function centroDelSupervisor(): ?Centro
     {
         return app(CentroDeUsuario::class)->centroSupervisado(auth()->user());
     }
 
-    /**
-     * Centro que el usuario puede configurar; 403 si no lo hay o no es suyo (D-1).
-     *
-     * @return Centro
-     */
+    /** Centro que el usuario puede configurar; 403 si no lo hay o no es suyo (D-1). */
     private function centroAConfigurar(): Centro
     {
         $centro = $this->centroDelSupervisor();
@@ -512,11 +463,7 @@ class ConfiguracionCentroPage extends Component
         return $centro;
     }
 
-    /**
-     * Carga en el formulario el valor efectivo de la intervención comunitaria y de sus parámetros.
-     *
-     * @return void
-     */
+    /** Carga en el formulario el valor efectivo de la intervención comunitaria y de sus parámetros. */
     private function cargarComunitaria(): void
     {
         $centro = $this->centroDelSupervisor()?->fresh();

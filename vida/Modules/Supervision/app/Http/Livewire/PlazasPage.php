@@ -16,9 +16,6 @@ use Livewire\Component;
 #[Layout('layouts.supervision')]
 class PlazasPage extends Component
 {
-    /**
-     * Renderiza la pantalla de plazas del centro.
-     */
     public function render(): View
     {
         return view('supervision::livewire.plazas-page');
