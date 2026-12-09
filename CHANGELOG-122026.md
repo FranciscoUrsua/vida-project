@@ -2,6 +2,34 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-09 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Escalas; limpieza por módulos, paso 12)
+
+Área: `Modules/Escalas/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 12 (`DS-2026-12-03-14`). **Sin cambios de conducta ni de código.** El método es el de los pasos 1 a 11; con 4 ficheros, todo a mano.
+
+- **Medición** (`php scripts/calidad/medir-comentarios.php Modules/Escalas/app`):
+
+  | | Antes | Después |
+  |---|---|---|
+  | Líneas de los 4 ficheros | 524 | 484 |
+  | Líneas de comentario | 144 | 104 |
+  | `@return void` | 0 | 0 |
+  | `@param` | 5 | 3 |
+  | Docblocks | 24 | 19 |
+
+  Por carpeta, las líneas de comentario: Models 128 → 99, Providers 11 → 0, Enums 5 → 5.
+- **Commit:** uno, como pide la tabla (3 ficheros de `app/` cambiados, más el test).
+- **Quitado:**
+  - los tres docblocks del provider (clase, `register()` vacío y `boot()`);
+  - en `PaseEscala`, el de `booted()` (lo dicen la excepción y el docblock de la clase), el de `getCiudadanoId()`, el resumen de `completar()` y los de las relaciones `tipoEscala()`, `historia()` y `profesional()`; en `resumenAuditoria()`, el `@param AccionAuditEnum $accion` y el `@return string|null`, que repetían la firma;
+  - en `TipoEscala`, los resúmenes de `validarSchema()`, `validarRangos()`, `codigoId()` (con su `@param` trivial), `scopeAplicables()` y `pases()`.
+- **Se quedan:** los docblocks de clase (inmutabilidad del pase completado y por qué se persisten los scores; quién gestiona el instrumento), los `@property` con descripción, «No persiste» de `calcularScores()` y `asignarInterpretacion()`, la regla de `validarInmutabilidadItems()` (se puede añadir al final), las citas EA-5 y U3, los `@throws`, los genéricos y el porqué de que `EstadoPase` sea enum.
+- **Dudas (regla 4):** ninguna.
+- **CI-08:** `php scripts/calidad/ci08.php HEAD <ficheros del commit>`: «CI-08: OK (3 ficheros, tokens idénticos)». CI-09: `rg -n "@return\s+void" Modules/Escalas/app`, sin resultados.
+- **Test:** `Modules/Escalas/tests/Feature/ComentariosSinRellenoTest.php` (TF-QC-30), con el ayudante `ComentariosDeRelleno`: ningún `@return void` y ninguno de cuatro patrones de relleno del módulo. Negativo comprobado: con los ficheros anteriores (`git stash`), el test falla («Instrumento aplicado en este pase.», «Pases realizados de este instrumento.», «Provider del módulo Escalas.», el `@param` de `codigoId()`, entre otros).
+- **Tests en local:** TF-QC-30 y `EscalaTest`, el único del módulo: 19 tests en verde (21 s).
+- **Calidad:** PHPStan de `Modules/Escalas`, sin errores; las dos entradas de `phpstan-baseline/escalas.neon` son de líneas no tocadas. CI-05: ninguna línea nueva en el baseline. Pint, limpio.
+- **CI:** pendiente del push; se anota en SESSION.
+
 ## 2026-12-09 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Atención; limpieza por módulos, paso 11)
 
 Área: `Modules/Atencion/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 11 (`DS-2026-12-03-14`). **Sin cambios de conducta ni de código.** El método es el de los pasos 1 a 10.

@@ -87,8 +87,6 @@ class TipoEscala extends Model
     }
 
     /**
-     * Valida que el schema tenga al menos una sección con ítems y opciones suficientes.
-     *
      * @throws \InvalidArgumentException
      */
     private static function validarSchema(mixed $schema): void
@@ -121,8 +119,6 @@ class TipoEscala extends Model
     }
 
     /**
-     * Valida que los rangos de interpretación no tengan huecos ni solapamientos.
-     *
      * @throws \InvalidArgumentException
      */
     private static function validarRangos(mixed $rangosInterpretacion): void
@@ -197,10 +193,6 @@ class TipoEscala extends Model
     }
 
     /**
-     * Devuelve el id del TipoEscala con el código dado, desde caché.
-     *
-     * @param string $codigo Código funcional de la escala.
-     *
      * @throws ModelNotFoundException
      */
     public static function codigoId(string $codigo): int
@@ -213,8 +205,6 @@ class TipoEscala extends Model
     }
 
     /**
-     * Escalas disponibles para aplicar a un ciudadano.
-     *
      * @param Builder<self> $query
      *
      * @return Builder<self>
@@ -225,8 +215,6 @@ class TipoEscala extends Model
     }
 
     /**
-     * Pases realizados de este instrumento.
-     *
      * @return HasMany<PaseEscala, $this>
      */
     public function pases(): HasMany

@@ -70,9 +70,6 @@ class PaseEscala extends Model
         'estado' => EstadoPase::class,
     ];
 
-    /**
-     * Los campos de score son inmutables en un pase completado.
-     */
     protected static function booted(): void
     {
         static::updating(function (self $model) {
@@ -133,8 +130,6 @@ class PaseEscala extends Model
     }
 
     /**
-     * Orquesta el cierre del pase: valida respuestas, calcula scores, persiste.
-     *
      * @throws \LogicException Si falta respuesta para algún ítem del schema.
      */
     public function completar(): void
@@ -166,8 +161,6 @@ class PaseEscala extends Model
     }
 
     /**
-     * Instrumento aplicado en este pase.
-     *
      * @return BelongsTo<TipoEscala, $this>
      */
     public function tipoEscala(): BelongsTo
@@ -185,17 +178,12 @@ class PaseEscala extends Model
         return $this->belongsTo(Derivacion::class, 'derivacion_id');
     }
 
-    /**
-     * ID del ciudadano titular de la historia social asociada al pase.
-     */
     public function getCiudadanoId(): ?int
     {
         return $this->historia?->ciudadano_id;
     }
 
     /**
-     * Historia social del ciudadano al que se aplica la escala.
-     *
      * @return BelongsTo<HistoriaSocial, $this>
      */
     public function historia(): BelongsTo
@@ -204,8 +192,6 @@ class PaseEscala extends Model
     }
 
     /**
-     * Profesional que aplicó la escala.
-     *
      * @return BelongsTo<User, $this>
      */
     public function profesional(): BelongsTo
@@ -221,11 +207,8 @@ class PaseEscala extends Model
     /**
      * Resumen de auditoría (U3): «Aplicó la escala X».
      *
-     * @param AccionAuditEnum $accion
      * @param array<string, mixed> $antes
      * @param array<string, mixed> $despues
-     *
-     * @return string|null
      */
     public function resumenAuditoria(AccionAuditEnum $accion, array $antes, array $despues): ?string
     {
