@@ -13,12 +13,6 @@ parameters:
 			path: '../app/Filament/Resources/AuditResource.php'
 
 		-
-			message: '#^Method App\\Filament\\Resources\\CargoResource\:\:getPages\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: '../app/Filament/Resources/CargoResource.php'
-
-		-
 			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Intervencion\\Models\\TipoFicha\>\:\:pluck\(\) expects Illuminate\\Contracts\\Database\\Query\\Expression\|model property of Modules\\Intervencion\\Models\\TipoFicha, string given\.$#'
 			identifier: argument.type
 			count: 1
@@ -29,18 +23,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: '../app/Filament/Resources/CentroResource.php'
-
-		-
-			message: '#^Method App\\Filament\\Resources\\DocumentoResource\:\:getPages\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: '../app/Filament/Resources/DocumentoResource.php'
-
-		-
-			message: '#^Method App\\Filament\\Resources\\HorarioCentroResource\:\:getPages\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: '../app/Filament/Resources/HorarioCentroResource.php'
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$centro\.$#'

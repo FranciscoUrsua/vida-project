@@ -8,7 +8,7 @@
 - `vida/app`: líneas de comentario de 9 007 a 5 753; `@return void` de 63 a 0; `@param` de 757 a 370; docblocks de 1 425 a 1 041.
 - Total de los 13 pasos: líneas de comentario de 39 220 a 26 945, `@return void` de 794 a 0.
 - CI-08 OK en todos los commits. TF-QC-31 en verde, con el negativo comprobado (277 hallazgos con los ficheros anteriores). Tanda local de 4 ficheros: 27 tests en verde.
-- **CI:** pendiente del push (ver abajo). **Suite nocturna:** la instrucción pide la suite completa para `vida/app`; se lanza a mano tras el push (`gh workflow run nightly-tests.yml`), en lugar de barrerla en local (CLAUDE.md, «Tests»).
+- **CI:** en rojo sobre `e24df432` y `8215a63c` por tres entradas sobrantes del baseline (`getPages()` de Cargo, Documento y HorarioCentro, que heredan el `@return` del padre al quitar su docblock); retiradas en `fix(calidad)`, pendiente de su run. **Suite nocturna:** la instrucción pide la suite completa para `vida/app`; se lanza a mano tras el push (`gh workflow run nightly-tests.yml`), en lugar de barrerla en local (CLAUDE.md, «Tests»).
 - Abre `DS-2026-12-09-06` (seis comentarios de `vida/app` que describen algo que el código ya no hace). Siguen abiertas `DS-2026-12-09-05` (paso 11), `DS-2026-12-09-04` (paso 8), `DS-2026-12-09-03` (paso 7), `DS-2026-12-09-02` (paso 6), `DS-2026-12-09-01` (paso 5) y `DS-2026-12-08-01` (paso 3).
 - **Siguiente paso:** comprobar «Calidad de código» y la suite nocturna lanzada a mano sobre el último commit; después, que Francisco responda las `DS` de la limpieza. Francisco subió `docs/instrucciones-cli/2026-12-cierre-1-0.md` (`2a45c27a`, 9 dic); no se ha leído en esta sesión.
 
