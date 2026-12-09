@@ -2,6 +2,35 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-09 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Organización; limpieza por módulos, paso 10)
+
+Área: `Modules/Organizacion/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 10 (`DS-2026-12-03-14`). **Sin cambios de conducta ni de código.** El método es el de los pasos 1 a 9.
+
+- **Medición** (`php scripts/calidad/medir-comentarios.php Modules/Organizacion/app`):
+
+  | | Antes | Después |
+  |---|---|---|
+  | Líneas de los 9 ficheros | 803 | 751 |
+  | Líneas de comentario | 373 | 321 |
+  | `@return void` | 1 | 0 |
+  | `@param` | 14 | 13 |
+  | Docblocks | 59 | 56 |
+
+  Por carpeta, las líneas de comentario: Models 256 → 214, Services 102 → 101, Providers 15 → 6.
+- **Commit:** uno, como pide la tabla (8 ficheros de `app/` cambiados de 9, más el test).
+- **Limpieza mecánica:** 2 ficheros (el único `@return void` y un `@return` igual a la firma), de 373 a 369 líneas de comentario.
+- **A mano:**
+  - 3 docblocks borrados en el provider (`$moduleName`, `register()`, `boot()`).
+  - 13 resúmenes de relaciones y scopes que conservan sus etiquetas («Distrito al que pertenece el barrio.», «Secciones censales del distrito.», «Filtra únicamente los barrios activos.», «Filtra por tipo de configuración.»).
+  - Un `@param` trivial («`$clave` Clave de configuración», en `set()`); se queda el de `get()`, que da un ejemplo.
+  - Se quedan las descripciones de las clases, las constantes que explican su valor (prefijo INE, TTL de 24 horas), los `@return` con descripción, los `@throws` y los comentarios en línea con un porqué (`NUM_BAR` del fichero oficial, el BOM, `Cache::memo()`).
+- **Dudas (regla 4):** ninguna en este módulo; no se abre `DS`.
+- **CI-08:** `php scripts/calidad/ci08.php HEAD <ficheros del commit>`: «CI-08: OK (8 ficheros, tokens idénticos)». Además, `git diff -U0` del módulo sin ninguna línea que no sea de comentario o en blanco. CI-09: `rg -n "@return\s+void" Modules/Organizacion/app`, sin resultados.
+- **Test:** `Modules/Organizacion/tests/Feature/ComentariosSinRellenoTest.php` (TF-QC-28), con el ayudante `ComentariosDeRelleno`: ningún `@return void` y ninguno de cuatro patrones de relleno del módulo. Negativo comprobado: con los ficheros de `app/` anteriores (`git stash`), el test falla con 13 hallazgos («Distrito al que pertenece el barrio.», «Filtra únicamente los colectivos activos.», el `@return void` de `Configuracion`, entre otros).
+- **Tests en local:** una tanda de 9 ficheros con `--parallel` (configuración temporal con la lista): TF-QC-28, `ConfiguracionTest` (el único otro test del módulo), `DatosInicialesSeederTest` y los de Centro que cargan y usan distritos, barrios y secciones (`AmbitoTerritorialTest`, `AmbitoCoberturaTest`, `AmbitoTerritorialInterfazTest`, `AsignacionCentroTest`, `GeocodificacionCodigosTest`, `UnidadesTerritorialesTest`). Resultado: 40 tests en verde (2 min).
+- **Calidad:** PHPStan de `Modules/Organizacion`, sin errores; el baseline del módulo no tiene entradas de PHPDoc. CI-05: ninguna línea nueva en el baseline. Pint, limpio.
+- **CI:** pendiente del push; se anota en SESSION.
+
 ## 2026-12-09 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Usuarios; limpieza por módulos, paso 9)
 
 Área: `Modules/Usuarios/app` (solo comentarios y docblocks). Origen: `docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 9 (`DS-2026-12-03-14`). **Sin cambios de conducta ni de código.** El método es el de los pasos 1 a 8.

@@ -45,8 +45,6 @@ class ColectivoProtegido extends Model
     ];
 
     /**
-     * Filtra únicamente los colectivos activos.
-     *
      * @param Builder<ColectivoProtegido> $consulta
      *
      * @return Builder<ColectivoProtegido>
@@ -57,8 +55,6 @@ class ColectivoProtegido extends Model
     }
 
     /**
-     * Filtra colectivos que requieren aprobación previa de acceso.
-     *
      * @param Builder<ColectivoProtegido> $consulta
      *
      * @return Builder<ColectivoProtegido>

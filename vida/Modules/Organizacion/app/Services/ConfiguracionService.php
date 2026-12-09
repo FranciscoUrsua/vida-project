@@ -56,7 +56,6 @@ class ConfiguracionService
      * Crea la entrada si no existe, la actualiza si ya existe.
      * Invalida la caché para que el próximo get() lea desde BD.
      *
-     * @param string $clave Clave de configuración
      * @param mixed $valor Valor a almacenar (se convierte a string para la BD)
      */
     public function set(string $clave, mixed $valor): void

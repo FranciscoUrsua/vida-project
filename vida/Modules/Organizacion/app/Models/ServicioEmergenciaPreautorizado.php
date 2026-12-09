@@ -44,8 +44,6 @@ class ServicioEmergenciaPreautorizado extends Model
     ];
 
     /**
-     * Filtra únicamente los servicios activos.
-     *
      * @param Builder<ServicioEmergenciaPreautorizado> $consulta
      *
      * @return Builder<ServicioEmergenciaPreautorizado>

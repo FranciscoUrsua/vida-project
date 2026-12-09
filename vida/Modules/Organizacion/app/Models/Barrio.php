@@ -48,29 +48,19 @@ class Barrio extends Model
         'activo' => 'boolean',
     ];
 
-    /**
-     * Distrito al que pertenece el barrio.
-     *
-     * @return BelongsTo<Distrito, $this>
-     */
+    /** @return BelongsTo<Distrito, $this> */
     public function distrito(): BelongsTo
     {
         return $this->belongsTo(Distrito::class, 'distrito_id');
     }
 
-    /**
-     * Secciones censales del barrio.
-     *
-     * @return HasMany<SeccionCensal, $this>
-     */
+    /** @return HasMany<SeccionCensal, $this> */
     public function secciones(): HasMany
     {
         return $this->hasMany(SeccionCensal::class, 'barrio_id');
     }
 
     /**
-     * Filtra únicamente los barrios activos.
-     *
      * @param Builder<self> $query
      *
      * @return Builder<self>

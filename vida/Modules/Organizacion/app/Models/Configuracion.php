@@ -41,8 +41,6 @@ class Configuracion extends Model
     /**
      * Invalida la caché de `ConfiguracionService` al guardar o borrar una clave, también
      * desde el CRUD del backoffice, que no pasa por el servicio.
-     *
-     * @return void
      */
     protected static function booted(): void
     {
@@ -64,8 +62,6 @@ class Configuracion extends Model
     }
 
     /**
-     * Filtra por tipo de configuración.
-     *
      * @param Builder<Configuracion> $consulta
      *
      * @return Builder<Configuracion>

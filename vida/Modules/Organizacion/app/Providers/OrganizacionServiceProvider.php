@@ -13,22 +13,13 @@ use Modules\Organizacion\Services\ConfiguracionService;
  */
 class OrganizacionServiceProvider extends ServiceProvider
 {
-    /**
-     * Nombre del módulo.
-     */
     protected string $moduleName = 'Organizacion';
 
-    /**
-     * Registra los servicios del módulo en el contenedor.
-     */
     public function register(): void
     {
         $this->app->singleton(ConfiguracionService::class);
     }
 
-    /**
-     * Arranca los servicios del módulo.
-     */
     public function boot(): void
     {
         $this->loadMigrationsFrom(module_path($this->moduleName, 'database/migrations'));

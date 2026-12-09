@@ -62,8 +62,6 @@ class SeccionCensal extends Model
      *
      * @param string $distrito Código de distrito, ej: 21 o 2.
      * @param string $seccion Número de sección dentro del distrito, ej: 28.
-     *
-     * @return string
      */
     public static function codigoIne(string $distrito, string $seccion): string
     {
@@ -72,29 +70,19 @@ class SeccionCensal extends Model
             .str_pad(ltrim($seccion, '0') ?: '0', 3, '0', STR_PAD_LEFT);
     }
 
-    /**
-     * Distrito al que pertenece la sección.
-     *
-     * @return BelongsTo<Distrito, $this>
-     */
+    /** @return BelongsTo<Distrito, $this> */
     public function distrito(): BelongsTo
     {
         return $this->belongsTo(Distrito::class, 'distrito_id');
     }
 
-    /**
-     * Barrio al que pertenece la sección.
-     *
-     * @return BelongsTo<Barrio, $this>
-     */
+    /** @return BelongsTo<Barrio, $this> */
     public function barrio(): BelongsTo
     {
         return $this->belongsTo(Barrio::class, 'barrio_id');
     }
 
     /**
-     * Filtra únicamente las secciones activas.
-     *
      * @param Builder<self> $query
      *
      * @return Builder<self>
