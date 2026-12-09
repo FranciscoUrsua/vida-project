@@ -28,7 +28,7 @@
 - **Test:** `Modules/Escalas/tests/Feature/ComentariosSinRellenoTest.php` (TF-QC-30), con el ayudante `ComentariosDeRelleno`: ningún `@return void` y ninguno de cuatro patrones de relleno del módulo. Negativo comprobado: con los ficheros anteriores (`git stash`), el test falla («Instrumento aplicado en este pase.», «Pases realizados de este instrumento.», «Provider del módulo Escalas.», el `@param` de `codigoId()`, entre otros).
 - **Tests en local:** TF-QC-30 y `EscalaTest`, el único del módulo: 19 tests en verde (21 s).
 - **Calidad:** PHPStan de `Modules/Escalas`, sin errores; las dos entradas de `phpstan-baseline/escalas.neon` son de líneas no tocadas. CI-05: ninguna línea nueva en el baseline. Pint, limpio.
-- **CI:** pendiente del push; se anota en SESSION.
+- **CI (`130d8a6`):** «Calidad de código» en verde (run `48324297427`).
 
 ## 2026-12-09 — Comentarios y PHPDoc solo donde dicen algo que el código no dice (Atención; limpieza por módulos, paso 11)
 

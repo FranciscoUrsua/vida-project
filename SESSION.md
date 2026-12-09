@@ -7,7 +7,7 @@
 **Última tarea (9 dic, tarde):** limpieza de comentarios y PHPDoc por módulos (instrucción `2026-12-limpieza-comentarios-modulos.md` de `instrucciones-cli/grok`), **paso 12 hecho** (Escalas, TF-QC-30), en un commit.
 - Líneas de comentario: de 144 a 104; `@param`: de 5 a 3; docblocks: de 24 a 19 (no tenía `@return void`).
 - CI-08 OK en los 3 ficheros. TF-QC-30 en verde, con el negativo comprobado. Tests del módulo: 19 en verde.
-- **CI:** pendiente del push (ver abajo).
+- **CI (`130d8a6`):** «Calidad de código» en verde (run `48324297427`).
 - Sin dudas nuevas. Siguen abiertas `DS-2026-12-09-05` (paso 11), `DS-2026-12-09-04` (paso 8), `DS-2026-12-09-03` (paso 7), `DS-2026-12-09-02` (paso 6), `DS-2026-12-09-01` (paso 5) y `DS-2026-12-08-01` (paso 3).
 - **Siguiente paso:** paso 13 (`vida/app`, TF-QC-31), en varios commits: `Filament/Resources` en tandas de 60 ficheros como máximo y el resto por carpeta. Los scripts de limpieza (`limpiar.php`, `editar.php` con `fichero:línea[:regex]`, `dellines.php` con `fichero:línea`, `dump.php`, `dump2.php`) no se versionan: están en el scratchpad de la sesión y se reescriben si se pierden.
 - La suite nocturna del 9 dic corrió y salió en verde (run `48318996267`).
