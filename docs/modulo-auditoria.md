@@ -115,7 +115,7 @@ Existía como red de seguridad de segunda línea en las rutas de Ciudadanía, pe
 
 ### 3.5 `AccesoExpediente` — lectura intencional de una persona
 
-`App\Services\AccesoExpediente` es el punto único por el que las pantallas abren a una persona (cabecera de la persona, ficha, expediente, plan, valoración y ficha de valoración). La apertura de la cabecera se anota como consulta (`ver`) con `contexto['pantalla'] = 'cabecera'` (30 nov 2026; `AccesoExpediente::ciudadano()` admite un contexto extra). Carga el registro sin `AmbitoUoScope` (para responder 403 y no 404), aplica la policy y anota la lectura con `AuditService`, gane o pierda la policy:
+`App\Services\AccesoExpediente` es el punto único por el que las pantallas abren a una persona (cabecera de la persona, ficha, expediente, plan, valoración y ficha de valoración). La apertura de la cabecera se anota como consulta (`ver`) con `contexto['pantalla'] = 'cabecera'` (30 nov 2026; `AccesoExpediente::ciudadano()` admite un contexto extra). Carga el registro sin `AmbitoUoScope` (para responder 403 y no 404), aplica la policy y anota la lectura con `AuditService`, gane o pierda la policy. Desde el 9 dic 2026 (P5 del cierre de la 1.0) también la anotan, con `contexto['pantalla']`, la Agenda del centro al abrir el detalle de una cita (`agenda_centro`, AC-5), la bandeja de citación al abrir una solicitud con «Buscar huecos» (`bandeja_citacion`, con `solicitud_id`) y el detalle de la cita (`cita`, con `cita_id`), solo si el usuario puede ver a la persona. Ver las listas no anota nada:
 
 - Persona de colectivo protegido → `acceso_restringido`; resto → `ver`.
 - `contexto.autorizado` (bool) siempre; `contexto.motivo = denegado` si no se autoriza; `contexto.acceso_protegido_id` si hay aprobación vigente.
