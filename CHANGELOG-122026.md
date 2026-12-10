@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-10 — Padrón simulado en staging y guion de pruebas (padrón, paso 7)
+
+Área: Ciudadanía (configuración). Origen: `docs/instrucciones-cli/2026-12-padron-conectores.md`, paso 7. CI de D1 y D2 (`dfd15924`): calidad 48534999135, Security 48534999086 y CI/CD 48534999111, en verde.
+
+- **Migración `2026_12_10_100001_activa_padron_mock_fuera_de_produccion`:** crea `padron.conector = mock` en `organizacion_configuracion`, con el mismo patrón que la activación del callejero. Nunca en `production` (PAD-4; `PadronService` además lo ignora allí) ni en `testing`, y no pisa un conector ya configurado. El `down` solo la retira si sigue en `mock`.
+  - Se hace con una migración, y no escribiendo la clave desde local, porque la base de datos es la misma que la de staging: la aplica el despliegue (`migrate --force`, y `optimize:clear` vacía la caché de configuración).
+  - Comprobado, solo leyendo, que la clave no existía. Staging no corre con `APP_ENV=production`, porque allí funcionan los mundos demo, que se niegan en producción.
+- **Guion de staging:** la sección «Padrón» (tabla de documentos fijos y los tres recorridos de la instrucción, con `consulta_basica` y el botón manual) va como PD-2026-12-10-03, porque el guion no está en el repositorio y `docs/` es fuente protegida.
+- **Decisión del desarrollador (10 dic):** verificar la residencia de un conviviente también es para `consulta_basica` y `tramitacion`. Ya funcionaba así desde D1 (el modal de gestión es el mismo). A estos roles solo se les ocultan la Historia Social y los planes.
+
 ## 2026-12-10 — Unidad de convivencia desde la ficha y alta manual en el alta (padrón, decisiones D1 y D2)
 
 Área: Ciudadanía y `CiudadanoPolicy`. Origen: respuestas del desarrollador del 10 dic a las dos preguntas del paso 4. CI del paso 6 (`c9ca5683`): calidad 48531054638, Security 48531054730 y CI/CD 48531054661, en verde.

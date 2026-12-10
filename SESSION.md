@@ -1,10 +1,10 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-10 (Padrón por conectores: pasos 1 a 6 hechos)
+**Última actualización:** 2026-12-10 (Padrón por conectores: pasos 1 a 7 hechos)
 
 ---
 
-**Tarea en curso (10 dic):** Padrón por conectores, mock realista y convivientes (`docs/instrucciones-cli/2026-12-padron-conectores.md`). **Pasos 0 a 6 hechos.**
+**Tarea en curso (10 dic):** Padrón por conectores, mock realista y convivientes (`docs/instrucciones-cli/2026-12-padron-conectores.md`). **Pasos 0 a 7 hechos.**
 - **Decisiones (10 dic):**
   - PAD-1: una sola llamada, titular y convivientes (en Madrid, `getFamiliaHabitanteByDNI`, `NIVEL=2`).
   - PAD-2: la regla VVG va en `PadronService`, antes del conector, y se mantiene la guarda de `AltaCiudadano`.
@@ -29,10 +29,11 @@
 - **Paso 4:** el alta enseña el estado de la consulta («Reintentar» si no responde), avisa del titular protegido, crea el identificador con `fuente = padron` si la identidad no cambió y añade la fase «Convivientes». TF-PAD-19 a 23 en verde.
 - **Paso 4, CI** `b8c146cd`: calidad 48529143826, Security 48529143937 y CI/CD 48529143829, en verde.
 - **Paso 6:** botón «Consultar convivientes en el Padrón» en el modal de gestión de la unidad de convivencia (documento NIF/NIE, permiso, nunca VVG), con la lista y los mensajes por estado. TF-PAD-29 y 30 en verde.
-- **Siguiente paso:** paso 7 (`padron.conector = mock` en staging, cuidando que la BD es compartida; sección «Padrón» del guion como `PD`) y el cierre (`PD` de documentación, suite nocturna a mano, BACKLOG «Probar en staging»).
+- **Siguiente paso:** el cierre: PD de documentación (`modulo-integraciones.md` §2 y §4.1, `modulo-ciudadania.md` §7.3, «Cómo añadir el conector de otro municipio»), suite nocturna a mano, BACKLOG «Probar en staging: Padrón mock y convivientes».
 - **Paso 6, CI** `c9ca5683`: calidad 48531054638, Security 48531054730 y CI/CD 48531054661, en verde.
 - **Decisiones D1 y D2 (10 dic) hechas:** `consulta_basica` y `tramitacion` gestionan la unidad de convivencia desde la ficha (`CiudadanoPolicy::gestionarConvivencia`, la regla de `editarRelaciones`); en el alta, «Añadir conviviente que no figura en el Padrón» abre el panel. TF-PAD-31 y 32. PD-2026-12-10-01 y 02 pendientes.
-- **Pendiente de confirmar con el desarrollador:** desde la ficha, esos roles también pueden «verificar» la residencia de un miembro (forma parte del modal de gestión). Si la verificación debe quedar para intervención, se separa.
+- **Residencia (decisión del 10 dic):** verificarla también es para `consulta_basica` y `tramitacion`; a estos roles solo se les ocultan la Historia Social y los planes.
+- **Paso 7:** migración que activa `padron.conector = mock` fuera de producción y de los tests (la aplica el despliegue en staging); guion como PD-2026-12-10-03.
 - **También subió el desarrollador** `docs/instrucciones-cli/grok/2026-12-calidad-informes-09-10-dic.md` (`2f1e4828`), sin leer todavía.
 
 **Tarea anterior (9 y 10 dic):** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), seis fases. **Hecho entero.**
