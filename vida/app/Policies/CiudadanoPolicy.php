@@ -189,6 +189,18 @@ class CiudadanoPolicy
     }
 
     /**
+     * Decide si el usuario puede gestionar la unidad de convivencia del ciudadano desde la ficha
+     * y añadir los convivientes que propone el Padrón.
+     *
+     * Decisión del desarrollador (10 dic 2026, padrón D1): la unidad de convivencia es un dato
+     * objetivo como las relaciones, y la gestiona quien edita relaciones, con la misma regla.
+     */
+    public function gestionarConvivencia(User $usuario, Ciudadano $ciudadano): bool
+    {
+        return $this->editarRelaciones($usuario, $ciudadano);
+    }
+
+    /**
      * Decide si el usuario puede eliminar (baja lógica) el ciudadano.
      *
      * La eliminación solo está permitida dentro del ámbito de UO del usuario.
