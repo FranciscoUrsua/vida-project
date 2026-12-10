@@ -2,6 +2,26 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-10 — Padrón: consultar convivientes desde el panel de unidad de convivencia (paso 6)
+
+Área: Ciudadanía. Origen: `docs/instrucciones-cli/2026-12-padron-conectores.md`, paso 6. CI del paso 4 (`b8c146cd`): calidad 48529143826, Security 48529143937 y CI/CD 48529143829, en verde.
+
+- **`UnidadConvivenciaPanel`:** botón «Consultar convivientes en el Padrón» en el modal de gestión. Sale si se cumplen cuatro condiciones:
+  - el panel puede gestionar (superficie de Historia Social, RN-15 y `update`);
+  - hay permiso de la lista (`create`);
+  - el titular tiene un NIF o NIE vigente;
+  - no es VVG (`es_vvg` ni `contexto_alta = vvg`, principio 4.1).
+- **`consultarConvivientesPadron()`:** comprueba lo mismo en el servidor (403, sin llegar a `PadronService`). Si el Padrón da convivientes, abre `ConvivientesPadron` (`contexto = panel`) con los propuestos cifrados. En otro caso, enseña el mensaje del servicio: no encontrado, no disponible, etc., o «El Padrón no da convivientes para esta persona».
+- **Al confirmar:** la lista se cierra y el panel recarga la unidad con «Añadida(s) N persona(s)…» y el aviso `uc-cambiada`.
+- **«Añadir conviviente que no figura en el Padrón» (PAD-8):** cierra la lista y deja a la vista el buscador «Añadir miembro» del modal.
+- **Tests:** nuevo `Modules/Ciudadania/tests/Feature/Padron/PanelPadronTest.php`, en verde:
+  - TF-PAD-29: botón y permisos, con documento, sin documento, desde la ficha y VVG; el conector no recibe ninguna llamada;
+  - TF-PAD-30: con `33333333P`, un conviviente propuesto (el protegido no) que se añade a la unidad existente con `fuente = padron`;
+  - uno más: el mensaje cuando no se encuentra a la persona.
+
+  Negativo comprobado: sin la comprobación VVG, falla TF-PAD-29. Con `ConvivientesPadronTest`, `RelacionesYUnidadConvivenciaTest` y `UnidadConvivenciaTest`: 35 tests en verde.
+- Pint, PHPStan del módulo, `npm run build` y `ui:auditar`, sin errores.
+
 ## 2026-12-10 — Padrón: el alta con estados y convivientes (paso 4)
 
 Área: Ciudadanía. Origen: `docs/instrucciones-cli/2026-12-padron-conectores.md`, paso 4. CI del paso 5 (`83419b30`): calidad 48527529511, Security 48527529567 y CI/CD 48527529647, en verde.

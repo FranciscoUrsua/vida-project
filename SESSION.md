@@ -1,10 +1,10 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-10 (Padrón por conectores: pasos 1 a 5 hechos)
+**Última actualización:** 2026-12-10 (Padrón por conectores: pasos 1 a 6 hechos)
 
 ---
 
-**Tarea en curso (10 dic):** Padrón por conectores, mock realista y convivientes (`docs/instrucciones-cli/2026-12-padron-conectores.md`). **Pasos 0 a 5 hechos.**
+**Tarea en curso (10 dic):** Padrón por conectores, mock realista y convivientes (`docs/instrucciones-cli/2026-12-padron-conectores.md`). **Pasos 0 a 6 hechos.**
 - **Decisiones (10 dic):**
   - PAD-1: una sola llamada, titular y convivientes (en Madrid, `getFamiliaHabitanteByDNI`, `NIVEL=2`).
   - PAD-2: la regla VVG va en `PadronService`, antes del conector, y se mantiene la guarda de `AltaCiudadano`.
@@ -27,7 +27,9 @@
 - **Paso 5 (antes que el 4, que lo usa):** `ConvivientesPadron` y `ConvivientesPadronService`. Los propuestos van cifrados en el componente; quien ya está en VIDA se busca por hash o por matching con el mismo nombre; protegidos fuera; alta mínima con el domicilio del titular, `fuente = padron`. TF-PAD-24 a 28 en verde.
 - **Paso 5, CI** `83419b30`: calidad 48527529511, Security 48527529567 y CI/CD 48527529647, en verde.
 - **Paso 4:** el alta enseña el estado de la consulta («Reintentar» si no responde), avisa del titular protegido, crea el identificador con `fuente = padron` si la identidad no cambió y añade la fase «Convivientes». TF-PAD-19 a 23 en verde.
-- **Siguiente paso:** paso 6 (botón «Consultar convivientes en el Padrón» en el panel de unidad de convivencia; TF-PAD-29 y 30), el 7 (configuración y guion como `PD`) y el cierre.
+- **Paso 4, CI** `b8c146cd`: calidad 48529143826, Security 48529143937 y CI/CD 48529143829, en verde.
+- **Paso 6:** botón «Consultar convivientes en el Padrón» en el modal de gestión de la unidad de convivencia (documento NIF/NIE, permiso, nunca VVG), con la lista y los mensajes por estado. TF-PAD-29 y 30 en verde.
+- **Siguiente paso:** paso 7 (`padron.conector = mock` en staging, cuidando que la BD es compartida; sección «Padrón» del guion como `PD`) y el cierre (`PD` de documentación, suite nocturna a mano, BACKLOG «Probar en staging»).
 - **Para preguntar al desarrollador:** (1) `consulta_basica` y `tramitacion` ven la lista de convivientes en el alta (tienen `crear` y `editar`), aunque la unidad de convivencia es de solo lectura para ellos en la ficha; (2) en el alta no se muestra «Añadir conviviente que no figura en el Padrón», porque no hay buscador de unidad de convivencia en el alta (solo en el panel de la Historia Social).
 - **También subió el desarrollador** `docs/instrucciones-cli/grok/2026-12-calidad-informes-09-10-dic.md` (`2f1e4828`), sin leer todavía.
 

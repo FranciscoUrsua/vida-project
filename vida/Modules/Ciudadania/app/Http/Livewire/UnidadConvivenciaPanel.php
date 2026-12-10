@@ -18,9 +18,13 @@ use Livewire\Attributes\On;
 use Livewire\Component;
 use LogicException;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
+use Modules\Ciudadania\Enums\EstadoConsultaPadron;
+use Modules\Ciudadania\Models\CiudadanoIdentificador;
 use Modules\Ciudadania\Models\CiudadanoRelacion;
 use Modules\Ciudadania\Models\UnidadConvivencia;
 use Modules\Ciudadania\Models\UnidadConvivenciaMiembro;
+use Modules\Ciudadania\Services\Padron\ConvivientesPadronService;
+use Modules\Ciudadania\Services\Padron\PadronService;
 use Modules\Ciudadania\Services\UnidadConvivenciaService;
 
 /**
@@ -48,6 +52,8 @@ use Modules\Ciudadania\Services\UnidadConvivenciaService;
  * @property-read Collection<int, string> $relacionesMiembrosUc
  * @property-read array<int, array{visible: bool, id: int|null, nombre: string, url: string|null, ciudadano: Ciudadano|null}> $personasUc
  * @property-read bool $puedeGestionar
+ * @property-read CiudadanoIdentificador|null $documentoParaPadron
+ * @property-read bool $puedeConsultarPadron
  * @property-read Collection<int, Ciudadano> $ucResultadosBusqueda
  * @property-read Ciudadano|null $ciudadanoSeleccionadoUc
  */
@@ -92,6 +98,13 @@ class UnidadConvivenciaPanel extends Component
 
     /** Aviso de una operación rechazada (RN-15, ya es miembro…). */
     public string $ucError = '';
+
+    /** Convivientes que propone el Padrón, cifrados (PAD-5); vacío con la lista cerrada. */
+    #[Locked]
+    public string $padronPropuestos = '';
+
+    /** Resultado de la consulta al Padrón cuando no hay lista que enseñar. */
+    public string $padronMensaje = '';
 
     /**
      * Valida la superficie y recibe el titular ya autorizado por la página, si lo pasa, para no
@@ -203,6 +216,31 @@ class UnidadConvivenciaPanel extends Component
             && Gate::allows('update', $this->ciudadano);
     }
 
+    /** Documento vigente del titular con el que se pregunta al Padrón: NIF o NIE. */
+    #[Computed]
+    public function documentoParaPadron(): ?CiudadanoIdentificador
+    {
+        return CiudadanoIdentificador::where('ciudadano_id', $this->ciudadanoId)
+            ->whereIn('tipo', ['nif', 'nie'])
+            ->whereNull('fecha_fin')
+            ->latest('id')
+            ->first();
+    }
+
+    /** Principio 4.1: a una persona VVG no se la consulta en el Padrón, tampoco desde aquí. */
+    #[Computed]
+    public function puedeConsultarPadron(): bool
+    {
+        $titular = $this->ciudadano;
+
+        // La lista además da altas: la misma regla que ConvivientesPadron
+        return $this->puedeGestionar
+            && app(ConvivientesPadronService::class)->puedeGestionar($this->usuario(), $titular)
+            && ! $titular->es_vvg
+            && $titular->contexto_alta !== 'vvg'
+            && $this->documentoParaPadron !== null;
+    }
+
     /**
      * Personas que coinciden con el buscador (máximo 8), sin los miembros actuales ni el titular.
      *
@@ -274,11 +312,58 @@ class UnidadConvivenciaPanel extends Component
         $this->ucCiudadanoSeleccionado = null;
         $this->ucMensaje = '';
         $this->ucError = '';
+        $this->padronPropuestos = '';
+        $this->padronMensaje = '';
     }
 
     public function cerrarModalUc(): void
     {
         $this->modalUcAbierto = false;
+    }
+
+    /**
+     * Consulta al Padrón con el documento del titular y abre la lista de convivientes.
+     * Sin documento o con una persona VVG se rechaza antes de llegar al servicio.
+     */
+    public function consultarConvivientesPadron(): void
+    {
+        abort_unless($this->puedeConsultarPadron, 403);
+        if (! $this->autorizarGestion()) {
+            return;
+        }
+
+        $documento = $this->documentoParaPadron;
+        $resultado = app(PadronService::class)->consultar($this->ciudadano, (string) $documento?->tipo, (string) $documento?->valor);
+
+        $this->padronPropuestos = '';
+        $this->padronMensaje = '';
+        if ($resultado->estado !== EstadoConsultaPadron::Encontrado) {
+            $this->padronMensaje = $resultado->mensaje;
+        } elseif ($resultado->convivientes === []) {
+            $this->padronMensaje = $resultado->mensaje !== '' ? $resultado->mensaje : 'El Padrón no da convivientes para esta persona.';
+        } else {
+            $this->padronPropuestos = ConvivientesPadronService::cifrar($resultado->convivientes);
+        }
+    }
+
+    #[On('convivientes-padron-terminados')]
+    public function convivientesPadronTerminados(int $anadidas = 0): void
+    {
+        if ($this->padronPropuestos === '') {
+            return;
+        }
+        $this->padronPropuestos = '';
+        if ($anadidas > 0) {
+            $this->trasCambio($anadidas === 1 ? 'Añadida 1 persona a la unidad de convivencia.' : "Añadidas {$anadidas} personas a la unidad de convivencia.");
+        }
+    }
+
+    /** PAD-8: quien no figura en el Padrón se añade con el buscador de siempre. */
+    #[On('abrir-alta-conviviente-manual')]
+    public function altaConvivienteManual(): void
+    {
+        $this->padronPropuestos = '';
+        $this->ucCiudadanoSeleccionado = null;
     }
 
     /** Elige una persona del buscador para confirmar su incorporación. */

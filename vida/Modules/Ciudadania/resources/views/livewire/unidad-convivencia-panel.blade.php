@@ -129,6 +129,23 @@
                     </div>
                     @endif
 
+                    @if($padronPropuestos !== '')
+                        <section class="mb-4 border-bottom pb-3" wire:key="uc-padron-lista">
+                            <h3 class="h6 fw-semibold">Convivientes según el Padrón</h3>
+                            <livewire:ciudadania.convivientes-padron :titular-id="$ciudadanoId" :propuestos="$padronPropuestos" contexto="panel" :key="'convivientes-padron-panel-'.md5($padronPropuestos)" />
+                        </section>
+                    @else
+                        @if($padronMensaje)
+                            <div class="alert alert-secondary py-2 small" role="status" wire:key="uc-padron-mensaje">{{ $padronMensaje }}</div>
+                        @endif
+                        @if($this->puedeConsultarPadron)
+                            <button type="button" wire:click="consultarConvivientesPadron" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1 mb-3">
+                                <x-heroicon-o-magnifying-glass class="icon-14" aria-hidden="true"/>
+                                Consultar convivientes en el Padrón
+                            </button>
+                        @endif
+                    @endif
+
                     @if(! $this->ucVigente)
                         <div class="text-center py-3">
                             <p>Este ciudadano no tiene unidad de convivencia registrada.</p>
