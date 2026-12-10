@@ -2,6 +2,14 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-10 — Retirada de `predis/predis` (dependencias)
+
+Área: dependencias PHP.
+
+- **Retirado `predis/predis`** (v3.5.1). Packagist publicó tres avisos: uno crítico, de inyección de comandos en conexiones de clúster o replicación (≤ 3.6.0); uno medio, de expresión regular cuadrática en `MONITOR` (≤ 3.7.0); y otro medio, de transacciones de clúster, que afecta a toda la 3.x y no tiene versión corregida. Composer no dejaba actualizar y el hook de seguridad bloqueaba los commits.
+- VIDA no lo usa: caché, colas y sesiones van por base de datos, el cliente de Redis configurado es `phpredis` y ningún código usa Redis. Venía del esqueleto de `laravel/laravel`. `php artisan about` muestra los mismos drivers y `composer audit` no da avisos.
+- Si algún día se usa Redis, con la extensión `phpredis` (que ya es el cliente por defecto) no hace falta `predis`.
+
 ## 2026-12-10 — Padrón: mock determinista (paso 2)
 
 Área: Ciudadanía. Origen: `docs/instrucciones-cli/2026-12-padron-conectores.md`, paso 2.
