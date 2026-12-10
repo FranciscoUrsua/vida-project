@@ -67,17 +67,18 @@ class UnidadConvivenciaService
      *
      * @param UnidadConvivencia $uc Unidad vigente.
      * @param int $ciudadanoId Persona que se incorpora.
+     * @param string $fuente manual | padron (PAD-7: lo del Padrón entra sin verificar).
      *
      * @throws AuthorizationException Si es un colectivo protegido que el usuario no puede ver.
      * @throws LogicException Si ya es miembro activo.
      */
-    public function anadirMiembro(User $usuario, UnidadConvivencia $uc, int $ciudadanoId): UnidadConvivenciaMiembro
+    public function anadirMiembro(User $usuario, UnidadConvivencia $uc, int $ciudadanoId, string $fuente = 'manual'): UnidadConvivenciaMiembro
     {
         if (! $this->personaVisible($usuario, $ciudadanoId)) {
             throw new AuthorizationException('No puedes añadir a esta persona.');
         }
 
-        return $uc->agregarMiembro($ciudadanoId);
+        return $uc->agregarMiembro($ciudadanoId, fuente: $fuente);
     }
 
     /**

@@ -2,6 +2,27 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-10 — Padrón: lista de convivientes propuestos (paso 5)
+
+Área: Ciudadanía. Origen: `docs/instrucciones-cli/2026-12-padron-conectores.md`, paso 5. Va antes que el paso 4 porque el alta lo usa.
+
+- **`ConvivientesPadron`** (Livewire, `ciudadania.convivientes-padron`), reutilizable en el alta y en el panel de unidad de convivencia:
+  - una fila por conviviente con casilla (desmarcada), nombre, edad, documento enmascarado (`****5544C` o «Sin documento») y «¿Qué es para [titular]?», con los tipos activos de `tipos_relacion` más «Sin relación de parentesco». El desplegable se habilita al marcar y es obligatorio, con validación en el servidor;
+  - «Ya está en VIDA» y «Ya es conviviente» (marcada y deshabilitada);
+  - «Confirmar convivientes» y «Omitir». Las dos avisan con `convivientes-padron-terminados`; «Omitir» no guarda nada;
+  - al confirmar, el resumen «Añadidas N personas…» con enlace a cada ficha;
+  - en el panel, «Añadir conviviente que no figura en el Padrón» (PAD-8) avisa con `abrir-alta-conviviente-manual` para que el panel abra su buscador (paso 6).
+- **`ConvivientesPadronService`:**
+  - **Los propuestos viajan cifrados** (`Crypt`) en una propiedad bloqueada del componente: ni base de datos, ni sesión (que va en base de datos), ni log, ni el documento en claro en la página (PAD-5).
+  - **Quién ya está en VIDA:** por el hash del documento; sin documento, con `MotorMatching` a partir de 0,85 y además el mismo nombre, para no tomar a un hermano gemelo por el conviviente.
+  - **Fuera de la lista:** los convivientes protegidos del Padrón y las personas de VIDA que el usuario no puede ver (`PresentacionPersona::visible`), que tampoco cuentan.
+  - **Al confirmar,** en una transacción, recalcula las filas en el servidor y rechaza un índice oculto o una relación que no está en las opciones. Usa la unidad vigente o la crea. Da de alta a quien no está en VIDA con los datos del Padrón, el domicilio del titular y su identificador (`fuente = padron`, sin verificar). Lo añade a la unidad con `fuente = padron` y `verificado = false` (PAD-7) y crea la relación, salvo «Sin relación de parentesco». Una relación vigente del mismo tipo no se duplica.
+  - **Permisos:** `CiudadanoPolicy::create`, `update` del titular y RN-15. Sin ellos, la lista no aparece.
+- **`UnidadConvivenciaService::anadirMiembro()`:** nuevo parámetro `fuente` (por defecto `manual`).
+- **Fallo encontrado por TF-PAD-24:** la primera versión copiaba el domicilio del titular con `getAttributes()`, que da los valores cifrados, y `create()` los volvía a cifrar. Ahora copia con `only()`.
+- **Tests:** nuevo `Modules/Ciudadania/tests/Feature/Padron/ConvivientesPadronTest.php` (TF-PAD-24 a 28), en verde. Negativos comprobados: sin el filtro de protegidos falla TF-PAD-28; sin la validación de la relación en el componente y en el servicio falla TF-PAD-25. Con `RelacionesYUnidadConvivenciaTest`: 18 tests en verde.
+- Pint, PHPStan del módulo, `npm run build` y `ui:auditar`, sin errores.
+
 ## 2026-12-10 — Padrón: conector ePob/Conecta de Madrid (paso 3)
 
 Área: Ciudadanía. Origen: `docs/instrucciones-cli/2026-12-padron-conectores.md`, paso 3, y el manual «ePob - Conecta WS v5.1», subido por el desarrollador a `docs/referencia/`.

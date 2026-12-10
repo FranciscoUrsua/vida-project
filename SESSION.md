@@ -1,10 +1,10 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-10 (Padrón por conectores: pasos 1 a 3 hechos)
+**Última actualización:** 2026-12-10 (Padrón por conectores: pasos 1, 2, 3 y 5 hechos)
 
 ---
 
-**Tarea en curso (10 dic):** Padrón por conectores, mock realista y convivientes (`docs/instrucciones-cli/2026-12-padron-conectores.md`). **Pasos 0 a 3 hechos.**
+**Tarea en curso (10 dic):** Padrón por conectores, mock realista y convivientes (`docs/instrucciones-cli/2026-12-padron-conectores.md`). **Pasos 0 a 3 y 5 hechos.**
 - **Decisiones (10 dic):**
   - PAD-1: una sola llamada, titular y convivientes (en Madrid, `getFamiliaHabitanteByDNI`, `NIVEL=2`).
   - PAD-2: la regla VVG va en `PadronService`, antes del conector, y se mantiene la guarda de `AltaCiudadano`.
@@ -22,7 +22,11 @@
 - **Paso 2:** mock determinista (`config/padron.php`, documentos fijos y `HabitantesInventados`). Sin sembrar Faker, porque su semilla es global: se usa `Randomizer`/`Mt19937` propio con las listas `es_ES` de Faker. TF-PAD-06 a 10 en verde. `phpunit.xml` incluye ya `Modules/Ciudadania/tests/Unit`.
   Commit `11a6b3ec`: calidad, Security y despliegue en verde (`48514041413`, `48514041291`).
 - **Paso 3:** conector `epob_conecta` (`PeticionEpob`, `LectorRespuestaEpob`, fixtures del manual en `docs/referencia/` más las construidas). TF-PAD-11 a 18 en verde. **Pendiente de confirmar por el desarrollador:** el DNI que llega del Padrón se deja en 8 cifras (`04245544C`) y no sin ningún cero, para que case con el hash de VIDA. Pendientes con IAM, en el BACKLOG 2.2.
-- **Siguiente paso:** paso 4, el alta (mensajes por estado, «Reintentar», identificador con `fuente = padron`, aviso de titular protegido y paso «Convivientes según el Padrón»), y paso 5, el componente `ConvivientesPadron`. Tests TF-PAD-19 a 28.
+- **DNI de 8 cifras confirmado por el desarrollador** (10 dic).
+- **Paso 3, CI:** `c7a6432f` y el arreglo de gitleaks `47528a85`: calidad, Security y despliegue en verde. Antes, commit de dependencias `182c6607`: retirado `predis/predis` (sin uso, avisos sin corregir).
+- **Paso 5 (antes que el 4, que lo usa):** `ConvivientesPadron` y `ConvivientesPadronService`. Los propuestos van cifrados en el componente; quien ya está en VIDA se busca por hash o por matching con el mismo nombre; protegidos fuera; alta mínima con el domicilio del titular, `fuente = padron`. TF-PAD-24 a 28 en verde.
+- **Siguiente paso:** paso 4, el alta (estados, «Reintentar», identificador con `fuente = padron`, aviso de titular protegido y fase «Convivientes» con `ConvivientesPadron`; TF-PAD-19 a 23). Después, el paso 6 (panel; TF-PAD-29 y 30), el 7 (configuración y guion como `PD`) y el cierre.
+- **Para preguntar al desarrollador:** en el alta no se muestra «Añadir conviviente que no figura en el Padrón», porque no hay buscador de unidad de convivencia en el alta (solo en el panel de la Historia Social).
 - **También subió el desarrollador** `docs/instrucciones-cli/grok/2026-12-calidad-informes-09-10-dic.md` (`2f1e4828`), sin leer todavía.
 
 **Tarea anterior (9 y 10 dic):** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), seis fases. **Hecho entero.**
