@@ -2,6 +2,23 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-10 — Padrón: mock determinista (paso 2)
+
+Área: Ciudadanía. Origen: `docs/instrucciones-cli/2026-12-padron-conectores.md`, paso 2.
+
+- **`config/padron.php`** (nuevo): `mock.porcentaje_encontrado` (80, `PADRON_MOCK_PORCENTAJE_ENCONTRADO`) y `mock.documentos_fijos`, los ocho de la tabla de la instrucción con titular y convivientes fijos e inventados:
+  - `11111111H`: cónyuge, un hijo de 17 años y una hija menor sin documento;
+  - `33333333P`: la madre y un conviviente protegido;
+  - `X1111111G`: un conviviente con NIE.
+  Documentos de patrón repetido y letras de control válidas.
+- **`MockPadronConector`:** los fijos mandan. Para el resto, `sha256` del documento: los 8 primeros caracteres deciden si se encuentra y otros 4, cuántos convivientes hay (0, 1, 2, 3 o 4, con probabilidad 40, 20, 20, 12 y 8 %). El titular lleva el documento consultado tal cual.
+- **`HabitantesInventados`:** titular de 18 a 90 años, domicilio inventado de Madrid (vía, número, piso, puerta y CP 280xx). La pareja va primero y los demás son hijos que llevan el primer apellido del titular, con 0 a 30 años y al menos 17 menos que el titular. Los menores de 14 van sin documento; los demás, con un DNI de letra válida sacado del hash.
+- **Decisiones de implementación:**
+  - **No se siembra Faker.** Faker 1.24 siembra con `mt_srand()`, que es global, y eso alteraría la secuencia de `fake()` (TF-PAD-10). El mock usa un `\Random\Randomizer` con su propio `Mt19937`, sembrado con el hash, y toma los nombres y apellidos de las listas `es_ES` de Faker (`NombresEsEs`).
+  - **Edades contadas desde una fecha fija** (1 ene 2026): con `now()`, el mismo documento daría otra persona cada día.
+- **Tests:** nuevo `Modules/Ciudadania/tests/Unit/Padron/MockPadronConectorTest.php` (TF-PAD-06 a 10), en verde. TF-PAD-07 compara también con otro proceso PHP. Negativo de TF-PAD-10 comprobado: con `mt_srand()` en el generador, falla. `phpunit.xml`: la suite `Unit` incluye `Modules/Ciudadania/tests/Unit`. Con `AltaCiudadanoTest` y `PadronServiceTest`: 33 tests en verde.
+- Pint y PHPStan del módulo, sin errores.
+
 ## 2026-12-10 — Padrón: consulta genérica por conectores (paso 1)
 
 Área: Ciudadanía. Origen: `docs/instrucciones-cli/2026-12-padron-conectores.md`, pasos 0 y 1.
