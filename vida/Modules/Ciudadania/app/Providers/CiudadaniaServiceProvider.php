@@ -4,7 +4,6 @@ namespace Modules\Ciudadania\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
-use Modules\Ciudadania\Contracts\FuenteIdentidadInterface;
 use Modules\Ciudadania\Http\Livewire\ActividadesPersona;
 use Modules\Ciudadania\Http\Livewire\AltaCiudadano;
 use Modules\Ciudadania\Http\Livewire\CabeceraPersonaPage;
@@ -14,16 +13,12 @@ use Modules\Ciudadania\Http\Livewire\ProteccionPersona;
 use Modules\Ciudadania\Http\Livewire\RelacionesPersona;
 use Modules\Ciudadania\Http\Livewire\UnidadConvivenciaPanel;
 use Modules\Ciudadania\Services\MotorMatching;
-use Modules\Ciudadania\Services\Padron\MockFuenteIdentidad;
 
 /**
  * Provider del módulo Ciudadanía.
  *
  * Registra migraciones, vistas, rutas, servicios y componentes Livewire
  * del módulo de alta y gestión del expediente ciudadano.
- *
- * FuenteIdentidadInterface se enlaza a MockFuenteIdentidad por defecto
- * (principio 3.6: mock activo en todos los entornos no productivos).
  */
 class CiudadaniaServiceProvider extends ServiceProvider
 {
@@ -31,7 +26,6 @@ class CiudadaniaServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->bind(FuenteIdentidadInterface::class, MockFuenteIdentidad::class);
         $this->app->singleton(MotorMatching::class);
     }
 

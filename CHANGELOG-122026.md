@@ -2,6 +2,22 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-10 — Padrón: consulta genérica por conectores (paso 1)
+
+Área: Ciudadanía. Origen: `docs/instrucciones-cli/2026-12-padron-conectores.md`, pasos 0 y 1.
+
+- **Paso 0 (verificación):** `FuenteIdentidadInterface` solo la usaban el alta, el provider del módulo y tres tests del alta. No existen `config/integraciones.php`, un registro de llamadas externas ni las excepciones `IntegracionNoDisponibleException`/`RespuestaInvalidaException`, ni código de Ciudadano360. `tipo_relacion` guarda lo que el relacionado es para el titular. Decisiones PAD-1 a PAD-8 anotadas en SESSION. Los cuatro puntos que chocaban con las reglas del proyecto, aceptados por el desarrollador: documentación y guion como `PD`, suites por la nocturna, y permisos de los convivientes en el alta (`create`, `update` del titular y RN-15).
+- **Nuevo:** `EstadoConsultaPadron` (enum), DTOs `HabitantePadron` y `ResultadoPadron`, contrato `PadronConectorInterface` y `PadronService`. El servicio:
+  - rechaza con `LogicException` a una persona VVG (`es_vvg` o `contexto_alta = vvg`) antes de elegir conector y sin registrar nada (PAD-2);
+  - normaliza el documento (mayúsculas, sin espacios, guiones ni puntos);
+  - elige el conector con `padron.conector`, como el geocodificador. Sin la clave, solo los tests usan el mock. En producción el mock nunca se usa y queda un aviso (PAD-4);
+  - deja en el canal de log nuevo `padron` (diario, 90 días) el conector, la operación, el estado, el número de convivientes, los milisegundos y el hash del documento, sin nombres ni el documento en claro;
+  - convierte en `no_disponible` una excepción del conector, aunque el contrato no la permite.
+- **`MockPadronConector`:** por ahora responde «no encontrado», como el mock anterior. El paso 2 lo hace determinista.
+- **Retirados** `FuenteIdentidadInterface` y `MockFuenteIdentidad`, y su enlace en `CiudadaniaServiceProvider`. `AltaCiudadano::consultarPadron()` usa `PadronService`, y se mantiene su guarda VVG.
+- **Tests:** nuevo `Modules/Ciudadania/tests/Feature/Padron/PadronServiceTest.php` (TF-PAD-01 a 05). Adaptados los tres de `AltaCiudadanoTest` que sustituían la interfaz (TF-LW-ALT-07, 08 y 11) al trait nuevo `tests/Concerns/ConectorPadronFalso` (conector espía y log `padron` en fichero). 28 tests en verde. Negativos comprobados: sin la guarda VVG, sin el bloqueo del mock en producción y con el documento en claro en el log, fallan TF-PAD-01, 03 y 05.
+- Pint y PHPStan del módulo, sin errores.
+
 ## 2026-12-10 — Carbon 3.15.2 (dependencias)
 
 Área: dependencias PHP.

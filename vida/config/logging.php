@@ -73,6 +73,15 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Registro técnico de las consultas al Padrón: sin nombres ni documentos en claro (PadronService)
+        'padron' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/padron.log'),
+            'level' => 'info',
+            'days' => env('LOG_PADRON_DAYS', 90),
+            'replace_placeholders' => true,
+        ],
+
         'slack' => [
             'driver' => 'slack',
             'url' => env('LOG_SLACK_WEBHOOK_URL'),

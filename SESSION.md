@@ -1,10 +1,27 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-10 (cierre de la 1.0: las seis fases hechas)
+**Última actualización:** 2026-12-10 (Padrón por conectores: paso 1 hecho)
 
 ---
 
-**Tarea completada (9 y 10 dic):** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), seis fases. **Hecho entero.**
+**Tarea en curso (10 dic):** Padrón por conectores, mock realista y convivientes (`docs/instrucciones-cli/2026-12-padron-conectores.md`). **Pasos 0 y 1 hechos.**
+- **Decisiones (10 dic):**
+  - PAD-1: una sola llamada, titular y convivientes (en Madrid, `getFamiliaHabitanteByDNI`, `NIVEL=2`).
+  - PAD-2: la regla VVG va en `PadronService`, antes del conector, y se mantiene la guarda de `AltaCiudadano`.
+  - PAD-3: mock determinista por documento.
+  - PAD-4: el mock nunca en producción.
+  - PAD-5: de los convivientes no marcados no se guarda nada.
+  - PAD-6: parentesco de `tipos_relacion` más «Sin relación de parentesco», obligatorio en cada fila marcada.
+  - PAD-7: lo del Padrón entra con `fuente = padron` y `verificado = false`.
+  - PAD-8: «Añadir conviviente que no figura en el Padrón».
+- **Acordado con el desarrollador tras el paso 0:**
+  - documentación y guion de staging como `PD` (el guion no está en el repositorio);
+  - suites por la nocturna, en lugar de lanzar Ciudadanía entera;
+  - lista de convivientes en el alta con `create`, `update` del titular y RN-15.
+- **Paso 1:** `PadronService`, `PadronConectorInterface`, DTOs, `EstadoConsultaPadron`, canal de log `padron` y `MockPadronConector` provisional («no encontrado»). Retirados `FuenteIdentidadInterface` y `MockFuenteIdentidad`. TF-PAD-01 a 05 en verde, con los negativos comprobados.
+- **Siguiente paso:** paso 2, el mock determinista (TF-PAD-06 a 10, en `Modules/Ciudadania/tests/Unit/Padron/`). Hay que añadir ese directorio a la suite `Unit` de `phpunit.xml`, porque hoy no incluye ningún `tests/Unit` de módulo.
+
+**Tarea anterior (9 y 10 dic):** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), seis fases. **Hecho entero.**
 - Fase 0 (inventario), sin commits. Las decisiones P1 a P9f están en `DS-2026-12-09-07`. Las tres respuestas a casos no previstos están en `DS-2026-12-09-08`: el modo de agenda lo manda el tipo; a `adm_sistema` se le retira también `documento.ver_carpeta`; citar desde la bandeja guarda el canal interno. Hallazgos para las fases que quedan: ningún seeder se niega en producción; en staging, 14 documentos (ninguno con persona protegida) y 17 usuarios, todos con correo `@vida.local`.
 - Fase 1 (agenda), un commit por paso, TF-CIE-01 a 14 con negativos comprobados:
   - P1: el modo de agenda pasa al tipo de centro y los umbrales del panel van por centro (`2db8939c` Centro, `fa8fa961` Supervisión, `4384e9df`).

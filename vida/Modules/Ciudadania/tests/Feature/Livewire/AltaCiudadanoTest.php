@@ -12,9 +12,11 @@ use Database\Seeders\PermisosSeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
-use Modules\Ciudadania\Contracts\FuenteIdentidadInterface;
 use Modules\Ciudadania\Http\Livewire\AltaCiudadano;
 use Modules\Ciudadania\Models\CiudadanoIdentificador;
+use Modules\Ciudadania\Services\Padron\Datos\HabitantePadron;
+use Modules\Ciudadania\Services\Padron\Datos\ResultadoPadron;
+use Modules\Ciudadania\Tests\Concerns\ConectorPadronFalso;
 use Modules\Intervencion\Http\Livewire\MisCasosPage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -28,6 +30,7 @@ use Tests\TestCase;
  */
 class AltaCiudadanoTest extends TestCase
 {
+    use ConectorPadronFalso;
     use RefreshDatabase;
 
     private UnidadOrganizativa $uo;
@@ -247,21 +250,9 @@ class AltaCiudadanoTest extends TestCase
     #[Test]
     public function padron_encontrado_precarga_campos_con_fuente_padron(): void
     {
-        $this->app->instance(FuenteIdentidadInterface::class, new class implements FuenteIdentidadInterface
-        {
-            /** @return array<string, mixed> */
-            public function consultarDatos(string $v): array
-            {
-                return [
-                    'nombre' => 'Laura',
-                    'apellido1' => 'Martínez',
-                    'apellido2' => 'Sanz',
-                    'fecha_nacimiento' => '1992-07-10',
-                    'sexo' => 'F',
-                    'direccion_texto' => 'Calle Mayor 1',
-                ];
-            }
-        });
+        $this->conectorPadronFalso(ResultadoPadron::encontrado(
+            new HabitantePadron(null, 'nif', '11111111A', 'Laura', 'Martínez', 'Sanz', '1992-07-10', 'F', 'Calle Mayor 1'),
+        ));
 
         $component = Livewire::actingAs($this->usuario)
             ->test(AltaCiudadano::class)
@@ -286,13 +277,7 @@ class AltaCiudadanoTest extends TestCase
     #[Test]
     public function padron_no_encontrado_fase_permanece_en_padron(): void
     {
-        $this->app->instance(FuenteIdentidadInterface::class, new class implements FuenteIdentidadInterface
-        {
-            public function consultarDatos(string $v): ?array
-            {
-                return null;
-            }
-        });
+        $this->conectorPadronFalso(ResultadoPadron::noEncontrado());
 
         Livewire::actingAs($this->usuario)
             ->test(AltaCiudadano::class)
@@ -338,20 +323,20 @@ class AltaCiudadanoTest extends TestCase
     }
 
     // -------------------------------------------------------------------------
-    // TF-LW-ALT-11: excepción vvg — consultarPadron no invoca FuenteIdentidad
+    // TF-LW-ALT-11: excepción vvg — consultarPadron no llama al conector del Padrón
     // -------------------------------------------------------------------------
 
     #[Test]
     public function excepcion_vvg_consultar_padron_no_invoca_fuente_identidad(): void
     {
-        $mock = $this->createMock(FuenteIdentidadInterface::class);
-        $mock->expects($this->never())->method('consultarDatos');
-        $this->app->instance(FuenteIdentidadInterface::class, $mock);
+        $conector = $this->conectorPadronFalso();
 
         Livewire::actingAs($this->usuario)
             ->test(AltaCiudadano::class)
             ->set('excepcionPadron', 'vvg')
             ->call('consultarPadron');
+
+        $this->assertSame([], $conector->llamadas);
     }
 
     // -------------------------------------------------------------------------

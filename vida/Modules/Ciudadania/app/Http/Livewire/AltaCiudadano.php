@@ -17,10 +17,10 @@ use Livewire\Attributes\Computed;
 use Livewire\Component;
 use Modules\Centro\Enums\ModoAsignacionReferenciaCentro;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
-use Modules\Ciudadania\Contracts\FuenteIdentidadInterface;
 use Modules\Ciudadania\Models\CiudadanoIdentificador;
 use Modules\Ciudadania\Services\MotorMatching;
 use Modules\Ciudadania\Services\NormalizadorCiudadano;
+use Modules\Ciudadania\Services\Padron\PadronService;
 use Modules\Ciudadania\Services\ProteccionCiudadanoService;
 use Modules\Intervencion\Models\AsignacionProfesional;
 use Modules\Intervencion\Services\AperturaHistoriaService;
@@ -226,9 +226,7 @@ class AltaCiudadano extends Component
     /**
      * Consulta el padrón y precarga los datos si la persona está empadronada.
      *
-     * RESTRICCIÓN DE SEGURIDAD VVG: si la excepción es 'vvg', este método
-     * no invoca FuenteIdentidadInterface bajo ninguna circunstancia.
-     * La condición se evalúa antes de cualquier llamada HTTP.
+     * VVG: la guarda de aquí evita llegar a `PadronService`, que además lo rechaza (PAD-2).
      */
     public function consultarPadron(): void
     {
@@ -237,22 +235,30 @@ class AltaCiudadano extends Component
             return;
         }
 
-        $fuente = app(FuenteIdentidadInterface::class);
-        $datos = $fuente->consultarDatos($this->valorDocumento);
+        $resultado = app(PadronService::class)->consultar(['contexto_alta' => $this->excepcionPadron], $this->tipoDocumento, $this->valorDocumento);
+        $titular = $resultado->titular;
 
-        if ($datos !== null) {
-            $this->nombre = $datos['nombre'] ?? $this->nombre;
-            $this->apellido1 = $datos['apellido1'] ?? $this->apellido1;
-            $this->apellido2 = $datos['apellido2'] ?? $this->apellido2;
-            $this->fechaNacimiento = $datos['fecha_nacimiento'] ?? $this->fechaNacimiento;
-            $this->sexo = $datos['sexo'] ?? $this->sexo;
+        if ($titular !== null) {
+            $this->nombre = $titular->nombre;
+            $this->apellido1 = $titular->apellido1;
+            $this->apellido2 = $titular->apellido2 ?? $this->apellido2;
+            $this->fechaNacimiento = $titular->fechaNacimiento ?? $this->fechaNacimiento;
+            $this->sexo = $titular->sexo ?? $this->sexo;
             // El domicilio del padrón llega como texto: lo intentará casar el geocodificador
-            if (! empty($datos['direccion_texto'])) {
-                $this->domicilio = array_merge(app(SeleccionDomicilio::class)->vacio(), ['texto' => $datos['direccion_texto'], 'manual' => true, 'portal_id' => null]);
+            if (! empty($titular->direccionTexto)) {
+                $this->domicilio = array_merge(app(SeleccionDomicilio::class)->vacio(), ['texto' => $titular->direccionTexto, 'manual' => true, 'portal_id' => null]);
             }
 
-            foreach (['nombre', 'apellido1', 'apellido2', 'fecha_nacimiento', 'sexo', 'direccion_texto'] as $campo) {
-                if (! empty($datos[$campo])) {
+            $campos = [
+                'nombre' => $titular->nombre,
+                'apellido1' => $titular->apellido1,
+                'apellido2' => $titular->apellido2,
+                'fecha_nacimiento' => $titular->fechaNacimiento,
+                'sexo' => $titular->sexo,
+                'direccion_texto' => $titular->direccionTexto,
+            ];
+            foreach ($campos as $campo => $valor) {
+                if (! empty($valor)) {
                     $this->fuenteCampos[$campo] = 'padron';
                 }
             }
