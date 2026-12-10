@@ -7,6 +7,7 @@ use Livewire\Livewire;
 use Modules\Ciudadania\Database\Seeders\TipoRelacionSeeder;
 use Modules\Ciudadania\Http\Livewire\AltaCiudadano;
 use Modules\Ciudadania\Http\Livewire\RelacionesPersona;
+use Modules\Ciudadania\Http\Livewire\UnidadConvivenciaPanel;
 use Modules\Ciudadania\Models\CiudadanoIdentificador;
 use Modules\Ciudadania\Models\CiudadanoRelacion;
 use Modules\Ciudadania\Models\UnidadConvivencia;
@@ -38,9 +39,12 @@ class RelacionesAltaTest extends TestCase
         $this->seed(TipoRelacionSeeder::class);
     }
 
-    /** TF-CBA-06 — Relaciones: alta, edición y cierre; la unidad de convivencia, no. */
+    /**
+     * TF-CBA-06 — Relaciones: alta, edición y cierre; la unidad de convivencia, desde la ficha
+     * (padrón D1, 10 dic 2026: antes era de solo lectura). La Historia Social sigue cerrada.
+     */
     #[Test]
-    public function tf_cba_06_relaciones_si_unidad_de_convivencia_no(): void
+    public function tf_cba_06_relaciones_y_unidad_de_convivencia_desde_la_ficha(): void
     {
         // Relaciones: componente RelacionesPersona de la ficha (fase 3 de páginas grandes)
         $ficha = Livewire::actingAs($this->ventanillaNorte)->test(RelacionesPersona::class, ['ciudadanoId' => $this->ana->id])
@@ -63,17 +67,31 @@ class RelacionesAltaTest extends TestCase
         $ficha->call('cerrarRelacion', $relacion->id);
         $this->assertNotNull($relacion->fresh()->fecha_fin);
 
-        // La unidad de convivencia se ve en solo lectura: su edición está en Intervención
+        // La unidad de convivencia se gestiona desde la ficha, como las relaciones
         $uc = UnidadConvivencia::create(['domicilio' => 'Calle Norte 1', 'fecha_constitucion' => '2026-01-01']);
         $uc->agregarMiembro($this->ana->id);
-        $uc->agregarMiembro($this->pedro->id);
 
         $this->actingAs($this->ventanillaNorte)
             ->get(route('ciudadania.ciudadano.ficha', $this->ana->id))
             ->assertOk()
             ->assertSee('Unidad de convivencia')
-            ->assertDontSee('agregarMiembro')
-            ->assertDontSee('darDeBajaMiembro');
+            ->assertSee('Gestionar UC');
+        Livewire::actingAs($this->ventanillaNorte)->test(UnidadConvivenciaPanel::class, ['ciudadanoId' => $this->ana->id, 'superficie' => 'ficha'])
+            ->call('abrirModalUc')
+            ->set('ucCiudadanoSeleccionado', $this->pedro->id)
+            ->call('confirmarAnadirMiembro')
+            ->assertHasNoErrors();
+        $this->assertSame(2, $uc->miembrosActivos()->count());
+
+        Livewire::actingAs($this->adminNorte)->test(UnidadConvivenciaPanel::class, ['ciudadanoId' => $this->ana->id, 'superficie' => 'ficha'])
+            ->assertSet('puedeGestionar', true);
+        // Fuera de su ámbito, no [negativo]
+        Livewire::actingAs($this->ventanillaSur)->test(UnidadConvivenciaPanel::class, ['ciudadanoId' => $this->ana->id, 'superficie' => 'ficha'])
+            ->assertSet('puedeGestionar', false)
+            ->set('ucCiudadanoSeleccionado', $this->pedro->id)
+            ->call('confirmarAnadirMiembro')
+            ->assertForbidden();
+
         $this->actingAs($this->ventanillaNorte)
             ->get(route('intervencion.ciudadano.show', $this->historiaAna->id))
             ->assertForbidden();

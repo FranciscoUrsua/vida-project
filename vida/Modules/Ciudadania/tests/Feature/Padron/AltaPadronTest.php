@@ -16,6 +16,7 @@ use Modules\Centro\Models\Centro;
 use Modules\Ciudadania\Database\Seeders\TipoRelacionSeeder;
 use Modules\Ciudadania\Http\Livewire\AltaCiudadano;
 use Modules\Ciudadania\Http\Livewire\ConvivientesPadron;
+use Modules\Ciudadania\Http\Livewire\UnidadConvivenciaPanel;
 use Modules\Ciudadania\Models\CiudadanoIdentificador;
 use Modules\Ciudadania\Models\CiudadanoRelacion;
 use Modules\Ciudadania\Models\UnidadConvivencia;
@@ -24,6 +25,8 @@ use Tests\TestCase;
 
 /**
  * TF-PAD-19 a 23: el alta con el Padrón (mock, documentos fijos de config/padron.php).
+ * TF-PAD-32: en el alta también se añade a mano a quien no figura en el Padrón (decisión D2 del
+ * 10 dic 2026), y `consulta_basica` ve la lista (D1).
  *
  * @see docs/instrucciones-cli/2026-12-padron-conectores.md (grupo D)
  */
@@ -147,6 +150,42 @@ class AltaPadronTest extends TestCase
         $this->assertSame(0, UnidadConvivencia::count());
         $this->assertSame(0, CiudadanoRelacion::count());
         $this->assertSame(1, CiudadanoIdentificador::count());
+    }
+
+    // TF-PAD-32 (padrón D2 y D1)
+    #[Test]
+    public function en_el_alta_se_anade_a_mano_a_quien_no_figura_en_el_padron(): void
+    {
+        $tia = Ciudadano::factory()->create(['nombre' => 'Carmen', 'apellido1' => 'Gallego', 'fecha_nacimiento' => '1950-03-03', 'sexo' => 'F', 'activo' => true, 'colectivo_extra_protegido' => false]);
+
+        $alta = $this->consultar('11111111H')->call('guardar')
+            ->assertSet('fase', 'convivientes')
+            ->assertSee('Añadir conviviente que no figura en el Padrón')
+            ->assertSeeHtml('wire:name="ciudadania.unidad-convivencia-panel"');
+        $titular = $this->titular('Lucía');
+
+        $this->lista($titular, $alta->get('convivientesPadron'))
+            ->call('anadirManual')
+            ->assertDispatched('abrir-alta-conviviente-manual');
+
+        Livewire::test(UnidadConvivenciaPanel::class, ['ciudadanoId' => $titular->id, 'superficie' => 'ficha', 'titular' => $titular])
+            ->dispatch('abrir-alta-conviviente-manual')
+            ->assertSet('modalUcAbierto', true)
+            ->call('crearUc')
+            ->set('ucCiudadanoSeleccionado', $tia->id)
+            ->call('confirmarAnadirMiembro')
+            ->assertHasNoErrors();
+
+        $uc = $titular->unidadesConvivenciaActivas()->first();
+        $this->assertNotNull($uc);
+        $this->assertEqualsCanonicalizing([$titular->id, $tia->id], $uc->miembrosActivos()->pluck('ciudadano_id')->all());
+
+        // D1: con consulta_básica el alta también propone los convivientes
+        $ventanilla = User::create(['name' => 'ventanilla.alta', 'email' => 'ventanilla.alta@vida360.test', 'password' => 'secreto', 'email_verified_at' => now(), 'primer_acceso' => false]);
+        $ventanilla->assignRole('consulta_basica');
+        UsuarioUo::create(['usuario_id' => $ventanilla->id, 'unidad_organizativa_id' => UsuarioUo::where('usuario_id', $this->tsr->id)->value('unidad_organizativa_id'), 'tipo_vinculo' => 'interno', 'fecha_inicio' => today()->toDateString()]);
+        $this->tsr = $ventanilla;
+        $this->consultar('33333333P')->call('guardar')->assertSet('fase', 'convivientes');
     }
 
     /**

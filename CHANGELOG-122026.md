@@ -2,6 +2,30 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-10 — Unidad de convivencia desde la ficha y alta manual en el alta (padrón, decisiones D1 y D2)
+
+Área: Ciudadanía y `CiudadanoPolicy`. Origen: respuestas del desarrollador del 10 dic a las dos preguntas del paso 4. CI del paso 6 (`c9ca5683`): calidad 48531054638, Security 48531054730 y CI/CD 48531054661, en verde.
+
+- **D1: `consulta_basica` y `tramitacion` gestionan la unidad de convivencia desde la ficha**, como las relaciones, y ven la lista de convivientes del Padrón en el alta y en la ficha.
+  - **`CiudadanoPolicy::gestionarConvivencia()`** (commit propio, antes): la misma regla que `editarRelaciones`, es decir, el permiso `ciudadano.editar_relaciones`, sin Historia Social o dentro del ámbito, y RN-17. No hay permiso nuevo ni cambio de roles; ese permiso solo lo tienen `intervencion`, `tramitacion` y `consulta_basica`.
+  - **`UnidadConvivenciaPanel`:** gestiona en la superficie `ficha` con `gestionarConvivencia` y en `historia` con `update`, como antes; el `plan` sigue siendo de solo lectura. En las dos hace falta RN-15. La tarjeta de la ficha lleva «Gestionar UC» (también sin unidad, para crearla) y comparte el modal de la Historia Social, con el botón del Padrón.
+  - **`ConvivientesPadronService::puedeGestionar()`:** `create` + `gestionarConvivencia` + RN-15; antes, `update`.
+- **D2: en el alta también se añade a mano a quien no figura en el Padrón.**
+  - «Añadir conviviente que no figura en el Padrón» sale ahora en la lista también en el alta; se retira la propiedad `contexto`, que ya no se usaba.
+  - La fase «Convivientes» del alta incluye el panel de unidad de convivencia (superficie `ficha`), que abre su modal con ese aviso.
+  - La lista se refresca con `uc-cambiada`, así que quien se añade a mano pasa a «Ya es conviviente».
+- **Tests adaptados por la decisión:**
+  - TF-CBA-06 pasa a `tf_cba_06_relaciones_y_unidad_de_convivencia_desde_la_ficha`: `consulta_basica` añade un miembro desde la ficha y `tramitacion` puede gestionar; fuera de su ámbito, no (403).
+  - TF-PG-25 pasa a `tf_pg_25_ficha_y_plan_muestran_la_uc_y_solo_la_ficha_se_gestiona`: la supervisión no gestiona y el plan da 403.
+  - TF-PAD-29: el negativo «sin gestión» se prueba en el plan.
+- **Tests nuevos:**
+  - TF-PAD-31 (`PanelPadronTest`): `consulta_basica` consulta y añade convivientes desde la ficha.
+  - TF-PAD-32 (`AltaPadronTest`): en el alta, añadir a mano abre el modal del panel y se añade a una persona; además, `consulta_basica` llega a la fase «Convivientes».
+  - Negativos comprobados: con `gestionarConvivencia` en `false` falla TF-PAD-31; sin el panel en el alta falla TF-PAD-32.
+- **Regresión:** 86 tests en verde, en `AltaPadronTest`, `PanelPadronTest`, `ConvivientesPadronTest`, `RelacionesAltaTest`, `RelacionesYUnidadConvivenciaTest`, `FichaCiudadanoPageTest`, `AltaCiudadanoTest`, `UnidadConvivenciaTest` y `AutorizacionFueraDePoliciesTest`.
+- **Documentación:** PD-2026-12-10-01 (`roles-consulta-basica-tramitacion.md` §3.1, §3.4 y §7) y PD-2026-12-10-02 (`modulo-ciudadania.md` §3.4, con la frase sobre el criterio profesional y las prestaciones para que la decida el desarrollador).
+- Pint, PHPStan, `npm run build` y `ui:auditar`, sin errores.
+
 ## 2026-12-10 — Padrón: consultar convivientes desde el panel de unidad de convivencia (paso 6)
 
 Área: Ciudadanía. Origen: `docs/instrucciones-cli/2026-12-padron-conectores.md`, paso 6. CI del paso 4 (`b8c146cd`): calidad 48529143826, Security 48529143937 y CI/CD 48529143829, en verde.

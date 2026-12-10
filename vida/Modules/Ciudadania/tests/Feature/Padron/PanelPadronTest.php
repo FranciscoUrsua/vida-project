@@ -24,6 +24,7 @@ use Tests\TestCase;
 
 /**
  * TF-PAD-29 y 30: consultar los convivientes en el Padrón desde el panel de unidad de convivencia.
+ * TF-PAD-31: desde la ficha, también `consulta_basica` (decisión D1 del 10 dic 2026).
  *
  * @see docs/instrucciones-cli/2026-12-padron-conectores.md (grupo F)
  */
@@ -73,9 +74,9 @@ class PanelPadronTest extends TestCase
             ->call('consultarConvivientesPadron')
             ->assertForbidden();
 
-        // Desde la ficha (sin gestión de la unidad), tampoco
+        // Desde el plan (siempre de solo lectura), tampoco; la ficha sí gestiona desde D1 (TF-PAD-31)
         $this->actingAs($this->tsr);
-        Livewire::test(UnidadConvivenciaPanel::class, ['ciudadanoId' => $conDocumento->id, 'superficie' => 'ficha'])
+        Livewire::test(UnidadConvivenciaPanel::class, ['ciudadanoId' => $conDocumento->id, 'superficie' => 'plan'])
             ->assertDontSee('Consultar convivientes en el Padrón')
             ->call('consultarConvivientesPadron')
             ->assertForbidden();
@@ -121,6 +122,33 @@ class PanelPadronTest extends TestCase
         $this->assertSame('padron', $uc->miembrosActivos()->where('ciudadano_id', '!=', $marta->id)->value('fuente'));
     }
 
+    // TF-PAD-31 (padrón D1)
+    #[Test]
+    public function consulta_basica_consulta_y_anade_convivientes_desde_la_ficha(): void
+    {
+        $ventanilla = User::create(['name' => 'ventanilla.panel', 'email' => 'ventanilla.panel@vida360.test', 'password' => 'secreto', 'email_verified_at' => now(), 'primer_acceso' => false]);
+        $ventanilla->assignRole('consulta_basica');
+        UsuarioUo::create(['usuario_id' => $ventanilla->id, 'unidad_organizativa_id' => $this->uo->id, 'tipo_vinculo' => 'interno', 'fecha_inicio' => today()->toDateString()]);
+        $marta = $this->persona('Marta', 'Ibáñez', '33333333P');
+
+        $this->actingAs($ventanilla);
+        $panel = Livewire::test(UnidadConvivenciaPanel::class, ['ciudadanoId' => $marta->id, 'superficie' => 'ficha'])
+            ->assertSee('Gestionar UC')
+            ->call('abrirModalUc')
+            ->assertSee('Consultar convivientes en el Padrón')
+            ->call('consultarConvivientesPadron')
+            ->assertSee('Convivientes según el Padrón');
+
+        Livewire::test(ConvivientesPadron::class, ['titularId' => $marta->id, 'propuestos' => $panel->get('padronPropuestos')])
+            ->set('marcadas.0', true)->set('relaciones.0', 'padre')
+            ->call('confirmar')
+            ->assertHasNoErrors();
+
+        $uc = $marta->unidadesConvivenciaActivas()->first();
+        $this->assertNotNull($uc);
+        $this->assertSame(2, $uc->miembrosActivos()->count());
+    }
+
     #[Test]
     public function sin_resultado_el_panel_da_el_mensaje_del_padron(): void
     {
@@ -146,7 +174,7 @@ class PanelPadronTest extends TestCase
     {
         $this->actingAs($this->tsr);
 
-        return Livewire::test(ConvivientesPadron::class, ['titularId' => $titular->id, 'propuestos' => $propuestos, 'contexto' => 'panel']);
+        return Livewire::test(ConvivientesPadron::class, ['titularId' => $titular->id, 'propuestos' => $propuestos]);
     }
 
     /** @param array<string, mixed> $atributos */

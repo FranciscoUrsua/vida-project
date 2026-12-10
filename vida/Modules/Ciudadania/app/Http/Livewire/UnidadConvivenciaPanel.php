@@ -205,15 +205,16 @@ class UnidadConvivenciaPanel extends Component
     }
 
     /**
-     * Si se ofrece la gestión: solo en la Historia Social, pudiendo actuar en el centro (RN-15/R1)
-     * y con la policy `update` del titular.
+     * Si se ofrece la gestión: pudiendo actuar en el centro (RN-15/R1) y, en la Historia Social,
+     * con la policy `update` del titular; en la ficha, con `gestionarConvivencia` (padrón D1).
+     * El plan es siempre de solo lectura.
      */
     #[Computed]
     public function puedeGestionar(): bool
     {
-        return $this->superficie === 'historia'
+        return $this->policyGestion() !== null
             && app(CentroDeUsuario::class)->puedeActuar($this->usuario())
-            && Gate::allows('update', $this->ciudadano);
+            && Gate::allows($this->policyGestion(), $this->ciudadano);
     }
 
     /** Documento vigente del titular con el que se pregunta al Padrón: NIF o NIE. */
@@ -364,6 +365,10 @@ class UnidadConvivenciaPanel extends Component
     {
         $this->padronPropuestos = '';
         $this->ucCiudadanoSeleccionado = null;
+        // En el alta, la lista va fuera del modal: se abre aquí
+        if (! $this->modalUcAbierto) {
+            $this->abrirModalUc();
+        }
     }
 
     /** Elige una persona del buscador para confirmar su incorporación. */
@@ -487,15 +492,25 @@ class UnidadConvivenciaPanel extends Component
         return auth()->user();
     }
 
+    /** Ability de la policy que da la gestión en esta superficie; null si es de solo lectura. */
+    private function policyGestion(): ?string
+    {
+        return match ($this->superficie) {
+            'historia' => 'update',
+            'ficha' => 'gestionarConvivencia',
+            default => null,
+        };
+    }
+
     /**
-     * Autoriza una escritura: policy `update` del titular (403) y RN-15 (aviso sin romper el modal).
+     * Autoriza una escritura: la policy de la superficie (403) y RN-15 (aviso sin romper el modal).
      *
      * @return bool false si RN-15 la rechaza (el motivo queda en `ucError`).
      */
     private function autorizarGestion(): bool
     {
-        abort_unless($this->superficie === 'historia', 403);
-        Gate::authorize('update', $this->ciudadano);
+        abort_unless($this->policyGestion() !== null, 403);
+        Gate::authorize($this->policyGestion(), $this->ciudadano);
 
         try {
             app(CentroDeUsuario::class)->exigirActuacion($this->usuario());

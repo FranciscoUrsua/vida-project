@@ -30,7 +30,9 @@
 - **Paso 4, CI** `b8c146cd`: calidad 48529143826, Security 48529143937 y CI/CD 48529143829, en verde.
 - **Paso 6:** botón «Consultar convivientes en el Padrón» en el modal de gestión de la unidad de convivencia (documento NIF/NIE, permiso, nunca VVG), con la lista y los mensajes por estado. TF-PAD-29 y 30 en verde.
 - **Siguiente paso:** paso 7 (`padron.conector = mock` en staging, cuidando que la BD es compartida; sección «Padrón» del guion como `PD`) y el cierre (`PD` de documentación, suite nocturna a mano, BACKLOG «Probar en staging»).
-- **Para preguntar al desarrollador:** (1) `consulta_basica` y `tramitacion` ven la lista de convivientes en el alta (tienen `crear` y `editar`), aunque la unidad de convivencia es de solo lectura para ellos en la ficha; (2) en el alta no se muestra «Añadir conviviente que no figura en el Padrón», porque no hay buscador de unidad de convivencia en el alta (solo en el panel de la Historia Social).
+- **Paso 6, CI** `c9ca5683`: calidad 48531054638, Security 48531054730 y CI/CD 48531054661, en verde.
+- **Decisiones D1 y D2 (10 dic) hechas:** `consulta_basica` y `tramitacion` gestionan la unidad de convivencia desde la ficha (`CiudadanoPolicy::gestionarConvivencia`, la regla de `editarRelaciones`); en el alta, «Añadir conviviente que no figura en el Padrón» abre el panel. TF-PAD-31 y 32. PD-2026-12-10-01 y 02 pendientes.
+- **Pendiente de confirmar con el desarrollador:** desde la ficha, esos roles también pueden «verificar» la residencia de un miembro (forma parte del modal de gestión). Si la verificación debe quedar para intervención, se separa.
 - **También subió el desarrollador** `docs/instrucciones-cli/grok/2026-12-calidad-informes-09-10-dic.md` (`2f1e4828`), sin leer todavía.
 
 **Tarea anterior (9 y 10 dic):** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), seis fases. **Hecho entero.**

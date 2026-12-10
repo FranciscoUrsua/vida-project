@@ -42,6 +42,7 @@ use Modules\Intervencion\Services\Asignacion\PoolReferenciaService;
  * @property-read array<string, string> $opcionesSexo
  * @property-read bool $puedeAbrirHistoria
  * @property-read bool $hayConvivientesPadron
+ * @property-read Ciudadano|null $titularCreado
  * @property-read bool $puedeReintentarPadron
  * @property-read ModoAsignacionReferenciaCentro|null $modoReferencia
  * @property-read array<int, string> $profesionalesElegibles
@@ -445,11 +446,18 @@ class AltaCiudadano extends Component
         /** @var User $usuario */
         $usuario = auth()->user();
         $servicio = app(ConvivientesPadronService::class);
-        $titular = Ciudadano::withoutGlobalScope(AmbitoUoScope::class)->find($this->ciudadanoIdCreado);
+        $titular = $this->titularCreado;
 
         return $titular !== null
             && $servicio->puedeGestionar($usuario, $titular)
             && $servicio->filas($usuario, $titular, ConvivientesPadronService::descifrar($this->convivientesPadron)) !== [];
+    }
+
+    /** La persona recién dada de alta: sin Historia Social, el ámbito la filtraría. */
+    #[Computed]
+    public function titularCreado(): ?Ciudadano
+    {
+        return $this->ciudadanoIdCreado === null ? null : Ciudadano::withoutGlobalScope(AmbitoUoScope::class)->find($this->ciudadanoIdCreado);
     }
 
     /** Solo cuando el Padrón no responde tiene sentido volver a preguntar. */

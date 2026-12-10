@@ -81,12 +81,11 @@
 
         @error('confirmar') <div class="alert alert-danger py-2 small" role="alert">{{ $message }}</div> @enderror
 
-        @if($contexto === 'panel')
-            <button type="button" wire:click="anadirManual" class="btn btn-link btn-sm px-0 mb-3 d-inline-flex align-items-center gap-1">
-                <x-heroicon-o-user-plus class="icon-14" aria-hidden="true"/>
-                Añadir conviviente que no figura en el Padrón
-            </button>
-        @endif
+        {{-- PAD-8 y padrón D2: el Padrón puede ir atrasado, también en el alta --}}
+        <button type="button" wire:click="anadirManual" class="btn btn-link btn-sm px-0 mb-3 d-inline-flex align-items-center gap-1">
+            <x-heroicon-o-user-plus class="icon-14" aria-hidden="true"/>
+            Añadir conviviente que no figura en el Padrón
+        </button>
 
         <div class="d-flex gap-2">
             <button type="button" wire:click="confirmar" class="btn btn-primary btn-sm">Confirmar convivientes</button>

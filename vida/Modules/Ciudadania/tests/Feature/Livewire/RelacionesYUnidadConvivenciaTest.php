@@ -321,9 +321,9 @@ class RelacionesYUnidadConvivenciaTest extends TestCase
         $this->assertDatabaseCount('unidades_convivencia', 0);
     }
 
-    /** TF-PG-25 — Ficha y plan muestran la UC en solo lectura con el mismo componente; el plan, la suya. */
+    /** TF-PG-25 — Ficha y plan muestran la UC con el mismo componente; el plan, la suya y en solo lectura; la ficha, gestionable con `gestionarConvivencia` (padrón D1). */
     #[Test]
-    public function tf_pg_25_ficha_y_plan_muestran_la_uc_en_solo_lectura(): void
+    public function tf_pg_25_ficha_y_plan_muestran_la_uc_y_solo_la_ficha_se_gestiona(): void
     {
         $this->uc([$this->titular, $this->visible]);
         $delPlan = $this->uc([$this->persona('Teresa', 'DelPlan')]);
@@ -333,11 +333,14 @@ class RelacionesYUnidadConvivenciaTest extends TestCase
             ->assertSeeHtml('wire:name="ciudadania.unidad-convivencia-panel"')
             ->assertSee('Unidad de convivencia');
 
-        $this->panel(superficie: 'ficha')->assertSee('Marcos Visible')->assertDontSee('Gestionar UC')->assertSet('puedeGestionar', false);
+        // Padrón D1: en la ficha gestiona quien edita relaciones; sin ese permiso, solo lectura
+        $this->panel(superficie: 'ficha')->assertSee('Marcos Visible')->assertSee('Gestionar UC')->assertSet('puedeGestionar', true);
+        $supervisora = $this->usuario('sup.fase3', 'supervision');
+        $this->panel(superficie: 'ficha', usuario: $supervisora)->assertSee('Marcos Visible')->assertDontSee('Gestionar UC')->assertSet('puedeGestionar', false);
         $this->panel(superficie: 'plan', ucId: $delPlan->id)->assertSee('Teresa DelPlan')->assertDontSee('Marcos Visible');
 
-        // La ficha y el plan no escriben: 403
-        $this->panel(superficie: 'ficha')->set('ucCiudadanoSeleccionado', $this->visible->id)->call('confirmarAnadirMiembro')->assertForbidden();
+        // La ficha sin permiso y el plan no escriben: 403
+        $this->panel(superficie: 'ficha', usuario: $supervisora)->set('ucCiudadanoSeleccionado', $this->visible->id)->call('confirmarAnadirMiembro')->assertForbidden();
         $this->panel(superficie: 'plan', ucId: $delPlan->id)->set('ucCiudadanoSeleccionado', $this->visible->id)->call('confirmarAnadirMiembro')->assertForbidden();
 
         $vistaPlan = File::get(base_path('Modules/Intervencion/resources/views/livewire/plan-page.blade.php'));

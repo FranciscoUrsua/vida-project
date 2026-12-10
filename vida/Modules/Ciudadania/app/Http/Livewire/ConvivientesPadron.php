@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Modules\Ciudadania\Services\Padron\ConvivientesPadronService;
 use Modules\Ciudadania\Services\Padron\Datos\HabitantePadron;
@@ -32,10 +33,6 @@ class ConvivientesPadron extends Component
     /** Propuestos del Padrón, cifrados (ConvivientesPadronService::cifrar): nunca en claro en la página. */
     #[Locked]
     public string $propuestos = '';
-
-    /** alta | panel: en el panel, «Añadir conviviente que no figura en el Padrón» abre su buscador. */
-    #[Locked]
-    public string $contexto = 'alta';
 
     /** @var array<int|string, bool> Índice de la lista → marcado. */
     public array $marcadas = [];
@@ -116,10 +113,17 @@ class ConvivientesPadron extends Component
         $this->dispatch('convivientes-padron-terminados', anadidas: 0);
     }
 
-    /** PAD-8: en el panel, abre su buscador o alta de conviviente. */
+    /** PAD-8: el panel de unidad de convivencia de la página abre su buscador. */
     public function anadirManual(): void
     {
         $this->dispatch('abrir-alta-conviviente-manual');
+    }
+
+    /** Lo añadido a mano con el panel pasa a «Ya es conviviente». */
+    #[On('uc-cambiada')]
+    public function refrescarFilas(): void
+    {
+        unset($this->filas);
     }
 
     public function render(): View

@@ -348,7 +348,12 @@
             El alta de {{ $nombre }} está hecha. Revisa con la persona quién vive con ella.
         </p>
 
-        <livewire:ciudadania.convivientes-padron :titular-id="$ciudadanoIdCreado" :propuestos="$convivientesPadron" contexto="alta" :key="'convivientes-padron-alta-'.$ciudadanoIdCreado" />
+        <livewire:ciudadania.convivientes-padron :titular-id="$ciudadanoIdCreado" :propuestos="$convivientesPadron" :key="'convivientes-padron-alta-'.$ciudadanoIdCreado" />
+
+        {{-- Padrón D2: quien vive con la persona y no figura en el Padrón se añade con el panel de siempre --}}
+        <div class="mt-4">
+            <livewire:ciudadania.unidad-convivencia-panel :titular="$this->titularCreado" :ciudadano-id="$ciudadanoIdCreado" superficie="ficha" :key="'uc-alta-'.$ciudadanoIdCreado" />
+        </div>
 
     @elseif($fase === 'confirmacion')
 

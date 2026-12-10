@@ -200,7 +200,6 @@ class ConvivientesPadronTest extends TestCase
         return Livewire::test(ConvivientesPadron::class, [
             'titularId' => $this->titular->id,
             'propuestos' => ConvivientesPadronService::cifrar($convivientes),
-            'contexto' => 'panel',
         ]);
     }
 

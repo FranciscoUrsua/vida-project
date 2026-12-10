@@ -1,6 +1,7 @@
 {{--
     Unidad de convivencia (Ciudadania\Http\Livewire\UnidadConvivenciaPanel).
-    Superficies: historia (acordeón y modal de gestión), ficha (tarjeta) y plan (insignias).
+    Superficies: historia (acordeón y modal de gestión), ficha (tarjeta y, con `gestionarConvivencia`,
+    el mismo modal; también en el alta) y plan (insignias, solo lectura).
     Un conviviente protegido que no se puede ver sale como «Persona con protección especial»,
     sin enlace ni acciones (CLAUDE.md §3, PresentacionPersona).
 --}}
@@ -27,12 +28,25 @@
     @endif
 
 @elseif($superficie === 'ficha')
-    @if($miembros->isNotEmpty())
+    {{-- Quien edita relaciones gestiona también aquí la unidad (padrón D1, `gestionarConvivencia`) --}}
+    @php $gestionaFicha = $this->puedeGestionar; @endphp
+    @if($miembros->isNotEmpty() || $gestionaFicha)
     <div class="card card-body mb-3">
-        <h2 class="h6 fw-semibold d-flex align-items-center gap-2 mb-2">
-            <x-heroicon-o-home class="icon-16" aria-hidden="true"/>
-            Unidad de convivencia
-        </h2>
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+            <h2 class="h6 fw-semibold d-flex align-items-center gap-2 mb-0">
+                <x-heroicon-o-home class="icon-16" aria-hidden="true"/>
+                Unidad de convivencia
+            </h2>
+            @if($gestionaFicha)
+                <button type="button" wire:click="abrirModalUc" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1">
+                    <x-heroicon-o-users class="icon-14" aria-hidden="true"/>
+                    Gestionar UC
+                </button>
+            @endif
+        </div>
+        @if($miembros->isEmpty())
+            <p class="small text-body-secondary fst-italic mb-0">Sin unidad de convivencia registrada.</p>
+        @endif
         <div class="list-group list-group-flush">
             @foreach($miembros as $miembro)
             @php $persona = $personas[$miembro->ciudadano_id]; @endphp
@@ -106,8 +120,9 @@
             @endif
         </div>
     </div>
+@endif
 
-    {{-- Modal de gestión --}}
+    {{-- Modal de gestión (Historia Social y ficha) --}}
     @if($modalUcAbierto && $this->puedeGestionar)
     <div class="modal fade show d-block" wire:click.self="cerrarModalUc" x-data
          x-on:keydown.escape.window="$wire.cerrarModalUc()" role="dialog" aria-modal="true"
@@ -132,7 +147,7 @@
                     @if($padronPropuestos !== '')
                         <section class="mb-4 border-bottom pb-3" wire:key="uc-padron-lista">
                             <h3 class="h6 fw-semibold">Convivientes según el Padrón</h3>
-                            <livewire:ciudadania.convivientes-padron :titular-id="$ciudadanoId" :propuestos="$padronPropuestos" contexto="panel" :key="'convivientes-padron-panel-'.md5($padronPropuestos)" />
+                            <livewire:ciudadania.convivientes-padron :titular-id="$ciudadanoId" :propuestos="$padronPropuestos" :key="'convivientes-padron-panel-'.md5($padronPropuestos)" />
                         </section>
                     @else
                         @if($padronMensaje)
@@ -264,5 +279,4 @@
     </div>
     <div class="modal-backdrop fade show"></div>
     @endif
-@endif
 </div>
