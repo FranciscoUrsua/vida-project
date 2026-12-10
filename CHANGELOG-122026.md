@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-10 — laravel/framework 12.77.0, Guzzle 7.18.0 y CommonMark 2.10.11 (dependencias)
+
+El hook de seguridad bloqueó el commit del paso 1 de las encuestas por avisos nuevos en tres paquetes:
+- `laravel/framework` 12.75.0: GHSA-4829-mfp9-g3rr, GHSA-mgcq-m6gm-6rf9, GHSA-95r9-r7qm-3h5q, GHSA-584h-q53v-xhgf, GHSA-ghf7-h74p-xxrm y GHSA-fm9p-5jp3-v552.
+- `guzzlehttp/guzzle` 7.16.1: cinco avisos, bajos y medios.
+- `league/commonmark` 2.10.7: tres avisos, bajos y medios.
+
+- `composer update laravel/framework guzzlehttp/guzzle guzzlehttp/psr7 guzzlehttp/promises league/commonmark`. Solo cambian esos cinco paquetes en `composer.lock`; `composer audit` queda sin avisos.
+- Como en `e9776382`, se descartó `--with-dependencies`, que subía `symfony/clock`, `css-selector` y `translation` a la 8 (versión mayor).
+
 ## 2026-12-10 — Padrón: cierre (documentación como PD, suite completa y BACKLOG)
 
 Área: Ciudadanía. Origen: `docs/instrucciones-cli/2026-12-padron-conectores.md`, cierre. CI del cambio de despliegue (`ab2f6c8b`): calidad 48541317842, Security 48541317973 y CI/CD 48541319257, en verde. El despliegue registró «Application is now in maintenance mode» y «Application is now live».
