@@ -125,6 +125,8 @@ Cada rol tiene configurado su **nivel de supervisión** para la asignación (ver
 
 **Ámbito por UO:** Global. No está limitado por UO para operaciones de configuración.
 
+**Documentos e informes:** sin `historia.leer` ni `documento.ver_carpeta` (P3 del cierre de la 1.0, 9 dic 2026): no lee la Historia Social ni abre el contenido de documentos e informes; en el backoffice ve las listas con sus metadatos (tipo, estado, fechas, autor), no su detalle, «Ver PDF» ni la descarga.
+
 **Nivel de supervisión:** Requiere aprobación previa antes de que la asignación sea efectiva.
 
 ---
@@ -143,7 +145,7 @@ Cada rol tiene configurado su **nivel de supervisión** para la asignación (ver
 - No incluye las funcionalidades completas de gestión o intervención, salvo las estrictamente necesarias para sus responsabilidades.
 
 **Cierre del modelo de la supervisión (bloqueantes de la 1.0, fase 2, 3 dic 2026).** La matriz del rol queda sin `atencion.leer`, `atencion.leer_ajeno` ni `agenda.tipos_slot_gestionar` (migración `2026_12_03_100001`). Reglas que se derivan:
-- La supervisión **sola** no ve atenciones (B3), ni documentos ni informes del backoffice (B4: `BackofficePolicy::verDocumentos()` exige además `documento.ver_carpeta`); con `intervencion` o `adm_sistema` además, sí.
+- La supervisión **sola** no ve atenciones (B3), ni documentos ni informes del backoffice (B4). Desde el 9 dic 2026 (`DS-2026-12-09-09`) `BackofficePolicy::verDocumentos()` exige `backoffice.acceder` y además `backoffice.documentos_ver` (solo `adm_sistema`) o `documento.ver_carpeta` (lo da `intervencion`): con `intervencion` además, la supervisión sí los ve.
 - De las prestaciones de la persona solo ve el resumen de las activas (B3).
 - Con otro rol que lo conceda, da de alta y de baja a las personas (B5, `CiudadanoPolicy::create()` y `delete()` igualadas con `update()`); sola, no.
 - El plan principal y la referencia los toca solo la supervisión **adscrita** al centro (B6 y B7); las UO superiores no atienden.
@@ -505,7 +507,7 @@ documento.gestionar_propios  # ver, sustituir, recatalogar y retirar los documen
 | `tramitacion` | `ciudadano.editar_relaciones`, `historia.ver_estado`, `cita.ver_historial`, `citas.solicitar`, `citas.gestionar`, `documento.subir`, `documento.gestionar_propios` |
 | `intervencion` | `ciudadano.editar_relaciones`, `historia.ver_estado`, `cita.ver_historial`, `documento.ver_carpeta`, `documento.subir` |
 | `supervision` | `historia.ver_estado`, `cita.ver_historial`, `documento.ver_carpeta` (retirado el 24 nov 2026, R2) |
-| `adm_sistema` | `documento.ver_carpeta`, `documento.subir` |
+| `adm_sistema` | `documento.subir` (`documento.ver_carpeta` retirado el 9 dic 2026, P3) |
 | `consulta_profesional` | `documento.ver_carpeta` (retirado el 25 nov 2026 con el encargo profesional) |
 
 Permisos de las fichas de la persona (ficha sociodemográfica, 27 nov 2026). En una BD ya sembrada los añade la migración `2026_11_27_100003`:
@@ -521,7 +523,7 @@ Permisos de la autorización solo en policies (1 dic 2026, `DS-2026-12-01-09` a 
 
 ```
 backoffice.acceder                   # panel de administración: adm_sistema, supervision, adm_usuarios
-backoffice.documentos_ver            # listados de documentos e informes del backoffice: adm_sistema, supervision
+backoffice.documentos_ver            # listados de documentos e informes del backoffice (metadatos): adm_sistema (retirado a supervision el 9 dic 2026, DS-2026-12-09-09)
 backoffice.estado_ver                # widgets de estado y actividad de catálogos: adm_sistema, adm_usuarios
 informes.plantillas_gestionar        # plantillas, estilos y parámetros de informe: adm_sistema, supervision
 red.ver                              # redes de centros: adm_sistema, supervision
