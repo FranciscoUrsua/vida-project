@@ -6,6 +6,8 @@ use App\Models\Ciudadano;
 use Illuminate\Support\Facades\Log;
 use LogicException;
 use Modules\Ciudadania\Contracts\PadronConectorInterface;
+use Modules\Ciudadania\Services\NormalizadorCiudadano;
+use Modules\Ciudadania\Services\Padron\Conectores\EpobConecta\EpobConectaPadronConector;
 use Modules\Ciudadania\Services\Padron\Conectores\MockPadronConector;
 use Modules\Ciudadania\Services\Padron\Datos\ResultadoPadron;
 use Throwable;
@@ -21,6 +23,7 @@ class PadronService
     /** @var array<string, class-string<PadronConectorInterface>> */
     public const CONECTORES = [
         MockPadronConector::IDENTIFICADOR => MockPadronConector::class,
+        EpobConectaPadronConector::IDENTIFICADOR => EpobConectaPadronConector::class,
     ];
 
     /**
@@ -66,10 +69,10 @@ class PadronService
         return $resultado;
     }
 
-    /** Mayúsculas, sin espacios, guiones ni puntos. */
+    /** La forma canónica de VIDA, la misma con que se guarda y se busca el documento por hash. */
     public static function normalizarDocumento(string $valor): string
     {
-        return (string) preg_replace('/[\s.\-]+/u', '', mb_strtoupper(trim($valor)));
+        return NormalizadorCiudadano::documentoCanonico(trim($valor));
     }
 
     /**

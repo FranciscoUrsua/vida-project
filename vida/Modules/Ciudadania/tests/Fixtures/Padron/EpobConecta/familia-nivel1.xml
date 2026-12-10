@@ -1,0 +1,99 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <soapenv:Body>
+    <doOperationTAOResponse xmlns="http://generic.services.conecta.es">
+     <doOperationTAOReturn><![CDATA[<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<taoServiceResponse>
+  <data xsi:type="xs:string" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xmlns:xs="http://www.w3.org/2001/XMLSchema">&lt;?xml version="1.0" encoding="UTF-8" standalone="yes"?&gt;
+&lt;PoblacionServices xmlns:ns2="http://dto.volante.poblacion.conecta.es" xmlns="http://dto.poblacion.conecta.es"&gt;
+  &lt;getFamiliaHabitanteByDNI&gt;
+     &lt;getFamiliaHabitanteByDNIResponse&gt;
+       &lt;ns2:HABITANTE&gt;
+          &lt;ns2:DATOSPERSONALES&gt;
+            &lt;ns2:HABCODIND&gt;2010E175&lt;/ns2:HABCODIND&gt;
+            &lt;ns2:HABNOM&gt;JUAN&lt;/ns2:HABNOM&gt;
+            &lt;ns2:HABAP1HAB&gt;LOPEZ&lt;/ns2:HABAP1HAB&gt;
+            &lt;ns2:HABPARAP1&gt;&lt;/ns2:HABPARAP1&gt;
+            &lt;ns2:HABAP2HAB&gt;MAS&lt;/ns2:HABAP2HAB&gt;
+            &lt;ns2:HABPARAP2&gt;&lt;/ns2:HABPARAP2&gt;
+            &lt;ns2:HABFECNAC&gt;19770823&lt;/ns2:HABFECNAC&gt;
+            &lt;ns2:HABCOMUNA&gt;17&lt;/ns2:HABCOMUNA&gt;
+            &lt;ns2:HABCOPRNA&gt;25&lt;/ns2:HABCOPRNA&gt;
+            &lt;ns2:HABELSEXO&gt;1&lt;/ns2:HABELSEXO&gt;
+            &lt;ns2:HABDESSEXO&gt;Hombre&lt;/ns2:HABDESSEXO&gt;
+            &lt;ns2:HABTIPDOC&gt;1&lt;/ns2:HABTIPDOC&gt;
+            &lt;ns2:HABNUMIDE&gt;004245544&lt;/ns2:HABNUMIDE&gt;
+            &lt;ns2:HABCONDIG&gt;C&lt;/ns2:HABCONDIG&gt;
+            &lt;ns2:HABNACION&gt;108&lt;/ns2:HABNACION&gt;
+            &lt;ns2:HABDISTRI&gt;1&lt;/ns2:HABDISTRI&gt;
+            &lt;ns2:HABSECCIO&gt;1&lt;/ns2:HABSECCIO&gt;
+            &lt;ns2:HABNUMHOJ&gt;2010000416&lt;/ns2:HABNUMHOJ&gt;
+            &lt;ns2:FECHAALTA&gt;20101209&lt;/ns2:FECHAALTA&gt;
+            &lt;ns2:FECHAALTAINSCRIPCION&gt;20101209&lt;/ns2:FECHAALTAINSCRIPCION&gt;
+            &lt;ns2:HABCODECO&gt;00&lt;/ns2:HABCODECO&gt;
+            &lt;ns2:HABCODDECODES&gt; &lt;/ns2:HABCODDECODES&gt;
+            &lt;ns2:HABCODEDESI&gt;06&lt;/ns2:HABCODEDESI&gt;
+             &lt;ns2:HABCODDESIDES&gt;REUS&lt;/ns2:HABCODDESIDES&gt;
+             &lt;ns2:HABCODNUC&gt;01&lt;/ns2:HABCODNUC&gt;
+             &lt;ns2:HABCODNUCDES&gt;PRUEBA&lt;/ns2:HABCODNUCDES&gt;
+             &lt;ns2:CUN&gt;0006901&lt;/ns2:CUN&gt;
+             &lt;ns2:TELEFONO&gt;&lt;/ns2:TELEFONO&gt;
+             &lt;ns2:NIVELINSTRUCCION&gt;10&lt;/ns2:NIVELINSTRUCCION&gt;
+             &lt;ns2:FECCADPERM&gt;&lt;/ns2:FECCADPERM&gt;
+             &lt;ns2:HABNOPRNA&gt;LLEIDA&lt;/ns2:HABNOPRNA&gt;
+             &lt;ns2:HABNOMUNA&gt;ALINS&lt;/ns2:HABNOMUNA&gt;
+             &lt;ns2:HABNOPANA&gt;ESPAÑA&lt;/ns2:HABNOPANA&gt;
+             &lt;ns2:NIVELINSTDES&gt;Menores 10 años&lt;/ns2:NIVELINSTDES&gt;
+             &lt;ns2:HABPROTEGIDO&gt;false&lt;/ns2:HABPROTEGIDO&gt;
+           &lt;/ns2:DATOSPERSONALES&gt;
+           &lt;ns2:DATOSFAMILIARES&gt;
+             &lt;ns2:HABCODIND&gt;2010E175&lt;/ns2:HABCODIND&gt;
+             &lt;ns2:HABNOM&gt;JUAN&lt;/ns2:HABNOM&gt;
+             &lt;ns2:HABAP1HAB&gt;LOPEZ&lt;/ns2:HABAP1HAB&gt;
+             &lt;ns2:HABPARAP1&gt;&lt;/ns2:HABPARAP1&gt;
+             &lt;ns2:HABAP2HAB&gt;MAS&lt;/ns2:HABAP2HAB&gt;
+             &lt;ns2:HABPARAP2&gt;&lt;/ns2:HABPARAP2&gt;
+             &lt;ns2:HABFECNAC&gt;19770823&lt;/ns2:HABFECNAC&gt;
+             &lt;ns2:HABCOMUNA&gt;17&lt;/ns2:HABCOMUNA&gt;
+             &lt;ns2:HABCOPRNA&gt;25&lt;/ns2:HABCOPRNA&gt;
+             &lt;ns2:HABELSEXO&gt;1&lt;/ns2:HABELSEXO&gt;
+             &lt;ns2:HABDESSEXO&gt;Hombre&lt;/ns2:HABDESSEXO&gt;
+             &lt;ns2:HABTIPDOC&gt;1&lt;/ns2:HABTIPDOC&gt;
+             &lt;ns2:HABNUMIDE&gt;004245544&lt;/ns2:HABNUMIDE&gt;
+             &lt;ns2:HABCONDIG&gt;C&lt;/ns2:HABCONDIG&gt;
+             &lt;ns2:HABNACION&gt;108&lt;/ns2:HABNACION&gt;
+             &lt;ns2:HABDISTRI&gt;1&lt;/ns2:HABDISTRI&gt;
+             &lt;ns2:HABSECCIO&gt;1&lt;/ns2:HABSECCIO&gt;
+             &lt;ns2:HABNUMHOJ&gt;2010000416&lt;/ns2:HABNUMHOJ&gt;
+             &lt;ns2:FECHAALTA&gt;20101209&lt;/ns2:FECHAALTA&gt;
+             &lt;ns2:FECHAALTAINSCRIPCION&gt;20101209&lt;/ns2:FECHAALTAINSCRIPCION&gt;
+             &lt;ns2:HABCODECO&gt;00&lt;/ns2:HABCODECO&gt;
+             &lt;ns2:HABCODDECODES&gt; &lt;/ns2:HABCODDECODES&gt;
+             &lt;ns2:HABCODEDESI&gt;06&lt;/ns2:HABCODEDESI&gt;
+             &lt;ns2:HABCODDESIDES&gt;REUS&lt;/ns2:HABCODDESIDES&gt;
+             &lt;ns2:HABCODNUC&gt;01&lt;/ns2:HABCODNUC&gt;
+             &lt;ns2:HABCODNUCDES&gt;PRUEBA&lt;/ns2:HABCODNUCDES&gt;
+             &lt;ns2:CUN&gt;0006901&lt;/ns2:CUN&gt;
+             &lt;ns2:TELEFONO&gt;&lt;/ns2:TELEFONO&gt;
+             &lt;ns2:NIVELINSTRUCCION&gt;10&lt;/ns2:NIVELINSTRUCCION&gt;
+             &lt;ns2:FECCADPERM&gt;&lt;/ns2:FECCADPERM&gt;
+             &lt;ns2:HABNOPRNA&gt;LLEIDA&lt;/ns2:HABNOPRNA&gt;
+             &lt;ns2:HABNOMUNA&gt;ALINS&lt;/ns2:HABNOMUNA&gt;
+             &lt;ns2:HABNOPANA&gt;ESPAÑA&lt;/ns2:HABNOPANA&gt;
+             &lt;ns2:NIVELINSTDES&gt;Menores 10 años&lt;/ns2:NIVELINSTDES&gt;
+             &lt;ns2:HABPROTEGIDO&gt;false&lt;/ns2:HABPROTEGIDO&gt;
+           &lt;/ns2:DATOSFAMILIARES&gt;
+           &lt;ns2:NUMEROFAMILIARES&gt;1&lt;/ns2:NUMEROFAMILIARES&gt;
+        &lt;/ns2:HABITANTE&gt;
+     &lt;/getFamiliaHabitanteByDNIResponse&gt;
+   &lt;/getFamiliaHabitanteByDNI&gt;
+&lt;/PoblacionServices&gt;
+</data>
+   <type>JAXB</type>
+   <resultCode>OK</resultCode>
+   <resultMessage></resultMessage>
+</taoServiceResponse>]]></doOperationTAOReturn>
+    </doOperationTAOResponse>
+  </soapenv:Body>
+</soapenv:Envelope>

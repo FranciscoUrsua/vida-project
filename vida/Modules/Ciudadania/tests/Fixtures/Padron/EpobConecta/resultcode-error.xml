@@ -1,0 +1,13 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <soapenv:Body>
+    <doOperationTAOResponse xmlns="http://generic.services.conecta.es">
+     <doOperationTAOReturn><![CDATA[<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<taoServiceResponse>
+  <data xsi:type="xs:string" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xs="http://www.w3.org/2001/XMLSchema"></data>
+   <type>JAXB</type>
+   <resultCode>KO</resultCode>
+   <resultMessage>java.lang.NullPointerException at es.conecta.TAOWebService.doOperation(TAOWebService.java:118)</resultMessage>
+</taoServiceResponse>]]></doOperationTAOReturn>
+    </doOperationTAOResponse>
+  </soapenv:Body>
+</soapenv:Envelope>

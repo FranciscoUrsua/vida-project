@@ -40,8 +40,8 @@ final readonly class ResultadoPadron
         return new self(EstadoConsultaPadron::NoDisponible, mensaje: $mensaje);
     }
 
-    public static function noConfigurado(): self
+    public static function noConfigurado(string $mensaje = 'Este entorno no tiene Padrón configurado.'): self
     {
-        return new self(EstadoConsultaPadron::NoConfigurado, mensaje: 'Este entorno no tiene Padrón configurado.');
+        return new self(EstadoConsultaPadron::NoConfigurado, mensaje: $mensaje);
     }
 }

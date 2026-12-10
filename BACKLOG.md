@@ -89,6 +89,14 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
 - **ENS** (2025-05-13) · transversal: aplazado mientras VIDA esté en desarrollo (B21, 3 dic). Antes de producción: determinar con IAM la categoría del sistema (RD 311/2022) y revisar las medidas; sirven de base la auditoría de autenticación, la clave maestra y las auditorías en claro. La ENI puede esperar a que haya adopción por otros ayuntamientos.
 - **Entornos** (2026-09-24) · Infraestructura: local y staging siguen compartiendo la BD `vida` por decisión (B22, 3 dic). Se mantienen las precauciones: nada de `demo:reset`, `migrate:fresh` ni `db:seed` desde local, y las migraciones de datos registran las filas que tocan.
 - **Proveedor de la clave maestra en producción** (KMS o HSM): en la 1.x (B20); hasta entonces, el fichero (`DOCUMENTOS_CLAVE_MAESTRA_FICHERO`).
+- **Padrón Madrid: confirmar con IAM** (2026-12-10) · Ciudadanía: el conector `epob_conecta` está construido con el manual «ePob - Conecta WS v5.1» y probado solo con respuestas grabadas. Falta confirmar:
+  - endpoint, usuario de Buroweb y `OIDPARINS` de VIDA360 en preproducción y producción (`PADRON_EPOB_*`);
+  - los códigos `TIPODOC` de NIE y pasaporte (operación `getTipoDocumento`). Hasta entonces, la consulta por NIE o pasaporte responde «el Padrón todavía no admite consultas por este tipo de documento»;
+  - el formato de `IDNUMBER` para el NIE (hoy, sin la letra de control) y si el DNI va siempre a 9 cifras;
+  - si `getFamiliaHabitanteByDNI` incluye siempre al titular en `DATOSFAMILIARES` (se descarta por NIA);
+  - los permisos del usuario para ver `HABPROTEGIDO`;
+  - cómo se distingue una sesión SSO caducada (hoy, cualquier fallo de integración se reintenta una vez con un login nuevo) y en qué espacio de nombres llega `ERROR`;
+  - la conectividad del servidor de VIDA360 con la red del servicio (el WSDL de ejemplo apunta a una IP interna).
 - **Retirar las herramientas de prueba del área jurídica** (`HerramientasPruebaAreaJuridicaSeeder`: ficha, escala `prueba_riesgo_vivienda` y plantilla) o sustituirlas por las reales.
 
 ## 2.3 Pruebas en staging, ronda 2

@@ -56,4 +56,23 @@ return [
         ],
     ],
 
+    // Padrón de Madrid: ePob a través de Conecta (TAO 2.0), SOAP. Manual «ePob - Conecta WS v5.1».
+    'epob_conecta' => [
+        // http://[host:port]/ConectaWeb/services/TAOWebService
+        'endpoint' => env('PADRON_EPOB_ENDPOINT'),
+        // Usuario de Buroweb
+        'usuario' => env('PADRON_EPOB_USUARIO'),
+        'password' => env('PADRON_EPOB_PASSWORD'),
+        // Dboid de la institución (OIDPARINS)
+        'oidparins' => env('PADRON_EPOB_OIDPARINS'),
+        'timeout' => (int) env('PADRON_EPOB_TIMEOUT', 5),
+        'ttl_token' => (int) env('PADRON_EPOB_TTL_TOKEN', 20),
+        // Tipo de documento de VIDA → TIPODOC de ePob. NIE y pasaporte, pendientes de IAM (getTipoDocumento)
+        'tipos_documento' => [
+            'nif' => env('PADRON_EPOB_TIPODOC_NIF', '1'),
+            'nie' => env('PADRON_EPOB_TIPODOC_NIE'),
+            'pasaporte' => env('PADRON_EPOB_TIPODOC_PASAPORTE'),
+        ],
+    ],
+
 ];

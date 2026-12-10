@@ -1,0 +1,9 @@
+         <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+         xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+          <soapenv:Body>
+            <loginResponse xmlns="http://generic.services.conecta.es">
+         <loginReturn>TAO2012730622357101hE71HXMi9kBipmzce6J4qlD77bOYYINk36j8oRMHWL9SuKZXEkQttWnVHM50YlaWEJPsLVJRRtqMEZx</loginReturn>
+             </loginResponse>
+           </soapenv:Body>
+         </soapenv:Envelope>

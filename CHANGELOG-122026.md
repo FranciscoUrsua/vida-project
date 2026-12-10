@@ -2,6 +2,34 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-10 — Padrón: conector ePob/Conecta de Madrid (paso 3)
+
+Área: Ciudadanía. Origen: `docs/instrucciones-cli/2026-12-padron-conectores.md`, paso 3, y el manual «ePob - Conecta WS v5.1», subido por el desarrollador a `docs/referencia/`.
+
+- **`EpobConectaPadronConector`** (`epob_conecta`, registrado en `PadronService`):
+  - `login` y después `doOperationTAO` con `getFamiliaHabitanteByDNI`, `NIVEL 2`, `PDF 0` e `INCLUYEBAJA 0`;
+  - token SSO en caché `ttl_token` minutos;
+  - SOAP con `Http` y el XML a mano, sin dependencias nuevas;
+  - sin endpoint, credenciales u `OIDPARINS` responde `no_configurado`, y también con un tipo de documento sin `TIPODOC`, con su propio mensaje.
+- **`PeticionEpob`:** los dos mensajes. El `taoServiceRequest` va en CDATA y el `PoblacionServices` escapado en `data`. `idNumber()`: el DNI sin letra y con ceros a la izquierda hasta 9 cifras; el NIE, sin la letra de control (provisional).
+- **`LectorRespuestaEpob`:** lee las tres capas: el sobre, el `taoServiceResponse` y el `data`.
+  - Por nombre local, porque el manual mezcla espacios de nombres y no documenta el de `ERROR`.
+  - Errores: `0037` → `no_encontrado`; `0003` → `varios_resultados`; `0036` → `encontrado` sin convivientes, con el mensaje de inscripción colectiva; los demás → `no_disponible`.
+  - El titular repetido en `DATOSFAMILIARES` se descarta por NIA.
+  - Campos de §6.15: nombre propio con las partículas en minúscula, fecha `Y-m-d`, sexo `1`/`6` → `M`/`F`, `ADDRESS` + `ZIPCODE`, `HABPROTEGIDO`.
+  - XML cargado con `LIBXML_NONET`.
+- **Decisiones de implementación:**
+  - **Reintento:** el manual no dice cómo se reconoce una sesión caducada. Cualquier fallo de integración (SOAP Fault, `resultCode` distinto de OK, XML ilegible) se reintenta una vez con un login nuevo. El tiempo agotado no se reintenta. El `resultMessage` y el `faultstring` van solo al log `padron`.
+  - **DNI en 8 cifras:** `004245544` + `C` → `04245544C`. La instrucción decía «quitando ceros a la izquierda», pero VIDA guarda y busca los documentos por hash de su forma canónica, sin rellenar ni recortar ceros, y en la tarjeta el DNI tiene 8 cifras. Quitar todos los ceros (`4245544C`) impediría encontrar a la persona en el paso 5. Pendiente de confirmar por el desarrollador.
+  - **`PadronService::normalizarDocumento()`** usa ya `NormalizadorCiudadano::documentoCanonico()`, el normalizador único de documentos, en lugar de una copia que no quitaba las barras.
+- **Fixtures** en `Modules/Ciudadania/tests/Fixtures/Padron/EpobConecta/`:
+  - del manual: login (§3.2.1.3), familia de nivel 1 y 2 (§11) y habitante con `MOTIVOBAJA`;
+  - construidas con el mismo envoltorio: familia con tres convivientes (uno protegido, una menor sin documento, partículas y tildes), `0037`, `0003`, `0036`, `0001`, `resultCode` KO con traza Java, HTML de un 502 y SOAP Fault de token caducado.
+- **Configuración:** `config/padron.php` → `epob_conecta` (variables `PADRON_EPOB_*`).
+- **Tests:** nuevo `Modules/Ciudadania/tests/Unit/Padron/EpobConectaPadronConectorTest.php` (TF-PAD-11 a 18), en verde. Con `PadronServiceTest` y `MockPadronConectorTest`: 18 tests en verde.
+- **BACKLOG 2.2:** «Padrón Madrid: confirmar con IAM», con los seis puntos de la instrucción más cómo se reconoce la sesión caducada y el espacio de nombres de `ERROR`.
+- Pint y PHPStan del módulo, sin errores.
+
 ## 2026-12-10 — Retirada de `predis/predis` (dependencias)
 
 Área: dependencias PHP.

@@ -1,0 +1,148 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <soapenv:Body>
+    <doOperationTAOResponse xmlns="http://generic.services.conecta.es">
+     <doOperationTAOReturn><![CDATA[<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<taoServiceResponse>
+  <data xsi:type="xs:string" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xs="http://www.w3.org/2001/XMLSchema">&lt;?xml version="1.0" encoding="UTF-8" standalone="yes"?&gt;
+&lt;PoblacionServices xmlns:ns2="http://dto.volante.poblacion.conecta.es" xmlns="http://dto.poblacion.conecta.es"&gt;
+  &lt;getFamiliaHabitanteByDNI&gt;
+     &lt;getFamiliaHabitanteByDNIResponse&gt;
+       &lt;ns2:HABITANTE&gt;
+          &lt;ns2:DATOSPERSONALES&gt;
+            &lt;ns2:HABCODIND&gt;2026E900&lt;/ns2:HABCODIND&gt;
+            &lt;ns2:HABNOM&gt;MARÍA JOSÉ&lt;/ns2:HABNOM&gt;
+            &lt;ns2:HABAP1HAB&gt;FUENTE&lt;/ns2:HABAP1HAB&gt;
+            &lt;ns2:HABPARAP1&gt;DE LA&lt;/ns2:HABPARAP1&gt;
+            &lt;ns2:HABAP2HAB&gt;ORTIZ&lt;/ns2:HABAP2HAB&gt;
+            &lt;ns2:HABPARAP2&gt;&lt;/ns2:HABPARAP2&gt;
+            &lt;ns2:HABFECNAC&gt;19750412&lt;/ns2:HABFECNAC&gt;
+            &lt;ns2:HABELSEXO&gt;6&lt;/ns2:HABELSEXO&gt;
+            &lt;ns2:HABTIPDOC&gt;1&lt;/ns2:HABTIPDOC&gt;
+            &lt;ns2:HABNUMIDE&gt;012121212&lt;/ns2:HABNUMIDE&gt;
+            &lt;ns2:HABCONDIG&gt;M&lt;/ns2:HABCONDIG&gt;
+            &lt;ns2:DIRECCION&gt;
+               &lt;ns2:HABCODPRO&gt;28&lt;/ns2:HABCODPRO&gt;
+               &lt;ns2:HABDODMUN&gt;79&lt;/ns2:HABDODMUN&gt;
+               &lt;ns2:ACRONYM&gt;CL&lt;/ns2:ACRONYM&gt;
+               &lt;ns2:STNAME&gt;EJEMPLO&lt;/ns2:STNAME&gt;
+               &lt;ns2:NUM1&gt;7&lt;/ns2:NUM1&gt;
+               &lt;ns2:FLOOR&gt;02&lt;/ns2:FLOOR&gt;
+               &lt;ns2:DOOR&gt;B&lt;/ns2:DOOR&gt;
+               &lt;ns2:ZIPCODE&gt;28005&lt;/ns2:ZIPCODE&gt;
+               &lt;ns2:ADDRESS&gt;CL EJEMPLO, 7 2 B&lt;/ns2:ADDRESS&gt;
+            &lt;/ns2:DIRECCION&gt;
+            &lt;ns2:HABPROTEGIDO&gt;false&lt;/ns2:HABPROTEGIDO&gt;
+          &lt;/ns2:DATOSPERSONALES&gt;
+          &lt;ns2:DATOSFAMILIARES&gt;
+            &lt;ns2:HABCODIND&gt;2026E900&lt;/ns2:HABCODIND&gt;
+            &lt;ns2:HABNOM&gt;MARÍA JOSÉ&lt;/ns2:HABNOM&gt;
+            &lt;ns2:HABAP1HAB&gt;FUENTE&lt;/ns2:HABAP1HAB&gt;
+            &lt;ns2:HABPARAP1&gt;DE LA&lt;/ns2:HABPARAP1&gt;
+            &lt;ns2:HABAP2HAB&gt;ORTIZ&lt;/ns2:HABAP2HAB&gt;
+            &lt;ns2:HABPARAP2&gt;&lt;/ns2:HABPARAP2&gt;
+            &lt;ns2:HABFECNAC&gt;19750412&lt;/ns2:HABFECNAC&gt;
+            &lt;ns2:HABELSEXO&gt;6&lt;/ns2:HABELSEXO&gt;
+            &lt;ns2:HABTIPDOC&gt;1&lt;/ns2:HABTIPDOC&gt;
+            &lt;ns2:HABNUMIDE&gt;012121212&lt;/ns2:HABNUMIDE&gt;
+            &lt;ns2:HABCONDIG&gt;M&lt;/ns2:HABCONDIG&gt;
+            &lt;ns2:DIRECCION&gt;
+               &lt;ns2:HABCODPRO&gt;28&lt;/ns2:HABCODPRO&gt;
+               &lt;ns2:HABDODMUN&gt;79&lt;/ns2:HABDODMUN&gt;
+               &lt;ns2:ACRONYM&gt;CL&lt;/ns2:ACRONYM&gt;
+               &lt;ns2:STNAME&gt;EJEMPLO&lt;/ns2:STNAME&gt;
+               &lt;ns2:NUM1&gt;7&lt;/ns2:NUM1&gt;
+               &lt;ns2:FLOOR&gt;02&lt;/ns2:FLOOR&gt;
+               &lt;ns2:DOOR&gt;B&lt;/ns2:DOOR&gt;
+               &lt;ns2:ZIPCODE&gt;28005&lt;/ns2:ZIPCODE&gt;
+               &lt;ns2:ADDRESS&gt;CL EJEMPLO, 7 2 B&lt;/ns2:ADDRESS&gt;
+            &lt;/ns2:DIRECCION&gt;
+            &lt;ns2:HABPROTEGIDO&gt;false&lt;/ns2:HABPROTEGIDO&gt;
+          &lt;/ns2:DATOSFAMILIARES&gt;
+          &lt;ns2:DATOSFAMILIARES&gt;
+            &lt;ns2:HABCODIND&gt;2026E901&lt;/ns2:HABCODIND&gt;
+            &lt;ns2:HABNOM&gt;ÁLVARO&lt;/ns2:HABNOM&gt;
+            &lt;ns2:HABAP1HAB&gt;RUIZ&lt;/ns2:HABAP1HAB&gt;
+            &lt;ns2:HABPARAP1&gt;&lt;/ns2:HABPARAP1&gt;
+            &lt;ns2:HABAP2HAB&gt;DE LA FUENTE&lt;/ns2:HABAP2HAB&gt;
+            &lt;ns2:HABPARAP2&gt;&lt;/ns2:HABPARAP2&gt;
+            &lt;ns2:HABFECNAC&gt;20100105&lt;/ns2:HABFECNAC&gt;
+            &lt;ns2:HABELSEXO&gt;1&lt;/ns2:HABELSEXO&gt;
+            &lt;ns2:HABTIPDOC&gt;1&lt;/ns2:HABTIPDOC&gt;
+            &lt;ns2:HABNUMIDE&gt;013131313&lt;/ns2:HABNUMIDE&gt;
+            &lt;ns2:HABCONDIG&gt;S&lt;/ns2:HABCONDIG&gt;
+            &lt;ns2:DIRECCION&gt;
+               &lt;ns2:HABCODPRO&gt;28&lt;/ns2:HABCODPRO&gt;
+               &lt;ns2:HABDODMUN&gt;79&lt;/ns2:HABDODMUN&gt;
+               &lt;ns2:ACRONYM&gt;CL&lt;/ns2:ACRONYM&gt;
+               &lt;ns2:STNAME&gt;EJEMPLO&lt;/ns2:STNAME&gt;
+               &lt;ns2:NUM1&gt;7&lt;/ns2:NUM1&gt;
+               &lt;ns2:FLOOR&gt;02&lt;/ns2:FLOOR&gt;
+               &lt;ns2:DOOR&gt;B&lt;/ns2:DOOR&gt;
+               &lt;ns2:ZIPCODE&gt;28005&lt;/ns2:ZIPCODE&gt;
+               &lt;ns2:ADDRESS&gt;CL EJEMPLO, 7 2 B&lt;/ns2:ADDRESS&gt;
+            &lt;/ns2:DIRECCION&gt;
+            &lt;ns2:HABPROTEGIDO&gt;false&lt;/ns2:HABPROTEGIDO&gt;
+          &lt;/ns2:DATOSFAMILIARES&gt;
+          &lt;ns2:DATOSFAMILIARES&gt;
+            &lt;ns2:HABCODIND&gt;2026E902&lt;/ns2:HABCODIND&gt;
+            &lt;ns2:HABNOM&gt;ELENA&lt;/ns2:HABNOM&gt;
+            &lt;ns2:HABAP1HAB&gt;RUIZ&lt;/ns2:HABAP1HAB&gt;
+            &lt;ns2:HABPARAP1&gt;&lt;/ns2:HABPARAP1&gt;
+            &lt;ns2:HABAP2HAB&gt;MORA&lt;/ns2:HABAP2HAB&gt;
+            &lt;ns2:HABPARAP2&gt;&lt;/ns2:HABPARAP2&gt;
+            &lt;ns2:HABFECNAC&gt;19730920&lt;/ns2:HABFECNAC&gt;
+            &lt;ns2:HABELSEXO&gt;6&lt;/ns2:HABELSEXO&gt;
+            &lt;ns2:HABTIPDOC&gt;1&lt;/ns2:HABTIPDOC&gt;
+            &lt;ns2:HABNUMIDE&gt;014141414&lt;/ns2:HABNUMIDE&gt;
+            &lt;ns2:HABCONDIG&gt;W&lt;/ns2:HABCONDIG&gt;
+            &lt;ns2:DIRECCION&gt;
+               &lt;ns2:HABCODPRO&gt;28&lt;/ns2:HABCODPRO&gt;
+               &lt;ns2:HABDODMUN&gt;79&lt;/ns2:HABDODMUN&gt;
+               &lt;ns2:ACRONYM&gt;CL&lt;/ns2:ACRONYM&gt;
+               &lt;ns2:STNAME&gt;EJEMPLO&lt;/ns2:STNAME&gt;
+               &lt;ns2:NUM1&gt;7&lt;/ns2:NUM1&gt;
+               &lt;ns2:FLOOR&gt;02&lt;/ns2:FLOOR&gt;
+               &lt;ns2:DOOR&gt;B&lt;/ns2:DOOR&gt;
+               &lt;ns2:ZIPCODE&gt;28005&lt;/ns2:ZIPCODE&gt;
+               &lt;ns2:ADDRESS&gt;CL EJEMPLO, 7 2 B&lt;/ns2:ADDRESS&gt;
+            &lt;/ns2:DIRECCION&gt;
+            &lt;ns2:HABPROTEGIDO&gt;true&lt;/ns2:HABPROTEGIDO&gt;
+          &lt;/ns2:DATOSFAMILIARES&gt;
+          &lt;ns2:DATOSFAMILIARES&gt;
+            &lt;ns2:HABCODIND&gt;2026E903&lt;/ns2:HABCODIND&gt;
+            &lt;ns2:HABNOM&gt;NOA&lt;/ns2:HABNOM&gt;
+            &lt;ns2:HABAP1HAB&gt;RUIZ&lt;/ns2:HABAP1HAB&gt;
+            &lt;ns2:HABPARAP1&gt;&lt;/ns2:HABPARAP1&gt;
+            &lt;ns2:HABAP2HAB&gt;DE LA FUENTE&lt;/ns2:HABAP2HAB&gt;
+            &lt;ns2:HABPARAP2&gt;&lt;/ns2:HABPARAP2&gt;
+            &lt;ns2:HABFECNAC&gt;20200301&lt;/ns2:HABFECNAC&gt;
+            &lt;ns2:HABELSEXO&gt;6&lt;/ns2:HABELSEXO&gt;
+            &lt;ns2:HABTIPDOC&gt;&lt;/ns2:HABTIPDOC&gt;
+            &lt;ns2:HABNUMIDE&gt;&lt;/ns2:HABNUMIDE&gt;
+            &lt;ns2:HABCONDIG&gt;&lt;/ns2:HABCONDIG&gt;
+            &lt;ns2:DIRECCION&gt;
+               &lt;ns2:HABCODPRO&gt;28&lt;/ns2:HABCODPRO&gt;
+               &lt;ns2:HABDODMUN&gt;79&lt;/ns2:HABDODMUN&gt;
+               &lt;ns2:ACRONYM&gt;CL&lt;/ns2:ACRONYM&gt;
+               &lt;ns2:STNAME&gt;EJEMPLO&lt;/ns2:STNAME&gt;
+               &lt;ns2:NUM1&gt;7&lt;/ns2:NUM1&gt;
+               &lt;ns2:FLOOR&gt;02&lt;/ns2:FLOOR&gt;
+               &lt;ns2:DOOR&gt;B&lt;/ns2:DOOR&gt;
+               &lt;ns2:ZIPCODE&gt;28005&lt;/ns2:ZIPCODE&gt;
+               &lt;ns2:ADDRESS&gt;CL EJEMPLO, 7 2 B&lt;/ns2:ADDRESS&gt;
+            &lt;/ns2:DIRECCION&gt;
+            &lt;ns2:HABPROTEGIDO&gt;false&lt;/ns2:HABPROTEGIDO&gt;
+          &lt;/ns2:DATOSFAMILIARES&gt;
+          &lt;ns2:NUMEROFAMILIARES&gt;4&lt;/ns2:NUMEROFAMILIARES&gt;
+       &lt;/ns2:HABITANTE&gt;
+     &lt;/getFamiliaHabitanteByDNIResponse&gt;
+  &lt;/getFamiliaHabitanteByDNI&gt;
+&lt;/PoblacionServices&gt;
+</data>
+   <type>JAXB</type>
+   <resultCode>OK</resultCode>
+   <resultMessage></resultMessage>
+</taoServiceResponse>]]></doOperationTAOReturn>
+    </doOperationTAOResponse>
+  </soapenv:Body>
+</soapenv:Envelope>

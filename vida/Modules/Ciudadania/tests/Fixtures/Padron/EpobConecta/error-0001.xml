@@ -1,0 +1,25 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <soapenv:Body>
+    <doOperationTAOResponse xmlns="http://generic.services.conecta.es">
+     <doOperationTAOReturn><![CDATA[<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<taoServiceResponse>
+  <data xsi:type="xs:string" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xs="http://www.w3.org/2001/XMLSchema">&lt;?xml version="1.0" encoding="UTF-8" standalone="yes"?&gt;
+&lt;PoblacionServices xmlns:ns2="http://dto.volante.poblacion.conecta.es" xmlns="http://dto.poblacion.conecta.es"&gt;
+  &lt;getFamiliaHabitanteByDNI&gt;
+     &lt;getFamiliaHabitanteByDNIResponse&gt;
+       &lt;ns2:ERROR&gt;
+          &lt;ns2:CODE&gt;0001&lt;/ns2:CODE&gt;
+          &lt;ns2:DESCRIPCION&gt;Error general&lt;/ns2:DESCRIPCION&gt;
+          &lt;ns2:TYPE&gt;E&lt;/ns2:TYPE&gt;
+       &lt;/ns2:ERROR&gt;
+     &lt;/getFamiliaHabitanteByDNIResponse&gt;
+  &lt;/getFamiliaHabitanteByDNI&gt;
+&lt;/PoblacionServices&gt;
+</data>
+   <type>JAXB</type>
+   <resultCode>OK</resultCode>
+   <resultMessage></resultMessage>
+</taoServiceResponse>]]></doOperationTAOReturn>
+    </doOperationTAOResponse>
+  </soapenv:Body>
+</soapenv:Envelope>
