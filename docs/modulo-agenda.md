@@ -13,7 +13,7 @@ Los servicios sociales municipales presentan una heterogeneidad real en tamaño,
 
 VIDA 360 resuelve esto con un **modelo de complejidad progresiva**: el mismo modelo de datos subyace en todos los casos, pero cada centro opera al nivel que corresponde a su realidad. La complejidad es opcional y se activa cuando el centro está preparado para ella, sin necesidad de migración técnica.
 
-El nivel de agenda de un centro se configura en `HorarioCentro.modo_agenda` y determina qué funcionalidades se activan y qué interfaz se presenta. Un centro puede subir de nivel en cualquier momento; nunca necesita empezar desde cero.
+El nivel de agenda de un centro lo fija su tipo de centro (`TipoCentro.modo_agenda`, que gestiona `adm_sistema`; `ConfiguracionEfectivaCentro::modoAgenda()`) y determina qué funcionalidades se activan y qué interfaz se presenta. Un centro puede subir de nivel en cualquier momento; nunca necesita empezar desde cero.
 
 ---
 
@@ -32,7 +32,7 @@ La disponibilidad efectiva de un profesional es siempre la intersección de tres
 
 ### Modos de agenda
 
-Cada centro opera en uno de tres modos, configurado en `HorarioCentro.modo_agenda`. El modelo de datos es idéntico en los tres; lo que varía es qué funcionalidades se activan y qué interfaz se presenta.
+Cada centro opera en uno de tres modos, el de su tipo de centro (`TipoCentro.modo_agenda`). El modelo de datos es idéntico en los tres; lo que varía es qué funcionalidades se activan y qué interfaz se presenta.
 
 **Modo `basico`**
 Para centros pequeños o con gestión sencilla. El cuadrante se genera y publica automáticamente al inicio de cada mes sin intervención del supervisor. No hay tipos de slot configurables (se usa un tipo genérico "Cita" creado por defecto). Las ausencias de profesionales se registran con un formulario mínimo (fechas + motivo de lista corta). Los bloqueos de franja horaria (reuniones, etc.) se crean directamente como eventos simplificados sin gestión de espacios ni convocatoria formal. No hay slots de urgencia ni propuesta IA.
@@ -100,7 +100,6 @@ Un centro puede tener varios registros de horario a lo largo del tiempo (p. ej.,
 | `buffer_fin_minutos` | int | Minutos sin citas al final del turno |
 | `vigente_desde` | date | Fecha de inicio de vigencia |
 | `vigente_hasta` | date nullable | Fecha de fin de vigencia (null = indefinido) |
-| `modo_agenda` | enum | `basico` / `estandar` / `avanzado` — determina las funcionalidades activas del centro |
 | `activo` | boolean | |
 | `notas` | text nullable | Observaciones del supervisor |
 
@@ -463,7 +462,7 @@ Cuando un evento se solapa con slots existentes marcados como `disponible`, esto
 **Agenda dinamizadora (intervención comunitaria, 1 dic 2026).** Columnas nuevas en `eventos_agenda`: `categoria` (`interna` / `dinamizadora`, enum `CategoriaEvento`), `estado` (`programado` / `celebrado` / `cancelado`, `EstadoEvento`), `modalidad` (`centro` / `externa` / `en_linea`, `ModalidadEvento`), `ubicacion_externa` (obligatoria en la externa) y `desplazamiento_ida_min` / `desplazamiento_vuelta_min` (0 salvo en la externa). Los eventos anteriores quedan `interna` / `programado` / 0.
 
 - **Franja de bloqueo** (`franjaBloqueo()`): la hora del evento más el desplazamiento de ida antes y el de vuelta después. Los internos bloquean, como siempre, los slots que **empiezan** dentro de su hora; los dinamizadores, los que **se solapan** con la franja (DS-2026-12-01-16). Las citas afectadas se calculan con el mismo criterio y no se mueven.
-- **Bloqueo, liberación y recálculo:** los hace `BloqueoAgendaEventoService` (no el modelo): `agregarProfesionales()`, `citasAfectadas()`, `liberar()`, `liberarTodo()` (al cancelar o borrar) y `recalcular($evento, $franjaAnterior)` (al cambiar fecha, hora, modalidad o desplazamiento). Un slot sigue bloqueado si lo cubre otro evento no cancelado del mismo profesional. Un evento cancelado no bloquea ni cubre.
+- **Bloqueo, liberación y recálculo:** los hace `BloqueoAgendaEventoService` (no el modelo): `agregarProfesionales()`, `citasAfectadas()`, `liberar()`, `liberarTodo()` (al cancelar o borrar) y `recalcular($evento, $franjaAnterior)` (al cambiar fecha, hora, modalidad o desplazamiento). Un slot sigue bloqueado si lo cubre otro evento no cancelado del mismo profesional. Un evento cancelado no bloquea ni cubre. Los eventos internos de la supervisión se crean y se editan con `EventoInternoService` (9 dic 2026), en una transacción: al editar, quien sale de la convocatoria recupera su franja anterior y el resto se recalcula; con citas confirmadas en la franja nueva, lo mismo que al crear (el hueco reservado no se toca).
 - **Topes** (2 dic 2026): al guardar, `EventoAgenda` rechaza un desplazamiento de ida o de vuelta por encima del máximo por trayecto del centro y, en los dinamizadores, una duración por encima de la máxima (parámetros del tipo de centro, `docs/modulo-tipo-centro.md` §4). Los eventos internos no tienen tope de duración.
 - Un evento dinamizador no admite ciudadanos referenciados (pivote `EventoCiudadano`, RN-14 de comunitaria).
 - **Calendario:** la agenda dinamizadora lleva color e icono propios, el desplazamiento se pinta delante y detrás con la etiqueta «Desplazamiento» (entradas aparte, sin rayado en el calendario del profesional; la agenda del centro lo pinta con trama, `docs/modulo-agenda-centro.md`), hay filtro mostrar / ocultar / solo y total de horas del periodo (reunión y desplazamiento por separado). Los cancelados no se pintan. Los dinamizadores enlazan a su reunión o actividad del módulo y no se editan desde el formulario general.
@@ -609,7 +608,8 @@ El nombre de la persona citada sigue la regla de la ficha para el rol del usuari
 Siguiendo el Principio 4.12. El `modo_agenda` del centro determina qué elementos de la interfaz se muestran activos.
 
 **Filament (configuración):**
-- `HorarioCentroResource` — gestión del horario del centro y configuración del modo de agenda
+- `HorarioCentroResource` — gestión del horario del centro
+- `TipoCentroResource` («Tipos de centro») — configuración del tipo de centro, incluido el modo de agenda (P1, 9 dic 2026; `adm_sistema`)
 - `TipoSlotResource` — tipos de slot y sus reglas *(modos estandar y avanzado)*
 - `PerfilHorarioProfesionalResource` — perfiles horarios de los profesionales
 - `ExcepcionProfesionalResource` — introducción de excepciones por el supervisor (formulario adaptado al modo)
@@ -925,7 +925,7 @@ Esperado: no se genera ningún slot para ese tipo de slot en esa franja — no c
 
 **PF-10.3 ✅ — Cambio de modo de agenda de básico a estándar**
 Contexto: centro que lleva tres meses en modo `basico` con cuadrantes generados automáticamente, citas registradas y eventos simplificados.
-Pasos: el supervisor cambia `modo_agenda` a `estandar`.
+Pasos: `adm_sistema` cambia el modo de agenda del tipo de centro a `estandar`.
 Esperado: todos los datos históricos permanecen intactos. El próximo cuadrante deberá generarse y publicarse manualmente. Los eventos simplificados del pasado siguen visibles en el histórico. No se produce ningún error de integridad de datos.
 
 **PF-10.4 ✅ — Slot asociado a una cita eliminada por soft delete**
