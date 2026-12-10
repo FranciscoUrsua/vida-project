@@ -1,41 +1,30 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-10 (Padrón por conectores: pasos 1 a 7 hechos)
+**Última actualización:** 2026-12-10 (Padrón por conectores: hecho y cerrado)
 
 ---
 
-**Tarea en curso (10 dic):** Padrón por conectores, mock realista y convivientes (`docs/instrucciones-cli/2026-12-padron-conectores.md`). **Pasos 0 a 7 hechos.**
-- **Decisiones (10 dic):**
-  - PAD-1: una sola llamada, titular y convivientes (en Madrid, `getFamiliaHabitanteByDNI`, `NIVEL=2`).
-  - PAD-2: la regla VVG va en `PadronService`, antes del conector, y se mantiene la guarda de `AltaCiudadano`.
-  - PAD-3: mock determinista por documento.
-  - PAD-4: el mock nunca en producción.
-  - PAD-5: de los convivientes no marcados no se guarda nada.
-  - PAD-6: parentesco de `tipos_relacion` más «Sin relación de parentesco», obligatorio en cada fila marcada.
-  - PAD-7: lo del Padrón entra con `fuente = padron` y `verificado = false`.
-  - PAD-8: «Añadir conviviente que no figura en el Padrón».
-- **Acordado con el desarrollador tras el paso 0:**
-  - documentación y guion de staging como `PD` (el guion no está en el repositorio);
-  - suites por la nocturna, en lugar de lanzar Ciudadanía entera;
-  - lista de convivientes en el alta con `create`, `update` del titular y RN-15.
-- **Paso 1:** `PadronService`, `PadronConectorInterface`, DTOs, `EstadoConsultaPadron`, canal de log `padron` y `MockPadronConector` provisional («no encontrado»). Retirados `FuenteIdentidadInterface` y `MockFuenteIdentidad`. TF-PAD-01 a 05 en verde, con los negativos comprobados. Commit `b4b204bb`: «Calidad de código» en verde (run `48512052896`) y despliegue en verde (`48512052795`). Antes, el commit de dependencias aparte, Carbon 3.15.2 (`6fee497e`): el hook de seguridad bloqueaba por dos CVE publicados el 10 dic.
-- **Paso 2:** mock determinista (`config/padron.php`, documentos fijos y `HabitantesInventados`). Sin sembrar Faker, porque su semilla es global: se usa `Randomizer`/`Mt19937` propio con las listas `es_ES` de Faker. TF-PAD-06 a 10 en verde. `phpunit.xml` incluye ya `Modules/Ciudadania/tests/Unit`.
-  Commit `11a6b3ec`: calidad, Security y despliegue en verde (`48514041413`, `48514041291`).
-- **Paso 3:** conector `epob_conecta` (`PeticionEpob`, `LectorRespuestaEpob`, fixtures del manual en `docs/referencia/` más las construidas). TF-PAD-11 a 18 en verde. **Pendiente de confirmar por el desarrollador:** el DNI que llega del Padrón se deja en 8 cifras (`04245544C`) y no sin ningún cero, para que case con el hash de VIDA. Pendientes con IAM, en el BACKLOG 2.2.
-- **DNI de 8 cifras confirmado por el desarrollador** (10 dic).
-- **Paso 3, CI:** `c7a6432f` y el arreglo de gitleaks `47528a85`: calidad, Security y despliegue en verde. Antes, commit de dependencias `182c6607`: retirado `predis/predis` (sin uso, avisos sin corregir).
-- **Paso 5 (antes que el 4, que lo usa):** `ConvivientesPadron` y `ConvivientesPadronService`. Los propuestos van cifrados en el componente; quien ya está en VIDA se busca por hash o por matching con el mismo nombre; protegidos fuera; alta mínima con el domicilio del titular, `fuente = padron`. TF-PAD-24 a 28 en verde.
-- **Paso 5, CI** `83419b30`: calidad 48527529511, Security 48527529567 y CI/CD 48527529647, en verde.
-- **Paso 4:** el alta enseña el estado de la consulta («Reintentar» si no responde), avisa del titular protegido, crea el identificador con `fuente = padron` si la identidad no cambió y añade la fase «Convivientes». TF-PAD-19 a 23 en verde.
-- **Paso 4, CI** `b8c146cd`: calidad 48529143826, Security 48529143937 y CI/CD 48529143829, en verde.
-- **Paso 6:** botón «Consultar convivientes en el Padrón» en el modal de gestión de la unidad de convivencia (documento NIF/NIE, permiso, nunca VVG), con la lista y los mensajes por estado. TF-PAD-29 y 30 en verde.
-- **Despliegue (10 dic):** la pantalla en negro al inscribir en una actividad coincidió con un despliegue de un commit de documentación. `ci.yml` ya no despliega los commits que solo cambian documentación (`docs/**`, `**.md`) y pone staging en mantenimiento (`down --render`) mientras despliega. Falta confirmarlo en los logs del servidor (BACKLOG 1.2).
-- **Siguiente paso:** el cierre: PD de documentación (`modulo-integraciones.md` §2 y §4.1, `modulo-ciudadania.md` §7.3, «Cómo añadir el conector de otro municipio»), suite nocturna a mano, BACKLOG «Probar en staging: Padrón mock y convivientes».
-- **Paso 6, CI** `c9ca5683`: calidad 48531054638, Security 48531054730 y CI/CD 48531054661, en verde.
-- **Decisiones D1 y D2 (10 dic) hechas:** `consulta_basica` y `tramitacion` gestionan la unidad de convivencia desde la ficha (`CiudadanoPolicy::gestionarConvivencia`, la regla de `editarRelaciones`); en el alta, «Añadir conviviente que no figura en el Padrón» abre el panel. TF-PAD-31 y 32. PD-2026-12-10-01 y 02 pendientes.
-- **Residencia (decisión del 10 dic):** verificarla también es para `consulta_basica` y `tramitacion`; a estos roles solo se les ocultan la Historia Social y los planes.
-- **Paso 7:** migración que activa `padron.conector = mock` fuera de producción y de los tests (la aplica el despliegue en staging); guion como PD-2026-12-10-03.
-- **También subió el desarrollador** `docs/instrucciones-cli/grok/2026-12-calidad-informes-09-10-dic.md` (`2f1e4828`), sin leer todavía.
+**Tarea completada (10 dic):** Padrón por conectores, mock realista y convivientes (`docs/instrucciones-cli/2026-12-padron-conectores.md`). **Hecha entera, pasos 0 a 7 y cierre.** Detalle por paso en `CHANGELOG-122026.md`.
+- **Qué hay:**
+  - `PadronService`, el único punto de entrada: regla VVG antes de cualquier conector (PAD-2) y log `padron` sin datos personales.
+  - Conectores `mock` (determinista, documentos fijos en `config/padron.php`) y `epob_conecta` (SOAP de Madrid, probado con fixtures del manual).
+  - Lista de convivientes `ConvivientesPadron` en el alta y en el modal de la unidad de convivencia (Historia Social y ficha).
+- **Decisiones del desarrollador del 10 dic:**
+  - DNI de 8 cifras.
+  - D1: `consulta_basica` y `tramitacion` gestionan la unidad de convivencia desde la ficha, verificación de residencia incluida (`CiudadanoPolicy::gestionarConvivencia`, la regla de `editarRelaciones`). A esos roles solo se les ocultan la Historia Social y los planes.
+  - D2: «Añadir conviviente que no figura en el Padrón» también en el alta.
+- **Tests:** TF-PAD-01 a 32 en verde, con los negativos comprobados. Suite completa lanzada a mano sobre `ab2f6c8b` (run 48542124242): 2451 tests en verde (4 omitidos y 11 incompletos).
+- **Staging:**
+  - `padron.conector = mock` (migración `2026_12_10_100001`, comprobado).
+  - El primer recorrido (alta con `11111111H` como TS del CIAM) lo hizo el desarrollador y fue bien.
+  - La pantalla en negro al inscribir en una actividad coincidió con un despliegue. `ci.yml` (`ab2f6c8b`) ya no despliega commits que solo cambian documentación y pone staging en mantenimiento mientras despliega. Falta confirmarlo en los logs del servidor (BACKLOG 1.2).
+- **Pendiente del desarrollador:**
+  - PD-2026-12-10-01 a 08 en `propuestas-docs.md`: roles y unidad de convivencia, guion de staging «Padrón», `modulo-integraciones.md` §1, §2, §4.1, §6 y §4.1 bis «Cómo añadir el conector de otro municipio», `modulo-ciudadania.md` §7.3, fila de `CLAUDE.md`, tabla de estado de la instrucción y `codigo-phpdoc.md`.
+  - BACKLOG 2.2 «Padrón Madrid: confirmar con IAM».
+  - BACKLOG 2.3 «Probar en staging: Padrón mock y convivientes».
+- **Siguiente paso:** el desarrollador elige entre las instrucciones subidas y aún sin empezar:
+  - `docs/instrucciones-cli/grok/2026-12-comentarios-ds-08-09.md` (comentarios de las DS del 8 y 9 dic, ampliada en `9a18535f`);
+  - `docs/instrucciones-cli/grok/2026-12-calidad-informes-09-10-dic.md` (`2f1e4828`).
 
 **Tarea anterior (9 y 10 dic):** cierre de la 1.0 (`docs/instrucciones-cli/2026-12-cierre-1-0.md`), seis fases. **Hecho entero.**
 - Fase 0 (inventario), sin commits. Las decisiones P1 a P9f están en `DS-2026-12-09-07`. Las tres respuestas a casos no previstos están en `DS-2026-12-09-08`: el modo de agenda lo manda el tipo; a `adm_sistema` se le retira también `documento.ver_carpeta`; citar desde la bandeja guarda el canal interno. Hallazgos para las fases que quedan: ningún seeder se niega en producción; en staging, 14 documentos (ninguno con persona protegida) y 17 usuarios, todos con correo `@vida.local`.

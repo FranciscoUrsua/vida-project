@@ -80,3 +80,130 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 
 - **Motivo:** paso 7.2 de `docs/instrucciones-cli/2026-12-padron-conectores.md`. El guion vive fuera del repositorio o bajo `docs/`, que Claude CLI no edita (punto 2 acordado el 10 dic).
 - **Estado:** pendiente
+
+## PD-2026-12-10-04
+
+- **Fecha y hora:** 2026-12-10 13:20 (Europe/Madrid)
+- **Tarea:** cierre del Padrón por conectores (`docs/instrucciones-cli/2026-12-padron-conectores.md`, cierre 2).
+- **Fichero y sección:** `docs/modulo-integraciones.md` §1 (párrafos «Desacoplamiento total» y «Configuración, no código»), §2 y §6.
+- **Texto actual (literal):**
+  - §1: «El módulo `Ciudadania` llama a `FuenteIdentidadInterface::consultar($nif)` sin saber si detrás hay una llamada REST al padrón municipal o un adaptador mock que devuelve datos ficticios.» y «el adaptador activo para cada integración se configura en `config/integraciones.php`. Cambiar de mock a real es una operación de configuración y despliegue, no de desarrollo.»
+  - §2: el bloque `// config/integraciones.php` con los adaptadores `Modules\Integraciones\Adapters\Mock\…` y el párrafo del `IntegracionesServiceProvider`.
+  - §6: el árbol del módulo `Integraciones` (`FuenteIdentidadInterface.php`, `Ciudadano360MockAdapter.php`…).
+- **Texto propuesto:**
+  - §1: «El módulo `Ciudadania` llama a `PadronService::consultar()` sin saber si detrás está el conector SOAP del Padrón de Madrid (ePob/Conecta) o el simulado.» y «**Configuración, no código:** el adaptador activo de cada integración se elige con una clave de `organizacion_configuracion` (`configuracion_sistema()`, editable en el backoffice); los parámetros técnicos y las credenciales van en un `config/*.php` propio con variables de entorno. Cambiar de simulado a real es configuración y despliegue, no desarrollo.»
+  - §2, en lugar del bloque y del párrafo del provider:
+
+    > Cada integración vive en el módulo que la usa (no hay módulo `Integraciones` ni `config/integraciones.php`). Patrón: un servicio genérico, que es el único punto de entrada y aplica las reglas de dominio, elige un conector por configuración.
+    >
+    > | Integración | Clave de selección | Valores | Parámetros | Código |
+    > |---|---|---|---|---|
+    > | Padrón | `padron.conector` | `mock`, `epob_conecta`; vacío = sin Padrón | `config/padron.php` (`PADRON_EPOB_*`, `PADRON_MOCK_PORCENTAJE_ENCONTRADO`) | `Modules/Ciudadania/app/Services/Padron/` |
+    > | Geocodificación | `geocoder.proveedor` | `callejero`, `ninguno` | `config/geocodificacion.php` | `app/Services/Geocodificacion/` |
+    >
+    > Un conector de prueba (`mock`) nunca se usa con `APP_ENV=production`: el servicio lo trata como «sin configurar» y lo anota en el log. Las demás integraciones del inventario (§3) se diseñarán con el mismo patrón cuando se aborden.
+  - §6: sustituir el árbol por una nota: «El módulo `Integraciones` descrito en versiones anteriores no se creó. Cada integración está en su módulo (ver §2).»
+- **Motivo:** `config/integraciones.php`, el módulo `Integraciones`, `FuenteIdentidadInterface` y `MockFuenteIdentidad` no existen; las dos últimas se retiraron en el paso 1 del Padrón (10 dic). La geocodificación ya seguía el patrón servicio + proveedor por clave de configuración.
+- **Estado:** pendiente
+
+## PD-2026-12-10-05
+
+- **Fecha y hora:** 2026-12-10 13:20 (Europe/Madrid)
+- **Tarea:** la misma que PD-2026-12-10-04.
+- **Fichero y sección:** `docs/modulo-integraciones.md` §4.1 «Padrón municipal» (entera) y §4.2 «Ciudadano360» (línea «Interfaz»).
+- **Texto actual (literal):** §4.1 desde «**Interfaz:** `FuenteIdentidadInterface`» hasta «…empadronado con convivientes, empadronado sin convivientes, no empadronado.»; §4.2: «**Interfaz:** `FuenteIdentidadInterface` (segunda implementación de la misma interfaz)».
+- **Texto propuesto:**
+  - §4.1:
+
+    > **Punto de entrada:** `Modules\Ciudadania\Services\Padron\PadronService::consultar($persona, $tipo, $valor)`. Ningún otro código llama a un conector.
+    > **Conectores:** `Modules\Ciudadania\Contracts\PadronConectorInterface` (`consultarPorDocumento`, `identificador`). Hoy: `MockPadronConector` (`mock`) y `EpobConectaPadronConector` (`epob_conecta`, Padrón de Madrid).
+    > **Dirección:** VIDA consulta al Padrón (solo lectura).
+    > **Propósito:** verificar el empadronamiento, precargar los datos del titular en el alta y proponer sus convivientes.
+    > **Proveedor en Madrid:** servicio web SOAP ePob/Conecta (IAM): `login` y `getFamiliaHabitanteByDNI` con `NIVEL = 2`, que en una sola llamada devuelve titular y convivientes (PAD-1). No es una API REST.
+    > **Estado:** implementado (10 dic 2026). El conector de Madrid está probado con respuestas grabadas del manual «ePob - Conecta WS v5.1» (`docs/referencia/`); faltan endpoint, credenciales y confirmaciones con IAM (BACKLOG 2.2). Staging y desarrollo usan el simulado.
+    >
+    > **Respuesta:** `ResultadoPadron` con un estado (`EstadoConsultaPadron`: `encontrado`, `no_encontrado`, `varios_resultados`, `no_disponible`, `no_configurado`), el titular y los convivientes (`HabitantePadron`) y un mensaje para el profesional. Un fallo del conector (caída, tiempo agotado, respuesta ilegible) llega como `no_disponible`: el alta sigue por la lista de excepciones.
+    >
+    > **Restricciones de seguridad:**
+    > - VVG (principio 4.1, PAD-2): `PadronService` rechaza con `LogicException` la consulta de una persona con `es_vvg` o `contexto_alta = vvg` antes de elegir conector y sin dejar log. El alta y el panel de unidad de convivencia tienen además su propia guarda.
+    > - Log propio (`storage/logs/padron.log`, 90 días): conector, operación, estado, número de convivientes, tiempo y el hash SHA-256 del documento; nunca el documento, nombres ni direcciones.
+    > - Convivientes (PAD-5): los propuestos viajan cifrados en el componente y no se guardan en base de datos, sesión ni log; de los no marcados no queda nada.
+    > - Lo que entra desde el Padrón llega con `fuente = padron` y `verificado = false`: el identificador del titular, si no se cambiaron sus datos, y los convivientes confirmados en la unidad de convivencia (PAD-7). Los convivientes protegidos en el Padrón no se enseñan.
+    >
+    > **Simulado:** determinista por documento (PAD-3). Documentos fijos en `config/padron.php` (`11111111H` con tres convivientes, `22222222J` sin convivientes, `33333333P` con un conviviente protegido, `X1111111G` por NIE, `44444444A` y `Y2222222E` no encontrados, `55555555K` varios resultados, `66666666Q` caído). El resto «figura» en el 80 % de los casos, con personas inventadas pero estables.
+  - §4.2: «**Interfaz:** por definir (no reutiliza el contrato del Padrón, que es específico de padrón).»
+- **Motivo:** §4.1 describía una API REST y una interfaz que no existen; en Madrid el Padrón es SOAP.
+- **Estado:** pendiente
+
+## PD-2026-12-10-06
+
+- **Fecha y hora:** 2026-12-10 13:20 (Europe/Madrid)
+- **Tarea:** la misma que PD-2026-12-10-04 (cierre 2, tercera viñeta).
+- **Fichero y sección:** `docs/modulo-integraciones.md`, sección nueva «4.1 bis Cómo añadir el conector de otro municipio», detrás de §4.1.
+- **Texto actual (literal):** no existe.
+- **Texto propuesto:**
+
+  > ### 4.1 bis Cómo añadir el conector de otro municipio
+  >
+  > 1. **Clase:** `Modules/Ciudadania/app/Services/Padron/Conectores/{Nombre}/{Nombre}PadronConector.php`, que implementa `PadronConectorInterface`:
+  >    - `consultarPorDocumento(string $tipo, string $valor): ResultadoPadron`. Recibe el documento ya normalizado (`nif`, `nie` o `pasaporte`) y nunca lanza excepciones: una caída o una respuesta ilegible se devuelve como `ResultadoPadron::noDisponible()`, un tipo de documento que el servicio no admite como `noConfigurado()` con su mensaje, y la ausencia de parámetros también como `noConfigurado()`.
+  >    - `identificador(): string`, el valor de `padron.conector`.
+  >    - Debe devolver `HabitantePadron` con el documento en el formato de VIDA (DNI de 8 cifras y letra), `sexo` con las claves de `ciudadano.sexo` (`M`, `F`, `D`) y `protegido = true` si el Padrón marca a la persona como protegida.
+  > 2. **Registro:** añadir el identificador a `PadronService::CONECTORES`.
+  > 3. **Configuración:** una sección propia en `config/padron.php`, con credenciales solo en variables de entorno, y `padron.conector = {identificador}` en el backoffice del entorno.
+  > 4. **Fixtures:** respuestas reales anonimizadas, o tomadas del manual del servicio, en `Modules/Ciudadania/tests/Fixtures/Padron/{Nombre}/`: encontrado con y sin convivientes, no encontrado, varios resultados, error del servicio y respuesta ilegible.
+  > 5. **Tests mínimos** (`Modules/Ciudadania/tests/Unit/Padron/`, con `Http::fake()`, sin red): un test por estado, el mapeo de campos (documento, nombre, fecha, sexo, dirección, protegido), la caída o el tiempo agotado como `no_disponible`, y que no sale ninguna petición sin configuración. Modelo: `EpobConectaPadronConectorTest` (TF-PAD-11 a 18).
+  > 6. **Lo que no hace el conector:** la regla VVG, el log y el cifrado de convivientes los pone `PadronService` o la lista de convivientes; el conector no los repite ni registra datos personales.
+
+- **Motivo:** lo pide el cierre de la instrucción del Padrón.
+- **Estado:** pendiente
+
+## PD-2026-12-10-07
+
+- **Fecha y hora:** 2026-12-10 13:20 (Europe/Madrid)
+- **Tarea:** la misma que PD-2026-12-10-04.
+- **Fichero y sección:** `docs/modulo-ciudadania.md` §7.3 «Integración con el módulo de Integraciones».
+- **Texto actual (literal):** «El flujo de alta consume las integraciones de padrón y Ciudadano360 a través de sus interfaces, nunca directamente. Ver `docs/modulo-integraciones.md`.» y «En entornos de desarrollo y pruebas, los adaptadores mock devuelven datos ficticios coherentes que permiten ejercitar el flujo completo sin conexión a sistemas externos.»
+- **Texto propuesto:** título «7.3 Padrón en el alta y en la unidad de convivencia», y:
+
+  > El alta consulta el Padrón solo a través de `PadronService` (`docs/modulo-integraciones.md` §4.1); con la excepción VVG no se consulta (principio 4.1).
+  >
+  > 1. **Búsqueda previa y «Consultar padrón»:** según el estado:
+  >    - `encontrado`: precarga nombre, apellidos, fecha de nacimiento, sexo y domicilio (marcados «padrón») y pasa al formulario. Si el titular está protegido en el Padrón, avisa «Persona con datos protegidos en el Padrón».
+  >    - `no_encontrado`, `varios_resultados`, `no_disponible` y `no_configurado`: muestran su mensaje y la lista de excepciones (PSH y VVG solo para intervención, representante, otra). Con `no_disponible`, además, «Reintentar».
+  > 2. **Guardar:** el identificador del titular entra con `fuente = padron` si nombre, apellidos, fecha de nacimiento y documento siguen siendo los del Padrón; si no, con `manual`. Siempre sin verificar.
+  > 3. **«Convivientes según el Padrón»** (solo si hay alguno que enseñar), con el componente `ConvivientesPadron`:
+  >    - cada conviviente sale sin marcar, con su edad, el documento enmascarado y «¿Qué es para [titular]?», obligatorio para los marcados (tipos de relación activos o «Sin relación de parentesco»);
+  >    - se reconoce a quien ya está en VIDA («Ya está en VIDA», «Ya es conviviente») y no aparecen los protegidos;
+  >    - al confirmar: alta mínima de los nuevos (datos del Padrón, domicilio del titular, identificador `padron`), miembros con `fuente = padron` y sin verificar, y relaciones con su recíproca;
+  >    - «Omitir» no guarda nada;
+  >    - «Añadir conviviente que no figura en el Padrón» abre el panel de unidad de convivencia (decisión del 10 dic: el Padrón puede ir atrasado).
+  > 4. **Confirmación,** como antes.
+  >
+  > Desde la ficha y la Historia Social, «Consultar convivientes en el Padrón» (modal de gestión de la unidad de convivencia) hace lo mismo para una persona ya dada de alta con NIF o NIE, nunca VVG.
+  >
+  > **Quién:** `CiudadanoPolicy::create` y `gestionarConvivencia` (permiso `ciudadano.editar_relaciones`) y RN-15, es decir, intervención, tramitación y consulta básica.
+  >
+  > En desarrollo y staging, `padron.conector = mock` (documentos de prueba en `config/padron.php`).
+
+- **Motivo:** cierre 2 de la instrucción del Padrón; Ciudadano360 no está implementado y el texto actual remite a interfaces que no existen.
+- **Estado:** pendiente
+
+## PD-2026-12-10-08
+
+- **Fecha y hora:** 2026-12-10 13:20 (Europe/Madrid)
+- **Tarea:** la misma que PD-2026-12-10-04.
+- **Fichero y sección:**
+  - `CLAUDE.md` §6 (tabla de instrucciones);
+  - `docs/instrucciones-cli/2026-12-padron-conectores.md`, «Tabla de estado»;
+  - `docs/codigo-phpdoc.md`.
+- **Texto actual (literal):**
+  - `CLAUDE.md` §6: no hay fila para la instrucción del Padrón;
+  - «Tabla de estado»: la columna «Estado» está vacía;
+  - `codigo-phpdoc.md`: «Generado el 2026-06-19 14:03:54 UTC…», con entradas de `FuenteIdentidadInterface` y `MockFuenteIdentidad`.
+- **Texto propuesto:**
+  - `CLAUDE.md`, nueva fila: «| `2026-12-padron-conectores.md` | Padrón por conectores: `PadronService` genérico con conectores por municipio (`mock` determinista, `epob_conecta` SOAP de Madrid), regla VVG antes de cualquier conector, log sin datos personales, convivientes propuestos en el alta y en la unidad de convivencia (cifrados, solo se guardan los confirmados; decisiones D1 y D2 del 10 dic); 32 tests (TF-PAD-01 a 32). Hecha el 2026-12-10 (pasos 0 a 7; pendiente de confirmar con IAM, BACKLOG 2.2) |»;
+  - «Tabla de estado»: «Hecho (10 dic)» en los grupos A a F, y añadir «TF-PAD-31 y 32 (decisiones D1 y D2)» al grupo F;
+  - `codigo-phpdoc.md`: regenerarlo o retirarlo. Está desfasado desde junio (387 símbolos) y describe clases que ya no existen.
+- **Motivo:** cierre de la instrucción.
+- **Estado:** pendiente

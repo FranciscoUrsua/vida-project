@@ -2,6 +2,27 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-10 — Padrón: cierre (documentación como PD, suite completa y BACKLOG)
+
+Área: Ciudadanía. Origen: `docs/instrucciones-cli/2026-12-padron-conectores.md`, cierre. CI del cambio de despliegue (`ab2f6c8b`): calidad 48541317842, Security 48541317973 y CI/CD 48541319257, en verde. El despliegue registró «Application is now in maintenance mode» y «Application is now live».
+
+- **Suite completa** lanzada a mano (`gh workflow run nightly-tests.yml`, run 48542124242, sobre `ab2f6c8b`): 2451 tests en verde, con 4 omitidos y 11 incompletos que no son del Padrón. Las suites de Ciudadanía no se lanzaron en local (acuerdo del paso 0).
+- **Criterios de finalización:**
+  - TF-PAD-01 a 30 en verde con los negativos comprobados, más TF-PAD-31 y 32 de las decisiones D1 y D2.
+  - Ningún código fuera de `PadronService` llama a un conector (comprobado con grep; no quedan restos de `FuenteIdentidadInterface`).
+  - De un conviviente no confirmado no queda nada: los propuestos viajan cifrados en el componente y el log `padron` solo guarda el número de convivientes y el hash del documento.
+- **Documentación, como propuestas** (`docs/` es fuente protegida):
+  - PD-2026-12-10-04: `modulo-integraciones.md` §1, §2 y §6. No existen `config/integraciones.php` ni el módulo `Integraciones`; el patrón real es servicio genérico más clave de configuración.
+  - PD-2026-12-10-05: §4.1, el Padrón de Madrid es SOAP, con estados, seguridad y simulado.
+  - PD-2026-12-10-06: §4.1 bis «Cómo añadir el conector de otro municipio».
+  - PD-2026-12-10-07: `modulo-ciudadania.md` §7.3, flujo del alta con convivientes.
+  - PD-2026-12-10-08: fila de `CLAUDE.md`, tabla de estado de la instrucción y `codigo-phpdoc.md`, desfasado desde junio.
+- **BACKLOG:**
+  - 2.3 «Probar en staging: Padrón mock y convivientes».
+  - 3.1 «Alta de un conviviente nuevo sin salir del alta»: hoy el enlace del panel abre otra alta.
+  - Ya estaba la 2.2 «Padrón Madrid: confirmar con IAM».
+- **Calidad:** PHPStan sin entradas nuevas en el baseline; «Calidad de código» en verde en todos los commits del Padrón.
+
 ## 2026-12-10 — Despliegue: sin despliegue para cambios de documentación y staging en mantenimiento mientras despliega
 
 Área: CI/CD (`.github/workflows/ci.yml`). Origen: el desarrollador vio una pantalla en negro al inscribir a una persona en una actividad en staging; al segundo intento funcionó.

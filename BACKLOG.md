@@ -110,6 +110,7 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
 
 **Propuesta de la fase 7 de los bloqueantes (2026-12-07), pendiente de confirmación.** No se ha añadido nada al guion: el guion de 90 casos (`docs/guion-pruebas-staging-2026-11.md`) y los resultados de la ronda 1 no están en el repositorio, así que la lista de casos que se repiten sale de lo que consta aquí y en `2026-11-correcciones-staging-ronda1.md`. Hay que completarla con el guion a mano.
 - **Repetir:** INF-01, INF-08, EST-02 a EST-09, EST-12, VEN-01 a VEN-05, CBA-01 y CBA-21, y los de abajo de la ronda 1 (preferencia de inicio, fases 4 a 6).
+- **Probar en staging: Padrón mock y convivientes** (2026-12-10) · Ciudadanía: los tres recorridos de PD-2026-12-10-03 (alta con convivientes `11111111H`, no empadronado `44444444A`, panel con el Padrón caído `66666666Q`), con `intervencion` y con `consulta_basica` (alta, ficha, «Gestionar UC», verificar residencia), y «Añadir conviviente que no figura en el Padrón» en el alta. El primer recorrido lo hizo el desarrollador el 10 dic con una TS del CIAM y fue bien (la pantalla en negro al inscribir en una actividad, en 1.2).
 - **Casos nuevos propuestos, por fase de los bloqueantes:**
   - *Contraseñas (fase 1, B2):* contraseña asignada por `adm.usuarios` → al entrar solo se abre «Cambiar contraseña»; 5 contraseñas erróneas seguidas → «Demasiados intentos fallidos…», también en `/admin`. Con el correo activo en staging (1.2): «¿Olvidaste tu contraseña?» → llega el enlace, se cambia la contraseña y llega «Tu contraseña se ha cambiado»; con un correo que no existe, el mismo mensaje y nada enviado. `adm.sistema` ve en «Bandeja de pruebas de avisos» los SMS simulados de `comunicaciones:probar sms`.
   - *Permisos (fase 2):* `coo.ciam` solo ve «Prestaciones activas», sin «Historial de atenciones», y en `/admin` no tiene Documentos, Informes ni Tipos de slot; `dir.ciam` tiene «Alta de ciudadano/a» y la ficha completa.
@@ -132,6 +133,9 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
 # 3. 🚀 VERSIÓN 1.x / 2.0
 
 ## 3.1 Versión 1.x — evolución de lo que ya existe
+
+**Ciudadanía**
+- **Alta de un conviviente nuevo sin salir del alta** (2026-12-10, Ciudadanía, padrón D2): en el paso «Convivientes» del alta, «Añadir conviviente que no figura en el Padrón» abre el panel de unidad de convivencia, pero si la persona no está en VIDA el panel solo ofrece «Dar de alta ciudadano nuevo», que abre otra alta y deja a medias el paso de convivientes (el titular ya está guardado). Mejora: un alta mínima del conviviente dentro del modal (nombre, apellidos, fecha, documento opcional, con el control de duplicados).
 
 **Historia Social**
 - **Gestión de colectivos** (2026-11-30, Ciudadanía): catálogo de colectivos más allá de los calculados de la cabecera de la persona (C3: «Mujer», «Menor», «Mayor de 65»), con reglas de asignación y su uso en filtros, estadísticas y la cabecera. Cuidado con los que sean datos de salud (discapacidad, dependencia) o especialmente protegidos. Origen: cabecera de la persona, 30 nov 2026.
