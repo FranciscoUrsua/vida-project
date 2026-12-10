@@ -1,13 +1,14 @@
 # Encuestas de satisfacción — Diseño funcional
 
-**Módulos afectados:** `Encuestas` (nuevo), `Centro` (tipo de centro: indicador de encuestas), `Prestaciones` y `Actividades` (contexto opcional de la respuesta), `Analitica` (indicadores y exportación), `Usuarios` (permisos).
-**Estado:** borrador v0 para discusión. Sin implementar.
-**Última revisión:** diciembre 2026
+**Módulos afectados:** `Encuestas` (nuevo), `Centro` (tipo de centro: opción de encuestas), `Prestaciones` y `Actividades` (contexto opcional de la respuesta), `Analitica` (exportación), `Usuarios` (permisos).
+**Estado:** diseño funcional v1 cerrado. Sin implementar.
+**Última revisión:** 10 de diciembre de 2026
 
 **Documentos relacionados:**
 - Fuente del análisis previo: `MemoriaActividades2024.pdf` (§0).
-- Tipo de centro: `docs/modulo-tipo-centro.md` (nuevo atributo, §9).
-- Instrucciones de implementación y tests: pendientes, cuando se cierre este diseño.
+- Instrucciones de implementación: `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`.
+- Tests funcionales: `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-tests.md` (TF-ENC-01 a TF-ENC-32).
+- Modifica: `docs/modulo-tipo-centro.md` (§10).
 
 ---
 
@@ -51,24 +52,30 @@ Las dimensiones que más aparecen son muy parecidas en todos los servicios, y si
 - Instalaciones y accesibilidad.
 - Utilidad: si la atención ha mejorado su situación.
 - Recomendación del servicio a otras personas.
-- Pregunta abierta para comentarios.
 
-### 0.4 Consecuencias
+### 0.4 Hipótesis y enfoque
 
-- La premisa del módulo (una sola encuesta para todos) es correcta y necesaria: hoy no se puede hablar de "la satisfacción de los servicios sociales del Ayuntamiento" con datos.
-- Adoptarla **rompe las series históricas** de cada servicio. Hay que asumirlo y decirlo.
-- Varios indicadores forman parte de **Cartas de Servicios certificadas** (SAD, Teleasistencia, Centros de Día, Centros de Mayores, CAF, Educación Social) y de **cláusulas de contratos** con entidades. Cambiar el instrumento obliga a revisar esos indicadores. Es una decisión de la dirección, no del módulo (§12).
-- Hay públicos que no pueden responder un cuestionario estándar (infancia, discapacidad intelectual). Ver §12.
+**Hipótesis de trabajo:** las diferencias no responden a requisitos distintos de cada servicio, sino a que cada unidad ha implantado sus encuestas como le ha parecido mejor. Lo apoya que las dimensiones de fondo coincidan (§0.3) aunque cambien la escala y la forma de expresar el resultado.
+
+Si la hipótesis es cierta, una herramienta común integrada en el flujo de trabajo tiene ventajas claras sobre encuestas que "van por fuera": no hay que montar nada, el contexto (centro, prestación, actividad) ya está en VIDA, y los resultados llegan solos a la analítica y se pueden comparar.
+
+Por eso el módulo **se ofrece, no se impone**:
+
+- Usarlo es opcional. Lo decide una opción del tipo de centro (RN-04).
+- Si conviene "forzar" su uso en un conjunto de centros es decisión de la dirección de cada UO superior o del Área, no del módulo.
+- Adoptarlo rompe la serie histórica de cada servicio que lo active. Hay que asumirlo y decirlo.
 
 ---
 
 ## Nota de diseño
 
-Tres ideas vertebran el módulo:
+Cinco ideas vertebran el módulo:
 
-- **Una encuesta, la misma para todos.** Se diseña una vez, con ámbito global. Ningún centro la modifica. Así todos miden lo mismo y de la misma manera.
+- **Una encuesta, la misma para todos.** Se diseña una vez, con ámbito global. Ningún centro la modifica. Así todos los que la usan miden lo mismo y de la misma manera.
+- **Opcional.** Cada tipo de centro decide si la usa. El valor está en que sea mejor que la alternativa, no en que sea obligatoria.
 - **Anónima de verdad.** La respuesta no se vincula a ninguna persona, ni directa ni indirectamente. Se diseña para que no se pueda reconstruir quién respondió, ni siquiera cruzando datos de la aplicación.
-- **Tres maneras de responder, el mismo dato.** Autorrelleno, papel grabado por un profesional o entrevista. El canal queda registrado en cada respuesta, para poder analizar si influye en el resultado.
+- **Solo respuestas cerradas.** Todo lo que se recoge se puede medir. No hay comentarios libres.
+- **VIDA recoge; la analítica analiza.** VIDA no fija cuándo ni a quién se pasa la encuesta (lo decide el protocolo de cada centro) ni calcula indicadores de satisfacción: graba respuestas y las exporta. El análisis se hace en el módulo de analítica, fuera de VIDA. Lo único que VIDA muestra es la gestión de la recogida (§7.2).
 
 ---
 
@@ -78,11 +85,11 @@ Tres ideas vertebran el módulo:
 
 **RN-02 — Versiones.** La encuesta tiene versiones. Una versión publicada no se modifica nunca: cualquier cambio crea una versión nueva. Solo puede haber una versión vigente a la vez. Cada respuesta guarda la versión con la que se respondió.
 
-**RN-03 — Preguntas con código estable.** Cada pregunta tiene un código interno (p. ej. `global`, `trato`, `claridad`) que se mantiene entre versiones si la pregunta mide lo mismo. Los indicadores se calculan por código, no por versión, para que la serie no se rompa cuando cambia la redacción.
+**RN-03 — Preguntas con código estable.** Cada pregunta tiene un código interno (p. ej. `global`, `trato`, `claridad`) que se mantiene entre versiones si la pregunta mide lo mismo. Así la analítica puede seguir la serie aunque cambie la redacción.
 
-**RN-04 — Activación por tipo de centro.** El tipo de centro indica si sus centros pasan encuestas (indicador *realiza encuestas de satisfacción*, por defecto **no**). Política de herencia: **solo tipo** (`modulo-tipo-centro.md` RN-04). En el futuro, lo mismo para los servicios.
+**RN-04 — Uso opcional, decidido en el tipo de centro.** El tipo de centro tiene una opción simple, *usa las encuestas de satisfacción de VIDA* (sí / no, por defecto **no**). Política de herencia: **solo tipo** (`modulo-tipo-centro.md` RN-04). En el futuro, lo mismo para los servicios. El sistema no obliga a ningún tipo a activarla.
 
-**RN-05 — Sin datos personales.** La respuesta no guarda ningún dato de la persona: ni identificador, ni nombre, ni edad, ni sexo, ni distrito, ni historia social. Tampoco se guarda nada que permita enlazarla con una persona: ni el profesional que la grabó, ni la hora exacta, ni una cita o un apunte.
+**RN-05 — Sin datos personales.** La respuesta no guarda ningún dato de la persona: ni identificador, ni nombre, ni edad, ni sexo, ni distrito, ni historia social. Tampoco se guarda nada que permita enlazarla con una persona: ni el profesional que la grabó, ni la hora exacta, ni una cita o un apunte, ni un identificador correlativo que delate el orden de grabación.
 
 **RN-06 — Contexto opcional.** La respuesta puede indicar qué prestación ha recibido la persona o en qué actividad ha participado, siempre del catálogo del centro. Es opcional.
 
@@ -90,11 +97,15 @@ Tres ideas vertebran el módulo:
 
 **RN-08 — Quién responde.** Cada respuesta indica si responde la persona atendida o un familiar o persona cuidadora. No se pide más.
 
-**RN-09 — Nunca hay respuestas obligatorias.** Toda pregunta admite "No sabe / No contesta". Una encuesta se puede grabar aunque tenga preguntas sin responder.
+**RN-09 — Solo preguntas cerradas.** La encuesta no admite texto libre.
 
-**RN-10 — Umbral mínimo.** Ningún resultado se muestra si se calcula sobre menos de N respuestas (N configurable, por defecto 5). Vale para cualquier combinación de filtros: centro, periodo, prestación, actividad, canal.
+**RN-10 — Nunca hay respuestas obligatorias.** Toda pregunta admite "No sabe / No contesta". Una encuesta se puede grabar aunque tenga preguntas sin responder.
 
-**RN-11 — Las respuestas no se modifican.** Una respuesta grabada no se edita. Si se grabó por error, el supervisor del centro la anula indicando el motivo. La anulación queda auditada; la respuesta deja de contar.
+**RN-11 — Operativa libre.** VIDA no programa campañas, no fija periodicidad ni sugiere a quién pasar la encuesta. Cuándo y a quién se pasa lo decide el protocolo de cada centro, fuera de VIDA.
+
+**RN-12 — Confirmar antes de guardar; después, nada cambia.** Antes de guardar, la pantalla muestra un resumen de lo grabado para que el profesional lo compare con la hoja y lo confirme. Una respuesta guardada no se edita ni se anula: como nadie puede ver respuestas individuales (RN-05), no hay forma de localizar una para corregirla. Lo que sí se anula es un **folio** (hoja perdida o estropeada).
+
+**RN-13 — Conviven con otras encuestas.** Las encuestas de VIDA no sustituyen a las que se hacen por contrato o fuera de VIDA (p. ej. las de las empresas de SAD y Teleasistencia en Mayores). VIDA no las graba ni las importa.
 
 ---
 
@@ -102,30 +113,29 @@ Tres ideas vertebran el módulo:
 
 ### 2.1 Autorrelleno
 
-La persona responde por su cuenta, sin intermediarios.
-
-- **Con el portal del ciudadano** (cuando exista): la encuesta se ofrece en el portal. El portal sabe quién es la persona, pero la respuesta se guarda sin ese vínculo (RN-05). Lo único que se guarda aparte es que esa persona ya ha respondido en ese periodo, para no volver a ofrecérsela.
-- **Antes del portal (propuesta):** la hoja impresa (§2.2) lleva un código QR. Si la persona prefiere, lo lee con el móvil y responde en un formulario público sin identificarse. El código es de un solo uso. Ver §12.
+Solo cuando exista el portal del ciudadano. La encuesta se ofrece en el portal y la persona responde por su cuenta. El portal sabe quién es la persona, pero la respuesta se guarda sin ese vínculo (RN-05). Se diseñará con el portal. En la v1 el canal existe en el modelo de datos, pero no tiene pantalla.
 
 ### 2.2 Papel
 
-1. El profesional imprime la encuesta desde la ficha del centro. Cada hoja lleva un **folio** único: un código que no está vinculado a ninguna persona.
+1. El profesional imprime la encuesta desde VIDA. Cada hoja lleva un **folio** único: un código aleatorio que no está vinculado a ninguna persona.
 2. La persona la rellena a mano, sola. Lo ideal es que la deposite en un buzón.
 3. Un profesional graba las respuestas en VIDA, introduciendo el folio. Se usa el folio una sola vez.
+
+La hoja se rellena siempre a mano: no lleva QR ni enlace para responder en el móvil.
 
 El folio sirve para tres cosas: impedir que la misma hoja se grabe dos veces, saber cuántas hojas se entregaron y cuántas volvieron (tasa de respuesta), y dificultar que se graben encuestas que nadie ha rellenado.
 
 ### 2.3 Entrevista
 
-El profesional lee las preguntas y teclea las respuestas que da la persona.
+El profesional lee las preguntas y teclea las respuestas que da la persona. No hay folio.
 
 - La pantalla muestra un recordatorio breve: leer la pregunta y las opciones tal como están escritas y no interpretar.
 - Se recomienda que la haga un profesional distinto del que atiende habitualmente a la persona (recomendación del protocolo del centro, no regla del sistema).
-- Es el canal con más riesgo de que la persona responda lo que cree que el profesional quiere oír. Por eso el canal se registra (RN-07) y los resultados se pueden ver por canal.
+- Es el canal con más riesgo de que la persona responda lo que cree que el profesional quiere oír. Por eso el canal se registra (RN-07): la analítica puede comparar resultados por canal.
 
 ### 2.4 Confianza en el profesional
 
-Papel y entrevista suponen confiar en el profesional. Se asume, como en el resto de VIDA (modelo de responsabilidad profesional). La auditoría registra cuántas encuestas graba cada profesional cada día (§6), sin enlazarlo con las respuestas, para que el supervisor pueda detectar anomalías.
+Papel y entrevista suponen confiar en el profesional. Se asume, como en el resto de VIDA (modelo de responsabilidad profesional). VIDA registra cuántas encuestas graba cada profesional cada día (§6), sin enlazarlo con las respuestas, y el supervisor lo ve en la pantalla de gestión (§7.2) para poder detectar anomalías.
 
 ---
 
@@ -138,15 +148,14 @@ Papel y entrevista suponen confiar en el profesional. Se asume, como en el resto
 | Escala 0 a 10 | Preguntas de satisfacción. Tipo por defecto |
 | Opción única | Respuestas cerradas (p. ej. "¿Recomendaría el servicio?": sí / no / no lo sé) |
 | Sí / No | |
-| Texto libre | Comentarios. Longitud limitada (500 caracteres) |
 
-Todas incluyen "No sabe / No contesta" (RN-09).
+Todas incluyen "No sabe / No contesta" (RN-10). No hay texto libre (RN-09).
 
 **Escala:** 0 a 10 para todas las preguntas de valoración. Es la más usada en la Memoria, la que usan las encuestas municipales generales y la que permite calcular a la vez la media y el porcentaje de satisfechos.
 
-### 3.2 Propuesta de cuestionario v1
+### 3.2 Cuestionario v1
 
-Pensada para responder en menos de tres minutos. Lenguaje sencillo.
+Se da por bueno tal como está. Se revisará cuando VIDA360 esté desplegado y haya respuestas reales sobre las que trabajar (§12). Pensado para responder en menos de tres minutos, con lenguaje sencillo.
 
 | Código | Pregunta | Tipo |
 |---|---|---|
@@ -158,7 +167,6 @@ Pensada para responder en menos de tres minutos. Lenguaje sencillo.
 | `instalaciones` | ¿Cómo valora las instalaciones del centro (comodidad, limpieza, accesibilidad)? | 0-10 |
 | `espera` | ¿Cómo valora el tiempo que ha tenido que esperar para ser atendido o atendida? | 0-10 |
 | `recomienda` | ¿Recomendaría este centro a otra persona que lo necesite? | Sí / No / No lo sé |
-| `comentarios` | ¿Quiere decirnos algo más? | Texto libre |
 
 Además, sin ser preguntas de la encuesta, la respuesta registra canal, quién responde y, opcionalmente, la prestación o actividad (RN-06 a RN-08).
 
@@ -166,18 +174,18 @@ Además, sin ser preguntas de la encuesta, la respuesta registra canal, quién r
 
 El administrador del sistema:
 
-- Crea y edita versiones en borrador: preguntas, tipo, código, orden, texto de ayuda.
-- Previsualiza la encuesta como pantalla de grabación y como hoja impresa.
+- Crea una versión en borrador, en blanco o copiando la vigente, y edita sus preguntas: código, tipo, texto, texto de ayuda, opciones y orden.
+- Previsualiza la encuesta como hoja impresa.
 - Publica una versión. La anterior pasa a retirada en el mismo momento.
-- No puede borrar una versión que tenga respuestas.
+- No puede modificar ni borrar una versión publicada o retirada. Un borrador sí se puede borrar.
 
 ---
 
 ## 4. Contexto: prestación o actividad
 
 - Al grabar, se puede elegir una prestación del catálogo del centro o una actividad del centro. Solo una de las dos, o ninguna.
-- En papel, la hoja puede imprimirse ya con la prestación o la actividad indicada (el profesional la elige al imprimir), o en blanco.
-- Una actividad pequeña puede identificar a quien responde. Por eso el umbral de RN-10 se aplica también a los filtros por prestación y actividad.
+- En papel, la hoja puede imprimirse ya con la prestación o la actividad indicada (el profesional la elige al imprimir), o en blanco. Al grabar, el profesional elige el contexto que figura en la hoja.
+- Una actividad pequeña puede identificar a quien responde. Por eso la exportación protege los contextos con pocas respuestas (§7.1).
 
 ---
 
@@ -187,13 +195,14 @@ El administrador del sistema:
 
 | Dato | Se guarda |
 |---|---|
+| Identificador | Aleatorio, sin orden (no correlativo) |
 | Versión de la encuesta | Sí |
 | Centro | Sí |
 | Canal | Sí |
 | Quién responde (persona atendida / familiar) | Sí |
 | Prestación o actividad | Opcional |
 | Periodo | **Solo año y mes** |
-| Folio | Solo como "usado" en la tabla de folios; la respuesta no apunta al folio |
+| Folio | Solo se marca como "grabado" en la tabla de folios; la respuesta no apunta al folio |
 | Respuestas | Sí |
 | Persona, cita, apunte, historia | **Nunca** |
 | Profesional que grabó | **Nunca en la respuesta** (ver §6) |
@@ -201,61 +210,46 @@ El administrador del sistema:
 
 Guardar solo año y mes impide cruzar la respuesta con la agenda ("quien grabó a las 10:42 en el CIAM es quien tenía cita a las 10:30").
 
-### 5.2 Comentarios libres
+Al no haber texto libre (RN-09), la respuesta no puede contener datos personales escritos por la persona.
 
-El texto libre puede contener datos personales (nombres de profesionales, de familiares, circunstancias). Medidas:
-
-- Aviso en pantalla y en la hoja: "No escriba su nombre ni datos personales".
-- Los comentarios no salen nunca en la exportación analítica sin pasar por el anonimizador.
-- Quién puede leerlos dentro de VIDA: ver §12.
-
-### 5.3 Portal del ciudadano
+### 5.2 Portal del ciudadano
 
 Para evitar que alguien responda varias veces, el portal guardará en una tabla aparte "persona X ha respondido en el periodo Y", sin enlace con la respuesta. Se diseñará con el portal.
 
 ---
 
-## 6. Auditoría
+## 6. Registro de actividad
 
-- Se audita la impresión de hojas (quién, cuántas, cuándo).
-- Se audita la grabación como **recuento**: "el profesional X grabó N encuestas en el centro C el día D". No se guarda qué respuestas fueron.
-- Se audita la anulación de respuestas (quién, motivo).
-- Se audita la publicación de versiones.
+- Se registra la impresión de hojas (quién, cuántas, cuándo).
+- Se registra la grabación como **recuento**: "el profesional X grabó N encuestas en el centro C el día D". No se guarda qué respuestas fueron.
+- Se registra la anulación de folios (quién, motivo).
+- Se registra la publicación de versiones.
 
 ---
 
-## 7. Resultados e indicadores
+## 7. Datos para la analítica y gestión de la recogida
 
-### 7.1 Indicadores
+### 7.1 Exportación
 
-Por cada pregunta de escala:
+VIDA no calcula indicadores de satisfacción. Exporta los datos al módulo de analítica (BigQuery y Power BI), anonimizados como el resto:
 
-- **Media** (0 a 10).
-- **% de personas satisfechas:** puntuación de 7 o más.
-- **% de personas muy satisfechas:** puntuación de 9 o 10.
-- **Número de respuestas** válidas y de "No sabe / No contesta".
+- Las respuestas, con los datos de §5.1.
+- Los folios por centro y mes: impresos, grabados y anulados, para calcular la tasa de respuesta en papel.
+- Las versiones de la encuesta y los códigos de sus preguntas.
 
-Más:
+**Umbral mínimo (N, por defecto 5).** Si en un centro y mes hay menos de N respuestas con una misma prestación o actividad, ese contexto se exporta vacío. La analítica no publica agregados de menos de N respuestas.
 
-- **% que recomendaría** el centro.
-- **Tasa de respuesta en papel:** folios grabados respecto a folios impresos.
+Como orientación para la analítica (no lo calcula VIDA), los indicadores naturales son: media de cada pregunta de escala, % de satisfechos (7 o más), % de muy satisfechos (9 o 10), % que recomendaría, número de respuestas y de "No sabe / No contesta", y tasa de respuesta en papel. El indicador principal es la media de `global` con su número de respuestas.
 
-El indicador principal, el que va a la Memoria, es la **media de `global`**, acompañada del número de respuestas.
+### 7.2 Gestión de la recogida
 
-### 7.2 Pantalla de resultados
+El supervisor del centro tiene una pantalla de gestión, sin ningún resultado de satisfacción:
 
-En la ficha del centro, pestaña **Satisfacción**:
+- Por mes: hojas impresas, grabadas, pendientes de grabar y anuladas; encuestas grabadas por canal.
+- Por mes y profesional: hojas impresas y encuestas grabadas.
+- Anulación de folios pendientes, con motivo.
 
-- Indicadores del periodo elegido, con comparación con el periodo anterior.
-- Filtros: periodo, prestación, actividad, canal, quién responde.
-- Comparación con la media de los centros del mismo tipo y con la media global.
-- Si un filtro deja menos de N respuestas, se muestra "Datos insuficientes" (RN-10).
-
-Las UO superiores ven los resultados de todos sus centros descendientes, agregados y por centro.
-
-### 7.3 Exportación
-
-Las respuestas salen al módulo de analítica (BigQuery y Power BI) como el resto de datos: anonimizadas y con el umbral mínimo aplicado.
+Las UO superiores ven lo mismo de sus centros descendientes, en lectura.
 
 ---
 
@@ -264,16 +258,15 @@ Las respuestas salen al módulo de analítica (BigQuery y Power BI) como el rest
 | Acción | adm_sistema | Supervisión / dirección del centro | Intervención | consulta_basica |
 |---|---|---|---|---|
 | Diseñar y publicar versiones | Sí | No | No | No |
+| Activar las encuestas en un tipo de centro | Sí | No | No | No |
 | Imprimir hojas | Sí | Sí | Sí | Sí |
 | Grabar respuestas (papel o entrevista) | Sí | Sí | Sí | Sí |
-| Anular una respuesta | Sí | Sí, su centro | No | No |
-| Ver resultados del centro | Sí | Sí | Ver §12 | No |
-| Ver resultados de varios centros | Sí | UO superior: sus descendientes | No | No |
-| Leer comentarios libres | Ver §12 | Ver §12 | No | No |
+| Anular un folio | Sí | Sí, su centro | No | No |
+| Gestión de la recogida (§7.2) | Sí | Sí, su centro; UO superior, sus descendientes en lectura | No | No |
 
-Nadie, ni siquiera adm_sistema, ve una respuesta individual en la interfaz: solo resultados agregados. Las restricciones se aplican en el servidor.
+Nadie, ni siquiera adm_sistema, ve una respuesta individual en la interfaz. Las restricciones se aplican en el servidor.
 
-Solo se pueden imprimir y grabar encuestas en centros cuyo tipo tiene activado el indicador (RN-04).
+Solo se pueden imprimir y grabar encuestas en centros cuyo tipo tiene activada la opción (RN-04), y solo en el centro al que está adscrito el profesional.
 
 ---
 
@@ -281,17 +274,16 @@ Solo se pueden imprimir y grabar encuestas en centros cuyo tipo tiene activado e
 
 | Dónde | Qué | Por defecto |
 |---|---|---|
-| Global (Filament) | Encuesta y sus versiones | — |
-| Global | Umbral mínimo de respuestas (N) | 5 |
-| Global | Longitud máxima del texto libre | 500 caracteres |
-| Tipo de centro | Realiza encuestas de satisfacción | No |
+| Global (Filament) | Encuesta y sus versiones | Versión 1 con el cuestionario de §3.2 |
+| Global | Umbral mínimo de respuestas en la exportación (N) | 5 |
+| Tipo de centro | Usa las encuestas de satisfacción de VIDA | No |
 
 ---
 
 ## 10. Impacto en otros documentos
 
-- **`modulo-tipo-centro.md` §2.1, §4 y §10:** nuevo atributo *realiza encuestas de satisfacción*, política solo tipo.
-- **Analítica:** nuevas tablas de respuestas y folios en la exportación; indicador de satisfacción en el bloque de memorias.
+- **`modulo-tipo-centro.md` §2.1, §4 y §10:** nueva opción *usa las encuestas de satisfacción de VIDA*, política solo tipo.
+- **Analítica:** nuevas tablas de respuestas, folios y versiones en la exportación.
 - **Portal del ciudadano (futuro):** canal de autorrelleno y control de respuesta única por periodo.
 
 ---
@@ -300,22 +292,28 @@ Solo se pueden imprimir y grabar encuestas en centros cuyo tipo tiene activado e
 
 | Tema | Decisión |
 |---|---|
-| Ámbito | Encuesta única y global, igual para todos |
+| Ámbito | Encuesta única y global, igual para todos los que la usan |
 | Diseño | adm_sistema, en Filament |
-| Activación | Indicador en el tipo de centro (y en el futuro, en el servicio) |
-| Canales | Autorrelleno (portal), papel grabado por profesional, entrevista |
+| Uso | Opcional. Opción simple (sí / no) en el tipo de centro; en el futuro, también en el servicio |
+| Obligar a usarla | Decisión de la dirección de cada UO superior o del Área, fuera del sistema |
+| Canales | Autorrelleno (solo con el portal), papel grabado por profesional, entrevista |
+| Papel | Siempre a mano. Sin QR ni enlace |
 | Datos personales | Ninguno. La respuesta no se asocia a ninguna persona |
 | Contexto | Opcional: prestación recibida o actividad |
+| Escala | 0 a 10 |
+| Cuestionario | El de §3.2, provisional hasta revisarlo tras el despliegue |
+| Comentarios libres | No. Solo preguntas cerradas, medibles |
+| Corrección de errores | Resumen y confirmación antes de guardar; las respuestas guardadas no se anulan |
+| Operativa (cuándo, a quién, campañas) | No se define en VIDA. La decide el protocolo de cada centro |
+| Análisis e indicadores | En el módulo de analítica, fuera de VIDA |
+| Gestión de la recogida | Sí, para el supervisor: recuentos sin resultados |
+| Otras encuestas | Conviven. Las de las empresas de SAD y Teleasistencia, por contrato, se mantienen |
 
-## 12. Decisiones pendientes
+## 12. Fuera de la v1
 
-1. **Cartas de Servicios y contratos.** Qué hacer con los indicadores de satisfacción de las cartas certificadas y de los contratos con entidades: sustituirlos por los de VIDA, mantener temporalmente ambas encuestas o anotar la ruptura de serie. Decisión de la dirección.
-2. **Encuestas externas.** Si VIDA convive con las encuestas telefónicas de la empresa externa de Mayores o las sustituye. Si conviven, si sus resultados se graban en VIDA (el canal sería "telefónica externa").
-3. **Públicos que necesitan otro formato.** Niñas y niños y personas con discapacidad intelectual hoy responden cuestionarios adaptados (caras, escala 1 a 5, Bien/Normal/Mal). Opciones: (a) una versión en lectura fácil de la misma encuesta, con las mismas preguntas y la misma escala; (b) un segundo instrumento, también global, cuyos resultados no se mezclan con los del principal; (c) dejarlos fuera de la v1.
-4. **Escala:** confirmar 0 a 10.
-5. **Cuestionario v1:** validar con los servicios las preguntas de §3.2, sobre todo `espera` y `utilidad`, que no aplican igual en todos los centros.
-6. **Continua o por campañas.** Recoger encuestas todo el año y agregar por periodo, o abrir campañas (p. ej. un mes al año, como hacen hoy muchos servicios). Propuesta: continua, con campañas opcionales más adelante.
-7. **QR antes del portal.** Si la hoja impresa permite responder en el móvil con un formulario público anónimo. Ventaja: más respuestas sin intermediarios. Coste: primer punto de entrada público a VIDA, con sus requisitos de seguridad.
-8. **Comentarios libres.** Quién los lee dentro de VIDA (dirección del centro, solo adm_sistema, nadie hasta pasar por el anonimizador) y si se muestran con el mes o sin fecha.
-9. **Intervención y resultados.** Si los profesionales de intervención ven los resultados de su centro.
-10. **Sugerir la encuesta en momentos clave** (cierre de un plan, fin de una actividad), cuando existan las tareas guiadas.
+- **Cartas de Servicios y contratos.** Los indicadores de satisfacción de las cartas certificadas y de los contratos con entidades no se tocan. Son complejos y lentos de cambiar. Cada servicio que active las encuestas de VIDA decide cómo convive con lo que ya tiene.
+- **Conversor de encuestas antiguas.** Llevar resultados históricos a la encuesta estándar (p. ej. cambiar de escala con una operación matemática) es posible en algunos casos, pero no sencillo. Se estudiará más adelante.
+- **Comunicación clara.** La lectura fácil y el lenguaje claro se abordarán después de la v1 y antes de la v2, como trabajo transversal a toda la comunicación con el ciudadano (encuestas, tramitación de ayudas, informes profesionales, planes de intervención…), no como algo propio de este módulo.
+- **Infancia y discapacidad intelectual.** Hoy responden cuestionarios adaptados (caras, escala 1 a 5, Bien/Normal/Mal). Esperan al trabajo de comunicación clara. Entonces se decidirá entre una versión en lectura fácil de la misma encuesta o un segundo instrumento global cuyos resultados no se mezclen con los del principal.
+- **Comentarios libres.** Antes de plantearlos habría que verificar con los departamentos quién los usa hoy y si sirven para tomar decisiones. Son de una naturaleza distinta a las respuestas cerradas: no se pueden medir y su lectura es necesariamente subjetiva.
+- **Revisión del cuestionario.** Cuando VIDA360 esté desplegado, con respuestas reales, se revisan las preguntas y sus escalas (en especial `espera` y `utilidad`, que no aplican igual en todos los centros).
