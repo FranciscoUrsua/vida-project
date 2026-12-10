@@ -2,6 +2,13 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-10 — Carbon 3.15.2 (dependencias)
+
+Área: dependencias PHP.
+
+- `nesbot/carbon` 3.15.1 → 3.15.2, que corrige CVE-2026-141398 (`isoFormat()` y `translatedFormat()`, tiempo cuadrático) y CVE-2026-140253 (`CarbonInterval::fromString()`, tiempo cuadrático). Los dos avisos se publicaron el 10 dic y el hook de seguridad bloqueaba los commits.
+- Solo Carbon: `composer update nesbot/carbon` sin `--with-dependencies`, porque con ese flag subían paquetes de Symfony a la 8, que es la entrada 1.4 del BACKLOG. `composer audit`, sin avisos.
+
 ## 2026-12-10 — Orden del BACKLOG (cierre de la 1.0, fase 5)
 
 Área: BACKLOG. Origen: `docs/instrucciones-cli/2026-12-cierre-1-0.md`, fase 5.
