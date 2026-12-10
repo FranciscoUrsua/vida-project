@@ -324,7 +324,7 @@ Grupo de navegación **«Informes y Plantillas»** (accesible a supervisores y a
 - **`EstiloInformeResource`** — gestión del estilo formal por UO (cabecera de texto y pie de página). El supervisor ve y edita solo los estilos de su UO y sus descendientes. El logotipo no se gestiona aquí (ver 2.2) — el formulario enlaza a Sistema → Configuración → «Identidad visual».
 - **`PlantillaInformeResource`** — CRUD de plantillas. Editor de secciones con `Builder` de Filament v5: secciones colapsables con drag-and-drop, campo `RichEditor` con merge tags nativos para secciones de tipo `texto_libre`, `Select` de fuentes para secciones de tipo `automatico`. Layout: datos generales en dos columnas, bloque de secciones a ancho completo.
 - **`InformeResource`** — listado de informes con filtros por estado y autor.
-- **`DocumentoResource`** — listado de documentos custodiados.
+- **`DocumentoResource`** — listado de documentos custodiados, sin los vinculados a una persona protegida que el usuario no puede ver (P4, 9 dic 2026: `getEloquentQuery()` con `CiudadanoPolicy::protegidasNoVisibles()`, la regla de `CiudadanoPolicy::view()` en SQL; unos 25 ms con 5.000 documentos).
 - **`TipoEscalaResource`** — ver módulo Escalas.
 - ✅ **`ParametroInformeResource`** (fase 5) — gestión de parámetros configurables de plantillas. Crear, editar y borrar solo `adm_sistema`; la supervisión los consulta. Formulario con validación de formato de clave (`/^[a-z][a-z0-9_]*$/`).
 - **`InformeResource`**: desde la fase 5 «Ver» pasa por `InformePolicy::view` (registrada): también `adm_sistema` necesita poder leer la historia de la persona.
@@ -369,7 +369,7 @@ Grupo **«Sistema»** (solo administradores):
 
 **Cuotas de almacenamiento.** Límites por tipo documental (por defecto 20 MB y 50 páginas, `config/documentos.php`). Cuotas globales no definidas.
 
-**Acceso a documentos compartidos (B13, 3 dic 2026; sustituye a la regla provisional del 2026-09-25, «basta con poder ver a una persona vinculada»).** Un documento compartido manda por la persona más restrictiva: si el usuario no puede ver a alguna persona protegida vinculada, no lo abre, no lo descarga y no le aparece en la carpeta, el encargo ni la solicitud de prestación (`DocumentoPolicy::vePersonasProtegidas()`). Además de esa comprobación, sigue valiendo la regla de acceso de arriba (poder ver al menos una de las personas vinculadas con `CiudadanoPolicy::view`).
+**Acceso a documentos compartidos (B13, 3 dic 2026; sustituye a la regla provisional del 2026-09-25, «basta con poder ver a una persona vinculada»).** Un documento compartido manda por la persona más restrictiva: si el usuario no puede ver a alguna persona protegida vinculada, no lo abre, no lo descarga y no le aparece en la carpeta, el encargo ni la solicitud de prestación (`DocumentoPolicy::vePersonasProtegidas()`), ni en la lista de documentos del backoffice (P4). Además de esa comprobación, sigue valiendo la regla de acceso de arriba (poder ver al menos una de las personas vinculadas con `CiudadanoPolicy::view`).
 
 ---
 
