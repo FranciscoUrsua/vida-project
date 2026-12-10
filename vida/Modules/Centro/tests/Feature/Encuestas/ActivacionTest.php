@@ -31,8 +31,9 @@ class ActivacionTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Carbon::setTestNow('2026-12-15 10:42');
         $this->montarTipoCentro();
+        // Después del escenario, que fija su propia fecha
+        Carbon::setTestNow('2026-12-15 10:42');
     }
 
     /** TF-ESA-01 — El administrador activa y desactiva la opción en el tipo; por defecto, no; en el centro, solo lectura. */

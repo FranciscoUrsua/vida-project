@@ -2,6 +2,28 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-10 — Encuestas de satisfacción: paso 2 (módulo `Encuestas`, modelo de datos)
+
+Área: Encuestas (módulo nuevo). Origen: `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`, paso 2.
+
+- **Módulo `Modules/Encuestas`:** `EncuestasServiceProvider` (en `bootstrap/providers.php`), `module.json`, autoload en `composer.json`, `modules_statuses.json` y directorio de tests en `phpunit.xml`.
+- **Migración `2026_12_10_300001`** con las siete tablas del paso 2.1:
+  - checks de estado, tipo, canal, quién responde, contexto (prestación o actividad, no las dos), código snake_case, escala de 0 a 10, «exactamente un valor» en los ítems y periodos en el día 1;
+  - índice único parcial con una sola versión `publicada`.
+- **Modelos y enums** del paso 2.2. Respuestas e ítems usan el trait `SoloInsercion`: UUID v4 con `Str::uuid()` (el `HasUuids` de Laravel genera v7, que es ordenable), sin timestamps, y `LogicException` al modificar o borrar.
+- **`FolioGenerator`:** 8 caracteres Crockford a partir de `random_bytes(5)`, control módulo 37, `formatear()` (`XXXX-XXXX-X`) y `normalizar()`, que devuelve null si el folio no es válido.
+- **Versión 1:** `EncuestaVersionInicialSeeder`, con el cuestionario literal de §3.2. No hace nada si ya existe alguna versión. Lo llaman la migración `2026_12_10_300002` (llega a staging y producción con el despliegue) y `DatosInicialesSeeder`.
+- **Decisiones de implementación no previstas en la instrucción:**
+  - **Trigger de solo inserción** en `encuesta_respuestas` y `encuesta_respuesta_items`, como en `cita_eventos`, para que RN-12 se cumpla también por debajo del modelo.
+  - **Auditoría:** el trait `Auditable` es para datos de ciudadanos. `EncuestaVersion` y `EncuestaPregunta` llevan `Versionable`, como los demás catálogos (p. ej. `Prestacion`). La publicación y la anulación se registrarán con `AuditService::registrarEvento()` en los servicios del paso 4.
+  - `ImpresionEncuesta` y `GrabacionDiaria` ya son registros de actividad, así que no llevan ni auditoría ni versiones. `EncuestaFolio` tampoco, como pide la instrucción.
+  - `encuesta_versiones.creada_por_id` es nullable, porque la versión 1 la crea el sistema.
+- **Tests** (`Modules/Encuestas/tests/Feature`):
+  - TF-ESA-04 (`VersionesTest`), TF-ESA-12 (`ImpresionTest`, la parte del código y de las columnas del folio) y TF-ESA-24, 25 y 28 (`AnonimatoTest`).
+  - Negativos comprobados: UUID v7 en lugar de v4 hace fallar el 25; quitar las excepciones del modelo o el trigger hace fallar el 28.
+  - En el 25 las respuestas se crean con el modelo; en el paso 4 se repetirá con `GrabacionService`.
+  - Regresión: `SeedersProduccionTest`, `CentroMinimoFuncionalTest`, `DatosInicialesSeederTest` y `ActivacionTest` (la fecha de prueba se fija después de montar el escenario), en verde.
+
 ## 2026-12-10 — Encuestas de satisfacción: pasos 0 y 1 (verificación y opción en el tipo de centro)
 
 Área: Centro (Tipo de Centro). Origen: `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`, pasos 0 y 1, con el diseño v1 del 10 dic (`71918b35`).

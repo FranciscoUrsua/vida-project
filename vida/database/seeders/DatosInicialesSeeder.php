@@ -8,6 +8,7 @@ use Modules\Centro\Database\Seeders\TiposCentroSeeder;
 use Modules\Ciudadania\Database\Seeders\TipoRelacionSeeder;
 use Modules\Comunitaria\Database\Seeders\CatalogosComunitariaSeeder;
 use Modules\Documentos\Database\Seeders\TiposDocumentalesSeeder;
+use Modules\Encuestas\Database\Seeders\EncuestaVersionInicialSeeder;
 use Modules\Escalas\Database\Seeders\EscalaSeeder;
 use Modules\Intervencion\Database\Seeders\AreasEncargoSeeder;
 use Modules\Intervencion\Database\Seeders\FichaSociodemograficaSeeder;
@@ -60,6 +61,8 @@ class DatosInicialesSeeder extends Seeder
             AreasEncargoSeeder::class,
             FichaSociodemograficaSeeder::class,
             PerfilesAnonimizacionSeeder::class,
+            // Versión 1 de la encuesta de satisfacción (también la crea su migración)
+            EncuestaVersionInicialSeeder::class,
         ]);
     }
 }

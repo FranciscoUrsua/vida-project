@@ -10,6 +10,7 @@ use Modules\Ciudadania\Providers\CiudadaniaServiceProvider;
 use Modules\Comunicaciones\Providers\ComunicacionesServiceProvider;
 use Modules\Comunitaria\Providers\ComunitariaServiceProvider;
 use Modules\Documentos\Providers\DocumentosServiceProvider;
+use Modules\Encuestas\Providers\EncuestasServiceProvider;
 use Modules\Escalas\Providers\EscalasServiceProvider;
 use Modules\Intervencion\Providers\IntervencionServiceProvider;
 use Modules\Mensajes\Providers\MensajesServiceProvider;
@@ -35,5 +36,6 @@ return [
     AtencionServiceProvider::class,
     EscalasServiceProvider::class,
     ComunitariaServiceProvider::class,
+    EncuestasServiceProvider::class,
     GeocodificacionServiceProvider::class,
 ];

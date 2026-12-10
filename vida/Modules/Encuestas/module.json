@@ -1,0 +1,9 @@
+{
+    "name": "Encuestas",
+    "alias": "encuestas",
+    "description": "Encuesta de satisfacción única, global y anónima: versiones, impresión con folio, grabación y gestión de la recogida",
+    "keywords": [],
+    "priority": 0,
+    "providers": [],
+    "files": []
+}

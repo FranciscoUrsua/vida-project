@@ -1,10 +1,10 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-10 (Encuestas de satisfacción: pasos 0 y 1 hechos)
+**Última actualización:** 2026-12-10 (Encuestas de satisfacción: pasos 0 a 2 hechos)
 
 ---
 
-**Tarea en curso (10 dic, noche):** encuestas de satisfacción (`docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`, diseño v1 en `docs/modulo-encuestas-satisfaccion.md`, `71918b35`). **Pasos 0 y 1 hechos.** Detalle en `CHANGELOG-122026.md`.
+**Tarea en curso (10 dic, noche):** encuestas de satisfacción (`docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`, diseño v1 en `docs/modulo-encuestas-satisfaccion.md`, `71918b35`). **Pasos 0, 1 y 2 hechos.** Detalle en `CHANGELOG-122026.md`.
 - **Decisiones (DS-2026-12-10-01):**
   - Tests con el prefijo **TF-ESA** (TF-ENC es del encargo profesional).
   - **Sin exportación:** no existe módulo `Analitica`; el paso 7 y el grupo G (TF-ESA-29 a 31) van al BACKLOG 3.2 (datalake).
@@ -18,7 +18,8 @@
   - PDF con dompdf (`barryvdh/laravel-dompdf`) y una vista propia.
   - Catálogo: `ConfiguracionEfectivaCentro::prestaciones()` y `$centro->actividades()->activas()`.
   - Datos de test: faltan `$auxVallecas` (`consulta_basica`), `$directoraUsera`, `$tallerAutoestima` y `$tallerUsera`; `p3` sirve de `$prestacionAsesoria` y `p1` de `$prestacionCss`.
-- **Siguiente paso:** paso 2, módulo `Encuestas` (tablas, enums, modelos, `FolioGenerator`, seeder de la versión 1) con TF-ESA-04, 12, 24, 25 y 28. Sin el paso 7.
+- **Paso 2:** módulo `Modules/Encuestas` con las siete tablas (checks, una sola versión publicada, trigger de solo inserción en respuestas e ítems), modelos, enums, `FolioGenerator` y versión 1 (migración `2026_12_10_300002` y `DatosInicialesSeeder`). TF-ESA-04, 12, 24, 25 y 28 en verde, con los negativos comprobados.
+- **Siguiente paso:** paso 3 (Filament, `EncuestaVersionResource`: borrador, copiar, editor de preguntas, aviso de ruptura de serie, publicar y previsualizar la hoja) con TF-ESA-05 a 08. El paso 3 necesita `VersionService` (paso 4.1) y la plantilla del PDF (4.2): conviene hacerlos juntos. Sin el paso 7.
 
 **Tarea anterior (10 dic):** Padrón por conectores, mock realista y convivientes (`docs/instrucciones-cli/2026-12-padron-conectores.md`). **Hecha entera, pasos 0 a 7 y cierre.** Detalle por paso en `CHANGELOG-122026.md`.
 - **Qué hay:**
