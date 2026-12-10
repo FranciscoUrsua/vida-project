@@ -134,7 +134,7 @@ Al cancelar, quien cancela decide en ese momento si se abre una solicitud nueva 
 
 ### 2.4 Historial de la cita
 
-Cada acción sobre una solicitud o una cita genera un evento con quién la hizo (usuario, canal externo o sistema), por qué canal, a petición de quién (ciudadano, centro, profesional, sistema), el estado antes y después, y el motivo.
+Cada acción sobre una solicitud o una cita genera un evento con quién la hizo (usuario, canal externo o sistema), por qué canal, a petición de quién (ciudadano, centro, profesional, sistema), el estado antes y después, y el motivo. El canal es el real de la acción (P7, 9 dic 2026): presencial o teléfono cuando se actúa en nombre de la persona (dar cita en ventanilla o por teléfono, reprogramar o cancelar desde la Agenda del centro o el detalle de la cita, que lo piden); interno si no hay canal conocido, al citar desde la bandeja (`DS-2026-12-09-08`) y en las acciones automáticas; `api` en las del canal externo.
 
 Acciones registradas: solicitud creada, tomada, soltada, desistida o anulada; cita creada, reprogramada, cancelada o reasignada; incomparecencia; cita completada; acompañantes registrados; cambio solicitado por el profesional; marcada pendiente de cierre; notificación enviada al canal externo; ciudadano identificado.
 
@@ -192,7 +192,7 @@ Si no hay huecos, se dice y la solicitud sigue en la bandeja.
 
 ### 3.4 Cambios y bajas
 
-- Reprogramar: quien gestiona citas elige el nuevo hueco. La cita original queda como reprogramada y libera su slot; la nueva la referencia.
+- Reprogramar: quien gestiona citas elige el nuevo hueco. La cita original queda como reprogramada y libera su slot; la nueva la referencia. Una cita cuya hora ya pasó solo la reprograma la supervisión, como la cancelación retroactiva (P2, 9 dic 2026; lo comprueban `CitaPolicy::reprogramar` y `CitacionService`).
 - Cancelar: motivo obligatorio y a petición de quién. Quien cancela decide si abre una solicitud nueva.
 - El profesional pide un cambio: desde su agenda, sobre una cita o un slot. Se abre un mensaje al supervisor del centro con el enlace y queda registrado en el historial de la cita.
 
@@ -266,7 +266,7 @@ La ficha del ciudadano (`FichaCiudadanoPage`) muestra a `consulta_basica` y `tra
 | Reprogramar y cancelar citas (en su UO) | ✅ (no las propias) | ✅ (no las propias) | — | ✅ |
 | Ver historial de citas del ciudadano (§6 bis) | ✅ | ✅ | ✅ | ✅ |
 | Reasignar por ausencia del profesional | — | — | — | ✅ |
-| Cancelación retroactiva | — | — | — | ✅ |
+| Cancelación y reprogramación retroactivas | — | — | — | ✅ |
 | Marcar incomparecencia en sus citas | — | — | ✅ | ✅ |
 | Registrar acompañantes en sus citas | — | — | ✅ | ✅ |
 | Pedir cambio al supervisor | — | — | ✅ | — |
