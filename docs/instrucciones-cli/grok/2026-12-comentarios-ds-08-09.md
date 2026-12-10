@@ -8,7 +8,7 @@
 | `DS-2026-12-09-01` | Prestaciones | (a) añadir «o inscripción en una actividad» |
 | `DS-2026-12-09-02` | Ciudadanía | (a) nombrar la policy que decide, sin hablar de roles |
 | `DS-2026-12-09-03` | Supervisión | (a) «el elegido en el selector de Supervisión o el activo; si no, el primero que puede supervisar» |
-| `DS-2026-12-09-04` | Mensajes | (a) nombrar el permiso o la policy y el ámbito, más los dos casos añadidos; el mensaje de `noEsSupervisor()` sin nombrar un rol |
+| `DS-2026-12-09-04` | Mensajes | (a) nombrar el permiso o la policy y el ámbito, más los dos casos añadidos; el mensaje de `noEsSupervisor()` sin nombrar un rol. Ampliada el 10 dic 2026 con el OK de Francisco: el mensaje de `uoAjena()` habla del ámbito, no de la UO propia |
 | `DS-2026-12-09-05` | Atención | (a) quitar del comentario la referencia a Centro |
 | `DS-2026-12-09-06` | `vida/app` | (a) reescribir los seis (quitar los que no añadan nada) y además `CiudadanoService.php:24` |
 
@@ -25,7 +25,7 @@
 
 ## Reglas
 
-1. **Sin cambio de conducta.** No se cambia lógica, firmas ni permisos. La única cadena que cambia es el mensaje de `UnauthorizedException::noEsSupervisor()`.
+1. **Sin cambio de conducta.** No se cambia lógica, firmas ni permisos. Las únicas cadenas que cambian son los mensajes de `UnauthorizedException::noEsSupervisor()` y `UnauthorizedException::uoAjena()`.
 2. **Comentarios: regla de `CLAUDE.md` §2.** Un comentario solo se escribe si dice algo que el código no puede decir (el porqué, la regla de negocio o la decisión que lo exige, citándola). No se describe lo que el código ya dice.
 3. **Permisos: «el binding encuentra, la policy decide».** Los comentarios nombran el permiso o la policy y el ámbito, no un rol, salvo que la regla sea de verdad del rol.
 4. **Un commit por tarea** (o por módulo), en español. `git add --` con ficheros concretos; nunca `__pycache__`.
@@ -90,10 +90,14 @@ Es el orden de `CentroDeUsuario::centroSupervisado()`: el elegido en el selector
 | `Modules/Mensajes/app/Services/AlertaService.php:163` (`@throws`) | «Si no tiene el rol de supervisión o la UO no es la suya.» | «Si no puede `AlertaPolicy::crearAvisoEquipo` o la UO no está en su ámbito.» |
 | `Modules/Mensajes/app/Exceptions/UnauthorizedException.php:24` (caso añadido) | «Construye la excepción cuando el usuario no tiene el rol de supervisión.» | «Construye la excepción cuando el usuario no puede enviar avisos al equipo.» |
 | `Modules/Mensajes/app/Exceptions/UnauthorizedException.php:27` (**mensaje de la excepción**) | `"El usuario #{$usuarioId} no tiene el rol de supervisión."` | `"El usuario #{$usuarioId} no tiene permiso para enviar avisos al equipo."` |
+| `Modules/Mensajes/app/Exceptions/UnauthorizedException.php:30` (caso añadido el 10 dic 2026, OK de Francisco) | «Construye la excepción cuando el supervisor no está adscrito a la UO.» | «Construye la excepción cuando la UO del aviso está fuera del ámbito del supervisor.» |
+| `Modules/Mensajes/app/Exceptions/UnauthorizedException.php:33` (**mensaje de la excepción**, caso añadido el 10 dic 2026, OK de Francisco) | `"El usuario #{$usuarioId} no puede enviar avisos a la UO #{$uoId}: no es su UO."` | `"El usuario #{$usuarioId} no puede enviar avisos a la UO #{$uoId}: está fuera de su ámbito."` |
 
 `ControlAlertasPage.php:73` («las UO del supervisor y de sus descendientes (su ámbito, B10…)») ya es correcto: no se toca.
 
-El mensaje de `:27` no lo comprueba ningún test por su texto (solo se comprueba el tipo de la excepción). Si alguno lo compara, actualízalo al nuevo texto sin cambiar lo que prueba.
+Amplía `DS-2026-12-09-04` con el OK de Francisco del 10 dic 2026: `uoAjena()` se lanza cuando `AlertaPolicy::crearAvisoUo()` deniega, y esa policy exige `crearAvisoEquipo` y que la UO esté en `uoSubtreeIds()`, el ámbito del usuario (su UO y las descendientes, B10). Por eso el mensaje habla del ámbito y no de «su UO».
+
+Los mensajes de `:27` y `:33` no los comprueba ningún test por su texto (solo se comprueba el tipo de la excepción). Si alguno lo compara, actualízalo al nuevo texto sin cambiar lo que prueba.
 
 ## Tarea 6 — Atención: `DS-2026-12-09-05`
 
@@ -126,7 +130,7 @@ No se retira el método ni su test (`TF-AT-05`): eso es otra tarea, en el BACKLO
 - Prueba con `rg` desde `vida/`, pegada en `SESSION.md`:
 
 ```
-rg -n -i "role:intervencion|roles supervision|rol intervencion|rol \`intervencion\`|roles intervencion|rol de supervisi|rol profesional|primera UO activa|supervisor o admin_sistema|hasta módulo Intervención|módulo Usuarios completo|relación User→Centro|Llamado por el módulo Centro|según el rol del usuario|flujo Livewire, pendiente|hasta que el módulo de Agenda|no está instalado|cuando exista App\\\\Models\\\\Audit|módulo Ciudadania \(pendiente\)" \
+rg -n -i "role:intervencion|roles supervision|rol intervencion|rol \`intervencion\`|roles intervencion|rol de supervisi|rol profesional|primera UO activa|supervisor o admin_sistema|hasta módulo Intervención|módulo Usuarios completo|relación User→Centro|Llamado por el módulo Centro|según el rol del usuario|flujo Livewire, pendiente|hasta que el módulo de Agenda|no está instalado|no es su UO|no está adscrito a la UO|cuando exista App\\\\Models\\\\Audit|módulo Ciudadania \(pendiente\)" \
   Modules/Documentos/app/Services/ResolverFuentesInforme.php \
   Modules/Prestaciones/app/Models/PrestacionPersona.php \
   Modules/Ciudadania/app/Http/Livewire/FichaCiudadanoPage.php \
