@@ -49,7 +49,10 @@ Se parte de `vida/.env.example`. Las que **no** pueden faltar o quedarse con el 
 | `DB_*` | BD propia de producción | **Nunca** la de staging o desarrollo (B22 solo rige en desarrollo) |
 | `CACHE_STORE`, `SESSION_DRIVER`, `QUEUE_CONNECTION` | `redis` | La cola y el latido dependen de Redis |
 | `QUEUE_FAILED_DRIVER` | `database-uuids` (por defecto) | `sistema:vigilar` lee los fallidos de `failed_jobs` |
-| `MAIL_*` | sin configurar | El correo está aplazado (B1, `DS-2026-12-03-10`). Cuando se active, las credenciales SMTP de IAM y la prueba van en este apartado |
+| `MAIL_*` | SMTP de IAM | Credenciales SMTP de IAM (`MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SCHEME`). Ejemplo comentado en `.env.example` |
+| `COMUNICACIONES_CORREO_ACTIVO` | `true` cuando haya SMTP | Activa el correo del módulo Comunicaciones (`docs/modulo-comunicaciones.md`): recuperación de contraseña, «contraseña cambiada», vigilancia. Con `false`, la recuperación avisa a la supervisión como antes. Comprobar con `php artisan comunicaciones:probar correo <dirección>` y ver el envío como `enviado` (cola en marcha) |
+| `COMUNICACIONES_SMS_ACTIVO`, `COMUNICACIONES_WHATSAPP_ACTIVO` | `false` | Simulados en la 1.0: si se activan, los textos solo van a la bandeja de pruebas |
+| `COMUNICACIONES_REMITENTE_DIRECCION`, `COMUNICACIONES_REMITENTE_NOMBRE` | dirección institucional sin respuesta | Remitente de los avisos por correo |
 
 Opcionales de la vigilancia (`config/sistema.php`): `VIGILANCIA_LATIDO_MINUTOS` (60),
 `VIGILANCIA_CALLEJERO_DIAS` (40), `VIGILANCIA_DISCO_MINIMO_PORCENTAJE` (10).
@@ -250,7 +253,7 @@ ficha y abrirlos.
 - [ ] DNI de los profesionales que firman informes.
 
 **Tareas manuales fuera del CLI** (encargo de los bloqueantes)
-- [ ] Credenciales SMTP de IAM y prueba del correo (cuando se active B1).
+- [ ] Credenciales SMTP de IAM en `MAIL_*`, `COMUNICACIONES_CORREO_ACTIVO=true` y `php artisan comunicaciones:probar correo <dirección>` con el envío en `enviado`.
 - [ ] Política de contraseñas confirmada con el Ayuntamiento (B2).
 - [ ] DPD informada del índice de búsqueda (B15).
 - [ ] Ronda 2 de pruebas en staging hecha por personas del Área, con la lista preparada al cerrar la fase 7.
