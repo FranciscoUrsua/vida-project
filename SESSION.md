@@ -1,10 +1,26 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-10 (Padrón por conectores: hecho y cerrado)
+**Última actualización:** 2026-12-10 (Encuestas de satisfacción: pasos 0 y 1 hechos)
 
 ---
 
-**Tarea completada (10 dic):** Padrón por conectores, mock realista y convivientes (`docs/instrucciones-cli/2026-12-padron-conectores.md`). **Hecha entera, pasos 0 a 7 y cierre.** Detalle por paso en `CHANGELOG-122026.md`.
+**Tarea en curso (10 dic, noche):** encuestas de satisfacción (`docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`, diseño v1 en `docs/modulo-encuestas-satisfaccion.md`, `71918b35`). **Pasos 0 y 1 hechos.** Detalle en `CHANGELOG-122026.md`.
+- **Decisiones (DS-2026-12-10-01):**
+  - Tests con el prefijo **TF-ESA** (TF-ENC es del encargo profesional).
+  - **Sin exportación:** no existe módulo `Analitica`; el paso 7 y el grupo G (TF-ESA-29 a 31) van al BACKLOG 3.2 (datalake).
+  - Permisos nuevos: `encuestas.grabar` (imprimir y grabar) para `intervencion`, `consulta_basica`, `tramitacion` y `supervision`; `encuestas.gestionar_recogida` (gestión y anular folios) para `supervision` y `adm_sistema`. La policy distingue centro propio (`supervisa() && adscritoA()`) y UO superior (solo lectura).
+  - `adm_sistema` diseña la encuesta; **no imprime ni graba**.
+  - Propuestas PD-2026-12-10-09 a 11 (diseño §8, TF-ENC → TF-ESA, pasos 0.1, 5 y 7 de la instrucción).
+- **Paso 1:** `tipos_centro.usa_encuestas_satisfaccion` (migración `2026_12_10_200001`, se aplica con el despliegue), solo tipo, con `Centro::usaEncuestasSatisfaccion()`. TF-ESA-01 en verde con su negativo. El middleware `encuestas.activas` se hace con las rutas del módulo.
+- **Hallazgos del paso 0 para los pasos siguientes:**
+  - Auditoría y `versiones` son traits por modelo: `RespuestaEncuesta`, sus ítems y `EncuestaFolio` van sin ellos; la anulación de folios, a mano con `AuditService::registrarEvento()`.
+  - `GrabacionService` tiene que validar antes del insert y no dejar subir una `QueryException`, porque lleva los valores al log.
+  - PDF con dompdf (`barryvdh/laravel-dompdf`) y una vista propia.
+  - Catálogo: `ConfiguracionEfectivaCentro::prestaciones()` y `$centro->actividades()->activas()`.
+  - Datos de test: faltan `$auxVallecas` (`consulta_basica`), `$directoraUsera`, `$tallerAutoestima` y `$tallerUsera`; `p3` sirve de `$prestacionAsesoria` y `p1` de `$prestacionCss`.
+- **Siguiente paso:** paso 2, módulo `Encuestas` (tablas, enums, modelos, `FolioGenerator`, seeder de la versión 1) con TF-ESA-04, 12, 24, 25 y 28. Sin el paso 7.
+
+**Tarea anterior (10 dic):** Padrón por conectores, mock realista y convivientes (`docs/instrucciones-cli/2026-12-padron-conectores.md`). **Hecha entera, pasos 0 a 7 y cierre.** Detalle por paso en `CHANGELOG-122026.md`.
 - **Qué hay:**
   - `PadronService`, el único punto de entrada: regla VVG antes de cualquier conector (PAD-2) y log `padron` sin datos personales.
   - Conectores `mock` (determinista, documentos fijos en `config/padron.php`) y `epob_conecta` (SOAP de Madrid, probado con fixtures del manual).

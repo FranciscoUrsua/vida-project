@@ -274,6 +274,11 @@ class CentroResource extends Resource
                         ->content(fn (?Centro $record) => $record === null ? '—'
                             : app(ConfiguracionEfectivaCentro::class)->prestaciones($record)->count().' del catálogo del tipo'),
 
+                    Placeholder::make('config_encuestas')
+                        ->label('Encuestas de satisfacción')
+                        ->content(fn (?Centro $record) => $record === null ? '—'
+                            : (app(ConfiguracionEfectivaCentro::class)->usaEncuestasSatisfaccion($record) ? 'Las usa' : 'No las usa')),
+
                     Placeholder::make('config_segmentos')
                         ->label('Público destinatario')
                         ->content(fn (?Centro $record) => $record === null ? '—'

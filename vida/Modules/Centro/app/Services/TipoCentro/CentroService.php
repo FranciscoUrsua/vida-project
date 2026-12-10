@@ -75,6 +75,7 @@ class CentroService
     public const PROPIEDADES_DEL_TIPO = [
         'tipo_centro_id', 'inscripcion_libre', 'modo_asignacion_referencia', 'ventana_reparto_meses',
         'meses_inactividad_caso', 'segmentos', 'segmentosPoblacion', 'prestaciones', 'uo_funcional', 'modo_agenda',
+        'usa_encuestas_satisfaccion',
     ];
 
     /** Campos que la supervisión adscrita (`centro.configurar`, D-1) edita en su centro (§9): contacto, notas, protocolo e intervención comunitaria con sus parámetros y umbrales del panel. El nombre se conserva. */

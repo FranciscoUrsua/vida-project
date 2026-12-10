@@ -207,3 +207,33 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - `codigo-phpdoc.md`: regenerarlo o retirarlo. Está desfasado desde junio (387 símbolos) y describe clases que ya no existen.
 - **Motivo:** cierre de la instrucción.
 - **Estado:** pendiente
+
+## PD-2026-12-10-09
+
+- **Fecha y hora:** 2026-12-10 23:20 (Europe/Madrid)
+- **Tarea:** encuestas de satisfacción, paso 0 (DS-2026-12-10-01, D2 y D3).
+- **Fichero y sección:** `docs/modulo-encuestas-satisfaccion.md` §8 (tabla de permisos).
+- **Texto actual (literal):** columnas «adm_sistema | Supervisión / dirección del centro | Intervención | consulta_basica»; filas «Imprimir hojas | Sí | Sí | Sí | Sí» y «Grabar respuestas (papel o entrevista) | Sí | Sí | Sí | Sí».
+- **Texto propuesto:** añadir la columna `tramitacion` (igual que `consulta_basica`); en «Imprimir hojas» y «Grabar respuestas», `adm_sistema` = «No» y `tramitacion` = «Sí». Tras la tabla: «adm_sistema diseña la encuesta; no imprime ni graba.»
+- **Motivo:** decisiones D2 y D3 del 10 dic.
+- **Estado:** pendiente
+
+## PD-2026-12-10-10
+
+- **Fecha y hora:** 2026-12-10 23:20 (Europe/Madrid)
+- **Tarea:** encuestas de satisfacción, paso 0 (DS-2026-12-10-01, punto 0).
+- **Fichero y sección:** `docs/modulo-encuestas-satisfaccion.md` (cabecera), `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md` (cabecera y criterios de finalización) y `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-tests.md` (todo).
+- **Texto actual (literal):** «TF-ENC-01 a TF-ENC-32» y cada «TF-ENC-NN».
+- **Texto propuesto:** «TF-ESA-01 a TF-ESA-32» y «TF-ESA-NN».
+- **Motivo:** TF-ENC-01 a 40 ya son los tests del encargo profesional (`2026-11-encargo-profesional.md`).
+- **Estado:** pendiente
+
+## PD-2026-12-10-11
+
+- **Fecha y hora:** 2026-12-10 23:20 (Europe/Madrid)
+- **Tarea:** encuestas de satisfacción, paso 0 (DS-2026-12-10-01, D1 a D3).
+- **Fichero y sección:** `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md` pasos 0.1, 5 y 7; `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-tests.md` grupo G y TF-ENC-32.
+- **Texto actual (literal):** paso 0.1 «suites de Centro, Prestaciones, Actividades y Analítica»; paso 5 «usuarios adscritos al centro activo con `intervencion`, `consulta_basica` o supervisión del centro»; paso 7 «Exportación analítica»; grupo G «TF-ENC-29 a 31».
+- **Texto propuesto:** paso 0.1: «revisar la última suite nocturna» (CLAUDE.md, Tests). Paso 5: permisos `encuestas.grabar` (intervencion, consulta_basica, tramitacion, supervision) y `encuestas.gestionar_recogida` (supervision, adm_sistema); adm_sistema no imprime ni graba. Paso 7 y grupo G: «Fuera de alcance: pendiente de la exportación al datalake de analítica» (BACKLOG). En TF-ENC-32, añadir que un usuario de `tramitacion` del centro imprime y graba y que `$admin` no imprime ni graba **[negativo]**.
+- **Motivo:** no existe módulo de analítica ni exportación (D1); D2 y D3; CLAUDE.md prohíbe lanzar módulos enteros durante el día.
+- **Estado:** pendiente

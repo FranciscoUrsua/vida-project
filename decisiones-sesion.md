@@ -698,3 +698,16 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «Quitar documentos_ver a supervisión (Recomendado)».
 - **Estado:** confirmada
 - **Dónde se aplicó:** fase 2, P3: migración `2026_12_09_200001`, `RolesSeeder` y `BackofficePolicy::verDocumentos`.
+
+## DS-2026-12-10-01
+
+- **Fecha y hora:** 2026-12-10 23:20 (Europe/Madrid)
+- **Tarea:** encuestas de satisfacción (`docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`), paso 0.
+- **Pregunta (literal):**
+  0. Los identificadores TF-ENC-01 a 32 chocan con los del encargo profesional (TF-ENC-01 a 40). Propongo otro prefijo (p. ej. TF-ESA).
+  1. Paso 7: no hay ni módulo `Analitica` ni exportación (solo `AnonimizadorService`, sin uso). Opciones: (a) sacar el paso 7 de esta tarea al BACKLOG, junto con la exportación de fichas; (b) una exportación mínima propia del módulo. Recomiendo (a).
+  2. Permisos nuevos: `encuestas.grabar` (imprimir y grabar) para `intervencion`, `consulta_basica` y `supervision`; `encuestas.gestionar_recogida` (anular y gestión) para `supervision` y `adm_sistema`; la policy distingue centro propio y UO superior. ¿Vale? ¿Y `tramitacion`, imprime y graba?
+  3. `adm_sistema` imprime y graba según el diseño (§8); la instrucción solo lo permite a los adscritos al centro. ¿Sigo la instrucción?
+- **Respuesta (literal):** 0. «sí, usa TF-ESA». «D1. De momento no exportamos nada, efectivamente. Queda pendiente la exportación a un Datalake para analítica. D2. OK, añadimos tramitacion con impresion y grabación. D3. adm_sistema diseña la plantilla, ni graba ni imprime.»
+- **Estado:** aplicada
+- **Dónde se aplicó:** tests con el prefijo TF-ESA; paso 7 y grupo G al BACKLOG; permisos `encuestas.grabar` (intervencion, consulta_basica, tramitacion, supervision) y `encuestas.gestionar_recogida` (supervision, adm_sistema); adm_sistema no imprime ni graba. Propuestas PD-2026-12-10-09 a 11.

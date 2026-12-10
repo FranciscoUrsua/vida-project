@@ -52,6 +52,7 @@ use Modules\Prestaciones\Models\Prestacion;
  * @property int $duracion_cita_min Duración de cada hueco de la rejilla de citas (DS-2026-12-03-07).
  * @property int $porcentaje_urgencias Huecos de cada franja reservados para urgencias.
  * @property int|null $tipo_slot_citas_id Tipo de slot de la rejilla; sin él no se generan huecos.
+ * @property bool $usa_encuestas_satisfaccion Si sus centros usan las encuestas de satisfacción de VIDA (solo tipo, RN-04 de encuestas).
  * @property ModoAgenda $modo_agenda Modo de agenda de sus centros (P1 del cierre de la 1.0: el tipo manda).
  * @property int|null $tipo_slot_resto_id Tipo del resto de un hueco que un ajuste cubre solo en parte.
  * @property list<string> $roles_con_cita Nombres de los roles que tienen cita en sus centros (DS-2026-12-02-12).
@@ -92,6 +93,7 @@ class TipoCentro extends Model
         'tipo_slot_citas_id',
         'tipo_slot_resto_id',
         'modo_agenda',
+        'usa_encuestas_satisfaccion',
         'activo',
         'fecha_alta',
         'fecha_baja',
@@ -116,6 +118,7 @@ class TipoCentro extends Model
         'duracion_cita_min' => 30,
         'porcentaje_urgencias' => 20,
         'modo_agenda' => 'estandar',
+        'usa_encuestas_satisfaccion' => false,
         'activo' => true,
     ];
 
@@ -137,6 +140,7 @@ class TipoCentro extends Model
         'duracion_cita_min' => 'integer',
         'porcentaje_urgencias' => 'integer',
         'modo_agenda' => ModoAgenda::class,
+        'usa_encuestas_satisfaccion' => 'boolean',
         'activo' => 'boolean',
         'fecha_alta' => 'date',
         'fecha_baja' => 'date',

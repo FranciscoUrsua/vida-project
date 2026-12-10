@@ -222,6 +222,12 @@ class ConfiguracionEfectivaCentro
         return $this->tipo($centro)->roles_con_cita;
     }
 
+    /** Si el centro usa las encuestas de satisfacción de VIDA (solo tipo, RN-04 del diseño de encuestas). */
+    public function usaEncuestasSatisfaccion(Centro $centro): bool
+    {
+        return $this->tipo($centro)->usa_encuestas_satisfaccion;
+    }
+
     /** Modo de agenda: el del tipo; el de `horarios_centro` ya no se lee (P1 del cierre de la 1.0, DS-2026-12-09-08). */
     public function modoAgenda(Centro $centro): ModoAgenda
     {

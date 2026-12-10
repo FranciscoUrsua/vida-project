@@ -162,6 +162,14 @@ class TipoCentroResource extends Resource
                     ...self::parametrosComunitarios(),
                 ]),
 
+            Section::make('Encuestas de satisfacción')
+                ->schema([
+                    // Solo tipo: el centro no la cambia (RN-04 del diseño de encuestas)
+                    Toggle::make('usa_encuestas_satisfaccion')
+                        ->label('Usa las encuestas de satisfacción de VIDA')
+                        ->helperText('Sus centros imprimen y graban la encuesta de satisfacción. Desactivarla no borra nada de lo registrado.'),
+                ]),
+
             Section::make('Horario y calendario')
                 ->columns(2)
                 ->schema([

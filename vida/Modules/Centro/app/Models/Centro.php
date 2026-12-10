@@ -308,6 +308,12 @@ class Centro extends Model implements DireccionableModel
         return app(ConfiguracionEfectivaCentro::class)->intervencionComunitaria($this);
     }
 
+    /** Si el centro usa las encuestas de satisfacción de VIDA: el valor de su tipo (RN-04 de encuestas). */
+    public function usaEncuestasSatisfaccion(): bool
+    {
+        return app(ConfiguracionEfectivaCentro::class)->usaEncuestasSatisfaccion($this);
+    }
+
     /**
      * Devuelve el DirectorCentro activo (fecha_fin null), o null si no lo hay. Es un dato
      * informativo del centro: no autoriza nada (D-1, DS-2026-12-01-09).

@@ -2,6 +2,23 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-10 — Encuestas de satisfacción: pasos 0 y 1 (verificación y opción en el tipo de centro)
+
+Área: Centro (Tipo de Centro). Origen: `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`, pasos 0 y 1, con el diseño v1 del 10 dic (`71918b35`).
+
+- **Paso 0 (verificación, sin código):**
+  - Suite nocturna del 10 dic en verde (run 48590119217): no hay fallos previos. Las suites de módulo del paso 0.1 no se lanzan en local (CLAUDE.md, Tests).
+  - Auditoría y `versiones` se activan modelo a modelo (traits `Auditable` y `Versionable`); no hay observer global. Excluir un modelo = no ponerle el trait.
+  - Ningún middleware ni listener registra cuerpos de petición ni atributos. Riesgo: una `QueryException` deja en `laravel.log` el SQL con sus valores; la grabación tendrá que validar antes y no dejar subir esa excepción tal cual.
+  - No existe módulo `Analitica` ni exportación: el paso 7 y el grupo G salen de la tarea (D1).
+- **Decisiones del desarrollador (DS-2026-12-10-01):** prefijo TF-ESA (TF-ENC lo usa el encargo profesional); sin exportación por ahora (pendiente el datalake); permisos `encuestas.grabar` también para `tramitacion`; `adm_sistema` diseña la encuesta y no imprime ni graba. Propuestas PD-2026-12-10-09 a 11.
+- **Paso 1:**
+  - Migración `2026_12_10_200001`: `tipos_centro.usa_encuestas_satisfaccion` (booleano, `false` en todos los tipos).
+  - `TipoCentro` (cast y fillable), `ConfiguracionEfectivaCentro::usaEncuestasSatisfaccion()` y `Centro::usaEncuestasSatisfaccion()`, que delega en él como `tieneComunitaria()`.
+  - Propiedad «solo tipo»: en `CentroService::PROPIEDADES_DEL_TIPO` (el centro no la fija), `Toggle` en la sección nueva «Encuestas de satisfacción» de `TipoCentroResource` y en lectura en `CentroResource`.
+  - **Desviación:** el middleware `encuestas.activas` del paso 1.4 se hace con el módulo, cuando haya rutas que proteger (TF-ESA-02 y 03).
+- **Tests:** TF-ESA-01 (`Modules/Centro/tests/Feature/Encuestas/ActivacionTest`), con el negativo comprobado (sin la propiedad en `PROPIEDADES_DEL_TIPO`, el centro la cambia). Regresión: `InterfazTipoCentroTest`, `ConfiguracionEfectivaTest` y `CentroTipoTest`, en verde.
+
 ## 2026-12-10 — laravel/framework 12.77.0, Guzzle 7.18.0 y CommonMark 2.10.11 (dependencias)
 
 El hook de seguridad bloqueó el commit del paso 1 de las encuestas por avisos nuevos en tres paquetes:
