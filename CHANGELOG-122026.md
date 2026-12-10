@@ -2,6 +2,10 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-10 — Encuestas: despliegue del paso 2 sin `view:cache` roto
+
+Área: Encuestas. El despliegue de `ef0d655d` (run 48666584923) aplicó las dos migraciones, pero `php artisan view:cache` falló porque `EncuestasServiceProvider` registraba `resources/views`, un directorio vacío que git no versiona. El guion se cortó ahí y la aplicación volvió a estar disponible gracias al `trap`. Se retira `loadViewsFrom` hasta que el módulo tenga vistas (paso 4). En local, `view:cache` pasa.
+
 ## 2026-12-10 — Encuestas de satisfacción: paso 2 (módulo `Encuestas`, modelo de datos)
 
 Área: Encuestas (módulo nuevo). Origen: `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`, paso 2.
