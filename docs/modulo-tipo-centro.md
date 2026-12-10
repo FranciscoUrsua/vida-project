@@ -99,7 +99,7 @@ Este diseño convierte el tipo de centro en una entidad propia. Cuatro ideas lo 
 | Cierres de calendario comunes | Festivos y cierres de todos sus centros (§5.2) | No |
 | Protocolo base | Texto con quién hace qué en los centros del tipo | No |
 | Roles con cita | Roles cuyos profesionales tienen huecos y citas en los centros del tipo (`roles_con_cita`). Por defecto, `intervencion` y `consulta_profesional`. Se edita en Filament, sección «Citas» | No (vacío = nadie tiene cita) |
-| Citas (B8) | Duración de la cita, reserva de urgencias, tipo de slot de las citas y del tiempo sobrante, y tipos de slot para ajustar el cuadrante (`duracion_cita_min`, `porcentaje_urgencias`, `tipo_slot_citas_id`, `tipo_slot_resto_id`, `tipo_centro_tipo_slot`). Ver §4 | Sí, con valor por defecto (30 min y 20 %); sin tipo de slot de citas no hay huecos |
+| Citas (B8) | Modo de agenda (`modo_agenda`: básico, estándar o avanzado; P1 del cierre de la 1.0, el tipo manda), duración de la cita, reserva de urgencias, tipo de slot de las citas y del tiempo sobrante, y tipos de slot para ajustar el cuadrante (`duracion_cita_min`, `porcentaje_urgencias`, `tipo_slot_citas_id`, `tipo_slot_resto_id`, `tipo_centro_tipo_slot`). Ver §4 | Sí, con valor por defecto (estándar, 30 min y 20 %); sin tipo de slot de citas no hay huecos |
 | Intervención comunitaria | Si los centros del tipo usan el módulo de intervención comunitaria (`intervencion_comunitaria`; `true` en `ciam`) y los parámetros con que lo hacen (§4) | Sí, por defecto no; parámetros con valor por defecto |
 | Regla de asignación de centro | Por domicilio o libre elección (`inscripcion_libre`) | Sí |
 | Regla de asignación de referencia | Sorteo, libre elección o quien abre | Sí |
@@ -166,7 +166,7 @@ En la ficha del centro, cada propiedad sobrescribible se muestra como Heredado d
 
 - El tipo tiene un horario por defecto: días laborables, apertura y cierre, y horario de atención, con vigencia (`vigente_desde`, `vigente_hasta`). Un horario de invierno y otro de verano son dos horarios con vigencias distintas.
 - El horario de atención al público y el de citas son el mismo. No se distinguen.
-- El centro sigue teniendo su `HorarioCentro` (`modulo-agenda.md` §2.1), porque ahí viven también los parámetros de agenda (modo de agenda, márgenes, umbral de ausencia prolongada, plazos de urgencia…). Lo que cambia es que su horario puede ser heredado del tipo o propio.
+- El centro sigue teniendo su `HorarioCentro` (`modulo-agenda.md` §2.1), porque ahí viven también los parámetros de agenda (márgenes, umbral de ausencia prolongada, plazos de urgencia…). Lo que cambia es que su horario puede ser heredado del tipo o propio. El modo de agenda es del tipo desde el 9 dic 2026 (P1): la columna `horarios_centro.modo_agenda` ya no se lee (su retirada, en el BACKLOG). El centro guarda además los umbrales del panel de supervisión (`umbral_ratio_carga`, `umbral_espera_dias`; null = el valor global), que edita la supervisión adscrita con la regla de D-1.
 - Nunca puede haber dos horarios vigentes a la vez para el mismo tipo, ni para el mismo centro.
 
 ### 5.2 Cierres de calendario
@@ -177,7 +177,7 @@ Días o periodos en que el centro no abre o abre con horario reducido: festivos,
 - Para un día concreto manda, por este orden: el cierre del centro, el cierre del tipo y, si no hay ninguno, el horario semanal efectivo.
 - La generación de cuadrantes y slots de Agenda usa el calendario efectivo.
 - Añadir un cierre no cancela citas ya dadas. El sistema muestra cuántas citas quedan afectadas y en qué centros; su gestión sigue el flujo normal de citas (el sistema nunca cierra una cita por su cuenta).
-- **Anular un cierre futuro** (29 nov 2026, decisión 0.8 bis de las instrucciones de low hanging fruit): acción «Anular cierre» en la ficha del tipo o del centro, para quien gestiona su calendario y solo para cierres que empiezan después de hoy. El cierre no se borra: queda con `anulado_en` y `anulado_por_id`, deja de aplicarse (`CierreCalendario::vigentes()`) y la anulación se audita (`CierreCalendario` es `Auditable`). Las citas no cambian. Si el cuadrante de esas fechas ya está publicado, los huecos de esos días **no** se generan solos: volver a publicar un cuadrante publicado no hace nada y el materializador no repone huecos (pendiente en el BACKLOG).
+- **Anular un cierre futuro** (29 nov 2026, decisión 0.8 bis de las instrucciones de low hanging fruit): acción «Anular cierre» en la ficha del tipo o del centro, para quien gestiona su calendario y solo para cierres que empiezan después de hoy. El cierre no se borra: queda con `anulado_en` y `anulado_por_id`, deja de aplicarse (`CierreCalendario::vigentes()`) y la anulación se audita (`CierreCalendario` es `Auditable`). Las citas no cambian. Si el cuadrante de esas fechas ya está publicado, se reponen los huecos de esos días (9 dic 2026, cierre de la 1.0): `CierreCalendarioService::anular()` llama a `ReposicionHuecosService` en el centro titular o en cada centro activo del tipo, que materializa solo esos días sin duplicar ni tocar lo existente, vuelve a bloquear los huecos de sus eventos y aplica los ajustes del cuadrante.
 
 ## 6. Catálogo
 
