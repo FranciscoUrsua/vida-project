@@ -585,8 +585,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - `:257` `// Plan de intervención — pendiente hasta módulo Intervención (BACKLOG)` (`lista_prestaciones`, `fecha_inicio_plan`, `objetivos_plan`)
   - `:262` `// Profesional — campos extendidos pendientes de módulo Usuarios completo (BACKLOG)` (`numero_colegiado`)
   - `:267` `// Centro — pendiente de relación User→Centro en módulo Usuarios (BACKLOG)` (`nombre_centro`, `direccion_centro`, `telefono_centro`)
-- **Respuesta (literal):** pendiente
-- **Estado:** pendiente
+- **Respuesta (literal):** «OK a todas» (10 dic 2026)
+- **Estado:** decidida (10 dic 2026): opción (a), reescribir los cuatro comentarios para que solo remitan a la entrada del BACKLOG («pendiente (BACKLOG)»); los merge tags no se rellenan ahora. Se aplica con la instrucción `docs/instrucciones-cli/grok/2026-12-comentarios-ds-08-09.md`.
 - **Dónde se aplicó:**
 
 ## DS-2026-12-09-01
@@ -594,8 +594,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Fecha y hora:** 2026-12-09 10:58 (Europe/Madrid)
 - **Tarea:** limpieza de comentarios y PHPDoc por módulos (`docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 5, Prestaciones; regla 4: los comentarios dudosos se preguntan y no se tocan).
 - **Pregunta (literal):** En `vida/Modules/Prestaciones/app/Models/PrestacionPersona.php:97` (`origen()`), el resumen dice «Origen: línea de resolución o prescripción (null en las directas).», pero desde la fase 6 el origen también puede ser una `InscripcionSesion` (así lo dice el `@property $origen_type` del mismo modelo y lo hace `PrestacionPersonaService::desdeInscripcion()`). Lo he dejado como estaba. ¿Lo reescribo como «Origen: línea de resolución, prescripción o inscripción en una actividad (null en las directas).», o lo quito y dejo que lo diga el `@property`?
-- **Respuesta (literal):** pendiente
-- **Estado:** pendiente
+- **Respuesta (literal):** «OK a todas» (10 dic 2026)
+- **Estado:** decidida (10 dic 2026): opción (a), reescribir el resumen como «Origen: línea de resolución, prescripción o inscripción en una actividad (null en las directas).». Se aplica con la instrucción `docs/instrucciones-cli/grok/2026-12-comentarios-ds-08-09.md`.
 - **Dónde se aplicó:**
 
 ## DS-2026-12-09-02
@@ -606,8 +606,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - `Http/Livewire/FichaCiudadanoPage.php:304-305` (`puedeVerHistoria()`): «Mira el rol porque reproduce el middleware `role:intervencion` de las rutas de Intervención: con otro rol el enlace llevaría a un 403.» El código llama a `can('abrirPantallas', HistoriaSocial::class)`, y el comentario en línea de debajo lo dice bien.
   - `Services/CabeceraPersona.php:214-215` (`estadoHistoria()`): «(la ruta exige además el rol `intervencion`, como la ficha)». El código solo llama a `can('abrirPantalla', $historia)`.
   - `Http/Livewire/AltaCiudadano.php:276` (`seleccionarExcepcionPadron()`): «PSH y VVG solo están disponibles para roles intervencion y supervision.», y `:286`: «PSH y VVG requieren rol profesional». El código llama a `can('altaSinPadronProtegida', Ciudadano::class)`.
-- **Respuesta (literal):** pendiente
-- **Estado:** pendiente
+- **Respuesta (literal):** «OK a todas» (10 dic 2026)
+- **Estado:** decidida (10 dic 2026): opción (a), reescribir los comentarios para que nombren la policy que decide, sin hablar de roles. Se aplica con la instrucción `docs/instrucciones-cli/grok/2026-12-comentarios-ds-08-09.md`.
 - **Dónde se aplicó:**
 
 ## DS-2026-12-09-03
@@ -615,8 +615,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Fecha y hora:** 2026-12-09 11:33 (Europe/Madrid)
 - **Tarea:** limpieza de comentarios y PHPDoc por módulos (`docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 7, Supervisión; regla 4: los comentarios dudosos se preguntan y no se tocan).
 - **Pregunta (literal):** En `vida/Modules/Supervision/app/Http/Livewire/ActividadesPage.php:932` y `ConfiguracionCentroPage.php:450`, el resumen de `centroDelSupervisor()` dice «Resuelve el Centro asociado a la primera UO activa del supervisor autenticado.», pero el método llama a `CentroDeUsuario::centroSupervisado()`, que devuelve el centro activo o el elegido en el selector de Supervisión (paso 8 ter.2 de Tipo de Centro), no el de la primera UO. Los he dejado como estaban. ¿Los reescribo como «Centro supervisado: el activo o el elegido en el selector de Supervisión.» (como ya dice `EquipoPage::centroActivo()`), o los quito?
-- **Respuesta (literal):** pendiente
-- **Estado:** pendiente
+- **Respuesta (literal):** «OK a todas» (10 dic 2026)
+- **Estado:** decidida (10 dic 2026): opción (a), reescribir los dos resúmenes como «Centro supervisado: el elegido en el selector de Supervisión o el activo; si no, el primero que puede supervisar.», en el orden real del código. Se aplica con la instrucción `docs/instrucciones-cli/grok/2026-12-comentarios-ds-08-09.md`.
 - **Dónde se aplicó:**
 
 ## DS-2026-12-09-04
@@ -627,8 +627,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - `Http/Livewire/ControlAlertasPage.php:52` (`mount()`): «Exige el rol de supervisión.». El código comprueba el permiso `supervision.panel`.
   - `Livewire/NuevoAvisoSupervisor.php:35` (`mount()`): «Exige el rol de supervisión y preselecciona la UO del supervisor.». El código comprueba `AlertaPolicy::crearAvisoEquipo`.
   - `Services/AlertaService.php:161` (`crearAvisoSupervisor()`): «`@param` … `$uo` UO del equipo; debe ser la del supervisor.», y `:163`: «`@throws` … Si no tiene el rol de supervisión o la UO no es la suya.». El comentario en línea de `:167` y el código (`AlertaPolicy::crearAvisoUo`) admiten también una UO descendiente.
-- **Respuesta (literal):** pendiente
-- **Estado:** pendiente
+- **Respuesta (literal):** «OK a todas» (10 dic 2026)
+- **Estado:** decidida (10 dic 2026): opción (a), reescribir los comentarios para que nombren el permiso o la policy y el ámbito, incluidos los dos casos añadidos: `NuevoAvisoSupervisor.php:17` y `UnauthorizedException.php:24`. El mensaje de la excepción `noEsSupervisor()` («El usuario #id no tiene el rol de supervisión.») se cambia por uno que no nombre un rol. Se aplica con la instrucción `docs/instrucciones-cli/grok/2026-12-comentarios-ds-08-09.md`.
 - **Dónde se aplicó:**
 
 ## DS-2026-12-09-05
@@ -636,8 +636,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Fecha y hora:** 2026-12-09 12:50 (Europe/Madrid)
 - **Tarea:** limpieza de comentarios y PHPDoc por módulos (`docs/instrucciones-cli/grok/2026-12-limpieza-comentarios-modulos.md`, paso 11, Atención; regla 4: los comentarios dudosos se preguntan y no se tocan).
 - **Pregunta (literal):** El docblock de `RegistroAtencion::crearDesdeOrigen()` (`vida/Modules/Atencion/app/Models/RegistroAtencion.php:208-209`) dice «Crea un RegistroAtencion desde la inscripción en una actividad. Llamado por el módulo Centro (fase 2) — no requiere profesional.». Fuera de su test (TF-AT-05) no lo llama nadie: ni Centro ni otro módulo crean registros de atención con origen (la inscripción en actividades de la fase 6 no lo usa). Lo he dejado como estaba. ¿Reescribo el comentario para quitar la referencia a Centro, o el método es código muerto que hay que retirar en otra tarea (eso sería un cambio de código, fuera de esta limpieza)?
-- **Respuesta (literal):** pendiente
-- **Estado:** pendiente
+- **Respuesta (literal):** «OK a todas» (10 dic 2026)
+- **Estado:** decidida (10 dic 2026): opción (a), corregir ahora el comentario para quitar la referencia a Centro. Retirar `RegistroAtencion::crearDesdeOrigen()` y su test, si se confirma que es código muerto, queda como tarea aparte en el BACKLOG y fuera de la instrucción `docs/instrucciones-cli/grok/2026-12-comentarios-ds-08-09.md`.
 - **Dónde se aplicó:**
 
 ## DS-2026-12-09-06
@@ -651,8 +651,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   4. `app/Filament/Resources/ConfiguracionHorarioLaboralResource.php:24` — «hasta que el módulo de Agenda esté disponible»: Agenda existe (la misma frase sale en la descripción del formulario, línea 48, que es texto de pantalla y no se toca aquí).
   5. `app/Filament/Widgets/ActividadCatalogosWidget.php:10` y `:32` — el TODO dice que falta un modelo de auditoría («no está instalado»; «cuando exista App\Models\Audit»): `App\Models\Audit` existe.
   6. `app/Queries/AccesosExpedienteQuery.php:29` — «Construye el Builder de auditoría filtrado según el rol del usuario.»: quién ve todos los accesos lo decide la policy (`HistoriaSocialPolicy::verAccesos`), como dice el comentario de la línea 43.
-- **Respuesta (literal):** pendiente
-- **Estado:** pendiente
+- **Respuesta (literal):** «OK a todas» (10 dic 2026)
+- **Estado:** decidida (10 dic 2026): opción (a), reescribir los seis comentarios (quitar los que no añadan nada) y además `app/Services/CiudadanoService.php:24`. El texto de pantalla de `ConfiguracionHorarioLaboralResource.php:48` no es un comentario: no se toca y queda como arreglo pendiente en el BACKLOG. Se aplica con la instrucción `docs/instrucciones-cli/grok/2026-12-comentarios-ds-08-09.md`.
 - **Dónde se aplicó:**
 
 ## DS-2026-12-09-07
