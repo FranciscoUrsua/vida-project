@@ -1,10 +1,10 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-10 (Encuestas de satisfacción: pasos 0 a 2 hechos)
+**Última actualización:** 2026-12-10 (Encuestas de satisfacción: pasos 0 a 3 hechos)
 
 ---
 
-**Tarea en curso (10 dic, noche):** encuestas de satisfacción (`docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`, diseño v1 en `docs/modulo-encuestas-satisfaccion.md`, `71918b35`). **Pasos 0, 1 y 2 hechos.** Detalle en `CHANGELOG-122026.md`.
+**Tarea en curso (10 dic, noche):** encuestas de satisfacción (`docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`, diseño v1 en `docs/modulo-encuestas-satisfaccion.md`, `71918b35`). **Pasos 0 a 3 hechos** (con `VersionService` del 4.1 y la hoja del 4.2). Detalle en `CHANGELOG-122026.md`.
 - **Decisiones (DS-2026-12-10-01):**
   - Tests con el prefijo **TF-ESA** (TF-ENC es del encargo profesional).
   - **Sin exportación:** no existe módulo `Analitica`; el paso 7 y el grupo G (TF-ESA-29 a 31) van al BACKLOG 3.2 (datalake).
@@ -19,7 +19,8 @@
   - Catálogo: `ConfiguracionEfectivaCentro::prestaciones()` y `$centro->actividades()->activas()`.
   - Datos de test: faltan `$auxVallecas` (`consulta_basica`), `$directoraUsera`, `$tallerAutoestima` y `$tallerUsera`; `p3` sirve de `$prestacionAsesoria` y `p1` de `$prestacionCss`.
 - **Paso 2:** módulo `Modules/Encuestas` con las siete tablas (checks, una sola versión publicada, trigger de solo inserción en respuestas e ítems), modelos, enums, `FolioGenerator` y versión 1 (migración `2026_12_10_300002` y `DatosInicialesSeeder`). TF-ESA-04, 12, 24, 25 y 28 en verde, con los negativos comprobados.
-- **Siguiente paso:** paso 3 (Filament, `EncuestaVersionResource`: borrador, copiar, editor de preguntas, aviso de ruptura de serie, publicar y previsualizar la hoja) con TF-ESA-05 a 08. El paso 3 necesita `VersionService` (paso 4.1) y la plantilla del PDF (4.2): conviene hacerlos juntos. Sin el paso 7.
+- **Paso 3:** `EncuestaVersionResource` (solo `configuracion.acceder`; borradores editables, publicadas y retiradas en lectura), `VersionService` (borrador, guardar, publicar con aviso de ruptura de serie y registro en la auditoría, borrar borrador), `EncuestaVersionPolicy` y `HojaEncuestaPdf` (vista `encuestas::pdf.hoja`, una página A4 por folio). TF-ESA-05 a 08 en verde.
+- **Siguiente paso:** paso 4, el resto de servicios: `ImpresionService` (4.2, que usa `HojaEncuestaPdf`), `GrabacionService` (4.3, sin dejar que una `QueryException` lleve valores al log), `FolioService` (4.4) y `GestionRecogidaService` (4.5), con el paso 5 (permisos `encuestas.grabar` y `encuestas.gestionar_recogida` y sus policies; DS-2026-12-10-01). Tests: TF-ESA-09 a 11, 13 a 19, 21 a 23, 26, 32 y TF-ESA-25 repetido con el servicio. Sin el paso 7.
 
 **Tarea anterior (10 dic):** Padrón por conectores, mock realista y convivientes (`docs/instrucciones-cli/2026-12-padron-conectores.md`). **Hecha entera, pasos 0 a 7 y cierre.** Detalle por paso en `CHANGELOG-122026.md`.
 - **Qué hay:**

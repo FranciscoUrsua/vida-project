@@ -2,6 +2,31 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-10 — Encuestas de satisfacción: paso 3 (versiones en Filament), con `VersionService` (4.1) y la hoja impresa (4.2)
+
+Área: Encuestas y Filament. Origen: `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`, paso 3 y lo que necesita de los pasos 4.1 y 4.2. Va en un solo commit porque TF-ESA-05 a 08 prueban a la vez el servicio y el recurso.
+
+- **`EncuestaVersionPolicy`:** diseña quien tiene `configuracion.acceder` (adm_sistema), el mismo permiso de los demás catálogos del backoffice, así que no hay permiso nuevo. `update`, `publicar` y `delete` solo valen sobre borradores.
+- **`VersionService`:**
+  - `crearBorrador()`, en blanco o copiando otra versión;
+  - `guardar()`: notas y preguntas, que se sustituyen en el orden recibido;
+  - `publicar()`: en una transacción, la vigente pasa a retirada; queda registrado con `AuditService::registrarEvento()` (`contexto.evento = publicar_encuesta`, con los códigos que rompen la serie);
+  - `borrarBorrador()`;
+  - `cambiosRespectoVigente()` y `avisos()`.
+  - Valida que el código sea snake_case y no se repita, que el tipo sea válido, que haya texto y que una pregunta de opción única tenga opciones con valor snake_case y sin repetir. Una versión publicada o retirada da `DomainException` (RN-02).
+- **`HojaEncuestaPdf` y la vista `encuestas::pdf.hoja`** (dompdf; `views/pdf` está fuera de `ui:auditar`): una página A4 por folio con letra de 12 pt, casillas de 0 a 10 y NS/NC, quién responde y el folio al pie. Sin QR ni enlaces. `muestra()` usa el folio `MUES-TRA0-0`. Comprobado a ojo que la v1 cabe en una página.
+- **`EncuestaVersionResource`** (grupo «Catálogos»):
+  - listado con número, estado, nº de preguntas y fecha de publicación; «Nuevo borrador en blanco» y «Copiar como borrador»;
+  - edición solo de borradores: repeater ordenable de preguntas, con opciones si el tipo es opción única, guardado por el servicio y no por relación;
+  - «Publicar», con confirmación y los avisos de ruptura de serie (avisan, no bloquean); «Borrar borrador»; «Previsualizar hoja»;
+  - las versiones publicadas y retiradas se abren en la vista, en lectura;
+  - no hay recurso de respuestas.
+- **Decisión no prevista:** `VersionService::guardar()` sustituye todas las preguntas del borrador. Mientras es borrador no hay nada que conservar: nadie graba con él.
+- **Tests:** TF-ESA-05 a 08 y «previsualizar la hoja», en `VersionesTest`.
+  - Negativos comprobados: sin el control de códigos repetidos falla el 07; con la policy y el servicio permitiendo editar una publicada falla el 06; el 05 comprueba el índice de la BD.
+  - Filament no pinta el modal en el HTML del test, así que el aviso del 08 se lee de la descripción de la acción.
+  - `AnonimatoTest`, en verde; `ui:auditar`, sin infracciones.
+
 ## 2026-12-10 — Encuestas: despliegue del paso 2 sin `view:cache` roto
 
 Área: Encuestas. El despliegue de `ef0d655d` (run 48666584923) aplicó las dos migraciones, pero `php artisan view:cache` falló porque `EncuestasServiceProvider` registraba `resources/views`, un directorio vacío que git no versiona. El guion se cortó ahí y la aplicación volvió a estar disponible gracias al `trap`. Se retira `loadViewsFrom` hasta que el módulo tenga vistas (paso 4). En local, `view:cache` pasa.
