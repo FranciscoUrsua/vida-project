@@ -58,7 +58,7 @@ No puede: marcar incomparecencias, completar citas, registrar acompañantes, cre
 
 **RN-AC-08 — Concurrencia.** La pantalla se refresca sola (cada 60 s y al volver a la pestaña) y tras cada acción. Si el hueco elegido se ha ocupado entretanto (otra persona de recepción, Cita Previa), la acción se rechaza con un mensaje claro y la rejilla se actualiza. Nunca hay dos citas en un slot.
 
-**RN-AC-09 — Trazabilidad.** Las acciones dejan los eventos de siempre en el historial de la cita (`cita_eventos`, canal interno, como hoy). El canal **presencial** o **teléfono** que indica el usuario al dar cita (por defecto, presencial) queda en la solicitud (`DS-2026-12-02-09`). Abrir el detalle de una cita registra el acceso al ciudadano con `AccesoExpediente::ciudadano()` (contexto `agenda_centro`), solo si la persona es visible para el usuario; pintar la rejilla no registra accesos (AC-5, `DS-2026-12-02-08`). La bandeja de citación hoy no registra ningún acceso.
+**RN-AC-09 — Trazabilidad.** Las acciones dejan su evento en el historial de la cita (`cita_eventos`) con el canal que indica el usuario: **presencial** o **teléfono** al dar cita (por defecto, presencial; queda también en la solicitud, `DS-2026-12-02-09`), y presencial, teléfono o «sin la persona» (interno) al reprogramar y al cancelar (P7, 9 dic 2026). Abrir el detalle de una cita registra el acceso al ciudadano con `AccesoExpediente::ciudadano()` (contexto `agenda_centro`), solo si la persona es visible para el usuario; pintar la rejilla no registra accesos (AC-5, `DS-2026-12-02-08`). La bandeja de citación (al abrir una solicitud con «Buscar huecos») y el detalle de la cita (`CitaPage`) registran el acceso igual desde el 9 dic 2026 (P5 del cierre de la 1.0).
 
 ---
 
@@ -88,7 +88,7 @@ Una sola pantalla, **Agenda del centro**, con tres vistas en pestañas y una bar
 
 - selector de centro (si hay más de uno, RN-AC-01);
 - navegación de fechas: anterior / **Hoy** / siguiente y selector de fecha;
-- filtros: perfil profesional (trabajo social, educación social, psicología…); en el día del centro y en la semana de un profesional, además, tipo de slot (modos estándar y avanzado), «Solo huecos libres», «Mostrar anuladas» y agenda dinamizadora (mostrar / ocultar);
+- filtros: perfil profesional (trabajo social, educación social, psicología…); en el día del centro y en la semana de un profesional, además, tipo de hueco (los tipos de slot que admite el tipo de centro, B8; si se elige uno, solo se ven sus huecos; si el tipo de centro no tiene tipos de slot, o el modo es básico, el filtro no aparece; P6), «Solo huecos libres», «Mostrar anuladas» y agenda dinamizadora (mostrar / ocultar);
 - **buscador de citas por ciudadano** (§3.5);
 - botón **Nueva cita** (§3.3);
 - leyenda de colores en el día del centro y en la semana de un profesional.
