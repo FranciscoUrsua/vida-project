@@ -28,7 +28,8 @@
 - **Configuración:** `config/padron.php` → `epob_conecta` (variables `PADRON_EPOB_*`).
 - **Tests:** nuevo `Modules/Ciudadania/tests/Unit/Padron/EpobConectaPadronConectorTest.php` (TF-PAD-11 a 18), en verde. Con `PadronServiceTest` y `MockPadronConectorTest`: 18 tests en verde.
 - **BACKLOG 2.2:** «Padrón Madrid: confirmar con IAM», con los seis puntos de la instrucción más cómo se reconoce la sesión caducada y el espacio de nombres de `ERROR`.
-- Pint y PHPStan del módulo, sin errores.
+- Pint y PHPStan del módulo, sin errores. «Calidad de código» (run `48523696468`) y despliegue (`48523696298`), en verde.
+- **Gitleaks:** el workflow Security falló en `c7a6432f` porque el test tenía como constante el token SSO de ejemplo del manual (`generic-api-key`). No es un secreto, pero el detector no se silencia: el test lo lee de la fixture `login.xml` (commit `fix(ciudadania)` siguiente).
 
 ## 2026-12-10 — Retirada de `predis/predis` (dependencias)
 

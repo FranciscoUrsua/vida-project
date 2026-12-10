@@ -23,8 +23,6 @@ use Tests\TestCase;
  */
 class EpobConectaPadronConectorTest extends TestCase
 {
-    private const TOKEN_MANUAL = 'TAO2012730622357101hE71HXMi9kBipmzce6J4qlD77bOYYINk36j8oRMHWL9SuKZXEkQttWnVHM50YlaWEJPsLVJRRtqMEZx';
-
     private const ENDPOINT = 'http://conecta.test/ConectaWeb/services/TAOWebService';
 
     private int $logins = 0;
@@ -71,7 +69,7 @@ class EpobConectaPadronConectorTest extends TestCase
                 && $datos->evaluate('string(//*[local-name()="IDNUMBER"])') === '011111111'
                 && $datos->evaluate('string(//*[local-name()="NIVEL"])') === '2'
                 && $datos->evaluate('string(//*[local-name()="PDF"])') === '0'
-                && $sobre->evaluate('string(//*[local-name()="token"])') === self::TOKEN_MANUAL
+                && $sobre->evaluate('string(//*[local-name()="token"])') === $this->tokenDelManual()
                 && $peticion->url() === self::ENDPOINT;
         });
         $this->assertSame('004245544', PeticionEpob::idNumber('nif', '4245544C'));
@@ -226,6 +224,12 @@ class EpobConectaPadronConectorTest extends TestCase
             return Http::response($this->fixture($fixture), $fixture === 'soap-fault.xml' ? 500 : 200);
         });
         cache()->forget('padron.epob_conecta.token');
+    }
+
+    /** El token de la respuesta de login del manual (§3.2.1.3). */
+    private function tokenDelManual(): string
+    {
+        return $this->xpath($this->fixture('login.xml'))->evaluate('string(//*[local-name()="loginReturn"])');
     }
 
     private function fixture(string $nombre): string
