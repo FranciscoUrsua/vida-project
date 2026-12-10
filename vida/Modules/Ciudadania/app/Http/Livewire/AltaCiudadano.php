@@ -14,12 +14,16 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Modules\Centro\Enums\ModoAsignacionReferenciaCentro;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
+use Modules\Ciudadania\Enums\EstadoConsultaPadron;
 use Modules\Ciudadania\Models\CiudadanoIdentificador;
 use Modules\Ciudadania\Services\MotorMatching;
 use Modules\Ciudadania\Services\NormalizadorCiudadano;
+use Modules\Ciudadania\Services\Padron\ConvivientesPadronService;
 use Modules\Ciudadania\Services\Padron\PadronService;
 use Modules\Ciudadania\Services\ProteccionCiudadanoService;
 use Modules\Intervencion\Models\AsignacionProfesional;
@@ -37,6 +41,8 @@ use Modules\Intervencion\Services\Asignacion\PoolReferenciaService;
  *
  * @property-read array<string, string> $opcionesSexo
  * @property-read bool $puedeAbrirHistoria
+ * @property-read bool $hayConvivientesPadron
+ * @property-read bool $puedeReintentarPadron
  * @property-read ModoAsignacionReferenciaCentro|null $modoReferencia
  * @property-read array<int, string> $profesionalesElegibles
  * @property-read bool $referenciaQuienAbre
@@ -83,6 +89,26 @@ class AltaCiudadano extends Component
     public bool $padronConsultado = false;
 
     public bool $padronEncontrado = false;
+
+    /** Estado de la última consulta (EstadoConsultaPadron) y su mensaje para el profesional. */
+    public ?string $estadoPadron = null;
+
+    public string $mensajePadron = '';
+
+    public bool $titularProtegidoEnPadron = false;
+
+    /** Convivientes propuestos, cifrados (ConvivientesPadronService::cifrar), solo en memoria (PAD-5). */
+    #[Locked]
+    public string $convivientesPadron = '';
+
+    /**
+     * Identidad que dio el Padrón, normalizada: si al guardar no ha cambiado, el
+     * identificador entra con `fuente = padron`.
+     *
+     * @var array<string, string>
+     */
+    #[Locked]
+    public array $identidadPadron = [];
 
     // -------------------------------------------------------------------------
     // Fase formulario — datos del ciudadano
@@ -237,6 +263,8 @@ class AltaCiudadano extends Component
 
         $resultado = app(PadronService::class)->consultar(['contexto_alta' => $this->excepcionPadron], $this->tipoDocumento, $this->valorDocumento);
         $titular = $resultado->titular;
+        $this->estadoPadron = $resultado->estado->value;
+        $this->mensajePadron = $resultado->mensaje;
 
         if ($titular !== null) {
             $this->nombre = $titular->nombre;
@@ -263,10 +291,16 @@ class AltaCiudadano extends Component
                 }
             }
 
+            $this->titularProtegidoEnPadron = $titular->protegido;
+            $this->convivientesPadron = $resultado->convivientes === [] ? '' : ConvivientesPadronService::cifrar($resultado->convivientes);
+            $this->identidadPadron = $this->identidadNormalizada($titular->nombre, $titular->apellido1, (string) $titular->apellido2, (string) $titular->fechaNacimiento, $this->valorDocumento);
+
             $this->padronEncontrado = true;
             $this->padronConsultado = true;
             $this->fase = 'formulario';
         } else {
+            $this->convivientesPadron = '';
+            $this->identidadPadron = [];
             $this->padronEncontrado = false;
             $this->padronConsultado = true;
             // Permanece en fase padron para que el profesional seleccione excepción
@@ -386,7 +420,7 @@ class AltaCiudadano extends Component
                     'valor' => $this->valorDocumento,
                     'fecha_inicio' => today()->toDateString(),
                     'verificado' => false,
-                    'fuente' => 'manual',
+                    'fuente' => $this->identidadSinCambios() ? 'padron' : 'manual',
                 ]);
             }
 
@@ -394,6 +428,45 @@ class AltaCiudadano extends Component
         });
 
         $this->ciudadanoIdCreado = $ciudadano->id;
+        $this->fase = $this->hayConvivientesPadron ? 'convivientes' : 'confirmacion';
+    }
+
+    /**
+     * ¿Hay convivientes del Padrón que enseñar? Sin permiso para gestionarlos o si todos
+     * están ocultos (protegidos), el paso no aparece.
+     */
+    #[Computed]
+    public function hayConvivientesPadron(): bool
+    {
+        if ($this->convivientesPadron === '' || $this->ciudadanoIdCreado === null) {
+            return false;
+        }
+
+        /** @var User $usuario */
+        $usuario = auth()->user();
+        $servicio = app(ConvivientesPadronService::class);
+        $titular = Ciudadano::withoutGlobalScope(AmbitoUoScope::class)->find($this->ciudadanoIdCreado);
+
+        return $titular !== null
+            && $servicio->puedeGestionar($usuario, $titular)
+            && $servicio->filas($usuario, $titular, ConvivientesPadronService::descifrar($this->convivientesPadron)) !== [];
+    }
+
+    /** Solo cuando el Padrón no responde tiene sentido volver a preguntar. */
+    #[Computed]
+    public function puedeReintentarPadron(): bool
+    {
+        return $this->estadoPadron === EstadoConsultaPadron::NoDisponible->value;
+    }
+
+    /** Al confirmar u omitir los convivientes: los propuestos se olvidan (PAD-5). */
+    #[On('convivientes-padron-terminados')]
+    public function convivientesTerminados(): void
+    {
+        if ($this->fase !== 'convivientes') {
+            return;
+        }
+        $this->convivientesPadron = '';
         $this->fase = 'confirmacion';
     }
 
@@ -477,6 +550,26 @@ class AltaCiudadano extends Component
             'email' => 'nullable|email|max:255',
             'primeraDemanda' => 'nullable|string|max:2000',
         ];
+    }
+
+    /** @return array<string, string> */
+    private function identidadNormalizada(string $nombre, string $apellido1, string $apellido2, string $fechaNacimiento, string $documento): array
+    {
+        $datos = NormalizadorCiudadano::normalizar(['nombre' => $nombre, 'apellido1' => $apellido1, 'apellido2' => $apellido2, 'valor_documento' => $documento]);
+
+        return [
+            'nombre' => (string) ($datos['nombre'] ?? ''),
+            'apellido1' => (string) ($datos['apellido1'] ?? ''),
+            'apellido2' => (string) ($datos['apellido2'] ?? ''),
+            'fecha_nacimiento' => $fechaNacimiento,
+            'documento' => NormalizadorCiudadano::documentoCanonico($documento),
+        ];
+    }
+
+    private function identidadSinCambios(): bool
+    {
+        return $this->padronEncontrado && $this->identidadPadron !== []
+            && $this->identidadPadron === $this->identidadNormalizada($this->nombre, $this->apellido1, $this->apellido2, $this->fechaNacimiento, $this->valorDocumento);
     }
 
     /**

@@ -2,6 +2,20 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-10 — Padrón: el alta con estados y convivientes (paso 4)
+
+Área: Ciudadanía. Origen: `docs/instrucciones-cli/2026-12-padron-conectores.md`, paso 4. CI del paso 5 (`83419b30`): calidad 48527529511, Security 48527529567 y CI/CD 48527529647, en verde.
+
+- **`AltaCiudadano`, consulta al Padrón:**
+  - Guarda el estado (`estadoPadron`) y el mensaje del servicio. «No encontrado», «varios resultados», «no disponible» y «no configurado» enseñan su mensaje encima de la lista de excepciones; «no disponible» añade **Reintentar**. La guarda VVG del componente sigue.
+  - **Titular protegido en el Padrón:** aviso «Persona con datos protegidos en el Padrón» en el formulario.
+  - **Convivientes propuestos:** se guardan cifrados en una propiedad bloqueada (PAD-5) y se olvidan al confirmar u omitir.
+- **Identificador:** entra con `fuente = padron` si nombre, apellidos, fecha de nacimiento y documento (normalizados) siguen siendo los que dio el Padrón; si el profesional cambia alguno, con `manual`. Siempre sin verificar.
+- **Fase «Convivientes»:** va entre guardar y la confirmación, con `ConvivientesPadron` (`contexto = alta`). Solo aparece si hay alguna fila que enseñar y permiso de gestión; el indicador de pasos la muestra solo entonces. Confirmar u Omitir lleva a la confirmación.
+- **Permisos (punto 4 acordado):** `create`, `update` del titular y RN-15. `consulta_basica` y `tramitacion` tienen `ciudadano.crear` y `ciudadano.editar`, así que también ven la lista en el alta, aunque en la ficha la unidad de convivencia es para ellos de solo lectura (TF-CBA-06). Queda como pregunta para el desarrollador.
+- **Tests:** nuevo `Modules/Ciudadania/tests/Feature/Padron/AltaPadronTest.php` (TF-PAD-19 a 23), en verde. Negativos comprobados: si «Omitir» guardase, falla TF-PAD-23; si el identificador fuese siempre `padron` tras encontrar, falla TF-PAD-22. Regresión con `AltaCiudadanoTest`, `PadronServiceTest` y `RelacionesAltaTest`: 35 tests en verde.
+- Pint, PHPStan del módulo, `npm run build` y `ui:auditar`, sin errores.
+
 ## 2026-12-10 — Padrón: lista de convivientes propuestos (paso 5)
 
 Área: Ciudadanía. Origen: `docs/instrucciones-cli/2026-12-padron-conectores.md`, paso 5. Va antes que el paso 4 porque el alta lo usa.

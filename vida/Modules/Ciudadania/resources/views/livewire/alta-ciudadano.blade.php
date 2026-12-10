@@ -4,7 +4,14 @@
 
     {{-- Indicador de fase --}}
     <ol class="nav nav-pills nav-fill small mb-4" aria-label="Pasos del alta">
-        @foreach(['busqueda' => 'Búsqueda previa', 'padron' => 'Verificación padrón', 'formulario' => 'Datos', 'confirmacion' => 'Confirmación'] as $f => $etiqueta)
+        @php
+            $pasos = ['busqueda' => 'Búsqueda previa', 'padron' => 'Verificación padrón', 'formulario' => 'Datos'];
+            if ($fase === 'convivientes') {
+                $pasos['convivientes'] = 'Convivientes';
+            }
+            $pasos['confirmacion'] = 'Confirmación';
+        @endphp
+        @foreach($pasos as $f => $etiqueta)
             <li class="nav-item">
                 <span @class(['nav-link fw-semibold', 'active' => $fase === $f, 'disabled' => $fase !== $f])
                       @if($fase === $f) aria-current="step" @endif>
@@ -158,9 +165,17 @@
         @if($padronConsultado && ! $padronEncontrado)
             <div class="card mt-3">
                 <div class="card-body">
-                    <p class="mb-3">
-                        La persona no consta en el padrón municipal. Selecciona el motivo para continuar:
+                    <p class="mb-3" role="status">
+                        {{ $mensajePadron !== '' ? $mensajePadron : 'La persona no figura en el Padrón.' }}
+                        Selecciona el motivo para continuar:
                     </p>
+
+                    @if($this->puedeReintentarPadron)
+                        <button type="button" wire:click="consultarPadron" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1 mb-3">
+                            <x-heroicon-o-arrow-path class="icon-14" aria-hidden="true"/>
+                            Reintentar
+                        </button>
+                    @endif
 
                     @php $esIntervencion = $this->puedeAltaSinPadronProtegida; @endphp
 
@@ -198,6 +213,12 @@
         @if($excepcionPadron)
             <div class="alert alert-warning d-inline-block py-1 px-3 small">
                 Alta sin padrón — {{ match($excepcionPadron) { 'psh' => 'Persona sin hogar', 'vvg' => 'VVG', 'representante' => 'Representante', default => 'Otra excepción' } }}
+            </div>
+        @endif
+        @if($titularProtegidoEnPadron)
+            <div class="alert alert-info d-flex align-items-center gap-2 py-2 small" role="status">
+                <x-heroicon-o-lock-closed class="icon-16 flex-shrink-0" aria-hidden="true"/>
+                Persona con datos protegidos en el Padrón.
             </div>
         @endif
 
@@ -317,6 +338,18 @@
     {{-- ================================================================== --}}
     {{-- FASE 4: CONFIRMACIÓN                                               --}}
     {{-- ================================================================== --}}
+    {{-- ================================================================== --}}
+    {{-- FASE 3 BIS: CONVIVIENTES SEGÚN EL PADRÓN                           --}}
+    {{-- ================================================================== --}}
+    @elseif($fase === 'convivientes')
+
+        <h2 class="h5 fw-bold mb-1">Convivientes según el Padrón</h2>
+        <p class="text-body-secondary mb-4">
+            El alta de {{ $nombre }} está hecha. Revisa con la persona quién vive con ella.
+        </p>
+
+        <livewire:ciudadania.convivientes-padron :titular-id="$ciudadanoIdCreado" :propuestos="$convivientesPadron" contexto="alta" :key="'convivientes-padron-alta-'.$ciudadanoIdCreado" />
+
     @elseif($fase === 'confirmacion')
 
         <h2 class="h5 fw-bold mb-1">Ciudadano/a registrado/a</h2>
