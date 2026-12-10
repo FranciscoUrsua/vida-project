@@ -113,7 +113,7 @@ sudo systemctl daemon-reload && sudo systemctl enable --now vida-queue
 ```
 
 - `schedule:run` cada minuto: las tareas de `routes/console.php` (`schedule:list`) y el latido `sistema:latido`.
-- `sistema:vigilar` cada hora, **fuera del planificador**: comprueba el latido, los trabajos fallidos, la antigüedad del callejero (más de 40 días), clamd, qpdf/gs en la zona temporal, el disco (menos del 10 % libre), los centros activos sin la configuración mínima de agenda y, desde el 9 dic 2026 (P8), que haya algún colectivo protegido activo, algún tipo de plan principal activo y ninguna prestación activa sin tipo de centro. Avisa a cada `adm_sistema` en VIDA, una vez por fallo mientras siga igual, y deja el fallo en el log. Sin correo hasta que se active (B1).
+- `sistema:vigilar` cada hora, **fuera del planificador**: comprueba el latido, los trabajos fallidos, la antigüedad del callejero (más de 40 días), clamd, qpdf/gs en la zona temporal, el disco (menos del 10 % libre), los centros activos sin la configuración mínima de agenda y, desde el 9 dic 2026 (P8), que haya algún colectivo protegido activo, algún tipo de plan principal activo y ninguna prestación activa sin tipo de centro. Avisa a cada `adm_sistema` en VIDA, una vez por fallo mientras siga igual, y deja el fallo en el log. Además, por correo a cada `adm_sistema`, si `COMUNICACIONES_CORREO_ACTIVO=true` (`docs/modulo-comunicaciones.md`).
 - El worker se reinicia solo (`Restart=always`); el despliegue termina con `php artisan queue:restart`.
 - Tiene que haber **al menos un usuario `adm_sistema` activo**, o los avisos de la vigilancia solo quedan en el log.
 

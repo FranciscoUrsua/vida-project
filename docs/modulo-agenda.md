@@ -64,7 +64,7 @@ Gestión operativa: no-shows, reasignaciones, urgencias, eventos
 ### Flujo simplificado (modo básico)
 
 ```
-Configuración mínima del centro (HorarioCentro con modo_agenda = basico)
+Configuración mínima del centro (horario del centro y su tipo de centro con modo_agenda = basico)
         ↓
 Generación y publicación automática del cuadrante al inicio de mes
         ↓
