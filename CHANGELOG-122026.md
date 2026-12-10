@@ -2,6 +2,21 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-10 — Despliegue: sin despliegue para cambios de documentación y staging en mantenimiento mientras despliega
+
+Área: CI/CD (`.github/workflows/ci.yml`). Origen: el desarrollador vio una pantalla en negro al inscribir a una persona en una actividad en staging; al segundo intento funcionó.
+
+- **Diagnóstico:**
+  - En la auditoría, el primer intento cae entre las 11:49:38 y las 11:50:13 UTC sin dejar nada (falló dentro de la transacción) y la inscripción buena es de las 11:50:13.
+  - En esa franja se estaba desplegando `9a18535f`, que solo cambiaba un fichero de `docs/instrucciones-cli/`: el despliegue fue de 11:47:48 a 11:50:19. Antes se había desplegado `99369148`, que solo tocaba `BACKLOG.md`.
+  - El guion de despliegue no ponía la aplicación en mantenimiento: borra la caché de arranque, reinstala dependencias, recompila assets y vistas y reinicia PHP-FPM. Una petición Livewire que llega en ese momento falla, y Livewire enseña la respuesta en su modal sobre fondo oscuro.
+  - Sin los logs del servidor no queda confirmado del todo (BACKLOG).
+- **`paths-ignore`** en el `push` del workflow: `docs/**` y `**.md`. Un commit que solo cambia documentación ya no ejecuta el job de pruebas ni el despliegue. Calidad de código y Security siguen ejecutándose.
+- **Mantenimiento durante el despliegue:**
+  - `php artisan down --render="errors::503" --retry=30` al empezar. Con `--render`, el 503 propio se genera en ese momento y se sirve sin arrancar la aplicación, porque `errors.marco` carga CSS con `@vite` y el manifiesto puede faltar mientras se recompila.
+  - `trap 'php artisan up' EXIT`: la aplicación vuelve a estar disponible aunque el despliegue falle.
+  - Quien llegue en mitad del despliegue ve «VIDA 360 no está disponible en este momento…» en lugar de un error. La cola no procesa trabajos mientras dura el mantenimiento.
+
 ## 2026-12-10 — Padrón simulado en staging y guion de pruebas (padrón, paso 7)
 
 Área: Ciudadanía (configuración). Origen: `docs/instrucciones-cli/2026-12-padron-conectores.md`, paso 7. CI de D1 y D2 (`dfd15924`): calidad 48534999135, Security 48534999086 y CI/CD 48534999111, en verde.

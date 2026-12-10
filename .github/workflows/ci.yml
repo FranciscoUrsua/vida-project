@@ -3,6 +3,11 @@ name: CI/CD
 on:
   push:
     branches: [master]
+    # Un commit que solo cambia documentación no despliega: cada despliegue reinicia staging
+    # y corta a quien esté probando (pantalla en negro en una inscripción, 10 dic 2026)
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
   pull_request:
     branches: [master]
 
@@ -84,6 +89,11 @@ jobs:
             export NVM_DIR="$HOME/.nvm"
             . "$NVM_DIR/nvm.sh"
             cd /var/www/vida-project/vida
+            # Mantenimiento mientras dura el despliegue: quien llegue ve el 503 propio, ya
+            # renderizado (--render no arranca la aplicación ni necesita los assets que se
+            # recompilan), en vez de un error a medio desplegar. El trap la levanta siempre.
+            php artisan down --render="errors::503" --retry=30 || true
+            trap 'php artisan up' EXIT
             git fetch origin
             git reset --hard origin/master
             sudo chown -R jupiter:www-data /var/www/vida-project/vida/storage /var/www/vida-project/vida/bootstrap/cache

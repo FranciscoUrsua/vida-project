@@ -26,6 +26,7 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 - **Clave de documentos en fichero en staging** (2026-12-03) · Documentos: crear `/etc/vida/clave-documentos` (necesita `sudo`).
 - **Guion y resultados de staging al repositorio** (2026-12-09): subir `docs/guion-pruebas-staging-2026-11.md` y `docs/resultados-staging-ronda1-2026-11-23.md` para completar la lista de la ronda 2 (2.3).
 - **Segundo `adm_sistema`** (2026-12-09) · Usuarios: nombrarlo, para que alguien resuelva las asignaciones del primero (caso #41) y la vigilancia no dependa de una sola persona.
+- **Confirmar en los logs la pantalla en negro del 10 dic** (2026-12-10) · CI/CD: mirar `storage/logs/laravel-2026-12-10.log` y el log de errores de nginx entre las 12:49 y las 12:50 (hora de Madrid). Si confirman que fue el despliegue de `9a18535f`, ya está resuelto (despliegue con mantenimiento y sin despliegue para cambios de documentación). Si es otra cosa, se abre como fallo de la inscripción en actividades.
 - **Prestación de derivación al PIA** (2026-11-18): `DER-PIA` no existe en staging (confirmado el 28 nov: no hay ninguna prestación de derivación, ni retirada); configurar una en Filament para probar la derivación.
 
 ## 1.3 Funcionalidad pequeña con mucho uso
