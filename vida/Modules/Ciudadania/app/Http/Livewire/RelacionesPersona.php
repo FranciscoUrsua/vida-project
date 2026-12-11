@@ -9,16 +9,21 @@ use App\Services\AccesoExpediente;
 use App\Services\Busqueda\IndiceBusquedaCiudadanos;
 use App\Services\PresentacionPersona;
 use DomainException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Modules\Ciudadania\Enums\AmbitoRepresentacion;
 use Modules\Ciudadania\Enums\ImplicacionFuncional;
 use Modules\Ciudadania\Models\CiudadanoRelacion;
 use Modules\Ciudadania\Models\TipoRelacion;
+use Modules\Ciudadania\Models\TutelaEntidadPublica;
 use Modules\Ciudadania\Services\RelacionCiudadanoService;
+use Modules\Ciudadania\Services\TutelaEntidadPublicaService;
+use Modules\Documentos\Models\Documento;
 
 /**
  * Relaciones de una persona con otras: listado, historial y gestión (alta, observaciones y
@@ -44,6 +49,9 @@ use Modules\Ciudadania\Services\RelacionCiudadanoService;
  * @property-read array<int, array{visible: bool, id: int|null, nombre: string, url: string|null, ciudadano: Ciudadano|null}> $personasRelacionadas
  * @property-read Collection<int, Ciudadano> $relacionResultadosBusqueda
  * @property-read Ciudadano|null $ciudadanoSeleccionadoRelacion
+ * @property-read ImplicacionFuncional|null $implicacionEnEdicion
+ * @property-read array<int, string> $documentosPersona
+ * @property-read TutelaEntidadPublica|null $tutelaVigente
  */
 class RelacionesPersona extends Component
 {
@@ -87,6 +95,34 @@ class RelacionesPersona extends Component
 
     /** Aviso tras una operación correcta. */
     public string $relacionMensaje = '';
+
+    /**
+     * Alcance de la representación en edición (valores de AmbitoRepresentacion). Al desmarcar
+     * casillas Livewire puede dejar huecos en las claves.
+     *
+     * @var array<int, string>
+     */
+    public array $relacionAlcance = [];
+
+    /** Patria potestad limitada del progenitor en edición. */
+    public bool $relacionLimitada = false;
+
+    /** Motivo de la limitación de la patria potestad. */
+    public string $relacionMotivoLimitacion = '';
+
+    /** Documento de soporte de la representación (de la custodia de la persona). */
+    public ?int $relacionDocumentoSoporte = null;
+
+    /** Modal de alta de la tutela de entidad pública. */
+    public bool $modalTutelaAbierto = false;
+
+    public string $tutelaOrgano = '';
+
+    public string $tutelaFechaInicio = '';
+
+    public ?int $tutelaDocumento = null;
+
+    public string $tutelaObservaciones = '';
 
     /** Modal con todas las relaciones vigentes (Historia Social). */
     public bool $modalRelacionesAbierto = false;
@@ -256,6 +292,52 @@ class RelacionesPersona extends Component
         return $persona !== null && PresentacionPersona::visible($persona, $this->usuario()) ? $persona : null;
     }
 
+    /**
+     * Implicación funcional de la relación en edición: decide si se piden el alcance (medidas de
+     * apoyo y guarda de hecho) o la patria potestad limitada (progenitores).
+     */
+    #[Computed]
+    public function implicacionEnEdicion(): ?ImplicacionFuncional
+    {
+        if ($this->relacionId === null) {
+            return null;
+        }
+
+        return ImplicacionFuncional::tryFrom((string) $this->relacionDelTitular($this->relacionId)?->tipoRelacion?->implicacion_funcional);
+    }
+
+    /**
+     * Documentos disponibles de la persona para elegir el soporte (id => tipo y fecha).
+     *
+     * @return array<int, string>
+     */
+    #[Computed]
+    public function documentosPersona(): array
+    {
+        return Documento::disponibles()->vinculadosA($this->ciudadano)
+            ->with('tipo')
+            ->latest()
+            ->get()
+            ->mapWithKeys(fn (Documento $d) => [$d->id => ($d->tipo->nombre ?? 'Documento').' · '.$d->created_at->format('d/m/Y')])
+            ->all();
+    }
+
+    #[Computed]
+    public function tutelaVigente(): ?TutelaEntidadPublica
+    {
+        return TutelaEntidadPublica::where('ciudadano_id', $this->ciudadanoId)->whereNull('fecha_fin')->first();
+    }
+
+    /**
+     * Ámbitos del alcance para la casilla de cada uno (valor => etiqueta).
+     *
+     * @return array<string, string>
+     */
+    public function ambitosRepresentacion(): array
+    {
+        return collect(AmbitoRepresentacion::cases())->mapWithKeys(fn (AmbitoRepresentacion $a) => [$a->value => $a->etiqueta()])->all();
+    }
+
     // -------------------------------------------------------------------------
     // Ficha: alta, edición y cierre
     // -------------------------------------------------------------------------
@@ -296,6 +378,11 @@ class RelacionesPersona extends Component
         $this->relacionBusqueda = '';
         $this->relacionFechaInicio = $relacion->fecha_inicio->toDateString();
         $this->relacionObservaciones = $relacion->observaciones ?? '';
+        $this->relacionAlcance = $relacion->alcance_representacion ?? [];
+        $this->relacionLimitada = $relacion->patria_potestad_limitada;
+        $this->relacionMotivoLimitacion = $relacion->motivo_limitacion ?? '';
+        $this->relacionDocumentoSoporte = $relacion->documento_soporte_id;
+        unset($this->implicacionEnEdicion);
         $this->modalRelacionAbierto = true;
     }
 
@@ -340,6 +427,24 @@ class RelacionesPersona extends Component
             $this->validate(['relacionObservaciones' => 'nullable|string|max:1000']);
 
             $relacion = $this->relacionDelTitular($this->relacionId) ?? abort(404);
+
+            if ($this->implicacionEnEdicion?->llevaAlcance() || $this->implicacionEnEdicion === ImplicacionFuncional::Progenitor) {
+                $this->validate([
+                    'relacionAlcance' => 'array',
+                    'relacionAlcance.*' => 'string|in:'.implode(',', AmbitoRepresentacion::valores()),
+                    'relacionMotivoLimitacion' => $this->relacionLimitada ? 'required|string|max:1000' : 'nullable|string|max:1000',
+                    'relacionDocumentoSoporte' => 'nullable|integer',
+                ], ['relacionMotivoLimitacion.required' => 'Indica el motivo de la limitación de la patria potestad.']);
+
+                try {
+                    $servicio->actualizarRepresentacion($this->usuario(), $relacion, array_values($this->relacionAlcance), $this->relacionLimitada, $this->relacionMotivoLimitacion, $this->relacionDocumentoSoporte);
+                } catch (DomainException $e) {
+                    $this->addError('relacionAlcance', $e->getMessage());
+
+                    return;
+                }
+            }
+
             $servicio->actualizarObservaciones($this->usuario(), $relacion, $this->relacionObservaciones);
             $this->relacionMensaje = 'Relación actualizada correctamente.';
         } else {
@@ -390,6 +495,79 @@ class RelacionesPersona extends Component
         app(RelacionCiudadanoService::class)->cerrar($this->usuario(), $relacion);
         $this->relacionMensaje = 'Relación cerrada correctamente.';
         $this->trasCambio();
+    }
+
+    // -------------------------------------------------------------------------
+    // Ficha: tutela de entidad pública
+    // -------------------------------------------------------------------------
+
+    public function abrirModalTutela(): void
+    {
+        if (! $this->puedeEditarRelaciones || $this->tutelaVigente !== null) {
+            return;
+        }
+
+        $this->tutelaOrgano = '';
+        $this->tutelaFechaInicio = today()->toDateString();
+        $this->tutelaDocumento = null;
+        $this->tutelaObservaciones = '';
+        $this->resetErrorBag();
+        $this->modalTutelaAbierto = true;
+    }
+
+    public function cerrarModalTutela(): void
+    {
+        $this->modalTutelaAbierto = false;
+    }
+
+    public function guardarTutela(): void
+    {
+        if (! $this->puedeEditarRelaciones) {
+            abort(403);
+        }
+
+        $this->validate([
+            'tutelaOrgano' => 'required|string|max:200',
+            'tutelaFechaInicio' => 'required|date',
+            'tutelaDocumento' => 'nullable|integer',
+            'tutelaObservaciones' => 'nullable|string|max:1000',
+        ], ['tutelaOrgano.required' => 'Indica el órgano que ejerce la tutela.']);
+
+        try {
+            app(TutelaEntidadPublicaService::class)->registrar($this->ciudadano, $this->tutelaOrgano, Carbon::parse($this->tutelaFechaInicio), $this->tutelaDocumento, $this->tutelaObservaciones);
+        } catch (DomainException $e) {
+            $this->addError('tutelaOrgano', $e->getMessage());
+
+            return;
+        }
+
+        $this->modalTutelaAbierto = false;
+        $this->relacionMensaje = 'Tutela de entidad pública registrada.';
+        unset($this->tutelaVigente);
+    }
+
+    /** Cierra la tutela vigente con fecha de hoy: deja de tener efecto desde hoy. */
+    public function cerrarTutela(): void
+    {
+        if (! $this->puedeEditarRelaciones) {
+            abort(403);
+        }
+
+        $tutela = $this->tutelaVigente;
+        if ($tutela === null) {
+            return;
+        }
+
+        try {
+            app(TutelaEntidadPublicaService::class)->cerrar($tutela, today());
+        } catch (DomainException $e) {
+            $this->addError('tutelaOrgano', $e->getMessage());
+
+            return;
+        }
+
+        $this->relacionMensaje = 'Tutela de entidad pública cerrada.';
+        unset($this->tutelaVigente);
     }
 
     // -------------------------------------------------------------------------
@@ -450,6 +628,10 @@ class RelacionesPersona extends Component
         $this->relacionCiudadanoSeleccionado = null;
         $this->relacionBusqueda = '';
         $this->relacionObservaciones = '';
+        $this->relacionAlcance = [];
+        $this->relacionLimitada = false;
+        $this->relacionMotivoLimitacion = '';
+        $this->relacionDocumentoSoporte = null;
     }
 
     /**

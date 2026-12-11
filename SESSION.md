@@ -1,10 +1,10 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-11 (Encuestas cerrada; consentimientos, paso 0 hecho)
+**Última actualización:** 2026-12-11 (consentimientos, pasos 0 y 1 hechos)
 
 ---
 
-**Tarea en curso (11 dic):** consentimientos y requisitos de acción (`docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`, diseño en `docs/modulo-consentimientos.md` rev. 2, tests TF-CON-01 a 47 en `2026-12-consentimientos-tests.md`). **Paso 0 hecho**; siguiente, el paso 1 (representación legal).
+**Tarea en curso (11 dic):** consentimientos y requisitos de acción (`docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`, diseño en `docs/modulo-consentimientos.md` rev. 2, tests TF-CON-01 a 47 en `2026-12-consentimientos-tests.md`). **Pasos 0 y 1 hechos**; siguiente, el paso 2 (módulo `Requisitos`). Paso 1: representación legal en Ciudadanía (detalle en CHANGELOG); TF-CON-01 a 05 en verde; TF-CON-06 en el paso 5.
 - El desarrollador decide que no se lance la suite completa para esta instrucción. La referencia es la nocturna del 11 dic (run 48836577131), en verde.
 - **Decisiones del diseño (§12):**
   - D1: los consentimientos son el primer tipo de requisito de acción, sobre el motor transversal `Requisitos`.

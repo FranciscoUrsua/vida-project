@@ -23,6 +23,10 @@ use Illuminate\Support\Carbon;
  * @property Carbon $fecha_inicio
  * @property Carbon|null $fecha_fin
  * @property string|null $observaciones
+ * @property list<string>|null $alcance_representacion Valores de AmbitoRepresentacion; solo en la fila del representado
+ * @property bool $patria_potestad_limitada Solo en la fila del representado de un progenitor
+ * @property string|null $motivo_limitacion Cifrado
+ * @property int|null $documento_soporte_id
  */
 class CiudadanoRelacion extends Model
 {
@@ -40,11 +44,18 @@ class CiudadanoRelacion extends Model
         'fecha_inicio',
         'fecha_fin',
         'observaciones',
+        'alcance_representacion',
+        'patria_potestad_limitada',
+        'motivo_limitacion',
+        'documento_soporte_id',
     ];
 
     protected $casts = [
         'fecha_inicio' => 'date',
         'fecha_fin' => 'date',
+        'alcance_representacion' => 'array',
+        'patria_potestad_limitada' => 'boolean',
+        'motivo_limitacion' => 'encrypted',
     ];
 
     protected static function booted(): void
@@ -115,6 +126,22 @@ class CiudadanoRelacion extends Model
     public function scopeActivas(Builder $query): Builder
     {
         return $query->whereNull('fecha_fin');
+    }
+
+    /**
+     * Relaciones en vigor en la fecha: empezadas y sin cerrar, o cerradas después (la fecha de fin
+     * ya no cuenta).
+     *
+     * @param Builder<self> $query
+     *
+     * @return Builder<self>
+     */
+    public function scopeVigentesEn(Builder $query, Carbon $fecha): Builder
+    {
+        $dia = $fecha->toDateString();
+
+        return $query->whereDate('fecha_inicio', '<=', $dia)
+            ->where(fn (Builder $q) => $q->whereNull('fecha_fin')->orWhereDate('fecha_fin', '>', $dia));
     }
 
     // -------------------------------------------------------------------------

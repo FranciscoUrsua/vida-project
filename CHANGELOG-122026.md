@@ -2,6 +2,27 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-11 — Consentimientos, paso 1: representación legal (Ciudadanía)
+
+Área: Ciudadanía. `docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`, paso 1. Decisiones del paso 0 en DS-2026-12-11-02.
+
+- **Enums:** `ImplicacionFuncional` con `CuradorRepresentativo`, `CuradorAsistencial`, `DefensorJudicial` y `GuardadorHecho` (y `llevaAlcance()`); `AmbitoRepresentacion` nuevo (datos, imagen, atención psicológica, actividades, intervención social, económico).
+- **Migración `2026_12_11_400001_representacion_legal`** (se aplica con el despliegue):
+  - en `ciudadano_relaciones`, `alcance_representacion` (jsonb), `patria_potestad_limitada`, `motivo_limitacion` (cifrado) y `documento_soporte_id`, solo en la fila del representado (la recíproca no los copia);
+  - tabla `tutelas_entidad_publica` (observaciones cifradas), con índice único parcial: una vigente por persona;
+  - lanza `TipoRelacionSeeder`, que añade los ocho tipos nuevos (`curador_representativo` / `curatelado_representativo`, `curador_asistencial` / `curatelado_asistencial`, `defensor_judicial` / `defendido`, `guardador_hecho` / `persona_guardada`), con `eliminable = false` y la implicación en el tipo del representante.
+- **Modelos:** `CiudadanoRelacion` con los campos nuevos y el scope `vigentesEn()` (la fecha de fin ya no cuenta); `TutelaEntidadPublica`, auditado.
+- **`RepresentacionLegal`**, la única fuente de lectura para Consentimientos: `titularesPatriaPotestad`, `representantesPara`, `curadorAsistencialPara`, `tieneMedidaRepresentativa` y `tutelaEntidadPublica`. El tutor legal cuenta con alcance total solo si consta que la persona es mayor de edad. Una guarda de hecho sin alcance no representa; una curatela representativa o una defensa judicial sin alcance dan `null`.
+- **Escrituras:** `RelacionCiudadanoService::actualizarRepresentacion()` (alcance en las medidas, patria potestad limitada con motivo obligatorio en los progenitores, documento de soporte de la carpeta de la persona) y `TutelaEntidadPublicaService` (registrar y cerrar).
+- **Panel de Relaciones:** alcance y documento de soporte en curador, defensor y guardador; «Patria potestad limitada» con motivo en progenitores; bloque «Tutela de entidad pública» con alta y cierre. Con `editarRelaciones` (DS-2026-12-11-02, decisión 4), comprobado también en las acciones; queda en la auditoría.
+- **Cabecera:** un progenitor con la patria potestad limitada no sale en «Padre, madre o tutor».
+- **Tests:**
+  - escenario nuevo, `Modules/Ciudadania/tests/Concerns/RepresentacionTestSetup` (personas de «Datos» de los tests);
+  - `RepresentacionLegalTest` (TF-CON-01 a 04) y `PanelRelacionesTest` (TF-CON-05), en verde con `CabeceraPersonaTest` y `RelacionesCiudadanoTest`: 58 tests;
+  - negativos comprobados: sin el filtro de la cabecera falla TF-CON-01; contando las medidas sin alcance falla TF-CON-03; sin la comprobación de permiso en las acciones falla TF-CON-05;
+  - TF-CON-06 queda para el paso 5, porque necesita el resolutor de otorgantes.
+- PHPStan (Ciudadanía) y Pint sin errores. `ui:auditar` sin infracciones.
+
 ## 2026-12-11 — Encuestas de satisfacción: cierre (Encuestas)
 
 Área: Encuestas. Cierre de `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`.

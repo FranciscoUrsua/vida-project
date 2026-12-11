@@ -135,6 +135,7 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
 ## 3.1 Versión 1.x — evolución de lo que ya existe
 
 **Ciudadanía**
+- **Cabecera de un adulto con medida de apoyo** (2026-12-11, Ciudadanía, consentimientos paso 1): la cabecera de un adulto muestra como representantes las relaciones `representante` y `tutor_legal`, no el curador representativo, el defensor judicial ni el guardador de hecho. Decidir si se muestran (y con qué alcance) o si el representante voluntario debe dejar de salir, porque no representa legalmente (modulo-consentimientos §5).
 - **Alta de un conviviente nuevo sin salir del alta** (2026-12-10, Ciudadanía, padrón D2): en el paso «Convivientes» del alta, «Añadir conviviente que no figura en el Padrón» abre el panel de unidad de convivencia, pero si la persona no está en VIDA el panel solo ofrece «Dar de alta ciudadano nuevo», que abre otra alta y deja a medias el paso de convivientes (el titular ya está guardado). Mejora: un alta mínima del conviviente dentro del modal (nombre, apellidos, fecha, documento opcional, con el control de duplicados).
 
 **Historia Social**

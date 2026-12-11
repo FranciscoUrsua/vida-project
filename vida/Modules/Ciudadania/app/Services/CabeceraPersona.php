@@ -122,6 +122,8 @@ class CabeceraPersona
         return CiudadanoRelacion::where('ciudadano_id', $ciudadano->id)
             ->whereIn('tipo_relacion', $slugs)
             ->whereNull('fecha_fin')
+            // Sin patria potestad no es «Padre, madre o tutor» (docs/modulo-consentimientos.md §5)
+            ->where('patria_potestad_limitada', false)
             ->with([
                 'ciudadanoRelacionado' => fn ($q) => $q->withoutGlobalScope(AmbitoUoScope::class)->with('documentoVigente'),
                 'tipoRelacion',

@@ -8,8 +8,11 @@ use App\Models\User;
 use App\Services\PresentacionPersona;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
+use Modules\Ciudadania\Enums\AmbitoRepresentacion;
+use Modules\Ciudadania\Enums\ImplicacionFuncional;
 use Modules\Ciudadania\Models\CiudadanoRelacion;
 use Modules\Ciudadania\Models\TipoRelacion;
+use Modules\Documentos\Models\Documento;
 
 /**
  * Escrituras de las relaciones entre personas: alta, cambio de observaciones y cierre.
@@ -94,6 +97,53 @@ class RelacionCiudadanoService
     }
 
     /**
+     * Guarda la representación legal de una relación vigente del titular, que es el representado
+     * (docs/modulo-consentimientos.md §5): el alcance de una curatela, defensa judicial o guarda de
+     * hecho, o la patria potestad limitada de un progenitor, con el documento de soporte. La
+     * recíproca no lleva estos datos.
+     *
+     * @param list<string> $alcance Valores de AmbitoRepresentacion (solo medidas de apoyo y guarda de hecho).
+     * @param bool $limitada Patria potestad limitada (solo progenitores); exige motivo.
+     * @param int|null $documentoSoporteId Documento disponible vinculado al titular.
+     *
+     * @throws AuthorizationException Si la persona relacionada es un colectivo protegido que no puede ver.
+     * @throws DomainException Si la relación no admite estos datos o falta el motivo.
+     */
+    public function actualizarRepresentacion(User $usuario, CiudadanoRelacion $relacion, array $alcance, bool $limitada, ?string $motivo, ?int $documentoSoporteId): void
+    {
+        $this->exigirVisible($usuario, $relacion);
+
+        if ($relacion->fecha_fin !== null) {
+            throw new DomainException('La relación está cerrada.');
+        }
+
+        $implicacion = ImplicacionFuncional::tryFrom((string) $relacion->tipoRelacion?->implicacion_funcional);
+        $motivo = trim((string) $motivo);
+        $datos = ['documento_soporte_id' => $documentoSoporteId];
+
+        if ($implicacion?->llevaAlcance()) {
+            $validos = array_values(array_intersect(AmbitoRepresentacion::valores(), $alcance));
+            if (count($validos) !== count(array_unique($alcance))) {
+                throw new DomainException('Algún ámbito del alcance no existe.');
+            }
+            $datos += ['alcance_representacion' => $validos ?: null, 'patria_potestad_limitada' => false, 'motivo_limitacion' => null];
+        } elseif ($implicacion === ImplicacionFuncional::Progenitor) {
+            if ($limitada && $motivo === '') {
+                throw new DomainException('Indica el motivo de la limitación de la patria potestad.');
+            }
+            $datos += ['alcance_representacion' => null, 'patria_potestad_limitada' => $limitada, 'motivo_limitacion' => $limitada ? $motivo : null];
+        } else {
+            throw new DomainException('Esta relación no lleva datos de representación legal.');
+        }
+
+        if ($documentoSoporteId !== null && ! $this->documentoDelTitular($documentoSoporteId, $relacion)) {
+            throw new DomainException('El documento de soporte tiene que ser un documento de la persona.');
+        }
+
+        $relacion->update($datos);
+    }
+
+    /**
      * Cierra una relación vigente con fecha de hoy (el modelo cierra también la recíproca).
      *
      * @param CiudadanoRelacion $relacion Relación vigente del titular.
@@ -105,6 +155,13 @@ class RelacionCiudadanoService
         $this->exigirVisible($usuario, $relacion);
 
         $relacion->update(['fecha_fin' => today()->toDateString()]);
+    }
+
+    private function documentoDelTitular(int $documentoId, CiudadanoRelacion $relacion): bool
+    {
+        $titular = Ciudadano::withoutGlobalScope(AmbitoUoScope::class)->find($relacion->ciudadano_id);
+
+        return $titular !== null && Documento::whereKey($documentoId)->disponibles()->vinculadosA($titular)->exists();
     }
 
     /**

@@ -25,6 +25,7 @@ use Modules\Centro\Models\Prescripcion;
 use Modules\Ciudadania\Models\CiudadanoIdentificador;
 use Modules\Ciudadania\Models\CiudadanoRelacion;
 use Modules\Ciudadania\Models\ProteccionCiudadano;
+use Modules\Ciudadania\Models\TutelaEntidadPublica;
 use Modules\Ciudadania\Models\UnidadConvivencia;
 use Modules\Ciudadania\Models\UnidadConvivenciaMiembro;
 use Modules\Documentos\Models\Documento;
@@ -69,6 +70,7 @@ return [
         CiudadanoIdentificador::class => 'un documento de identidad',
         ProteccionCiudadano::class => 'la protección especial de la persona',
         CiudadanoRelacion::class => 'una relación con otra persona',
+        TutelaEntidadPublica::class => 'la tutela de entidad pública',
         UnidadConvivencia::class => 'una unidad de convivencia',
         UnidadConvivenciaMiembro::class => 'un miembro de la unidad de convivencia',
         Documento::class => 'un documento',
