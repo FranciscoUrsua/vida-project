@@ -94,6 +94,45 @@ class CatalogoConsentimientosService
     }
 
     /**
+     * Guarda el texto y los apartados de un borrador; los apartados se sustituyen enteros, en el
+     * orden recibido.
+     *
+     * @param list<array{codigo: string, texto: string}> $apartados
+     */
+    public function guardarBorrador(VersionConsentimiento $version, string $texto, array $apartados): VersionConsentimiento
+    {
+        if (! $version->esBorrador()) {
+            throw new DomainException('Solo se edita un borrador.');
+        }
+        $codigos = array_column($apartados, 'codigo');
+        if (count($codigos) !== count(array_unique($codigos))) {
+            throw new DomainException('Dos apartados no pueden tener el mismo código.');
+        }
+
+        return DB::transaction(function () use ($version, $texto, $apartados): VersionConsentimiento {
+            $version->update(['texto' => $texto]);
+            $version->apartados()->get()->each->delete();
+            foreach ($apartados as $orden => $apartado) {
+                $version->apartados()->create(['codigo' => $apartado['codigo'], 'texto' => $apartado['texto'], 'orden' => $orden]);
+            }
+
+            return $version->fresh() ?? $version;
+        });
+    }
+
+    public function borrarBorrador(VersionConsentimiento $version): void
+    {
+        if (! $version->esBorrador()) {
+            throw new DomainException('Solo se borra un borrador.');
+        }
+
+        DB::transaction(function () use ($version): void {
+            $version->apartados()->get()->each->delete();
+            $version->delete();
+        });
+    }
+
+    /**
      * Publica un borrador y retira la versión publicada anterior (RN-02). `validada` se decide aquí
      * y no cambia después (RN-18); por defecto, no validada y sin exigir renovación.
      */

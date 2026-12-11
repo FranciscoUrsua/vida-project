@@ -2,16 +2,23 @@
 
 namespace Modules\Consentimientos\Tests\Feature;
 
+use App\Filament\Resources\TipoConsentimientoResource;
+use App\Filament\Resources\TipoConsentimientoResource\Pages\CreateTipoConsentimiento;
+use App\Filament\Resources\TipoConsentimientoResource\Pages\EditTipoConsentimiento;
 use DomainException;
+use Filament\Actions\DeleteAction;
+use Filament\Forms\Components\Repeater;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Livewire\Livewire;
 use LogicException;
 use Modules\Ciudadania\Enums\AmbitoRepresentacion;
 use Modules\Consentimientos\Enums\EstadoVersion;
 use Modules\Consentimientos\Enums\NaturalezaConsentimiento;
 use Modules\Consentimientos\Enums\RolOtorgante;
+use Modules\Consentimientos\Enums\ViaAlternativa;
 use Modules\Consentimientos\Models\TipoConsentimiento;
 use Modules\Consentimientos\Models\VersionConsentimiento;
 use Modules\Consentimientos\Services\CatalogoConsentimientosService;
@@ -167,5 +174,122 @@ class CatalogoTest extends TestCase
         $this->assertFalse($this->tipoDatos->fresh()->exige_escaneo);
 
         $this->assertThrows(fn () => $this->tipoImagen->update(['vigencia_meses' => 12, 'vigencia_hasta_cierre_hs' => true]), DomainException::class);
+    }
+
+    /** TF-CON-18 (Filament) — Sin reglas, o con curador sin ámbito, el tipo no se guarda. [negativo] */
+    #[Test]
+    public function tf_con_18_formulario_de_filament(): void
+    {
+        $this->actingAs($this->admin);
+        $deshacer = Repeater::fake();
+        $tipos = TipoConsentimiento::count();
+
+        Livewire::test(CreateTipoConsentimiento::class)
+            ->fillForm($this->datosFormulario(['reglas' => []]))
+            ->call('create')
+            ->assertHasFormErrors(['reglas']);
+
+        Livewire::test(CreateTipoConsentimiento::class)
+            ->fillForm($this->datosFormulario(['reglas' => [
+                ['condicion' => ['tipo' => 'medida_apoyo_representativa'], 'otorgante' => RolOtorgante::RepresentanteAmbito->value, 'firma_persona' => false],
+            ]]))
+            ->call('create')
+            ->assertHasFormErrors(['reglas.0.otorgante']);
+
+        $this->assertSame($tipos, TipoConsentimiento::count());
+        $deshacer();
+    }
+
+    /** Alta completa desde Filament: tipo, tipo documental, reglas en orden y vías, en una transacción. */
+    #[Test]
+    public function alta_desde_filament(): void
+    {
+        $this->actingAs($this->admin);
+        $deshacer = Repeater::fake();
+
+        Livewire::test(CreateTipoConsentimiento::class)
+            ->fillForm($this->datosFormulario([
+                'ambito_representacion' => AmbitoRepresentacion::Actividades->value,
+                'vigencia_modo' => TipoConsentimientoResource::VIGENCIA_MESES,
+                'vigencia_meses' => 12,
+                'vias' => [['via' => ViaAlternativa::Art156->value]],
+            ]))
+            ->call('create')
+            ->assertHasNoFormErrors();
+        $deshacer();
+
+        $tipo = TipoConsentimiento::where('codigo', 'salidas')->sole();
+        $this->assertTrue($tipo->propietario->is($this->ciamUsera));
+        $this->assertSame('consentimiento_centro_'.$this->ciamUsera->id.'_salidas', $tipo->tipoDocumental->codigo);
+        $this->assertSame(12, $tipo->vigencia_meses);
+        $this->assertFalse($tipo->vigencia_hasta_cierre_hs);
+        $this->assertSame([RolOtorgante::TitularPatriaPotestad, RolOtorgante::Persona], $tipo->reglas->pluck('otorgante')->all());
+        $this->assertEquals(['tipo' => 'edad_menor_que', 'n' => 18], $tipo->reglas->first()->condicion);
+        $this->assertSame([ViaAlternativa::Art156], $tipo->vias->pluck('via')->all());
+        $this->assertSame(RolOtorgante::TitularPatriaPotestad, $tipo->vias->first()->otorgante);
+    }
+
+    /** Con registros: propietario y código bloqueados, sin borrar; se desactiva. Sin registros, se borra. [negativo] */
+    #[Test]
+    public function edicion_con_registros(): void
+    {
+        $this->actingAs($this->admin);
+        $this->consentimientoPendiente($this->tipoImagen, $this->lucas);
+
+        Livewire::test(EditTipoConsentimiento::class, ['record' => $this->tipoImagen->getRouteKey()])
+            ->assertFormFieldDisabled('codigo')
+            ->assertFormFieldDisabled('propietario')
+            ->assertActionHidden(DeleteAction::class)
+            ->fillForm(['activo' => false])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $this->assertFalse($this->tipoImagen->fresh()->activo);
+        $this->assertSame('uso_imagen', $this->tipoImagen->fresh()->codigo);
+
+        Livewire::test(EditTipoConsentimiento::class, ['record' => $this->tipoDatos->getRouteKey()])
+            ->assertFormFieldEnabled('codigo')
+            ->callAction(DeleteAction::class);
+        $this->assertNull(TipoConsentimiento::find($this->tipoDatos->id));
+    }
+
+    /** TF-CON-42 (catálogo) — Solo adm_sistema gestiona tipos. [negativo] */
+    #[Test]
+    public function solo_adm_sistema_gestiona_el_catalogo(): void
+    {
+        $this->actingAs($this->admin)->get(TipoConsentimientoResource::getUrl('index'))->assertOk();
+        $this->get(TipoConsentimientoResource::getUrl('edit', ['record' => $this->tipoImagen]))->assertOk();
+
+        foreach ([$this->psicologaVallecas, $this->directoraVallecas, $this->coordIgualdad] as $usuario) {
+            $this->actingAs($usuario);
+            $this->assertFalse(TipoConsentimientoResource::canViewAny());
+            $this->assertFalse(TipoConsentimientoResource::canCreate());
+            $this->assertFalse(TipoConsentimientoResource::canEdit($this->tipoImagen));
+            $this->assertNotSame(200, $this->get(TipoConsentimientoResource::getUrl('index'))->status());
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $cambios
+     *
+     * @return array<string, mixed>
+     */
+    private function datosFormulario(array $cambios = []): array
+    {
+        return [
+            'propietario' => "centro:{$this->ciamUsera->id}",
+            'nombre' => 'Salidas y excursiones',
+            'codigo' => 'salidas',
+            'naturaleza' => NaturalezaConsentimiento::Autorizacion->value,
+            'activo' => true,
+            'vigencia_modo' => TipoConsentimientoResource::VIGENCIA_INDEFINIDA,
+            'efecto_cambio_otorgante' => 'requiere_renovacion',
+            'dias_gracia' => 30,
+            'reglas' => [
+                ['condicion' => ['tipo' => 'edad_menor_que', 'n' => 18], 'otorgante' => RolOtorgante::TitularPatriaPotestad->value, 'firma_persona' => false],
+                ['condicion' => ['tipo' => 'siempre'], 'otorgante' => RolOtorgante::Persona->value, 'firma_persona' => false],
+            ],
+            'vias' => [],
+            ...$cambios,
+        ];
     }
 }

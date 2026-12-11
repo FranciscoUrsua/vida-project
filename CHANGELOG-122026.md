@@ -2,6 +2,28 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-12 — Consentimientos, paso 4: catálogo en Filament (Consentimientos)
+
+Área: Consentimientos (Filament). `docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`, paso 4.
+
+- **`TipoConsentimientoResource`** en «Catálogos», solo para adm_sistema (`TipoConsentimientoPolicy`, `configuracion.acceder`; la policy del paso 8 se adelanta aquí):
+  - datos del tipo, con el propietario (selector único de centros y servicios, con buscador) y la clave común (autocompletado con las claves existentes); vigencia indefinida, en meses o hasta el cierre de la HS; efecto del cambio de otorgante y días de gracia; escaneo opcional solo en información recibida;
+  - reglas como repeater ordenable (al menos una; curador o representante exigen el ámbito del tipo) y vías alternativas, guardadas por relación y validadas también por su modelo;
+  - alta por `CatalogoConsentimientosService::crearTipo()` (con su tipo documental); alta y edición con transacción de Filament, y los errores del modelo como aviso, nunca un 500;
+  - con registros, propietario y código bloqueados y sin «Borrar» (se desactiva);
+  - listado agrupado por clave común, filtro por propietario y etiqueta «Borrador» / «Validado» / «Sin publicar» según la versión publicada.
+- **Versiones** (`VersionesRelationManager`): nuevo borrador en blanco o copiando la publicada, edición de texto y apartados solo en borrador, previsualización, publicación con «Texto validado por Jurídica y DPD» y «Exige renovar los firmados con la versión anterior» (las dos, por defecto, no) y borrado del borrador. Servicio: `guardarBorrador()` y `borrarBorrador()`.
+- **Hoja PDF** (`HojaConsentimientoPdf`, vista `consentimientos::pdf.hoja`), que reutilizará la generación del paso 5: cabecera con el nombre del propietario y el estilo de su UO (RN-17), texto con los datos rellenos (`{{titular_nombre}}`, `{{otorgante_nombre}}`, `{{propietario}}`, `{{fecha}}`), casillas por apartado, bloques de firma y código de hoja en el pie; sin QR ni enlaces. Si la versión no está validada, banda «BORRADOR — texto pendiente de validación» y marca de agua diagonal en todas las páginas; lo decide la versión, no hay parámetro para quitarla (RN-18).
+- **Tests:**
+  - `CatalogoTest` con el formulario de Filament (TF-CON-18: sin reglas o con curador sin ámbito no se guarda), el alta completa, la edición con registros y el acceso (TF-CON-42, catálogo);
+  - `BorradorTest` (TF-CON-43 en la previsualización; TF-CON-44, validar es publicar una versión nueva) y `PropietarioTest` (TF-CON-45; TF-CON-47, listado agrupado por clave común y filtro por propietario);
+  - 17 tests en verde con `ModeloConsentimientoTest`;
+  - negativos comprobados: sin la marca, sin el mínimo de una regla, sin la regla del ámbito en el formulario, con la policy abierta y con el código editable con registros, fallan sus tests;
+  - quedan para el paso 5 la generación para una persona y la verificación de TF-CON-43, 44, 46 y 47, y TF-CON-15.
+- El texto girado de la marca de agua sale letra a letra en `pdftotext`: los tests lo leen con `-raw` y sin espacios (`TextoPdf`).
+- PHPStan (módulo y recurso) y Pint sin errores; `npm run build` y `ui:auditar` sin infracciones (las vistas `pdf/` están fuera de su ámbito).
+- Estado de PHPStan del paso 3, según la CI: run 48899525087 de «Calidad de código» sobre `a1528eb5`, en verde.
+
 ## 2026-12-12 — Consentimientos, paso 3: modelo (Consentimientos)
 
 Área: módulo nuevo `Consentimientos`. `docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`, paso 3; diseño en `docs/modulo-consentimientos.md` §1 a §4 y §10.
