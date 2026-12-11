@@ -27,6 +27,7 @@
             <directory>Modules/Comunicaciones/tests/Feature</directory>
             <directory>Modules/Encuestas/tests/Feature</directory>
             <directory>Modules/Requisitos/tests/Feature</directory>
+            <directory>Modules/Consentimientos/tests/Feature</directory>
         </testsuite>
     </testsuites>
     <source>

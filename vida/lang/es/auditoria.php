@@ -28,6 +28,15 @@ use Modules\Ciudadania\Models\ProteccionCiudadano;
 use Modules\Ciudadania\Models\TutelaEntidadPublica;
 use Modules\Ciudadania\Models\UnidadConvivencia;
 use Modules\Ciudadania\Models\UnidadConvivenciaMiembro;
+use Modules\Consentimientos\Models\ApartadoConsentimiento;
+use Modules\Consentimientos\Models\Consentimiento;
+use Modules\Consentimientos\Models\DocumentoConsentimiento;
+use Modules\Consentimientos\Models\OtorganteConsentimiento;
+use Modules\Consentimientos\Models\ReglaOtorgamiento;
+use Modules\Consentimientos\Models\ResultadoApartado;
+use Modules\Consentimientos\Models\TipoConsentimiento;
+use Modules\Consentimientos\Models\VersionConsentimiento;
+use Modules\Consentimientos\Models\ViaOtorgamiento;
 use Modules\Documentos\Models\Documento;
 use Modules\Documentos\Models\DocumentoVersion;
 use Modules\Documentos\Models\DocumentoVinculo;
@@ -76,6 +85,15 @@ return [
         TutelaEntidadPublica::class => 'la tutela de entidad pública',
         RequisitoAccion::class => 'un requisito de acción',
         RequisitoJustificacion::class => 'la justificación de un requisito',
+        TipoConsentimiento::class => 'un tipo de consentimiento',
+        VersionConsentimiento::class => 'el texto de un tipo de consentimiento',
+        ApartadoConsentimiento::class => 'un apartado de un consentimiento',
+        ReglaOtorgamiento::class => 'una regla de otorgamiento',
+        ViaOtorgamiento::class => 'una vía alternativa de otorgamiento',
+        Consentimiento::class => 'un consentimiento',
+        OtorganteConsentimiento::class => 'quién firma un consentimiento',
+        ResultadoApartado::class => 'el resultado de un consentimiento',
+        DocumentoConsentimiento::class => 'un documento de un consentimiento',
         UnidadConvivencia::class => 'una unidad de convivencia',
         UnidadConvivenciaMiembro::class => 'un miembro de la unidad de convivencia',
         Documento::class => 'un documento',

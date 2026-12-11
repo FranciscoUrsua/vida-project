@@ -1,11 +1,11 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-11 (consentimientos, pasos 0 a 2 hechos)
+**Última actualización:** 2026-12-12 (consentimientos, pasos 0 a 3 hechos)
 
 ---
 
-**Tarea en curso (11 dic):** consentimientos y requisitos de acción (`docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`, diseño en `docs/modulo-consentimientos.md` rev. 2, tests TF-CON-01 a 47 en `2026-12-consentimientos-tests.md`). **Pasos 0 a 2 hechos**; siguiente, el paso 3 (módulo `Consentimientos`: tipos, versiones y apartados). Paso 1: representación legal en Ciudadanía; TF-CON-01 a 05 en verde; TF-CON-06 en el paso 5. Paso 2: módulo `Requisitos` (motor, condiciones, justificaciones y `RequisitoAccionResource`); TF-CON-07 a 14 en verde; TF-CON-15 en el paso 5. Detalle en CHANGELOG.
-- **Para los pasos siguientes:** `consentimiento_vigente` se registra en `RegistroTiposRequisito` desde el proveedor de Consentimientos e implementa `ParametrosEnFilament` (campos y centros propietarios). Los servicios de las acciones llaman a `VerificadorRequisitos::exigir()` dentro de su transacción y antes de crear nada, y a `registrarJustificaciones()` con lo creado. El escenario de tests `RequisitosTestSetup` (en `Modules/Requisitos/tests/Concerns`) puede servir de base al de Consentimientos.
+**Tarea en curso (11 dic):** consentimientos y requisitos de acción (`docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`, diseño en `docs/modulo-consentimientos.md` rev. 2, tests TF-CON-01 a 47 en `2026-12-consentimientos-tests.md`). **Pasos 0 a 3 hechos**; siguiente, el paso 4 (Filament: `TipoConsentimientoResource`, con reglas, vías y versiones, y previsualización con la marca BORRADOR). Paso 3: módulo `Consentimientos` con el modelo y `CatalogoConsentimientosService` (alta del tipo con su tipo documental, borradores, publicación); TF-CON-16 a 18 en verde en el modelo y el servicio; lo que es solo de Filament (un tipo sin reglas no se guarda) va en el paso 4. `FolioGenerator` está ya en `App\Support`. Precisiones sobre el diseño en PD-2026-12-12-01. Paso 1: representación legal en Ciudadanía; TF-CON-01 a 05 en verde; TF-CON-06 en el paso 5. Paso 2: módulo `Requisitos` (motor, condiciones, justificaciones y `RequisitoAccionResource`); TF-CON-07 a 14 en verde; TF-CON-15 en el paso 5. Detalle en CHANGELOG.
+- **Para los pasos siguientes:** `consentimiento_vigente` se registra en `RegistroTiposRequisito` desde el proveedor de Consentimientos e implementa `ParametrosEnFilament` (campos y centros propietarios). Los servicios de las acciones llaman a `VerificadorRequisitos::exigir()` dentro de su transacción y antes de crear nada, y a `registrarJustificaciones()` con lo creado. El escenario de tests de Consentimientos es `ConsentimientosTestSetup` (sobre `RequisitosTestSetup`): faltan `$auxVallecas`, `$psicologaUsera`, `$tsNorte`, `$tramitadoraRmi` y `$centroJovenes`, que se añaden en los pasos que los usan.
 - El desarrollador decide que no se lance la suite completa para esta instrucción. La referencia es la nocturna del 11 dic (run 48836577131), en verde.
 - **Decisiones del diseño (§12):**
   - D1: los consentimientos son el primer tipo de requisito de acción, sobre el motor transversal `Requisitos`.
@@ -35,7 +35,7 @@
   - El PDF lleva una vista propia con dompdf; la marca de agua con `canvas->page_text` y ángulo. El estilo, con `ResolverEstiloInforme::resolver(uo)`. No se reutiliza `resolverMergeTags` (una sola persona y variables de escalas).
   - `PlanDeIntervencionService::crear` y `RegistroAtencionService::registrar` no tienen transacción. `citarDirecto` llama a `citar`: se verifica en `citar` y en `citarEnAgendaPropia`. La prescripción entra por `PrescripcionService:175`.
   - El CIAM se identifica por nombre (id 13 en staging); `centros` no tiene código. La tabla `servicios` está vacía.
-  - Tests: escenario propio `ConsentimientosTestSetup`, sobre `TipoCentroTestSetup`; faltan `$auxVallecas`, `$psicologaUsera`, `$centroJovenes`, `$servicioRmi`, `$tramitadoraRmi` y todas las personas.
+  - Tests: escenario `ConsentimientosTestSetup` (hecho en el paso 3, con las personas, `$servicioRmi` y los seis tipos).
 
 **Tarea anterior (10 y 11 dic):** encuestas de satisfacción (`docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`). **Cerrada:** pasos 0 a 6 y 8; el paso 7 y el grupo G, al BACKLOG 3.2 (no hay módulo `Analitica`).
 - El recorrido en staging lo hizo el desarrollador y salió bien. Su único cambio está hecho: cada pregunta con valor o NS/NC marcado (DS-2026-12-11-01).

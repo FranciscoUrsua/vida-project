@@ -1,0 +1,9 @@
+{
+    "name": "Consentimientos",
+    "alias": "consentimientos",
+    "description": "Consentimientos, autorizaciones e información recibida: catálogo por centro o servicio, circuito en papel y requisito de acción",
+    "keywords": [],
+    "priority": 0,
+    "providers": [],
+    "files": []
+}

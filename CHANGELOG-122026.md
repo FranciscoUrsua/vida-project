@@ -2,6 +2,31 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-12 — Consentimientos, paso 3: modelo (Consentimientos)
+
+Área: módulo nuevo `Consentimientos`. `docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`, paso 3; diseño en `docs/modulo-consentimientos.md` §1 a §4 y §10.
+
+- **Módulo `Consentimientos`** registrado (providers, `modules_statuses.json`, autoload de `composer.json` y `phpunit.xml`).
+- **Enums:** `NaturalezaConsentimiento` (revocable y sin escaneo, solo información recibida), `EstadoVersion`, `EstadoConsentimiento` (con `puedePasarA()` y `pendiente()`), `RolOtorgante` (`exigeAmbitoRepresentacion()`), `ViaAlternativa` (`otorgante()` y `reserva()` en el art. 156), `EfectoCambioOtorgante` y `RolDocumentoConsentimiento`.
+- **Migración `2026_12_11_600001_create_consentimientos_tables`** (se aplica con el despliegue): las nueve tablas de §10, con:
+  - CHECK de naturaleza, de escaneo (solo opcional en información recibida), de una sola forma de vigencia y de estado;
+  - índice único parcial «una versión publicada por tipo» y código único por propietario;
+  - cifrados los motivos de revocación y anulación y los datos de «informado» del art. 156.
+- **Modelos** (todos auditados; tipo, versión, regla y consentimiento, además, versionados):
+  - `TipoConsentimiento`: propietario centro o servicio, códigos en `snake_case`, ámbito de representación obligatorio si una regla lo usa; con registros, código y propietario inmutables y sin borrado (se desactiva). Scopes `activos()` y `dePropietarios()`, relación `versionPublicada` y `nombrePropietario()`.
+  - `VersionConsentimiento`: nace en borrador con número correlativo; publicada solo se retira; retirada no cambia; `validada` no se toca tras publicar; `esBorradorVisible()`. `ApartadoConsentimiento`, solo editable con su versión en borrador.
+  - `ReglaOtorgamiento` (condición del catálogo común de `Requisitos`) y `ViaOtorgamiento` (el otorgante lo fija la vía).
+  - `Consentimiento`: nace pendiente; transiciones validadas en el modelo (patrón de `SolicitudCita`); revisado, solo cambia para revocarse, caducar o anularse; no se borra; reservado si lo es el tipo o va por el art. 156, y no deja de serlo. Scopes `vigentesEn()` (la revocación vale desde su día, nunca hacia atrás; uno anulado no cuenta), `deTipo()`, `noReservados()` y `deHoja()`.
+  - `OtorganteConsentimiento`, `ResultadoApartado` y `DocumentoConsentimiento`: solo se escriben con el consentimiento pendiente (el documento de una revocación, sobre uno otorgado) y no se borran.
+- **`CatalogoConsentimientosService`** (lo usará Filament en el paso 4): `crearTipo()` crea en la misma transacción su tipo documental (`consentimiento_{centro|servicio}_{id}_{codigo}`, familia «aportado por el ciudadano», origen ciudadano, vinculable a la persona); `crearBorrador()` en blanco o copiando texto y apartados, uno por tipo; `publicar()` retira la anterior y fija «validada» y «exige renovar» (por defecto, no).
+- **Código de hoja:** `App\Support\FolioGenerator`, compartido con Encuestas (commit anterior).
+- **Tests** (`Modules/Consentimientos/tests/Feature`), sobre el escenario `ConsentimientosTestSetup` (el de requisitos, el servicio RMI y los seis tipos de los «Datos»):
+  - `CatalogoTest` (TF-CON-16 a 18, y escaneo y vigencia) y `ModeloConsentimientoTest` (ciclo de vida, inmutabilidad tras la revisión, reservados, vigencia en una fecha): 8 tests en verde;
+  - negativos comprobados: sin la transacción del alta, sin la inmutabilidad del código con registros, con la versión publicada editable, sin el ámbito de las reglas, sin la inmutabilidad tras la revisión y sin el reservado automático, fallan sus tests;
+  - quedan para el paso 4 lo que es solo de Filament en TF-CON-16 a 18 (un tipo sin reglas no se guarda) y, para el paso 5, «desactivado, no se puede generar».
+- **Precisiones sobre el diseño (PD-2026-12-12-01):** `propietario_type` guarda la clase, como el resto del proyecto (no hay alias de morph map para centros y servicios); `consentimiento_vias.otorgante` vacío en la resolución judicial; el estado lo protege el modelo con el patrón de `SolicitudCita`.
+- PHPStan (módulo) y Pint sin errores. Sin vistas Blade.
+
 ## 2026-12-11 — `FolioGenerator` a `app/Support` (Encuestas)
 
 Área: Encuestas (compartido). Paso 3.4 de las instrucciones de consentimientos: el código de hoja usa el mismo generador.

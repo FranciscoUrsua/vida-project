@@ -312,3 +312,19 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - RN-13, añadir: «"Puede ver la Historia Social": `HistoriaSocialPolicy::view` si la persona tiene historia; si no, `historia.leer` y además poder ver a la persona.»
 - **Motivo:** decisiones del desarrollador del 11 dic (DS-2026-12-11-02). El panel ya usa `editarRelaciones` y los dos permisos los tienen los mismos roles.
 - **Estado:** pendiente
+
+## PD-2026-12-12-01
+
+- **Fecha y hora:** 2026-12-12 00:28 (Europe/Madrid)
+- **Tarea:** consentimientos, paso 3 (modelo).
+- **Fichero y sección:** `docs/modulo-consentimientos.md` §10; `docs/instrucciones-cli/2026-12-consentimientos-implementacion.md` paso 3.2 y 3.3.
+- **Texto actual (literal):**
+  - §10: «tipos_consentimiento         id, propietario_type (centro|servicio), propietario_id, …» y «consentimiento_vias          id, tipo_id, via, otorgante».
+  - Paso 3.2: «`propietario_type` / `propietario_id` (morph restringido a `Centro` y `Servicio`; usa el morph map del proyecto)».
+  - Paso 3.3: «Solo los servicios cambian `estado` de `Consentimiento` (si no hay patrón para impedirlo en el modelo, **pregunta**).»
+- **Texto propuesto:**
+  - §10 y paso 3.2: «`propietario_type` guarda la clase del modelo (`Modules\Centro\Models\Centro` o `…\Servicio`), como el resto de relaciones polimórficas del proyecto: no hay alias de morph map para centros y servicios, y añadirlos cambiaría lo que ya está guardado en otras tablas (vínculos de documentos, auditoría). El modelo solo admite esas dos clases.»
+  - §10: «consentimiento_vias          id, tipo_id, via, otorgante (lo fija la vía: titular de la patria potestad en art. 156 e imposibilidad de comunicación; vacío en la resolución judicial, donde firma quien ella designe)».
+  - Paso 3.3: «El modelo valida las transiciones de estado (`EstadoConsentimiento::puedePasarA()`, el patrón de `SolicitudCita`) e impide editar un consentimiento revisado salvo para revocarlo, caducarlo o anularlo; los servicios son los únicos que lo escriben.»
+- **Motivo:** el proyecto no tiene morph map para centros y servicios (solo Comunitaria define alias, para sus modelos). Para el estado sí hay patrón: el de `SolicitudCita`.
+- **Estado:** pendiente
