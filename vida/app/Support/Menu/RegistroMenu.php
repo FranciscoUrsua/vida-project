@@ -67,6 +67,22 @@ final class RegistroMenu
             return $comunitariaPorUsuario[$u->id] ??= Gate::forUser($u)->allows('comunitaria.usar');
         };
 
+        // Encuestas de satisfacción: imprimir y grabar en el centro activo con la opción, o la gestión
+        // de algún centro (UO superior). Se calcula una vez por usuario: mira el centro activo y su tipo
+        $encuestasPorUsuario = [];
+        $encuestas = function (User $u) use (&$encuestasPorUsuario): ?string {
+            if (! array_key_exists($u->id, $encuestasPorUsuario)) {
+                $gate = Gate::forUser($u);
+                $encuestasPorUsuario[$u->id] = match (true) {
+                    $gate->allows('encuestas-recoger') => 'encuestas.grabar',
+                    $gate->allows('encuestas-gestion-usar') => 'encuestas.gestion',
+                    default => null,
+                };
+            }
+
+            return $encuestasPorUsuario[$u->id];
+        };
+
         return [
             // Mi trabajo
             new EntradaMenu('agenda', 'mi_trabajo', 'Agenda', 'calendar',
@@ -77,6 +93,8 @@ final class RegistroMenu
             new EntradaMenu('encargos', 'mi_trabajo', 'Mis derivaciones', 'clipboard-document-list',
                 fn () => route('intervencion.encargos.index'), $ruta('intervencion.encargos*'), $permiso('derivacion.ver_asignadas')),
             ...self::bandeja(),
+            new EntradaMenu('encuestas', 'mi_trabajo', 'Encuestas de satisfacción', 'clipboard-document-check',
+                fn (User $u) => route($encuestas($u) ?? 'encuestas.gestion'), $ruta('encuestas.*'), fn (User $u) => $encuestas($u) !== null),
             new EntradaMenu('recursos', 'mi_trabajo', 'Recursos', 'building-office-2',
                 fn () => route('intervencion.recursos.index'), $ruta('intervencion.recursos*'),
                 fn (User $u) => $llevaCasos($u) && $tienePlazas()),

@@ -237,3 +237,14 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto propuesto:** paso 0.1: «revisar la última suite nocturna» (CLAUDE.md, Tests). Paso 5: permisos `encuestas.grabar` (intervencion, consulta_basica, tramitacion, supervision) y `encuestas.gestionar_recogida` (supervision, adm_sistema); adm_sistema no imprime ni graba. Paso 7 y grupo G: «Fuera de alcance: pendiente de la exportación al datalake de analítica» (BACKLOG). En TF-ENC-32, añadir que un usuario de `tramitacion` del centro imprime y graba y que `$admin` no imprime ni graba **[negativo]**.
 - **Motivo:** no existe módulo de analítica ni exportación (D1); D2 y D3; CLAUDE.md prohíbe lanzar módulos enteros durante el día.
 - **Estado:** pendiente
+
+## PD-2026-12-11-01
+
+- **Fecha y hora:** 2026-12-11 (Europe/Madrid)
+- **Tarea:** encuestas de satisfacción, paso 6.
+- **Fichero y sección:** `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-tests.md`, «Ubicación», y `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md` paso 6.
+- **Texto actual (literal):** «`Modules/Centro/tests/Feature/Encuestas/ActivacionTest`» para todo el grupo A; paso 6: «Entrada de menú *Encuestas de satisfacción* solo con la opción activa en el centro activo (o para supervisión de UO superior con algún centro descendiente que la tenga, que solo ve la gestión)».
+- **Texto propuesto:** grupo A: «TF-ESA-01 en `Modules/Centro/tests/Feature/Encuestas/ActivacionTest`; TF-ESA-02 y 03 en `Modules/Encuestas/tests/Feature/ActivacionTest`». Paso 6: «… que solo ve la gestión). La supervisión conserva la entrada, que lleva a la gestión, en los centros que tuvieron la opción y conservan folios o grabaciones (TF-ESA-03)».
+- **Motivo:** TF-ESA-02 y 03 usan rutas y servicios del módulo Encuestas, y Centro no debe depender de él. Sin la entrada de menú, la gestión que TF-ESA-03 exige tras desactivar la opción solo se alcanzaría escribiendo la URL.
+- **Estado:** pendiente
+

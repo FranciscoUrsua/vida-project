@@ -30,6 +30,14 @@ class EncuestaFolioPolicy
         return $this->recoge($usuario, $centro);
     }
 
+    /** Imprimir y grabar en su centro activo: el middleware `encuestas.activas` y el menú (Gate `encuestas-recoger`). */
+    public function recogerEnCentroActivo(User $usuario): bool
+    {
+        $centro = $this->centros->centroActivo($usuario);
+
+        return $centro !== null && $this->recoge($usuario, $centro);
+    }
+
     public function anular(User $usuario, EncuestaFolio $folio): bool
     {
         if (! $usuario->can('encuestas.gestionar_recogida')) {

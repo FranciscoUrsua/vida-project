@@ -2,6 +2,29 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-11 — Encuestas de satisfacción: paso 6 (interfaz)
+
+Área: Encuestas y menú operativo. Origen: `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`, paso 6, con el middleware del paso 1.4.
+
+- **Rutas** (`Modules/Encuestas/routes/web.php`):
+  - `encuestas.imprimir` y `encuestas.grabar`, con el middleware `encuestas.activas` (Gate `encuestas-recoger`: puede imprimir y grabar en su centro activo);
+  - `encuestas.gestion`, con `can:encuestas-gestion-usar`. No pasa por el middleware: desactivar la opción no oculta lo registrado;
+  - ninguna ruta de respuestas.
+- **Menú:** una entrada «Encuestas de satisfacción» en «Mi trabajo». Lleva a grabar si el usuario puede recoger en su centro activo y, si no, a la gestión. La visibilidad se calcula una vez por usuario, como la de Comunitaria.
+- **Pantallas** (Livewire y Bootstrap, con pestañas Grabar, Imprimir hojas y Gestión de la recogida según lo que el usuario puede usar):
+  - **Imprimir** (6.1): número de hojas (10 por defecto) y prestación o actividad del catálogo del centro (`OpcionesContexto`); descarga `encuestas-satisfaccion-AAAA-MM-DD.pdf`;
+  - **Grabar** (6.2): canal; folio, que se normaliza al salir del campo; en entrevista, el recordatorio de §2.3; quién responde y contexto. Cada pregunta es un grupo de botones radio (`btn-check`) con NS/NC, que se maneja con el teclado. Resumen con Corregir y Confirmar y guardar. Tras guardar, «Encuesta guardada» y el formulario limpio con el mismo canal. El estado vive solo en el componente;
+  - **Gestión** (6.3): tabla de los últimos 12 meses, detalle por profesional del mes elegido y folios pendientes, los más antiguos primero (hasta 200), con «Anular» y su motivo en un modal. El botón sale de la policy de cada folio. La UO superior elige centro y lo ve en lectura.
+- **`CentrosEncuestas::gestionables()`:** sus centros y los que supervisa (con `ambito.global`, todos), filtrados por `encuestas-gestion-ver`. Entran los que tienen la opción y los que conservan folios o grabaciones.
+- **Decisiones no previstas:**
+  - TF-ESA-02 y 03 van en `Modules/Encuestas/tests/Feature/ActivacionTest` y no en el de Centro, para que Centro no dependa de Encuestas;
+  - la entrada de menú sigue visible, hacia la gestión, para la supervisión de un centro que tuvo la opción y conserva lo registrado (TF-ESA-03).
+  - Las dos van en PD-2026-12-11-01. Además, los meses se escriben sin punto («dic 2026»), como en el resto de la aplicación.
+- **Tests:**
+  - TF-ESA-02 y 03 (`ActivacionTest`), 20 (`GrabacionTest`), 27 (`AnonimatoTest`), 32 en las pantallas (`PermisosTest`) y la pantalla de imprimir (`ImpresionTest`).
+  - Negativos comprobados: sin el middleware falla el 02 (comprueba que las rutas lo llevan, porque el `mount` también da 403); sin filtrar los centros de la gestión por opción o recogida, el 02 (la directora del CSS sin opción); sin el `authorize` del `mount` de imprimir o de grabar, el 32 (una `consulta_profesional` del centro); sin el `authorize` del servicio al guardar con la pantalla abierta, el 32; con el botón «Anular» sin `@can`, el 32.
+  - Regresión del menú: `MenuYSupervisionTest`, `AgendaCentro/AccesoTest` y `SuperficieEncargoTest`, en verde; también `AutorizacionFueraDePoliciesTest`. `npm run build` y `ui:auditar` sin infracciones; se comprobó que la auditoría lee las vistas `livewire/` del módulo.
+
 ## 2026-12-11 — Encuestas de satisfacción: paso 4 (servicios de impresión, grabación, folios y gestión)
 
 Área: Encuestas. Origen: `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`, pasos 4.2 a 4.5 (el 4.1 llegó con el paso 3). Cada método comprueba su policy del paso 5.

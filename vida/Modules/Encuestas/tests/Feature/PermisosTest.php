@@ -7,10 +7,14 @@ use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
+use Livewire\Livewire;
 use Modules\Centro\Models\Centro;
 use Modules\Encuestas\Enums\CanalEncuesta;
 use Modules\Encuestas\Enums\EstadoFolio;
 use Modules\Encuestas\Enums\QuienResponde;
+use Modules\Encuestas\Http\Livewire\GestionRecogidaPage;
+use Modules\Encuestas\Http\Livewire\GrabarEncuestaPage;
+use Modules\Encuestas\Http\Livewire\ImprimirEncuestasPage;
 use Modules\Encuestas\Models\EncuestaFolio;
 use Modules\Encuestas\Models\EncuestaVersion;
 use Modules\Encuestas\Models\ImpresionEncuesta;
@@ -26,8 +30,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * Encuestas de satisfacción, grupo H (permisos), en las policies y en los servicios. Las acciones
- * Livewire llegan con la interfaz (paso 6).
+ * Encuestas de satisfacción, grupo H (permisos), en las policies, los servicios y las pantallas.
  *
  * @see docs/instrucciones-cli/2026-12-encuestas-satisfaccion-tests.md grupo H (TF-ENC, aquí TF-ESA: DS-2026-12-10-01)
  */
@@ -139,6 +142,60 @@ class PermisosTest extends TestCase
         app(ImpresionService::class)->imprimir($this->ciamVallecas, 1, null, null, $this->tramitadorVallecas);
         app(GrabacionService::class)->grabar($this->ciamVallecas, $entrevista, $this->tramitadorVallecas);
         $this->assertSame(1, RespuestaEncuesta::count());
+    }
+
+    /** TF-ESA-32 [negativo] — Las pantallas y sus acciones rechazan en el servidor a quien no tiene permiso, aunque las invoque directamente. */
+    #[Test]
+    public function tf_esa_32_las_acciones_livewire_comprueban_la_policy(): void
+    {
+        // La UO superior y adm_sistema no abren imprimir ni grabar
+        foreach ([$this->coordIgualdad, $this->admin] as $usuario) {
+            Livewire::actingAs($usuario)->test(ImprimirEncuestasPage::class)->assertForbidden();
+            Livewire::actingAs($usuario)->test(GrabarEncuestaPage::class)->assertForbidden();
+        }
+
+        // Adscrita al centro con la opción, pero sin `encuestas.grabar`
+        $abogada = $this->usuario('abogada.vallecas', 'consulta_profesional', $this->uoCiamVallecas);
+        Livewire::actingAs($abogada)->test(ImprimirEncuestasPage::class)->assertForbidden();
+        Livewire::actingAs($abogada)->test(GrabarEncuestaPage::class)->assertForbidden();
+
+        // Quien pierde el permiso con la pantalla abierta (opción desactivada): imprimir y guardar, 403
+        $imprimir = Livewire::actingAs($this->auxVallecas)->test(ImprimirEncuestasPage::class);
+        $grabar = Livewire::actingAs($this->auxVallecas)->test(GrabarEncuestaPage::class)
+            ->set('canal', 'entrevista')->set('responde', QuienResponde::PersonaAtendida->value)->call('continuar')->assertSet('enResumen', true);
+        $this->tipoCiam->update(['usa_encuestas_satisfaccion' => false]);
+        $imprimir->call('imprimir')->assertForbidden();
+        $grabar->call('confirmar')->assertForbidden();
+        $this->assertSame(0, EncuestaFolio::count());
+        $this->assertSame(0, RespuestaEncuesta::count());
+        $this->tipoCiam->update(['usa_encuestas_satisfaccion' => true]);
+
+        $folio = $this->folio($this->ciamVallecas);
+
+        // La UO superior ve la gestión de sus dos CIAM, en lectura: sin botón y sin poder anular llamando a la acción
+        $gestion = Livewire::actingAs($this->coordIgualdad)->test(GestionRecogidaPage::class)
+            ->assertSee('CIAM Puente de Vallecas')->assertSee('CIAM Usera')->assertDontSee('CSS Norte')
+            ->set('centroId', $this->ciamVallecas->id)
+            ->assertSee(FolioGenerator::formatear($folio->codigo))
+            ->assertDontSeeHtml('wire:click="pedirAnulacion');
+        $gestion->call('pedirAnulacion', $folio->id)->set('motivo', 'Hoja perdida')->call('anular')->assertForbidden();
+        $this->assertSame(EstadoFolio::Pendiente, $folio->fresh()->estado);
+
+        // La directora de Usera no llega a Vallecas ni pidiéndolo por URL ni anulando su folio
+        Livewire::actingAs($this->directoraUsera)->withQueryParams(['centro' => $this->ciamVallecas->id])->test(GestionRecogidaPage::class)
+            ->assertDontSee(FolioGenerator::formatear($folio->codigo))
+            ->call('pedirAnulacion', $folio->id)->set('motivo', 'Hoja perdida')->call('anular')->assertNotFound();
+        $this->assertSame(1, EncuestaFolio::where('estado', EstadoFolio::Pendiente->value)->count());
+
+        // Quien graba no abre la gestión
+        Livewire::actingAs($this->psicologaVallecas)->test(GestionRecogidaPage::class)->assertForbidden();
+
+        // La directora del centro sí anula, con motivo
+        Livewire::actingAs($this->directoraVallecas)->test(GestionRecogidaPage::class)
+            ->assertSeeHtml('wire:click="pedirAnulacion('.$folio->id.')"')
+            ->call('pedirAnulacion', $folio->id)->call('anular')->assertHasErrors('motivo')
+            ->set('motivo', 'Hoja perdida')->call('anular')->assertHasNoErrors()->assertSee('Folio anulado.');
+        $this->assertSame(EstadoFolio::Anulado, $folio->fresh()->estado);
     }
 
     private function recoge(User $usuario, Centro $centro): bool

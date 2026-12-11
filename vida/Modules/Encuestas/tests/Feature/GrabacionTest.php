@@ -8,11 +8,13 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Livewire\Livewire;
 use Modules\Centro\Models\Centro;
 use Modules\Encuestas\Enums\CanalEncuesta;
 use Modules\Encuestas\Enums\EstadoFolio;
 use Modules\Encuestas\Enums\QuienResponde;
 use Modules\Encuestas\Enums\TipoPregunta;
+use Modules\Encuestas\Http\Livewire\GrabarEncuestaPage;
 use Modules\Encuestas\Models\EncuestaFolio;
 use Modules\Encuestas\Models\EncuestaVersion;
 use Modules\Encuestas\Models\GrabacionDiaria;
@@ -27,8 +29,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * Encuestas de satisfacción, grupo D (grabación), en el servicio. TF-ESA-20 (confirmación en el
- * componente Livewire) llega con la interfaz (paso 6).
+ * Encuestas de satisfacción, grupo D (grabación): el servicio y, en TF-ESA-20, el componente.
  *
  * @see docs/instrucciones-cli/2026-12-encuestas-satisfaccion-tests.md grupo D (TF-ENC, aquí TF-ESA: DS-2026-12-10-01)
  */
@@ -231,6 +232,68 @@ class GrabacionTest extends TestCase
         $this->rechaza(new DatosGrabacion(CanalEncuesta::Autorrelleno, QuienResponde::PersonaAtendida, respuestas: self::COMPLETA), 'autorrelleno');
         $this->assertSame(0, RespuestaEncuesta::count());
         $this->assertSame(0, GrabacionDiaria::count());
+    }
+
+    /** TF-ESA-20 — Continuar muestra el resumen sin guardar; Corregir conserva los valores; Confirmar guarda una sola y limpia. */
+    #[Test]
+    public function tf_esa_20_confirmacion(): void
+    {
+        $folio = $this->folio($this->ciamVallecas);
+
+        $componente = Livewire::actingAs($this->auxVallecas)->test(GrabarEncuestaPage::class)
+            ->assertSet('canal', 'papel')
+            ->set('folio', strtolower(substr($folio->codigo, 0, 4)).' '.substr($folio->codigo, 4))
+            ->assertSet('folio', FolioGenerator::formatear($folio->codigo))
+            ->set('responde', QuienResponde::PersonaAtendida->value)
+            ->set('contexto', 'actividad:'.$this->tallerAutoestima->id)
+            ->set('respuestas.global', '8')
+            ->set('respuestas.recomienda', 'si')
+            ->set('respuestas.trato', 'nsnc')
+            ->call('continuar')
+            ->assertHasNoErrors()
+            ->assertSet('enResumen', true)
+            ->assertSee('Revisa lo grabado antes de guardar')
+            ->assertSee('Taller de autoestima');
+        // El resumen, en el HTML (la respuesta de Livewire va en JSON, con «/» escapado)
+        $this->assertMatchesRegularExpression('#satisfecho o satisfecha.*?>8<.*?el trato.*?>NS/NC<.*?forma clara.*?>NS/NC<.*?Recomendar.*?>Sí<#s', html_entity_decode($componente->html()));
+        $this->assertSame(0, RespuestaEncuesta::count());
+
+        // Corregir vuelve al formulario con lo marcado
+        $componente->call('corregir')
+            ->assertSet('enResumen', false)
+            ->assertSet('respuestas.global', '8')
+            ->assertSet('folio', FolioGenerator::formatear($folio->codigo))
+            ->set('respuestas.global', '9')
+            ->call('continuar')
+            ->call('confirmar')
+            ->assertHasNoErrors()
+            ->assertSet('enResumen', false)
+            ->assertSet('guardada', true)
+            ->assertSet('canal', 'papel')
+            ->assertSet('folio', '')
+            ->assertSet('responde', '')
+            ->assertSet('contexto', '')
+            ->assertSet('respuestas', [])
+            ->assertSee('Encuesta guardada');
+
+        $respuesta = RespuestaEncuesta::sole();
+        $items = $respuesta->items()->get()->keyBy('codigo');
+        $this->assertSame(9, $items['global']->valor_escala);
+        $this->assertTrue($items['trato']->nsnc);
+        $this->assertSame('si', $items['recomienda']->valor_opcion);
+        $this->assertSame($this->tallerAutoestima->id, $respuesta->actividad_id);
+        // El mensaje final no lleva ningún identificador
+        $componente->assertDontSee($respuesta->id)->assertDontSee($folio->codigo)->assertDontSee(FolioGenerator::formatear($folio->codigo));
+
+        // [negativo] Sin quién responde o con un folio mal tecleado no pasa al resumen
+        $componente->set('folio', 'ABCD-EFGH-J')->assertHasErrors('folio')
+            ->call('continuar')->assertHasErrors(['folio', 'responde'])->assertSet('enResumen', false);
+
+        // Un error al guardar (la hoja ya grabada) vuelve al formulario con el aviso
+        $componente->set('folio', $folio->codigo)->set('responde', QuienResponde::FamiliarCuidador->value)
+            ->call('continuar')->assertSet('enResumen', true)
+            ->call('confirmar')->assertHasErrors('grabar')->assertSet('enResumen', false)->assertSee('Esta hoja ya está grabada');
+        $this->assertSame(1, RespuestaEncuesta::count());
     }
 
     /** TF-ESA-21 — Hoja de la versión 1 grabada con la 2 vigente: `limpieza` NS/NC y nada de `espera`. */

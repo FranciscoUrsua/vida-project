@@ -5,7 +5,9 @@ namespace Modules\Encuestas\Tests\Feature;
 use DomainException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
+use Livewire\Livewire;
 use Modules\Encuestas\Enums\EstadoFolio;
+use Modules\Encuestas\Http\Livewire\ImprimirEncuestasPage;
 use Modules\Encuestas\Models\EncuestaFolio;
 use Modules\Encuestas\Models\ImpresionEncuesta;
 use Modules\Encuestas\Services\ImpresionService;
@@ -128,6 +130,22 @@ class ImpresionTest extends TestCase
         // La prestación del catálogo del tipo, sí
         $this->servicio->imprimir($this->ciamVallecas, 2, $this->prestacionAsesoria->id, null, $this->auxVallecas);
         $this->assertSame($this->prestacionAsesoria->id, ImpresionEncuesta::sole()->prestacion_id);
+    }
+
+    /** Pantalla de imprimir (paso 6.1): 10 por defecto, descarga el PDF; 51 hojas, error y sin folios. */
+    #[Test]
+    public function pantalla_de_imprimir(): void
+    {
+        Livewire::actingAs($this->auxVallecas)->test(ImprimirEncuestasPage::class)
+            ->assertSet('cantidad', 10)
+            ->assertSee('Taller de autoestima')->assertSee($this->prestacionAsesoria->nombre)->assertDontSee($this->prestacionCss->nombre)
+            ->set('cantidad', 51)->call('imprimir')->assertHasErrors('cantidad')
+            ->set('cantidad', 2)->set('contexto', 'actividad:'.$this->tallerUsera->id)->call('imprimir')->assertHasErrors('imprimir')
+            ->set('contexto', 'actividad:'.$this->tallerAutoestima->id)->call('imprimir')->assertHasNoErrors()
+            ->assertFileDownloaded('encuestas-satisfaccion-2026-12-15.pdf');
+
+        $this->assertSame(2, EncuestaFolio::count());
+        $this->assertSame($this->tallerAutoestima->id, ImpresionEncuesta::sole()->actividad_id);
     }
 
     /** TF-ESA-12 — Código de 8 caracteres Crockford y control; normalización; el folio no guarda contexto ni usuario. */

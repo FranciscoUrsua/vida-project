@@ -7,13 +7,18 @@ use App\Models\Version;
 use Filament\Facades\Filament;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Livewire\Livewire;
 use LogicException;
 use Modules\Encuestas\Enums\CanalEncuesta;
 use Modules\Encuestas\Enums\QuienResponde;
+use Modules\Encuestas\Http\Livewire\GrabarEncuestaPage;
 use Modules\Encuestas\Models\EncuestaFolio;
 use Modules\Encuestas\Models\EncuestaVersion;
 use Modules\Encuestas\Models\RespuestaEncuesta;
@@ -131,6 +136,49 @@ class AnonimatoTest extends TestCase
         $modelos = [RespuestaEncuesta::class, RespuestaEncuestaItem::class, EncuestaFolio::class];
         $this->assertSame(0, Audit::query()->whereIn('auditable_type', $modelos)->count());
         $this->assertSame(0, Version::query()->whereIn('versionable_type', $modelos)->count());
+    }
+
+    /** TF-ESA-27 — Ni el log ni la respuesta de la acción Livewire contienen el id de la respuesta o lo grabado. */
+    #[Test]
+    public function tf_esa_27_ni_en_logs_ni_en_la_respuesta(): void
+    {
+        app(ImpresionService::class)->imprimir($this->ciamVallecas, 1, null, null, $this->auxVallecas);
+        $folio = EncuestaFolio::sole();
+        $lineas = [];
+        Event::listen(MessageLogged::class, function (MessageLogged $e) use (&$lineas): void {
+            $lineas[] = $e->message.' '.json_encode($e->context);
+        });
+        Log::info('control: el registro de líneas funciona');
+
+        $componente = Livewire::actingAs($this->auxVallecas)->test(GrabarEncuestaPage::class)
+            ->set('folio', $folio->codigo)
+            ->set('responde', QuienResponde::FamiliarCuidador->value)
+            ->set('respuestas.global', '3')
+            ->set('respuestas.recomienda', 'no_lo_se')
+            ->call('continuar')
+            ->call('confirmar')
+            ->assertHasNoErrors()
+            ->assertSet('guardada', true);
+
+        $respuesta = RespuestaEncuesta::sole();
+        $ids = [$respuesta->id, ...$respuesta->items()->pluck('id')->all()];
+
+        // La respuesta de la acción: HTML, estado y efectos
+        $salida = $componente->html().json_encode($componente->snapshot).json_encode($componente->effects);
+        foreach ($ids as $id) {
+            $this->assertStringNotContainsString($id, $salida);
+        }
+        $this->assertStringNotContainsString('no_lo_se', json_encode($componente->snapshot));
+
+        // El log: solo la línea de control; nada de la encuesta
+        $this->assertCount(1, $lineas, implode("\n", $lineas));
+        foreach ($lineas as $linea) {
+            foreach ($ids as $id) {
+                $this->assertStringNotContainsString($id, $linea);
+            }
+            $this->assertStringNotContainsString('no_lo_se', $linea);
+            $this->assertStringNotContainsString($folio->codigo, $linea);
+        }
     }
 
     /** TF-ESA-28 [negativo] — Una respuesta o un ítem no se modifican ni se borran; no hay rutas ni recurso que los muestren. */
