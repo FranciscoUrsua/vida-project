@@ -114,6 +114,31 @@ class AuditService
     }
 
     /**
+     * Registra un evento sin escritura de modelo sobre una persona (p. ej. una verificación de
+     * requisito no cumplida), para que salga en la auditoría de la persona y en la de Supervisión.
+     *
+     * @param Model|null $sujeto Lo que se comprobó (el requisito).
+     * @param array<string, mixed> $contexto Detalle del evento, sin datos personales.
+     */
+    public function registrarEventoDeCiudadano(AccionAuditEnum $accion, ?User $actor, int $ciudadanoId, ?Model $sujeto = null, array $contexto = []): void
+    {
+        $request = request();
+
+        Audit::withoutEvents(function () use ($accion, $actor, $ciudadanoId, $sujeto, $contexto, $request): void {
+            Audit::create([
+                'user_id' => $actor?->id,
+                'accion' => $accion->value,
+                'auditable_type' => $sujeto !== null ? get_class($sujeto) : null,
+                'auditable_id' => $sujeto?->getKey(),
+                'ciudadano_id' => $ciudadanoId,
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'contexto' => array_merge($this->contextoBase(), $contexto) ?: null,
+            ]);
+        });
+    }
+
+    /**
      * @phpstan-assert-if-true Model&AuditableModel $modelo
      */
     private function esAuditable(Model $modelo): bool

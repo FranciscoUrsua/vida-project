@@ -2,6 +2,13 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-11 — Auditoría: evento sobre una persona sin escritura de modelo (app)
+
+Área: auditoría (compartida). Va antes del paso 2 de consentimientos, que lo usa.
+
+- `AccionAuditEnum::VerificacionRequisito` (`verificacion_requisito`, «Comprobó un requisito que no se cumplía», color de aviso).
+- `AuditService::registrarEventoDeCiudadano()`: como `registrarEvento()`, pero con `ciudadano_id`, para que el evento salga en la auditoría de la persona y en la de Supervisión (DS-2026-12-11-02, decisión 5).
+
 ## 2026-12-11 — Consentimientos, paso 1: representación legal (Ciudadanía)
 
 Área: Ciudadanía. `docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`, paso 1. Decisiones del paso 0 en DS-2026-12-11-02.

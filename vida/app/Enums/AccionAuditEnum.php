@@ -28,6 +28,8 @@ enum AccionAuditEnum: string
     case PermisosRol = 'permisos_rol';
     // Reactivación de un usuario o profesional desactivado (L9, 29 nov 2026)
     case Reactivacion = 'reactivacion';
+    // Verificación de un requisito de acción que no da «cumple» (requisitos, RN-09)
+    case VerificacionRequisito = 'verificacion_requisito';
 
     /** Etiqueta en lenguaje natural para la vista del ciudadano.
      *
@@ -51,6 +53,7 @@ enum AccionAuditEnum: string
             self::ContrasenaAsignada => 'Asignó una contraseña a otro usuario',
             self::PermisosRol => 'Cambió los permisos de un rol',
             self::Reactivacion => 'Reactivó a un usuario',
+            self::VerificacionRequisito => 'Comprobó un requisito que no se cumplía',
         };
     }
 
@@ -70,7 +73,7 @@ enum AccionAuditEnum: string
             self::AccesoRestringido => 'danger',
             self::InicioSesion, self::CierreSesion => 'gray',
             self::InicioSesionFallido, self::AccesoBloqueado => 'danger',
-            self::CambioContrasena, self::ContrasenaAsignada, self::PermisosRol, self::Reactivacion => 'warning',
+            self::CambioContrasena, self::ContrasenaAsignada, self::PermisosRol, self::Reactivacion, self::VerificacionRequisito => 'warning',
         };
     }
 }
