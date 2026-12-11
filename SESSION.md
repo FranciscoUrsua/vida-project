@@ -1,10 +1,10 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-11 (Encuestas de satisfacción: pasos 0 a 6 hechos)
+**Última actualización:** 2026-12-11 (Encuestas de satisfacción: pasos 0 a 6 y 8 hechos)
 
 ---
 
-**Tarea en curso (10 y 11 dic):** encuestas de satisfacción (`docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`, diseño v1 en `docs/modulo-encuestas-satisfaccion.md`, `71918b35`). **Pasos 0 a 6 hechos.** Detalle en `CHANGELOG-122026.md`.
+**Tarea en curso (10 y 11 dic):** encuestas de satisfacción (`docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`, diseño v1 en `docs/modulo-encuestas-satisfaccion.md`, `71918b35`). **Pasos 0 a 6 y 8 hechos.** Detalle en `CHANGELOG-122026.md`.
 - **Decisiones (DS-2026-12-10-01):**
   - Tests con el prefijo **TF-ESA** (TF-ENC es del encargo profesional).
   - **Sin exportación:** no existe módulo `Analitica`; el paso 7 y el grupo G (TF-ESA-29 a 31) van al BACKLOG 3.2 (datalake).
@@ -23,7 +23,8 @@
 - **Paso 5** (`f4ece4f6`): permisos `encuestas.grabar` y `encuestas.gestionar_recogida` (seeders y migración `2026_12_11_100001`, que se aplica con el despliegue). `EncuestaFolioPolicy`: `imprimir` y `grabar` sobre el centro activo, con adscripción y la opción del tipo; `anular`. `GestionRecogidaPolicy` (Gate `encuestas-gestion-ver`). Escenario de tests `EncuestasTestSetup`.
 - **Paso 4:** `ImpresionService`, `GrabacionService` (con `DatosGrabacion`), `FolioService` y `GestionRecogidaService`, más `ContextoEncuesta`. TF-ESA-09 a 11, 13 a 19, 21 a 23, 25 (servicio), 26 y 32 (policies y servicios) en verde, con los negativos comprobados.
 - **Paso 6:** pantallas Imprimir, Grabar (con resumen y confirmación) y Gestión de la recogida (con anulación), en `/encuestas/*`. Middleware `encuestas.activas` en imprimir y grabar. Entrada de menú «Encuestas de satisfacción» en «Mi trabajo». TF-ESA-02, 03, 20 y 27, y 32 en las pantallas, en verde. `ui:auditar` sin infracciones. Propuesta PD-2026-12-11-01.
-- **Siguiente paso:** paso 8, datos de prueba en staging. Seeder idempotente de demo «Prueba CIAM» (`TEST_CIAM`): opción activa en el tipo `ciam` solo en staging; 20 folios en noviembre y 10 en diciembre en el CIAM Puente de Vallecas; 25 respuestas (papel y entrevista, una actividad con 6 o más y otra con 2); 2 anulados; recuentos diarios que cuadren. Después, el cierre: documentación por PD, BACKLOG («Canal de autorrelleno (portal)», «Versión en lectura fácil», «Revisión del cuestionario tras el despliegue», prueba en staging con el CIAM), `CLAUDE.md` §6 por PD y la suite nocturna a mano. Conviene un recorrido a mano en staging de las tres pantallas, que solo se han probado con tests.
+- **Paso 8:** `EncuestasPruebaSeeder` cargado en la BD compartida. Opción activa en `ciam`; 30 hojas, 25 encuestas y 2 anuladas en el CIAM Puente de Vallecas (detalle en CHANGELOG). Una segunda ejecución no crea nada.
+- **Siguiente paso:** el desarrollador recorre las pantallas en staging (BACKLOG §2.3, «Probar en staging: encuestas de satisfacción»). Después, el cierre: documentación por PD (tipo de centro §2.1, §4 y §10; estado «Implementado» del diseño; tabla de estado de los tests), BACKLOG («Canal de autorrelleno (portal)», «Versión en lectura fácil», «Revisión del cuestionario tras el despliegue»), `CLAUDE.md` §6 por PD y la suite nocturna a mano.
 
 **Tarea anterior (10 dic):** Padrón por conectores, mock realista y convivientes (`docs/instrucciones-cli/2026-12-padron-conectores.md`). **Hecha entera, pasos 0 a 7 y cierre.** Detalle por paso en `CHANGELOG-122026.md`.
 - **Qué hay:**

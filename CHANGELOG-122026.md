@@ -2,6 +2,20 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-11 — Encuestas de satisfacción: paso 8 (datos de prueba en staging)
+
+Área: Encuestas (demo). Origen: `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`, paso 8.
+
+- **Comprobación previa** (solo lectura): el tipo `ciam` sin la opción; el CIAM Puente de Vallecas (centro 13), único centro del tipo; los usuarios `*.ciam` con un solo centro y los permisos del paso 5 ya aplicados por el despliegue; ningún folio ni respuesta.
+- **Seeder** `database/seeders/Demo/EncuestasPruebaSeeder.php`, con `ENCUESTAS_DRY_RUN=1` para simular y deshacer. Todo pasa por los servicios del módulo, con la fecha simulada de cada paso:
+  - activa la opción en el tipo `ciam` con `TipoCentroService::actualizar()` y `admin` como actor (versión 45). Es un seeder de demo, no una migración;
+  - noviembre: `aux1.ciam` imprime 12 hojas con el «Taller de empoderamiento» y `adm1.ciam`, 8 sin contexto. Se graban 10 en papel (`aux1` y `aux2`) y 4 entrevistas (`psicologa`, 2 con la prestación CIAM). `dir.ciam` anula 1;
+  - diciembre: 10 hojas (`aux1`); 6 grabadas en papel (3 de las hojas de noviembre, 2 con el «Grupo de apoyo familiares VVG»), 5 entrevistas (`psicologa` y `ts1`) y 1 anulada;
+  - en total, 25 respuestas: 7 con el taller, 2 con el grupo, 3 con la prestación y 13 sin contexto. Una de cada cinco la contesta un familiar. Los valores son deterministas y verosímiles, con algún NS/NC.
+- **Decisión no prevista:** las respuestas y los folios no se apuntan en `demo_world_registros`, porque esa tabla guarda la fecha y la hora del registro y enlazaría cada respuesta con su momento de grabación (RN-05). Solo se registran las tres impresiones con `TEST_CIAM`, que sirven de marca para no repetir la carga. Las respuestas no se pueden borrar (RN-12).
+- **Cargado en la BD compartida:** primero la simulación (deshecha y comprobada vacía), después la carga real y una segunda ejecución que no creó nada. Recuentos: noviembre 20 / 10 / 6 / 1 (impresas, grabadas, pendientes, anuladas), con 10 en papel y 4 entrevistas; diciembre 10 / 6 / 6 / 1, con 6 en papel y 5 entrevistas. Recuento diario 25 = 25 respuestas. Sin auditoría ni versiones de respuestas; dos anulaciones en la auditoría.
+- **BACKLOG:** «Probar en staging: encuestas de satisfacción» en §2.3, con el recorrido.
+
 ## 2026-12-11 — Encuestas de satisfacción: paso 6 (interfaz)
 
 Área: Encuestas y menú operativo. Origen: `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`, paso 6, con el middleware del paso 1.4.
