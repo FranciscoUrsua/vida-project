@@ -26,6 +26,7 @@
   - quedan para el paso 4 lo que es solo de Filament en TF-CON-16 a 18 (un tipo sin reglas no se guarda) y, para el paso 5, «desactivado, no se puede generar».
 - **Precisiones sobre el diseño (PD-2026-12-12-01):** `propietario_type` guarda la clase, como el resto del proyecto (no hay alias de morph map para centros y servicios); `consentimiento_vias.otorgante` vacío en la resolución judicial; el estado lo protege el modelo con el patrón de `SolicitudCita`.
 - PHPStan (módulo) y Pint sin errores. Sin vistas Blade.
+- La CI de calidad del commit `972d0469` (run 48898206317) falló en Pint por el orden de imports de `bootstrap/providers.php` (el proveedor nuevo); corregido en un commit aparte.
 
 ## 2026-12-11 — `FolioGenerator` a `app/Support` (Encuestas)
 

@@ -9,6 +9,7 @@ use Modules\Centro\Providers\CentroServiceProvider;
 use Modules\Ciudadania\Providers\CiudadaniaServiceProvider;
 use Modules\Comunicaciones\Providers\ComunicacionesServiceProvider;
 use Modules\Comunitaria\Providers\ComunitariaServiceProvider;
+use Modules\Consentimientos\Providers\ConsentimientosServiceProvider;
 use Modules\Documentos\Providers\DocumentosServiceProvider;
 use Modules\Encuestas\Providers\EncuestasServiceProvider;
 use Modules\Escalas\Providers\EscalasServiceProvider;
@@ -17,7 +18,6 @@ use Modules\Mensajes\Providers\MensajesServiceProvider;
 use Modules\Organizacion\Providers\OrganizacionServiceProvider;
 use Modules\Prestaciones\Providers\PrestacionesServiceProvider;
 use Modules\Requisitos\Providers\RequisitosServiceProvider;
-use Modules\Consentimientos\Providers\ConsentimientosServiceProvider;
 use Modules\Supervision\Providers\SupervisionServiceProvider;
 use Modules\Usuarios\Providers\UsuariosServiceProvider;
 
