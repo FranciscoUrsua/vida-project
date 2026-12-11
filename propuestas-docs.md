@@ -291,3 +291,24 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - `CLAUDE.md` §6, fila nueva: «| `2026-12-encuestas-satisfaccion-implementacion.md` / `-tests.md` | Encuestas de satisfacción: opción del tipo de centro (`usa_encuestas_satisfaccion`), módulo `Encuestas` con versiones del cuestionario en Filament, hoja impresa con folio, grabación anónima (papel o entrevista; cada pregunta con valor o NS/NC), anulación de folios y gestión de la recogida, permisos `encuestas.grabar` y `encuestas.gestionar_recogida`; tests TF-ESA-01 a 32. Hecha el 2026-12-11 (pasos 0 a 6 y 8; la exportación, paso 7 y grupo G, al BACKLOG 3.2) |».
 - **Motivo:** cierre de la instrucción. Lo que pedía su punto 2 sobre la «documentación de la exportación analítica» no se aplica, porque la exportación no se ha hecho.
 - **Estado:** pendiente
+
+## PD-2026-12-11-04
+
+- **Fecha y hora:** 2026-12-11 23:20 (Europe/Madrid)
+- **Tarea:** consentimientos, paso 0 (DS-2026-12-11-02, decisiones 2, 3, 4, 6 y 7).
+- **Fichero y sección:** `docs/modulo-consentimientos.md` §5 (último párrafo), §8 y RN-16; `docs/instrucciones-cli/2026-12-consentimientos-implementacion.md` pasos 0.2, 1.7 y 6.
+- **Texto actual (literal):**
+  - §5: «Estos datos se editan en el panel de Relaciones de la ficha, con el permiso `ciudadano.editar`.»
+  - §8, fila «Editar representación legal»: «Según `ciudadano.editar`».
+  - Paso 0.2: «cómo guarda una relación `TieneRelacionesReciprocas`».
+  - Paso 1.7: «Con `ciudadano.editar`; auditado.»
+  - RN-16: «Lo pueden generar y registrar los profesionales adscritos a ese centro o servicio, y los de UO superiores de las que desciende.»
+- **Texto propuesto:**
+  - §5 y §8: «… con la regla de las relaciones (`CiudadanoPolicy::editarRelaciones`, permiso `ciudadano.editar_relaciones`).»
+  - Paso 0.2: «cómo guarda una relación `CiudadanoRelacion` (la recíproca la crean los hooks del modelo; el trait no existe)».
+  - Paso 1.7: «Con `CiudadanoPolicy::editarRelaciones`; auditado.»
+  - RN-16, añadir: «Un profesional es de un centro o un servicio cuando la UO de este está en su ámbito (`AmbitoUsuario`: adscripción directa, UO superiores y jerarquía funcional).»
+  - Paso 6, añadir: «Abrir HS no se verifica si la historia ya existe (no se crea nada). Los planes de unidad de convivencia no se verifican (no tienen persona titular).»
+  - RN-13, añadir: «"Puede ver la Historia Social": `HistoriaSocialPolicy::view` si la persona tiene historia; si no, `historia.leer` y además poder ver a la persona.»
+- **Motivo:** decisiones del desarrollador del 11 dic (DS-2026-12-11-02). El panel ya usa `editarRelaciones` y los dos permisos los tienen los mismos roles.
+- **Estado:** pendiente

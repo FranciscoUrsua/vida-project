@@ -1,10 +1,10 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-11 (Encuestas cerrada; consentimientos, paso 0 en curso)
+**Última actualización:** 2026-12-11 (Encuestas cerrada; consentimientos, paso 0 hecho)
 
 ---
 
-**Tarea en curso (11 dic):** consentimientos y requisitos de acción (`docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`, diseño en `docs/modulo-consentimientos.md` rev. 2, tests TF-CON-01 a 47 en `2026-12-consentimientos-tests.md`). **Paso 0 (verificación, sin código) en curso.**
+**Tarea en curso (11 dic):** consentimientos y requisitos de acción (`docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`, diseño en `docs/modulo-consentimientos.md` rev. 2, tests TF-CON-01 a 47 en `2026-12-consentimientos-tests.md`). **Paso 0 hecho**; siguiente, el paso 1 (representación legal).
 - El desarrollador decide que no se lance la suite completa para esta instrucción. La referencia es la nocturna del 11 dic (run 48836577131), en verde.
 - **Decisiones del diseño (§12):**
   - D1: los consentimientos son el primer tipo de requisito de acción, sobre el motor transversal `Requisitos`.
@@ -19,6 +19,22 @@
   - D10: un pendiente de firma caduca a los 30 días.
   - D11: cada tipo pertenece a un centro o un servicio, que encabeza el documento.
   - D12: clave común solo para agrupar.
+- **Decisiones del paso 0 (DS-2026-12-11-02, todas aprobadas; PD-2026-12-11-04):**
+  1. Tipo documental: familia `aportado_ciudadano`, origen `ciudadano`.
+  2. Un servicio es «del usuario» si su UO está en `AmbitoUsuario::uoIds`.
+  3. Ver la HS: `HistoriaSocialPolicy::view`; sin historia, `historia.leer` y además `CiudadanoPolicy::view`.
+  4. El panel de representación usa `editarRelaciones`.
+  5. La auditoría de las verificaciones fallidas, fuera de la transacción y con `ciudadano_id`.
+  6. Abrir HS: no se verifica si ya existe.
+  7. Plan de unidad de convivencia: no se verifica.
+  8. Ingesta antes de la transacción del registro; si este falla, se borra el fichero.
+- **Hallazgos del paso 0:**
+  - La reciprocidad está en los hooks de `CiudadanoRelacion`; el trait no existe. La recíproca copia seis campos con nombre, así que las columnas nuevas no se duplican. El panel tiene que localizar siempre la fila del representado.
+  - `edad()`: con la fecha vacía da null; con una fecha ilegible, `Carbon::parse` lanza excepción (el evaluador la captura).
+  - El PDF lleva una vista propia con dompdf; la marca de agua con `canvas->page_text` y ángulo. El estilo, con `ResolverEstiloInforme::resolver(uo)`. No se reutiliza `resolverMergeTags` (una sola persona y variables de escalas).
+  - `PlanDeIntervencionService::crear` y `RegistroAtencionService::registrar` no tienen transacción. `citarDirecto` llama a `citar`: se verifica en `citar` y en `citarEnAgendaPropia`. La prescripción entra por `PrescripcionService:175`.
+  - El CIAM se identifica por nombre (id 13 en staging); `centros` no tiene código. La tabla `servicios` está vacía.
+  - Tests: escenario propio `ConsentimientosTestSetup`, sobre `TipoCentroTestSetup`; faltan `$auxVallecas`, `$psicologaUsera`, `$centroJovenes`, `$servicioRmi`, `$tramitadoraRmi` y todas las personas.
 
 **Tarea anterior (10 y 11 dic):** encuestas de satisfacción (`docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`). **Cerrada:** pasos 0 a 6 y 8; el paso 7 y el grupo G, al BACKLOG 3.2 (no hay módulo `Analitica`).
 - El recorrido en staging lo hizo el desarrollador y salió bien. Su único cambio está hecho: cada pregunta con valor o NS/NC marcado (DS-2026-12-11-01).

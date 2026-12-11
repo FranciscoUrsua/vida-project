@@ -711,3 +711,29 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** 0. «sí, usa TF-ESA». «D1. De momento no exportamos nada, efectivamente. Queda pendiente la exportación a un Datalake para analítica. D2. OK, añadimos tramitacion con impresion y grabación. D3. adm_sistema diseña la plantilla, ni graba ni imprime.»
 - **Estado:** aplicada
 - **Dónde se aplicó:** tests con el prefijo TF-ESA; paso 7 y grupo G al BACKLOG; permisos `encuestas.grabar` (intervencion, consulta_basica, tramitacion, supervision) y `encuestas.gestionar_recogida` (supervision, adm_sistema); adm_sistema no imprime ni graba. Propuestas PD-2026-12-10-09 a 11.
+
+## DS-2026-12-11-01
+
+- **Fecha y hora:** 2026-12-11 (Europe/Madrid)
+- **Tarea:** encuestas de satisfacción, revisión tras el recorrido del desarrollador en staging.
+- **Pregunta (literal):** no la hubo. El desarrollador pidió el cambio por iniciativa propia tras el recorrido.
+- **Respuesta (literal):** no se transcribió en su día. Esta entrada se escribe el 11 dic a las 23:20 a partir de lo aplicado (CHANGELOG del 11 dic y PD-2026-12-11-02): al grabar, cada pregunta tiene que llevar un valor o NS/NC marcado; una pregunta sin marcar no se guarda sola como NS/NC.
+- **Estado:** aplicada
+- **Dónde se aplicó:** `GrabacionService`, `GrabarEncuestaPage`, TF-ESA-14, 18, 20 y 21 (`18cf38e7`).
+
+## DS-2026-12-11-02
+
+- **Fecha y hora:** 2026-12-11 23:20 (Europe/Madrid)
+- **Tarea:** consentimientos y requisitos de acción (`docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`), paso 0.
+- **Pregunta (literal):**
+  1. Familia del tipo documental de los consentimientos: recomiendo `aportado_ciudadano` con origen `ciudadano`, como dice la instrucción; te lo pregunto porque `piso_firmado` (también un papel firmado por la persona) usa `informe_profesional`.
+  2. Adscripción a un servicio: hoy no hay forma definida. Recomiendo que «su servicio» sea uno cuya UO está en el ámbito del usuario (`AmbitoUsuario::uoIds`), igual que los centros; la alternativa es `profesional_servicio`.
+  3. «Puede ver la Historia Social» de una persona sin historia (RN-13): recomiendo `HistoriaSocialPolicy::view` si la historia existe; si no, `historia.leer` y además `CiudadanoPolicy::view`.
+  4. Panel de representación con `CiudadanoPolicy::editarRelaciones` (lo que hoy protege el panel) en lugar de `ciudadano.editar`; en la práctica son los mismos roles.
+  5. `exigir()` registra la verificación fallida con `ciudadano_id`, después de la transacción o por una conexión aparte, para que no la borre el rollback; supone un método nuevo en `AuditService`.
+  6. Abrir HS cuando ya existe: no se verifica (no se crea nada).
+  7. Plan de unidad de convivencia: recomiendo no verificar (no hay persona titular); la otra opción es verificar a cada miembro.
+  8. La ingesta del escaneo va antes de la transacción del registro; si este falla, el fichero se borra.
+- **Respuesta (literal):** «D1.OK; D2.OK UO en el ámbito del usuario; D3.OK; D4.OK; D5.OK; D6.OK; D7.OK a no verificar; D8.OK»
+- **Estado:** aplicada
+- **Dónde se aplicó:** pasos 1 a 6 de la instrucción, según avancen. La 4 se propone en PD-2026-12-11-04.
