@@ -2,9 +2,15 @@
 
 namespace Modules\Encuestas\Tests\Feature;
 
+use DomainException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
+use Modules\Encuestas\Enums\EstadoFolio;
+use Modules\Encuestas\Models\EncuestaFolio;
+use Modules\Encuestas\Models\ImpresionEncuesta;
+use Modules\Encuestas\Services\ImpresionService;
 use Modules\Encuestas\Support\FolioGenerator;
+use Modules\Encuestas\Tests\Concerns\EncuestasTestSetup;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -15,7 +21,114 @@ use Tests\TestCase;
  */
 class ImpresionTest extends TestCase
 {
+    use EncuestasTestSetup;
     use RefreshDatabase;
+
+    private ImpresionService $servicio;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->montarEncuestas();
+        $this->servicio = app(ImpresionService::class);
+    }
+
+    /** TF-ESA-09 — 10 hojas con un taller: 10 folios pendientes distintos, un registro de impresión y la hoja completa. */
+    #[Test]
+    public function tf_esa_09_imprimir(): void
+    {
+        $pdf = $this->servicio->imprimir($this->ciamVallecas, 10, null, $this->tallerAutoestima->id, $this->auxVallecas);
+
+        $folios = EncuestaFolio::all();
+        $this->assertCount(10, $folios);
+        $this->assertCount(10, $folios->pluck('codigo')->unique());
+        foreach ($folios as $folio) {
+            $this->assertSame(EstadoFolio::Pendiente, $folio->estado);
+            $this->assertSame($this->ciamVallecas->id, $folio->centro_id);
+            $this->assertSame('2026-12-01', $folio->periodo_impresion->toDateString());
+            $this->assertNotNull(FolioGenerator::normalizar($folio->codigo));
+        }
+
+        $impresion = ImpresionEncuesta::sole();
+        $this->assertSame($this->auxVallecas->id, $impresion->usuario_id);
+        $this->assertSame($this->ciamVallecas->id, $impresion->centro_id);
+        $this->assertSame(10, $impresion->cantidad);
+        $this->assertSame($this->tallerAutoestima->id, $impresion->actividad_id);
+        $this->assertNull($impresion->prestacion_id);
+
+        // El PDF: 10 páginas, una por folio, con centro, taller, las 8 preguntas, NS/NC y quién responde
+        $ruta = tempnam(sys_get_temp_dir(), 'hoja');
+        file_put_contents($ruta, $pdf);
+        $this->assertMatchesRegularExpression('/^Pages:\s+10$/m', (string) shell_exec('pdfinfo '.escapeshellarg($ruta)));
+        $texto = (string) shell_exec('pdftotext -enc UTF-8 -layout '.escapeshellarg($ruta).' -');
+        unlink($ruta);
+
+        $this->assertSame(10, substr_count($texto, 'CIAM Puente de Vallecas · Taller de autoestima'));
+        foreach (['satisfecho o satisfecha', 'el trato', 'forma clara', 'escuchado', 'mejorar su situación', 'instalaciones', 'esperar', 'Recomendaría'] as $fragmento) {
+            $this->assertSame(10, substr_count($texto, $fragmento), $fragmento);
+        }
+        $this->assertGreaterThanOrEqual(80, substr_count($texto, 'NS/NC'));
+        $this->assertSame(10, substr_count($texto, 'La persona atendida'));
+        $this->assertSame(10, substr_count($texto, 'Un familiar o persona cuidadora'));
+        foreach ($folios as $folio) {
+            $this->assertSame(1, substr_count($texto, FolioGenerator::formatear($folio->codigo)));
+        }
+        // Sin QR ni enlaces
+        $this->assertDoesNotMatchRegularExpression('/https?:|www\.|QR/i', $texto);
+        $this->assertStringNotContainsString('/URI', $pdf);
+    }
+
+    /** TF-ESA-10 [negativo] — 0 o 51 hojas: rechazado y sin folios. */
+    #[Test]
+    public function tf_esa_10_limites(): void
+    {
+        foreach ([0, 51, -3] as $cantidad) {
+            try {
+                $this->servicio->imprimir($this->ciamVallecas, $cantidad, null, null, $this->auxVallecas);
+                $this->fail("Imprimir {$cantidad} hojas debe rechazarse.");
+            } catch (DomainException) {
+                // Esperado
+            }
+        }
+        $this->assertSame(0, EncuestaFolio::count());
+        $this->assertSame(0, ImpresionEncuesta::count());
+
+        $this->servicio->imprimir($this->ciamVallecas, 50, null, null, $this->auxVallecas);
+        $this->servicio->imprimir($this->ciamVallecas, 1, null, null, $this->auxVallecas);
+        $this->assertSame(51, EncuestaFolio::count());
+    }
+
+    /** TF-ESA-11 [negativo] — Prestación de otro tipo, actividad de otro centro o las dos a la vez: rechazado. */
+    #[Test]
+    public function tf_esa_11_contexto_del_centro(): void
+    {
+        foreach ([
+            'prestación de otro tipo' => [$this->prestacionCss->id, null],
+            'actividad de otro centro' => [null, $this->tallerUsera->id],
+            'las dos' => [$this->prestacionAsesoria->id, $this->tallerAutoestima->id],
+        ] as $caso => [$prestacion, $actividad]) {
+            try {
+                $this->servicio->imprimir($this->ciamVallecas, 2, $prestacion, $actividad, $this->auxVallecas);
+                $this->fail("Debe rechazarse: {$caso}.");
+            } catch (DomainException) {
+                // Esperado
+            }
+        }
+
+        // Una actividad dada de baja tampoco
+        $this->tallerAutoestima->update(['activa' => false]);
+        try {
+            $this->servicio->imprimir($this->ciamVallecas, 2, null, $this->tallerAutoestima->id, $this->auxVallecas);
+            $this->fail('Una actividad que no está vigente debe rechazarse.');
+        } catch (DomainException) {
+            // Esperado
+        }
+        $this->assertSame(0, EncuestaFolio::count());
+
+        // La prestación del catálogo del tipo, sí
+        $this->servicio->imprimir($this->ciamVallecas, 2, $this->prestacionAsesoria->id, null, $this->auxVallecas);
+        $this->assertSame($this->prestacionAsesoria->id, ImpresionEncuesta::sole()->prestacion_id);
+    }
 
     /** TF-ESA-12 — Código de 8 caracteres Crockford y control; normalización; el folio no guarda contexto ni usuario. */
     #[Test]

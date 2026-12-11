@@ -3,20 +3,31 @@
 namespace Modules\Encuestas\Tests\Feature;
 
 use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Modules\Centro\Models\Centro;
+use Modules\Encuestas\Enums\CanalEncuesta;
 use Modules\Encuestas\Enums\EstadoFolio;
+use Modules\Encuestas\Enums\QuienResponde;
 use Modules\Encuestas\Models\EncuestaFolio;
 use Modules\Encuestas\Models\EncuestaVersion;
+use Modules\Encuestas\Models\ImpresionEncuesta;
+use Modules\Encuestas\Models\RespuestaEncuesta;
+use Modules\Encuestas\Services\FolioService;
+use Modules\Encuestas\Services\GestionRecogidaService;
+use Modules\Encuestas\Services\GrabacionService;
+use Modules\Encuestas\Services\ImpresionService;
+use Modules\Encuestas\Support\DatosGrabacion;
 use Modules\Encuestas\Support\FolioGenerator;
 use Modules\Encuestas\Tests\Concerns\EncuestasTestSetup;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * Encuestas de satisfacción, grupo H (permisos), en las policies. Los servicios del paso 4 y las
- * acciones Livewire del paso 6 añaden sus comprobaciones en sus propios tests.
+ * Encuestas de satisfacción, grupo H (permisos), en las policies y en los servicios. Las acciones
+ * Livewire llegan con la interfaz (paso 6).
  *
  * @see docs/instrucciones-cli/2026-12-encuestas-satisfaccion-tests.md grupo H (TF-ENC, aquí TF-ESA: DS-2026-12-10-01)
  */
@@ -86,6 +97,48 @@ class PermisosTest extends TestCase
             $this->assertFalse(Gate::forUser($usuario)->allows('create', EncuestaVersion::class), $usuario->email);
             $this->assertFalse(Gate::forUser($usuario)->allows('viewAny', EncuestaVersion::class), $usuario->email);
         }
+    }
+
+    /** TF-ESA-32 [negativo] — Los servicios rechazan a quien la policy no deja, aunque se les llame directamente. */
+    #[Test]
+    public function tf_esa_32_los_servicios_comprueban_la_policy(): void
+    {
+        $entrevista = new DatosGrabacion(CanalEncuesta::Entrevista, QuienResponde::PersonaAtendida, respuestas: ['global' => 5]);
+        $folio = $this->folio($this->ciamVallecas);
+        $desde = CarbonImmutable::parse('2026-12-01');
+
+        $intentos = [
+            'la UO superior imprime' => fn () => app(ImpresionService::class)->imprimir($this->ciamVallecas, 1, null, null, $this->coordIgualdad),
+            'adm_sistema imprime' => fn () => app(ImpresionService::class)->imprimir($this->ciamVallecas, 1, null, null, $this->admin),
+            'imprimir en otro centro' => fn () => app(ImpresionService::class)->imprimir($this->ciamUsera, 1, null, null, $this->auxVallecas),
+            'imprimir sin la opción' => fn () => app(ImpresionService::class)->imprimir($this->cssNorte, 1, null, null, $this->tsNorte),
+            'la UO superior graba' => fn () => app(GrabacionService::class)->grabar($this->ciamVallecas, $entrevista, $this->coordIgualdad),
+            'adm_sistema graba' => fn () => app(GrabacionService::class)->grabar($this->ciamVallecas, $entrevista, $this->admin),
+            'grabar en otro centro' => fn () => app(GrabacionService::class)->grabar($this->ciamVallecas, $entrevista, $this->directoraUsera),
+            'la UO superior anula' => fn () => app(FolioService::class)->anular($folio, 'Motivo', $this->coordIgualdad),
+            'quien graba anula' => fn () => app(FolioService::class)->anular($folio, 'Motivo', $this->psicologaVallecas),
+            'otra directora ve la gestión' => fn () => app(GestionRecogidaService::class)->resumenMensual($this->ciamVallecas, $desde, $desde, $this->directoraUsera),
+            'quien graba ve la gestión' => fn () => app(GestionRecogidaService::class)->porProfesional($this->ciamVallecas, $desde, $this->auxVallecas),
+            'la UO superior ve un centro de fuera' => fn () => app(GestionRecogidaService::class)->resumenMensual($this->cssNorte, $desde, $desde, $this->coordIgualdad),
+        ];
+        foreach ($intentos as $caso => $intento) {
+            try {
+                $intento();
+                $this->fail("Debe rechazarse: {$caso}.");
+            } catch (AuthorizationException) {
+                // Esperado
+            }
+        }
+
+        $this->assertSame(1, EncuestaFolio::count());
+        $this->assertSame(EstadoFolio::Pendiente, $folio->fresh()->estado);
+        $this->assertSame(0, RespuestaEncuesta::count());
+        $this->assertSame(0, ImpresionEncuesta::count());
+
+        // Quien sí puede: la tramitación imprime y graba en su centro (DS-2026-12-10-01)
+        app(ImpresionService::class)->imprimir($this->ciamVallecas, 1, null, null, $this->tramitadorVallecas);
+        app(GrabacionService::class)->grabar($this->ciamVallecas, $entrevista, $this->tramitadorVallecas);
+        $this->assertSame(1, RespuestaEncuesta::count());
     }
 
     private function recoge(User $usuario, Centro $centro): bool

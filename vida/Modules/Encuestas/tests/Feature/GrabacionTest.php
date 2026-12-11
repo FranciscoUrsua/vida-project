@@ -1,0 +1,295 @@
+<?php
+
+namespace Modules\Encuestas\Tests\Feature;
+
+use App\Models\User;
+use DomainException;
+use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Modules\Centro\Models\Centro;
+use Modules\Encuestas\Enums\CanalEncuesta;
+use Modules\Encuestas\Enums\EstadoFolio;
+use Modules\Encuestas\Enums\QuienResponde;
+use Modules\Encuestas\Enums\TipoPregunta;
+use Modules\Encuestas\Models\EncuestaFolio;
+use Modules\Encuestas\Models\EncuestaVersion;
+use Modules\Encuestas\Models\GrabacionDiaria;
+use Modules\Encuestas\Models\RespuestaEncuesta;
+use Modules\Encuestas\Models\RespuestaEncuestaItem;
+use Modules\Encuestas\Services\GrabacionService;
+use Modules\Encuestas\Services\VersionService;
+use Modules\Encuestas\Support\DatosGrabacion;
+use Modules\Encuestas\Support\FolioGenerator;
+use Modules\Encuestas\Tests\Concerns\EncuestasTestSetup;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * Encuestas de satisfacción, grupo D (grabación), en el servicio. TF-ESA-20 (confirmación en el
+ * componente Livewire) llega con la interfaz (paso 6).
+ *
+ * @see docs/instrucciones-cli/2026-12-encuestas-satisfaccion-tests.md grupo D (TF-ENC, aquí TF-ESA: DS-2026-12-10-01)
+ */
+class GrabacionTest extends TestCase
+{
+    use EncuestasTestSetup;
+    use RefreshDatabase;
+
+    private const COMPLETA = [
+        'global' => 8, 'trato' => 10, 'claridad' => 7, 'escucha' => 9,
+        'utilidad' => 6, 'instalaciones' => 5, 'espera' => 4, 'recomienda' => 'si',
+    ];
+
+    private GrabacionService $servicio;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->montarEncuestas();
+        $this->servicio = app(GrabacionService::class);
+    }
+
+    /** TF-ESA-13 — Papel completo: respuesta del mes con 8 ítems, folio grabado y recuento diario. */
+    #[Test]
+    public function tf_esa_13_papel_completo(): void
+    {
+        $folio = $this->folio($this->ciamVallecas);
+
+        $this->servicio->grabar($this->ciamVallecas, $this->papel(FolioGenerator::formatear($folio->codigo), actividad: $this->tallerAutoestima->id), $this->auxVallecas);
+
+        $respuesta = RespuestaEncuesta::sole();
+        $this->assertSame('2026-12-01', $respuesta->periodo->toDateString());
+        $this->assertSame(CanalEncuesta::Papel, $respuesta->canal);
+        $this->assertSame(QuienResponde::PersonaAtendida, $respuesta->responde);
+        $this->assertSame($this->tallerAutoestima->id, $respuesta->actividad_id);
+        $this->assertNull($respuesta->prestacion_id);
+        $this->assertSame(EncuestaVersion::vigente()->sole()->id, $respuesta->encuesta_version_id);
+
+        $items = $respuesta->items()->get()->keyBy('codigo');
+        $this->assertCount(8, $items);
+        foreach (self::COMPLETA as $codigo => $valor) {
+            $this->assertFalse($items[$codigo]->nsnc, $codigo);
+            $codigo === 'recomienda'
+                ? $this->assertSame($valor, $items[$codigo]->valor_opcion)
+                : $this->assertSame($valor, $items[$codigo]->valor_escala, $codigo);
+        }
+
+        $folio->refresh();
+        $this->assertSame(EstadoFolio::Grabado, $folio->estado);
+        $this->assertSame('2026-12-01', $folio->periodo_grabacion->toDateString());
+
+        $recuento = GrabacionDiaria::sole();
+        $this->assertSame('2026-12-15', $recuento->fecha->toDateString());
+        $this->assertSame($this->ciamVallecas->id, $recuento->centro_id);
+        $this->assertSame($this->auxVallecas->id, $recuento->usuario_id);
+        $this->assertSame(CanalEncuesta::Papel, $recuento->canal);
+        $this->assertSame(1, $recuento->total);
+
+        // Una segunda hoja del mismo día suma en la misma fila
+        $this->servicio->grabar($this->ciamVallecas, $this->papel($this->folio($this->ciamVallecas)->codigo), $this->auxVallecas);
+        $this->assertSame(2, GrabacionDiaria::sole()->total);
+    }
+
+    /** TF-ESA-14 — Solo `global`: los otros 7 ítems se guardan como NS/NC (RN-10). */
+    #[Test]
+    public function tf_esa_14_preguntas_vacias(): void
+    {
+        $this->servicio->grabar($this->ciamVallecas, $this->papel($this->folio($this->ciamVallecas)->codigo, ['global' => 3]), $this->auxVallecas);
+
+        $items = RespuestaEncuesta::sole()->items()->get()->keyBy('codigo');
+        $this->assertCount(8, $items);
+        $this->assertSame(3, $items['global']->valor_escala);
+        $this->assertSame(7, $items->where('nsnc', true)->count());
+        foreach ($items->reject(fn (RespuestaEncuestaItem $i) => $i->codigo === 'global') as $codigo => $item) {
+            $this->assertSame([true, null, null], [$item->nsnc, $item->valor_escala, $item->valor_opcion], $codigo);
+        }
+
+        // Marcar NS/NC explícitamente da lo mismo
+        $this->servicio->grabar($this->ciamVallecas, $this->papel($this->folio($this->ciamVallecas)->codigo, ['global' => 3], nsnc: ['trato']), $this->auxVallecas);
+        $this->assertSame(2, RespuestaEncuesta::count());
+    }
+
+    /** TF-ESA-15 — Entrevista sin folio: ningún folio cambia; con folio, rechazada [negativo]. */
+    #[Test]
+    public function tf_esa_15_entrevista(): void
+    {
+        $folio = $this->folio($this->ciamVallecas);
+
+        $this->servicio->grabar($this->ciamVallecas, new DatosGrabacion(CanalEncuesta::Entrevista, QuienResponde::FamiliarCuidador, respuestas: self::COMPLETA), $this->psicologaVallecas);
+
+        $respuesta = RespuestaEncuesta::sole();
+        $this->assertSame(CanalEncuesta::Entrevista, $respuesta->canal);
+        $this->assertSame(QuienResponde::FamiliarCuidador, $respuesta->responde);
+        $this->assertSame(EstadoFolio::Pendiente, $folio->fresh()->estado);
+        $recuento = GrabacionDiaria::sole();
+        $this->assertSame(CanalEncuesta::Entrevista, $recuento->canal);
+        $this->assertSame($this->psicologaVallecas->id, $recuento->usuario_id);
+        $this->assertSame(1, $recuento->total);
+
+        // [negativo] Entrevista con folio
+        $this->rechaza(new DatosGrabacion(CanalEncuesta::Entrevista, QuienResponde::PersonaAtendida, folio: $folio->codigo, respuestas: self::COMPLETA));
+        $this->assertSame(EstadoFolio::Pendiente, $folio->fresh()->estado);
+        $this->assertSame(1, RespuestaEncuesta::count());
+    }
+
+    /** TF-ESA-16 [negativo] — El mismo folio no se graba dos veces; la grabación bloquea la fila del folio. */
+    #[Test]
+    public function tf_esa_16_folio_reutilizado(): void
+    {
+        $folio = $this->folio($this->ciamVallecas);
+
+        DB::enableQueryLog();
+        $this->servicio->grabar($this->ciamVallecas, $this->papel($folio->codigo), $this->auxVallecas);
+        $consultas = collect(DB::getQueryLog())->pluck('query');
+        DB::disableQueryLog();
+
+        // Dos grabaciones simultáneas: la segunda espera al bloqueo y ve el folio ya grabado
+        $this->assertTrue(
+            $consultas->contains(fn (string $sql) => str_contains($sql, 'from "encuesta_folios"') && str_contains($sql, 'for update')),
+            'La lectura del folio debe bloquear la fila (lockForUpdate).',
+        );
+
+        $this->rechaza($this->papel($folio->codigo), 'ya está grabada', $this->psicologaVallecas);
+        $this->assertSame(1, RespuestaEncuesta::count());
+        $this->assertSame(1, (int) GrabacionDiaria::sum('total'));
+    }
+
+    /** TF-ESA-17 [negativo] — Folio de otro centro, anulado, inexistente o con el control mal: rechazado. */
+    #[Test]
+    public function tf_esa_17_folio_de_otro_centro_o_anulado(): void
+    {
+        $deUsera = $this->folio($this->ciamUsera);
+        $anulado = $this->folio($this->ciamVallecas, EstadoFolio::Anulado);
+        $cuerpo = '0123ABCD';
+        $inexistente = $cuerpo.FolioGenerator::caracterControl($cuerpo);
+        $control = FolioGenerator::caracterControl($cuerpo);
+        $malControl = $cuerpo.($control === 'A' ? 'B' : 'A');
+
+        $this->rechaza($this->papel($deUsera->codigo), 'no es de una hoja impresa en este centro');
+        $this->rechaza($this->papel($anulado->codigo), 'anulado');
+        $this->rechaza($this->papel($inexistente), 'no es de una hoja impresa en este centro');
+        $this->rechaza($this->papel($malControl), 'Folio no válido');
+        $this->rechaza($this->papel(null), 'Folio no válido');
+
+        $this->assertSame(0, RespuestaEncuesta::count());
+        $this->assertSame(EstadoFolio::Pendiente, $deUsera->fresh()->estado);
+        $this->assertSame(0, GrabacionDiaria::count());
+    }
+
+    /** TF-ESA-18 [negativo] — Fuera de rango, opción inexistente o valor y NS/NC a la vez: rechazado (servicio y BD). */
+    #[Test]
+    public function tf_esa_18_valores_fuera_de_rango(): void
+    {
+        $folio = $this->folio($this->ciamVallecas);
+
+        foreach ([
+            ['global' => 11],
+            ['global' => -1],
+            ['global' => '7.5'],
+            ['global' => 'mucho'],
+            ['recomienda' => 'quizas'],
+            ['recomienda' => 3],
+        ] as $respuestas) {
+            $this->rechaza($this->papel($folio->codigo, $respuestas));
+        }
+        $this->rechaza($this->papel($folio->codigo, ['global' => 8], nsnc: ['global']), 'no los dos');
+
+        $this->assertSame(0, RespuestaEncuesta::count());
+        $this->assertSame(EstadoFolio::Pendiente, $folio->fresh()->estado);
+
+        // Los checks de la BD lo impiden también por debajo del servicio
+        $this->servicio->grabar($this->ciamVallecas, $this->papel($folio->codigo), $this->auxVallecas);
+        $respuesta = RespuestaEncuesta::sole();
+        $pregunta = EncuestaVersion::vigente()->sole()->preguntas()->where('tipo', TipoPregunta::Escala010->value)->firstOrFail();
+        foreach ([
+            ['valor_escala' => 11, 'valor_opcion' => null, 'nsnc' => false],
+            ['valor_escala' => -1, 'valor_opcion' => null, 'nsnc' => false],
+            ['valor_escala' => 8, 'valor_opcion' => null, 'nsnc' => true],
+            ['valor_escala' => null, 'valor_opcion' => null, 'nsnc' => false],
+        ] as $valores) {
+            try {
+                DB::transaction(fn () => DB::table('encuesta_respuesta_items')->insert([
+                    'id' => (string) Str::uuid(),
+                    'encuesta_respuesta_id' => $respuesta->id,
+                    'encuesta_pregunta_id' => $pregunta->id,
+                    'codigo' => 'otra',
+                    ...$valores,
+                ]));
+                $this->fail('La BD debe rechazar el ítem: '.json_encode($valores));
+            } catch (QueryException) {
+                // Esperado
+            }
+        }
+    }
+
+    /** TF-ESA-19 [negativo] — El autorrelleno no se graba en la v1. */
+    #[Test]
+    public function tf_esa_19_autorrelleno(): void
+    {
+        $this->rechaza(new DatosGrabacion(CanalEncuesta::Autorrelleno, QuienResponde::PersonaAtendida, respuestas: self::COMPLETA), 'autorrelleno');
+        $this->assertSame(0, RespuestaEncuesta::count());
+        $this->assertSame(0, GrabacionDiaria::count());
+    }
+
+    /** TF-ESA-21 — Hoja de la versión 1 grabada con la 2 vigente: `limpieza` NS/NC y nada de `espera`. */
+    #[Test]
+    public function tf_esa_21_cambio_de_version(): void
+    {
+        $folio = $this->folio($this->ciamVallecas);
+
+        $versiones = app(VersionService::class);
+        $v1 = EncuestaVersion::vigente()->sole();
+        $borrador = $versiones->crearBorrador($v1, $this->admin);
+        $preguntas = $borrador->preguntas->reject(fn ($p) => $p->codigo === 'espera')
+            ->map(fn ($p) => $p->only(['codigo', 'tipo', 'texto', 'ayuda', 'opciones']))
+            ->map(fn (array $p) => [...$p, 'tipo' => $p['tipo']->value])
+            ->push(['codigo' => 'limpieza', 'tipo' => TipoPregunta::Escala010->value, 'texto' => '¿Cómo valora la limpieza?', 'ayuda' => null, 'opciones' => null])
+            ->values()->all();
+        $versiones->guardar($borrador, ['preguntas' => $preguntas], $this->admin);
+        $v2 = $versiones->publicar($borrador, $this->admin);
+
+        $this->servicio->grabar($this->ciamVallecas, $this->papel($folio->codigo), $this->auxVallecas);
+
+        $respuesta = RespuestaEncuesta::sole();
+        $this->assertSame($v2->id, $respuesta->encuesta_version_id);
+        $items = $respuesta->items()->get()->keyBy('codigo');
+        $this->assertCount(8, $items);
+        $this->assertArrayNotHasKey('espera', $items->all());
+        $this->assertTrue($items['limpieza']->nsnc);
+        $this->assertSame(8, $items['global']->valor_escala);
+        $this->assertSame(0, RespuestaEncuestaItem::query()->where('codigo', 'espera')->count());
+    }
+
+    /**
+     * @param array<string, int|string|null> $respuestas
+     * @param list<string> $nsnc
+     */
+    private function papel(?string $folio, array $respuestas = self::COMPLETA, ?int $actividad = null, array $nsnc = []): DatosGrabacion
+    {
+        return new DatosGrabacion(CanalEncuesta::Papel, QuienResponde::PersonaAtendida, $folio, null, $actividad, $respuestas, $nsnc);
+    }
+
+    private function folio(Centro $centro, EstadoFolio $estado = EstadoFolio::Pendiente): EncuestaFolio
+    {
+        return EncuestaFolio::create([
+            'codigo' => FolioGenerator::nuevo(),
+            'centro_id' => $centro->id,
+            'periodo_impresion' => '2026-12-01',
+            'estado' => $estado,
+        ]);
+    }
+
+    private function rechaza(DatosGrabacion $datos, ?string $mensaje = null, ?User $usuario = null): void
+    {
+        try {
+            $this->servicio->grabar($this->ciamVallecas, $datos, $usuario ?? $this->auxVallecas);
+            $this->fail('La grabación debe rechazarse.');
+        } catch (DomainException $e) {
+            if ($mensaje !== null) {
+                $this->assertStringContainsString($mensaje, $e->getMessage());
+            }
+        }
+    }
+}

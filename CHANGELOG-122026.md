@@ -2,6 +2,31 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-11 — Encuestas de satisfacción: paso 4 (servicios de impresión, grabación, folios y gestión)
+
+Área: Encuestas. Origen: `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`, pasos 4.2 a 4.5 (el 4.1 llegó con el paso 3). Cada método comprueba su policy del paso 5.
+
+- **`ContextoEncuesta`** (Support): valida la prestación (catálogo efectivo del centro, `ConfiguracionEfectivaCentro::prestaciones()`) o la actividad (vigente del centro), nunca las dos. Lo usan la impresión y la grabación.
+- **`ImpresionService::imprimir()`:** de 1 a 50 hojas. En una transacción crea los folios pendientes del mes; cada folio va en un punto de guardado, y si el código choca con uno existente se reintenta con otro. Después crea `ImpresionEncuesta`. Devuelve el PDF de `HojaEncuestaPdf` con la versión vigente.
+- **`GrabacionService::grabar()`** con `DatosGrabacion`:
+  - rechaza el autorrelleno, el folio en una entrevista y, en papel, un folio que no es válido (`FolioGenerator::normalizar`);
+  - usa la versión vigente al grabar. Guarda un ítem por pregunta, con NS/NC si la pregunta no tiene valor (RN-10). No guarda los códigos que no son de la vigente. Rechaza un valor y NS/NC a la vez, fuera de 0–10 o una opción que no existe;
+  - en una transacción: bloquea el folio (`lockForUpdate`), comprueba que es del centro y está pendiente y lo marca grabado. Después crea la respuesta del mes y sus ítems e incrementa `encuesta_grabaciones_diarias` con un upsert;
+  - no devuelve el id. Todo se valida antes de insertar; si aun así salta una `QueryException`, se sustituye por un error sin la excepción original, para que los valores no lleguen al log.
+- **`FolioService::anular()`:** pide un motivo (hasta 500 caracteres) y solo anula folios pendientes, con bloqueo de fila. Registro a mano con `AuditService::registrarEvento()` (`evento = anular_folio_encuesta`, quién y motivo).
+- **`GestionRecogidaService`:** `resumenMensual()` y `porProfesional()` salen de los folios, de `encuesta_impresiones` y de `encuesta_grabaciones_diarias`; nunca leen las respuestas. Pendientes y anulados cuentan en el mes de impresión; los grabados, en el de grabación.
+- **Desviaciones de la instrucción:**
+  - `imprimir()` recibe los ids de la prestación y la actividad, como `DatosGrabacion`, y devuelve el contenido del PDF (string);
+  - los dos métodos de `GestionRecogidaService` reciben además el usuario, para comprobar la policy;
+  - `DatosGrabacion` marca NS/NC aparte (`nsnc`), para poder rechazar un valor y NS/NC a la vez (TF-ESA-18).
+- **El cambio del folio a grabado** se hace con el constructor de consultas, sin eventos de modelo. Así no deja rastro aunque algún día el modelo tuviera auditoría.
+- **Tests:**
+  - TF-ESA-09 a 11 (`ImpresionTest`), 13 a 19 y 21 (`GrabacionTest`), 22 y 23 (`GestionRecogidaTest`), 25 con el servicio y 26 (`AnonimatoTest`), y 32 en los servicios (`PermisosTest`).
+  - TF-ESA-16: las dos transacciones simultáneas no se pueden reproducir en un test con `RefreshDatabase`. Se comprueba que la lectura del folio lleva `FOR UPDATE` y que la segunda grabación se rechaza.
+  - TF-ESA-26 graba con sesión iniciada, porque el observer de auditoría no actúa sin usuario autenticado.
+  - Negativos comprobados, quitando en cada caso la protección: sin `authorize` falla el 32; sin `lockForUpdate`, el 16; sin comprobar el centro del folio, el 17; sin rechazar valor más NS/NC o el rango, el 18; sin rechazar el autorrelleno, el 19; sin el catálogo, el 11; sin exigir que el folio esté pendiente, el 23; con `Auditable` en la respuesta o en el ítem, o con el folio auditado y actualizado por el modelo, el 26. `Versionable` en la respuesta no cambia nada: solo guarda versiones al actualizar, y una respuesta no se actualiza.
+  - Pendiente para el paso 6: TF-ESA-02, 03, 20 y 27, y TF-ESA-32 en las acciones Livewire.
+
 ## 2026-12-11 — Encuestas de satisfacción: paso 5 (permisos y policies)
 
 Área: Encuestas y permisos. Origen: `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`, paso 5, con DS-2026-12-10-01. Va antes que el paso 4 porque cada servicio comprueba su policy.

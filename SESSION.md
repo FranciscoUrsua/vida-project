@@ -1,10 +1,10 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-10 (Encuestas de satisfacción: pasos 0 a 3 hechos)
+**Última actualización:** 2026-12-11 (Encuestas de satisfacción: pasos 0 a 5 hechos)
 
 ---
 
-**Tarea en curso (10 dic, noche):** encuestas de satisfacción (`docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`, diseño v1 en `docs/modulo-encuestas-satisfaccion.md`, `71918b35`). **Pasos 0 a 3 hechos** (con `VersionService` del 4.1 y la hoja del 4.2). Detalle en `CHANGELOG-122026.md`.
+**Tarea en curso (10 y 11 dic):** encuestas de satisfacción (`docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`, diseño v1 en `docs/modulo-encuestas-satisfaccion.md`, `71918b35`). **Pasos 0 a 5 hechos.** Detalle en `CHANGELOG-122026.md`.
 - **Decisiones (DS-2026-12-10-01):**
   - Tests con el prefijo **TF-ESA** (TF-ENC es del encargo profesional).
   - **Sin exportación:** no existe módulo `Analitica`; el paso 7 y el grupo G (TF-ESA-29 a 31) van al BACKLOG 3.2 (datalake).
@@ -20,7 +20,9 @@
   - Datos de test: faltan `$auxVallecas` (`consulta_basica`), `$directoraUsera`, `$tallerAutoestima` y `$tallerUsera`; `p3` sirve de `$prestacionAsesoria` y `p1` de `$prestacionCss`.
 - **Paso 2:** módulo `Modules/Encuestas` con las siete tablas (checks, una sola versión publicada, trigger de solo inserción en respuestas e ítems), modelos, enums, `FolioGenerator` y versión 1 (migración `2026_12_10_300002` y `DatosInicialesSeeder`). TF-ESA-04, 12, 24, 25 y 28 en verde, con los negativos comprobados.
 - **Paso 3:** `EncuestaVersionResource` (solo `configuracion.acceder`; borradores editables, publicadas y retiradas en lectura), `VersionService` (borrador, guardar, publicar con aviso de ruptura de serie y registro en la auditoría, borrar borrador), `EncuestaVersionPolicy` y `HojaEncuestaPdf` (vista `encuestas::pdf.hoja`, una página A4 por folio). TF-ESA-05 a 08 en verde.
-- **Siguiente paso:** paso 4, el resto de servicios: `ImpresionService` (4.2, que usa `HojaEncuestaPdf`), `GrabacionService` (4.3, sin dejar que una `QueryException` lleve valores al log), `FolioService` (4.4) y `GestionRecogidaService` (4.5), con el paso 5 (permisos `encuestas.grabar` y `encuestas.gestionar_recogida` y sus policies; DS-2026-12-10-01). Tests: TF-ESA-09 a 11, 13 a 19, 21 a 23, 26, 32 y TF-ESA-25 repetido con el servicio. Sin el paso 7.
+- **Paso 5** (`f4ece4f6`): permisos `encuestas.grabar` y `encuestas.gestionar_recogida` (seeders y migración `2026_12_11_100001`, que se aplica con el despliegue). `EncuestaFolioPolicy`: `imprimir` y `grabar` sobre el centro activo, con adscripción y la opción del tipo; `anular`. `GestionRecogidaPolicy` (Gate `encuestas-gestion-ver`). Escenario de tests `EncuestasTestSetup`.
+- **Paso 4:** `ImpresionService`, `GrabacionService` (con `DatosGrabacion`), `FolioService` y `GestionRecogidaService`, más `ContextoEncuesta`. TF-ESA-09 a 11, 13 a 19, 21 a 23, 25 (servicio), 26 y 32 (policies y servicios) en verde, con los negativos comprobados.
+- **Siguiente paso:** paso 6, la interfaz Livewire. Incluye el middleware `encuestas.activas` del paso 1.4, menú, imprimir (6.1), grabar con confirmación (6.2) y gestión de la recogida con anulación (6.3), en Bootstrap con `ui:auditar` en verde. Tests: TF-ESA-02, 03, 20, 27 y TF-ESA-32 en las acciones Livewire. Después, el paso 8 (datos de prueba en staging) y el cierre. El paso 7 sigue fuera (DS-2026-12-10-01).
 
 **Tarea anterior (10 dic):** Padrón por conectores, mock realista y convivientes (`docs/instrucciones-cli/2026-12-padron-conectores.md`). **Hecha entera, pasos 0 a 7 y cierre.** Detalle por paso en `CHANGELOG-122026.md`.
 - **Qué hay:**

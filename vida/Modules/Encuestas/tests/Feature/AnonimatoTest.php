@@ -2,21 +2,26 @@
 
 namespace Modules\Encuestas\Tests\Feature;
 
+use App\Models\Audit;
+use App\Models\Version;
 use Filament\Facades\Filament;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use LogicException;
-use Modules\Centro\Tests\Concerns\TipoCentroTestSetup;
 use Modules\Encuestas\Enums\CanalEncuesta;
 use Modules\Encuestas\Enums\QuienResponde;
+use Modules\Encuestas\Models\EncuestaFolio;
 use Modules\Encuestas\Models\EncuestaVersion;
 use Modules\Encuestas\Models\RespuestaEncuesta;
 use Modules\Encuestas\Models\RespuestaEncuestaItem;
+use Modules\Encuestas\Services\GrabacionService;
+use Modules\Encuestas\Services\ImpresionService;
+use Modules\Encuestas\Support\DatosGrabacion;
+use Modules\Encuestas\Tests\Concerns\EncuestasTestSetup;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -30,15 +35,13 @@ use Tests\TestCase;
  */
 class AnonimatoTest extends TestCase
 {
+    use EncuestasTestSetup;
     use RefreshDatabase;
-    use TipoCentroTestSetup;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->montarTipoCentro();
-        // Después del escenario, que fija su propia fecha
-        Carbon::setTestNow('2026-12-15 10:42');
+        $this->montarEncuestas();
     }
 
     /** TF-ESA-24 — Respuestas e ítems sin fecha y hora, usuario, persona, cita ni folio; periodo siempre día 1. */
@@ -84,6 +87,50 @@ class AnonimatoTest extends TestCase
         $ordenados = $ids;
         sort($ordenados);
         $this->assertNotSame($ids, $ordenados);
+    }
+
+    /** TF-ESA-25 — Con el servicio: 50 respuestas grabadas en serie tienen UUID v4 y no siguen el orden de grabación. */
+    #[Test]
+    public function tf_esa_25_identificador_aleatorio_con_el_servicio(): void
+    {
+        $servicio = app(GrabacionService::class);
+        $ids = [];
+        for ($i = 0; $i < 50; $i++) {
+            $servicio->grabar($this->ciamVallecas, new DatosGrabacion(CanalEncuesta::Entrevista, QuienResponde::PersonaAtendida, respuestas: ['global' => $i % 11]), $this->psicologaVallecas);
+            // El servicio no devuelve el id: se toma la única respuesta nueva
+            $ids[] = RespuestaEncuesta::query()->whereNotIn('id', $ids)->sole()->id;
+        }
+
+        foreach ($ids as $id) {
+            $this->assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', $id);
+        }
+        $ordenados = $ids;
+        sort($ordenados);
+        $this->assertNotSame($ids, $ordenados);
+    }
+
+    /** TF-ESA-26 [negativo] — Grabar no deja nada en la auditoría ni en `versiones`: ni la respuesta, ni sus ítems, ni el folio grabado. */
+    #[Test]
+    public function tf_esa_26_fuera_de_auditoria_y_versiones(): void
+    {
+        app(ImpresionService::class)->imprimir($this->ciamVallecas, 1, null, null, $this->auxVallecas);
+        $folio = EncuestaFolio::sole();
+        // Con sesión, como desde la interfaz: el observer de auditoría solo actúa con usuario autenticado
+        $this->actingAs($this->auxVallecas);
+        $auditorias = Audit::count();
+        $versiones = Version::count();
+
+        app(GrabacionService::class)->grabar($this->ciamVallecas, new DatosGrabacion(CanalEncuesta::Papel, QuienResponde::PersonaAtendida, $folio->codigo, respuestas: ['global' => 9]), $this->auxVallecas);
+        app(GrabacionService::class)->grabar($this->ciamVallecas, new DatosGrabacion(CanalEncuesta::Entrevista, QuienResponde::PersonaAtendida, respuestas: ['global' => 4]), $this->auxVallecas);
+
+        $this->assertSame(2, RespuestaEncuesta::count());
+        $this->assertSame('grabado', $folio->fresh()->estado->value);
+        $this->assertSame($auditorias, Audit::count());
+        $this->assertSame($versiones, Version::count());
+
+        $modelos = [RespuestaEncuesta::class, RespuestaEncuestaItem::class, EncuestaFolio::class];
+        $this->assertSame(0, Audit::query()->whereIn('auditable_type', $modelos)->count());
+        $this->assertSame(0, Version::query()->whereIn('versionable_type', $modelos)->count());
     }
 
     /** TF-ESA-28 [negativo] — Una respuesta o un ítem no se modifican ni se borran; no hay rutas ni recurso que los muestren. */
