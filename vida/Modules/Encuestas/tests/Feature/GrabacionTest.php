@@ -38,11 +38,6 @@ class GrabacionTest extends TestCase
     use EncuestasTestSetup;
     use RefreshDatabase;
 
-    private const COMPLETA = [
-        'global' => 8, 'trato' => 10, 'claridad' => 7, 'escucha' => 9,
-        'utilidad' => 6, 'instalaciones' => 5, 'espera' => 4, 'recomienda' => 'si',
-    ];
-
     private GrabacionService $servicio;
 
     protected function setUp(): void
@@ -70,7 +65,7 @@ class GrabacionTest extends TestCase
 
         $items = $respuesta->items()->get()->keyBy('codigo');
         $this->assertCount(8, $items);
-        foreach (self::COMPLETA as $codigo => $valor) {
+        foreach ($this->respuestasCompletas() as $codigo => $valor) {
             $this->assertFalse($items[$codigo]->nsnc, $codigo);
             $codigo === 'recomienda'
                 ? $this->assertSame($valor, $items[$codigo]->valor_opcion)
@@ -93,23 +88,35 @@ class GrabacionTest extends TestCase
         $this->assertSame(2, GrabacionDiaria::sole()->total);
     }
 
-    /** TF-ESA-14 — Solo `global`: los otros 7 ítems se guardan como NS/NC (RN-10). */
+    /**
+     * TF-ESA-14 — Una pregunta sin valor ni NS/NC se rechaza (puede ser un olvido al grabar); con
+     * NS/NC marcado se guarda como NS/NC (RN-10, DS-2026-12-11-01).
+     */
     #[Test]
     public function tf_esa_14_preguntas_vacias(): void
     {
-        $this->servicio->grabar($this->ciamVallecas, $this->papel($this->folio($this->ciamVallecas)->codigo, ['global' => 3]), $this->auxVallecas);
+        $folio = $this->folio($this->ciamVallecas);
+        $resto = ['trato', 'claridad', 'escucha', 'utilidad', 'instalaciones', 'espera', 'recomienda'];
+
+        // [negativo] Solo `global`, o una pregunta en blanco: nada guardado, el folio sigue pendiente
+        $this->rechaza($this->papel($folio->codigo, ['global' => 3]), 'Faltan por marcar las preguntas 2, 3, 4, 5, 6, 7, 8');
+        $sinEspera = $this->respuestasCompletas();
+        unset($sinEspera['espera']);
+        $this->rechaza($this->papel($folio->codigo, [...$sinEspera, 'trato' => '']), 'Faltan por marcar las preguntas 2, 7');
+        $this->rechaza($this->papel($folio->codigo, $sinEspera), 'Falta por marcar la pregunta 7: marca un valor o NS/NC.');
+        $this->assertSame(0, RespuestaEncuesta::count());
+        $this->assertSame(EstadoFolio::Pendiente, $folio->fresh()->estado);
+        $this->assertSame(0, GrabacionDiaria::count());
+
+        // Con NS/NC marcado en las demás, se guarda
+        $this->servicio->grabar($this->ciamVallecas, $this->papel($folio->codigo, ['global' => 3], nsnc: $resto), $this->auxVallecas);
 
         $items = RespuestaEncuesta::sole()->items()->get()->keyBy('codigo');
         $this->assertCount(8, $items);
         $this->assertSame(3, $items['global']->valor_escala);
-        $this->assertSame(7, $items->where('nsnc', true)->count());
         foreach ($items->reject(fn (RespuestaEncuestaItem $i) => $i->codigo === 'global') as $codigo => $item) {
             $this->assertSame([true, null, null], [$item->nsnc, $item->valor_escala, $item->valor_opcion], $codigo);
         }
-
-        // Marcar NS/NC explícitamente da lo mismo
-        $this->servicio->grabar($this->ciamVallecas, $this->papel($this->folio($this->ciamVallecas)->codigo, ['global' => 3], nsnc: ['trato']), $this->auxVallecas);
-        $this->assertSame(2, RespuestaEncuesta::count());
     }
 
     /** TF-ESA-15 — Entrevista sin folio: ningún folio cambia; con folio, rechazada [negativo]. */
@@ -118,7 +125,7 @@ class GrabacionTest extends TestCase
     {
         $folio = $this->folio($this->ciamVallecas);
 
-        $this->servicio->grabar($this->ciamVallecas, new DatosGrabacion(CanalEncuesta::Entrevista, QuienResponde::FamiliarCuidador, respuestas: self::COMPLETA), $this->psicologaVallecas);
+        $this->servicio->grabar($this->ciamVallecas, new DatosGrabacion(CanalEncuesta::Entrevista, QuienResponde::FamiliarCuidador, respuestas: $this->respuestasCompletas()), $this->psicologaVallecas);
 
         $respuesta = RespuestaEncuesta::sole();
         $this->assertSame(CanalEncuesta::Entrevista, $respuesta->canal);
@@ -130,7 +137,7 @@ class GrabacionTest extends TestCase
         $this->assertSame(1, $recuento->total);
 
         // [negativo] Entrevista con folio
-        $this->rechaza(new DatosGrabacion(CanalEncuesta::Entrevista, QuienResponde::PersonaAtendida, folio: $folio->codigo, respuestas: self::COMPLETA));
+        $this->rechaza(new DatosGrabacion(CanalEncuesta::Entrevista, QuienResponde::PersonaAtendida, folio: $folio->codigo, respuestas: $this->respuestasCompletas()));
         $this->assertSame(EstadoFolio::Pendiente, $folio->fresh()->estado);
         $this->assertSame(1, RespuestaEncuesta::count());
     }
@@ -186,16 +193,16 @@ class GrabacionTest extends TestCase
         $folio = $this->folio($this->ciamVallecas);
 
         foreach ([
-            ['global' => 11],
-            ['global' => -1],
-            ['global' => '7.5'],
-            ['global' => 'mucho'],
-            ['recomienda' => 'quizas'],
-            ['recomienda' => 3],
-        ] as $respuestas) {
-            $this->rechaza($this->papel($folio->codigo, $respuestas));
+            [['global' => 11], 'entre 0 y 10'],
+            [['global' => -1], 'entre 0 y 10'],
+            [['global' => '7.5'], 'entre 0 y 10'],
+            [['global' => 'mucho'], 'entre 0 y 10'],
+            [['recomienda' => 'quizas'], 'no es una de las opciones'],
+            [['recomienda' => 3], 'no es una de las opciones'],
+        ] as [$respuestas, $mensaje]) {
+            $this->rechaza($this->papel($folio->codigo, $this->respuestasCompletas($respuestas)), $mensaje);
         }
-        $this->rechaza($this->papel($folio->codigo, ['global' => 8], nsnc: ['global']), 'no los dos');
+        $this->rechaza($this->papel($folio->codigo, $this->respuestasCompletas(), nsnc: ['global']), 'no los dos');
 
         $this->assertSame(0, RespuestaEncuesta::count());
         $this->assertSame(EstadoFolio::Pendiente, $folio->fresh()->estado);
@@ -229,7 +236,7 @@ class GrabacionTest extends TestCase
     #[Test]
     public function tf_esa_19_autorrelleno(): void
     {
-        $this->rechaza(new DatosGrabacion(CanalEncuesta::Autorrelleno, QuienResponde::PersonaAtendida, respuestas: self::COMPLETA), 'autorrelleno');
+        $this->rechaza(new DatosGrabacion(CanalEncuesta::Autorrelleno, QuienResponde::PersonaAtendida, respuestas: $this->respuestasCompletas()), 'autorrelleno');
         $this->assertSame(0, RespuestaEncuesta::count());
         $this->assertSame(0, GrabacionDiaria::count());
     }
@@ -249,6 +256,17 @@ class GrabacionTest extends TestCase
             ->set('respuestas.global', '8')
             ->set('respuestas.recomienda', 'si')
             ->set('respuestas.trato', 'nsnc')
+            // [negativo] Con preguntas sin marcar no pasa al resumen y señala cada una
+            ->call('continuar')
+            ->assertHasErrors(['preguntas', 'respuestas.claridad', 'respuestas.escucha', 'respuestas.utilidad', 'respuestas.instalaciones', 'respuestas.espera'])
+            ->assertHasNoErrors(['respuestas.global', 'respuestas.trato', 'respuestas.recomienda', 'folio', 'responde'])
+            ->assertSet('enResumen', false)
+            ->assertSee('Hay 5 preguntas sin marcar')
+            ->set('respuestas.claridad', 'nsnc')
+            ->set('respuestas.escucha', '9')
+            ->set('respuestas.utilidad', '6')
+            ->set('respuestas.instalaciones', '5')
+            ->set('respuestas.espera', 'nsnc')
             ->call('continuar')
             ->assertHasNoErrors()
             ->assertSet('enResumen', true)
@@ -291,12 +309,13 @@ class GrabacionTest extends TestCase
 
         // Un error al guardar (la hoja ya grabada) vuelve al formulario con el aviso
         $componente->set('folio', $folio->codigo)->set('responde', QuienResponde::FamiliarCuidador->value)
+            ->set('respuestas', array_map(strval(...), $this->respuestasCompletas()))
             ->call('continuar')->assertSet('enResumen', true)
             ->call('confirmar')->assertHasErrors('grabar')->assertSet('enResumen', false)->assertSee('Esta hoja ya está grabada');
         $this->assertSame(1, RespuestaEncuesta::count());
     }
 
-    /** TF-ESA-21 — Hoja de la versión 1 grabada con la 2 vigente: `limpieza` NS/NC y nada de `espera`. */
+    /** TF-ESA-21 — Hoja de la versión 1 grabada con la 2 vigente: `limpieza` NS/NC (marcada) y nada de `espera`. */
     #[Test]
     public function tf_esa_21_cambio_de_version(): void
     {
@@ -313,7 +332,9 @@ class GrabacionTest extends TestCase
         $versiones->guardar($borrador, ['preguntas' => $preguntas], $this->admin);
         $v2 = $versiones->publicar($borrador, $this->admin);
 
-        $this->servicio->grabar($this->ciamVallecas, $this->papel($folio->codigo), $this->auxVallecas);
+        // La pantalla muestra las preguntas de la versión 2: `limpieza` hay que marcarla (en la hoja no está)
+        $this->rechaza($this->papel($folio->codigo), 'Falta por marcar la pregunta');
+        $this->servicio->grabar($this->ciamVallecas, $this->papel($folio->codigo, nsnc: ['limpieza']), $this->auxVallecas);
 
         $respuesta = RespuestaEncuesta::sole();
         $this->assertSame($v2->id, $respuesta->encuesta_version_id);
@@ -329,9 +350,9 @@ class GrabacionTest extends TestCase
      * @param array<string, int|string|null> $respuestas
      * @param list<string> $nsnc
      */
-    private function papel(?string $folio, array $respuestas = self::COMPLETA, ?int $actividad = null, array $nsnc = []): DatosGrabacion
+    private function papel(?string $folio, ?array $respuestas = null, ?int $actividad = null, array $nsnc = []): DatosGrabacion
     {
-        return new DatosGrabacion(CanalEncuesta::Papel, QuienResponde::PersonaAtendida, $folio, null, $actividad, $respuestas, $nsnc);
+        return new DatosGrabacion(CanalEncuesta::Papel, QuienResponde::PersonaAtendida, $folio, null, $actividad, $respuestas ?? $this->respuestasCompletas(), $nsnc);
     }
 
     private function folio(Centro $centro, EstadoFolio $estado = EstadoFolio::Pendiente): EncuestaFolio

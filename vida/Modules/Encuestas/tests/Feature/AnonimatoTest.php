@@ -101,7 +101,7 @@ class AnonimatoTest extends TestCase
         $servicio = app(GrabacionService::class);
         $ids = [];
         for ($i = 0; $i < 50; $i++) {
-            $servicio->grabar($this->ciamVallecas, new DatosGrabacion(CanalEncuesta::Entrevista, QuienResponde::PersonaAtendida, respuestas: ['global' => $i % 11]), $this->psicologaVallecas);
+            $servicio->grabar($this->ciamVallecas, new DatosGrabacion(CanalEncuesta::Entrevista, QuienResponde::PersonaAtendida, respuestas: $this->respuestasCompletas(['global' => $i % 11])), $this->psicologaVallecas);
             // El servicio no devuelve el id: se toma la única respuesta nueva
             $ids[] = RespuestaEncuesta::query()->whereNotIn('id', $ids)->sole()->id;
         }
@@ -125,8 +125,8 @@ class AnonimatoTest extends TestCase
         $auditorias = Audit::count();
         $versiones = Version::count();
 
-        app(GrabacionService::class)->grabar($this->ciamVallecas, new DatosGrabacion(CanalEncuesta::Papel, QuienResponde::PersonaAtendida, $folio->codigo, respuestas: ['global' => 9]), $this->auxVallecas);
-        app(GrabacionService::class)->grabar($this->ciamVallecas, new DatosGrabacion(CanalEncuesta::Entrevista, QuienResponde::PersonaAtendida, respuestas: ['global' => 4]), $this->auxVallecas);
+        app(GrabacionService::class)->grabar($this->ciamVallecas, new DatosGrabacion(CanalEncuesta::Papel, QuienResponde::PersonaAtendida, $folio->codigo, respuestas: $this->respuestasCompletas(['global' => 9])), $this->auxVallecas);
+        app(GrabacionService::class)->grabar($this->ciamVallecas, new DatosGrabacion(CanalEncuesta::Entrevista, QuienResponde::PersonaAtendida, respuestas: $this->respuestasCompletas(['global' => 4])), $this->auxVallecas);
 
         $this->assertSame(2, RespuestaEncuesta::count());
         $this->assertSame('grabado', $folio->fresh()->estado->value);
@@ -153,8 +153,7 @@ class AnonimatoTest extends TestCase
         $componente = Livewire::actingAs($this->auxVallecas)->test(GrabarEncuestaPage::class)
             ->set('folio', $folio->codigo)
             ->set('responde', QuienResponde::FamiliarCuidador->value)
-            ->set('respuestas.global', '3')
-            ->set('respuestas.recomienda', 'no_lo_se')
+            ->set('respuestas', [...array_map(strval(...), $this->respuestasCompletas(['global' => 3])), 'recomienda' => 'no_lo_se'])
             ->call('continuar')
             ->call('confirmar')
             ->assertHasNoErrors()

@@ -7,8 +7,8 @@ use Modules\Encuestas\Enums\QuienResponde;
 
 /**
  * Lo que se graba de una hoja o una entrevista (paso 4.3). Las respuestas van por código de
- * pregunta; NS/NC se marca aparte para poder rechazar un valor y NS/NC a la vez (TF-ESA-18). Una
- * pregunta sin valor ni NS/NC se guarda como NS/NC (RN-10).
+ * pregunta; NS/NC se marca aparte para poder rechazar un valor y NS/NC a la vez (TF-ESA-18). Cada
+ * pregunta de la versión vigente lleva una de las dos cosas (DS-2026-12-11-01).
  */
 final class DatosGrabacion
 {

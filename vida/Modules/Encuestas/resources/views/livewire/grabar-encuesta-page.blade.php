@@ -88,14 +88,15 @@
                         </div>
                     </div>
 
-                    <p class="small text-body-secondary">Las preguntas sin marcar se guardan como NS/NC.</p>
+                    <p class="small text-body-secondary">Marca un valor o NS/NC en cada pregunta. Si en la hoja está en blanco, marca NS/NC.</p>
+                    @error('preguntas') <div class="alert alert-danger" role="alert">{{ $message }}</div> @enderror
                     @foreach($this->preguntas as $pregunta)
                         <fieldset class="border-top pt-3 mb-3" wire:key="p-{{ $pregunta->codigo }}">
                             <legend class="fs-6 mb-2">{{ $loop->iteration }}. {{ $pregunta->texto }}</legend>
                             @if($pregunta->ayuda)
                                 <p class="small text-body-secondary">{{ $pregunta->ayuda }}</p>
                             @endif
-                            <div class="d-flex flex-wrap gap-1" role="radiogroup" aria-label="{{ $pregunta->texto }}">
+                            <div class="d-flex flex-wrap gap-1" role="radiogroup" aria-label="{{ $pregunta->texto }}" @error('respuestas.'.$pregunta->codigo) aria-invalid="true" aria-describedby="error-{{ $pregunta->codigo }}" @enderror>
                                 @if($pregunta->tipo === \Modules\Encuestas\Enums\TipoPregunta::Escala010)
                                     @for($n = 0; $n <= 10; $n++)
                                         <input type="radio" class="btn-check" id="r-{{ $pregunta->codigo }}-{{ $n }}" name="r-{{ $pregunta->codigo }}" value="{{ $n }}" wire:model="respuestas.{{ $pregunta->codigo }}">
@@ -110,6 +111,7 @@
                                 <input type="radio" class="btn-check" id="r-{{ $pregunta->codigo }}-nsnc" name="r-{{ $pregunta->codigo }}" value="nsnc" wire:model="respuestas.{{ $pregunta->codigo }}">
                                 <label class="btn btn-outline-secondary ms-sm-2" for="r-{{ $pregunta->codigo }}-nsnc">NS/NC</label>
                             </div>
+                            @error('respuestas.'.$pregunta->codigo) <div id="error-{{ $pregunta->codigo }}" class="text-danger small mt-1">{{ $message }}</div> @enderror
                         </fieldset>
                     @endforeach
 

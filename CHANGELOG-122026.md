@@ -2,6 +2,25 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-11 — Encuestas de satisfacción: ninguna pregunta sin marcar al grabar (Encuestas)
+
+Área: Encuestas. Origen: recorrido del desarrollador en staging tras el paso 8 (DS-2026-12-11-01).
+
+- **Regla:** cada pregunta se graba con un valor o con NS/NC marcado; una pregunta sin nada ya no se guarda sola como NS/NC, porque puede ser un olvido al grabar. RN-10 se cumple: ninguna respuesta es obligatoria, porque NS/NC siempre vale.
+- `GrabacionService`: rechaza la grabación indicando el número de las preguntas que faltan («Faltan por marcar las preguntas 2, 7: marca un valor o NS/NC.»). Vale para cualquier vía de grabación.
+- `GrabarEncuestaPage`: **Continuar** señala cada pregunta sin marcar («Marca un valor o NS/NC.», con `aria-invalid`), pone un aviso con el número de preguntas sin marcar y no pasa al resumen. Los errores salen a la vez que los del folio y de quién responde. El texto de ayuda dice ahora «Si en la hoja está en blanco, marca NS/NC».
+- Tests:
+  - TF-ESA-14 reescrito: rechazo con las preguntas que faltan, el folio sigue pendiente y no suma al recuento; con NS/NC marcado, se guarda;
+  - TF-ESA-20, con el caso negativo de la pantalla;
+  - TF-ESA-21: `limpieza` hay que marcarla;
+  - TF-ESA-18 comprueba el mensaje de cada caso, para que no pase por la regla nueva;
+  - helper `respuestasCompletas()` en `EncuestasTestSetup`.
+
+  Ejecutados GrabacionTest 9, AnonimatoTest 6, GestionRecogidaTest 2, PermisosTest 3 y ActivacionTest 2, en verde. Negativos: sin la regla del servicio falla TF-ESA-14; sin la de la pantalla, TF-ESA-20. PHPStan y `ui:auditar` sin errores.
+- `EncuestasPruebaSeeder`: los NS/NC van siempre marcados. Los datos ya cargados no cambian: las respuestas son de solo inserción y su contenido es el mismo.
+- Documentación: PD-2026-12-11-02 (RN-10, paso 4.3, TF-ENC-14, 20 y 21).
+
+
 ## 2026-12-11 — Encuestas de satisfacción: paso 8 (datos de prueba en staging)
 
 Área: Encuestas (demo). Origen: `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`, paso 8.

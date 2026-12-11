@@ -248,3 +248,22 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Motivo:** TF-ESA-02 y 03 usan rutas y servicios del módulo Encuestas, y Centro no debe depender de él. Sin la entrada de menú, la gestión que TF-ESA-03 exige tras desactivar la opción solo se alcanzaría escribiendo la URL.
 - **Estado:** pendiente
 
+
+## PD-2026-12-11-02
+
+- **Fecha y hora:** 2026-12-11 (Europe/Madrid)
+- **Tarea:** encuestas de satisfacción, revisión tras el recorrido en staging (DS-2026-12-11-01).
+- **Fichero y sección:** `docs/modulo-encuestas-satisfaccion.md` RN-10; `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md` paso 4.3 (validaciones); `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-tests.md` TF-ENC-14, 20 y 21.
+- **Texto actual (literal):**
+  - RN-10: «Toda pregunta admite "No sabe / No contesta". Una encuesta se puede grabar aunque tenga preguntas sin responder.»
+  - Paso 4.3: «las preguntas sin valor se guardan como NS/NC (RN-10)».
+  - TF-ENC-14: «grabar solo `global` → los otros 7 ítems se guardan con `nsnc = true`».
+  - TF-ENC-21: «`limpieza` queda NS/NC».
+- **Texto propuesto:**
+  - RN-10: «… Una encuesta se puede grabar aunque tenga preguntas sin responder, pero al grabarla cada pregunta lleva un valor o NS/NC marcado: una pregunta en blanco en la hoja se graba marcando NS/NC.»
+  - Paso 4.3: «cada pregunta de la versión vigente lleva un valor o NS/NC; si falta alguna, se rechaza indicando qué preguntas faltan (DS-2026-12-11-01). En la pantalla, **Continuar** señala cada pregunta sin marcar y no pasa al resumen».
+  - TF-ENC-14: «grabar solo `global` → rechazada, con las preguntas que faltan, y el folio sigue pendiente; con NS/NC marcado en las otras 7, se guarda con `nsnc = true` [negativo]».
+  - TF-ENC-20: añadir «Con preguntas sin marcar, **Continuar** no pasa al resumen y señala cada una».
+  - TF-ENC-21: «`limpieza` hay que marcarla NS/NC (sin marcar se rechaza) y queda NS/NC».
+- **Motivo:** en el recorrido de staging, el desarrollador vio que una pregunta sin marcar no distingue «no contestó» de «se olvidó al grabar». Marcar NS/NC explícitamente quita la ambigüedad sin hacer obligatoria ninguna respuesta (NS/NC siempre vale).
+- **Estado:** pendiente

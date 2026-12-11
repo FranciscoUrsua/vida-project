@@ -209,7 +209,7 @@ class EncuestasPruebaSeeder extends Seeder
     }
 
     /**
-     * Valores verosímiles: la mayoría entre 6 y 10, alguno bajo y algún NS/NC.
+     * Valores verosímiles: la mayoría entre 6 y 10, alguno bajo y algún NS/NC (marcado).
      *
      * @return array{0: array<string, int|string>, 1: list<string>}
      */
@@ -220,8 +220,7 @@ class EncuestasPruebaSeeder extends Seeder
         foreach (['global', 'trato', 'claridad', 'escucha', 'utilidad', 'instalaciones', 'espera'] as $codigo) {
             $tirada = mt_rand(1, 100);
             match (true) {
-                $tirada <= 8 => $nsnc[] = $codigo,
-                $tirada <= 12 => null, // en blanco: se guarda como NS/NC (RN-10)
+                $tirada <= 12 => $nsnc[] = $codigo, // cada pregunta, con valor o NS/NC (DS-2026-12-11-01)
                 $tirada <= 22 => $respuestas[$codigo] = mt_rand(2, 5),
                 default => $respuestas[$codigo] = mt_rand(6, 10),
             };

@@ -28,6 +28,8 @@ use RuntimeException;
  * - la actividad del profesional queda como recuento diario, sin enlace con la respuesta (§6);
  * - no devuelve el id de la respuesta ni lo deja en logs, eventos ni sesión.
  *
+ * Cada pregunta tiene que llevar un valor o NS/NC marcado (DS-2026-12-11-01).
+ *
  * Todo se valida antes de insertar: una QueryException llevaría los valores al log. Si aun así
  * salta una, se sustituye por un error sin ellos.
  */
@@ -97,7 +99,9 @@ class GrabacionService
     }
 
     /**
-     * Un ítem por pregunta de la versión; sin valor, NS/NC (RN-10). Los códigos que no son de la
+     * Un ítem por pregunta de la versión. Cada pregunta lleva un valor o NS/NC marcado: una sin
+     * nada se rechaza, porque puede ser un olvido al grabar y no una pregunta sin contestar
+     * (DS-2026-12-11-01; RN-10 se cumple: NS/NC siempre vale). Los códigos que no son de la
      * versión vigente (una hoja impresa con otra versión) no se guardan.
      *
      * @return list<array{encuesta_pregunta_id: int, codigo: string, valor_escala: int|null, valor_opcion: string|null, nsnc: bool}>
@@ -107,6 +111,7 @@ class GrabacionService
     private function validarRespuestas(EncuestaVersion $version, DatosGrabacion $datos): array
     {
         $items = [];
+        $sinMarcar = [];
         foreach ($version->preguntas as $pregunta) {
             $valor = $datos->respuestas[$pregunta->codigo] ?? null;
             $nsnc = in_array($pregunta->codigo, $datos->nsnc, true);
@@ -116,14 +121,21 @@ class GrabacionService
             }
 
             $item = ['encuesta_pregunta_id' => $pregunta->id, 'codigo' => $pregunta->codigo, 'valor_escala' => null, 'valor_opcion' => null, 'nsnc' => false];
-            if ($valor === null || $valor === '') {
+            if ($nsnc) {
                 $item['nsnc'] = true;
+            } elseif ($valor === null || $valor === '') {
+                $sinMarcar[] = $pregunta->orden;
             } elseif ($pregunta->tipo === TipoPregunta::Escala010) {
                 $item['valor_escala'] = $this->valorEscala($pregunta, $valor);
             } else {
                 $item['valor_opcion'] = $this->valorOpcion($pregunta, $valor);
             }
             $items[] = $item;
+        }
+
+        if ($sinMarcar !== []) {
+            throw new DomainException((count($sinMarcar) === 1 ? 'Falta por marcar la pregunta ' : 'Faltan por marcar las preguntas ')
+                .implode(', ', $sinMarcar).': marca un valor o NS/NC.');
         }
 
         return $items;

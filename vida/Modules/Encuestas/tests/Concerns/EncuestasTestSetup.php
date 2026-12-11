@@ -60,6 +60,21 @@ trait EncuestasTestSetup
         Carbon::setTestNow('2026-12-15 10:42');
     }
 
+    /**
+     * Las 8 preguntas de la versión 1 marcadas: hay que marcarlas todas (DS-2026-12-11-01).
+     *
+     * @param array<string, int|string> $cambios
+     *
+     * @return array<string, int|string>
+     */
+    protected function respuestasCompletas(array $cambios = []): array
+    {
+        return [...[
+            'global' => 8, 'trato' => 10, 'claridad' => 7, 'escucha' => 9,
+            'utilidad' => 6, 'instalaciones' => 5, 'espera' => 4, 'recomienda' => 'si',
+        ], ...$cambios];
+    }
+
     protected function taller(string $nombre, Centro $centro): Actividad
     {
         return Actividad::create([

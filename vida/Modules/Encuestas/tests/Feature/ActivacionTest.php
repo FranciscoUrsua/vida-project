@@ -68,8 +68,8 @@ class ActivacionTest extends TestCase
     public function tf_esa_03_desactivar_no_borra(): void
     {
         app(ImpresionService::class)->imprimir($this->ciamVallecas, 4, null, null, $this->auxVallecas);
-        app(GrabacionService::class)->grabar($this->ciamVallecas, new DatosGrabacion(CanalEncuesta::Papel, QuienResponde::PersonaAtendida, EncuestaFolio::first()->codigo, respuestas: ['global' => 9]), $this->auxVallecas);
-        app(GrabacionService::class)->grabar($this->ciamVallecas, new DatosGrabacion(CanalEncuesta::Entrevista, QuienResponde::PersonaAtendida, respuestas: ['global' => 6]), $this->psicologaVallecas);
+        app(GrabacionService::class)->grabar($this->ciamVallecas, new DatosGrabacion(CanalEncuesta::Papel, QuienResponde::PersonaAtendida, EncuestaFolio::first()->codigo, respuestas: $this->respuestasCompletas(['global' => 9])), $this->auxVallecas);
+        app(GrabacionService::class)->grabar($this->ciamVallecas, new DatosGrabacion(CanalEncuesta::Entrevista, QuienResponde::PersonaAtendida, respuestas: $this->respuestasCompletas(['global' => 6])), $this->psicologaVallecas);
 
         $this->tipoCiam->update(['usa_encuestas_satisfaccion' => false]);
 

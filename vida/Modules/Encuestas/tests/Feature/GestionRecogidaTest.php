@@ -61,7 +61,7 @@ class GestionRecogidaTest extends TestCase
             $grabacion->grabar($this->ciamVallecas, $this->papel($codigo), $this->psicologaVallecas);
         }
         for ($i = 0; $i < 5; $i++) {
-            $grabacion->grabar($this->ciamVallecas, new DatosGrabacion(CanalEncuesta::Entrevista, QuienResponde::PersonaAtendida, respuestas: ['global' => 7]), $this->psicologaVallecas);
+            $grabacion->grabar($this->ciamVallecas, new DatosGrabacion(CanalEncuesta::Entrevista, QuienResponde::PersonaAtendida, respuestas: $this->respuestasCompletas(['global' => 7])), $this->psicologaVallecas);
         }
 
         $servicio = app(GestionRecogidaService::class);
@@ -148,6 +148,6 @@ class GestionRecogidaTest extends TestCase
 
     private function papel(string $folio): DatosGrabacion
     {
-        return new DatosGrabacion(CanalEncuesta::Papel, QuienResponde::PersonaAtendida, $folio, respuestas: ['global' => 8]);
+        return new DatosGrabacion(CanalEncuesta::Papel, QuienResponde::PersonaAtendida, $folio, respuestas: $this->respuestasCompletas());
     }
 }

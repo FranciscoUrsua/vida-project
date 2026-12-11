@@ -29,7 +29,8 @@ use Modules\Encuestas\Support\OpcionesContexto;
  *
  * Anonimato (RN-05): el estado vive solo en el componente, nunca en sesión ni caché; tras guardar
  * no se muestra ni se conserva ningún identificador. Cada respuesta es un grupo de radios con un
- * valor o `nsnc`; sin marcar, el servicio la guarda como NS/NC (RN-10).
+ * valor o `nsnc`, y hay que marcar uno en cada pregunta para pasar al resumen: una sin nada puede
+ * ser un olvido al grabar (DS-2026-12-11-01).
  *
  * @property-read Centro $centro
  * @property-read Collection<int, EncuestaPregunta> $preguntas
@@ -98,6 +99,7 @@ class GrabarEncuestaPage extends Component
     {
         $this->guardada = false;
         $errorFolio = $this->canal === CanalEncuesta::Papel->value ? $this->errorFolio() : null;
+        $sinMarcar = $this->erroresSinMarcar();
 
         try {
             $this->validate([
@@ -105,16 +107,23 @@ class GrabarEncuestaPage extends Component
                 'responde' => ['required', 'in:'.QuienResponde::PersonaAtendida->value.','.QuienResponde::FamiliarCuidador->value],
             ], ['responde.required' => 'Indica quién responde.']);
         } catch (ValidationException $e) {
-            // Todos los errores a la vez: también el del folio
+            // Todos los errores a la vez: también el del folio y las preguntas sin marcar
             if ($errorFolio !== null) {
                 $e->validator->errors()->add('folio', $errorFolio);
+            }
+            foreach ($sinMarcar as $clave => $mensaje) {
+                $e->validator->errors()->add($clave, $mensaje);
             }
             throw $e;
         }
 
         if ($errorFolio !== null) {
             $this->addError('folio', $errorFolio);
-
+        }
+        foreach ($sinMarcar as $clave => $mensaje) {
+            $this->addError($clave, $mensaje);
+        }
+        if ($errorFolio !== null || $sinMarcar !== []) {
             return;
         }
 
@@ -169,6 +178,28 @@ class GrabarEncuestaPage extends Component
     public function render(): View
     {
         return view('encuestas::livewire.grabar-encuesta-page')->layout(Auth::user()?->layoutOperativo() ?? 'layouts.operativo');
+    }
+
+    /**
+     * Un error por pregunta sin valor ni NS/NC, más uno general para el aviso de arriba.
+     *
+     * @return array<string, string>
+     */
+    private function erroresSinMarcar(): array
+    {
+        $errores = [];
+        foreach ($this->preguntas as $pregunta) {
+            if (($this->respuestas[$pregunta->codigo] ?? '') === '') {
+                $errores['respuestas.'.$pregunta->codigo] = 'Marca un valor o NS/NC.';
+            }
+        }
+        if ($errores !== []) {
+            $errores['preguntas'] = count($errores) === 1
+                ? 'Hay una pregunta sin marcar. Si en la hoja está en blanco, marca NS/NC.'
+                : 'Hay '.count($errores).' preguntas sin marcar. Si en la hoja están en blanco, marca NS/NC.';
+        }
+
+        return $errores;
     }
 
     /** Deja el folio normalizado y con guiones; devuelve el error si falta o no es válido. */

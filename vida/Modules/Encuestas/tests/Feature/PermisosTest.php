@@ -106,7 +106,7 @@ class PermisosTest extends TestCase
     #[Test]
     public function tf_esa_32_los_servicios_comprueban_la_policy(): void
     {
-        $entrevista = new DatosGrabacion(CanalEncuesta::Entrevista, QuienResponde::PersonaAtendida, respuestas: ['global' => 5]);
+        $entrevista = new DatosGrabacion(CanalEncuesta::Entrevista, QuienResponde::PersonaAtendida, respuestas: $this->respuestasCompletas(['global' => 5]));
         $folio = $this->folio($this->ciamVallecas);
         $desde = CarbonImmutable::parse('2026-12-01');
 
@@ -162,7 +162,8 @@ class PermisosTest extends TestCase
         // Quien pierde el permiso con la pantalla abierta (opción desactivada): imprimir y guardar, 403
         $imprimir = Livewire::actingAs($this->auxVallecas)->test(ImprimirEncuestasPage::class);
         $grabar = Livewire::actingAs($this->auxVallecas)->test(GrabarEncuestaPage::class)
-            ->set('canal', 'entrevista')->set('responde', QuienResponde::PersonaAtendida->value)->call('continuar')->assertSet('enResumen', true);
+            ->set('canal', 'entrevista')->set('responde', QuienResponde::PersonaAtendida->value)
+            ->set('respuestas', array_map(strval(...), $this->respuestasCompletas()))->call('continuar')->assertSet('enResumen', true);
         $this->tipoCiam->update(['usa_encuestas_satisfaccion' => false]);
         $imprimir->call('imprimir')->assertForbidden();
         $grabar->call('confirmar')->assertForbidden();
