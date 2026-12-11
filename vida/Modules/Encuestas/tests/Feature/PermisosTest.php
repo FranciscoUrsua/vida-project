@@ -3,6 +3,7 @@
 namespace Modules\Encuestas\Tests\Feature;
 
 use App\Models\User;
+use App\Support\FolioGenerator;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -24,7 +25,6 @@ use Modules\Encuestas\Services\GestionRecogidaService;
 use Modules\Encuestas\Services\GrabacionService;
 use Modules\Encuestas\Services\ImpresionService;
 use Modules\Encuestas\Support\DatosGrabacion;
-use Modules\Encuestas\Support\FolioGenerator;
 use Modules\Encuestas\Tests\Concerns\EncuestasTestSetup;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;

@@ -3,6 +3,7 @@
 namespace Modules\Encuestas\Http\Livewire;
 
 use App\Models\User;
+use App\Support\FolioGenerator;
 use DomainException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -20,7 +21,6 @@ use Modules\Encuestas\Models\EncuestaPregunta;
 use Modules\Encuestas\Models\EncuestaVersion;
 use Modules\Encuestas\Services\GrabacionService;
 use Modules\Encuestas\Support\DatosGrabacion;
-use Modules\Encuestas\Support\FolioGenerator;
 use Modules\Encuestas\Support\OpcionesContexto;
 
 /**

@@ -103,7 +103,7 @@
                     <tbody>
                         @foreach($this->pendientes as $folio)
                             <tr wire:key="folio-{{ $folio->id }}">
-                                <td class="font-monospace">{{ \Modules\Encuestas\Support\FolioGenerator::formatear($folio->codigo) }}</td>
+                                <td class="font-monospace">{{ \App\Support\FolioGenerator::formatear($folio->codigo) }}</td>
                                 <td class="text-nowrap">{{ $this->etiquetaMes($folio->periodo_impresion->toDateString()) }}</td>
                                 <td class="text-end">
                                     @can('anular', $folio)

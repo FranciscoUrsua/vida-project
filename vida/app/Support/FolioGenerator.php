@@ -1,12 +1,12 @@
 <?php
 
-namespace Modules\Encuestas\Support;
+namespace App\Support;
 
 /**
- * Código de folio: 8 caracteres aleatorios en base32 de Crockford (40 bits de `random_bytes`) más un
- * carácter de control módulo 37, que detecta cualquier error en un carácter al teclearlo. Se guarda
- * normalizado (9 caracteres) y se imprime como `XXXX-XXXX-X`. La unicidad la asegura ImpresionService
- * con el índice único y reintento.
+ * Código de folio de una hoja en papel (encuestas, consentimientos): 8 caracteres aleatorios en base32
+ * de Crockford (40 bits de `random_bytes`) más un carácter de control módulo 37, que detecta cualquier error en un carácter al teclearlo. Se guarda
+ * normalizado (9 caracteres) y se imprime como `XXXX-XXXX-X`. La unicidad la asegura quien lo guarda,
+ * con un índice único y reintento.
  */
 final class FolioGenerator
 {

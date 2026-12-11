@@ -3,6 +3,7 @@
 namespace Modules\Encuestas\Services;
 
 use App\Models\User;
+use App\Support\FolioGenerator;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -14,7 +15,6 @@ use Modules\Encuestas\Models\EncuestaFolio;
 use Modules\Encuestas\Models\EncuestaVersion;
 use Modules\Encuestas\Models\ImpresionEncuesta;
 use Modules\Encuestas\Support\ContextoEncuesta;
-use Modules\Encuestas\Support\FolioGenerator;
 use RuntimeException;
 
 /**

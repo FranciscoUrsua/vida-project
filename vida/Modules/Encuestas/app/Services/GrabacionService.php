@@ -3,6 +3,7 @@
 namespace Modules\Encuestas\Services;
 
 use App\Models\User;
+use App\Support\FolioGenerator;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
@@ -18,7 +19,6 @@ use Modules\Encuestas\Models\EncuestaVersion;
 use Modules\Encuestas\Models\RespuestaEncuesta;
 use Modules\Encuestas\Support\ContextoEncuesta;
 use Modules\Encuestas\Support\DatosGrabacion;
-use Modules\Encuestas\Support\FolioGenerator;
 use RuntimeException;
 
 /**

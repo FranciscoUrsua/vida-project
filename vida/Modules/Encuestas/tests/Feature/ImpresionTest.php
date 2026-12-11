@@ -2,6 +2,7 @@
 
 namespace Modules\Encuestas\Tests\Feature;
 
+use App\Support\FolioGenerator;
 use DomainException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
@@ -11,7 +12,6 @@ use Modules\Encuestas\Http\Livewire\ImprimirEncuestasPage;
 use Modules\Encuestas\Models\EncuestaFolio;
 use Modules\Encuestas\Models\ImpresionEncuesta;
 use Modules\Encuestas\Services\ImpresionService;
-use Modules\Encuestas\Support\FolioGenerator;
 use Modules\Encuestas\Tests\Concerns\EncuestasTestSetup;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;

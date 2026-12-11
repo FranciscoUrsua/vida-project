@@ -2,6 +2,14 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-11 — `FolioGenerator` a `app/Support` (Encuestas)
+
+Área: Encuestas (compartido). Paso 3.4 de las instrucciones de consentimientos: el código de hoja usa el mismo generador.
+
+- `Modules\Encuestas\Support\FolioGenerator` pasa a `App\Support\FolioGenerator`, sin cambios de comportamiento; referencias actualizadas en servicios, Livewire, la vista de recogida y los tests de Encuestas.
+- `ImpresionTest`, `GrabacionTest` y `PermisosTest` de Encuestas en verde (17 tests). PHPStan y Pint sin errores.
+- Estado de PHPStan del paso 2, según la CI: run 48893771200 de «Calidad de código» sobre `fba653cb`, en verde.
+
 ## 2026-12-11 — Consentimientos, paso 2: motor de requisitos de acción (Requisitos)
 
 Área: módulo nuevo `Requisitos`. `docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`, paso 2; diseño en `docs/modulo-consentimientos.md` §7.
