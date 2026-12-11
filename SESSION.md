@@ -1,31 +1,29 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-11 (Encuestas de satisfacción: pasos 0 a 6 y 8 hechos)
+**Última actualización:** 2026-12-11 (Encuestas cerrada; consentimientos, paso 0 en curso)
 
 ---
 
-**Tarea en curso (10 y 11 dic):** encuestas de satisfacción (`docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`, diseño v1 en `docs/modulo-encuestas-satisfaccion.md`, `71918b35`). **Pasos 0 a 6 y 8 hechos.** Detalle en `CHANGELOG-122026.md`.
-- **Decisiones (DS-2026-12-10-01):**
-  - Tests con el prefijo **TF-ESA** (TF-ENC es del encargo profesional).
-  - **Sin exportación:** no existe módulo `Analitica`; el paso 7 y el grupo G (TF-ESA-29 a 31) van al BACKLOG 3.2 (datalake).
-  - Permisos nuevos: `encuestas.grabar` (imprimir y grabar) para `intervencion`, `consulta_basica`, `tramitacion` y `supervision`; `encuestas.gestionar_recogida` (gestión y anular folios) para `supervision` y `adm_sistema`. La policy distingue centro propio (`supervisa() && adscritoA()`) y UO superior (solo lectura).
-  - `adm_sistema` diseña la encuesta; **no imprime ni graba**.
-  - Propuestas PD-2026-12-10-09 a 11 (diseño §8, TF-ENC → TF-ESA, pasos 0.1, 5 y 7 de la instrucción).
-- **Paso 1:** `tipos_centro.usa_encuestas_satisfaccion` (migración `2026_12_10_200001`, se aplica con el despliegue), solo tipo, con `Centro::usaEncuestasSatisfaccion()`. TF-ESA-01 en verde con su negativo. El middleware `encuestas.activas` se hace con las rutas del módulo.
-- **Hallazgos del paso 0 para los pasos siguientes:**
-  - Auditoría y `versiones` son traits por modelo: `RespuestaEncuesta`, sus ítems y `EncuestaFolio` van sin ellos; la anulación de folios, a mano con `AuditService::registrarEvento()`.
-  - `GrabacionService` tiene que validar antes del insert y no dejar subir una `QueryException`, porque lleva los valores al log.
-  - PDF con dompdf (`barryvdh/laravel-dompdf`) y una vista propia.
-  - Catálogo: `ConfiguracionEfectivaCentro::prestaciones()` y `$centro->actividades()->activas()`.
-  - Datos de test: faltan `$auxVallecas` (`consulta_basica`), `$directoraUsera`, `$tallerAutoestima` y `$tallerUsera`; `p3` sirve de `$prestacionAsesoria` y `p1` de `$prestacionCss`.
-- **Paso 2:** módulo `Modules/Encuestas` con las siete tablas (checks, una sola versión publicada, trigger de solo inserción en respuestas e ítems), modelos, enums, `FolioGenerator` y versión 1 (migración `2026_12_10_300002` y `DatosInicialesSeeder`). TF-ESA-04, 12, 24, 25 y 28 en verde, con los negativos comprobados.
-- **Paso 3:** `EncuestaVersionResource` (solo `configuracion.acceder`; borradores editables, publicadas y retiradas en lectura), `VersionService` (borrador, guardar, publicar con aviso de ruptura de serie y registro en la auditoría, borrar borrador), `EncuestaVersionPolicy` y `HojaEncuestaPdf` (vista `encuestas::pdf.hoja`, una página A4 por folio). TF-ESA-05 a 08 en verde.
-- **Paso 5** (`f4ece4f6`): permisos `encuestas.grabar` y `encuestas.gestionar_recogida` (seeders y migración `2026_12_11_100001`, que se aplica con el despliegue). `EncuestaFolioPolicy`: `imprimir` y `grabar` sobre el centro activo, con adscripción y la opción del tipo; `anular`. `GestionRecogidaPolicy` (Gate `encuestas-gestion-ver`). Escenario de tests `EncuestasTestSetup`.
-- **Paso 4:** `ImpresionService`, `GrabacionService` (con `DatosGrabacion`), `FolioService` y `GestionRecogidaService`, más `ContextoEncuesta`. TF-ESA-09 a 11, 13 a 19, 21 a 23, 25 (servicio), 26 y 32 (policies y servicios) en verde, con los negativos comprobados.
-- **Paso 6:** pantallas Imprimir, Grabar (con resumen y confirmación) y Gestión de la recogida (con anulación), en `/encuestas/*`. Middleware `encuestas.activas` en imprimir y grabar. Entrada de menú «Encuestas de satisfacción» en «Mi trabajo». TF-ESA-02, 03, 20 y 27, y 32 en las pantallas, en verde. `ui:auditar` sin infracciones. Propuesta PD-2026-12-11-01.
-- **Paso 8:** `EncuestasPruebaSeeder` cargado en la BD compartida. Opción activa en `ciam`; 30 hojas, 25 encuestas y 2 anuladas en el CIAM Puente de Vallecas (detalle en CHANGELOG). Una segunda ejecución no crea nada.
-- **Recorrido en staging hecho** (desarrollador): todo bien. Cambio pedido y hecho: al grabar, cada pregunta con valor o NS/NC marcado (DS-2026-12-11-01, PD-2026-12-11-02).
-- **Siguiente paso:** el cierre: documentación por PD (tipo de centro §2.1, §4 y §10; estado «Implementado» del diseño; tabla de estado de los tests), BACKLOG («Canal de autorrelleno (portal)», «Versión en lectura fácil», «Revisión del cuestionario tras el despliegue»), `CLAUDE.md` §6 por PD y la suite nocturna a mano.
+**Tarea en curso (11 dic):** consentimientos y requisitos de acción (`docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`, diseño en `docs/modulo-consentimientos.md` rev. 2, tests TF-CON-01 a 47 en `2026-12-consentimientos-tests.md`). **Paso 0 (verificación, sin código) en curso.**
+- El desarrollador decide que no se lance la suite completa para esta instrucción. La referencia es la nocturna del 11 dic (run 48836577131), en verde.
+- **Decisiones del diseño (§12):**
+  - D1: los consentimientos son el primer tipo de requisito de acción, sobre el motor transversal `Requisitos`.
+  - D2: la representación legal entra en esta misma entrega.
+  - D3: los requisitos se suman.
+  - D4: el cambio de otorgante se configura por tipo; por defecto, requiere renovación, con 30 días de gracia.
+  - D5: una hoja con varios hermanos si tienen los mismos otorgantes; un registro por titular.
+  - D6: hay apartados en la v1.
+  - D7: un bloqueante nunca se salta.
+  - D8: `consulta_basica` genera y sube los no reservados; revisa intervención.
+  - D9: los textos se usan sin validar, con la marca BORRADOR.
+  - D10: un pendiente de firma caduca a los 30 días.
+  - D11: cada tipo pertenece a un centro o un servicio, que encabeza el documento.
+  - D12: clave común solo para agrupar.
+
+**Tarea anterior (10 y 11 dic):** encuestas de satisfacción (`docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`). **Cerrada:** pasos 0 a 6 y 8; el paso 7 y el grupo G, al BACKLOG 3.2 (no hay módulo `Analitica`).
+- El recorrido en staging lo hizo el desarrollador y salió bien. Su único cambio está hecho: cada pregunta con valor o NS/NC marcado (DS-2026-12-11-01).
+- **Pendiente del desarrollador:** aplicar PD-2026-12-10-09 a 11 y PD-2026-12-11-01 a 03 (la 03 es el cierre: tipo de centro §2.1, §4 y §10, el estado «Implementado», la tabla de estado y la fila de `CLAUDE.md` §6).
+- Detalle por paso en `CHANGELOG-122026.md`.
 
 **Tarea anterior (10 dic):** Padrón por conectores, mock realista y convivientes (`docs/instrucciones-cli/2026-12-padron-conectores.md`). **Hecha entera, pasos 0 a 7 y cierre.** Detalle por paso en `CHANGELOG-122026.md`.
 - **Qué hay:**

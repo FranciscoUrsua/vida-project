@@ -267,3 +267,27 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - TF-ENC-21: «`limpieza` hay que marcarla NS/NC (sin marcar se rechaza) y queda NS/NC».
 - **Motivo:** en el recorrido de staging, el desarrollador vio que una pregunta sin marcar no distingue «no contestó» de «se olvidó al grabar». Marcar NS/NC explícitamente quita la ambigüedad sin hacer obligatoria ninguna respuesta (NS/NC siempre vale).
 - **Estado:** pendiente
+
+## PD-2026-12-11-03
+
+- **Fecha y hora:** 2026-12-11 23:07 (Europe/Madrid)
+- **Tarea:** encuestas de satisfacción, cierre (punto 2 de «Cierre» de la instrucción).
+- **Fichero y sección:**
+  - `docs/modulo-tipo-centro.md`: §2.1 (tabla «Qué contiene»), §4 (tabla de herencia) y §10 (tabla «Configuración»);
+  - `docs/modulo-encuestas-satisfaccion.md`: cabecera;
+  - `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-tests.md`: «Tabla de estado»;
+  - `CLAUDE.md` §6: tabla de instrucciones.
+- **Texto actual (literal):**
+  - `modulo-tipo-centro.md` §2.1, §4 y §10: no hay fila de encuestas.
+  - `modulo-encuestas-satisfaccion.md`: «**Estado:** diseño funcional v1 cerrado. Sin implementar.»
+  - Tabla de estado de los tests: la columna «Estado» está vacía en los grupos A a H.
+  - `CLAUDE.md` §6: no hay fila de encuestas.
+- **Texto propuesto:**
+  - §2.1, fila nueva tras «Intervención comunitaria»: «| Encuestas de satisfacción | Si los centros del tipo imprimen y graban la encuesta de satisfacción de VIDA (`usa_encuestas_satisfaccion`; desactivada en todos los tipos al crearla, la activa `adm_sistema`). Se edita en Filament, sección «Encuestas de satisfacción». Desactivarla no borra nada de lo registrado | Sí, por defecto no |».
+  - §4, fila nueva tras la de «Roles con cita»: «| Encuestas de satisfacción | Solo tipo | El centro no la cambia (RN-04 de `modulo-encuestas-satisfaccion.md`). Se lee con `ConfiguracionEfectivaCentro` / `Centro::usaEncuestasSatisfaccion()`. Con la opción activa, el menú «Encuestas de satisfacción» aparece y el middleware `encuestas.activas` deja imprimir y grabar; la supervisión conserva la gestión en los centros que tuvieron la opción y guardan folios o grabaciones |».
+  - §10, fila nueva tras «Parámetros de la intervención comunitaria»: «| Tipo | Usa las encuestas de satisfacción de VIDA | No (en staging, activa en `ciam` por el seeder de prueba) |».
+  - `modulo-encuestas-satisfaccion.md`: «**Estado:** implementado el 2026-12-11 (pasos 0 a 6 y 8). Desviaciones: tests con el prefijo TF-ESA (PD-2026-12-10-10); sin exportación analítica, porque no existe el módulo `Analitica` (paso 7 y grupo G al BACKLOG 3.2, DS-2026-12-10-01 D1); permisos `encuestas.grabar` y `encuestas.gestionar_recogida`, con `tramitacion` y sin que `adm_sistema` imprima ni grabe (PD-2026-12-10-09 y 11); cada pregunta se graba con un valor o NS/NC marcado (DS-2026-12-11-01, PD-2026-12-11-02).» En «Módulos afectados», quitar «`Analitica` (exportación)» o añadir «(aplazado)».
+  - Tabla de estado: «Hecho (10-11 dic)» en A a F y en H; en G, «Fuera de alcance: BACKLOG 3.2 (exportación al datalake)».
+  - `CLAUDE.md` §6, fila nueva: «| `2026-12-encuestas-satisfaccion-implementacion.md` / `-tests.md` | Encuestas de satisfacción: opción del tipo de centro (`usa_encuestas_satisfaccion`), módulo `Encuestas` con versiones del cuestionario en Filament, hoja impresa con folio, grabación anónima (papel o entrevista; cada pregunta con valor o NS/NC), anulación de folios y gestión de la recogida, permisos `encuestas.grabar` y `encuestas.gestionar_recogida`; tests TF-ESA-01 a 32. Hecha el 2026-12-11 (pasos 0 a 6 y 8; la exportación, paso 7 y grupo G, al BACKLOG 3.2) |».
+- **Motivo:** cierre de la instrucción. Lo que pedía su punto 2 sobre la «documentación de la exportación analítica» no se aplica, porque la exportación no se ha hecho.
+- **Estado:** pendiente

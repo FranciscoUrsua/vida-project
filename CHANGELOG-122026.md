@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-11 — Encuestas de satisfacción: cierre (Encuestas)
+
+Área: Encuestas. Cierre de `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`.
+
+- **Instrucción hecha:** pasos 0 a 6 y 8. El paso 7 (exportación) y el grupo G (TF-ESA-29 a 31) quedan fuera de alcance porque no existe el módulo `Analitica` (DS-2026-12-10-01, D1); están en el BACKLOG 3.2.
+- El desarrollador hizo el recorrido en staging y salió bien. El único cambio que pidió ya está hecho (entrada siguiente). Retirada su entrada de pruebas del BACKLOG 2.3.
+- **Documentación:** PD-2026-12-11-03 con las filas de `modulo-tipo-centro.md` §2.1, §4 y §10, el estado «Implementado» con sus desviaciones, la tabla de estado de los tests y la fila de `CLAUDE.md` §6. La documentación de la exportación no se propone porque la exportación no existe.
+- **BACKLOG:** en 3.1, «Revisión del cuestionario tras el despliegue» y «Comunicación clara: versión en lectura fácil»; en 3.2, «Canal de autorrelleno (portal)».
+- **Tests:** sin suite completa en el cierre, por decisión del desarrollador. La nocturna del 11 dic (run 48836577131) está en verde.
+
 ## 2026-12-11 — Encuestas de satisfacción: ninguna pregunta sin marcar al grabar (Encuestas)
 
 Área: Encuestas. Origen: recorrido del desarrollador en staging tras el paso 8 (DS-2026-12-11-01).
