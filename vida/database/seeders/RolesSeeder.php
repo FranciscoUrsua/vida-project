@@ -86,6 +86,8 @@ class RolesSeeder extends Seeder
             'comunitaria.directorio_editar',
             'comunitaria.directorio_baja',
             'comunitaria.vinculos_administrar',
+            // Encuestas de satisfacción (DS-2026-12-10-01)
+            'encuestas.gestionar_recogida',
         ],
 
         // -----------------------------------------------------------------
@@ -144,6 +146,9 @@ class RolesSeeder extends Seeder
             'comunitaria.ver',
             'comunitaria.directorio_editar',
             'comunitaria.gestionar',
+            // Encuestas de satisfacción (DS-2026-12-10-01)
+            'encuestas.grabar',
+            'encuestas.gestionar_recogida',
         ],
 
         // -----------------------------------------------------------------
@@ -213,6 +218,8 @@ class RolesSeeder extends Seeder
             // Intervención comunitaria (DS-2026-12-01-17)
             'comunitaria.ver',
             'comunitaria.directorio_editar',
+            // Encuestas de satisfacción (DS-2026-12-10-01)
+            'encuestas.grabar',
         ],
 
         // -----------------------------------------------------------------
@@ -249,6 +256,8 @@ class RolesSeeder extends Seeder
             'ciudadano.abrir_ficha',
             // Intervención comunitaria (DS-2026-12-01-17)
             'comunitaria.ver',
+            // Encuestas de satisfacción (DS-2026-12-10-01)
+            'encuestas.grabar',
         ],
 
         // -----------------------------------------------------------------
@@ -305,6 +314,8 @@ class RolesSeeder extends Seeder
             // Intervención comunitaria (DS-2026-12-01-17)
             'comunitaria.ver',
             'comunitaria.directorio_editar',
+            // Encuestas de satisfacción (DS-2026-12-10-01)
+            'encuestas.grabar',
         ],
     ];
 

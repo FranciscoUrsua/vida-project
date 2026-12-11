@@ -2,6 +2,22 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-11 — Encuestas de satisfacción: paso 5 (permisos y policies)
+
+Área: Encuestas y permisos. Origen: `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`, paso 5, con DS-2026-12-10-01. Va antes que el paso 4 porque cada servicio comprueba su policy.
+
+- **Permisos nuevos** (`PermisosSeeder`, `RolesSeeder` y migración `2026_12_11_100001_permisos_encuestas`, que los da en la BD ya sembrada con el despliegue):
+  - `encuestas.grabar` (imprimir y grabar) para `supervision`, `intervencion`, `tramitacion` y `consulta_basica`;
+  - `encuestas.gestionar_recogida` para `supervision` y `adm_sistema`. adm_sistema no imprime ni graba.
+- **`EncuestaFolioPolicy`:**
+  - `imprimir` y `grabar` (sobre un `Centro`): `encuestas.grabar`, el centro es el centro activo del usuario, el usuario está adscrito directamente y el tipo del centro tiene la opción activa (RN-04). La supervisión de UO superior no imprime ni graba;
+  - `anular`: `encuestas.gestionar_recogida` y, o supervisión del centro del folio con adscripción directa, o `ambito.global`.
+- **`GestionRecogidaPolicy::ver`** (Gate `encuestas-gestion-ver`, porque no hay modelo): `encuestas.gestionar_recogida` con el centro en su ámbito de supervisión (`supervisa()`: su centro y, desde una UO superior, los descendientes) o `ambito.global`. No depende de la opción del tipo (TF-ESA-03).
+- **Decisión no prevista:** el Gate se llama `encuestas-gestion-ver` y no como el permiso: Spatie resuelve antes un permiso con el mismo nombre que una ability.
+- **Tests:** escenario `EncuestasTestSetup`, sobre el de Tipo de Centro. Añade `$directoraVallecas`, `$psicologaVallecas` (solo de Vallecas: la `$psicologa` del escenario también está en Usera), `$auxVallecas`, `$tramitadorVallecas`, `$directoraUsera`, `$tsNorte` y los dos talleres. TF-ESA-32, en las policies, en `PermisosTest`. Las comprobaciones en servicios y Livewire llegan con los pasos 4 y 6.
+  - Negativos comprobados: el test falla al quitar la adscripción y el centro activo, la opción del tipo, la adscripción para anular o el ámbito de la gestión.
+  - Regresión: `VersionesTest` y `ActivacionTest`, en verde.
+
 ## 2026-12-10 — Encuestas de satisfacción: paso 3 (versiones en Filament), con `VersionService` (4.1) y la hoja impresa (4.2)
 
 Área: Encuestas y Filament. Origen: `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`, paso 3 y lo que necesita de los pasos 4.1 y 4.2. Va en un solo commit porque TF-ESA-05 a 08 prueban a la vez el servicio y el recurso.

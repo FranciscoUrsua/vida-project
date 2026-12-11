@@ -182,6 +182,10 @@ class PermisosSeeder extends Seeder
         ['comunitaria.directorio_baja', 'Dar de baja espacios y entidades del directorio comunitario'],
         ['comunitaria.gestionar', 'Supervisión del centro: vínculos, reuniones, actividades y sesiones comunitarias de su centro'],
         ['comunitaria.vinculos_administrar', 'Crear, editar y dar de baja vínculos comunitarios de cualquier centro (administración)'],
+
+        // Encuestas de satisfacción (DS-2026-12-10-01); el centro y la opción del tipo los comprueban las policies
+        ['encuestas.grabar', 'Imprimir hojas de la encuesta de satisfacción y grabar respuestas en su centro'],
+        ['encuestas.gestionar_recogida', 'Gestión de la recogida de encuestas: recuentos de su ámbito y anulación de folios de su centro'],
     ];
 
     /**
