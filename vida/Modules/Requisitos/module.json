@@ -1,0 +1,9 @@
+{
+    "name": "Requisitos",
+    "alias": "requisitos",
+    "description": "Motor transversal de requisitos de acción: qué exige cada acción, en qué ámbito y con qué nivel",
+    "keywords": [],
+    "priority": 0,
+    "providers": [],
+    "files": []
+}

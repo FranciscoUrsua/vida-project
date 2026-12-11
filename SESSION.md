@@ -1,10 +1,11 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-11 (consentimientos, pasos 0 y 1 hechos)
+**Última actualización:** 2026-12-11 (consentimientos, pasos 0 a 2 hechos)
 
 ---
 
-**Tarea en curso (11 dic):** consentimientos y requisitos de acción (`docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`, diseño en `docs/modulo-consentimientos.md` rev. 2, tests TF-CON-01 a 47 en `2026-12-consentimientos-tests.md`). **Pasos 0 y 1 hechos**; siguiente, el paso 2 (módulo `Requisitos`). Paso 1: representación legal en Ciudadanía (detalle en CHANGELOG); TF-CON-01 a 05 en verde; TF-CON-06 en el paso 5.
+**Tarea en curso (11 dic):** consentimientos y requisitos de acción (`docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`, diseño en `docs/modulo-consentimientos.md` rev. 2, tests TF-CON-01 a 47 en `2026-12-consentimientos-tests.md`). **Pasos 0 a 2 hechos**; siguiente, el paso 3 (módulo `Consentimientos`: tipos, versiones y apartados). Paso 1: representación legal en Ciudadanía; TF-CON-01 a 05 en verde; TF-CON-06 en el paso 5. Paso 2: módulo `Requisitos` (motor, condiciones, justificaciones y `RequisitoAccionResource`); TF-CON-07 a 14 en verde; TF-CON-15 en el paso 5. Detalle en CHANGELOG.
+- **Para los pasos siguientes:** `consentimiento_vigente` se registra en `RegistroTiposRequisito` desde el proveedor de Consentimientos e implementa `ParametrosEnFilament` (campos y centros propietarios). Los servicios de las acciones llaman a `VerificadorRequisitos::exigir()` dentro de su transacción y antes de crear nada, y a `registrarJustificaciones()` con lo creado. El escenario de tests `RequisitosTestSetup` (en `Modules/Requisitos/tests/Concerns`) puede servir de base al de Consentimientos.
 - El desarrollador decide que no se lance la suite completa para esta instrucción. La referencia es la nocturna del 11 dic (run 48836577131), en verde.
 - **Decisiones del diseño (§12):**
   - D1: los consentimientos son el primer tipo de requisito de acción, sobre el motor transversal `Requisitos`.

@@ -49,6 +49,8 @@ use Modules\Intervencion\Models\TipoFicha;
 use Modules\Intervencion\Models\Valoracion;
 use Modules\Prestaciones\Models\PrestacionPersona;
 use Modules\Prestaciones\Models\SolicitudPrestacion;
+use Modules\Requisitos\Models\RequisitoAccion;
+use Modules\Requisitos\Models\RequisitoJustificacion;
 
 return [
     'acciones' => [
@@ -59,6 +61,7 @@ return [
         'exportar' => 'Exportó datos',
         'imprimir' => 'Generó un documento',
         'acceso_restringido' => 'Accedió a expediente protegido',
+        'verificacion_requisito' => 'Comprobó un requisito que no se cumplía',
     ],
 
     'modelos' => [
@@ -71,6 +74,8 @@ return [
         ProteccionCiudadano::class => 'la protección especial de la persona',
         CiudadanoRelacion::class => 'una relación con otra persona',
         TutelaEntidadPublica::class => 'la tutela de entidad pública',
+        RequisitoAccion::class => 'un requisito de acción',
+        RequisitoJustificacion::class => 'la justificación de un requisito',
         UnidadConvivencia::class => 'una unidad de convivencia',
         UnidadConvivenciaMiembro::class => 'un miembro de la unidad de convivencia',
         Documento::class => 'un documento',

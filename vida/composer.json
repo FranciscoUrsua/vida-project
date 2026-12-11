@@ -108,6 +108,8 @@
             "Modules\\Encuestas\\": "Modules/Encuestas/app/",
             "Modules\\Encuestas\\Database\\Migrations\\": "Modules/Encuestas/database/migrations/",
             "Modules\\Encuestas\\Database\\Seeders\\": "Modules/Encuestas/database/seeders/",
+            "Modules\\Requisitos\\": "Modules/Requisitos/app/",
+            "Modules\\Requisitos\\Database\\Migrations\\": "Modules/Requisitos/database/migrations/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/"
         }
@@ -129,7 +131,8 @@
             "Modules\\Organizacion\\Tests\\": "Modules/Organizacion/tests/",
             "Modules\\Comunitaria\\Tests\\": "Modules/Comunitaria/tests/",
             "Modules\\Comunicaciones\\Tests\\": "Modules/Comunicaciones/tests/",
-            "Modules\\Encuestas\\Tests\\": "Modules/Encuestas/tests/"
+            "Modules\\Encuestas\\Tests\\": "Modules/Encuestas/tests/",
+            "Modules\\Requisitos\\Tests\\": "Modules/Requisitos/tests/"
         }
     },
     "scripts": {

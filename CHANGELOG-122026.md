@@ -2,6 +2,28 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-11 — Consentimientos, paso 2: motor de requisitos de acción (Requisitos)
+
+Área: módulo nuevo `Requisitos`. `docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`, paso 2; diseño en `docs/modulo-consentimientos.md` §7.
+
+- **Módulo `Requisitos`** registrado (providers, `modules_statuses.json`, autoload de `composer.json` y `phpunit.xml`).
+- **Enums:** `AccionRequisito` (las seis acciones del catálogo v1, con los ámbitos que admite cada una: tipo de plan solo en «crear plan» y actividad solo en «inscribir»), `AmbitoRequisito`, `NivelRequisito` (con severidad), `EstadoVerificacion` y `TipoCondicion`.
+- **Condiciones:** `Condicion` (catálogo cerrado, serializable; «edad entre» incluye el desde y excluye el hasta) y `EvaluadorCondicion`, que devuelve `null` si falta el dato: sin fecha de nacimiento o ilegible, o curatela o defensa judicial sin alcance. La medida de apoyo sin ámbito cuenta en cualquiera. Lee la representación solo por `RepresentacionLegal`. Las usarán también las reglas de otorgamiento.
+- **Migración `2026_12_11_500001_create_requisitos_tables`** (se aplica con el despliegue): `requisitos_accion` (con CHECK de nivel y de ámbito global sin id) y `requisito_justificaciones` (texto cifrado, vínculo polimórfico al sujeto, solo inserción por trigger, como las respuestas de encuestas).
+- **Modelos:** `RequisitoAccion` (auditado; valida al guardar el ámbito admitido por la acción, la condición y los parámetros del tipo, venga de Filament o de un seeder) y `RequisitoJustificacion` (auditado, inmutable también en el modelo).
+- **Motor:** contrato `TipoRequisito` y `RegistroTiposRequisito` (singleton; cada módulo registra sus tipos); `ContextoAccion` (el centro que cuenta es el de la acción); `ResultadoRequisito`, `ResultadoVerificacion` (suma, nivel más estricto, estado global) y `VerificadorRequisitos`:
+  - `requisitosAplicables()`: ámbito, filtro propio del tipo y condición; si falta el dato de la condición, el requisito aplica;
+  - `verificar()`: una excepción en un tipo da indeterminado; el log técnico lleva solo el id del requisito, el tipo y la clase de la excepción;
+  - `exigir()`: bloqueante o indeterminado bloqueante → `RequisitoNoCumplidoException` para todos los roles; salvable → `JustificacionRequeridaException` sin una justificación de al menos 20 caracteres; avisos → sigue;
+  - `registrarJustificaciones()`: una por salvable no cumplido, vinculada a lo creado;
+  - auditoría: una entrada `verificacion_requisito` con `ciudadano_id` por requisito que no da «cumple»; si la transacción de la acción se deshace, se vuelve a escribir tras el rollback (`DB::afterRollBack`). Límite conocido: si la acción no lanza excepción y una transacción exterior se deshace después de confirmarse la interior, la entrada se pierde (la acción tampoco queda hecha).
+- **Filament:** `RequisitoAccionResource` en «Catálogos», con `RequisitoAccionPolicy` (`configuracion.acceder`, adm_sistema). No se borran: se activan y desactivan. Los parámetros los pone cada tipo de requisito con el contrato opcional `ParametrosEnFilament`, que también puede limitar los ámbitos ofrecidos. Los campos de `consentimiento_vigente` llegan en el paso 5.
+- **Tests** (`Modules/Requisitos/tests/Feature`), sobre el escenario `RequisitosTestSetup` (el de representación legal, con profesionales del CIAM y un tipo de requisito de prueba):
+  - `CondicionesTest` (TF-CON-07 y 08), `VerificadorRequisitosTest` (TF-CON-09 a 14, avisos y auditoría tras el rollback) y `RequisitoAccionResourceTest` (acceso, alta y desactivación, ámbito no admitido): 20 tests en verde;
+  - negativos comprobados: sin la reescritura tras el rollback, sin el mínimo de 20 caracteres, tratando el dato ausente como cumple, con el mensaje de la excepción en el log y con la policy abierta, fallan sus tests;
+  - TF-CON-15 (Filament con los tipos de consentimiento) queda para el paso 5.
+- PHPStan (módulo y ficheros tocados) y Pint sin errores. Sin vistas Blade.
+
 ## 2026-12-11 — Auditoría: evento sobre una persona sin escritura de modelo (app)
 
 Área: auditoría (compartida). Va antes del paso 2 de consentimientos, que lo usa.

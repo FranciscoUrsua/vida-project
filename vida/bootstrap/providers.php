@@ -16,6 +16,7 @@ use Modules\Intervencion\Providers\IntervencionServiceProvider;
 use Modules\Mensajes\Providers\MensajesServiceProvider;
 use Modules\Organizacion\Providers\OrganizacionServiceProvider;
 use Modules\Prestaciones\Providers\PrestacionesServiceProvider;
+use Modules\Requisitos\Providers\RequisitosServiceProvider;
 use Modules\Supervision\Providers\SupervisionServiceProvider;
 use Modules\Usuarios\Providers\UsuariosServiceProvider;
 
@@ -37,5 +38,6 @@ return [
     EscalasServiceProvider::class,
     ComunitariaServiceProvider::class,
     EncuestasServiceProvider::class,
+    RequisitosServiceProvider::class,
     GeocodificacionServiceProvider::class,
 ];
