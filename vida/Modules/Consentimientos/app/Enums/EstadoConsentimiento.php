@@ -2,6 +2,8 @@
 
 namespace Modules\Consentimientos\Enums;
 
+use App\Support\Ui\Tono;
+
 /**
  * Ciclo de vida de un consentimiento registrado (RN-05). Las transiciones válidas las fija
  * puedePasarA() y las comprueba el modelo; las hacen los servicios.
@@ -26,6 +28,17 @@ enum EstadoConsentimiento: string
             self::Revocado => 'Revocado',
             self::Caducado => 'Caducado',
             self::Anulado => 'Anulado',
+        };
+    }
+
+    /** Verde si vale, ámbar si está a medias, rojo si se denegó y gris si ya no cuenta. */
+    public function tono(): Tono
+    {
+        return match ($this) {
+            self::Otorgado => Tono::Exito,
+            self::PendienteFirma, self::PendienteRevision => Tono::Aviso,
+            self::Denegado => Tono::Peligro,
+            self::Revocado, self::Caducado, self::Anulado => Tono::Neutro,
         };
     }
 

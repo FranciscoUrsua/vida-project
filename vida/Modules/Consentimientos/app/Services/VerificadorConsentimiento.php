@@ -86,7 +86,18 @@ class VerificadorConsentimiento implements ParametrosEnFilament, TipoRequisito
         return $tipo !== null && $tipo->propietario_type === Centro::class && $tipo->propietario_id === $ctx->centro->id;
     }
 
+    /** Si no pasa, el atajo lleva a la tarjeta de consentimientos de la ficha, donde se genera o se sube. */
     public function evaluar(Ciudadano $persona, array $p, ContextoAccion $ctx): ResultadoRequisito
+    {
+        $resultado = $this->evaluarEnFecha($persona, $p, $ctx);
+
+        return $resultado->estado->pasa() || $resultado->atajo !== null
+            ? $resultado
+            : new ResultadoRequisito($resultado->estado, $resultado->motivo, $resultado->borrador, route('ciudadania.ciudadano.ficha', $persona->id).'#ficha-consentimientos');
+    }
+
+    /** @param array<string, mixed> $p */
+    private function evaluarEnFecha(Ciudadano $persona, array $p, ContextoAccion $ctx): ResultadoRequisito
     {
         $tipo = $this->tipo($p);
         if ($tipo === null) {

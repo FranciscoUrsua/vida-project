@@ -2,6 +2,22 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-12 — Consentimientos, pasos 7 y 8: interfaz y permisos (Consentimientos)
+
+Área: Consentimientos. `docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`, pasos 7 y 8.
+
+- **Tarjeta «Consentimientos» de la ficha** (`ConsentimientosPersona`, 7.1 y 7.2): tipo, propietario, estado (color por `EstadoConsentimiento::tono()`), vigencia, otorgantes, «Borrador» y «Modelo externo», enlace al escaneo si la custodia lo deja ver; se ven los de todos los propietarios salvo los reservados sin acceso a la Historia Social. «Requisitos en sus centros» (asignaciones vigentes e inscripciones activas) con su resultado. Un modal para generar (tipos agrupados por propietario, propuesta de otorgantes, vía, hermanos con los mismos otorgantes; descarga el PDF), subir el firmado, registrar uno existente, revocar y anular; «Revisar» directo. Cada acción autoriza con la policy antes del servicio; las personas viajan al navegador por posición, nunca por id.
+- **Pendientes** (`/consentimientos/pendientes`, `PendientesPage`, 7.4): pendientes de firma (días que quedan) y de revisión de los centros y servicios del usuario, con filtro por tipo y propietario; cada fila pasa por `view` y la persona protegida sale sin datos. Nuevo método `ConsentimientoPolicy::verPendientes` (genera o revisa: sin permiso nuevo).
+- **Atajo** (7.3): el requisito de consentimiento que no pasa lleva a `#ficha-consentimientos` de la persona.
+- **Escaneo reservado** (`EscaneoReservado`, registrada como restricción de la custodia): los documentos de un consentimiento reservado solo los abre quien ve la Historia Social del titular, por cualquier vía.
+- **Paso 8:** las policies del paso 5 ya cumplen el §8 del diseño. consulta_basica ve su escaneo solo el día de la subida porque no tiene `documento.ver_carpeta` (lo resuelve `gestionarPropio` de la custodia); queda fijado con un test.
+- **Tests** (`InterfazTest`, 7 tests): circuito completo desde la tarjeta; TF-CON-38 en tarjeta, pendientes, URL del escaneo y restricción de la custodia; TF-CON-42 (acciones invocadas sin permiso, y consentimiento de otra persona: 404); TF-CON-43 en la tarjeta; consulta_basica el día de la subida y al siguiente; requisitos en sus centros. `PantallasTest` comprueba el atajo. Negativo: sin registrar la restricción falla TF-CON-38 de la custodia.
+- **Regresión** (11 ficheros: verificación, reservados, permisos, borrador, acceso y carpetas de documentos, menú, enganches): 60 tests, un fallo esperado (el menú de TF-STG-30 tiene ahora la entrada «Consentimientos pendientes»), adaptado; ficha (`FichaAtencionTest`) en verde.
+- **Decisiones:**
+  - en el escenario no hay usuario que vea la carpeta de una persona sin ver su Historia Social, así que la restricción se prueba directamente;
+  - en los tests con subida por Livewire se quita la fecha fija del escenario: con la fecha por delante de la real, Livewire borra la subida al recibirla por tomarla como temporal caducado.
+- PHPStan de Consentimientos, Documentos y Requisitos sin errores (salvo `trait.unused` del análisis por rutas); Pint, `npm run build` y `ui:auditar` sin infracciones.
+
 ## 2026-12-12 — Requisitos: requisitos de una persona en sus centros (Requisitos)
 
 Área: Requisitos, para la tarjeta de consentimientos de la ficha (paso 7.1).

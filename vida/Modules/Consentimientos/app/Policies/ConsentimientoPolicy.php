@@ -35,6 +35,12 @@ class ConsentimientoPolicy
         private readonly AmbitoUsuario $ambito,
     ) {}
 
+    /** La bandeja de pendientes: quien genera o revisa; cada fila pasa después por view(). */
+    public function verPendientes(User $usuario): bool
+    {
+        return $usuario->can(self::PERMISO_GENERAR) || $usuario->can(self::PERMISO_REVISAR);
+    }
+
     public function view(User $usuario, Consentimiento $consentimiento): bool
     {
         return $this->alcanza($usuario, $consentimiento);

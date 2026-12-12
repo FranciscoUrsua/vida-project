@@ -90,7 +90,9 @@ class PantallasTest extends TestCase
         // Elegir el tipo ya no crea el plan: enseña el requisito
         $this->assertSame(0, PlanDeIntervencion::count());
         $this->assertTrue($pantalla->get('requisitosPlan')->bloquea());
-        $pantalla->assertSee('No se puede hacer: hay un requisito obligatorio sin cumplir.');
+        $pantalla->assertSee('No se puede hacer: hay un requisito obligatorio sin cumplir.')
+            // Con el atajo a la tarjeta de consentimientos de la ficha, donde se resuelve (paso 7)
+            ->assertSeeHtml('href="'.e(route('ciudadania.ciudadano.ficha', $this->lucas->id).'#ficha-consentimientos').'"');
 
         // Llamar a la acción igualmente: rechazada por el servicio, con el mensaje
         $pantalla->call('crearNuevoPlan')->assertOk()->assertHasErrors('requisitos');
