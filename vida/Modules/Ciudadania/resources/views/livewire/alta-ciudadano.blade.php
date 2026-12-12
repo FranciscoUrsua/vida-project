@@ -406,6 +406,8 @@
                         <div class="alert alert-danger py-2 small mt-2 mb-0" role="alert">{{ $message }} Desmarca la apertura para terminar el alta.</div>
                     @enderror
 
+                    <x-requisitos::resultado :resultado="$this->requisitosAbrirHistoria" class="mt-3" />
+
                     @if($abrirHistoria && $this->profesionalesElegibles !== [])
                         <div class="mt-3">
                             <label for="alta-referencia-elegida" class="form-label small fw-semibold mb-1">Profesional que elige la persona (opcional)</label>

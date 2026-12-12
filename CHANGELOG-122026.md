@@ -2,6 +2,12 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-12 — Ciudadanía: requisitos en la ficha, el alta y las actividades (Ciudadanía)
+
+Área: Ciudadanía, para el paso 6 de consentimientos.
+
+- «Abrir historia social» en la ficha y en el alta, e «Inscribir en actividad» en el bloque de actividades de la ficha, enseñan el resultado de los requisitos con `<x-requisitos::resultado>`, recogen la justificación y la pasan al servicio; si este rechaza, se ve el motivo y no se redirige.
+
 ## 2026-12-12 — Intervención: requisitos al abrir la Historia Social, crear un plan y derivar (Intervención)
 
 Área: Intervención (compartida), para el paso 6 de consentimientos.

@@ -29,6 +29,10 @@ use Modules\Ciudadania\Services\ProteccionCiudadanoService;
 use Modules\Intervencion\Models\AsignacionProfesional;
 use Modules\Intervencion\Services\AperturaHistoriaService;
 use Modules\Intervencion\Services\Asignacion\PoolReferenciaService;
+use Modules\Requisitos\Enums\AccionRequisito;
+use Modules\Requisitos\Livewire\Concerns\VerificaRequisitos;
+use Modules\Requisitos\Support\ContextoAccion;
+use Modules\Requisitos\Support\ResultadoVerificacion;
 
 /**
  * Componente Livewire del flujo de alta de ciudadano.
@@ -48,9 +52,12 @@ use Modules\Intervencion\Services\Asignacion\PoolReferenciaService;
  * @property-read array<int, string> $profesionalesElegibles
  * @property-read bool $referenciaQuienAbre
  * @property-read bool $puedeAltaSinPadronProtegida
+ * @property-read ResultadoVerificacion|null $requisitosAbrirHistoria
  */
 class AltaCiudadano extends Component
 {
+    use VerificaRequisitos;
+
     // -------------------------------------------------------------------------
     // Control de flujo
     // -------------------------------------------------------------------------
@@ -509,12 +516,15 @@ class AltaCiudadano extends Component
                 : null;
 
             try {
-                $historia = app(AperturaHistoriaService::class)->abrir($this->ciudadanoIdCreado, $profesional, $elegido);
+                $historia = $this->conRequisitos(fn (?string $justificacion) => app(AperturaHistoriaService::class)->abrir($this->ciudadanoIdCreado, $profesional, $elegido, $justificacion));
             } catch (\DomainException $e) {
                 // RN-15: el alta ya está hecha; sin centro no se abre la historia. Se explica
                 // y se deja desmarcar la apertura para terminar.
                 $this->addError('abrirHistoria', $e->getMessage());
 
+                return;
+            }
+            if ($historia === null) {
                 return;
             }
             session()->flash('referencia-asignada', $this->textoReferencia($historia));
@@ -679,6 +689,22 @@ class AltaCiudadano extends Component
         $usuario = auth()->user();
 
         return $usuario->can('create', HistoriaSocial::class);
+    }
+
+    /** Requisitos de abrir la historia de la persona recién dada de alta en el centro activo (consentimientos, §7.3). */
+    #[Computed]
+    public function requisitosAbrirHistoria(): ?ResultadoVerificacion
+    {
+        if (! $this->abrirHistoria || ! $this->puedeAbrirHistoria || $this->ciudadanoIdCreado === null) {
+            return null;
+        }
+
+        $centro = app(CentroDeUsuario::class)->centroActivo(auth()->user());
+
+        return $this->previaRequisitos(
+            $centro === null ? null : new ContextoAccion(AccionRequisito::AbrirHistoria, $centro, auth()->user()),
+            Ciudadano::withoutGlobalScope(AmbitoUoScope::class)->find($this->ciudadanoIdCreado),
+        );
     }
 
     /**

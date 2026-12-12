@@ -67,6 +67,7 @@
         @enderror
 
         @if($this->puedeAbrirHistoria)
+        <x-requisitos::resultado :resultado="$this->requisitosAbrirHistoria" class="w-100" />
         <button
             wire:click="abrirHistoriaSocial"
             wire:confirm="¿Abrir historia social para este ciudadano? Esta acción asignará la historia a tu UO."

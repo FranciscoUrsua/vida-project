@@ -34,6 +34,10 @@ use Modules\Intervencion\Models\Ficha;
 use Modules\Intervencion\Services\AperturaHistoriaService;
 use Modules\Intervencion\Services\Asignacion\AsignacionReferenciaService;
 use Modules\Prestaciones\Models\PrestacionPersona;
+use Modules\Requisitos\Enums\AccionRequisito;
+use Modules\Requisitos\Livewire\Concerns\VerificaRequisitos;
+use Modules\Requisitos\Support\ContextoAccion;
+use Modules\Requisitos\Support\ResultadoVerificacion;
 
 /**
  * Ficha del ciudadano: vista y edición de Capa 1 (datos identificativos y de contacto).
@@ -67,9 +71,12 @@ use Modules\Prestaciones\Models\PrestacionPersona;
  * @property-read Collection<int, CiudadanoIdentificador> $documentos
  * @property-read Collection<int, CiudadanoPrestacionResumen> $prestaciones
  * @property-read bool $puedeAbrirHistoria
+ * @property-read ResultadoVerificacion|null $requisitosAbrirHistoria
  */
 class FichaCiudadanoPage extends Component
 {
+    use VerificaRequisitos;
+
     // -------------------------------------------------------------------------
     // Control de estado
     // -------------------------------------------------------------------------
@@ -613,6 +620,19 @@ class FichaCiudadanoPage extends Component
             && ! app(CentroDeUsuario::class)->sinCentro(auth()->user());
     }
 
+    /** Requisitos de abrir la Historia Social en el centro activo (consentimientos, §7.3). */
+    #[Computed]
+    public function requisitosAbrirHistoria(): ?ResultadoVerificacion
+    {
+        if (! $this->puedeAbrirHistoria) {
+            return null;
+        }
+
+        $centro = app(CentroDeUsuario::class)->centroActivo(auth()->user());
+
+        return $this->previaRequisitos($centro === null ? null : new ContextoAccion(AccionRequisito::AbrirHistoria, $centro, auth()->user()), $this->ciudadano);
+    }
+
     // -------------------------------------------------------------------------
     // Acciones — Historia Social
     // -------------------------------------------------------------------------
@@ -635,11 +655,15 @@ class FichaCiudadanoPage extends Component
         /** @var User $profesional */
         $profesional = auth()->user();
         try {
-            $historia = app(AperturaHistoriaService::class)->abrir($this->ciudadanoId, $profesional);
+            $historia = $this->conRequisitos(fn (?string $justificacion) => app(AperturaHistoriaService::class)->abrir($this->ciudadanoId, $profesional, null, $justificacion));
         } catch (\DomainException $e) {
             // RN-15: sin adscripción al centro no se abre; se explica en la ficha
             $this->addError('abrirHistoria', $e->getMessage());
 
+            return;
+        }
+
+        if ($historia === null) {
             return;
         }
 

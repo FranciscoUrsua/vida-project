@@ -47,6 +47,8 @@
                 </div>
             @endif
 
+            <x-requisitos::resultado :resultado="$this->requisitosInscripcion" />
+
             @if($pideInscripcionCentro)
                 <div class="alert alert-warning small mb-2" role="alert">
                     Esta actividad exige estar inscrita en {{ $this->centroActivo?->nombre }} y la persona no lo está.

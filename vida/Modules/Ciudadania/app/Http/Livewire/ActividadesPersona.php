@@ -22,6 +22,9 @@ use Modules\Centro\Models\SesionActividad;
 use Modules\Centro\Services\Actividades\InscripcionActividadService;
 use Modules\Centro\Services\Actividades\InscripcionCentroRequerida;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
+use Modules\Requisitos\Livewire\Concerns\VerificaRequisitos;
+use Modules\Requisitos\Support\ContextoAccion;
+use Modules\Requisitos\Support\ResultadoVerificacion;
 
 /**
  * Bloque «Actividades» de la ficha de la persona (fase 6, paso 4).
@@ -40,9 +43,12 @@ use Modules\Centro\Services\Asignacion\CentroDeUsuario;
  * @property-read bool $puedeInscribir
  * @property-read Collection<int, Actividad> $actividadesDisponibles
  * @property-read Collection<int, SesionActividad> $sesionesDisponibles
+ * @property-read ResultadoVerificacion|null $requisitosInscripcion
  */
 class ActividadesPersona extends Component
 {
+    use VerificaRequisitos;
+
     #[Locked]
     public int $ciudadanoId;
 
@@ -191,9 +197,18 @@ class ActividadesPersona extends Component
         return $actividad === null ? collect() : $this->sesionesConPlaza($actividad);
     }
 
+    /** Requisitos de inscribir en la actividad elegida, en el centro de la actividad (consentimientos, §7.3). */
+    #[Computed]
+    public function requisitosInscripcion(): ?ResultadoVerificacion
+    {
+        $actividad = $this->actividadesDisponibles->firstWhere('id', $this->actividadId);
+
+        return $actividad === null ? null : $this->previaRequisitos(ContextoAccion::paraActividad($actividad, $this->usuario()), $this->ciudadano());
+    }
+
     public function abrirInscripcion(): void
     {
-        $this->reset(['actividadId', 'sesionId', 'pideInscripcionCentro']);
+        $this->reset(['actividadId', 'sesionId', 'pideInscripcionCentro', 'justificacionRequisitos']);
         $this->resetErrorBag();
         $this->inscribiendo = true;
     }
@@ -203,7 +218,7 @@ class ActividadesPersona extends Component
     {
         $this->sesionId = null;
         $this->pideInscripcionCentro = false;
-        unset($this->sesionesDisponibles);
+        unset($this->sesionesDisponibles, $this->requisitosInscripcion);
     }
 
     /**
@@ -224,7 +239,8 @@ class ActividadesPersona extends Component
         }
 
         try {
-            app(InscripcionActividadService::class)->inscribir($sesion, $this->ciudadano(), $this->usuario(), $inscribirEnCentro);
+            $inscripcion = $this->conRequisitos(fn (?string $justificacion) => app(InscripcionActividadService::class)
+                ->inscribir($sesion, $this->ciudadano(), $this->usuario(), $inscribirEnCentro, $justificacion));
         } catch (InscripcionCentroRequerida) {
             $this->pideInscripcionCentro = true;
 
@@ -235,8 +251,12 @@ class ActividadesPersona extends Component
             return;
         }
 
+        if ($inscripcion === null) {
+            return;
+        }
+
         $this->inscribiendo = false;
-        $this->reset(['actividadId', 'sesionId', 'pideInscripcionCentro']);
+        $this->reset(['actividadId', 'sesionId', 'pideInscripcionCentro', 'justificacionRequisitos']);
         unset($this->proximas, $this->anteriores, $this->actividadesDisponibles, $this->sesionesDisponibles);
     }
 
