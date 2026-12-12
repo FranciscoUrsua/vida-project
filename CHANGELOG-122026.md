@@ -2,6 +2,13 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-12 — Requisitos: requisitos de una persona en sus centros (Requisitos)
+
+Área: Requisitos, para la tarjeta de consentimientos de la ficha (paso 7.1).
+
+- Servicio `RequisitosDePersona::enCentros(persona, centros, usuario)`: por cada centro, construye un contexto por acción, uno por cada requisito de tipo de plan y otro por cada requisito de actividad del centro, y verifica sin auditar (consulta, no acción). Devuelve `RequisitoEnCentro` (centro, detalle y verificación), uno por centro y requisito.
+- **Tests:** `RequisitosDePersonaTest` (aplica en su centro y no en otro; tipo de plan y actividad; sin duplicados).
+
 ## 2026-12-12 — Documentos: restricciones de acceso de otros módulos (Documentos)
 
 Área: Documentos (compartida), para el paso 7 de consentimientos.
