@@ -2,6 +2,13 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-12 — Ficha y menú: consentimientos (Ciudadanía, menú operativo)
+
+Área: Ciudadanía y menú operativo, para el paso 7 de consentimientos.
+
+- La ficha del ciudadano monta la tarjeta «Consentimientos» debajo de «Documentos» (no para quien solo lee por encargo).
+- Menú «Mi trabajo»: entrada «Consentimientos pendientes» para quien puede `verPendientes`. `MenuYSupervisionTest` (TF-STG-30) espera la entrada nueva.
+
 ## 2026-12-12 — Consentimientos, pasos 7 y 8: interfaz y permisos (Consentimientos)
 
 Área: Consentimientos. `docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`, pasos 7 y 8.

@@ -5,6 +5,7 @@ namespace App\Support\Menu;
 use App\Models\Ciudadano;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
+use Modules\Consentimientos\Models\Consentimiento;
 use Modules\Organizacion\Services\ConfiguracionService;
 
 /**
@@ -93,6 +94,10 @@ final class RegistroMenu
             new EntradaMenu('encargos', 'mi_trabajo', 'Mis derivaciones', 'clipboard-document-list',
                 fn () => route('intervencion.encargos.index'), $ruta('intervencion.encargos*'), $permiso('derivacion.ver_asignadas')),
             ...self::bandeja(),
+            // Consentimientos pendientes de firma y de revisión (paso 7.4 de consentimientos)
+            new EntradaMenu('consentimientos', 'mi_trabajo', 'Consentimientos pendientes', 'document-check',
+                fn () => route('consentimientos.pendientes'), $ruta('consentimientos.*'),
+                fn (User $u) => Gate::forUser($u)->allows('verPendientes', Consentimiento::class)),
             new EntradaMenu('encuestas', 'mi_trabajo', 'Encuestas de satisfacción', 'clipboard-document-check',
                 fn (User $u) => route($encuestas($u) ?? 'encuestas.gestion'), $ruta('encuestas.*'), fn (User $u) => $encuestas($u) !== null),
             new EntradaMenu('recursos', 'mi_trabajo', 'Recursos', 'building-office-2',

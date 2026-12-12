@@ -311,6 +311,11 @@
                 <livewire:documentos.documentos-ciudadano :ciudadano-id="$ciudadanoId" :key="'documentos-'.$ciudadanoId" />
             @endif
 
+            {{-- ——— Consentimientos: los de todos los propietarios que el usuario puede ver y los requisitos en sus centros ——— --}}
+            @unless($this->soloPorEncargo)
+                <livewire:consentimientos.consentimientos-persona :ciudadano-id="$ciudadanoId" :key="'consentimientos-'.$ciudadanoId" />
+            @endunless
+
             {{-- ——— Historial de citas, de cualquier centro (docs/modulo-citas.md §6 bis) ——— --}}
             @if($this->puedeVerHistorialCitas)
                 <livewire:agenda.historial-citas-ficha :ciudadano-id="$ciudadanoId" :key="'citas-'.$ciudadanoId" />
