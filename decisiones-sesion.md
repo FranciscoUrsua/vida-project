@@ -757,3 +757,15 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «Sí, así (Recomendado)».
 - **Estado:** aplicada
 - **Dónde se aplicó:** paso 9 (`TiposConsentimientoCiamSeeder`, `ConsentimientosPruebaSeeder`).
+
+## DS-2026-12-12-03
+
+- **Fecha y hora:** 2026-12-12 23:50 (Europe/Madrid)
+- **Tarea:** usabilidad, persona protegida que el usuario no puede ver (propuesta del desarrollador tras probar con ts1.css: «no da ninguna pista de qué persona es […] Propongo que además de la etiqueta "Persona con protección especial" se muestren las iniciales de esa persona»).
+- **Pregunta (literal):**
+  1. «Iniciales de una persona protegida que el usuario no puede ver: ¿en qué pantallas? Hoy «Persona con protección especial» sale en el buscador, en la cabecera enmascarada con «Solicitar acceso» y en su modal, y también en listados de otras personas: relaciones, convivientes, representante, agenda y citas, bandejas de supervisión y consentimientos.»
+  2. «¿Qué se muestra con la etiqueta? Solo con iniciales habrá muchas coincidencias cuando haya miles de personas (p. ej. «M. G. L.»).»
+- **Respuesta (literal):** 1: «Solo al pedir acceso (Recomendado)». 2: «Iniciales (Recomendado)».
+- **Estado:** aplicada
+- **Dónde se aplicó:** `PresentacionPersona::iniciales()`; buscador (`BuscarCiudadanoPage`: resultado y modal de solicitud) y cabecera enmascarada (`CabeceraPersonaPage`: título y modal). Relaja la restricción de dominio de colectivos protegidos (CLAUDE.md §3) solo en esas pantallas; ver PD-2026-12-12-04.
+

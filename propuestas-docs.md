@@ -369,3 +369,14 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Motivo:** el cierre de la instrucción pide actualizar estos documentos; son fuentes protegidas.
 - **Estado:** pendiente
 
+
+## PD-2026-12-12-04
+
+- **Fecha y hora:** 2026-12-12 23:50 (Europe/Madrid)
+- **Tarea:** iniciales de la persona protegida al pedir acceso (DS-2026-12-12-03).
+- **Fichero y sección:** `CLAUDE.md` §3 («Colectivos protegidos»); `docs/principios-vida360.md` (principio de los colectivos protegidos).
+- **Texto actual (literal):** «**Colectivos protegidos:** no son accesibles fuera de la Unidad Orgánica responsable salvo aprobación explícita de un responsable de la UO.»
+- **Texto propuesto:** añadir: «Donde se pide el acceso (buscador, cabecera enmascarada y su modal) se muestran las iniciales de la persona junto a «Persona con protección especial», para confirmar a quién se pide (DS-2026-12-12-03). En los listados de otras personas (relaciones, convivientes, agenda, bandejas) no se muestra nada de ella.»
+- **Motivo:** es una excepción acotada a una restricción de dominio crítica; tiene que constar en la fuente.
+- **Estado:** pendiente
+

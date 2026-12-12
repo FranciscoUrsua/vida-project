@@ -23,6 +23,20 @@ class PresentacionPersona
     public const NOMBRE_PROTEGIDO = 'Persona con protección especial';
 
     /**
+     * Iniciales de la persona: primera letra del nombre y de cada apellido, en mayúsculas y con
+     * punto («J. P. G.»). Las de un menor en su cabecera (C5) y las de una protegida que el usuario
+     * no ve, solo donde se pide acceso (buscador y cabecera enmascarada), para asegurarse de que es
+     * la persona buscada (DS-2026-12-12-03). Nunca en los listados de otras personas.
+     */
+    public static function iniciales(Ciudadano $ciudadano): string
+    {
+        return collect([$ciudadano->nombre, $ciudadano->apellido1, $ciudadano->apellido2])
+            ->filter(fn (?string $parte) => filled($parte))
+            ->map(fn (string $parte) => mb_strtoupper(mb_substr(trim($parte), 0, 1)).'.')
+            ->implode(' ');
+    }
+
+    /**
      * Si el usuario puede ver la identidad de la persona.
      *
      * Solo se oculta a un colectivo protegido que la policy no deja ver; el resto de
