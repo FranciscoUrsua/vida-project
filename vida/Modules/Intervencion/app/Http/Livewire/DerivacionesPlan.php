@@ -2,6 +2,8 @@
 
 namespace Modules\Intervencion\Http\Livewire;
 
+use App\Models\Ciudadano;
+use App\Models\HistoriaSocial;
 use DomainException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -22,6 +24,10 @@ use Modules\Intervencion\Models\PlanDeIntervencion;
 use Modules\Intervencion\Models\PlanObjetivo;
 use Modules\Intervencion\Services\DerivacionService;
 use Modules\Prestaciones\Models\Prestacion;
+use Modules\Requisitos\Enums\AccionRequisito;
+use Modules\Requisitos\Livewire\Concerns\VerificaRequisitos;
+use Modules\Requisitos\Support\ContextoAccion;
+use Modules\Requisitos\Support\ResultadoVerificacion;
 
 /**
  * Sección «Derivaciones» del plan principal y modal «Derivar a atención especializada»
@@ -39,10 +45,12 @@ use Modules\Prestaciones\Models\Prestacion;
  * @property-read Collection<int, Centro> $centrosDestino
  * @property-read Collection<int, PlanObjetivo> $objetivos
  * @property-read Collection<int, Derivacion> $derivaciones
+ * @property-read ResultadoVerificacion|null $requisitosDerivar
  */
 class DerivacionesPlan extends Component
 {
     use SeccionDePlan;
+    use VerificaRequisitos;
 
     public bool $modalAbierto = false;
 
@@ -160,7 +168,7 @@ class DerivacionesPlan extends Component
             return;
         }
 
-        $this->reset(['prestacionId', 'centroDestinoId', 'motivo']);
+        $this->reset(['prestacionId', 'centroDestinoId', 'motivo', 'justificacionRequisitos']);
         $this->resetErrorBag();
         $this->objetivoId = $objetivoId;
         $this->modalAbierto = true;
@@ -169,6 +177,19 @@ class DerivacionesPlan extends Component
         if ($this->prestaciones->count() === 1) {
             $this->prestacionId = $this->prestaciones->first()->id;
         }
+    }
+
+    /** Requisitos de derivar a la persona del plan, en el centro del plan, como el servicio (consentimientos, §7.3). */
+    #[Computed]
+    public function requisitosDerivar(): ?ResultadoVerificacion
+    {
+        if (! $this->modalAbierto) {
+            return null;
+        }
+
+        $persona = Ciudadano::withoutGlobalScopes()->find(HistoriaSocial::withoutGlobalScopes()->find($this->plan->historia_id)?->ciudadano_id);
+
+        return $this->previaRequisitos(new ContextoAccion(AccionRequisito::Derivar, $this->plan->centro, Auth::user()), $persona);
     }
 
     /** Cierra el modal sin derivar. */
@@ -193,17 +214,22 @@ class DerivacionesPlan extends Component
         ], [], ['prestacionId' => 'prestación', 'centroDestinoId' => 'centro de destino', 'motivo' => 'motivo']);
 
         try {
-            app(DerivacionService::class)->derivar(
+            $derivacion = $this->conRequisitos(fn (?string $justificacion) => app(DerivacionService::class)->derivar(
                 $this->plan,
                 Prestacion::findOrFail($this->prestacionId),
                 Centro::findOrFail($this->centroDestinoId),
                 $this->motivo,
                 $this->objetivoId !== null ? PlanObjetivo::where('plan_id', $this->planId)->findOrFail($this->objetivoId) : null,
                 Auth::user(),
-            );
+                $justificacion,
+            ));
         } catch (DomainException $e) {
             $this->addError('motivo', $e->getMessage());
 
+            return;
+        }
+
+        if ($derivacion === null) {
             return;
         }
 

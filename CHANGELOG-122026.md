@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-12 — Intervención: requisitos al abrir la Historia Social, crear un plan y derivar (Intervención)
+
+Área: Intervención (compartida), para el paso 6 de consentimientos.
+
+- `AperturaHistoriaService::abrir()`, `PlanDeIntervencionService::crear()` (ahora en transacción) y `DerivacionService::derivar()` reciben `?string $justificacionRequisitos` y verifican, antes de crear nada: abrir historia en el centro activo (no se verifica si la historia ya existe, DS-2026-12-11-02, 6); crear plan con el tipo de plan, en el centro del plan; derivar, la persona del plan principal en el centro del plan.
+- Al abrir la historia, la persona se lee sin scopes: aún no tiene historia en la UO y el ámbito la ocultaba (lo detectó `FichaAtencionTest`).
+- `CitasEncargo::citar()` pasa la justificación a `citarEnAgendaPropia`.
+- Pantallas: el plan (elegir el tipo ya no crea el plan si hay requisitos: primero se enseña el resultado), la derivación, la prescripción a una sesión de actividad y la cita desde el encargo enseñan el resultado y la justificación, y el motivo si el servicio rechaza.
+
 ## 2026-12-12 — Centro: requisitos al inscribir en una actividad (Centro)
 
 Área: Centro (compartida), para el paso 6 de consentimientos.

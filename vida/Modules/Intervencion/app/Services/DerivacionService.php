@@ -2,6 +2,8 @@
 
 namespace Modules\Intervencion\Services;
 
+use App\Models\Ciudadano;
+use App\Models\HistoriaSocial;
 use App\Models\User;
 use DomainException;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +25,9 @@ use Modules\Mensajes\Enums\TipoAlerta;
 use Modules\Mensajes\Services\AlertaService;
 use Modules\Prestaciones\Enums\ViaAcceso;
 use Modules\Prestaciones\Models\Prestacion;
+use Modules\Requisitos\Enums\AccionRequisito;
+use Modules\Requisitos\Services\VerificadorRequisitos;
+use Modules\Requisitos\Support\ContextoAccion;
 
 /**
  * Único punto de escritura de las derivaciones a atención especializada (fase 3, F3-6, B3).
@@ -57,10 +62,11 @@ class DerivacionService
      * @param string $motivo Motivo, visible para el centro de destino.
      * @param PlanObjetivo|null $objetivo Objetivo del plan principal, si se deriva desde él.
      * @param User $actor Quien deriva (debe poder editar el plan principal).
+     * @param string|null $justificacionRequisitos Para los requisitos salvables sin cumplir (consentimientos, paso 6).
      *
      * @throws DomainException
      */
-    public function derivar(PlanDeIntervencion $principal, Prestacion $prestacion, Centro $destino, string $motivo, ?PlanObjetivo $objetivo, User $actor): Derivacion
+    public function derivar(PlanDeIntervencion $principal, Prestacion $prestacion, Centro $destino, string $motivo, ?PlanObjetivo $objetivo, User $actor, ?string $justificacionRequisitos = null): Derivacion
     {
         if (! $principal->esPrincipal() || $principal->estado !== EstadoPlan::Activo) {
             throw new DomainException('Solo se deriva desde el plan principal activo.');
@@ -99,7 +105,16 @@ class DerivacionService
             throw new DomainException("Ya hay una derivación pendiente igual a {$destino->nombre}.");
         }
 
-        return DB::transaction(function () use ($principal, $prestacion, $destino, $motivo, $objetivo, $actor): Derivacion {
+        return DB::transaction(function () use ($principal, $prestacion, $destino, $motivo, $objetivo, $actor, $justificacionRequisitos): Derivacion {
+            // La persona del plan principal; el centro de la acción, el del plan (R1)
+            $requisitos = app(VerificadorRequisitos::class);
+            $historia = HistoriaSocial::withoutGlobalScopes()->findOrFail($principal->historia_id);
+            $verificacion = $requisitos->exigir(
+                new ContextoAccion(AccionRequisito::Derivar, $principal->centro, $actor),
+                Ciudadano::withoutGlobalScopes()->findOrFail($historia->ciudadano_id),
+                $justificacionRequisitos,
+            );
+
             $derivacion = Derivacion::create([
                 'historia_id' => $principal->historia_id,
                 'plan_origen_id' => $principal->id,
@@ -112,6 +127,7 @@ class DerivacionService
                 'derivada_por_id' => $actor->id,
             ]);
 
+            $requisitos->registrarJustificaciones($verificacion, $derivacion);
             $this->evento($derivacion, null, $actor, null);
             $this->apunte($derivacion, $principal->id, $actor, "Derivación a {$destino->nombre}: {$prestacion->nombre}.");
 

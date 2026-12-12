@@ -17,6 +17,9 @@ use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 use Modules\Intervencion\Enums\OrigenAsignacionReferencia;
 use Modules\Intervencion\Models\AsignacionProfesional;
 use Modules\Intervencion\Services\Asignacion\AsignacionReferenciaService;
+use Modules\Requisitos\Enums\AccionRequisito;
+use Modules\Requisitos\Services\VerificadorRequisitos;
+use Modules\Requisitos\Support\ContextoAccion;
 
 /**
  * Apertura de la Historia Social de un ciudadano por un profesional.
@@ -55,15 +58,16 @@ class AperturaHistoriaService
      * @param int $ciudadanoId Ciudadano cuya historia se abre.
      * @param User $profesional Profesional que la abre.
      * @param User|null $elegido Profesional elegido por la persona (centros de libre elección).
+     * @param string|null $justificacionRequisitos Para los requisitos salvables sin cumplir (consentimientos, paso 6).
      *
      * @throws AuthorizationException Si el profesional no puede crear historias.
      * @throws \DomainException Si el profesional no está adscrito a un centro (RN-15).
      */
-    public function abrir(int $ciudadanoId, User $profesional, ?User $elegido = null): HistoriaSocial
+    public function abrir(int $ciudadanoId, User $profesional, ?User $elegido = null, ?string $justificacionRequisitos = null): HistoriaSocial
     {
         Gate::forUser($profesional)->authorize('create', HistoriaSocial::class);
 
-        return DB::transaction(function () use ($ciudadanoId, $profesional, $elegido) {
+        return DB::transaction(function () use ($ciudadanoId, $profesional, $elegido, $justificacionRequisitos) {
             // Sin scopes: la historia puede estar en otra UO y sigue siendo la única del ciudadano
             $existente = HistoriaSocial::withoutGlobalScopes()->where('ciudadano_id', $ciudadanoId)->first();
             if ($existente !== null) {
@@ -74,11 +78,16 @@ class AperturaHistoriaService
             $centro = $this->centros->centroActivo($profesional);
             $this->centros->exigirAtencion($profesional, $centro);
 
+            $requisitos = app(VerificadorRequisitos::class);
+            // Sin scopes: la persona aún no tiene historia en la UO y el ámbito la ocultaría
+            $verificacion = $requisitos->exigir(new ContextoAccion(AccionRequisito::AbrirHistoria, $centro, $profesional), Ciudadano::withoutGlobalScopes()->findOrFail($ciudadanoId), $justificacionRequisitos);
+
             $historia = HistoriaSocial::create([
                 'ciudadano_id' => $ciudadanoId,
                 'unidad_organizativa_id' => $centro->unidad_organizativa_id,
                 'estado' => 'abierta',
             ]);
+            $requisitos->registrarJustificaciones($verificacion, $historia);
 
             $this->asignarReferencia($historia, Ciudadano::findOrFail($ciudadanoId), $profesional, $centro, $elegido);
 

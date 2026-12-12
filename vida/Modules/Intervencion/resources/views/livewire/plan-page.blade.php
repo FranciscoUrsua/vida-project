@@ -135,6 +135,7 @@
             @error('tipoPlanId')
             <div class="invalid-feedback">{{ $message }}</div>
             @enderror
+            <x-requisitos::resultado :resultado="$this->requisitosPlan" class="mt-3" />
             @if(empty($this->tiposPlanes))
             <p class="form-text mb-0">No hay ningún tipo de plan que puedas abrir en este centro para esta persona.</p>
             @if($historiaId)

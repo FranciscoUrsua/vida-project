@@ -30,6 +30,9 @@ use Modules\Intervencion\Enums\VisibilidadApunte;
 use Modules\Intervencion\Models\Apunte;
 use Modules\Intervencion\Models\PlanActuacionAyuntamiento;
 use Modules\Intervencion\Models\PlanDeIntervencion;
+use Modules\Requisitos\Livewire\Concerns\VerificaRequisitos;
+use Modules\Requisitos\Support\ContextoAccion;
+use Modules\Requisitos\Support\ResultadoVerificacion;
 
 /**
  * Modal de prescripción de recurso en tres pasos montado en CiudadanoPage.
@@ -61,9 +64,12 @@ use Modules\Intervencion\Models\PlanDeIntervencion;
  * @property-read Collection<int, PlanDeIntervencion> $planesActivos
  * @property-read PlanDeIntervencion|null $planElegido
  * @property-read bool $hayPlazaDisponible
+ * @property-read ResultadoVerificacion|null $requisitosInscripcion
  */
 class PrescribirRecursoModal extends Component
 {
+    use VerificaRequisitos;
+
     /** Tipo de recurso de las sesiones de actividad en el paso 1. */
     public const RECURSO_ACTIVIDAD = 'actividad';
 
@@ -127,7 +133,7 @@ class PrescribirRecursoModal extends Component
         // R1: prescribir es una actuación; se rechaza al abrir, con el mensaje de RN-15
         app(CentroDeUsuario::class)->exigirActuacion(Auth::user());
 
-        $this->reset(['paso', 'tipoRecurso', 'destinoId', 'tipoDestino', 'compromisoId', 'notas', 'actividadId', 'inscribirEnCentro', 'planId']);
+        $this->reset(['paso', 'tipoRecurso', 'destinoId', 'tipoDestino', 'compromisoId', 'notas', 'actividadId', 'inscribirEnCentro', 'planId', 'justificacionRequisitos']);
         unset($this->opcionesDestino, $this->compromisosSugeridos, $this->hayPlazaDisponible, $this->planesActivos, $this->planElegido);
 
         $this->planEventoId = $planId;
@@ -159,8 +165,8 @@ class PrescribirRecursoModal extends Component
     /** Al cambiar de actividad se vacía la sesión elegida. */
     public function updatedActividadId(): void
     {
-        $this->reset(['destinoId', 'inscribirEnCentro']);
-        unset($this->opcionesDestino, $this->hayPlazaDisponible, $this->actividadElegida, $this->requiereInscripcionCentro);
+        $this->reset(['destinoId', 'inscribirEnCentro', 'justificacionRequisitos']);
+        unset($this->opcionesDestino, $this->hayPlazaDisponible, $this->actividadElegida, $this->requiereInscripcionCentro, $this->requisitosInscripcion);
     }
 
     // -------------------------------------------------------------------------
@@ -224,6 +230,15 @@ class PrescribirRecursoModal extends Component
         return $actividad !== null && $ciudadano !== null
             && $actividad->requiere_inscripcion_centro
             && ! $actividad->ciudadanoInscritoEnCentro($ciudadano->id);
+    }
+
+    /** Requisitos de inscribir en la actividad elegida, en el centro de la actividad (consentimientos, §7.3). */
+    #[Computed]
+    public function requisitosInscripcion(): ?ResultadoVerificacion
+    {
+        $actividad = $this->actividadElegida;
+
+        return $actividad === null ? null : $this->previaRequisitos(ContextoAccion::paraActividad($actividad, Auth::user()), $this->ciudadano());
     }
 
     /**
@@ -510,7 +525,7 @@ class PrescribirRecursoModal extends Component
         $this->resetErrorBag('destino');
 
         try {
-            DB::transaction(function () use ($historia, $profesionalId): void {
+            $hecha = $this->conRequisitos(fn (?string $justificacion) => DB::transaction(function () use ($historia, $profesionalId, $justificacion): bool {
                 $prescripcion = app(PrescripcionService::class)->crear([
                     'profesional_id' => $profesionalId,
                     'ciudadano_id' => $historia->ciudadano_id,
@@ -521,7 +536,7 @@ class PrescribirRecursoModal extends Component
                     'destino_id' => $this->destinoId,
                     'fecha_prescripcion' => today()->toDateString(),
                     'notas' => $this->notas ?: null,
-                ], Auth::user(), $this->inscribirEnCentro);
+                ], Auth::user(), $this->inscribirEnCentro, $justificacion);
 
                 Apunte::create([
                     'historia_id' => $historia->id,
@@ -533,7 +548,9 @@ class PrescribirRecursoModal extends Component
                     'apuntable_type' => Prescripcion::class,
                     'apuntable_id' => $prescripcion->id,
                 ]);
-            });
+
+                return true;
+            }));
         } catch (InscripcionCentroRequerida $e) {
             $this->addError('destino', $e->getMessage().' Marca la casilla para inscribirla.');
 
@@ -541,6 +558,10 @@ class PrescribirRecursoModal extends Component
         } catch (DomainException $e) {
             $this->addError('destino', $e->getMessage());
 
+            return;
+        }
+
+        if ($hecha === null) {
             return;
         }
 

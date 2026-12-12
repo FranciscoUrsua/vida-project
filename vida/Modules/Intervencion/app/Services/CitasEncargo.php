@@ -68,7 +68,7 @@ class CitasEncargo
      *
      * @throws DomainException Si el encargo no admite cita o el hueco no es del centro del encargo.
      */
-    public function citar(Derivacion $encargo, int $tipoCitaId, Slot $slot, User $usuario): Cita
+    public function citar(Derivacion $encargo, int $tipoCitaId, Slot $slot, User $usuario, ?string $justificacionRequisitos = null): Cita
     {
         $this->exigirCitable($encargo, $usuario);
 
@@ -76,7 +76,7 @@ class CitasEncargo
             throw new DomainException('El hueco no es del centro del encargo.');
         }
 
-        return $this->citacion->citarEnAgendaPropia($this->datos($encargo, $tipoCitaId, $usuario), $slot, $usuario);
+        return $this->citacion->citarEnAgendaPropia($this->datos($encargo, $tipoCitaId, $usuario), $slot, $usuario, $justificacionRequisitos);
     }
 
     /**

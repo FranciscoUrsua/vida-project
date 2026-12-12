@@ -209,6 +209,8 @@
                         <p class="form-text mb-0">En tu agenda, en {{ $encargo->centroDestino?->nombre }}.</p>
                         @error('citar') <div class="alert alert-danger py-2 px-3 mt-2 mb-0 small" role="alert">{{ $message }}</div> @enderror
 
+                        <x-requisitos::resultado :resultado="$this->requisitosCita" class="mt-2" />
+
                         @if($huecos !== null)
                             @if($huecos === [])
                                 <p class="small text-body-secondary mt-2 mb-0">No tienes huecos libres para este tipo de cita en el plazo ordinario.</p>

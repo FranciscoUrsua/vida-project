@@ -156,6 +156,7 @@
                                 </label>
                             </div>
                         @endif
+                        <x-requisitos::resultado :resultado="$this->requisitosInscripcion" />
                         @else
                         <dl class="row mb-3">
                             <dt class="col-sm-4">Tipo de recurso</dt>

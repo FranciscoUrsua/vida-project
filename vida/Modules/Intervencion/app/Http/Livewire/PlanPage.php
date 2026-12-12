@@ -27,6 +27,10 @@ use Modules\Intervencion\Services\Planes\EdicionPlan;
 use Modules\Intervencion\Services\Planes\FirmasPlanService;
 use Modules\Intervencion\Services\Planes\TiposPlanAbribles;
 use Modules\Intervencion\Services\PlanPdfService;
+use Modules\Requisitos\Enums\AccionRequisito;
+use Modules\Requisitos\Livewire\Concerns\VerificaRequisitos;
+use Modules\Requisitos\Support\ContextoAccion;
+use Modules\Requisitos\Support\ResultadoVerificacion;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -72,6 +76,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class PlanPage extends Component
 {
     use AuthorizesRequests;
+    use VerificaRequisitos;
 
     // --- Parámetros de ruta ---
     public ?int $planId = null;
@@ -588,7 +593,28 @@ class PlanPage extends Component
             return;
         }
 
+        // Con requisitos que aplican, primero se enseña el resultado y se crea con el botón
+        if ($this->requisitosPlan() !== null) {
+            return;
+        }
+
         $this->crearNuevoPlan();
+    }
+
+    /** Requisitos de abrir el plan del tipo elegido en el centro activo (consentimientos, §7.3). */
+    #[Computed]
+    public function requisitosPlan(): ?ResultadoVerificacion
+    {
+        if ($this->plan !== null || ! $this->tipoPlanId) {
+            return null;
+        }
+
+        $centro = app(CentroDeUsuario::class)->centroActivo(auth()->user());
+
+        return $this->previaRequisitos(
+            $centro === null ? null : new ContextoAccion(AccionRequisito::CrearPlan, $centro, auth()->user(), tipoPlanId: (int) $this->tipoPlanId),
+            $this->ciudadano,
+        );
     }
 
     /**
@@ -608,7 +634,7 @@ class PlanPage extends Component
         // Todas las reglas de apertura (tipo del centro, plan principal, entrada directa,
         // un plan vigente por tipo) están en el servicio (fase 3, A2.2).
         try {
-            $plan = app(PlanDeIntervencionService::class)->crear([
+            $plan = $this->conRequisitos(fn (?string $justificacion) => app(PlanDeIntervencionService::class)->crear([
                 'historia_id' => $historia->id,
                 'tipo_plan_id' => (int) $this->tipoPlanId,
                 'estado' => EstadoPlan::Borrador,
@@ -616,10 +642,14 @@ class PlanPage extends Component
                 'version' => 1,
                 'diagnostico_social' => $this->diagnosticoTexto ?: null,
                 'periodicidad_seguimiento' => $this->periodicidadSeguimiento,
-            ]);
+            ], justificacionRequisitos: $justificacion));
         } catch (DomainException $e) {
             $this->addError('tipoPlanId', $e->getMessage());
 
+            return null;
+        }
+
+        if ($plan === null) {
             return null;
         }
 

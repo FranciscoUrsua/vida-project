@@ -48,6 +48,10 @@ use Modules\Intervencion\Services\ActuacionesEncargo;
 use Modules\Intervencion\Services\CajaHerramientasEncargo;
 use Modules\Intervencion\Services\CitasEncargo;
 use Modules\Intervencion\Services\EncargoService;
+use Modules\Requisitos\Enums\AccionRequisito;
+use Modules\Requisitos\Livewire\Concerns\VerificaRequisitos;
+use Modules\Requisitos\Support\ContextoAccion;
+use Modules\Requisitos\Support\ResultadoVerificacion;
 
 /**
  * Detalle de un encargo profesional para el profesional asignado (C7 de
@@ -85,11 +89,13 @@ use Modules\Intervencion\Services\EncargoService;
  * @property-read EloquentCollection<int, Informe> $informes
  * @property-read list<string> $borradoresAbiertos
  * @property-read EloquentCollection<int, Apunte> $actuaciones
+ * @property-read ResultadoVerificacion|null $requisitosCita
  */
 #[Layout('layouts.operativo')]
 class EncargoPage extends Component
 {
     use ConEncargoAutorizado;
+    use VerificaRequisitos;
     use VinculaCita;
     use WithFileUploads;
 
@@ -335,6 +341,17 @@ class EncargoPage extends Component
             ->all();
     }
 
+    /** Requisitos de dar cita a la persona del encargo en su centro, con los huecos ya propuestos (consentimientos, §7.3). */
+    #[Computed]
+    public function requisitosCita(): ?ResultadoVerificacion
+    {
+        if ($this->huecos === null || $this->huecos === []) {
+            return null;
+        }
+
+        return $this->previaRequisitos(new ContextoAccion(AccionRequisito::DarCita, $this->encargo->centroDestino, auth()->user()), $this->persona);
+    }
+
     /** Cita a la persona en uno de los huecos propuestos. */
     public function citar(int $slotId): void
     {
@@ -346,12 +363,17 @@ class EncargoPage extends Component
         }
 
         try {
-            app(CitasEncargo::class)->citar($this->encargo, $this->tipoCitaId, Slot::findOrFail($slotId), auth()->user());
+            $cita = $this->conRequisitos(fn (?string $justificacion) => app(CitasEncargo::class)
+                ->citar($this->encargo, $this->tipoCitaId, Slot::findOrFail($slotId), auth()->user(), $justificacion));
         } catch (LogicException|InvalidArgumentException $e) {
             // DomainException es LogicException: hueco ocupado entretanto o ya no válido
             $this->addError('citar', $e->getMessage().' Vuelve a buscar huecos.');
             $this->huecos = null;
 
+            return;
+        }
+
+        if ($cita === null) {
             return;
         }
 

@@ -2,6 +2,7 @@
 
 namespace Modules\Intervencion\Services;
 
+use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Models\User;
 use DomainException;
@@ -22,6 +23,9 @@ use Modules\Intervencion\Services\Actuaciones\ContextoActuacion;
 use Modules\Intervencion\Services\Asignacion\AsignacionReferenciaService;
 use Modules\Intervencion\Services\Planes\EdicionPlan;
 use Modules\Intervencion\Services\Planes\FirmasPlanService;
+use Modules\Requisitos\Enums\AccionRequisito;
+use Modules\Requisitos\Services\VerificadorRequisitos;
+use Modules\Requisitos\Support\ContextoAccion;
 
 /**
  * Servicio de dominio para el Plan de Intervención.
@@ -56,11 +60,12 @@ class PlanDeIntervencionService
      * @param array<string, mixed> $datos Datos del plan; el responsable por defecto es el actor.
      * @param Centro|null $centro Centro en que se abre; null = centro activo del actor.
      * @param User|null $actor Quien abre el plan; null = usuario autenticado.
+     * @param string|null $justificacionRequisitos Para los requisitos salvables sin cumplir (consentimientos, paso 6).
      *
      * @throws AuthorizationException Si el usuario no tiene permiso de crear planes
      * @throws DomainException Si alguna regla de apertura no se cumple.
      */
-    public function crear(array $datos, ?Centro $centro = null, ?User $actor = null): PlanDeIntervencion
+    public function crear(array $datos, ?Centro $centro = null, ?User $actor = null, ?string $justificacionRequisitos = null): PlanDeIntervencion
     {
         $actor ??= auth()->user();
         Gate::forUser($actor)->authorize('create', PlanDeIntervencion::class);
@@ -105,10 +110,19 @@ class PlanDeIntervencionService
 
         unset($datos['tipo']); // lo deriva el modelo del ámbito del tipo de plan
 
-        return PlanDeIntervencion::create($datos + [
-            'centro_id' => $centro->id,
-            'profesional_responsable_id' => $actor->id,
-        ]);
+        return DB::transaction(function () use ($datos, $centro, $actor, $tipoPlan, $historia, $justificacionRequisitos): PlanDeIntervencion {
+            $requisitos = app(VerificadorRequisitos::class);
+            $persona = Ciudadano::withoutGlobalScopes()->findOrFail($historia->ciudadano_id);
+            $verificacion = $requisitos->exigir(new ContextoAccion(AccionRequisito::CrearPlan, $centro, $actor, tipoPlanId: $tipoPlan->id), $persona, $justificacionRequisitos);
+
+            $plan = PlanDeIntervencion::create($datos + [
+                'centro_id' => $centro->id,
+                'profesional_responsable_id' => $actor->id,
+            ]);
+            $requisitos->registrarJustificaciones($verificacion, $plan);
+
+            return $plan;
+        });
     }
 
     /**

@@ -118,6 +118,7 @@
                                       placeholder="Lo verá el centro de destino"></textarea>
                             @error('motivo') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
+                        <x-requisitos::resultado :resultado="$this->requisitosDerivar" class="mt-3" />
                     </div>
                     <div class="modal-footer">
                         <button wire:click="cerrar" type="button" class="btn btn-outline-secondary btn-sm">Cancelar</button>
