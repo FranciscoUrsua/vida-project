@@ -21,14 +21,16 @@ class TipoRelacionTest extends TestCase
     use RefreshDatabase;
 
     /**
-     * TF-TR-01: El seeder carga los 15 tipos iniciales.
+     * TF-TR-01: El seeder carga los 23 tipos iniciales: los 15 originales y los 8 de la
+     * representación legal (curatela representativa y asistencial, defensor judicial y guarda de
+     * hecho, con sus recíprocos; consentimientos, paso 1).
      */
     #[Test]
-    public function seeder_carga_quince_tipos_iniciales(): void
+    public function seeder_carga_los_tipos_iniciales(): void
     {
         $this->seed(TipoRelacionSeeder::class);
 
-        $this->assertEquals(15, TipoRelacion::count());
+        $this->assertEquals(23, TipoRelacion::count());
     }
 
     /**
@@ -40,7 +42,7 @@ class TipoRelacionTest extends TestCase
         $this->seed(TipoRelacionSeeder::class);
         $this->seed(TipoRelacionSeeder::class);
 
-        $this->assertEquals(15, TipoRelacion::count());
+        $this->assertEquals(23, TipoRelacion::count());
     }
 
     /**
@@ -197,7 +199,7 @@ class TipoRelacionTest extends TestCase
         $opciones = TipoRelacion::opcionesParaSelect();
 
         $this->assertArrayNotHasKey('acogido', $opciones);
-        $this->assertCount(14, $opciones);
+        $this->assertCount(22, $opciones);
     }
 
     /**

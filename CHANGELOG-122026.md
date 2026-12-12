@@ -2,6 +2,13 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-13 — Suite nocturna: tipos de relación (Ciudadanía, tests)
+
+Área: Ciudadanía (tests). Revisión de la suite nocturna (run 48996924582, sobre `fa64efab`, 12 dic): 2564 tests, 3 fallos.
+
+- Los tres de `TipoRelacionTest` (TF-TR-01, 02 y 13) esperaban 15 tipos de relación; el paso 1 de consentimientos añadió los 8 de la representación legal (curatela representativa y asistencial, defensor judicial y guarda de hecho, con sus recíprocos) y no se actualizaron. Ahora esperan 23 (22 activos en el TF-TR-13). `TipoRelacionTest` en verde (15 tests).
+- La nocturna corrió antes de los pasos 6 a 9 de consentimientos; la de esta noche los cubrirá.
+
 ## 2026-12-12 — Iniciales de la persona protegida al pedir acceso (Ciudadanía, Intervención)
 
 Área: presentación de personas protegidas (compartida), Ciudadanía e Intervención. Propuesta del desarrollador tras probar en staging; DS-2026-12-12-03.
