@@ -737,3 +737,14 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «D1.OK; D2.OK UO en el ámbito del usuario; D3.OK; D4.OK; D5.OK; D6.OK; D7.OK a no verificar; D8.OK»
 - **Estado:** aplicada
 - **Dónde se aplicó:** pasos 1 a 6 de la instrucción, según avancen. La 4 se propone en PD-2026-12-11-04.
+
+## DS-2026-12-12-01
+
+- **Fecha y hora:** 2026-12-12 01:11 (Europe/Madrid)
+- **Tarea:** consentimientos, paso 5 (servicios), permisos del §8 del diseño.
+- **Pregunta (literal):**
+  1. «Consentimientos, paso 5: el §8 del diseño reparte las acciones por rol, pero ningún permiso existente encaja. Propongo tres permisos nuevos. (1) `consentimientos.generar`: generar la hoja, subir el firmado y registrar uno existente; para adm_sistema, intervencion y consulta_basica. (2) `consentimientos.revisar`: marcar revisado y revocar; para adm_sistema e intervencion. (3) `consentimientos.anular`: anular por error en su centro o servicio; para adm_sistema y supervision. El autor puede anular el mismo día sin permiso aparte, y ver los consentimientos depende del acceso a la persona, sin permiso nuevo. ¿Los creo así?»
+  2. «El §8 del diseño no menciona el rol `tramitacion`, que hoy tiene los mismos permisos de documentos y encuestas que `consulta_basica`. ¿Debe `tramitacion` también generar y subir consentimientos no reservados de sus centros o servicios?»
+- **Respuesta (literal):** 1: «Sí, así (Recomendado)». 2: «No, como dice el §8 (Recomendado)».
+- **Estado:** aplicada
+- **Dónde se aplicó:** paso 5 (`ConsentimientoPolicy`, `PermisosSeeder`, `RolesSeeder` y migración que los añade).

@@ -41,6 +41,10 @@ Schedule::command('callejero:importar')->weeklyOn(0, '04:30')->withoutOverlappin
 // conservacion_anyos no propone nada ni avisa a nadie.
 Schedule::command('documentos:proponer-destruccion')->weeklyOn(1, '03:00')->withoutOverlapping();
 
+// Consentimientos: caduca los pendientes de firma vencidos, los otorgados fuera de vigencia y los de
+// tipos que acaban con la Historia Social. El cambio de otorgante lo calcula la verificación.
+Schedule::command('consentimientos:mantenimiento')->dailyAt('00:20')->withoutOverlapping();
+
 // Latido del planificador: sistema:vigilar (cron.d, cada hora y fuera del planificador) avisa
 // a adm_sistema si deja de llegar (bloqueantes de la 1.0, fase 7).
 Schedule::call(fn (LatidoPlanificador $latido) => $latido->registrar())->everyMinute()->name('sistema:latido');

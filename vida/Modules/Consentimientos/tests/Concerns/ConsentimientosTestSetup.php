@@ -3,9 +3,17 @@
 namespace Modules\Consentimientos\Tests\Concerns;
 
 use App\Models\Ciudadano;
+use App\Models\User;
+use App\Services\AmbitoUsuario;
+use App\Support\FolioGenerator;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\Servicio;
 use Modules\Ciudadania\Enums\AmbitoRepresentacion;
+use Modules\Ciudadania\Models\CiudadanoIdentificador;
 use Modules\Consentimientos\Enums\EfectoCambioOtorgante;
 use Modules\Consentimientos\Enums\EstadoConsentimiento;
 use Modules\Consentimientos\Enums\NaturalezaConsentimiento;
@@ -14,18 +22,33 @@ use Modules\Consentimientos\Enums\ViaAlternativa;
 use Modules\Consentimientos\Models\Consentimiento;
 use Modules\Consentimientos\Models\TipoConsentimiento;
 use Modules\Consentimientos\Services\CatalogoConsentimientosService;
+use Modules\Consentimientos\Services\GeneracionConsentimientoService;
+use Modules\Consentimientos\Services\RegistroFirmaService;
+use Modules\Consentimientos\Support\DatosFirma;
+use Modules\Consentimientos\Support\OtorgantesElegidos;
+use Modules\Consentimientos\Support\PdfGenerado;
 use Modules\Requisitos\Tests\Concerns\RequisitosTestSetup;
 
 /**
  * Escenario de los «Datos» de los tests de consentimientos: el de requisitos (representación legal
  * y CIAM) más el servicio RMI y los seis tipos, con versión publicada validada salvo
- * `$tipoImagenCss`. Los usuarios que faltan se añaden en los pasos que los usan.
+ * `$tipoImagenCss`, los usuarios del circuito y la custodia de documentos en un disco falso.
  */
 trait ConsentimientosTestSetup
 {
     use RequisitosTestSetup;
 
     protected Servicio $servicioRmi;
+
+    /** `consulta_basica` en el CIAM Puente de Vallecas. */
+    protected User $auxVallecas;
+
+    protected User $psicologaUsera;
+
+    protected User $tsNorte;
+
+    /** Adscrita al servicio RMI; `consulta_basica`, porque `tramitacion` no genera (DS-2026-12-12-01). */
+    protected User $tramitadoraRmi;
 
     protected TipoConsentimiento $tipoImagen;
 
@@ -43,14 +66,28 @@ trait ConsentimientosTestSetup
     {
         $this->montarRequisitos();
 
+        Storage::fake('documentos');
+        $temporal = $this->carpetaTemporalDeTest('ingesta-consentimientos');
+        File::deleteDirectory($temporal);
+        config(['documentos.ingesta.directorio_temporal' => $temporal]);
+
+        $uoRmi = $this->uo('Servicio RMI', 'funcional', $this->uoArea);
         $this->servicioRmi = Servicio::create([
             'nombre' => 'Servicio de Renta Mínima de Inserción',
             'nombre_corto' => 'RMI',
-            'unidad_organizativa_id' => $this->uo('Servicio RMI', 'funcional', $this->uoArea)->id,
+            'unidad_organizativa_id' => $uoRmi->id,
             'cargo_nombre' => 'Jefatura del Servicio RMI',
             'activo' => true,
             'fecha_alta' => '2026-01-01',
         ]);
+
+        $this->auxVallecas = $this->usuario('aux.vallecas', 'consulta_basica', $this->uoCiamVallecas);
+        $this->psicologaUsera = $this->usuario('psicologa.usera', 'intervencion', $this->uoCiamUsera);
+        $this->tsNorte = $this->usuario('ts.norte', 'intervencion', $this->uoCssNorte);
+        $this->tramitadoraRmi = $this->usuario('tramitadora.rmi', 'consulta_basica', $uoRmi);
+        app(AmbitoUsuario::class)->olvidar();
+
+        CiudadanoIdentificador::create(['ciudadano_id' => $this->ana->id, 'tipo' => 'dni', 'valor' => '12345678Z', 'fecha_inicio' => '2020-01-01']);
 
         $this->tipoImagen = $this->tipoConsentimiento($this->ciamVallecas, 'uso_imagen', 'Uso de imagen', [
             [['tipo' => 'edad_menor_que', 'n' => 14], RolOtorgante::TitularPatriaPotestad, false],
@@ -146,5 +183,81 @@ trait ConsentimientosTestSetup
             'pendiente_hasta' => now()->addDays(30)->toDateString(),
             'creado_por' => $this->admin->id,
         ]);
+    }
+
+    /** Hoja escaneada de prueba (la de los tests de la custodia). */
+    protected function escaneo(): string
+    {
+        return base_path('Modules/Documentos/tests/fixtures/valido.pdf');
+    }
+
+    /**
+     * @param Ciudadano|list<Ciudadano> $titulares
+     * @param array<int, int|null> $elegidos Hueco => persona; los huecos de un solo candidato se rellenan solos.
+     */
+    protected function generarHoja(TipoConsentimiento $tipo, Ciudadano|array $titulares, array $elegidos = [], ?ViaAlternativa $via = null, ?User $usuario = null): PdfGenerado
+    {
+        return app(GeneracionConsentimientoService::class)->generar(
+            $tipo->fresh(),
+            is_array($titulares) ? $titulares : [$titulares],
+            new OtorgantesElegidos($elegidos),
+            $via,
+            $usuario ?? $this->psicologaVallecas,
+        );
+    }
+
+    /**
+     * Sube la hoja firmada. Por defecto, todos los apartados otorgados y firmada hoy.
+     *
+     * @param list<Ciudadano> $firmantes
+     * @param array<string, bool>|null $resultados
+     * @param array{fecha: string, medio: string}|null $informado
+     *
+     * @return Collection<int, Consentimiento>
+     */
+    protected function subirHoja(PdfGenerado|string $hoja, array $firmantes, ?array $resultados = null, ?string $fecha = null, ?User $usuario = null, ?string $soporte = null, ?array $informado = null): Collection
+    {
+        $codigo = $hoja instanceof PdfGenerado ? $hoja->codigoHoja : $hoja;
+        $primero = Consentimiento::deHoja((string) FolioGenerator::normalizar($codigo))->firstOrFail();
+
+        return app(RegistroFirmaService::class)->subirFirmado($codigo, $this->escaneo(), new DatosFirma(
+            fechaFirma: Carbon::parse($fecha ?? Carbon::today()->toDateString()),
+            resultados: $resultados ?? $this->todoOtorgado($primero->tipo),
+            firmantes: array_map(fn (Ciudadano $c) => $c->id, $firmantes),
+            soporteVia: $soporte,
+            informado: $informado,
+        ), $usuario ?? $this->psicologaVallecas);
+    }
+
+    /** @return array<string, bool> */
+    protected function todoOtorgado(TipoConsentimiento $tipo, bool $otorgado = true): array
+    {
+        $apartados = $tipo->versionPublicada?->apartados->pluck('codigo')->all() ?? [];
+
+        return $apartados === [] ? [DatosFirma::SIN_APARTADOS => $otorgado] : array_fill_keys($apartados, $otorgado);
+    }
+
+    /**
+     * Genera, sube y revisa una hoja en la fecha indicada (y vuelve a la fecha de los tests).
+     *
+     * @param Ciudadano|list<Ciudadano> $titulares
+     * @param list<Ciudadano> $firmantes
+     * @param array<int, int|null> $elegidos
+     *
+     * @return Collection<int, Consentimiento>
+     */
+    protected function otorgado(TipoConsentimiento $tipo, Ciudadano|array $titulares, array $firmantes, string $fecha = '2026-12-15', array $elegidos = [], ?User $usuario = null): Collection
+    {
+        $ahora = Carbon::now();
+        Carbon::setTestNow($fecha.' 10:00:00');
+        try {
+            $usuario ??= $this->psicologaVallecas;
+            $hoja = $this->generarHoja($tipo, $titulares, $elegidos, usuario: $usuario);
+            $registros = $this->subirHoja($hoja, $firmantes, usuario: $usuario);
+
+            return app(RegistroFirmaService::class)->revisar($registros->first(), $usuario)->map->fresh();
+        } finally {
+            Carbon::setTestNow($ahora);
+        }
     }
 }

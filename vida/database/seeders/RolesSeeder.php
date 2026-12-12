@@ -88,6 +88,10 @@ class RolesSeeder extends Seeder
             'comunitaria.vinculos_administrar',
             // Encuestas de satisfacción (DS-2026-12-10-01)
             'encuestas.gestionar_recogida',
+            // Consentimientos (DS-2026-12-12-01)
+            'consentimientos.generar',
+            'consentimientos.revisar',
+            'consentimientos.anular',
         ],
 
         // -----------------------------------------------------------------
@@ -149,6 +153,8 @@ class RolesSeeder extends Seeder
             // Encuestas de satisfacción (DS-2026-12-10-01)
             'encuestas.grabar',
             'encuestas.gestionar_recogida',
+            // Consentimientos: anular en su centro o servicio (DS-2026-12-12-01)
+            'consentimientos.anular',
         ],
 
         // -----------------------------------------------------------------
@@ -220,6 +226,9 @@ class RolesSeeder extends Seeder
             'comunitaria.directorio_editar',
             // Encuestas de satisfacción (DS-2026-12-10-01)
             'encuestas.grabar',
+            // Consentimientos (DS-2026-12-12-01)
+            'consentimientos.generar',
+            'consentimientos.revisar',
         ],
 
         // -----------------------------------------------------------------
@@ -316,6 +325,8 @@ class RolesSeeder extends Seeder
             'comunitaria.directorio_editar',
             // Encuestas de satisfacción (DS-2026-12-10-01)
             'encuestas.grabar',
+            // Consentimientos: no reservados, sin revisar (DS-2026-12-12-01)
+            'consentimientos.generar',
         ],
     ];
 

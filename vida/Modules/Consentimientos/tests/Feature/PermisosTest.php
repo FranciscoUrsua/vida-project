@@ -1,0 +1,107 @@
+<?php
+
+namespace Modules\Consentimientos\Tests\Feature;
+
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
+use Modules\Consentimientos\Enums\EstadoConsentimiento;
+use Modules\Consentimientos\Services\GeneracionConsentimientoService;
+use Modules\Consentimientos\Services\RegistroFirmaService;
+use Modules\Consentimientos\Support\DatosFirma;
+use Modules\Consentimientos\Tests\Concerns\ConsentimientosTestSetup;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * Matriz de permisos de los servicios (TF-CON-42). La comprobación en las acciones Livewire llega con
+ * la interfaz (paso 7); el catálogo, en CatalogoTest.
+ *
+ * @see docs/instrucciones-cli/2026-12-consentimientos-tests.md
+ */
+class PermisosTest extends TestCase
+{
+    use ConsentimientosTestSetup;
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->montarConsentimientos();
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    /** consulta_basica genera, sube y registra existentes; no revisa, no revoca, no anula. [negativo] */
+    #[Test]
+    public function tf_con_42_consulta_basica(): void
+    {
+        $registro = app(RegistroFirmaService::class);
+
+        $hoja = $this->generarHoja($this->tipoImagen, $this->lucas, [0 => $this->ana->id], usuario: $this->auxVallecas);
+        $subido = $this->subirHoja($hoja, [$this->ana], usuario: $this->auxVallecas)->sole();
+        $existente = $registro->registrarExistente($this->tipoImagen, [$this->sara], $this->escaneo(), new DatosFirma(
+            Carbon::parse('2026-12-01'), $this->todoOtorgado($this->tipoImagen), [$this->ana->id, $this->sara->id],
+        ), null, $this->auxVallecas)->sole();
+        $this->assertTrue(Gate::forUser($this->auxVallecas)->allows('view', $subido));
+
+        $this->assertThrows(fn () => $registro->revisar($subido, $this->auxVallecas), AuthorizationException::class);
+        $this->assertThrows(fn () => $registro->anular($existente, $this->auxVallecas, 'Error al registrar'), AuthorizationException::class);
+
+        $registro->revisar($subido, $this->psicologaVallecas);
+        $this->assertThrows(fn () => $registro->revocar($subido->fresh(), $this->auxVallecas, 'Lo revoca la madre'), AuthorizationException::class);
+        $this->assertSame(EstadoConsentimiento::Otorgado, $subido->fresh()->estado);
+    }
+
+    /** Intervención hace todo en su ámbito; el autor anula el mismo día, no al siguiente. [negativo] */
+    #[Test]
+    public function tf_con_42_intervencion(): void
+    {
+        $registro = app(RegistroFirmaService::class);
+
+        $otorgado = $this->otorgado($this->tipoImagen, $this->ana, [$this->ana])->sole();
+        $registro->revocar($otorgado, $this->psicologaVallecas, 'Lo revoca la interesada');
+        $this->assertSame(EstadoConsentimiento::Revocado, $otorgado->fresh()->estado);
+
+        $hoy = $this->generarHoja($this->tipoImagen, $this->ana)->consentimientos->sole();
+        $registro->anular($hoy, $this->psicologaVallecas, 'Hoja generada por error');
+        $this->assertSame(EstadoConsentimiento::Anulado, $hoy->fresh()->estado);
+
+        $ayer = $this->generarHoja($this->tipoImagen, $this->ana)->consentimientos->sole();
+        Carbon::setTestNow('2026-12-16 09:00:00');
+        $this->assertThrows(fn () => $registro->anular($ayer->fresh(), $this->psicologaVallecas, 'Hoja generada por error'), AuthorizationException::class);
+        $this->assertSame(EstadoConsentimiento::PendienteFirma, $ayer->fresh()->estado);
+    }
+
+    /** La dirección ve en lectura y anula en su centro; no genera ni revisa. [negativo] */
+    #[Test]
+    public function tf_con_42_direccion(): void
+    {
+        $registro = app(RegistroFirmaService::class);
+        $hoja = $this->generarHoja($this->tipoImagen, $this->ana);
+        $pendiente = $this->subirHoja($hoja, [$this->ana])->sole();
+
+        $this->assertTrue(Gate::forUser($this->directoraVallecas)->allows('view', $pendiente));
+        $this->assertTrue(app(GeneracionConsentimientoService::class)->tiposDisponibles($this->directoraVallecas, $this->ana)->isEmpty());
+        $this->assertThrows(fn () => $this->generarHoja($this->tipoImagen, $this->ana, usuario: $this->directoraVallecas), AuthorizationException::class);
+        $this->assertThrows(fn () => $registro->revisar($pendiente, $this->directoraVallecas), AuthorizationException::class);
+
+        $registro->anular($pendiente, $this->directoraVallecas, 'Hoja registrada en la persona equivocada');
+        $this->assertSame(EstadoConsentimiento::Anulado, $pendiente->fresh()->estado);
+    }
+
+    /** Fuera de su ámbito no se ven los consentimientos de la persona. [negativo] */
+    #[Test]
+    public function tf_con_42_fuera_del_ambito(): void
+    {
+        $otorgado = $this->otorgado($this->tipoImagen, $this->lucas, [$this->ana], elegidos: [0 => $this->ana->id])->sole();
+
+        $this->assertFalse(Gate::forUser($this->tsNorte)->allows('view', $otorgado));
+        $this->assertThrows(fn () => app(RegistroFirmaService::class)->revocar($otorgado, $this->tsNorte, 'Revocación'), AuthorizationException::class);
+    }
+}

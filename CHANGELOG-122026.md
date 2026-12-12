@@ -2,6 +2,53 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-12 — Consentimientos, paso 5: servicios (Consentimientos)
+
+Área: Consentimientos. `docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`, paso 5.
+
+- **`ResolutorOtorgantes`** (§4 del diseño):
+  - `reglaAplicable()` da la primera regla que se cumple; si antes falta un dato, indeterminado con el motivo («Falta la fecha de nacimiento», «Medida de apoyo sin alcance registrado»);
+  - `otorgantesEsperados()` da los huecos de firma (`HuecoFirma`, con sus candidatos y la relación por la que firman) o un `Indeterminado`;
+  - un titular cubre el hueco de «un titular»; «todos los titulares» da un hueco por titular; también están el representante del ámbito, la persona con su curador y el hueco adicional «además, firma la persona»;
+  - la tutela de una entidad pública sustituye a los titulares;
+  - las vías art. 156 e imposibilidad de comunicación dan un hueco que cubre uno de los titulares; la resolución judicial da un hueco libre, para una persona registrada en VIDA.
+- **`GeneracionConsentimientoService`**:
+  - `tiposDisponibles()`: activos y publicados, de los centros y servicios del usuario (`PropietariosDeUsuario`, UO en su ámbito); los reservados solo si ve la Historia Social de la persona (`AccesoHistoriaPersona`, D3);
+  - `propuesta()`;
+  - `generar()`: los hermanos tienen que tener los mismos huecos y personas; se elige quién firma cada hueco y se valida. Crea un registro `pendiente_firma` por titular con el mismo código de hoja (`FolioGenerator`, reintento si ya existe), `pendiente_hasta` a 30 días y los otorgantes previstos. La hoja es la `HojaConsentimientoPdf` del paso 4, con los titulares, los documentos y las relaciones impresas.
+- **`RegistroFirmaService`**:
+  - `subirFirmado()`: el código se normaliza (minúsculas y guiones valen). Valida la fecha (no futura, no anterior a la generación), los resultados de todos los apartados, que los firmantes sean de los previstos, el soporte de la vía y el «informado» del art. 156. En una transacción da de alta en la custodia, con el tipo documental del tipo y vínculos a todos los titulares, y registra documentos, resultados y quién firmó; la hoja pasa a `pendiente_revision`;
+  - `registrarExistente()`: modelo externo, con los firmantes validados contra los otorgantes de la fecha de la firma;
+  - `revisar()`: la hoja entera; queda otorgado si algún apartado se otorgó, con vigencia desde la firma y, si el tipo la tiene, en meses;
+  - `revocar()`: no se revoca la información recibida; admite un documento de revocación;
+  - `anular()`.
+  - D8 se aplica así: la ingesta va dentro de la transacción del registro y, si algo falla, se borran del almacén los ficheros ya guardados; los datos se deshacen con la transacción.
+- **`consentimientos:mantenimiento`**, diario a las 00:20: caduca los pendientes de firma vencidos, los otorgados con `vigente_hasta` pasado y los de tipos «hasta el cierre de la HS» cuya persona ya no tiene historia abierta. Es idempotente.
+- **`VerificadorConsentimiento`**, tipo de requisito `consentimiento_vigente`, con campos y ámbitos en Filament:
+  - en Filament solo se pueden elegir tipos de un centro, y se exigen en ese centro, en tipos de plan o en sus actividades; el apartado tiene que ser de la versión publicada;
+  - `evaluar()` sigue §4.5. Mira los consentimientos vigentes en la fecha y si sus firmantes cubren a los otorgantes de hoy; si solo cubrían los de la firma, aplica el efecto del tipo. Con «requiere renovación», la fecha del cambio se busca por bisección entre la firma y hoy; dentro de la gracia queda en «cumple con aviso» con fecha límite, y después en «Requiere renovación»;
+  - una versión publicada que exige renovar cuenta como cambio;
+  - sin consentimientos vigentes, el motivo sale del último registro;
+  - una versión sin validar cumple igual, con `borrador = true`;
+  - si el tipo es reservado y el usuario no ve la Historia Social, la descripción no lo nombra.
+- **Permisos** (DS-2026-12-12-01): `consentimientos.generar`, `consentimientos.revisar` y `consentimientos.anular`, en `PermisosSeeder`, en `RolesSeeder` y en una migración para la BD ya sembrada; `tramitacion` no genera. `ConsentimientoPolicy`:
+  - ve quien tiene a la persona en su ámbito y el personal del propietario;
+  - genera quien puede ver a la persona, con un tipo de sus centros o servicios;
+  - revisar y revocar llevan su permiso;
+  - anulan la supervisión del propietario y el autor, el mismo día, si revisa;
+  - lo reservado exige acceso a la Historia Social (PD-2026-12-12-02).
+- **Tests:**
+  - ficheros nuevos: `ResolutorOtorgantesTest` (TF-CON-06, 19 a 23), `GeneracionTest` (TF-CON-24, 25, el resto de 16, 46 y la generación de 43), `RegistroFirmaTest` (TF-CON-26 a 29 y la limpieza de la custodia), `VerificacionTest` (TF-CON-15, 35, 36, 37 y la verificación de 43, 44 y 47), `MantenimientoTest` (TF-CON-41), `PermisosTest` (TF-CON-42 en los servicios) y `ReservadosTest` (TF-CON-38 a 40 en la policy, la descripción y los servicios);
+  - 59 tests en verde, con el resto de Consentimientos y los de Requisitos que registran tipos;
+  - 16 negativos comprobados, cada uno rompiendo su protección: tutela, hermanos, propietario, reservados, firmantes, gracia, soporte, contexto, mantenimiento, ámbitos del requisito, ámbito de lectura, limpieza de ficheros, anulación el mismo día, descripción reservada, versión que exige renovar y permiso de revisión.
+- **Decisiones:**
+  - `$tramitadoraRmi` es `consulta_basica` en los tests;
+  - `$coordIgualdad` tiene los dos CIAM como propietarios, pero supervisión no genera (§8): su lista de tipos disponibles está vacía;
+  - TF-CON-06 usa `colectivo_principal = discapacidad`, porque VIDA no guarda el grado de discapacidad;
+  - quedan para el paso 7 las comprobaciones en Livewire y en la interfaz de TF-CON-38 y 42.
+- PHPStan del módulo y Pint sin errores.
+- Estado de PHPStan del paso 4, según la CI: run 48902371375 de «Calidad de código» sobre `78270538`, en verde.
+
 ## 2026-12-12 — Consentimientos, paso 4: catálogo en Filament (Consentimientos)
 
 Área: Consentimientos (Filament). `docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`, paso 4.

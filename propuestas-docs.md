@@ -328,3 +328,26 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - Paso 3.3: «El modelo valida las transiciones de estado (`EstadoConsentimiento::puedePasarA()`, el patrón de `SolicitudCita`) e impide editar un consentimiento revisado salvo para revocarlo, caducarlo o anularlo; los servicios son los únicos que lo escriben.»
 - **Motivo:** el proyecto no tiene morph map para centros y servicios (solo Comunitaria define alias, para sus modelos). Para el estado sí hay patrón: el de `SolicitudCita`.
 - **Estado:** pendiente
+
+
+## PD-2026-12-12-02
+
+- **Fecha y hora:** 2026-12-12 01:49 (Europe/Madrid)
+- **Tarea:** consentimientos, paso 5 (servicios).
+- **Fichero y sección:** `docs/modulo-consentimientos.md` §4.3, §4.5, §6.3 y §8; `docs/instrucciones-cli/2026-12-consentimientos-implementacion.md` pasos 5.3, 5.4 y 8.
+- **Texto actual (literal):**
+  - §8, fila «Ver consentimientos de la persona»: «Sí, su ámbito» (intervención); y bajo la tabla: «Ver los consentimientos de una persona no depende del propietario: un profesional con acceso a la persona ve los de todos los centros y servicios (salvo reservados)».
+  - Paso 8: «Permisos nuevos: los que necesite la tabla de §8 del diseño».
+  - §4.3, resolución judicial: «Quien designe la resolución».
+  - §6.3: «"Registrar consentimiento existente": sin código».
+  - Paso 5.4: «HS cerrada en tipos `vigencia_hasta_cierre_hs` → `caducado`».
+  - Paso 5.5.3: «`requiere_renovacion` → `cumple_con_aviso` dentro de `dias_gracia` desde la fecha del cambio (cumpleaños umbral, fin de la relación o publicación de una versión que exige renovar)».
+- **Texto propuesto:**
+  - §8, bajo la tabla: «Ve los consentimientos de una persona quien la tiene en su ámbito (la UO de su Historia Social o la de un plan en curso), sea o no el propietario, y el personal del centro o servicio propietario. La consulta libre de una persona de fuera del ámbito no basta. Revisar, revocar y anular siguen la misma regla además de su permiso. Para generar basta con poder ver a la persona (el propietario puede atender a alguien cuya Historia Social está en otro centro).»
+  - Paso 8: «Permisos `consentimientos.generar` (adm_sistema, intervencion, consulta_basica), `consentimientos.revisar` (adm_sistema, intervencion) y `consentimientos.anular` (adm_sistema, supervision); tramitacion no genera (DS-2026-12-12-01). El autor anula el mismo día si además puede revisar: consulta_basica genera, pero no anula.»
+  - §4.3: «Resolución judicial: firma quien designe la resolución, que tiene que estar registrado en VIDA como persona (el bloque de firma se imprime con su nombre y documento). No se guarda texto libre con el nombre de quien firma.»
+  - §6.3: «sin código impreso: VIDA asigna uno interno para agrupar la hoja (varios hermanos) y revisarla de una vez. Los resultados se registran con los apartados de la versión publicada.»
+  - Paso 5.4: «… → `caducado`, con `vigente_hasta` el día en que corre el mantenimiento (la Historia Social no guarda la fecha de cierre).»
+  - Paso 5.5.3: «Una versión que exige renovar deja los firmados con versiones anteriores en `cumple_con_aviso` durante `dias_gracia` y después en `no_cumple`, sea cual sea el efecto del cambio de otorgante del tipo: es una decisión expresa de adm_sistema al publicar.»
+- **Motivo:** con «acceso a la persona» por `CiudadanoPolicy::view`, la consulta libre daría acceso a cualquier profesional de otro distrito, en contra de «su ámbito» de la tabla y de TF-CON-42 (`$tsNorte`). Lo demás son huecos del diseño resueltos al implementar; la PD los deja escritos.
+- **Estado:** pendiente

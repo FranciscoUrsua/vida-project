@@ -186,6 +186,9 @@ class PermisosSeeder extends Seeder
         // Encuestas de satisfacción (DS-2026-12-10-01); el centro y la opción del tipo los comprueban las policies
         ['encuestas.grabar', 'Imprimir hojas de la encuesta de satisfacción y grabar respuestas en su centro'],
         ['encuestas.gestionar_recogida', 'Gestión de la recogida de encuestas: recuentos de su ámbito y anulación de folios de su centro'],
+        ['consentimientos.generar', 'Generar hojas de consentimiento, subir las firmadas y registrar las firmadas fuera de VIDA, de tipos de sus centros o servicios'],
+        ['consentimientos.revisar', 'Marcar como revisados y revocar consentimientos de personas de su ámbito'],
+        ['consentimientos.anular', 'Anular por error consentimientos de tipos de su centro o servicio'],
     ];
 
     /**
