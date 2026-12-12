@@ -2,6 +2,7 @@
 
 namespace Modules\Consentimientos\Tests\Feature;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -170,14 +171,14 @@ class InterfazTest extends TestCase
         $suyo = $this->subirHoja($this->generarHoja($this->tipoDatos, $this->marta, usuario: $this->auxVallecas), [$this->marta], usuario: $this->auxVallecas)->sole();
         $ajeno = $this->subirHoja($this->generarHoja($this->tipoDatos, $this->pedro), [$this->pedro])->sole();
 
-        $tarjeta = fn (int $persona) => Livewire::actingAs($this->auxVallecas)->test(ConsentimientosPersona::class, ['ciudadanoId' => $persona]);
-        $this->assertNotNull($tarjeta($this->marta->id)->instance()->urlFirmado($suyo->fresh()));
-        $this->assertNull($tarjeta($this->pedro->id)->instance()->urlFirmado($ajeno->fresh()));
+        $enlace = '>Documento</a>';
+        $tarjeta = fn (User $usuario, int $persona) => Livewire::actingAs($usuario)->test(ConsentimientosPersona::class, ['ciudadanoId' => $persona]);
+        $tarjeta($this->auxVallecas, $this->marta->id)->assertSee($suyo->tipo->nombre)->assertSeeHtml($enlace);
+        $tarjeta($this->auxVallecas, $this->pedro->id)->assertSee($ajeno->tipo->nombre)->assertDontSeeHtml($enlace);
 
         Carbon::setTestNow(Carbon::now()->addDay());
-        $this->assertNull($tarjeta($this->marta->id)->instance()->urlFirmado($suyo->fresh()));
-        $this->assertNotNull(Livewire::actingAs($this->psicologaVallecas)->test(ConsentimientosPersona::class, ['ciudadanoId' => $this->marta->id])
-            ->instance()->urlFirmado($suyo->fresh()));
+        $tarjeta($this->auxVallecas, $this->marta->id)->assertSee($suyo->tipo->nombre)->assertDontSeeHtml($enlace);
+        $tarjeta($this->psicologaVallecas, $this->marta->id)->assertSeeHtml($enlace);
     }
 
     /**

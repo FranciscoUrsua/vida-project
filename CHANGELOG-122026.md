@@ -2,6 +2,13 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-12 — Consentimientos: test de consulta_basica sin llamar a la instancia (Consentimientos)
+
+Área: Consentimientos (tests).
+
+- El run de calidad 49026522414 (`21fb19da`) falló: PHPStan no conoce `urlFirmado()` en el `Component` genérico que devuelve `instance()` en `InterfazTest`. El test comprueba ahora el enlace «Documento» en el HTML de la tarjeta, que además es lo que ve el usuario.
+- **Causa:** el test del paso 8 se añadió después de pasar PHPStan del módulo y no se volvió a analizar antes del push.
+
 ## 2026-12-12 — Ficha y menú: consentimientos (Ciudadanía, menú operativo)
 
 Área: Ciudadanía y menú operativo, para el paso 7 de consentimientos.
