@@ -2,6 +2,13 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-12 — Dependencias: laravel/pint 1.32.3 (dependencias)
+
+Área: dependencias de desarrollo. Commit propio, antes del paso 6 de consentimientos: el hook de seguridad bloqueaba los commits por el aviso PKSA-dsy9-9bhh-pkx6 (escritura de ficheros fuera del proyecto, versiones < 1.32.2).
+
+- `composer update laravel/pint`: de 1.28.0 a 1.32.3. Solo cambia `composer.lock`.
+- `pint --test` sobre todo el proyecto sigue en verde con la versión nueva.
+
 ## 2026-12-12 — Requisitos: componente de resultado (Requisitos)
 
 Área: Requisitos (módulo compartido), antes del enganche del paso 6 de consentimientos.
