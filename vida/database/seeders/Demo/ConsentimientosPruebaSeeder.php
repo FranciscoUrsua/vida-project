@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\Centro\Models\AsignacionCentro;
 use Modules\Centro\Models\Centro;
 use Modules\Ciudadania\Models\CiudadanoRelacion;
+use Modules\Ciudadania\Services\ProteccionCiudadanoService;
 use Modules\Consentimientos\Database\Seeders\TiposConsentimientoCiamSeeder;
 use Modules\Consentimientos\Enums\NaturalezaConsentimiento;
 use Modules\Consentimientos\Enums\RolOtorgante;
@@ -45,7 +46,8 @@ use RuntimeException;
  *   salvable; requisito *crear plan* del tipo «Plan Psicológico» (no hay «PIA infantil»), atención
  *   psicológica a menores, bloqueante;
  * - dos menores con su madre (una autorización otorgada, la otra no) y una madre con su hijo y el
- *   padre, con la atención psicológica otorgada por la vía del art. 156 (reservada).
+ *   padre, con la atención psicológica otorgada por la vía del art. 156 (reservada); la madre y el
+ *   hijo, protegidos (como en un caso real de violencia).
  *
  * Los consentimientos se generan, se suben y se revisan con los servicios del módulo, como
  * psicologa.ciam; el «escaneo» es la propia hoja generada. Se lanza **desde la copia de staging**,
@@ -137,6 +139,9 @@ class ConsentimientosPruebaSeeder extends Seeder
         $padre = $this->persona('consentimientos.padre_diego', 'Andrés', 'Prueba Art156', '1983-04-11', 'M', historia: false);
         $this->progenitor('consentimientos.diego.madre', $diego, $sara);
         $this->progenitor('consentimientos.diego.padre', $diego, $padre);
+        // Protegidos, como en un caso real del art. 156: desde otro centro hay que pedir acceso (RN-17)
+        $this->protegida($sara);
+        $this->protegida($diego);
         $this->otorgar('consentimientos.diego.psicologica', $psicologica, $diego, [$sara], ViaAlternativa::Art156, ['fecha' => Carbon::today()->subDays(7)->toDateString(), 'medio' => 'Burofax']);
     }
 
@@ -196,6 +201,14 @@ class ConsentimientosPruebaSeeder extends Seeder
         }
 
         return $persona;
+    }
+
+    private function protegida(Ciudadano $persona): void
+    {
+        if (! $persona->colectivo_extra_protegido) {
+            app(ProteccionCiudadanoService::class)->marcar($persona, $this->psicologa, 'Violencia contra la madre; atención del menor por la vía del art. 156 CC (datos de prueba)');
+            $persona->refresh();
+        }
     }
 
     private function progenitor(string $clave, Ciudadano $hijo, Ciudadano $progenitor): void

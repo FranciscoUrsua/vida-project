@@ -2,12 +2,14 @@
 
 namespace Modules\Consentimientos\Tests\Feature;
 
+use App\Models\Ciudadano;
 use Database\Seeders\Demo\ConsentimientosPruebaSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Modules\Centro\Models\Centro;
+use Modules\Ciudadania\Models\ProteccionCiudadano;
 use Modules\Consentimientos\Database\Seeders\TiposConsentimientoCiamSeeder;
 use Modules\Consentimientos\Enums\EstadoConsentimiento;
 use Modules\Consentimientos\Enums\RolOtorgante;
@@ -106,5 +108,9 @@ class DatosInicialesTest extends TestCase
         $this->assertNotNull($art156);
         $this->assertTrue($art156->reservado);
         $this->assertSame(2, $art156->documentos()->count());
+        // La madre y el hijo del art. 156, protegidos con su registro de protección
+        $diego = Ciudadano::withoutGlobalScopes()->findOrFail($art156->titular_id);
+        $this->assertTrue($diego->colectivo_extra_protegido);
+        $this->assertSame(2, ProteccionCiudadano::where('accion', ProteccionCiudadano::MARCAR)->count());
     }
 }

@@ -80,6 +80,9 @@ Reordenado el 2026-12-09 (cierre de la 1.0, fase 5): aquí solo queda lo que imp
   - credenciales SMTP de IAM y activación (`COMUNICACIONES_CORREO_ACTIVO=true`; en staging, ver 1.2);
   - confirmar la política de contraseñas con el Ayuntamiento (hoy provisional: 12 caracteres con letras y números). Es tarea del Delegado Digital.
 
+**C. Vía del art. 156 y protección especial** (2026-12-12) · Consentimientos / Ciudadanía
+- La vía del art. 156 CC supone violencia contra el otro progenitor o los hijos, pero registrar un consentimiento por esa vía no marca a nadie como protegido: lo reservado es el consentimiento, no la persona (RN-13). Decidir si al usarla VIDA debe proponer (o exigir) la protección especial de la madre y del menor. En las pruebas del 12 dic, Diego y Sara se marcaron a mano.
+
 **B. Aprobación de roles** (2026-10-02) · Usuarios
 - Un supervisor que es `adm_usuarios` puede aprobar lo que asignó él (solo `adm_sistema` tiene esa restricción). Decidir si se extiende la restricción o se cambia el reparto. (Con un solo `adm_sistema`, nadie resuelve sus asignaciones, caso #41: nombrar un segundo, 1.2.)
 

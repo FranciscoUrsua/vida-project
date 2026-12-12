@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-12 — Consentimientos: Sara y Diego, protegidos en los datos de prueba (Consentimientos, staging)
+
+Área: Consentimientos (datos de prueba de staging), tras las pruebas del desarrollador.
+
+- **Pruebas del desarrollador:** aux1.ciam veía a Diego y su ficha; ts1.css abría su Historia Social sin el filtro de protegido; ts1.ciam y ts1.css veían cada uno solo sus accesos. No eran fallos: Diego no estaba protegido (lo reservado es su consentimiento, RN-13, no la persona), la consulta libre de una persona no protegida está auditada pero no pide permiso, y todos los accesos solo los ve quien es responsable de un plan de la historia, la supervisión o el ámbito global (`HistoriaSocialPolicy::verAccesos`); Diego no tiene plan.
+- **Decisión del desarrollador:** marcar a Sara y Diego como protegidos. Hecho en la BD compartida con `ProteccionCiudadanoService::marcar` como ts1.ciam (registros de protección 1 y 2, con motivo; sus historias, igualadas). Comprobado con la policy: ts1.css ya no ve ni la ficha ni la historia; ts1.ciam y psicologa.ciam, sí; aux1.ciam ve la ficha (su centro, RN-17) y no la historia.
+- `ConsentimientosPruebaSeeder` los marca igual (si no lo están) para que una recarga deje lo mismo; `DatosInicialesTest` lo comprueba.
+- **BACKLOG 2.1 C:** si la vía del art. 156 debe proponer o exigir la protección especial.
+
 ## 2026-12-12 — Consentimientos, paso 9: datos iniciales (Consentimientos)
 
 Área: Consentimientos. `docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`, paso 9.
