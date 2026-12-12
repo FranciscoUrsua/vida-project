@@ -2,6 +2,26 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-12 — Consentimientos, paso 6: enganche en las acciones (Consentimientos)
+
+Área: Consentimientos. `docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`, paso 6. El código del enganche está en los commits anteriores, uno por módulo: Requisitos (trait `VerificaRequisitos`), Agenda, Atención, Centro, Intervención y Ciudadanía.
+
+- Las seis acciones verifican dentro de su transacción y antes de crear nada, y vinculan las justificaciones a lo creado: abrir historia, crear plan, inscribir (libre y por prescripción), dar cita (tres flujos), registrar atención y derivar. El canal externo de citas no bloquea: deja el evento «requisitos pendientes».
+- Cada pantalla enseña antes el resultado con `<x-requisitos::resultado>`, recoge la justificación y, si el servicio rechaza, enseña el motivo sin un 500.
+- **Tests** (ficheros nuevos en `Consentimientos/tests/Feature/Enganches/`):
+  - `AccionesTest`: TF-CON-30 (crear plan y abrir historia), 31 (inscribir libre y por prescripción; en otro centro no aplica) y 34;
+  - `CircuitoTest`: TF-CON-32 (registrar atención y derivar) y 34;
+  - `CitasTest`: TF-CON-32 (tres flujos internos, salvable con justificación, canal externo), 33 (pantalla de cita directa) y 34;
+  - `PantallasTest`: TF-CON-33 (inscribir y crear plan desde Livewire sin la previa);
+  - 16 tests en verde. Negativo comprobado: sin la verificación en `PlanDeIntervencionService`, fallan TF-CON-30 y 33 de crear plan.
+- **Regresión** de las pantallas tocadas, 12 ficheros (inscripción, prescripción, abrir plan, citas, agenda del centro, encargo, derivación, ficha y alta, componente): 105 tests en verde tras corregir el fallo de `FichaAtencionTest` (la persona se leía con el ámbito antes de tener historia).
+- **Decisiones:**
+  - la bandeja de citación no lleva previa ni justificación, por estar fuera de alcance en la instrucción; el servicio rechaza igual;
+  - en el plan, elegir el tipo ya no crea el plan directamente si a la persona le aplica algún requisito: primero se ve el resultado y se crea con el botón;
+  - en `darCita` la persona siempre existe (`solicitudes_cita.ciudadano_id` es obligatoria), así que no hay rama sin persona; «sin persona identificada» solo se da en el canal externo;
+  - en local los tests van en serie: en paralelo, Postgres se queda sin memoria compartida al migrar varias bases a la vez.
+- PHPStan de Requisitos, Consentimientos, Ciudadanía, Atención, Agenda, Centro e Intervención sin errores (salvo los `trait.unused` del análisis por rutas); Pint, `npm run build` y `ui:auditar` sin infracciones.
+
 ## 2026-12-12 — Ciudadanía: requisitos en la ficha, el alta y las actividades (Ciudadanía)
 
 Área: Ciudadanía, para el paso 6 de consentimientos.
