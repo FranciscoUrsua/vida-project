@@ -380,3 +380,19 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Motivo:** es una excepción acotada a una restricción de dominio crítica; tiene que constar en la fuente.
 - **Estado:** pendiente
 
+
+## PD-2026-12-13-01
+
+- **Fecha y hora:** 2026-12-13 00:55 (Europe/Madrid)
+- **Tarea:** rediseño de la portada, paso 4 y cierre (P10, P6, P8).
+- **Fichero y sección:** `docs/design-system/README.md` (§ Backgrounds & textures, § Imagery); `docs/design-system/SKILL.md` (regla «No gradients… no decorative SVGs…»); `docs/modulo-usuarios-permisos.md` (pantalla de acceso); `docs/decisiones-pendientes.md`.
+- **Texto actual (literal):** — (la instrucción pide estos cambios; Claude CLI no edita esos ficheros).
+- **Texto propuesto:**
+  - README § Backgrounds & textures: mantener «no illustrations behind text» y añadir: «The login page and pages outside the application (technical documentation, design system, architecture) may carry one flat illustration in its own block.»
+  - README § Imagery, párrafo nuevo «Illustrations»: «Flat illustrations are allowed only on the login page and on pages outside the application, never on the operational surface or in Filament. Own SVG, token colours only, flat shapes with no gradients or shadows, never behind text, appropriate `alt` (empty when decorative). Reference: `public/images/portada/barrio.svg`.»
+  - SKILL.md, en la regla «No gradients… no decorative SVGs…»: «Exception: flat illustrations on the login page and on pages outside the application, with the conditions above. Still forbidden on the operational surface and in Filament.» Y, en los colores de tema: «`accent` (terracota) es color de tema: `bg-accent-subtle` y `text-accent-emphasis` para etiquetas de acento.»
+  - `modulo-usuarios-permisos.md`, pantalla de acceso: «Portada en cuatro bandas: cabecera (marca, «Documentación», «GitHub»), presentación con la tarjeta de acceso (en móvil, la tarjeta primero), banda con «Software libre», «Documentación técnica» y, con `APP_DEMO=true`, «Sobre esta demo», y pie. El repositorio y las cuatro entradas de documentación están en `config/vida.php` (`portada.repositorio_url`, `portada.documentacion`): una entrada sin URL sale como texto con «Próximamente». La etiqueta de entorno sale de `APP_ENV_LABEL` (en la demo, «Demo»). El formulario no cambia.»
+  - `decisiones-pendientes.md`: P1–P11 de la portada, decididas el 13 dic 2026 (Delegado Digital); DS-2026-12-13-01 para la fuente, los colores de la ilustración y el color `accent`.
+- **Motivo:** el paso 4 y el cierre de la instrucción piden actualizar estos documentos; son fuentes protegidas.
+- **Estado:** pendiente
+

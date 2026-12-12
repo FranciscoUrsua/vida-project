@@ -53,13 +53,4 @@ class LoginTest extends TestCase
 
         $response->assertSee('Buenas noches');
     }
-
-    #[Test]
-    public function la_pantalla_de_login_muestra_el_texto_de_acceso_restringido_correcto(): void
-    {
-        $response = $this->get('/login');
-
-        $response->assertSee('Acceso restringido a personal autorizado');
-        $response->assertSee('contacta con tu responsable de unidad');
-    }
 }

@@ -113,6 +113,12 @@ return [
     }),
 
     /*
+     * Despliegue de demostración (APP_DEMO): la portada muestra «Sobre esta demo» (datos
+     * ficticios). La etiqueta de entorno sigue saliendo de APP_ENV_LABEL (en la demo, «Demo»).
+     */
+    'demo' => (bool) env('APP_DEMO', false),
+
+    /*
      * Clave HMAC para seudonimización de ciudadanos.
      * Independiente de APP_KEY para que una rotación de clave de aplicación
      * no invalide los alias existentes. Ver docs/anonimizacion.md § 3.1.

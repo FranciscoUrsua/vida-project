@@ -2,6 +2,20 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-13 — Rediseño de la portada (Autenticación, UI pública)
+
+Área: pantalla de acceso (`/login`). `docs/instrucciones-cli/2026-12-portada.md`, P1–P11 (Delegado Digital, 13 dic).
+
+- **Vista** `auth/login.blade.php`: cabecera blanca con la marca (`public/images/vida360-mark.svg` + «VIDA 360») y los enlaces «Documentación» y «GitHub»; presentación (antetítulo, titular, párrafo, ilustración) con la tarjeta de acceso a la derecha (en móvil, primero); banda arena con «Software libre», «Documentación técnica» y, con `APP_DEMO=true`, «Sobre esta demo»; pie. Fuera el aviso de acceso restringido, las pastillas y la marca reducida de la tarjeta. El formulario y lo que lo rodea, idénticos (comprobado con diff).
+- **Ilustración** `public/images/portada/barrio.svg` (decorativa, `alt=""`, oculta por debajo de `md`), solo con colores de los tokens: #24507A → #2A5B8A y #C9DDCC → #E2EEE4 (DS-2026-12-13-01); para que las dos copas del árbol no se fundan, la delantera lleva un contorno arena (#D7CFBE).
+- **Configuración:** `config/vida.php` (`portada.repositorio_url` y las cuatro entradas de `portada.documentacion`, sin URL) y `app.demo` (`APP_DEMO`, en `.env.example`).
+- **Color de tema `accent`** (terracota) en `_bootstrap-vida.scss`, como `protected`: `bg-accent-subtle` y `text-accent-emphasis` para «Próximamente» y «Pronto». Sin clases nuevas en el catálogo.
+- **Tests** `tests/Feature/Auth/PortadaTest.php`: TF-POR-01 a 14; sale de `LoginTest` el del aviso antiguo (ahora TF-POR-02). Negativos comprobados: con la tarjeta de demo siempre visible falla TF-POR-06; con una entrada sin URL como enlace, TF-POR-09. `PortadaTest`, `LoginTest` y `AutenticacionTest` en verde (40 tests).
+- **Decisiones (DS-2026-12-13-01):** titular y «VIDA» con la fuente del cuerpo en negrita (Source Serif 4 no se sirve, y Source Sans 3 tampoco: BACKLOG); colores de la ilustración sustituidos por los más cercanos; color de tema `accent`. Además: `container-xl` (1140 px) para «unos 1200 px»; fondo papel `bg-body` y arena `bg-body-tertiary`, que ya son esos tokens.
+- **Suite completa (paso 0.1):** lanzada a mano en GitHub (run 49041881583), tras corregir los fallos de la nocturna del 12 dic.
+- **PD-2026-12-13-01:** sistema de diseño (P10), pantalla de acceso y decisiones de la portada. **BACKLOG 3.2:** página de documentación técnica y tipografía en local.
+- `npm run build`, `ui:auditar`, Pint y PHPStan sin infracciones.
+
 ## 2026-12-13 — Suite nocturna: tipos de relación (Ciudadanía, tests)
 
 Área: Ciudadanía (tests). Revisión de la suite nocturna (run 48996924582, sobre `fa64efab`, 12 dic): 2564 tests, 3 fallos.

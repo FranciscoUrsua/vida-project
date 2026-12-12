@@ -769,3 +769,15 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Estado:** aplicada
 - **Dónde se aplicó:** `PresentacionPersona::iniciales()`; buscador (`BuscarCiudadanoPage`: resultado y modal de solicitud) y cabecera enmascarada (`CabeceraPersonaPage`: título y modal). Relaja la restricción de dominio de colectivos protegidos (CLAUDE.md §3) solo en esas pantallas; ver PD-2026-12-12-04.
 
+## DS-2026-12-13-01
+
+- **Fecha y hora:** 2026-12-13 00:20 (Europe/Madrid)
+- **Tarea:** rediseño de la portada (`docs/instrucciones-cli/2026-12-portada.md`), paso 0.
+- **Pregunta (literal):**
+  1. «Portada, fuente del titular y de «VIDA» en la marca (P11 pide Source Serif): Source Serif 4 no se sirve en local, y Source Sans 3 tampoco (está declarada en el CSS pero no hay ficheros, así que hoy se ve la fuente del sistema). ¿Qué hago?»
+  2. «Dos colores del SVG de la ilustración no están en los tokens: #24507A (tejado de una casa) y #C9DDCC (copa de un árbol). ¿Qué hago?»
+  3. «La etiqueta terracota «Próximamente» / «Pronto» no tiene utilidad en Bootstrap: el terracota ($vida-accent) no es un color de tema. ¿Cómo la hago?»
+- **Respuesta (literal):** 1: «Fuente del cuerpo en negrita (Recomendado)». 2: «Sustituir por el más cercano (Recomendado)». 3: «Color de tema «accent» (Recomendado)».
+- **Estado:** aplicada
+- **Dónde se aplicó:** `auth/login.blade.php` (titular y «VIDA» en negrita), `public/images/portada/barrio.svg` (#24507A → #2A5B8A, #C9DDCC → #E2EEE4), `_bootstrap-vida.scss` (color de tema `accent`).
+
