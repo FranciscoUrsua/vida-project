@@ -748,3 +748,12 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** 1: «Sí, así (Recomendado)». 2: «No, como dice el §8 (Recomendado)».
 - **Estado:** aplicada
 - **Dónde se aplicó:** paso 5 (`ConsentimientoPolicy`, `PermisosSeeder`, `RolesSeeder` y migración que los añade).
+
+## DS-2026-12-12-02
+
+- **Fecha y hora:** 2026-12-12 18:20 (Europe/Madrid)
+- **Tarea:** consentimientos, paso 9 (datos iniciales del CIAM Puente de Vallecas).
+- **Pregunta (literal):** «Consentimientos, paso 9 (datos iniciales del CIAM Puente de Vallecas): propongo sembrar solo cuatro tipos (tratamiento_datos, autorizacion_actividades_menores, atencion_psicologica_menores y uso_imagen) y que los otros tres documentos del CIAM no sean tipos propios. (1) La «imposibilidad de comunicación con el otro progenitor» sería la vía alternativa de autorizacion_actividades_menores. (2) La «declaración responsable materna» sería el documento de soporte que se sube con esa vía. (3) El «consentimiento del mayor de 16» sería el «además firma la persona» de la regla de 16 a 18 años en atencion_psicologica_menores, con dos bloques de firma en la misma hoja. ¿Siembro así?»
+- **Respuesta (literal):** «Sí, así (Recomendado)».
+- **Estado:** aplicada
+- **Dónde se aplicó:** paso 9 (`TiposConsentimientoCiamSeeder`, `ConsentimientosPruebaSeeder`).

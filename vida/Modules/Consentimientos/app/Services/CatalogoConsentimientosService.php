@@ -65,9 +65,9 @@ class CatalogoConsentimientosService
 
     /**
      * Borrador nuevo, en blanco o copia de otra versión del tipo (texto y apartados). Un tipo tiene a
-     * lo sumo un borrador.
+     * lo sumo un borrador. Sin usuario, lo crea el sistema (los datos iniciales).
      */
-    public function crearBorrador(TipoConsentimiento $tipo, User $usuario, ?VersionConsentimiento $origen = null, string $texto = ''): VersionConsentimiento
+    public function crearBorrador(TipoConsentimiento $tipo, ?User $usuario, ?VersionConsentimiento $origen = null, string $texto = ''): VersionConsentimiento
     {
         if ($origen !== null && $origen->tipo_consentimiento_id !== $tipo->id) {
             throw new DomainException('Solo se copia una versión del mismo tipo.');
@@ -82,7 +82,7 @@ class CatalogoConsentimientosService
 
             $borrador = $tipo->versiones()->create([
                 'texto' => $origen !== null ? $origen->texto : $texto,
-                'creada_por_id' => $usuario->id,
+                'creada_por_id' => $usuario?->id,
             ]);
 
             foreach ($origen === null ? [] : $origen->apartados as $apartado) {
@@ -134,9 +134,10 @@ class CatalogoConsentimientosService
 
     /**
      * Publica un borrador y retira la versión publicada anterior (RN-02). `validada` se decide aquí
-     * y no cambia después (RN-18); por defecto, no validada y sin exigir renovación.
+     * y no cambia después (RN-18); por defecto, no validada y sin exigir renovación. Sin usuario, la
+     * publica el sistema (los datos iniciales).
      */
-    public function publicar(VersionConsentimiento $version, User $usuario, bool $validada = false, bool $exigeRenovar = false): VersionConsentimiento
+    public function publicar(VersionConsentimiento $version, ?User $usuario, bool $validada = false, bool $exigeRenovar = false): VersionConsentimiento
     {
         return DB::transaction(function () use ($version, $usuario, $validada, $exigeRenovar): VersionConsentimiento {
             TipoConsentimiento::whereKey($version->tipo_consentimiento_id)->lockForUpdate()->first();
@@ -161,7 +162,7 @@ class CatalogoConsentimientosService
                 'validada' => $validada,
                 'exige_renovar' => $exigeRenovar,
                 'publicada_at' => $ahora,
-                'publicada_por_id' => $usuario->id,
+                'publicada_por_id' => $usuario?->id,
             ]);
 
             return $version;

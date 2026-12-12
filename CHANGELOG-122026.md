@@ -2,6 +2,21 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-12 — Consentimientos, paso 9: datos iniciales (Consentimientos)
+
+Área: Consentimientos. `docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`, paso 9.
+
+- **`TiposConsentimientoCiamSeeder`** (todos los entornos, en `DatosInicialesSeeder`): si existe el CIAM Puente de Vallecas, crea sus cuatro tipos con reglas, vías, tipo documental y versión 1 publicada **sin validar** (marca BORRADOR): `tratamiento_datos` (información, sin escaneo obligatorio), `autorizacion_actividades_menores` (vía de imposibilidad de comunicación), `atencion_psicologica_menores` (art. 156 y resolución judicial; de 16 a 18 firma además la persona) y `uso_imagen` (apartados `uso_interno` y `publicacion`). La clave común es el código. Si el centro no existe, avisa y no crea nada; un tipo que ya existe no se toca. Textos de trabajo breves, a partir de §4.4 del diseño.
+- **Reparto (DS-2026-12-12-02):** cuatro tipos y no siete. La declaración responsable materna es el soporte de la vía de imposibilidad; el consentimiento del mayor de 16 es el «además firma la persona» de la atención psicológica.
+- **Ningún requisito de acción** en los datos iniciales.
+- **`Demo\ConsentimientosPruebaSeeder`** (staging, «Prueba CIAM», `TEST_CIAM`, aditivo e idempotente; `CONSENTIMIENTOS_DRY_RUN=1` para simular): los tipos; un `uso_imagen` del CSS Entrevías con la misma clave común y otro texto; requisito de inscribir en actividad en el CIAM (menores de 18, autorización, salvable) y de crear plan «Plan Psicológico» (atención psicológica, bloqueante); Lucía (autorización otorgada) y Mateo (sin ella), con sus madres; Sara y Diego, con el padre registrado y la atención psicológica otorgada por la vía del art. 156 (reservada). Todo por los servicios del módulo, como `psicologa.ciam`.
+- `CatalogoConsentimientosService::crearBorrador()` y `publicar()` admiten usuario nulo: lo crea el sistema (los datos iniciales). Autoload de `Modules\Consentimientos\Database\Seeders`.
+- **Tests:** `DatosInicialesTest` (cuatro tipos sin validar y sin requisitos, dos veces lo mismo; sin el centro, nada [negativo]; datos de prueba dos veces). Regresión: `SeedersProduccionTest`, `DatosInicialesSeederTest`, `CentroMinimoFuncionalTest`, `GeneracionTest` y `CatalogoTest`, 20 tests en verde.
+- **Decisiones:**
+  - no hay tipo de plan «PIA infantil»: el requisito de crear plan va sobre «Plan Psicológico», el de la atención psicológica;
+  - el CSS de prueba es el CSS Entrevías, que ya existe;
+  - el seeder de demo se lanza **desde la copia de staging**: staging tiene su propia ruta de documentos y, lanzado desde la copia local, los escaneos quedarían en un disco que staging no lee.
+
 ## 2026-12-12 — Consentimientos: test de consulta_basica sin llamar a la instancia (Consentimientos)
 
 Área: Consentimientos (tests).

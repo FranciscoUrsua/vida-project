@@ -7,6 +7,7 @@ use Modules\Centro\Database\Seeders\CatalogosCentroSeeder;
 use Modules\Centro\Database\Seeders\TiposCentroSeeder;
 use Modules\Ciudadania\Database\Seeders\TipoRelacionSeeder;
 use Modules\Comunitaria\Database\Seeders\CatalogosComunitariaSeeder;
+use Modules\Consentimientos\Database\Seeders\TiposConsentimientoCiamSeeder;
 use Modules\Documentos\Database\Seeders\TiposDocumentalesSeeder;
 use Modules\Encuestas\Database\Seeders\EncuestaVersionInicialSeeder;
 use Modules\Escalas\Database\Seeders\EscalaSeeder;
@@ -63,6 +64,8 @@ class DatosInicialesSeeder extends Seeder
             PerfilesAnonimizacionSeeder::class,
             // Versión 1 de la encuesta de satisfacción (también la crea su migración)
             EncuestaVersionInicialSeeder::class,
+            // Tipos de consentimiento del CIAM Puente de Vallecas, si existe (paso 9 de consentimientos)
+            TiposConsentimientoCiamSeeder::class,
         ]);
     }
 }

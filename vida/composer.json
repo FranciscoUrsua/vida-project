@@ -112,6 +112,7 @@
             "Modules\\Requisitos\\Database\\Migrations\\": "Modules/Requisitos/database/migrations/",
             "Modules\\Consentimientos\\": "Modules/Consentimientos/app/",
             "Modules\\Consentimientos\\Database\\Migrations\\": "Modules/Consentimientos/database/migrations/",
+            "Modules\\Consentimientos\\Database\\Seeders\\": "Modules/Consentimientos/database/seeders/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/"
         }
