@@ -88,6 +88,7 @@ Reordenado el 2026-12-09 (cierre de la 1.0, fase 5): aquí solo queda lo que imp
 Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, `sistema:vigilar` y el runbook en `docs/puesta-en-produccion.md` (`PD-2026-12-07-01` y `02` aplicadas). Lo que queda son tareas del montaje del servidor, recogidas en la checklist del runbook:
 
 - **Revisar el runbook con el Delegado Digital** (criterio de finalización 4).
+- **Validación jurídica y DPD de los textos de consentimiento** (2026-12-12, Consentimientos, paso 9) · **no bloqueante** (D9): los cuatro tipos del CIAM Puente de Vallecas están publicados en versión 1 sin validar y sus PDF llevan la marca BORRADOR. Cuando Jurídica y el DPD validen los textos, se publica una versión validada desde la administración. El DPD decide además si el tratamiento de datos se queda como información recibida (§2 del diseño).
 - **Staging:** añadir `sistema:vigilar` al crontab de `jupiter` (`17 * * * * cd /var/www/vida-project/vida && php artisan sistema:vigilar >> /dev/null 2>&1`). Decidir si staging pasa también a cron.d y systemd, o sigue con crontab y PM2 hasta producción.
 - **UO funcional de los tipos de centro en producción** (2026-12-07) · Centro: `TiposCentroSeeder` cuelga de la UO raíz los tipos cuya UO funcional prevista no existe. `MigracionTipoCentro::UO_FUNCIONAL` busca nombres de UO de Madrid en el código. Tras crear la estructura real, `adm_sistema` tiene que asignar la UO funcional a cada tipo (checklist del runbook, §11 «Datos»).
 - **Callejero:** primera importación en producción y luego `geocoder.proveedor = callejero` (la migración `2026_11_25_100004` solo lo activa si ya está cargado).
@@ -111,6 +112,7 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
 **Propuesta de la fase 7 de los bloqueantes (2026-12-07), pendiente de confirmación.** No se ha añadido nada al guion: el guion de 90 casos (`docs/guion-pruebas-staging-2026-11.md`) y los resultados de la ronda 1 no están en el repositorio, así que la lista de casos que se repiten sale de lo que consta aquí y en `2026-11-correcciones-staging-ronda1.md`. Hay que completarla con el guion a mano.
 - **Repetir:** INF-01, INF-08, EST-02 a EST-09, EST-12, VEN-01 a VEN-05, CBA-01 y CBA-21, y los de abajo de la ronda 1 (preferencia de inicio, fases 4 a 6).
 - **Probar en staging: Padrón mock y convivientes** (2026-12-10) · Ciudadanía: los tres recorridos de PD-2026-12-10-03 (alta con convivientes `11111111H`, no empadronado `44444444A`, panel con el Padrón caído `66666666Q`), con `intervencion` y con `consulta_basica` (alta, ficha, «Gestionar UC», verificar residencia), y «Añadir conviviente que no figura en el Padrón» en el alta. El primer recorrido lo hizo el desarrollador el 10 dic con una TS del CIAM y fue bien (la pantalla en negro al inscribir en una actividad, en 1.2).
+- **Probar en staging: consentimientos** (2026-12-12) · Consentimientos: con `psicologa.ciam`, la tarjeta «Consentimientos» de Lucía (autorización otorgada, «Borrador»), de Mateo (requisito de actividades sin cumplir, con su atajo) y de Diego (art. 156; `aux1.ciam` no lo ve); generar e imprimir una hoja para Mateo, subirla firmada y revisarla; inscribir a Mateo en una actividad (salvable: pide justificación) y crear un «Plan Psicológico» a Diego y a otro menor sin consentimiento (bloqueante); «Consentimientos pendientes» en el menú. Cargar antes los datos con `Demo\ConsentimientosPruebaSeeder` desde la copia de staging.
 - **Casos nuevos propuestos, por fase de los bloqueantes:**
   - *Contraseñas (fase 1, B2):* contraseña asignada por `adm.usuarios` → al entrar solo se abre «Cambiar contraseña»; 5 contraseñas erróneas seguidas → «Demasiados intentos fallidos…», también en `/admin`. Con el correo activo en staging (1.2): «¿Olvidaste tu contraseña?» → llega el enlace, se cambia la contraseña y llega «Tu contraseña se ha cambiado»; con un correo que no existe, el mismo mensaje y nada enviado. `adm.sistema` ve en «Bandeja de pruebas de avisos» los SMS simulados de `comunicaciones:probar sms`.
   - *Permisos (fase 2):* `coo.ciam` solo ve «Prestaciones activas», sin «Historial de atenciones», y en `/admin` no tiene Documentos, Informes ni Tipos de slot; `dir.ciam` tiene «Alta de ciudadano/a» y la ficha completa.
@@ -133,6 +135,14 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
 # 3. 🚀 VERSIÓN 1.x / 2.0
 
 ## 3.1 Versión 1.x — evolución de lo que ya existe
+
+**Consentimientos y requisitos** (2026-12-12, fuera de alcance de la implementación)
+- **Consentimientos generales del Área** (unificación por clave común): un tipo propiedad del Área que valga para todos sus centros, en vez de un tipo por centro con la misma clave común (RN-16).
+- **Requisitos con tipos de servicio**: hoy los ámbitos son global, tipo de centro, centro, tipo de plan y actividad; los consentimientos de un servicio (RMI) no se pueden exigir en una acción.
+- **Firma digital del ciudadano**: hoy se firma en papel y se sube el escaneo (§6 del diseño).
+- **Notificación al otro progenitor (art. 156)**: hoy solo se registra que se le informó (fecha y medio); VIDA no envía la notificación.
+- **Otros tipos de requisito**: el motor admite cualquier `TipoRequisito`; solo existe `consentimiento_vigente`.
+- **Bandeja de citación sin previa de requisitos** (paso 6): dar cita desde la bandeja no enseña el resultado ni pide la justificación antes; el servicio rechaza y la bandeja enseña el motivo.
 
 **Ciudadanía**
 - **Fecha de cierre de la Historia Social** (2026-12-12, Intervención / Consentimientos, paso 5): `historias_sociales` no guarda cuándo se cerró. `consentimientos:mantenimiento` caduca los consentimientos de tipos «hasta el cierre de la HS» con `vigente_hasta` = el día en que corre (como mucho un día después del cierre). Si se añade `cerrada_at` a la historia, usarla ahí y en los informes.

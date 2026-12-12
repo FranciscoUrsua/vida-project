@@ -16,6 +16,7 @@
   - no hay tipo de plan «PIA infantil»: el requisito de crear plan va sobre «Plan Psicológico», el de la atención psicológica;
   - el CSS de prueba es el CSS Entrevías, que ya existe;
   - el seeder de demo se lanza **desde la copia de staging**: staging tiene su propia ruta de documentos y, lanzado desde la copia local, los escaneos quedarían en un disco que staging no lee.
+- **Carga en staging (12 dic, 22:40):** la simulación desde `/var/www/vida-project/vida` creó **de verdad** los cuatro tipos del CIAM (el seeder de tipos, de todos los entornos, corre fuera de la transacción de la demo; son los datos iniciales previstos) y falló al guardar el primer escaneo: `/srv/vida/documentos` es `drwx------` de `www-data`. La transacción de la demo se deshizo y no quedó ningún fichero. **Pendiente**, a mano: `cd /var/www/vida-project/vida && sudo -u www-data env CONSENTIMIENTOS_DRY_RUN=1 php artisan db:seed --class="Database\Seeders\Demo\ConsentimientosPruebaSeeder"` y, si va bien, lo mismo sin `CONSENTIMIENTOS_DRY_RUN`.
 
 ## 2026-12-12 — Consentimientos: test de consulta_basica sin llamar a la instancia (Consentimientos)
 
