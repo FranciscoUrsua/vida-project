@@ -24,11 +24,15 @@ use Modules\Agenda\Services\Citas\PropuestaHueco;
 use Modules\Agenda\Services\Citas\SolicitudCitaService;
 use Modules\Centro\Models\Centro;
 use Modules\Intervencion\Services\Asignacion\AsignacionReferenciaService;
+use Modules\Requisitos\Enums\AccionRequisito;
+use Modules\Requisitos\Support\ContextoAccion;
+use Modules\Requisitos\Support\ResultadoVerificacion;
 
 /**
  * Dar cita desde la agenda del centro: en un hueco elegido en la rejilla (diseño §3.2) o con
  * propuesta de huecos (§3.3). Todo pasa por CitacionService::citarDirecto() o citar(), que
- * comprueban la policy, la compatibilidad del tipo y la urgencia, y que el hueco siga libre.
+ * comprueban la policy, la compatibilidad del tipo y la urgencia, que el hueco siga libre y los
+ * requisitos de la persona (la pantalla usa también `VerificaRequisitos`).
  */
 trait DaCitasEnAgenda
 {
@@ -120,19 +124,26 @@ trait DaCitasEnAgenda
         return $this->ciudadanoDarId !== null ? Ciudadano::withoutGlobalScopes()->with('documentoVigente')->find($this->ciudadanoDarId) : null;
     }
 
+    /** Requisitos de dar cita a la persona elegida en el centro de la agenda (consentimientos, §7.3). */
+    #[Computed]
+    public function requisitosDar(): ?ResultadoVerificacion
+    {
+        return $this->previaRequisitos(new ContextoAccion(AccionRequisito::DarCita, $this->centro, Auth::user()), $this->personaDar);
+    }
+
     public function elegirPersonaDar(int $ciudadanoId): void
     {
         $this->ciudadanoDarId = $ciudadanoId;
         $this->avisosVistos = false;
         $this->limpiarBusquedaPersona();
-        unset($this->personaDar, $this->avisosDar);
+        unset($this->personaDar, $this->avisosDar, $this->requisitosDar);
     }
 
     public function cambiarPersonaDar(): void
     {
         $this->ciudadanoDarId = null;
         $this->avisosVistos = false;
-        unset($this->personaDar, $this->avisosDar);
+        unset($this->personaDar, $this->avisosDar, $this->requisitosDar);
     }
 
     public function updatedDar(): void
@@ -224,7 +235,8 @@ trait DaCitasEnAgenda
 
         $cita = null;
         $ok = $this->ejecutar(function () use (&$cita, $datos, $modo) {
-            $cita = app(CitacionService::class)->citarDirecto($datos, Slot::findOrFail($this->huecoId), $modo, Auth::user());
+            $cita = $this->conRequisitos(fn (?string $justificacion) => app(CitacionService::class)
+                ->citarDirecto($datos, Slot::findOrFail($this->huecoId), $modo, Auth::user(), $justificacion));
         }, 'dar', $this->huecoId);
 
         if ($ok && $cita instanceof Cita) {
@@ -244,13 +256,14 @@ trait DaCitasEnAgenda
         $esReferencia = ($this->referenciaEnElCentro((int) $this->ciudadanoDarId)['id'] ?? null) === $hueco['profesional_id'];
         $cita = null;
         $ok = $this->ejecutar(function () use (&$cita, $id, $esReferencia) {
-            $cita = app(CitacionService::class)->citar(
+            $cita = $this->conRequisitos(fn (?string $justificacion) => app(CitacionService::class)->citar(
                 SolicitudCita::where('centro_id', $this->centroId)->findOrFail($id),
                 Slot::findOrFail($this->huecoId),
                 $esReferencia ? ModoAsignacionCita::Referencia : ModoAsignacionCita::ProfesionalConcreto,
                 Auth::user(),
                 CanalCitaEvento::desdeFormulario($this->dar['canal']),
-            );
+                $justificacion,
+            ));
         }, 'dar', $this->huecoId);
 
         if ($ok && $cita instanceof Cita) {
@@ -321,12 +334,14 @@ trait DaCitasEnAgenda
 
         $cita = null;
         $ok = $this->ejecutar(function () use (&$cita, $datos, $slotId, $propuesta) {
-            $cita = app(CitacionService::class)->citarDirecto($datos, Slot::findOrFail($slotId), ModoAsignacionCita::from($propuesta['modo_valor']), Auth::user());
+            $cita = $this->conRequisitos(fn (?string $justificacion) => app(CitacionService::class)
+                ->citarDirecto($datos, Slot::findOrFail($slotId), ModoAsignacionCita::from($propuesta['modo_valor']), Auth::user(), $justificacion));
         }, 'nueva', $slotId);
 
         if ($ok && $cita instanceof Cita) {
             $this->mostrarCitaDada($cita);
-        } else {
+        } elseif (! $ok) {
+            // Con un requisito sin cumplir se mantienen los huecos para justificar y volver a elegir
             $this->propuestas = null;
         }
     }
@@ -342,9 +357,10 @@ trait DaCitasEnAgenda
         $this->ciudadanoDarId = null;
         $this->avisosVistos = false;
         $this->citaDada = null;
+        $this->justificacionRequisitos = '';
         $this->reset('dar');
         $this->limpiarBusquedaPersona();
-        unset($this->hueco, $this->tiposDelHueco, $this->personaDar, $this->avisosDar);
+        unset($this->hueco, $this->tiposDelHueco, $this->personaDar, $this->avisosDar, $this->requisitosDar);
     }
 
     protected function reiniciarNuevaCita(): void

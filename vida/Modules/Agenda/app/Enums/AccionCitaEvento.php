@@ -24,6 +24,7 @@ enum AccionCitaEvento: string
     case MarcadaPendienteCierre = 'marcada_pendiente_cierre';
     case NotificacionExternaEnviada = 'notificacion_externa_enviada';
     case CiudadanoIdentificado = 'ciudadano_identificado';
+    case RequisitosPendientes = 'requisitos_pendientes';
 
     public function label(): string
     {
@@ -44,6 +45,7 @@ enum AccionCitaEvento: string
             self::MarcadaPendienteCierre => 'Pendiente de cierre',
             self::NotificacionExternaEnviada => 'Notificación a cita previa',
             self::CiudadanoIdentificado => 'Persona identificada',
+            self::RequisitosPendientes => 'Requisitos pendientes',
         };
     }
 }

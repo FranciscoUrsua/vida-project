@@ -2,6 +2,14 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-12 — Agenda: requisitos al dar cita (Agenda)
+
+Área: Agenda (compartida), para el paso 6 de consentimientos.
+
+- `CitacionService`: `citar`, `citarDirecto` y `citarEnAgendaPropia` reciben `?string $justificacionRequisitos` al final y verifican los requisitos de `dar_cita` de la persona en el centro del hueco, dentro de la transacción y antes de crear la cita; la justificación queda vinculada a la cita.
+- `recibirExterna` no bloquea: si la persona identificada no cumple, registra el evento de cita `requisitos_pendientes` («Requisitos pendientes», `AccionCitaEvento::RequisitosPendientes`). Sin persona identificada no se verifica.
+- Pantallas: la cita directa (`CitaDirectaPage`) y la agenda del centro (hueco elegido, solicitud ya existente y huecos propuestos) enseñan el resultado con `<x-requisitos::resultado>` y la justificación; si el servicio rechaza, se ve el motivo y se mantienen los huecos propuestos. La bandeja de citación queda fuera de alcance (instrucción, «Fuera de alcance»): el servicio rechaza y la bandeja ya muestra el mensaje.
+
 ## 2026-12-12 — Requisitos: verificación en las pantallas Livewire (Requisitos)
 
 Área: Requisitos (módulo compartido), antes del enganche del paso 6 de consentimientos en los demás módulos.

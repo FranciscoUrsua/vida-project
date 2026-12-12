@@ -140,6 +140,7 @@
                         @endif
                     </div>
                 @endif
+                <x-requisitos::resultado :resultado="$this->requisitosDar" />
                 <button type="button" wire:click="confirmarDar" class="btn btn-primary btn-sm">{{ $avisosVistos ? 'Dar la cita de todos modos' : 'Dar la cita' }}</button>
             @endif
 
@@ -181,6 +182,7 @@
                     @if($propuestas === [])
                         <p class="text-body-secondary mb-0">{{ $sinAgendaNueva ? 'El centro no tiene agenda publicada en ese periodo.' : 'No hay huecos con estos datos.' }}</p>
                     @else
+                        <x-requisitos::resultado :resultado="$this->requisitosDar" />
                         <p class="mb-1">Elige un hueco aquí o en la agenda (resaltados):</p>
                         <div class="list-group">
                             @foreach($propuestas as $p)

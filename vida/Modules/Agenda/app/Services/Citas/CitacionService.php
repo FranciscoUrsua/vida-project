@@ -30,6 +30,9 @@ use Modules\Agenda\Services\Citas\CitaPrevia\AdaptadorCitaPrevia;
 use Modules\Agenda\Services\Citas\CitaPrevia\CitaExternaRecibida;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Ciudadania\Models\CiudadanoIdentificador;
+use Modules\Requisitos\Enums\AccionRequisito;
+use Modules\Requisitos\Services\VerificadorRequisitos;
+use Modules\Requisitos\Support\ContextoAccion;
 
 /**
  * Dar, reprogramar y cancelar citas (docs/modulo-citas.md §3.2 y §3.4) y recibir
@@ -59,7 +62,7 @@ class CitacionService
      * @throws AuthorizationException
      * @throws LogicException Si la solicitud ya no admite cita o el slot no es válido o ya está ocupado.
      */
-    public function citar(SolicitudCita $solicitud, Slot $slot, ModoAsignacionCita $modo, User $usuario, CanalCitaEvento $canal = CanalCitaEvento::Interno): Cita
+    public function citar(SolicitudCita $solicitud, Slot $slot, ModoAsignacionCita $modo, User $usuario, CanalCitaEvento $canal = CanalCitaEvento::Interno, ?string $justificacionRequisitos = null): Cita
     {
         // RN-15: dar, mover o anular una cita exige adscripción al centro de la cita
         app(CentroDeUsuario::class)->exigirAtencion($usuario, $slot->centro);
@@ -67,7 +70,7 @@ class CitacionService
         Gate::forUser($usuario)->authorize('gestionar', $solicitud);
         Gate::forUser($usuario)->authorize('citar', [Cita::class, $slot]);
 
-        return DB::transaction(fn () => $this->darCita($solicitud, $slot, $modo, $usuario, $canal));
+        return DB::transaction(fn () => $this->darCita($solicitud, $slot, $modo, $usuario, $canal, $justificacionRequisitos));
     }
 
     /**
@@ -79,18 +82,18 @@ class CitacionService
      * @throws ValidationException
      * @throws LogicException Si el slot ya no está libre: no queda ni la solicitud.
      */
-    public function citarDirecto(array $datos, Slot $slot, ModoAsignacionCita $modo, User $usuario): Cita
+    public function citarDirecto(array $datos, Slot $slot, ModoAsignacionCita $modo, User $usuario, ?string $justificacionRequisitos = null): Cita
     {
         // RN-15: dar, mover o anular una cita exige adscripción al centro de la cita
         app(CentroDeUsuario::class)->exigirAtencion($usuario, $slot->centro);
 
         Gate::forUser($usuario)->authorize('citar', [Cita::class, $slot]);
 
-        return DB::transaction(function () use ($datos, $slot, $modo, $usuario) {
+        return DB::transaction(function () use ($datos, $slot, $modo, $usuario, $justificacionRequisitos) {
             $solicitud = $this->solicitudes->crear($datos + ['canal' => CanalSolicitudCita::Presencial->value], $usuario, avisar: false);
 
             // La cita se da en el momento por el canal de la solicitud: ventanilla o teléfono (P7)
-            return $this->citar($solicitud, $slot, $modo, $usuario, CanalCitaEvento::desdeSolicitud($solicitud->canal));
+            return $this->citar($solicitud, $slot, $modo, $usuario, CanalCitaEvento::desdeSolicitud($solicitud->canal), $justificacionRequisitos);
         });
     }
 
@@ -107,7 +110,7 @@ class CitacionService
      * @throws ValidationException
      * @throws LogicException Si el slot ya no está libre: no queda ni la solicitud.
      */
-    public function citarEnAgendaPropia(array $datos, Slot $slot, User $usuario): Cita
+    public function citarEnAgendaPropia(array $datos, Slot $slot, User $usuario, ?string $justificacionRequisitos = null): Cita
     {
         // RN-15: dar una cita exige adscripción al centro de la cita
         app(CentroDeUsuario::class)->exigirAtencion($usuario, $slot->centro);
@@ -116,20 +119,21 @@ class CitacionService
 
         $datos = ['destino' => DestinoCita::ProfesionalConcreto->value, 'profesional_destino_id' => $usuario->id, 'canal' => CanalSolicitudCita::Interno->value] + $datos;
 
-        return DB::transaction(function () use ($datos, $slot, $usuario) {
+        return DB::transaction(function () use ($datos, $slot, $usuario, $justificacionRequisitos) {
             $solicitud = $this->solicitudes->crear($datos, $usuario, avisar: false);
 
-            return $this->darCita($solicitud, $slot, ModoAsignacionCita::ProfesionalConcreto, $usuario);
+            return $this->darCita($solicitud, $slot, ModoAsignacionCita::ProfesionalConcreto, $usuario, CanalCitaEvento::Interno, $justificacionRequisitos);
         });
     }
 
     /**
      * Da la cita de la solicitud en el slot, ya autorizada, dentro de la transacción de quien
-     * llama: bloquea solicitud y slot, crea la cita y su evento.
+     * llama: bloquea solicitud y slot, comprueba los requisitos de la persona, crea la cita y su
+     * evento.
      *
      * @throws LogicException Si la solicitud ya no admite cita o el slot no es válido o ya está ocupado.
      */
-    private function darCita(SolicitudCita $solicitud, Slot $slot, ModoAsignacionCita $modo, User $usuario, CanalCitaEvento $canal = CanalCitaEvento::Interno): Cita
+    private function darCita(SolicitudCita $solicitud, Slot $slot, ModoAsignacionCita $modo, User $usuario, CanalCitaEvento $canal = CanalCitaEvento::Interno, ?string $justificacionRequisitos = null): Cita
     {
         $solicitud = SolicitudCita::whereKey($solicitud->id)->lockForUpdate()->firstOrFail();
 
@@ -145,12 +149,20 @@ class CitacionService
         $this->exigirCompatible($solicitud->tipoCita, $slot, $solicitud->centro_id);
         $eraUrgencia = $slot->estado === EstadoSlot::BloqueadoUrgencia;
 
+        $requisitos = app(VerificadorRequisitos::class);
+        $verificacion = $requisitos->exigir(
+            new ContextoAccion(AccionRequisito::DarCita, $slot->centro, $usuario),
+            Ciudadano::withoutGlobalScopes()->findOrFail($solicitud->ciudadano_id),
+            $justificacionRequisitos,
+        );
+
         $cita = $this->crearCita($slot, $solicitud->tipoCita, $modo, [
             'solicitud_cita_id' => $solicitud->id,
             'ciudadano_id' => $solicitud->ciudadano_id,
             'origen' => OrigenCita::Interno,
             'creado_por_id' => $usuario->id,
         ]);
+        $requisitos->registrarJustificaciones($verificacion, $cita);
 
         $antes = $solicitud->estado;
         $solicitud->update(['estado' => EstadoSolicitudCita::Citada, 'resuelta_en' => now(), 'gestionada_por_id' => $usuario->id]);
@@ -324,8 +336,32 @@ class CitacionService
                 canal: CanalCitaEvento::Api, estadoDespues: EstadoCita::Confirmada->value,
                 datos: RegistroEventosCita::datosSlot($cita) + ['pendiente_identificar' => $ciudadanoId === null]);
 
+            $this->marcarRequisitosPendientes($cita, $slot);
+
             return ['cita' => $cita, 'creada' => true];
         });
+    }
+
+    /**
+     * Una cita del canal externo no se bloquea por requisitos (§7.2 del diseño de consentimientos):
+     * si la persona no los cumple, queda el evento «requisitos pendientes», que la cita muestra como
+     * aviso. Se verifica con el profesional del slot, sin auditar ni pedir justificación.
+     */
+    private function marcarRequisitosPendientes(Cita $cita, Slot $slot): void
+    {
+        if ($cita->ciudadano_id === null || $slot->usuario === null) {
+            return;
+        }
+
+        $verificacion = app(VerificadorRequisitos::class)->verificar(
+            new ContextoAccion(AccionRequisito::DarCita, $slot->centro, $slot->usuario),
+            Ciudadano::withoutGlobalScopes()->findOrFail($cita->ciudadano_id),
+        );
+
+        if ($verificacion->fallidos() !== []) {
+            $this->eventos->registrar(AccionCitaEvento::RequisitosPendientes, cita: $cita, actorTipo: ActorTipoCitaEvento::ApiExterna,
+                canal: CanalCitaEvento::Api, datos: ['requisitos' => count($verificacion->fallidos())]);
+        }
     }
 
     /** Ciudadano con ese documento vigente, si hay exactamente uno. */

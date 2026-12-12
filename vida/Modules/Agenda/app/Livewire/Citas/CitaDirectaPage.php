@@ -27,6 +27,10 @@ use Modules\Agenda\Services\Citas\SolicitudCitaService;
 use Modules\Atencion\Models\RegistroAtencion;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
+use Modules\Requisitos\Enums\AccionRequisito;
+use Modules\Requisitos\Livewire\Concerns\VerificaRequisitos;
+use Modules\Requisitos\Support\ContextoAccion;
+use Modules\Requisitos\Support\ResultadoVerificacion;
 
 /**
  * Cita en ventanilla o por teléfono (docs/modulo-citas.md §3.2).
@@ -38,12 +42,14 @@ use Modules\Centro\Services\Asignacion\CentroDeUsuario;
  *
  * @property-read Ciudadano|null $persona
  * @property-read Centro|null $centro
+ * @property-read ResultadoVerificacion|null $requisitosCita
  */
 class CitaDirectaPage extends Component
 {
     use BuscaPersonas;
     use ConLayoutDeCitas;
     use FormularioSolicitudCita;
+    use VerificaRequisitos;
 
     /** Persona a la que se da la cita. */
     #[Url(as: 'ciudadano', except: null)]
@@ -132,6 +138,17 @@ class CitaDirectaPage extends Component
             ->all();
     }
 
+    /** Requisitos de dar cita a la persona en el centro de la solicitud, con los huecos ya propuestos (consentimientos, §7.3). */
+    #[Computed]
+    public function requisitosCita(): ?ResultadoVerificacion
+    {
+        if ($this->propuestas === null || $this->propuestas === [] || $this->centro === null) {
+            return null;
+        }
+
+        return $this->previaRequisitos(new ContextoAccion(AccionRequisito::DarCita, $this->centro, Auth::user()), $this->persona);
+    }
+
     /** Da la cita en el hueco elegido: solicitud y cita a la vez, o ninguna. */
     public function citar(int $slotId): void
     {
@@ -142,16 +159,21 @@ class CitaDirectaPage extends Component
         }
 
         try {
-            $cita = app(CitacionService::class)->citarDirecto(
+            $cita = $this->conRequisitos(fn (?string $justificacion) => app(CitacionService::class)->citarDirecto(
                 $this->datos(),
                 Slot::findOrFail($slotId),
                 ModoAsignacionCita::from($propuesta['modo_valor']),
                 Auth::user(),
-            );
+                $justificacion,
+            ));
         } catch (LogicException|InvalidArgumentException $e) {
             $this->addError('citar', $e->getMessage().' Vuelve a buscar huecos.');
             $this->propuestas = null;
 
+            return;
+        }
+
+        if ($cita === null) {
             return;
         }
 

@@ -38,6 +38,8 @@ use Modules\Agenda\Services\Citas\AgendaCentro\ProfesionalAgenda;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
+use Modules\Requisitos\Livewire\Concerns\VerificaRequisitos;
+use Modules\Requisitos\Support\ResultadoVerificacion;
 use Modules\Usuarios\Models\Cargo;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -67,6 +69,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
  * @property-read array<int, string> $tiposDelHueco
  * @property-read Ciudadano|null $personaDar
  * @property-read array{solicitud: array{id: int, citable: bool, etiqueta: string}|null, referencia: string|null, otra_cita: string|null} $avisosDar
+ * @property-read ResultadoVerificacion|null $requisitosDar
  */
 class AgendaCentroPage extends Component
 {
@@ -76,6 +79,7 @@ class AgendaCentroPage extends Component
     use DaCitasEnAgenda;
     use FormularioSolicitudCita;
     use MueveCitasEnAgenda;
+    use VerificaRequisitos;
 
     public const VISTAS = ['semana', 'dia', 'profesional'];
 
