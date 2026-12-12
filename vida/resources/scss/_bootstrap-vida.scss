@@ -28,18 +28,20 @@
 // C. Colores de tema propios: antes de `maps`, que deriva de aquí los mapas RGB.
 $theme-colors: map-merge($theme-colors, (
     'protected': $vida-protected,
+    // Terracota de la marca: etiquetas de acento («Próximamente» en la portada)
+    'accent': $vida-accent,
 ));
 
 // D.
 @import 'bootstrap/scss/maps';
 
 // E. Variantes suaves y de énfasis de los colores propios.
-$theme-colors-text: map-merge($theme-colors-text, ('protected': $vida-protected-ink));
-$theme-colors-bg-subtle: map-merge($theme-colors-bg-subtle, ('protected': $vida-protected-soft));
-$theme-colors-border-subtle: map-merge($theme-colors-border-subtle, ('protected': tint-color($vida-protected, 60%)));
-$utilities-text-emphasis-colors: map-merge($utilities-text-emphasis-colors, ('protected-emphasis': var(--#{$prefix}protected-text-emphasis)));
-$utilities-bg-subtle: map-merge($utilities-bg-subtle, ('protected-subtle': var(--#{$prefix}protected-bg-subtle)));
-$utilities-border-subtle: map-merge($utilities-border-subtle, ('protected-subtle': var(--#{$prefix}protected-border-subtle)));
+$theme-colors-text: map-merge($theme-colors-text, ('protected': $vida-protected-ink, 'accent': $vida-accent-ink));
+$theme-colors-bg-subtle: map-merge($theme-colors-bg-subtle, ('protected': $vida-protected-soft, 'accent': $vida-accent-soft));
+$theme-colors-border-subtle: map-merge($theme-colors-border-subtle, ('protected': tint-color($vida-protected, 60%), 'accent': tint-color($vida-accent, 60%)));
+$utilities-text-emphasis-colors: map-merge($utilities-text-emphasis-colors, ('protected-emphasis': var(--#{$prefix}protected-text-emphasis), 'accent-emphasis': var(--#{$prefix}accent-text-emphasis)));
+$utilities-bg-subtle: map-merge($utilities-bg-subtle, ('protected-subtle': var(--#{$prefix}protected-bg-subtle), 'accent-subtle': var(--#{$prefix}accent-bg-subtle)));
+$utilities-border-subtle: map-merge($utilities-border-subtle, ('protected-subtle': var(--#{$prefix}protected-border-subtle), 'accent-subtle': var(--#{$prefix}accent-border-subtle)));
 
 // F.
 @import 'bootstrap/scss/mixins';
