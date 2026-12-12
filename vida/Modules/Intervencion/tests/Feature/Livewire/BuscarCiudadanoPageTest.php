@@ -229,6 +229,35 @@ class BuscarCiudadanoPageTest extends TestCase
         $this->assertStringContainsString('Requiere solicitud de acceso', $html);
         $this->assertStringContainsString('Solicitar acceso', $html);
         $this->assertStringNotContainsString('Ver Historia Social', $html);
+        // Solo sus iniciales, para confirmar a quién se pide acceso (DS-2026-12-12-03) [negativo: ni el nombre]
+        $this->assertStringContainsString('· R. D.', $html);
+        $this->assertStringNotContainsString('Rosa', $html);
+        $this->assertStringNotContainsString('Díaz', $html);
+    }
+
+    /**
+     * El modal de solicitud lleva las iniciales de la persona del resultado; un id que no está en
+     * la búsqueda no revela las de nadie (DS-2026-12-12-03). [negativo]
+     */
+    #[Test]
+    public function modal_de_solicitud_con_iniciales_solo_de_los_resultados(): void
+    {
+        $buscada = $this->crearCiudadano(['alias' => 'test-iniciales', 'nombre' => 'Rosa', 'apellido1' => 'Díaz', 'apellido2' => null, 'colectivo_extra_protegido' => true]);
+        $otra = $this->crearCiudadano(['alias' => 'otra-protegida', 'nombre' => 'Carmen', 'apellido1' => 'Ruiz', 'colectivo_extra_protegido' => true]);
+
+        $componente = Livewire::actingAs($this->usuario)
+            ->test(BuscarCiudadanoPage::class)
+            ->set('campoBusqueda', 'alias')
+            ->set('query', 'test-iniciales')
+            ->call('buscar');
+
+        $componente->call('abrirModalSolicitud', $buscada->id)
+            ->assertSet('inicialesSolicitud', 'R. D.')
+            ->assertSee('Solicitar acceso - ciudadano/a protegido/a (R. D.)');
+
+        $componente->call('abrirModalSolicitud', $otra->id)
+            ->assertSet('inicialesSolicitud', '')
+            ->assertDontSee('C. R.');
     }
 
     /**

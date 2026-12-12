@@ -63,6 +63,9 @@ class BuscarCiudadanoPage extends Component
     /** Ciudadano para el que se solicita acceso */
     public ?int $ciudadanoSolicitudId = null;
 
+    /** Iniciales de la persona protegida de la solicitud abierta (DS-2026-12-12-03). */
+    public string $inicialesSolicitud = '';
+
     public string $justificacion = '';
 
     // -------------------------------------------------------------------------
@@ -206,6 +209,8 @@ class BuscarCiudadanoPage extends Component
                 'ciudadano_id' => $ciudadano->id,
                 'accion' => 'solicitar_acceso',
                 'nombre' => null,
+                // Solo las iniciales, para confirmar a quién se pide acceso (DS-2026-12-12-03)
+                'iniciales' => PresentacionPersona::iniciales($ciudadano),
                 'alias' => null,
                 'nivel' => 3,
                 'historia_id' => null,
@@ -266,6 +271,9 @@ class BuscarCiudadanoPage extends Component
     public function abrirModalSolicitud(int $ciudadanoId): void
     {
         $this->ciudadanoSolicitudId = $ciudadanoId;
+        // De los resultados de la búsqueda, no de la BD: un id ajeno a ella no revela nada
+        $resultado = collect($this->resultados)->firstWhere('ciudadano_id', $ciudadanoId);
+        $this->inicialesSolicitud = (string) ($resultado['iniciales'] ?? '');
         $this->justificacion = '';
         $this->modalSolicitud = true;
     }
@@ -277,6 +285,7 @@ class BuscarCiudadanoPage extends Component
     {
         $this->modalSolicitud = false;
         $this->ciudadanoSolicitudId = null;
+        $this->inicialesSolicitud = '';
         $this->justificacion = '';
     }
 

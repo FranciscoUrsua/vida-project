@@ -92,6 +92,9 @@
                                 @else
                                     {{-- Sin acceso: el nombre no es enlace; sin nombre, protegido que la policy no deja ver --}}
                                     <span class="fw-semibold">{{ $resultado['nombre'] ?? 'Persona con protección especial' }}</span>
+                                    @if($resultado['nombre'] === null && filled($resultado['iniciales'] ?? null))
+                                        <span class="text-body-secondary">· {{ $resultado['iniciales'] }}</span>
+                                    @endif
                                 @endif
                                 @if($resultado['alias'])
                                     <span class="small text-body-secondary">({{ $resultado['alias'] }})</span>
@@ -144,7 +147,7 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content border-0 shadow">
                     <div class="modal-header">
-                        <h2 id="modal-solicitud-titulo" class="modal-title fs-6">Solicitar acceso - ciudadano/a protegido/a</h2>
+                        <h2 id="modal-solicitud-titulo" class="modal-title fs-6">Solicitar acceso - ciudadano/a protegido/a{{ $inicialesSolicitud !== '' ? ' ('.$inicialesSolicitud.')' : '' }}</h2>
                         <button wire:click="cerrarModalSolicitud" type="button" class="btn-close" aria-label="Cerrar"></button>
                     </div>
                     <div class="modal-body d-flex flex-column gap-3">

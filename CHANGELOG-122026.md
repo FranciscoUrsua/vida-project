@@ -2,6 +2,18 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-12 — Iniciales de la persona protegida al pedir acceso (Ciudadanía, Intervención)
+
+Área: presentación de personas protegidas (compartida), Ciudadanía e Intervención. Propuesta del desarrollador tras probar en staging; DS-2026-12-12-03.
+
+- `PresentacionPersona::iniciales()`: primera letra del nombre y de cada apellido («D. P. A.»). La cabecera de un menor (C5) la usa también; ya no tiene la suya.
+- **Buscador:** el resultado de una protegida que el usuario no ve muestra «Persona con protección especial · D. P. A.», y el modal «Solicitar acceso» las lleva en el título. El modal las toma de los resultados de la búsqueda, no de la BD: un id ajeno a la búsqueda no revela las de nadie.
+- **Cabecera enmascarada:** las iniciales junto al título y en el título del modal de solicitud.
+- En los listados de otras personas (relaciones, convivientes, representante, agenda, bandejas, consentimientos) no cambia nada: siguen sin ningún dato.
+- **Tests:** TF-LW-BUS-04 y TF-CAB-20 comprueban las iniciales y que no salen el nombre ni los apellidos; test nuevo del modal con el id que no está en la búsqueda [negativo]. 44 tests en verde (buscador, buscador por policy, cabecera). Negativo: sin las iniciales en el resultado fallan TF-LW-BUS-04 y el del modal.
+- **PD-2026-12-12-04:** la excepción, en `CLAUDE.md` §3 y en los principios.
+- PHPStan de los ficheros tocados, Pint, `npm run build` y `ui:auditar` sin infracciones.
+
 ## 2026-12-12 — Consentimientos: Sara y Diego, protegidos en los datos de prueba (Consentimientos, staging)
 
 Área: Consentimientos (datos de prueba de staging), tras las pruebas del desarrollador.
