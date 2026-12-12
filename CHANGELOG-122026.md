@@ -2,6 +2,13 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-12 — Atención: requisitos al registrar una atención (Atención)
+
+Área: Atención (compartida), para el paso 6 de consentimientos.
+
+- `RegistroAtencionService::registrar()` recibe `?string $justificacionRequisitos`; ahora va en una transacción y verifica los requisitos de `registrar_atencion` en el centro de la cita vinculada o, sin cita, en el centro activo de quien atiende, antes de crear el registro.
+- `AtencionesPersona` enseña el resultado y la justificación en el formulario y el motivo si el servicio rechaza.
+
 ## 2026-12-12 — Agenda: requisitos al dar cita (Agenda)
 
 Área: Agenda (compartida), para el paso 6 de consentimientos.

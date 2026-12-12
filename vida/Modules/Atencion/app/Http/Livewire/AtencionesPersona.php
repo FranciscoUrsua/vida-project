@@ -20,6 +20,10 @@ use Modules\Atencion\Models\RegistroAtencion;
 use Modules\Atencion\Services\RegistroAtencionService;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
+use Modules\Requisitos\Enums\AccionRequisito;
+use Modules\Requisitos\Livewire\Concerns\VerificaRequisitos;
+use Modules\Requisitos\Support\ContextoAccion;
+use Modules\Requisitos\Support\ResultadoVerificacion;
 
 /**
  * Atenciones de una persona en su ficha: historial y registro de una atención nueva con la cita
@@ -33,9 +37,11 @@ use Modules\Centro\Services\Asignacion\CentroDeUsuario;
  * @property-read Collection<int, RegistroAtencion> $historialAtenciones
  * @property-read bool $puedeCrearAtencion
  * @property-read bool $puedeDarCita
+ * @property-read ResultadoVerificacion|null $requisitosAtencion
  */
 class AtencionesPersona extends Component
 {
+    use VerificaRequisitos;
     use VinculaCita;
 
     /** Persona atendida. */
@@ -156,6 +162,21 @@ class AtencionesPersona extends Component
         $this->atencionRespuesta = '';
         $this->atencionPrestacionId = null;
         $this->atencionMensaje = '';
+        $this->justificacionRequisitos = '';
+        $this->resetErrorBag();
+    }
+
+    /** Requisitos de registrar la atención, en el centro de la cita o el activo, como el servicio (consentimientos, §7.3). */
+    #[Computed]
+    public function requisitosAtencion(): ?ResultadoVerificacion
+    {
+        if (! $this->modalAtencionAbierto) {
+            return null;
+        }
+
+        $centro = $this->centroDeLaAtencion() ?? app(CentroDeUsuario::class)->centroActivo(Auth::user());
+
+        return $this->previaRequisitos($centro === null ? null : new ContextoAccion(AccionRequisito::RegistrarAtencion, $centro, Auth::user()), $this->ciudadano);
     }
 
     public function cerrarModalAtencion(): void
@@ -185,17 +206,21 @@ class AtencionesPersona extends Component
         ]);
 
         try {
-            $registro = app(RegistroAtencionService::class)->registrar($this->ciudadanoId, Auth::user(), [
+            $registro = $this->conRequisitos(fn (?string $justificacion) => app(RegistroAtencionService::class)->registrar($this->ciudadanoId, Auth::user(), [
                 'tipo' => $this->atencionTipo,
                 'fecha' => $this->atencionFecha,
                 'prestacion_id' => $this->atencionPrestacionId,
                 'demanda' => $this->atencionDemanda,
                 'respuesta' => $this->atencionRespuesta,
-            ], $this->citaParaVincular());
+            ], $this->citaParaVincular(), $justificacion));
         } catch (DomainException $e) {
             // RN-15: sin adscripción al centro no se registra; el formulario sigue abierto con el motivo
             $this->addError('atencion', $e->getMessage());
 
+            return;
+        }
+
+        if ($registro === null) {
             return;
         }
 

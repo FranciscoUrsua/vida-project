@@ -154,6 +154,7 @@
                     ></textarea>
                 </div>
 
+                <x-requisitos::resultado :resultado="$this->requisitosAtencion" class="mt-3" />
             </div>
 
             <div class="modal-footer">
