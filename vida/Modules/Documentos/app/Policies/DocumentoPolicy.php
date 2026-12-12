@@ -7,6 +7,7 @@ use App\Models\Scopes\AmbitoUoScope;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Modules\Documentos\Contracts\AccesoDocumentoAdicional;
+use Modules\Documentos\Contracts\RestriccionDocumento;
 use Modules\Documentos\Enums\EstadoDocumento;
 use Modules\Documentos\Models\Documento;
 
@@ -29,11 +30,16 @@ use Modules\Documentos\Models\Documento;
  *
  * Excepción (fase 5): el PDF de un informe firmado es contenido de la Historia Social
  * y solo lo ve quien supera `InformePolicy::view`, con independencia de las vías de arriba.
+ *
+ * Las restricciones de otros módulos (RestriccionDocumento) mandan sobre todas las vías.
  */
 class DocumentoPolicy
 {
     /** Etiqueta del contenedor con las vías de acceso de otros módulos. */
     public const ETIQUETA_ACCESOS = 'documentos.accesos_adicionales';
+
+    /** Etiqueta del contenedor con las restricciones de otros módulos. */
+    public const ETIQUETA_RESTRICCIONES = 'documentos.restricciones';
 
     public function view(User $usuario, Documento $documento): bool
     {
@@ -43,7 +49,7 @@ class DocumentoPolicy
 
         // Un documento compartido manda por la persona más restrictiva (B13 de los bloqueantes
         // de la 1.0): si hay una protegida vinculada que el usuario no puede ver, no lo abre
-        if (! $this->vePersonasProtegidas($usuario, $documento)) {
+        if (! $this->vePersonasProtegidas($usuario, $documento) || $this->restringido($usuario, $documento)) {
             return false;
         }
 
@@ -91,7 +97,8 @@ class DocumentoPolicy
             && $documento->estado === EstadoDocumento::Vigente
             && $documento->esPropioDelDia($usuario)
             && $this->ciudadanoAccesible($usuario, $documento) !== null
-            && $this->vePersonasProtegidas($usuario, $documento);
+            && $this->vePersonasProtegidas($usuario, $documento)
+            && ! $this->restringido($usuario, $documento);
     }
 
     /**
@@ -129,5 +136,17 @@ class DocumentoPolicy
             ->where('colectivo_extra_protegido', true)
             ->get()
             ->every(fn (Ciudadano $ciudadano): bool => Gate::forUser($usuario)->allows('view', $ciudadano));
+    }
+
+    private function restringido(User $usuario, Documento $documento): bool
+    {
+        foreach (app()->tagged(self::ETIQUETA_RESTRICCIONES) as $restriccion) {
+            /** @var RestriccionDocumento $restriccion */
+            if ($restriccion->impide($usuario, $documento)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

@@ -2,6 +2,14 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-12 — Documentos: restricciones de acceso de otros módulos (Documentos)
+
+Área: Documentos (compartida), para el paso 7 de consentimientos.
+
+- Contrato `RestriccionDocumento` (`impide(User, Documento)`): un módulo registra, con la etiqueta `DocumentoPolicy::ETIQUETA_RESTRICCIONES`, una regla que **quita** el acceso a un documento aunque otra vía (carpeta, documentos propios, accesos adicionales) lo diera.
+- `DocumentoPolicy::view()` y `gestionarPropio()` consultan las restricciones registradas. Sin ninguna registrada, nada cambia.
+- **Decisión:** es el reverso de `AccesoDocumentoAdicional` (que añade acceso); así la custodia no conoce a los consentimientos y el escaneo de un consentimiento reservado queda cerrado por cualquier vía.
+
 ## 2026-12-12 — Consentimientos, paso 6: enganche en las acciones (Consentimientos)
 
 Área: Consentimientos. `docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`, paso 6. El código del enganche está en los commits anteriores, uno por módulo: Requisitos (trait `VerificaRequisitos`), Agenda, Atención, Centro, Intervención y Ciudadanía.
