@@ -60,7 +60,7 @@ class CabeceraPersona
         return new CabeceraPersonaDatos(
             ciudadanoId: $ciudadano->id,
             esMenor: $esMenor,
-            nombre: $esMenor ? $this->iniciales($ciudadano) : $ciudadano->nombre_completo,
+            nombre: $esMenor ? PresentacionPersona::iniciales($ciudadano) : $ciudadano->nombre_completo,
             fechaNacimiento: $esMenor || blank($ciudadano->fecha_nacimiento) ? null : Carbon::parse($ciudadano->fecha_nacimiento)->format('d/m/Y'),
             edad: $esMenor ? null : ColectivosCalculados::edad($ciudadano, $hoy),
             documento: $documento ? mb_strtoupper($documento->tipo).' '.$documento->valor : null,
@@ -80,18 +80,6 @@ class CabeceraPersona
             urlFicha: $usuario->can('view', $ciudadano) ? route('ciudadania.ciudadano.ficha', $ciudadano->id) : null,
             urlCita: $this->puedeDarCita($usuario) ? route('agenda.citas.nueva', ['ciudadano' => $ciudadano->id]) : null,
         );
-    }
-
-    /**
-     * Iniciales del menor: primera letra del nombre y de cada apellido, en mayúsculas y con punto
-     * («J. P. G.»).
-     */
-    private function iniciales(Ciudadano $ciudadano): string
-    {
-        return collect([$ciudadano->nombre, $ciudadano->apellido1, $ciudadano->apellido2])
-            ->filter(fn (?string $parte) => filled($parte))
-            ->map(fn (string $parte) => mb_strtoupper(mb_substr(trim($parte), 0, 1)).'.')
-            ->implode(' ');
     }
 
     /** Historia Social de la persona (puede ser de otra UO: solo se lee su estado). */

@@ -11,6 +11,9 @@
             <h1 class="h5 fw-semibold d-flex align-items-center gap-2 mb-2">
                 <x-heroicon-o-shield-exclamation class="icon-20 text-protected-emphasis" aria-hidden="true"/>
                 Persona con protección especial
+                @if($iniciales !== '')
+                    <span class="text-body-secondary fw-normal">· {{ $iniciales }}</span>
+                @endif
             </h1>
             <p class="text-body-secondary mb-3">
                 Esta persona pertenece a un colectivo especialmente protegido. Para ver sus datos necesitas la aprobación de un responsable de su unidad.
@@ -30,7 +33,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow">
                 <div class="modal-header">
-                    <h2 id="modal-solicitud-titulo" class="modal-title fs-6">Solicitar acceso a una persona protegida</h2>
+                    <h2 id="modal-solicitud-titulo" class="modal-title fs-6">Solicitar acceso a una persona protegida{{ $iniciales !== '' ? ' ('.$iniciales.')' : '' }}</h2>
                     <button wire:click="cerrarModalSolicitud" type="button" class="btn-close" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body">

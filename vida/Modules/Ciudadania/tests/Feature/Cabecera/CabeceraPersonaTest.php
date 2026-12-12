@@ -378,11 +378,15 @@ class CabeceraPersonaTest extends TestCase
     #[Test]
     public function tf_cab_20_protegida_fuera_de_ambito(): void
     {
-        $this->marta->update(['nombre' => 'Marta', 'apellido1' => 'Protegida', 'telefono' => '655444333']);
+        $this->marta->update(['nombre' => 'Marta', 'apellido1' => 'Protegida', 'apellido2' => 'Sánchez', 'telefono' => '655444333']);
 
         $this->cabecera($this->coordIgualdad, $this->marta)
             ->assertSet('protegida', true)
             ->assertSee('Persona con protección especial')
+            // Solo sus iniciales, para confirmar a quién se pide acceso (DS-2026-12-12-03)
+            ->assertSet('iniciales', 'M. P. S.')
+            ->assertSee('· M. P. S.')
+            ->assertDontSee('Sánchez')
             ->assertSee('Solicitar acceso')
             ->assertDontSee('Marta')
             ->assertDontSee('655444333')

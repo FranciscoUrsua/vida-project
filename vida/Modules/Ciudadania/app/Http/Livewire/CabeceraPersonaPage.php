@@ -6,6 +6,7 @@ use App\Models\Ciudadano;
 use App\Models\Scopes\AmbitoUoScope;
 use App\Models\User;
 use App\Services\AccesoExpediente;
+use App\Services\PresentacionPersona;
 use App\Services\ResolucionAccesoProtegido;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -37,6 +38,10 @@ class CabeceraPersonaPage extends Component
     /** Persona protegida que el usuario no puede ver: vista enmascarada (C8). */
     #[Locked]
     public bool $protegida = false;
+
+    /** Iniciales de la persona protegida enmascarada, para confirmar a quién se pide acceso (DS-2026-12-12-03). */
+    #[Locked]
+    public string $iniciales = '';
 
     /** Modal de solicitud de acceso abierto. */
     public bool $modalSolicitud = false;
@@ -74,6 +79,7 @@ class CabeceraPersonaPage extends Component
                 throw $e;
             }
             $this->protegida = true;
+            $this->iniciales = PresentacionPersona::iniciales($persona);
         }
     }
 
