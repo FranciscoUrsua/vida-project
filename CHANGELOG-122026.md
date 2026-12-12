@@ -2,6 +2,14 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-12 — Requisitos: componente de resultado (Requisitos)
+
+Área: Requisitos (módulo compartido), antes del enganche del paso 6 de consentimientos.
+
+- `<x-requisitos::resultado>`, componente anónimo registrado con `Blade::anonymousComponentPath`: lista los requisitos de la acción con su resultado y su motivo, la etiqueta «Borrador» y el atajo; si un salvable no se cumple, pide la justificación (`wire:model`); si hay un bloqueante, avisa de que no se puede hacer.
+- `DetalleVerificacion::tono()` (verde si cumple, gris si es indeterminado, rojo si bloquea, ámbar si avisa o se salva) y `VerificadorRequisitos::descripcion()` (texto del tipo de requisito para el usuario; si es reservado, no lo nombra).
+- Tests: `ResultadoComponenteTest` (2) y `VerificadorRequisitosTest` en verde. Negativo comprobado: un bloqueante pintado en ámbar hace fallar su test. PHPStan, Pint y `ui:auditar` sin errores.
+
 ## 2026-12-12 — Consentimientos, paso 5: servicios (Consentimientos)
 
 Área: Consentimientos. `docs/instrucciones-cli/2026-12-consentimientos-implementacion.md`, paso 5.

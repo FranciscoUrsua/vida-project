@@ -4,6 +4,7 @@ namespace Modules\Requisitos\Services;
 
 use App\Enums\AccionAuditEnum;
 use App\Models\Ciudadano;
+use App\Models\User;
 use App\Services\AuditService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -116,6 +117,20 @@ class VerificadorRequisitos
                 'usuario_id' => $resultado->contexto->usuario->id,
                 'centro_id' => $resultado->contexto->centro->id,
             ]);
+        }
+    }
+
+    /** Texto del requisito para el usuario; si es reservado y no ve la Historia Social, no lo nombra (RN-13). */
+    public function descripcion(DetalleVerificacion $detalle, User $usuario, Ciudadano $persona): string
+    {
+        $tipo = $this->tipos->tipo($detalle->requisito->tipo_requisito);
+
+        try {
+            return $tipo?->descripcion($detalle->requisito->parametros ?? [], $usuario, $persona) ?? 'Requisito';
+        } catch (\Throwable $e) {
+            $this->registrarFallo($detalle->requisito, $e);
+
+            return 'Requisito';
         }
     }
 
