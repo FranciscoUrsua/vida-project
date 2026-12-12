@@ -16,6 +16,8 @@ use Modules\Centro\Models\InscripcionSesion;
 use Modules\Centro\Models\Prescripcion;
 use Modules\Centro\Models\SesionActividad;
 use Modules\Centro\Services\PrescripcionService;
+use Modules\Requisitos\Services\VerificadorRequisitos;
+use Modules\Requisitos\Support\ContextoAccion;
 
 /**
  * Único punto de escritura de las inscripciones de personas en sesiones de actividad
@@ -68,7 +70,7 @@ class InscripcionActividadService
      * @throws InscripcionCentroRequerida Si hace falta la inscripción en el centro y no se ha consentido.
      * @throws DomainException Si la actividad o la sesión no admiten la inscripción o no hay plaza.
      */
-    public function inscribir(SesionActividad $sesion, Ciudadano $ciudadano, User $actor, bool $inscribirEnCentro = false): InscripcionSesion
+    public function inscribir(SesionActividad $sesion, Ciudadano $ciudadano, User $actor, bool $inscribirEnCentro = false, ?string $justificacionRequisitos = null): InscripcionSesion
     {
         if (! Gate::forUser($actor)->allows('inscribir', [InscripcionSesion::class, $sesion])) {
             throw new AuthorizationException('Para inscribir en esta actividad tienes que estar adscrito a su centro.');
@@ -80,7 +82,7 @@ class InscripcionActividadService
             throw new DomainException('Esta actividad es solo de prescripción: se accede desde un plan.');
         }
 
-        return $this->registrar($sesion, $ciudadano->id, ViaInscripcion::Libre, $actor, null, $inscribirEnCentro);
+        return $this->registrar($sesion, $ciudadano->id, ViaInscripcion::Libre, $actor, null, $inscribirEnCentro, $justificacionRequisitos);
     }
 
     /**
@@ -93,7 +95,7 @@ class InscripcionActividadService
      *
      * @throws InscripcionCentroRequerida|DomainException
      */
-    public function inscribirPorPrescripcion(Prescripcion $prescripcion, User $actor, bool $inscribirEnCentro = false): InscripcionSesion
+    public function inscribirPorPrescripcion(Prescripcion $prescripcion, User $actor, bool $inscribirEnCentro = false, ?string $justificacionRequisitos = null): InscripcionSesion
     {
         $sesion = SesionActividad::findOrFail($prescripcion->destino_id);
 
@@ -101,7 +103,7 @@ class InscripcionActividadService
             throw new DomainException('Esta actividad es de acceso libre: no admite prescripción.');
         }
 
-        return $this->registrar($sesion, $prescripcion->ciudadano_id, ViaInscripcion::Prescripcion, $actor, $prescripcion, $inscribirEnCentro);
+        return $this->registrar($sesion, $prescripcion->ciudadano_id, ViaInscripcion::Prescripcion, $actor, $prescripcion, $inscribirEnCentro, $justificacionRequisitos);
     }
 
     /**
@@ -159,9 +161,9 @@ class InscripcionActividadService
      *
      * @throws InscripcionCentroRequerida|DomainException
      */
-    private function registrar(SesionActividad $sesion, int $ciudadanoId, ViaInscripcion $via, User $actor, ?Prescripcion $prescripcion, bool $inscribirEnCentro): InscripcionSesion
+    private function registrar(SesionActividad $sesion, int $ciudadanoId, ViaInscripcion $via, User $actor, ?Prescripcion $prescripcion, bool $inscribirEnCentro, ?string $justificacionRequisitos = null): InscripcionSesion
     {
-        $inscripcion = DB::transaction(function () use ($sesion, $ciudadanoId, $via, $actor, $prescripcion, $inscribirEnCentro): InscripcionSesion {
+        $inscripcion = DB::transaction(function () use ($sesion, $ciudadanoId, $via, $actor, $prescripcion, $inscribirEnCentro, $justificacionRequisitos): InscripcionSesion {
             // Bloqueo consultivo por sesión hasta el fin de la transacción: serializa las
             // inscripciones de la misma sesión, así el recuento de plazas no queda obsoleto.
             // Es consultivo y no de fila para que bloquee aunque la fila no sea visible aún
@@ -187,6 +189,14 @@ class InscripcionActividadService
             if ($yaInscrita) {
                 throw new DomainException('La persona ya está inscrita en esta sesión.');
             }
+
+            // El centro que cuenta es el de la actividad (§7.1 del diseño de consentimientos)
+            $requisitos = app(VerificadorRequisitos::class);
+            $verificacion = $requisitos->exigir(
+                ContextoAccion::paraActividad($actividad, $actor),
+                Ciudadano::withoutGlobalScopes()->findOrFail($ciudadanoId),
+                $justificacionRequisitos,
+            );
 
             $plazas = $sesion->plazasLibres($via);
 
@@ -218,6 +228,7 @@ class InscripcionActividadService
                 'inscrita_por_id' => $actor->id,
             ]);
 
+            $requisitos->registrarJustificaciones($verificacion, $inscripcion);
             ($this->alInscribir)($inscripcion);
 
             return $inscripcion;

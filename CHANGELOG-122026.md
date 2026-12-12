@@ -2,6 +2,13 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-12 — Centro: requisitos al inscribir en una actividad (Centro)
+
+Área: Centro (compartida), para el paso 6 de consentimientos.
+
+- `InscripcionActividadService::inscribir()` e `inscribirPorPrescripcion()` reciben `?string $justificacionRequisitos` y verifican los requisitos de `inscribir_actividad` en el centro de la actividad, dentro de la transacción y con el bloqueo de la sesión, antes de crear la inscripción.
+- `PrescripcionService::crear()` pasa la justificación a la inscripción por prescripción.
+
 ## 2026-12-12 — Atención: requisitos al registrar una atención (Atención)
 
 Área: Atención (compartida), para el paso 6 de consentimientos.

@@ -102,14 +102,15 @@ class PrescripcionService
      * @param array<string, mixed> $datos Atributos de la Prescripcion (sin estado, plaza_id, fecha_asignacion)
      * @param User|null $actor Quien prescribe; obligatorio para las sesiones.
      * @param bool $inscribirEnCentro Consentimiento para inscribir a la persona en el centro de la actividad (F6-4).
+     * @param string|null $justificacionRequisitos Para los requisitos salvables de la inscripción en una sesión.
      *
      * @throws \InvalidArgumentException Si el tipo_destino no es coleccion_plazas ni sesion_actividad.
      * @throws InscripcionCentroRequerida|DomainException En una sesión sin plaza o que no la admite.
      */
-    public function crear(array $datos, ?User $actor = null, bool $inscribirEnCentro = false): Prescripcion
+    public function crear(array $datos, ?User $actor = null, bool $inscribirEnCentro = false, ?string $justificacionRequisitos = null): Prescripcion
     {
         if (($datos['tipo_destino'] ?? '') === 'sesion_actividad') {
-            return $this->crearEnSesion($datos, $actor ?? throw new \InvalidArgumentException('Prescribir una sesión exige el usuario que prescribe.'), $inscribirEnCentro);
+            return $this->crearEnSesion($datos, $actor ?? throw new \InvalidArgumentException('Prescribir una sesión exige el usuario que prescribe.'), $inscribirEnCentro, $justificacionRequisitos);
         }
 
         if (($datos['tipo_destino'] ?? '') !== 'coleccion_plazas') {
@@ -163,16 +164,16 @@ class PrescripcionService
      *
      * @throws InscripcionCentroRequerida|DomainException
      */
-    private function crearEnSesion(array $datos, User $actor, bool $inscribirEnCentro): Prescripcion
+    private function crearEnSesion(array $datos, User $actor, bool $inscribirEnCentro, ?string $justificacionRequisitos = null): Prescripcion
     {
-        return DB::transaction(function () use ($datos, $actor, $inscribirEnCentro): Prescripcion {
+        return DB::transaction(function () use ($datos, $actor, $inscribirEnCentro, $justificacionRequisitos): Prescripcion {
             $prescripcion = Prescripcion::create(array_merge($datos, [
                 'estado' => 'activa',
                 'plaza_id' => null,
                 'fecha_asignacion' => today()->toDateString(),
             ]));
 
-            app(InscripcionActividadService::class)->inscribirPorPrescripcion($prescripcion, $actor, $inscribirEnCentro);
+            app(InscripcionActividadService::class)->inscribirPorPrescripcion($prescripcion, $actor, $inscribirEnCentro, $justificacionRequisitos);
 
             return $prescripcion;
         });
