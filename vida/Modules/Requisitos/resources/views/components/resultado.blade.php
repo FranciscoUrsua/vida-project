@@ -12,7 +12,7 @@
                 <li class="d-flex flex-wrap align-items-start gap-2 mb-2">
                     <span class="badge {{ $detalle->tono()->clasesSuave() }}">{{ $detalle->resultado->estado->etiqueta() }}</span>
                     <span class="flex-grow-1">
-                        {{ $verificador->descripcion($detalle, auth()->user(), $resultado->persona) }}
+                        {{ $verificador->descripcion($detalle, $resultado->contexto->usuario, $resultado->persona) }}
                         @if ($detalle->resultado->borrador)
                             <span class="badge text-bg-warning">Borrador</span>
                         @endif

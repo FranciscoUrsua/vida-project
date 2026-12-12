@@ -2,6 +2,13 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-12 — Requisitos: verificación en las pantallas Livewire (Requisitos)
+
+Área: Requisitos (módulo compartido), antes del enganche del paso 6 de consentimientos en los demás módulos.
+
+- Trait `VerificaRequisitos` para las pantallas de las acciones (§7.3): `previaRequisitos()` da el resultado previo, sin auditar (null si no aplica ningún requisito); `conRequisitos()` ejecuta la acción con la justificación escrita y, si el servicio la rechaza, deja el mensaje en `justificacionRequisitos` o en `requisitos`, sin un 500.
+- `<x-requisitos::resultado>` describe cada requisito para el usuario del contexto de la acción, no para el usuario autenticado.
+
 ## 2026-12-12 — Dependencias: laravel/pint 1.32.3 (dependencias)
 
 Área: dependencias de desarrollo. Commit propio, antes del paso 6 de consentimientos: el hook de seguridad bloqueaba los commits por el aviso PKSA-dsy9-9bhh-pkx6 (escritura de ficheros fuera del proyecto, versiones < 1.32.2).
