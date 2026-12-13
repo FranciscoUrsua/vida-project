@@ -2,6 +2,13 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-13 — Corrección: periodicidad de un plan recién creado en la pantalla del plan (Intervención)
+
+Área: Intervención (`PlanPage`). Regresión del paso 1 (`27daae53`), vista al lanzar `SeccionesPlanTest` en el paso 2.
+
+- Un plan creado con `create()` sin periodicidad no tiene en memoria el valor por defecto de la columna; el paso 1 quitó el `?? 'trimestral'` de `PlanPage::mount` y la pantalla fallaba con «Cannot assign null». Vuelve el respaldo, con `PeriodicidadSeguimiento::Trimestral` (el valor por defecto de la columna, no el del tipo).
+- `SeccionesPlanTest` (6 fallos) y `PeriodicidadDefectoTest`, en verde.
+
 ## 2026-12-13 — Planes, fichas y escalas configurables, paso 1: documento y periodicidad del tipo de plan (Intervención)
 
 Área: Intervención (tipo de plan, pantalla del plan). `docs/instrucciones-cli/2026-12-planes-fichas-escalas-implementacion.md`, pasos 0 y 1; diseño en `docs/evolucion-planes-fichas-escalas.md` §3 y §4.

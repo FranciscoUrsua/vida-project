@@ -17,6 +17,7 @@ use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 use Modules\Ciudadania\Support\ResumenPersona;
 use Modules\Intervencion\Enums\EstadoPlan;
+use Modules\Intervencion\Enums\PeriodicidadSeguimiento;
 use Modules\Intervencion\Models\Ficha;
 use Modules\Intervencion\Models\FirmaPlan;
 use Modules\Intervencion\Models\PlanDeIntervencion;
@@ -155,7 +156,8 @@ class PlanPage extends Component
             $this->plan = $plan;
             $this->planId = $plan->id;
             $this->diagnosticoTexto = $plan->diagnostico_social ?? '';
-            $this->periodicidadSeguimiento = $plan->periodicidad_seguimiento;
+            // Recién creado sin periodicidad, el modelo aún no tiene el valor por defecto de la columna
+            $this->periodicidadSeguimiento = $plan->periodicidad_seguimiento ?? PeriodicidadSeguimiento::Trimestral->value;
 
             $firma = $this->firmaVigente;
             if ($firma) {
