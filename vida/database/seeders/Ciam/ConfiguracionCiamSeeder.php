@@ -33,6 +33,7 @@ class ConfiguracionCiamSeeder extends Seeder
 
         (new PrestacionesCiam($tipoCentro, $informe))->aplicar();
         (new EscalasCiam($informe))->aplicar();
+        (new FichasCiam($tipoCentro, $informe))->aplicar();
 
         $informe->resumen();
     }

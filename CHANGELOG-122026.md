@@ -2,6 +2,19 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-13 — Configuración del CIAM, paso 3: fichas de valoración (datos)
+
+Área: configuración (seeders, solo datos). Instrucción `2026-12-configuracion-ciam-demo.md`, paso 3.
+
+- **`FichasCiam`** (por `codigo`; si existe, no se toca) y **`CamposFicha`** (reglas del 3.1: «Sí. Especificar / No» = booleano + texto «Especifique»; intensidades 0–3 = select de cuatro; listas de casillas = `seleccion_multiple`, con «Otros» si el documento lo tiene; nada obligatorio salvo el motivo de consulta y las medidas del plan de seguridad). 26 fichas de valoración, todas ofrecidas por el tipo CIAM, más la existente «Situación de vivienda» (sin código, se busca por nombre), que pasa a ofrecerse también en el CIAM.
+  - Área social (5): motivo y situación administrativa (con la salud en un solo campo), situación económica y laboral, historia de la relación y tipología, red de apoyo y afrontamiento, menores a cargo.
+  - Área psicológica (3), infantil (4: el bloque de 67 campos, partido en tres, y la relación materno-filial), jurídica (2), entrevista de malestares (un texto por bloque A–E, F–I y recursos, con la orientación del documento como ayuda), hijas e hijos adultos (2), familiares de víctimas mortales (3), menores en orfandad (4), plan de seguridad e interseccionalidad (6 ítems con «Prefiere no contestar»).
+  - **Partidas por pasar de unos 25 campos:** psicológica infantil (3 + relación), hijos adultos (2), familiares (3, no 2) y orfandad (4, no 1). Ninguna pasa de 25.
+  - **Minimización (3.2):** sin datos identificativos del presunto agresor (relación y convivencia), estado penal como opción cerrada, sin «la usuaria ha sido denunciada o condenada», ni parte de lesiones, ni resumen de ámbitos, ni los checklists 07 y 2.4; tratamientos y consumos, solo en el área psicológica.
+  - **Lecturas sencillas** (regla de trabajo, anotadas en SESSION): la tipología de la violencia (el documento no da la lista) con física, psicológica, sexual, económica, vicaria y digital, y «Otros»; las listas «señalar la que corresponda» con varias opciones independientes, como selección múltiple; la entrevista de malestares sin los «datos complementarios» (la instrucción pide un texto por bloque).
+- **Tests:** `ConfiguracionCiamTest` (fichas: ofrecidas, uso, tamaño, obligatorios, interseccionalidad; minimización). Negativo comprobado: con un campo «La usuaria ha sido denunciada» el test de minimización falla.
+- Pint y PHPStan (ficheros nuevos) sin errores.
+
 ## 2026-12-13 — Configuración del CIAM, paso 2: escalas (datos)
 
 Área: configuración (seeders, solo datos). Instrucción `2026-12-configuracion-ciam-demo.md`, paso 2.

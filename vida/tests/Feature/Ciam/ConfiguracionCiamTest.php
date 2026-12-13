@@ -5,13 +5,16 @@ namespace Tests\Feature\Ciam;
 use App\Models\UnidadOrganizativa;
 use Database\Seeders\Ciam\ConfiguracionCiamSeeder;
 use Database\Seeders\Ciam\EscalasCiam;
+use Database\Seeders\Ciam\FichasCiam;
 use Database\Seeders\Ciam\PrestacionesCiam;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\Centro\Database\Factories\TipoCentroFactory;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\TipoCentro;
 use Modules\Escalas\Models\TipoEscala;
+use Modules\Intervencion\Models\TipoFicha;
 use Modules\Prestaciones\Enums\ViaAcceso;
 use Modules\Prestaciones\Models\Prestacion;
 use PHPUnit\Framework\Attributes\Test;
@@ -94,6 +97,55 @@ class ConfiguracionCiamTest extends TestCase
         $this->assertSame('porcentaje', $cmgb->rangos_interpretacion['por_seccion']['modulo_g']['modo']);
     }
 
+    /** Paso 3: fichas de valoración ofrecidas por el CIAM, de unos 25 campos como mucho, y la de vivienda reutilizada. */
+    #[Test]
+    public function fichas(): void
+    {
+        $vivienda = TipoFicha::create(['nombre' => FichasCiam::VIVIENDA, 'uso' => 'valoracion', 'activo' => true,
+            'schema' => ['campos' => [['id' => 'regimen', 'tipo' => 'texto', 'etiqueta' => 'Régimen', 'obligatorio' => false, 'orden' => 1]]]]);
+
+        $this->seed(ConfiguracionCiamSeeder::class);
+
+        $codigos = array_keys(FichasCiam::definiciones());
+        $fichas = TipoFicha::whereIn('codigo', $codigos)->get()->keyBy('codigo');
+        $this->assertCount(count($codigos), $fichas);
+        $ofrecidas = $this->tipoCiam->tiposFicha()->allRelatedIds();
+        $this->assertContains($vivienda->id, $ofrecidas);
+        foreach ($fichas as $codigo => $ficha) {
+            $this->assertContains($ficha->id, $ofrecidas, $codigo);
+            $this->assertSame('valoracion', $ficha->uso);
+            $this->assertLessThanOrEqual(28, count($ficha->schema['campos']), $codigo);
+            $this->assertLessThanOrEqual(1, self::campos($ficha->schema['campos'])->where('obligatorio', true)->count(), $codigo);
+        }
+
+        $interseccionalidad = $fichas['interseccionalidad']->schema['campos'];
+        $this->assertCount(6, $interseccionalidad);
+        foreach ($interseccionalidad as $campo) {
+            $this->assertContains('Prefiere no contestar', $campo['opciones']);
+        }
+        $this->assertSame('seleccion_multiple', self::campos($fichas['vg_historia_relacion_violencia']->schema['campos'])->firstWhere('id', 'tipologia')['tipo']);
+    }
+
+    /** Minimización (paso 3.2): sin datos identificativos del agresor, sin denuncias contra la usuaria, salud social en un campo. [negativo] */
+    #[Test]
+    public function fichas_minimizadas(): void
+    {
+        $this->seed(ConfiguracionCiamSeeder::class);
+
+        $todos = TipoFicha::whereIn('codigo', array_keys(FichasCiam::definiciones()))->get()
+            ->flatMap(fn (TipoFicha $f) => self::campos($f->schema['campos'])->map(fn ($c) => mb_strtolower($c['id'].' '.$c['etiqueta'])));
+        foreach (['denunciada', 'condenada', 'nombre del agresor', 'documento del agresor', 'parte de lesiones', 'ámbitos problemáticos'] as $prohibido) {
+            $this->assertEmpty($todos->filter(fn ($t) => str_contains($t, $prohibido)), $prohibido);
+        }
+
+        $social = TipoFicha::whereIn('codigo', FichasCiam::delGrupo('social'))->get()
+            ->flatMap(fn (TipoFicha $f) => self::campos($f->schema['campos'])->pluck('id'));
+        $this->assertSame(['salud_relevante', 'salud_relevante_detalle'], $social->filter(fn ($id) => str_contains($id, 'salud'))->values()->all());
+        $this->assertEmpty($social->filter(fn ($id) => str_contains($id, 'toxic') || str_contains($id, 'farmacolog')));
+        $this->assertSame(['Sin denuncia', 'Denuncia interpuesta', 'Procedimiento en curso', 'Orden de protección vigente', 'Sentencia firme'],
+            self::campos(TipoFicha::where('codigo', 'vg_juridica_penal')->firstOrFail()->schema['campos'])->firstWhere('id', 'estado_procedimiento')['opciones']);
+    }
+
     /** Una segunda vez no crea nada ni pisa lo editado en Filament. [negativo] */
     #[Test]
     public function idempotente_y_no_pisa_lo_editado(): void
@@ -109,6 +161,7 @@ class ConfiguracionCiamTest extends TestCase
         $this->assertSame('Talleres y grupos', Prestacion::where('codigo', 'intervencion_grupal')->value('nombre'));
         $this->assertSame(2, TipoEscala::whereIn('codigo', [EscalasCiam::E_EIIM, EscalasCiam::CMGB])->count());
         $this->assertTrue(TipoEscala::where('codigo', EscalasCiam::CMGB)->value('activa'));
+        $this->assertSame(count(FichasCiam::definiciones()), TipoFicha::whereIn('codigo', array_keys(FichasCiam::definiciones()))->count());
     }
 
     /** Sin el tipo de centro CIAM no configura nada. [negativo] */
@@ -137,5 +190,13 @@ class ConfiguracionCiamTest extends TestCase
         }
 
         $this->assertSame(0, Prestacion::whereIn('codigo', array_keys(PrestacionesCiam::definiciones()))->count());
+    }
+
+    /**
+     * @return Collection<int, mixed>
+     */
+    private static function campos(mixed $campos): Collection
+    {
+        return collect(is_array($campos) ? array_values($campos) : []);
     }
 }
