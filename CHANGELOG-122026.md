@@ -2,6 +2,17 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-13 — Configuración del CIAM, paso 4: tipos de plan (datos)
+
+Área: configuración (seeders, solo datos). Instrucción `2026-12-configuracion-ciam-demo.md`, paso 4; DS-2026-12-13-03 (1 y 2).
+
+- **`TiposPlanCiam`**: ocho tipos especializados, de entrada directa, ofrecidos por el tipo CIAM, valoraciones por referencia, título «Plan individual de atención — <área>» y rótulo «Valoración y diagnóstico». Por `slug`; si existe, no se toca, salvo el `pia`, que se renombra a «PIA · Área social» y se configura **solo mientras conserve el nombre «PIA»** (DS-2026-12-13-03, 1; sus 50 planes pasan a ser PIA sociales). Nuevos: `pia_psicologica`, `pia_juridica`, `pia_psicologica_infantil` (DS-2026-12-13-03, 2: el requisito de staging pasará a apuntar a él en el paso 5), `pia_malestares` (trimestral), `pia_familiares`, `pia_orfandad` y `plan_seguridad`. Escalas en el documento: resultado en psicológica y malestares; no en los demás.
+- **Objetivos generales** con un indicador `conseguido_proceso_no` cada uno (el indicador repite el objetivo sin su bloque), solo si el tipo no tiene ninguno; sin específicos. Agrupados como «1. Restablecer la seguridad psicológica — Reducir la sensación de amenaza constante». Social 8, psicológica 27, jurídica 8, infantil 27, malestares 8, familiares 34 (10 propios y los 24 de hijos adultos, sin el bloque de maternidad), orfandad 27 (bloque 6 «vínculos de apego dañados») y plan de seguridad 5 (medidas tipo).
+- **Instrumentos recomendados** (solo si el tipo no tiene ninguno): las fichas de su área (social, con «Situación de vivienda»; psicológica y malestares, con interseccionalidad; familiares, con las de hijos adultos) y la E-EIIM en psicológica y malestares. La CMGB no se recomienda mientras esté inactiva (el modelo lo rechaza).
+- **Simulación en la BD compartida** (transacción deshecha): 11 prestaciones, 2 escalas, 26 fichas, 1 tipo renombrado y 7 creados; tras deshacer, `pia` sigue llamándose «PIA».
+- **Tests:** `ConfiguracionCiamTest` (tipos de plan; el `pia` editado después no se toca). 9 tests en verde.
+- Pint y PHPStan (ficheros nuevos) sin errores.
+
 ## 2026-12-13 — Configuración del CIAM, paso 3: fichas de valoración (datos)
 
 Área: configuración (seeders, solo datos). Instrucción `2026-12-configuracion-ciam-demo.md`, paso 3.

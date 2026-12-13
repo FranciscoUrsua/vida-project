@@ -7,6 +7,7 @@ use Database\Seeders\Ciam\ConfiguracionCiamSeeder;
 use Database\Seeders\Ciam\EscalasCiam;
 use Database\Seeders\Ciam\FichasCiam;
 use Database\Seeders\Ciam\PrestacionesCiam;
+use Database\Seeders\Ciam\TiposPlanCiam;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +15,11 @@ use Modules\Centro\Database\Factories\TipoCentroFactory;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\TipoCentro;
 use Modules\Escalas\Models\TipoEscala;
+use Modules\Intervencion\Enums\ContenidoEscalasDocumento;
+use Modules\Intervencion\Enums\ContenidoValoracionesDocumento;
+use Modules\Intervencion\Enums\PeriodicidadSeguimiento;
 use Modules\Intervencion\Models\TipoFicha;
+use Modules\Intervencion\Models\TipoPlan;
 use Modules\Prestaciones\Enums\ViaAcceso;
 use Modules\Prestaciones\Models\Prestacion;
 use PHPUnit\Framework\Attributes\Test;
@@ -144,6 +149,69 @@ class ConfiguracionCiamTest extends TestCase
         $this->assertEmpty($social->filter(fn ($id) => str_contains($id, 'toxic') || str_contains($id, 'farmacolog')));
         $this->assertSame(['Sin denuncia', 'Denuncia interpuesta', 'Procedimiento en curso', 'Orden de protección vigente', 'Sentencia firme'],
             self::campos(TipoFicha::where('codigo', 'vg_juridica_penal')->firstOrFail()->schema['campos'])->firstWhere('id', 'estado_procedimiento')['opciones']);
+    }
+
+    /** Paso 4: el `pia` se renombra y configura; los ocho tipos, ofrecidos por el CIAM, con sus objetivos e instrumentos. */
+    #[Test]
+    public function tipos_de_plan(): void
+    {
+        $pia = TipoPlan::create(['slug' => 'pia', 'nombre' => 'PIA', 'ambito' => 'especializado', 'admite_entrada_directa' => true, 'activo' => true]);
+
+        $this->seed(ConfiguracionCiamSeeder::class);
+
+        $pia->refresh();
+        $this->assertSame('PIA · Área social', $pia->nombre);
+        $this->assertSame('Plan individual de atención — Área social', $pia->titulo_documento);
+        $this->assertSame('Valoración y diagnóstico', $pia->rotulo_diagnostico);
+        $this->assertSame(PeriodicidadSeguimiento::Semestral, $pia->periodicidad_defecto);
+
+        $tipos = TipoPlan::whereIn('slug', array_keys(TiposPlanCiam::definiciones()))->get()->keyBy('slug');
+        $this->assertCount(8, $tipos);
+        $ofrecidos = $this->tipoCiam->tiposPlan()->allRelatedIds();
+        foreach ($tipos as $slug => $tipo) {
+            $this->assertContains($tipo->id, $ofrecidos, $slug);
+            $this->assertSame('especializado', $tipo->ambito);
+            $this->assertTrue($tipo->admite_entrada_directa, $slug);
+            $this->assertSame(ContenidoValoracionesDocumento::Referencia, $tipo->valoraciones_en_documento);
+            $this->assertSame(0, $tipo->objetivosCatalogo()->where('nivel', 'especifico')->count());
+        }
+        $this->assertSame(PeriodicidadSeguimiento::Trimestral, $tipos['pia_malestares']->periodicidad_defecto);
+        $this->assertSame(ContenidoEscalasDocumento::Resultado, $tipos['pia_psicologica']->escalas_en_documento);
+
+        $this->assertSame(8, $pia->objetivosCatalogo()->count());
+        $psicologica = $tipos['pia_psicologica']->objetivosCatalogo()->orderBy('orden')->with('indicador')->get();
+        $this->assertCount(27, $psicologica);
+        $this->assertSame('1. Restablecer la seguridad psicológica — Reducir la sensación de amenaza constante', $psicologica->first()->texto);
+        $this->assertSame('Reducir la sensación de amenaza constante', $psicologica->first()->indicador->descripcion);
+        $this->assertSame('conseguido_proceso_no', $psicologica->first()->indicador->tipo_valoracion);
+        // Sin los objetivos de maternidad en el PIA de familiares (10 propios + 8 bloques × 3)
+        $familiares = $tipos['pia_familiares']->objetivosCatalogo()->pluck('texto');
+        $this->assertCount(34, $familiares);
+        $this->assertEmpty($familiares->filter(fn ($t) => str_contains($t, 'maternidad') || str_contains($t, 'materna')));
+        $this->assertSame(5, $tipos['plan_seguridad']->objetivosCatalogo()->count());
+
+        $this->assertSame(['vg_psi_estado_emocional', 'vg_psi_historia_personal', 'vg_psi_maternidad', 'interseccionalidad'],
+            $tipos['pia_psicologica']->fichasRecomendadas()->pluck('codigo')->all());
+        $this->assertSame([EscalasCiam::E_EIIM], $tipos['pia_psicologica']->escalasRecomendadas()->pluck('codigo')->all());
+        // La CMGB está inactiva: aún no se recomienda
+        $this->assertSame([EscalasCiam::E_EIIM], $tipos['pia_malestares']->escalasRecomendadas()->pluck('codigo')->all());
+    }
+
+    /** El `pia` renombrado después en Filament ya no se toca, y sin él se crea. [negativo] */
+    #[Test]
+    public function pia_editado_no_se_toca(): void
+    {
+        $this->seed(ConfiguracionCiamSeeder::class);
+        $pia = TipoPlan::where('slug', 'pia')->firstOrFail();
+        $this->assertSame('PIA · Área social', $pia->nombre);
+
+        $pia->update(['nombre' => 'PIA social', 'periodicidad_defecto' => PeriodicidadSeguimiento::Anual]);
+        $this->seed(ConfiguracionCiamSeeder::class);
+
+        $pia->refresh();
+        $this->assertSame('PIA social', $pia->nombre);
+        $this->assertSame(PeriodicidadSeguimiento::Anual, $pia->periodicidad_defecto);
+        $this->assertSame(8, $pia->objetivosCatalogo()->count());
     }
 
     /** Una segunda vez no crea nada ni pisa lo editado en Filament. [negativo] */
