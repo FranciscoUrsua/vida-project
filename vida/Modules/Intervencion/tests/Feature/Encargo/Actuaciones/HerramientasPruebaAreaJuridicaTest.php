@@ -68,7 +68,7 @@ class HerramientasPruebaAreaJuridicaTest extends TestCase
 
         $this->actingAs($this->abogadaVallecas);
         $respuestas = collect($escala->schema['secciones'][0]['items'])->mapWithKeys(fn (array $item): array => [$item['id'] => 2])->all();
-        $pase = app(PaseEscalaService::class)->registrar(ContextoActuacion::desdeEncargo($encargo, $this->abogadaVallecas), $escala, $respuestas);
+        $pase = app(PaseEscalaService::class)->registrar(ContextoActuacion::desdeEncargo($encargo, $this->abogadaVallecas), $escala, $respuestas, 'Resultado coherente con lo observado en la entrevista.');
         $this->assertSame(10, $pase->score_total);
     }
 }

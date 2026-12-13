@@ -33,6 +33,8 @@ use Modules\Intervencion\Models\Derivacion;
  * @property array<string, mixed>|null $scores_seccion
  * @property string|null $interpretacion_codigo
  * @property string|null $notas
+ * @property array<string, array<string, mixed>|null>|null $interpretaciones_seccion Foto de la interpretación por sección al completar (D8).
+ * @property string|null $valoracion_profesional Cifrada. Obligatoria para completar (D9 de las instrucciones).
  * @property EstadoPase $estado
  * @property int|null $ficha_id
  * @property int|null $entrevista_id
@@ -57,6 +59,8 @@ class PaseEscala extends Model
         'scores_seccion',
         'interpretacion_codigo',
         'notas',
+        'interpretaciones_seccion',
+        'valoracion_profesional',
         'estado',
         'ficha_id',
         'entrevista_id',
@@ -66,15 +70,30 @@ class PaseEscala extends Model
     protected $casts = [
         'respuestas' => 'array',
         'scores_seccion' => 'array',
+        'interpretaciones_seccion' => 'array',
+        'valoracion_profesional' => 'encrypted',
         'fecha' => 'date',
         'estado' => EstadoPase::class,
     ];
 
+    /** Longitud mínima de la valoración profesional para completar un pase. */
+    public const MIN_VALORACION_PROFESIONAL = 20;
+
     protected static function booted(): void
     {
+        // Ningún pase se completa sin valoración profesional, venga de donde venga
+        static::saving(function (self $model) {
+            $seCompleta = $model->estado === EstadoPase::Completado
+                && (! $model->exists || $model->getOriginal('estado') !== EstadoPase::Completado);
+
+            if ($seCompleta && ! self::valoracionSuficiente($model->valoracion_profesional)) {
+                throw new \LogicException('Para completar un pase hace falta la valoración profesional (al menos '.self::MIN_VALORACION_PROFESIONAL.' caracteres).');
+            }
+        });
+
         static::updating(function (self $model) {
             if ($model->getOriginal('estado') === EstadoPase::Completado) {
-                foreach (['score_total', 'scores_seccion', 'interpretacion_codigo'] as $campo) {
+                foreach (['score_total', 'scores_seccion', 'interpretacion_codigo', 'interpretaciones_seccion', 'valoracion_profesional'] as $campo) {
                     if ($model->isDirty($campo)) {
                         throw new \LogicException(
                             "El campo {$campo} es inmutable en un pase completado."
@@ -104,29 +123,36 @@ class PaseEscala extends Model
         $this->scores_seccion = $porSeccion;
     }
 
+    /** Si un texto vale como valoración profesional: no vacío y de al menos la longitud mínima. */
+    public static function valoracionSuficiente(?string $texto): bool
+    {
+        return mb_strlen(trim((string) $texto)) >= self::MIN_VALORACION_PROFESIONAL;
+    }
+
     /**
-     * Busca el rango de interpretación que corresponde al score_total y asigna su código.
-     * Si no encuentra ningún rango, deja interpretacion_codigo como null.
+     * Código del rango del total que corresponde a score_total. Sin rango aplicable queda en
+     * null con un log; si la escala no tiene rangos del total (solo por sección), null sin log.
      * No persiste.
      */
     public function asignarInterpretacion(): void
     {
-        $rangos = $this->tipoEscala->rangos_interpretacion['rangos'] ?? [];
+        $tipo = $this->tipoEscala;
+        $rango = $tipo->rangoTotal((int) $this->score_total);
+        $this->interpretacion_codigo = $rango === null ? null : (string) $rango['codigo'];
 
-        foreach ($rangos as $rango) {
-            if ($this->score_total >= $rango['desde'] && $this->score_total <= $rango['hasta']) {
-                $this->interpretacion_codigo = $rango['codigo'];
-
-                return;
-            }
+        if ($rango === null && $tipo->tieneRangosTotal()) {
+            Log::warning('PaseEscala: score_total fuera de rango de interpretación', [
+                'pase_id' => $this->id,
+                'score_total' => $this->score_total,
+            ]);
         }
+    }
 
-        Log::warning('PaseEscala: score_total fuera de rango de interpretación', [
-            'pase_id' => $this->id,
-            'score_total' => $this->score_total,
-        ]);
-
-        $this->interpretacion_codigo = null;
+    /** Foto de la interpretación de cada sección con su puntuación (RN-PFE-17). No persiste. */
+    public function asignarInterpretacionesSeccion(): void
+    {
+        $interpretaciones = $this->tipoEscala->interpretarSecciones(array_map('intval', $this->scores_seccion ?? []));
+        $this->interpretaciones_seccion = $interpretaciones === [] ? null : $interpretaciones;
     }
 
     /**
@@ -156,6 +182,7 @@ class PaseEscala extends Model
 
         $this->calcularScores();
         $this->asignarInterpretacion();
+        $this->asignarInterpretacionesSeccion();
         $this->estado = EstadoPase::Completado;
         $this->save();
     }

@@ -412,3 +412,20 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - Subir los dos documentos citados o quitar la referencia.
 - **Motivo:** DS-2026-12-13-02 (respuestas 1 y 2): se siguen las instrucciones. Además, el registro real del pase (`vida/Modules/Intervencion/app/Services/Actuaciones/PaseEscalaService.php:35`) no calculaba secciones ni interpretación; pasa a hacerlo (DS-2026-12-13-02, respuesta 3), y el formulario donde se completa es `RegistrarEscalaPage`, no `HerramientaEscala` (respuesta 4). `docs/modulo-escala.md` debería decirlo.
 - **Estado:** pendiente
+
+## PD-2026-12-13-03
+
+- **Fecha y hora:** 2026-12-13 (Europe/Madrid)
+- **Tarea:** planes, fichas y escalas configurables, paso 4.
+- **Fichero y sección:** `docs/modulo-escala.md` §2.3, §3.1, §5 y §6 («Subescalas con interpretación independiente»).
+- **Texto actual (literal):**
+  - §6: «**Subescalas con interpretación independiente.** No se implementa en esta fase. […] Si en el futuro surge la necesidad, el campo podría extenderse con un subobjeto `por_seccion`.»
+  - §5: «Tabla editable de rangos: `desde`, `hasta`, `etiqueta`, `codigo`.»
+  - §2.3: «Los rangos deben cubrir sin huecos el rango completo de scores posibles del instrumento.»
+- **Texto propuesto:**
+  - §2.3: formato con `tono` opcional (favorable, neutro, atención, alerta) y `por_seccion` `{sección: {modo: absoluto|porcentaje, rangos}}`; los rangos del total son opcionales si hay interpretación por sección; en porcentaje, de 0 a 100 sobre la puntuación máxima de la sección (suma del valor máximo de cada ítem por su peso), redondeo al entero con medios hacia arriba.
+  - §3.1: columnas `interpretaciones_seccion` (json, foto por sección al completar: código, etiqueta, tono y porcentaje) y `valoracion_profesional` (text cifrado, obligatoria para completar, al menos 20 caracteres, inmutable).
+  - §5: tono en los rangos y bloque «Interpretación por sección».
+  - §6: «Subescalas con interpretación independiente: implementado (diciembre 2026, `por_seccion`)».
+- **Motivo:** paso 4 de `2026-12-planes-fichas-escalas-implementacion.md`, hecho; el documento del módulo describe todavía el formato anterior.
+- **Estado:** pendiente

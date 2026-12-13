@@ -10,6 +10,7 @@ use Livewire\Component;
 use Modules\Agenda\Services\Citas\AtencionCitaService;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Escalas\Models\TipoEscala;
+use Modules\Intervencion\Http\Livewire\Concerns\ResultadoYValoracionEscala;
 use Modules\Intervencion\Models\PlanDeIntervencion;
 use Modules\Intervencion\Services\Actuaciones\ContextoActuacion;
 use Modules\Intervencion\Services\Actuaciones\PaseEscalaService;
@@ -26,6 +27,8 @@ use Modules\Intervencion\Services\Actuaciones\PaseEscalaService;
 #[Layout('layouts.operativo')]
 class RegistrarEscalaPage extends Component
 {
+    use ResultadoYValoracionEscala;
+
     public HistoriaSocial $historia;
 
     public ?int $tipoEscalaId = null;
@@ -86,6 +89,10 @@ class RegistrarEscalaPage extends Component
             return;
         }
 
+        if (! $this->validarValoracionProfesional()) {
+            return;
+        }
+
         // Como desde la Historia: el plan en curso y la cita de hoy con este profesional, si la hay
         $usuario = auth()->user();
         $plan = PlanDeIntervencion::enCursoParaApuntes($this->historia->id, $usuario->id);
@@ -95,6 +102,7 @@ class RegistrarEscalaPage extends Component
             ContextoActuacion::desdeHistoria($this->historia, $usuario, $plan?->id, $cita?->id),
             TipoEscala::findOrFail($this->tipoEscalaId),
             $this->respuestas,
+            $this->valoracionProfesional,
         );
 
         $this->redirect($this->volverUrl());

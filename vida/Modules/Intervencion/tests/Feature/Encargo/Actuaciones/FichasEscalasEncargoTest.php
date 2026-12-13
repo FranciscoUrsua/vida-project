@@ -170,6 +170,7 @@ class FichasEscalasEncargoTest extends TestCase
             ->set('tipoEscalaId', $this->escalaPsicologica->id)
             ->assertSee('Ítem')
             ->set('respuestas', ['item_1' => 1])
+            ->set('valoracionProfesional', 'Resultado coherente con lo observado en la entrevista.')
             ->call('guardar')
             ->assertHasNoErrors()
             ->assertRedirect(route('intervencion.encargos.show', $this->encargo->id));
@@ -197,12 +198,13 @@ class FichasEscalasEncargoTest extends TestCase
             ->assertDontSee('Escala psicológica (test)')
             ->set('tipoEscalaId', $this->escalaPsicologica->id)
             ->set('respuestas', ['item_1' => 1])
+            ->set('valoracionProfesional', 'Resultado coherente con lo observado en la entrevista.')
             ->call('guardar')
             ->assertHasErrors('tipoEscalaId')
             ->assertNoRedirect();
 
         try {
-            app(PaseEscalaService::class)->registrar(ContextoActuacion::desdeEncargo($this->encargo, $this->abogadaVallecas), $this->escalaPsicologica, ['item_1' => 1]);
+            app(PaseEscalaService::class)->registrar(ContextoActuacion::desdeEncargo($this->encargo, $this->abogadaVallecas), $this->escalaPsicologica, ['item_1' => 1], 'Resultado coherente con lo observado en la entrevista.');
             $this->fail('La escala fuera del área no debía guardarse');
         } catch (DomainException $e) {
             $this->assertStringContainsString('no es del área', $e->getMessage());
@@ -222,10 +224,11 @@ class FichasEscalasEncargoTest extends TestCase
             ContextoActuacion::desdeHistoria($this->historiaAna, $this->tsNorte, $this->pisoAna->id),
             $this->escalaPsicologica,
             ['item_1' => 1],
+            'Resultado coherente con lo observado en la entrevista.',
         );
 
         $this->actingAs($this->abogadaVallecas);
-        app(PaseEscalaService::class)->registrar(ContextoActuacion::desdeEncargo($this->encargo, $this->abogadaVallecas), $this->escalaPsicologica, ['item_1' => 0]);
+        app(PaseEscalaService::class)->registrar(ContextoActuacion::desdeEncargo($this->encargo, $this->abogadaVallecas), $this->escalaPsicologica, ['item_1' => 0], 'Resultado coherente con lo observado en la entrevista.');
 
         Livewire::test(EncargoPage::class, ['encargo' => $this->encargo->id])
             ->assertSee('Escala psicológica (test): puntuación 0')
@@ -264,7 +267,7 @@ class FichasEscalasEncargoTest extends TestCase
         $this->actingAs($this->abogadaVallecas);
         $desdeEncargo = ContextoActuacion::desdeEncargo($this->encargo, $this->abogadaVallecas);
         $ficha = app(ValoracionService::class)->registrar($desdeEncargo, $this->fichaJuridica, ['situacion' => 'Lanzamiento suspendido'], 'Seguir el recurso');
-        app(PaseEscalaService::class)->registrar($desdeEncargo, $this->escalaPsicologica, ['item_1' => 1]);
+        app(PaseEscalaService::class)->registrar($desdeEncargo, $this->escalaPsicologica, ['item_1' => 1], 'Resultado coherente con lo observado en la entrevista.');
         app(AnotacionService::class)->registrar($desdeEncargo, 'Nota privada del encargo', VisibilidadApunte::Privada);
 
         app(EncargoService::class)->cerrar($this->encargo, 'Recurso presentado.', $this->abogadaVallecas);

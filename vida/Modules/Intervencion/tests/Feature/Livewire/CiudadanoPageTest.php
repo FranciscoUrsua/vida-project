@@ -473,7 +473,7 @@ class CiudadanoPageTest extends TestCase
         ];
 
         $this->actingAs($this->usuario);
-        app(PaseEscalaService::class)->registrar(ContextoActuacion::desdeHistoria($this->historia, $this->usuario, $this->piso->id), $tipoEscala, $respuestas);
+        app(PaseEscalaService::class)->registrar(ContextoActuacion::desdeHistoria($this->historia, $this->usuario, $this->piso->id), $tipoEscala, $respuestas, 'Resultado coherente con lo observado en la entrevista.');
 
         $pase = PaseEscala::where('tipo_escala_id', $tipoEscala->id)->first();
         $this->assertNotNull($pase);
@@ -490,7 +490,7 @@ class CiudadanoPageTest extends TestCase
         $tipoEscala = TipoEscala::factory()->create(['nombre' => 'Barthel Test']);
 
         $this->actingAs($this->usuario);
-        app(PaseEscalaService::class)->registrar(ContextoActuacion::desdeHistoria($this->historia, $this->usuario, $this->piso->id), $tipoEscala, ['item_1_1' => 10, 'item_1_2' => 0]);
+        app(PaseEscalaService::class)->registrar(ContextoActuacion::desdeHistoria($this->historia, $this->usuario, $this->piso->id), $tipoEscala, ['item_1_1' => 10, 'item_1_2' => 0], 'Resultado coherente con lo observado en la entrevista.');
 
         $apunte = Apunte::where('tipo', TipoApunte::Escala->value)
             ->where('plan_id', $this->piso->id)

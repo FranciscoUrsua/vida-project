@@ -10,6 +10,7 @@ use Livewire\Component;
 use Modules\Agenda\Services\Citas\AtencionCitaService;
 use Modules\Escalas\Models\TipoEscala;
 use Modules\Intervencion\Http\Livewire\Concerns\ConEncargoAutorizado;
+use Modules\Intervencion\Http\Livewire\Concerns\ResultadoYValoracionEscala;
 use Modules\Intervencion\Services\Actuaciones\ContextoActuacion;
 use Modules\Intervencion\Services\Actuaciones\PaseEscalaService;
 use Modules\Intervencion\Services\CajaHerramientasEncargo;
@@ -31,6 +32,7 @@ use Modules\Intervencion\Services\CajaHerramientasEncargo;
 class EscalaEncargoPage extends Component
 {
     use ConEncargoAutorizado;
+    use ResultadoYValoracionEscala;
 
     public ?int $tipoEscalaId = null;
 
@@ -124,6 +126,10 @@ class EscalaEncargoPage extends Component
             return;
         }
 
+        if (! $this->validarValoracionProfesional()) {
+            return;
+        }
+
         $citaId = $this->citaId !== null
             ? app(AtencionCitaService::class)->citaVinculable($this->persona->id, auth()->user(), $this->citaId)?->id
             : null;
@@ -132,6 +138,7 @@ class EscalaEncargoPage extends Component
             ContextoActuacion::desdeEncargo($this->encargo, auth()->user(), $citaId),
             $this->tipoEscala,
             $this->respuestas,
+            $this->valoracionProfesional,
         );
 
         $this->redirect($this->volverUrl(), navigate: true);

@@ -19,22 +19,16 @@ class EditTipoEscala extends EditRecord
 
     protected function mutateFormDataBeforeFill(array $data): array
     {
-        $data['secciones_escala'] = $data['schema']['secciones'] ?? [];
-        $data['rangos'] = $data['rangos_interpretacion']['rangos'] ?? [];
-        $data['nota_interpretacion'] = $data['rangos_interpretacion']['nota_interpretacion'] ?? null;
-
-        return $data;
+        return [...$data, ...TipoEscalaResource::formularioDesdeRangos($data['rangos_interpretacion'] ?? [])];
     }
 
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        $data['schema'] = ['secciones' => $data['secciones_escala'] ?? []];
-        $data['rangos_interpretacion'] = [
-            'rangos' => $data['rangos'] ?? [],
-            'nota_interpretacion' => $data['nota_interpretacion'] ?? null,
-        ];
+        // El Builder `schema` ya entrega las secciones; antes se leía un campo inexistente y el schema se vaciaba
+        $data['schema'] = TipoEscalaResource::schemaDesdeFormulario($data['schema'] ?? []);
+        $data['rangos_interpretacion'] = TipoEscalaResource::rangosDesdeFormulario($data);
 
-        unset($data['secciones_escala'], $data['rangos'], $data['nota_interpretacion']);
+        unset($data['rangos'], $data['nota_interpretacion'], $data['interpretacion_secciones']);
 
         return $data;
     }

@@ -99,23 +99,8 @@
                 @if($modalApunteDatos['escala_nombre'] ?? null)
                     <h3 class="h6 fw-bold mb-0">{{ $modalApunteDatos['escala_nombre'] }}</h3>
                 @endif
-                @if(isset($modalApunteDatos['escala_score']))
-                    <div class="d-flex align-items-baseline gap-2">
-                        <span class="fs-2 fw-bold text-primary">{{ $modalApunteDatos['escala_score'] }}</span>
-                        @if($modalApunteDatos['escala_interpretacion'] ?? null)
-                            <span class="text-body-secondary">{{ $modalApunteDatos['escala_interpretacion'] }}</span>
-                        @endif
-                    </div>
-                @endif
-                @if(! empty($modalApunteDatos['escala_secciones']))
-                    <ul class="list-group">
-                        @foreach($modalApunteDatos['escala_secciones'] as $sec => $score)
-                            <li class="list-group-item d-flex justify-content-between small">
-                                <span>{{ $sec }}</span>
-                                <span class="fw-semibold">{{ $score }}</span>
-                            </li>
-                        @endforeach
-                    </ul>
+                @if(! empty($modalApunteDatos['escala_resultado']))
+                    @include('intervencion::partials.resultado-escala', ['resultado' => $modalApunteDatos['escala_resultado']])
                 @endif
             @endif
 

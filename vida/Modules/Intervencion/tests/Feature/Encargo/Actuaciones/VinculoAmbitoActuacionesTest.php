@@ -74,6 +74,7 @@ class VinculoAmbitoActuacionesTest extends TestCase
         Livewire::test(RegistrarEscalaPage::class, ['historia' => $this->historiaAna])
             ->set('tipoEscalaId', $this->escalaPsicologica->id)
             ->set('respuestas', ['item_1' => 1])
+            ->set('valoracionProfesional', 'Resultado coherente con lo observado en la entrevista.')
             ->call('guardar')
             ->assertHasNoErrors();
 
@@ -128,7 +129,7 @@ class VinculoAmbitoActuacionesTest extends TestCase
         $deHistoria = ContextoActuacion::desdeHistoria($this->historiaAna, $this->tsNorte, $this->pisoAna->id);
         $anotacionTsr = app(AnotacionService::class)->registrar($deHistoria, 'Valoración del TSR', VisibilidadApunte::Profesionales);
         $fichaTsr = app(ValoracionService::class)->registrar($deHistoria, $this->fichaJuridica, ['situacion' => 'Del TSR']);
-        $paseTsr = app(PaseEscalaService::class)->registrar($deHistoria, $this->escalaPsicologica, ['item_1' => 1]);
+        $paseTsr = app(PaseEscalaService::class)->registrar($deHistoria, $this->escalaPsicologica, ['item_1' => 1], 'Resultado coherente con lo observado en la entrevista.');
         $informeTsr = $this->informe($this->tsNorte, null);
 
         // Lo suyo, desde el encargo
@@ -136,7 +137,7 @@ class VinculoAmbitoActuacionesTest extends TestCase
         $desdeEncargo = ContextoActuacion::desdeEncargo($encargo, $this->abogadaVallecas);
         $anotacion = app(AnotacionService::class)->registrar($desdeEncargo, 'Primera entrevista jurídica', VisibilidadApunte::Profesionales);
         $ficha = app(ValoracionService::class)->registrar($desdeEncargo, $this->fichaJuridica, ['situacion' => 'De la abogada']);
-        $pase = app(PaseEscalaService::class)->registrar($desdeEncargo, $this->escalaPsicologica, ['item_1' => 0]);
+        $pase = app(PaseEscalaService::class)->registrar($desdeEncargo, $this->escalaPsicologica, ['item_1' => 0], 'Resultado coherente con lo observado en la entrevista.');
         $informe = $this->informe($this->abogadaVallecas, $encargo);
 
         $abogada = Gate::forUser($this->abogadaVallecas);
@@ -205,7 +206,7 @@ class VinculoAmbitoActuacionesTest extends TestCase
         $contexto = ContextoActuacion::desdeEncargo($encargo, $this->abogadaVallecas);
         $anotacion = app(AnotacionService::class)->registrar($contexto, 'Anotación del encargo', VisibilidadApunte::Profesionales);
         $ficha = app(ValoracionService::class)->registrar($contexto, $this->fichaJuridica, ['situacion' => 'Pendiente de juicio']);
-        $pase = app(PaseEscalaService::class)->registrar($contexto, $this->escalaPsicologica, ['item_1' => 1]);
+        $pase = app(PaseEscalaService::class)->registrar($contexto, $this->escalaPsicologica, ['item_1' => 1], 'Resultado coherente con lo observado en la entrevista.');
 
         $this->assertSame($encargo->id, $ficha->derivacion_id);
         $this->assertSame($this->fichaJuridica->schema, $ficha->schema_snapshot);

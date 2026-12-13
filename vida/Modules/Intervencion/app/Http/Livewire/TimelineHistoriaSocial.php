@@ -15,6 +15,7 @@ use Livewire\Attributes\Reactive;
 use Livewire\Component;
 use Modules\Agenda\Services\Citas\ResumenCita;
 use Modules\Escalas\Models\PaseEscala;
+use Modules\Escalas\Support\ResultadoEscala;
 use Modules\Intervencion\Enums\TipoApunte;
 use Modules\Intervencion\Models\Apunte;
 use Modules\Intervencion\Models\Ficha;
@@ -213,7 +214,7 @@ class TimelineHistoriaSocial extends Component
     }
 
     /**
-     * Puntuación y secciones del pase de un apunte de escala; vacío para otros tipos.
+     * Resultado del pase de un apunte de escala (valoración profesional, total y secciones); vacío para otros tipos.
      *
      * @return array<string, mixed>
      */
@@ -227,9 +228,7 @@ class TimelineHistoriaSocial extends Component
 
         return $pase === null ? [] : [
             'escala_nombre' => $pase->tipoEscala?->nombre,
-            'escala_score' => $pase->score_total,
-            'escala_interpretacion' => $pase->interpretacion_codigo,
-            'escala_secciones' => $pase->scores_seccion ?? [],
+            'escala_resultado' => ResultadoEscala::dePase($pase),
         ];
     }
 

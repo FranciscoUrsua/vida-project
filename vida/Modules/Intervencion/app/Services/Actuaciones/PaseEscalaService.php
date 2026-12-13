@@ -4,6 +4,7 @@ namespace Modules\Intervencion\Services\Actuaciones;
 
 use DomainException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Modules\Escalas\Enums\EstadoPase;
 use Modules\Escalas\Models\PaseEscala;
 use Modules\Escalas\Models\TipoEscala;
@@ -29,30 +30,46 @@ class PaseEscalaService
      * @param ContextoActuacion $contexto Historia, autor, plan, cita y encargo.
      * @param TipoEscala $tipoEscala Instrumento aplicado.
      * @param array<string, mixed> $respuestas Respuestas por id de ítem.
+     * @param string|null $valoracionProfesional Lo que la profesional desprende del resultado; obligatoria (D9).
      *
      * @throws DomainException Si no puede actuar (RN-15, EA-4) o la escala no es del área del encargo.
+     * @throws ValidationException Sin valoración profesional suficiente.
      */
-    public function registrar(ContextoActuacion $contexto, TipoEscala $tipoEscala, array $respuestas): PaseEscala
+    public function registrar(ContextoActuacion $contexto, TipoEscala $tipoEscala, array $respuestas, ?string $valoracionProfesional = null): PaseEscala
     {
         if ($contexto->encargo !== null && ! $this->caja->ofreceEscala($contexto->encargo, $tipoEscala->id)) {
             throw new DomainException('Esa escala no es del área del encargo.');
         }
 
         $contexto->exigirActuacion();
+
+        if (! PaseEscala::valoracionSuficiente($valoracionProfesional)) {
+            throw ValidationException::withMessages([
+                'valoracionProfesional' => 'Escribe tu valoración del resultado (al menos '.PaseEscala::MIN_VALORACION_PROFESIONAL.' caracteres).',
+            ]);
+        }
+
         $scoreTotal = $this->puntuacion($tipoEscala->schema, $respuestas);
 
         // Pase y apunte juntos: si el apunte se rechaza no queda el pase a medias (EST-04)
-        return DB::transaction(function () use ($contexto, $tipoEscala, $respuestas, $scoreTotal): PaseEscala {
-            $pase = PaseEscala::create([
+        return DB::transaction(function () use ($contexto, $tipoEscala, $respuestas, $scoreTotal, $valoracionProfesional): PaseEscala {
+            // Puntuaciones e interpretaciones se calculan una vez, al completar, y se guardan (D8)
+            $pase = new PaseEscala([
                 'tipo_escala_id' => $tipoEscala->id,
                 'historia_id' => $contexto->historia->id,
                 'profesional_id' => $contexto->autor->id,
                 'fecha' => today()->toDateString(),
                 'respuestas' => $respuestas,
                 'score_total' => $scoreTotal,
+                'scores_seccion' => $tipoEscala->puntuacionesSeccion($respuestas),
+                'valoracion_profesional' => trim((string) $valoracionProfesional),
                 'estado' => EstadoPase::Completado,
                 'derivacion_id' => $contexto->encargo?->id,
             ]);
+            $pase->setRelation('tipoEscala', $tipoEscala);
+            $pase->asignarInterpretacion();
+            $pase->asignarInterpretacionesSeccion();
+            $pase->save();
 
             Apunte::create($contexto->datosApunte() + [
                 'tipo' => TipoApunte::Escala,

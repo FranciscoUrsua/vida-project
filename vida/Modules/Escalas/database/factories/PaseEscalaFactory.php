@@ -36,7 +36,7 @@ class PaseEscalaFactory extends Factory
         ];
     }
 
-    /** Estado: completado con scores calculados */
+    /** Estado: completado con scores calculados y su valoración profesional (obligatoria para completar) */
     public function completado(): static
     {
         return $this->state([
@@ -44,6 +44,7 @@ class PaseEscalaFactory extends Factory
             'score_total' => 15,
             'scores_seccion' => ['sec_1' => 15],
             'interpretacion_codigo' => 'alto',
+            'valoracion_profesional' => 'La puntuación es coherente con lo observado en la entrevista; se mantiene el objetivo de autonomía y se revisa en el próximo seguimiento.',
         ]);
     }
 }

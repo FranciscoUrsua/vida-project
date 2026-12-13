@@ -978,6 +978,7 @@ class DocumentosTest extends TestCase
             'profesional_id' => $profesional->id,
             'fecha' => now()->toDateString(),
             'estado' => EstadoPase::Completado->value,
+            'valoracion_profesional' => 'Resultado coherente con lo observado en la entrevista.',
             'respuestas' => [],
             'scores_seccion' => [],
             'score_total' => 75,

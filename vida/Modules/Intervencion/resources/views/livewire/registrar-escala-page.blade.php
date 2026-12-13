@@ -48,7 +48,7 @@
                             @foreach($item['opciones'] ?? [] as $opcion)
                                 @php $idOpcion = 'escala-'.$item['id'].'-'.$loop->index; @endphp
                                 <input type="radio" class="btn-check" id="{{ $idOpcion }}" autocomplete="off"
-                                       wire:model="respuestas.{{ $item['id'] }}"
+                                       wire:model.live="respuestas.{{ $item['id'] }}"
                                        value="{{ $opcion['valor'] }}">
                                 <label class="btn btn-outline-secondary btn-sm" for="{{ $idOpcion }}">
                                     {{ $opcion['etiqueta'] }}
@@ -60,8 +60,26 @@
             </section>
         @endforeach
 
+        <section class="mb-4" aria-labelledby="escala-resultado-titulo">
+            <h3 id="escala-resultado-titulo" class="small fw-bold border-bottom pb-1 mb-3">Resultado</h3>
+            @include('intervencion::partials.resultado-escala', ['resultado' => $this->resultadoEnCurso()])
+        </section>
+
+        <div class="mb-3">
+            <label for="escala-valoracion-profesional" class="form-label small fw-semibold">
+                Valoración profesional <span class="text-danger" aria-hidden="true">*</span>
+            </label>
+            <p id="escala-valoracion-ayuda" class="form-text mt-0 mb-1">
+                Tu valoración del resultado: qué indica y qué se desprende para la intervención. La escala la sustenta, no la sustituye.
+            </p>
+            <textarea id="escala-valoracion-profesional" wire:model="valoracionProfesional" rows="4" required
+                      aria-describedby="escala-valoracion-ayuda"
+                      @class(['form-control form-control-sm', 'is-invalid' => $errors->has('valoracionProfesional')])></textarea>
+            @error('valoracionProfesional') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        </div>
+
         <button type="button" wire:click="guardar" class="btn btn-primary btn-sm">
-            Guardar escala
+            Completar escala
         </button>
     @elseif($escalas !== null)
         <p class="text-body-secondary">Selecciona una escala para comenzar.</p>

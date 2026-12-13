@@ -176,7 +176,7 @@ class SeguimientoCierreEncargoTest extends TestCase
         $pagina->set('resultado', 'Recurso presentado.')->call('cerrar')->assertHasErrors('resultado');
         $this->assertSame(EstadoDerivacion::Aceptada, $this->encargo->refresh()->estado);
 
-        $pase->update(['estado' => EstadoPase::Completado]);
+        $pase->update(['estado' => EstadoPase::Completado, 'valoracion_profesional' => 'Resultado coherente con lo observado en la entrevista.']);
         $pagina->set('resultado', 'Recurso presentado.')
             ->call('cerrar')
             ->assertHasNoErrors();
@@ -228,7 +228,7 @@ class SeguimientoCierreEncargoTest extends TestCase
         $contexto = ContextoActuacion::desdeEncargo($this->encargo, $this->abogadaVallecas);
         app(AnotacionService::class)->registrar($contexto, 'Entrevista', VisibilidadApunte::Profesionales);
         app(ValoracionService::class)->registrar($contexto, $this->fichaJuridica, ['situacion' => 'Demanda']);
-        app(PaseEscalaService::class)->registrar($contexto, $this->escalaPsicologica, ['item_1' => 1]);
+        app(PaseEscalaService::class)->registrar($contexto, $this->escalaPsicologica, ['item_1' => 1], 'Resultado coherente con lo observado en la entrevista.');
         $this->assertSame($antes, Alerta::pendientesPara($this->tsNorte)->count());
 
         app(EncargoService::class)->cerrar($this->encargo, 'Recurso presentado.', $this->abogadaVallecas);
