@@ -674,6 +674,9 @@ class PlanPage extends Component
     {
         $this->mensajeExito = $mensaje;
         $this->plan = $this->plan?->fresh();
+        // Una sección puede añadir fichas al diagnóstico (instrumentos recomendados): el cajón parte de lo guardado
+        $this->fichasSeleccionadas = $this->plan?->fichasDiagnostico()->pluck('ficha_id')->toArray() ?? [];
+        unset($this->fichasDiagnostico, $this->camposConDatoPorFicha);
     }
 
     // =========================================================

@@ -5,7 +5,9 @@ namespace Modules\Intervencion\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Modules\Escalas\Models\TipoEscala;
 use Modules\Intervencion\Database\Factories\TipoPlanFactory;
 use Modules\Intervencion\Enums\ContenidoEscalasDocumento;
 use Modules\Intervencion\Enums\ContenidoValoracionesDocumento;
@@ -131,6 +133,50 @@ class TipoPlan extends Model
     public static function principal(): ?self
     {
         return static::query()->where('es_principal', true)->first();
+    }
+
+    /**
+     * Tipos de ficha de valoración recomendados, en orden (RN-PFE-06); también los desactivados.
+     *
+     * @return BelongsToMany<TipoFicha, $this>
+     */
+    public function fichasRecomendadas(): BelongsToMany
+    {
+        return $this->belongsToMany(TipoFicha::class, 'tipo_plan_fichas_recomendadas')
+            ->withPivot('orden')
+            ->orderByPivot('orden');
+    }
+
+    /**
+     * Escalas recomendadas, en orden (RN-PFE-06); también las desactivadas.
+     *
+     * @return BelongsToMany<TipoEscala, $this>
+     */
+    public function escalasRecomendadas(): BelongsToMany
+    {
+        return $this->belongsToMany(TipoEscala::class, 'tipo_plan_escalas_recomendadas')
+            ->withPivot('orden')
+            ->orderByPivot('orden');
+    }
+
+    /**
+     * Filas de configuración de las fichas recomendadas (Filament las edita una a una, auditadas).
+     *
+     * @return HasMany<TipoPlanFichaRecomendada, $this>
+     */
+    public function recomendacionesFicha(): HasMany
+    {
+        return $this->hasMany(TipoPlanFichaRecomendada::class)->orderBy('orden');
+    }
+
+    /**
+     * Filas de configuración de las escalas recomendadas.
+     *
+     * @return HasMany<TipoPlanEscalaRecomendada, $this>
+     */
+    public function recomendacionesEscala(): HasMany
+    {
+        return $this->hasMany(TipoPlanEscalaRecomendada::class)->orderBy('orden');
     }
 
     public function tituloDocumento(): string

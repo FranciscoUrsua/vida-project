@@ -252,6 +252,11 @@
         </div>
     </div>
 
+    {{-- Instrumentos recomendados por el tipo del plan, junto al diagnóstico (paso 5; sin instrumentos, nada) --}}
+    @if($this->plan && app(\Modules\Intervencion\Services\Planes\InstrumentosPlanService::class)->tieneInstrumentos($this->plan))
+    <livewire:intervencion.plan.instrumentos :plan="$this->plan" :plan-id="$this->plan->id" :estado-plan="$this->plan->estado->value" :editable="$editable" :key="'plan-instrumentos-'.$this->plan->id" />
+    @endif
+
     {{-- SECCIÓN 2: Objetivos (componente propio desde la fase 6 de páginas grandes) --}}
     @if($this->plan)
     <livewire:intervencion.plan.objetivos :plan="$this->plan" :plan-id="$this->plan->id" :estado-plan="$this->plan->estado->value" :editable="$editable" :key="'plan-objetivos-'.$this->plan->id" />

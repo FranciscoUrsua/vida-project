@@ -73,6 +73,23 @@
                     </fieldset>
                 @endif
                 @error('evaluacion') <div class="alert alert-danger py-2 small">{{ $message }}</div> @enderror
+                {{-- Escalas recomendadas por el tipo del plan (paso 5.5): recomiendan, no obligan --}}
+                @if($this->escalasRecomendadas !== [])
+                    <div class="mb-3">
+                        <p class="small fw-semibold mb-2">Escalas recomendadas para este plan</p>
+                        <ul class="list-group">
+                            @foreach($this->escalasRecomendadas as $escala)
+                                <li class="list-group-item d-flex align-items-center gap-2 small" wire:key="seguimiento-escala-{{ $escala['tipo']->id }}">
+                                    <span class="flex-fill">
+                                        {{ $escala['tipo']->nombre }}
+                                        <span class="text-body-secondary">· {{ $escala['pases']->first()?->fecha ? 'Último pase: '.$escala['pases']->first()->fecha->format('d/m/Y') : 'Sin pases' }}</span>
+                                    </span>
+                                    <a href="{{ route('intervencion.escala.nueva', ['historia' => $historiaId, 'tipo_escala' => $escala['tipo']->id]) }}" class="btn btn-outline-secondary btn-sm">Aplicar</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
                 @if($this->planActivo && $this->puedeSolicitarCita)
                     <div class="form-check mb-2">
                         <input class="form-check-input" type="checkbox" id="entrevista-solicitar-cita" wire:model.live="formEntrevista.solicitar_cita">

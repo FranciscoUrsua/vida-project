@@ -429,3 +429,18 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - §6: «Subescalas con interpretación independiente: implementado (diciembre 2026, `por_seccion`)».
 - **Motivo:** paso 4 de `2026-12-planes-fichas-escalas-implementacion.md`, hecho; el documento del módulo describe todavía el formato anterior.
 - **Estado:** pendiente
+
+## PD-2026-12-13-04
+
+- **Fecha y hora:** 2026-12-13 (Europe/Madrid)
+- **Tarea:** planes, fichas y escalas configurables, cierre (pasos 1 a 5 hechos).
+- **Fichero y sección:** `docs/modulo-intervencion.md` (tipo de plan y fichas), `docs/evolucion-planes-fichas-escalas.md` (cabecera de estado), `CLAUDE.md` §6 (tabla de instrucciones). `docs/modulo-escala.md`, en PD-2026-12-13-03.
+- **Texto actual:** `modulo-intervencion.md` no describe la configuración del documento, la periodicidad por defecto ni los instrumentos del tipo de plan, ni el tipo de campo `seleccion_multiple`; el diseño no tiene estado; `CLAUDE.md` §6 no tiene fila para esta instrucción.
+- **Texto propuesto:**
+  - `modulo-intervencion.md`, tipo de plan: «Documento y seguimiento» (`titulo_documento`, `rotulo_diagnostico`, `valoraciones_en_documento` completo/referencia/ninguno, `escalas_en_documento` no/resultado, `periodicidad_defecto`) e «Instrumentos de valoración» (`tipo_plan_fichas_recomendadas` y `tipo_plan_escalas_recomendadas`, ordenadas y auditadas; solo fichas de valoración y escalas activas; recomiendan, no obligan). En el plan, bloque «Instrumentos recomendados para este plan» junto al diagnóstico (`InstrumentosPlanService`, policy de la Historia Social) y escalas recomendadas en el seguimiento de la entrevista. Las notas de las fichas no se imprimen nunca.
+  - `modulo-intervencion.md`, fichas: tipo de campo `seleccion_multiple` (valor `{"seleccion": [...], "otro": ?string}`, «Otros» = `__otro__`).
+  - Diseño: «Estado: implementado el 2026-12-13. Desviaciones: D2 para todos los tipos (DS-2026-12-13-02); la valoración profesional (D9 y D10 de las instrucciones) también se exige en el modelo y va cifrada; la fecha de la ficha en el bloque es la de su valoración o, sin ella, la de registro.»
+  - `CLAUDE.md` §6: fila «`2026-12-planes-fichas-escalas-implementacion.md` / `-tests.md` — Planes, fichas y escalas configurables: documento y periodicidad del tipo de plan, selección múltiple, interpretación por sección con tono, valoración profesional del pase e instrumentos recomendados; 35 tests (TF-PFE-01 a 35). Hecha el 2026-12-13».
+- **Motivo:** cierre de la instrucción (apartado «Cierre», 2).
+- **Estado:** pendiente
+

@@ -6,9 +6,12 @@ use App\Models\Scopes\AmbitoUoScope;
 use App\Services\PresentacionPersona;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Modules\Documentos\Services\ResolverEstiloInforme;
+use Modules\Escalas\Support\ResultadoEscala;
+use Modules\Intervencion\Enums\ContenidoEscalasDocumento;
 use Modules\Intervencion\Enums\ContenidoValoracionesDocumento;
 use Modules\Intervencion\Models\PlanDeIntervencion;
 use Modules\Intervencion\Models\TipoPlan;
+use Modules\Intervencion\Services\Planes\InstrumentosPlanService;
 
 /**
  * Servicio de generación del PDF del Plan de Intervención Social (PISO).
@@ -69,6 +72,7 @@ class PlanPdfService
             'tituloDocumento' => $tipo?->tituloDocumento() ?? TipoPlan::TITULO_DOCUMENTO_DEFECTO,
             'rotuloDiagnostico' => $tipo?->rotuloDiagnostico() ?? TipoPlan::ROTULO_DIAGNOSTICO_DEFECTO,
             'valoraciones' => $tipo->valoraciones_en_documento ?? ContenidoValoracionesDocumento::Referencia,
+            'escalas' => $this->escalas($plan, $tipo),
         ])->render();
 
         $pdf = Pdf::loadHTML($html)
@@ -79,6 +83,35 @@ class PlanPdfService
             ]);
 
         return $pdf->output();
+    }
+
+    /**
+     * Escalas del documento (paso 2.4) si el tipo las imprime: el último pase completado, a la
+     * fecha de generación, de cada escala recomendada. Solo el resultado (nombre, fecha, total y
+     * secciones con su interpretación); nunca respuestas, notas ni valoración profesional (D4, D10).
+     *
+     * @return list<array{nombre: string, fecha: string, resultado: array<string, mixed>}>
+     */
+    private function escalas(PlanDeIntervencion $plan, ?TipoPlan $tipo): array
+    {
+        $usuario = auth()->user();
+        if ($tipo?->escalas_en_documento !== ContenidoEscalasDocumento::Resultado || $usuario === null) {
+            return [];
+        }
+
+        $escalas = [];
+        foreach (app(InstrumentosPlanService::class)->escalas($plan, $usuario, now()) as $escala) {
+            $pase = $escala['pases']->first();
+            if ($pase === null) {
+                continue;
+            }
+
+            $resultado = ResultadoEscala::dePase($pase);
+            $resultado['valoracion'] = null;
+            $escalas[] = ['nombre' => $escala['tipo']->nombre, 'fecha' => $pase->fecha->format('d/m/Y'), 'resultado' => $resultado];
+        }
+
+        return $escalas;
     }
 
     /**

@@ -55,6 +55,8 @@ use Modules\Intervencion\Models\PlanObjetivo;
 use Modules\Intervencion\Models\PlanParticipante;
 use Modules\Intervencion\Models\SeguimientoPlan;
 use Modules\Intervencion\Models\TipoFicha;
+use Modules\Intervencion\Models\TipoPlanEscalaRecomendada;
+use Modules\Intervencion\Models\TipoPlanFichaRecomendada;
 use Modules\Intervencion\Models\Valoracion;
 use Modules\Prestaciones\Models\PrestacionPersona;
 use Modules\Prestaciones\Models\SolicitudPrestacion;
@@ -79,6 +81,8 @@ return [
         SolicitudCita::class => 'una solicitud de cita',
         InscripcionSesion::class => 'una inscripción en una actividad',
         Prescripcion::class => 'una prescripción',
+        TipoPlanFichaRecomendada::class => 'una ficha recomendada del tipo de plan',
+        TipoPlanEscalaRecomendada::class => 'una escala recomendada del tipo de plan',
         CiudadanoIdentificador::class => 'un documento de identidad',
         ProteccionCiudadano::class => 'la protección especial de la persona',
         CiudadanoRelacion::class => 'una relación con otra persona',

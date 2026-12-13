@@ -58,6 +58,21 @@ class DiagnosticoPlanService
     }
 
     /**
+     * Añade una ficha de la Historia Social al diagnóstico, al final (desde los instrumentos
+     * recomendados). Como añadir desde el historial: sin motivo aunque el plan esté firmado.
+     *
+     * @throws AuthorizationException|DomainException Si no puede editar el plan o la ficha no es de su Historia Social.
+     */
+    public function incluirFicha(PlanDeIntervencion $plan, User $usuario, int $fichaId): void
+    {
+        $actuales = $plan->fichasDiagnostico()->orderBy('orden')->pluck('ficha_id')->map(fn ($id): int => (int) $id)->all();
+
+        if (! in_array($fichaId, $this->sincronizarFichas($plan, $usuario, [...$actuales, $fichaId]), true)) {
+            throw new DomainException('Esa ficha no es de la Historia Social del plan.');
+        }
+    }
+
+    /**
      * Quita una ficha del diagnóstico; con el plan firmado, exige motivo.
      *
      * @throws AuthorizationException|DomainException Si no puede editar el plan o falta el motivo.

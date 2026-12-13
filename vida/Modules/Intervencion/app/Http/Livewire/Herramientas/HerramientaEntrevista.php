@@ -21,12 +21,15 @@ use Modules\Agenda\Models\SolicitudCita;
 use Modules\Agenda\Models\TipoCita;
 use Modules\Agenda\Services\Citas\SolicitudCitaService;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
+use Modules\Escalas\Models\PaseEscala;
+use Modules\Escalas\Models\TipoEscala;
 use Modules\Intervencion\Enums\TipoEntrevista;
 use Modules\Intervencion\Http\Livewire\Concerns\HerramientaDeHistoria;
 use Modules\Intervencion\Models\PlanObjetivo;
 use Modules\Intervencion\Models\SeguimientoPlan;
 use Modules\Intervencion\Services\Actuaciones\EntrevistaService;
 use Modules\Intervencion\Services\EvaluacionObjetivosService;
+use Modules\Intervencion\Services\Planes\InstrumentosPlanService;
 
 /**
  * Herramienta «Entrevista» de la Historia Social (páginas grandes, fase 5): la entrevista con su
@@ -104,6 +107,22 @@ class HerramientaEntrevista extends Component
             ->with('indicador')
             ->orderBy('orden')
             ->get();
+    }
+
+    /**
+     * Escalas que recomienda el tipo del plan en curso, con su último pase, para aplicarlas en el
+     * seguimiento (paso 5.5). Solo informa: no obliga (D3).
+     *
+     * @return list<array{tipo: TipoEscala, pases: Collection<int, PaseEscala>}>
+     */
+    #[Computed]
+    public function escalasRecomendadas(): array
+    {
+        if (! $this->puedeSeguirPlan) {
+            return [];
+        }
+
+        return app(InstrumentosPlanService::class)->escalas($this->planActivo, Auth::user());
     }
 
     /** Si el usuario puede pedir la cita del seguimiento: puede crear solicitudes y tiene centro activo. */

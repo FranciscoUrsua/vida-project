@@ -7,6 +7,7 @@ use App\Filament\Resources\TipoPlanResource\Pages;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -17,10 +18,14 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Modules\Escalas\Models\TipoEscala;
 use Modules\Intervencion\Enums\ContenidoEscalasDocumento;
 use Modules\Intervencion\Enums\ContenidoValoracionesDocumento;
 use Modules\Intervencion\Enums\PeriodicidadSeguimiento;
+use Modules\Intervencion\Models\TipoFicha;
 use Modules\Intervencion\Models\TipoPlan;
+use Modules\Intervencion\Models\TipoPlanEscalaRecomendada;
+use Modules\Intervencion\Models\TipoPlanFichaRecomendada;
 
 /**
  * Recurso Filament para gestionar los tipos de plan del sistema.
@@ -126,7 +131,71 @@ class TipoPlanResource extends Resource
                         ->required()
                         ->helperText('Se propone al crear un plan; el profesional puede cambiarla en cada plan.'),
                 ]),
+
+            Section::make('Instrumentos de valoración')
+                ->description('Se ofrecen en el diagnóstico de los planes de este tipo. Recomiendan, no obligan.')
+                ->columns(2)
+                ->schema([
+                    Repeater::make('recomendacionesFicha')
+                        ->label('Fichas de valoración')
+                        ->relationship()
+                        ->orderColumn('orden')
+                        ->reorderable()
+                        ->defaultItems(0)
+                        ->addActionLabel('Añadir ficha')
+                        ->simple(
+                            Select::make('tipo_ficha_id')
+                                ->label('Tipo de ficha')
+                                ->options(fn (?TipoPlanFichaRecomendada $record): array => self::opcionesFicha($record?->tipo_ficha_id))
+                                ->disableOptionsWhenSelectedInSiblingRepeaterItems()
+                                ->required(),
+                        ),
+
+                    Repeater::make('recomendacionesEscala')
+                        ->label('Escalas')
+                        ->relationship()
+                        ->orderColumn('orden')
+                        ->reorderable()
+                        ->defaultItems(0)
+                        ->addActionLabel('Añadir escala')
+                        ->simple(
+                            Select::make('tipo_escala_id')
+                                ->label('Escala')
+                                ->options(fn (?TipoPlanEscalaRecomendada $record): array => self::opcionesEscala($record?->tipo_escala_id))
+                                ->disableOptionsWhenSelectedInSiblingRepeaterItems()
+                                ->required(),
+                        ),
+                ]),
         ]);
+    }
+
+    /**
+     * Tipos de ficha de valoración activos y, si ya estaba en la configuración, el elegido aunque
+     * se haya desactivado (sigue configurado; los planes ya no lo ofrecen).
+     *
+     * @return array<int, string>
+     */
+    private static function opcionesFicha(?int $actual): array
+    {
+        return TipoFicha::deValoracion()
+            ->where(fn ($q) => $q->where('activo', true)->when($actual !== null, fn ($q) => $q->orWhere('id', $actual)))
+            ->orderBy('nombre')
+            ->pluck('nombre', 'id')
+            ->all();
+    }
+
+    /**
+     * Escalas activas y, si ya estaba en la configuración, la elegida aunque se haya desactivado.
+     *
+     * @return array<int, string>
+     */
+    private static function opcionesEscala(?int $actual): array
+    {
+        return TipoEscala::query()
+            ->where(fn ($q) => $q->where('activa', true)->when($actual !== null, fn ($q) => $q->orWhere('id', $actual)))
+            ->orderBy('nombre')
+            ->pluck('nombre', 'id')
+            ->all();
     }
 
     public static function table(Table $table): Table

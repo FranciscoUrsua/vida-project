@@ -2,6 +2,22 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-13 — Planes, fichas y escalas configurables, paso 5: instrumentos de valoración del tipo de plan (Intervención)
+
+Área: Intervención (tipo de plan, plan, seguimiento y documento) y Filament (`TipoPlanResource`). Instrucción de planes, fichas y escalas configurables, paso 5, el 2.4 aplazado y TF-PFE-32.
+
+- **Migración** `2026_12_13_300001`: `tipo_plan_fichas_recomendadas` y `tipo_plan_escalas_recomendadas` (`tipo_plan_id`, tipo, `orden`, únicos por par). Modelos `TipoPlanFichaRecomendada` y `TipoPlanEscalaRecomendada` con `Auditable` (`TipoPlan` no lo tenía: la configuración auditada se toma de `TipoCita`); solo tipos de ficha de valoración y escalas activos al añadirlos (`DomainException`). En `TipoPlan`, `fichasRecomendadas()` y `escalasRecomendadas()` ordenadas, y `recomendacionesFicha()`/`recomendacionesEscala()` para el formulario.
+- **Filament:** sección «Instrumentos de valoración» con dos listas ordenables. Ofrece los tipos activos y, si ya estaba configurado, el desactivado, que sigue en la configuración (RN-PFE-09).
+- **`InstrumentosPlanService`** (solo lectura, policy `view` de la Historia Social, RN-PFE-07): `valoraciones()` (última ficha de cada tipo recomendado y si está en el diagnóstico; fecha de su valoración o, sin ella, de registro), `escalas()` (dos últimos pases completados hasta una fecha) y `tieneInstrumentos()`.
+- **`DiagnosticoPlanService::incluirFicha()`**: añade al final, por `sincronizarFichas` (mismas reglas que desde el historial: sin motivo aunque el plan esté firmado).
+- **Plan:** componente `intervencion.plan.instrumentos` («Instrumentos recomendados para este plan») tras el diagnóstico: fichas con «Registrar» (herramienta de valoración con el tipo preseleccionado) e «Incluir en el diagnóstico»; escalas con el último y el penúltimo pase, la valoración profesional primero (resumida con «Ver más» si es larga) y debajo el resultado, y «Aplicar». Sin instrumentos activos no se monta. La página refresca su selección de fichas al aviso `plan-actualizado`, para que el cajón no quite lo incluido desde el bloque.
+- **Seguimiento:** en la entrevista, al programar el siguiente seguimiento, «Escalas recomendadas para este plan» con la fecha del último pase y «Aplicar».
+- **Documento (paso 2.4):** con `escalas_en_documento = resultado`, sección «Escalas» con el último pase de cada escala recomendada a la fecha de generación: nombre, fecha, total con su interpretación y secciones con puntuación, porcentaje e interpretación. Nunca respuestas, notas ni valoración profesional.
+- **Tests:** `TipoPlan/InstrumentosTest.php` (TF-PFE-26), `Livewire/InstrumentosPlanTest.php` (TF-PFE-27 a 31), TF-PFE-09 en `Pdf/DocumentoPlanTest.php` y `tests/Feature/Arquitectura/SinLogicaEspecificaTest.php` (TF-PFE-32: literales de slugs y códigos de tipos en los ficheros de la instrucción). Negativos comprobados: incluir sin pasar por la edición del plan (TF-PFE-31) y una condición por slug en un fichero real (TF-PFE-32). Regresión: `SeccionesPlanTest`, `PlanPageTest`, `DocumentoPlanTest`, `SeguimientoTest`, `PlanContenidoTest`, `EvaluacionObjetivosTest`, `PlanTipoTest`, `ConfiguracionDocumentoTest`, `HerramientasHistoriaTest`, `AutorizacionFueraDePoliciesTest` y `ComentariosSinRellenoTest`.
+- **Cierre:** BACKLOG 3.1 con los puntos fuera de alcance del diseño (sin la referencia B: falta el análisis del CIAM, PD-2026-12-13-02); PD-2026-12-13-04 con la documentación (`modulo-intervencion.md`, estado del diseño, `CLAUDE.md` §6). La suite completa queda para la nocturna, lanzada a mano tras el push (el hook limita los tests locales).
+- **Paso 4:** «Calidad de código» en verde sobre `0726e992` (run 49145333153) y despliegue en verde (run 49145333050).
+- `npm run build`, `ui:auditar`, Pint y PHPStan (ficheros tocados) sin infracciones.
+
 ## 2026-12-13 — Planes, fichas y escalas configurables, paso 4: interpretación por sección y valoración profesional (Escalas, Intervención)
 
 Área: Escalas (`TipoEscala`, `PaseEscala`, migración, `TipoEscalaResource`) e Intervención (`PaseEscalaService`, pantalla de la escala, timeline). Instrucción de planes, fichas y escalas configurables, paso 4; DS-2026-12-13-02 (3 y 4).

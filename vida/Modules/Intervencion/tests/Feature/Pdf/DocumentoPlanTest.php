@@ -3,7 +3,10 @@
 namespace Modules\Intervencion\Tests\Feature\Pdf;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Livewire\Livewire;
+use Modules\Escalas\Tests\Concerns\EscalaSeccionesSetup;
+use Modules\Intervencion\Enums\ContenidoEscalasDocumento;
 use Modules\Intervencion\Http\Livewire\Plan\ObjetivosPlan;
 use Modules\Intervencion\Models\Ficha;
 use Modules\Intervencion\Models\ObjetivoCatalogo;
@@ -11,7 +14,10 @@ use Modules\Intervencion\Models\PlanDeIntervencion;
 use Modules\Intervencion\Models\PlanFichaDiagnostico;
 use Modules\Intervencion\Models\TipoFicha;
 use Modules\Intervencion\Models\TipoPlan;
+use Modules\Intervencion\Models\TipoPlanEscalaRecomendada;
 use Modules\Intervencion\Models\Valoracion;
+use Modules\Intervencion\Services\Actuaciones\ContextoActuacion;
+use Modules\Intervencion\Services\Actuaciones\PaseEscalaService;
 use Modules\Intervencion\Services\PlanPdfService;
 use Modules\Intervencion\Tests\Concerns\CircuitoTestSetup;
 use PHPUnit\Framework\Attributes\Test;
@@ -25,6 +31,7 @@ use Tests\TestCase;
 class DocumentoPlanTest extends TestCase
 {
     use CircuitoTestSetup;
+    use EscalaSeccionesSetup;
     use RefreshDatabase;
 
     private TipoPlan $tipoPlanMayores;
@@ -154,6 +161,38 @@ class DocumentoPlanTest extends TestCase
     }
 
     /** Ficha de autonomía con valor y notas, valorada el 10/12/2026, en el diagnóstico del plan. */
+    /** TF-PFE-09 — Escalas en el documento: solo el resultado del último pase; nada de respuestas, notas ni valoración. */
+    #[Test]
+    public function tf_pfe_09_escalas_en_el_documento(): void
+    {
+        $escala = $this->crearEscalaSecciones();
+        TipoPlanEscalaRecomendada::create(['tipo_plan_id' => $this->tipoPlanMayores->id, 'tipo_escala_id' => $escala->id, 'orden' => 0]);
+        $this->tipoPlanMayores->update(['escalas_en_documento' => ContenidoEscalasDocumento::Resultado]);
+        $contexto = ContextoActuacion::desdeHistoria($this->historiaAna, $this->tsNorte);
+
+        Carbon::setTestNow('2026-11-02 10:00');
+        app(PaseEscalaService::class)->registrar($contexto, $escala, $this->respuestasQueSuman(['s1' => 4, 's2' => 0]), 'Pase anterior con su valoración.');
+        Carbon::setTestNow('2026-12-10 10:00');
+        $ultimo = app(PaseEscalaService::class)->registrar($contexto, $escala, $this->respuestasQueSuman(['s1' => 11, 's2' => 10]), 'VALORACION-PROF-XYZ del último pase.');
+        $ultimo->update(['notas' => 'NOTA-PASE-ABC']);
+        Carbon::setTestNow('2026-12-15 10:00');
+
+        $texto = $this->textoPdf($this->planRosa->fresh());
+
+        $this->assertStringContainsString('escala por secciones (test) · 10/12/2026', $texto);
+        $this->assertStringContainsString('55 % · atención', $texto);
+        $this->assertStringContainsString('s2: 10/12 · malestar alto', $texto);
+        $this->assertStringNotContainsString('02/11/2026', $texto, 'Solo el último pase.');
+        // [negativo] Nunca ítems, respuestas, notas ni la valoración profesional
+        $this->assertStringNotContainsString('ítem 1 de s1', $texto);
+        $this->assertStringNotContainsString('opción', $texto);
+        $this->assertStringNotContainsString('nota-pase-abc', $texto);
+        $this->assertStringNotContainsString('valoracion-prof-xyz', $texto);
+
+        $this->tipoPlanMayores->update(['escalas_en_documento' => ContenidoEscalasDocumento::No]);
+        $this->assertStringNotContainsString('escala por secciones', $this->textoPdf($this->planRosa->fresh()));
+    }
+
     private function fichaEnDiagnostico(PlanDeIntervencion $plan): Ficha
     {
         $valoracion = Valoracion::factory()->create([

@@ -222,6 +222,29 @@ body {
 </div>
 @endif
 
+{{-- Sección: Escalas (paso 2.4): solo el resultado del último pase; nunca respuestas, notas ni valoración profesional (D4, D10) --}}
+@if($escalas !== [])
+<div class="piso-seccion">
+    <div class="piso-seccion-titulo">Escalas</div>
+    <div class="piso-seccion-cuerpo">
+        @foreach($escalas as $escala)
+            @php $r = $escala['resultado']; @endphp
+            <div style="margin-bottom: 4mm; page-break-inside: avoid; font-size: 8.5pt;">
+                <div style="font-weight: 700;">{{ $escala['nombre'] }} · {{ $escala['fecha'] }}</div>
+                @if($r['total'] !== null && ($r['total_etiqueta'] || $r['secciones'] === []))
+                    <div>Total: {{ $r['total'] }}@if($r['total_etiqueta']) · {{ $r['total_etiqueta'] }}@endif</div>
+                @endif
+                @foreach($r['secciones'] as $fila)
+                    <div>
+                        {{ $fila['titulo'] }}: {{ $fila['maximo'] === null ? $fila['puntuacion'] : $fila['puntuacion'].'/'.$fila['maximo'] }}@if($fila['porcentaje'] !== null) · {{ $fila['porcentaje'] }} %@endif @if($fila['etiqueta']) · {{ $fila['etiqueta'] }}@endif
+                    </div>
+                @endforeach
+            </div>
+        @endforeach
+    </div>
+</div>
+@endif
+
 {{-- Sección: Objetivos generales --}}
 @php
     $generales  = $plan->objetivosGenerales->all();

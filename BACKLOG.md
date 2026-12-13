@@ -141,6 +141,15 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
 
 ## 3.1 Versión 1.x — evolución de lo que ya existe
 
+**Planes, fichas y escalas configurables** (2026-12-13, Intervención / Escalas, fuera de alcance del diseño §2, «después de la demo»). Las instrucciones piden la referencia B del análisis del CIAM de cada punto, pero `docs/analisis-documentos-ciam-2026-12.md` no está en el repositorio (PD-2026-12-13-02): se añaden cuando esté.
+- **Lógica condicional en las fichas** (ya estaba aplazada: ficha sociodemográfica): campos que aparecen según la respuesta de otro.
+- **Encabezados de sección en las fichas**: agrupar campos bajo un título dentro de la ficha.
+- **Objetivos agrupados por bloque y con plazo** en el plan.
+- **Respuestas de escala que no puntúan y secciones opcionales**: hoy toda opción tiene valor y todas las secciones cuentan para el total y para completar el pase.
+- **Fuentes genéricas de las plantillas de informe** (variables de escalas y fichas por configuración, sin código por instrumento: hoy `ResolverFuentesInforme` conoce Barthel, Pfeiffer y Lawton).
+- **Subida del plan firmado para tipos distintos del principal**: hoy el PISO firmado escaneado solo existe para el plan principal.
+- **Restricción de escalas por tipo de centro**: hoy cualquier escala activa se ofrece en todos los centros.
+
 **Consentimientos y requisitos** (2026-12-12, fuera de alcance de la implementación)
 - **Consentimientos generales del Área** (unificación por clave común): un tipo propiedad del Área que valga para todos sus centros, en vez de un tipo por centro con la misma clave común (RN-16).
 - **Requisitos con tipos de servicio**: hoy los ámbitos son global, tipo de centro, centro, tipo de plan y actividad; los consentimientos de un servicio (RMI) no se pueden exigir en una acción.
