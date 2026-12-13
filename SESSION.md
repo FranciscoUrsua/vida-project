@@ -1,10 +1,66 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-13 (planes, fichas y escalas configurables: pasos 0 a 5 y cierre hechos)
+**Última actualización:** 2026-12-13 (configuración del CIAM y datos de la demo del 21 dic: pasos 0 a 5 hechos)
 
 ---
 
-**Tarea en curso (13 dic):** planes, fichas y escalas configurables (`docs/instrucciones-cli/2026-12-planes-fichas-escalas-implementacion.md`, diseño `docs/evolucion-planes-fichas-escalas.md`, tests TF-PFE-01 a 35). Para la demo del CIAM del 21 dic; después viene `docs/instrucciones-cli/2026-12-configuracion-ciam-demo.md` (solo datos; necesita al menos los pasos 1 a 4). **Pasos 0 a 5 y cierre hechos**: TF-PFE-01 a 35 en verde, con los negativos comprobados. Pasos 1 a 4 con «Calidad de código» y despliegue en verde (runs en `CHANGELOG-122026.md`). **Siguiente:** (1) revisar el resultado de la suite completa lanzada a mano tras el push del paso 5 (`gh run list --workflow=nightly-tests.yml --limit 1`); (2) el desarrollador aplica PD-2026-12-13-02 a 04 (documentación del diseño, `modulo-escala.md`, `modulo-intervencion.md`, `CLAUDE.md` §6) y sube el análisis del CIAM para completar las referencias B del BACKLOG 3.1; (3) después, `docs/instrucciones-cli/2026-12-configuracion-ciam-demo.md` (solo datos; ya tiene los pasos 1 a 5).
+**Tarea en curso (13 dic):** configuración del CIAM y datos de la demo del 21 dic (`docs/instrucciones-cli/2026-12-configuracion-ciam-demo.md`, solo datos). **Pasos 0 a 5 hechos**, con un commit por paso. «Calidad de código» en verde en todos; el del paso 5 es el run 49166870432. DS-2026-12-13-03: renombrar `pia`, PIA infantil nuevo y requisito apuntando a él, 11 prestaciones, seguir sin los documentos que faltan.
+
+**Siguiente:**
+1. **El desarrollador lanza en staging** el seeder de Alba, que guarda la hoja firmada en la custodia:
+   `cd /var/www/vida-project/vida && sudo -u www-data php artisan db:seed --class='Database\Seeders\Demo\Ciam\DemoCiamConsentimientosSeeder'`
+   Primero con `CIAM_DEMO_DRY_RUN=1`.
+2. Revisar el resultado de la suite completa lanzada a mano (`gh run list --workflow=nightly-tests.yml --limit 1`).
+3. Revisar PD-2026-12-13-05 (`docs/seeders.md`) y PD-2026-12-13-06 (guion de la demo; está hecho sin el §4.2 del plan de la demo, que no está en el repositorio).
+4. Decidir sobre los hallazgos del recorrido (abajo, y en BACKLOG 1.3).
+
+**Datos cargados en staging:**
+- La configuración: `ConfiguracionCiamSeeder`.
+- La demo: `DemoCiamSeeder`, con la etiqueta `TEST_CIAM` y claves `ciam_demo.*`. `DemoInvariantChecker` en verde.
+- **Personas:**
+  - Carmen Ruiz Dorado (NIF 50873142B) y Mario Sánchez Ruiz: CSS Entrevías.
+  - Lucía Moreno Gil (protegida).
+  - Alba Herrera Moreno: pendiente del seeder de consentimientos.
+  - Nerea Vidal Campos (14) y su madre Yolanda Campos Ortiz, sin historia.
+  - Inés Navarro Lozano.
+  - Rosario Delgado Fuentes (protegida).
+
+**Contraseñas de la demo:**
+- `psicologa.infantil.ciam@vida.local` → `infantil987` (usuaria nueva, Irene Salvador Muñoz, `intervencion`).
+- Las del mundo «Prueba CIAM» (`demo_ciam.yaml`):
+  - `dir.ciam` → `dir987` (directora: supervisión + `intervencion`);
+  - `ts1.ciam` → `ts1987`;
+  - `psicologa.ciam` → `psicologa987`;
+  - `abogada.ciam` → `abogada987`;
+  - `aux1.ciam` (recepción, `consulta_basica`) → `aux1987`.
+- `ts1.css@vida.local`: se creó a mano en staging y su contraseña no está en el repositorio. Si hace falta, el desarrollador la confirma o la cambia antes de la demo.
+
+**Lecturas sencillas (regla de trabajo):**
+- Paso 3: la tipología de la violencia, las listas «señalar la que corresponda» como selección múltiple y la entrevista de malestares sin los datos complementarios (detalle en CHANGELOG).
+- **Fichas partidas** para no pasar de 25 campos: infantil (3 + relación), hijos adultos (2), familiares (3) y orfandad (4).
+- Paso 5:
+  - «PIA de violencia de género» son todos los PIA del CIAM menos el de malestares, así que Inés no queda protegida y Rosario sí. Carmen no lo está porque aún no tiene PIA.
+  - «Asistencias»: la aplicación no las registra (F6-6). En su lugar, Inés está inscrita en seis sesiones celebradas.
+  - Firmas de los planes marcadas como en papel.
+- **Coincidencias de nombre:** la directora de staging es Carmen Ortega, la TS del CIAM es Lucía Benítez y hay una menor «Lucía Prueba Consentimientos». Las personas de la demo se llaman como pide la instrucción: en la demo, buscar por apellido.
+
+**Recorrido de las escenas (5.3).** Hecho con las policies y los servicios, sin navegador y sin escribir nada. Falta un recorrido visual en el navegador.
+- **Carmen:**
+  - el buscador la encuentra por nombre y por NIF;
+  - `aux1.ciam` ve la ficha y no la Historia Social (correcto);
+  - `ts1.ciam` ve la historia del CSS y el PISO, y desde el CIAM puede abrir los 8 tipos del CIAM.
+- **Lucía:** desde el CSS (`ts1.css`) y desde recepción no se ve (protegida). Los documentos de sus tres planes se generan y el PIA psicológico tiene la E-EIIM con sus dos pases.
+- **Nerea:** abrir el PIA infantil lo impide el requisito bloqueante.
+- **Inés y Rosario:** sus documentos se generan.
+
+**Lo que falla o confunde (no arreglado, por instrucción):**
+1. **Domicilio «—» en el documento del plan:** `pdf/plan.blade.php:166` usa `$ciudadano->domicilio`, que no existe. El campo es `direccion_texto`. Sale así en todos los planes, no solo en la demo.
+2. **Pie del documento con `{{ numero_pagina }}` literal:** el marcador no se sustituye.
+3. **Objetivos con doble número** («1. 1. Restablecer la seguridad psicológica — …»): el catálogo del paso 4 lleva el número del bloque del documento fuente, y el PDF numera otra vez. Se arregla con datos: quitar el «N. » del texto en `TiposPlanCiam` y en los objetivos ya creados de los tipos del CIAM. Hace falta decisión, porque el texto del catálogo ya está en staging y en los planes de la demo.
+4. **Al abrir el PIA social de Carmen en directo, nadie la marca como protegida:** no hay marca automática al abrir un PIA de violencia. Hay que hacerlo a mano desde la ficha, en la demo o antes.
+5. **El documento muestra solo el último pase de cada escala:** el post, no la comparación pre/post (decisión D4: «de las escalas solo el resultado»). La comparación se enseña en el bloque de instrumentos del plan.
+
+**Tarea anterior (13 dic):** planes, fichas y escalas configurables (`docs/instrucciones-cli/2026-12-planes-fichas-escalas-implementacion.md`, diseño `docs/evolucion-planes-fichas-escalas.md`, tests TF-PFE-01 a 35). Para la demo del CIAM del 21 dic; después viene `docs/instrucciones-cli/2026-12-configuracion-ciam-demo.md` (solo datos; necesita al menos los pasos 1 a 4). **Pasos 0 a 5 y cierre hechos**: TF-PFE-01 a 35 en verde, con los negativos comprobados. Pasos 1 a 4 con «Calidad de código» y despliegue en verde (runs en `CHANGELOG-122026.md`). **Siguiente:** (1) revisar el resultado de la suite completa lanzada a mano tras el push del paso 5 (`gh run list --workflow=nightly-tests.yml --limit 1`); (2) el desarrollador aplica PD-2026-12-13-02 a 04 (documentación del diseño, `modulo-escala.md`, `modulo-intervencion.md`, `CLAUDE.md` §6) y sube el análisis del CIAM para completar las referencias B del BACKLOG 3.1; (3) después, `docs/instrucciones-cli/2026-12-configuracion-ciam-demo.md` (solo datos; ya tiene los pasos 1 a 5).
 - **Decisiones del diseño (§9), propuestas:** D1 las notas de las fichas no se imprimen nunca; D2 todos los tipos, también los existentes, a `referencia` (DS-2026-12-13-02, contra lo que dice el diseño); D3 los instrumentos recomiendan, no obligan; D4 de las escalas solo el resultado; D5 `{"seleccion": [...], "otro": ...}`; D6 porcentaje entero, medios hacia arriba; D7 cuatro tonos; D8 la interpretación por sección se guarda en el pase; D9 (instrucciones) valoración profesional obligatoria para completar un pase; D10 (instrucciones) el documento no imprime la valoración profesional. D9 y D10 no están en el diseño: PD-2026-12-13-02.
 - **DS-2026-12-13-02 (aplicada):** (1) D2 para todos; (2) valoración profesional como el paso 4.8; (3) `PaseEscalaService::registrar` calculará y guardará secciones e interpretaciones (total y por sección), también para Barthel, Pfeiffer y Lawton; (4) la valoración profesional va en `RegistrarEscalaPage` y en el servicio; el «borrador sin ella» solo afecta al modelo.
 - **Hallazgos del paso 0:**

@@ -2,6 +2,26 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-13 — Configuración del CIAM y demo: cierre
+
+Área: documentación de trabajo. Instrucción `2026-12-configuracion-ciam-demo.md`, cierre.
+
+- **Propuestas de documentación** (`docs/` es protegido):
+  - PD-2026-12-13-05: los seeders de configuración y de demo del CIAM en `docs/seeders.md`;
+  - PD-2026-12-13-06: guion de la demo, con Carmen primero. No sale de `plan-demo-ciam-2026-12-21.md` §4.2, que no está en el repositorio.
+- **SESSION:**
+  - datos cargados y contraseñas de la demo;
+  - lecturas sencillas y fichas partidas;
+  - coincidencias de nombre;
+  - el recorrido de las escenas con policies y servicios, y lo que falla o confunde.
+- **Lo que falla o confunde:**
+  - el domicilio «—» y el `{{ numero_pagina }}` literal del documento del plan;
+  - objetivos con doble número;
+  - no hay protección automática al abrir un PIA;
+  - el documento solo trae el último pase.
+- **BACKLOG:** Alba en staging, contraseña de `ts1.css`, los tres hallazgos y lo que queda del CIAM (CMGB, RVD-BCN, documentos que faltan, asistencia).
+- **Suite completa:** lanzada a mano tras el push (`nightly-tests.yml`).
+
 ## 2026-12-13 — Demo del CIAM, paso 5: datos de la demo (staging)
 
 Área: datos de demo (seeders, sin código de la aplicación). Instrucción `2026-12-configuracion-ciam-demo.md`, paso 5; DS-2026-12-13-03 (2).

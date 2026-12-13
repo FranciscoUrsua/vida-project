@@ -444,3 +444,85 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Motivo:** cierre de la instrucción (apartado «Cierre», 2).
 - **Estado:** pendiente
 
+
+## PD-2026-12-13-05
+
+- **Fecha y hora:** 2026-12-13 22:40 (Europe/Madrid)
+- **Tarea:** `2026-12-configuracion-ciam-demo.md`, cierre, punto 2.
+- **Fichero y sección:** `docs/seeders.md`. Hay dos cambios:
+  - una sección nueva, «Configuración del CIAM (`database/seeders/Ciam/`)», antes de «Otros seeders del core»;
+  - dos líneas más en «Seeders de prueba (tipo c, a mano, nunca en producción)».
+- **Texto actual (literal):** en «Seeders de prueba», la línea `` - `Database\Seeders\Demo\AgendaCentroPruebaSeeder`: datos de prueba de la agenda del centro en staging (etiqueta `TEST_CIAM`). ``
+- **Texto propuesto:**
+
+  > ## Configuración del CIAM (`database/seeders/Ciam/`)
+  >
+  > ### `ConfiguracionCiamSeeder`
+  > Configuración del tipo de centro `ciam`, solo datos:
+  > - 11 prestaciones (`PrestacionesCiam`);
+  > - las escalas E-EIIM (activa) y CMGB-Interseccional (inactiva), en `EscalasCiam`;
+  > - 26 fichas de valoración (`FichasCiam`, con los campos de `CamposFicha`);
+  > - 8 tipos de plan (`TiposPlanCiam`), con objetivos, indicadores e instrumentos recomendados.
+  >
+  > Todo se ofrece en el tipo CIAM. Sin el tipo `ciam`, avisa y no hace nada.
+  >
+  > Es idempotente: busca por código (prestaciones, escalas, fichas) o por `slug` (tipos de plan) y no toca lo que ya existe. Los objetivos y los instrumentos se añaden solo si el tipo no tiene ninguno. El `pia` existente se renombra a «PIA · Área social» solo mientras siga llamándose «PIA» (DS-2026-12-13-03).
+  >
+  > No corre en producción (`SoloFueraDeProduccion`). Se lanza a mano: `php artisan db:seed --class='Database\Seeders\Ciam\ConfiguracionCiamSeeder'`. Tipo (b).
+  >
+  > En «Seeders de prueba», debajo de `AgendaCentroPruebaSeeder`:
+  > - `Database\Seeders\Demo\Ciam\DemoCiamSeeder`: datos de la demo del CIAM (etiqueta `TEST_CIAM`, claves `ciam_demo.*`). Crea la psicóloga infantil y las escenas de Carmen y Mario, Lucía, Inés, Rosario y Nerea.
+  >   - Cada paso se da en su fecha y con los servicios de la aplicación.
+  >   - Es idempotente y no corre en producción. `CIAM_DEMO_DRY_RUN=1` simula y deshace.
+  >   - La contraseña de la usuaria nueva sale de `DEMO_CIAM_PASSWORD`.
+  >   - Necesita antes `ConfiguracionCiamSeeder` y el mundo «Prueba CIAM».
+  > - `Database\Seeders\Demo\Ciam\DemoCiamConsentimientosSeeder`: Alba, con la autorización de su madre y su PIA infantil.
+  >   - Se lanza después de `DemoCiamSeeder`, **desde la copia de staging y como www-data**, porque guarda la hoja en la custodia de documentos (igual que `ConsentimientosPruebaSeeder`).
+- **Motivo:** el cierre de la instrucción pide documentar los dos seeders: entornos, idempotencia y que no corren en producción.
+- **Estado:** pendiente
+
+## PD-2026-12-13-06
+
+- **Fecha y hora:** 2026-12-13 22:40 (Europe/Madrid)
+- **Tarea:** `2026-12-configuracion-ciam-demo.md`, cierre, punto 3.
+- **Fichero y sección:** `docs/guion-demo-ciam-2026-12-21.md` (nuevo).
+- **Texto actual (literal):** no existe.
+- **Texto propuesto:** este guion no sale de `docs/plan-demo-ciam-2026-12-21.md` §4.2, porque ese documento no está en el repositorio (DS-2026-12-13-03, 4). Está hecho a partir de las escenas cargadas, con Carmen primero. Conviene revisarlo contra el §4.2.
+
+  > # Guion de la demo del CIAM — 21 de diciembre de 2026
+  >
+  > Staging (https://vida.kansa.app). Las contraseñas están en `SESSION.md`. Todas las personas son ficticias.
+  >
+  > **1. Carmen llega al CIAM** (en directo). Personas: Carmen Ruiz Dorado y su hijo Mario.
+  > - **aux1.ciam** (recepción) busca a Carmen por nombre o por NIF: ya existe. La ficha básica es suya y no ve la Historia Social.
+  > - **ts1.ciam** abre la Historia Social, que es la misma del CSS Entrevías:
+  >   - ve el PISO de ts1.css, el seguimiento de octubre (miedo a la expareja, información sobre el CIAM), la unidad de convivencia con Mario y la ficha sociodemográfica: no hay que repetir datos;
+  >   - abre el **PIA · Área social** desde el CIAM.
+  > - Qué enseñar: una sola historia por persona, y que cada centro trabaja con su plan.
+  >
+  > **2. Lucía y Alba, el recorrido completo** (sin teclear).
+  > - **psicologa.ciam**, en la Historia Social de Lucía:
+  >   - valoraciones social, de la relación y emocional;
+  >   - E-EIIM del 2 de septiembre y del 9 de diciembre: los ejes A, C y D suben, cada pase con su valoración profesional;
+  >   - plan de seguridad firmado; PIA social (ts1.ciam) y psicológico (psicóloga) con equipo.
+  > - El documento del PIA psicológico muestra las valoraciones por referencia y el resultado de la escala.
+  > - **psicologa.infantil.ciam**, en la historia de Alba: la autorización de atención psicológica firmada por su madre y el PIA infantil activo.
+  > - Qué enseñar: el equipo multidisciplinar, los instrumentos, los consentimientos y la protección (desde el CSS no se ve a Lucía).
+  >
+  > **3. Nerea, el consentimiento que falta.** Usuaria: **psicologa.infantil.ciam**.
+  > - Intenta abrir el PIA infantil de Nerea (14 años): el requisito lo impide porque falta la autorización de los progenitores.
+  > - Si se quiere, se intenta inscribirla en una actividad: ahí el requisito es salvable con justificación.
+  > - Qué enseñar: los requisitos de acción.
+  >
+  > **4. Inés, medir para acompañar.** Usuaria: **psicologa.ciam**.
+  > - E-EIIM pre (agosto) y post (diciembre).
+  > - PIA de malestares trimestral con su seguimiento de noviembre.
+  > - Grupo «Cuerpo, cuidados y malestar», con seis sesiones celebradas.
+  > - En Encuestas, la hoja del grupo grabada.
+  > - Qué enseñar: escalas, actividades y encuestas de satisfacción.
+  >
+  > **5. Rosario, variedad de PIA.** Usuaria: **psicologa.ciam**.
+  > - Valoración de duelo y PIA de familiares, con la trabajadora social en el equipo.
+  > - Qué enseñar: los tipos de plan del CIAM sin lógica específica.
+- **Motivo:** el cierre de la instrucción pide el guion.
+- **Estado:** pendiente

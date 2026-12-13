@@ -29,6 +29,9 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 - **Confirmar en los logs la pantalla en negro del 10 dic** (2026-12-10) · CI/CD: mirar `storage/logs/laravel-2026-12-10.log` y el log de errores de nginx entre las 12:49 y las 12:50 (hora de Madrid). Si confirman que fue el despliegue de `9a18535f`, ya está resuelto (despliegue con mantenimiento y sin despliegue para cambios de documentación). Si es otra cosa, se abre como fallo de la inscripción en actividades.
 - **Prestación de derivación al PIA** (2026-11-18): `DER-PIA` no existe en staging (confirmado el 28 nov: no hay ninguna prestación de derivación, ni retirada); configurar una en Filament para probar la derivación.
 
+- **Alba en staging** (2026-12-13) · Demo del CIAM: lanzar `DemoCiamConsentimientosSeeder` desde la copia de staging como www-data, primero con `CIAM_DEMO_DRY_RUN=1`. Deja el consentimiento de Alba y su PIA infantil. Antes del 21 dic.
+- **Contraseña de `ts1.css`** (2026-12-13) · Demo del CIAM: se creó a mano en staging y no está en el repositorio. Confirmarla antes de la demo; la escena de Carmen la usa.
+
 ## 1.3 Funcionalidad pequeña con mucho uso
 
 - **«Ver origen» en las alertas de `AccesoProtegido`** (2026-09-26; 2026-11-29): la bandeja y los toasts ya enlazan al origen con `EnlaceOrigenAlerta` (fase 5 de low hanging fruit); las de `AccesoProtegido` siguen sin enlace hasta que haya pantalla para resolverlas.
@@ -38,6 +41,16 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 - **Comprobar el DNI o NIE tecleado** (2026-12-03, Ciudadanía): hoy `NormalizadorCiudadano::documento()` solo normaliza el formato (mayúsculas, sin espacios ni guiones) y no comprueba nada. Validar la letra de control del DNI (número módulo 23) y del NIE (X/Y/Z → 0/1/2 y la misma letra) en el alta y la edición de la persona y en la búsqueda por documento, con un mensaje claro si no cuadra. Una sola regla de validación reutilizable para Livewire, Filament y los servicios; el pasaporte no se comprueba. **Ya existe la regla:** `Modules\Usuarios\Rules\DniNie` (fase 6, B18, para el DNI del profesional), que se puede reutilizar o mover a un sitio común.
 
 - **Objetivos específicos sin generales en el catálogo** (2026-12-13, Intervención): el modal «Añadir objetivo» del plan (`plan/objetivos*.blade.php`) solo lista los específicos derivados de las fichas del diagnóstico si el tipo tiene también objetivos generales en el catálogo; si solo tiene específicos, enseña el mensaje de catálogo vacío. Visto al escribir TF-PFE-08. Afecta a los tipos de plan del CIAM si se configuran solo con específicos.
+
+- **Domicilio y número de página en el documento del plan** (2026-12-13) · Intervención:
+  - `Modules/Intervencion/resources/views/pdf/plan.blade.php:166` lee `$ciudadano->domicilio`, que no existe (es `direccion_texto`), así que todos los planes salen con «Domicilio: —»;
+  - el pie imprime `{{ numero_pagina }}` literal.
+
+  Visto en el recorrido de la demo del CIAM. Se arregla antes del 21 dic si se quiere enseñar el documento.
+- **Objetivos del CIAM con doble número** (2026-12-13) · Configuración del CIAM: los objetivos del catálogo llevan el número del bloque («1. Restablecer…»), y el documento del plan numera otra vez («1. 1. …»).
+  - Propuesta: quitar el «N. » en `TiposPlanCiam`, y con datos en los objetivos ya creados de los 8 tipos del CIAM y en los de los planes de la demo.
+  - Pendiente de decisión del desarrollador.
+- **Proteger al abrir un PIA de violencia de género** (2026-12-13) · Intervención/Ciudadanía: abrir un PIA del CIAM no marca a la persona como protegida; hay que hacerlo a mano desde la ficha. Decidir si un tipo de plan debe poder «proteger al abrir» (sería código y una decisión de producto).
 
 ## 1.4 Calidad de código, tests y rendimiento
 
@@ -259,6 +272,12 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
 - Requisitos de acción y tareas guiadas (`propuesta-requisitos-y-tareas-guiadas.md`, con apartados «Por decidir»; dependencias resueltas).
 - Licencias de las escalas Zarit ZBI y GDS de Yesavage (`modulo-escala.md` §7.2).
 - Adaptador real de la BDC: decidir si hace falta ahora que el callejero da los códigos en Madrid.
+
+- **Configuración del CIAM, lo que queda** (2026-12-13) · CIAM:
+  - la CMGB-Interseccional está cargada **inactiva**: falta decidir sus módulos opcionales y activarla, y recomendarla en el PIA de malestares (el seeder la salta mientras esté inactiva);
+  - la RVD-BCN no se siembra (instrucción);
+  - faltan en el repositorio `docs/analisis-documentos-ciam-2026-12.md` y `docs/plan-demo-ciam-2026-12-21.md` (DS-2026-12-13-03, 4): sin el segundo, el guion de PD-2026-12-13-06 no sale de su §4.2;
+  - la aplicación no registra asistencia a las sesiones (F6-6): la demo la sustituye por la inscripción en sesiones celebradas.
 
 ## 3.2 Versión 2.0 — funcionalidades nuevas
 
