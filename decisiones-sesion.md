@@ -781,3 +781,16 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Estado:** aplicada
 - **Dónde se aplicó:** `auth/login.blade.php` (titular y «VIDA» en negrita), `public/images/portada/barrio.svg` (#24507A → #2A5B8A, #C9DDCC → #E2EEE4), `_bootstrap-vida.scss` (color de tema `accent`).
 
+
+## DS-2026-12-13-02
+
+- **Fecha y hora:** 2026-12-13 17:04 (Europe/Madrid)
+- **Tarea:** planes, fichas y escalas configurables (`docs/instrucciones-cli/2026-12-planes-fichas-escalas-implementacion.md`), paso 0.
+- **Pregunta (literal):**
+  1. «D2 se contradice: el diseño (§3.1 y §9) dice que los tipos de plan existentes conservan `completo` y los nuevos nacen con `referencia`; las instrucciones (principios y paso 1.1) y TF-PFE-01 dicen que todos, también los existentes (PISO, PIA, Psicológico), pasan a `referencia`. ¿Cuál sigo?»
+  2. «Las instrucciones citan D9 para la valoración profesional obligatoria del pase y remiten a "diseño §7.3" y a D10, pero el diseño solo llega a D9 (que es "total opcional") y su §7 no tiene 7.3. ¿Doy por aprobados la valoración profesional obligatoria (mínimo 20 caracteres, inmutable, nunca en el PDF) tal como la describe el paso 4.8?»
+  3. «El registro real de un pase de escala no pasa por `PaseEscala::completar()`: `PaseEscalaService::registrar` crea el pase ya `completado`, calcula el total con valor × peso y no rellena ni `scores_seccion` ni `interpretacion_codigo` (solo lo hacen la factoría y los tests). Para que la interpretación por sección exista en la aplicación, ¿hago que `PaseEscalaService::registrar` calcule las puntuaciones por sección y las interpretaciones (total y por sección) y las guarde al crear el pase? Afecta también a Barthel, Pfeiffer y Lawton, que hoy se guardan sin interpretación: empezarían a tenerla.»
+  4. «La pantalla donde se responde y se completa la escala no es `HerramientaEscala` (solo es un selector con un enlace) sino `RegistrarEscalaPage` (ruta `intervencion.escala.nueva`); en el flujo operativo no hay borrador. ¿Pongo la valoración profesional en `RegistrarEscalaPage` y en `PaseEscalaService`, y entiendo "el borrador puede guardarse sin ella" solo para el modelo, que sí tiene el estado `borrador`?»
+- **Respuesta (literal):** 1: «Todos a referencia (Recomendado)». 2: «Sí, como el paso 4.8 (Recomendado)». 3: «Sí, en el servicio (Recomendado)». 4: «Sí, RegistrarEscalaPage (Recomendado)».
+- **Estado:** aplicada (se aplica en los pasos 1 y 4)
+- **Dónde se aplicó:** pendiente de los commits de los pasos 1 y 4.

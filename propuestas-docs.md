@@ -396,3 +396,19 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Motivo:** el paso 4 y el cierre de la instrucción piden actualizar estos documentos; son fuentes protegidas.
 - **Estado:** pendiente
 
+
+## PD-2026-12-13-02
+
+- **Fecha y hora:** 2026-12-13 17:10 (Europe/Madrid)
+- **Tarea:** planes, fichas y escalas configurables, paso 0.
+- **Fichero y sección:** `docs/evolucion-planes-fichas-escalas.md` §3.1 (tabla), §7 y §9 (D2, D9, D10); `docs/instrucciones-cli/2026-12-configuracion-ciam-demo.md` («Contexto»).
+- **Texto actual (literal):**
+  - §3.1: «`completo` para los tipos que ya existen; `referencia` para los nuevos»; §9 D2: «Los tipos de plan existentes conservan `completo`; los nuevos nacen con `referencia`».
+  - §9 llega a D9 («La interpretación del total es opcional si hay interpretación por sección»); §7 no tiene §7.3. Las instrucciones citan «diseño §7.3, D9» para la valoración profesional y «D4, D10» en el paso 2.4.
+  - Las dos instrucciones citan `docs/analisis-documentos-ciam-2026-12.md` y `docs/plan-demo-ciam-2026-12-21.md`, que no están en el repositorio.
+- **Texto propuesto:**
+  - §3.1: «`referencia` para todos, también los que ya existen»; D2: «Todos los tipos de plan, también los existentes, imprimen solo la referencia de las valoraciones (los existentes son de prueba)».
+  - §7.3 nuevo, «Valoración profesional del pase»: obligatoria para completar un pase de cualquier escala (al menos 20 caracteres), inmutable una vez completado, distinta de las notas, se muestra antes que las puntuaciones y nunca se imprime en el documento del plan. La escala sustenta la valoración, no la sustituye. D10: «El documento del plan no imprime la valoración profesional del pase». La interpretación del total opcional pasa a llamarse como corresponda sin chocar con la D9 que citan las instrucciones.
+  - Subir los dos documentos citados o quitar la referencia.
+- **Motivo:** DS-2026-12-13-02 (respuestas 1 y 2): se siguen las instrucciones. Además, el registro real del pase (`vida/Modules/Intervencion/app/Services/Actuaciones/PaseEscalaService.php:35`) no calculaba secciones ni interpretación; pasa a hacerlo (DS-2026-12-13-02, respuesta 3), y el formulario donde se completa es `RegistrarEscalaPage`, no `HerramientaEscala` (respuesta 4). `docs/modulo-escala.md` debería decirlo.
+- **Estado:** pendiente

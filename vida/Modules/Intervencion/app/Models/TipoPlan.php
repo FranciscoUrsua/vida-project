@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\Intervencion\Database\Factories\TipoPlanFactory;
+use Modules\Intervencion\Enums\ContenidoEscalasDocumento;
+use Modules\Intervencion\Enums\ContenidoValoracionesDocumento;
+use Modules\Intervencion\Enums\PeriodicidadSeguimiento;
 
 /**
  * Tipo de plan configurable desde el backoffice.
@@ -34,6 +37,11 @@ use Modules\Intervencion\Database\Factories\TipoPlanFactory;
  * @property string|null $descripcion
  * @property bool $activo
  * @property bool $eliminable
+ * @property string|null $titulo_documento
+ * @property string|null $rotulo_diagnostico
+ * @property ContenidoValoracionesDocumento $valoraciones_en_documento
+ * @property ContenidoEscalasDocumento $escalas_en_documento
+ * @property PeriodicidadSeguimiento $periodicidad_defecto
  */
 class TipoPlan extends Model
 {
@@ -49,13 +57,28 @@ class TipoPlan extends Model
 
     protected $fillable = [
         'slug', 'nombre', 'ambito', 'es_principal', 'admite_entrada_directa', 'descripcion', 'activo', 'eliminable',
+        'titulo_documento', 'rotulo_diagnostico', 'valoraciones_en_documento', 'escalas_en_documento', 'periodicidad_defecto',
     ];
+
+    /** Valores de la base de datos para que un tipo recién creado los tenga sin recargarlo. */
+    protected $attributes = [
+        'valoraciones_en_documento' => 'referencia',
+        'escalas_en_documento' => 'no',
+        'periodicidad_defecto' => 'trimestral',
+    ];
+
+    public const TITULO_DOCUMENTO_DEFECTO = 'Plan de intervención social';
+
+    public const ROTULO_DIAGNOSTICO_DEFECTO = 'Diagnóstico social';
 
     protected $casts = [
         'activo' => 'boolean',
         'eliminable' => 'boolean',
         'admite_entrada_directa' => 'boolean',
         'es_principal' => 'boolean',
+        'valoraciones_en_documento' => ContenidoValoracionesDocumento::class,
+        'escalas_en_documento' => ContenidoEscalasDocumento::class,
+        'periodicidad_defecto' => PeriodicidadSeguimiento::class,
     ];
 
     // -------------------------------------------------------------------------
@@ -108,6 +131,16 @@ class TipoPlan extends Model
     public static function principal(): ?self
     {
         return static::query()->where('es_principal', true)->first();
+    }
+
+    public function tituloDocumento(): string
+    {
+        return filled($this->titulo_documento) ? $this->titulo_documento : self::TITULO_DOCUMENTO_DEFECTO;
+    }
+
+    public function rotuloDiagnostico(): string
+    {
+        return filled($this->rotulo_diagnostico) ? $this->rotulo_diagnostico : self::ROTULO_DIAGNOSTICO_DEFECTO;
     }
 
     // -------------------------------------------------------------------------

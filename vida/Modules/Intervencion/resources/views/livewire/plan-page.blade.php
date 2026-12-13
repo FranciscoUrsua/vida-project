@@ -296,11 +296,9 @@
                         class="form-select form-select-sm"
                         @disabled(! $editable)
                     >
-                        <option value="mensual">Mensual</option>
-                        <option value="bimestral">Bimestral</option>
-                        <option value="trimestral">Trimestral</option>
-                        <option value="semestral">Semestral</option>
-                        <option value="anual">Anual</option>
+                        @foreach(\Modules\Intervencion\Enums\PeriodicidadSeguimiento::opciones() as $valor => $etiqueta)
+                            <option value="{{ $valor }}">{{ $etiqueta }}</option>
+                        @endforeach
                     </select>
                 </div>
                 <div class="col-12">
@@ -461,7 +459,7 @@ $nc = [
 
     <div class="mt-4 px-2">
         <div class="small text-uppercase text-secondary">Seguimiento</div>
-        <div class="fw-semibold small">{{ ucfirst($periodicidadSeguimiento) }}</div>
+        <div class="fw-semibold small">{{ \Modules\Intervencion\Enums\PeriodicidadSeguimiento::tryFrom($periodicidadSeguimiento)?->etiqueta() }}</div>
     </div>
 </nav>
 </div>{{-- fin plan-body-wrap --}}

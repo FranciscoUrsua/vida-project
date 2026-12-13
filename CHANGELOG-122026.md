@@ -2,6 +2,19 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-13 — Planes, fichas y escalas configurables, paso 1: documento y periodicidad del tipo de plan (Intervención)
+
+Área: Intervención (tipo de plan, pantalla del plan). `docs/instrucciones-cli/2026-12-planes-fichas-escalas-implementacion.md`, pasos 0 y 1; diseño en `docs/evolucion-planes-fichas-escalas.md` §3 y §4.
+
+- **Paso 0** (sin commit de código): hallazgos en `SESSION.md`. Suite de partida: la nocturna del 13 dic (run 49127047495), en verde; no se lanza la suite completa en local (CLAUDE.md).
+- **Migración** `2026_12_13_100001_add_documento_y_periodicidad_to_tipos_plan`: `titulo_documento` (120), `rotulo_diagnostico` (60), `valoraciones_en_documento` (`completo|referencia|ninguno`, por defecto `referencia`), `escalas_en_documento` (`no|resultado`, por defecto `no`) y `periodicidad_defecto` (por defecto `trimestral`), con restricciones CHECK. Los tipos existentes quedan en `referencia` (D2, DS-2026-12-13-02).
+- **Enums** `ContenidoValoracionesDocumento`, `ContenidoEscalasDocumento` y `PeriodicidadSeguimiento` (nuevo: no había enum de periodicidad, solo la columna enum del plan), con `etiqueta()` y `opciones()`. Casts y `tituloDocumento()` / `rotuloDiagnostico()` en `TipoPlan`, que devuelven el valor o el texto por defecto.
+- **Filament** `TipoPlanResource`: sección «Documento y seguimiento» con los cinco campos.
+- **Plan nuevo:** `PlanDeIntervencionService::crear` propone la `periodicidad_defecto` del tipo (RN-PFE-05); `PlanPage` ya no fija `'trimestral'` y el selector de la periodicidad sale del enum.
+- **Tests** `Modules/Intervencion/tests/Feature/TipoPlan/`: `ConfiguracionDocumentoTest` (TF-PFE-01 y 02) y `PeriodicidadDefectoTest` (TF-PFE-03). Negativo comprobado: sin la periodicidad del tipo en el servicio, falla TF-PFE-03. TF-PFE-04 va con el paso 2 (PDF). Regresión: `PlanTipoTest`, `PlanCentroTest`, `SeguimientoTest` y `PlanEntradaDirectaTest`, en verde (24 tests con los nuevos).
+- **DS-2026-12-13-02** (D2, valoración profesional, registro real del pase y pantalla de la escala) y **PD-2026-12-13-02** (contradicciones del diseño con las instrucciones y documentos citados que faltan).
+- `npm run build`, `ui:auditar`, Pint y PHPStan (ficheros tocados) sin infracciones.
+
 ## 2026-12-13 — Rediseño de la portada (Autenticación, UI pública)
 
 Área: pantalla de acceso (`/login`). `docs/instrucciones-cli/2026-12-portada.md`, P1–P11 (Delegado Digital, 13 dic).

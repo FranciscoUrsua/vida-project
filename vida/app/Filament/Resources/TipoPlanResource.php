@@ -17,6 +17,9 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Modules\Intervencion\Enums\ContenidoEscalasDocumento;
+use Modules\Intervencion\Enums\ContenidoValoracionesDocumento;
+use Modules\Intervencion\Enums\PeriodicidadSeguimiento;
 use Modules\Intervencion\Models\TipoPlan;
 
 /**
@@ -85,6 +88,43 @@ class TipoPlanResource extends Resource
                         ->rows(2)
                         ->columnSpanFull()
                         ->nullable(),
+                ]),
+
+            Section::make('Documento y seguimiento')
+                ->columns(2)
+                ->schema([
+                    TextInput::make('titulo_documento')
+                        ->label('Título del documento')
+                        ->maxLength(120)
+                        ->placeholder(TipoPlan::TITULO_DOCUMENTO_DEFECTO)
+                        ->helperText('Encabeza el documento que se firma. Vacío: «'.TipoPlan::TITULO_DOCUMENTO_DEFECTO.'».'),
+
+                    TextInput::make('rotulo_diagnostico')
+                        ->label('Rótulo del diagnóstico')
+                        ->maxLength(60)
+                        ->placeholder(TipoPlan::ROTULO_DIAGNOSTICO_DEFECTO)
+                        ->helperText('Vacío: «'.TipoPlan::ROTULO_DIAGNOSTICO_DEFECTO.'».'),
+
+                    Select::make('valoraciones_en_documento')
+                        ->label('Valoraciones en el documento')
+                        ->options(ContenidoValoracionesDocumento::opciones())
+                        ->default(ContenidoValoracionesDocumento::Referencia->value)
+                        ->required()
+                        ->helperText('Solo decide qué se imprime: las fichas siguen en el diagnóstico. Las notas de las fichas no se imprimen nunca.'),
+
+                    Select::make('escalas_en_documento')
+                        ->label('Escalas en el documento')
+                        ->options(ContenidoEscalasDocumento::opciones())
+                        ->default(ContenidoEscalasDocumento::No->value)
+                        ->required()
+                        ->helperText('Con «Resultado», el último pase de cada escala recomendada; nunca las respuestas.'),
+
+                    Select::make('periodicidad_defecto')
+                        ->label('Periodicidad de seguimiento por defecto')
+                        ->options(PeriodicidadSeguimiento::opciones())
+                        ->default(PeriodicidadSeguimiento::Trimestral->value)
+                        ->required()
+                        ->helperText('Se propone al crear un plan; el profesional puede cambiarla en cada plan.'),
                 ]),
         ]);
     }

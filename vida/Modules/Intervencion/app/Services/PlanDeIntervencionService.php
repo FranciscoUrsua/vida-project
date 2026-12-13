@@ -73,6 +73,7 @@ class PlanDeIntervencionService
         if (! empty($datos['unidad_convivencia_id'])) {
             if (isset($datos['tipo_plan_id'])) {
                 $this->exigirTipoPlanDelCentro((int) $datos['tipo_plan_id'], $centro);
+                $datos['periodicidad_seguimiento'] ??= TipoPlan::findOrFail($datos['tipo_plan_id'])->periodicidad_defecto->value;
             }
 
             return PlanDeIntervencion::create($datos);
@@ -109,6 +110,7 @@ class PlanDeIntervencionService
         $this->exigirSinPlanVigenteDelTipo($historia->id, $tipoPlan);
 
         unset($datos['tipo']); // lo deriva el modelo del ámbito del tipo de plan
+        $datos['periodicidad_seguimiento'] ??= $tipoPlan->periodicidad_defecto->value; // RN-PFE-05
 
         return DB::transaction(function () use ($datos, $centro, $actor, $tipoPlan, $historia, $justificacionRequisitos): PlanDeIntervencion {
             $requisitos = app(VerificadorRequisitos::class);

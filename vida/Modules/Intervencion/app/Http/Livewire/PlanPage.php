@@ -115,7 +115,7 @@ class PlanPage extends Component
     // --- Edición inline ---
     public string $diagnosticoTexto = '';
 
-    public string $periodicidadSeguimiento = 'trimestral';
+    public string $periodicidadSeguimiento = '';
 
     public string $observacionesSeguimiento = '';
 
@@ -155,7 +155,7 @@ class PlanPage extends Component
             $this->plan = $plan;
             $this->planId = $plan->id;
             $this->diagnosticoTexto = $plan->diagnostico_social ?? '';
-            $this->periodicidadSeguimiento = $plan->periodicidad_seguimiento ?? 'trimestral';
+            $this->periodicidadSeguimiento = $plan->periodicidad_seguimiento;
 
             $firma = $this->firmaVigente;
             if ($firma) {
@@ -641,7 +641,6 @@ class PlanPage extends Component
                 'fecha_inicio' => today()->toDateString(),
                 'version' => 1,
                 'diagnostico_social' => $this->diagnosticoTexto ?: null,
-                'periodicidad_seguimiento' => $this->periodicidadSeguimiento,
             ], justificacionRequisitos: $justificacion));
         } catch (DomainException $e) {
             $this->addError('tipoPlanId', $e->getMessage());
