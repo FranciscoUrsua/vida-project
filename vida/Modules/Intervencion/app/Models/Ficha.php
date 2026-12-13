@@ -7,6 +7,7 @@ use App\Models\CatalogoSistema;
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Models\User;
+use App\Support\Fichas\ValidadorDatosFicha;
 use App\Support\Fichas\ValorCampo;
 use App\Traits\Auditable;
 use App\Traits\Versionable;
@@ -19,8 +20,6 @@ use Illuminate\Support\Carbon;
 use Modules\Intervencion\Database\Factories\FichaFactory;
 
 /**
- * @use HasFactory<FichaFactory>
- *
  * Ficha de datos reales: de una valoración, de un formulario de solicitud o de la persona.
  *
  * Cada ficha corresponde a un TipoFicha y almacena los valores
@@ -56,7 +55,10 @@ use Modules\Intervencion\Database\Factories\FichaFactory;
 class Ficha extends Model
 {
     use Auditable;
+
+    /** @use HasFactory<FichaFactory> */
     use HasFactory;
+
     use Versionable;
 
     protected static function newFactory(): FichaFactory
@@ -324,6 +326,22 @@ class Ficha extends Model
     }
 
     /**
+     * Definición de un campo en el `schema_snapshot` de esta ficha, o null si no está.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function campoDelSnapshot(string $campoId): ?array
+    {
+        foreach ($this->schema_snapshot['campos'] ?? [] as $campo) {
+            if (is_array($campo) && ($campo['id'] ?? null) === $campoId) {
+                return $campo;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Pre-relleno con la lista de campos de catálogo que se han dejado vacíos porque su clave
      * ya no está activa o vigente, para avisar al profesional (SD-8).
      *
@@ -356,6 +374,22 @@ class Ficha extends Model
                     'valor_anterior' => ValorCampo::mostrar($campo, $valor),
                 ];
                 $valor = null;
+            }
+
+            // Selección múltiple: las opciones que ya no existen no se arrastran
+            if (($campo['tipo'] ?? null) === 'seleccion_multiple' && ValorCampo::tieneValor($valor) && is_array($valor)) {
+                $vigentes = array_values(array_intersect($valor['seleccion'], ValidadorDatosFicha::valoresPermitidos($campo)));
+                if (count($vigentes) !== count($valor['seleccion'])) {
+                    $avisos[] = [
+                        'campo_id' => $campoId,
+                        'etiqueta' => (string) ($campo['etiqueta'] ?? $campoId),
+                        'valor_anterior' => ValorCampo::mostrar($fichaAnterior->campoDelSnapshot($campoId) ?? $campo, $valor),
+                    ];
+                    $valor = [
+                        'seleccion' => $vigentes,
+                        'otro' => in_array(ValidadorDatosFicha::VALOR_OTRO, $vigentes, true) ? ($valor['otro'] ?? null) : null,
+                    ];
+                }
             }
 
             $datos[$campoId] = $valor;

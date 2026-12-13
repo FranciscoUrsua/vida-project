@@ -33,6 +33,7 @@ final class ValorCampo
             'booleano' => in_array($valor, [true, 1, '1', 'true', 'si', 'sí'], true) ? 'Sí' : 'No',
             'fecha' => self::fecha($valor, $formatoFecha),
             'catalogo' => self::catalogo($campo, $valor),
+            'seleccion_multiple' => self::seleccionMultiple($campo, $valor),
             default => is_array($valor) ? implode(', ', array_map('strval', $valor)) : (string) $valor,
         };
     }
@@ -44,6 +45,10 @@ final class ValorCampo
      */
     public static function tieneValor(mixed $valor): bool
     {
+        if (is_array($valor) && array_key_exists('seleccion', $valor)) {
+            return is_array($valor['seleccion']) && $valor['seleccion'] !== [];
+        }
+
         return $valor !== null && $valor !== '' && $valor !== [];
     }
 
@@ -73,5 +78,49 @@ final class ValorCampo
         $grupo = $campo['catalogo'] ?? null;
 
         return (is_string($grupo) ? CatalogoSistema::etiquetaDe($grupo, (string) $valor) : null) ?? (string) $valor;
+    }
+
+    /**
+     * Etiquetas elegidas separadas por comas, con «Otros: texto» al final (RN-PFE-12). Las de
+     * una lista propia salen del campo (el `schema_snapshot`), así que no cambian si la lista
+     * cambia después (RN-PFE-13); las de catálogo, como un campo catálogo.
+     *
+     * @param array<string, mixed> $campo Definición del campo.
+     * @param mixed $valor Valor guardado.
+     */
+    private static function seleccionMultiple(array $campo, mixed $valor): string
+    {
+        if (! is_array($valor) || ! is_array($valor['seleccion'] ?? null)) {
+            return is_scalar($valor) ? (string) $valor : '';
+        }
+
+        $etiquetas = [];
+        foreach (is_array($campo['opciones'] ?? null) ? $campo['opciones'] : [] as $opcion) {
+            if (is_array($opcion) && isset($opcion['valor'])) {
+                $etiquetas[(string) $opcion['valor']] = (string) ($opcion['etiqueta'] ?? $opcion['valor']);
+            }
+        }
+
+        $partes = [];
+        $conOtros = false;
+        foreach ($valor['seleccion'] as $elegido) {
+            $elegido = (string) $elegido;
+            if ($elegido === ValidadorDatosFicha::VALOR_OTRO) {
+                $conOtros = true;
+
+                continue;
+            }
+
+            $partes[] = ($campo['origen'] ?? null) === 'catalogo'
+                ? self::catalogo($campo, $elegido)
+                : ($etiquetas[$elegido] ?? $elegido);
+        }
+
+        if ($conOtros) {
+            $otro = trim((string) ($valor['otro'] ?? ''));
+            $partes[] = $otro === '' ? 'Otros' : "Otros: {$otro}";
+        }
+
+        return implode(', ', $partes);
     }
 }

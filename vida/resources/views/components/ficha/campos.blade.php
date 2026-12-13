@@ -75,6 +75,15 @@
                             :deshabilitado="(bool) $deshabilitado"
                             :wire:key="'catalogo-'.$prefijo.'-'.$campo['id']" />
 
+                    @elseif($tipo === 'seleccion_multiple')
+                        {{-- Valor {seleccion, otro}; el servicio lo vuelve a validar (RN-PFE-10) --}}
+                        <livewire:fichas.seleccion-multiple
+                            wire:model.live="{{ $prefijo }}.{{ $campo['id'] }}"
+                            :campo="$campo"
+                            :id-campo="$idCampo"
+                            :deshabilitado="(bool) $deshabilitado"
+                            :wire:key="'seleccion-'.$prefijo.'-'.$campo['id']" />
+
                     @elseif($tipo === 'escala')
                         {{-- Solo puntuación total; el pase completo se hace en módulo Escalas --}}
                         <div class="d-flex align-items-center gap-2">

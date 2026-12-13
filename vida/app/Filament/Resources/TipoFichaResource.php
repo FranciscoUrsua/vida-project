@@ -33,7 +33,8 @@ use Modules\Intervencion\Models\TipoFicha;
 
 /**
  * Cada TipoFicha define un formulario con campos tipados: texto, número, select,
- * booleano, fecha, escala y catálogo (valores de un grupo de `catalogos_sistema`, SD-4).
+ * booleano, fecha, escala, catálogo (valores de un grupo de `catalogos_sistema`, SD-4) y
+ * selección múltiple (lista propia o catálogo, con «Otros», RN-PFE-10).
  * Tres usos: valoración, formulario de solicitud de prestación y ficha de la persona
  * (en esta, ningún campo es obligatorio: SD-9).
  *
@@ -216,6 +217,67 @@ class TipoFichaResource extends Resource
                                                 ->helperText('La ficha guarda el código del valor elegido. Con fichas cumplimentadas no se puede cambiar el catálogo.'),
                                         ]),
 
+                                    Builder\Block::make('seleccion_multiple')
+                                        ->label(fn (?array $state): string => 'Selección múltiple: '.($state['etiqueta'] ?? '—'))
+                                        ->schema([
+                                            ...self::camposBase(),
+                                            Select::make('origen')
+                                                ->label('Origen de las opciones')
+                                                ->options(['opciones' => 'Lista propia', 'catalogo' => 'Catálogo'])
+                                                ->default('opciones')
+                                                ->live()
+                                                ->required(),
+                                            Repeater::make('opciones')
+                                                ->label('Opciones')
+                                                ->schema([
+                                                    TextInput::make('valor')
+                                                        ->label('Valor')
+                                                        ->required()
+                                                        ->regex('/^[a-z0-9][a-z0-9_]*$/')
+                                                        ->helperText('Lo que se guarda: minúsculas, números y _.'),
+                                                    TextInput::make('etiqueta')->label('Etiqueta')->required(),
+                                                ])
+                                                ->columns(2)
+                                                ->minItems(2)
+                                                ->reorderable()
+                                                ->visible(fn (Get $get): bool => $get('origen') !== 'catalogo')
+                                                ->helperText('Mínimo 2 opciones. Hasta 12 se muestran como casillas; más, como selector con búsqueda.'),
+                                            Select::make('catalogo')
+                                                ->label('Catálogo del que salen las opciones')
+                                                ->options(fn (): array => self::catalogosDisponibles())
+                                                ->searchable()
+                                                ->required(fn (Get $get): bool => $get('origen') === 'catalogo')
+                                                ->visible(fn (Get $get): bool => $get('origen') === 'catalogo'),
+                                            Toggle::make('permite_otro')
+                                                ->label('Añadir la opción «Otros» con «Especifique»')
+                                                ->default(false),
+                                            TextInput::make('min')
+                                                ->label('Mínimo de opciones')
+                                                ->integer()
+                                                ->minValue(1)
+                                                ->nullable(),
+                                            TextInput::make('max')
+                                                ->label('Máximo de opciones')
+                                                ->integer()
+                                                ->minValue(1)
+                                                ->nullable()
+                                                ->rules([
+                                                    fn (Get $get): \Closure => function (string $attribute, mixed $value, \Closure $fail) use ($get): void {
+                                                        if ($value === null || $value === '') {
+                                                            return;
+                                                        }
+                                                        $min = $get('min');
+                                                        if ($min !== null && $min !== '' && (int) $min > (int) $value) {
+                                                            $fail('El mínimo no puede ser mayor que el máximo.');
+                                                        }
+                                                        $opciones = $get('opciones');
+                                                        if ($get('origen') !== 'catalogo' && is_array($opciones) && (int) $value > count($opciones)) {
+                                                            $fail('El máximo no puede superar el número de opciones.');
+                                                        }
+                                                    },
+                                                ]),
+                                        ]),
+
                                     Builder\Block::make('escala')
                                         ->label(fn (?array $state): string => 'Escala: '.($state['etiqueta'] ?? '—'))
                                         ->schema([
@@ -362,10 +424,44 @@ class TipoFichaResource extends Resource
                 $data['opciones'] = self::normalizarOpcionesParaSchema($data['opciones']);
             }
 
+            if ($tipo === 'seleccion_multiple') {
+                $data = self::normalizarSeleccionMultiple($data);
+            }
+
             $campos[] = $data;
         }
 
         return ['campos' => $campos];
+    }
+
+    /**
+     * Campo de selección múltiple en su forma canónica: lista propia o catálogo (no los dos),
+     * opciones como lista `{valor, etiqueta}`, mínimo y máximo enteros o nulos.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array<string, mixed>
+     */
+    private static function normalizarSeleccionMultiple(array $data): array
+    {
+        $data['origen'] = ($data['origen'] ?? 'opciones') === 'catalogo' ? 'catalogo' : 'opciones';
+        if ($data['origen'] === 'catalogo') {
+            unset($data['opciones']);
+        } else {
+            unset($data['catalogo']);
+            $data['opciones'] = collect(is_array($data['opciones'] ?? null) ? $data['opciones'] : [])
+                ->filter(fn ($opcion) => is_array($opcion))
+                ->map(fn (array $opcion) => ['valor' => trim((string) ($opcion['valor'] ?? '')), 'etiqueta' => trim((string) ($opcion['etiqueta'] ?? ''))])
+                ->values()
+                ->all();
+        }
+
+        $data['permite_otro'] = (bool) ($data['permite_otro'] ?? false);
+        foreach (['min', 'max'] as $limite) {
+            $data[$limite] = isset($data[$limite]) && $data[$limite] !== '' ? (int) $data[$limite] : null;
+        }
+
+        return $data;
     }
 
     /**

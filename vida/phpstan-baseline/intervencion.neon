@@ -79,12 +79,6 @@ parameters:
 			path: '../Modules/Intervencion/app/Models/Entrevista.php'
 
 		-
-			message: '#^Class Modules\\Intervencion\\Models\\Ficha uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
-			identifier: missingType.generics
-			count: 1
-			path: '../Modules/Intervencion/app/Models/Ficha.php'
-
-		-
 			message: '#^Instanceof between Modules\\Intervencion\\Enums\\EstadoPlan and Modules\\Intervencion\\Enums\\EstadoPlan will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
 			count: 1
@@ -119,12 +113,6 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: '../Modules/Intervencion/app/Models/SiaContacto.php'
-
-		-
-			message: '#^Class Modules\\Intervencion\\Models\\TipoFicha uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
-			identifier: missingType.generics
-			count: 1
-			path: '../Modules/Intervencion/app/Models/TipoFicha.php'
 
 		-
 			message: '#^Class Modules\\Intervencion\\Models\\TipoValoracion uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'

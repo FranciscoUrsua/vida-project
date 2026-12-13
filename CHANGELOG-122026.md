@@ -2,6 +2,22 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-13 — Planes, fichas y escalas configurables, paso 3: campo de selección múltiple (fichas)
+
+Área: constructor de fichas (compartido: `app/Support/Fichas`, `TipoFichaResource`, `components/ficha/campos.blade.php`) e Intervención (`TipoFicha`, `Ficha`). Instrucción de planes, fichas y escalas configurables, paso 3; diseño §6.
+
+- **Tipo de campo `seleccion_multiple`** (`TipoFicha::TIPOS_CAMPO`), para cualquier uso de ficha. Schema: `origen` (`opciones` con lista `{valor, etiqueta}`, o `catalogo` con su grupo), `permite_otro`, `min` y `max`. El modelo valida lista de al menos 2 valores únicos (el valor `__otro__` está reservado), catálogo como un campo catálogo, y `min ≤ max ≤ número de opciones`. Con fichas cumplimentadas no se cambia el catálogo (como el campo catálogo).
+- **Filament:** bloque «Selección múltiple» en el Builder (origen, opciones con valor y etiqueta o catálogo, «Otros», mínimo y máximo con validación en el formulario); `convertirSchemaBlocks` lo deja en forma canónica.
+- **`ValidadorDatosFicha::validar`** (lo llaman valoración, solicitud de prestación y ficha de la persona): valor `{"seleccion": [...], "otro": ?string}` (D5); valores de la lista o claves vigentes del catálogo, sin duplicados, `min`/`max`, obligatorio = al menos una, `otro` obligatorio con «Otros» marcado y prohibido sin él; cualquier otra forma (lista plana, cadena, claves de más) se rechaza. `valoresPermitidos()` y `VALOR_OTRO` públicos.
+- **`ValorCampo`:** `tieneValor` (al menos una opción) y `mostrar` (etiquetas separadas por comas, «Otros: texto» al final; con las etiquetas del `schema_snapshot`, RN-PFE-13).
+- **Formulario:** componente Livewire `Fichas\SeleccionMultiple` (modelable con el valor completo): casillas con 12 opciones o menos, selector con búsqueda y etiquetas quitables si son más, «Otros» con «Especifique». Solo clases de Bootstrap y `op-lista-scroll` (ya en el catálogo).
+- **Pre-relleno** (`Ficha::prerellenarConAvisos`): las opciones que ya no existen no se arrastran y se avisa, como con los catálogos. Nuevo `Ficha::campoDelSnapshot()`.
+- **Consumidores (paso 0.4):** todos muestran con `ValorCampo`; no hubo que adaptar ninguno. `AuditorUi` no recorre tipos de campo.
+- **Baseline de PHPStan:** fuera las dos entradas `missingType.generics` de `Ficha` y `TipoFicha` (el `@use HasFactory<…>` estaba en el docblock de la clase y no sobre el `use`).
+- **Tests** `Modules/Intervencion/tests/Feature/Fichas/SeleccionMultipleTest.php`: TF-PFE-10 a 16, también desde la pantalla de valoración, el timeline y el PDF del plan. Negativo comprobado: sin la validación de la selección múltiple fallan los diez casos de TF-PFE-12, TF-PFE-14 y TF-PFE-16. Regresión: `CampoCatalogoTest`, `FichaPersonaTest`, `FichaPersonaInterfazTest`, `EdicionTipoFichaTest`, `TipoFichaTest`, `ValoracionFichasTest`, `FichaVersionadoTest` y `SolicitudCicloTest`, en verde (77 tests).
+- **Paso 2:** «Calidad de código» en verde sobre `707d29e5` (run 49137466494) y despliegue en verde (run 49137466497).
+- `npm run build`, `ui:auditar`, Pint y PHPStan (ficheros tocados) sin infracciones.
+
 ## 2026-12-13 — Planes, fichas y escalas configurables, paso 2: documento del plan (Intervención)
 
 Área: Intervención (`PlanPdfService`, `pdf/plan.blade.php`). Instrucción de planes, fichas y escalas configurables, paso 2; diseño §3.

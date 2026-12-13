@@ -3,6 +3,7 @@
 namespace Modules\Intervencion\Models;
 
 use App\Models\CatalogoSistema;
+use App\Support\Fichas\ValidadorDatosFicha;
 use App\Traits\Auditable;
 use App\Traits\Versionable;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,8 +14,6 @@ use Illuminate\Validation\ValidationException;
 use Modules\Intervencion\Database\Factories\TipoFichaFactory;
 
 /**
- * @use HasFactory<TipoFichaFactory>
- *
  * Tipo de ficha configurable desde el backoffice.
  *
  * Define la estructura de campos de una ficha: qué campos existen, su tipo y su orden
@@ -47,11 +46,14 @@ class TipoFicha extends Model
     // Un cambio de schema deja versión (con el schema anterior completo) y auditoría
     // (L5/L6 bis, fase 3 de instrucciones-cli/2026-11-low-hanging-fruit.md; principio 3.5)
     use Auditable;
+
+    /** @use HasFactory<TipoFichaFactory> */
     use HasFactory;
+
     use Versionable;
 
     /** Tipos de campo válidos en el schema JSON. */
-    public const TIPOS_CAMPO = ['texto', 'numero', 'select', 'booleano', 'fecha', 'escala', 'catalogo'];
+    public const TIPOS_CAMPO = ['texto', 'numero', 'select', 'booleano', 'fecha', 'escala', 'catalogo', 'seleccion_multiple'];
 
     /** Usos válidos del tipo de ficha. */
     public const USOS = ['valoracion', 'solicitud', 'persona'];
@@ -248,6 +250,10 @@ class TipoFicha extends Model
                 $this->validarCampoCatalogo($campo, $prefijo, $i);
             }
 
+            if ($campo['tipo'] === 'seleccion_multiple') {
+                $this->validarCampoSeleccionMultiple($campo, $prefijo, $i);
+            }
+
             // SD-9: en las fichas de la persona todo es voluntario
             if ($this->uso === 'persona' && ! empty($campo['obligatorio'])) {
                 throw ValidationException::withMessages([
@@ -315,7 +321,7 @@ class TipoFicha extends Model
                 }
 
                 // SD-4: las fichas guardan claves del grupo; con otro grupo dejarían de significar lo mismo
-                if ($tipo === 'catalogo' && ($campoActual['catalogo'] ?? null) !== $gruposOriginales[$id]) {
+                if (in_array($tipo, ['catalogo', 'seleccion_multiple'], true) && ($campoActual['catalogo'] ?? null) !== $gruposOriginales[$id]) {
                     throw ValidationException::withMessages([
                         'schema' => "No se puede cambiar el catálogo del campo '{$id}': ya existen fichas "
                             .'cumplimentadas que guardan claves del catálogo actual.',
@@ -348,6 +354,71 @@ class TipoFicha extends Model
         if (CatalogoSistema::where('grupo', $grupo)->vigentes()->count() < 2) {
             throw ValidationException::withMessages([
                 "{$prefijo}.catalogo" => "El catálogo '{$grupo}' del campo [{$i}] no existe o tiene menos de dos valores vigentes.",
+            ]);
+        }
+    }
+
+    /**
+     * Valida un campo de selección múltiple (RN-PFE-10 a 13): lista propia de al menos dos
+     * opciones con valores únicos, o catálogo; mínimo y máximo coherentes con las opciones.
+     *
+     * @param array<string, mixed> $campo Definición del campo.
+     * @param string $prefijo Ruta del campo para el mensaje.
+     * @param int|string $i Posición del campo.
+     *
+     * @throws ValidationException
+     */
+    private function validarCampoSeleccionMultiple(array $campo, string $prefijo, int|string $i): void
+    {
+        $origen = $campo['origen'] ?? null;
+        $numOpciones = null;
+
+        if ($origen === 'catalogo') {
+            $this->validarCampoCatalogo($campo, $prefijo, $i);
+        } elseif ($origen === 'opciones') {
+            $valores = [];
+            foreach (is_array($campo['opciones'] ?? null) ? $campo['opciones'] : [] as $opcion) {
+                $valor = is_array($opcion) ? ($opcion['valor'] ?? null) : null;
+                if (! is_string($valor) || $valor === '' || $valor === ValidadorDatosFicha::VALOR_OTRO
+                    || ! is_string($opcion['etiqueta'] ?? null) || $opcion['etiqueta'] === '') {
+                    throw ValidationException::withMessages([
+                        "{$prefijo}.opciones" => "Cada opción del campo [{$i}] necesita un valor y una etiqueta.",
+                    ]);
+                }
+                $valores[] = $valor;
+            }
+
+            if (count($valores) < 2 || count(array_unique($valores)) !== count($valores)) {
+                throw ValidationException::withMessages([
+                    "{$prefijo}.opciones" => "El campo de selección múltiple [{$i}] necesita al menos 2 opciones con valores distintos.",
+                ]);
+            }
+            $numOpciones = count($valores);
+        } else {
+            throw ValidationException::withMessages([
+                "{$prefijo}.origen" => "El campo de selección múltiple [{$i}] debe indicar si sus opciones son una lista propia o un catálogo.",
+            ]);
+        }
+
+        $min = $campo['min'] ?? null;
+        $max = $campo['max'] ?? null;
+        foreach (['min' => $min, 'max' => $max] as $clave => $limite) {
+            if ($limite !== null && (! is_int($limite) || $limite < 1)) {
+                throw ValidationException::withMessages([
+                    "{$prefijo}.{$clave}" => "El {$clave} de opciones del campo [{$i}] debe ser un número entero mayor que cero.",
+                ]);
+            }
+        }
+
+        if (is_int($min) && is_int($max) && $min > $max) {
+            throw ValidationException::withMessages([
+                "{$prefijo}.min" => "El mínimo de opciones del campo [{$i}] no puede ser mayor que el máximo.",
+            ]);
+        }
+
+        if ($numOpciones !== null && is_int($max) && $max > $numOpciones) {
+            throw ValidationException::withMessages([
+                "{$prefijo}.max" => "El máximo de opciones del campo [{$i}] no puede superar el número de opciones.",
             ]);
         }
     }

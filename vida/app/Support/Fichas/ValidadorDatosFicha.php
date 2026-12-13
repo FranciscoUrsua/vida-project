@@ -15,6 +15,9 @@ use Illuminate\Validation\ValidationException;
  */
 final class ValidadorDatosFicha
 {
+    /** Valor reservado de la opción «Otros» de una selección múltiple (RN-PFE-10). */
+    public const VALOR_OTRO = '__otro__';
+
     /**
      * Comprueba los datos y lanza una excepción de validación con el primer error de cada campo.
      *
@@ -30,6 +33,15 @@ final class ValidadorDatosFicha
 
         foreach ($campos as $campo) {
             $id = $campo['id'] ?? null;
+            if (is_string($id) && ($campo['tipo'] ?? null) === 'seleccion_multiple') {
+                $error = self::errorSeleccionMultiple($campo, $datos[$id] ?? null);
+                if ($error !== null) {
+                    $errores["{$prefijo}.{$id}"] = $error;
+                }
+
+                continue;
+            }
+
             if (! is_string($id) || ($campo['tipo'] ?? null) !== 'catalogo' || ! ValorCampo::tieneValor($datos[$id] ?? null)) {
                 continue;
             }
@@ -96,7 +108,92 @@ final class ValidadorDatosFicha
             'booleano' => in_array($valor, [true, false, 1, 0, '1', '0'], true) ? null : 'Elige sí o no.',
             'select' => in_array($valor, $campo['opciones'] ?? [], true) ? null : 'Elige una opción de la lista.',
             'catalogo' => is_string($valor) ? null : 'Elige un valor de la lista.',
+            'seleccion_multiple' => self::errorSeleccionMultiple($campo, $valor),
             default => is_scalar($valor) ? null : 'Valor no válido.',
         };
+    }
+
+    /**
+     * Valores que admite un campo de selección múltiple: los de su lista propia o las claves
+     * vigentes de su catálogo, más «Otros» si lo permite.
+     *
+     * @param array<string, mixed> $campo Definición del campo.
+     *
+     * @return list<string>
+     */
+    public static function valoresPermitidos(array $campo): array
+    {
+        $valores = ($campo['origen'] ?? null) === 'catalogo'
+            ? array_map('strval', array_keys(CatalogoSistema::opcionesParaSelect((string) ($campo['catalogo'] ?? ''))))
+            : array_values(array_filter(array_map(
+                fn ($opcion) => is_array($opcion) && is_string($opcion['valor'] ?? null) ? $opcion['valor'] : null,
+                is_array($campo['opciones'] ?? null) ? $campo['opciones'] : [],
+            ), 'is_string'));
+
+        if (! empty($campo['permite_otro'])) {
+            $valores[] = self::VALOR_OTRO;
+        }
+
+        return $valores;
+    }
+
+    /**
+     * Error de un valor de selección múltiple (`{"seleccion": [...], "otro": ?string}`, D5), o
+     * null si es válido. Vacío o nulo vale como «sin respuesta», salvo que sea obligatorio.
+     *
+     * @param array<string, mixed> $campo Definición del campo.
+     * @param mixed $valor Valor recibido.
+     */
+    private static function errorSeleccionMultiple(array $campo, mixed $valor): ?string
+    {
+        if ($valor === null || $valor === '') {
+            $valor = ['seleccion' => [], 'otro' => null];
+        }
+
+        if (! is_array($valor) || array_diff(array_keys($valor), ['seleccion', 'otro']) !== []
+            || ! is_array($valor['seleccion'] ?? null) || ! array_is_list($valor['seleccion'])
+            || (isset($valor['otro']) && ! is_string($valor['otro']))) {
+            return 'Elige opciones de la lista.';
+        }
+
+        $seleccion = $valor['seleccion'];
+        $otro = trim((string) ($valor['otro'] ?? ''));
+        $permitidos = self::valoresPermitidos($campo);
+
+        foreach ($seleccion as $elegido) {
+            if (! is_string($elegido) || ! in_array($elegido, $permitidos, true)) {
+                return 'Elige opciones de la lista.';
+            }
+        }
+
+        if (count(array_unique($seleccion)) !== count($seleccion)) {
+            return 'Hay una opción repetida.';
+        }
+
+        $marcados = count($seleccion);
+        if ($marcados === 0) {
+            return ($campo['obligatorio'] ?? false) ? 'Elige al menos una opción.' : ($otro === '' ? null : 'Marca «Otros» para especificar.');
+        }
+
+        $min = $campo['min'] ?? null;
+        if (is_int($min) && $marcados < $min) {
+            return "Elige al menos {$min} opciones.";
+        }
+
+        $max = $campo['max'] ?? null;
+        if (is_int($max) && $marcados > $max) {
+            return "Elige como mucho {$max} opciones.";
+        }
+
+        $conOtros = in_array(self::VALOR_OTRO, $seleccion, true);
+        if ($conOtros && $otro === '') {
+            return 'Especifica la opción «Otros».';
+        }
+
+        if (! $conOtros && $otro !== '') {
+            return 'Marca «Otros» para especificar.';
+        }
+
+        return null;
     }
 }
