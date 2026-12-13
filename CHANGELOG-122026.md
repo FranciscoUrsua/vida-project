@@ -2,6 +2,19 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-13 — Planes, fichas y escalas configurables, paso 2: documento del plan (Intervención)
+
+Área: Intervención (`PlanPdfService`, `pdf/plan.blade.php`). Instrucción de planes, fichas y escalas configurables, paso 2; diseño §3.
+
+- **Título y rótulo** del documento desde el tipo de plan (`tituloDocumento()`, `rotuloDiagnostico()`); un plan sin tipo (unidad de convivencia) usa los textos por defecto. El título deja de ir en mayúsculas fijas («PLAN DE INTERVENCIÓN SOCIAL» → el texto configurado o «Plan de intervención social»).
+- **Pie:** si el estilo institucional no define `html_pie`, «{título del documento} — VIDA360» (RN-PFE-03).
+- **Fichas del diagnóstico** según `valoraciones_en_documento`: `completo` como antes; `referencia`, una línea «nombre · fecha de la valoración» (la fecha de la `Valoracion`, o la de creación de la ficha si no tiene); `ninguno`, sin sección. **Las notas de las fichas ya no se imprimen en ningún tipo** (D1, RN-PFE-01). La lógica de objetivos específicos no cambia (RN-PFE-02).
+- **Escalas en el documento (paso 2.4):** no se imprime todavía; depende de los instrumentos del paso 5.
+- **Tests** `Modules/Intervencion/tests/Feature/Pdf/DocumentoPlanTest.php`: TF-PFE-04 a 08 sobre el texto del PDF (`pdftotext`). Negativos comprobados: con las notas impresas fallan TF-PFE-04 y 07; con `referencia` imprimiendo los valores, TF-PFE-04, 06 y 07. Regresión: `PlanContenidoTest` y `SeccionesPlanTest`, en verde (con la corrección anterior). Ajustes de tests por D1 y D2: ninguno (ningún test comprobaba el contenido del PDF).
+- **Paso 1:** «Calidad de código» en verde sobre `27daae53` (run 49133115257) y despliegue en verde (run 49133115382).
+- **BACKLOG 1.3:** el modal de objetivos no enseña los específicos si el catálogo del tipo no tiene generales.
+- `npm run build`, `ui:auditar`, Pint y PHPStan (ficheros tocados) sin infracciones.
+
 ## 2026-12-13 — Corrección: periodicidad de un plan recién creado en la pantalla del plan (Intervención)
 
 Área: Intervención (`PlanPage`). Regresión del paso 1 (`27daae53`), vista al lanzar `SeccionesPlanTest` en el paso 2.

@@ -6,7 +6,9 @@ use App\Models\Scopes\AmbitoUoScope;
 use App\Services\PresentacionPersona;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Modules\Documentos\Services\ResolverEstiloInforme;
+use Modules\Intervencion\Enums\ContenidoValoracionesDocumento;
 use Modules\Intervencion\Models\PlanDeIntervencion;
+use Modules\Intervencion\Models\TipoPlan;
 
 /**
  * Servicio de generación del PDF del Plan de Intervención Social (PISO).
@@ -41,6 +43,7 @@ class PlanPdfService
             'objetivosGenerales',
             'objetivosEspecificos.tipoFicha',
             'fichasDiagnostico.ficha.tipoFicha',
+            'fichasDiagnostico.ficha.valoracion',
             'actuacionesAyuntamiento.prestacion',
             'actuacionesAyuntamiento.responsable.profesional',
             'actuacionesCiudadano.prestacion',
@@ -56,10 +59,16 @@ class PlanPdfService
             ->map(fn ($m) => PresentacionPersona::paraListado($m->ciudadano, auth()->user())['nombre'])
             ->all() ?? [];
 
+        // Un plan de unidad de convivencia puede no tener tipo: textos y contenido por defecto
+        $tipo = $plan->tipo_plan_id !== null ? $plan->tipoPlan : null;
+
         $html = view('intervencion::pdf.plan', [
             'plan' => $plan,
             'estilo' => $estilo,
             'convivientes' => $convivientes,
+            'tituloDocumento' => $tipo?->tituloDocumento() ?? TipoPlan::TITULO_DOCUMENTO_DEFECTO,
+            'rotuloDiagnostico' => $tipo?->rotuloDiagnostico() ?? TipoPlan::ROTULO_DIAGNOSTICO_DEFECTO,
+            'valoraciones' => $tipo->valoraciones_en_documento ?? ContenidoValoracionesDocumento::Referencia,
         ])->render();
 
         $pdf = Pdf::loadHTML($html)

@@ -122,7 +122,11 @@ body {
     <table width="100%" cellspacing="0" cellpadding="0">
         <tr>
             <td style="text-align: left;">
-                {!! $estilo['html_pie'] ?? 'Plan de Intervención Social — VIDA360' !!}
+                @if(isset($estilo['html_pie']))
+                    {!! $estilo['html_pie'] !!}
+                @else
+                    {{ $tituloDocumento }} — VIDA360
+                @endif
             </td>
             <td style="text-align: right;">
                 Historia Social #{{ $plan->historia_id }} ·
@@ -136,7 +140,7 @@ body {
 {{-- Título del documento --}}
 <div style="text-align: center; margin-bottom: 8mm; margin-top: 2mm;">
     <span style="font-size: 13pt; font-weight: 700; color: #2A5B8A; letter-spacing: 0.5px;">
-        PLAN DE INTERVENCIÓN SOCIAL
+        {{ $tituloDocumento }}
     </span>
     <br>
     <span style="font-size: 8.5pt; color: #8A7F76;">
@@ -170,9 +174,9 @@ body {
     </div>
 </div>
 
-{{-- Sección: Diagnóstico social --}}
+{{-- Sección: diagnóstico (rótulo del tipo de plan) --}}
 <div class="piso-seccion">
-    <div class="piso-seccion-titulo">Diagnóstico social</div>
+    <div class="piso-seccion-titulo">{{ $rotuloDiagnostico }}</div>
     <div class="piso-seccion-cuerpo">
         @if($plan->diagnostico_social)
             {!! nl2br(e($plan->diagnostico_social)) !!}
@@ -182,14 +186,18 @@ body {
     </div>
 </div>
 
-{{-- Sección: Fichas de valoración del diagnóstico --}}
-@if($plan->fichasDiagnostico->isNotEmpty())
+{{-- Sección: Fichas de valoración del diagnóstico, según el tipo de plan (RN-PFE-02). Las notas no se imprimen nunca (D1). --}}
+@if($plan->fichasDiagnostico->isNotEmpty() && $valoraciones !== \Modules\Intervencion\Enums\ContenidoValoracionesDocumento::Ninguno)
 <div class="piso-seccion">
     <div class="piso-seccion-titulo">Fichas de valoración</div>
     <div class="piso-seccion-cuerpo">
         @foreach($plan->fichasDiagnostico as $pfd)
             @php $ficha = $pfd->ficha; @endphp
-            @if($ficha)
+            @if($ficha && $valoraciones === \Modules\Intervencion\Enums\ContenidoValoracionesDocumento::Referencia)
+            <div style="margin-bottom: 2px; font-size: 8.5pt;">
+                {{ $ficha->tipoFicha?->nombre ?? 'Ficha de valoración' }} · {{ ($ficha->valoracion?->fecha ?? $ficha->created_at)->format('d/m/Y') }}
+            </div>
+            @elseif($ficha)
             <div style="margin-bottom: 6mm; page-break-inside: avoid;">
                 <div style="font-size: 8.5pt; font-weight: 700; margin-bottom: 3px;
                             border-bottom: 1px solid #C7BFB5; padding-bottom: 2px;">
@@ -207,11 +215,6 @@ body {
                     </div>
                     @endif
                 @endforeach
-                @if($ficha->notas)
-                <div style="margin-top: 3px; font-size: 8pt; color: #8A7F76; font-style: italic;">
-                    Notas: {{ $ficha->notas }}
-                </div>
-                @endif
             </div>
             @endif
         @endforeach
