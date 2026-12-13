@@ -2,6 +2,17 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-13 — Configuración del CIAM, paso 2: escalas (datos)
+
+Área: configuración (seeders, solo datos). Instrucción `2026-12-configuracion-ciam-demo.md`, paso 2.
+
+- **`EscalasCiam`** (por `codigo`; si existe, no se toca):
+  - **E-EIIM** (`e_eiim`, activa): 6 ejes (A a F, con lo que evalúa cada uno como instrucciones de la sección) y 28 ítems de 1 a 5 con las etiquetas del documento; ítem 28 corregido («economía»). Sin rangos del total; por eje en porcentaje: 0–40 «Bajo» `alerta`, 41–70 «Medio» `atencion`, 71–100 «Alto» `favorable`. Instrucciones y nota de interpretación resumidas del manual, con la advertencia de que no es criterio de acceso. Los 6 ítems de interseccionalidad, fuera (van a la ficha del paso 3).
+  - **CMGB-Interseccional** (`cmgb_interseccional`, **inactiva**): 9 módulos (A a I) y 66 ítems de 0 a 4 (Nunca … Siempre). Por módulo en porcentaje 0–25 Bajo `favorable`, 26–50 Moderado `neutro`, 51–75 Alto `atencion`, 76–100 Muy alto `alerta`; el módulo E en puntos (0–5, 6–10, 11–17, 18–24), como dice el manual.
+  - RVD-BCN, no se siembra.
+- **Tests:** `ConfiguracionCiamTest` (escalas: secciones, ítems, errata, interpretación del eje C en 40 % y 43 %; la idempotencia no reactiva ni pisa la CMGB editada).
+- Pint y PHPStan (ficheros nuevos) sin errores.
+
 ## 2026-12-13 — Configuración del CIAM, pasos 0 y 1: prestaciones (datos)
 
 Área: configuración (seeders, solo datos). Instrucción `2026-12-configuracion-ciam-demo.md`, pasos 0 y 1. DS-2026-12-13-03 aplicada (las 4 respuestas).

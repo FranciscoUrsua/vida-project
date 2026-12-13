@@ -4,12 +4,14 @@ namespace Tests\Feature\Ciam;
 
 use App\Models\UnidadOrganizativa;
 use Database\Seeders\Ciam\ConfiguracionCiamSeeder;
+use Database\Seeders\Ciam\EscalasCiam;
 use Database\Seeders\Ciam\PrestacionesCiam;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Modules\Centro\Database\Factories\TipoCentroFactory;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\TipoCentro;
+use Modules\Escalas\Models\TipoEscala;
 use Modules\Prestaciones\Enums\ViaAcceso;
 use Modules\Prestaciones\Models\Prestacion;
 use PHPUnit\Framework\Attributes\Test;
@@ -66,18 +68,47 @@ class ConfiguracionCiamTest extends TestCase
         $this->assertSame(ViaAcceso::Directa, Prestacion::where('codigo', 'derivacion_savg_24h')->value('via_acceso'));
     }
 
+    /** Paso 2: E-EIIM activa (6 ejes, 28 ítems, solo por eje en porcentaje) y CMGB inactiva (9 módulos, el E en puntos). */
+    #[Test]
+    public function escalas(): void
+    {
+        $this->seed(ConfiguracionCiamSeeder::class);
+
+        $eeiim = TipoEscala::where('codigo', EscalasCiam::E_EIIM)->firstOrFail();
+        $this->assertTrue($eeiim->activa);
+        $secciones = $eeiim->schema['secciones'];
+        $this->assertCount(6, $secciones);
+        $this->assertSame(28, array_sum(array_map(fn ($s) => count($s['items']), $secciones)));
+        $this->assertSame('Manejo de manera adecuada mi economía', $secciones[5]['items'][3]['texto']);
+        $this->assertSame([], $eeiim->rangos_interpretacion['rangos']);
+        $this->assertSame('porcentaje', $eeiim->rangos_interpretacion['por_seccion']['eje_c']['modo']);
+        // Eje C, máximo 30: 12 es el 40 % (bajo), 13 el 43 % (medio)
+        $this->assertSame('bajo', $eeiim->interpretarSecciones(['eje_c' => 12])['eje_c']['codigo'] ?? null);
+        $this->assertSame('medio', $eeiim->interpretarSecciones(['eje_c' => 13])['eje_c']['codigo'] ?? null);
+
+        $cmgb = TipoEscala::where('codigo', EscalasCiam::CMGB)->firstOrFail();
+        $this->assertFalse($cmgb->activa);
+        $this->assertCount(9, $cmgb->schema['secciones']);
+        $this->assertSame(66, array_sum(array_map(fn ($s) => count($s['items']), $cmgb->schema['secciones'])));
+        $this->assertSame('absoluto', $cmgb->rangos_interpretacion['por_seccion']['modulo_e']['modo']);
+        $this->assertSame('porcentaje', $cmgb->rangos_interpretacion['por_seccion']['modulo_g']['modo']);
+    }
+
     /** Una segunda vez no crea nada ni pisa lo editado en Filament. [negativo] */
     #[Test]
     public function idempotente_y_no_pisa_lo_editado(): void
     {
         $this->seed(ConfiguracionCiamSeeder::class);
         Prestacion::where('codigo', 'intervencion_grupal')->update(['nombre' => 'Talleres y grupos']);
+        TipoEscala::where('codigo', EscalasCiam::CMGB)->update(['activa' => true]);
         $antes = Prestacion::withTrashed()->count();
 
         $this->seed(ConfiguracionCiamSeeder::class);
 
         $this->assertSame($antes, Prestacion::withTrashed()->count());
         $this->assertSame('Talleres y grupos', Prestacion::where('codigo', 'intervencion_grupal')->value('nombre'));
+        $this->assertSame(2, TipoEscala::whereIn('codigo', [EscalasCiam::E_EIIM, EscalasCiam::CMGB])->count());
+        $this->assertTrue(TipoEscala::where('codigo', EscalasCiam::CMGB)->value('activa'));
     }
 
     /** Sin el tipo de centro CIAM no configura nada. [negativo] */
