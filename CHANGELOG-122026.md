@@ -2,6 +2,38 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-13 — Demo del CIAM, paso 5: datos de la demo (staging)
+
+Área: datos de demo (seeders, sin código de la aplicación). Instrucción `2026-12-configuracion-ciam-demo.md`, paso 5; DS-2026-12-13-03 (2).
+
+- **`EscenasCiam`** (base, `database/seeders/Demo/Ciam/`): cada paso en su fecha (`Carbon::setTestNow`) y con los servicios de la aplicación (apertura de planes, valoraciones, pases, entrevistas y seguimientos, firmas y activación), para que queden los apuntes y se apliquen RN-15 y las reglas de apertura. Todo por `DemoRegistrador` (`TEST_CIAM`, claves `ciam_demo.*`), en una transacción; `CIAM_DEMO_DRY_RUN=1` lo deshace; no corre en producción.
+- **`DemoCiamSeeder`**:
+  - Usuaria nueva: la psicóloga infantil del CIAM (`psicologa.infantil.ciam@vida.local`, `intervencion`). La contraseña sale de `DEMO_CIAM_PASSWORD` (o se genera y se muestra una vez), no del código.
+  - El requisito de consentimiento para abrir plan (`consentimientos.requisito.plan`) pasa de «Plan Psicológico» al PIA infantil (DS-2026-12-13-03, 2).
+  - Escenas:
+    - **Carmen y Mario**: alta en el CSS en julio, con NIF, unidad de convivencia y ficha sociodemográfica; PISO activo de ts1.css con un seguimiento; nada en el CIAM.
+    - **Lucía**: entrevista, valoraciones social, de la relación y emocional; E-EIIM pre (2 sep) y post (9 dic); plan de seguridad firmado; PIA social (ts1.ciam) y psicológico (psicóloga), con equipo.
+    - **Inés**: malestares, E-EIIM pre (26 ago) y post (2 dic), PIA trimestral con un seguimiento, grupo de seis sesiones celebradas con su inscripción, y una encuesta del grupo grabada.
+    - **Rosario**: valoración de duelo y PIA de familiares.
+    - **Nerea** (14): historia en el CIAM y su madre registrada, sin consentimiento.
+  - Protegidas: Lucía, Alba y Rosario.
+- **`DemoCiamConsentimientosSeeder`**: Alba, con la autorización de atención psicológica de su madre (generada, subida y revisada) y su PIA infantil activo. Va aparte porque guarda la hoja en la custodia de documentos: se lanza desde la copia de staging como www-data.
+- **`ConsentimientosPruebaSeeder`**: el requisito de plan se busca por el slug del PIA infantil. `DatosInicialesTest`, adaptado.
+- **Carga en la BD compartida (staging):** `DemoCiamSeeder` ejecutado. Creó 7 personas, 5 historias, 6 planes activos, 4 pases, 7 fichas, 1 actividad con 6 sesiones y 6 prescripciones. Una segunda ejecución no crea nada, y `DemoInvariantChecker` está en verde sobre todos los planes. `DemoCiamConsentimientosSeeder` está pendiente: hay que lanzarlo en staging.
+- **Tests:** `DemoCiamTest`, 5 tests:
+  - las escenas;
+  - la idempotencia;
+  - el caso de Alba y Nerea: Nerea no puede abrir el PIA infantil (requisito bloqueante);
+  - el seeder de consentimientos sin la demo;
+  - producción.
+
+  Negativo comprobado: sin el cambio de destino del requisito, el test de Nerea falla. `DatosInicialesTest` pasa (3 tests).
+- Pint y PHPStan (ficheros nuevos) sin errores.
+- **Decisiones (lecturas sencillas, anotadas en SESSION):**
+  - «PIA de violencia de género» = todos los PIA del CIAM menos malestares, así que Inés no queda protegida y Rosario sí. Carmen no lo está porque aún no tiene PIA.
+  - «Asistencias»: la aplicación no registra asistencia (F6-6). En su lugar, inscripción en sesiones celebradas.
+  - La firma de los planes se marca como en papel.
+
 ## 2026-12-13 — Configuración del CIAM, paso 4: tipos de plan (datos)
 
 Área: configuración (seeders, solo datos). Instrucción `2026-12-configuracion-ciam-demo.md`, paso 4; DS-2026-12-13-03 (1 y 2).

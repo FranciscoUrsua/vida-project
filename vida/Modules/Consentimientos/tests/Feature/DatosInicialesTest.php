@@ -3,6 +3,7 @@
 namespace Modules\Consentimientos\Tests\Feature;
 
 use App\Models\Ciudadano;
+use Database\Seeders\Ciam\TiposPlanCiam;
 use Database\Seeders\Demo\ConsentimientosPruebaSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -93,7 +94,7 @@ class DatosInicialesTest extends TestCase
         Carbon::setTestNow();
         Centro::whereKey($this->cssNorte->id)->update(['nombre' => 'Centro de Servicios Sociales Entrevías']);
         $this->psicologaVallecas->update(['email' => 'psicologa.ciam@vida.local']);
-        TipoPlan::create(['slug' => 'psicologico', 'nombre' => 'Plan Psicológico', 'ambito' => 'especializado', 'activo' => true]);
+        TipoPlan::create(['slug' => TiposPlanCiam::PIA_INFANTIL, 'nombre' => 'PIA · Área psicológica infantil', 'ambito' => 'especializado', 'activo' => true]);
 
         $this->seed(ConsentimientosPruebaSeeder::class);
         $this->seed(ConsentimientosPruebaSeeder::class);

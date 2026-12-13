@@ -5,6 +5,7 @@ namespace Database\Seeders\Demo;
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Models\User;
+use Database\Seeders\Ciam\TiposPlanCiam;
 use Database\Seeders\Concerns\SoloFueraDeProduccion;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
@@ -43,8 +44,8 @@ use RuntimeException;
  * - los tipos del CIAM Puente de Vallecas (`TiposConsentimientoCiamSeeder`);
  * - un `uso_imagen` del CSS Entrevías, con la misma clave común y otro texto (la agrupación);
  * - requisito *inscribir en actividad* en el CIAM, menores de 18, autorización de actividades,
- *   salvable; requisito *crear plan* del tipo «Plan Psicológico» (no hay «PIA infantil»), atención
- *   psicológica a menores, bloqueante;
+ *   salvable; requisito *crear plan* del PIA infantil (`pia_psicologica_infantil`), atención
+ *   psicológica a menores, bloqueante (DS-2026-12-13-03);
  * - dos menores con su madre (una autorización otorgada, la otra no) y una madre con su hijo y el
  *   padre, con la atención psicológica otorgada por la vía del art. 156 (reservada); la madre y el
  *   hijo, protegidos (como en un caso real de violencia).
@@ -62,8 +63,6 @@ class ConsentimientosPruebaSeeder extends Seeder
     private const ETIQUETA = 'TEST_CIAM';
 
     private const OTRO_CENTRO = 'Centro de Servicios Sociales Entrevías';
-
-    private const TIPO_PLAN = 'Plan Psicológico';
 
     private DemoRegistrador $registrador;
 
@@ -118,8 +117,8 @@ class ConsentimientosPruebaSeeder extends Seeder
 
         $this->requisito('consentimientos.requisito.inscribir', AccionRequisito::InscribirActividad, AmbitoRequisito::Centro, $this->ciam->id,
             $actividades, NivelRequisito::Salvable, Condicion::edadMenorQue(18));
-        $tipoPlan = (int) DB::table('tipos_plan')->where('nombre', self::TIPO_PLAN)->value('id')
-            ?: throw new RuntimeException('Falta el tipo de plan «'.self::TIPO_PLAN.'».');
+        $tipoPlan = (int) DB::table('tipos_plan')->where('slug', TiposPlanCiam::PIA_INFANTIL)->value('id')
+            ?: throw new RuntimeException('Falta el tipo de plan «'.TiposPlanCiam::PIA_INFANTIL.'»: lanza antes ConfiguracionCiamSeeder.');
         $this->requisito('consentimientos.requisito.plan', AccionRequisito::CrearPlan, AmbitoRequisito::TipoPlan, $tipoPlan,
             $psicologica, NivelRequisito::Bloqueante);
 
