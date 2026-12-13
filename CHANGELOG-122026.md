@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-13 — Configuración del CIAM, pasos 0 y 1: prestaciones (datos)
+
+Área: configuración (seeders, solo datos). Instrucción `2026-12-configuracion-ciam-demo.md`, pasos 0 y 1. DS-2026-12-13-03 aplicada (las 4 respuestas).
+
+- **Paso 0 (verificación, sin commit propio):** tipo de centro CIAM `ciam` (id 13): ofrece el tipo de plan `pia` (50 planes del mundo «Prueba CIAM»), ninguna ficha y 14 prestaciones de la Guía. El requisito de staging «crear plan» apunta a «Plan Psicológico» (id 3), que no ofrece ningún tipo de centro. Indicadores con `conseguido_proceso_no` y `favorable_mantiene_desfavorable`. Faltan en el repositorio el análisis del CIAM y el plan de la demo (DS-2026-12-13-03, 4: se sigue solo con la instrucción).
+- **`Database\Seeders\Ciam\ConfiguracionCiamSeeder`** (con `SoloFueraDeProduccion`): busca el tipo `ciam` (sin él, no hace nada y lo dice) y aplica cada paso; `InformeConfiguracion` cuenta lo creado y nombra lo que ya existía y no toca.
+- **Paso 1, `PrestacionesCiam`:** las 11 prestaciones, por `codigo` (si existe, no se toca), servicio, condicionada, especializada, ofrecidas por el tipo CIAM. Las dos «Derivación a…», por vía directa; ATEMPRO, por expediente externo con la UO del CIAM Puente de Vallecas como tramitadora (DS-2026-12-13-03, 3).
+- **Tests:** `tests/Feature/Ciam/ConfiguracionCiamTest.php` (prestaciones, idempotencia sin pisar lo editado, sin tipo CIAM y producción). Negativo comprobado: sin `SoloFueraDeProduccion` el test de producción falla.
+- Pint y PHPStan (ficheros nuevos) sin errores.
+
 ## 2026-12-13 — Planes, fichas y escalas configurables, paso 5: instrumentos de valoración del tipo de plan (Intervención)
 
 Área: Intervención (tipo de plan, plan, seguimiento y documento) y Filament (`TipoPlanResource`). Instrucción de planes, fichas y escalas configurables, paso 5, el 2.4 aplazado y TF-PFE-32.

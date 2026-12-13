@@ -794,3 +794,17 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** 1: «Todos a referencia (Recomendado)». 2: «Sí, como el paso 4.8 (Recomendado)». 3: «Sí, en el servicio (Recomendado)». 4: «Sí, RegistrarEscalaPage (Recomendado)».
 - **Estado:** aplicada (se aplica en los pasos 1 y 4)
 - **Dónde se aplicó:** pendiente de los commits de los pasos 1 y 4.
+
+
+## DS-2026-12-13-03
+
+- **Fecha y hora:** 2026-12-13 21:36 (Europe/Madrid)
+- **Tarea:** configuración del CIAM y datos de la demo del 21 dic (`docs/instrucciones-cli/2026-12-configuracion-ciam-demo.md`), paso 0.
+- **Pregunta (literal):**
+  1. «Tipo de plan `pia` (id 2): lo usan los 50 planes del mundo «Prueba CIAM» (todos en el CIAM Puente de Vallecas) y lo ofrecen el tipo de centro CIAM y el tipo «NUEVOPRUEBA». No lo usa ningún requisito. ¿Lo renombro a «PIA · Área social» conservando el registro y el slug `pia`, como propone el paso 0.2?»
+  2. «El requisito de staging «crear plan» de consentimientos (atención psicológica a menores, bloqueante) apunta al tipo «Plan Psicológico» (id 3, `psicologico`), que no ofrece ningún tipo de centro y no admite entrada directa: no hay «PIA infantil». ¿Creo «PIA · Área psicológica infantil» como tipo nuevo y paso el requisito a apuntar a él (en el seeder de la demo y en la constante de `ConsentimientosPruebaSeeder`), dejando «Plan Psicológico» como está?»
+  3. «Prestaciones: el catálogo ya tiene las de la Guía a nivel de servicio (SAVG 24 horas id 248, CIAM id 259, SOJ id 172, red de violencia sexual y de trata 252 a 258), pero ninguna de las 11 del paso 1 a nivel de actuación del CIAM. La vía `derivacion` es derivación a un plan especializado de VIDA, no a un recurso externo. ¿Creo las 11 como prestaciones nuevas, las dos «Derivación a…» con vía `directa` (se registra que se ha derivado) y ATEMPRO con vía `expediente_externo` (adaptador manual del gestor) y como unidad tramitadora la UO del CIAM?»
+  4. «Faltan en el repositorio `docs/analisis-documentos-ciam-2026-12.md` y `docs/plan-demo-ciam-2026-12-21.md`, que la instrucción cita como contexto (minimización §6, guion §4.2). ¿Sigo solo con la instrucción (sus reglas de minimización bastan para los pasos 1 a 5) y dejo el guion del cierre para cuando estén, o espero a que los subas?»
+- **Respuesta (literal):** 1: «Rename, keep slug (Recommended)». 2: «New type, repoint (Recommended)». 3: «11 new, as proposed (Recommended)». 4: «Go on without them (Recommended)».
+- **Estado:** aplicada (pasos 1, 4 y 5)
+- **Dónde se aplicó:** `vida/database/seeders/Ciam/` (pasos 1, 4 y 5 de la instrucción).
