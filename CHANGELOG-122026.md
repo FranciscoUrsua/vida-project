@@ -2,6 +2,14 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Separación del municipio de Madrid: el escáner de TF-MUN-10 y la lista de módulos
+
+Área: tests (Municipios). Corrige el commit de la tarea 2.7 (`12c816f4`).
+
+- `DemoWorldLoader` valida `requiere` contra `CargadorPaquete::ORDEN`, y el escáner de TF-MUN-10 («nadie carga el paquete por defecto») tomaba cualquier mención de `CargadorPaquete` en un seeder por una invocación: `CargarPaqueteTest` fallaba. No se lanzó en la 2.7; salió en la regresión de la 2.8.
+- El escáner busca ahora el servicio resuelto, instanciado o inyectado (`CargadorPaquete::class`, `CargadorPaquete(` y `CargadorPaquete $`), además de las llamadas al comando. Leer una constante no carga nada.
+- Asertos sembrados nuevos: la inyección en `run()` y `new CargadorPaquete()` cuentan como invocación; `CargadorPaquete::ORDEN` no.
+
 ## 2026-12-14 — Separación del municipio de Madrid, tarea 2.7: los mundos declaran su paquete
 
 Área: demo (mundos, loader, constructores, comandos). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.7.

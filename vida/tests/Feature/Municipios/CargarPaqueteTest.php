@@ -112,6 +112,9 @@ class CargarPaqueteTest extends TestCase
         $this->assertTrue($this->invocaElCargador("Schedule::command('vida:municipio:cargar madrid')->daily();"));
         $this->assertFalse($this->invocaElCargador("/** Lo sustituye `vida:municipio:cargar madrid`. */\nclass A {}"));
         $this->assertFalse($this->invocaElCargador("\$this->command->warn('Cárgalo: php artisan vida:municipio:cargar <slug>');"));
+        $this->assertTrue($this->invocaElCargador('public function run(CargadorPaquete $cargador): void {}'));
+        $this->assertTrue($this->invocaElCargador('(new CargadorPaquete())->cargar($p);'));
+        $this->assertFalse($this->invocaElCargador('$modulos = array_keys(CargadorPaquete::ORDEN);'));
     }
 
     /** TF-MUN-10 — `vida:municipio:estado` dice si no hay paquete y qué falta. */
@@ -136,8 +139,9 @@ class CargarPaqueteTest extends TestCase
             }
         }
 
-        // Una invocación del comando (no un mensaje que diga cómo lanzarlo) o el servicio
-        return preg_match('/(call|command|callSilently|callSilent|run|exec|shell_exec|passthru|system)\s*\(\s*[\'"][^\'"]*vida:municipio:cargar|CargadorPaquete/', $sinComentarios) === 1;
+        // Una invocación del comando (no un mensaje que diga cómo lanzarlo) o el servicio resuelto,
+        // instanciado o inyectado (leer una constante, como la lista de módulos, no carga nada)
+        return preg_match('/(call|command|callSilently|callSilent|run|exec|shell_exec|passthru|system)\s*\(\s*[\'"][^\'"]*vida:municipio:cargar|CargadorPaquete(::class|\s*\$|\s*\()/', $sinComentarios) === 1;
     }
 
     private function cargar(bool $simular = false): InformeCarga
