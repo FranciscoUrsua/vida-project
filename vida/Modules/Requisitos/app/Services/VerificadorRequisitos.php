@@ -59,7 +59,7 @@ class VerificadorRequisitos
     public function verificar(ContextoAccion $ctx, Ciudadano $persona): ResultadoVerificacion
     {
         $detalles = $this->requisitosAplicables($ctx, $persona)
-            ->map(fn (RequisitoAccion $r) => new DetalleVerificacion($r, $this->evaluar($r, $persona, $ctx)))
+            ->map(fn (RequisitoAccion $r) => new DetalleVerificacion($r, $this->evaluar($r, $persona, $ctx), $this->describir($r, $ctx->usuario, $persona)))
             ->all();
 
         return new ResultadoVerificacion($ctx, $persona, array_values($detalles));
@@ -150,12 +150,17 @@ class VerificadorRequisitos
     /** Texto del requisito para el usuario; si es reservado y no ve la Historia Social, no lo nombra (RN-13). */
     public function descripcion(DetalleVerificacion $detalle, User $usuario, Ciudadano $persona): string
     {
-        $tipo = $this->tipos->tipo($detalle->requisito->tipo_requisito);
+        return $this->describir($detalle->requisito, $usuario, $persona);
+    }
+
+    private function describir(RequisitoAccion $requisito, User $usuario, Ciudadano $persona): string
+    {
+        $tipo = $this->tipos->tipo($requisito->tipo_requisito);
 
         try {
-            return $tipo?->descripcion($detalle->requisito->parametros ?? [], $usuario, $persona) ?? 'Requisito';
+            return $tipo?->descripcion($requisito->parametros ?? [], $usuario, $persona) ?? 'Requisito';
         } catch (\Throwable $e) {
-            $this->registrarFallo($detalle->requisito, $e);
+            $this->registrarFallo($requisito, $e);
 
             return 'Requisito';
         }

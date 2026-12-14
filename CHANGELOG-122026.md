@@ -2,6 +2,26 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 6 (2/2): `x-requisitos::resultado` sin consultas ni reglas en la vista
+
+Módulo: Requisitos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 6.
+
+**Qué cambia**
+- `DetalleVerificacion` tiene `descripcion`. La rellena `VerificadorRequisitos::verificar()` con el usuario del `ContextoAccion`, mediante el `describir()` privado, que también usa `descripcion()`.
+  - RN-13 se mantiene: un requisito reservado no se nombra a quien no ve la Historia Social.
+  - `descripcion()` sigue siendo público mientras lo use la tarjeta de consentimientos. Se retira con la tarea 7.
+- `ResultadoVerificacion::etiquetaJustificacion()` monta el rótulo con `MINIMO_JUSTIFICACION`.
+- `resultado.blade.php` ya no lleva `@php`: pinta `$detalle->descripcion` y la etiqueta. No hay cambios visibles.
+
+**Tests** (`Modules/Consentimientos/tests/Feature/ResultadoSinConsultasTest.php`)
+- TF-CON-54:
+  - pintar el resultado no lanza ninguna consulta;
+  - el reservado sale como `DESCRIPCION_RESERVADA` para el auxiliar y con su nombre para la psicóloga.
+  - Negativo comprobado: con el componente anterior falla.
+- TF-CON-55: el mínimo que se pinta es la constante. Con el código anterior también pasa, porque el 20 escrito a mano coincide; protege frente a que cambie la constante.
+
+**Regresión** (37 en verde): `ResultadoComponenteTest`, `VerificadorRequisitosTest`, `RequisitosDePersonaTest`, `ReservadosTest`, `VerificacionTest`, `InterfazTest`, `PantallasTest` y `CitasTest`.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 6 (1/2): el tipo de consentimiento, una vez por petición
 
 Módulo: Consentimientos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 6, parte de Consentimientos. También la usará la tarea 9.2.

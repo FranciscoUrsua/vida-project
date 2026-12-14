@@ -5,6 +5,7 @@ namespace Modules\Requisitos\Support;
 use App\Models\Ciudadano;
 use Modules\Requisitos\Enums\EstadoVerificacion;
 use Modules\Requisitos\Enums\NivelRequisito;
+use Modules\Requisitos\Services\VerificadorRequisitos;
 
 /**
  * Resultado de todos los requisitos que aplican a una acción para una persona (RN-15: se suman).
@@ -51,6 +52,12 @@ final readonly class ResultadoVerificacion
     public function exigeJustificacion(): bool
     {
         return $this->nivel() === NivelRequisito::Salvable;
+    }
+
+    /** Rótulo del campo de justificación, con el mínimo que exige `VerificadorRequisitos::exigir()`. */
+    public function etiquetaJustificacion(): string
+    {
+        return 'Justificación para hacerlo igualmente (mínimo '.VerificadorRequisitos::MINIMO_JUSTIFICACION.' caracteres)';
     }
 
     /** @return list<DetalleVerificacion> */

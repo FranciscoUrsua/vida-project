@@ -9,9 +9,14 @@ use Modules\Requisitos\Models\RequisitoAccion;
 
 final readonly class DetalleVerificacion
 {
+    /**
+     * @param string $descripcion Texto del requisito para el usuario del contexto, calculado al
+     *                            verificar: un reservado no se nombra a quien no ve la Historia Social (RN-13).
+     */
     public function __construct(
         public RequisitoAccion $requisito,
         public ResultadoRequisito $resultado,
+        public string $descripcion = 'Requisito',
     ) {}
 
     /** No pasa: no cumple o indeterminado (RN-10). */

@@ -2,9 +2,6 @@
 @props(['resultado' => null, 'modelo' => 'justificacionRequisitos'])
 
 @if ($resultado !== null && $resultado->detalles !== [])
-    @php
-        $verificador = app(\Modules\Requisitos\Services\VerificadorRequisitos::class);
-    @endphp
     <div {{ $attributes->merge(['class' => 'border rounded p-3 mb-3']) }} role="status">
         <p class="fw-semibold mb-2">Requisitos de esta acción</p>
         <ul class="list-unstyled mb-0">
@@ -12,7 +9,7 @@
                 <li class="d-flex flex-wrap align-items-start gap-2 mb-2">
                     <span class="badge {{ $detalle->tono()->clasesSuave() }}">{{ $detalle->resultado->estado->etiqueta() }}</span>
                     <span class="flex-grow-1">
-                        {{ $verificador->descripcion($detalle, $resultado->contexto->usuario, $resultado->persona) }}
+                        {{ $detalle->descripcion }}
                         @if ($detalle->resultado->borrador)
                             <span class="badge text-bg-warning">Borrador</span>
                         @endif
@@ -31,7 +28,7 @@
             <div class="alert alert-danger mb-0 mt-2">No se puede hacer: hay un requisito obligatorio sin cumplir.</div>
         @elseif ($resultado->exigeJustificacion())
             <div class="mt-2">
-                <label for="{{ $modelo }}" class="form-label">Justificación para hacerlo igualmente (mínimo 20 caracteres)</label>
+                <label for="{{ $modelo }}" class="form-label">{{ $resultado->etiquetaJustificacion() }}</label>
                 <textarea id="{{ $modelo }}" wire:model="{{ $modelo }}" rows="2" class="form-control @error($modelo) is-invalid @enderror"></textarea>
                 @error($modelo)<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
