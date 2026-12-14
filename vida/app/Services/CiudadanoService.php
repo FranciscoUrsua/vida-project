@@ -21,9 +21,6 @@ use Illuminate\Support\Facades\Gate;
  *   2. Verificar la Policy (Gate::authorize).
  *   3. Ejecutar la lógica de negocio.
  *
- * La implementación completa corresponde al módulo Ciudadania (pendiente).
- * Este servicio es la capa de autorización mínima para el stub actual.
- *
  * @see AmbitoUoScope
  * @see CiudadanoPolicy
  *

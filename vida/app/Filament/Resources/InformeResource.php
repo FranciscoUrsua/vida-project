@@ -29,7 +29,6 @@ use Modules\Documentos\Services\ServicioFirmaInforme;
 /**
  * Supervisión y gestión operativa de informes profesionales.
  *
- * Los informes se crean desde el expediente del ciudadano (flujo Livewire, pendiente).
  * Este recurso permite a supervisores y administradores consultar el estado de todos
  * los informes y ejecutar la acción de anulación cuando proceda.
  */

@@ -31,7 +31,7 @@ use Modules\Documentos\Support\MergeTagsCatalogo;
  *
  * Las plantillas tienen alcance jerárquico: se crean al nivel de UO adecuado
  * y son visibles para todos los profesionales de esa UO y sus descendientes.
- * Accesible solo a usuarios con rol supervisor o admin_sistema.
+ * Acceso con `gestionarPlantillasInforme` (`canViewAny()`).
  */
 class PlantillaInformeResource extends Resource
 {

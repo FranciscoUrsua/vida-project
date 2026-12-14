@@ -146,9 +146,7 @@ class AuditResource extends Resource
         ];
     }
 
-    /** Solo accesible para roles supervision y adm_sistema.
-     *
-     */
+    /** Acceso con el permiso `trazabilidad.consultar`. */
     public static function canAccess(): bool
     {
         $user = Auth::user();

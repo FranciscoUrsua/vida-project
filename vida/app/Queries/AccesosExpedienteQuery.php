@@ -26,7 +26,8 @@ use Illuminate\Support\Facades\Gate;
 class AccesosExpedienteQuery
 {
     /**
-     * Construye el Builder de auditoría filtrado según el rol del usuario.
+     * Construye el Builder de auditoría filtrado según lo que decide la policy
+     * (`HistoriaSocialPolicy::verAccesos`).
      *
      * @param Ciudadano $ciudadano Ciudadano cuyo expediente se consulta
      * @param HistoriaSocial $historia Historia social asociada

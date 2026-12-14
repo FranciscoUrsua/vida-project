@@ -20,8 +20,7 @@ use Illuminate\Database\Eloquent\Builder;
  * Recurso de configuración del horario laboral por defecto.
  *
  * Edita el registro 'horario_laboral_defecto' en catalogos_sistema.
- * Este horario se usa para calcular los vencimientos de alertas del
- * sistema hasta que el módulo de Agenda esté disponible.
+ * Este horario se usa para calcular los vencimientos de alertas del sistema.
  */
 class ConfiguracionHorarioLaboralResource extends Resource
 {

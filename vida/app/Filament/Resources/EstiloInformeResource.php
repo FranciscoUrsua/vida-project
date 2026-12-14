@@ -28,7 +28,7 @@ use Modules\Documentos\Models\EstiloInforme;
  * Gestión del estilo formal de informes por Unidad Organizativa.
  *
  * Los campos se heredan campo a campo por la jerarquía de UOs.
- * Accesible solo a usuarios con rol supervisor o admin_sistema.
+ * Acceso con `gestionarPlantillasInforme` (`canViewAny()`).
  * Cada supervisor solo puede editar los estilos de su UO y descendientes.
  *
  * El logotipo no se gestiona aquí: es único para toda la organización y se

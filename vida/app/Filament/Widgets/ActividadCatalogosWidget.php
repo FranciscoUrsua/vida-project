@@ -7,13 +7,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget as BaseWidget;
 
-/**
- * Widget de actividad reciente en catálogos (últimas modificaciones).
- *
- * TODO: requiere un modelo de auditoría (App\Models\Audit o similar) que no
- * está instalado. Activar cuando se integre owen-it/laravel-auditing o similar.
- * Ver BACKLOG.md — módulo Sistema.
- */
+/** Widget de actividad reciente en catálogos (últimas modificaciones). */
 class ActividadCatalogosWidget extends BaseWidget
 {
     protected static ?int $sort = 4;
@@ -29,7 +23,6 @@ class ActividadCatalogosWidget extends BaseWidget
 
     public function table(Table $table): Table
     {
-        // TODO: sustituir por la query real cuando exista App\Models\Audit
         return $table
             ->query(Version::query()->whereNull('id')->limit(0))
             ->columns([

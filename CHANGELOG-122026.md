@@ -2,6 +2,25 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Comentarios de las DS, tarea 7: `vida/app` (DS-2026-12-09-06)
+
+Instrucción `grok/2026-12-comentarios-ds-08-09.md`, tarea 7. Solo comentarios.
+
+**Docblocks que hablaban de roles; ahora nombran el permiso o la policy:**
+- `AuditResource::canAccess()`: `trazabilidad.consultar`. Fuera la línea en blanco que sobraba.
+- `PlantillaInformeResource` y `EstiloInformeResource`: `gestionarPlantillasInforme`.
+- `AccesosExpedienteQuery::paraUsuario()`: `HistoriaSocialPolicy::verAccesos`.
+
+**Frases quitadas o recortadas porque ya no son ciertas:**
+- `InformeResource`: fuera «flujo Livewire, pendiente».
+- `ConfiguracionHorarioLaboralResource`: fuera «hasta que el módulo de Agenda esté disponible». La descripción de pantalla de `:48` sigue en el BACKLOG.
+- `ActividadCatalogosWidget`: fuera los dos TODO sobre un `App\Models\Audit` que ya existe. La consulta vacía no cambia.
+- `CiudadanoService`: fuera las dos líneas del «stub».
+
+**Pendiente**: la otra frase de la cabecera de `InformeResource` («supervisores y administradores… todos los informes») queda pendiente de la DS-2026-12-14-04. Nombra roles y dice «todos», y la lista filtra por la policy y por las personas protegidas (TF-AUT-18).
+
+**Tests**: `ComentariosSinRellenoTest` y `DocblocksEstructuralesTest` en verde.
+
 ## 2026-12-14 — Comentarios de las DS, tarea 6: Atención (DS-2026-12-09-05)
 
 Instrucción `grok/2026-12-comentarios-ds-08-09.md`, tarea 6. Solo comentarios.
