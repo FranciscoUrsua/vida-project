@@ -20,6 +20,7 @@ use Modules\Consentimientos\Models\VersionConsentimiento;
 use Modules\Consentimientos\Support\AccesoHistoriaPersona;
 use Modules\Consentimientos\Support\Indeterminado;
 use Modules\Consentimientos\Support\OtorgantesEsperados;
+use Modules\Consentimientos\Support\TiposConsentimientoDePeticion;
 use Modules\Requisitos\Contracts\ParametrosEnFilament;
 use Modules\Requisitos\Contracts\TipoRequisito;
 use Modules\Requisitos\Enums\AmbitoRequisito;
@@ -304,6 +305,6 @@ class VerificadorConsentimiento implements ParametrosEnFilament, TipoRequisito
     {
         $id = $p['tipo_id'] ?? null;
 
-        return is_numeric($id) ? TipoConsentimiento::find((int) $id) : null;
+        return is_numeric($id) ? app(TiposConsentimientoDePeticion::class)->porId((int) $id) : null;
     }
 }

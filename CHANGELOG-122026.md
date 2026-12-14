@@ -2,6 +2,20 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 6 (1/2): el tipo de consentimiento, una vez por petición
+
+Módulo: Consentimientos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 6, parte de Consentimientos. También la usará la tarea 9.2.
+
+**`TiposConsentimientoDePeticion`** (`Modules/Consentimientos/app/Support/`)
+- `porId(int)` carga el tipo con `versionPublicada.apartados` una sola vez por id.
+- Está registrado como `scoped`: Laravel lo vacía entre peticiones y entre trabajos de la cola. Por eso no es una propiedad del verificador, que vive en el registro `singleton` y duraría lo que dure un worker.
+- El proveedor lo olvida al guardar o borrar un `TipoConsentimiento`, una `VersionConsentimiento`, una `ReglaOtorgamiento` o una `ViaOtorgamiento`. Así, publicar una versión o marcar un tipo como reservado se ve en la misma petición.
+- No se olvida con los apartados: solo cambian en versiones en borrador, que la verificación no lee.
+
+**`VerificadorConsentimiento::tipo()`** lo usa en lugar de `TipoConsentimiento::find()`.
+
+Los tests van en el commit siguiente, con el componente (TF-CON-54).
+
 ## 2026-12-14 — Correcciones 11-14, tarea 5 (2/2): el pie del plan sin el marcador de página
 
 Módulo: Intervención. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 5, commit 2.

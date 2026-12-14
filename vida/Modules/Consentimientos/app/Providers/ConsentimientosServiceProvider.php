@@ -9,11 +9,15 @@ use Modules\Consentimientos\Console\MantenimientoConsentimientos;
 use Modules\Consentimientos\Livewire\ConsentimientosPersona;
 use Modules\Consentimientos\Livewire\PendientesPage;
 use Modules\Consentimientos\Models\Consentimiento;
+use Modules\Consentimientos\Models\ReglaOtorgamiento;
 use Modules\Consentimientos\Models\TipoConsentimiento;
+use Modules\Consentimientos\Models\VersionConsentimiento;
+use Modules\Consentimientos\Models\ViaOtorgamiento;
 use Modules\Consentimientos\Policies\ConsentimientoPolicy;
 use Modules\Consentimientos\Policies\TipoConsentimientoPolicy;
 use Modules\Consentimientos\Services\VerificadorConsentimiento;
 use Modules\Consentimientos\Support\EscaneoReservado;
+use Modules\Consentimientos\Support\TiposConsentimientoDePeticion;
 use Modules\Documentos\Policies\DocumentoPolicy;
 use Modules\Requisitos\Services\RegistroTiposRequisito;
 
@@ -31,6 +35,11 @@ class ConsentimientosServiceProvider extends ServiceProvider
         Gate::policy(Consentimiento::class, ConsentimientoPolicy::class);
 
         $this->app->make(RegistroTiposRequisito::class)->registrar($this->app->make(VerificadorConsentimiento::class));
+        $this->app->scoped(TiposConsentimientoDePeticion::class);
+        foreach ([TipoConsentimiento::class, VersionConsentimiento::class, ReglaOtorgamiento::class, ViaOtorgamiento::class] as $modelo) {
+            $modelo::saved(fn () => $this->app->make(TiposConsentimientoDePeticion::class)->olvidar());
+            $modelo::deleted(fn () => $this->app->make(TiposConsentimientoDePeticion::class)->olvidar());
+        }
         $this->app->tag([EscaneoReservado::class], DocumentoPolicy::ETIQUETA_RESTRICCIONES);
 
         Livewire::component('consentimientos.consentimientos-persona', ConsentimientosPersona::class);
