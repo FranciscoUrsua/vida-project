@@ -2,6 +2,19 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Separación del municipio de Madrid, tarea 2.10 (primera parte): el tipo `centro_mayores` en el paquete
+
+Área: paquete de Madrid. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.10.
+
+Se adelanta a la 2.2: `centros/centros.yaml` trae 94 centros de tipo `centro_mayores` y, sin el tipo en `tipos_centro.yaml`, el paquete `madrid` no valida (TF-MUN-06). La carga y TF-MUN-26 van con el cargador (tarea 2.3).
+
+- `centros/tipos_centro.yaml` gana `centro_mayores`: «Centro Municipal de Mayores», siglas `CMM`, orden 14, UO funcional «Dirección General de Mayores y Prevención de la Soledad No Deseada», con la configuración común. Son los datos de `docs/referencia/madrid/centros/tipos_centro_nuevos.yaml`; sus metadatos (`motivo`, `convencion`, `fuente`, `tipo_nuevo`, `uo_funcional_propuesta`) no se copian. Código, siglas y UO funcional son una propuesta de ZXBot: se editan en la ficha del tipo.
+- **Inventario** (`rg -n "punto_encuentro|centro_dia_inf"` en `app`, `Modules`, `database`, `resources`, `tests` y `config`). Los 13 códigos solo están enumerados en dos sitios, y ninguno es del núcleo:
+  - `MigracionTipoCentro::SIGLAS`: sale en la tarea 2.8;
+  - `Database\Seeders\Municipios\Madrid\CatalogoTiposCentroSeeder`: sale con `MadridSeeder` en la tarea 2.4.
+  - No hay validaciones `in:`, enums ni filtros con la lista: no hay que cambiar nada del núcleo para que acepte el tipo 14.
+  - Los tests que cuentan 13 tipos (`DatosInicialesSeederTest`) siembran con `MadridSeeder`, que no lee el paquete: siguen en 13 hasta la 2.4.
+
 ## 2026-12-14 — Separación del municipio de Madrid, tarea 2.6 (primera parte): identidad del municipio y merge tags
 
 Área: Organización, Consentimientos. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.6.

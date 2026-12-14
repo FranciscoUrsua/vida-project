@@ -72,3 +72,10 @@ tipos_centro:
       inscripcion_libre: true
       # CIAM-7: lo marcó en staging la migración 2026_12_01_200002, que en una base nueva no lo hace
       intervencion_comunitaria: true
+  # Tarea 2.10 (D2, 14 dic 2026): código, siglas y UO funcional son una propuesta de ZXBot
+  # (`docs/referencia/madrid/centros/tipos_centro_nuevos.yaml`); se editan en la ficha del tipo.
+  - codigo: centro_mayores
+    nombre: Centro Municipal de Mayores
+    siglas: CMM
+    orden: 14
+    uo_funcional: Dirección General de Mayores y Prevención de la Soledad No Deseada
