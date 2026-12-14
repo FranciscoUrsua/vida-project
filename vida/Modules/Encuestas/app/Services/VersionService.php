@@ -74,7 +74,9 @@ class VersionService
     }
 
     /**
-     * Publica el borrador; la vigente pasa a retirada en la misma transacción (RN-02).
+     * Publica el borrador; la vigente pasa a retirada en la misma transacción (RN-02). La auditoría
+     * va dentro: si no se registra, no se publica, y los códigos auditados son los de la vigente
+     * bloqueada que se retira (correcciones 11-14, tarea 12.1).
      *
      * @throws DomainException Si no es un borrador, no tiene preguntas o alguna no es válida.
      */
@@ -88,21 +90,21 @@ class VersionService
             throw new DomainException('Una versión sin preguntas no se puede publicar.');
         }
         $this->validarPreguntas($preguntas->map(fn (EncuestaPregunta $p) => $this->datosDe($p))->all());
-        $cambios = $this->cambiosRespectoVigente($version);
 
         DB::transaction(function () use ($version, $actor): void {
-            EncuestaVersion::vigente()->lockForUpdate()->get()
-                ->each(fn (EncuestaVersion $vigente) => $vigente->update(['estado' => EstadoVersion::Retirada, 'retirada_en' => now()]));
+            $vigentes = EncuestaVersion::vigente()->lockForUpdate()->get();
+            $cambios = $this->cambiosRespectoVigente($version);
 
+            $vigentes->each(fn (EncuestaVersion $vigente) => $vigente->update(['estado' => EstadoVersion::Retirada, 'retirada_en' => now()]));
             $version->update(['estado' => EstadoVersion::Publicada, 'publicada_en' => now(), 'publicada_por_id' => $actor->id]);
-        });
 
-        $this->auditoria->registrarEvento(AccionAuditEnum::Editar, $actor, $version, [
-            'evento' => 'publicar_encuesta',
-            'resumen' => "Publicó la versión {$version->numero} de la encuesta de satisfacción",
-            'codigos_desaparecidos' => $cambios['desaparecidos'],
-            'codigos_cambian_tipo' => array_column($cambios['cambios_tipo'], 'codigo'),
-        ]);
+            $this->auditoria->registrarEvento(AccionAuditEnum::Editar, $actor, $version, [
+                'evento' => 'publicar_encuesta',
+                'resumen' => "Publicó la versión {$version->numero} de la encuesta de satisfacción",
+                'codigos_desaparecidos' => $cambios['desaparecidos'],
+                'codigos_cambian_tipo' => array_column($cambios['cambios_tipo'], 'codigo'),
+            ]);
+        });
 
         return $version->fresh() ?? $version;
     }

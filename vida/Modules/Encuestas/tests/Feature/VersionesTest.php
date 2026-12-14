@@ -7,6 +7,7 @@ use App\Filament\Resources\EncuestaVersionResource\Pages\EditEncuestaVersion;
 use App\Filament\Resources\EncuestaVersionResource\Pages\ListEncuestaVersiones;
 use App\Filament\Resources\EncuestaVersionResource\Pages\ViewEncuestaVersion;
 use App\Models\Audit;
+use App\Services\AuditService;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
@@ -22,6 +23,7 @@ use Modules\Encuestas\Models\EncuestaPregunta;
 use Modules\Encuestas\Models\EncuestaVersion;
 use Modules\Encuestas\Services\VersionService;
 use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
 use Tests\TestCase;
 
 /**
@@ -252,6 +254,34 @@ class VersionesTest extends TestCase
         $this->assertStringContainsString('El código «trato» cambia de tipo', $descripcion);
         $pagina->callAction('publicar')->assertHasNoActionErrors();
         $this->assertSame(EstadoVersion::Publicada, $borrador->fresh()->estado);
+    }
+
+    /** TF-ENC-41 — Si la auditoría falla, no se publica; si no, audita los códigos de la vigente retirada. [negativo] */
+    #[Test]
+    public function tf_enc_41_publicar_audita_dentro_de_la_transaccion(): void
+    {
+        $v1 = EncuestaVersion::vigente()->sole();
+        $borrador = $this->servicio->crearBorrador($v1, $this->admin);
+        $preguntas = array_values(array_filter($this->preguntasDe($borrador), fn (array $p) => $p['codigo'] !== 'utilidad'));
+        $this->servicio->guardar($borrador, ['preguntas' => $preguntas], $this->admin);
+
+        $auditoriaQueFalla = $this->createMock(AuditService::class);
+        $auditoriaQueFalla->method('registrarEvento')->willThrowException(new RuntimeException('Auditoría caída'));
+        try {
+            (new VersionService($auditoriaQueFalla))->publicar($borrador, $this->admin);
+            $this->fail('Sin auditoría no se publica.');
+        } catch (RuntimeException $e) {
+            $this->assertSame('Auditoría caída', $e->getMessage());
+        }
+        $this->assertSame(EstadoVersion::Borrador, $borrador->fresh()?->estado, 'El borrador sigue en borrador.');
+        $this->assertSame(EstadoVersion::Publicada, $v1->fresh()?->estado, 'La vigente sigue publicada.');
+
+        // El intento fallido dejó el modelo en memoria como publicado; la base de datos, no
+        $this->servicio->publicar($borrador->refresh(), $this->admin);
+        $evento = Audit::where('auditable_type', EncuestaVersion::class)->where('auditable_id', $borrador->id)
+            ->where('contexto->evento', 'publicar_encuesta')->sole();
+        $this->assertSame(['utilidad'], $evento->contexto['codigos_desaparecidos'], 'Los códigos son los de la vigente que se retiró.');
+        $this->assertSame(EstadoVersion::Retirada, $v1->fresh()->estado);
     }
 
     /** Previsualizar hoja: un PDF de una página con el folio de muestra. */

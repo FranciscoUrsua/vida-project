@@ -2,6 +2,22 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 12.1: publicar una encuesta audita dentro de la transacción
+
+Módulo: Encuestas. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 12.1.
+
+**`VersionService::publicar()`**: `cambiosRespectoVigente()` y `registrarEvento('publicar_encuesta')` pasan a la misma `DB::transaction()` que retira la vigente y publica el borrador, después de bloquear la vigente.
+- Si la auditoría falla, no se publica.
+- Los códigos auditados son los de la vigente que de verdad se retira.
+- Es la auditoría del éxito. La de una verificación fallida de requisitos sigue fuera (DS-2026-12-11-02).
+
+**TF-ENC-41** (en `VersionesTest`)
+- Con una `AuditService` que lanza una excepción, el borrador sigue en borrador y la vigente sigue publicada.
+- Sin fallo, el evento lleva `codigos_desaparecidos = ['utilidad']`, los de la vigente retirada.
+- Negativo comprobado: con el `VersionService` anterior, falla «El borrador sigue en borrador».
+
+**Regresión**: `VersionesTest` (7) en verde.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 11.2: nivel de identificación común y umbral del conviviente con nombre
 
 Módulo: Ciudadanía. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 11.2.
