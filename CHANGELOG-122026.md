@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Comentarios de las DS, tarea 3: Ciudadanía (DS-2026-12-09-02)
+
+Instrucción `grok/2026-12-comentarios-ds-08-09.md`, tarea 3. Solo comentarios: nombran la policy que decide, no el rol.
+
+- **`FichaCiudadanoPage::puedeVerHistoria()`**: fuera las dos líneas sobre el middleware `role:intervencion`, que ya no existe. Queda el resumen; el comentario en línea ya nombra `HistoriaSocialPolicy::abrirPantallas`.
+- **`CabeceraPersona::estadoHistoria()`**: ahora nombra `HistoriaSocialPolicy::abrirPantalla`, la misma condición que la ruta.
+  - La instrucción decía `abrirPantalla`, y es lo que llama el código. La ficha usa `abrirPantallas`, sin modelo.
+- **`AltaCiudadano`**: el docblock de `seleccionarExcepcionPadron()` y el comentario en línea nombran `CiudadanoPolicy::altaSinPadronProtegida`, con el permiso `ciudadano.alta_sin_padron_protegida`.
+
 ## 2026-12-14 — Comentarios de las DS, tarea 2: Prestaciones (DS-2026-12-09-01)
 
 Instrucción `grok/2026-12-comentarios-ds-08-09.md`, tarea 2. Solo comentarios.

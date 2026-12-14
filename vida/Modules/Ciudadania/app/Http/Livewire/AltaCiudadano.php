@@ -317,7 +317,8 @@ class AltaCiudadano extends Component
 
     /**
      * Registra la excepción de padrón y transiciona al formulario.
-     * PSH y VVG solo están disponibles para roles intervencion y supervision.
+     * PSH y VVG solo para quien puede `altaSinPadronProtegida` (`CiudadanoPolicy`, permiso
+     * `ciudadano.alta_sin_padron_protegida`).
      *
      * @param string $excepcion psh | vvg | representante | otra
      */
@@ -327,7 +328,7 @@ class AltaCiudadano extends Component
             return;
         }
 
-        // PSH y VVG requieren rol profesional — la UI oculta, el servidor rechaza
+        // PSH y VVG: `CiudadanoPolicy::altaSinPadronProtegida`; la UI oculta, el servidor rechaza
         if (in_array($excepcion, ['psh', 'vvg'], true)) {
             /** @var User $user */
             $user = auth()->user();

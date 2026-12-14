@@ -305,12 +305,7 @@ class FichaCiudadanoPage extends Component
             ->toBase();
     }
 
-    /**
-     * Si se ofrece el enlace a la historia social.
-     *
-     * Mira el rol porque reproduce el middleware `role:intervencion` de las rutas de
-     * Intervención: con otro rol el enlace llevaría a un 403.
-     */
+    /** Si se ofrece el enlace a la historia social. */
     #[Computed]
     public function puedeVerHistoria(): bool
     {

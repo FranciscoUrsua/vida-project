@@ -201,8 +201,8 @@ class CabeceraPersona
     }
 
     /**
-     * Estado de la Historia Social y enlace si el usuario puede abrirla (la ruta exige además el
-     * rol `intervencion`, como la ficha).
+     * Estado de la Historia Social y enlace si el usuario puede abrirla
+     * (`HistoriaSocialPolicy::abrirPantalla`, la misma condición que la ruta).
      *
      * @return array{estado: string, url: string|null}
      */
