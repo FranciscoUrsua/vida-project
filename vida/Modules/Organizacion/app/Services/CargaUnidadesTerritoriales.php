@@ -10,8 +10,9 @@ use RuntimeException;
  * Carga idempotente del catálogo de barrios y secciones censales desde la carpeta
  * `territorio/` del paquete municipal (separación del municipio de Madrid, tarea 2.1).
  *
- * Actualiza por código (upsert), así que volver a cargar no duplica filas ni
- * reactiva lo que se haya desactivado a mano.
+ * Solo crea los códigos que faltan y no toca los que existen: volver a cargar no duplica filas,
+ * ni reactiva lo desactivado, ni deshace un cambio hecho a mano (tarea 2.3: el paquete crea lo que
+ * falta y no modifica lo que existe).
  *
  * Fuentes:
  * - `barrios.csv`: fichero de barrios del Ayuntamiento de Madrid, tal cual
@@ -25,21 +26,25 @@ use RuntimeException;
 class CargaUnidadesTerritoriales
 {
     /**
-     * Carga o actualiza los barrios. Requiere los distritos ya cargados.
+     * Crea los barrios que faltan. Requiere los distritos ya cargados.
      *
-     * @return int Número de barrios procesados.
+     * @return int Barrios creados.
      *
      * @throws RuntimeException Si falta el fichero o un distrito referenciado.
      */
     public function cargarBarrios(PaqueteMunicipal $paquete): int
     {
         $distritos = $this->idsDistritos();
+        $existentes = array_flip(DB::table('barrios')->pluck('codigo')->all());
         $ahora = now();
         $filas = [];
 
         foreach ($paquete->csv('territorio/barrios.csv', ';') as $fila) {
             $codigoDistrito = str_pad($fila['CODDIS'], 2, '0', STR_PAD_LEFT);
             $codigo = str_pad($fila['COD_BAR'], 3, '0', STR_PAD_LEFT);
+            if (isset($existentes[$codigo])) {
+                continue;
+            }
 
             $filas[] = [
                 'distrito_id' => $distritos[$codigoDistrito]
@@ -55,15 +60,15 @@ class CargaUnidadesTerritoriales
             ];
         }
 
-        DB::table('barrios')->upsert($filas, ['codigo'], ['distrito_id', 'codigo_en_distrito', 'nombre', 'updated_at']);
+        DB::table('barrios')->insert($filas);
 
         return count($filas);
     }
 
     /**
-     * Carga o actualiza las secciones censales. Requiere distritos y barrios cargados.
+     * Crea las secciones censales que faltan. Requiere distritos y barrios cargados.
      *
-     * @return int Número de secciones procesadas.
+     * @return int Secciones creadas.
      *
      * @throws RuntimeException Si falta el fichero, un distrito o un barrio referenciado.
      */
@@ -71,11 +76,16 @@ class CargaUnidadesTerritoriales
     {
         $distritos = $this->idsDistritos();
         $barrios = DB::table('barrios')->pluck('id', 'codigo')->all();
+        $existentes = array_flip(DB::table('secciones_censales')->pluck('codigo_ine')->all());
+        $municipio = (string) $paquete->manifiesto()['codigo_ine'];
         $ahora = now();
         $filas = [];
 
         foreach ($paquete->csv('territorio/secciones_censales.csv', ';') as $fila) {
-            $codigoIne = '28079'.$fila['distrito'].$fila['seccion'];
+            $codigoIne = $municipio.$fila['distrito'].$fila['seccion'];
+            if (isset($existentes[$codigoIne])) {
+                continue;
+            }
 
             $filas[] = [
                 'distrito_id' => $distritos[$fila['distrito']]
@@ -91,7 +101,7 @@ class CargaUnidadesTerritoriales
         }
 
         foreach (array_chunk($filas, 500) as $lote) {
-            DB::table('secciones_censales')->upsert($lote, ['codigo_ine'], ['distrito_id', 'barrio_id', 'codigo_en_distrito', 'updated_at']);
+            DB::table('secciones_censales')->insert($lote);
         }
 
         return count($filas);

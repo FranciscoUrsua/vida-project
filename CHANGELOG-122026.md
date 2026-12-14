@@ -2,6 +2,73 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Separación del municipio de Madrid, tarea 2.3: `vida:municipio:cargar` y `vida:municipio:estado`
+
+Área: instalación (Organización, Centro, Intervención, Prestaciones, Consentimientos). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.3.
+
+**Comandos**
+- `php artisan vida:municipio:cargar <slug> [--solo=m1,m2] [--dry-run] [--ruta=]`:
+  - valida primero (tarea 2.2) y, si hay errores, no carga nada;
+  - carga en el orden de D1 los módulos que declara el manifiesto: configuración, organización, territorio, tipos de centro, tipos de plan, prestaciones, centros, consentimientos. Cada módulo va en su transacción;
+  - crea lo que falta y no modifica lo que existe;
+  - el informe da, por módulo, creados, ya existentes, «distintos del paquete» con sus campos, omitidos con su motivo y avisos, más los registros pendientes de verificar;
+  - funciona en producción.
+- `--dry-run` carga dentro de una transacción que se deshace al final (y limpia la caché de configuración). Así su informe es exactamente el de la carga real (TF-MUN-09). Lo que se ve de fuera de la base no cambia, aunque las secuencias de los id avanzan.
+- `php artisan vida:municipio:estado`:
+  - el último paquete cargado (slug, versión, fecha, quién y módulos) o «Sin paquete municipal»;
+  - los ficheros parciales;
+  - lo que falta: tipos de centro, tipos de plan, distritos, secciones o UO;
+  - lo omitido en la última carga;
+  - los registros pendientes de verificar.
+- Nadie lo llama por defecto (TF-MUN-10).
+
+**Base de datos** — migración `2026_12_14_100001`:
+- `municipio_paquetes` registra cada carga: slug, versión, usuario o «consola», módulos y resumen JSON.
+- `municipio_paquete_codigos` (slug, entidad, código, id) guarda la correspondencia entre el código del paquete y la UO o el centro. Existe porque `unidades_organizativas` y `centros` no tienen columna de código. Solo se escribe si falta o cambia.
+- Modelo `App\Models\MunicipioPaquete`.
+
+**Código**: `App\Services\Municipios\Carga\CargadorPaquete`, `InformeCarga`, `CodigosPaquete` y un módulo por fichero en `Carga\Modulos\` (`ModuloPaquete` y el trait `ComparaConPaquete`, que compara vacío como null y números como números).
+- **Configuración**:
+  - la identidad del manifiesto va a `nombre_organizacion`, `municipio`, `responsable_tratamiento` y `delegado_proteccion_datos`, con `codigo_ine`;
+  - una clave existente y vacía (así la deja `DatosInicialesSeeder`) se rellena, como hacía `ConfiguracionMadridSeeder`; con otro valor, sale como distinta.
+- **Organización**:
+  - las UO se cargan de la raíz hacia abajo, sea cual sea el orden del fichero;
+  - se reconocen por el código del paquete, luego por su nombre y luego por `alias_repo`, también las dadas de baja;
+  - decisión mía: si la raíz del paquete no coincide por nombre y la instalación tiene exactamente una raíz, es esa (y sale como distinta). Una instalación no tiene dos raíces;
+  - también el SAMUR Social.
+- **Territorio**: distritos por código.
+  - `CargaUnidadesTerritoriales` pasa de `upsert` a crear solo los barrios y las secciones que faltan, para cumplir «no modifica lo que existe». Antes, al recargar, se reescribían el nombre y el distrito.
+  - El código INE de la sección se construye con el del manifiesto, no con `28079` fijo.
+- **Tipos de centro**: con su denominación y su clave de `centro.tipo`, como `MigracionTipoCentro`.
+  - La UO funcional se busca por nombre, en la base o entre las UO del paquete (nombre o `alias_repo`). Si no existe, el tipo cuelga de la raíz y el informe lo dice.
+- **Tipos de plan**:
+  - `principal` solo si no hay uno;
+  - `ofrecido_en` solo se enlaza al crear el plan, por la misma razón que DS-10 en las prestaciones.
+- **Prestaciones**: las dadas de baja cuentan como existentes y no se reactivan. Una prestación cuyo tipo de centro no existe (con `--solo`) se omite, en vez de lanzar como `PrestacionesSeeder`.
+- **Centros**:
+  - **una UO instrumental por centro** (tipo `centro`, hija de la UO del paquete), porque el paquete agrupa hasta 70 centros bajo una UO y RN-14 exige una UO por centro: DS-2026-12-14-14, abierta;
+  - se crean sin eventos, para que el `DireccionObserver` no cambie por las del geocodificador la dirección, las coordenadas, el distrito y el barrio del dataset;
+  - `origen_direccion` va siempre vacío;
+  - `tipo_gestion` va vacío en los 290: lo pone el valor por defecto de la columna (`municipal_directo`), y el informe lo dice;
+  - un valor que no cabe en su columna (longitud o enum) no se recorta ni se traduce: se deja fuera y se lista agrupado. Es lo que pasa con `tipo_numeracion`: el dataset trae los códigos del callejero del Ayuntamiento (`V` en 274 centros, `NUM` en 10, `T` en 3), y el enum `TipoNumeracion` admite `numero`, `sin_numero` y `km`. Quedan vacíos (BACKLOG);
+  - las coordenadas se guardan con los 7 decimales de la columna (`numeric(10,7)`, un centímetro), y el dataset trae 15. Se redondean al cargar y al comparar.
+- **Consentimientos**: se cargan como los creaba `TiposConsentimientoCiamSeeder`, con su versión 1 publicada sin validar.
+  - El centro se busca por el código del paquete y luego por su nombre. Sin centro, se omiten (D1).
+  - Con el paquete de hoy se crean los 4, porque el paquete ya trae «CIAM Puente de Vallecas».
+- **Actualizar lo ya cargado** (E.1): no se implementa. DS-2026-12-14-15, abierta, con las opciones A y B; mientras tanto, A.
+
+**Carga limpia del paquete `madrid`** (en `vida_testing`, después de `DatosInicialesSeeder`): 5 claves de configuración, 61 UO y el SAMUR Social, 2.614 unidades territoriales, 14 tipos de centro, 7 tipos de plan, 20 categorías y 115 prestaciones, 290 centros (con sus 290 UO instrumentales), 4 consentimientos y 96 registros pendientes de verificar. No se ha lanzado contra la base local, que es la de staging.
+
+**Tests**: `tests/Feature/Municipios/CargarPaqueteTest.php`, nuevo.
+- TF-MUN-08: dos cargas. La segunda no crea nada, deja con la misma huella todas las tablas salvo `municipio_paquetes`, conserva las siglas de un tipo de centro, el nombre de una prestación y `nombre_organizacion` cambiados entre medias, y lista exactamente esos tres como distintos.
+  - Negativo comprobado: con un `updateOrCreate` en las prestaciones, falla.
+- TF-MUN-09: `--dry-run` deja con la misma huella (recuento y md5 de las filas) todas las tablas, también la caché de configuración, y su resumen es idéntico al de la carga real.
+- TF-MUN-10:
+  - la instalación general no deja filas en `municipio_paquetes` ni en `municipio_paquete_codigos`;
+  - un escáner de migraciones, seeders, `routes/console.php` y `bootstrap/app.php`, que ignora los comentarios (el docblock de `MadridSeeder` nombra el comando), no encuentra ninguna invocación, y detecta tres sembradas en textos de prueba;
+  - `vida:municipio:estado` dice «Sin paquete municipal» y lo que falta.
+- Regresión en verde (8 ficheros, 24 tests): los de `Municipios`, `UnidadesTerritorialesTest`, `GeocodificacionCodigosTest`, `AmbitoTerritorialTest` y `DatosInicialesSeederTest`.
+
 ## 2026-12-14 — Separación del municipio de Madrid, tarea 2.2: `vida:municipio:validar`
 
 Área: instalación. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.2.

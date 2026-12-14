@@ -978,3 +978,30 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Opción implementada:** (a); no se toca.
 - **Respuesta (literal):** pendiente de Francisco.
 - **Estado:** `abierta`
+
+## DS-2026-12-14-14
+
+- **Fecha y hora:** 2026-12-14 23:32 (Europe/Madrid)
+- **Tarea:** separación del municipio de Madrid, tarea 2.3 (carga de los centros del paquete).
+- **Pregunta:** el paquete pone muchos centros bajo una misma UO (hasta 70 bajo `MAD-UO-10007601`), pero cada centro tiene su propia UO y una UO tiene como mucho un centro (RN-14, índice `centros_una_por_uo`). ¿Qué UO lleva cada centro?
+- **Contexto:** la instrucción dice que la columna `uo` del centro se carga «por su código del paquete», lo que choca con RN-14 en cuanto dos centros comparten UO. `MigracionTipoCentro` ya resolvía un caso igual creando la UO instrumental del centro.
+- **Opciones:**
+  - (a) Una UO instrumental por centro, de tipo `centro`, con el nombre del centro, como hija de la UO del paquete. Se crean 290 UO más.
+  - (b) Cargar los centros sin UO y que alguien les asigne una en el backoffice.
+  - (c) Añadir al dataset la UO propia de cada centro (un cambio de los datos de referencia, que hace ZXBot).
+- **Opción implementada:** (a). Si la UO del paquete no está cargada, el centro queda sin UO y el informe lo dice.
+- **Respuesta (literal):** pendiente de Francisco.
+- **Estado:** `abierta`
+
+## DS-2026-12-14-15
+
+- **Fecha y hora:** 2026-12-14 23:32 (Europe/Madrid)
+- **Tarea:** separación del municipio de Madrid, tarea 2.3 (E.1 de la auditoría: actualizar lo ya cargado cuando cambia el paquete).
+- **Pregunta (de la instrucción):** cuando el paquete cambie (versión 2), ¿cómo llega el cambio a una instalación que ya cargó la versión 1?
+- **Contexto:** hoy el cargador crea lo que falta y lista lo existente que difiere como «distinto del paquete», sin tocarlo. No distingue entre «lo cambió el administrador» y «lo cambió el paquete».
+- **Opciones:**
+  - (A) Solo crear, como ahora. Los cambios del paquete en registros existentes se aplican a mano, a partir de la lista de «distintos».
+  - (B) Guardar el hash de cada registro al cargarlo (en `municipio_paquete_codigos` o en una tabla parecida) y, en la carga siguiente, actualizar solo los registros cuyo hash sigue igual, es decir, los que el administrador no ha tocado. Los tocados siguen saliendo como «distintos».
+- **Opción implementada:** (A), mientras no haya respuesta.
+- **Respuesta (literal):** pendiente de Francisco.
+- **Estado:** `abierta`

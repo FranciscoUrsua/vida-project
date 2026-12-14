@@ -27,6 +27,6 @@ class UnidadesTerritorialesSeeder extends Seeder
         $barrios = $carga->cargarBarrios($madrid);
         $secciones = $carga->cargarSecciones($madrid);
 
-        $this->command?->info("✓ {$barrios} barrios y {$secciones} secciones censales cargados.");
+        $this->command?->info("✓ {$barrios} barrios y {$secciones} secciones censales creados.");
     }
 }

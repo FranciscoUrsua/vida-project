@@ -366,3 +366,7 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
 **Documentación**
 - **Fuentes protegidas y decisiones de sesión** (2026-12-01) · transversal. Claude CLI no edita `CLAUDE.md` ni `docs/`; los cambios de esos ficheros se proponen en `propuestas-docs.md` y los aplica Francisco. Cada pregunta de CLI durante el desarrollo se registra antes de aplicarla en `decisiones-sesion.md` (`DS-…`, fecha y hora de Madrid, tarea, pregunta y respuesta literales). Gancho `.claude/hooks/proteger-fuentes.py`. Falta pegar en `CLAUDE.md` el bloque §1.2 y sustituir `git add -A` del cierre de sesión. Instrucciones: `docs/instrucciones-cli/grok/2026-12-fuentes-protegidas-decisiones-sesion.md`.
 - `instrucciones-cli-mensajes.md`: «17:30 → 09:00 del día siguiente» es incorrecto; con 4 horas laborales son las 12:00 (T-HLS-04).
+
+## 2026-12-14 — Municipios: `tipo_numeracion` de los centros del paquete de Madrid
+
+El dataset de centros (`docs/referencia/madrid/centros/centros.yaml`) trae en `tipo_numeracion` los códigos del callejero del Ayuntamiento (`V` en 274 centros, `NUM` en 10, `T` en 3), y el enum `TipoNumeracion` solo admite `numero`, `sin_numero` y `km`. El cargador los deja fuera y los lista (tarea 2.3: no se traduce un valor del dataset). Está por decidir si se traducen en la conversión a columnas del proyecto (tarea 3.2) o si el enum gana esos valores.
