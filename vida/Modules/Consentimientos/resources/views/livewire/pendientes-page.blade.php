@@ -24,6 +24,12 @@
             </div>
         </div>
 
+        @if($this->limiteAlcanzado)
+            <div class="alert alert-warning py-2" role="status">
+                Hay más de {{ $this::LIMITE }} pendientes en una de las listas y solo se muestran los primeros: acota por tipo o por centro.
+            </div>
+        @endif
+
         <h2 class="h6 fw-semibold mb-2">Pendientes de firma</h2>
         @if($this->pendientesFirma->isEmpty())
             <x-op.empty icono="document-check">No hay hojas pendientes de firma.</x-op.empty>

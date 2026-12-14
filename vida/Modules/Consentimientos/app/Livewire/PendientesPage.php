@@ -26,12 +26,19 @@ use Modules\Consentimientos\Support\PropietariosDeUsuario;
  * @property-read Collection<string, string> $propietarios
  * @property-read Collection<int, array{consentimiento: Consentimiento, persona: array{visible: bool, id: int|null, nombre: string, url: string|null}}> $pendientesFirma
  * @property-read Collection<int, array{consentimiento: Consentimiento, persona: array{visible: bool, id: int|null, nombre: string, url: string|null}}> $pendientesRevision
+ * @property-read bool $limiteAlcanzado
  */
 #[Layout('layouts.operativo')]
 class PendientesPage extends Component
 {
     /** Límite de filas por lista: es una bandeja de trabajo, no un histórico. */
-    private const LIMITE = 200;
+    public const LIMITE = 200;
+
+    /** Filas que se leen de una vez mientras se buscan las visibles. */
+    private const LOTE = 100;
+
+    /** @var array<string, array{filas: Collection<int, Consentimiento>, hay_mas: bool}> */
+    private array $leidos = [];
 
     #[Url(as: 'tipo')]
     public ?int $tipoId = null;
@@ -79,6 +86,14 @@ class PendientesPage extends Component
         return $this->pendientes(EstadoConsentimiento::PendienteRevision, 'updated_at');
     }
 
+    /** Alguna lista tiene más filas visibles que el límite: la pantalla lo dice en vez de cortar en silencio. */
+    #[Computed]
+    public function limiteAlcanzado(): bool
+    {
+        return $this->leer(EstadoConsentimiento::PendienteFirma, 'pendiente_hasta')['hay_mas']
+            || $this->leer(EstadoConsentimiento::PendienteRevision, 'updated_at')['hay_mas'];
+    }
+
     public function render(): View
     {
         return view('consentimientos::livewire.pendientes-page');
@@ -87,24 +102,48 @@ class PendientesPage extends Component
     /** @return Collection<int, array{consentimiento: Consentimiento, persona: array{visible: bool, id: int|null, nombre: string, url: string|null}}> */
     private function pendientes(EstadoConsentimiento $estado, string $orden): Collection
     {
-        $tipos = $this->tipos
-            ->when($this->tipoId, fn (Collection $c) => $c->where('id', $this->tipoId))
-            ->when($this->propietario !== '', fn (Collection $c) => $c->filter(fn (TipoConsentimiento $t) => $this->clavePropietario($t) === $this->propietario))
-            ->pluck('id');
-
-        return Consentimiento::where('estado', $estado)
-            ->whereIn('tipo_consentimiento_id', $tipos)
-            ->with(['tipo.propietario', 'titular', 'version'])
-            ->orderBy($orden)
-            ->limit(self::LIMITE)
-            ->get()
-            ->filter(fn (Consentimiento $c) => Gate::allows('view', $c))
+        return $this->leer($estado, $orden)['filas']
             ->map(fn (Consentimiento $c) => [
                 'consentimiento' => $c,
                 'persona' => array_intersect_key(PresentacionPersona::paraListado($c->titular, $this->usuario()), array_flip(['visible', 'id', 'nombre', 'url'])),
             ])
             ->values()
             ->toBase();
+    }
+
+    /**
+     * Las primeras filas visibles, filtradas antes de cortar: SQL quita las personas protegidas que
+     * el usuario no ve y la policy decide cada fila que queda (reservados, RN-13), leyendo por lotes
+     * hasta llenar el límite.
+     *
+     * @return array{filas: Collection<int, Consentimiento>, hay_mas: bool}
+     */
+    private function leer(EstadoConsentimiento $estado, string $orden): array
+    {
+        if (isset($this->leidos[$estado->value])) {
+            return $this->leidos[$estado->value];
+        }
+
+        $tipos = $this->tipos
+            ->when($this->tipoId, fn (Collection $c) => $c->where('id', $this->tipoId))
+            ->when($this->propietario !== '', fn (Collection $c) => $c->filter(fn (TipoConsentimiento $t) => $this->clavePropietario($t) === $this->propietario))
+            ->pluck('id');
+
+        $visibles = Consentimiento::where('estado', $estado)
+            ->whereIn('tipo_consentimiento_id', $tipos)
+            ->visiblesPara($this->usuario())
+            ->with(['tipo.propietario', 'titular', 'version'])
+            ->orderBy($orden)
+            ->orderBy('id')
+            ->lazy(self::LOTE)
+            ->filter(fn (Consentimiento $c) => Gate::allows('view', $c))
+            ->take(self::LIMITE + 1)
+            ->collect();
+
+        return $this->leidos[$estado->value] = [
+            'filas' => $visibles->take(self::LIMITE)->values(),
+            'hay_mas' => $visibles->count() > self::LIMITE,
+        ];
     }
 
     private function clavePropietario(TipoConsentimiento $tipo): string

@@ -4,6 +4,7 @@ namespace Modules\Consentimientos\Models;
 
 use App\Models\Ciudadano;
 use App\Models\User;
+use App\Services\VisibilidadProtegidas;
 use App\Traits\Auditable;
 use App\Traits\Versionable;
 use Illuminate\Database\Eloquent\Builder;
@@ -219,6 +220,19 @@ class Consentimiento extends Model
     public function scopeDeTipo(Builder $query, TipoConsentimiento|int $tipo): Builder
     {
         return $query->where('tipo_consentimiento_id', $tipo instanceof TipoConsentimiento ? $tipo->id : $tipo);
+    }
+
+    /**
+     * Sin los de personas protegidas que el usuario no ve: la parte de `ConsentimientoPolicy::view`
+     * que cabe en SQL, para filtrar antes de cortar una lista. Lo demás lo decide la policy.
+     *
+     * @param Builder<self> $query
+     *
+     * @return Builder<self>
+     */
+    public function scopeVisiblesPara(Builder $query, User $usuario): Builder
+    {
+        return $query->whereNotIn($query->qualifyColumn('titular_id'), app(VisibilidadProtegidas::class)->ocultasPara($usuario));
     }
 
     /**

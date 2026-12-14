@@ -2,6 +2,34 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 4: «Consentimientos pendientes» filtra antes de cortar a 200
+
+Módulo: Consentimientos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 4.
+
+**El problema**: `PendientesPage` cortaba a 200 y después pasaba la policy. Con muchas filas de personas que el usuario no ve por delante, sus pendientes no salían.
+
+**Qué cambia**
+- `Consentimiento::scopeVisiblesPara(User)`: la parte de `ConsentimientoPolicy::view` que cabe en SQL. Quita los consentimientos de las personas protegidas que el usuario no ve, con `VisibilidadProtegidas::ocultasPara()`, la misma consulta de los listados atada a `CiudadanoPolicy` por TF-AUT-17.
+- `PendientesPage::leer()` aplica `visiblesPara` en la consulta.
+  - Lo que queda (reservados con acceso a la Historia Social, RN-13, y el ámbito de la persona) lo decide la policy fila a fila, leyendo por lotes de 100 (`lazy`) hasta llenar el límite.
+  - Orden estable con `id` como desempate.
+- `LIMITE` pasa a pública.
+- Aviso nuevo en la pantalla, `limiteAlcanzado`: si una lista tiene más filas visibles que el límite, la pantalla lo dice en lugar de cortar en silencio. Las filas que el usuario no ve no cuentan para el aviso.
+- Cada lista se lee una vez por petición.
+
+**Decisión**: la policy sigue decidiendo cada fila. Llevar a SQL el ámbito y el acceso a la Historia Social de los reservados duplicaría la policy sin test de paridad. `visiblesPara` quita en SQL lo más voluminoso (protegidas) y la lectura por lotes garantiza el resultado aunque quede algo por filtrar.
+
+**Tests** (`Modules/Consentimientos/tests/Feature/PendientesLimiteTest.php`)
+- TF-CON-52: 201 pendientes de protegidas por delante; el de la persona visible aparece y no hay aviso.
+- TF-CON-53: 200 visibles y un reservado que el auxiliar no ve. El reservado no sale ni cuenta. Con uno visible más, el aviso sale.
+
+**Negativos comprobados**
+- Volver a «cortar y después filtrar» hace fallar los dos.
+- Sin el filtro de la policy falla TF-CON-53.
+- Quitar solo `visiblesPara` no hace fallar ninguno: es la parte SQL. Con la lectura por lotes, el resultado es el mismo y solo cambia cuántas filas se leen.
+
+**Regresión**: `InterfazTest` en verde (7). `npm run build` y `ui:auditar` sin infracciones.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 3.2 (Agenda): dar cita por `ejecutar()`; cierre de la tarea 3
 
 Módulo: Agenda. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 3, commit 3.2.
