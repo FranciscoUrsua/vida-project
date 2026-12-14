@@ -2,6 +2,29 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 7 (4/4): TF-CON-56, los componentes de la tarjeta autorizan por su cuenta
+
+Módulo: Consentimientos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 7, cierre.
+
+**TF-CON-56** (`Modules/Consentimientos/tests/Feature/ComponentesTarjetaTest.php`). Cada componente, llamado directamente, sin la tarjeta:
+- **Fuera de ámbito** (una persona protegida sin acceso): ni la tarjeta, ni `GenerarConsentimiento`, ni `RegistrarFirmado`, ni `RequisitosPersonaCard` se montan (403).
+- **Generar** un tipo reservado sin ver la HS: error y ninguna hoja. Con permiso se genera y emite `consentimiento-actualizado`.
+- **Subir** la hoja de un tipo reservado o registrarlo como existente sin ver la HS: error y nada cambia. Con permiso se registra y se emite el evento.
+- **La tarjeta**, al revisar, emite el evento.
+
+**Negativos comprobados**
+- Sin el `Gate::authorize('view', $this->persona)` del `mount` de los tres componentes nuevos, falla el de ámbito.
+- Sin las dos comprobaciones de `registrar` de `RegistrarFirmado` (en `hojaElegida` y en `subir`), falla el de registrar.
+
+**Tarea 7 cerrada**
+- `ConsentimientosPersona` pasa de 647 a 200 líneas.
+- Componentes nuevos: `RequisitosPersonaCard` (69 líneas), `GenerarConsentimiento` (185) y `RegistrarFirmado` (319).
+- Traits: `PersonaDeLaTarjeta` y `EligeTipoDeConsentimiento`.
+- Los tres bypass, en `Ciudadano::sinAmbito()`.
+- `InterfazTest` adaptado por la DS-2026-12-14-06, ahora aplicada.
+
+**Regresión**: `ComponentesTarjetaTest`, `InterfazTest` y `PantallasTest` en verde (13).
+
 ## 2026-12-14 — Correcciones 11-14, tarea 7 (3/4): `RegistrarFirmado`; la tarjeta queda con la lista y sus acciones
 
 Módulo: Consentimientos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 7, tercer componente y reducción de la tarjeta.

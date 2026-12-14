@@ -870,5 +870,5 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - «Adaptar el test (Recomendado)»: cada flujo de InterfazTest pasa a su componente (generar en GenerarConsentimiento, subir en RegistrarFirmado, revisar en la tarjeta), con las mismas comprobaciones. Lo anoto como DS y en el CHANGELOG.
   - «Posponer la tarea 7»: no partir la tarjeta ahora; llevarla al BACKLOG con el conflicto y seguir con las tareas 8 a 14.
 - **Respuesta (literal):** «Adaptar el test (Recomendado)»
-- **Estado:** `en curso`
-- **Dónde se aplica:** tarea 7 de las correcciones 11-14. `InterfazTest` se adapta flujo a flujo, sin quitar ninguna comprobación.
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** tarea 7 de las correcciones 11-14. En `InterfazTest::circuito_desde_la_tarjeta`, generar pasa a `GenerarConsentimiento` (`00ec4a61`) y subir a `RegistrarFirmado` (`39275fbc`), con las mismas comprobaciones y además `assertDispatched`. Revisar sigue en la tarjeta. El resto de `InterfazTest` y `PantallasTest`, sin tocar.
