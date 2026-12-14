@@ -2,6 +2,23 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Contraseñas fuera del repositorio, paso 1.6: la red
+
+Área: tests de arquitectura y documentación de trabajo. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 1, commit 1.6 (cierre de la tarea 1).
+
+- **TF-AUT-20** (`tests/Feature/Arquitectura/SinContrasenasEnElRepositorioTest.php`) recorre `database/seeders` (con `Demo/` y `worlds/*.yaml`), los seeders y los tests de los módulos, `tests/` y los ficheros de trabajo de la raíz (`SESSION.md`, `BACKLOG.md`, `propuestas-docs.md`, `decisiones-sesion.md`, `README.md`, `CHANGELOG-*.md`). Falla si encuentra:
+  - un `password:` con valor en un mundo YAML;
+  - un `'password' => '<literal>'` en un seeder o constructor (se admiten variables, llamadas y `Hash::make` de una variable);
+  - la contraseña por defecto de los constructores, la de los usuarios de desarrollo o el patrón «usuario sin dominio + 987»;
+  - una sección «Contraseñas de la demo» en `SESSION.md`.
+  - También que la plantilla `credenciales-demo.example.json` solo tenga valores vacíos. `UserFactory` (contraseña de fábrica de los tests) queda fuera de las carpetas que recorre.
+  - **Negativo:** el mismo escáner, sobre textos de prueba armados en el test (sin escribir ninguna contraseña en un fichero), detecta cada patrón y deja pasar variables, llamadas y años como `1987-03-02`. Sobre el árbol, con una sección de contraseñas en `SESSION.md` y un `password` en `demo_ciam.yaml`, el test falla y nombra los dos (línea y motivo).
+- **`BACKLOG.md`:** la entrada de estas correcciones nombraba los literales de las contraseñas por defecto; ahora los describe. Anotado que la tarea 1 está hecha y lo que queda de ella.
+- **Aceptación de la tarea 1:** el `rg` de la instrucción no encuentra contraseñas en `SESSION.md`, `CHANGELOG-*.md`, `vida/database` ni `vida/tests`; `UsuariosSeeder` no existe; `git check-ignore` confirma el fichero local, que no está en ningún commit; TF-AUT-20 a 25 en verde con los negativos; PD-2026-12-14-01 y 02 abiertas.
+- **«Calidad de código»:** en verde en todos los pasos hasta el 1.5 (`efc22e44`, run 49289103256).
+- **SESSION:** tarea 1 hecha. Siguiente: **Francisco hará una recarga limpia de los datos**; después, las contraseñas antiguas que siguen en el historial dejan de servir. El historial no se ha reescrito.
+- **DS aplicadas en la tarea 1:** DS-2026-12-14-01. **PD abiertas:** PD-2026-12-14-01 y 02.
+
 ## 2026-12-14 — Contraseñas fuera del repositorio, paso 1.5: producción
 
 Área: datos de demo y backoffice (`DemoWorldsPage`). Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 1, commit 1.5.
