@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Separación del municipio de Madrid, tarea 2.6 (segunda parte): textos de D2 al cargar
+
+Área: tests (Municipios). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.6.
+
+- TF-MUN-13, último aserto: `tf_mun_13_el_paquete_trae_los_textos_de_d2` (en `IdentidadMunicipioTest`).
+  - Cargar el módulo `configuracion` de `madrid` deja `responsable_tratamiento` = «Dirección General responsable del tratamiento» y `delegado_proteccion_datos` = «Delegado de Protección de Datos» (D2), además de `municipio` = Madrid y `codigo_ine` = 28079.
+  - Si el administrador cambia el responsable, una segunda carga no lo pisa, e `IdentidadMunicipio` devuelve el valor cambiado.
+  - Negativo comprobado: si el cargador sobrescribe los valores ya rellenos, el test falla.
+- Con esto TF-MUN-13 está completo (4 tests).
+
 ## 2026-12-14 — Separación del municipio de Madrid, tarea 2.5: transición de staging
 
 Área: instalación (cargador y tests). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.5.

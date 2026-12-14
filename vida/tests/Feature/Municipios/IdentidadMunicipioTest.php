@@ -12,6 +12,7 @@ use Modules\Organizacion\Services\ConfiguracionService;
 use Modules\Organizacion\Services\IdentidadMunicipio;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Finder\Finder;
+use Tests\Concerns\ConDatosMunicipioMadrid;
 use Tests\TestCase;
 
 /**
@@ -20,6 +21,7 @@ use Tests\TestCase;
  */
 class IdentidadMunicipioTest extends TestCase
 {
+    use ConDatosMunicipioMadrid;
     use ConsentimientosTestSetup;
     use RefreshDatabase;
     use TextoPdf;
@@ -80,5 +82,26 @@ class IdentidadMunicipioTest extends TestCase
         $this->assertSame('DPD de prueba', $identidad->delegadoProteccionDatos());
         $this->assertSame('28065', $identidad->codigoIne());
         $this->assertSame('', $identidad->municipio());
+    }
+
+    /**
+     * TF-MUN-13 — Cargar `madrid` deja los textos genéricos de D2 en el responsable y el delegado, y
+     * lo que el administrador cambie después es lo que devuelve `IdentidadMunicipio`.
+     */
+    #[Test]
+    public function tf_mun_13_el_paquete_trae_los_textos_de_d2(): void
+    {
+        $this->cargarPaqueteMadrid(['configuracion']);
+        $identidad = app(IdentidadMunicipio::class);
+
+        $this->assertSame('Dirección General responsable del tratamiento', $identidad->responsableTratamiento());
+        $this->assertSame('Delegado de Protección de Datos', $identidad->delegadoProteccionDatos());
+        $this->assertSame('Madrid', $identidad->municipio());
+        $this->assertSame('28079', $identidad->codigoIne());
+
+        app(ConfiguracionService::class)->set('responsable_tratamiento', 'Dirección General de Inclusión');
+        $this->cargarPaqueteMadrid(['configuracion']);
+
+        $this->assertSame('Dirección General de Inclusión', app(IdentidadMunicipio::class)->responsableTratamiento());
     }
 }
