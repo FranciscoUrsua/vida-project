@@ -2,6 +2,13 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Calidad del 9 y 10 dic, tarea 1 (cierre): scope `HistoriaSocial::abiertaPrimero()`
+
+Área: modelos compartidos (`vida/app`). Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 1, aceptación («ningún otro sitio con la lista de estados de la historia abierta»).
+
+- Scope `abiertaPrimero()`: la principal si la hay y, si no, la más reciente aunque esté cerrada. Desempata por `id`, como `principal()` (DS-2026-12-14-02).
+- Lo usan dos sitios que tenían escrito el mismo `orderByRaw` (commit siguiente, de módulos): `AvisoPlazasService::historiaDe()` y `AccesoHistoriaPersona` (Consentimientos).
+
 ## 2026-12-14 — Calidad del 9 y 10 dic, tarea 1.4: inventario de listados de personas y corrección de la solicitud de prestación
 
 Área: transversal (inventario) y Prestaciones (corrección). Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 1, commit 1.4.

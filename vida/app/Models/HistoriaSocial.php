@@ -195,6 +195,23 @@ class HistoriaSocial extends Model implements AuditableModel
     }
 
     /**
+     * La historia más significativa de la persona aunque esté cerrada: la principal si la hay y, si
+     * no, la más reciente. Desempate por id, como `principal()` (DS-2026-12-14-02).
+     *
+     * @param Builder<self> $query
+     *
+     * @return Builder<self>
+     */
+    public function scopeAbiertaPrimero(Builder $query): Builder
+    {
+        $marcadores = implode(', ', array_fill(0, count(self::ESTADOS_ABIERTA), '?'));
+
+        return $query->orderByRaw('CASE WHEN '.$query->qualifyColumn('estado')." IN ({$marcadores}) THEN 0 ELSE 1 END", self::ESTADOS_ABIERTA)
+            ->orderByDesc($query->qualifyColumn('created_at'))
+            ->orderByDesc($query->qualifyColumn('id'));
+    }
+
+    /**
      * Etiqueta del estado para mostrarlo a quien solo ve la existencia de la historia
      * (fase 4, `historia.ver_estado`).
      */
