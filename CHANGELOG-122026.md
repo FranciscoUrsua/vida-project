@@ -2,6 +2,28 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 3.1: `VerificadorRequisitos::ejecutar()`
+
+Módulo: Requisitos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 3, commit 3.1.
+
+**`ejecutar(ContextoAccion, int $ciudadanoId, ?string $justificacion, Closure $crear): Model`**
+- Abre la transacción, exige con la persona de `Ciudadano::sinAmbito()`, ejecuta `$crear` y guarda las justificaciones vinculadas a lo creado. Devuelve lo creado, con `@template T of Model`.
+- La persona sale de `Ciudadano::sinAmbito()`, que quita solo `AmbitoUoScope`: una persona dada de baja no se encuentra.
+- La auditoría de una verificación fallida no cambia: `auditar()` reescribe con `afterRollBack` mientras quede una transacción abierta. Laravel ejecuta esos callbacks también al deshacer un savepoint, así que el registro sobrevive aunque `ejecutar()` vaya dentro de la transacción de un servicio.
+
+**TF-CON-50** (`Modules/Requisitos/tests/Feature/EjecutarAccionTest.php`)
+- Un bloqueante no crea nada y deja la verificación en la auditoría, también dentro de otra transacción.
+- Con justificación, crea y la guarda vinculada.
+- Si `$crear` falla, no queda ni lo creado ni la justificación.
+- **Negativos comprobados**:
+
+| Protección quitada | Qué falla |
+|---|---|
+| `ejecutar()` sin `DB::transaction` | el segundo: queda lo creado a medias |
+| `auditar()` sin `DB::afterRollBack` | el primero: se pierde la auditoría |
+
+`VerificadorRequisitosTest` sigue en verde sin tocarlo.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 2.2: Consentimientos usa la historia vigente y el titular sin ámbito del núcleo
 
 Módulo: Consentimientos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 2, commit 2.2.

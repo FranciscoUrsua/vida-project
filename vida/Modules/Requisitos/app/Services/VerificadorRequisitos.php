@@ -6,6 +6,7 @@ use App\Enums\AccionAuditEnum;
 use App\Models\Ciudadano;
 use App\Models\User;
 use App\Services\AuditService;
+use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -94,6 +95,32 @@ class VerificadorRequisitos
         }
 
         return $resultado;
+    }
+
+    /**
+     * La acción con su verificación, en una transacción: exige, crea y guarda las justificaciones
+     * vinculadas a lo creado. La persona se busca sin `AmbitoUoScope` (aún puede no tener historia en
+     * la UO del usuario), pero no si está dada de baja. Una verificación fallida queda auditada aunque
+     * la transacción se deshaga (DS-2026-12-11-02, 5); dentro de otra transacción, también.
+     *
+     * @template T of Model
+     *
+     * @param Closure(): T $crear
+     *
+     * @return T
+     *
+     * @throws RequisitoNoCumplidoException
+     * @throws JustificacionRequeridaException
+     */
+    public function ejecutar(ContextoAccion $ctx, int $ciudadanoId, ?string $justificacion, Closure $crear): Model
+    {
+        return DB::transaction(function () use ($ctx, $ciudadanoId, $justificacion, $crear): Model {
+            $verificacion = $this->exigir($ctx, Ciudadano::sinAmbito()->findOrFail($ciudadanoId), $justificacion);
+            $sujeto = $crear();
+            $this->registrarJustificaciones($verificacion, $sujeto);
+
+            return $sujeto;
+        });
     }
 
     /**
