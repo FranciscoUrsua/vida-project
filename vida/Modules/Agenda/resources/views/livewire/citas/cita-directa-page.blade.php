@@ -31,14 +31,12 @@
             <h2 id="titulo-cita" class="h6 fw-bold mb-3">Cita</h2>
             <div class="mb-2">
                 <span class="small fw-semibold me-2">Canal</span>
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="radio" id="canal-presencial" value="presencial" wire:model="canal">
-                    <label class="form-check-label small" for="canal-presencial">Presencial</label>
-                </div>
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="radio" id="canal-telefonico" value="telefonico" wire:model="canal">
-                    <label class="form-check-label small" for="canal-telefonico">Teléfono</label>
-                </div>
+                @foreach($this->canalesVentanilla as $canal)
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" id="canal-{{ $canal->value }}" value="{{ $canal->value }}" wire:model="canal">
+                        <label class="form-check-label small" for="canal-{{ $canal->value }}">{{ $canal->label() }}</label>
+                    </div>
+                @endforeach
             </div>
 
             @include('agenda::livewire.citas.partials.formulario-solicitud', ['prefijo' => 'directa', 'conMotivo' => false])

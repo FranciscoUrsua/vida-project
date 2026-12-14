@@ -5,6 +5,7 @@ namespace Modules\Agenda\Livewire\Citas\Concerns;
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Modules\Agenda\Enums\CanalCitaEvento;
 use Modules\Agenda\Enums\CanalSolicitudCita;
@@ -72,6 +73,17 @@ trait DaCitasEnAgenda
         $tipos = $this->tiposDelHueco;
         $this->dar['tipo_cita_id'] = count($tipos) === 1 ? (string) array_key_first($tipos) : '';
         $this->panel = 'dar';
+    }
+
+    /**
+     * Canales de la ventanilla que se ofrecen al dar la cita.
+     *
+     * @return list<CanalSolicitudCita>
+     */
+    #[Computed]
+    public function canalesVentanilla(): array
+    {
+        return CanalSolicitudCita::deVentanilla();
     }
 
     /**
@@ -203,7 +215,7 @@ trait DaCitasEnAgenda
             'ciudadanoDarId' => ['required', 'integer'],
             'dar.tipo_cita_id' => ['required', 'integer'],
             'dar.urgencia' => ['required', 'in:ordinaria,preferente,urgente'],
-            'dar.canal' => ['required', 'in:presencial,telefonico'],
+            'dar.canal' => ['required', Rule::in(array_column(CanalSolicitudCita::deVentanilla(), 'value'))],
             'dar.observaciones' => ['nullable', 'string', 'max:500'],
         ], [], ['ciudadanoDarId' => 'persona', 'dar.tipo_cita_id' => 'tipo de cita', 'dar.urgencia' => 'urgencia', 'dar.canal' => 'canal', 'dar.observaciones' => 'observaciones']);
 
@@ -224,7 +236,7 @@ trait DaCitasEnAgenda
             'ciudadano_id' => (int) $this->ciudadanoDarId,
             'centro_id' => (int) $this->centroId,
             // El canal queda en la solicitud (DS-2026-12-02-09)
-            'canal' => $this->dar['canal'] === 'telefonico' ? CanalSolicitudCita::Telefonico->value : CanalSolicitudCita::Presencial->value,
+            'canal' => CanalSolicitudCita::desdeVentanilla($this->dar['canal'])->value,
             'tipo_cita_id' => (int) $this->dar['tipo_cita_id'],
             'urgencia' => $this->dar['urgencia'],
             'destino' => $esReferencia ? DestinoCita::Referencia->value : DestinoCita::ProfesionalConcreto->value,
@@ -290,7 +302,7 @@ trait DaCitasEnAgenda
             return;
         }
 
-        $canal = $this->canalNueva === 'telefonico' ? CanalSolicitudCita::Telefonico : CanalSolicitudCita::Presencial;
+        $canal = CanalSolicitudCita::desdeVentanilla($this->canalNueva);
         $datos = $this->datosSolicitud((int) $this->ciudadanoDarId, (int) $this->centroId, $canal->value);
 
         $this->ejecutar(function () use ($datos) {
@@ -329,7 +341,7 @@ trait DaCitasEnAgenda
             return;
         }
 
-        $canal = $this->canalNueva === 'telefonico' ? CanalSolicitudCita::Telefonico : CanalSolicitudCita::Presencial;
+        $canal = CanalSolicitudCita::desdeVentanilla($this->canalNueva);
         $datos = $this->datosSolicitud((int) $this->ciudadanoDarId, (int) $this->centroId, $canal->value);
 
         $cita = null;

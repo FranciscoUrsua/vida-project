@@ -109,14 +109,12 @@
                 </div>
                 <fieldset class="mb-3">
                     <legend class="form-label fw-semibold mb-1 fs-6">Canal</legend>
-                    <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="radio" id="dar-canal-presencial" value="presencial" wire:model="dar.canal">
-                        <label class="form-check-label" for="dar-canal-presencial">Presencial</label>
-                    </div>
-                    <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="radio" id="dar-canal-telefono" value="telefonico" wire:model="dar.canal">
-                        <label class="form-check-label" for="dar-canal-telefono">Teléfono</label>
-                    </div>
+                    @foreach($this->canalesVentanilla as $canal)
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" id="dar-canal-{{ $canal->value }}" value="{{ $canal->value }}" wire:model="dar.canal">
+                            <label class="form-check-label" for="dar-canal-{{ $canal->value }}">{{ $canal->label() }}</label>
+                        </div>
+                    @endforeach
                 </fieldset>
 
                 @if($avisosVistos)
@@ -168,14 +166,12 @@
                 </div>
                 @include('agenda::livewire.citas.partials.formulario-solicitud', ['prefijo' => 'agenda-nueva', 'conMotivo' => false])
                 <div class="d-flex align-items-center gap-3 my-2">
-                    <div class="form-check form-check-inline mb-0">
-                        <input class="form-check-input" type="radio" id="nueva-canal-presencial" value="presencial" wire:model="canalNueva">
-                        <label class="form-check-label" for="nueva-canal-presencial">Presencial</label>
-                    </div>
-                    <div class="form-check form-check-inline mb-0">
-                        <input class="form-check-input" type="radio" id="nueva-canal-telefono" value="telefonico" wire:model="canalNueva">
-                        <label class="form-check-label" for="nueva-canal-telefono">Teléfono</label>
-                    </div>
+                    @foreach($this->canalesVentanilla as $canal)
+                        <div class="form-check form-check-inline mb-0">
+                            <input class="form-check-input" type="radio" id="nueva-canal-{{ $canal->value }}" value="{{ $canal->value }}" wire:model="canalNueva">
+                            <label class="form-check-label" for="nueva-canal-{{ $canal->value }}">{{ $canal->label() }}</label>
+                        </div>
+                    @endforeach
                     <button type="button" wire:click="buscarHuecosNueva" class="btn btn-primary btn-sm ms-auto">Buscar huecos</button>
                 </div>
                 @if($propuestas !== null)

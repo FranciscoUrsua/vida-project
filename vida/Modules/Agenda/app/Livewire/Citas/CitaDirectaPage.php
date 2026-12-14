@@ -59,7 +59,7 @@ class CitaDirectaPage extends Component
     #[Url(as: 'atencion', except: null)]
     public ?int $atencionId = null;
 
-    /** Canal: 'presencial' o 'telefonico'. */
+    /** Uno de `CanalSolicitudCita::deVentanilla()`. */
     public string $canal = 'presencial';
 
     /** @var list<array{slot_id: int, fecha: string, hora: string, profesional: string, modo: string, modo_valor: string}>|null */
@@ -84,6 +84,17 @@ class CitaDirectaPage extends Component
 
         // Sin referencia no se puede pedir para la referencia: por defecto, el primer libre
         $this->formSolicitud['destino'] = 'primer_libre';
+    }
+
+    /**
+     * Canales de la ventanilla que se ofrecen al dar la cita.
+     *
+     * @return list<CanalSolicitudCita>
+     */
+    #[Computed]
+    public function canalesVentanilla(): array
+    {
+        return CanalSolicitudCita::deVentanilla();
     }
 
     #[Computed]
@@ -200,7 +211,7 @@ class CitaDirectaPage extends Component
      */
     private function datos(): array
     {
-        $canal = $this->canal === CanalSolicitudCita::Telefonico->value ? CanalSolicitudCita::Telefonico : CanalSolicitudCita::Presencial;
+        $canal = CanalSolicitudCita::desdeVentanilla($this->canal);
 
         return $this->datosSolicitud((int) $this->ciudadanoId, $this->centro->id, $canal->value);
     }

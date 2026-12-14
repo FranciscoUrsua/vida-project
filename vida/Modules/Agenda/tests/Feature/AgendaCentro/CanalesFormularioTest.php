@@ -5,8 +5,10 @@ namespace Modules\Agenda\Tests\Feature\AgendaCentro;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Modules\Agenda\Enums\CanalCitaEvento;
+use Modules\Agenda\Enums\CanalSolicitudCita;
 use Modules\Agenda\Livewire\Citas\AgendaCentroPage;
 use Modules\Agenda\Livewire\Citas\CitaPage;
+use Modules\Agenda\Models\Cita;
 use Modules\Agenda\Tests\Concerns\AgendaCentroTestSetup;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -68,5 +70,29 @@ class CanalesFormularioTest extends TestCase
                 ->assertSeeHtml('for="cancelar-canal-'.$canal->value.'">'.e($canal->etiquetaFormulario()).'</label>');
         }
         $pagina->assertDontSeeHtml('value="api"');
+    }
+
+    /** TF-CIE-41 (4.2) — Dar cita ofrece los canales de ventanilla y deja el elegido en la solicitud; otro se rechaza. [negativo] */
+    #[Test]
+    public function tf_cie_41_dar_cita_ofrece_los_canales_de_ventanilla(): void
+    {
+        $this->assertSame(['presencial', 'telefonico'], array_column(CanalSolicitudCita::deVentanilla(), 'value'));
+        $this->assertSame(CanalSolicitudCita::Presencial, CanalSolicitudCita::desdeVentanilla(null));
+
+        $hueco = $this->slotDe($this->tsr, '2026-10-12', '09:00');
+        $pagina = Livewire::actingAs($this->consulta)->withQueryParams(['fecha' => '2026-10-12'])->test(AgendaCentroPage::class)
+            ->call('elegirHueco', $hueco->id)
+            ->call('elegirPersonaDar', $this->juan->id)
+            ->set('dar.tipo_cita_id', (string) $this->tipoInformacion->id);
+        foreach (CanalSolicitudCita::deVentanilla() as $canal) {
+            $pagina->assertSeeHtml('for="dar-canal-'.$canal->value.'">'.e($canal->label()).'</label>');
+        }
+        $pagina->assertDontSeeHtml('id="dar-canal-interno"');
+
+        // [negativo] Sin la persona no se da una cita en ventanilla
+        $pagina->set('dar.canal', CanalSolicitudCita::Interno->value)->call('confirmarDar')->assertHasErrors('dar.canal');
+
+        $pagina->set('dar.canal', CanalSolicitudCita::Telefonico->value)->call('confirmarDar')->assertHasNoErrors();
+        $this->assertSame(CanalSolicitudCita::Telefonico, Cita::where('slot_id', $hueco->id)->sole()->solicitud?->canal);
     }
 }

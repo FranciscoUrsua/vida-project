@@ -2,6 +2,27 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Calidad del 9 y 10 dic, tarea 4.2: los canales de ventanilla
+
+Módulo: Agenda. Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 4, commit 4.2.
+
+- **`CanalSolicitudCita::deVentanilla()`**: devuelve presencial y teléfono.
+- **`CanalSolicitudCita::desdeVentanilla(?string)`**: el teléfono si el valor es `telefonico` y presencial en cualquier otro caso.
+  - Hace exactamente lo que hacían las cuatro comparaciones con `'telefonico'`: tres en `DaCitasEnAgenda` y una en `CitaDirectaPage`.
+  - Sin cambio de comportamiento.
+- **Pantallas**:
+  - `DaCitasEnAgenda` y `CitaDirectaPage` exponen la propiedad computada `canalesVentanilla`.
+  - Los radios de «dar cita», «cita nueva» y `cita-directa-page` se pintan con un `@foreach` y `label()`. Las etiquetas son las mismas: «Presencial» y «Teléfono».
+  - La validación de `dar.canal` pasa de `in:presencial,telefonico` a `Rule::in(...deVentanilla())`, con el mismo conjunto.
+  - Los ids `dar-canal-telefono` y `nueva-canal-telefono` pasan a terminar en `-telefonico`. Nadie dependía de ellos.
+- **Decisión de implementación**: la instrucción situaba `deVentanilla()` en `CanalCitaEvento`. Se pone en `CanalSolicitudCita`, junto a `desdeVentanilla()`, porque estos radios fijan el canal de la solicitud y el del evento sale de ahí (`CanalCitaEvento::desdeSolicitud`).
+- **CI-04**: `rg "'telefonico'"` no encuentra nada en `Agenda/resources` ni en `Agenda/app/Livewire`. Quedan los `'presencial'` de los valores por defecto de las propiedades, que no son comparaciones.
+- **TF-CIE-41 (4.2)**: un tercer test en `CanalesFormularioTest`.
+  - Dar cita ofrece los dos canales con su etiqueta y no ofrece `interno`, que la validación rechaza.
+  - Con teléfono, la solicitud queda en `Telefonico`.
+  - Negativos comprobados: `desdeVentanilla` que siempre devuelve presencial, y `dar.canal` sin `Rule::in`. En los dos falla.
+- **Regresión**: `CanalesFormularioTest`, `CanalHistorialTest`, `AccionesTest`, `InterfazCitasTest` y `AgendaPublicadaTest`, 36 en verde. `ui:auditar` sin infracciones.
+
 ## 2026-12-14 — Calidad del 9 y 10 dic, tarea 4.1: los canales de los formularios de la cita salen del enum
 
 Módulo: Agenda. Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 4, commit 4.1.
