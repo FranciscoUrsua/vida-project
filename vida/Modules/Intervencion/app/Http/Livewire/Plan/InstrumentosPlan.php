@@ -19,6 +19,7 @@ use Modules\Intervencion\Services\Planes\InstrumentosPlanService;
  * Lee con `InstrumentosPlanService` (policy de la Historia Social, RN-PFE-07) e incluye fichas
  * en el diagnóstico con `DiagnosticoPlanService`, que exige poder editar el plan.
  *
+ * @property-read array{valoraciones: array<int, array<string, mixed>>, escalas: array<int, array<string, mixed>>} $instrumentos
  * @property-read array<int, array<string, mixed>> $valoraciones
  * @property-read array<int, array<string, mixed>> $escalas
  */
@@ -35,18 +36,29 @@ class InstrumentosPlan extends Component
         $this->iniciarSeccion($plan, $editable);
     }
 
+    /**
+     * Valoraciones y escalas con una sola autorización y una consulta por clase de instrumento.
+     *
+     * @return array{valoraciones: array<int, array<string, mixed>>, escalas: array<int, array<string, mixed>>}
+     */
+    #[Computed]
+    public function instrumentos(): array
+    {
+        return app(InstrumentosPlanService::class)->instrumentos($this->plan, Auth::user());
+    }
+
     /** @return array<int, array<string, mixed>> */
     #[Computed]
     public function valoraciones(): array
     {
-        return app(InstrumentosPlanService::class)->valoraciones($this->plan, Auth::user());
+        return $this->instrumentos['valoraciones'];
     }
 
     /** @return array<int, array<string, mixed>> */
     #[Computed]
     public function escalas(): array
     {
-        return app(InstrumentosPlanService::class)->escalas($this->plan, Auth::user());
+        return $this->instrumentos['escalas'];
     }
 
     /** Si se ofrecen las acciones de registrar, aplicar e incluir. */
@@ -61,7 +73,7 @@ class InstrumentosPlan extends Component
     {
         app(DiagnosticoPlanService::class)->incluirFicha($this->plan, Auth::user(), $fichaId);
 
-        unset($this->valoraciones);
+        unset($this->instrumentos, $this->valoraciones);
         $this->avisarCambio('Ficha incluida en el diagnóstico.');
     }
 

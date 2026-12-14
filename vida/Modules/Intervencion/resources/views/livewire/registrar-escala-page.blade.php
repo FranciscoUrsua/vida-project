@@ -48,7 +48,7 @@
                             @foreach($item['opciones'] ?? [] as $opcion)
                                 @php $idOpcion = 'escala-'.$item['id'].'-'.$loop->index; @endphp
                                 <input type="radio" class="btn-check" id="{{ $idOpcion }}" autocomplete="off"
-                                       wire:model.live="respuestas.{{ $item['id'] }}"
+                                       wire:model.live.debounce.400ms="respuestas.{{ $item['id'] }}"
                                        value="{{ $opcion['valor'] }}">
                                 <label class="btn btn-outline-secondary btn-sm" for="{{ $idOpcion }}">
                                     {{ $opcion['etiqueta'] }}

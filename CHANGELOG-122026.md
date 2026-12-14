@@ -2,6 +2,28 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 9.3: instrumentos del plan con una consulta por clase de instrumento
+
+Módulo: Intervención. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 9, punto 3.
+
+**`InstrumentosPlanService`**
+- `instrumentos()` es nuevo: autoriza una sola vez y devuelve valoraciones y escalas.
+- `valoraciones()` y `escalas()` siguen para quien solo pide una cosa: el PDF y la entrevista.
+- La carga es privada:
+  - las últimas fichas de todos los tipos recomendados salen en una consulta (`whereIn` y la última por tipo en la colección);
+  - los pases de todas las escalas, en otra, agrupados por `tipo_escala_id` y con los dos últimos por escala.
+- No cambia quién ve qué ni lo que se calcula.
+
+**`InstrumentosPlan`**: un solo `#[Computed] instrumentos`. `valoraciones` y `escalas` salen de él, así que la autorización y el tipo del plan van una vez por petición.
+
+**`registrar-escala-page.blade.php`**: los ítems usan `wire:model.live.debounce.400ms`. El resultado se sigue calculando en el servidor, pero con una petición por pausa y no por clic.
+
+**TF-PFE-39** (`Modules/Intervencion/tests/Feature/Livewire/InstrumentosConsultasTest.php`)
+- Con cinco instrumentos recomendados (tres fichas y dos escalas): una consulta de `fichas`, una de `pases_escala` y como mucho una de `tipos_plan`.
+- Negativo comprobado: con el código anterior, 3 consultas de fichas.
+
+**Regresión** (51 en verde): `InstrumentosPlanTest`, `InterpretacionSeccionTest`, `DocumentoPlanTest` y `HerramientasHistoriaTest`. `ui:auditar` sin infracciones.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 9.2: la tarjeta de requisitos de la ficha, en diferido
 
 Módulo: Consentimientos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 9, punto 2.

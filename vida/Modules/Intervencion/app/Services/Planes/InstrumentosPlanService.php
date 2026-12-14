@@ -28,6 +28,20 @@ use Modules\Intervencion\Models\TipoFicha;
 class InstrumentosPlanService
 {
     /**
+     * Valoraciones y escalas del bloque del plan, con una sola autorización (correcciones 11-14, tarea 9.3).
+     *
+     * @return array{valoraciones: list<Valoracion>, escalas: list<Escala>}
+     *
+     * @throws AuthorizationException Sin acceso a la Historia Social (RN-PFE-07).
+     */
+    public function instrumentos(PlanDeIntervencion $plan, User $usuario, ?Carbon $fecha = null): array
+    {
+        $this->autorizar($plan, $usuario);
+
+        return ['valoraciones' => $this->cargarValoraciones($plan), 'escalas' => $this->cargarEscalas($plan, $fecha)];
+    }
+
+    /**
      * Por cada tipo de ficha recomendado y activo, la última ficha de ese tipo en la Historia
      * Social del plan (o ninguna) y si ya está en el diagnóstico.
      *
@@ -39,30 +53,7 @@ class InstrumentosPlanService
     {
         $this->autorizar($plan, $usuario);
 
-        $tipos = $plan->tipoPlan?->fichasRecomendadas()->where('activo', true)->get() ?? collect();
-        if ($tipos->isEmpty()) {
-            return [];
-        }
-
-        $enDiagnostico = $plan->fichasDiagnostico()->pluck('ficha_id')->map(fn ($id): int => (int) $id)->all();
-        $resultado = [];
-        foreach ($tipos as $tipo) {
-            $ultima = Ficha::where('historia_id', $plan->historia_id)
-                ->where('tipo_ficha_id', $tipo->id)
-                ->with('valoracion')
-                ->orderByDesc('created_at')
-                ->orderByDesc('id')
-                ->first();
-
-            $resultado[] = [
-                'tipo' => $tipo,
-                'ultima' => $ultima,
-                'fecha' => $ultima === null ? null : ($ultima->valoracion->fecha ?? $ultima->created_at),
-                'en_diagnostico' => $ultima !== null && in_array($ultima->id, $enDiagnostico, true),
-            ];
-        }
-
-        return $resultado;
+        return $this->cargarValoraciones($plan);
     }
 
     /**
@@ -77,23 +68,7 @@ class InstrumentosPlanService
     {
         $this->autorizar($plan, $usuario);
 
-        $tipos = $plan->tipoPlan?->escalasRecomendadas()->where('activa', true)->get() ?? collect();
-        $resultado = [];
-        foreach ($tipos as $tipo) {
-            $pases = PaseEscala::where('historia_id', $plan->historia_id)
-                ->where('tipo_escala_id', $tipo->id)
-                ->where('estado', EstadoPase::Completado)
-                ->when($fecha !== null, fn ($q) => $q->whereDate('fecha', '<=', $fecha))
-                ->orderByDesc('fecha')
-                ->orderByDesc('id')
-                ->limit(2)
-                ->get()
-                ->each(fn (PaseEscala $pase) => $pase->setRelation('tipoEscala', $tipo));
-
-            $resultado[] = ['tipo' => $tipo, 'pases' => $pases];
-        }
-
-        return $resultado;
+        return $this->cargarEscalas($plan, $fecha);
     }
 
     /** Si el tipo del plan recomienda algún instrumento activo (sin ellos, el bloque no aparece). */
@@ -104,6 +79,75 @@ class InstrumentosPlanService
         return $tipo !== null
             && ($tipo->fichasRecomendadas()->where('activo', true)->exists()
                 || $tipo->escalasRecomendadas()->where('activa', true)->exists());
+    }
+
+    /**
+     * Las últimas fichas de todos los tipos recomendados, en una consulta.
+     *
+     * @return list<Valoracion>
+     */
+    private function cargarValoraciones(PlanDeIntervencion $plan): array
+    {
+        $tipos = $plan->tipoPlan?->fichasRecomendadas()->where('activo', true)->get() ?? collect();
+        if ($tipos->isEmpty()) {
+            return [];
+        }
+
+        $enDiagnostico = $plan->fichasDiagnostico()->pluck('ficha_id')->map(fn ($id): int => (int) $id)->all();
+        $ultimas = Ficha::where('historia_id', $plan->historia_id)
+            ->whereIn('tipo_ficha_id', $tipos->pluck('id'))
+            ->with('valoracion')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get()
+            ->unique('tipo_ficha_id')
+            ->keyBy('tipo_ficha_id');
+
+        $resultado = [];
+        foreach ($tipos as $tipo) {
+            $ultima = $ultimas->get($tipo->id);
+            $resultado[] = [
+                'tipo' => $tipo,
+                'ultima' => $ultima,
+                'fecha' => $ultima === null ? null : ($ultima->valoracion->fecha ?? $ultima->created_at),
+                'en_diagnostico' => $ultima !== null && in_array($ultima->id, $enDiagnostico, true),
+            ];
+        }
+
+        return $resultado;
+    }
+
+    /**
+     * Los pases completados de todas las escalas recomendadas, en una consulta.
+     *
+     * @return list<Escala>
+     */
+    private function cargarEscalas(PlanDeIntervencion $plan, ?Carbon $fecha): array
+    {
+        $tipos = $plan->tipoPlan?->escalasRecomendadas()->where('activa', true)->get() ?? collect();
+        if ($tipos->isEmpty()) {
+            return [];
+        }
+
+        $pases = PaseEscala::where('historia_id', $plan->historia_id)
+            ->whereIn('tipo_escala_id', $tipos->pluck('id'))
+            ->where('estado', EstadoPase::Completado)
+            ->when($fecha !== null, fn ($q) => $q->whereDate('fecha', '<=', $fecha))
+            ->orderByDesc('fecha')
+            ->orderByDesc('id')
+            ->get()
+            ->groupBy('tipo_escala_id');
+
+        $resultado = [];
+        foreach ($tipos as $tipo) {
+            $resultado[] = [
+                'tipo' => $tipo,
+                'pases' => $pases->get($tipo->id, collect())->take(2)->values()
+                    ->each(fn (PaseEscala $pase) => $pase->setRelation('tipoEscala', $tipo)),
+            ];
+        }
+
+        return $resultado;
     }
 
     private function autorizar(PlanDeIntervencion $plan, User $usuario): void
