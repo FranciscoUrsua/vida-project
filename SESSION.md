@@ -1,20 +1,37 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-14 (calidad del 9 y 10 dic: tarea 1, personas protegidas en un solo sitio, hecha)
+**Última actualización:** 2026-12-14 (calidad del 9 y 10 dic: tareas 1 a 6 hechas)
 
 ---
 
-**Tarea en curso (14 dic):** informes de calidad del 9 y 10 dic (`docs/instrucciones-cli/grok/2026-12-calidad-informes-09-10-dic.md`).
+**Tarea completada (14 dic):** informes de calidad del 9 y 10 dic (instrucción `grok/2026-12-calidad-informes-09-10-dic.md`), las seis tareas. «Calidad de código» en verde en todos los commits; el último de código es `5cb01d67`, run 49325142630. BACKLOG §1.4 marcado como hecho.
 
-**Tarea 1 (personas protegidas en un solo sitio) hecha**, en siete commits, de `b1acccbe` a `36ba8694`. «Calidad de código» en verde hasta el 1.4 (`467a8850`, run 49301349505); el del último commit hay que mirarlo.
-- **Modelos y servicios:**
-  - `HistoriaSocial::ESTADOS_ABIERTA`, con los scopes `principal()` y `abiertaPrimero()`; desempatan por `id` (DS-2026-12-14-02);
-  - `AccesoProtegido::ESTADO_APROBADO` y `vigentes()`;
-  - `AmbitoUsuario::historiaPrincipalDe()` e `historiasConPlanEnCursoEn()`.
-- **`App\Services\VisibilidadProtegidas::ocultasPara()`** sustituye a `CiudadanoPolicy::protegidasNoVisibles()`. Lo usan `DocumentoResource` e `InformeResource`; este último cierra BACKLOG §1.1.
-- **Tests**, todos con sus negativos: TF-AUT-17 (paridad con `view()`, 16 usuarios × 13 personas), TF-AUT-18 (informes) y TF-AUT-19 (convivientes protegidas en la solicitud de prestación, que las enseñaba por su nombre).
-- El inventario de listados está en `CHANGELOG-122026.md`. La única corrección fue la solicitud; el buscador que enseña iniciales es deliberado (DS-2026-12-12-03).
-- Adelantado de la tarea 2 de `2026-12-correcciones-informes-11-14.md`: Consentimientos ya usa los scopes de la historia.
+1. **Personas protegidas en un solo sitio** (de `b1acccbe` a `36ba8694`).
+   - `App\Services\VisibilidadProtegidas::ocultasPara()`, que usan `DocumentoResource` e `InformeResource`.
+   - Scopes de `HistoriaSocial` (`principal()`, `abiertaPrimero()`; DS-2026-12-14-02) y de `AccesoProtegido`.
+   - TF-AUT-17 a 19. La solicitud de prestación ya no enseña a las convivientes protegidas.
+2. **Docblocks huérfanos** (`536c90bf`, `65889cf9`): TF-QC-32 y 33, estructurales.
+3. **Vigilancia del sistema, una clase por comprobación** (de `fec14758` a `a1aca29e`).
+   - Interfaz `ComprobacionVigilancia` con la etiqueta `ETIQUETA`.
+   - Seis comprobaciones de infraestructura en `App\Services\Sistema\Comprobaciones\`; las cuatro de dominio, en `Modules/*/app/Services/Vigilancia/`, registradas por su proveedor.
+   - Factoría `AvisosSistema`. `VigilanciaSistema` pasa a 110 líneas.
+   - La de centros usa `MotivoCuadranteVacio::todosEn($centro, today())`. **DS-2026-12-14-03** (la fecha de hoy y no el día 1 del mes) está aplicada y **pendiente de que Francisco la confirme**.
+   - TF-BLQ-63 y 64.
+4. **Canales de la cita desde el enum** (`bdbd2ab9`, `a23603b1`).
+   - `CanalCitaEvento::deFormulario()` y `etiquetaFormulario()`.
+   - `CanalSolicitudCita::deVentanilla()` y `desdeVentanilla()`. Van en este enum y no en `CanalCitaEvento`; la razón está en el CHANGELOG.
+   - TF-CIE-41.
+5. **Comunicaciones** (`9c197406`, `f623812b`, `815ffad3`, `5cb01d67`).
+   - `Comunicaciones::puedeAvisarPor()` (TF-CIE-42).
+   - `LogicException` en `AvisoNotification::toMail()` (TF-CIE-43).
+   - `App\Services\Auth\EnlaceRecuperacion`; `User` ya no depende de Comunicaciones.
+6. **Scripts de la limpieza de comentarios**: se perdieron, anotado en el CHANGELOG (`51bbfb88`).
+
+**Siguiente paso propuesto:**
+1. `grok/2026-12-comentarios-ds-08-09.md`, tareas 1 a 7: solo comentarios y los dos mensajes de `UnauthorizedException`.
+2. Después, las tareas 2 a 14 de `grok/2026-12-correcciones-informes-11-14.md`. La 2 está adelantada en parte: Consentimientos ya usa los scopes de la historia.
+3. Luego, `grok/2026-12-separacion-municipio-madrid.md`.
+4. Lanzar a mano la suite nocturna si se quiere cubrir ya el refactor de la vigilancia y de los canales, que es transversal: `gh workflow run nightly-tests.yml`.
 
 **Antes (14 dic), correcciones 11-14, tarea 1 (contraseñas fuera del repositorio): hecha**, de `b42c4ff6` a `ec283a7a`, con el run 49289907605 en verde.
 - Las contraseñas de los mundos viven en `vida/database/seeders/worlds/credenciales-demo.json` (ignorado por git, permisos 0600).
