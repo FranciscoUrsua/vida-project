@@ -2,6 +2,19 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Calidad del 9 y 10 dic, tarea 1.3: `InformeResource` sin los informes de protegidas que el usuario no ve
+
+Área: Documentos (backoffice). Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 1, commit 1.3. Cierra la entrada del BACKLOG §1.1 «Lista de informes del backoffice con personas protegidas».
+
+- `InformeResource::getEloquentQuery()` quita los informes cuyo `ciudadano_id` está en `VisibilidadProtegidas::ocultasPara()`. Así lo respetan la tabla, la búsqueda y la página de detalle por URL directa.
+- Se mantiene el filtro de `table()` por la UO de la plantilla para la supervisión.
+- **TF-AUT-18** (`Modules/Documentos/tests/Feature/Cierre/InformesProtegidasListaTest.php`):
+  - `adm_sistema` y la supervisión con `intervencion` de CSS Sur no ven el informe de Marta (protegida, con la historia en CSS Norte): ni en la tabla ni en la consulta del recurso, y por URL directa reciben 403 o 404;
+  - el informe de Ana (no protegida) lo siguen viendo;
+  - la supervisión con `intervencion` de CSS Norte (RN-17) y `adm_sistema` con un acceso aprobado vigente sí lo ven.
+  - **Negativo comprobado**: sin el filtro (`return $query;`), `assertCanNotSeeTableRecords` falla para `adm_sistema`.
+- **Regresión**: `DocumentosBackofficeTest`, `BackofficeAmbitoTest`, `BackofficePermisosTest` y `FilamentPanelAccessTest`, 35 en verde.
+
 ## 2026-12-14 — Calidad del 9 y 10 dic, tarea 1.2: `VisibilidadProtegidas` sale de `CiudadanoPolicy`, con test de paridad
 
 Área: autorización (`vida/app`). Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 1, commit 1.2.

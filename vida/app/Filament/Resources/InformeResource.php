@@ -4,6 +4,8 @@ namespace App\Filament\Resources;
 
 use App\Filament\Concerns\AutorizaGestion;
 use App\Filament\Resources\InformeResource\Pages;
+use App\Models\User;
+use App\Services\VisibilidadProtegidas;
 use App\Support\Ambito\AmbitoGestionUsuarios;
 use Filament\Actions\Action as TableAction;
 use Filament\Actions\ViewAction;
@@ -17,6 +19,7 @@ use Filament\Tables;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\HtmlString;
 use Modules\Documentos\Enums\EstadoInforme;
 use Modules\Documentos\Enums\TipoInforme;
@@ -141,6 +144,24 @@ class InformeResource extends Resource
                         ),
                 ]),
         ]);
+    }
+
+    /**
+     * Sin los informes de una persona protegida que el usuario no ve (RN-17), en la consulta para que
+     * lo respeten la lista, la búsqueda y la página de detalle, como `DocumentoResource`.
+     *
+     * @return Builder<Model>
+     */
+    public static function getEloquentQuery(): Builder
+    {
+        $usuario = auth()->user();
+        $query = parent::getEloquentQuery();
+
+        if (! $usuario instanceof User) {
+            return $query->whereRaw('false');
+        }
+
+        return $query->whereNotIn('informes.ciudadano_id', app(VisibilidadProtegidas::class)->ocultasPara($usuario));
     }
 
     public static function canViewAny(): bool

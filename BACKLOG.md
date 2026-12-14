@@ -15,7 +15,7 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 ## 1.1 Seguridad y privacidad: cambios pequeños
 
-- **Lista de informes del backoffice con personas protegidas** (2026-12-09) · Documentos. P4 del cierre de la 1.0 aplica la regla de la persona más restrictiva a la lista de documentos (`DocumentoResource::getEloquentQuery()` con `CiudadanoPolicy::protegidasNoVisibles()`). `InformeResource` no filtra: `adm_sistema` y la supervisión con `intervencion` ven en la lista el nombre de la persona protegida y la plantilla de sus informes, aunque no puedan abrirlos (`InformePolicy::view`). Aplicarle el mismo filtro por `informes.ciudadano_id` es un cambio pequeño; no se hizo porque P4 solo nombraba la lista de documentos. Cubierto por la tarea 1 de `docs/instrucciones-cli/grok/2026-12-calidad-informes-09-10-dic.md`.
+- **Lista de informes del backoffice con personas protegidas** (2026-12-09) · Documentos. P4 del cierre de la 1.0 aplica la regla de la persona más restrictiva a la lista de documentos (`DocumentoResource::getEloquentQuery()` con `CiudadanoPolicy::protegidasNoVisibles()`). `InformeResource` no filtra: `adm_sistema` y la supervisión con `intervencion` ven en la lista el nombre de la persona protegida y la plantilla de sus informes, aunque no puedan abrirlos (`InformePolicy::view`). Aplicarle el mismo filtro por `informes.ciudadano_id` es un cambio pequeño; no se hizo porque P4 solo nombraba la lista de documentos. **Hecho el 2026-12-14** (tarea 1.3 de `docs/instrucciones-cli/grok/2026-12-calidad-informes-09-10-dic.md`): `InformeResource::getEloquentQuery()` filtra con `VisibilidadProtegidas`, TF-AUT-18.
 
 ## 1.2 Operación sin código (servidor y staging)
 
