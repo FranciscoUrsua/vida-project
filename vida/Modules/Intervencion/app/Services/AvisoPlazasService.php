@@ -120,7 +120,7 @@ class AvisoPlazasService
     {
         return HistoriaSocial::withoutGlobalScopes()
             ->where('ciudadano_id', $ciudadanoId)
-            ->orderByRaw("CASE WHEN estado IN ('abierta', 'en_seguimiento') THEN 0 ELSE 1 END")
+            ->orderByRaw('CASE WHEN estado IN ('.implode(', ', array_fill(0, count(HistoriaSocial::ESTADOS_ABIERTA), '?')).') THEN 0 ELSE 1 END', HistoriaSocial::ESTADOS_ABIERTA)
             ->latest()
             ->first();
     }

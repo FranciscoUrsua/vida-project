@@ -102,7 +102,7 @@ class SolicitudPrestacionService
         }
 
         $historia = HistoriaSocial::withoutGlobalScopes()->where('ciudadano_id', $ciudadano->id)
-            ->whereIn('estado', ['abierta', 'en_seguimiento'])->latest()->first()
+            ->principal()->first()
             ?? throw new DomainException('La persona no tiene una Historia Social abierta.');
 
         return DB::transaction(function () use ($ciudadano, $prestacion, $ts, $plan, $objetivo, $centro, $seguimiento, $historia): SolicitudPrestacion {

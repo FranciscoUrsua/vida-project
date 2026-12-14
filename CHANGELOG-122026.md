@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Calidad del 9 y 10 dic, tarea 1.1 (módulos): estados de la historia desde `HistoriaSocial`
+
+Área: Prestaciones e Intervención. Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 1, commit 1.1 (lo de los módulos, aparte de lo compartido).
+
+- `SolicitudPrestacionService`: la historia de la solicitud es la principal (`principal()`), sin la lista de estados escrita. En los empates de `created_at`, la de mayor `id` (DS-2026-12-14-02).
+- `AvisoPlazasService::historiaDe()` (abierta primero; si no hay, la más reciente aunque esté cerrada): los estados salen de `HistoriaSocial::ESTADOS_ABIERTA`, como parámetros del `orderByRaw`. No usa `principal()` porque admite historias cerradas.
+- Siguen con la lista escrita `ConsentimientoPolicy` y `AccesoHistoriaPersona` (Consentimientos): son la tarea 2 de `2026-12-correcciones-informes-11-14.md`. `Tonos` (Intervención), la etiqueta de `ciudadano-page.blade.php` y `HistoriaSocial::etiquetaEstado()` asocian un estado a un tono o a un texto, no deciden qué historia cuenta.
+- **Regresión**: `PrescripcionTsrTest`, `PlazasRecursosTest`, `SolicitudCicloTest` y `CatalogoAccesoTest`, 52 en verde.
+
 ## 2026-12-14 — Calidad del 9 y 10 dic, tarea 1.1: historia principal, estados y acceso vigente en un solo sitio
 
 Área: autorización (modelos y servicios compartidos de `vida/app`). Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 1, commit 1.1. DS-2026-12-14-02 (aplicada).
