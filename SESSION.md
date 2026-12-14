@@ -1,10 +1,27 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-14 (calidad del 9 y 10 dic: tareas 1 a 6 hechas)
+**Última actualización:** 2026-12-14 (comentarios de las DS del 8 y 9 dic, hecho)
 
 ---
 
-**Tarea completada (14 dic):** informes de calidad del 9 y 10 dic (instrucción `grok/2026-12-calidad-informes-09-10-dic.md`), las seis tareas. «Calidad de código» en verde en todos los commits; el último de código es `5cb01d67`, run 49325142630. BACKLOG §1.4 marcado como hecho.
+**Tarea completada (14 dic):** comentarios de las DS del 8 y 9 dic (`grok/2026-12-comentarios-ds-08-09.md`), tareas 1 a 7, de `2cd626e6` a `23126863`, con un commit por DS.
+- Solo cambian comentarios y los dos mensajes de `UnauthorizedException`: `noEsSupervisor()` ya no nombra el rol y `uoAjena()` habla del ámbito.
+- **DS-2026-12-14-04** (Francisco: «Reescribirla»): la cabecera de `InformeResource` nombra `BackofficePolicy::verDocumentos` y el filtro de personas protegidas.
+- Las DS-2026-12-08-01 y las 2026-12-09-01 a 06 quedan `aplicada` en `decisiones-sesion.md`, con su commit.
+- Tests: `ControlAlertasSupervisorTest` y `MensajeriaServiceTest` (27), y `ComentariosSinRellenoTest` y `DocblocksEstructuralesTest`, en verde.
+- Siguen en el BACKLOG: retirar `RegistroAtencion::crearDesdeOrigen()` y el texto de pantalla de `ConfiguracionHorarioLaboralResource`.
+- Prueba de aceptación con `rg` desde `vida/`: solo sale la descripción de pantalla que sigue en el BACKLOG.
+
+```
+app/Filament/Resources/ConfiguracionHorarioLaboralResource.php:47:                ->description('Este horario se usa para calcular vencimientos de alertas hasta que el módulo de Agenda esté disponible.')
+```
+
+**Siguiente paso propuesto:**
+1. Tareas 2 a 14 de `grok/2026-12-correcciones-informes-11-14.md`. La 2 está adelantada en parte: Consentimientos ya usa los scopes de la historia.
+2. Luego, `grok/2026-12-separacion-municipio-madrid.md`.
+3. Pendiente de Francisco: confirmar la DS-2026-12-14-03 (la vigilancia de centros con la fecha de hoy).
+
+**Antes (14 dic):** informes de calidad del 9 y 10 dic (instrucción `grok/2026-12-calidad-informes-09-10-dic.md`), las seis tareas. «Calidad de código» en verde en todos los commits; el último de código es `5cb01d67`, run 49325142630. BACKLOG §1.4 marcado como hecho.
 
 1. **Personas protegidas en un solo sitio** (de `b1acccbe` a `36ba8694`).
    - `App\Services\VisibilidadProtegidas::ocultasPara()`, que usan `DocumentoResource` e `InformeResource`.
