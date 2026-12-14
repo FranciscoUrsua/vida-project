@@ -2,6 +2,26 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 11.2: nivel de identificación común y umbral del conviviente con nombre
+
+Módulo: Ciudadanía. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 11.2.
+
+**Código**
+- `NormalizadorCiudadano::nivelIdentificacion(?documento, ?nombre, ?fechaNacimiento)` es nuevo: con documento, `identificado`; con nombre y fecha, `probable`; si no, `no_identificado`.
+  - Lo usan `AltaCiudadano` (se retira `calcularNivelIdentificacion()`) y `ConvivientesPadronService::altaMinima()`.
+  - No hay enum de nivel, así que siguen los literales de la columna, como pide la instrucción.
+  - El alta del Padrón pedía solo la fecha para `probable`. Ahora pide también el nombre, como el alta, pero el Padrón siempre da el nombre: en la práctica no cambia nada.
+- El `0.85` de `existente()` pasa a la constante `UMBRAL_CONVIVIENTE_PADRON`, con el mismo valor.
+
+**DS-2026-12-14-08 (abierta)**: `matching.umbral_bloqueo` o una clave propia `matching.umbral_conviviente_padron`.
+
+**TF-PAD-34** (en `ConvivientesPadronTest`)
+- Confirma tres convivientes del Padrón (con documento, con nombre y fecha, sin documento ni fecha). Cada uno entra con el nivel de la regla común y con el valor esperado.
+- La parte del alta la fija `AltaCiudadanoTest::nivel_identificacion_identificado_con_documento_probable_sin_el`.
+- Negativo comprobado: con «documento → probable» en la regla común, fallan los dos tests.
+
+**Regresión** (33 en verde): `ConvivientesPadronTest` (TF-PAD-24 a 28), `AltaCiudadanoTest` y `PanelPadronTest`.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 11.1: el panel y el Padrón usan la regla única de gestión de la unidad
 
 Módulo: Ciudadanía. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 11.1.

@@ -889,3 +889,18 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Opción implementada:** (a), sin cambios de conducta. Las dos reglas viven en `CiudadanoPolicy::gestionarUnidadConvivencia`, con las superficies `historia` y `padron`.
 - **Respuesta (literal):** pendiente de Francisco.
 - **Estado:** `abierta`
+
+## DS-2026-12-14-08
+
+- **Fecha y hora:** 2026-12-14 20:25 (Europe/Madrid)
+- **Tarea:** correcciones de los informes 11-14 (`grok/2026-12-correcciones-informes-11-14.md`), tarea 11.2: el `0.85` fijo de `ConvivientesPadronService::existente()`.
+- **Pregunta (literal, de la instrucción):** «Qué umbral es decisión de Francisco: `matching.umbral_bloqueo` o una clave propia `matching.umbral_conviviente_padron` en la configuración del sistema.»
+- **Contexto:**
+  - Un conviviente del Padrón sin documento se toma por una persona que ya está en VIDA si el matching da al menos 0.85 y el nombre coincide.
+  - `matching.umbral_bloqueo` vale 0.90 por defecto, así que usarlo exigiría más coincidencia que hoy.
+- **Opciones:**
+  - (a) `matching.umbral_bloqueo`.
+  - (b) Una clave propia, `matching.umbral_conviviente_padron`, con 0.85 por defecto.
+- **Opción implementada:** ninguna todavía, como pide la instrucción. El valor sigue en 0.85, como constante con nombre (`ConvivientesPadronService::UMBRAL_CONVIVIENTE_PADRON`), sin cambio de conducta.
+- **Respuesta (literal):** pendiente de Francisco.
+- **Estado:** `abierta`

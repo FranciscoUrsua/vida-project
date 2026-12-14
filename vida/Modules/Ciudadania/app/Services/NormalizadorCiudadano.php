@@ -11,6 +11,25 @@ namespace Modules\Ciudadania\Services;
  */
 class NormalizadorCiudadano
 {
+    /**
+     * Nivel de identificación con que se da de alta a una persona: con documento, identificada;
+     * con nombre y fecha de nacimiento, probable; sin eso, no identificada (solo posible en el
+     * alta PSH o con un conviviente del Padrón sin datos). Lo usan el alta y el Padrón
+     * (correcciones 11-14, tarea 11.2). No hay enum: los valores son los de la columna.
+     */
+    public static function nivelIdentificacion(?string $documento, ?string $nombre, ?string $fechaNacimiento): string
+    {
+        if ($documento !== null && $documento !== '') {
+            return 'identificado';
+        }
+
+        if ($nombre !== null && $nombre !== '' && $fechaNacimiento !== null && $fechaNacimiento !== '') {
+            return 'probable';
+        }
+
+        return 'no_identificado';
+    }
+
     /** Abreviaturas de nombre con expansión unívoca. */
     private const ABREVIATURAS_NOMBRE = [
         'Mª' => 'María',

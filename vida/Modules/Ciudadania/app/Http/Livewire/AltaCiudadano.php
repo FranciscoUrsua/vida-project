@@ -388,7 +388,7 @@ class AltaCiudadano extends Component
         $this->email = $datosNormalizados['email'] ?? $this->email;
 
         $ciudadano = DB::transaction(function () {
-            $nivelIdentificacion = $this->calcularNivelIdentificacion();
+            $nivelIdentificacion = NormalizadorCiudadano::nivelIdentificacion($this->valorDocumento, $this->nombre, $this->fechaNacimiento);
 
             $telefonoHash = ! empty($this->telefono)
                 ? hash('sha256', preg_replace('/\s+/', '', $this->telefono))
@@ -594,20 +594,6 @@ class AltaCiudadano extends Component
     /**
      * Determina el nivel de identificación según los datos disponibles.
      */
-    private function calcularNivelIdentificacion(): string
-    {
-        if (! empty($this->valorDocumento)) {
-            return 'identificado';
-        }
-
-        if (! empty($this->nombre) && ! empty($this->fechaNacimiento)) {
-            return 'probable';
-        }
-
-        // Solo posible en contexto PSH sin ningún dato de identidad
-        return 'no_identificado';
-    }
-
     /**
      * Si el usuario puede usar las excepciones de padrón protegidas (persona sin hogar, víctima
      * de violencia de género): CiudadanoPolicy::altaSinPadronProtegida, la misma que el servidor.

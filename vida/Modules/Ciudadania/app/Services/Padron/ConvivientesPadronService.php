@@ -34,6 +34,14 @@ class ConvivientesPadronService
 {
     public const SIN_PARENTESCO = 'sin_parentesco';
 
+    /**
+     * Puntuación mínima del matching para tomar a un conviviente del Padrón sin documento por una
+     * persona que ya está en VIDA (además del mismo nombre). Es el valor de siempre; si pasa a ser
+     * `matching.umbral_bloqueo` o una clave propia de la configuración está pendiente
+     * (DS-2026-12-14-08).
+     */
+    private const UMBRAL_CONVIVIENTE_PADRON = 0.85;
+
     /** Atributos del domicilio del titular que se copian al conviviente nuevo (TieneDireccion). */
     private const DOMICILIO = [
         'direccion_texto', 'direccion_normalizada', 'origen_direccion', 'tipo_via', 'nombre_via', 'tipo_numeracion',
@@ -208,7 +216,7 @@ class ConvivientesPadronService
         $nombre = mb_strtolower((string) ($datos['nombre'] ?? ''));
 
         foreach (app(MotorMatching::class)->buscar($datos) as $resultado) {
-            if ($resultado->score < 0.85) {
+            if ($resultado->score < self::UMBRAL_CONVIVIENTE_PADRON) {
                 continue;
             }
             $candidato = Ciudadano::withoutGlobalScope(AmbitoUoScope::class)->find($resultado->ciudadanoId);
@@ -233,8 +241,7 @@ class ConvivientesPadronService
             'sexo' => $conviviente->sexo ?? 'D',
             // Con los valores ya descifrados: `getAttributes()` los daría cifrados y se cifrarían dos veces
             ...$titular->only(self::DOMICILIO),
-            // Como en el alta: con documento, identificado; con nombre y fecha, probable
-            'nivel_identificacion' => $tieneDocumento ? 'identificado' : ($conviviente->fechaNacimiento ? 'probable' : 'no_identificado'),
+            'nivel_identificacion' => NormalizadorCiudadano::nivelIdentificacion($conviviente->valorDocumento, $conviviente->nombre, $conviviente->fechaNacimiento),
             'activo' => true,
         ]);
 

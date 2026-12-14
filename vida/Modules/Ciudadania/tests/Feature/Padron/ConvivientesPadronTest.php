@@ -22,6 +22,7 @@ use Modules\Ciudadania\Models\CiudadanoIdentificador;
 use Modules\Ciudadania\Models\CiudadanoRelacion;
 use Modules\Ciudadania\Models\UnidadConvivencia;
 use Modules\Ciudadania\Models\UnidadConvivenciaMiembro;
+use Modules\Ciudadania\Services\NormalizadorCiudadano;
 use Modules\Ciudadania\Services\Padron\ConvivientesPadronService;
 use Modules\Ciudadania\Services\Padron\Datos\HabitantePadron;
 use Modules\Ciudadania\Services\UnidadConvivenciaService;
@@ -158,6 +159,30 @@ class ConvivientesPadronTest extends TestCase
         $this->assertSame(1, $uc->miembrosActivos()->where('ciudadano_id', $andres->id)->count());
         $this->assertSame(1, $uc->miembrosActivos()->where('ciudadano_id', $pablo->id)->count());
         $this->assertSame(0, CiudadanoRelacion::where('ciudadano_id', $this->titular->id)->where('ciudadano_relacionado_id', $pablo->id)->count());
+    }
+
+    // TF-PAD-34 [negativo] (correcciones 11-14, tarea 11.2): el alta del Padrón y el alta de VIDA
+    // usan la misma regla de nivel; la parte del alta la fija nivel_identificacion_… de AltaCiudadanoTest
+    #[Test]
+    public function el_alta_del_padron_da_el_nivel_de_la_regla_comun(): void
+    {
+        $casos = [
+            'con documento' => [$this->habitante('Inés', 'Vega', '1990-04-04', '12345678Z'), 'identificado'],
+            'con nombre y fecha' => [$this->habitante('Juan', 'Vega', '1992-05-05', null), 'probable'],
+            'sin documento ni fecha' => [new HabitantePadron(null, null, null, 'Luz', 'Vega', 'Romero', null, 'F', 'Calle de Ejemplo 1, 3º B, 28001 Madrid'), 'no_identificado'],
+        ];
+        $convivientes = array_column($casos, 0);
+        $sinParentesco = array_fill(0, 3, ConvivientesPadronService::SIN_PARENTESCO);
+
+        $anadidas = app(ConvivientesPadronService::class)->confirmar($this->tsr, $this->titular, $convivientes, $sinParentesco);
+        $this->assertCount(3, $anadidas);
+
+        foreach (array_values($casos) as $i => [$habitante, $nivel]) {
+            $caso = array_keys($casos)[$i];
+            $this->assertSame($nivel, NormalizadorCiudadano::nivelIdentificacion($habitante->valorDocumento, $habitante->nombre, $habitante->fechaNacimiento), "Regla común, {$caso}.");
+            $persona = Ciudadano::withoutGlobalScope(AmbitoUoScope::class)->find($anadidas[$i]['id']);
+            $this->assertSame($nivel, $persona?->nivel_identificacion, "Alta del Padrón, {$caso}.");
+        }
     }
 
     // TF-PAD-28 [negativo]
