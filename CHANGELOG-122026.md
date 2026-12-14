@@ -2,6 +2,19 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Calidad del 9 y 10 dic, tarea 6: los scripts de transformación de la limpieza de comentarios se perdieron
+
+Área: calidad. Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 6.
+
+- **Qué se perdió**: los scripts de transformación de la limpieza de comentarios, que vivían en el scratchpad de una sesión anterior y no se versionaron:
+  - `limpiar.php`;
+  - `editar.php`, con las operaciones `drop`, `nosum`, `del` y `set`;
+  - `params.php`, `multi.php`, `pares.php` y `pat.php`.
+- **Búsqueda**: no aparecen ni en el scratchpad ni en el repositorio. Por indicación de la instrucción, no se reconstruyen.
+- **Lo que sí está versionado**: los scripts de medición y verificación, `vida/scripts/calidad/medir-comentarios.php` y `ci08.php`.
+- **Cómo se evidencia el criterio aplicado**: cada uno de los 13 pasos de la limpieza tiene su entrada en el CHANGELOG, con `CI-08` en verde y las cifras de antes y después de `medir-comentarios.php`. Los tests estructurales TF-QC-19 a 33 vigilan que no vuelva lo que se quitó.
+- Tarea cerrada, sin DS.
+
 ## 2026-12-14 — Calidad del 9 y 10 dic, tarea 5c: el enlace de recuperación, en un servicio
 
 Área: autenticación (`vida/app`). Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 5 (c).
