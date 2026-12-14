@@ -2,6 +2,13 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 12.2: sin el `catch` muerto de `EncuestaVersionResource::crearBorrador()`
+
+Área: backoffice (Filament). Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 12.2.
+
+- `VersionService::crearBorrador()` solo autoriza y crea: nunca lanza `DomainException`. Se quita el `try/catch`, que pintaba un aviso que no podía salir, y el `use DomainException` que quedaba sin uso.
+- Sin test nuevo: `VersionesTest` en verde (TF-ESA-05 y 08 crean borradores desde la página).
+
 ## 2026-12-14 — Correcciones 11-14, tarea 12.1: publicar una encuesta audita dentro de la transacción
 
 Módulo: Encuestas. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 12.1.

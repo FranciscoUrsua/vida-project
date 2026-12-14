@@ -3,7 +3,6 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\EncuestaVersionResource\Pages;
-use DomainException;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -123,13 +122,7 @@ class EncuestaVersionResource extends Resource
     /** Crea un borrador (en blanco o copia) y abre su edición. */
     public static function crearBorrador(?EncuestaVersion $origen): mixed
     {
-        try {
-            $borrador = app(VersionService::class)->crearBorrador($origen, auth()->user());
-        } catch (DomainException $e) {
-            Notification::make()->danger()->title($e->getMessage())->send();
-
-            return null;
-        }
+        $borrador = app(VersionService::class)->crearBorrador($origen, auth()->user());
         Notification::make()->success()->title("Borrador de la versión {$borrador->numero} creado")->send();
 
         return redirect(static::getUrl('edit', ['record' => $borrador]));
