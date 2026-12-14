@@ -3,15 +3,22 @@ meta:
   descripcion: "Mundo mínimo para tests de integración. 1 ciudadano por escenario."
   reset_cada: "por demanda"
 
+# Paquete del municipio sobre el que se construye el mundo (vida:municipio:cargar madrid) y
+# módulos que usa: sin ellos, demo:reset se niega sin truncar nada.
+municipio: madrid
+requiere: [organizacion, territorio, tipos_centro]
+
 centros:
   - id: c1
     nombre: CSS Pruebas
     tipo: asp
-    distrito: Centro
+    tipo_centro: css_general
+    distrito: "01"  # Centro
   - id: c2
     nombre: Centro Especializado Pruebas
     tipo: especializada
-    distrito: Retiro
+    tipo_centro: css_especializado
+    distrito: "03"  # Retiro
 
 profesionales:
   - login: supervisor.test@demo.es

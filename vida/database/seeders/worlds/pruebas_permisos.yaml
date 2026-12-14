@@ -3,11 +3,17 @@ meta:
   descripcion: "1 centro, profesionales con cada rol posible. 10 ciudadanos para verificar accesos."
   reset_cada: "por demanda"
 
+# Paquete del municipio sobre el que se construye el mundo (vida:municipio:cargar madrid) y
+# módulos que usa: sin ellos, demo:reset se niega sin truncar nada.
+municipio: madrid
+requiere: [organizacion, territorio, tipos_centro]
+
 centros:
   - id: c1
     nombre: CSS Permisos Test
     tipo: asp
-    distrito: Centro
+    tipo_centro: css_general
+    distrito: "01"  # Centro
 
 profesionales:
   - login: supervisor.permisos@demo.es

@@ -8,6 +8,7 @@ use Database\Seeders\Demo\DemoInvariantChecker;
 use Database\Seeders\Demo\DemoScenarioBuilder;
 use Database\Seeders\Demo\DemoWorldBuilder;
 use Database\Seeders\Demo\DemoWorldLoader;
+use Database\Seeders\Demo\PaqueteDelMundo;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -123,6 +124,15 @@ class DemoResetCommand extends Command
                 "El mundo '{$worldName}' es de modo 'aditivo' y no puede cargarse con demo:reset ".
                 '(truncaría datos existentes). Usa: php artisan demo:load --world='.$worldName
             );
+
+            return self::FAILURE;
+        }
+
+        // Sin el paquete del municipio, ni truncar: el mundo no se podría construir
+        try {
+            PaqueteDelMundo::exigir($worldConfig);
+        } catch (\RuntimeException $e) {
+            $this->error($e->getMessage());
 
             return self::FAILURE;
         }

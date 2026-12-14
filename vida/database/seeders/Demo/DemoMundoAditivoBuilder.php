@@ -98,6 +98,7 @@ class DemoMundoAditivoBuilder
     public function build(array $worldConfig): array
     {
         FueraDeProduccion::exigir(self::class);
+        PaqueteDelMundo::exigir($worldConfig);
 
         $this->line('Resolviendo referencias a entidades existentes...');
         $refs = (new DemoReferenciaResolver($this->registrador))->resolver($worldConfig['existentes']);

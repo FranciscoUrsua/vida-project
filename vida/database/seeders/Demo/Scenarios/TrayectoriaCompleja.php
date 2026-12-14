@@ -20,12 +20,8 @@ use Modules\Intervencion\Models\SiaContacto;
  * Escenario de trayectoria compleja.
  *
  * Ciudadano con intervención de doble nivel: plan general ASP activo y
- * plan especializado vinculado. Solo válido para UOs de tipo 'especializada'.
- *
- * Lanza LogicException si la UO no es de tipo especializada, ya que los
- * planes especializados requieren un centro especializado como contexto.
- *
- * @throws \LogicException Si la UO no es de tipo 'especializada'
+ * plan especializado vinculado. Solo en centros especializados: lo comprueba `DemoWorldLoader`
+ * al validar el mundo (la UO del centro es de tipo `centro`, sin rastro del nivel de atención).
  */
 class TrayectoriaCompleja extends TrayectoriaActiva
 {
@@ -34,20 +30,10 @@ class TrayectoriaCompleja extends TrayectoriaActiva
      *
      * @param Ciudadano $ciudadano Ciudadano sobre el que construir la trayectoria
      * @param User $tsr Profesional responsable (rol intervencion)
-     * @param UnidadOrganizativa $uo Unidad Organizativa (debe ser tipo 'especializada')
-     *
-     * @throws \LogicException Si la UO no es de tipo 'especializada'
+     * @param UnidadOrganizativa $uo Unidad Organizativa de un centro especializado
      */
     public function construir(Ciudadano $ciudadano, User $tsr, UnidadOrganizativa $uo): void
     {
-        // Guardia: solo para UOs especializadas
-        if ($uo->tipo !== 'especializada') {
-            throw new \LogicException(
-                "TrayectoriaCompleja requiere una UO de tipo 'especializada'. ".
-                "La UO '{$uo->nombre}' es de tipo '{$uo->tipo}'."
-            );
-        }
-
         // 1. SiaContacto (si hay auxiliar)
         $auxiliar = $this->buscarAuxiliar($uo);
 

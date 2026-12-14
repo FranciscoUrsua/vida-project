@@ -2,6 +2,39 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Separación del municipio de Madrid, tarea 2.7: los mundos declaran su paquete
+
+Área: demo (mundos, loader, constructores, comandos). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.7.
+
+- **Los 6 mundos** declaran `municipio: madrid` y `requiere:`.
+  - Los 5 de modo reset: `[organizacion, territorio, tipos_centro]`.
+  - `demo_ciam`: `[organizacion, tipos_centro, centros]`. El paquete trae el «CIAM Puente de Vallecas» que el mundo referencia. El tipo de plan `pia` entra en la tarea 2.9.
+  - `DemoWorldLoader` las valida en los dos modos, igual que `demo:validate`: el slug, que la lista no esté vacía y que los módulos estén en `CargadorPaquete::ORDEN`.
+- **El paquete, exigido**: `Database\Seeders\Demo\PaqueteDelMundo::exigir()` mira en `municipio_paquetes` que el paquete esté cargado con los módulos que el mundo requiere (sumando todas sus cargas, también las de `--solo`). Si no, se niega con un mensaje que nombra el paquete, los módulos que faltan y `php artisan vida:municipio:cargar madrid`.
+  - `demo:load` y `demo:reset` lo llaman antes de abrir la transacción y antes del truncado.
+  - `DemoWorldBuilder` y `DemoMundoAditivoBuilder` lo llaman al empezar, porque también se usan desde Filament o un test.
+  - Siempre después de la comprobación de producción, que no cambia ni de sitio ni de orden.
+  - `DemoWorldsPage` ya muestra la salida del comando en el aviso de fallo.
+- **`DemoWorldBuilder`**:
+  - deja de llamar a `MigracionTipoCentro`: los tipos de centro vienen del paquete;
+  - el tipo de centro lo declara el YAML (`tipo_centro: css_general` o `css_especializado`). El mapa `asp`/`especializada` → código sale del builder. Si el tipo no existe, el error lo dice;
+  - `tipo` (`asp`/`especializada`) se queda en el YAML para el ámbito por distrito y para los escenarios;
+  - las UO que crea son de tipo `centro`, del catálogo `tipos_unidad_organizativa` (ORG-3); antes eran `css` y `especializada`, que no están en él;
+  - el distrito se busca por código.
+- **Distrito por código** (TER-15): `distrito: "13"` en lugar de `distrito: Puente de Vallecas`. El loader rechaza todo lo que no sean dos cifras, con un mensaje que dice que va por código.
+- **`TrayectoriaCompleja`**: comprobaba que la UO fuera de tipo `especializada`, cosa que la UO ya no dice. Ahora es el loader quien rechaza un escenario `compleja` en un centro que no sea `tipo: especializada`, antes de crear nada. TF-DEMO-12, que estaba marcado como incompleto, ahora es un test real; negativo comprobado.
+- **Tests**
+  - `tests/Feature/Municipios/MundosDelPaqueteTest.php`, nuevo:
+    - TF-MUN-14: sin el paquete, `demo:load --world=demo_ciam` y `demo:reset --world=demo_formacion` salen con 1, nombran `madrid` y el comando, y no crean ni borran nada (un centro previo sobrevive al reset). Con el paquete pero sin `territorio`, `ci_minimo` se niega nombrando el módulo;
+    - TF-MUN-15: `distrito: Retiro` no valida; sin `municipio` no valida; con `"03"`, el centro queda con el ámbito del distrito 03, el tipo `css_general` y la UO de tipo `centro`.
+    - Negativos comprobados: con `PaqueteDelMundo` vacío, fallan los dos tests de TF-MUN-14; sin el control del código, falla TF-MUN-15.
+  - Adaptados:
+    - los mundos en línea de `DemoWorldLoaderTest` y `DemoAditivoTest` llevan `municipio`, `requiere`, `tipo_centro` y el distrito por código;
+    - `DemoAditivoTest` registra en su `setUp` el paquete de Madrid como cargado, como está en staging tras la transición (el centro y lo demás ya los montaba a mano);
+    - `ContrasenasMundosDemoTest` carga organización, territorio y tipos de centro.
+  - Regresión en verde: `MundosDelPaqueteTest`, `DemoWorldLoaderTest`, `DemoAditivoTest`, `ContrasenasMundosDemoTest` y `DemoEnProduccionTest` (36 tests y 5 incompletos que ya lo estaban; TF-DEMO-12 deja de serlo).
+- **BACKLOG**: `demo:reset` trunca también los centros del paquete, y las UO de los mundos de reset son raíces nuevas.
+
 ## 2026-12-14 — Separación del municipio de Madrid, tarea 2.6 (segunda parte): textos de D2 al cargar
 
 Área: tests (Municipios). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.6.

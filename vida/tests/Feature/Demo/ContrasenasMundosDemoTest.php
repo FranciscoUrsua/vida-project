@@ -35,7 +35,7 @@ class ContrasenasMundosDemoTest extends TestCase
     {
         parent::setUp();
         $this->seed([PermisosSeeder::class, RolesSeeder::class, CargosSeeder::class, TiposRelacionProfesionalSeeder::class, CatalogosSistemaSeeder::class]);
-        $this->cargarTiposCentroMadrid();
+        $this->cargarPaqueteMadrid(['organizacion', 'territorio', 'tipos_centro']);
     }
 
     /**

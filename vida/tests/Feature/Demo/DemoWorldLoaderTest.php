@@ -5,6 +5,7 @@ namespace Tests\Feature\Demo;
 use Database\Seeders\Demo\DemoWorldLoader;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -65,11 +66,15 @@ meta:
   nombre: "Test"
   descripcion: "Test de centro inexistente"
 
+municipio: madrid
+requiere: [organizacion, territorio, tipos_centro]
+
 centros:
   - id: c1
     nombre: CSS Test
     tipo: asp
-    distrito: Centro
+    tipo_centro: css_general
+    distrito: "01"
 
 profesionales:
   - login: tsr1@test.es
@@ -111,11 +116,15 @@ meta:
   nombre: "Test"
   descripcion: "Test consulta basica en escenarios"
 
+municipio: madrid
+requiere: [organizacion, territorio, tipos_centro]
+
 centros:
   - id: c1
     nombre: CSS Test
     tipo: asp
-    distrito: Centro
+    tipo_centro: css_general
+    distrito: "01"
 
 profesionales:
   - login: auxiliar@test.es
@@ -161,11 +170,15 @@ meta:
   nombre: "Test"
   descripcion: "Test supervisor en escenarios"
 
+municipio: madrid
+requiere: [organizacion, territorio, tipos_centro]
+
 centros:
   - id: c1
     nombre: CSS Test
     tipo: asp
-    distrito: Centro
+    tipo_centro: css_general
+    distrito: "01"
 
 profesionales:
   - login: supervisor@test.es
@@ -322,20 +335,37 @@ YAML;
     }
 
     /**
-     * TF-DEMO-12: TrayectoriaCompleja falla con UO tipo css (no especializada).
-     *
-     * Test de integración pesado: verifica que el constructor de escenario
-     * lanza LogicException si la UO no es especializada. Requiere BD.
-     *
-     * @see docs/instrucciones-cli/demo-worlds-cli.md §TF-DEMO-12
+     * TF-DEMO-12: la trayectoria compleja solo vale en un centro especializado. Lo comprueba el
+     * loader al validar el mundo, porque la UO del centro es de tipo `centro` y no lo dice
+     * (separación del municipio de Madrid, tarea 2.7).
      */
     #[Test]
-    public function tf_demo_12_trayectoria_compleja_falla_con_uo_no_especializada(): void
+    public function tf_demo_12_trayectoria_compleja_solo_en_centro_especializado(): void
     {
-        $this->markTestIncomplete(
-            'TF-DEMO-12: Test de integración pesado. '.
-            'Requiere instanciar UO en BD y verificar LogicException de TrayectoriaCompleja. '.
-            'Pendiente de implementar — ver BACKLOG.md.'
-        );
+        $carpeta = $this->carpetaTemporalDeTest('demo_compleja');
+        File::ensureDirectoryExists($carpeta);
+        $mundo = <<<'YAML'
+meta: { nombre: "Compleja", descripcion: "TF-DEMO-12" }
+municipio: madrid
+requiere: [organizacion, territorio, tipos_centro]
+centros:
+  - { id: c1, nombre: CSS Test, tipo: %s, tipo_centro: css_general, distrito: "01" }
+profesionales:
+  - { login: tsr1@test.es, nombre: TSR Test, rol: intervencion, centro: c1 }
+escenarios:
+  - { profesional: tsr1@test.es, ciudadanos: [{ escenario: compleja, cantidad: 1 }] }
+YAML;
+        file_put_contents("{$carpeta}/en_asp.yaml", sprintf($mundo, 'asp'));
+        file_put_contents("{$carpeta}/en_especializada.yaml", sprintf($mundo, 'especializada'));
+        $loader = new DemoWorldLoader($carpeta);
+
+        try {
+            $this->assertSame('compleja', $loader->load('en_especializada')['escenarios'][0]['ciudadanos'][0]['escenario']);
+            $this->expectException(\InvalidArgumentException::class);
+            $this->expectExceptionMessage("el escenario 'compleja' solo vale en un centro de tipo 'especializada'");
+            $loader->load('en_asp');
+        } finally {
+            File::deleteDirectory($carpeta);
+        }
     }
 }

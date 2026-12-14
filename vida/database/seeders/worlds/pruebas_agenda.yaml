@@ -3,19 +3,27 @@ meta:
   descripcion: "3 centros ASP con máxima densidad de casos activos para pruebas de agenda."
   reset_cada: "semanal"
 
+# Paquete del municipio sobre el que se construye el mundo (vida:municipio:cargar madrid) y
+# módulos que usa: sin ellos, demo:reset se niega sin truncar nada.
+municipio: madrid
+requiere: [organizacion, territorio, tipos_centro]
+
 centros:
   - id: c1
     nombre: CSS Vallecas Agenda
     tipo: asp
-    distrito: Puente de Vallecas
+    tipo_centro: css_general
+    distrito: "13"  # Puente de Vallecas
   - id: c2
     nombre: CSS Carabanchel Agenda
     tipo: asp
-    distrito: Carabanchel
+    tipo_centro: css_general
+    distrito: "11"  # Carabanchel
   - id: c3
     nombre: CSS Usera Agenda
     tipo: asp
-    distrito: Usera
+    tipo_centro: css_general
+    distrito: "12"  # Usera
 
 profesionales:
   - login: supervisor.agenda@demo.es

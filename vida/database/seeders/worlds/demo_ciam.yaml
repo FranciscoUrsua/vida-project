@@ -21,6 +21,11 @@ meta:
 modo: aditivo
 etiqueta: TEST_CIAM
 
+# Paquete del municipio (vida:municipio:cargar madrid): trae el CIAM Puente de Vallecas que el
+# mundo referencia. Sin él, demo:load se niega sin crear nada.
+municipio: madrid
+requiere: [organizacion, tipos_centro, centros]
+
 # Tipo de plan (id de existentes.tipos_plan) de los escenarios con plan.
 tipo_plan: pia
 

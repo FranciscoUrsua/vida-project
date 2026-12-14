@@ -5,6 +5,7 @@ namespace Tests\Feature\Demo;
 use App\Models\Ciudadano;
 use App\Models\DemoWorldRegistro;
 use App\Models\HistoriaSocial;
+use App\Models\MunicipioPaquete;
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
 use App\Models\UsuarioUo;
@@ -73,6 +74,9 @@ class DemoAditivoTest extends TestCase
     {
         parent::setUp();
 
+        // Como en staging, el paquete de Madrid está cargado; lo que el mundo usa de él se monta a mano
+        MunicipioPaquete::create(['slug' => 'madrid', 'version' => 1, 'usuario' => 'consola', 'modulos' => ['organizacion', 'tipos_centro', 'centros'], 'resumen' => []]);
+
         $uo = UnidadOrganizativa::create(['nombre' => 'CIAM Puente de Vallecas', 'tipo' => 'centro', 'activa' => true]);
 
         $this->centroCiam = Centro::create(['tipo_centro_id' => $this->tipoCentroId(),
@@ -123,6 +127,8 @@ class DemoAditivoTest extends TestCase
         $base = <<<'YAML'
 meta: { nombre: "Aditivo", descripcion: "Test" }
 modo: aditivo
+municipio: madrid
+requiere: [organizacion, tipos_centro, centros]
 %s
 existentes:
   centros:
@@ -557,6 +563,8 @@ YAML;
         $base = <<<'YAML'
 meta: { nombre: "Aditivo", descripcion: "Test" }
 modo: aditivo
+municipio: madrid
+requiere: [organizacion, tipos_centro, centros]
 etiqueta: TEST_X
 existentes:
   centros:

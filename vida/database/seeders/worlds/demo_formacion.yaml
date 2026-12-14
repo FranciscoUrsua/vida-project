@@ -3,15 +3,22 @@ meta:
   descripcion: "Dos centros ASP con un ejemplo didáctico de cada trayectoria."
   reset_cada: "mensual"
 
+# Paquete del municipio sobre el que se construye el mundo (vida:municipio:cargar madrid) y
+# módulos que usa: sin ellos, demo:reset se niega sin truncar nada.
+municipio: madrid
+requiere: [organizacion, territorio, tipos_centro]
+
 centros:
   - id: c1
     nombre: CSS Vallecas Formación
     tipo: asp
-    distrito: Puente de Vallecas
+    tipo_centro: css_general
+    distrito: "13"  # Puente de Vallecas
   - id: c2
     nombre: CSS Carabanchel Formación
     tipo: asp
-    distrito: Carabanchel
+    tipo_centro: css_general
+    distrito: "11"  # Carabanchel
 
 profesionales:
   - login: supervisor.formacion@demo.es

@@ -374,3 +374,7 @@ El dataset de centros (`docs/referencia/madrid/centros/centros.yaml`) trae en `t
 ## 2026-12-14 — Desarrollo: `DatabaseSeeder` falla en `TiposDocumentalesSeeder`
 
 `DatabaseSeeder` (desarrollo) termina con una `QueryException`: `TiposDocumentalesSeeder` (L41, L68), llamado desde `DocumentosSeeder`, inserta el tipo documental `informe_medico` sin `max_bytes`, y la columna es NOT NULL. `DatosInicialesSeeder` no falla (TF-RBK-01). Lo encontró TF-MUN-12 al intentar simular staging con `DatabaseSeeder`. Nadie lo lanza (`migrate:fresh` está prohibido sin pedirlo), pero un entorno de desarrollo nuevo no arranca.
+
+## 2026-12-14 — Demo: `demo:reset` trunca los centros del paquete municipal
+
+Desde la separación del municipio de Madrid, los centros vienen del paquete (`vida:municipio:cargar madrid`: 290 centros con su UO). `demo:reset` trunca `centros` (CASCADE) para reconstruir un mundo de modo reset, y con ellos los del paquete. `municipio_paquete_codigos` se queda apuntando a ids que ya no existen, y una carga posterior del paquete los volvería a crear con otro id. Además, las UO que crea el mundo cuelgan de ninguna (`parent_id` null) y son raíces nuevas junto a la del paquete. En staging solo se usan mundos aditivos (`demo:load`), que no truncan, así que hoy no pasa. Decidir si `demo:reset` debe limitarse a lo que crearon los mundos (como `demo_world_registros` en los aditivos) o negarse cuando hay un paquete cargado, y si las UO del mundo cuelgan de la raíz del paquete.

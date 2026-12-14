@@ -9,11 +9,11 @@ use Modules\Centro\Models\AmbitoTerritorial;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\Sala;
 use Modules\Centro\Models\TipoCentro;
-use Modules\Centro\Support\MigracionTipoCentro;
 use Modules\Organizacion\Models\Distrito;
 use Modules\Usuarios\Models\Cargo;
 use Modules\Usuarios\Models\Profesional;
 use Modules\Usuarios\Models\TipoRelacionProfesional;
+use RuntimeException;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -51,7 +51,9 @@ class DemoWorldBuilder
      *
      * @param array{
      *   meta: array{nombre: string, descripcion: string, reset_cada: string},
-     *   centros: list<array{id: string, nombre: string, tipo: string, distrito: string, salas?: list<array{id: string, nombre: string, capacidad?: int, accesible?: bool}>}>,
+     *   municipio: string,
+     *   requiere: list<string>,
+     *   centros: list<array{id: string, nombre: string, tipo: string, tipo_centro: string, distrito: string, salas?: list<array{id: string, nombre: string, capacidad?: int, accesible?: bool}>}>,
      *   profesionales: list<array{login: string, nombre: string, rol: string, centro: string}>,
      *   escenarios: list<mixed>,
      *   actividades: list<mixed>
@@ -67,6 +69,7 @@ class DemoWorldBuilder
     public function build(array $worldConfig): array
     {
         FueraDeProduccion::exigir(self::class);
+        PaqueteDelMundo::exigir($worldConfig);
 
         $centroData = $this->buildCentros($worldConfig['centros']);
         $profesionales = $this->buildProfesionales($worldConfig['profesionales'], $centroData['unidades']);
@@ -91,11 +94,12 @@ class DemoWorldBuilder
      *
      * Opcionalmente, si el centro define 'salas', se crean las Sala asociadas.
      *
-     * El tipo YAML 'asp' se mapea a UO tipo 'css' (Centro de Servicios Sociales);
-     * 'especializada' se mantiene como 'especializada'. Ambos usan gestión
-     * 'municipal_directo' por defecto en entornos de demo.
+     * El tipo de centro lo declara el mundo (`tipo_centro`) y viene del paquete del municipio;
+     * `tipo` (asp o especializada) solo decide si el centro tiene el distrito como ámbito y qué
+     * escenarios admite. La UO es de tipo `centro`, del catálogo `tipos_unidad_organizativa` (ORG-3).
+     * Todos usan gestión 'municipal_directo' por defecto en entornos de demo.
      *
-     * @param list<array{id: string, nombre: string, tipo: string, distrito: string, salas?: list<array{id: string, nombre: string, capacidad?: int, accesible?: bool}>}> $centros
+     * @param list<array{id: string, nombre: string, tipo: string, tipo_centro: string, distrito: string, salas?: list<array{id: string, nombre: string, capacidad?: int, accesible?: bool}>}> $centros
      *
      * @return array{unidades: array<string, UnidadOrganizativa>, centros: array<string, Centro>, salas: array<string, Sala>}
      */
@@ -105,11 +109,10 @@ class DemoWorldBuilder
         $centroModels = [];
         $salaModels = [];
 
-        // Tipos de centro desde el catálogo (idempotente)
-        app(MigracionTipoCentro::class)->ejecutar();
-
         foreach ($centros as $centro) {
-            $tipoUo = $centro['tipo'] === 'asp' ? 'css' : 'especializada';
+            $tipoUo = 'centro';
+            $tipoCentro = TipoCentro::where('codigo', $centro['tipo_centro'])->first()
+                ?? throw new RuntimeException("El centro «{$centro['nombre']}» del mundo es de tipo «{$centro['tipo_centro']}», que no existe: no está en el paquete del municipio.");
 
             // firstOrCreate garantiza IDs estables de UO entre resets del mismo mundo.
             $uo = UnidadOrganizativa::firstOrCreate(
@@ -117,20 +120,18 @@ class DemoWorldBuilder
                 ['parent_id' => null, 'activa' => true]
             );
 
-            // Crear la entidad Centro vinculada a la UO (la tabla se truncó al inicio del reset).
-            // Todo centro tiene tipo (RN-01): ASP → centro de servicios sociales; el resto, especializado
-            $codigoTipo = $centro['tipo'] === 'asp' ? 'css_general' : 'css_especializado';
+            // Crear la entidad Centro vinculada a la UO (la tabla se truncó al inicio del reset)
             $centroModel = Centro::create([
                 'nombre' => $centro['nombre'],
                 'tipo_gestion' => 'municipal_directo',
-                'tipo_centro_id' => TipoCentro::where('codigo', $codigoTipo)->firstOrFail()->id,
+                'tipo_centro_id' => $tipoCentro->id,
                 'unidad_organizativa_id' => $uo->id,
                 'activo' => true,
                 'fecha_alta' => today(),
             ]);
 
             // El distrito del mundo pasa a ser el ámbito del centro, para que la asignación por domicilio funcione en la demo
-            $distrito = Distrito::where('nombre', $centro['distrito'] ?? '')->first();
+            $distrito = Distrito::where('codigo', $centro['distrito'])->first();
             if ($distrito !== null && $centro['tipo'] === 'asp') {
                 AmbitoTerritorial::create([
                     'centro_id' => $centroModel->id,

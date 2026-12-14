@@ -7,6 +7,7 @@ use Database\Seeders\Demo\DemoInvariantChecker;
 use Database\Seeders\Demo\DemoMundoAditivoBuilder;
 use Database\Seeders\Demo\DemoRegistrador;
 use Database\Seeders\Demo\DemoWorldLoader;
+use Database\Seeders\Demo\PaqueteDelMundo;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -74,6 +75,14 @@ class DemoLoadCommand extends Command
                 "El mundo '{$worldName}' es de modo 'reset' y demo:load solo carga mundos aditivos. ".
                 "Usa: php artisan demo:reset --world={$worldName}"
             );
+
+            return self::FAILURE;
+        }
+
+        try {
+            PaqueteDelMundo::exigir($config);
+        } catch (\RuntimeException $e) {
+            $this->error($e->getMessage());
 
             return self::FAILURE;
         }

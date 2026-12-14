@@ -2,6 +2,7 @@
 
 namespace Database\Seeders\Demo;
 
+use App\Services\Municipios\Carga\CargadorPaquete;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -16,6 +17,9 @@ use Symfony\Component\Yaml\Yaml;
  * - aditivo: se carga con `demo:load` sobre datos existentes, sin borrar nada. Requiere
  *   `etiqueta` y referencia centros, salas, cargos, tipos de plan y tipos de actividad
  *   existentes en la sección `existentes` en lugar de crearlos.
+ *
+ * Todo mundo declara su municipio (`municipio`, el slug de su paquete) y los módulos del paquete que
+ * usa (`requiere`); que estén cargados se comprueba al construirlo (`PaqueteDelMundo`).
  *
  * La resolución de `existentes` contra la BD se hace en tiempo de ejecución
  * (DemoReferenciaResolver); aquí solo se valida la estructura.
@@ -85,10 +89,12 @@ class DemoWorldLoader
      * @return array{
      *   meta: array{nombre: string, descripcion: string, reset_cada: string},
      *   modo: string,
+     *   municipio: string,
+     *   requiere: list<string>,
      *   etiqueta: string|null,
      *   existentes: array<string, list<array<string, mixed>>>,
      *   tipo_plan: string|null,
-     *   centros: list<array{id: string, nombre: string, tipo: string, distrito: string, salas?: list<array{id: string, nombre: string, capacidad?: int, accesible?: bool}>}>,
+     *   centros: list<array{id: string, nombre: string, tipo: string, tipo_centro: string, distrito: string, salas?: list<array{id: string, nombre: string, capacidad?: int, accesible?: bool}>}>,
      *   profesionales: list<array{login: string, nombre: string, rol: string, centro: string}>,
      *   escenarios: list<array{profesional: string, ciudadanos: list<array{escenario: string, cantidad: int}>}>,
      *   actividades: list<array{centro: string, tipo: string, nombre: string, modo_acceso: string, profesionales?: list<string>, sesiones?: list<array{fecha: string, hora_inicio: string, estado: string, sala?: string, profesionales?: list<string>}>}>
@@ -109,6 +115,7 @@ class DemoWorldLoader
         $raw = Yaml::parseFile($path);
 
         $modo = $this->validarModo($raw, $worldName);
+        $this->validarMunicipio($raw, $worldName);
 
         if ($modo === self::MODO_ADITIVO) {
             $this->validateAditivo($raw, $worldName);
@@ -123,6 +130,8 @@ class DemoWorldLoader
                 'reset_cada' => $raw['meta']['reset_cada'] ?? 'por demanda',
             ],
             'modo' => $modo,
+            'municipio' => $raw['municipio'],
+            'requiere' => array_values($raw['requiere']),
             'etiqueta' => $raw['etiqueta'] ?? null,
             'existentes' => $raw['existentes'] ?? [],
             'tipo_plan' => $raw['tipo_plan'] ?? null,
@@ -198,12 +207,13 @@ class DemoWorldLoader
         }
 
         $centroIds = [];
+        $tipoDeCentro = [];
         $salaIds = [];
 
         foreach ($raw['centros'] as $idx => $centro) {
             $pos = $idx + 1;
 
-            foreach (['id', 'nombre', 'tipo', 'distrito'] as $campo) {
+            foreach (['id', 'nombre', 'tipo', 'tipo_centro', 'distrito'] as $campo) {
                 if (empty($centro[$campo])) {
                     throw new \InvalidArgumentException(
                         "[{$worldName}] Centro #{$pos}: campo '{$campo}' obligatorio."
@@ -218,7 +228,17 @@ class DemoWorldLoader
                 );
             }
 
+            // Por código y no por nombre (TER-15): el nombre de un distrito no identifica el municipio
+            if (! is_string($centro['distrito']) || preg_match('/^\d{2}$/', $centro['distrito']) !== 1) {
+                $distrito = is_scalar($centro['distrito']) ? (string) $centro['distrito'] : '?';
+                throw new \InvalidArgumentException(
+                    "[{$worldName}] Centro #{$pos} (id={$centro['id']}): el distrito va por su código de dos cifras ".
+                    "y entre comillas (p. ej. distrito: \"13\"), no '{$distrito}'."
+                );
+            }
+
             $centroIds[] = $centro['id'];
+            $tipoDeCentro[$centro['id']] = $centro['tipo'];
 
             // --- salas del centro (opcional) ---
             foreach ($centro['salas'] ?? [] as $sidx => $sala) {
@@ -292,9 +312,11 @@ class DemoWorldLoader
             }
 
             $loginARol = [];
+            $loginACentro = [];
 
             foreach ($raw['profesionales'] as $prof) {
                 $loginARol[$prof['login']] = $prof['rol'];
+                $loginACentro[$prof['login']] = $prof['centro'];
             }
 
             $escenariosValidos = ['activa', 'cerrada', 'nueva', 'urgente', 'compleja'];
@@ -348,6 +370,14 @@ class DemoWorldLoader
                             "[{$worldName}] Escenario #{$pos} ({$login}), ciudadano #{$cpos}: ".
                             "escenario '{$ciudadanoEntry['escenario']}' no válido. ".
                             'Válidos: '.implode(', ', $escenariosValidos).'.'
+                        );
+                    }
+
+                    // La trayectoria compleja abre un plan especializado: solo en un centro especializado
+                    if ($ciudadanoEntry['escenario'] === 'compleja' && $tipoDeCentro[$loginACentro[$login]] !== 'especializada') {
+                        throw new \InvalidArgumentException(
+                            "[{$worldName}] Escenario #{$pos} ({$login}), ciudadano #{$cpos}: ".
+                            "el escenario 'compleja' solo vale en un centro de tipo 'especializada'."
                         );
                     }
 
@@ -463,6 +493,31 @@ class DemoWorldLoader
      *
      * @throws \InvalidArgumentException Si el modo o la etiqueta no son válidos
      */
+    /** @param array<string, mixed> $raw */
+    private function validarMunicipio(array $raw, string $worldName): void
+    {
+        if (! is_string($raw['municipio'] ?? null) || preg_match('/^[a-z0-9_-]+$/', $raw['municipio']) !== 1) {
+            throw new \InvalidArgumentException(
+                "[{$worldName}] La clave 'municipio' es obligatoria: el slug del paquete municipal del mundo (p. ej. municipio: madrid)."
+            );
+        }
+
+        $requiere = $raw['requiere'] ?? null;
+        if (! is_array($requiere) || $requiere === [] || ! array_is_list($requiere)) {
+            throw new \InvalidArgumentException(
+                "[{$worldName}] La clave 'requiere' es obligatoria: la lista de módulos del paquete que usa el mundo."
+            );
+        }
+
+        $desconocidos = array_diff($requiere, array_keys(CargadorPaquete::ORDEN));
+        if ($desconocidos !== []) {
+            throw new \InvalidArgumentException(
+                "[{$worldName}] 'requiere' nombra módulos que no existen: ".implode(', ', $desconocidos).
+                '. Válidos: '.implode(', ', array_keys(CargadorPaquete::ORDEN)).'.'
+            );
+        }
+    }
+
     private function validarModo(mixed $raw, string $worldName): string
     {
         if (! is_array($raw)) {
