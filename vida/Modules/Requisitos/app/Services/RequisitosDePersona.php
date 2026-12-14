@@ -30,12 +30,14 @@ class RequisitosDePersona
      */
     public function enCentros(Ciudadano $persona, iterable $centros, User $usuario): array
     {
-        $porAmbito = RequisitoAccion::activos()->get()->groupBy(fn (RequisitoAccion $r) => $r->ambito_tipo->value);
+        // Una sola consulta de requisitos para todas las acciones y centros (correcciones 11-14, tarea 9.2)
+        $activos = RequisitoAccion::activos()->orderBy('id')->get();
+        $porAmbito = $activos->groupBy(fn (RequisitoAccion $r) => $r->ambito_tipo->value);
         $filas = [];
 
         foreach ($centros as $centro) {
             foreach ($this->contextos($centro, $usuario, $porAmbito) as $contexto) {
-                $verificacion = $this->verificador->verificar($contexto, $persona);
+                $verificacion = $this->verificador->verificar($contexto, $persona, $activos);
 
                 foreach ($verificacion->detalles as $detalle) {
                     $filas[$centro->id.'-'.$detalle->requisito->id] ??= new RequisitoEnCentro($centro, $detalle, $verificacion);

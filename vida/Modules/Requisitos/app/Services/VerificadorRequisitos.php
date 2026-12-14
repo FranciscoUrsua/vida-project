@@ -43,22 +43,30 @@ class VerificadorRequisitos
      * Requisitos activos de la acción cuyo ámbito encaja con el contexto, que su tipo acepta en él y
      * cuya condición cumple la persona. Si falta un dato para saberlo, el requisito aplica (RN-10).
      *
+     * @param Collection<int, RequisitoAccion>|null $activos Los activos ya cargados, si se verifican
+     *                                                       muchos contextos seguidos (la ficha).
+     *
      * @return Collection<int, RequisitoAccion>
      */
-    public function requisitosAplicables(ContextoAccion $ctx, Ciudadano $persona): Collection
+    public function requisitosAplicables(ContextoAccion $ctx, Ciudadano $persona, ?Collection $activos = null): Collection
     {
-        return RequisitoAccion::activos()
-            ->where('accion', $ctx->accion->value)
-            ->orderBy('id')
-            ->get()
+        $deLaAccion = $activos !== null
+            ? $activos->filter(fn (RequisitoAccion $r) => $r->accion === $ctx->accion)->sortBy('id')
+            : RequisitoAccion::activos()->where('accion', $ctx->accion->value)->orderBy('id')->get();
+
+        return $deLaAccion
             ->filter(fn (RequisitoAccion $r) => $this->ambitoEncaja($r, $ctx) && $this->tipoAplica($r, $ctx) && $this->condicionAplica($r, $persona, $ctx))
             ->values();
     }
 
-    /** Evalúa todos los requisitos aplicables (RN-15). Una excepción en un tipo da indeterminado. */
-    public function verificar(ContextoAccion $ctx, Ciudadano $persona): ResultadoVerificacion
+    /**
+     * Evalúa todos los requisitos aplicables (RN-15). Una excepción en un tipo da indeterminado.
+     *
+     * @param Collection<int, RequisitoAccion>|null $activos Como en `requisitosAplicables()`.
+     */
+    public function verificar(ContextoAccion $ctx, Ciudadano $persona, ?Collection $activos = null): ResultadoVerificacion
     {
-        $detalles = $this->requisitosAplicables($ctx, $persona)
+        $detalles = $this->requisitosAplicables($ctx, $persona, $activos)
             ->map(fn (RequisitoAccion $r) => new DetalleVerificacion($r, $this->evaluar($r, $persona, $ctx), $this->describir($r, $ctx->usuario, $persona)))
             ->all();
 

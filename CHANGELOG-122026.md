@@ -2,6 +2,17 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 9.2 (compartido): `verificar()` con los requisitos activos ya cargados
+
+Módulo: Requisitos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 9, punto 2. Es el cambio compartido, antes del de Consentimientos.
+
+- `VerificadorRequisitos::verificar()` y `requisitosAplicables()` aceptan, opcionalmente, la colección de requisitos activos ya cargada. Sin ella, consultan como antes.
+- `RequisitosDePersona::enCentros()` carga los activos una sola vez y los pasa a cada contexto. Antes había una consulta por acción y centro: 19 en la ficha de TF-CON-58.
+
+Los tipos y versiones de consentimiento ya se cargan una vez por petición desde la tarea 6 (`TiposConsentimientoDePeticion`).
+
+**Regresión**: `RequisitosDePersonaTest`, `VerificadorRequisitosTest` y `EjecutarAccionTest`, sin tocar, en verde.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 9.1: `EscaneoReservado` sin una consulta por documento
 
 Módulo: Consentimientos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 9, punto 1.
