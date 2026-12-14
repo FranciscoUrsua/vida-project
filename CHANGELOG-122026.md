@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Calidad del 9 y 10 dic, tarea 5c: el enlace de recuperación, en un servicio
+
+Área: autenticación (`vida/app`). Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 5 (c).
+
+- Nuevo `App\Services\Auth\EnlaceRecuperacion::enviar(User, string $token): ResultadoAviso`, junto a `AvisosContrasena` y `AvisoContrasenaCambiada`. Monta la ruta `password.reset` y avisa por Comunicaciones (P9a).
+- `User::sendPasswordResetNotification()` queda en una sola línea, la delegación. El modelo deja de importar `Comunicaciones`, `Destinatario` y `AvisosContrasena`.
+- Comportamiento: el de TF-CIE-35, sin duplicar el test. `RecuperacionContrasenaTest` (TF-CIE-35 a 37), sin tocarlo: 4 en verde.
+- PHPStan de los dos ficheros, sin baseline: ningún error. No queda ninguna entrada del baseline sin casar.
+
 ## 2026-12-14 — Calidad del 9 y 10 dic, tarea 5b: un aviso sin texto de correo es un error de programación
 
 Módulo: Comunicaciones. Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 5 (b).
