@@ -27,6 +27,7 @@ use Modules\Usuarios\Models\Profesional;
 use Modules\Usuarios\Models\TipoRelacionProfesional;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
+use Tests\Concerns\ConDatosMunicipioMadrid;
 
 /**
  * Actores y datos comunes de los tests de asignación (TF-ASG-01 a 34).
@@ -39,6 +40,8 @@ use Random\Randomizer;
  */
 trait AsignacionTestSetup
 {
+    use ConDatosMunicipioMadrid;
+
     protected User $supervisor;
 
     protected User $supervisorSur;
@@ -134,6 +137,7 @@ trait AsignacionTestSetup
         DB::table('ambitos_territoriales')->delete();
         SeccionCensal::query()->delete();
         Barrio::query()->delete();
+        $this->cargarDistritosMadrid();
 
         $d01 = Distrito::where('codigo', '01')->firstOrFail();
         $d02 = Distrito::where('codigo', '02')->firstOrFail();

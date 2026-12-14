@@ -12,6 +12,12 @@ use Modules\Organizacion\Database\Seeders\UnidadesTerritorialesSeeder;
  */
 trait ConDatosMunicipioMadrid
 {
+    /** Solo los 21 distritos de Madrid: para los tests que montan sus propios barrios y secciones. */
+    protected function cargarDistritosMadrid(): void
+    {
+        $this->seed(DistritosSeeder::class);
+    }
+
     /** Distritos, barrios y secciones censales de Madrid. */
     protected function cargarTerritorioMadrid(): void
     {

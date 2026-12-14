@@ -8,6 +8,7 @@ use Modules\Organizacion\Models\Barrio;
 use Modules\Organizacion\Models\Distrito;
 use Modules\Organizacion\Models\SeccionCensal;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\ConDatosMunicipioMadrid;
 use Tests\TestCase;
 
 /**
@@ -17,7 +18,15 @@ use Tests\TestCase;
  */
 class UnidadesTerritorialesTest extends TestCase
 {
+    use ConDatosMunicipioMadrid;
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Una base migrada ya no trae el territorio de Madrid (separación del municipio, tarea 1.2)
+        $this->cargarTerritorioMadrid();
+    }
 
     /**
      * TF-ASG-01 — Código INE de sección.

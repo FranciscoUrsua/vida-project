@@ -2,6 +2,28 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Separación del municipio de Madrid, tarea 1.2: la migración territorial, sin efecto en instalaciones nuevas (TER-1)
+
+Área: Organización. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 1.2.
+
+**`2026_09_30_100003_cargar_unidades_territoriales`** se vacía, pero no se borra ni se renombra.
+- `up()` no carga nada.
+- `down()` ya no borra barrios ni secciones, porque ya no son de esta migración.
+- En staging está apuntada y conserva sus datos. En una instalación nueva se apunta sin cargar nada.
+- No se crea ninguna migración que borre territorio.
+
+**Tests que daban por cargado el territorio de Madrid en cualquier base migrada**, adaptados sin cambiar asertos:
+- `AsignacionTestSetup::montarMiniCatalogo()` (Centro): borraba barrios y secciones y solo necesitaba los distritos. Ahora siembra los 21 distritos con `cargarDistritosMadrid()`. Cubre los 7 tests de asignación de Centro y los 7 de Intervención que lo usan.
+- `AmbitoTerritorialTest`, `GeocodificacionCodigosTest` y `UnidadesTerritorialesTest` cargan el territorio entero en su `setUp` (`cargarTerritorioMadrid()`).
+- El trait `ConDatosMunicipioMadrid` gana `cargarDistritosMadrid()`.
+
+Para encontrarlos se lanzaron los candidatos que da la búsqueda de la instrucción (`Distrito::`, `Barrio::`, `SeccionCensal::`, `TipoCentro::where('codigo'…)`) y los que usan columnas territoriales, en tandas de 15 como máximo. Fallaban 10 ficheros. Después, las dos tandas (26 ficheros, 116 tests) quedan en verde. El resto lo cubre la suite nocturna.
+
+**TF-MUN-03** (`tests/Feature/Municipios/InstalacionGeneralTest.php`)
+- Una base recién migrada no tiene distritos, barrios ni secciones.
+- Con el territorio cargado, el `up()` y el `down()` de la migración no cambian ni borran nada.
+- Negativo comprobado: con la migración de antes, «Failed asserting that 21 is identical to 0».
+
 ## 2026-12-14 — Separación del municipio de Madrid, tarea 1.1: `MadridSeeder` provisional
 
 Área: instalación. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 1.1.
