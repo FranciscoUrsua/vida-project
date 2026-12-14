@@ -10,11 +10,11 @@ use Modules\Centro\Models\TipoCentro;
 use Modules\Escalas\Database\Seeders\EscalaSeeder;
 use Modules\Escalas\Models\TipoEscala;
 use Modules\Intervencion\Database\Seeders\FichaSociodemograficaSeeder;
-use Modules\Intervencion\Database\Seeders\TipoPlanSeeder;
 use Modules\Intervencion\Models\TipoFicha;
 use Modules\Intervencion\Models\TipoPlan;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Finder\Finder;
+use Tests\Concerns\ConDatosMunicipioMadrid;
 use Tests\TestCase;
 
 /**
@@ -29,6 +29,7 @@ use Tests\TestCase;
  */
 class SinLogicaEspecificaTest extends TestCase
 {
+    use ConDatosMunicipioMadrid;
     use RefreshDatabase;
 
     /**
@@ -106,11 +107,12 @@ class SinLogicaEspecificaTest extends TestCase
      */
     private function prohibidos(): array
     {
-        // Los tipos de centro que deja la instalación general. El `css_general` que se crea después lo pide
-        // `TipoPlanSeeder`, que sin él falla (separación de Madrid, tarea 1.4), y no es de la instalación
+        // Los tipos de centro que deja la instalación general. El `css_general` que se crea después lo piden
+        // los tipos de plan de Madrid, que sin él fallan (separación de Madrid, tarea 1.4), y no es de la instalación
         $tiposCentro = TipoCentro::withoutGlobalScopes()->pluck('codigo');
         $this->tipoCentroId('css_general');
-        $this->seed([TipoPlanSeeder::class, EscalaSeeder::class, FichaSociodemograficaSeeder::class]);
+        $this->cargarPaqueteMadrid(['tipos_plan']);
+        $this->seed([EscalaSeeder::class, FichaSociodemograficaSeeder::class]);
 
         return collect()
             ->merge($tiposCentro)

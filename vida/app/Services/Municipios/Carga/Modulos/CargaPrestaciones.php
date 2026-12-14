@@ -8,10 +8,14 @@ use App\Services\Municipios\GuiaPrestaciones;
 use App\Services\Municipios\PaqueteMunicipal;
 use Modules\Centro\Models\TipoCentro;
 use Modules\Prestaciones\Models\Prestacion;
+use RuntimeException;
 
 /**
  * Categorías y prestaciones de la guía. Una prestación dada de baja cuenta como existente (no se
  * reactiva), y los tipos de centro solo se enlazan al crearla (DS-2026-12-14-10).
+ *
+ * Si una prestación que hay que crear pide un tipo de centro que no existe, falla y la transacción
+ * del módulo deshace categorías y prestaciones (TF-MUN-04).
  */
 class CargaPrestaciones implements ModuloPaquete
 {
@@ -58,9 +62,7 @@ class CargaPrestaciones implements ModuloPaquete
 
             $faltan = array_diff($codigos, $tiposCentro->keys()->all());
             if ($faltan !== []) {
-                $informe->omitido(self::MODULO, "prestación {$datos['codigo']}", 'no existen los tipos de centro '.implode(', ', $faltan));
-
-                continue;
+                throw new RuntimeException("La prestación «{$datos['codigo']}» pide el tipo de centro «".implode('», «', $faltan).'», que no existe: carga antes los tipos de centro.');
             }
             $prestacion = Prestacion::create($datos);
             foreach ($codigos as $codigo) {

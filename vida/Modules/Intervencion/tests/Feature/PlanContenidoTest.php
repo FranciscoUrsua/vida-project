@@ -4,7 +4,6 @@ namespace Modules\Intervencion\Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\Intervencion\Database\Seeders\TipoPlanSeeder;
 use Modules\Intervencion\Models\ObjetivoCatalogo;
 use Modules\Intervencion\Models\PlanActuacionAyuntamiento;
 use Modules\Intervencion\Models\PlanActuacionCiudadano;
@@ -45,8 +44,7 @@ class PlanContenidoTest extends TestCase
     /** TF-PLAN-01: El seeder carga exactamente los 7 tipos iniciales del sistema (los 2 de ASP de ejemplo, desde la fase 3). */
     public function test_seeder_tipos_plan(): void
     {
-        $this->cargarTiposCentroMadrid();
-        $this->seed(TipoPlanSeeder::class);
+        $this->cargarTiposPlanMadrid();
 
         $this->assertEquals(7, TipoPlan::count());
     }
@@ -54,9 +52,8 @@ class PlanContenidoTest extends TestCase
     /** TF-PLAN-02: El seeder es idempotente: ejecutarlo dos veces no duplica tipos. */
     public function test_seeder_tipos_plan_idempotente(): void
     {
-        $this->cargarTiposCentroMadrid();
-        $this->seed(TipoPlanSeeder::class);
-        $this->seed(TipoPlanSeeder::class);
+        $this->cargarTiposPlanMadrid();
+        $this->cargarTiposPlanMadrid();
 
         $this->assertEquals(7, TipoPlan::count());
     }
@@ -64,8 +61,7 @@ class PlanContenidoTest extends TestCase
     /** TF-PLAN-03: Intentar eliminar un tipo del sistema lanza LogicException. */
     public function test_no_elimina_tipo_plan_sistema(): void
     {
-        $this->cargarTiposCentroMadrid();
-        $this->seed(TipoPlanSeeder::class);
+        $this->cargarTiposPlanMadrid();
         $tipo = TipoPlan::where('eliminable', false)->first();
 
         $this->expectException(\LogicException::class);

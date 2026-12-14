@@ -3,49 +3,51 @@
 namespace Tests\Feature\Municipios;
 
 use App\Models\CatalogoSistema;
-use Database\Seeders\Municipios\Madrid\CatalogoTiposCentroSeeder;
+use App\Services\Municipios\Carga\CargadorPaquete;
+use App\Services\Municipios\PaqueteMunicipal;
 use Illuminate\Database\Seeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Log;
-use Modules\Centro\Database\Seeders\TiposCentroSeeder;
 use Modules\Centro\Models\TipoCentro;
 use Modules\Intervencion\Database\Seeders\AreasEncargoSeeder;
-use Modules\Intervencion\Database\Seeders\TipoPlanSeeder;
 use Modules\Intervencion\Models\AreaEncargo;
 use Modules\Intervencion\Models\TipoPlan;
-use Modules\Prestaciones\Database\Seeders\PrestacionesSeeder;
 use Modules\Prestaciones\Models\Prestacion;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Tests\TestCase;
 
 /**
- * Los seeders municipales fallan, sin dejar nada a medias, cuando les falta una dependencia, y
- * `AreasEncargoSeeder` avisa de las fichas que no encuentra (separación del municipio, tarea 1.4).
+ * Los módulos del paquete municipal fallan, sin dejar nada a medias, cuando les falta una
+ * dependencia, y `AreasEncargoSeeder` avisa de las fichas que no encuentra (separación del
+ * municipio, tareas 1.4 y 2.4).
  */
 class FallosSeedersMunicipalesTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** TF-MUN-04 — Sin su dependencia, cada seeder falla nombrándola y no crea nada. [negativo] */
+    /**
+     * TF-MUN-04 — Sin su dependencia, cada módulo del paquete falla nombrándola y no crea nada: los
+     * tipos de centro sin UO, los tipos de plan sin `css_general` y las prestaciones sin sus tipos de
+     * centro (antes, sus seeders; desde la tarea 2.4, el cargador con `--solo`). [negativo]
+     */
     #[Test]
     public function tf_mun_04_sin_dependencia_falla_y_no_deja_nada(): void
     {
-        // Dado el catálogo `centro.tipo` y ninguna UO, cuando se lanzan los tipos de centro
-        $this->sembrar(CatalogoTiposCentroSeeder::class);
-        $this->assertFallaNombrando(TiposCentroSeeder::class, 'UO');
-        // Entonces no se crea ningún tipo de centro
+        // Dado una base sin UO, cuando se cargan los tipos de centro
+        $this->assertFallaNombrando(['tipos_centro'], 'UO');
+        // Entonces no se crea ningún tipo de centro, ni su clave del catálogo
         $this->assertSame(0, TipoCentro::count());
+        $this->assertFalse(CatalogoSistema::where('grupo', 'centro.tipo')->exists());
 
-        // Dado que no existe el tipo de centro `css_general`, cuando se lanzan los tipos de plan
-        $planes = TipoPlan::count();
-        $this->assertFallaNombrando(TipoPlanSeeder::class, 'css_general');
+        // Dado que no existe el tipo de centro `css_general`, cuando se cargan los tipos de plan
+        $this->assertFallaNombrando(['tipos_plan'], 'css_general');
         // Entonces no se crea ningún tipo de plan
-        $this->assertSame($planes, TipoPlan::count());
+        $this->assertSame(0, TipoPlan::count());
 
-        // Dado que no existe ningún tipo de centro, cuando se lanzan las prestaciones de la guía
-        $this->assertFallaNombrando(PrestacionesSeeder::class, 'tipo de centro');
+        // Dado que no existe ningún tipo de centro, cuando se cargan las prestaciones de la guía
+        $this->assertFallaNombrando(['prestaciones'], 'tipo de centro');
         // Entonces no se crea ninguna prestación ni ninguna categoría
         $this->assertSame(0, Prestacion::withTrashed()->count());
         $this->assertFalse(CatalogoSistema::where('grupo', 'prestacion.categoria')->exists());
@@ -79,16 +81,16 @@ class FallosSeedersMunicipalesTest extends TestCase
         app($seeder)->setContainer(app())->__invoke();
     }
 
-    /** @param class-string<Seeder> $seeder */
-    private function assertFallaNombrando(string $seeder, string $falta): void
+    /** @param list<string> $modulos */
+    private function assertFallaNombrando(array $modulos, string $falta): void
     {
         $mensaje = null;
         try {
-            $this->sembrar($seeder);
+            app(CargadorPaquete::class)->cargar(PaqueteMunicipal::porSlug('madrid'), $modulos);
         } catch (RuntimeException $e) {
             $mensaje = $e->getMessage();
         }
-        $this->assertNotNull($mensaje, class_basename($seeder).' no falla aunque falta: '.$falta);
+        $this->assertNotNull($mensaje, implode(', ', $modulos).' no falla aunque falta: '.$falta);
         $this->assertStringContainsString($falta, $mensaje);
     }
 }

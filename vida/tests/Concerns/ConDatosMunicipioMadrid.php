@@ -2,16 +2,16 @@
 
 namespace Tests\Concerns;
 
-use Database\Seeders\Municipios\Madrid\CatalogoTiposCentroSeeder;
-use Database\Seeders\Municipios\MadridSeeder;
-use Database\Seeders\UnidadOrganizativaRaizSeeder;
-use Modules\Centro\Database\Seeders\TiposCentroSeeder;
+use App\Services\Municipios\Carga\CargadorPaquete;
+use App\Services\Municipios\Carga\InformeCarga;
+use App\Services\Municipios\PaqueteMunicipal;
 use Modules\Organizacion\Database\Seeders\DistritosSeeder;
-use Modules\Organizacion\Database\Seeders\UnidadesTerritorialesSeeder;
+use RuntimeException;
 
 /**
- * Datos de Madrid para los tests que los necesitan: una base migrada ya no los trae
- * (separación del municipio, tarea 1.2). En la fase 2, con el cargador del paquete.
+ * Datos de Madrid para los tests que los necesitan: una base migrada ya no los trae (separación del
+ * municipio, tarea 1.2). Salen del paquete `madrid` con el cargador (tarea 2.4), con solo los
+ * módulos que hacen falta, para no cargar los 290 centros o las prestaciones sin necesidad.
  */
 trait ConDatosMunicipioMadrid
 {
@@ -21,21 +21,41 @@ trait ConDatosMunicipioMadrid
         $this->seed(DistritosSeeder::class);
     }
 
-    /** La UO raíz y los 13 tipos de centro de Madrid: para los seeders que los necesitan (planes, prestaciones). */
+    /** Las UO y los 14 tipos de centro de Madrid: para lo que los necesita (planes, prestaciones). */
     protected function cargarTiposCentroMadrid(): void
     {
-        $this->seed([UnidadOrganizativaRaizSeeder::class, CatalogoTiposCentroSeeder::class, TiposCentroSeeder::class]);
+        $this->cargarPaqueteMadrid(['organizacion', 'tipos_centro']);
+    }
+
+    /** Las UO, los tipos de centro y los tipos de plan de Madrid. */
+    protected function cargarTiposPlanMadrid(): void
+    {
+        $this->cargarPaqueteMadrid(['organizacion', 'tipos_centro', 'tipos_plan']);
     }
 
     /** Distritos, barrios y secciones censales de Madrid. */
     protected function cargarTerritorioMadrid(): void
     {
-        $this->seed([DistritosSeeder::class, UnidadesTerritorialesSeeder::class]);
+        $this->cargarPaqueteMadrid(['territorio']);
     }
 
-    /** Todo lo de Madrid; antes, lo general (`DatosInicialesSeeder` o lo que el test necesite). */
-    protected function cargarMunicipioMadrid(): void
+    /** Los tipos de consentimiento del CIAM, en el centro «CIAM Puente de Vallecas» que haya montado el test. */
+    protected function cargarConsentimientosMadrid(): InformeCarga
     {
-        $this->seed(MadridSeeder::class);
+        return $this->cargarPaqueteMadrid(['consentimientos']);
+    }
+
+    /** Todo el paquete; antes, lo general (`DatosInicialesSeeder` o lo que el test necesite). */
+    protected function cargarMunicipioMadrid(): InformeCarga
+    {
+        return $this->cargarPaqueteMadrid();
+    }
+
+    /** @param list<string>|null $modulos */
+    protected function cargarPaqueteMadrid(?array $modulos = null): InformeCarga
+    {
+        $resultado = app(CargadorPaquete::class)->cargar(PaqueteMunicipal::porSlug('madrid'), $modulos);
+
+        return $resultado['informe'] ?? throw new RuntimeException('El paquete madrid no valida: '.implode('; ', array_map('strval', $resultado['validacion']->errores)));
     }
 }

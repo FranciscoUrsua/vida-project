@@ -16,7 +16,6 @@ use Modules\Centro\Models\AsignacionCentro;
 use Modules\Centro\Models\Centro;
 use Modules\Ciudadania\Models\CiudadanoRelacion;
 use Modules\Ciudadania\Services\ProteccionCiudadanoService;
-use Modules\Consentimientos\Database\Seeders\TiposConsentimientoCiamSeeder;
 use Modules\Consentimientos\Enums\NaturalezaConsentimiento;
 use Modules\Consentimientos\Enums\RolOtorgante;
 use Modules\Consentimientos\Enums\ViaAlternativa;
@@ -41,7 +40,7 @@ use RuntimeException;
  * Datos de prueba de consentimientos en staging (paso 9.3 de
  * docs/instrucciones-cli/2026-12-consentimientos-implementacion.md), mundo «Prueba CIAM», etiqueta
  * TEST_CIAM. Aditivo e idempotente con `DemoRegistrador`:
- * - los tipos del CIAM Puente de Vallecas (`TiposConsentimientoCiamSeeder`);
+ * - los tipos del CIAM Puente de Vallecas, que tienen que existir: los trae el paquete del municipio;
  * - un `uso_imagen` del CSS Entrevías, con la misma clave común y otro texto (la agrupación);
  * - requisito *inscribir en actividad* en el CIAM, menores de 18, autorización de actividades,
  *   salvable; requisito *crear plan* del PIA infantil (`pia_psicologica_infantil`), atención
@@ -59,6 +58,8 @@ use RuntimeException;
 class ConsentimientosPruebaSeeder extends Seeder
 {
     use SoloFueraDeProduccion;
+
+    private const CENTRO_CIAM = 'CIAM Puente de Vallecas';
 
     private const ETIQUETA = 'TEST_CIAM';
 
@@ -80,8 +81,6 @@ class ConsentimientosPruebaSeeder extends Seeder
     {
         $this->registrador = new DemoRegistrador(self::ETIQUETA);
         $dryRun = filter_var(getenv('CONSENTIMIENTOS_DRY_RUN'), FILTER_VALIDATE_BOOL);
-
-        $this->call(TiposConsentimientoCiamSeeder::class);
 
         DB::beginTransaction();
         try {
@@ -107,7 +106,12 @@ class ConsentimientosPruebaSeeder extends Seeder
 
     private function cargar(): void
     {
-        $this->ciam = Centro::where('nombre', TiposConsentimientoCiamSeeder::CENTRO)->firstOrFail();
+        $this->ciam = Centro::where('nombre', self::CENTRO_CIAM)->first()
+            ?? throw new RuntimeException('No existe el «'.self::CENTRO_CIAM.'»: lo trae el paquete del municipio de Madrid.');
+        // Los tipos del CIAM son datos del paquete (tarea 2.4): el seeder de prueba no los crea
+        if (! TipoConsentimiento::where('propietario_type', $this->ciam->getMorphClass())->where('propietario_id', $this->ciam->id)->exists()) {
+            throw new RuntimeException('El «'.self::CENTRO_CIAM.'» no tiene sus tipos de consentimiento: carga antes el paquete del municipio de Madrid (módulo consentimientos).');
+        }
         $this->psicologa = User::where('email', 'psicologa.ciam@vida.local')->firstOrFail();
         Auth::setUser($this->psicologa);
 

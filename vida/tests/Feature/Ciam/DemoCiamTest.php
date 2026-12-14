@@ -24,7 +24,6 @@ use Modules\Centro\Models\SesionActividad;
 use Modules\Centro\Models\TipoActividad;
 use Modules\Centro\Tests\Concerns\TipoCentroTestSetup;
 use Modules\Ciudadania\Database\Seeders\TipoRelacionSeeder;
-use Modules\Consentimientos\Database\Seeders\TiposConsentimientoCiamSeeder;
 use Modules\Consentimientos\Enums\EstadoConsentimiento;
 use Modules\Consentimientos\Models\Consentimiento;
 use Modules\Consentimientos\Models\TipoConsentimiento;
@@ -51,6 +50,7 @@ use Modules\Usuarios\Models\Profesional;
 use Modules\Usuarios\Models\TipoRelacionProfesional;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
+use Tests\Concerns\ConDatosMunicipioMadrid;
 use Tests\TestCase;
 
 /**
@@ -59,6 +59,7 @@ use Tests\TestCase;
  */
 class DemoCiamTest extends TestCase
 {
+    use ConDatosMunicipioMadrid;
     use RefreshDatabase;
     use TipoCentroTestSetup;
 
@@ -71,7 +72,7 @@ class DemoCiamTest extends TestCase
         $this->seed(TipoRelacionSeeder::class);
         $this->seed(FichaSociodemograficaSeeder::class);
         $this->seed(EncuestaVersionInicialSeeder::class);
-        $this->seed(TiposConsentimientoCiamSeeder::class);
+        $this->cargarConsentimientosMadrid();
 
         Storage::fake('documentos');
         $temporal = $this->carpetaTemporalDeTest('ingesta-demo-ciam');

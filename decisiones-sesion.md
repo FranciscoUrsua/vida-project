@@ -1005,3 +1005,16 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Opción implementada:** (A), mientras no haya respuesta.
 - **Respuesta (literal):** pendiente de Francisco.
 - **Estado:** `abierta`
+
+## DS-2026-12-14-16
+
+- **Fecha y hora:** 2026-12-15 00:00 (Europe/Madrid)
+- **Tarea:** separación del municipio de Madrid, tarea 2.4 (retirada de `MadridSeeder`).
+- **Pregunta:** `DatabaseSeeder` (desarrollo) carga Madrid pieza a pieza (`ConfiguracionMadridSeeder`, `ServiciosEmergenciaSeeder`, `DistritosSeeder`, `UnidadesTerritorialesSeeder`, `CatalogoTiposCentroSeeder` y `PrestacionesSeeder`), y `CentroSeeder` crea los tipos con `MigracionTipoCentro`. Pero la instrucción dice que `DatabaseSeeder` no llama nunca al cargador. ¿Cómo tiene Madrid el entorno de desarrollo?
+- **Contexto:** la instrucción manda retirar «los seeders que solo usaba `MadridSeeder`». Esos seis también los usa `DatabaseSeeder`, y la tarea 2.8 adapta `CentroSeeder` al paquete.
+- **Opciones:**
+  - (a) Mantener esas seis piezas en `DatabaseSeeder` hasta la tarea 2.8, que las retira junto con los datos de `MigracionTipoCentro`. El desarrollo sigue con `migrate:fresh --seed` como hoy.
+  - (b) Que `DatabaseSeeder` deje de traer Madrid y que el desarrollo sea `db:seed`, después `vida:municipio:cargar madrid` y después un seeder de desarrollo con `CentroSeeder` y lo que dependa de él.
+- **Opción implementada:** (a). Se retiran `MadridSeeder`, `UnidadOrganizativaRaizSeeder`, `TiposCentroSeeder`, `TipoPlanSeeder` y `TiposConsentimientoCiamSeeder`.
+- **Respuesta (literal):** pendiente de Francisco.
+- **Estado:** `abierta`

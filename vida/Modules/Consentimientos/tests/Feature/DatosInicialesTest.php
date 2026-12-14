@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Modules\Centro\Models\Centro;
 use Modules\Ciudadania\Models\ProteccionCiudadano;
-use Modules\Consentimientos\Database\Seeders\TiposConsentimientoCiamSeeder;
 use Modules\Consentimientos\Enums\EstadoConsentimiento;
 use Modules\Consentimientos\Enums\RolOtorgante;
 use Modules\Consentimientos\Enums\ViaAlternativa;
@@ -22,14 +21,16 @@ use Modules\Requisitos\Enums\NivelRequisito;
 use Modules\Requisitos\Models\RequisitoAccion;
 use Modules\Requisitos\Tests\Concerns\RequisitosTestSetup;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\ConDatosMunicipioMadrid;
 use Tests\TestCase;
 
 /**
- * Datos iniciales de consentimientos (paso 9): los tipos del CIAM Puente de Vallecas en todos los
- * entornos y los datos de prueba de staging.
+ * Datos iniciales de consentimientos (paso 9): los tipos del CIAM Puente de Vallecas, que desde la
+ * tarea 2.4 trae el paquete del municipio, y los datos de prueba de staging.
  */
 class DatosInicialesTest extends TestCase
 {
+    use ConDatosMunicipioMadrid;
     use RefreshDatabase;
     use RequisitosTestSetup;
 
@@ -54,8 +55,9 @@ class DatosInicialesTest extends TestCase
     #[Test]
     public function tipos_del_ciam(): void
     {
-        $this->seed(TiposConsentimientoCiamSeeder::class);
-        $this->seed(TiposConsentimientoCiamSeeder::class);
+        $this->cargarConsentimientosMadrid();
+        $segunda = $this->cargarConsentimientosMadrid();
+        $this->assertSame([], $segunda->modulos()['consentimientos']['creados']);
 
         $tipos = TipoConsentimiento::where('propietario_id', $this->ciamVallecas->id)->with(['versionPublicada', 'reglas', 'vias'])->get()->keyBy('codigo');
         $this->assertEqualsCanonicalizing(['tratamiento_datos', 'autorizacion_actividades_menores', 'atencion_psicologica_menores', 'uso_imagen'], $tipos->keys()->all());
@@ -76,15 +78,25 @@ class DatosInicialesTest extends TestCase
         $this->assertSame(0, RequisitoAccion::count());
     }
 
-    /** Sin el CIAM, el seeder no hace nada. [negativo] */
+    /** Sin el CIAM, el paquete no crea sus tipos y lo dice (D1). [negativo] */
     #[Test]
     public function sin_el_centro_no_hace_nada(): void
     {
         $this->ciamVallecas->update(['nombre' => 'Otro CIAM']);
 
-        $this->seed(TiposConsentimientoCiamSeeder::class);
+        $informe = $this->cargarConsentimientosMadrid();
 
         $this->assertSame(0, TipoConsentimiento::count());
+        $this->assertCount(4, $informe->modulos()['consentimientos']['omitidos']);
+    }
+
+    /** Los datos de prueba no crean los tipos del CIAM: sin ellos, fallan diciéndolo. [negativo] */
+    #[Test]
+    public function los_datos_de_prueba_exigen_los_tipos_del_paquete(): void
+    {
+        $this->expectExceptionMessage('no tiene sus tipos de consentimiento');
+
+        $this->seed(ConsentimientosPruebaSeeder::class);
     }
 
     /** Los datos de staging: tipos, otro uso de imagen, dos requisitos y los consentimientos de prueba; dos veces, lo mismo. */
@@ -96,6 +108,7 @@ class DatosInicialesTest extends TestCase
         $this->psicologaVallecas->update(['email' => 'psicologa.ciam@vida.local']);
         TipoPlan::create(['slug' => TiposPlanCiam::PIA_INFANTIL, 'nombre' => 'PIA · Área psicológica infantil', 'ambito' => 'especializado', 'activo' => true]);
 
+        $this->cargarConsentimientosMadrid();
         $this->seed(ConsentimientosPruebaSeeder::class);
         $this->seed(ConsentimientosPruebaSeeder::class);
 

@@ -16,8 +16,8 @@ use Modules\Consentimientos\Models\TipoConsentimiento;
 use Modules\Consentimientos\Services\CatalogoConsentimientosService;
 
 /**
- * Tipos de consentimiento, con su versión 1 publicada sin validar (RN-18), como los creaba
- * `TiposConsentimientoCiamSeeder`. Su centro se busca por el código del paquete y luego por
+ * Tipos de consentimiento, con su versión 1 publicada sin validar (RN-18), como los creaba el
+ * seeder del CIAM hasta la tarea 2.4. Su centro se busca por el código del paquete y luego por
  * nombre; si no existe, el tipo se omite y se dice (D1): al relanzar con el centro, se crea.
  */
 class CargaConsentimientos implements ModuloPaquete

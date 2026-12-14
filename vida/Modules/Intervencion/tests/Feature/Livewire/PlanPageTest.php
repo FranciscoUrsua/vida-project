@@ -10,7 +10,6 @@ use App\Models\UsuarioUo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
-use Modules\Intervencion\Database\Seeders\TipoPlanSeeder;
 use Modules\Intervencion\Enums\EstadoPlan;
 use Modules\Intervencion\Http\Livewire\PlanPage;
 use Modules\Intervencion\Models\Ficha;
@@ -41,9 +40,8 @@ class PlanPageTest extends TestCase
         $user = User::factory()->create();
         $this->actingAs($user);
         Gate::before(fn () => true);
-        // `TipoPlanSeeder` ofrece los planes de ASP en `css_general` y sin él falla (separación de Madrid, tarea 1.4)
-        $this->cargarTiposCentroMadrid();
-        $this->seed(TipoPlanSeeder::class);
+        // Los tipos de plan de Madrid ofrecen los de ASP en `css_general` (separación de Madrid, tarea 2.4)
+        $this->cargarTiposPlanMadrid();
 
         $ciudadano = Ciudadano::factory()->create();
         $uo = UnidadOrganizativa::factory()->create();

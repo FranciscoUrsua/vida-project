@@ -6,8 +6,9 @@ use App\Models\CatalogoSistema;
 use Illuminate\Database\Seeder;
 
 /**
- * Catálogo `centro.tipo` de Madrid, del que `TiposCentroSeeder` crea los tipos de centro. Solo
- * crea lo que falta y no reactiva lo desactivado (RB1).
+ * Catálogo `centro.tipo` de Madrid para `DatabaseSeeder` (desarrollo), del que `MigracionTipoCentro`
+ * crea los tipos de centro desde `CentroSeeder`. Solo crea lo que falta y no reactiva lo desactivado
+ * (RB1). Fuera de desarrollo los tipos vienen del paquete; sale en la tarea 2.8 con `CentroSeeder`.
  */
 class CatalogoTiposCentroSeeder extends Seeder
 {

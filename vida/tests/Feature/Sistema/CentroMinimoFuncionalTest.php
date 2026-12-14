@@ -7,7 +7,6 @@ use App\Models\UnidadOrganizativa;
 use App\Models\User;
 use App\Models\UsuarioUo;
 use Database\Seeders\DatosInicialesSeeder;
-use Database\Seeders\Municipios\MadridSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Queue;
@@ -33,6 +32,7 @@ use Modules\Usuarios\Models\Cargo;
 use Modules\Usuarios\Models\Profesional;
 use Modules\Usuarios\Models\TipoRelacionProfesional;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\ConDatosMunicipioMadrid;
 use Tests\TestCase;
 
 /**
@@ -44,6 +44,7 @@ use Tests\TestCase;
  */
 class CentroMinimoFuncionalTest extends TestCase
 {
+    use ConDatosMunicipioMadrid;
     use RefreshDatabase;
 
     private Centro $centro;
@@ -55,8 +56,10 @@ class CentroMinimoFuncionalTest extends TestCase
         parent::setUp();
         Carbon::setTestNow('2027-02-01 09:00:00');
         Queue::fake();
-        // Los tipos de centro y la UO raíz son del paquete del municipio (separación de Madrid, tarea 1.3)
-        $this->seed([DatosInicialesSeeder::class, MadridSeeder::class]);
+        // Los tipos de centro y las UO son del paquete del municipio (separación de Madrid, tareas 1.3 y 2.4);
+        // sin sus centros, porque el test da de alta el suyo
+        $this->seed(DatosInicialesSeeder::class);
+        $this->cargarPaqueteMadrid(['configuracion', 'organizacion', 'territorio', 'tipos_centro', 'tipos_plan', 'prestaciones']);
     }
 
     #[Test]

@@ -25,7 +25,7 @@ use Modules\Prestaciones\Database\Seeders\CatalogosSistemaSeeder;
  *
  * Nada de un municipio concreto (separación del municipio de Madrid, tarea 1.3): sin UO, tipos de
  * centro, tipos de plan ni prestaciones no se pueden crear centros ni abrir planes hasta cargar el
- * paquete del municipio (hoy, `MadridSeeder`) o configurarlos en el backoffice.
+ * paquete del municipio (`vida:municipio:cargar <slug>`) o configurarlos en el backoffice.
  */
 class DatosInicialesSeeder extends Seeder
 {
@@ -58,6 +58,6 @@ class DatosInicialesSeeder extends Seeder
         ]);
 
         $this->command->warn('Siguiente paso: php artisan vida:crear-admin');
-        $this->command->warn('Y, si el municipio tiene paquete, cargarlo: php artisan db:seed --class=\'Database\Seeders\Municipios\MadridSeeder\' --force');
+        $this->command->warn('Y, si el municipio tiene paquete, cargarlo: php artisan vida:municipio:cargar <slug> (database/municipios/)');
     }
 }

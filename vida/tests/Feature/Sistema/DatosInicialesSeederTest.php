@@ -7,7 +7,6 @@ use App\Models\Ciudadano;
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
 use Database\Seeders\DatosInicialesSeeder;
-use Database\Seeders\Municipios\MadridSeeder;
 use Database\Seeders\TiposUnidadOrganizativaSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -31,23 +30,30 @@ use Modules\Usuarios\Models\Cargo;
 use Modules\Usuarios\Models\Profesional;
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
+use Tests\Concerns\ConDatosMunicipioMadrid;
 use Tests\TestCase;
 
 /**
  * TF-RBK-01 y 02 — `DatosInicialesSeeder`, el seeder de producción con los datos de tipo (a)
  * del criterio RB1 (`docs/instrucciones-cli/2026-12-runbook-datos-iniciales.md`).
  *
- * Parte de la BD de tests migrada y vacía. Lo de Madrid (UO raíz, tipos de centro y de plan,
- * prestaciones) lo trae `MadridSeeder` desde la separación del municipio (tarea 1.3).
+ * Parte de la BD de tests migrada y vacía. Lo de Madrid (UO, tipos de centro y de plan,
+ * prestaciones) lo trae el paquete del municipio desde la separación (tareas 1.3 y 2.4), sin sus
+ * centros: los datos de prueba que se comprueban en negativo.
  */
 class DatosInicialesSeederTest extends TestCase
 {
+    use ConDatosMunicipioMadrid;
     use RefreshDatabase;
+
+    /** Lo del paquete de Madrid que necesitan estos tests: todo menos el territorio, los centros y los consentimientos. */
+    private const MODULOS_MADRID = ['configuracion', 'organizacion', 'tipos_centro', 'tipos_plan', 'prestaciones'];
 
     #[Test]
     public function tf_rbk_01_en_una_bd_vacia_crea_los_datos_institucionales_y_ningun_dato_de_prueba(): void
     {
-        $this->seed([DatosInicialesSeeder::class, MadridSeeder::class]);
+        $this->seed(DatosInicialesSeeder::class);
+        $this->cargarPaqueteMadrid(self::MODULOS_MADRID);
 
         $this->assertEqualsCanonicalizing(
             ['adm_sistema', 'supervision', 'adm_usuarios', 'intervencion', 'tramitacion', 'consulta_profesional', 'consulta_basica'],
@@ -56,12 +62,11 @@ class DatosInicialesSeederTest extends TestCase
         $this->assertTrue(Role::findByName('intervencion')->permissions()->exists());
         $this->assertSame(7, DB::table('tipos_unidad_organizativa')->count());
 
-        // La UO raíz se crea con el nombre de la organización y sostiene los tipos de centro (DS-2026-12-07-02)
-        $raiz = UnidadOrganizativa::sole();
+        // La UO raíz es la del paquete, y cada tipo de centro cuelga de su UO funcional (D1, tarea 2.4)
+        $raiz = UnidadOrganizativa::whereNull('parent_id')->sole();
         $this->assertSame('Ayuntamiento de Madrid', $raiz->nombre);
-        $this->assertNull($raiz->parent_id);
-        $this->assertSame(13, TipoCentro::count());
-        $this->assertSame(0, TipoCentro::where('unidad_organizativa_id', '!=', $raiz->id)->count());
+        $this->assertSame(14, TipoCentro::count());
+        $this->assertSame(0, TipoCentro::whereNull('unidad_organizativa_id')->count());
 
         // Las prestaciones quedan enlazadas a sus tipos de centro (el hueco que dejaba el runbook)
         $this->assertSame(113, Prestacion::count());
@@ -98,10 +103,12 @@ class DatosInicialesSeederTest extends TestCase
     #[Test]
     public function tf_rbk_02_dos_ejecuciones_dejan_lo_mismo_y_no_cambian_lo_modificado_a_mano(): void
     {
-        $this->seed([DatosInicialesSeeder::class, MadridSeeder::class]);
+        $this->seed(DatosInicialesSeeder::class);
+        $this->cargarPaqueteMadrid(self::MODULOS_MADRID);
         $huella = $this->huella();
 
-        $this->seed([DatosInicialesSeeder::class, MadridSeeder::class]);
+        $this->seed(DatosInicialesSeeder::class);
+        $this->cargarPaqueteMadrid(self::MODULOS_MADRID);
         $this->assertSame($huella, $this->huella());
 
         // [negativo] Lo cambiado en el backoffice sobrevive a una nueva ejecución
@@ -114,7 +121,8 @@ class DatosInicialesSeederTest extends TestCase
         TipoEspacio::where('slug', 'sala-comun')->sole()->update(['nombre' => 'Sala común (revisada)']);
         $modificada = $this->huella();
 
-        $this->seed([DatosInicialesSeeder::class, MadridSeeder::class]);
+        $this->seed(DatosInicialesSeeder::class);
+        $this->cargarPaqueteMadrid(self::MODULOS_MADRID);
 
         $this->assertSame($modificada, $this->huella());
         $this->assertSame('TS (revisado)', Cargo::where('slug', 'ts')->sole()->nombre);
@@ -128,10 +136,13 @@ class DatosInicialesSeederTest extends TestCase
         $this->seed(TiposUnidadOrganizativaSeeder::class);
         $propia = UnidadOrganizativa::create(['nombre' => 'Diputación de Ejemplo', 'tipo' => 'ayuntamiento', 'activa' => true]);
 
-        $this->seed([DatosInicialesSeeder::class, MadridSeeder::class]);
+        $this->seed(DatosInicialesSeeder::class);
+        $this->cargarPaqueteMadrid(self::MODULOS_MADRID);
 
-        $this->assertSame([$propia->id], UnidadOrganizativa::pluck('id')->all());
-        $this->assertSame(13, TipoCentro::where('unidad_organizativa_id', $propia->id)->count());
+        // El paquete reconoce la raíz que había, aunque se llame de otra forma, y no la renombra (tarea 2.3)
+        $this->assertSame([$propia->id], UnidadOrganizativa::whereNull('parent_id')->pluck('id')->all());
+        $this->assertSame('Diputación de Ejemplo', $propia->fresh()?->nombre);
+        $this->assertSame(14, TipoCentro::count());
     }
 
     /**

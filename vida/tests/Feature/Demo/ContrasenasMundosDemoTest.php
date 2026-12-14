@@ -7,16 +7,15 @@ use Database\Seeders\CargosSeeder;
 use Database\Seeders\Demo\CredencialesDemo;
 use Database\Seeders\Demo\DemoWorldBuilder;
 use Database\Seeders\Demo\DemoWorldLoader;
-use Database\Seeders\Municipios\Madrid\CatalogoTiposCentroSeeder;
 use Database\Seeders\PermisosSeeder;
 use Database\Seeders\RolesSeeder;
 use Database\Seeders\TiposRelacionProfesionalSeeder;
-use Database\Seeders\UnidadOrganizativaRaizSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Modules\Prestaciones\Database\Seeders\CatalogosSistemaSeeder;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\ConDatosMunicipioMadrid;
 use Tests\TestCase;
 
 /**
@@ -27,6 +26,7 @@ use Tests\TestCase;
  */
 class ContrasenasMundosDemoTest extends TestCase
 {
+    use ConDatosMunicipioMadrid;
     use RefreshDatabase;
 
     private const MUNDO = 'ci_minimo';
@@ -34,7 +34,8 @@ class ContrasenasMundosDemoTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed([PermisosSeeder::class, RolesSeeder::class, CargosSeeder::class, TiposRelacionProfesionalSeeder::class, UnidadOrganizativaRaizSeeder::class, CatalogosSistemaSeeder::class, CatalogoTiposCentroSeeder::class]);
+        $this->seed([PermisosSeeder::class, RolesSeeder::class, CargosSeeder::class, TiposRelacionProfesionalSeeder::class, CatalogosSistemaSeeder::class]);
+        $this->cargarTiposCentroMadrid();
     }
 
     /**

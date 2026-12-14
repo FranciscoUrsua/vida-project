@@ -111,6 +111,7 @@ class CargarPaqueteTest extends TestCase
         $this->assertTrue($this->invocaElCargador('app(\App\Services\Municipios\Carga\CargadorPaquete::class)->cargar($p);'));
         $this->assertTrue($this->invocaElCargador("Schedule::command('vida:municipio:cargar madrid')->daily();"));
         $this->assertFalse($this->invocaElCargador("/** Lo sustituye `vida:municipio:cargar madrid`. */\nclass A {}"));
+        $this->assertFalse($this->invocaElCargador("\$this->command->warn('Cárgalo: php artisan vida:municipio:cargar <slug>');"));
     }
 
     /** TF-MUN-10 — `vida:municipio:estado` dice si no hay paquete y qué falta. */
@@ -135,7 +136,8 @@ class CargarPaqueteTest extends TestCase
             }
         }
 
-        return preg_match('/vida:municipio:cargar|CargadorPaquete/', $sinComentarios) === 1;
+        // Una invocación del comando (no un mensaje que diga cómo lanzarlo) o el servicio
+        return preg_match('/(call|command|callSilently|callSilent|run|exec|shell_exec|passthru|system)\s*\(\s*[\'"][^\'"]*vida:municipio:cargar|CargadorPaquete/', $sinComentarios) === 1;
     }
 
     private function cargar(bool $simular = false): InformeCarga

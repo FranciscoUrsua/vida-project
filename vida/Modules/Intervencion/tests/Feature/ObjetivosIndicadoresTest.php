@@ -3,7 +3,6 @@
 namespace Modules\Intervencion\Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\Intervencion\Database\Seeders\TipoPlanSeeder;
 use Modules\Intervencion\Models\IndicadorCatalogo;
 use Modules\Intervencion\Models\ObjetivoCatalogo;
 use Modules\Intervencion\Models\PlanDeIntervencion;
@@ -25,9 +24,8 @@ class ObjetivosIndicadoresTest extends TestCase
 
     private function crearPlan(): PlanDeIntervencion
     {
-        // `TipoPlanSeeder` ofrece los planes de ASP en `css_general` y sin él falla (separación de Madrid, tarea 1.4)
-        $this->cargarTiposCentroMadrid();
-        $this->seed(TipoPlanSeeder::class);
+        // Los tipos de plan de Madrid ofrecen los de ASP en `css_general` (separación de Madrid, tarea 2.4)
+        $this->cargarTiposPlanMadrid();
 
         return PlanDeIntervencion::factory()->create([
             'tipo_plan_id' => TipoPlan::where('slug', 'asp_general')->value('id'),

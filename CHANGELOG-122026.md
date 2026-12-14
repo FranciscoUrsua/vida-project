@@ -2,6 +2,45 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Separación del municipio de Madrid, tarea 2.4 (segunda parte): retirada de `MadridSeeder`
+
+Área: instalación, tests (Intervención, Consentimientos, Centro, Prestaciones). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.4. TF-MUN-11 ya estaba en verde (paso anterior).
+
+**Retirados** (con `git rm`):
+- `MadridSeeder`;
+- los seeders que solo él usaba: `UnidadOrganizativaRaizSeeder`, `TiposCentroSeeder`, `TipoPlanSeeder` y `TiposConsentimientoCiamSeeder`. Sus datos están en el paquete;
+- `tests/Feature/Municipios/MadridSeederTest.php` (TF-MUN-02): probaba `MadridSeeder` contra la instantánea, y eso lo comprueba ahora TF-MUN-11 con el cargador.
+
+**Se quedan** hasta la tarea 2.8, porque los usa `DatabaseSeeder` de desarrollo, que no puede llamar al cargador: `ConfiguracionMadridSeeder`, `ServiciosEmergenciaSeeder`, `DistritosSeeder`, `UnidadesTerritorialesSeeder`, `CatalogoTiposCentroSeeder` y `PrestacionesSeeder`. Ver DS-2026-12-14-16, abierta.
+
+**El cargador falla cuando falta una dependencia** (alineado con TF-MUN-04). Lo provocan un tipo de plan ofrecido en un tipo de centro que no existe y una prestación que pide un tipo de centro que no existe; los dos casos son posibles con `--solo`. Lanza una excepción que nombra lo que falta, y la transacción del módulo deshace lo creado. En la tarea 2.3 los omitía.
+
+**Tests**
+- El trait `tests/Concerns/ConDatosMunicipioMadrid` usa el cargador con solo los módulos necesarios:
+  - `cargarTiposCentroMadrid()`: organización y tipos de centro;
+  - `cargarTiposPlanMadrid()`, nuevo: además, tipos de plan;
+  - `cargarTerritorioMadrid()`: territorio;
+  - `cargarConsentimientosMadrid()`, nuevo: los tipos del CIAM sobre el centro que monte el test, que el cargador encuentra por su nombre;
+  - `cargarMunicipioMadrid()`: todo;
+  - `cargarPaqueteMadrid($modulos)`;
+  - `cargarDistritosMadrid()` sigue con `DistritosSeeder`, para los tests que montan sus barrios.
+- TF-MUN-04 (`FallosSeedersMunicipalesTest`) prueba el cargador con `--solo`:
+  - tipos de centro sin UO: falla nombrando la UO, y no crea tipos ni claves de `centro.tipo`;
+  - tipos de plan sin `css_general`: falla nombrándolo, sin planes;
+  - prestaciones sin tipos de centro: falla, sin prestaciones ni categorías.
+- TF-RBK-01 y 02 (`DatosInicialesSeederTest`) cargan del paquete configuración, organización, tipos de centro, tipos de plan y prestaciones, sin los centros, que el test comprueba en negativo. Las cuentas son las del paquete:
+  - una sola raíz, «Ayuntamiento de Madrid», y 14 tipos de centro, todos con su UO funcional (antes, todos de la raíz);
+  - con una raíz propia («Diputación de Ejemplo»), el paquete la reconoce, no la renombra y no añade otra raíz.
+- Adaptados:
+  - a `cargarTiposPlanMadrid()`: `PlanContenidoTest` (la idempotencia, con dos cargas), `PlanPageTest`, `CierrePlanTest` y `ObjetivosIndicadoresTest`;
+  - a `cargarPaqueteMadrid(['tipos_plan'])`: `SinLogicaEspecificaTest`;
+  - a `cargarTiposCentroMadrid()`: `ContrasenasMundosDemoTest`;
+  - al paquete sin centros: `CentroMinimoFuncionalTest`;
+  - a `cargarConsentimientosMadrid()`: `DemoCiamTest` y `DatosInicialesTest` de Consentimientos. Este último comprueba además que una segunda carga no crea nada y que, sin el CIAM, se omiten los 4 tipos.
+- `ConsentimientosPruebaSeeder` (demo de staging) ya no crea los tipos del CIAM: los exige y, si faltan, falla diciendo que vienen del paquete. Test nuevo: `los_datos_de_prueba_exigen_los_tipos_del_paquete`.
+- El escáner de TF-MUN-10 busca invocaciones (`call(`, `command(`, `exec(`… con el comando, o el servicio `CargadorPaquete`), no menciones. El aviso de `DatosInicialesSeeder`, que ahora dice `php artisan vida:municipio:cargar <slug>`, no cuenta como invocación. Comprobado con un texto así en el test.
+- Regresión en verde, en dos tandas (13 ficheros, 75 tests; 7 ficheros, 24 tests): los adaptados, `DemoEnProduccionTest`, los que usan el trait sin cambios (prestaciones, territorio, `InstalacionGeneralTest`) y TF-MUN-11.
+
 ## 2026-12-14 — Separación del municipio de Madrid, tarea 2.4 (primera parte): equivalencia del paquete con la instalación de antes
 
 Área: instalación (tests). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.4.
