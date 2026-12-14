@@ -2,6 +2,18 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Separación del municipio de Madrid, tarea 1.5: la Guía de prestaciones, fuera de `docs/`
+
+Área: Prestaciones. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 1.5.
+
+- `vida/database/municipios/madrid/prestaciones/guia-2026.json` es nuevo: una copia sin cambiar un byte de `docs/referencia/prestaciones-guia-2026.json`, de 524.270 bytes.
+  - La copia la lanzó Francisco: el hook de fuentes protegidas deniega cualquier comando que escriba y nombre `docs/`.
+  - sha256 de los dos ficheros, comprobado con `sha256sum` y `cmp`: `7468bafa9b7d7ff01a0acdb23e27b6dbed9ad15566ecf8697693bf1a98d9347d`.
+- `PrestacionesSeeder::GUIA` lee la copia (`database/municipios/madrid/prestaciones/guia-2026.json`) y ya no `../docs/…`. El original no se toca: si se borra o se queda como referencia lo decide la PD-2026-12-14-04.
+- **TF-MUN-01** comprueba además que ningún fichero de `app/`, `Modules/` ni `database/` contiene `../docs`.
+  - Negativo comprobado: con la ruta antigua, el test da `PrestacionesSeeder.php`.
+- En verde: TF-MUN-01 a 05, `PrestacionSeederTest` y `PrestacionesSeederGuiaTest`. TF-MUN-02 confirma las mismas 113 prestaciones con la copia.
+
 ## 2026-12-14 — Separación del municipio de Madrid, tarea 1.4: los seeders municipales fallan o avisan en lugar de callar
 
 Área: instalación (Centro, Intervención, Prestaciones, Consentimientos). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 1.4.

@@ -12,15 +12,18 @@ use RuntimeException;
 /**
  * Catálogo de prestaciones de la Guía de Prestaciones 2026 del Ayuntamiento de Madrid (B23).
  *
- * Carga las 113 fichas de `docs/referencia/prestaciones-guia-2026.json` y las categorías
+ * Carga las 113 fichas de la guía, que es del paquete de Madrid, y las categorías
  * de la guía (`prestacion.categoria`). **Solo crea lo que falta**, por código: no toca las
  * prestaciones ni las categorías que ya existen, porque en staging hay revisiones hechas a
  * mano. Sin datos de prueba: los tests crean sus prestaciones con la factoría.
  */
 class PrestacionesSeeder extends Seeder
 {
-    /** Ruta de la guía desde la raíz de la aplicación (vida/). */
-    public const GUIA = '../docs/referencia/prestaciones-guia-2026.json';
+    /**
+     * Ruta de la guía desde la raíz de la aplicación (vida/). Es una copia exacta de la de la
+     * documentación: un seeder de producción no lee de fuera de la aplicación (separación de Madrid, tarea 1.5).
+     */
+    public const GUIA = 'database/municipios/madrid/prestaciones/guia-2026.json';
 
     public function run(): void
     {

@@ -6,6 +6,7 @@ use Database\Seeders\DatosInicialesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\Finder\Finder;
 use Tests\Concerns\ConDatosMunicipioMadrid;
 use Tests\TestCase;
 
@@ -38,6 +39,10 @@ class InstalacionGeneralTest extends TestCase
             $this->assertSame('', $valores[$clave] ?? null, "La clave {$clave} existe y está vacía.");
         }
         $this->assertSame([], $valores->filter(fn (?string $v) => str_contains((string) $v, 'Madrid') || str_contains((string) $v, '28079'))->all());
+
+        // Y nada de la aplicación lee de la carpeta de documentación
+        $leenDocs = Finder::create()->files()->in([app_path(), base_path('Modules'), database_path()])->contains('../docs');
+        $this->assertSame([], array_keys(iterator_to_array($leenDocs)), 'Ficheros que leen de ../docs.');
     }
 
     /** TF-MUN-03 — Migrar no carga el territorio de Madrid, y la migración territorial ya no lo toca. [negativo] */

@@ -572,3 +572,13 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - §8, punto 2: empezar por «Si el municipio no tiene paquete, crear la UO raíz, los tipos de centro y los tipos de plan; si lo tiene, cargarlo (§7).» Punto 3: «Revisar a mano las vías de acceso y los tipos de centro de las prestaciones del paquete.»
 - **Motivo:** la tarea 1.3 saca de `DatosInicialesSeeder` todo lo de Madrid y lo lleva a `Database\Seeders\Municipios\MadridSeeder`. La instrucción pide que la consecuencia (una instalación general sin tipos de centro, planes, prestaciones ni UO) quede dicha en el runbook.
 - **Estado:** pendiente
+
+## PD-2026-12-14-04
+
+- **Fecha y hora:** 2026-12-14 22:27 (Europe/Madrid)
+- **Tarea:** separación del municipio de Madrid, tarea 1.5.
+- **Fichero y sección:** `docs/referencia/prestaciones-guia-2026.json` (el fichero entero, 524.270 bytes, sha256 `7468bafa9b7d7ff01a0acdb23e27b6dbed9ad15566ecf8697693bf1a98d9347d`).
+- **Texto actual:** la Guía de Prestaciones 2026 de Madrid, que `PrestacionesSeeder` leía en tiempo de ejecución con la ruta `../docs/referencia/prestaciones-guia-2026.json`.
+- **Texto propuesto:** decidir entre (a) borrarlo de `docs/referencia/`, porque la fuente del seeder es ya la copia idéntica `vida/database/municipios/madrid/prestaciones/guia-2026.json` (y desde la tarea 2.1, su conversión a CSV); o (b) mantenerlo como referencia, con una línea en `docs/referencia/` (o donde se listen las referencias) que diga que la fuente de la carga es la copia del paquete y que los cambios se hacen allí.
+- **Motivo:** la tarea 1.5 copia el fichero, sin cambiar un byte, al paquete de Madrid y hace que el seeder lea la copia. Quedan dos ejemplares que pueden divergir. La instrucción pide no tocar el original y abrir esta PD.
+- **Estado:** pendiente
