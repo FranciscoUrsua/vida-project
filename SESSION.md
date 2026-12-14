@@ -44,11 +44,7 @@ app/Filament/Resources/ConfiguracionHorarioLaboralResource.php:47:              
    - `App\Services\Auth\EnlaceRecuperacion`; `User` ya no depende de Comunicaciones.
 6. **Scripts de la limpieza de comentarios**: se perdieron, anotado en el CHANGELOG (`51bbfb88`).
 
-**Siguiente paso propuesto:**
-1. `grok/2026-12-comentarios-ds-08-09.md`, tareas 1 a 7: solo comentarios y los dos mensajes de `UnauthorizedException`.
-2. Después, las tareas 2 a 14 de `grok/2026-12-correcciones-informes-11-14.md`. La 2 está adelantada en parte: Consentimientos ya usa los scopes de la historia.
-3. Luego, `grok/2026-12-separacion-municipio-madrid.md`.
-4. Lanzar a mano la suite nocturna si se quiere cubrir ya el refactor de la vigilancia y de los canales, que es transversal: `gh workflow run nightly-tests.yml`.
+**Pendiente de esa tarea:** lanzar a mano la suite nocturna si se quiere cubrir ya el refactor de la vigilancia y de los canales, que es transversal: `gh workflow run nightly-tests.yml`.
 
 **Antes (14 dic), correcciones 11-14, tarea 1 (contraseñas fuera del repositorio): hecha**, de `b42c4ff6` a `ec283a7a`, con el run 49289907605 en verde.
 - Las contraseñas de los mundos viven en `vida/database/seeders/worlds/credenciales-demo.json` (ignorado por git, permisos 0600).
