@@ -2,6 +2,26 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Separación del municipio de Madrid, tarea 2.6 (primera parte): identidad del municipio y merge tags
+
+Área: Organización, Consentimientos. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.6.
+
+Se adelanta a la 2.2: el validador del paquete tiene que conocer `{{municipio}}`, que ya usan los textos del paquete (tarea 2.1), y no debe dar por buena una etiqueta que el PDF no rellena.
+
+- `Modules\Organizacion\Services\IdentidadMunicipio` es nuevo: `entidad()`, `municipio()`, `codigoIne()`, `responsableTratamiento()` y `delegadoProteccionDatos()`, de la configuración. Es el único que lee esas claves (antes no las leía nadie salvo `UnidadOrganizativaRaizSeeder`). Una clave sin valor devuelve ''.
+- `HojaConsentimientoPdf` rellena `{{municipio}}` y `{{entidad}}`. Sin valor queda el hueco, no la etiqueta. No hay validador de plantillas de consentimiento que avise.
+  - `HojaConsentimientoPdf::ETIQUETAS` lista los merge tags que sabe rellenar; lo usará el validador.
+  - El texto de ayuda del formulario de versiones (Filament) los nombra.
+- `responsable_tratamiento` y `delegado_proteccion_datos` no tienen consumidor (D2). Si se añaden como merge tags, sigue siendo una DS.
+- `provincia`: no se toca en las instalaciones existentes. DS-2026-12-14-13, abierta.
+
+**Tests**: `tests/Feature/Municipios/IdentidadMunicipioTest.php`, nuevo. Cubre la parte de **TF-MUN-13** que no necesita el cargador (la de «cargar `madrid` deja los textos de D2» va con la tarea 2.3):
+- con `municipio = Getafe` la hoja dice «Getafe, <fecha>.» y nombra la entidad; sin municipio no imprime `{{municipio}}`;
+- los 4 textos del paquete usan `{{municipio}}, {{fecha}}` y no «Madrid, {{fecha}}»;
+- `IdentidadMunicipio` devuelve los valores de la configuración.
+- Negativo comprobado: sin el reemplazo de `{{municipio}}`, el primero falla.
+- Regresión en verde: `GeneracionTest`, `PropietarioTest` y `BorradorTest` de Consentimientos.
+
 ## 2026-12-14 — Separación del municipio de Madrid, tarea 2.1: el paquete `municipios/madrid/`
 
 Área: instalación (Organización, Prestaciones). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.1.

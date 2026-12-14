@@ -965,3 +965,16 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Opción implementada:** (a). Antes avisaba solo por consola; ahora también en el log.
 - **Respuesta (literal):** pendiente de Francisco.
 - **Estado:** `abierta`
+
+## DS-2026-12-14-13
+
+- **Fecha y hora:** 2026-12-14 23:05 (Europe/Madrid)
+- **Tarea:** separación del municipio de Madrid, tarea 2.6 (identidad del municipio).
+- **Pregunta (de la instrucción):** la clave `provincia` ya no se crea en una instalación nueva (la provincia sale de las dos primeras cifras del código INE). ¿Se borra la fila `provincia` de las instalaciones existentes (staging), o se deja?
+- **Contexto:** nadie la lee en el código. En staging vale «Madrid». La instrucción prohíbe borrarla sin que Francisco lo diga, ni con migración ni con el cargador.
+- **Opciones:**
+  - (a) Dejarla: no estorba y se puede borrar a mano en «Configuración del sistema».
+  - (b) Borrarla con una migración de datos.
+- **Opción implementada:** (a); no se toca.
+- **Respuesta (literal):** pendiente de Francisco.
+- **Estado:** `abierta`

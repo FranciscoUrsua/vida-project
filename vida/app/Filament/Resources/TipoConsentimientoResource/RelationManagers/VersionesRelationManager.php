@@ -30,7 +30,7 @@ class VersionesRelationManager extends RelationManager
 
     protected static ?string $title = 'Versiones del texto';
 
-    public const AYUDA_TEXTO = 'Datos que se rellenan al generar: {{titular_nombre}}, {{otorgante_nombre}}, {{propietario}}, {{fecha}}.';
+    public const AYUDA_TEXTO = 'Datos que se rellenan al generar: {{titular_nombre}}, {{otorgante_nombre}}, {{propietario}}, {{fecha}}, {{municipio}}, {{entidad}}.';
 
     public function table(Table $table): Table
     {

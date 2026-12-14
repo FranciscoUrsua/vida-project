@@ -9,6 +9,7 @@ use Modules\Consentimientos\Models\VersionConsentimiento;
 use Modules\Consentimientos\Support\DatosHoja;
 use Modules\Documentos\Services\ResolverEstiloInforme;
 use Modules\Organizacion\Models\Configuracion;
+use Modules\Organizacion\Services\IdentidadMunicipio;
 
 /**
  * Hoja impresa de un consentimiento (§6.1 del diseño): cabecera con el centro o servicio propietario
@@ -25,7 +26,13 @@ class HojaConsentimientoPdf
 
     public const CODIGO_MUESTRA = 'MUES-TRA0-0';
 
-    public function __construct(private readonly ResolverEstiloInforme $estilos) {}
+    /** Merge tags que sabe rellenar (sin llaves); el validador de paquetes municipales rechaza los demás. */
+    public const ETIQUETAS = ['titular_nombre', 'otorgante_nombre', 'propietario', 'fecha', 'municipio', 'entidad'];
+
+    public function __construct(
+        private readonly ResolverEstiloInforme $estilos,
+        private readonly IdentidadMunicipio $identidad,
+    ) {}
 
     /** @return string Contenido del PDF. */
     public function generar(VersionConsentimiento $version, DatosHoja $datos): string
@@ -73,7 +80,10 @@ class HojaConsentimientoPdf
         ));
     }
 
-    /** Merge tags del texto; el texto es plano y se escapa en la vista. */
+    /**
+     * Merge tags del texto; el texto es plano y se escapa en la vista. Sin municipio o entidad
+     * configurados queda el hueco, no la etiqueta.
+     */
     private function rellenar(string $texto, TipoConsentimiento $tipo, DatosHoja $datos): string
     {
         $nombres = fn (array $lista) => implode(', ', array_filter(array_map(fn (array $p) => $p['nombre'] ?? null, $lista))) ?: '__________';
@@ -83,6 +93,8 @@ class HojaConsentimientoPdf
             '{{otorgante_nombre}}' => $nombres($datos->firmas),
             '{{propietario}}' => $tipo->nombrePropietario(),
             '{{fecha}}' => $datos->fecha,
+            '{{municipio}}' => $this->identidad->municipio(),
+            '{{entidad}}' => $this->identidad->entidad(),
         ]);
     }
 
