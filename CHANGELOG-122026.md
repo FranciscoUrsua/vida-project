@@ -2,6 +2,17 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Calidad del 9 y 10 dic, tarea 3.1: corrección del CI rojo (`horario_habitual`)
+
+Área: Agenda. Corrige el run 49306779130 de «Calidad de código» (en rojo sobre `fec14758`).
+
+- **El fallo**: en `fec14758` di a `PerfilHorarioProfesional::$horario_habitual` la forma exacta (`list<array{inicio, fin}>` por día). PHPStan dio entonces por siempre ciertos los `is_array()` e `isset()` defensivos de `CentroDeUsuario` (Centro). Además, sobraban las dos entradas del baseline de `centro.neon` de ese fichero.
+- No lo vi porque analicé solo `Modules/Agenda`.
+- **La corrección**: `array<array-key, mixed>`. Es un JSON sin validar y quien lo lee comprueba la forma.
+  - Con eso desaparece el error de iterable sin tipo, cuya entrada ya se había retirado de `agenda.neon`.
+  - Las dos entradas de `CentroDeUsuario` vuelven a casar: lo comprobé con un análisis sin baseline.
+- **PHPStan completo** en local, sin rutas, como el CI: código 0, sin errores.
+
 ## 2026-12-14 — Calidad del 9 y 10 dic, tarea 3.1 (vigilancia): la de centros reutiliza `MotivoCuadranteVacio`
 
 Área: sistema (`vida/app`). Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 3, commit 3.1. DS-2026-12-14-03 (implementada, a confirmar por Francisco).

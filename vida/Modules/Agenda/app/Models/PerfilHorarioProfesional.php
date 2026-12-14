@@ -26,7 +26,7 @@ use Modules\Centro\Models\Centro;
  * @property int $usuario_id
  * @property int $centro_id
  * @property float $jornada_semanal_horas
- * @property array<array-key, list<array{inicio: string, fin: string}>> $horario_habitual Franjas por día ISO (1 = lunes).
+ * @property array<array-key, mixed> $horario_habitual Franjas por día ISO (1 = lunes); JSON sin validar, quien lo lee comprueba la forma.
  * @property Carbon $vigente_desde
  * @property Carbon|null $vigente_hasta
  * @property bool $activo
