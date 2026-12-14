@@ -2,6 +2,21 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 13: `generarAlguno` en la policy de consentimientos
+
+Módulo: Consentimientos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 13.
+
+- `ConsentimientoPolicy::generarAlguno(User)` es nuevo: el permiso `PERMISO_GENERAR`, que es lo que decidía hasta ahora.
+- `GeneracionConsentimientoService::tiposDisponibles()` lo pregunta con `Gate::forUser($usuario)->allows('generarAlguno', Consentimiento::class)`. El servicio ya no nombra permisos.
+- Si la policy añade una condición, la lista y el botón la siguen.
+
+**TF-CON-59** (en `PermisosTest`)
+- Con el permiso, la habilidad es cierta y hay tipos.
+- Al quitar el permiso de los roles del usuario, la habilidad es falsa y la lista se vacía.
+- Negativo comprobado: con `generarAlguno` devolviendo siempre `true`, falla.
+
+**Regresión** (10 en verde): `PermisosTest` y `GeneracionTest`.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 12.2: sin el `catch` muerto de `EncuestaVersionResource::crearBorrador()`
 
 Área: backoffice (Filament). Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 12.2.

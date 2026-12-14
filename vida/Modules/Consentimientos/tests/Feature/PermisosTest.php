@@ -7,11 +7,15 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Modules\Consentimientos\Enums\EstadoConsentimiento;
+use Modules\Consentimientos\Models\Consentimiento;
+use Modules\Consentimientos\Policies\ConsentimientoPolicy;
 use Modules\Consentimientos\Services\GeneracionConsentimientoService;
 use Modules\Consentimientos\Services\RegistroFirmaService;
 use Modules\Consentimientos\Support\DatosFirma;
 use Modules\Consentimientos\Tests\Concerns\ConsentimientosTestSetup;
 use PHPUnit\Framework\Attributes\Test;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 /**
@@ -35,6 +39,25 @@ class PermisosTest extends TestCase
     {
         Carbon::setTestNow();
         parent::tearDown();
+    }
+
+    /** TF-CON-59 — La lista de tipos y la habilidad `generarAlguno` coinciden, con y sin el permiso. [negativo] */
+    #[Test]
+    public function tf_con_59_generar_alguno(): void
+    {
+        $servicio = app(GeneracionConsentimientoService::class);
+        $this->assertTrue(Gate::forUser($this->auxVallecas)->allows('generarAlguno', Consentimiento::class));
+        $this->assertNotEmpty($servicio->tiposDisponibles($this->auxVallecas, $this->lucas), 'Con el permiso, hay tipos.');
+
+        foreach ($this->auxVallecas->getRoleNames() as $rol) {
+            Role::findByName($rol, 'web')->revokePermissionTo(ConsentimientoPolicy::PERMISO_GENERAR);
+        }
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $sinPermiso = $this->auxVallecas->fresh();
+        $this->assertNotNull($sinPermiso);
+
+        $this->assertFalse(Gate::forUser($sinPermiso)->allows('generarAlguno', Consentimiento::class));
+        $this->assertCount(0, $servicio->tiposDisponibles($sinPermiso, $this->lucas), 'Sin el permiso, la lista se vacía.');
     }
 
     /** consulta_basica genera, sube y registra existentes; no revisa, no revoca, no anula. [negativo] */

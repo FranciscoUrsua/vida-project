@@ -44,6 +44,16 @@ class ConsentimientoPolicy
         return $this->alcanza($usuario, $consentimiento);
     }
 
+    /**
+     * Si el usuario genera algún consentimiento: la lista de tipos y el botón «Generar» lo
+     * preguntan aquí, no al permiso (correcciones 11-14, tarea 13). Lo de cada tipo y persona,
+     * en `generar()`.
+     */
+    public function generarAlguno(User $usuario): bool
+    {
+        return $usuario->can(self::PERMISO_GENERAR);
+    }
+
     /** Generar la hoja, o registrar uno firmado fuera de VIDA, de un tipo para una persona. */
     public function generar(User $usuario, TipoConsentimiento $tipo, Ciudadano $persona): bool
     {

@@ -45,7 +45,7 @@ class GeneracionConsentimientoService
      */
     public function tiposDisponibles(User $usuario, ?Ciudadano $persona = null): Collection
     {
-        if (! $usuario->can('consentimientos.generar')) {
+        if (! Gate::forUser($usuario)->allows('generarAlguno', Consentimiento::class)) {
             return collect();
         }
 
