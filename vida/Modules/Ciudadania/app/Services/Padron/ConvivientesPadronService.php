@@ -60,11 +60,10 @@ class ConvivientesPadronService
         return array_map(fn (array $d) => new HabitantePadron(...$d), $datos);
     }
 
-    /** Dar altas y gestionar la unidad de convivencia (paso 5.7; padrón D1: `gestionarConvivencia`). */
+    /** Dar altas y gestionar la unidad de convivencia (paso 5.7): la regla `padron` de la policy y RN-15. */
     public function puedeGestionar(User $usuario, Ciudadano $titular): bool
     {
-        return Gate::forUser($usuario)->allows('create', Ciudadano::class)
-            && Gate::forUser($usuario)->allows('gestionarConvivencia', $titular)
+        return Gate::forUser($usuario)->allows('gestionarUnidadConvivencia', [$titular, 'padron'])
             && app(CentroDeUsuario::class)->puedeActuar($usuario);
     }
 

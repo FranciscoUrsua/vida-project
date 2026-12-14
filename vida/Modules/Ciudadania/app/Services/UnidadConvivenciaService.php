@@ -16,7 +16,8 @@ use Modules\Ciudadania\Models\UnidadConvivenciaMiembro;
  * Escrituras de la unidad de convivencia: constituirla, añadir y dar de baja miembros y
  * verificar su residencia.
  *
- * Quien llama ya ha autorizado la operación (policy `update` del titular y RN-15). El servicio
+ * Quien llama ya ha autorizado la operación (`CiudadanoPolicy::gestionarUnidadConvivencia` con su
+ * superficie: `update` en la Historia Social, `gestionarConvivencia` en la ficha y el alta; y RN-15). El servicio
  * guarda las reglas del dominio: una sola UC vigente por titular, el miembro pertenece a la UC
  * sobre la que se actúa y la restricción de colectivos protegidos (CLAUDE.md §3): de un
  * conviviente protegido que el usuario no puede ver solo se sabe que forma parte de la UC; no

@@ -872,3 +872,20 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «Adaptar el test (Recomendado)»
 - **Estado:** `aplicada`
 - **Dónde se aplicó:** tarea 7 de las correcciones 11-14. En `InterfazTest::circuito_desde_la_tarjeta`, generar pasa a `GenerarConsentimiento` (`00ec4a61`) y subir a `RegistrarFirmado` (`39275fbc`), con las mismas comprobaciones y además `assertDispatched`. Revisar sigue en la tarjeta. El resto de `InterfazTest` y `PantallasTest`, sin tocar.
+
+## DS-2026-12-14-07
+
+- **Fecha y hora:** 2026-12-14 20:16 (Europe/Madrid)
+- **Tarea:** correcciones de los informes 11-14 (`grok/2026-12-correcciones-informes-11-14.md`), tarea 11.1: la regla de gestión de la unidad de convivencia, en un solo método.
+- **Pregunta (literal, de la instrucción):** «en la Historia Social, ¿el botón del Padrón exige además `gestionarConvivencia`?»
+- **Contexto:**
+  - En la Historia Social, el panel da la gestión con `update` del titular (30 nov 2026).
+  - El botón «Consultar convivientes en el Padrón» exige, además, la regla de las altas del Padrón: `create` y `gestionarConvivencia` (padrón D1).
+  - Hoy ningún rol sembrado tiene `ciudadano.editar` sin `ciudadano.editar_relaciones`, así que en la práctica no hay nadie con una regla y sin la otra. TF-PAD-33 lo prueba con un rol propio.
+  - Unificarlas en una sola cambiaría ese caso, por lo que se dejan las dos, en el mismo método.
+- **Opciones:**
+  - (a) Sí, como hoy: el botón exige las dos reglas.
+  - (b) No: en la Historia Social basta `update` también para el Padrón, que entonces daría altas con `update` y sin `ciudadano.crear` ni `editar_relaciones`.
+- **Opción implementada:** (a), sin cambios de conducta. Las dos reglas viven en `CiudadanoPolicy::gestionarUnidadConvivencia`, con las superficies `historia` y `padron`.
+- **Respuesta (literal):** pendiente de Francisco.
+- **Estado:** `abierta`

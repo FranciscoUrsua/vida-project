@@ -33,14 +33,16 @@ use Modules\Ciudadania\Services\UnidadConvivenciaService;
  * la UC, añadir, dar de baja y verificar miembros).
  *
  * Es la única implementación de este bloque (páginas grandes, fase 3), con tres superficies:
- * `historia` (acordeón y modal de gestión), `ficha` (tarjeta de solo lectura) y `plan` (insignias
- * de solo lectura, con la UC del plan si la tiene). La página que lo monta ya auditó la apertura:
+ * `historia` (acordeón y modal de gestión), `ficha` (tarjeta y modal de gestión, padrón D1) y
+ * `plan` (insignias de solo lectura, con la UC del plan si la tiene). La página que lo monta ya auditó la apertura:
  * este componente autoriza en cada petición con `AccesoExpediente` sin registrar otra lectura
  * (PG-3). Las escrituras pasan por `UnidadConvivenciaService` y emiten `uc-cambiada`.
  *
  * La gestión exige poder actuar en el centro (RN-15/R1: en modo lectura no se ofrece y el servidor
- * la rechaza) y la policy `update` del titular (decisión del desarrollador, 30 nov 2026: la misma
- * regla que editar sus datos; la supervisión sola no la gestiona).
+ * la rechaza) y `CiudadanoPolicy::gestionarUnidadConvivencia` con la superficie: en la Historia
+ * Social, `update` del titular (30 nov 2026); en la ficha y en el alta, `gestionarConvivencia`
+ * (padrón D1, 10 dic 2026); el plan, solo lectura. El botón del Padrón exige además la regla
+ * `padron` (DS-2026-12-14-07).
  *
  * Restricción de dominio (CLAUDE.md §3): un conviviente de un colectivo protegido que la policy no
  * deja ver se muestra como «Persona con protección especial», sin enlace ni acciones; el buscador
@@ -204,17 +206,12 @@ class UnidadConvivenciaPanel extends Component
         return $resultado;
     }
 
-    /**
-     * Si se ofrece la gestión: pudiendo actuar en el centro (RN-15/R1) y, en la Historia Social,
-     * con la policy `update` del titular; en la ficha, con `gestionarConvivencia` (padrón D1).
-     * El plan es siempre de solo lectura.
-     */
+    /** Si se ofrece la gestión: la regla de la superficie y poder actuar en el centro (RN-15/R1). */
     #[Computed]
     public function puedeGestionar(): bool
     {
-        return $this->policyGestion() !== null
-            && app(CentroDeUsuario::class)->puedeActuar($this->usuario())
-            && Gate::allows($this->policyGestion(), $this->ciudadano);
+        return app(CentroDeUsuario::class)->puedeActuar($this->usuario())
+            && Gate::allows('gestionarUnidadConvivencia', [$this->ciudadano, $this->superficie]);
     }
 
     /** Documento vigente del titular con el que se pregunta al Padrón: NIF o NIE. */
@@ -492,16 +489,6 @@ class UnidadConvivenciaPanel extends Component
         return auth()->user();
     }
 
-    /** Ability de la policy que da la gestión en esta superficie; null si es de solo lectura. */
-    private function policyGestion(): ?string
-    {
-        return match ($this->superficie) {
-            'historia' => 'update',
-            'ficha' => 'gestionarConvivencia',
-            default => null,
-        };
-    }
-
     /**
      * Autoriza una escritura: la policy de la superficie (403) y RN-15 (aviso sin romper el modal).
      *
@@ -509,8 +496,7 @@ class UnidadConvivenciaPanel extends Component
      */
     private function autorizarGestion(): bool
     {
-        abort_unless($this->policyGestion() !== null, 403);
-        Gate::authorize($this->policyGestion(), $this->ciudadano);
+        Gate::authorize('gestionarUnidadConvivencia', [$this->ciudadano, $this->superficie]);
 
         try {
             app(CentroDeUsuario::class)->exigirActuacion($this->usuario());

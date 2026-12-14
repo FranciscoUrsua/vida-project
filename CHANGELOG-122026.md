@@ -2,6 +2,33 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 11.1: el panel y el Padrón usan la regla única de gestión de la unidad
+
+Módulo: Ciudadanía. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 11.1.
+
+**Código**
+- `UnidadConvivenciaPanel`:
+  - se retira `policyGestion()`;
+  - `puedeGestionar` y `autorizarGestion()` llaman a `gestionarUnidadConvivencia` con su superficie.
+- `ConvivientesPadronService::puedeGestionar()` usa la superficie `padron` y RN-15.
+- Las cabeceras del panel y de `UnidadConvivenciaService` describen la regla vigente:
+  - Historia Social, `update`;
+  - ficha y alta, `gestionarConvivencia` (padrón D1);
+  - plan, solo lectura.
+- No cambia quién puede.
+
+**DS-2026-12-14-07 (abierta)**: en la Historia Social, ¿el botón del Padrón exige además `gestionarConvivencia`? Se dejan las dos reglas, como hoy.
+
+**TF-PAD-33** (`Modules/Ciudadania/tests/Feature/Padron/ReglaGestionUnidadTest.php`)
+- Matriz:
+  - usuarios con `update` sin `gestionarConvivencia` (rol propio, porque ningún rol sembrado lo tiene), al revés y sin ninguna de las dos;
+  - superficies historia, ficha, plan y alta;
+  - persona común y protegida.
+- El panel y el servicio dan lo mismo que la regla, y la matriz completa está fijada.
+- Negativo comprobado: con `ficha` y `padron` cambiados a `update` en el método, fallan los dos usos.
+
+**Regresión** (24 en verde): `PanelPadronTest` (TF-PAD-29 a 31), `ConvivientesPadronTest`, `RelacionesYUnidadConvivenciaTest` (TF-PG-25) y `AutorizacionFueraDePoliciesTest`.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 11.1 (compartido): `CiudadanoPolicy::gestionarUnidadConvivencia`
 
 Área: políticas (`app/Policies`). Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 11.1. Es el cambio compartido, antes del de Ciudadanía.
