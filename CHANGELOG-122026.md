@@ -2,6 +2,18 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Contraseñas fuera del repositorio, paso 1.2: el fichero local y el servicio
+
+Área: datos de demo (`database/seeders/Demo`). Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 1, commit 1.2.
+
+- **`Database\Seeders\Demo\CredencialesDemo`**: lee las contraseñas de `database/seeders/worlds/credenciales-demo.json` (objeto usuario → contraseña) o, si no existe, de la plantilla. A un usuario sin contraseña (o con la cadena vacía) le genera una (`Str::password(14, symbols: false)`). `guardar()` escribe el fichero de forma atómica (temporal en la misma carpeta y `rename`) con permisos `0600`, solo si hay contraseñas nuevas. `nuevas()` y `lineasNuevas()` las dan para mostrarlas una vez. Un fichero local que no es JSON para la carga y no se sobrescribe.
+  - Las contraseñas nuevas se guardan con `guardar()` y se muestran después de confirmar la carga (lo hará quien carga el mundo, paso 1.3), para que una carga fallida o simulada no las deje en la salida ni en el log.
+- **`Database\Seeders\Demo\FueraDeProduccion::exigir()`**: la negativa en producción de los constructores de mundos, con el mismo criterio que `SoloFueraDeProduccion` (`app()->isProduction()`). El servicio de credenciales ya la usa.
+- **Plantilla** `database/seeders/worlds/credenciales-demo.example.json`: las 59 claves de los usuarios de los seis mundos y la psicóloga infantil del CIAM, sin valores.
+- **`vida/.gitignore`**: `/database/seeders/worlds/credenciales-demo.json`. `git check-ignore -v` lo confirma (regla de la línea 33).
+- **Tests** (`tests/Feature/Demo/CredencialesDemoTest.php`, TF-AUT-21, parte del servicio): genera, guarda con `0600` y reutiliza sin volver a mostrar; dos usuarios, dos contraseñas; sin `guardar()` no escribe; un fichero ilegible no se sobrescribe; la plantilla solo tiene valores vacíos. 4 en verde.
+  - **Negativo:** con `chmod 0644` en `guardar()` falla («420 is identical to 384»); generando siempre, aunque el fichero tenga la contraseña, falla la reutilización.
+
 ## 2026-12-14 — Contraseñas fuera del repositorio, paso 1.1: fuera del texto
 
 Área: documentación de trabajo (raíz). Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 1, commit 1.1.

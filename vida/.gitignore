@@ -28,3 +28,6 @@ storage/test-results/
 /.phpstan-cache/
 /.rector-cache/
 .env.testing
+
+# Contraseñas locales de los usuarios de los mundos de demo (plantilla: credenciales-demo.example.json)
+/database/seeders/worlds/credenciales-demo.json
