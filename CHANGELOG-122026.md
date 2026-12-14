@@ -2,6 +2,22 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 2.1: historia vigente y persona sin ámbito, piezas compartidas
+
+Área: modelos del núcleo (`vida/app`). Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 2, commit 2.1.
+
+**`HistoriaSocial`**
+- `scopeVigente()`: estado en `ESTADOS_ABIERTA`. `principal()` lo reutiliza.
+- `scopeDeCiudadanoSinAmbito(int)`: quita solo `AmbitoUoScope` y filtra por persona.
+- `masSignificativaDe(int)`: la vigente más reciente o, si no hay, la última; sobre `abiertaPrimero()`, que ya hizo la instrucción del 9 y 10 dic.
+- La instrucción lo llamaba `principalDe()`. Se renombra a `masSignificativaDe()` porque `principal()` y `AmbitoUsuario::historiaPrincipalDe()` ya significan «solo la vigente».
+
+**`Ciudadano::sinAmbito()`**: personas sin `AmbitoUoScope`, solo ese; las dadas de baja siguen fuera. Lo usarán las tareas 2, 3 y 7.
+
+**`AmbitoUsuario::historiaPrincipalDe()`** usa `deCiudadanoSinAmbito()->principal()`.
+
+**Sin cambio de conducta**: TF-AUT-17, la paridad de 170 aserciones, sigue en verde.
+
 ## 2026-12-14 — Comentarios de las DS: cabecera de `InformeResource` (DS-2026-12-14-04)
 
 Instrucción `grok/2026-12-comentarios-ds-08-09.md`, tarea 7. Era la frase de la cabecera que la instrucción mandaba consultar si nombraba roles de forma incorrecta.

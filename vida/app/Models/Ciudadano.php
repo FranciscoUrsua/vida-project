@@ -8,6 +8,7 @@ use App\Models\Scopes\AmbitoUoScope;
 use App\Traits\Auditable;
 use App\Traits\TieneDireccion;
 use Database\Factories\CiudadanoFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -83,6 +84,17 @@ class Ciudadano extends Model implements AuditableModel, DireccionableModel
     protected static function booted(): void
     {
         static::addGlobalScope(new AmbitoUoScope);
+    }
+
+    /**
+     * Personas sin `AmbitoUoScope` (solo ese: las dadas de baja siguen fuera), para quien autoriza
+     * después con la policy (consentimientos, verificación de requisitos).
+     *
+     * @return Builder<self>
+     */
+    public static function sinAmbito(): Builder
+    {
+        return self::query()->withoutGlobalScope(AmbitoUoScope::class);
     }
 
     /** @var list<string> */

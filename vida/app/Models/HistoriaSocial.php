@@ -179,6 +179,35 @@ class HistoriaSocial extends Model implements AuditableModel
     }
 
     /**
+     * @param Builder<self> $query
+     *
+     * @return Builder<self>
+     */
+    public function scopeVigente(Builder $query): Builder
+    {
+        return $query->whereIn($query->qualifyColumn('estado'), self::ESTADOS_ABIERTA);
+    }
+
+    /**
+     * Las historias de la persona sin `AmbitoUoScope` (solo ese: las borradas siguen fuera). Es
+     * seguro porque quien lo usa autoriza después con la policy de la historia o de la persona.
+     *
+     * @param Builder<self> $query
+     *
+     * @return Builder<self>
+     */
+    public function scopeDeCiudadanoSinAmbito(Builder $query, int $ciudadanoId): Builder
+    {
+        return $query->withoutGlobalScope(AmbitoUoScope::class)->where($query->qualifyColumn('ciudadano_id'), $ciudadanoId);
+    }
+
+    /** `abiertaPrimero()` de la persona, sin ámbito: la vigente más reciente o, si no hay, la última. */
+    public static function masSignificativaDe(int $ciudadanoId): ?self
+    {
+        return self::query()->deCiudadanoSinAmbito($ciudadanoId)->abiertaPrimero()->first();
+    }
+
+    /**
      * La historia principal de cada persona, la que da su UO: la abierta más reciente. El
      * desempate por id hace que la policy y los listados elijan la misma (DS-2026-12-14-02).
      * Se combina con `where('ciudadano_id', …)` o con `whereColumn` en una subconsulta.
@@ -189,7 +218,7 @@ class HistoriaSocial extends Model implements AuditableModel
      */
     public function scopePrincipal(Builder $query): Builder
     {
-        return $query->whereIn($query->qualifyColumn('estado'), self::ESTADOS_ABIERTA)
+        return $query->vigente()
             ->orderByDesc($query->qualifyColumn('created_at'))
             ->orderByDesc($query->qualifyColumn('id'));
     }

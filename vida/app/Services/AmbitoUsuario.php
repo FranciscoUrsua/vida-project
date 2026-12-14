@@ -241,10 +241,7 @@ class AmbitoUsuario
      */
     public function historiaPrincipalDe(int $ciudadanoId): ?HistoriaSocial
     {
-        return HistoriaSocial::withoutGlobalScope(AmbitoUoScope::class)
-            ->where('ciudadano_id', $ciudadanoId)
-            ->principal()
-            ->first();
+        return HistoriaSocial::query()->deCiudadanoSinAmbito($ciudadanoId)->principal()->first();
     }
 
     /**
