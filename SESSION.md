@@ -1,19 +1,35 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-14 (correcciones de los informes del 11 al 14 dic: tarea 1, contraseñas fuera del repositorio, hecha)
+**Última actualización:** 2026-12-14 (calidad del 9 y 10 dic: tarea 1, personas protegidas en un solo sitio, hecha)
 
 ---
 
-**Tarea en curso (14 dic):** correcciones de los informes de calidad del 11 al 14 dic (`docs/instrucciones-cli/grok/2026-12-correcciones-informes-11-14.md`). **Tarea 1 (contraseñas fuera del repositorio) hecha**, en seis commits (1.1 a 1.6, `b42c4ff6` a 1.6). «Calidad de código» en verde hasta el 1.5 (`efc22e44`, run 49289103256); el del 1.6 hay que mirarlo tras el push.
-- Las contraseñas de los mundos viven en `vida/database/seeders/worlds/credenciales-demo.json` (ignorado por git, permisos 0600; plantilla `credenciales-demo.example.json`). Si falta una, la carga la genera, la guarda y la muestra una vez (consola o aviso de Filament). Ningún mundo admite `password`.
-- `UsuariosSeeder` ya no existe: el administrador se crea con `php artisan vida:crear-admin` (solo correo, DS-2026-12-14-01; `--generar` para generarla). `Demo\EncuestasPruebaSeeder` busca `admin@vida.local`: tras la recarga, crear ese administrador antes de lanzarlo.
-- En producción, los constructores de mundos, los seeders de demo, `demo:load`, `demo:reset` y la página «Entornos Demo» se niegan o no existen.
-- Tests: TF-AUT-20 a 25 en verde, con los negativos (detalle en `CHANGELOG-122026.md`).
-- Pendiente de Francisco: PD-2026-12-14-01 (tabla de contraseñas de `2026-09-demo-ciam-aditivo.md`) y PD-2026-12-14-02 (`docs/seeders.md` y `docs/puesta-en-produccion.md`).
+**Tarea en curso (14 dic):** informes de calidad del 9 y 10 dic (`docs/instrucciones-cli/grok/2026-12-calidad-informes-09-10-dic.md`).
+
+**Tarea 1 (personas protegidas en un solo sitio) hecha**, en siete commits, de `b1acccbe` a `36ba8694`. «Calidad de código» en verde hasta el 1.4 (`467a8850`, run 49301349505); el del último commit hay que mirarlo.
+- **Modelos y servicios:**
+  - `HistoriaSocial::ESTADOS_ABIERTA`, con los scopes `principal()` y `abiertaPrimero()`; desempatan por `id` (DS-2026-12-14-02);
+  - `AccesoProtegido::ESTADO_APROBADO` y `vigentes()`;
+  - `AmbitoUsuario::historiaPrincipalDe()` e `historiasConPlanEnCursoEn()`.
+- **`App\Services\VisibilidadProtegidas::ocultasPara()`** sustituye a `CiudadanoPolicy::protegidasNoVisibles()`. Lo usan `DocumentoResource` e `InformeResource`; este último cierra BACKLOG §1.1.
+- **Tests**, todos con sus negativos: TF-AUT-17 (paridad con `view()`, 16 usuarios × 13 personas), TF-AUT-18 (informes) y TF-AUT-19 (convivientes protegidas en la solicitud de prestación, que las enseñaba por su nombre).
+- El inventario de listados está en `CHANGELOG-122026.md`. La única corrección fue la solicitud; el buscador que enseña iniciales es deliberado (DS-2026-12-12-03).
+- Adelantado de la tarea 2 de `2026-12-correcciones-informes-11-14.md`: Consentimientos ya usa los scopes de la historia.
+
+**Antes (14 dic), correcciones 11-14, tarea 1 (contraseñas fuera del repositorio): hecha**, de `b42c4ff6` a `ec283a7a`, con el run 49289907605 en verde.
+- Las contraseñas de los mundos viven en `vida/database/seeders/worlds/credenciales-demo.json` (ignorado por git, permisos 0600).
+- El administrador se crea con `php artisan vida:crear-admin`. `Demo\EncuestasPruebaSeeder` busca `admin@vida.local`.
+- Pendiente de Francisco: la recarga limpia de los datos, PD-2026-12-14-01 y PD-2026-12-14-02.
 
 **Siguiente paso propuesto:**
-1. **Francisco hará una recarga limpia de los datos.** Después, las contraseñas antiguas que siguen en el historial de git dejan de servir (el historial no se ha reescrito). En la máquina donde se recargue, el fichero local de credenciales se llena solo en la primera carga de cada mundo.
-2. Después, la instrucción del 9 y 10 dic y la de comentarios de las DS (`2026-12-calidad-informes-09-10-dic.md`, `2026-12-comentarios-ds-08-09.md`); luego, las tareas 2 a 14 de esta. La instrucción de separar lo de Madrid (`2026-12-separacion-municipio-madrid.md`) presupone la tarea 1 hecha: ya puede empezar cuando toque.
+1. Tareas 2 a 6 de la instrucción del 9 y 10 dic:
+   - (2) docblocks huérfanos, con TF-QC-32 y 33;
+   - (3) `VigilanciaSistema`, una clase por comprobación;
+   - (4) `CanalCitaEvento`;
+   - (5) Comunicaciones;
+   - (6) los scripts de limpieza.
+   Al terminar, marcar como hecha la entrada del BACKLOG §1.4 «Hallazgos de calidad del 9 y 10 de diciembre».
+2. Después, `2026-12-comentarios-ds-08-09.md`, y luego las tareas 2 a 14 de `2026-12-correcciones-informes-11-14.md`.
 
 ---
 
