@@ -3,6 +3,8 @@
 namespace Modules\Intervencion\Tests\Feature\Pdf;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Modules\Documentos\Models\EstiloInforme;
 use Modules\Intervencion\Models\PlanDeIntervencion;
 use Modules\Intervencion\Services\PlanPdfService;
 use Modules\Intervencion\Tests\Concerns\CircuitoTestSetup;
@@ -11,7 +13,7 @@ use Tests\TestCase;
 
 /**
  * El documento del plan sin huecos ni marcadores sin sustituir (correcciones 11-14, tarea 5):
- * el domicilio de la persona y el número de página del pie.
+ * el domicilio de la persona (TF-PFE-36) y el número de página del pie (TF-PFE-37).
  */
 class DocumentoPlanSinHuecosTest extends TestCase
 {
@@ -41,6 +43,31 @@ class DocumentoPlanSinHuecosTest extends TestCase
         // Quien no puede ver a la persona (aquí, nadie autenticado) no recibe el domicilio
         auth()->logout();
         $this->assertStringContainsString('domicilio: —', $this->textoPdf($this->pisoAna->fresh()));
+    }
+
+    /** TF-PFE-37 — Con el pie por defecto y con un pie que lleva el marcador, el PDF es válido, sin el marcador y con una sola numeración. [negativo] */
+    #[Test]
+    public function tf_pfe_37_pie_con_y_sin_marcador(): void
+    {
+        $porDefecto = $this->textoPdf($this->pisoAna->fresh());
+        $this->assertStringNotContainsString('numero_pagina', $porDefecto);
+        $this->assertSame(1, substr_count($porDefecto, 'pág.'));
+
+        EstiloInforme::create([
+            'unidad_organizativa_id' => $this->historiaAna->unidad_organizativa_id,
+            'html_pie' => 'Ayuntamiento de Madrid — '.EstiloInforme::MARCADOR_NUMERO_PAGINA,
+            'creado_por' => $this->tsNorte->id,
+        ]);
+        Cache::flush();
+
+        $pdf = app(PlanPdfService::class)->generar($this->pisoAna->fresh());
+        $this->assertStringStartsWith('%PDF-', $pdf);
+
+        $texto = $this->textoPdf($this->pisoAna->fresh());
+        $this->assertStringContainsString('ayuntamiento de madrid —', $texto);
+        $this->assertStringNotContainsString('numero_pagina', $texto);
+        $this->assertStringNotContainsString('{{', $texto);
+        $this->assertSame(1, substr_count($texto, 'pág.'));
     }
 
     private function textoPdf(PlanDeIntervencion $plan): string

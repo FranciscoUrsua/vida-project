@@ -6,6 +6,7 @@ use App\Models\Scopes\AmbitoUoScope;
 use App\Services\PresentacionPersona;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Gate;
+use Modules\Documentos\Models\EstiloInforme;
 use Modules\Documentos\Services\ResolverEstiloInforme;
 use Modules\Escalas\Support\ResultadoEscala;
 use Modules\Intervencion\Enums\ContenidoEscalasDocumento;
@@ -56,7 +57,8 @@ class PlanPdfService
         ]);
 
         $uoId = $plan->historia->unidad_organizativa_id ?? 1;
-        $estilo = $this->resolverEstilo->resolver($uoId);
+        // El pie de la derecha ya numera las páginas: el marcador del estilo se retira y no se duplica
+        [$estilo] = EstiloInforme::separarNumeroPagina($this->resolverEstilo->resolver($uoId));
 
         // Convivientes: un colectivo protegido que el usuario no puede ver sale sin nombre (CLAUDE.md §3).
         $convivientes = $plan->unidadConvivencia?->miembrosActivos

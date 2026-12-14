@@ -2,6 +2,22 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 5 (2/2): el pie del plan sin el marcador de página
+
+Módulo: Intervención. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 5, commit 2.
+
+**El fallo**: un estilo con `{{ numero_pagina }}` en el pie lo imprimía literal en el documento del plan.
+
+**Qué cambia**: `PlanPdfService::generar()` pasa el estilo por `EstiloInforme::separarNumeroPagina()`, el método compartido (`da323cbe`). Se queda con una sola numeración: la del pie de la derecha («Pág.», con `pagenum`).
+
+**TF-PFE-37** (`DocumentoPlanSinHuecosTest`)
+- Con el pie por defecto, y con uno de la UO que lleva el marcador, el PDF es válido, sin el marcador y con un solo «Pág.».
+- Negativo comprobado: sin `separarNumeroPagina` falla.
+
+**Regresión**: `DocumentoPlanTest` (TF-PFE-04 a 09) en verde.
+
+**Sin tocar**: el doble número de los objetivos, que es una decisión del desarrollador en el BACKLOG.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 5 (compartido): `EstiloInforme::separarNumeroPagina()`
 
 Módulo: Documentos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 5. Es el cambio compartido, en su propio commit antes del de Intervención.
