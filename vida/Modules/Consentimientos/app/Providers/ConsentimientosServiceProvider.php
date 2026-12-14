@@ -12,6 +12,7 @@ use Modules\Consentimientos\Livewire\PendientesPage;
 use Modules\Consentimientos\Livewire\RegistrarFirmado;
 use Modules\Consentimientos\Livewire\RequisitosPersonaCard;
 use Modules\Consentimientos\Models\Consentimiento;
+use Modules\Consentimientos\Models\DocumentoConsentimiento;
 use Modules\Consentimientos\Models\ReglaOtorgamiento;
 use Modules\Consentimientos\Models\TipoConsentimiento;
 use Modules\Consentimientos\Models\VersionConsentimiento;
@@ -43,7 +44,12 @@ class ConsentimientosServiceProvider extends ServiceProvider
             $modelo::saved(fn () => $this->app->make(TiposConsentimientoDePeticion::class)->olvidar());
             $modelo::deleted(fn () => $this->app->make(TiposConsentimientoDePeticion::class)->olvidar());
         }
+        $this->app->scoped(EscaneoReservado::class);
         $this->app->tag([EscaneoReservado::class], DocumentoPolicy::ETIQUETA_RESTRICCIONES);
+        foreach ([Consentimiento::class, DocumentoConsentimiento::class] as $modelo) {
+            $modelo::saved(fn () => $this->app->make(EscaneoReservado::class)->olvidar());
+            $modelo::deleted(fn () => $this->app->make(EscaneoReservado::class)->olvidar());
+        }
 
         Livewire::component('consentimientos.consentimientos-persona', ConsentimientosPersona::class);
         Livewire::component('consentimientos.pendientes-page', PendientesPage::class);

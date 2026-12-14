@@ -2,6 +2,28 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 9.1: `EscaneoReservado` sin una consulta por documento
+
+Módulo: Consentimientos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 9, punto 1.
+
+**El problema**: `EscaneoReservado::impide()`, enganchado en `DocumentoPolicy::view` y `gestionarPropio`, lanzaba una consulta de consentimientos por cada documento de cualquier listado de la custodia.
+
+**Qué cambia**
+- Los documentos de consentimientos reservados y sus titulares se cargan una vez por petición (`documento => titulares`), en dos consultas.
+- Un documento que no está en esa lista sale sin consultar.
+- `EscaneoReservado` pasa a `scoped`, así que Laravel lo vacía entre peticiones y trabajos de la cola. El proveedor lo olvida al guardar o borrar un `Consentimiento` o un `DocumentoConsentimiento`. Comprobado que nada cambia `reservado` ni crea vínculos con consultas masivas, que no disparan eventos.
+- El último `withoutGlobalScope(AmbitoUoScope::class)` pasa a `Ciudadano::sinAmbito()`, pendiente de la tarea 2.
+- La restricción no cambia: lo que impedía, impide.
+
+**Decisión**: no hace falta mirar el tipo documental. La lista de reservados ya deja fuera, sin consultar, todo documento que no sea de un consentimiento reservado.
+
+**TF-CON-57** (`Modules/Consentimientos/tests/Feature/EscaneoReservadoConsultasTest.php`)
+- `DocumentoPolicy::view` sobre 20 documentos sin consentimientos lanza como mucho 2 consultas de consentimientos.
+- El escaneo reservado de Hugo sigue impedido para la auxiliar y la directora, y visible para la psicóloga.
+- Negativo comprobado: con el código anterior, 20 consultas.
+
+**Regresión** en verde (18): `ReservadosTest`, `InterfazTest` (TF-CON-38) y `DocumentosPropiosTest`.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 8: `SinLogicaEspecificaTest` recorre el código
 
 Área: tests de arquitectura. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 8.
