@@ -2,6 +2,30 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 7 (3/4): `RegistrarFirmado`; la tarjeta queda con la lista y sus acciones
+
+Módulo: Consentimientos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 7, tercer componente y reducción de la tarjeta.
+
+**`RegistrarFirmado`** (`consentimientos.registrar-firmado`)
+- Contiene los botones «Subir firmado» y «Registrar existente» y su modal: hoja pendiente o tipo y vía, resultado, quién firmó, fecha, escaneo y soporte.
+- Autoriza `view` de la persona al montarse; `registrar` de cada registro de la hoja, o `generar` del tipo, en la acción. Como antes.
+- Carga sus hojas pendientes con `view` y `registrar`.
+- El botón «Subir firmado» de cada fila de la tarjeta le abre el modal con la hoja: `$dispatchTo('consentimientos.registrar-firmado', 'abrir-subir', { codigo })`.
+- Al registrar emite `consentimiento-actualizado` con el aviso.
+- Tiene 319 líneas, dentro de las «unas 300» de la instrucción.
+
+**`ConsentimientosPersona`** pasa de 647 a 200 líneas.
+- Le quedan la lista, revisar, revocar y anular, y el aviso.
+- Usa `PersonaDeLaTarjeta`, sin `EligeTipoDeConsentimiento`.
+- Ya no quedan en ella `withoutGlobalScope(AmbitoUoScope::class)`.
+- Sus modales usan el marco común, con `partials/cuerpo-motivo.blade.php`.
+
+**Vista**: `partials/cuerpo-registrar.blade.php`, para subir y para registrar existente.
+
+**`InterfazTest::circuito_desde_la_tarjeta`** (DS-2026-12-14-06): la subida se hace sobre `RegistrarFirmado`, con las mismas comprobaciones y `assertDispatched`. La revisión sigue en la tarjeta.
+
+**Regresión**: `InterfazTest` y `PantallasTest` en verde (9). `ui:auditar` sin infracciones.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 7 (2/4): `GenerarConsentimiento`
 
 Módulo: Consentimientos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 7, segundo componente.

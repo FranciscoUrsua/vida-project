@@ -1,19 +1,14 @@
-{{-- Tarjeta «Consentimientos» de la ficha (paso 7.1 y 7.2 de consentimientos): lista, requisitos en sus centros y circuito en papel. --}}
+{{-- Tarjeta «Consentimientos» de la ficha (paso 7.1 y 7.2 de consentimientos): lista con revisar, revocar y anular; generar, registrar y requisitos van en sus componentes. --}}
 <div class="card card-body mb-3" id="ficha-consentimientos">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
         <h2 class="h6 fw-semibold d-flex align-items-center gap-2 mb-0">
             <x-heroicon-o-document-check class="icon-16" aria-hidden="true"/>
             Consentimientos
         </h2>
-        @if($this->tiposDisponibles->isNotEmpty())
-            <div class="d-flex flex-wrap gap-2">
-                <livewire:consentimientos.generar-consentimiento :ciudadano-id="$ciudadanoId" wire:key="generar-{{ $ciudadanoId }}" />
-                @if($this->hojasPendientes->isNotEmpty())
-                    <button type="button" wire:click="abrirSubir" class="btn btn-outline-secondary btn-sm">Subir firmado</button>
-                @endif
-                <button type="button" wire:click="abrirExistente" class="btn btn-outline-secondary btn-sm">Registrar existente</button>
-            </div>
-        @endif
+        <div class="d-flex flex-wrap gap-2">
+            <livewire:consentimientos.generar-consentimiento :ciudadano-id="$ciudadanoId" wire:key="generar-{{ $ciudadanoId }}" />
+            <livewire:consentimientos.registrar-firmado :ciudadano-id="$ciudadanoId" wire:key="registrar-{{ $ciudadanoId }}" />
+        </div>
     </div>
 
     @if($aviso)
@@ -82,7 +77,7 @@
                                     <a href="{{ $url }}" target="_blank" rel="noopener" class="btn btn-link btn-sm">Documento</a>
                                 @endif
                                 @if($consentimiento->estado === \Modules\Consentimientos\Enums\EstadoConsentimiento::PendienteFirma && $this->hojasPendientes->has($consentimiento->codigo_hoja))
-                                    <button type="button" wire:click="abrirSubir('{{ $consentimiento->codigo_hoja }}')" class="btn btn-outline-secondary btn-sm">Subir firmado</button>
+                                    <button type="button" wire:click="$dispatchTo('consentimientos.registrar-firmado', 'abrir-subir', { codigo: '{{ $consentimiento->codigo_hoja }}' })" class="btn btn-outline-secondary btn-sm">Subir firmado</button>
                                 @endif
                                 @can('revisar', $consentimiento)
                                     @if($consentimiento->estado === \Modules\Consentimientos\Enums\EstadoConsentimiento::PendienteRevision)
@@ -109,75 +104,22 @@
 
     <livewire:consentimientos.requisitos-persona-card :ciudadano-id="$ciudadanoId" wire:key="requisitos-{{ $ciudadanoId }}" />
 
-    {{-- ===== MODALES ===== --}}
-    @if($modal !== null)
-        <div class="modal fade show d-block" wire:click.self="cerrar" x-data x-on:keydown.escape.window="$wire.cerrar()"
-             role="dialog" aria-modal="true" aria-labelledby="modal-consentimiento-titulo" tabindex="-1">
-            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
-                <form class="modal-content border-0 shadow" wire:submit="{{ ['subir' => 'subir', 'existente' => 'registrarExistente', 'revocar' => 'revocar', 'anular' => 'anular'][$modal] }}">
-                    <div class="modal-header">
-                        <h2 id="modal-consentimiento-titulo" class="modal-title fs-6">
-                            {{ ['subir' => 'Subir hoja firmada', 'existente' => 'Registrar consentimiento firmado fuera de VIDA', 'revocar' => 'Revocar consentimiento', 'anular' => 'Anular consentimiento'][$modal] }}
-                        </h2>
-                        <button type="button" wire:click="cerrar" aria-label="Cerrar" class="btn-close"></button>
-                    </div>
-
-                    <div class="modal-body d-flex flex-column gap-3">
-                        @error('registro') <div class="alert alert-danger py-2 mb-0" role="alert">{{ $message }}</div> @enderror
-
-                        @if($modal === 'existente')
-                            @include('consentimientos::livewire.partials.tipo-y-via')
-                        @endif
-
-                        @if($modal === 'subir')
-                            <div>
-                                <label class="form-label" for="cons-hoja">Hoja</label>
-                                <select id="cons-hoja" wire:model.live="codigoHoja" class="form-select form-select-sm @error('codigoHoja') is-invalid @enderror">
-                                    <option value="">Elige la hoja pendiente…</option>
-                                    @foreach($this->hojasPendientes as $codigo => $registros)
-                                        <option value="{{ \App\Support\FolioGenerator::formatear((string) $codigo) }}">
-                                            {{ \App\Support\FolioGenerator::formatear((string) $codigo) }} · {{ $registros->first()->tipo->nombre }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('codigoHoja') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                            </div>
-                        @endif
-
-                        @if(($modal === 'subir' && $this->hojaElegida->isNotEmpty()) || ($modal === 'existente' && $this->propuesta instanceof \Modules\Consentimientos\Support\OtorgantesEsperados))
-                            @include('consentimientos::livewire.partials.lo-firmado')
-                        @elseif($modal === 'existente' && $this->propuesta instanceof \Modules\Consentimientos\Support\Indeterminado)
-                            <div class="alert alert-secondary py-2 mb-0" role="status">No se puede saber quién debe firmar: {{ $this->propuesta->motivo }}.</div>
-                        @endif
-
-                        @if(in_array($modal, ['revocar', 'anular'], true))
-                            <div>
-                                <label class="form-label" for="cons-motivo">Motivo</label>
-                                <textarea id="cons-motivo" wire:model="motivo" rows="3" class="form-control form-control-sm @error('motivo') is-invalid @enderror"></textarea>
-                                @error('motivo') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                            </div>
-                            @if($modal === 'revocar')
-                                <div>
-                                    <label class="form-label" for="cons-revocacion">Documento de revocación (opcional)</label>
-                                    <input type="file" id="cons-revocacion" wire:model="soporte" class="form-control form-control-sm">
-                                </div>
-                            @endif
-                        @endif
-                    </div>
-
-                    <div class="modal-footer">
-                        <button type="button" wire:click="cerrar" class="btn btn-outline-secondary btn-sm">Cancelar</button>
-                        @if($modal === 'anular')
-                            <button type="submit" class="btn btn-danger btn-sm" wire:loading.attr="disabled">Anular</button>
-                        @else
-                            <button type="submit" class="btn btn-primary btn-sm" wire:loading.attr="disabled">
-                                {{ ['subir' => 'Registrar la hoja', 'existente' => 'Registrar', 'revocar' => 'Revocar'][$modal] }}
-                            </button>
-                        @endif
-                    </div>
-                </form>
-            </div>
-        </div>
-        <div class="modal-backdrop fade show"></div>
+    @if($modal === 'revocar')
+        @include('consentimientos::livewire.partials.modal', [
+            'idModal' => 'modal-revocar-consentimiento',
+            'titulo' => 'Revocar consentimiento',
+            'accion' => 'revocar',
+            'boton' => 'Revocar',
+            'cuerpo' => 'consentimientos::livewire.partials.cuerpo-motivo',
+        ])
+    @elseif($modal === 'anular')
+        @include('consentimientos::livewire.partials.modal', [
+            'idModal' => 'modal-anular-consentimiento',
+            'titulo' => 'Anular consentimiento',
+            'accion' => 'anular',
+            'boton' => 'Anular',
+            'peligro' => true,
+            'cuerpo' => 'consentimientos::livewire.partials.cuerpo-motivo',
+        ])
     @endif
 </div>

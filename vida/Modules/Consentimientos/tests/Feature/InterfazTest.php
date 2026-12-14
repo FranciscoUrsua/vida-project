@@ -14,6 +14,7 @@ use Modules\Consentimientos\Enums\ViaAlternativa;
 use Modules\Consentimientos\Livewire\ConsentimientosPersona;
 use Modules\Consentimientos\Livewire\GenerarConsentimiento;
 use Modules\Consentimientos\Livewire\PendientesPage;
+use Modules\Consentimientos\Livewire\RegistrarFirmado;
 use Modules\Consentimientos\Models\Consentimiento;
 use Modules\Consentimientos\Services\VerificadorConsentimiento;
 use Modules\Consentimientos\Support\EscaneoReservado;
@@ -73,12 +74,14 @@ class InterfazTest extends TestCase
         $this->assertSame(EstadoConsentimiento::PendienteFirma, $pendiente->estado);
         $this->assertSame(2, $pendiente->otorgantes()->count());
 
-        $tarjeta->call('abrirSubir', $pendiente->codigo_hoja)
+        Livewire::actingAs($this->psicologaVallecas)->test(RegistrarFirmado::class, ['ciudadanoId' => $this->lucas->id])
+            ->call('abrirSubir', $pendiente->codigo_hoja)
             ->set('firmaron', ['0', '1'])
             ->set('resultados.sin_apartados', 'si')
             ->set('escaneo', UploadedFile::fake()->createWithContent('hoja.pdf', (string) file_get_contents($this->escaneo())))
             ->call('subir')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertDispatched('consentimiento-actualizado');
         $this->assertSame(EstadoConsentimiento::PendienteRevision, $pendiente->fresh()->estado);
 
         $tarjeta->call('revisar', $pendiente->id)->assertHasNoErrors()->assertSee('Otorgado');

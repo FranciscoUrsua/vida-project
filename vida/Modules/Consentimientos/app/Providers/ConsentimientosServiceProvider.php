@@ -9,6 +9,7 @@ use Modules\Consentimientos\Console\MantenimientoConsentimientos;
 use Modules\Consentimientos\Livewire\ConsentimientosPersona;
 use Modules\Consentimientos\Livewire\GenerarConsentimiento;
 use Modules\Consentimientos\Livewire\PendientesPage;
+use Modules\Consentimientos\Livewire\RegistrarFirmado;
 use Modules\Consentimientos\Livewire\RequisitosPersonaCard;
 use Modules\Consentimientos\Models\Consentimiento;
 use Modules\Consentimientos\Models\ReglaOtorgamiento;
@@ -48,6 +49,7 @@ class ConsentimientosServiceProvider extends ServiceProvider
         Livewire::component('consentimientos.pendientes-page', PendientesPage::class);
         Livewire::component('consentimientos.requisitos-persona-card', RequisitosPersonaCard::class);
         Livewire::component('consentimientos.generar-consentimiento', GenerarConsentimiento::class);
+        Livewire::component('consentimientos.registrar-firmado', RegistrarFirmado::class);
 
         if ($this->app->runningInConsole()) {
             $this->commands([MantenimientoConsentimientos::class]);
