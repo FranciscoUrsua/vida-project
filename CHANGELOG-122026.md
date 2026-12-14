@@ -2,6 +2,38 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Separación del municipio de Madrid, tarea 2.2: `vida:municipio:validar`
+
+Área: instalación. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.2.
+
+- `php artisan vida:municipio:validar <slug> [--ruta=]` es nuevo: valida el esquema de cada fichero (con `Validator` de Laravel) y las referencias cruzadas entre ficheros, sin consultar la base. Termina con 1 si hay errores. `--ruta` apunta a un paquete fuera de `database/municipios/`, como los de prueba.
+- `App\Services\Municipios\Validacion\ValidadorPaquete` hace el trabajo; `ResultadoValidacion` y `Hallazgo` dicen fichero, fila o registro y mensaje.
+- **Errores** (D1): un dato mal formado o una referencia a algo que el paquete sí declara y no existe:
+  - un código INE que no tiene 5 cifras;
+  - un tipo de UO que no está en `TiposUnidadOrganizativaSeeder::TIPOS`, un padre que no está en el fichero o un ciclo;
+  - un barrio o una sección de un distrito que no está en `distritos.csv`;
+  - un tipo de centro que no está en `tipos_centro.yaml`, sea en un centro, en una prestación o en el `ofrecido_en` de un tipo de plan;
+  - una configuración de tipo de centro desconocida;
+  - un valor de enum de consentimiento que no existe;
+  - un merge tag que `HojaConsentimientoPdf::ETIQUETAS` no conoce;
+  - códigos repetidos;
+  - un `origen_direccion` con valor en un centro (va siempre vacío);
+  - cualquier clave o columna `password`, en cualquier YAML o CSV del paquete.
+- **Avisos**, que no impiden cargar:
+  - falta un fichero de un módulo que el manifiesto declara (de los que no declara no se avisa: el paquete parcial no se llena de ruido);
+  - un centro de una UO que no está en el paquete;
+  - un consentimiento de un centro que no está en el paquete;
+  - una UO funcional de un tipo que no está en `uo.yaml`;
+  - claves desconocidas de UO o de centro, que no se cargan.
+- `madrid`: 0 errores y 0 avisos.
+
+**Tests**: `tests/Feature/Municipios/ValidarPaqueteTest.php`, nuevo, con los paquetes de prueba `tests/fixtures/municipios/parcial/` y `tests/fixtures/municipios/roto/`.
+- TF-MUN-06: el paquete `madrid` valida sin errores y el comando sale con 0.
+- TF-MUN-24: el paquete parcial (sin `centros.yaml`, UO solo hasta la raíz, consentimiento de un centro que no está en el paquete) sale con 0 y lista los avisos. Con un centro de un tipo inexistente, error y salida 1.
+  - Negativo comprobado: si los avisos cuentan como errores, falla.
+- TF-MUN-07: el paquete roto da exactamente sus 5 errores con fichero y fila (INE de 4 cifras, clave `password`, barrio de un distrito que no existe, prestación con un tipo de centro inexistente, merge tag `{{dni_titular}}`), y la validación no lanza ninguna consulta a la base (`DB::listen`).
+  - Negativo comprobado: sin la regla de merge tags, falla.
+
 ## 2026-12-14 — Separación del municipio de Madrid, tarea 2.10 (primera parte): el tipo `centro_mayores` en el paquete
 
 Área: paquete de Madrid. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.10.

@@ -1,0 +1,2 @@
+tipos_centro:
+  - { codigo: css_general, nombre: Centro de Servicios Sociales, siglas: CSS, orden: 1, uo_funcional: Ayuntamiento de Villaprueba }

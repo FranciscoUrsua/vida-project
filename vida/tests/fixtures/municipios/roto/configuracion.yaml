@@ -1,0 +1,4 @@
+configuracion:
+  - clave: correo_administrador
+    valor: admin@villarrota.invalid
+    password: no-va-aqui

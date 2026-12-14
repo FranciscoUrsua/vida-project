@@ -1,0 +1,2 @@
+unidades_organizativas:
+  - { codigo: VP-UO-RAIZ, nombre: Ayuntamiento de Villaprueba, tipo: ayuntamiento, parent: null }

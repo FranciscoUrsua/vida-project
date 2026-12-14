@@ -1,0 +1,9 @@
+# Paquete roto de prueba (TF-MUN-07): cada fichero siembra un fallo.
+slug: roto
+nombre: Villarrota
+codigo_ine: "2807"
+version: 1
+identidad:
+  entidad: Ayuntamiento de Villarrota
+  municipio: Villarrota
+modulos: [configuracion, territorio, tipos_centro, prestaciones, consentimientos]

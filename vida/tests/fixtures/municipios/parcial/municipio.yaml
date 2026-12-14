@@ -1,0 +1,10 @@
+# Paquete parcial de prueba (TF-MUN-24): sin centros, con UO solo hasta la raíz y con un
+# consentimiento cuyo centro no está en el paquete. Valida con avisos.
+slug: parcial
+nombre: Villaprueba
+codigo_ine: "99999"
+version: 1
+identidad:
+  entidad: Ayuntamiento de Villaprueba
+  municipio: Villaprueba
+modulos: [organizacion, tipos_centro, centros, consentimientos]

@@ -1,0 +1,8 @@
+tipos_consentimiento:
+  - codigo: uso_imagen
+    centro_nombre: CSS de Villarrota
+    nombre: Uso de imagen
+    naturaleza: consentimiento
+    reglas:
+      - { condicion: { tipo: siempre }, otorgante: persona, firma_persona: false }
+    texto: textos/uso_imagen.md

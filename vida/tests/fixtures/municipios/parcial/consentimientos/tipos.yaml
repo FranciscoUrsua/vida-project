@@ -1,0 +1,9 @@
+tipos_consentimiento:
+  - codigo: tratamiento_datos
+    centro: VP-C-CSS-NORTE
+    centro_nombre: CSS Norte de Villaprueba
+    nombre: Información sobre el tratamiento de datos
+    naturaleza: informacion
+    reglas:
+      - { condicion: { tipo: siempre }, otorgante: persona, firma_persona: false }
+    texto: textos/tratamiento_datos.md

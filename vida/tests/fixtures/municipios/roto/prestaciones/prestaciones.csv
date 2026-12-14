@@ -1,0 +1,3 @@
+codigo,nombre,categoria_especifica,activa,tipos_centro
+010100,Información y orientación,0101,true,css_general
+010200,Prestación de prueba,0101,true,css_general|centro_inventado
