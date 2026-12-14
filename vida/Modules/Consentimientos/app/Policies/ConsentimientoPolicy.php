@@ -3,7 +3,6 @@
 namespace Modules\Consentimientos\Policies;
 
 use App\Models\Ciudadano;
-use App\Models\HistoriaSocial;
 use App\Models\Scopes\AmbitoUoScope;
 use App\Models\User;
 use App\Services\AmbitoUsuario;
@@ -104,11 +103,7 @@ class ConsentimientoPolicy
 
     private function enAmbito(User $usuario, Ciudadano $persona): bool
     {
-        $historia = HistoriaSocial::withoutGlobalScope(AmbitoUoScope::class)
-            ->where('ciudadano_id', $persona->id)
-            ->whereIn('estado', ['abierta', 'en_seguimiento'])
-            ->latest()
-            ->first();
+        $historia = $this->ambito->historiaPrincipalDe($persona->id);
 
         return $historia !== null && ($this->ambito->gestionaHistoria($usuario, $historia) || $this->ambito->leePorPlan($usuario, $historia));
     }

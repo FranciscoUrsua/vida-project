@@ -2,6 +2,18 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Calidad del 9 y 10 dic, tarea 1 (cierre): Consentimientos e Intervención con los scopes de la historia
+
+Área: Consentimientos e Intervención. Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 1, aceptación. Adelanta la parte de la tarea 2 de `2026-12-correcciones-informes-11-14.md` que pide reutilizar los scopes de la historia en Consentimientos («reutilízalos si existen»).
+
+- `ConsentimientoPolicy::enAmbito()` usa `AmbitoUsuario::historiaPrincipalDe()` en lugar de su propia consulta con los estados escritos.
+- `AccesoHistoriaPersona` y `AvisoPlazasService::historiaDe()` usan `HistoriaSocial::abiertaPrimero()`.
+- **Literales que quedan, a propósito**:
+  - escrituras de un estado concreto: `AperturaHistoriaService` crea la historia `abierta`, y `CierreHistoriaService` la devuelve a `abierta`;
+  - correspondencia estado → texto o tono: `Tonos` de Intervención, la etiqueta de `ciudadano-page.blade.php` y `HistoriaSocial::etiquetaEstado()`.
+  Ninguno decide qué historia es la abierta ni la principal.
+- **Regresión**: `ReservadosTest`, `PermisosTest` y `PropietarioTest` (Consentimientos), y `PrescripcionTsrTest` y `PlazasRecursosTest` (Intervención): 44 en verde.
+
 ## 2026-12-14 — Calidad del 9 y 10 dic, tarea 1 (cierre): scope `HistoriaSocial::abiertaPrimero()`
 
 Área: modelos compartidos (`vida/app`). Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 1, aceptación («ningún otro sitio con la lista de estados de la historia abierta»).

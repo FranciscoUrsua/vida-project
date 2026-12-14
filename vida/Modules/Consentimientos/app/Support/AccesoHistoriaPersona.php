@@ -19,8 +19,7 @@ class AccesoHistoriaPersona
     {
         $historia = HistoriaSocial::withoutGlobalScope(AmbitoUoScope::class)
             ->where('ciudadano_id', $persona->id)
-            ->orderByRaw("CASE WHEN estado IN ('abierta', 'en_seguimiento') THEN 0 ELSE 1 END")
-            ->latest()
+            ->abiertaPrimero()
             ->first();
 
         if ($historia !== null) {

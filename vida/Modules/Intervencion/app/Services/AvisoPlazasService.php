@@ -115,13 +115,12 @@ class AvisoPlazasService
         ]);
     }
 
-    /** Historia abierta más reciente de la persona, sin scope. */
+    /** Historia de la persona, la principal o, si no hay, la más reciente; sin scope. */
     private function historiaDe(int $ciudadanoId): ?HistoriaSocial
     {
         return HistoriaSocial::withoutGlobalScopes()
             ->where('ciudadano_id', $ciudadanoId)
-            ->orderByRaw('CASE WHEN estado IN ('.implode(', ', array_fill(0, count(HistoriaSocial::ESTADOS_ABIERTA), '?')).') THEN 0 ELSE 1 END', HistoriaSocial::ESTADOS_ABIERTA)
-            ->latest()
+            ->abiertaPrimero()
             ->first();
     }
 }
