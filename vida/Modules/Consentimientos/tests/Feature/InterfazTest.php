@@ -218,7 +218,8 @@ class InterfazTest extends TestCase
             'nivel' => NivelRequisito::Bloqueante, 'activo' => true,
         ]);
 
-        Livewire::actingAs($this->psicologaVallecas)->test(ConsentimientosPersona::class, ['ciudadanoId' => $this->lucas->id])
+        // La sección de requisitos llega en diferido (tarea 9.2 de las correcciones 11-14)
+        Livewire::withoutLazyLoading()->actingAs($this->psicologaVallecas)->test(ConsentimientosPersona::class, ['ciudadanoId' => $this->lucas->id])
             ->assertSee('Requisitos en sus centros')
             ->assertSee($this->tipoPsico->nombre)
             ->assertSee($requisito->accion->etiqueta());

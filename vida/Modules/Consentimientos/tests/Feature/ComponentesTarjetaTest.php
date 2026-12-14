@@ -48,7 +48,8 @@ class ComponentesTarjetaTest extends TestCase
         $protegida = Ciudadano::factory()->create(['colectivo_extra_protegido' => true]);
 
         foreach ([ConsentimientosPersona::class, GenerarConsentimiento::class, RegistrarFirmado::class, RequisitosPersonaCard::class] as $componente) {
-            Livewire::actingAs($this->psicologaVallecas)->test($componente, ['ciudadanoId' => $protegida->id])->assertForbidden();
+            // Sin diferir: la tarjeta de requisitos autoriza en su mount, que llega en la petición diferida
+            Livewire::withoutLazyLoading()->actingAs($this->psicologaVallecas)->test($componente, ['ciudadanoId' => $protegida->id])->assertForbidden();
         }
     }
 

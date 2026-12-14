@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Lazy;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -19,12 +20,14 @@ use Modules\Requisitos\Support\RequisitoEnCentro;
 
 /**
  * Los requisitos que aplican a la persona en los centros donde está asignada o inscrita, dentro de
- * la tarjeta «Consentimientos» de la ficha (correcciones 11-14, tarea 7). Se recalculan cuando la
- * tarjeta o sus modales cambian un consentimiento.
+ * la tarjeta «Consentimientos» de la ficha (correcciones 11-14, tarea 7). Llega en diferido, porque
+ * verificar cada acción en cada centro es lo más caro de la ficha (tarea 9.2). Se recalculan cuando
+ * la tarjeta o sus modales cambian un consentimiento.
  *
  * @property-read Ciudadano $persona
  * @property-read list<RequisitoEnCentro> $requisitos
  */
+#[Lazy]
 class RequisitosPersonaCard extends Component
 {
     #[Locked]
@@ -60,6 +63,11 @@ class RequisitosPersonaCard extends Component
     public function actualizar(): void
     {
         unset($this->requisitos);
+    }
+
+    public function placeholder(): string
+    {
+        return '<div aria-busy="true"></div>';
     }
 
     public function render(): View

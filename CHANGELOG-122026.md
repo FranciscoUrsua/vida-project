@@ -2,6 +2,23 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 9.2: la tarjeta de requisitos de la ficha, en diferido
+
+Módulo: Consentimientos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 9, punto 2.
+
+**`RequisitosPersonaCard`** pasa a `#[Lazy]`, con un marcador vacío (`aria-busy`). La ficha ya no verifica cada acción en cada centro al cargarse.
+
+**TF-CON-58** (`Modules/Consentimientos/tests/Feature/RequisitosPersonaConsultasTest.php`). Persona con tres centros (dos asignaciones y una inscripción) y cuatro requisitos de consentimiento:
+- una sola consulta de `requisitos_accion` y como mucho dos de `tipos_consentimiento`;
+- en la tarjeta de consentimientos, al cargar, ninguna consulta de requisitos.
+- Negativos comprobados: con el código anterior salen 19 consultas de requisitos; sin `#[Lazy]` falla la parte de la ficha.
+
+**Tests adaptados**, porque la tarjeta llega en diferido:
+- `InterfazTest::requisitos_en_sus_centros` monta con `Livewire::withoutLazyLoading()`.
+- En TF-CON-56, el caso de fuera de ámbito también: `RequisitosPersonaCard` autoriza en su `mount`, que ahora llega con la petición diferida. La seguridad no cambia.
+
+**Regresión** (30 en verde): `InterfazTest`, `ComponentesTarjetaTest`, `VerificacionTest`, `RequisitosDePersonaTest`, `VerificadorRequisitosTest` y `EjecutarAccionTest`.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 9.2 (compartido): `verificar()` con los requisitos activos ya cargados
 
 Módulo: Requisitos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 9, punto 2. Es el cambio compartido, antes del de Consentimientos.
