@@ -109,7 +109,6 @@ class CitaPolicy
         return $cita->profesional_id === $user->id && $user->can('citas.atender');
     }
 
-    /** Identificar a la persona de una cita externa. */
     public function identificar(User $user, Cita $cita): bool
     {
         return $user->can('citas.gestionar') && $this->delCentro($user, $cita->centro_id);

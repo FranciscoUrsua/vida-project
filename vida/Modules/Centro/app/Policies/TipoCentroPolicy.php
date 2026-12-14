@@ -35,13 +35,11 @@ class TipoCentroPolicy
         return $this->administra($usuario);
     }
 
-    /** Programar una denominación nueva. */
     public function renombrar(User $usuario, TipoCentro $tipo): bool
     {
         return $this->administra($usuario);
     }
 
-    /** Gestionar los cierres de calendario comunes del tipo. */
     public function gestionarCalendario(User $usuario, TipoCentro $tipo): bool
     {
         return $this->administra($usuario);

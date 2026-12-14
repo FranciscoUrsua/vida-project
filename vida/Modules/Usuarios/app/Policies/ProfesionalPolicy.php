@@ -20,7 +20,6 @@ use Modules\Usuarios\Models\Profesional;
  */
 class ProfesionalPolicy
 {
-    /** Si el actor puede desactivar al profesional. */
     public function desactivar(User $actor, Profesional $profesional): bool
     {
         $usuario = $profesional->usuario;

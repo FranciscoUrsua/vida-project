@@ -202,7 +202,6 @@ class User extends Authenticatable implements FilamentUser
         return Superficie::Supervision->accesiblePara($this) || Superficie::Agenda->accesiblePara($this);
     }
 
-    /** Solo roles de gestión y supervisión pueden acceder al panel de administración. */
     /**
      * El enlace de recuperación sale por el módulo Comunicaciones, el único que envía (P9a), y no
      * por la notificación de Laravel.
@@ -214,6 +213,7 @@ class User extends Authenticatable implements FilamentUser
         app(Comunicaciones::class)->avisar(Destinatario::deUsuario($this), AvisosContrasena::recuperacion($enlace));
     }
 
+    /** El panel es el backoffice: con `backoffice.acceder` y sin estar dado de baja. */
     public function canAccessPanel(Panel $panel): bool
     {
         return ! $this->estaDesactivado() && $this->accedeAlBackoffice();

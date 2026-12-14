@@ -66,7 +66,6 @@ class FichaPolicy
             || $usuario->can('colectivo_protegido.aprobar_acceso');
     }
 
-    /** Si el usuario puede registrar una ficha de la persona para este ciudadano. */
     public function crearDePersona(User $usuario, Ciudadano $ciudadano): bool
     {
         if (! $usuario->can(self::PERMISO_REGISTRAR_PERSONA) || ! Gate::forUser($usuario)->allows('view', $ciudadano)) {

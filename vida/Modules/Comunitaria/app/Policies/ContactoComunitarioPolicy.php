@@ -14,13 +14,11 @@ class ContactoComunitarioPolicy
 {
     use ReglasComunitaria;
 
-    /** Añadir un contacto a un espacio o una entidad. */
     public function create(User $usuario): bool
     {
         return $usuario->can('comunitaria.directorio_editar') && $this->moduloEnSuCentro($usuario);
     }
 
-    /** Editar un contacto activo o marcarlo como referencia. */
     public function update(User $usuario, ContactoComunitario $contacto): bool
     {
         return $contacto->activo && $this->create($usuario);

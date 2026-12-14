@@ -38,8 +38,8 @@ use Throwable;
  * prestaciones sin tipo de centro (P8 del cierre de la 1.0).
  *
  * Un fallo avisa una vez y no vuelve a avisar mientras siga igual; cuando se resuelve y vuelve
- * a aparecer, avisa otra vez. El correo queda para cuando VIDA envíe correos (B1, aplazado en
- * `DS-2026-12-03-10`): hoy solo hay aviso en VIDA y registro en el log.
+ * a aparecer, avisa otra vez: en VIDA y por correo a cada `adm_sistema` activo (P9d del cierre de
+ * la 1.0), además del registro en el log.
  */
 class VigilanciaSistema
 {

@@ -16,7 +16,6 @@ class VinculoComunitarioPolicy
 {
     use ReglasComunitaria;
 
-    /** Ver los vínculos del centro. */
     public function viewAny(User $usuario, Centro $centro): bool
     {
         return $this->leeCentro($usuario, $centro);
@@ -32,7 +31,6 @@ class VinculoComunitarioPolicy
         return $this->gestionaCentro($usuario, $centro) || $usuario->can('comunitaria.vinculos_administrar');
     }
 
-    /** Editar un vínculo activo. */
     public function update(User $usuario, VinculoComunitario $vinculo): bool
     {
         return $vinculo->activo && $this->create($usuario, $vinculo->centro);

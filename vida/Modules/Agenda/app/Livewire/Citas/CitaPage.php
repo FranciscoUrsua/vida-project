@@ -60,8 +60,10 @@ class CitaPage extends Component
     /** Resultado de la última acción, para el aviso. */
     public ?string $aviso = null;
 
-    /** Carga la cita (la ruta ya ha comprobado `view`). */
-    /** Abrir la cita registra el acceso a la persona, como la Agenda del centro (P5 del cierre de la 1.0, AC-5). */
+    /**
+     * La ruta ya ha comprobado `view` de la cita. Abrirla registra el acceso a la persona, como la
+     * Agenda del centro (P5 del cierre de la 1.0, AC-5).
+     */
     public function mount(Cita $cita): void
     {
         $this->cita = $cita;

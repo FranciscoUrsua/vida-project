@@ -62,7 +62,6 @@ class CentroPolicy
         return $this->update($usuario, $centro);
     }
 
-    /** Programar una denominación nueva del centro. */
     public function renombrar(User $usuario, Centro $centro): bool
     {
         return $this->administra($usuario);

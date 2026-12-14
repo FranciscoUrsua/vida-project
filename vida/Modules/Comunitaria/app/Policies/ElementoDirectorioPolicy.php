@@ -17,13 +17,11 @@ abstract class ElementoDirectorioPolicy
 {
     use ReglasComunitaria;
 
-    /** Ver el directorio. */
     public function viewAny(User $usuario): bool
     {
         return $usuario->can('comunitaria.ver') && $this->moduloDisponible($usuario);
     }
 
-    /** Ver la ficha y sus contactos. */
     public function view(User $usuario, EspacioComunitario|EntidadComunitaria $elemento): bool
     {
         return $this->viewAny($usuario);

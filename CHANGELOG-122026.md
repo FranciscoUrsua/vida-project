@@ -2,6 +2,35 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Calidad del 9 y 10 dic, tarea 2.1: docblocks apilados y huérfanos, cabecera de `VigilanciaSistema` y resúmenes de relleno en policies
+
+Área: transversal (solo comentarios). Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 2, commit 2.1.
+
+**Docblocks apilados y huérfanos**
+- `User`: el docblock de `canAccessPanel()` («Solo roles de gestión y supervisión…») había quedado encima del de `sendPasswordResetNotification()`. Se quita de ahí, y `canAccessPanel()` recibe uno que dice lo que hace: el panel es el backoffice, con `backoffice.acceder` y sin estar dado de baja.
+- `CitaPage::mount()`: los dos docblocks apilados se funden en uno.
+- `CitacionService`: se borra el «Si la hora de la cita ya pasó» suelto que quedó al mover `yaEmpezo()` a `Cita`.
+
+**Cabecera de `VigilanciaSistema`**
+- Ya no dice que el correo queda para más adelante. Los fallos se avisan en VIDA y por correo a cada `adm_sistema` activo (P9d), además del log.
+
+**Resúmenes de relleno en policies**
+- Revisé a mano los 70 docblocks de una línea sobre métodos públicos de `app/Policies` y `Modules/*/app/Policies`.
+- Borré los 12 que solo repiten el verbo del método:
+  - `TipoCentroPolicy::renombrar` y `::gestionarCalendario`;
+  - `CentroPolicy::renombrar`;
+  - `ElementoDirectorioPolicy::viewAny` y `::view`;
+  - `VinculoComunitarioPolicy::viewAny` y `::update`;
+  - `ContactoComunitarioPolicy::update` y `::create`;
+  - `CitaPolicy::identificar`;
+  - `ProfesionalPolicy::desactivar`;
+  - `FichaPolicy::crearDePersona`.
+- Los demás se quedan porque llevan una regla, una RN, una restricción o qué abarca la habilidad. Por ejemplo, «Tomar, soltar, citar y desistir.» o «Editar los datos (solo si está activo).».
+
+**Comprobaciones**
+- **CI-08** (`php scripts/calidad/ci08.php HEAD` sobre los 12 ficheros): «CI-08: OK (12 ficheros, tokens idénticos)».
+- **TF-QC-19 a 31** (los 14 `ComentariosSinRellenoTest`): en verde.
+
 ## 2026-12-14 — Calidad del 9 y 10 dic, tarea 1 (cierre): Consentimientos e Intervención con los scopes de la historia
 
 Área: Consentimientos e Intervención. Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 1, aceptación. Adelanta la parte de la tarea 2 de `2026-12-correcciones-informes-11-14.md` que pide reutilizar los scopes de la historia en Consentimientos («reutilízalos si existen»).

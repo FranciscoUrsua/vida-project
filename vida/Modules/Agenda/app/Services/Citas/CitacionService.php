@@ -450,7 +450,6 @@ class CitacionService
         ]);
     }
 
-    /** Si la hora de la cita ya pasó. */
     /**
      * Solicitud nueva tras cancelar: mismo tipo, urgencia y destino, enlazada a la anterior.
      *
