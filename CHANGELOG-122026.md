@@ -2,6 +2,17 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Calidad del 9 y 10 dic, tarea 3.2 (a): interfaz `ComprobacionVigilancia`
+
+Área: sistema (`vida/app`, lo compartido). Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 3, commit 3.2, partido en tres para no tocar a la vez lo compartido y los módulos que lo usan:
+- (a) la interfaz;
+- (b) las comprobaciones de dominio en sus módulos;
+- (c) `VigilanciaSistema` las recorre.
+
+Cada uno deja la vigilancia funcionando igual.
+
+- `App\Services\Sistema\ComprobacionVigilancia` (`comprobar(): ?FalloVigilancia`), con la etiqueta del contenedor `ETIQUETA = 'sistema.vigilancia.comprobaciones'`, como `DocumentoPolicy::ETIQUETA_ACCESOS`. Todavía nada la implementa ni la recorre.
+
 ## 2026-12-14 — Calidad del 9 y 10 dic, tarea 3.1: corrección del CI rojo (`horario_habitual`)
 
 Área: Agenda. Corrige el run 49306779130 de «Calidad de código» (en rojo sobre `fec14758`).
