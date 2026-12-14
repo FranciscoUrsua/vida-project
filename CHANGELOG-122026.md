@@ -2,6 +2,17 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 3.2 (Atención): el registro de atención por `ejecutar()`
+
+Módulo: Atención. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 3, commit 3.2.
+
+**`RegistroAtencionService::registrar()`**
+- Con centro, verifica con `VerificadorRequisitos::ejecutar()`.
+- Sin centro, solo crea, en su transacción. Es la variante de antes, que verificaba solo si había centro; el modelo rechaza después por RN-15.
+- Fuera el `Ciudadano::withoutGlobalScopes()`.
+
+**Regresión**: `CircuitoTest` (TF-CON-32, registrar atención y derivar) y `RegistroAtencionTest`, sin tocar: 12 en verde.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 3.2 (Centro): la inscripción en una actividad por `ejecutar()`; la persona dada de baja ya no se inscribe
 
 Módulo: Centro. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 3, commit 3.2.

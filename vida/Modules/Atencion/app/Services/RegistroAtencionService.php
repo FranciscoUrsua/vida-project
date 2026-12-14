@@ -43,21 +43,19 @@ class RegistroAtencionService
         // El centro de la acción: el de la cita o el activo de quien atiende (sin él, el modelo rechaza por RN-15)
         $centro = $citaId !== null ? Cita::find($citaId)?->centro : app(CentroDeUsuario::class)->centroActivo($autor);
 
-        return DB::transaction(function () use ($ciudadanoId, $autor, $datos, $citaId, $centro, $justificacionRequisitos): RegistroAtencion {
-            $requisitos = app(VerificadorRequisitos::class);
-            $verificacion = $centro === null ? null : $requisitos->exigir(
-                new ContextoAccion(AccionRequisito::RegistrarAtencion, $centro, $autor),
-                Ciudadano::withoutGlobalScopes()->findOrFail($ciudadanoId),
-                $justificacionRequisitos,
-            );
+        $crear = fn (): RegistroAtencion => $this->crear($ciudadanoId, $autor, $datos, $citaId);
 
-            $registro = $this->crear($ciudadanoId, $autor, $datos, $citaId);
-            if ($verificacion !== null) {
-                $requisitos->registrarJustificaciones($verificacion, $registro);
-            }
+        // Sin centro no hay contexto que verificar: el modelo rechaza después por RN-15
+        if ($centro === null) {
+            return DB::transaction($crear);
+        }
 
-            return $registro;
-        });
+        return app(VerificadorRequisitos::class)->ejecutar(
+            new ContextoAccion(AccionRequisito::RegistrarAtencion, $centro, $autor),
+            $ciudadanoId,
+            $justificacionRequisitos,
+            $crear,
+        );
     }
 
     /** @param array{tipo: string, fecha: string, prestacion_id: int|null, demanda: string, respuesta: string|null} $datos */
