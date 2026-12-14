@@ -2,6 +2,14 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Comentarios de las DS, tarea 1: Documentos (DS-2026-12-08-01)
+
+Instrucción `grok/2026-12-comentarios-ds-08-09.md`, tarea 1. Solo comentarios.
+
+- En `ResolverFuentesInforme::construirMapaValores()`, los cuatro comentarios de los merge tags que salen como «—» (expediente, plan, profesional y centro) remiten solo al BACKLOG.
+- Ya no achacan el hueco a módulos que existen.
+- Los valores no cambian.
+
 ## 2026-12-14 — Calidad del 9 y 10 dic, tarea 6: los scripts de transformación de la limpieza de comentarios se perdieron
 
 Área: calidad. Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 6.

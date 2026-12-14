@@ -236,7 +236,7 @@ class ResolverFuentesInforme
             'direccion' => $ciudadano->direccion_texto ?? '—',
             'telefono' => $ciudadano->telefono ?? '—',
 
-            // Expediente — pendiente hasta módulo Intervención (BACKLOG)
+            // Expediente — pendiente (BACKLOG)
             'numero_expediente' => '—',
             'fecha_apertura' => $historia?->created_at->format('d/m/Y') ?? '—',
             'motivo_demanda' => '—',
@@ -254,17 +254,17 @@ class ResolverFuentesInforme
             'score_lawton' => $ultimoLawton !== null ? (string) $ultimoLawton->score_total : '—',
             'interpretacion_lawton' => $ultimoLawton?->interpretacion_codigo ?? '—',
 
-            // Plan de intervención — pendiente hasta módulo Intervención (BACKLOG)
+            // Plan de intervención — pendiente (BACKLOG)
             'lista_prestaciones' => '—',
             'fecha_inicio_plan' => '—',
             'objetivos_plan' => '—',
 
-            // Profesional — campos extendidos pendientes de módulo Usuarios completo (BACKLOG)
+            // Profesional — pendiente (BACKLOG)
             'nombre_profesional' => $profesional->nombreVisible(),
             'cargo_profesional' => $profesional->profesional->cargo->nombre ?? '—',
             'numero_colegiado' => '—',
 
-            // Centro — pendiente de relación User→Centro en módulo Usuarios (BACKLOG)
+            // Centro — pendiente (BACKLOG)
             'nombre_centro' => '—',
             'direccion_centro' => '—',
             'telefono_centro' => '—',
