@@ -2,6 +2,13 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Comentarios de las DS, tarea 6: Atención (DS-2026-12-09-05)
+
+Instrucción `grok/2026-12-comentarios-ds-08-09.md`, tarea 6. Solo comentarios.
+
+- El docblock de `RegistroAtencion::crearDesdeOrigen()` ya no dice que lo llama el módulo Centro.
+- No se retiran ni el método ni TF-AT-05. Sigue en el BACKLOG confirmar que es código muerto.
+
 ## 2026-12-14 — Comentarios de las DS, tarea 5: Mensajes (DS-2026-12-09-04, ampliada el 10 dic)
 
 Instrucción `grok/2026-12-comentarios-ds-08-09.md`, tarea 5. Cambian comentarios y PHPDoc, y además los dos mensajes de `UnauthorizedException`.

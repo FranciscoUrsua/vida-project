@@ -206,7 +206,7 @@ class RegistroAtencion extends Model
 
     /**
      * Crea un RegistroAtencion desde la inscripción en una actividad.
-     * Llamado por el módulo Centro (fase 2) — no requiere profesional.
+     * No requiere profesional.
      *
      * @param int $ciudadanoId ID del ciudadano.
      * @param string $origenTipo Clase del modelo origen.
