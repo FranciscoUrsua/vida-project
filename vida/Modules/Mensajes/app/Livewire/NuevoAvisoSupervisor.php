@@ -14,9 +14,9 @@ use Modules\Mensajes\Services\AlertaService;
 /**
  * Formulario del supervisor para enviar un aviso a todo su equipo.
  *
- * Solo para el rol de supervisión y solo a una UO en la que el supervisor
- * tenga adscripción vigente (`modulo-mensajes.md` §2.3). El aviso es
- * unidireccional: el equipo lo descarta, no lo responde.
+ * Solo con `AlertaPolicy::crearAvisoEquipo` (permiso `mensajes.aviso_uo`) y solo a una UO de su
+ * ámbito: la suya o una descendiente (B10). El aviso es unidireccional: el equipo lo descarta, no
+ * lo responde.
  *
  * @property-read Collection<int, UnidadOrganizativa> $uosPropias
  */
@@ -32,7 +32,7 @@ class NuevoAvisoSupervisor extends Component
     /** Confirmación del último envío. */
     public ?string $confirmacion = null;
 
-    /** Exige el rol de supervisión y preselecciona la UO del supervisor. */
+    /** Exige `AlertaPolicy::crearAvisoEquipo` y preselecciona la primera UO de las que puede elegir. */
     public function mount(): void
     {
         abort_unless(auth()->user()?->can('crearAvisoEquipo', Alerta::class) ?? false, 403);

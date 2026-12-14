@@ -2,6 +2,22 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Comentarios de las DS, tarea 5: Mensajes (DS-2026-12-09-04, ampliada el 10 dic)
+
+Instrucción `grok/2026-12-comentarios-ds-08-09.md`, tarea 5. Cambian comentarios y PHPDoc, y además los dos mensajes de `UnauthorizedException`.
+
+**Comentarios**: nombran el permiso o la policy y el ámbito.
+- `ControlAlertasPage::mount()`: `supervision.panel`.
+- `NuevoAvisoSupervisor`, cabecera y `mount()`: `AlertaPolicy::crearAvisoEquipo` (permiso `mensajes.aviso_uo`), y solo una UO del ámbito (B10).
+- `AlertaService::crearAvisoSupervisor()`: el `@param $uo` y el `@throws`.
+- Los dos resúmenes de `UnauthorizedException`.
+
+**Mensajes**:
+- `noEsSupervisor()`: «El usuario #N no tiene permiso para enviar avisos al equipo.» No nombra el rol.
+- `uoAjena()`: «…: está fuera de su ámbito.», en lugar de «no es su UO». La policy mira `uoSubtreeIds()`, no solo la UO propia.
+
+**Tests**: ningún test compara esos textos. `ControlAlertasSupervisorTest` y `MensajeriaServiceTest`, sin tocarlos: 27 en verde.
+
 ## 2026-12-14 — Comentarios de las DS, tarea 4: Supervisión (DS-2026-12-09-03)
 
 Instrucción `grok/2026-12-comentarios-ds-08-09.md`, tarea 4. Solo comentarios.

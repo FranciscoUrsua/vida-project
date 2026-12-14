@@ -21,15 +21,15 @@ class UnauthorizedException extends RuntimeException
         );
     }
 
-    /** Construye la excepción cuando el usuario no tiene el rol de supervisión. */
+    /** Construye la excepción cuando el usuario no puede enviar avisos al equipo. */
     public static function noEsSupervisor(int $usuarioId): self
     {
-        return new self("El usuario #{$usuarioId} no tiene el rol de supervisión.");
+        return new self("El usuario #{$usuarioId} no tiene permiso para enviar avisos al equipo.");
     }
 
-    /** Construye la excepción cuando el supervisor no está adscrito a la UO. */
+    /** Construye la excepción cuando la UO del aviso está fuera del ámbito del supervisor. */
     public static function uoAjena(int $usuarioId, int $uoId): self
     {
-        return new self("El usuario #{$usuarioId} no puede enviar avisos a la UO #{$uoId}: no es su UO.");
+        return new self("El usuario #{$usuarioId} no puede enviar avisos a la UO #{$uoId}: está fuera de su ámbito.");
     }
 }

@@ -49,7 +49,7 @@ class ControlAlertasPage extends Component
     /** Parte escalada cuyo cierre está pendiente de confirmar. */
     public ?int $cierreConfirmandoId = null;
 
-    /** Exige el rol de supervisión. */
+    /** Exige el permiso `supervision.panel`. */
     public function mount(): void
     {
         abort_unless(Auth::user()?->can('supervision.panel') ?? false, 403);

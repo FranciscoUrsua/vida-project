@@ -158,9 +158,9 @@ class AlertaService
      * miembro lo descarta por su cuenta y no admite respuesta.
      *
      * @param User $supervisor Supervisor que envía el aviso.
-     * @param UnidadOrganizativa $uo UO del equipo; debe ser la del supervisor.
+     * @param UnidadOrganizativa $uo UO del equipo; debe estar en el ámbito del supervisor (la suya o una descendiente, B10).
      *
-     * @throws UnauthorizedException Si no tiene el rol de supervisión o la UO no es la suya.
+     * @throws UnauthorizedException Si no puede `AlertaPolicy::crearAvisoEquipo` o la UO no está en su ámbito.
      */
     public function crearAvisoSupervisor(User $supervisor, UnidadOrganizativa $uo, string $titulo, string $cuerpo): Alerta
     {
