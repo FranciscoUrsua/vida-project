@@ -861,3 +861,14 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Estado:** `aplicada`
 - **Dónde se aplicó:** tarea 2.2 de las correcciones 11-14: comentario en `ConsentimientoPolicy::enAmbito()` y en `AccesoHistoriaPersona::ve()`; TF-CON-48 lo fija.
 
+
+## DS-2026-12-14-06
+
+- **Fecha y hora:** 2026-12-14 18:48 (Europe/Madrid)
+- **Tarea:** correcciones de los informes del 11 al 14 dic (`grok/2026-12-correcciones-informes-11-14.md`), tarea 7: partir `ConsentimientosPersona`.
+- **Pregunta (literal):** «Tarea 7 (partir ConsentimientosPersona): InterfazTest usa una sola instancia de la tarjeta para generar, subir y revisar, y llama a generar/abrirSubir/subir sobre ConsentimientosPersona. Al partir la tarjeta en GenerarConsentimiento y RegistrarFirmado, ese test no puede quedar «sin tocar salvo los use», como pide la instrucción. ¿Qué hago?» Opciones:
+  - «Adaptar el test (Recomendado)»: cada flujo de InterfazTest pasa a su componente (generar en GenerarConsentimiento, subir en RegistrarFirmado, revisar en la tarjeta), con las mismas comprobaciones. Lo anoto como DS y en el CHANGELOG.
+  - «Posponer la tarea 7»: no partir la tarjeta ahora; llevarla al BACKLOG con el conflicto y seguir con las tareas 8 a 14.
+- **Respuesta (literal):** «Adaptar el test (Recomendado)»
+- **Estado:** `en curso`
+- **Dónde se aplica:** tarea 7 de las correcciones 11-14. `InterfazTest` se adapta flujo a flujo, sin quitar ninguna comprobación.
