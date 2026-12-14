@@ -2,6 +2,33 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 8: `SinLogicaEspecificaTest` recorre el código
+
+Área: tests de arquitectura. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 8.
+
+**Recorrido**: la constante `FICHEROS` (44 ficheros) se sustituye por un recorrido de `app/`, `resources/views`, `Modules/*/app` y `Modules/*/resources/views`. Seeders, factories, migraciones y tests quedan fuera. Ya no hay `assertFileExists`: renombrar o partir un fichero no rompe el test.
+
+**`PROHIBIDOS` sale de los slugs y códigos reales.** El test, que pasa a `Tests\TestCase` con `RefreshDatabase`, lee de la base de datos:
+- los tipos de centro que dejan las migraciones;
+- los tipos de plan, escalas y fichas que crean `TipoPlanSeeder`, `EscalaSeeder` y `FichaSociodemograficaSeeder`;
+- las definiciones del CIAM (`TiposPlanCiam::definiciones()`, `FichasCiam::definiciones()` y las constantes de `EscalasCiam`).
+
+Un tipo nuevo de esos seeders queda cubierto sin tocar el test. La regla del prefijo `esp_` sobra: esos slugs salen ahora de `TipoPlanSeeder`.
+
+**Decisiones**
+- Es una consulta y no una constante compartida, porque los seeders definen los tipos con estructuras distintas. Extraer de sus ficheros con expresiones regulares cazaría también los códigos de los tramos de interpretación (`bajo`, `alto`…).
+- `piso`, `css`, `pfeiffer` y `lawton` dejan de estar prohibidos: no los crea ninguna migración ni ningún seeder de configuración. El `piso` que hay en la base de datos de desarrollo viene de datos, no de la configuración.
+- Por eso TF-PFE-38 usa `asp_general` en lugar del `'piso'` del ejemplo de la instrucción.
+
+**Encontrado en código que ya existía** (no se arregla aquí):
+- `Modules/Documentos/app/Services/ResolverFuentesInforme.php:218-220` lee las escalas `barthel`, `pfeiffer_spmsq` y `lawton_brody` por su código para las variables de los informes.
+- Va a la lista de excepciones con fecha (2026-12-14) y abre entrada en el BACKLOG §1.4.
+
+**Tests**
+- TF-PFE-32 en verde, y su negativo de la búsqueda se mantiene.
+- TF-PFE-38: un fichero nuevo, escrito fuera del repositorio y en ninguna lista, con `if ($tipo->slug === 'asp_general')`, se detecta. Renombrado, también.
+- Negativo comprobado: con el recorrido limitado a una lista fija de ficheros, TF-PFE-38 falla.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 7 (4/4): TF-CON-56, los componentes de la tarjeta autorizan por su cuenta
 
 Módulo: Consentimientos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 7, cierre.

@@ -2,86 +2,60 @@
 
 namespace Tests\Feature\Arquitectura;
 
+use Database\Seeders\Ciam\EscalasCiam;
+use Database\Seeders\Ciam\FichasCiam;
+use Database\Seeders\Ciam\TiposPlanCiam;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Modules\Centro\Models\TipoCentro;
+use Modules\Escalas\Database\Seeders\EscalaSeeder;
+use Modules\Escalas\Models\TipoEscala;
+use Modules\Intervencion\Database\Seeders\FichaSociodemograficaSeeder;
+use Modules\Intervencion\Database\Seeders\TipoPlanSeeder;
+use Modules\Intervencion\Models\TipoFicha;
+use Modules\Intervencion\Models\TipoPlan;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\TestCase;
+use Symfony\Component\Finder\Finder;
+use Tests\TestCase;
 
 /**
- * TF-PFE-32 — El código nuevo o modificado de «planes, fichas y escalas configurables» no
- * decide por el slug o el código de un tipo de centro, de plan, de ficha o de escala: todo
- * sale de la configuración (RN-PFE-01). Seeders y tests quedan fuera.
+ * TF-PFE-32 y 38 — El código no decide por el slug o el código de un tipo de centro, de plan, de
+ * ficha o de escala: todo sale de la configuración (RN-PFE-01; principios §3.1 y §4.2).
  *
- * Busca literales entrecomillados iguales a esos slugs y códigos. En las vistas Blade solo
- * mira las líneas con lógica (`@if`, `@php`, `match`, comparaciones), no los textos ni las
- * clases de estilo.
+ * Recorre `app/`, `resources/views`, `Modules/*\/app` y `Modules/*\/resources/views` (seeders,
+ * factories, migraciones y tests quedan fuera) y busca literales entrecomillados iguales a los
+ * slugs y códigos reales: los que dejan en la base de datos las migraciones y los seeders de
+ * configuración, más las definiciones del CIAM. Un tipo nuevo queda cubierto sin tocar el test. En
+ * las vistas Blade solo mira las líneas con lógica (`@if`, `@php`, `match`, comparaciones).
  */
 class SinLogicaEspecificaTest extends TestCase
 {
-    /** Ficheros de la instrucción (relativos a `vida/`). */
-    private const FICHEROS = [
-        'Modules/Intervencion/app/Enums/ContenidoValoracionesDocumento.php',
-        'Modules/Intervencion/app/Enums/ContenidoEscalasDocumento.php',
-        'Modules/Intervencion/app/Enums/PeriodicidadSeguimiento.php',
-        'Modules/Intervencion/app/Models/TipoPlan.php',
-        'Modules/Intervencion/app/Models/TipoPlanFichaRecomendada.php',
-        'Modules/Intervencion/app/Models/TipoPlanEscalaRecomendada.php',
-        'Modules/Intervencion/app/Models/TipoFicha.php',
-        'Modules/Intervencion/app/Models/Ficha.php',
-        'Modules/Intervencion/app/Services/PlanDeIntervencionService.php',
-        'Modules/Intervencion/app/Services/PlanPdfService.php',
-        'Modules/Intervencion/app/Services/Planes/InstrumentosPlanService.php',
-        'Modules/Intervencion/app/Services/Planes/DiagnosticoPlanService.php',
-        'Modules/Intervencion/app/Services/Actuaciones/PaseEscalaService.php',
-        'Modules/Intervencion/app/Http/Livewire/PlanPage.php',
-        'Modules/Intervencion/app/Http/Livewire/Plan/InstrumentosPlan.php',
-        'Modules/Intervencion/app/Http/Livewire/RegistrarEscalaPage.php',
-        'Modules/Intervencion/app/Http/Livewire/EscalaEncargoPage.php',
-        'Modules/Intervencion/app/Http/Livewire/TimelineHistoriaSocial.php',
-        'Modules/Intervencion/app/Http/Livewire/Concerns/ResultadoYValoracionEscala.php',
-        'Modules/Intervencion/app/Http/Livewire/Herramientas/HerramientaEntrevista.php',
-        'Modules/Intervencion/resources/views/livewire/plan-page.blade.php',
-        'Modules/Intervencion/resources/views/livewire/plan/instrumentos.blade.php',
-        'Modules/Intervencion/resources/views/livewire/registrar-escala-page.blade.php',
-        'Modules/Intervencion/resources/views/livewire/timeline-historia-social.blade.php',
-        'Modules/Intervencion/resources/views/livewire/herramientas/entrevista.blade.php',
-        'Modules/Intervencion/resources/views/partials/resultado-escala.blade.php',
-        'Modules/Intervencion/resources/views/pdf/plan.blade.php',
-        'Modules/Intervencion/database/migrations/2026_12_13_100001_add_documento_y_periodicidad_to_tipos_plan.php',
-        'Modules/Intervencion/database/migrations/2026_12_13_300001_create_instrumentos_recomendados_tipo_plan.php',
-        'Modules/Escalas/app/Models/TipoEscala.php',
-        'Modules/Escalas/app/Models/PaseEscala.php',
-        'Modules/Escalas/app/Enums/TonoInterpretacion.php',
-        'Modules/Escalas/app/Support/ResultadoEscala.php',
-        'Modules/Escalas/database/migrations/2026_12_13_200001_add_interpretaciones_y_valoracion_to_pases_escala.php',
-        'app/Support/Fichas/ValidadorDatosFicha.php',
-        'app/Support/Fichas/ValorCampo.php',
-        'app/Livewire/Fichas/SeleccionMultiple.php',
-        'resources/views/livewire/fichas/seleccion-multiple.blade.php',
-        'resources/views/components/ficha/campos.blade.php',
-        'app/Filament/Resources/TipoPlanResource.php',
-        'app/Filament/Resources/TipoFichaResource.php',
-        'app/Filament/Resources/TipoEscalaResource.php',
-        'app/Filament/Resources/TipoEscalaResource/Pages/CreateTipoEscala.php',
-        'app/Filament/Resources/TipoEscalaResource/Pages/EditTipoEscala.php',
-    ];
+    use RefreshDatabase;
 
-    /** Slugs y códigos de tipos de centro, plan, ficha y escala que no pueden decidir nada. */
-    private const PROHIBIDOS = [
-        'ciam', 'css', 'css_general', 'mayores', 'jovenes', 'juridica',
-        'piso', 'pia', 'asp_general', 'asp_psicologico', 'asp_socioeducativo',
-        'sociodemografica', 'barthel', 'pfeiffer', 'pfeiffer_spmsq', 'lawton', 'lawton_brody',
+    /**
+     * Excepciones, fichero (relativo a `vida/`) => literales que se admiten en él, cada una con su motivo.
+     * Solo pueden bajar.
+     *
+     * @var array<string, list<string>>
+     */
+    private const EXCEPCIONES = [
+        // 2026-12-14: las variables automáticas de los informes leen el último pase de las escalas de
+        // mayores por su código. Ya estaba antes del recorrido; se arreglará aparte (BACKLOG §1.4).
+        'Modules/Documentos/app/Services/ResolverFuentesInforme.php' => ['barthel', 'pfeiffer_spmsq', 'lawton_brody'],
     ];
 
     #[Test]
-    public function tf_pfe_32_sin_slugs_ni_codigos_de_tipos_en_el_codigo_nuevo(): void
+    public function tf_pfe_32_sin_slugs_ni_codigos_de_tipos_en_el_codigo(): void
     {
+        $prohibidos = $this->prohibidos();
         $hallazgos = [];
-        foreach (self::FICHEROS as $relativa) {
-            $ruta = dirname(__DIR__, 3).'/'.$relativa;
-            $this->assertFileExists($ruta, "Fichero de la instrucción que ya no existe: {$relativa}");
 
+        foreach ($this->ficheros(base_path()) as $relativa => $ruta) {
+            $admitidos = self::EXCEPCIONES[$relativa] ?? [];
             foreach (file($ruta) ?: [] as $n => $linea) {
-                foreach ($this->literalesProhibidos($linea, str_ends_with($relativa, '.blade.php')) as $literal) {
-                    $hallazgos[] = "{$relativa}:".($n + 1)." «{$literal}»";
+                foreach ($this->literalesProhibidos($linea, str_ends_with($relativa, '.blade.php'), $prohibidos) as $literal) {
+                    if (! in_array($literal, $admitidos, true)) {
+                        $hallazgos[] = "{$relativa}:".($n + 1)." «{$literal}»";
+                    }
                 }
             }
         }
@@ -93,15 +67,115 @@ class SinLogicaEspecificaTest extends TestCase
     #[Test]
     public function tf_pfe_32_detecta_una_condicion_por_slug(): void
     {
-        $this->assertSame(['piso'], $this->literalesProhibidos("if (\$tipo->slug === 'piso') {", false));
-        $this->assertSame(['barthel'], $this->literalesProhibidos('@if($escala->codigo === "barthel")', true));
-        $this->assertSame([], $this->literalesProhibidos('<div class="piso-seccion">', true));
+        $prohibidos = ['piso', 'barthel'];
+
+        $this->assertSame(['piso'], $this->literalesProhibidos("if (\$tipo->slug === 'piso') {", false, $prohibidos));
+        $this->assertSame(['barthel'], $this->literalesProhibidos('@if($escala->codigo === "barthel")', true, $prohibidos));
+        $this->assertSame([], $this->literalesProhibidos('<div class="piso-seccion">', true, $prohibidos));
     }
 
     /**
+     * TF-PFE-38 — Un fichero nuevo, en ninguna lista, con una condición por un slug real se detecta, y
+     * renombrarlo no rompe la búsqueda. Se escribe fuera del repositorio. [negativo]
+     */
+    #[Test]
+    public function tf_pfe_38_recorre_el_codigo_y_no_una_lista(): void
+    {
+        $prohibidos = $this->prohibidos();
+        $this->assertContains('asp_general', $prohibidos, 'El slug sale de la configuración, no de una lista del test.');
+
+        $raiz = sys_get_temp_dir().'/sin-logica-'.uniqid();
+        mkdir($raiz.'/Modules/Prueba/app/Services', 0777, true);
+        file_put_contents($raiz.'/Modules/Prueba/app/Services/Nuevo.php', "<?php\nif (\$tipo->slug === 'asp_general') {\n}\n");
+
+        try {
+            $this->assertSame(['Modules/Prueba/app/Services/Nuevo.php' => ['asp_general']], $this->buscar($raiz, $prohibidos));
+
+            rename($raiz.'/Modules/Prueba/app/Services/Nuevo.php', $raiz.'/Modules/Prueba/app/Services/Renombrado.php');
+            $this->assertSame(['Modules/Prueba/app/Services/Renombrado.php' => ['asp_general']], $this->buscar($raiz, $prohibidos));
+        } finally {
+            @unlink($raiz.'/Modules/Prueba/app/Services/Renombrado.php');
+            @unlink($raiz.'/Modules/Prueba/app/Services/Nuevo.php');
+        }
+    }
+
+    /**
+     * Slugs y códigos reales de tipos de centro, plan, ficha y escala.
+     *
      * @return list<string>
      */
-    private function literalesProhibidos(string $linea, bool $esBlade): array
+    private function prohibidos(): array
+    {
+        $this->seed([TipoPlanSeeder::class, EscalaSeeder::class, FichaSociodemograficaSeeder::class]);
+
+        return collect()
+            ->merge(TipoCentro::withoutGlobalScopes()->pluck('codigo'))
+            ->merge(TipoPlan::withoutGlobalScopes()->pluck('slug'))
+            ->merge(TipoEscala::withoutGlobalScopes()->pluck('codigo'))
+            ->merge(TipoFicha::withoutGlobalScopes()->whereNotNull('codigo')->pluck('codigo'))
+            ->merge(array_keys(TiposPlanCiam::definiciones()))
+            ->merge(array_keys(FichasCiam::definiciones()))
+            ->merge([EscalasCiam::E_EIIM, EscalasCiam::CMGB])
+            ->filter()
+            ->map(fn ($codigo) => mb_strtolower((string) $codigo))
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Hallazgos en una raíz cualquiera, sin excepciones.
+     *
+     * @param list<string> $prohibidos
+     *
+     * @return array<string, list<string>>
+     */
+    private function buscar(string $raiz, array $prohibidos): array
+    {
+        $hallazgos = [];
+        foreach ($this->ficheros($raiz) as $relativa => $ruta) {
+            foreach (file($ruta) ?: [] as $linea) {
+                foreach ($this->literalesProhibidos($linea, str_ends_with($relativa, '.blade.php'), $prohibidos) as $literal) {
+                    $hallazgos[$relativa][] = $literal;
+                }
+            }
+        }
+
+        return $hallazgos;
+    }
+
+    /**
+     * Ficheros PHP de código y vistas bajo la raíz, por su ruta relativa.
+     *
+     * @return array<string, string>
+     */
+    private function ficheros(string $raiz): array
+    {
+        $dirs = array_filter([
+            $raiz.'/app',
+            $raiz.'/resources/views',
+            ...(glob($raiz.'/Modules/*/app') ?: []),
+            ...(glob($raiz.'/Modules/*/resources/views') ?: []),
+        ], 'is_dir');
+
+        if ($dirs === []) {
+            return [];
+        }
+
+        $ficheros = [];
+        foreach ((new Finder)->files()->in($dirs)->name('*.php')->sortByName() as $fichero) {
+            $ficheros[substr($fichero->getRealPath(), strlen((string) realpath($raiz)) + 1)] = $fichero->getRealPath();
+        }
+
+        return $ficheros;
+    }
+
+    /**
+     * @param list<string> $prohibidos
+     *
+     * @return list<string>
+     */
+    private function literalesProhibidos(string $linea, bool $esBlade, array $prohibidos): array
     {
         if ($esBlade && ! preg_match('/@(if|elseif|php|unless|switch|case)\b|\bmatch\s*\(|===|!==|==|in_array/', $linea)) {
             return [];
@@ -111,8 +185,7 @@ class SinLogicaEspecificaTest extends TestCase
 
         return array_values(array_filter(
             $coincidencias[2],
-            fn (string $literal): bool => in_array(mb_strtolower($literal), self::PROHIBIDOS, true)
-                || str_starts_with(mb_strtolower($literal), 'esp_'),
+            fn (string $literal): bool => in_array(mb_strtolower($literal), $prohibidos, true),
         ));
     }
 }
