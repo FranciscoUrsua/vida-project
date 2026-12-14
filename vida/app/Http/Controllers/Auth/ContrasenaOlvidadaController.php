@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\Auth\AvisoContrasenaOlvidada;
-use App\Services\Auth\AvisosContrasena;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
@@ -13,6 +12,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Modules\Comunicaciones\Avisos\Destinatario;
+use Modules\Comunicaciones\Enums\CanalAviso;
 use Modules\Comunicaciones\Services\Comunicaciones;
 
 /**
@@ -53,8 +53,8 @@ class ContrasenaOlvidadaController extends Controller
         RateLimiter::hit($clave, 3600);
 
         $usuario = User::query()->noDesactivados()->whereRaw('lower(email) = ?', [mb_strtolower(trim($datos['email']))])->first();
-        $hayCorreo = $usuario !== null
-            && $comunicaciones->canalPara(Destinatario::deUsuario($usuario), AvisosContrasena::recuperacion('')) !== null;
+        // El enlace solo va por correo (`AvisosContrasena::recuperacion`)
+        $hayCorreo = $usuario !== null && $comunicaciones->puedeAvisarPor(Destinatario::deUsuario($usuario), CanalAviso::Correo);
 
         if ($hayCorreo) {
             Password::broker()->sendResetLink(['email' => $usuario->email]);

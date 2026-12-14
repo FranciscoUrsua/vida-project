@@ -2,6 +2,14 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Calidad del 9 y 10 dic, tarea 5a (2/2): la recuperación de contraseña pregunta por el canal sin un aviso vacío
+
+Área: autenticación (`vida/app`). Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 5 (a).
+
+- `ContrasenaOlvidadaController::enviar()` pasa a usar `Comunicaciones::puedeAvisarPor($destinatario, CanalAviso::Correo)`. Antes llamaba a `canalPara()` con `AvisosContrasena::recuperacion('')`, un aviso vacío montado solo para preguntar.
+- El controlador deja de importar `AvisosContrasena`. El resultado es el mismo, porque ese aviso solo admite el correo.
+- `RecuperacionContrasenaTest` (TF-CIE-35 a 37), sin tocarlo, y TF-CIE-42: 14 en verde junto a `AvisosTest`.
+
 ## 2026-12-14 — Calidad del 9 y 10 dic, tarea 5a (1/2): `Comunicaciones::puedeAvisarPor`
 
 Módulo: Comunicaciones. Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 5 (a).
