@@ -141,10 +141,7 @@ class ServicioGeneracionPDF
         // (EstiloInformeResource). dompdf no sustituye texto por página dentro del
         // flujo del documento, así que se retira del HTML y se dibuja aparte tras
         // renderizar (ver dibujarMarcas()).
-        $incluyeNumeroPagina = str_contains((string) ($estilo['html_pie'] ?? ''), EstiloInforme::MARCADOR_NUMERO_PAGINA);
-        if ($incluyeNumeroPagina) {
-            $estilo['html_pie'] = trim(str_replace(EstiloInforme::MARCADOR_NUMERO_PAGINA, '', $estilo['html_pie']));
-        }
+        [$estilo, $incluyeNumeroPagina] = EstiloInforme::separarNumeroPagina($estilo);
 
         $pdf = Pdf::loadView('documentos::informe', [
             'informe' => $informe,

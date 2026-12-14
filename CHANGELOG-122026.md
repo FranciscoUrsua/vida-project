@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 5 (compartido): `EstiloInforme::separarNumeroPagina()`
+
+Módulo: Documentos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 5. Es el cambio compartido, en su propio commit antes del de Intervención.
+
+**`EstiloInforme::separarNumeroPagina(array $estilo): array{0: array, 1: bool}`**: retira `MARCADOR_NUMERO_PAGINA` del `html_pie` de un estilo resuelto y dice si lo llevaba.
+
+**`ServicioGeneracionPDF::renderizar()`** lo usa en lugar de su código propio. Sigue dibujando el número aparte cuando el pie lleva el marcador.
+
+**Regresión**: `DocumentosTest` (TF-DOC-79 y 80, marcador en el pie) en verde: 24.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 5 (1/2): el documento del plan lleva el domicilio de la persona
 
 Módulo: Intervención. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 5, commit 1.

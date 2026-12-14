@@ -40,6 +40,27 @@ class EstiloInforme extends Model
      */
     public const MARCADOR_NUMERO_PAGINA = '{{ numero_pagina }}';
 
+    /**
+     * Retira el marcador del pie de un estilo resuelto y dice si lo llevaba: quien genera el PDF
+     * dibuja entonces el número aparte, o usa el suyo (el documento del plan).
+     *
+     * @param array<string, mixed> $estilo
+     *
+     * @return array{0: array<string, mixed>, 1: bool}
+     */
+    public static function separarNumeroPagina(array $estilo): array
+    {
+        $pie = (string) ($estilo['html_pie'] ?? '');
+
+        if (! str_contains($pie, self::MARCADOR_NUMERO_PAGINA)) {
+            return [$estilo, false];
+        }
+
+        $estilo['html_pie'] = trim(str_replace(self::MARCADOR_NUMERO_PAGINA, '', $pie));
+
+        return [$estilo, true];
+    }
+
     /** @return BelongsTo<UnidadOrganizativa, $this> */
     public function unidadOrganizativa(): BelongsTo
     {
