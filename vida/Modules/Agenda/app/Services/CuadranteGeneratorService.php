@@ -68,11 +68,7 @@ class CuadranteGeneratorService
         $perfiles = PerfilHorarioProfesional::where('centro_id', $cuadrante->centro_id)
             ->where('activo', true)
             ->when($usuarioId !== null, fn ($q) => $q->where('usuario_id', $usuarioId))
-            ->where('vigente_desde', '<=', $ultimoDia->toDateString())
-            ->where(function ($q) use ($primerDia) {
-                $q->whereNull('vigente_hasta')
-                    ->orWhere('vigente_hasta', '>=', $primerDia->toDateString());
-            })
+            ->vigentesEn($primerDia, $ultimoDia)
             ->get();
 
         if ($perfiles->isEmpty()) {

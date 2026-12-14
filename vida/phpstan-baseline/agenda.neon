@@ -55,12 +55,6 @@ parameters:
 			path: '../Modules/Agenda/app/Models/LineaCuadrante.php'
 
 		-
-			message: '#^Class Modules\\Agenda\\Models\\PerfilHorarioProfesional has PHPDoc tag @property for property \$horario_habitual with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: '../Modules/Agenda/app/Models/PerfilHorarioProfesional.php'
-
-		-
 			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Agenda\\Models\\TipoSlot\>\:\:pluck\(\) expects Illuminate\\Contracts\\Database\\Query\\Expression\|model property of Modules\\Agenda\\Models\\TipoSlot, string given\.$#'
 			identifier: argument.type
 			count: 1

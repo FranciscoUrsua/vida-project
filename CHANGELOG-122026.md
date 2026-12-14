@@ -2,6 +2,22 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Calidad del 9 y 10 dic, tarea 3.1 (Agenda): `MotivoCuadranteVacio::todosEn()` y scope `vigentesEn`
+
+Área: Agenda (servicio compartido que usará la vigilancia del sistema). Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 3, commit 3.1, la parte del módulo (va antes que el commit de `app/`).
+
+- **`MotivoCuadranteVacio`**:
+  - `todosEn(Centro, CarbonInterface $fecha)` devuelve **todos** los motivos de ese día, en el orden de la vigilancia: tipo de slot, horario, perfiles;
+  - `delMes()` sale de la misma comprobación (`motivos()`): el horario el día 1 y los perfiles que se solapan con el mes, como antes, y devuelve el primero en el orden de antes (horario, tipo de slot, perfiles);
+  - `delCuadrante()` usa las mismas piezas (`hayHorarioEn()`, `tieneTipoSlotActivo()`). Sin cambio de conducta.
+- **`PerfilHorarioProfesional`**:
+  - scope `vigentesEn($desde, ?$hasta)`: vigentes en una fecha, o que se solapan con un periodo;
+  - `vigentes()` (hoy) delega en él;
+  - `@property` de `horario_habitual` con su forma. Se retira su entrada de `phpstan-baseline/agenda.neon`, y `phpstan analyse Modules/Agenda` queda limpio.
+- **`CuadranteGeneratorService`** usa `vigentesEn($primerDia, $ultimoDia)`: la misma consulta de solape que tenía escrita, con resultado idéntico. El materializador no cambia.
+- **`SemanaTipoComponent`** (recuento de perfiles) y **`ExcepcionesSupervisorPage`** (profesionales del centro y pertenencia) **no** filtran por vigencia: con el scope cambiaría su resultado, así que no se tocan.
+- **Regresión**: `CuadranteMesTest`, `PublicacionAutomaticaCuadrantesTest`, `CuadranteSupervisorTest`, `IntegridadCasosLimiteTest`, `PerfilHorarioPorDefectoTest`, `VigilanciaConfiguracionCentrosTest` y `CentroMinimoFuncionalTest`: 43 en verde.
+
 ## 2026-12-14 — Calidad del 9 y 10 dic, tarea 2.2: TF-QC-32 y TF-QC-33, docblocks huérfanos y resúmenes de relleno sin lista de frases
 
 Área: tests de arquitectura y comentarios de Agenda y Supervisión. Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 2, commit 2.2.

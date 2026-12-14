@@ -2,6 +2,7 @@
 
 namespace Modules\Agenda\Services;
 
+use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Modules\Agenda\Models\CuadranteMes;
 use Modules\Agenda\Models\HorarioCentro;
@@ -14,9 +15,9 @@ use Modules\Centro\Services\ConfiguracionEfectivaCentro;
  * centro no tiene horario vigente ese mes, el horario no tiene tipos de slot activos o no
  * hay perfiles horarios (líneas) de los que sacar huecos (fase 4 de low hanging fruit).
  *
- * Lo usan la publicación automática, para saltar el centro y avisar a su supervisión, y la
- * publicación manual, para advertir en pantalla en lugar de terminar en silencio. Son las
- * mismas condiciones con las que SlotMaterializadorService no genera nada.
+ * Lo usan la publicación automática, para saltar el centro y avisar a su supervisión, la
+ * publicación manual, para advertir en pantalla en lugar de terminar en silencio, y la vigilancia
+ * del sistema. Son las mismas condiciones con las que SlotMaterializadorService no genera nada.
  */
 class MotivoCuadranteVacio
 {
@@ -35,22 +36,28 @@ class MotivoCuadranteVacio
      */
     public function delMes(int $centroId, int $anyo, int $mes): ?string
     {
-        $motivo = $this->delHorario($centroId, $anyo, $mes);
+        $primerDia = Carbon::create($anyo, $mes, 1);
+        $motivos = $this->motivos($centroId, $primerDia, $primerDia->copy()->endOfMonth());
 
-        if ($motivo !== null) {
-            return $motivo;
+        // El horario explica los otros dos: se nombra primero
+        foreach ([self::SIN_HORARIO, self::SIN_TIPOS_SLOT, self::SIN_PERFILES] as $motivo) {
+            if (in_array($motivo, $motivos, true)) {
+                return $motivo;
+            }
         }
 
-        $primerDia = Carbon::create($anyo, $mes, 1)->toDateString();
-        $ultimoDia = Carbon::create($anyo, $mes, 1)->endOfMonth()->toDateString();
+        return null;
+    }
 
-        $hayPerfiles = PerfilHorarioProfesional::where('centro_id', $centroId)
-            ->where('activo', true)
-            ->where('vigente_desde', '<=', $ultimoDia)
-            ->where(fn ($q) => $q->whereNull('vigente_hasta')->orWhere('vigente_hasta', '>=', $primerDia))
-            ->exists();
-
-        return $hayPerfiles ? null : self::SIN_PERFILES;
+    /**
+     * Todos los motivos por los que el centro no tendría huecos en esa fecha: horario y perfiles
+     * vigentes ese día. Vacío si los tendría.
+     *
+     * @return list<string> Constantes de la clase, en el orden de la vigilancia del sistema.
+     */
+    public function todosEn(Centro $centro, CarbonInterface $fecha): array
+    {
+        return $this->motivos($centro->id, $fecha, $fecha, $centro);
     }
 
     /**
@@ -61,8 +68,16 @@ class MotivoCuadranteVacio
      */
     public function delCuadrante(CuadranteMes $cuadrante): ?string
     {
-        return $this->delHorario($cuadrante->centro_id, $cuadrante->anyo, $cuadrante->mes)
-            ?? ($cuadrante->lineas()->activas()->exists() ? null : self::SIN_PERFILES);
+        $primerDia = Carbon::create($cuadrante->anyo, $cuadrante->mes, 1);
+
+        if (! $this->hayHorarioEn($cuadrante->centro_id, $primerDia)) {
+            return self::SIN_HORARIO;
+        }
+        if (! $this->tieneTipoSlotActivo(Centro::findOrFail($cuadrante->centro_id))) {
+            return self::SIN_TIPOS_SLOT;
+        }
+
+        return $cuadrante->lineas()->activas()->exists() ? null : self::SIN_PERFILES;
     }
 
     /**
@@ -82,24 +97,44 @@ class MotivoCuadranteVacio
             .'Hasta que se corrija no se pueden dar citas en esas fechas.';
     }
 
-    /** Motivo que depende del horario del centro (vigente el primer día del mes, como en el materializador). */
-    private function delHorario(int $centroId, int $anyo, int $mes): ?string
+    /**
+     * El horario cuenta el día `$desde` (el primero del mes, como el materializador); los perfiles,
+     * si su vigencia se solapa con el periodo.
+     *
+     * @return list<string>
+     */
+    private function motivos(int $centroId, CarbonInterface $desde, CarbonInterface $hasta, ?Centro $centro = null): array
     {
-        $primerDia = Carbon::create($anyo, $mes, 1)->toDateString();
-
-        $horario = HorarioCentro::where('centro_id', $centroId)
-            ->where('activo', true)
-            ->where('vigente_desde', '<=', $primerDia)
-            ->where(fn ($q) => $q->whereNull('vigente_hasta')->orWhere('vigente_hasta', '>=', $primerDia))
-            ->first();
-
-        if ($horario === null) {
-            return self::SIN_HORARIO;
+        $motivos = [];
+        if (! $this->tieneTipoSlotActivo($centro ?? Centro::findOrFail($centroId))) {
+            $motivos[] = self::SIN_TIPOS_SLOT;
+        }
+        if (! $this->hayHorarioEn($centroId, $desde)) {
+            $motivos[] = self::SIN_HORARIO;
+        }
+        if (! PerfilHorarioProfesional::where('centro_id', $centroId)->activos()->vigentesEn($desde, $hasta)->exists()) {
+            $motivos[] = self::SIN_PERFILES;
         }
 
-        // Como el materializador: la rejilla usa el tipo de slot de citas del tipo de centro
-        $tipoSlot = app(ConfiguracionEfectivaCentro::class)->tipoSlotCitas(Centro::findOrFail($centroId));
+        return $motivos;
+    }
 
-        return $tipoSlot !== null && $tipoSlot->activo ? null : self::SIN_TIPOS_SLOT;
+    private function hayHorarioEn(int $centroId, CarbonInterface $fecha): bool
+    {
+        $dia = $fecha->toDateString();
+
+        return HorarioCentro::where('centro_id', $centroId)
+            ->where('activo', true)
+            ->where('vigente_desde', '<=', $dia)
+            ->where(fn ($q) => $q->whereNull('vigente_hasta')->orWhere('vigente_hasta', '>=', $dia))
+            ->exists();
+    }
+
+    /** Como el materializador: la rejilla usa el tipo de slot de citas del tipo de centro. */
+    private function tieneTipoSlotActivo(Centro $centro): bool
+    {
+        $tipoSlot = app(ConfiguracionEfectivaCentro::class)->tipoSlotCitas($centro);
+
+        return $tipoSlot !== null && $tipoSlot->activo;
     }
 }

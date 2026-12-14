@@ -3,6 +3,7 @@
 namespace Modules\Agenda\Models;
 
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -25,7 +26,7 @@ use Modules\Centro\Models\Centro;
  * @property int $usuario_id
  * @property int $centro_id
  * @property float $jornada_semanal_horas
- * @property array $horario_habitual
+ * @property array<array-key, list<array{inicio: string, fin: string}>> $horario_habitual Franjas por día ISO (1 = lunes).
  * @property Carbon $vigente_desde
  * @property Carbon|null $vigente_hasta
  * @property bool $activo
@@ -139,11 +140,20 @@ class PerfilHorarioProfesional extends Model
      */
     public function scopeVigentes(Builder $query): Builder
     {
-        $hoy = now()->toDateString();
+        return $query->vigentesEn(now());
+    }
 
-        return $query->where('vigente_desde', '<=', $hoy)
-            ->where(function (Builder $q) use ($hoy) {
-                $q->whereNull('vigente_hasta')->orWhere('vigente_hasta', '>=', $hoy);
-            });
+    /**
+     * Perfiles vigentes en una fecha o, con `$hasta`, cuya vigencia se solapa con el periodo (el mes
+     * de un cuadrante).
+     *
+     * @param Builder<PerfilHorarioProfesional> $query
+     *
+     * @return Builder<PerfilHorarioProfesional>
+     */
+    public function scopeVigentesEn(Builder $query, CarbonInterface $desde, ?CarbonInterface $hasta = null): Builder
+    {
+        return $query->where('vigente_desde', '<=', ($hasta ?? $desde)->toDateString())
+            ->where(fn (Builder $q) => $q->whereNull('vigente_hasta')->orWhere('vigente_hasta', '>=', $desde->toDateString()));
     }
 }
