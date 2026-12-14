@@ -5,7 +5,6 @@ namespace Tests\Feature\Cierre;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DatosInicialesSeeder;
-use Database\Seeders\UsuariosSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
@@ -27,13 +26,13 @@ class SeedersProduccionTest extends TestCase
         $this->app->detectEnvironment(fn () => 'production');
     }
 
-    /** TF-CIE-22 — Con `APP_ENV=production`, `DatabaseSeeder` y `UsuariosSeeder` se niegan y no crean nada. [negativo] */
+    /** TF-CIE-22 — Con `APP_ENV=production`, `DatabaseSeeder` se niega y no crea nada. [negativo] */
     #[Test]
     public function tf_cie_22_seeders_de_desarrollo_en_produccion(): void
     {
         $antes = $this->conteos();
 
-        foreach ([DatabaseSeeder::class, UsuariosSeeder::class] as $seeder) {
+        foreach ([DatabaseSeeder::class] as $seeder) {
             try {
                 $this->artisan('db:seed', ['--class' => $seeder, '--force' => true])->run();
                 $this->fail("{$seeder} se ha ejecutado en producción");

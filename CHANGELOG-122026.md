@@ -2,6 +2,23 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Contraseñas fuera del repositorio, paso 1.4: el administrador inicial
+
+Área: comandos de consola y seeders. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 1, commit 1.4. DS-2026-12-14-01 (aplicada).
+
+- **`vida:crear-admin`** (`app/Console/Commands/CrearAdminCommand.php`):
+  - pide el correo (o `--email`) y la contraseña oculta con confirmación (mínimo 12 caracteres, letras y números, la regla de `CambiarContrasena`); con `--generar` la genera y la muestra una vez;
+  - **solo el correo, sin nombre** (DS-2026-12-14-01): `User` no guarda nombre propio (`booted()` pone el correo en `name`) y el administrador se ve por su correo, como cualquier perfil técnico sin Profesional;
+  - asigna `adm_sistema` por `usuario_rol`, con historial (el observer sincroniza Spatie), y deja `debe_cambiar_contrasena = true`, como pide `puesta-en-produccion.md` §8 para el primer administrador;
+  - se niega si el correo ya existe, también si el usuario está desactivado (RN-20), sin tocar su contraseña; sin el rol `adm_sistema`, remite a `DatosInicialesSeeder`; sin terminal y sin `--generar`, se niega;
+  - funciona en producción.
+- **`UsuariosSeeder` retirado** y `DatabaseSeeder` deja de llamarlo. Ningún seeder crea usuarios con contraseña.
+  - **Dependencia de los cuatro usuarios:** `Demo\EncuestasPruebaSeeder` (L146) busca `admin@vida.local`. Tras la recarga limpia, ese seeder necesita un administrador con ese correo (`vida:crear-admin --email=admin@vida.local`) o fallará. Ningún otro seeder, comando ni test los usaba.
+- **TF-CIE-22** (`SeedersProduccionTest`): deja de nombrar `UsuariosSeeder` y sigue comprobando que `DatabaseSeeder` se niega en producción sin crear nada. TF-CIE-22 y 23 en verde.
+- **TF-AUT-25** (`tests/Feature/Auth/CrearAdminCommandTest.php`, 5 en verde): con la contraseña pedida; generada y mostrada una vez; no pisa a un usuario que ya existe ni a uno desactivado; una contraseña débil o distinta no crea nada; funciona con `APP_ENV=production`.
+  - **Negativo:** sin la comprobación del correo existente, el test falla (llega hasta la restricción única de la base de datos).
+- PD-2026-12-14-02 (`docs/seeders.md`, `docs/puesta-en-produccion.md`) ya recoge el cambio.
+
 ## 2026-12-14 — Contraseñas fuera del repositorio, paso 1.3: los constructores de mundos
 
 Área: datos de demo, comandos `demo:*` y backoffice (`DemoWorldsPage`). Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 1, commit 1.3.

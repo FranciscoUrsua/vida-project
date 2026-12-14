@@ -88,7 +88,7 @@ class DatabaseSeeder extends Seeder
         // 13. Perfiles de anonimización predefinidos del sistema
         $this->call(PerfilesAnonimizacionSeeder::class);
 
-        // 14. Usuarios de desarrollo con sus roles y adscripciones a UO
-        $this->call(UsuariosSeeder::class);
+        // Sin usuarios: el repositorio es público. El administrador, con `php artisan vida:crear-admin`;
+        // los usuarios de desarrollo, de un mundo de demo con el fichero local de credenciales.
     }
 }

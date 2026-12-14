@@ -808,3 +808,13 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** 1: «Rename, keep slug (Recommended)». 2: «New type, repoint (Recommended)». 3: «11 new, as proposed (Recommended)». 4: «Go on without them (Recommended)».
 - **Estado:** aplicada (pasos 1, 4 y 5)
 - **Dónde se aplicó:** `vida/database/seeders/Ciam/` (pasos 1, 4 y 5 de la instrucción).
+
+
+## DS-2026-12-14-01
+
+- **Fecha y hora:** 2026-12-14 12:20 (Europe/Madrid)
+- **Tarea:** correcciones de los informes de calidad del 11 al 14 dic (`docs/instrucciones-cli/grok/2026-12-correcciones-informes-11-14.md`), tarea 1, commit 1.4 (`vida:crear-admin`, TF-AUT-25).
+- **Pregunta (literal):** «La instrucción dice que `vida:crear-admin` "pide el correo y el nombre", pero `User` no guarda un nombre propio: `name` no es asignable, `User::booted()` lo rellena siempre con el correo y `nombreVisible()` muestra el nombre del Profesional vinculado o, sin Profesional, el correo. ¿Qué hago con el nombre? (a) Solo pedir el correo: el administrador se ve por su correo, como cualquier perfil técnico sin Profesional. (b) Pedir el nombre y guardarlo en `name` a la fuerza, aunque nada lo muestre y contradiga `booted()`. (c) Pedir el nombre y crear también un Profesional vinculado, para que se vea con su nombre.»
+- **Respuesta (literal):** «Solo el correo (Recomendado)».
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** `vida/app/Console/Commands/CrearAdminCommand.php` y `vida/tests/Feature/Auth/CrearAdminCommandTest.php` (commit 1.4).
