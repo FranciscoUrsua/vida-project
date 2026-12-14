@@ -208,13 +208,7 @@ class AmbitoUsuario
         return $historias->where(function (QueryBuilder $q) use ($uoIds, $protegidas): void {
             $q->whereIn('historias_sociales.unidad_organizativa_id', $protegidas)
                 // Equipo de un plan en curso de la persona (F3-3, F3-4): lectura.
-                ->orWhereIn('historias_sociales.id', function (QueryBuilder $planes) use ($protegidas): void {
-                    $planes->select('p.historia_id')->from('planes_intervencion as p')
-                        ->join('centros as c', 'c.id', '=', 'p.centro_id')
-                        ->where('p.estado', '<>', EstadoPlan::Cerrado->value)
-                        ->whereNull('p.deleted_at')
-                        ->whereIn('c.unidad_organizativa_id', $protegidas);
-                })
+                ->orWhereIn('historias_sociales.id', $this->historiasConPlanEnCursoEn($protegidas))
                 ->orWhere(function (QueryBuilder $libres) use ($uoIds): void {
                     $libres->whereIn('historias_sociales.unidad_organizativa_id', $uoIds)
                         ->where('historias_sociales.ciudadano_protegido', false)
@@ -223,6 +217,22 @@ class AmbitoUsuario
                         });
                 });
         });
+    }
+
+    /**
+     * Ids de las historias con un plan no cerrado en un centro de estas UO: el equipo del plan
+     * (F3-3, F3-4). Lo comparten el scope de ámbito y los listados de protegidas.
+     *
+     * @param list<int> $uoIds
+     */
+    public function historiasConPlanEnCursoEn(array $uoIds): QueryBuilder
+    {
+        return DB::table('planes_intervencion as p')
+            ->select('p.historia_id')
+            ->join('centros as c', 'c.id', '=', 'p.centro_id')
+            ->where('p.estado', '<>', EstadoPlan::Cerrado->value)
+            ->whereNull('p.deleted_at')
+            ->whereIn('c.unidad_organizativa_id', $uoIds);
     }
 
     /**

@@ -2,6 +2,43 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Calidad del 9 y 10 dic, tarea 1.2: `VisibilidadProtegidas` sale de `CiudadanoPolicy`, con test de paridad
+
+Área: autorización (`vida/app`). Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 1, commit 1.2.
+
+**El servicio**
+- `App\Services\VisibilidadProtegidas::ocultasPara($usuario)` devuelve la subconsulta de ids de las personas protegidas que el usuario no ve:
+  - reutiliza `AmbitoUsuario::uoIdsProtegidos()`, `EncargosDeUsuario::personaIds()` y los scopes `HistoriaSocial::principal()` y `AccesoProtegido::vigentes()` del 1.1;
+  - va junto a `AmbitoUsuario`, sin subcarpeta `Ambito`, porque es el único servicio de ese tipo;
+  - quien decide sigue siendo `CiudadanoPolicy::view()`.
+- `CiudadanoPolicy::protegidasNoVisibles()` se borra, sin dejar alias. `PERMISO_LEER` y `PERMISO_LEER_POR_ENCARGO` pasan a públicas para que el servicio pregunte por los mismos permisos.
+- `DocumentoResource::getEloquentQuery()` usa el servicio. CI-02: `rg protegidasNoVisibles vida` no encuentra nada.
+- El fragmento «planes no cerrados de centros de estas UO» se escribe una sola vez, en `AmbitoUsuario::historiasConPlanEnCursoEn()`. Lo usan `restringirHistoriasGestionables()` y el servicio.
+
+**TF-AUT-17** (`Modules/Intervencion/tests/Feature/Autorizacion/VisibilidadProtegidasParidadTest.php`)
+- Matriz de 16 usuarios × 13 personas. Para cada protegida, `view` es verdadero si y solo si la persona no está en la subconsulta. Las no protegidas (Ana, y la persona con la historia marcada pero sin marca en la ficha) nunca están en ella.
+- Usuarios:
+  - encargo aceptado, no aceptado, y cerrado con acceso vigente;
+  - intervención con la UO de la historia y fuera de ella;
+  - equipo de un plan en curso;
+  - acceso vigente, caducado, denegado y pendiente;
+  - supervisión con `intervencion` en la junta superior;
+  - supervisión sola, `adm_sistema` y un usuario sin permisos.
+- Personas: protegida en su UO, en otra UO, con plan en curso en otra UO, con plan cerrado, sin historia y con la historia cerrada; protegida sin la marca en la historia; con encargo aceptado, pendiente y cerrado; y la no protegida de control.
+- **La paridad entre los dos indicadores** (`historia.ciudadano_protegido` y `ciudadano.colectivo_extra_protegido`) **se cumple**, así que no hay DS:
+  - la persona protegida sin la marca en la historia la ve solo quien gestiona protegidas en esa UO, tanto en `view` (`historiaProtegida()` lee los dos indicadores) como en la subconsulta (parte de `colectivo_extra_protegido`);
+  - la persona con solo la marca en la historia no está protegida para `consultaExternaPermitida()`, así que nunca se oculta.
+- **Negativos comprobados**: rompí cada rama, una cada vez, y el test falló con estos pares:
+
+| Rama rota | Par que falla |
+|---|---|
+| encargo (sin `whereNotIn` de `personaIds`) | «encargo aceptado» × «protegida con encargo aceptado»: `view` dice sí y la subconsulta la oculta |
+| historia en UO protegida (`whereRaw('false')`) | «intervención con la UO de la historia» × «protegida sin marca en la historia»: `view` dice sí y la subconsulta la oculta |
+| plan en curso (sin `orWhereIn`) | «equipo de un plan en curso» × «protegida con plan en curso en Vallecas»: `view` dice sí y la subconsulta la oculta |
+| acceso aprobado (sin `whereNotIn` de `vigentes()`) | «acceso vigente» × «protegida en CSS Sur»: `view` dice sí y la subconsulta la oculta |
+
+- **Regresión**, 34 en verde sin tocarlos: `DocumentosProtegidasListaTest` (TF-CIE-18 y 19), `AdmSistemaSinContenidoTest` (TF-CIE-15 a 17), `PersonasProtegidasTest` (Centro), `AccesoExpedienteTest`, `BuscadorPorPolicyTest` y `AdmSistemaSinPersonasTest`.
+
 ## 2026-12-14 — Calidad del 9 y 10 dic, tarea 1.1 (módulos): estados de la historia desde `HistoriaSocial`
 
 Área: Prestaciones e Intervención. Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 1, commit 1.1 (lo de los módulos, aparte de lo compartido).

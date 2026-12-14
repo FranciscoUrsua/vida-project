@@ -6,7 +6,7 @@ use App\Filament\Concerns\AutorizaGestion;
 use App\Filament\Resources\DocumentoResource\Pages;
 use App\Models\Ciudadano;
 use App\Models\User;
-use App\Policies\CiudadanoPolicy;
+use App\Services\VisibilidadProtegidas;
 use App\Support\Ambito\AmbitoGestionUsuarios;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
@@ -134,7 +134,7 @@ class DocumentoResource extends Resource
             return $query->whereRaw('false');
         }
 
-        $ocultas = app(CiudadanoPolicy::class)->protegidasNoVisibles($usuario);
+        $ocultas = app(VisibilidadProtegidas::class)->ocultasPara($usuario);
 
         return $query->whereNotExists(fn (QueryBuilder $vinculos) => $vinculos
             ->from('documento_vinculos as dv')
