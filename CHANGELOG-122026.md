@@ -2,6 +2,20 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Contraseñas fuera del repositorio, paso 1.5: producción
+
+Área: datos de demo y backoffice (`DemoWorldsPage`). Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 1, commit 1.5.
+
+- **Constructores**: además de `DemoWorldBuilder` y `DemoMundoAditivoBuilder` (paso 1.3), `DemoScenarioBuilder::buildScenarios()`, `DemoActividadBuilder::buildActividades()` y `DemoComunitariaBuilder::build()` llaman a `FueraDeProduccion::exigir()` al empezar. Criterio único, `app()->isProduction()`, el mismo que `SoloFueraDeProduccion`.
+- **`EscenasCiam::run()`** (`DemoCiamSeeder`, `DemoCiamConsentimientosSeeder`) también se niega si se llama a `run()` directamente: el trait solo intercepta `__invoke`. Los demás seeders de demo (`ConsentimientosPruebaSeeder`, `EncuestasPruebaSeeder`, `AgendaCentroPruebaSeeder`) ya usaban el trait.
+- **`DemoWorldsPage`** en producción: `shouldRegisterNavigation()` falso (no sale en el menú), `canAccess()` falso (la URL directa da 403) y cada acción comprueba el acceso en el servidor (`exigirAcceso()`, además de `authorize()`) antes de lanzar el comando, también el dry-run del modal. Fuera de producción, igual que antes: solo quien tiene `configuracion.acceder` (`adm_sistema`).
+- **Tests** (`tests/Feature/Demo/DemoEnProduccionTest.php`):
+  - **TF-AUT-23**: con `APP_ENV=production`, `demo:load` y `demo:reset` salen con error; los cinco constructores, `CredencialesDemo::para()`, `DemoCiamSeeder::run()` y los cinco seeders de demo por `db:seed --class` se niegan; ninguna tabla cambia y no se escribe el fichero de credenciales.
+  - **TF-AUT-24**: fuera de producción, `adm_sistema` la ve en el menú y la abre; en producción, ni en el menú, ni `canAccess()`, la URL da 403 y el componente Livewire no se monta (403), sin crear ni borrar nada. Sin `configuracion.acceder`, 403 también fuera de producción.
+  - **Negativos:** sin la negativa en `DemoScenarioBuilder`, TF-AUT-23 falla («DemoScenarioBuilder se ha ejecutado en producción»); sin la condición de producción en `shouldRegisterNavigation()` o en `canAccess()`, TF-AUT-24 falla.
+  - Al hacer el negativo apareció un fallo del propio test: `$this->fail()` dentro de un `try` que captura `RuntimeException` se tragaba el fallo, porque la excepción de PHPUnit también lo es. El aviso queda ahora fuera del `try`.
+- `BackofficeAmbitoTest` (entornos demo solo de `adm_sistema`) y `DemoCiamTest` (no corre en producción), en verde.
+
 ## 2026-12-14 — Contraseñas fuera del repositorio, paso 1.4: el administrador inicial
 
 Área: comandos de consola y seeders. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 1, commit 1.4. DS-2026-12-14-01 (aplicada).

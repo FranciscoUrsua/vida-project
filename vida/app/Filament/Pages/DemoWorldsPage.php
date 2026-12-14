@@ -21,8 +21,9 @@ use Illuminate\Support\HtmlString;
  * para resetear el entorno de demostración con datos ficticios
  * pero realistas.
  *
- * Solo visible en entornos no productivos (canAccess() devuelve false
- * en producción).
+ * En producción no existe para nadie: fuera del menú, la URL directa da 403 y cada acción se
+ * niega en el servidor aunque se invoque por Livewire. Los constructores de mundos también se
+ * niegan por su cuenta (`FueraDeProduccion`).
  *
  * Los mundos aditivos (modo: aditivo) no ofrecen reset: se muestran con la
  * etiqueta «Aditivo» y su acción es «Cargar (aditivo)» (demo:load), con un
@@ -54,6 +55,11 @@ class DemoWorldsPage extends Page implements HasActions
     public static function canAccess(): bool
     {
         return ! app()->isProduction() && (auth()->user()?->can('configuracion.acceder') ?? false);
+    }
+
+    public static function shouldRegisterNavigation(): bool
+    {
+        return ! app()->isProduction() && parent::shouldRegisterNavigation();
     }
 
     /**
@@ -168,6 +174,7 @@ class DemoWorldsPage extends Page implements HasActions
             ->requiresConfirmation()
             ->modalHeading("¿Cargar el mundo aditivo «{$nombre}»?")
             ->modalDescription(function () use ($worldId, $config) {
+                self::exigirAcceso();
                 Artisan::call('demo:load', ['--world' => $worldId, '--dry-run' => true, '--no-interaction' => true]);
 
                 return new HtmlString(
@@ -180,6 +187,7 @@ class DemoWorldsPage extends Page implements HasActions
             ->modalSubmitActionLabel('Sí, cargar')
             ->modalCancelActionLabel('Cancelar')
             ->action(function () use ($worldId, $nombre) {
+                self::exigirAcceso();
                 $exitCode = Artisan::call('demo:load', ['--world' => $worldId, '--no-interaction' => true]);
                 $output = Artisan::output();
 
@@ -236,6 +244,7 @@ class DemoWorldsPage extends Page implements HasActions
             ->modalSubmitActionLabel('Sí, resetear entorno')
             ->modalCancelActionLabel('Cancelar')
             ->action(function () use ($worldId, $nombre) {
+                self::exigirAcceso();
                 $exitCode = Artisan::call('demo:reset', ['--world' => $worldId, '--no-interaction' => true]);
                 $output = Artisan::output();
 
@@ -251,6 +260,12 @@ class DemoWorldsPage extends Page implements HasActions
                         ->send();
                 }
             });
+    }
+
+    /** Además de `authorize()`: lo que lanza un comando comprueba el acceso justo antes. */
+    private static function exigirAcceso(): void
+    {
+        abort_unless(static::canAccess(), 403);
     }
 
     /**

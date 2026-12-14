@@ -59,6 +59,8 @@ class DemoActividadBuilder
         array $salas,
         array $profesionales
     ): void {
+        FueraDeProduccion::exigir(self::class);
+
         if (empty($actividadesConfig)) {
             return;
         }

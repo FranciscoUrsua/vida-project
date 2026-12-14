@@ -45,6 +45,8 @@ class DemoComunitariaBuilder
      */
     public function build(array $config, Centro $centro, array $profesionales): void
     {
+        FueraDeProduccion::exigir(self::class);
+
         $supervisora = $profesionales[$config['supervisora']] ?? throw new \RuntimeException("Comunitaria: la supervisora {$config['supervisora']} no es del mundo.");
         $convocadas = array_map(
             fn (string $login) => ($profesionales[$login] ?? throw new \RuntimeException("Comunitaria: {$login} no es del mundo."))->id,

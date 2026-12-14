@@ -9,6 +9,7 @@ use Carbon\CarbonImmutable;
 use Database\Seeders\Concerns\SoloFueraDeProduccion;
 use Database\Seeders\Demo\CredencialesDemo;
 use Database\Seeders\Demo\DemoRegistrador;
+use Database\Seeders\Demo\FueraDeProduccion;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
@@ -69,6 +70,9 @@ abstract class EscenasCiam extends Seeder
 
     public function run(): void
     {
+        // El trait solo intercepta __invoke: también si se llama a run() directamente
+        FueraDeProduccion::exigir(static::class);
+
         $this->registrador = new DemoRegistrador(self::ETIQUETA);
         $this->credenciales = app(CredencialesDemo::class);
         $simulacion = filter_var(getenv('CIAM_DEMO_DRY_RUN'), FILTER_VALIDATE_BOOL);

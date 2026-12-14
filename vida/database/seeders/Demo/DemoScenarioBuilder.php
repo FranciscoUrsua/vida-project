@@ -58,6 +58,8 @@ class DemoScenarioBuilder
      */
     public function buildScenarios(array $scenariosConfig, array $profesionales, array $unidades): void
     {
+        FueraDeProduccion::exigir(self::class);
+
         // Mapa login → UO para acceso rápido
         $profesionalUo = $this->resolverUosPorProfesional($profesionales, $unidades);
 
