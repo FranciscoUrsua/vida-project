@@ -2,7 +2,6 @@
 
 namespace Modules\Intervencion\Services;
 
-use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Models\User;
 use DomainException;
@@ -112,19 +111,15 @@ class PlanDeIntervencionService
         unset($datos['tipo']); // lo deriva el modelo del ámbito del tipo de plan
         $datos['periodicidad_seguimiento'] ??= $tipoPlan->periodicidad_defecto->value; // RN-PFE-05
 
-        return DB::transaction(function () use ($datos, $centro, $actor, $tipoPlan, $historia, $justificacionRequisitos): PlanDeIntervencion {
-            $requisitos = app(VerificadorRequisitos::class);
-            $persona = Ciudadano::withoutGlobalScopes()->findOrFail($historia->ciudadano_id);
-            $verificacion = $requisitos->exigir(new ContextoAccion(AccionRequisito::CrearPlan, $centro, $actor, tipoPlanId: $tipoPlan->id), $persona, $justificacionRequisitos);
-
-            $plan = PlanDeIntervencion::create($datos + [
+        return app(VerificadorRequisitos::class)->ejecutar(
+            new ContextoAccion(AccionRequisito::CrearPlan, $centro, $actor, tipoPlanId: $tipoPlan->id),
+            $historia->ciudadano_id,
+            $justificacionRequisitos,
+            fn (): PlanDeIntervencion => PlanDeIntervencion::create($datos + [
                 'centro_id' => $centro->id,
                 'profesional_responsable_id' => $actor->id,
-            ]);
-            $requisitos->registrarJustificaciones($verificacion, $plan);
-
-            return $plan;
-        });
+            ]),
+        );
     }
 
     /**

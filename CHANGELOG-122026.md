@@ -2,6 +2,21 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 3.2 (Intervención): apertura, plan y derivación por `ejecutar()`
+
+Módulo: Intervención. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 3, commit 3.2.
+
+Pasan a `VerificadorRequisitos::ejecutar()`:
+- **`AperturaHistoriaService::abrir()`**: la creación de la historia. La transacción de fuera sigue, porque tiene antes la historia existente y RN-15 y después la referencia.
+- **`PlanDeIntervencionService`**: la transacción de crear el plan era el bloque entero y se sustituye por `ejecutar()`.
+- **`DerivacionService::derivar()`**: la creación de la derivación. Siguen dentro de su transacción el evento, el apunte y la alerta.
+
+Fuera los `Ciudadano::withoutGlobalScopes()` de los tres servicios.
+
+**Regresión**: `AccionesTest` y `CircuitoTest` de Consentimientos (enganches), `DerivacionTest`, `PlanCentroTest`, `PlanTipoTest`, `AsignacionReferenciaTest` y `UsuarioSinCentroTest`. Todos sin tocar: 54 en verde.
+
+**TF-CON-51 no va con abrir historia.** Ya fallaba con una persona dada de baja por el `Ciudadano::findOrFail` de la asignación de referencia: el negativo no discrimina. Va con la inscripción en una actividad, en el commit de Centro.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 3.1: `VerificadorRequisitos::ejecutar()`
 
 Módulo: Requisitos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 3, commit 3.1.

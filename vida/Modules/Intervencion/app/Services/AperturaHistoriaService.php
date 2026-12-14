@@ -78,16 +78,16 @@ class AperturaHistoriaService
             $centro = $this->centros->centroActivo($profesional);
             $this->centros->exigirAtencion($profesional, $centro);
 
-            $requisitos = app(VerificadorRequisitos::class);
-            // Sin scopes: la persona aún no tiene historia en la UO y el ámbito la ocultaría
-            $verificacion = $requisitos->exigir(new ContextoAccion(AccionRequisito::AbrirHistoria, $centro, $profesional), Ciudadano::withoutGlobalScopes()->findOrFail($ciudadanoId), $justificacionRequisitos);
-
-            $historia = HistoriaSocial::create([
-                'ciudadano_id' => $ciudadanoId,
-                'unidad_organizativa_id' => $centro->unidad_organizativa_id,
-                'estado' => 'abierta',
-            ]);
-            $requisitos->registrarJustificaciones($verificacion, $historia);
+            $historia = app(VerificadorRequisitos::class)->ejecutar(
+                new ContextoAccion(AccionRequisito::AbrirHistoria, $centro, $profesional),
+                $ciudadanoId,
+                $justificacionRequisitos,
+                fn (): HistoriaSocial => HistoriaSocial::create([
+                    'ciudadano_id' => $ciudadanoId,
+                    'unidad_organizativa_id' => $centro->unidad_organizativa_id,
+                    'estado' => 'abierta',
+                ]),
+            );
 
             $this->asignarReferencia($historia, Ciudadano::findOrFail($ciudadanoId), $profesional, $centro, $elegido);
 

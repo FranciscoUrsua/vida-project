@@ -2,7 +2,6 @@
 
 namespace Modules\Intervencion\Services;
 
-use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Models\User;
 use DomainException;
@@ -107,27 +106,24 @@ class DerivacionService
 
         return DB::transaction(function () use ($principal, $prestacion, $destino, $motivo, $objetivo, $actor, $justificacionRequisitos): Derivacion {
             // La persona del plan principal; el centro de la acción, el del plan (R1)
-            $requisitos = app(VerificadorRequisitos::class);
             $historia = HistoriaSocial::withoutGlobalScopes()->findOrFail($principal->historia_id);
-            $verificacion = $requisitos->exigir(
+            $derivacion = app(VerificadorRequisitos::class)->ejecutar(
                 new ContextoAccion(AccionRequisito::Derivar, $principal->centro, $actor),
-                Ciudadano::withoutGlobalScopes()->findOrFail($historia->ciudadano_id),
+                $historia->ciudadano_id,
                 $justificacionRequisitos,
+                fn (): Derivacion => Derivacion::create([
+                    'historia_id' => $principal->historia_id,
+                    'plan_origen_id' => $principal->id,
+                    'plan_objetivo_id' => $objetivo?->id,
+                    'prestacion_id' => $prestacion->id,
+                    'tipo_plan_id' => $prestacion->tipo_plan_derivacion_id,
+                    'centro_destino_id' => $destino->id,
+                    'motivo' => trim($motivo),
+                    'estado' => EstadoDerivacion::Pendiente,
+                    'derivada_por_id' => $actor->id,
+                ]),
             );
 
-            $derivacion = Derivacion::create([
-                'historia_id' => $principal->historia_id,
-                'plan_origen_id' => $principal->id,
-                'plan_objetivo_id' => $objetivo?->id,
-                'prestacion_id' => $prestacion->id,
-                'tipo_plan_id' => $prestacion->tipo_plan_derivacion_id,
-                'centro_destino_id' => $destino->id,
-                'motivo' => trim($motivo),
-                'estado' => EstadoDerivacion::Pendiente,
-                'derivada_por_id' => $actor->id,
-            ]);
-
-            $requisitos->registrarJustificaciones($verificacion, $derivacion);
             $this->evento($derivacion, null, $actor, null);
             $this->apunte($derivacion, $principal->id, $actor, "Derivación a {$destino->nombre}: {$prestacion->nombre}.");
 
