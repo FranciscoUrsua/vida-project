@@ -2,6 +2,37 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Separación del municipio de Madrid, tarea 1.1: `MadridSeeder` provisional
+
+Área: instalación. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 1.1.
+
+**`Database\Seeders\Municipios\MadridSeeder`** es nuevo. Llama, en el orden en que lo hacía `DatosInicialesSeeder`, a lo municipal que las tareas 1.2 y 1.3 sacan del camino general:
+- configuración;
+- SAMUR Social;
+- distritos, barrios y secciones;
+- UO raíz;
+- catálogo `centro.tipo`;
+- tipos de centro y tipos de plan;
+- prestaciones;
+- consentimientos del CIAM.
+
+Nadie lo llama por defecto: se lanza a mano después de `DatosInicialesSeeder`. Corre también en producción. Lo sustituye `vida:municipio:cargar madrid` (tarea 2.4).
+
+**Piezas nuevas de Madrid** (`Database\Seeders\Municipios\Madrid\`):
+- `ConfiguracionMadridSeeder`: los valores de `nombre_organizacion`, `municipio`, `provincia` y `codigo_ine` (este último es nuevo, `28079`). Crea las claves que faltan y rellena las vacías; un valor con contenido es del administrador y no se toca.
+  - Decisión de implementación: «vacía» se trata como «sin configurar», porque el seeder general pasa a crear las claves vacías (tarea 1.3).
+- `CatalogoTiposCentroSeeder`: el grupo `centro.tipo`, con los mismos 13 valores. Hasta la tarea 1.3, `CatalogosSistemaSeeder` lo sigue creando también.
+
+**`Tests\Concerns\ConDatosMunicipioMadrid`** es nuevo, para los tests que necesitan los datos de Madrid:
+- `cargarTerritorioMadrid()` siembra solo distritos, barrios y secciones;
+- `cargarMunicipioMadrid()` siembra todo.
+
+Lo usan los tests desde la tarea 1.2.
+
+La descripción del cargo «Abogado/a» («Servicio de Orientación Jurídica (SOJ)») no es solo de Madrid: se queda en el general.
+
+Sin test nuevo: la red son TF-MUN-01 y 02 (tarea 1.3).
+
 ## 2026-12-14 — Separación del municipio de Madrid, paso 0: medida de la instalación de hoy
 
 Área: instalación. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, paso 0. Se mide antes del primer cambio, sobre `01d9afec`.
