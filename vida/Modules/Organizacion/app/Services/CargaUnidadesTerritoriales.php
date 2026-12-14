@@ -2,15 +2,14 @@
 
 namespace Modules\Organizacion\Services;
 
+use App\Services\Municipios\PaqueteMunicipal;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
- * Carga idempotente del catálogo de barrios y secciones censales desde los
- * ficheros oficiales de `Modules/Organizacion/database/data/`.
+ * Carga idempotente del catálogo de barrios y secciones censales desde la carpeta
+ * `territorio/` del paquete municipal (separación del municipio de Madrid, tarea 2.1).
  *
- * Es el único punto de carga del catálogo territorial: lo usan los seeders y
- * la migración de datos que lo deja cargado en cada entorno al desplegar.
  * Actualiza por código (upsert), así que volver a cargar no duplica filas ni
  * reactiva lo que se haya desactivado a mano.
  *
@@ -32,13 +31,13 @@ class CargaUnidadesTerritoriales
      *
      * @throws RuntimeException Si falta el fichero o un distrito referenciado.
      */
-    public function cargarBarrios(): int
+    public function cargarBarrios(PaqueteMunicipal $paquete): int
     {
         $distritos = $this->idsDistritos();
         $ahora = now();
         $filas = [];
 
-        foreach ($this->leerCsv('barrios.csv') as $fila) {
+        foreach ($paquete->csv('territorio/barrios.csv', ';') as $fila) {
             $codigoDistrito = str_pad($fila['CODDIS'], 2, '0', STR_PAD_LEFT);
             $codigo = str_pad($fila['COD_BAR'], 3, '0', STR_PAD_LEFT);
 
@@ -68,14 +67,14 @@ class CargaUnidadesTerritoriales
      *
      * @throws RuntimeException Si falta el fichero, un distrito o un barrio referenciado.
      */
-    public function cargarSecciones(): int
+    public function cargarSecciones(PaqueteMunicipal $paquete): int
     {
         $distritos = $this->idsDistritos();
         $barrios = DB::table('barrios')->pluck('id', 'codigo')->all();
         $ahora = now();
         $filas = [];
 
-        foreach ($this->leerCsv('secciones_censales.csv') as $fila) {
+        foreach ($paquete->csv('territorio/secciones_censales.csv', ';') as $fila) {
             $codigoIne = '28079'.$fila['distrito'].$fila['seccion'];
 
             $filas[] = [
@@ -106,32 +105,5 @@ class CargaUnidadesTerritoriales
     private function idsDistritos(): array
     {
         return DB::table('distritos')->pluck('id', 'codigo')->all();
-    }
-
-    /**
-     * Lee un CSV del directorio de datos del módulo como filas asociativas por cabecera.
-     *
-     * @param string $fichero Nombre del fichero dentro de `database/data/`.
-     *
-     * @return list<array<string, string>>
-     *
-     * @throws RuntimeException Si el fichero no existe.
-     */
-    private function leerCsv(string $fichero): array
-    {
-        $ruta = module_path('Organizacion', 'database/data/'.$fichero);
-
-        if (! is_file($ruta)) {
-            throw new RuntimeException("No se encuentra el fichero de datos territoriales {$ruta}.");
-        }
-
-        // Se quitan el BOM y los CR del fichero oficial de barrios
-        $lineas = preg_split('/\R/', preg_replace('/^\xEF\xBB\xBF/', '', trim(file_get_contents($ruta))));
-        $cabecera = str_getcsv(array_shift($lineas), ';');
-
-        return array_map(
-            fn (string $linea) => array_combine($cabecera, str_getcsv($linea, ';')),
-            $lineas,
-        );
     }
 }

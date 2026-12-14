@@ -2,6 +2,49 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Separación del municipio de Madrid, tarea 2.1: el paquete `municipios/madrid/`
+
+Área: instalación (Organización, Prestaciones). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.1.
+
+**`vida/database/municipios/madrid/`**, sin cambiar ningún dato de los seeders de los que sale:
+
+- `municipio.yaml`: el manifiesto.
+  - Lleva slug, nombre, `codigo_ine` 28079, versión 1, localidades, módulos en orden de carga, adaptadores (por rellenar en las fases 3 y 4) y fuentes.
+  - `identidad` incluye los textos genéricos del responsable y del delegado (D2).
+  - `ficheros` declara `organizacion/uo.yaml` y `centros/centros.yaml` con `parcial: true` (D1).
+- `configuracion.yaml`: vacío. La identidad de la configuración (`nombre_organizacion`, `municipio`, `codigo_ine`, `responsable_tratamiento`, `delegado_proteccion_datos`) sale de `municipio.yaml`, para no escribirla dos veces. Cambio de nombre respecto de la propuesta de la instrucción.
+- `organizacion/uo.yaml` (61 UO) y `centros/centros.yaml` (290 centros): copias idénticas de `docs/referencia/madrid/`, comprobadas con `cmp`. Las lanzó Francisco, porque el hook de fuentes protegidas deniega cualquier comando que escriba y nombre `docs/`.
+  - sha256 de `uo.yaml`: `910434b40fa27cd28a776122e954e84d1390a714a3adbf919ea83713a6531231`.
+  - sha256 de `centros.yaml`: `4d8aa96b377047d4f5335ff9f4df0b9a9ed8c6971b09604d4a6ec73a34434d60`.
+  - La UO raíz de `UnidadOrganizativaRaizSeeder` («Ayuntamiento de Madrid», de `nombre_organizacion`) se llama igual que la raíz del fichero: sin diferencia.
+  - Todos los códigos de distrito, barrio y código postal se leen como cadena. Hay centros sin `codigo_postal` o sin `numero` (claves opcionales).
+- `organizacion/servicios_emergencia.yaml`: el SAMUR Social. No hay `organizacion/cargos.yaml`, porque la descripción del SOJ se queda en el general (tarea 1.3).
+- Territorio:
+  - `barrios.csv`, `secciones_censales.csv` y `fuentes/secciones_censales.topojson`, movidos con `git mv` desde `Modules/Organizacion/database/data/`;
+  - `distritos.csv`, nuevo, con los 21 distritos de `DistritosSeeder`;
+  - `fuentes/LEEME.md` con el origen y la licencia (CC BY 4.0).
+- `centros/tipos_centro.yaml`: los 13 tipos, con etiqueta, orden, siglas, el nombre de la UO funcional prevista y la configuración que no es la común (de `MigracionTipoCentro`).
+  - CIAM-7: `intervencion_comunitaria: true` en `ciam`, diferencia declarada.
+  - El plan PIA ofrecido en `ciam` llega con la configuración del CIAM (tarea 2.9), que es donde se define el tipo de plan `pia`.
+- `intervencion/tipos_plan.yaml`: los 7 tipos de `TipoPlanSeeder`, con `principal` y `ofrecido_en`.
+- `prestaciones/categorias.csv` y `prestaciones/prestaciones.csv`: la Guía 2026 en CSV (RFC 4180, listas con `|`, celda vacía = `null` o lista vacía).
+  - Las 102 prestaciones sin la clave `unidad_tramitadora_tipo` quedan con la celda vacía. La columna admite `null`, no tiene valor por defecto y el modelo trata igual las dos cosas, así que se carga lo mismo.
+  - El JSON copiado en la tarea 1.5 sale del paquete. El de `docs/referencia/` no se toca.
+  - Los `objetivos` del JSON no se cargan (tarea 4.4).
+- `consentimientos/tipos.yaml` y `consentimientos/textos/*.md`: los 4 tipos del CIAM con su centro (`MAD-C-CIAM-PUENTE-VALLECAS`, y por nombre si no está en el paquete).
+  - Los textos son los mismos salvo «Madrid, {{fecha}}.», que pasa a «{{municipio}}, {{fecha}}.». Comprobado con un script contra el seeder.
+
+**Código**
+- `App\Services\Municipios\PaqueteMunicipal` es nuevo: lee el manifiesto, los YAML y los CSV (BOM, CRLF y saltos de línea entre comillas) de un paquete. Solo lee.
+- `App\Services\Municipios\GuiaPrestaciones` es nuevo: las prestaciones del paquete con la forma que tenía el JSON.
+- `CargaUnidadesTerritoriales` recibe el paquete y lee `territorio/`. `DistritosSeeder` lee `territorio/distritos.csv`. `PrestacionesSeeder` lee los CSV.
+- Mientras exista `MadridSeeder` (tarea 2.4), sus seeders PHP de tipos de centro, tipos de plan, SAMUR Social, configuración y consentimientos conviven con los YAML. TF-MUN-11 comprobará que el cargador deja lo mismo.
+
+**Tests**
+- `tests/Feature/Municipios/PaqueteMadridTest.php` es nuevo: el CSV de prestaciones da, registro a registro y campo a campo, la guía JSON de `docs/referencia/`.
+  - Negativo comprobado: quitando «(SIA)» de un nombre en el CSV, «La prestación 010100 no coincide».
+- Regresión en verde (11 ficheros, 37 tests): TF-MUN-01 a 05, entre ellos TF-MUN-02 (la base queda fila a fila igual que la instantánea), los de prestaciones, los de territorio y asignación, y `DatosInicialesSeederTest`.
+
 ## 2026-12-14 — Separación del municipio de Madrid: fase 1 cerrada
 
 Área: documentación del proyecto (SESSION, BACKLOG).

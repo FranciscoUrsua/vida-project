@@ -1,0 +1,74 @@
+# Tipos de centro de Madrid. `uo_funcional` es el nombre de la UO prevista: si no existe al cargar,
+# el tipo cuelga de la UO raíz y el informe lo dice. La configuración que no se declara es la común
+# de cualquier tipo (inscripción no libre, referencia «quien abre», ventana de 12 meses, 6 de
+# inactividad, sin restricción en el centro).
+tipos_centro:
+  - codigo: css_general
+    nombre: Centro de Servicios Sociales General
+    siglas: CSS
+    orden: 1
+    uo_funcional: Departamento de Atención Primaria
+  - codigo: css_especializado
+    nombre: Centro de Servicios Sociales Especializado
+    siglas: CSSE
+    orden: 2
+    uo_funcional: Dirección General de Servicios Sociales
+  - codigo: centro_dia
+    nombre: Centro de Día
+    siglas: CD
+    orden: 3
+    uo_funcional: Dirección General de Servicios Sociales
+  - codigo: residencia_mayores
+    nombre: Residencia para personas mayores
+    siglas: RM
+    orden: 4
+    uo_funcional: Dirección General de Servicios Sociales
+  - codigo: residencia_disc
+    nombre: Residencia para personas con discapacidad
+    siglas: RD
+    orden: 5
+    uo_funcional: Dirección General de Servicios Sociales
+  - codigo: albergue
+    nombre: Albergue o centro de acogida
+    siglas: ALB
+    orden: 6
+    uo_funcional: Dirección General de Servicios Sociales
+  - codigo: piso_insercion
+    nombre: Piso de inserción o vivienda tutelada
+    siglas: PI
+    orden: 7
+    uo_funcional: Dirección General de Servicios Sociales
+  - codigo: centro_vg
+    nombre: Centro de atención a víctimas de VG
+    siglas: CVG
+    orden: 8
+    uo_funcional: Dirección General de Igualdad y Contra la Violencia de Género
+  - codigo: punto_encuentro
+    nombre: Punto de encuentro familiar
+    siglas: PEF
+    orden: 9
+    uo_funcional: Dirección General de Servicios Sociales
+  - codigo: servicio_especifico
+    nombre: Servicio o recurso específico
+    siglas: SE
+    orden: 10
+    uo_funcional: Dirección General de Servicios Sociales
+  - codigo: recurso_educativo
+    nombre: Recurso educativo o de formación
+    siglas: RE
+    orden: 11
+    uo_funcional: Dirección General de Servicios Sociales
+  - codigo: centro_dia_inf
+    nombre: Centro de Día para infancia y adolescencia
+    siglas: CDI
+    orden: 12
+    uo_funcional: Dirección General de Servicios Sociales
+  - codigo: ciam
+    nombre: "Centro Integral de Atención a la Mujer (CIAM)"
+    siglas: CIAM
+    orden: 13
+    uo_funcional: CIAM - Centros Integrales de Atención a la Mujer
+    configuracion:
+      inscripcion_libre: true
+      # CIAM-7: lo marcó en staging la migración 2026_12_01_200002, que en una base nueva no lo hace
+      intervencion_comunitaria: true

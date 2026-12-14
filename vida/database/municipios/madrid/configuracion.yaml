@@ -1,0 +1,3 @@
+# Otras claves de configuración del municipio. La identidad (`nombre_organizacion`, `municipio`,
+# `codigo_ine`, `responsable_tratamiento`, `delegado_proteccion_datos`) sale de `municipio.yaml`.
+configuracion: []

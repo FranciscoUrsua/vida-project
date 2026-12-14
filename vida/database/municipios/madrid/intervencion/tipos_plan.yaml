@@ -1,0 +1,34 @@
+# Tipos de plan de Madrid. `principal` se marca solo si la instalación no tiene ya un tipo principal.
+# `ofrecido_en`: tipos de centro en cuyo catálogo se ofrece (los que no lo declaran, en ninguno).
+tipos_plan:
+  - slug: asp_general
+    nombre: Plan de Intervención Social (ASP)
+    ambito: asp
+    descripcion: Plan de intervención integral gestionado por el TSR de Atención Social Primaria.
+    principal: true
+  - slug: asp_psicologico
+    nombre: Plan de intervención psicológica
+    ambito: asp
+    descripcion: Plan de ASP del psicólogo del centro, con su propio responsable.
+    ofrecido_en: [css_general]
+  - slug: asp_socioeducativo
+    nombre: Plan socioeducativo
+    ambito: asp
+    descripcion: Plan de ASP del educador del centro, con su propio responsable.
+    ofrecido_en: [css_general]
+  - slug: esp_familia_infancia
+    nombre: Plan de Atención a Familia e Infancia
+    ambito: especializado
+    descripcion: Plan especializado para intervención con familias y menores.
+  - slug: esp_violencia_genero
+    nombre: Plan de Atención a Víctimas de Violencia de Género
+    ambito: especializado
+    descripcion: Plan especializado para intervención con víctimas de violencia de género.
+  - slug: esp_mayores
+    nombre: Plan de Atención a Personas Mayores
+    ambito: especializado
+    descripcion: Plan especializado para atención a personas mayores en situación de vulnerabilidad.
+  - slug: esp_inclusion
+    nombre: Plan de Inclusión Social
+    ambito: especializado
+    descripcion: Plan especializado para intervención en situaciones de exclusión social.

@@ -1,0 +1,56 @@
+# Paquete municipal de Madrid (separación del municipio, fase 2). Se carga con
+# `php artisan vida:municipio:cargar madrid`; nadie lo carga por defecto.
+slug: madrid
+nombre: Madrid
+codigo_ine: "28079"
+version: 1
+
+# Valores de la configuración de la organización (los escribe el cargador; se editan en el backoffice).
+# D2 (14 dic 2026): textos genéricos del responsable y del delegado mientras dure el desarrollo.
+identidad:
+  entidad: Ayuntamiento de Madrid
+  municipio: Madrid
+  responsable_tratamiento: Dirección General responsable del tratamiento
+  delegado_proteccion_datos: Delegado de Protección de Datos
+
+# Formas aceptadas del nombre del municipio para el geocodificador.
+localidades:
+  - madrid
+
+# Orden de carga.
+modulos:
+  - configuracion
+  - organizacion
+  - territorio
+  - tipos_centro
+  - tipos_plan
+  - prestaciones
+  - centros
+  - consentimientos
+
+# Se rellenan en las fases 3 y 4.
+adaptadores:
+  geocodificador: callejero
+  importador_callejero: null
+  padron: null
+
+# Ficheros de UO y de centros, y si están completos (D1: el dataset es parcial).
+ficheros:
+  organizacion/uo.yaml:
+    parcial: true
+  centros/centros.yaml:
+    parcial: true
+
+fuentes:
+  - nombre: Unidades territoriales (barrios y secciones censales) del Ayuntamiento de Madrid
+    url: https://datos.madrid.es
+    licencia: CC BY 4.0
+  - nombre: Callejero oficial del Ayuntamiento de Madrid (conjunto 200075)
+    url: https://datos.madrid.es
+    licencia: CC BY 4.0
+  - nombre: Guía de Prestaciones de los Servicios Sociales del Ayuntamiento de Madrid 2026
+    url: https://www.madrid.es
+    licencia: null
+  - nombre: Organigrama del Ayuntamiento de Madrid y centros de servicios sociales (datos.madrid.es, consultados el 14 dic 2026)
+    url: https://datos.madrid.es
+    licencia: CC BY 4.0

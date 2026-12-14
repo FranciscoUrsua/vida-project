@@ -3,6 +3,8 @@
 namespace Modules\Prestaciones\Database\Seeders;
 
 use App\Models\CatalogoSistema;
+use App\Services\Municipios\GuiaPrestaciones;
+use App\Services\Municipios\PaqueteMunicipal;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Modules\Centro\Models\TipoCentro;
@@ -12,22 +14,16 @@ use RuntimeException;
 /**
  * Catálogo de prestaciones de la Guía de Prestaciones 2026 del Ayuntamiento de Madrid (B23).
  *
- * Carga las 113 fichas de la guía, que es del paquete de Madrid, y las categorías
+ * Carga las 113 fichas de la guía (`prestaciones/` del paquete de Madrid) y las categorías
  * de la guía (`prestacion.categoria`). **Solo crea lo que falta**, por código: no toca las
  * prestaciones ni las categorías que ya existen, porque en staging hay revisiones hechas a
  * mano. Sin datos de prueba: los tests crean sus prestaciones con la factoría.
  */
 class PrestacionesSeeder extends Seeder
 {
-    /**
-     * Ruta de la guía desde la raíz de la aplicación (vida/). Es una copia exacta de la de la
-     * documentación: un seeder de producción no lee de fuera de la aplicación (separación de Madrid, tarea 1.5).
-     */
-    public const GUIA = 'database/municipios/madrid/prestaciones/guia-2026.json';
-
     public function run(): void
     {
-        $guia = $this->guia();
+        $guia = GuiaPrestaciones::leer(PaqueteMunicipal::porSlug('madrid'));
         DB::transaction(fn () => $this->cargar($guia));
     }
 
@@ -66,22 +62,5 @@ class PrestacionesSeeder extends Seeder
                 $prestacion->tiposCentro()->create(['tipo_centro_id' => $tipoId]);
             }
         }
-    }
-
-    /**
-     * @return array{categorias: array<string, string>, prestaciones: list<array<string, mixed>>}
-     *
-     * @throws RuntimeException si no se puede leer la guía
-     */
-    private function guia(): array
-    {
-        $contenido = @file_get_contents(base_path(self::GUIA));
-        $guia = $contenido === false ? null : json_decode($contenido, true);
-
-        if (! is_array($guia) || ! isset($guia['categorias'], $guia['prestaciones'])) {
-            throw new RuntimeException('No se puede leer la Guía de Prestaciones 2026 ('.self::GUIA.').');
-        }
-
-        return $guia;
     }
 }

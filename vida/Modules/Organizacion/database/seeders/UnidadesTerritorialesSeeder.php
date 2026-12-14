@@ -2,6 +2,7 @@
 
 namespace Modules\Organizacion\Database\Seeders;
 
+use App\Services\Municipios\PaqueteMunicipal;
 use Illuminate\Database\Seeder;
 use Modules\Organizacion\Services\CargaUnidadesTerritoriales;
 
@@ -22,8 +23,9 @@ class UnidadesTerritorialesSeeder extends Seeder
      */
     public function run(CargaUnidadesTerritoriales $carga): void
     {
-        $barrios = $carga->cargarBarrios();
-        $secciones = $carga->cargarSecciones();
+        $madrid = PaqueteMunicipal::porSlug('madrid');
+        $barrios = $carga->cargarBarrios($madrid);
+        $secciones = $carga->cargarSecciones($madrid);
 
         $this->command?->info("✓ {$barrios} barrios y {$secciones} secciones censales cargados.");
     }

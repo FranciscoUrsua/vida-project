@@ -1,0 +1,67 @@
+# Tipos de consentimiento del CIAM Puente de Vallecas (paso 9.1 de consentimientos; DS-2026-12-12-02).
+# Cada tipo se crea con su versión 1 publicada **sin validar** (RN-18: la marca BORRADOR sale en el
+# PDF hasta que Jurídica y el DPD validen el texto). `centro`: el código del centro en
+# `centros/centros.yaml` y, si no está en el paquete, su nombre en la base de datos.
+# `texto`: fichero de `textos/`, sin el salto de línea final.
+tipos_consentimiento:
+  - codigo: tratamiento_datos
+    centro: MAD-C-CIAM-PUENTE-VALLECAS
+    centro_nombre: CIAM Puente de Vallecas
+    nombre: Información sobre el tratamiento de datos
+    clave_comun: tratamiento_datos
+    naturaleza: informacion
+    ambito_representacion: datos
+    exige_escaneo: false
+    reglas:
+      - { condicion: { tipo: edad_menor_que, n: 14 }, otorgante: titular_patria_potestad, firma_persona: false }
+      - { condicion: { tipo: siempre }, otorgante: persona, firma_persona: false }
+    vias: []
+    apartados: []
+    texto: textos/tratamiento_datos.md
+
+  - codigo: autorizacion_actividades_menores
+    centro: MAD-C-CIAM-PUENTE-VALLECAS
+    centro_nombre: CIAM Puente de Vallecas
+    nombre: Autorización para actividades de menores
+    clave_comun: autorizacion_actividades_menores
+    naturaleza: autorizacion
+    ambito_representacion: actividades
+    reglas:
+      - { condicion: { tipo: edad_menor_que, n: 18 }, otorgante: titular_patria_potestad, firma_persona: false }
+    vias: [imposibilidad_comunicacion]
+    apartados: []
+    texto: textos/autorizacion_actividades_menores.md
+
+  - codigo: atencion_psicologica_menores
+    centro: MAD-C-CIAM-PUENTE-VALLECAS
+    centro_nombre: CIAM Puente de Vallecas
+    nombre: Atención psicológica a menores
+    clave_comun: atencion_psicologica_menores
+    naturaleza: consentimiento
+    ambito_representacion: atencion_psicologica
+    efecto_cambio_otorgante: caduca
+    reglas:
+      - { condicion: { tipo: edad_menor_que, n: 16 }, otorgante: todos_titulares_patria_potestad, firma_persona: false }
+      # El consentimiento del mayor de 16 va en la misma hoja: segundo bloque de firma
+      - { condicion: { tipo: edad_entre, desde: 16, hasta: 18 }, otorgante: todos_titulares_patria_potestad, firma_persona: true }
+    vias: [art_156, resolucion_judicial]
+    apartados: []
+    texto: textos/atencion_psicologica_menores.md
+
+  - codigo: uso_imagen
+    centro: MAD-C-CIAM-PUENTE-VALLECAS
+    centro_nombre: CIAM Puente de Vallecas
+    nombre: Uso de imagen
+    clave_comun: uso_imagen
+    naturaleza: consentimiento
+    ambito_representacion: imagen
+    reglas:
+      - { condicion: { tipo: edad_menor_que, n: 14 }, otorgante: titular_patria_potestad, firma_persona: false }
+      - { condicion: { tipo: edad_entre, desde: 14, hasta: 18 }, otorgante: titular_patria_potestad, firma_persona: true }
+      - { condicion: { tipo: medida_apoyo_representativa }, otorgante: representante_ambito, firma_persona: false }
+      - { condicion: { tipo: siempre }, otorgante: persona, firma_persona: false }
+    vias: []
+    apartados:
+      - { codigo: uso_interno, texto: "Uso interno del centro (memorias, carteles y materiales del propio centro)." }
+      - { codigo: publicacion, texto: "Publicación en la web y las redes sociales municipales." }
+    texto: textos/uso_imagen.md

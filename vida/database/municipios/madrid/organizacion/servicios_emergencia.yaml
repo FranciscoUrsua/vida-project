@@ -1,0 +1,7 @@
+# Servicios de atención social de urgencia con acceso preautorizado en consulta a personas
+# especialmente protegidas (principio 3.6, excepción de urgencia).
+servicios_emergencia:
+  - slug: samur-social
+    nombre: SAMUR Social
+    descripcion: Servicio de Atención Municipal de Urgencias y Rescate Social del Ayuntamiento de Madrid. Atiende situaciones de emergencia social en la vía pública las 24 horas del día.
+    activo: true
