@@ -94,7 +94,7 @@ class PrestacionPersona extends Model
     }
 
     /**
-     * Origen: línea de resolución o prescripción (null en las directas).
+     * Origen: línea de resolución, prescripción o inscripción en una actividad (null en las directas).
      *
      * @return MorphTo<Model, $this>
      */

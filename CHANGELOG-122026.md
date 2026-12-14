@@ -2,6 +2,12 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Comentarios de las DS, tarea 2: Prestaciones (DS-2026-12-09-01)
+
+Instrucción `grok/2026-12-comentarios-ds-08-09.md`, tarea 2. Solo comentarios.
+
+- El resumen de `PrestacionPersona::origen()` añade la inscripción en una actividad (F6-10) a los orígenes posibles.
+
 ## 2026-12-14 — Comentarios de las DS, tarea 1: Documentos (DS-2026-12-08-01)
 
 Instrucción `grok/2026-12-comentarios-ds-08-09.md`, tarea 1. Solo comentarios.
