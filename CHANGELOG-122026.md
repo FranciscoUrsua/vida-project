@@ -2,6 +2,30 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 14: `TutelaEntidadPublicaForm`, fuera de `RelacionesPersona`
+
+Módulo: Ciudadanía. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 14. Sin cambios de comportamiento.
+
+**`TutelaEntidadPublicaForm`** (`ciudadania.tutela-entidad-publica-form`) es nuevo.
+- Recibe `ciudadanoId` (`#[Locked]`) y el titular que ya autorizó la página.
+- Autoriza por su cuenta: `AccesoExpediente` sin anotar lectura (PG-3) y `editarRelaciones`, la regla de antes.
+- Se trae `tutelaVigente`, `abrirModalTutela`, `cerrarModalTutela`, `guardarTutela`, `cerrarTutela` y su vista (la fila de la tutela y el modal), sin `@php`.
+- Al guardar o cerrar emite `tutela-cambiada` con el aviso.
+
+**`RelacionesPersona`** pasa de 647 a 550 líneas.
+- Se queda con la lista y la edición de relaciones.
+- Monta el formulario en la ficha y escucha `tutela-cambiada` para dar el aviso, como antes.
+- La lista de documentos de la persona (`documentosPersona`), que usan los dos componentes, pasa al trait `Livewire/Concerns/DocumentosDeLaPersona`.
+
+**TF-CON-60** (en `PanelRelacionesTest`, serie de la representación)
+- Sin `editarRelaciones`: no se ofrecen «Registrar tutela» ni «Cerrar tutela», y `guardarTutela` y `cerrarTutela` llamados directamente dan 403 y no cambian nada.
+- Con el permiso, guarda y emite `tutela-cambiada`. La tarjeta de relaciones pinta el aviso al recibirlo.
+- Negativo comprobado: sin el `abort_unless` de `guardarTutela`, falla.
+
+**Tests adaptados**: los dos TF-CON-05 de la tutela montan el componente nuevo.
+
+**Regresión** (18 en verde): `PanelRelacionesTest` y `RelacionesYUnidadConvivenciaTest`. `ui:auditar` sin infracciones.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 13: `generarAlguno` en la policy de consentimientos
 
 Módulo: Consentimientos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 13.

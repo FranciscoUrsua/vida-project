@@ -9,20 +9,19 @@ use App\Services\AccesoExpediente;
 use App\Services\Busqueda\IndiceBusquedaCiudadanos;
 use App\Services\PresentacionPersona;
 use DomainException;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Modules\Ciudadania\Enums\AmbitoRepresentacion;
 use Modules\Ciudadania\Enums\ImplicacionFuncional;
+use Modules\Ciudadania\Http\Livewire\Concerns\DocumentosDeLaPersona;
 use Modules\Ciudadania\Models\CiudadanoRelacion;
 use Modules\Ciudadania\Models\TipoRelacion;
-use Modules\Ciudadania\Models\TutelaEntidadPublica;
 use Modules\Ciudadania\Services\RelacionCiudadanoService;
-use Modules\Ciudadania\Services\TutelaEntidadPublicaService;
 use Modules\Documentos\Models\Documento;
 
 /**
@@ -51,10 +50,11 @@ use Modules\Documentos\Models\Documento;
  * @property-read Ciudadano|null $ciudadanoSeleccionadoRelacion
  * @property-read ImplicacionFuncional|null $implicacionEnEdicion
  * @property-read array<int, string> $documentosPersona
- * @property-read TutelaEntidadPublica|null $tutelaVigente
  */
 class RelacionesPersona extends Component
 {
+    use DocumentosDeLaPersona;
+
     /** Titular de las relaciones. */
     #[Locked]
     public int $ciudadanoId;
@@ -112,17 +112,6 @@ class RelacionesPersona extends Component
 
     /** Documento de soporte de la representación (de la custodia de la persona). */
     public ?int $relacionDocumentoSoporte = null;
-
-    /** Modal de alta de la tutela de entidad pública. */
-    public bool $modalTutelaAbierto = false;
-
-    public string $tutelaOrgano = '';
-
-    public string $tutelaFechaInicio = '';
-
-    public ?int $tutelaDocumento = null;
-
-    public string $tutelaObservaciones = '';
 
     /** Modal con todas las relaciones vigentes (Historia Social). */
     public bool $modalRelacionesAbierto = false;
@@ -307,28 +296,6 @@ class RelacionesPersona extends Component
     }
 
     /**
-     * Documentos disponibles de la persona para elegir el soporte (id => tipo y fecha).
-     *
-     * @return array<int, string>
-     */
-    #[Computed]
-    public function documentosPersona(): array
-    {
-        return Documento::disponibles()->vinculadosA($this->ciudadano)
-            ->with('tipo')
-            ->latest()
-            ->get()
-            ->mapWithKeys(fn (Documento $d) => [$d->id => ($d->tipo->nombre ?? 'Documento').' · '.$d->created_at->format('d/m/Y')])
-            ->all();
-    }
-
-    #[Computed]
-    public function tutelaVigente(): ?TutelaEntidadPublica
-    {
-        return TutelaEntidadPublica::where('ciudadano_id', $this->ciudadanoId)->whereNull('fecha_fin')->first();
-    }
-
-    /**
      * Ámbitos del alcance para la casilla de cada uno (valor => etiqueta).
      *
      * @return array<string, string>
@@ -497,77 +464,13 @@ class RelacionesPersona extends Component
         $this->trasCambio();
     }
 
-    // -------------------------------------------------------------------------
-    // Ficha: tutela de entidad pública
-    // -------------------------------------------------------------------------
-
-    public function abrirModalTutela(): void
+    /** La tutela se gestiona en `TutelaEntidadPublicaForm`; aquí solo se da el aviso. */
+    #[On('tutela-cambiada')]
+    public function tutelaCambiada(int $ciudadanoId, string $mensaje): void
     {
-        if (! $this->puedeEditarRelaciones || $this->tutelaVigente !== null) {
-            return;
+        if ($ciudadanoId === $this->ciudadanoId) {
+            $this->relacionMensaje = $mensaje;
         }
-
-        $this->tutelaOrgano = '';
-        $this->tutelaFechaInicio = today()->toDateString();
-        $this->tutelaDocumento = null;
-        $this->tutelaObservaciones = '';
-        $this->resetErrorBag();
-        $this->modalTutelaAbierto = true;
-    }
-
-    public function cerrarModalTutela(): void
-    {
-        $this->modalTutelaAbierto = false;
-    }
-
-    public function guardarTutela(): void
-    {
-        if (! $this->puedeEditarRelaciones) {
-            abort(403);
-        }
-
-        $this->validate([
-            'tutelaOrgano' => 'required|string|max:200',
-            'tutelaFechaInicio' => 'required|date',
-            'tutelaDocumento' => 'nullable|integer',
-            'tutelaObservaciones' => 'nullable|string|max:1000',
-        ], ['tutelaOrgano.required' => 'Indica el órgano que ejerce la tutela.']);
-
-        try {
-            app(TutelaEntidadPublicaService::class)->registrar($this->ciudadano, $this->tutelaOrgano, Carbon::parse($this->tutelaFechaInicio), $this->tutelaDocumento, $this->tutelaObservaciones);
-        } catch (DomainException $e) {
-            $this->addError('tutelaOrgano', $e->getMessage());
-
-            return;
-        }
-
-        $this->modalTutelaAbierto = false;
-        $this->relacionMensaje = 'Tutela de entidad pública registrada.';
-        unset($this->tutelaVigente);
-    }
-
-    /** Cierra la tutela vigente con fecha de hoy: deja de tener efecto desde hoy. */
-    public function cerrarTutela(): void
-    {
-        if (! $this->puedeEditarRelaciones) {
-            abort(403);
-        }
-
-        $tutela = $this->tutelaVigente;
-        if ($tutela === null) {
-            return;
-        }
-
-        try {
-            app(TutelaEntidadPublicaService::class)->cerrar($tutela, today());
-        } catch (DomainException $e) {
-            $this->addError('tutelaOrgano', $e->getMessage());
-
-            return;
-        }
-
-        $this->relacionMensaje = 'Tutela de entidad pública cerrada.';
-        unset($this->tutelaVigente);
     }
 
     // -------------------------------------------------------------------------

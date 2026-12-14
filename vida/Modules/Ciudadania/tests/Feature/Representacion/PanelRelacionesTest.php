@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 use Modules\Ciudadania\Http\Livewire\RelacionesPersona;
+use Modules\Ciudadania\Http\Livewire\TutelaEntidadPublicaForm;
 use Modules\Ciudadania\Models\CiudadanoRelacion;
 use Modules\Ciudadania\Models\TutelaEntidadPublica;
 use Modules\Ciudadania\Tests\Concerns\RepresentacionTestSetup;
@@ -107,8 +108,9 @@ class PanelRelacionesTest extends TestCase
     #[Test]
     public function tf_con_05_tutela_desde_el_panel(): void
     {
+        // La tutela es un componente propio desde la tarea 14 de las correcciones 11-14
         Livewire::actingAs($this->tsVallecas)
-            ->test(RelacionesPersona::class, ['ciudadanoId' => $this->nina->id])
+            ->test(TutelaEntidadPublicaForm::class, ['ciudadanoId' => $this->nina->id])
             ->call('abrirModalTutela')
             ->set('tutelaOrgano', 'Comisión de Tutela del Menor')
             ->call('guardarTutela')
@@ -135,13 +137,50 @@ class PanelRelacionesTest extends TestCase
             ->assertForbidden();
 
         Livewire::actingAs($directora)
-            ->test(RelacionesPersona::class, ['ciudadanoId' => $this->nina->id])
+            ->test(TutelaEntidadPublicaForm::class, ['ciudadanoId' => $this->nina->id])
             ->set('tutelaOrgano', 'Comisión')
             ->call('guardarTutela')
             ->assertForbidden();
 
         $this->assertFalse($relacion->refresh()->patria_potestad_limitada);
         $this->assertSame(0, TutelaEntidadPublica::where('ciudadano_id', $this->nina->id)->count());
+    }
+
+    /** TF-CON-60 — El formulario de tutela solo guarda y cierra con `editarRelaciones`, aunque se llame directo, y avisa a la tarjeta. [negativo] */
+    #[Test]
+    public function tf_con_60_formulario_de_tutela(): void
+    {
+        $directora = $this->directora('directora.vallecas', $this->ciamVallecas);
+        Livewire::actingAs($directora)
+            ->test(TutelaEntidadPublicaForm::class, ['ciudadanoId' => $this->nina->id])
+            ->assertDontSee('Registrar tutela')
+            ->set('tutelaOrgano', 'Comisión')
+            ->set('tutelaFechaInicio', today()->toDateString())
+            ->call('guardarTutela')
+            ->assertForbidden();
+        $this->assertSame(0, TutelaEntidadPublica::where('ciudadano_id', $this->nina->id)->count());
+
+        Livewire::actingAs($this->tsVallecas)
+            ->test(TutelaEntidadPublicaForm::class, ['ciudadanoId' => $this->nina->id])
+            ->call('abrirModalTutela')
+            ->set('tutelaOrgano', 'Comisión de Tutela del Menor')
+            ->call('guardarTutela')
+            ->assertHasNoErrors()
+            ->assertDispatched('tutela-cambiada', ciudadanoId: $this->nina->id, mensaje: 'Tutela de entidad pública registrada.');
+        $tutela = TutelaEntidadPublica::where('ciudadano_id', $this->nina->id)->sole();
+
+        Livewire::actingAs($directora)
+            ->test(TutelaEntidadPublicaForm::class, ['ciudadanoId' => $this->nina->id])
+            ->assertSee('Comisión de Tutela del Menor')
+            ->assertDontSee('Cerrar tutela')
+            ->call('cerrarTutela')
+            ->assertForbidden();
+        $this->assertNull($tutela->refresh()->fecha_fin, 'Sin permiso no se cierra.');
+
+        Livewire::actingAs($this->tsVallecas)
+            ->test(RelacionesPersona::class, ['ciudadanoId' => $this->nina->id])
+            ->dispatch('tutela-cambiada', ciudadanoId: $this->nina->id, mensaje: 'Tutela de entidad pública registrada.')
+            ->assertSee('Tutela de entidad pública registrada.');
     }
 
     private function relacionDe(Ciudadano $titular, Ciudadano $relacionado): CiudadanoRelacion

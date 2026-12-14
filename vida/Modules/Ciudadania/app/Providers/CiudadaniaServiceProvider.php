@@ -12,6 +12,7 @@ use Modules\Ciudadania\Http\Livewire\DomicilioCallejero;
 use Modules\Ciudadania\Http\Livewire\FichaCiudadanoPage;
 use Modules\Ciudadania\Http\Livewire\ProteccionPersona;
 use Modules\Ciudadania\Http\Livewire\RelacionesPersona;
+use Modules\Ciudadania\Http\Livewire\TutelaEntidadPublicaForm;
 use Modules\Ciudadania\Http\Livewire\UnidadConvivenciaPanel;
 use Modules\Ciudadania\Services\MotorMatching;
 
@@ -45,6 +46,7 @@ class CiudadaniaServiceProvider extends ServiceProvider
         Livewire::component('ciudadania.actividades-persona', ActividadesPersona::class);
         Livewire::component('ciudadania.proteccion-persona', ProteccionPersona::class);
         Livewire::component('ciudadania.relaciones-persona', RelacionesPersona::class);
+        Livewire::component('ciudadania.tutela-entidad-publica-form', TutelaEntidadPublicaForm::class);
         Livewire::component('ciudadania.unidad-convivencia-panel', UnidadConvivenciaPanel::class);
         Livewire::component('ciudadania.convivientes-padron', ConvivientesPadron::class);
     }
