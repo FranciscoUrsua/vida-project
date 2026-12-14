@@ -6,7 +6,6 @@ use App\Models\User;
 use App\Models\UsuarioUo;
 use Database\Seeders\Ciam\TiposPlanCiam;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 use Modules\Centro\Models\Actividad;
 use Modules\Centro\Models\Prescripcion;
 use Modules\Centro\Models\SesionActividad;
@@ -46,9 +45,8 @@ use Spatie\Permission\PermissionRegistrar;
  * que se lanza desde la copia de staging.
  *
  * Exige la configuración del CIAM (`ConfiguracionCiamSeeder`) y el mundo «Prueba CIAM». La
- * contraseña de la usuaria nueva sale de DEMO_CIAM_PASSWORD o se genera y se muestra una vez:
- * las contraseñas de la demo se apuntan en SESSION.md, no en el código. Con CIAM_DEMO_DRY_RUN=1
- * lo hace todo y lo deshace.
+ * contraseña de la usuaria nueva sale del fichero local de credenciales (`CredencialesDemo`).
+ * Con CIAM_DEMO_DRY_RUN=1 lo hace todo y lo deshace.
  */
 class DemoCiamSeeder extends EscenasCiam
 {
@@ -104,18 +102,14 @@ class DemoCiamSeeder extends EscenasCiam
         ]));
 
         $usuario = $this->registrador->obtenerOCrear('ciam_demo.psicologa_infantil.usuario', User::class, function () use ($profesional): User {
-            $password = getenv('DEMO_CIAM_PASSWORD') ?: Str::password(14, symbols: false);
             // Sin profesional_id al crear: User::booted() daría consulta_basica a un usuario con profesional y sin roles
             $usuario = User::create([
                 'email' => self::PSICOLOGA_INFANTIL,
-                'password' => $password,
+                'password' => $this->credenciales->para(self::PSICOLOGA_INFANTIL),
                 'email_verified_at' => now(),
                 'primer_acceso' => false,
             ]);
             $usuario->update(['name' => 'Irene Salvador Muñoz', 'profesional_id' => $profesional->id]);
-            if (getenv('DEMO_CIAM_PASSWORD') === false) {
-                $this->command->warn('Contraseña de '.self::PSICOLOGA_INFANTIL.": {$password} (apúntala en SESSION.md)");
-            }
 
             return $usuario;
         });

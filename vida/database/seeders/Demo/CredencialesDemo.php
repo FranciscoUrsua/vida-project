@@ -63,6 +63,10 @@ final class CredencialesDemo
             return;
         }
 
+        if (! is_dir(dirname($this->ruta)) && ! mkdir(dirname($this->ruta), 0700, true) && ! is_dir(dirname($this->ruta))) {
+            throw new RuntimeException("No se puede escribir el fichero de credenciales en {$this->ruta}.");
+        }
+
         $json = json_encode($this->contrasenas, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n";
         $temporal = tempnam(dirname($this->ruta), '.credenciales-');
 

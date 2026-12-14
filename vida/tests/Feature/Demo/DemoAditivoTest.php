@@ -8,11 +8,14 @@ use App\Models\HistoriaSocial;
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
 use App\Models\UsuarioUo;
+use Database\Seeders\Demo\CredencialesDemo;
 use Database\Seeders\Demo\DemoWorldLoader;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Modules\Centro\Models\Actividad;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\InscripcionCentro;
@@ -415,29 +418,36 @@ YAML;
     /**
      * TF-DEMO-CIAM-15: contenido del mundo demo_ciam.
      *
-     * Cuando se carga demo_ciam; entonces hay 10 profesionales y 10 usuarios TEST_CIAM con
-     * los correos y roles de la tabla 5.2, que pueden iniciar sesión con su contraseña y sin
-     * onboarding; 100 ciudadanas, todas mujeres; y exactamente 50 planes pia (30 activos,
+     * Dado un fichero local de credenciales con contraseñas al azar; cuando se carga demo_ciam;
+     * entonces hay 10 profesionales y 10 usuarios TEST_CIAM con los correos y roles de la tabla
+     * 5.2, que pueden iniciar sesión con la contraseña del fichero y sin onboarding; 100 ciudadanas, todas mujeres; y exactamente 50 planes pia (30 activos,
      * 20 cerrados), todos especializados y sin plan ASP.
      */
     #[Test]
     public function tf_demo_ciam_15_contenido_del_mundo(): void
     {
+        $roles = [
+            'dir.ciam@vida.local' => ['adm_usuarios', 'intervencion', 'supervision'],
+            'ts1.ciam@vida.local' => ['intervencion'],
+            'ts2.ciam@vida.local' => ['intervencion'],
+            'ts3.ciam@vida.local' => ['intervencion'],
+            'abogada.ciam@vida.local' => ['intervencion'],
+            'psicologa.ciam@vida.local' => ['intervencion'],
+            'adm1.ciam@vida.local' => ['tramitacion'],
+            'adm2.ciam@vida.local' => ['tramitacion'],
+            // Auxiliares: atención sin casos ni agenda propia (DS-2026-12-01-20)
+            'aux1.ciam@vida.local' => ['consulta_basica'],
+            'aux2.ciam@vida.local' => ['consulta_basica'],
+        ];
+        $contrasenas = array_map(fn () => Str::random(16), $roles);
+        $fichero = app(CredencialesDemo::class)->ruta();
+        File::ensureDirectoryExists(dirname($fichero));
+        file_put_contents($fichero, json_encode($contrasenas));
+
         $this->assertSame(0, Artisan::call('demo:load', ['--world' => 'demo_ciam']), Artisan::output());
 
-        $esperados = [
-            'dir.ciam@vida.local' => ['dir987', ['adm_usuarios', 'intervencion', 'supervision']],
-            'ts1.ciam@vida.local' => ['ts1987', ['intervencion']],
-            'ts2.ciam@vida.local' => ['ts2987', ['intervencion']],
-            'ts3.ciam@vida.local' => ['ts3987', ['intervencion']],
-            'abogada.ciam@vida.local' => ['abogada987', ['intervencion']],
-            'psicologa.ciam@vida.local' => ['psicologa987', ['intervencion']],
-            'adm1.ciam@vida.local' => ['adm1987', ['tramitacion']],
-            'adm2.ciam@vida.local' => ['adm2987', ['tramitacion']],
-            // Auxiliares: atención sin casos ni agenda propia (DS-2026-12-01-20)
-            'aux1.ciam@vida.local' => ['aux1987', ['consulta_basica']],
-            'aux2.ciam@vida.local' => ['aux2987', ['consulta_basica']],
-        ];
+        $esperados = array_map(null, $contrasenas, $roles);
+        $esperados = array_combine(array_keys($roles), $esperados);
 
         $idsUsuarios = DemoWorldRegistro::de('TEST_CIAM')->deTipo(User::class)->pluck('registrable_id');
         $usuarios = User::whereIn('id', $idsUsuarios)->get()->keyBy('email');
@@ -604,5 +614,49 @@ YAML;
         $this->assertFalse($tramita->fresh()->hasRole('tramitacion'), 'El rol retirado no vuelve al recargar');
         // [control] los roles que siguen activos se conservan
         $this->assertTrue($ts->fresh()->hasRole('intervencion'));
+    }
+
+    /**
+     * TF-AUT-21 (mundo): sin fichero local, cargar demo_ciam da a cada usuaria una contraseña
+     * aleatoria distinta, la guarda en el fichero local (0600) y la muestra una vez; el dry-run
+     * no la muestra ni la guarda; una segunda carga usa la guardada y no la vuelve a mostrar.
+     * TF-AUT-22: ninguna entra con el patrón de antes, «usuario sin dominio + 987» [negativo:
+     * con el código anterior falla].
+     */
+    #[Test]
+    public function tf_aut_21_cargar_el_mundo_genera_guarda_y_muestra_una_vez(): void
+    {
+        $fichero = app(CredencialesDemo::class)->ruta();
+
+        $buffer = new BufferedOutput;
+        $this->assertSame(0, Artisan::call('demo:load', ['--world' => 'demo_ciam', '--dry-run' => true], $buffer));
+        $this->assertStringNotContainsString(CredencialesDemo::CABECERA_NUEVAS, $buffer->fetch());
+        $this->assertFileDoesNotExist($fichero);
+
+        $buffer = new BufferedOutput;
+        $this->assertSame(0, Artisan::call('demo:load', ['--world' => 'demo_ciam'], $buffer));
+        $salida = $buffer->fetch();
+        $this->assertStringContainsString(CredencialesDemo::CABECERA_NUEVAS, $salida);
+        $this->assertSame(0600, fileperms($fichero) & 0777);
+
+        $guardadas = json_decode((string) file_get_contents($fichero), true);
+        $usuarios = User::whereIn('id', DemoWorldRegistro::de('TEST_CIAM')->deTipo(User::class)->pluck('registrable_id'))->get();
+        $this->assertCount(10, $usuarios);
+
+        foreach ($usuarios as $usuario) {
+            $contrasena = $guardadas[$usuario->email] ?? '';
+            $this->assertNotSame('', $contrasena, "Falta la contraseña de {$usuario->email} en el fichero local");
+            $this->assertTrue(Hash::check($contrasena, $usuario->password), "{$usuario->email} no entra con la guardada");
+            $this->assertSame(1, substr_count($salida, $contrasena), "La de {$usuario->email} se muestra una vez");
+            $this->assertFalse(Hash::check(Str::before($usuario->email, '@').'987', $usuario->password), "{$usuario->email} entra con el patrón de antes");
+        }
+        $this->assertCount(10, array_unique($usuarios->map(fn (User $u) => $guardadas[$u->email])->all()), 'Cada usuaria, una contraseña distinta');
+
+        $hashes = $usuarios->pluck('password', 'email')->all();
+        $buffer = new BufferedOutput;
+        $this->assertSame(0, Artisan::call('demo:load', ['--world' => 'demo_ciam'], $buffer));
+        $this->assertStringNotContainsString(CredencialesDemo::CABECERA_NUEVAS, $buffer->fetch());
+        $this->assertSame($guardadas, json_decode((string) file_get_contents($fichero), true));
+        $this->assertSame($hashes, User::whereIn('email', array_keys($hashes))->pluck('password', 'email')->all());
     }
 }

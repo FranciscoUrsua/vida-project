@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use Database\Seeders\Demo\CredencialesDemo;
 use Database\Seeders\Demo\DemoActividadBuilder;
 use Database\Seeders\Demo\DemoInvariantChecker;
 use Database\Seeders\Demo\DemoScenarioBuilder;
@@ -130,14 +131,16 @@ class DemoResetCommand extends Command
         $this->mostrarResumen($worldConfig);
 
         // 6. Ejecutar reset en transacción
+        $credenciales = app(CredencialesDemo::class);
+
         try {
-            DB::transaction(function () use ($worldConfig) {
+            DB::transaction(function () use ($worldConfig, $credenciales) {
                 // TRUNCATE de tablas en orden con CASCADE
                 $this->truncatarTablas();
 
                 // Construir mundo (UOs + profesionales)
                 $this->info('Construyendo infraestructura...');
-                $builder = new DemoWorldBuilder(fn (string $msg) => $this->line($msg));
+                $builder = new DemoWorldBuilder(fn (string $msg) => $this->line($msg), $credenciales);
                 $resultado = $builder->build($worldConfig);
 
                 // Construir escenarios
@@ -177,6 +180,8 @@ class DemoResetCommand extends Command
                 }
 
                 $this->info('Invariantes verificadas: sin violaciones.');
+
+                $credenciales->guardar();
             });
         } catch (\RuntimeException $e) {
             $this->error('Reset fallido (rollback): '.$e->getMessage());
@@ -191,6 +196,11 @@ class DemoResetCommand extends Command
 
         $this->newLine();
         $this->info("Mundo '{$worldConfig['meta']['nombre']}' cargado correctamente.");
+
+        // Después de confirmar: un reset fallido no saca contraseñas a la salida (ni al log de Filament)
+        foreach ($credenciales->lineasNuevas() as $linea) {
+            $this->warn($linea);
+        }
 
         return self::SUCCESS;
     }

@@ -3,6 +3,7 @@
 namespace Tests;
 
 use App\Models\UnidadOrganizativa;
+use Database\Seeders\Demo\CredencialesDemo;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\ParallelTesting;
 use Modules\Agenda\Models\TipoSlot;
@@ -14,6 +15,20 @@ use Modules\Centro\Models\TipoCentro;
  */
 abstract class TestCase extends BaseTestCase
 {
+    /**
+     * Ningún test escribe en el fichero local de credenciales de los mundos de demo (el de quien
+     * desarrolla): cada uno tiene el suyo, que empieza vacío y se borra al terminar.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $ruta = $this->carpetaTemporalDeTest('credenciales_demo').'/credenciales-demo.json';
+        @unlink($ruta);
+        $this->app->bind(CredencialesDemo::class, fn () => new CredencialesDemo($ruta));
+        $this->beforeApplicationDestroyed(fn () => @unlink($ruta));
+    }
+
     /**
      * Carpeta temporal de tests propia del proceso.
      *

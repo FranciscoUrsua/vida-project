@@ -278,6 +278,8 @@ class DemoWorldLoader
                 );
             }
 
+            $this->rechazarPassword($prof, $worldName, $pos, $prof['login']);
+
             $profesionalesLogins[] = $prof['login'];
         }
 
@@ -583,11 +585,7 @@ class DemoWorldLoader
                 }
             }
 
-            if (isset($prof['password']) && (! is_string($prof['password']) || $prof['password'] === '')) {
-                throw new \InvalidArgumentException(
-                    "[{$worldName}] Profesional #{$pos} ({$login}): 'password' debe ser un texto no vacío."
-                );
-            }
+            $this->rechazarPassword($prof, $worldName, $pos, $login);
 
             // consulta_basica no tiene casos ni agenda propia: declarado junto a intervencion, el
             // profesional los tendría igualmente (DS-2026-12-01-20)
@@ -882,6 +880,22 @@ class DemoWorldLoader
      *
      * @param string $message Mensaje del aviso
      */
+    /**
+     * El repositorio es público: ninguna contraseña en los mundos; salen del fichero local
+     * (`CredencialesDemo`).
+     *
+     * @param array<string, mixed> $prof
+     */
+    private function rechazarPassword(array $prof, string $worldName, int $pos, string $login): void
+    {
+        if (array_key_exists('password', $prof)) {
+            throw new \InvalidArgumentException(
+                "[{$worldName}] Profesional #{$pos} ({$login}): 'password' no se admite en un mundo. ".
+                'Las contraseñas van en el fichero local '.CredencialesDemo::FICHERO.' (ignorado por git).'
+            );
+        }
+    }
+
     private function warn(string $message): void
     {
         if ($this->output !== null) {

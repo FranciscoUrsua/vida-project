@@ -34,12 +34,16 @@ class DemoWorldBuilder
     /** @var callable|null Función para avisos no fatales */
     private mixed $output;
 
+    private readonly CredencialesDemo $credenciales;
+
     /**
      * @param callable|null $output Callable para avisos no fatales
+     * @param CredencialesDemo|null $credenciales Quien carga el mundo la pasa para guardar y mostrar las contraseñas nuevas
      */
-    public function __construct(?callable $output = null)
+    public function __construct(?callable $output = null, ?CredencialesDemo $credenciales = null)
     {
         $this->output = $output;
+        $this->credenciales = $credenciales ?? app(CredencialesDemo::class);
     }
 
     /**
@@ -62,6 +66,8 @@ class DemoWorldBuilder
      */
     public function build(array $worldConfig): array
     {
+        FueraDeProduccion::exigir(self::class);
+
         $centroData = $this->buildCentros($worldConfig['centros']);
         $profesionales = $this->buildProfesionales($worldConfig['profesionales'], $centroData['unidades']);
 
@@ -200,9 +206,8 @@ class DemoWorldBuilder
             ?? TipoRelacionProfesional::activos()->value('id');
 
         foreach ($profesionalesConfig as $profConfig) {
-            // La contraseña solo se establece en la creación; updateOrCreate sin
-            // 'password' en los valores de actualización evita re-hashear bcrypt
-            // en cada reset para usuarios ya existentes (~200 ms por usuario).
+            // La contraseña solo se pone al crear: a un usuario que ya existe no se le cambia, y
+            // tampoco se re-hashea bcrypt en cada reset (~200 ms por usuario).
             $existente = User::where('email', $profConfig['login'])->first();
 
             if ($existente !== null) {
@@ -216,7 +221,7 @@ class DemoWorldBuilder
                 $user = User::create([
                     'email' => $profConfig['login'],
                     'name' => $profConfig['nombre'],
-                    'password' => 'demo1234',
+                    'password' => $this->credenciales->para($profConfig['login']),
                     'email_verified_at' => now(),
                     'primer_acceso' => false,
                 ]);

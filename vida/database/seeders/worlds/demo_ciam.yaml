@@ -70,10 +70,9 @@ existentes:
       buscar_por: { slug: charla }
 
 # Personal: 10 mujeres adscritas a la UO del CIAM.
-# Contraseña = usuario sin dominio + "987". Sin onboarding (primer_acceso = false).
+# Contraseñas: fichero local credenciales-demo.json (ignorado por git). Sin onboarding (primer_acceso = false).
 profesionales:
   - login: dir.ciam@vida.local
-    password: dir987
     nombre: Carmen
     apellido1: Ortega
     apellido2: Salinas
@@ -81,7 +80,6 @@ profesionales:
     cargo: direccion
     roles: [intervencion, supervision, adm_usuarios]
   - login: ts1.ciam@vida.local
-    password: ts1987
     nombre: Lucía
     apellido1: Benítez
     apellido2: Marín
@@ -89,7 +87,6 @@ profesionales:
     cargo: trabajo_social
     roles: [intervencion]
   - login: ts2.ciam@vida.local
-    password: ts2987
     nombre: Nuria
     apellido1: Calvo
     apellido2: Herrero
@@ -97,7 +94,6 @@ profesionales:
     cargo: trabajo_social
     roles: [intervencion]
   - login: ts3.ciam@vida.local
-    password: ts3987
     nombre: Beatriz
     apellido1: Moya
     apellido2: Cano
@@ -105,7 +101,6 @@ profesionales:
     cargo: trabajo_social
     roles: [intervencion]
   - login: abogada.ciam@vida.local
-    password: abogada987
     nombre: Elena
     apellido1: Rubio
     apellido2: Pastor
@@ -113,7 +108,6 @@ profesionales:
     cargo: abogacia
     roles: [intervencion]
   - login: psicologa.ciam@vida.local
-    password: psicologa987
     nombre: Marta
     apellido1: Iglesias
     apellido2: Vidal
@@ -121,7 +115,6 @@ profesionales:
     cargo: psicologia
     roles: [intervencion]
   - login: adm1.ciam@vida.local
-    password: adm1987
     nombre: Rosa
     apellido1: Domínguez
     apellido2: Lara
@@ -129,7 +122,6 @@ profesionales:
     cargo: administracion
     roles: [tramitacion]
   - login: adm2.ciam@vida.local
-    password: adm2987
     nombre: Pilar
     apellido1: Gallego
     apellido2: Soto
@@ -137,7 +129,6 @@ profesionales:
     cargo: administracion
     roles: [tramitacion]
   - login: aux1.ciam@vida.local
-    password: aux1987
     nombre: Silvia
     apellido1: Prieto
     apellido2: Nieto
@@ -146,7 +137,6 @@ profesionales:
     # Sin casos ni agenda propia: atención informativa (DS-2026-12-01-20)
     roles: [consulta_basica]
   - login: aux2.ciam@vida.local
-    password: aux2987
     nombre: Irene
     apellido1: Méndez
     apellido2: Crespo

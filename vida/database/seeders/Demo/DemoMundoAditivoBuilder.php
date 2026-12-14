@@ -73,13 +73,17 @@ class DemoMundoAditivoBuilder
     /** @var callable|null Función para mensajes de progreso */
     private mixed $output;
 
+    private readonly CredencialesDemo $credenciales;
+
     /**
      * @param DemoRegistrador $registrador Registro de lo creado por el mundo
      * @param callable|null $output Callable para mensajes de progreso
+     * @param CredencialesDemo|null $credenciales Quien carga el mundo la pasa para guardar y mostrar las contraseñas nuevas
      */
-    public function __construct(private readonly DemoRegistrador $registrador, ?callable $output = null)
+    public function __construct(private readonly DemoRegistrador $registrador, ?callable $output = null, ?CredencialesDemo $credenciales = null)
     {
         $this->output = $output;
+        $this->credenciales = $credenciales ?? app(CredencialesDemo::class);
     }
 
     /**
@@ -93,6 +97,8 @@ class DemoMundoAditivoBuilder
      */
     public function build(array $worldConfig): array
     {
+        FueraDeProduccion::exigir(self::class);
+
         $this->line('Resolviendo referencias a entidades existentes...');
         $refs = (new DemoReferenciaResolver($this->registrador))->resolver($worldConfig['existentes']);
 
@@ -197,7 +203,7 @@ class DemoMundoAditivoBuilder
                 // que DemoWorldBuilder). booted() también fuerza name = email al crear.
                 $user = User::create([
                     'email' => $login,
-                    'password' => $prof['password'] ?? 'demo1234',
+                    'password' => $this->credenciales->para($login),
                     'email_verified_at' => now(),
                     'primer_acceso' => false,
                 ]);

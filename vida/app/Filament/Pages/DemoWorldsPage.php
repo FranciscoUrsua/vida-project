@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Console\Commands\DemoResetCommand;
+use Database\Seeders\Demo\CredencialesDemo;
 use Database\Seeders\Demo\DemoWorldLoader;
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
@@ -183,10 +184,7 @@ class DemoWorldsPage extends Page implements HasActions
                 $output = Artisan::output();
 
                 if ($exitCode === 0) {
-                    Notification::make()
-                        ->title("Mundo «{$nombre}» cargado (aditivo).")
-                        ->success()
-                        ->send();
+                    $this->avisoDeExito("Mundo «{$nombre}» cargado (aditivo).", $output);
                 } else {
                     Log::error("demo:load falló para mundo '{$worldId}'", ['output' => $output]);
 
@@ -242,10 +240,7 @@ class DemoWorldsPage extends Page implements HasActions
                 $output = Artisan::output();
 
                 if ($exitCode === 0) {
-                    Notification::make()
-                        ->title("Mundo «{$nombre}» cargado correctamente.")
-                        ->success()
-                        ->send();
+                    $this->avisoDeExito("Mundo «{$nombre}» cargado correctamente.", $output);
                 } else {
                     Log::error("demo:reset falló para mundo '{$worldId}'", ['output' => $output]);
 
@@ -256,5 +251,21 @@ class DemoWorldsPage extends Page implements HasActions
                         ->send();
                 }
             });
+    }
+
+    /**
+     * Las contraseñas nuevas solo se muestran aquí, una vez: el aviso no se cierra solo y no se
+     * registra en el log (el comando las escribe tras confirmar la carga, bajo `CABECERA_NUEVAS`).
+     */
+    private function avisoDeExito(string $titulo, string $output): void
+    {
+        $aviso = Notification::make()->title($titulo)->success();
+        $inicio = mb_strpos($output, CredencialesDemo::CABECERA_NUEVAS);
+
+        if ($inicio !== false) {
+            $aviso->body(new HtmlString('<pre class="text-xs">'.e(trim(mb_substr($output, $inicio))).'</pre>'))->persistent();
+        }
+
+        $aviso->send();
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use Database\Seeders\Demo\CredencialesDemo;
 use Database\Seeders\Demo\DemoInvariantChecker;
 use Database\Seeders\Demo\DemoMundoAditivoBuilder;
 use Database\Seeders\Demo\DemoRegistrador;
@@ -79,6 +80,7 @@ class DemoLoadCommand extends Command
 
         $dryRun = (bool) $this->option('dry-run');
         $registrador = new DemoRegistrador($config['etiqueta']);
+        $credenciales = app(CredencialesDemo::class);
 
         $this->newLine();
         $this->line("Mundo: <comment>{$config['meta']['nombre']}</comment> (aditivo, etiqueta <comment>{$config['etiqueta']}</comment>)");
@@ -86,8 +88,8 @@ class DemoLoadCommand extends Command
         $this->newLine();
 
         try {
-            DB::transaction(function () use ($config, $registrador, $dryRun) {
-                $planIds = (new DemoMundoAditivoBuilder($registrador, fn (string $msg) => $this->line($msg)))
+            DB::transaction(function () use ($config, $registrador, $dryRun, $credenciales) {
+                $planIds = (new DemoMundoAditivoBuilder($registrador, fn (string $msg) => $this->line($msg), $credenciales))
                     ->build($config);
 
                 $this->info('Verificando invariantes de dominio sobre las entidades del mundo...');
@@ -106,6 +108,8 @@ class DemoLoadCommand extends Command
                 if ($dryRun) {
                     throw new \RuntimeException(self::DRY_RUN);
                 }
+
+                $credenciales->guardar();
             });
         } catch (\RuntimeException $e) {
             if ($e->getMessage() !== self::DRY_RUN) {
@@ -121,6 +125,13 @@ class DemoLoadCommand extends Command
         }
 
         $this->mostrarResumen($registrador, $dryRun);
+
+        // Después de confirmar: una carga fallida o simulada no saca contraseñas a la salida (ni al log de Filament)
+        if (! $dryRun) {
+            foreach ($credenciales->lineasNuevas() as $linea) {
+                $this->warn($linea);
+            }
+        }
 
         return self::SUCCESS;
     }

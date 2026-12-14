@@ -7,6 +7,7 @@ use App\Models\HistoriaSocial;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Database\Seeders\Concerns\SoloFueraDeProduccion;
+use Database\Seeders\Demo\CredencialesDemo;
 use Database\Seeders\Demo\DemoRegistrador;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
@@ -58,6 +59,8 @@ abstract class EscenasCiam extends Seeder
 
     protected DemoRegistrador $registrador;
 
+    protected CredencialesDemo $credenciales;
+
     protected Centro $ciam;
 
     protected Centro $css;
@@ -67,6 +70,7 @@ abstract class EscenasCiam extends Seeder
     public function run(): void
     {
         $this->registrador = new DemoRegistrador(self::ETIQUETA);
+        $this->credenciales = app(CredencialesDemo::class);
         $simulacion = filter_var(getenv('CIAM_DEMO_DRY_RUN'), FILTER_VALIDATE_BOOL);
 
         $this->ciam = Centro::where('nombre', self::CIAM)->firstOrFail();
@@ -88,10 +92,17 @@ abstract class EscenasCiam extends Seeder
             $this->deshacer();
             DB::rollBack();
         } else {
+            $this->credenciales->guardar();
             DB::commit();
         }
 
         $this->command->info(($simulacion ? '[simulación, deshecha] ' : '').'Creados: '.json_encode($this->registrador->resumen()['creados'], JSON_UNESCAPED_UNICODE));
+
+        if (! $simulacion) {
+            foreach ($this->credenciales->lineasNuevas() as $linea) {
+                $this->command->warn($linea);
+            }
+        }
     }
 
     /** Lo que la transacción no deshace en la simulación (ficheros guardados). */

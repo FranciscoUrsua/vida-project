@@ -2,6 +2,26 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Contraseñas fuera del repositorio, paso 1.3: los constructores de mundos
+
+Área: datos de demo, comandos `demo:*` y backoffice (`DemoWorldsPage`). Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 1, commit 1.3.
+
+- **Constructores**: `DemoWorldBuilder` y `DemoMundoAditivoBuilder` reciben `CredencialesDemo` (por defecto, el del contenedor) y piden la contraseña al servicio **solo al crear** el usuario: el que ya existe conserva la suya (en el aditivo, el registro del mundo lo reutiliza; en el de reset, solo se actualizan nombre y verificación, como antes). Sin contraseña por defecto en el código.
+- Los dos constructores ya llaman a `FueraDeProduccion::exigir()` al empezar `build()`; el resto de la negativa en producción va en el paso 1.5.
+- `CredencialesDemo::guardar()` crea la carpeta del fichero si no existe (la del fichero temporal de cada test).
+- **`DemoWorldLoader`**: rechaza `password` en los profesionales de **los dos modos** (antes solo se validaba en el aditivo, y el de reset la ignoraba), con un mensaje que remite al fichero local.
+- **`demo_ciam.yaml`**: fuera los diez campos `password` y el comentario que daba el patrón de las contraseñas.
+- **`DemoCiamSeeder`** (y su base `EscenasCiam`): la psicóloga infantil recibe la contraseña del servicio; fuera `DEMO_CIAM_PASSWORD`, el `getenv` y el «apúntala en SESSION.md». `.env.example` no la documentaba.
+- **Mostrar una vez, sin log**: `demo:load`, `demo:reset` y `EscenasCiam` llaman a `guardar()` dentro de la transacción, justo antes de confirmar, y escriben las contraseñas nuevas **después** de confirmar. El dry-run (y la simulación del CIAM) no guarda ni muestra nada. Una carga fallida no las saca a la salida, así que el `Log::error` de `DemoWorldsPage` con la salida del comando nunca las recibe.
+- **`DemoWorldsPage`**: si la carga crea contraseñas, el aviso de éxito las enseña y no se cierra solo (`persistent`).
+- **Tests**: el `TestCase` base enlaza `CredencialesDemo` a un fichero temporal por test (vacío al empezar, borrado al terminar), para que ningún test escriba en el fichero local de quien desarrolla.
+  - `tf_demo_ciam_15` deja de comparar con contraseñas escritas: crea el fichero local temporal con valores de `Str::random()`, carga el mundo y compara con ellos (el `TestCase` lo borra al terminar). Los demás asertos, sin cambios.
+  - `DemoCiamTest`: sin `putenv('DEMO_CIAM_PASSWORD…')`.
+  - **TF-AUT-21** (mundo, en `DemoAditivoTest`): sin fichero local, el dry-run no muestra ni guarda; la carga da a cada usuaria una contraseña distinta, la guarda (0600) y la muestra una vez; la segunda carga no la cambia ni la vuelve a mostrar.
+  - **TF-AUT-22** (`tests/Feature/Demo/ContrasenasMundosDemoTest.php`): ninguna cuenta de un mundo de reset entra con la contraseña por defecto de antes; un usuario que ya existe conserva la suya aunque el fichero diga otra; las demás entran con la del fichero; un mundo con `password` se rechaza. En `DemoAditivoTest`, ninguna cuenta de `demo_ciam` entra con el patrón de antes.
+  - **Negativos:** con la contraseña por defecto de antes en `DemoWorldBuilder`, TF-AUT-22 falla («auxiliar.test@demo.es entra con la contraseña por defecto»); con el patrón de antes en `DemoMundoAditivoBuilder`, falla TF-AUT-21.
+  - `demo:reset` no se prueba entero: sus escenarios necesitan el catálogo completo (los TF-DEMO-08 a 10 siguen incompletos por eso). TF-AUT-22 construye el mundo de reset con `DemoWorldBuilder`, que es lo que crea los usuarios.
+
 ## 2026-12-14 — Contraseñas fuera del repositorio, paso 1.2: el fichero local y el servicio
 
 Área: datos de demo (`database/seeders/Demo`). Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 1, commit 1.2.

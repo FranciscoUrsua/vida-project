@@ -107,13 +107,10 @@ class DemoCiamTest extends TestCase
             'tipo_requisito' => VerificadorConsentimiento::CLAVE, 'parametros' => ['tipo_id' => $tipoConsentimiento->id],
             'nivel' => NivelRequisito::Bloqueante, 'activo' => true,
         ]));
-
-        putenv('DEMO_CIAM_PASSWORD=demo-de-test');
     }
 
     protected function tearDown(): void
     {
-        putenv('DEMO_CIAM_PASSWORD');
         Carbon::setTestNow();
         parent::tearDown();
     }
