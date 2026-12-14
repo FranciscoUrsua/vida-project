@@ -2,6 +2,25 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 5 (1/2): el documento del plan lleva el domicilio de la persona
+
+Módulo: Intervención. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 5, commit 1.
+
+**El fallo**: `pdf/plan.blade.php` leía `$ciudadano->domicilio`, un campo que no existe, y el `?? '—'` lo tapaba. Salía «—» en todos los planes.
+
+**Qué cambia**
+- `PlanPdfService::generar()` pasa a la vista el `domicilio`.
+- Sale de `direccion_texto`, como en la ficha (`FichaCiudadanoPage`), y solo si `Gate::allows('view', $titular)`, que es la policy en la que se apoya la ficha (ámbito y colectivo protegido).
+
+**Decisión**: ver el plan no basta para ver el domicilio. `PlanDeIntervencionPolicy::view` también deja entrar por el equipo del plan y por la consulta externa. Con la policy de la persona, el documento nunca enseña un domicilio que la ficha no enseñaría. Así no hace falta abrir una DS.
+
+**TF-PFE-36** (`Modules/Intervencion/tests/Feature/Pdf/DocumentoPlanSinHuecosTest.php`)
+- El PDF lleva «Domicilio: Calle de Alcalá 123, 3º B» y ningún `{{`, `}}` ni `numero_pagina`.
+- Sin un usuario que pueda ver a la persona, el domicilio sale «—».
+- Negativos comprobados: falla con el código anterior, y también sin la comprobación de la policy.
+
+**Regresión**: `DocumentoPlanTest` (TF-PFE-04 a 09) en verde.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 4: «Consentimientos pendientes» filtra antes de cortar a 200
 
 Módulo: Consentimientos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 4.

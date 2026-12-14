@@ -163,7 +163,7 @@ body {
                             : '—' }}<br>
                 </td>
                 <td width="50%" style="vertical-align: top;">
-                    <strong>Domicilio:</strong> {{ $ciudadano->domicilio ?? '—' }}<br>
+                    <strong>Domicilio:</strong> {{ $domicilio ?: '—' }}<br>
                     @if($plan->unidadConvivencia)
                         <strong>Unidad de convivencia:</strong>
                         {{ implode(', ', $convivientes) }}

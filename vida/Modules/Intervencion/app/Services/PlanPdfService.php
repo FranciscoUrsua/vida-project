@@ -5,6 +5,7 @@ namespace Modules\Intervencion\Services;
 use App\Models\Scopes\AmbitoUoScope;
 use App\Services\PresentacionPersona;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Gate;
 use Modules\Documentos\Services\ResolverEstiloInforme;
 use Modules\Escalas\Support\ResultadoEscala;
 use Modules\Intervencion\Enums\ContenidoEscalasDocumento;
@@ -62,6 +63,11 @@ class PlanPdfService
             ->map(fn ($m) => PresentacionPersona::paraListado($m->ciudadano, auth()->user())['nombre'])
             ->all() ?? [];
 
+        // El domicilio, con la regla de la ficha (CiudadanoPolicy::view): verlo el plan no basta,
+        // el documento no enseña lo que la ficha no enseña (CLAUDE.md §3)
+        $titular = $plan->historia->ciudadano;
+        $domicilio = $titular !== null && Gate::allows('view', $titular) ? $titular->direccion_texto : null;
+
         // Un plan de unidad de convivencia puede no tener tipo: textos y contenido por defecto
         $tipo = $plan->tipo_plan_id !== null ? $plan->tipoPlan : null;
 
@@ -69,6 +75,7 @@ class PlanPdfService
             'plan' => $plan,
             'estilo' => $estilo,
             'convivientes' => $convivientes,
+            'domicilio' => $domicilio,
             'tituloDocumento' => $tipo?->tituloDocumento() ?? TipoPlan::TITULO_DOCUMENTO_DEFECTO,
             'rotuloDiagnostico' => $tipo?->rotuloDiagnostico() ?? TipoPlan::ROTULO_DIAGNOSTICO_DEFECTO,
             'valoraciones' => $tipo->valoraciones_en_documento ?? ContenidoValoracionesDocumento::Referencia,
