@@ -1,0 +1,1282 @@
+# Paquete municipal Madrid - generado por build.py el 2026-12-14 a partir de fuentes oficiales (ver README.md).
+# BORRADOR para revisión de Francisco. No cargar sin revisar.
+# Registros de las fuentes descartados (no municipales o fuera de alcance), con motivo.
+excluidos:
+- codigo: MAD-C-11257829
+  nombre: Espacio de Igualdad Ana Orantes. Barajas
+  motivo: 'Fuera del paquete por decisión de Francisco Ursua (14/12/2026): los Espacios de Igualdad serán sustituidos por los CIAM (el Ayuntamiento los presenta como su evolución).'
+  fuente:
+    dataset: 205736-0-atencion-mujeres
+    titulo: Puntos de atención a mujeres
+    url: https://datos.madrid.es/dataset/205736-0-atencion-mujeres
+    pk: '11257829'
+    consultado: '2026-12-14'
+- codigo: MAD-C-10679975
+  nombre: Espacio de Igualdad Berta Cáceres. Usera
+  motivo: 'Fuera del paquete por decisión de Francisco Ursua (14/12/2026): los Espacios de Igualdad serán sustituidos por los CIAM (el Ayuntamiento los presenta como su evolución).'
+  fuente:
+    dataset: 205736-0-atencion-mujeres
+    titulo: Puntos de atención a mujeres
+    url: https://datos.madrid.es/dataset/205736-0-atencion-mujeres
+    pk: '10679975'
+    consultado: '2026-12-14'
+- codigo: MAD-C-10759229
+  nombre: Espacio de Igualdad Carme Chacón. Hortaleza
+  motivo: 'Fuera del paquete por decisión de Francisco Ursua (14/12/2026): los Espacios de Igualdad serán sustituidos por los CIAM (el Ayuntamiento los presenta como su evolución).'
+  fuente:
+    dataset: 205736-0-atencion-mujeres
+    titulo: Puntos de atención a mujeres
+    url: https://datos.madrid.es/dataset/205736-0-atencion-mujeres
+    pk: '10759229'
+    consultado: '2026-12-14'
+- codigo: MAD-C-4524868
+  nombre: Espacio de Igualdad Clara Campoamor. Villaverde
+  motivo: 'Fuera del paquete por decisión de Francisco Ursua (14/12/2026): los Espacios de Igualdad serán sustituidos por los CIAM (el Ayuntamiento los presenta como su evolución).'
+  fuente:
+    dataset: 205736-0-atencion-mujeres
+    titulo: Puntos de atención a mujeres
+    url: https://datos.madrid.es/dataset/205736-0-atencion-mujeres
+    pk: '4524868'
+    consultado: '2026-12-14'
+- codigo: MAD-C-4525098
+  nombre: Espacio de Igualdad Dulce Chacón. Villaverde
+  motivo: 'Fuera del paquete por decisión de Francisco Ursua (14/12/2026): los Espacios de Igualdad serán sustituidos por los CIAM (el Ayuntamiento los presenta como su evolución).'
+  fuente:
+    dataset: 205736-0-atencion-mujeres
+    titulo: Puntos de atención a mujeres
+    url: https://datos.madrid.es/dataset/205736-0-atencion-mujeres
+    pk: '4525098'
+    consultado: '2026-12-14'
+- codigo: MAD-C-10662957
+  nombre: Espacio de Igualdad Elena Arnedo Soriano. Retiro
+  motivo: 'Fuera del paquete por decisión de Francisco Ursua (14/12/2026): los Espacios de Igualdad serán sustituidos por los CIAM (el Ayuntamiento los presenta como su evolución).'
+  fuente:
+    dataset: 205736-0-atencion-mujeres
+    titulo: Puntos de atención a mujeres
+    url: https://datos.madrid.es/dataset/205736-0-atencion-mujeres
+    pk: '10662957'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11257851
+  nombre: Espacio de Igualdad Emilia Pardo Bazán. Ciudad Lineal
+  motivo: 'Fuera del paquete por decisión de Francisco Ursua (14/12/2026): los Espacios de Igualdad serán sustituidos por los CIAM (el Ayuntamiento los presenta como su evolución).'
+  fuente:
+    dataset: 205736-0-atencion-mujeres
+    titulo: Puntos de atención a mujeres
+    url: https://datos.madrid.es/dataset/205736-0-atencion-mujeres
+    pk: '11257851'
+    consultado: '2026-12-14'
+- codigo: MAD-C-10260516
+  nombre: Espacio de Igualdad Gloria Fuertes. Vicálvaro
+  motivo: 'Fuera del paquete por decisión de Francisco Ursua (14/12/2026): los Espacios de Igualdad serán sustituidos por los CIAM (el Ayuntamiento los presenta como su evolución).'
+  fuente:
+    dataset: 205736-0-atencion-mujeres
+    titulo: Puntos de atención a mujeres
+    url: https://datos.madrid.es/dataset/205736-0-atencion-mujeres
+    pk: '10260516'
+    consultado: '2026-12-14'
+- codigo: MAD-C-6621710
+  nombre: Espacio de Igualdad Hermanas Mirabal. Tetuán
+  motivo: 'Fuera del paquete por decisión de Francisco Ursua (14/12/2026): los Espacios de Igualdad serán sustituidos por los CIAM (el Ayuntamiento los presenta como su evolución).'
+  fuente:
+    dataset: 205736-0-atencion-mujeres
+    titulo: Puntos de atención a mujeres
+    url: https://datos.madrid.es/dataset/205736-0-atencion-mujeres
+    pk: '6621710'
+    consultado: '2026-12-14'
+- codigo: MAD-C-10210808
+  nombre: Espacio de Igualdad Juana Doña. Arganzuela
+  motivo: 'Fuera del paquete por decisión de Francisco Ursua (14/12/2026): los Espacios de Igualdad serán sustituidos por los CIAM (el Ayuntamiento los presenta como su evolución).'
+  fuente:
+    dataset: 205736-0-atencion-mujeres
+    titulo: Puntos de atención a mujeres
+    url: https://datos.madrid.es/dataset/205736-0-atencion-mujeres
+    pk: '10210808'
+    consultado: '2026-12-14'
+- codigo: MAD-C-4664906
+  nombre: Espacio de Igualdad Lourdes Hernández. Carabanchel
+  motivo: 'Fuera del paquete por decisión de Francisco Ursua (14/12/2026): los Espacios de Igualdad serán sustituidos por los CIAM (el Ayuntamiento los presenta como su evolución).'
+  fuente:
+    dataset: 205736-0-atencion-mujeres
+    titulo: Puntos de atención a mujeres
+    url: https://datos.madrid.es/dataset/205736-0-atencion-mujeres
+    pk: '4664906'
+    consultado: '2026-12-14'
+- codigo: MAD-C-10681863
+  nombre: Espacio de Igualdad Lucrecia Pérez. Fuencarral-El Pardo
+  motivo: 'Fuera del paquete por decisión de Francisco Ursua (14/12/2026): los Espacios de Igualdad serán sustituidos por los CIAM (el Ayuntamiento los presenta como su evolución).'
+  fuente:
+    dataset: 205736-0-atencion-mujeres
+    titulo: Puntos de atención a mujeres
+    url: https://datos.madrid.es/dataset/205736-0-atencion-mujeres
+    pk: '10681863'
+    consultado: '2026-12-14'
+- codigo: MAD-C-10953750
+  nombre: Espacio de Igualdad Lucía Sánchez Saornil. San Blas-Canillejas
+  motivo: 'Fuera del paquete por decisión de Francisco Ursua (14/12/2026): los Espacios de Igualdad serán sustituidos por los CIAM (el Ayuntamiento los presenta como su evolución).'
+  fuente:
+    dataset: 205736-0-atencion-mujeres
+    titulo: Puntos de atención a mujeres
+    url: https://datos.madrid.es/dataset/205736-0-atencion-mujeres
+    pk: '10953750'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11257843
+  nombre: Espacio de Igualdad María Moliner. Villa de Vallecas
+  motivo: 'Fuera del paquete por decisión de Francisco Ursua (14/12/2026): los Espacios de Igualdad serán sustituidos por los CIAM (el Ayuntamiento los presenta como su evolución).'
+  fuente:
+    dataset: 205736-0-atencion-mujeres
+    titulo: Puntos de atención a mujeres
+    url: https://datos.madrid.es/dataset/205736-0-atencion-mujeres
+    pk: '11257843'
+    consultado: '2026-12-14'
+- codigo: MAD-C-8371766
+  nombre: Espacio de Igualdad María Telo. Moratalaz
+  motivo: 'Fuera del paquete por decisión de Francisco Ursua (14/12/2026): los Espacios de Igualdad serán sustituidos por los CIAM (el Ayuntamiento los presenta como su evolución).'
+  fuente:
+    dataset: 205736-0-atencion-mujeres
+    titulo: Puntos de atención a mujeres
+    url: https://datos.madrid.es/dataset/205736-0-atencion-mujeres
+    pk: '8371766'
+    consultado: '2026-12-14'
+- codigo: MAD-C-185268
+  nombre: Espacio de Igualdad María Zambrano. Chamberí
+  motivo: 'Fuera del paquete por decisión de Francisco Ursua (14/12/2026): los Espacios de Igualdad serán sustituidos por los CIAM (el Ayuntamiento los presenta como su evolución).'
+  fuente:
+    dataset: 205736-0-atencion-mujeres
+    titulo: Puntos de atención a mujeres
+    url: https://datos.madrid.es/dataset/205736-0-atencion-mujeres
+    pk: '185268'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11696845
+  nombre: Espacio de Igualdad María de Maeztu. Latina
+  motivo: 'Fuera del paquete por decisión de Francisco Ursua (14/12/2026): los Espacios de Igualdad serán sustituidos por los CIAM (el Ayuntamiento los presenta como su evolución).'
+  fuente:
+    dataset: 205736-0-atencion-mujeres
+    titulo: Puntos de atención a mujeres
+    url: https://datos.madrid.es/dataset/205736-0-atencion-mujeres
+    pk: '11696845'
+    consultado: '2026-12-14'
+- codigo: MAD-C-10759244
+  nombre: Espacio de Igualdad Nieves Torres. Chamartín
+  motivo: 'Fuera del paquete por decisión de Francisco Ursua (14/12/2026): los Espacios de Igualdad serán sustituidos por los CIAM (el Ayuntamiento los presenta como su evolución).'
+  fuente:
+    dataset: 205736-0-atencion-mujeres
+    titulo: Puntos de atención a mujeres
+    url: https://datos.madrid.es/dataset/205736-0-atencion-mujeres
+    pk: '10759244'
+    consultado: '2026-12-14'
+- codigo: MAD-C-178080
+  nombre: Comedor Social Santa María Josefa
+  motivo: Comedor social de entidad privada/religiosa; no es recurso municipal ni encaja en los 13 tipos.
+  fuente:
+    dataset: 205732-0-centros-sin-hogar
+    titulo: Centros de acogida de la Red Municipal de Atención a Personas Sin Hogar
+    url: https://datos.madrid.es/dataset/205732-0-centros-sin-hogar
+    pk: '178080'
+    consultado: '2026-12-14'
+- codigo: MAD-C-6187186
+  nombre: Centro de Día Privado 'Albertia Moratalaz'
+  motivo: Centro de día privado (no municipal).
+  fuente:
+    dataset: 200342-0-centros-dia
+    titulo: Centros de día
+    url: https://datos.madrid.es/dataset/200342-0-centros-dia
+    pk: '6187186'
+    consultado: '2026-12-14'
+- codigo: MAD-C-57150
+  nombre: Centro de Día Privado 'Asispa Nueva Edad'
+  motivo: Centro de día privado (no municipal).
+  fuente:
+    dataset: 200342-0-centros-dia
+    titulo: Centros de día
+    url: https://datos.madrid.es/dataset/200342-0-centros-dia
+    pk: '57150'
+    consultado: '2026-12-14'
+- codigo: MAD-C-10841962
+  nombre: Centro de Día Privado 'Asispa Virgen de África'
+  motivo: Centro de día privado (no municipal).
+  fuente:
+    dataset: 200342-0-centros-dia
+    titulo: Centros de día
+    url: https://datos.madrid.es/dataset/200342-0-centros-dia
+    pk: '10841962'
+    consultado: '2026-12-14'
+- codigo: MAD-C-61278
+  nombre: Centro de Día Privado 'Casablanca'
+  motivo: Centro de día privado (no municipal).
+  fuente:
+    dataset: 200342-0-centros-dia
+    titulo: Centros de día
+    url: https://datos.madrid.es/dataset/200342-0-centros-dia
+    pk: '61278'
+    consultado: '2026-12-14'
+- codigo: MAD-C-77408
+  nombre: Centro de Día Privado 'Centro Madrid'
+  motivo: Centro de día privado (no municipal).
+  fuente:
+    dataset: 200342-0-centros-dia
+    titulo: Centros de día
+    url: https://datos.madrid.es/dataset/200342-0-centros-dia
+    pk: '77408'
+    consultado: '2026-12-14'
+- codigo: MAD-C-5420440
+  nombre: Centro de Día Privado 'Doctor Espina'
+  motivo: Centro de día privado (no municipal).
+  fuente:
+    dataset: 200342-0-centros-dia
+    titulo: Centros de día
+    url: https://datos.madrid.es/dataset/200342-0-centros-dia
+    pk: '5420440'
+    consultado: '2026-12-14'
+- codigo: MAD-C-133978
+  nombre: Centro de Día Privado 'DomusVi Chamartín'
+  motivo: Centro de día privado (no municipal).
+  fuente:
+    dataset: 200342-0-centros-dia
+    titulo: Centros de día
+    url: https://datos.madrid.es/dataset/200342-0-centros-dia
+    pk: '133978'
+    consultado: '2026-12-14'
+- codigo: MAD-C-165570
+  nombre: Centro de Día Privado 'El Bosque'
+  motivo: Centro de día privado (no municipal).
+  fuente:
+    dataset: 200342-0-centros-dia
+    titulo: Centros de día
+    url: https://datos.madrid.es/dataset/200342-0-centros-dia
+    pk: '165570'
+    consultado: '2026-12-14'
+- codigo: MAD-C-5438226
+  nombre: Centro de Día Privado 'Geriacen'
+  motivo: Centro de día privado (no municipal).
+  fuente:
+    dataset: 200342-0-centros-dia
+    titulo: Centros de día
+    url: https://datos.madrid.es/dataset/200342-0-centros-dia
+    pk: '5438226'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11956703
+  nombre: Centro de Día Privado 'Manava'
+  motivo: Centro de día privado (no municipal).
+  fuente:
+    dataset: 200342-0-centros-dia
+    titulo: Centros de día
+    url: https://datos.madrid.es/dataset/200342-0-centros-dia
+    pk: '11956703'
+    consultado: '2026-12-14'
+- codigo: MAD-C-10899640
+  nombre: Centro de Día Privado 'Montserrat Caballé'
+  motivo: Centro de día privado (no municipal).
+  fuente:
+    dataset: 200342-0-centros-dia
+    titulo: Centros de día
+    url: https://datos.madrid.es/dataset/200342-0-centros-dia
+    pk: '10899640'
+    consultado: '2026-12-14'
+- codigo: MAD-C-143711
+  nombre: Centro de Día Privado 'Nuestros Abuelos'
+  motivo: Centro de día privado (no municipal).
+  fuente:
+    dataset: 200342-0-centros-dia
+    titulo: Centros de día
+    url: https://datos.madrid.es/dataset/200342-0-centros-dia
+    pk: '143711'
+    consultado: '2026-12-14'
+- codigo: MAD-C-143713
+  nombre: Centro de Día Privado 'Proade'
+  motivo: Centro de día privado (no municipal).
+  fuente:
+    dataset: 200342-0-centros-dia
+    titulo: Centros de día
+    url: https://datos.madrid.es/dataset/200342-0-centros-dia
+    pk: '143713'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11168593
+  nombre: Centro de Día Privado 'SalusMayores Chamartín'
+  motivo: Centro de día privado (no municipal).
+  fuente:
+    dataset: 200342-0-centros-dia
+    titulo: Centros de día
+    url: https://datos.madrid.es/dataset/200342-0-centros-dia
+    pk: '11168593'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11956749
+  nombre: Centro de Día Privado 'SalusMayores Ríos Rosas'
+  motivo: Centro de día privado (no municipal).
+  fuente:
+    dataset: 200342-0-centros-dia
+    titulo: Centros de día
+    url: https://datos.madrid.es/dataset/200342-0-centros-dia
+    pk: '11956749'
+    consultado: '2026-12-14'
+- codigo: MAD-C-96951
+  nombre: Centro de Día Privado 'Sanivida Ciudad Lineal'
+  motivo: Centro de día privado (no municipal).
+  fuente:
+    dataset: 200342-0-centros-dia
+    titulo: Centros de día
+    url: https://datos.madrid.es/dataset/200342-0-centros-dia
+    pk: '96951'
+    consultado: '2026-12-14'
+- codigo: MAD-C-5420330
+  nombre: Centro de Día Privado 'Sanivida Latina'
+  motivo: Centro de día privado (no municipal).
+  fuente:
+    dataset: 200342-0-centros-dia
+    titulo: Centros de día
+    url: https://datos.madrid.es/dataset/200342-0-centros-dia
+    pk: '5420330'
+    consultado: '2026-12-14'
+- codigo: MAD-C-5423540
+  nombre: Centro de Día Privado 'Sanivida Puente de Vallecas'
+  motivo: Centro de día privado (no municipal).
+  fuente:
+    dataset: 200342-0-centros-dia
+    titulo: Centros de día
+    url: https://datos.madrid.es/dataset/200342-0-centros-dia
+    pk: '5423540'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11776
+  nombre: Centro de Día Privado 'Sanivida Salamanca'
+  motivo: Centro de día privado (no municipal).
+  fuente:
+    dataset: 200342-0-centros-dia
+    titulo: Centros de día
+    url: https://datos.madrid.es/dataset/200342-0-centros-dia
+    pk: '11776'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11777
+  nombre: Centro de Día Privado 'Stima Aluche'
+  motivo: Centro de día privado (no municipal).
+  fuente:
+    dataset: 200342-0-centros-dia
+    titulo: Centros de día
+    url: https://datos.madrid.es/dataset/200342-0-centros-dia
+    pk: '11777'
+    consultado: '2026-12-14'
+- codigo: MAD-C-82470
+  nombre: Centro de Día Privado 'Valleluz I'
+  motivo: Centro de día privado (no municipal).
+  fuente:
+    dataset: 200342-0-centros-dia
+    titulo: Centros de día
+    url: https://datos.madrid.es/dataset/200342-0-centros-dia
+    pk: '82470'
+    consultado: '2026-12-14'
+- codigo: MAD-C-4563875
+  nombre: Centro de Día Privado 'Valleluz II'
+  motivo: Centro de día privado (no municipal).
+  fuente:
+    dataset: 200342-0-centros-dia
+    titulo: Centros de día
+    url: https://datos.madrid.es/dataset/200342-0-centros-dia
+    pk: '4563875'
+    consultado: '2026-12-14'
+- codigo: MAD-C-12030861
+  nombre: Centro de Día Privado 'Vivedía Cognitivo'
+  motivo: Centro de día privado (no municipal).
+  fuente:
+    dataset: 200342-0-centros-dia
+    titulo: Centros de día
+    url: https://datos.madrid.es/dataset/200342-0-centros-dia
+    pk: '12030861'
+    consultado: '2026-12-14'
+- codigo: MAD-C-5423182
+  nombre: Centro de Día Privado 'Vivedía Físico'
+  motivo: Centro de día privado (no municipal).
+  fuente:
+    dataset: 200342-0-centros-dia
+    titulo: Centros de día
+    url: https://datos.madrid.es/dataset/200342-0-centros-dia
+    pk: '5423182'
+    consultado: '2026-12-14'
+- codigo: MAD-C-102125
+  nombre: Centro de día para mayores y pisos tutelados de personas mayores María Orué
+  motivo: Residencia no municipal (Comunidad de Madrid o privada) o titularidad no acreditada en la fuente.
+  fuente:
+    dataset: 300048-0-ancianos-residencias-apartamento
+    titulo: Residencias de mayores y apartamentos tutelados
+    url: https://datos.madrid.es/dataset/300048-0-ancianos-residencias-apartamento
+    pk: '102125'
+    consultado: '2026-12-14'
+- codigo: MAD-C-7575271
+  nombre: Centro de día y Residencia para mayores Vista Alegre
+  motivo: Residencia no municipal (Comunidad de Madrid o privada) o titularidad no acreditada en la fuente.
+  fuente:
+    dataset: 300048-0-ancianos-residencias-apartamento
+    titulo: Residencias de mayores y apartamentos tutelados
+    url: https://datos.madrid.es/dataset/300048-0-ancianos-residencias-apartamento
+    pk: '7575271'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11545359
+  nombre: Centro de día y residencia para mayores Gran Residencia
+  motivo: Residencia no municipal (Comunidad de Madrid o privada) o titularidad no acreditada en la fuente.
+  fuente:
+    dataset: 300048-0-ancianos-residencias-apartamento
+    titulo: Residencias de mayores y apartamentos tutelados
+    url: https://datos.madrid.es/dataset/300048-0-ancianos-residencias-apartamento
+    pk: '11545359'
+    consultado: '2026-12-14'
+- codigo: MAD-C-4717297
+  nombre: Centro residencial Baltasar Santos
+  motivo: Residencia no municipal (Comunidad de Madrid o privada) o titularidad no acreditada en la fuente.
+  fuente:
+    dataset: 300048-0-ancianos-residencias-apartamento
+    titulo: Residencias de mayores y apartamentos tutelados
+    url: https://datos.madrid.es/dataset/300048-0-ancianos-residencias-apartamento
+    pk: '4717297'
+    consultado: '2026-12-14'
+- codigo: MAD-C-38737
+  nombre: Residencia de personas mayores Madrid-Orcasur
+  motivo: Residencia no municipal (Comunidad de Madrid o privada) o titularidad no acreditada en la fuente.
+  fuente:
+    dataset: 300048-0-ancianos-residencias-apartamento
+    titulo: Residencias de mayores y apartamentos tutelados
+    url: https://datos.madrid.es/dataset/300048-0-ancianos-residencias-apartamento
+    pk: '38737'
+    consultado: '2026-12-14'
+- codigo: MAD-C-5874110
+  nombre: Residencia para mayores Doctor González Bueno
+  motivo: Residencia no municipal (Comunidad de Madrid o privada) o titularidad no acreditada en la fuente.
+  fuente:
+    dataset: 300048-0-ancianos-residencias-apartamento
+    titulo: Residencias de mayores y apartamentos tutelados
+    url: https://datos.madrid.es/dataset/300048-0-ancianos-residencias-apartamento
+    pk: '5874110'
+    consultado: '2026-12-14'
+- codigo: MAD-C-4813951
+  nombre: Residencia para mayores Goya
+  motivo: Residencia no municipal (Comunidad de Madrid o privada) o titularidad no acreditada en la fuente.
+  fuente:
+    dataset: 300048-0-ancianos-residencias-apartamento
+    titulo: Residencias de mayores y apartamentos tutelados
+    url: https://datos.madrid.es/dataset/300048-0-ancianos-residencias-apartamento
+    pk: '4813951'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11490
+  nombre: Residencia para mayores La Paz
+  motivo: Residencia no municipal (Comunidad de Madrid o privada) o titularidad no acreditada en la fuente.
+  fuente:
+    dataset: 300048-0-ancianos-residencias-apartamento
+    titulo: Residencias de mayores y apartamentos tutelados
+    url: https://datos.madrid.es/dataset/300048-0-ancianos-residencias-apartamento
+    pk: '11490'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11275
+  nombre: Residencia para mayores Nuestra Señora del Carmen
+  motivo: Residencia no municipal (Comunidad de Madrid o privada) o titularidad no acreditada en la fuente.
+  fuente:
+    dataset: 300048-0-ancianos-residencias-apartamento
+    titulo: Residencias de mayores y apartamentos tutelados
+    url: https://datos.madrid.es/dataset/300048-0-ancianos-residencias-apartamento
+    pk: '11275'
+    consultado: '2026-12-14'
+- codigo: MAD-C-131609
+  nombre: Residencia para mayores San José
+  motivo: Residencia no municipal (Comunidad de Madrid o privada) o titularidad no acreditada en la fuente.
+  fuente:
+    dataset: 300048-0-ancianos-residencias-apartamento
+    titulo: Residencias de mayores y apartamentos tutelados
+    url: https://datos.madrid.es/dataset/300048-0-ancianos-residencias-apartamento
+    pk: '131609'
+    consultado: '2026-12-14'
+- codigo: MAD-C-6724851
+  nombre: Residencia para mayores dependientes y centro de día Adolfo Suárez
+  motivo: Residencia no municipal (Comunidad de Madrid o privada) o titularidad no acreditada en la fuente.
+  fuente:
+    dataset: 300048-0-ancianos-residencias-apartamento
+    titulo: Residencias de mayores y apartamentos tutelados
+    url: https://datos.madrid.es/dataset/300048-0-ancianos-residencias-apartamento
+    pk: '6724851'
+    consultado: '2026-12-14'
+- codigo: MAD-C-4541906
+  nombre: Residencia para mayores y centro de día Centro Alzheimer Reina Sofía (calle Valderebollo 5)
+  motivo: Residencia no municipal (Comunidad de Madrid o privada) o titularidad no acreditada en la fuente.
+  fuente:
+    dataset: 300048-0-ancianos-residencias-apartamento
+    titulo: Residencias de mayores y apartamentos tutelados
+    url: https://datos.madrid.es/dataset/300048-0-ancianos-residencias-apartamento
+    pk: '4541906'
+    consultado: '2026-12-14'
+- codigo: MAD-C-6660515
+  nombre: Residencia para mayores y centro de día Ensanche de Vallecas
+  motivo: Residencia no municipal (Comunidad de Madrid o privada) o titularidad no acreditada en la fuente.
+  fuente:
+    dataset: 300048-0-ancianos-residencias-apartamento
+    titulo: Residencias de mayores y apartamentos tutelados
+    url: https://datos.madrid.es/dataset/300048-0-ancianos-residencias-apartamento
+    pk: '6660515'
+    consultado: '2026-12-14'
+- codigo: MAD-C-6361560
+  nombre: Residencia para mayores y centro de día Isabel la Católica
+  motivo: Residencia no municipal (Comunidad de Madrid o privada) o titularidad no acreditada en la fuente.
+  fuente:
+    dataset: 300048-0-ancianos-residencias-apartamento
+    titulo: Residencias de mayores y apartamentos tutelados
+    url: https://datos.madrid.es/dataset/300048-0-ancianos-residencias-apartamento
+    pk: '6361560'
+    consultado: '2026-12-14'
+- codigo: MAD-C-146698
+  nombre: Residencia para mayores y centro de día Madrid Sur
+  motivo: Residencia no municipal (Comunidad de Madrid o privada) o titularidad no acreditada en la fuente.
+  fuente:
+    dataset: 300048-0-ancianos-residencias-apartamento
+    titulo: Residencias de mayores y apartamentos tutelados
+    url: https://datos.madrid.es/dataset/300048-0-ancianos-residencias-apartamento
+    pk: '146698'
+    consultado: '2026-12-14'
+- codigo: MAD-C-131561
+  nombre: Residencia para mayores y centro de día Manoteras
+  motivo: Residencia no municipal (Comunidad de Madrid o privada) o titularidad no acreditada en la fuente.
+  fuente:
+    dataset: 300048-0-ancianos-residencias-apartamento
+    titulo: Residencias de mayores y apartamentos tutelados
+    url: https://datos.madrid.es/dataset/300048-0-ancianos-residencias-apartamento
+    pk: '131561'
+    consultado: '2026-12-14'
+- codigo: MAD-C-18534
+  nombre: Residencia para mayores y centro de día Mirasierra
+  motivo: Residencia no municipal (Comunidad de Madrid o privada) o titularidad no acreditada en la fuente.
+  fuente:
+    dataset: 300048-0-ancianos-residencias-apartamento
+    titulo: Residencias de mayores y apartamentos tutelados
+    url: https://datos.madrid.es/dataset/300048-0-ancianos-residencias-apartamento
+    pk: '18534'
+    consultado: '2026-12-14'
+- codigo: MAD-C-96739
+  nombre: Residencia para mayores y centro de día Peñuelas
+  motivo: Residencia no municipal (Comunidad de Madrid o privada) o titularidad no acreditada en la fuente.
+  fuente:
+    dataset: 300048-0-ancianos-residencias-apartamento
+    titulo: Residencias de mayores y apartamentos tutelados
+    url: https://datos.madrid.es/dataset/300048-0-ancianos-residencias-apartamento
+    pk: '96739'
+    consultado: '2026-12-14'
+- codigo: MAD-C-131562
+  nombre: Residencia para mayores y centro de día Plata y Castañar
+  motivo: Residencia no municipal (Comunidad de Madrid o privada) o titularidad no acreditada en la fuente.
+  fuente:
+    dataset: 300048-0-ancianos-residencias-apartamento
+    titulo: Residencias de mayores y apartamentos tutelados
+    url: https://datos.madrid.es/dataset/300048-0-ancianos-residencias-apartamento
+    pk: '131562'
+    consultado: '2026-12-14'
+- codigo: MAD-C-5872897
+  nombre: Residencia para mayores y centro de día Usera
+  motivo: Residencia no municipal (Comunidad de Madrid o privada) o titularidad no acreditada en la fuente.
+  fuente:
+    dataset: 300048-0-ancianos-residencias-apartamento
+    titulo: Residencias de mayores y apartamentos tutelados
+    url: https://datos.madrid.es/dataset/300048-0-ancianos-residencias-apartamento
+    pk: '5872897'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11367
+  nombre: Residencia para mayores y centro de día Vallecas
+  motivo: Residencia no municipal (Comunidad de Madrid o privada) o titularidad no acreditada en la fuente.
+  fuente:
+    dataset: 300048-0-ancianos-residencias-apartamento
+    titulo: Residencias de mayores y apartamentos tutelados
+    url: https://datos.madrid.es/dataset/300048-0-ancianos-residencias-apartamento
+    pk: '11367'
+    consultado: '2026-12-14'
+- codigo: MAD-C-112273
+  nombre: Residencia para mayores y centro de día Villaverde Alzheimer
+  motivo: Residencia no municipal (Comunidad de Madrid o privada) o titularidad no acreditada en la fuente.
+  fuente:
+    dataset: 300048-0-ancianos-residencias-apartamento
+    titulo: Residencias de mayores y apartamentos tutelados
+    url: https://datos.madrid.es/dataset/300048-0-ancianos-residencias-apartamento
+    pk: '112273'
+    consultado: '2026-12-14'
+- codigo: MAD-C-10202595
+  nombre: Residencia para mayores y centro de día Vista Alegre
+  motivo: Residencia no municipal (Comunidad de Madrid o privada) o titularidad no acreditada en la fuente.
+  fuente:
+    dataset: 300048-0-ancianos-residencias-apartamento
+    titulo: Residencias de mayores y apartamentos tutelados
+    url: https://datos.madrid.es/dataset/300048-0-ancianos-residencias-apartamento
+    pk: '10202595'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11532115
+  nombre: Centro residencial Lescer Mirasierra
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11532115'
+    consultado: '2026-12-14'
+- codigo: MAD-C-7827523
+  nombre: Alicia Koplowitz Centro de día y centro residencial de Esclerosis Múltiple de la Comunidad de Madrid
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '7827523'
+    consultado: '2026-12-14'
+- codigo: MAD-C-10610720
+  nombre: Asociación esclerosis múltiple Madrid, centro de rehabilitación
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '10610720'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11841150
+  nombre: Centro Belmonte Únicas
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11841150'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11155867
+  nombre: Centro Exter para personas con enfermedad mental, Centro de día
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11155867'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11846435
+  nombre: Centro Menni Vallecas
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11846435'
+    consultado: '2026-12-14'
+- codigo: MAD-C-2022
+  nombre: Centro de Referencia Estatal de Autonomía Personal y Ayudas Técnicas (CEAPAT)
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '2022'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11285226
+  nombre: Centro de atención Rafael Cattarini
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11285226'
+    consultado: '2026-12-14'
+- codigo: MAD-C-10607889
+  nombre: Centro de día Afanias Espacio Abierto
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '10607889'
+    consultado: '2026-12-14'
+- codigo: MAD-C-50279527
+  nombre: Centro de día Aleph - TEA
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '50279527'
+    consultado: '2026-12-14'
+- codigo: MAD-C-77520
+  nombre: Centro de día Argüelles
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '77520'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11155041
+  nombre: Centro de día Atipadace II y III
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11155041'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11529474
+  nombre: Centro de día Fuencarral
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11529474'
+    consultado: '2026-12-14'
+- codigo: MAD-C-50279576
+  nombre: Centro de día Fundación Carlos Martín
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '50279576'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11155855
+  nombre: Centro de día Grupo 5 Arganzuela
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11155855'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11155221
+  nombre: Centro de día La Latina Grupo 5
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11155221'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11156045
+  nombre: Centro de día Soporte social distrito Centro Las Letras
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11156045'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11155110
+  nombre: Centro de día Walk Gainza
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11155110'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11858420
+  nombre: Centro de día para personas con discapacidad intelectual y rehabilitación Fundación Instituto San José
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11858420'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11851901
+  nombre: Centro de día psicosocial Nuestra Señora del Sagrario
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11851901'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11155178
+  nombre: Centro de día y soporte social Villaverde
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11155178'
+    consultado: '2026-12-14'
+- codigo: MAD-C-175151
+  nombre: Centro de día, centro ocupacional y residencia APADEMA
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '175151'
+    consultado: '2026-12-14'
+- codigo: MAD-C-51238
+  nombre: Centro de día, residencial y ocupacional para la atención al funcionamiento de personas con patología dual Pardo Valcarce
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '51238'
+    consultado: '2026-12-14'
+- codigo: MAD-C-50279589
+  nombre: Centro de inclusión, rehabilitación y evolución Fundación Juan XXIII CIRE
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '50279589'
+    consultado: '2026-12-14'
+- codigo: MAD-C-10863039
+  nombre: Centro de rehabilitación INDANE
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '10863039'
+    consultado: '2026-12-14'
+- codigo: MAD-C-10608768
+  nombre: Centro de rehabilitación integral de la FEMM
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '10608768'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11156234
+  nombre: Centro de rehabilitación laboral Arganzuela
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11156234'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11156224
+  nombre: Centro de rehabilitación laboral Candelita Ciudad Lineal
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11156224'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11285291
+  nombre: Centro de rehabilitación laboral Carabanchel
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11285291'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11156184
+  nombre: Centro de rehabilitación laboral Fuencarral
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11156184'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11155854
+  nombre: Centro de rehabilitación laboral Latina Grupo 5
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11155854'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11156165
+  nombre: Centro de rehabilitación laboral Nueva vida
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11156165'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11525792
+  nombre: Centro de rehabilitación laboral Villaverde
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11525792'
+    consultado: '2026-12-14'
+- codigo: MAD-C-50279695
+  nombre: Centro de rehabilitación y recuperación y residencia Colisee Vallecas
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '50279695'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11156145
+  nombre: Centro europeo de Neurociencia
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11156145'
+    consultado: '2026-12-14'
+- codigo: MAD-C-7191610
+  nombre: Centro ocupacional Afade
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '7191610'
+    consultado: '2026-12-14'
+- codigo: MAD-C-7192542
+  nombre: Centro ocupacional Fundación Prodis
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '7192542'
+    consultado: '2026-12-14'
+- codigo: MAD-C-7827408
+  nombre: Centro ocupacional Jardines de España
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '7827408'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11285521
+  nombre: Centro ocupacional Nuestra Señora del Camino III
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11285521'
+    consultado: '2026-12-14'
+- codigo: MAD-C-10612875
+  nombre: Centro ocupacional Primer paso
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '10612875'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11941
+  nombre: Centro ocupacional San Pedro Apostol
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11941'
+    consultado: '2026-12-14'
+- codigo: MAD-C-39623
+  nombre: Centro ocupacional y residencia Afanias Canillejas
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '39623'
+    consultado: '2026-12-14'
+- codigo: MAD-C-133361
+  nombre: Centro ocupacional y residencia Barajas
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '133361'
+    consultado: '2026-12-14'
+- codigo: MAD-C-133488
+  nombre: Centro ocupacional y residencia Carabanchel
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '133488'
+    consultado: '2026-12-14'
+- codigo: MAD-C-133475
+  nombre: Centro ocupacional y residencia Casa Santa Teresa
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '133475'
+    consultado: '2026-12-14'
+- codigo: MAD-C-133522
+  nombre: Centro ocupacional y residencia Ciudad Lineal
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '133522'
+    consultado: '2026-12-14'
+- codigo: MAD-C-133490
+  nombre: Centro ocupacional y residencia Juan de Austria
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '133490'
+    consultado: '2026-12-14'
+- codigo: MAD-C-10605400
+  nombre: Centro residencial Disma
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '10605400'
+    consultado: '2026-12-14'
+- codigo: MAD-C-35179
+  nombre: Centro residencial San Martín de Porres
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '35179'
+    consultado: '2026-12-14'
+- codigo: MAD-C-4852632
+  nombre: Centro residencial San Nicolás para personas con discapacidad intelectual
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '4852632'
+    consultado: '2026-12-14'
+- codigo: MAD-C-10605457
+  nombre: Conjunto residencial Las Fuentes
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '10605457'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11530290
+  nombre: Lescer, centro de rehabilitación calle Padres Dominicos
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11530290'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11156189
+  nombre: Menni Retiro, centro de día y de rehabilitación, residencia y soporte social
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11156189'
+    consultado: '2026-12-14'
+- codigo: MAD-C-10608714
+  nombre: Parkinson Madrid, centro integral Madrid Retiro
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '10608714'
+    consultado: '2026-12-14'
+- codigo: MAD-C-50279502
+  nombre: Polibea norte, centro de rehabilitación
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '50279502'
+    consultado: '2026-12-14'
+- codigo: MAD-C-10608702
+  nombre: Polibea, centro de rehabilitación
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '10608702'
+    consultado: '2026-12-14'
+- codigo: MAD-C-50279521
+  nombre: Reshogar Alía - Círvite
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '50279521'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11155334
+  nombre: Residencia Aravaca
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11155334'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11919
+  nombre: Residencia Centro de servicios COCEMFE
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11919'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11532098
+  nombre: Residencia Grupo 5 Avenida de América
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11532098'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11285549
+  nombre: Residencia Grupo 5 Mirasierra
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11285549'
+    consultado: '2026-12-14'
+- codigo: MAD-C-50279556
+  nombre: Residencia Grupo 5 Versalles
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '50279556'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11285558
+  nombre: Residencia Manuel Gómez - Latina
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11285558'
+    consultado: '2026-12-14'
+- codigo: MAD-C-133640
+  nombre: Residencia Mirasierra para personas con discapacidad intelectual gravemente afectadas y centro de día CAMP Mirasierra
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '133640'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11156246
+  nombre: Residencia San Juan Bautista
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11156246'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11532166
+  nombre: Residencia San Miguel Hermanas Hospitalarias
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11532166'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11286110
+  nombre: Residencia Tetuán
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11286110'
+    consultado: '2026-12-14'
+- codigo: MAD-C-50280067
+  nombre: Residencia para personas con discapacidad intelectual gravemente afectadas y Centro de día Reina Sofia PD
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '50280067'
+    consultado: '2026-12-14'
+- codigo: MAD-C-133636
+  nombre: Residencia para personas con discapacidad intelectual gravemente afectadas y centro de día Dos de Mayo
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '133636'
+    consultado: '2026-12-14'
+- codigo: MAD-C-10605428
+  nombre: Residencia y centro de día Carmen Sevilla
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '10605428'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11532159
+  nombre: Residencia y centro de rehabilitación Colisee Simancas
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11532159'
+    consultado: '2026-12-14'
+- codigo: MAD-C-4849820
+  nombre: Residencia y centro de rehabilitación Duques de Lugo
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '4849820'
+    consultado: '2026-12-14'
+- codigo: MAD-C-133523
+  nombre: Residencia, centro de día y centro ocupacional Ángel de la Guarda
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '133523'
+    consultado: '2026-12-14'
+- codigo: MAD-C-34541
+  nombre: Taller centro ocupacional Aprocor I
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '34541'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11155335
+  nombre: Vallecas grupo Exter, Centro de día
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11155335'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11156172
+  nombre: Walk Usera, Centro de rehabilitación laboral
+  motivo: Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.
+  fuente:
+    dataset: 205712-0-centros-discapacidad
+    titulo: Centros para personas con discapacidad
+    url: https://datos.madrid.es/dataset/205712-0-centros-discapacidad
+    pk: '11156172'
+    consultado: '2026-12-14'

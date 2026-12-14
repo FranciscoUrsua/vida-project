@@ -1,0 +1,1350 @@
+﻿cod_unidad;unidad;unidad_padre;unidad_raiz;nivel_jerarquico;unidad_ficticia;nombres_apellidos_titular;puesto;domicilio
+10000001;Ayuntamiento de Madrid;10000000;10000001;1;;;;Calle de Montalbán, 1
+10000002;Distrito de Centro;10000001;10000001;2;;;;Calle Mayor, 72
+10000003;Distrito de Arganzuela;10000001;10000001;2;;;;Paseo de la Chopera, 10
+10000004;Distrito de Retiro;10000001;10000001;2;;;;Plaza de Daoiz y Velarde, 2
+10000005;Distrito de Salamanca;10000001;10000001;2;;;;Calle de Velázquez, 52
+10000006;Distrito de Chamartín;10000001;10000001;2;;;;Calle del Príncipe de Vergara, 142
+10000007;Distrito de Tetuán;10000001;10000001;2;;;;Calle de Bravo Murillo, 357
+10000008;Distrito de Chamberí;10000001;10000001;2;;;;Plaza de Chamberí, 4
+10000009;Distrito de Fuencarral-El Pardo;10000001;10000001;2;;;;Avenida de Monforte de Lemos, 40
+10000010;Distrito de Moncloa-Aravaca;10000001;10000001;2;;;;Calle de Francos Rodríguez, 77
+10000011;Distrito de Latina;10000001;10000001;2;;;;Avenida de las Águilas, 2A
+10000012;Distrito de Carabanchel;10000001;10000001;2;;;;Plaza de Carabanchel, 1
+10000013;Distrito de Usera;10000001;10000001;2;;;;Avenida de Rafaela Ybarra, 41
+10000014;Distrito de Puente de Vallecas;10000001;10000001;2;;;;Avenida de la Albufera, 42
+10000015;Distrito de Moratalaz;10000001;10000001;2;;;;Calle de la Fuente Carrantona, 8
+10000016;Distrito de Ciudad Lineal;10000001;10000001;2;;;;Calle de los Hermanos García Noblejas 16
+10000017;Distrito de Hortaleza;10000001;10000001;2;;;;Carretera de Canillas, 2
+10000018;Distrito de Villaverde;10000001;10000001;2;;;;Calle del Arroyo Bueno, 53
+10000019;Distrito de Villa de Vallecas;10000001;10000001;2;;;;Paseo de Federico García Lorca, 12
+10000020;Distrito de Vicálvaro;10000001;10000001;2;;;;Calle Titanio, 5
+10000021;Distrito de San Blas-Canillejas;10000001;10000001;2;;;;Avenida de Arcentales, 28
+10000022;Distrito de Barajas;10000001;10000001;2;;;;Plaza de Mercurio, 1
+10000023;Alcaldía;10000001;10000001;2;;;;Calle de Montalbán, 1
+10000024;Coordinación General de la Alcaldía;10000023;10000001;3;;;;Calle de Montalbán, 1
+10000025;Área de Gobierno de Políticas de Vivienda;10000001;10000001;2;;;;Calle de la Ribera del Sena, 21
+10000027;Área de Gobierno de Urbanismo, Medio Ambiente y Movilidad;10000001;10000001;2;;;;Calle de Montalbán, 1
+10000028;Grupos Políticos Municipales;10000001;10000001;2;;;;Calle Mayor, 71
+10000040;Área de Gobierno de Políticas Sociales, Familia e Igualdad;10000001;10000001;2;;;;Paseo de la Chopera, 41
+10000041;Concejal Presidente JMD Centro;10000002;10000001;3;;CARLOS SEGURA GUTIERREZ;CONCEJAL/A PRESIDENTE/A DE DISTRITO;Calle Mayor, 72
+10000042;Concejal Presidente JMD Arganzuela;10000003;10000001;3;;MARIA DOLORES NAVARRO RUIZ;CONCEJAL/A PRESIDENTE/A DE DISTRITO;Paseo de la Chopera, 10
+10000043;Concejal Presidente JMD Retiro;10000004;10000001;3;;ANDREA LEVY SOLER;CONCEJAL/A PRESIDENTE/A DE DISTRITO;Plaza de Daoiz y Velarde, 2
+10000044;Concejal Presidente JMD Salamanca;10000005;10000001;3;;MARIA CAYETANA HERNANDEZ DE LA RIVA;CONCEJAL/A PRESIDENTE/A DE DISTRITO;Calle de Velázquez, 52
+10000045;Concejal Presidente JMD Chamartín;10000006;10000001;3;;MARIA YOLANDA ESTRADA MADRID;CONCEJAL/A PRESIDENTE/A DE DISTRITO;Calle del Príncipe de Vergara, 142
+10000046;Concejal Presidente JMD Tetuán;10000007;10000001;3;;PAULA GOMEZ-ANGULO AMOROS;CONCEJAL/A PRESIDENTE/A DE DISTRITO;Calle de Bravo Murillo, 357
+10000047;Concejal Presidente JMD Chamberí;10000008;10000001;3;;JAIME GONZALEZ TABOADA;CONCEJAL/A PRESIDENTE/A DE DISTRITO;Plaza de Chamberí, 4
+10000048;Concejal Presidente JMD Fuencarral-El Pardo;10000009;10000001;3;;;;Avenida de Monforte de Lemos, 40
+10000049;Concejal Presidente JMD Moncloa-Aravaca;10000010;10000001;3;;;;Calle de Francos Rodríguez, 77
+10000050;Concejal Presidente JMD Latina;10000011;10000001;3;;ALBERTO GONZALEZ DIAZ;CONCEJAL/A PRESIDENTE/A DE DISTRITO;Avenida de las Águilas, 2A
+10000051;Concejal Presidente JMD Carabanchel;10000012;10000001;3;;;;Plaza de Carabanchel, 1
+10000052;Concejal Presidente JMD Usera;10000013;10000001;3;;;;Avenida de Rafaela Ybarra, 41
+10000053;Concejal Presidente JMD Puente de Vallecas;10000014;10000001;3;;;;Calle Sierra Salvada, 6
+10000054;Concejal Presidente JMD Moratalaz;10000015;10000001;3;;IGNACIO JOSE PEZUELA CABAÑES;CONCEJAL/A PRESIDENTE/A DE DISTRITO;Calle de la Fuente Carrantona, 8
+10000055;Concejal Presidente JMD Ciudad Lineal;10000016;10000001;3;;NADIA ALVAREZ PADILLA;CONCEJAL/A PRESIDENTE/A DE DISTRITO;Calle de los Hermanos García Noblejas 16
+10000056;Concejal Presidente JMD Hortaleza;10000017;10000001;3;;DAVID PEREZ GARCIA;CONCEJAL/A PRESIDENTE/A DE DISTRITO;Carretera de Canillas, 2
+10000057;Concejal Presidente JMD Villaverde;10000018;10000001;3;;ORLANDO CHACON TABARES;CONCEJAL/A PRESIDENTE/A DE DISTRITO;Calle del Arroyo Bueno, 53
+10000058;Concejal Presidente JMD Villa de Vallecas;10000019;10000001;3;;CARLOS GONZALEZ PEREIRA;CONCEJAL/A PRESIDENTE/A DE DISTRITO;Paseo de Federico García Lorca, 12
+10000059;Concejal Presidente JMD Vicálvaro;10000020;10000001;3;;ANGEL RAMOS SANCHEZ;CONCEJAL/A PRESIDENTE/A DE DISTRITO;Calle Titanio, 5
+10000060;Concejal Presidente JMD San Blas-Canillejas;10000021;10000001;3;;;;Avenida de Arcentales, 28
+10000061;Concejal Presidente JMD Barajas;10000022;10000001;3;;JUAN ANTONIO PEÑA OCHOA;CONCEJAL/A PRESIDENTE/A DE DISTRITO;Plaza de Mercurio, 1
+10000062;Alcalde;10000023;10000001;3;;JOSÉ LUIS MARTÍNEZ-ALMEIDA NAVASQÜÉS;ALCALDE;Calle de Montalbán, 1
+10000064;Coordinación General;10000024;10000001;4;;  ;;Calle de Montalbán, 1
+10000067;Tesorería;10220278;10000001;5;;JESUS ELADIO MATESANZ MATESANZ;TESORERO/A;Calle del Barquillo, 17
+10000068;Intervención General;10004708;10000001;3;;BEATRIZ VIGO MARTIN;INTERVENTOR/A GENERAL;Calle del Barquillo, 17
+10000069;Delegado Área de Gobierno de Políticas de Vivienda;10000025;10000001;3;;ALVARO GONZALEZ LOPEZ;DELEGADO/A DE AREA DE GOBIERNO;Calle del Doctor Esquerdo, 138
+10000071;Delegación Área de Gobierno de Urbanismo, Medio Ambiente y Movilidad;10000027;10000001;3;;FRANCISCO DE BORJA CARABANTE MUNTADA;SEGUNDO/A TTE.ALC./DELEG. ÁREA GOBIERNO;Calle de Montalbán, 1
+10000072;Grupo Municipal Socialista de Madrid;10000028;10000001;3;;MARIA REYES MAROTO ILLERA;PORTAVOZ GRUPO POLITICO;Calle Mayor, 71
+10000073;Grupo Municipal Partido Popular;10000028;10000001;3;;CARLOS IZQUIERDO TORRES;PORTAVOZ GRUPO POLITICO;Plaza de la Villa, 5
+10000079;Subdirección General de Gestión y Defensa del Patrimonio;10006023;10000001;5;;MONICA MARTINEZ CIENFUEGOS;SUBDIRECTOR/A GENERAL;Calle de Alcalá, 45
+10000079;Subdirección General de Gestión y Defensa del Patrimonio;10006023;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10000079;Subdirección General de Gestión y Defensa del Patrimonio;10006023;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10000082;Subdirección General de Elaboración y Gestión del Presupuesto;10006025;10000001;5;;MIGUEL ANGEL VAZQUEZ GOMEZ;SUBDIRECTOR/A GENERAL;Calle de Alcalá, 45
+10000082;Subdirección General de Elaboración y Gestión del Presupuesto;10006025;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10000082;Subdirección General de Elaboración y Gestión del Presupuesto;10006025;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10000084;Subdirección General de Comercio y Mercados;10006073;10000001;5;;JOSE DAVID BORREGO OJEDA;SUBDIRECTOR/A GENERAL;Calle del Príncipe de Vergara, 140
+10000084;Subdirección General de Comercio y Mercados;10006073;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle del Príncipe de Vergara, 140
+10000095;Subdirección General de Arquitectura;10220326;10000001;5;;MARIA LUZ SANCHEZ MORAL;SUBDIRECTOR/A GENERAL;Calle de Alcalá, 45
+10000096;Subdirección General de Conservación de Vías Públicas;10220209;10000001;5;;PABLO USAN MAS;SUBDIRECTOR/A GENERAL;Calle del Barco, 20 - 22
+10000099;Subdirección General de Regulación de la Circulación y del Servicio del Taxi;10005764;10000001;5;;JOSE JAVIER RODRIGUEZ HERNANDEZ;SUBDIRECTOR/A GENERAL;Calle de Albarracín, 33
+10000101;Jefatura del Cuerpo de Bomberos;10005998;10000001;5;;CARLOS MARIN DE LA BARCENA LOPEZ QUESADA;INSPECTOR/A JEFE/A;Calle de Rufino Blanco, 2
+10000101;Jefatura del Cuerpo de Bomberos;10005998;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Rufino Blanco, 2
+10000104;Subdirección General de Parques y Viveros;10200925;10000001;5;;ANTONIO MORCILLO SAN JUAN;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10000111;Subdirección General de Gestión Económica y Contratación;10005965;10000001;4;;MARIA AINHOA ABAIGAR SANTOS;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10000111;Subdirección General de Gestión Económica y Contratación;10005965;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10000113;Delegación Área de Gobierno de Políticas Sociales, Familia e Igualdad;10000040;10000001;3;;JOSE FERNANDEZ SANCHEZ;DELEGADO/A DE AREA DE GOBIERNO;Paseo de la Chopera, 41
+10000122;Secretaría de Distrito Centro;10006943;10000001;4;;JUAN CIVANTOS DIAZ;SECRETARIO/A DE DISTRITO;Calle Mayor, 72
+10000224;Secretaría de Distrito Arganzuela;10006150;10000001;4;;LUCRECIA ADEVA PEREZ;SECRETARIO/A DE DISTRITO;Paseo de la Chopera, 10
+10000235;Unidad Administrativa Partido Socialista Obrero Español;10000072;10000001;4;VOCAL/A ASESOR/A;;;Calle Mayor, 71
+10000238;Unidad Administrativa Partido Popular;10000073;10000001;4;;  ;;Plaza de la Villa, 5
+10000283;Secretaría de Distrito Retiro;10006153;10000001;4;;CARMEN MARIA LOPEZ VILAR;SECRETARIO/A DE DISTRITO;Plaza de Daoiz y Velarde, 2
+10000349;Secretaría de Distrito Salamanca;10006991;10000001;4;;MIGUEL ÁNGEL GASCÓN SORIANO;SECRETARIO/A DE DISTRITO;Calle de Velázquez, 52
+10000381;Subdirección General de Gestión y Planificación de Tesorería;10000067;10000001;6;;CARLOS PEDRO SAINZ RUBIO;SUBDIRECTOR/A GENERAL;Calle del Barquillo, 17
+10000381;Subdirección General de Gestión y Planificación de Tesorería;10000067;10000001;6;CONSEJERO/A TÉCNICO/A;;;Calle del Barquillo, 17
+10000384;Servicio de Gestión de Tesorería;10000381;10000001;7;;;;Calle del Barquillo, 17
+10000432;Secretaría de Distrito Chamartín;10006154;10000001;4;;OLGA DURAN JIMENEZ;SECRETARIO/A DE DISTRITO;Calle del Príncipe de Vergara, 142
+10000459;Servicio de Control Financiero I;10005253;10000001;6;;;;Calle del Barquillo, 17
+10000508;Secretaría de Distrito Tetuán;10007023;10000001;4;;OLGA CABALLERO MATEOS;SECRETARIO/A DE DISTRITO;Calle de Bravo Murillo, 357
+10000586;Secretaría de Distrito Chamberí;10007039;10000001;4;;MARIA CONSTANZA ZAPATA PLAZA;SECRETARIO/A DE DISTRITO;Plaza de Chamberí, 4
+10000673;Servicio de Retribuciones;10008849;10000001;6;;;;Calle de Bustamante, 16
+10000673;Servicio de Retribuciones;10008849;10000001;6;CONSEJERO/A TÉCNICO/A;;;Calle de Bustamante, 16
+10000675;Servicio de Valoración Econ.-Pptaria. de Costes de Personal y Plantilla Pptaria.;10203609;10000001;6;;;;Calle de Bustamante, 16
+10000678;Servicio de Prevención de Riesgos Laborales;10009264;10008163;4;;;;Avenida del Mediterráneo, 62
+10000728;Servicio de Salud Laboral;10009264;10008163;4;;;;Carretera de la Dehesa de la Villa, s/n
+10000743;Servicio de Adhesión Centrales de Contratación Externa y Parque Móvil Municipal;10203702;10000001;6;;;;Calle de Alcalá, 45
+10000804;Servicio de Reclamaciones e Informes;10203609;10000001;6;;;;Calle de Bustamante, 16
+10000808;Servicio de Padrón de Habitantes;10201401;10000001;6;;;;Calle del Barquillo, 17
+10000856;Servicio de Régimen Jurídico;10007779;10000001;5;;;;Calle de Alcalá, 45
+10000857;Servicio de Estructura y Modificaciones Presupuestarias;10000082;10000001;6;;;;Calle de Alcalá, 45
+10000858;Servicio Económico Financiero;10006302;10000001;6;;;;Calle de Alcalá, 45
+10000873;Secretaría de Distrito Fuencarral-El Pardo;10007055;10000001;4;;YOLANDA SALAZAR CORREDOR;SECRETARIO/A DE DISTRITO;Avenida de Monforte de Lemos, 40
+10000886;Servicio de Planificación Financiera;10006302;10000001;6;;;;Calle de Alcalá, 45
+10000908;Servicio de Responsabilidad Patrimonial;10220208;10000001;6;;;;Calle del Barquillo, 17
+10001004;Secretaría de Distrito Moncloa-Aravaca;10007072;10000001;4;;JOSE VICENTE FERNANDEZ-CALVILLO TORRES;SECRETARIO/A DE DISTRITO;Calle de Francos Rodríguez, 77
+10001025;Servicio de Mercados;10000084;10000001;6;;;;Calle del Príncipe de Vergara, 140
+10001132;Secretaría de Distrito Latina;10007090;10000001;4;;MARIA SAGRARIO GOMEZ SANCHEZ;SECRETARIO/A DE DISTRITO;Avenida de las Águilas, 2A
+10001206;Secretaría de Distrito Carabanchel;10007106;10000001;4;;MARIA DEL CARMEN ARROYO HERRANZ;SECRETARIO/A DE DISTRITO;Plaza de Carabanchel, 1
+10001245;Secretaría de Distrito Usera;10007124;10000001;4;;JOSE ANTONIO RAMOS MEDRANO;SECRETARIO/A DE DISTRITO;Avenida de Rafaela Ybarra, 41
+10001279;Secretaría de Distrito Puente de Vallecas;10007141;10000001;4;;MARIA GRACIELA MARTINEZ VICIOSO;SECRETARIO/A DE DISTRITO;Calle Sierra Salvada, 6
+10001351;Secretaría de Distrito Moratalaz;10007158;10000001;4;;EMILIANO ZAMARRA GUERRA;SECRETARIO/A DE DISTRITO;Calle de la Fuente Carrantona, 8
+10001423;Secretaría de Distrito Ciudad Lineal;10007174;10000001;4;;MARIA JESUS CARDENAS DELGADO;SECRETARIO/A DE DISTRITO;Calle de los Hermanos García Noblejas 16
+10001623;Servicio de Obras y Proyectos II;10000095;10000001;6;;;;Calle de Alcalá, 45
+10001629;Secretaría de Distrito Hortaleza;10007190;10000001;4;;FCO JAVIER VELAZQUEZ MARTIN;SECRETARIO/A DE DISTRITO;Carretera de Canillas, 2
+10001682;Secretaría de Distrito Villaverde;10007206;10000001;4;;CARLOS GRADO MEDRANO;SECRETARIO/A DE DISTRITO;Calle del Arroyo Bueno, 53
+10001753;Secretaría de Distrito Villa de Vallecas;10007222;10000001;4;;OLGA HERNANDEZ HERNANDEZ;SECRETARIO/A DE DISTRITO;Paseo de Federico García Lorca, 12
+10001812;Secretaría de Distrito Vicálvaro;10007238;10000001;4;;MARIA DE LAS CANDELA COBOS PEREZ;SECRETARIO/A DE DISTRITO;Calle Titanio, 5
+10001848;Secretaría de Distrito San Blas-Canillejas;10006155;10000001;4;;MARIA CARMEN AYUSO DE LUCAS;SECRETARIO/A DE DISTRITO;Avenida de Arcentales, 28
+10001903;Secretaría de Distrito Barajas;10006164;10000001;4;;CARLOS SANTA CECILIA ROMA;SECRETARIO/A DE DISTRITO;Plaza de Mercurio, 1
+10002058;Servicio de Contratación;10222352;10000001;5;;;;Paseo de la Chopera, 41
+10002074;Inspección de Formación;10215557;10000001;7;;FRANCISCO SOTO ROBLES;INSPECTOR/A;Calle de Sepúlveda, 153
+10002250;Subdirección General de Gestión del Agua;10200925;10000001;5;;JESUS ANGEL LOPEZ GOMEZ;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10002251;Servicio de Equipamientos Urbanos;10004976;10000001;6;;;;Calle de Bustamante, 16
+10002314;Servicio de Régimen Jurídico;10216983;10000001;5;;;;Calle de Montalbán, 1
+10002325;Servicio de Museos y Exposiciones;10220275;10000001;6;;;;Calle del Conde Duque, 9 - 11
+10002326;Servicio de Gestión de Bibliotecas Públicas;10208529;10000001;6;;;;Calle del Conde Duque, 9 - 11
+10002380;Servicio de Educación Infantil y Otros Programas;10005250;10000001;6;;;;Paseo de la Chopera, 41
+10002476;Servicio de Calidad del Aire;10201850;10000001;5;;;;Calle de Bustamante, 16
+10002558;Servicio de Gestión Económica;10220100;10000001;5;;;;Calle del Príncipe de Vergara, 140
+10002623;Servicio de Información al Consumidor;10220576;10000001;6;;;;Calle del Príncipe de Vergara, 140
+10003698;Subdirección General de Gestión Deportiva;10006044;10000001;6;;MANUEL SALAS MUÑOZ;SUBDIRECTOR/A GENERAL;Calle de San Bernardo, 68
+10003711;Área de Gobierno de Cultura, Turismo y Deporte;10000001;10000001;2;;;;Calle de Montalbán, 1
+10003712;Delegación Área de Gobierno de Cultura, Turismo y Deporte;10003711;10000001;3;;MARTA MARIA RIVERA DE LA CRUZ;TERCER/A TTE.ALC./DELEG. ÁREA GOBIERNO;Calle de Montalbán, 1
+10003781;Servicio de Inspección de Consumo;10220576;10000001;6;;;;Calle del Príncipe de Vergara, 140
+10003801;Servicio de Presupuestos;10226005;10000001;5;;;;Calle del Doctor Esquerdo, 138
+10003832;Subdirección General de Licencias;10201679;10000001;5;;ANA REGUERO NAREDO;SUBDIRECTOR/A GENERAL;Calle de la Ribera del Sena, 21
+10004126;Subdirección General de Actuaciones Urbanas;10007902;10000001;5;;FERNANDO OTERO CARRASCO;SUBDIRECTOR/A GENERAL;Calle de la Ribera del Sena, 21
+10004247;Subdirección General de Sector Público;10006025;10000001;5;;JULIO HERNANZ BODERO;SUBDIRECTOR/A GENERAL;Calle de Alcalá, 45
+10004251;Servicio de Organismos Públicos;10004247;10000001;6;;;;Calle de Alcalá, 45
+10004252;Servicio Económico de Empresas Públicas;10004247;10000001;6;;;;Calle de Alcalá, 45
+10004271;Subdirección General de Situac. Admtvas, Func. Interinos y Registro de Personal;10213001;10000001;5;;ELENA DIAZ CARNERERO;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10004289;Subdirección General de Agentes de Movilidad;10005764;10000001;5;;VIRGINIA TORRES LIROLA;SUBDIRECTOR/A GENERAL;Calle de Paraguay, 8
+10004290;Subdirección General de Régimen Jurídico y Autorizaciones;10005764;10000001;5;;ALVARO DE LA VEGA MARCOS;SUBDIRECTOR/A GENERAL;Calle de Albarracín, 33
+10004291;Subdirección General de Régimen Jurídico Urbanístico;10225980;10000001;5;;IÑIGO MARCOS SERRANO;SUBDIRECTOR/A GENERAL;Calle de la Ribera del Sena, 21
+10004291;Subdirección General de Régimen Jurídico Urbanístico;10225980;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de la Ribera del Sena, 21
+10004306;Subdirección General de Contratación y Asuntos Generales;10005803;10000001;4;;RICARDO GONZALEZ RODRIGUEZ;SUBDIRECTOR/A GENERAL;Calle de Alcalá, 45
+10004314;Servicio de Análisis, Seguimiento, Ejecución y Control Presupuestario;10220280;10000001;4;;;;Calle de Alcalá, 45
+10004320;Servicio de Programación de  Gastos Plurianuales;10000082;10000001;6;;;;Calle de Alcalá, 45
+10004343;Servicio de Contabilidad I;10005255;10000001;6;;;;Calle del Barquillo, 17
+10004364;Servicio de Contabilidad II;10005255;10000001;6;;;;Calle del Barquillo, 17
+10004532;Dirección General de Comunicación;10212955;10000001;4;;SONIA SANCHEZ MULA;DIRECTOR/A GENERAL;Calle de Montalbán, 1
+10004672;Servicio de Cambio Climático;10205000;10000001;5;;;;Calle de Bustamante, 16
+10004680;Servicio de Régimen Económico del Contrato Integral de Movilidad;10200225;10000001;5;;;;Calle de Bustamante, 16
+10004708;Área de Gobierno de Economía, Innovación y Hacienda;10000001;10000001;2;;;;Calle de Alcalá, 45
+10004709;Delegación Área de Gobierno de Economía, Innovación y Hacienda;10004708;10000001;3;;ENGRACIA HIDALGO TENA;DELEGADO/A DE AREA DE GOBIERNO;Calle de Alcalá, 45
+10004711;Subdirección General de Inclusión Social;10005946;10000001;5;;MARIA BENITEZ CARRASCO;SUBDIRECTOR/A GENERAL;Paseo de la Chopera, 41
+10004714;Servicio de Régimen Jurídico;10007596;10000001;5;;;;Paseo de la Chopera, 41
+10004736;Servicio de Gestión Económica;10217105;10000001;5;;;;Calle de Montalbán, 1
+10004748;Servicio de Innovación  Comercial y Disciplina;10000084;10000001;6;;;;Calle del Príncipe de Vergara, 140
+10004808;Servicio de Fomento del Asociacionismo;10222500;10000001;6;;;;Calle de Montalbán, 1
+10004817;Servicio de Gestión de Concursos de Méritos;10226050;10000001;6;;;;Calle de Bustamante, 16
+10004819;Servicio de Relaciones Laborales;10004820;10000001;6;;;;Calle de Bustamante, 16
+10004820;Subdirección General de Relaciones Laborales;10213900;10000001;5;;TERESA SANCHEZ URQUIJO;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10004820;Subdirección General de Relaciones Laborales;10213900;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Bustamante, 16
+10004840;Subdirección General de Atención a la Ciudadanía;10218475;10000001;5;;DOMINICA GRAIÑO FERRER;SUBDIRECTOR/A GENERAL;Calle del Príncipe de Vergara, 140
+10004882;Servicio de Análisis de los Procedimientos Digitales;10006284;10000001;6;;;;Calle de Alcalá, 45
+10004963;Subdirección General de Gestión de Multas de Circulación;10005764;10000001;5;SUBDIRECTOR/A GENERAL;;;Calle de Albarracín, 33
+10004976;Subdirección General de Limpieza y Equipamientos;10201707;10000001;5;;OLIVIA LOMBRAÑA BELLIDO;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10005110;Servicio de Alcantarillado;10002250;10000001;6;;;;Calle de Montalbán, 1
+10005240;Servicio Central de Personal y Archivo;10005404;10000001;5;;;;Calle del Barquillo, 17
+10005244;Subdirección General de Control Presupuestario y Deuda;10005404;10000001;5;;MARIA NAVARRO LEON;SUBDIRECTOR/A GENERAL;Calle del Barquillo, 17
+10005250;Subdirección General de Educación y Juventud;10225897;10000001;5;;MARIA ELOISA GARCIA SILVA;SUBDIRECTOR/A GENERAL;Paseo de la Chopera, 41
+10005253;Subdirección General de Control Financiero;10007876;10000001;5;;LEOPOLDO OLEA RENGIFO;SUBDIRECTOR/A GENERAL;Calle del Barquillo, 17
+10005255;Subdirección General de Contabilidad;10007876;10000001;5;;MARIA INMACULADA VELILLA LOPEZ;SUBDIRECTOR/A GENERAL;Calle del Barquillo, 17
+10005299;Subdirección General de Calidad y Evaluación;10212851;10000001;5;;JOSE ANTONIO ANTONA MONTORO;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10005308;Subdirección General de Redes y Organismos Internacionales;10216734;10000001;5;;  ;;Calle de Montalbán, 1
+10005317;Servicio de Relaciones Externas;10220329;10000001;6;;;;Calle de Montalbán, 1
+10005404;Viceintervención General;10000068;10000001;4;;JOSÉ MARÍA POLO DEL POZO;VICEINTERVENTOR/A GENERAL;Calle del Barquillo, 17
+10005404;Viceintervención General;10000068;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle del Barquillo, 17
+10005409;Servicio de Control Presupuestario y Deuda;10005244;10000001;6;;;;Calle del Barquillo, 17
+10005415;Servicio de Coordinación;10006887;10000001;6;;;;Calle del Barquillo, 17
+10005456;Subdirección General de SAMUR - Protección Civil;10225965;10000001;5;;CARMEN CAMACHO LEIS;SUBDIRECTOR/A GENERAL;Ronda de las Provincias, 7
+10005461;Servicio de Arbitraje de Consumo;10220576;10000001;6;;;;Calle del Príncipe de Vergara, 140
+10005597;Subinspección de Reciclaje y Especialización;10002074;10000001;8;;;;Calle de Pío Felipe, 24
+10005708;Subdirección General de Disciplina Ambiental;10005788;10000001;4;;SUSANA RODRIGUEZ LEON;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10005764;Dirección General de Gestión y Vigilancia de la Circulación;10220425;10000001;4;;MARTA ALONSO ANCHUELO;DIRECTOR/A GENERAL;Calle de Albarracín, 33
+10005764;Dirección General de Gestión y Vigilancia de la Circulación;10220425;10000001;4;VOCAL/A ASESOR/A;;;Calle de Albarracín, 33
+10005764;Dirección General de Gestión y Vigilancia de la Circulación;10220425;10000001;4;ASESOR/A TÉCNICO/A;;;Calle de Albarracín, 33
+10005782;Secretaría General Técnica del Área de Gobierno de Urbanismo,Medio Ambien y Mov;10000027;10000001;3;;  ;;Calle de Montalbán, 1
+10005782;Secretaría General Técnica del Área de Gobierno de Urbanismo,Medio Ambien y Mov;10000027;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10005788;Dirección General de Sostenibilidad y Control Ambiental;10000027;10000001;3;;JOSE AMADOR FERNANDEZ VIEJO;DIRECTOR/A GENERAL;Calle de Bustamante, 16
+10005788;Dirección General de Sostenibilidad y Control Ambiental;10000027;10000001;3;VOCAL/A ASESOR/A;;;Calle de Bustamante, 16
+10005803;Secretaría General Técnica del Área Gobierno de Economía, Innovación y Hacienda;10004708;10000001;3;;PALOMA DE FRUTOS CAÑAMERO;SECRETARIO/A GENERAL TÉCNICO/A;Calle de Alcalá, 45
+10005803;Secretaría General Técnica del Área Gobierno de Economía, Innovación y Hacienda;10004708;10000001;3;VOCAL/A ASESOR/A;;;Calle de Alcalá, 45
+10005803;Secretaría General Técnica del Área Gobierno de Economía, Innovación y Hacienda;10004708;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10005808;Dirección General de Organización, Régimen Jurídico y Calidad Regulatoria;10000024;10000001;4;;IGNACIO MOLINA FLORIDO;DIRECTOR/A GENERAL;Plaza de la Villa, 5
+10005822;Dirección General de Contratación y Servicios;10216984;10000001;4;;ANGEL RODRIGO BRAVO;DIRECTOR/A GENERAL;Calle de Alcalá, 45
+10005822;Dirección General de Contratación y Servicios;10216984;10000001;4;VOCAL/A ASESOR/A;;;Calle de Alcalá, 45
+10005822;Dirección General de Contratación y Servicios;10216984;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10005822;Dirección General de Contratación y Servicios;10216984;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10005842;Servicio de Estudios y Análisis Presupuestario;10212929;10000001;6;;;;Calle de Alcalá, 45
+10005846;Servicio Jurídico de Organismos y  Empresas Públicas;10004247;10000001;6;;;;Calle de Alcalá, 45
+10005875;Secretaría General Técnica de Coordinación General de la Alcaldía;10000024;10000001;4;;ESTRELLA FERNANDEZ DIEZ;SECRETARIO/A GENERAL TÉCNICO/A;Calle de Montalbán, 1
+10005883;Subdirección General de Lo Consultivo;10006049;10000001;5;;  ;;Calle de Montalbán, 1
+10005890;Servicio de Coordinación y Apoyo Jurídico;10007886;10000001;6;;;;Calle de Bustamante, 16
+10005898;Subdirección General de Coordinación de los Servicios;10006068;10000001;4;;MARIA DEL CARMEN SAYANS LOPEZ;SUBDIRECTOR/A GENERAL;Calle del Príncipe de Vergara, 140
+10005898;Subdirección General de Coordinación de los Servicios;10006068;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle del Príncipe de Vergara, 140
+10005899;Servicio de Asuntos Generales y Régimen Interior de Vicealcaldía, Port Seg y Em;10005898;10000001;5;;;;Calle del Príncipe de Vergara, 140
+10005906;Servicio de Emprendedores y Pymes;10209378;10000001;6;;;;Calle del Príncipe de Vergara, 140
+10005911;Dirección General de Participación Ciudadana;10212955;10000001;4;;MARIA PIA JUNQUERA TEMPRANO;DIRECTOR/A GENERAL;Calle de Montalbán, 1
+10005924;Secretaría General Técnica del AG de Políticas Sociales, Familia e Igualdad;10000040;10000001;3;;JOSE ANGEL MANZANO GARCIA;SECRETARIO/A GENERAL TÉCNICO/A;Paseo de la Chopera, 41
+10005927;Servicio de Oficina Presupuestaria;10222352;10000001;5;;;;Paseo de la Chopera, 41
+10005936;Dirección General de Mayores y Prevención de la Soledad No Deseada;10215893;10000001;4;;SILVIA ELENA SAAVEDRA IBARRONDO;DIRECTOR/A GENERAL;Paseo de la Chopera, 41
+10005936;Dirección General de Mayores y Prevención de la Soledad No Deseada;10215893;10000001;4;VOCAL/A ASESOR/A;;;Paseo de la Chopera, 41
+10005936;Dirección General de Mayores y Prevención de la Soledad No Deseada;10215893;10000001;4;CONSEJERO/A TÉCNICO/A;;;Paseo de la Chopera, 41
+10005939;Dirección General de Familia e Infancia;10215893;10000001;4;;JAVIER JESUS GARDON NUÑEZ;DIRECTOR/A GENERAL;Paseo de la Chopera, 41
+10005946;Dirección General de Inclusión Social y Cooperación al Desarrollo;10215893;10000001;4;;LAURA CASTAÑOS QUERO;DIRECTOR/A GENERAL;Paseo de la Chopera, 41
+10005946;Dirección General de Inclusión Social y Cooperación al Desarrollo;10215893;10000001;4;CONSEJERO/A TÉCNICO/A;;;Paseo de la Chopera, 41
+10005946;Dirección General de Inclusión Social y Cooperación al Desarrollo;10215893;10000001;4;CONSEJERO/A TÉCNICO/A;;;Paseo de la Chopera, 41
+10005965;Secretaría General Técnica del Área de Gobierno de Cultura, Turismo y Deporte;10003711;10000001;3;;MARIA CARMEN GONZALEZ FERNANDEZ;SECRETARIO/A GENERAL TÉCNICO/A;Calle de Montalbán, 1
+10005965;Secretaría General Técnica del Área de Gobierno de Cultura, Turismo y Deporte;10003711;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10005965;Secretaría General Técnica del Área de Gobierno de Cultura, Turismo y Deporte;10003711;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10005965;Secretaría General Técnica del Área de Gobierno de Cultura, Turismo y Deporte;10003711;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10005973;Dirección General de Bibliotecas, Archivos y Museos;10006105;10000001;4;;EMILIO DEL RIO SANZ;DIRECTOR/A GENERAL;Calle del Conde Duque, 9 - 11
+10005996;Área de Gobierno de Vicealcaldía, Portavoz, Seguridad y Emergencias;10000001;10000001;2;;;;Calle del Príncipe de Vergara, 140
+10005998;Dirección General de Bomberos;10209376;10000001;4;;MANUEL ORGAZ TARAVILLA;DIRECTOR/A GENERAL;Avenida Principal, 2
+10006021;Dirección General de Parque Tecnológico de Valdemingómez;10225885;10000001;4;;MARIA JOSE DELGADO ALFARO;DIRECTOR/A GENERAL;Calle de Bustamante, 16
+10006021;Dirección General de Parque Tecnológico de Valdemingómez;10225885;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Bustamante, 16
+10006023;Dirección General de Gestión del Patrimonio;10220205;10000001;4;;MARIA JESUS DE VEGA FERRERAS;DIRECTOR/A GENERAL;Calle de Alcalá, 45
+10006025;Dirección General de Presupuestos;10220280;10000001;4;;MIGUEL ANGEL RODRIGUEZ MATEO;DIRECTOR/A GENERAL;Calle de Alcalá, 45
+10006025;Dirección General de Presupuestos;10220280;10000001;4;TÉCNICO/A COORDINACIÓN GENERAL;;;Calle de Alcalá, 45
+10006025;Dirección General de Presupuestos;10220280;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10006025;Dirección General de Presupuestos;10220280;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10006025;Dirección General de Presupuestos;10220280;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10006025;Dirección General de Presupuestos;10220280;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10006044;Dirección General de Deporte;10220126;10000001;5;;GREGORIO RAMIREZ ARIAS;DIRECTOR/A GENERAL;Calle de San Bernardo, 68
+10006049;Asesoría Jurídica;10000024;10000001;4;;ADELINA SANCHEZ RODRIGUEZ;LETRADO/A GENERAL;Calle de Montalbán, 1
+10006049;Asesoría Jurídica;10000024;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10006068;Secretaría General Técnica del AG de Vicealcaldía, Portavoz, Seguridad y Emerg;10005996;10000001;3;;INMACULADA GARCIA IBAÑEZ;SECRETARIO/A GENERAL TÉCNICO/A;Calle del Príncipe de Vergara, 140
+10006068;Secretaría General Técnica del AG de Vicealcaldía, Portavoz, Seguridad y Emerg;10005996;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle del Príncipe de Vergara, 140
+10006068;Secretaría General Técnica del AG de Vicealcaldía, Portavoz, Seguridad y Emerg;10005996;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle del Príncipe de Vergara, 140
+10006068;Secretaría General Técnica del AG de Vicealcaldía, Portavoz, Seguridad y Emerg;10005996;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle del Príncipe de Vergara, 140
+10006072;Subdirección General de Análisis Socioeconómicos;10209325;10000001;5;;ELENA HERNANDEZ AIXALA;SUBDIRECTOR/A GENERAL;Calle del Príncipe de Vergara, 140
+10006072;Subdirección General de Análisis Socioeconómicos;10209325;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle del Príncipe de Vergara, 140
+10006072;Subdirección General de Análisis Socioeconómicos;10209325;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle del Príncipe de Vergara, 140
+10006073;Dirección General de Comercio y Hostelería;10220067;10000001;4;;OLGA MARIA RUIZ CASTILLO;DIRECTOR/A GENERAL;Calle del Príncipe de Vergara, 140
+10006073;Dirección General de Comercio y Hostelería;10220067;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle del Príncipe de Vergara, 140
+10006105;Coordinación General de Cultura;10003711;10000001;3;;MARIA JOSEFA BARRERO GARCIA;COORDINADOR/A GENERAL;Calle de Montalbán, 1
+10006105;Coordinación General de Cultura;10003711;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10006105;Coordinación General de Cultura;10003711;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10006150;Coordinación del Distrito de Arganzuela;10000003;10000001;3;;JOSE HERRERA DE LA MORENA;COORDINADOR/A DEL DISTRITO;Paseo de la Chopera, 10
+10006153;Coordinación del Distrito de Retiro;10000004;10000001;3;;VICTORIA GONZALEZ GOMEZ DE ARANDA;COORDINADOR/A DEL DISTRITO;Plaza de Daoiz y Velarde, 2
+10006154;Coordinación del Distrito de Chamartín;10000006;10000001;3;;ALICIA GREGORIO ARROYO;COORDINADOR/A DEL DISTRITO;Calle del Príncipe de Vergara, 142
+10006155;Coordinación del Distrito de San Blas-Canillejas;10000021;10000001;3;;TOMÁS BELLO CARRO;COORDINADOR/A DEL DISTRITO;Avenida de Arcentales, 28
+10006164;Coordinación del Distrito de Barajas;10000022;10000001;3;;LUIS SANCHEZ-CERVERA DE LOS SANTOS;COORDINADOR/A DEL DISTRITO;Plaza de Mercurio, 1
+10006176;Subdirección General de Coordinación Institucional;10225980;10000001;5;;JOSE ENRIQUE VERGARA DOMINGUEZ;SUBDIRECTOR/A GENERAL;Calle de la Ribera del Sena, 21
+10006184;Servicio Sancionador;10201890;10000001;5;;;;Calle del Príncipe de Vergara, 140
+10006214;Subdirección General de Recursos Humanos;10005998;10000001;5;;  ;;Avenida Principal, 2
+10006236;Subdirección General de Coordinación de los Servicios;10005782;10000001;4;;MARTA PEREZ DEL OLMO;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10006239;Servicio de Régimen Interior y Servicios Generales;10006236;10000001;5;;;;Calle de Montalbán, 1
+10006256;Servicio de Rehabilitación de Zonas Verdes y Parques;10200925;10000001;5;;;;Paseo de Camoens y Valero, s/n
+10006261;Servicio de Evaluación Ambiental;10202975;10000001;5;;;;Calle de Bustamante, 16
+10006263;Servicio de Inspección;10202975;10000001;5;;;;Calle de Bustamante, 16
+10006264;Servicio de Disciplina Ambiental;10005708;10000001;5;;;;Calle de Bustamante, 16
+10006267;Servicio de Oficina Presupuestaria;10004306;10000001;5;;;;Calle de Alcalá, 45
+10006269;Servicio de Personal;10220277;10000001;5;;;;Calle de Alcalá, 45
+10006270;Servicio de Asuntos Generales y Régimen Interior;10004306;10000001;5;;;;Calle de Alcalá, 45
+10006272;Subdirección General de Organización y Régimen Jurídico;10005808;10000001;5;;DAVID LOPEZ DE PABLO;SUBDIRECTOR/A GENERAL;Plaza de la Villa, 5
+10006272;Subdirección General de Organización y Régimen Jurídico;10005808;10000001;5;CONSEJERO/A TÉCNICO/A;;;Plaza de la Villa, 5
+10006284;Subdirección General de Coordinación de la Contratación;10005822;10000001;5;;JAVIER TENA RUIZ;SUBDIRECTOR/A GENERAL;Calle de Alcalá, 45
+10006290;Servicio de Estadísticas Demográficas y Sociales;10201401;10000001;6;;;;Calle del Barquillo, 17
+10006300;Servicio de Programación de Inversiones;10000082;10000001;6;;;;Calle de Alcalá, 45
+10006302;Subdirección General de Servicios Financieros;10220278;10000001;5;;LUIS MANUEL FERNANDEZ AREÑAS;SUBDIRECTOR/A GENERAL;Calle de Alcalá, 45
+10006320;Servicio de Incompatibilidades;10007886;10000001;6;;;;Calle de Bustamante, 16
+10006381;Servicio de Recursos Humanos de Vicealcaldía, Portavoz, Seguridad y Emergencias;10201890;10000001;5;;;;Calle del Príncipe de Vergara, 140
+10006432;Centro Integral de Formación de Seguridad y Emergencias;10209376;10000001;4;;SANTIAGO ANTIGUEDAD ALCALDE;SUBDIRECTOR/A GENERAL;Calle de Sepúlveda, 153
+10006435;Servicio de Coordinación Centro Integral de Formación de Seguridad y Emergencias;10006432;10000001;5;;;;Calle de Sepúlveda, 153
+10006457;Dirección General de la Policía Municipal;10209376;10000001;4;;ANTONIO DOMINGO AYUSO;DIRECTOR/A GENERAL;Avenida Principal, 6
+10006457;Dirección General de la Policía Municipal;10209376;10000001;4;VOCAL/A ASESOR/A;;;Avenida Principal, 6
+10006457;Dirección General de la Policía Municipal;10209376;10000001;4;CONSEJERO/A TÉCNICO/A;;;Avenida Principal, 6
+10006460;Subdirección General de Recursos Humanos;10006457;10000001;5;;MARIA CRUZ SANCHEZ RODRIGUEZ;SUBDIRECTOR/A GENERAL;Avenida Principal, 6
+10006460;Subdirección General de Recursos Humanos;10006457;10000001;5;CONSEJERO/A TÉCNICO/A;;;Avenida Principal, 6
+10006468;Subdirección General Económico-Administrativa;10006457;10000001;5;;ITZIAR MOHEDANO MARTIN;SUBDIRECTOR/A GENERAL;Avenida Principal, 6
+10006476;Subdirección General de Informática, Comunicaciones y Nuevas Tecnologías;10006457;10000001;5;;DAVID JIMENEZ ALADRO;SUBDIRECTOR/A GENERAL;Avenida Principal, 6
+10006597;Servicio de Gestión de Personal;10006214;10000001;6;;;;Avenida Principal, 2
+10006600;Subdirección General Económico-Administrativa;10005998;10000001;5;;ANA ISABEL MENDEZ CARBAJAL;SUBDIRECTOR/A GENERAL;Avenida Principal, 2
+10006602;Servicio de Medios Técnicos y Recursos Materiales;10006600;10000001;6;;;;Avenida Principal, 2
+10006603;Servicio de Gestión Administrativa;10006600;10000001;6;;;;Avenida Principal, 2
+10006604;Servicio Económico y de Presupuestos;10006600;10000001;6;;;;Avenida Principal, 2
+10006607;Subdirección General de Informática, Comunicaciones y Nuevas Tecnologías;10005998;10000001;5;;SANTIAGO VELEZ FRAGA;SUBDIRECTOR/A GENERAL;Avenida Principal, 2
+10006607;Subdirección General de Informática, Comunicaciones y Nuevas Tecnologías;10005998;10000001;5;CONSEJERO/A TÉCNICO/A;;;Avenida Principal, 2
+10006609;Servicio de Informática, Comunicación, Infraestructuras y Desarrollo;10006607;10000001;6;;;;Avenida Principal, 2
+10006610;Servicio de Informática, Comunicación y Nuevas Tecnologías;10226031;10000001;6;;;;Avenida Principal, 2
+10006617;Subinspección de Organización Interna;10228889;10000001;7;;;;Calle de Rufino Blanco, 2
+10006619;Subinspección de Análisis Datos y Riesgos;10009212;10000001;7;;;;Calle de Rufino Blanco, 2
+10006716;Subdirección General de Economía e Industria;10209325;10000001;5;;MARIA DEL CARMEN PEREZ LOPEZ;SUBDIRECTOR/A GENERAL;Calle del Príncipe de Vergara, 140
+10006743;Servicio de Promoción Comercial;10000084;10000001;6;;;;Calle del Príncipe de Vergara, 140
+10006764;Servicio de Planificación Participada;10216176;10000001;6;;;;Calle de Montalbán, 1
+10006773;Servicio de Órganos de Participación;10222500;10000001;6;;;;Calle de Montalbán, 1
+10006795;Servicio de Gestión de Libre Designación;10226050;10000001;6;;;;Calle de Bustamante, 16
+10006824;Servicio de Infraestructuras, Mantenimiento y Sostenibilidad;10216983;10000001;5;;;;Calle del Conde Duque, 9 - 11
+10006859;Servicio de Coordinación de la Intranet Ayre;10201477;10000001;6;;;;Calle de Albarracín, 33
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;;JESUS MANUEL TORREJON CASADO;SUBDIRECTOR/A GENERAL;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006887;Subdirección General de Coordinación de Intervenciones Delegadas y Estudios;10005404;10000001;5;INTERVENTOR/A DELEGADO/A;;;Calle del Barquillo, 17
+10006923;Servicio de Soporte a la Implantación de la Administración Electrónica;10201477;10000001;6;;;;Calle de Albarracín, 33
+10006935;Subdirección General de Intervención Delegada en la Junta de Gobierno;10005404;10000001;5;;MARIA ALVAREZ FERNANDEZ;SUBDIRECTOR/A GENERAL;Calle del Barquillo, 17
+10006943;Coordinación del Distrito de Centro;10000002;10000001;3;;MARIA ROSA BENITO LOZANO;COORDINADOR/A DEL DISTRITO;Calle Mayor, 72
+10006946;Servicio Jurídico;10000122;10000001;5;;;;Calle Mayor, 72
+10006950;Servicio Económico;10000122;10000001;5;;;;Calle Mayor, 72
+10006952;Servicio de Medio Ambiente y Escena Urbana;10006943;10000001;4;;;;Calle Mayor, 72
+10006953;Servicio de Salud;10006943;10000001;4;;;;Calle Mayor, 72
+10006961;Servicio Jurídico;10000224;10000001;5;;;;Paseo de la Chopera, 10
+10006965;Servicio Económico;10000224;10000001;5;;;;Paseo de la Chopera, 10
+10006967;Servicio de Medio Ambiente y Escena Urbana;10006150;10000001;4;;;;Paseo de la Chopera, 10
+10006968;Servicio de Salud;10006150;10000001;4;;;;Paseo de la Chopera, 10
+10006977;Servicio Jurídico;10000283;10000001;5;;;;Plaza de Daoiz y Velarde, 2
+10006981;Servicio Económico;10000283;10000001;5;;;;Plaza de Daoiz y Velarde, 2
+10006983;Servicio de Medio Ambiente y Escena Urbana;10006153;10000001;4;;;;Plaza de Daoiz y Velarde, 2
+10006984;Servicio de Salud;10006153;10000001;4;;;;Plaza de Daoiz y Velarde, 2
+10006991;Coordinación del Distrito de Salamanca;10000005;10000001;3;;CARLOS MARIA MARTINEZ SERRANO;COORDINADOR/A DEL DISTRITO;Calle de Velázquez, 52
+10006994;Servicio Jurídico;10000349;10000001;5;;;;Calle de Velázquez, 52
+10006998;Servicio Económico;10000349;10000001;5;;;;Calle de Velázquez, 52
+10007000;Servicio de Medio Ambiente y Escena Urbana;10006991;10000001;4;;;;Calle de Velázquez, 52
+10007001;Servicio de Salud;10006991;10000001;4;;;;Calle de Velázquez, 52
+10007010;Servicio Jurídico;10000432;10000001;5;;;;Calle del Príncipe de Vergara, 142
+10007014;Servicio Económico;10000432;10000001;5;;;;Calle del Príncipe de Vergara, 142
+10007016;Servicio de Medio Ambiente y Escena Urbana;10006154;10000001;4;;;;Calle del Príncipe de Vergara, 142
+10007017;Servicio de Salud;10006154;10000001;4;;;;Calle del Príncipe de Vergara, 142
+10007023;Coordinación del Distrito de Tetuán;10000007;10000001;3;;PEDRO GUITART GONZALEZ VALERIO;COORDINADOR/A DEL DISTRITO;Calle de Bravo Murillo, 357
+10007026;Servicio Jurídico;10000508;10000001;5;;;;Calle de Bravo Murillo, 357
+10007030;Servicio Económico;10000508;10000001;5;;;;Calle de Bravo Murillo, 357
+10007032;Servicio de Medio Ambiente y Escena Urbana;10007023;10000001;4;;;;Calle de Bravo Murillo, 357
+10007033;Servicio de Salud;10007023;10000001;4;;;;Calle de Bravo Murillo, 357
+10007039;Coordinación del Distrito de Chamberí;10000008;10000001;3;;JAVIER BENITO DE LA TORRE;COORDINADOR/A DEL DISTRITO;Plaza de Chamberí, 4
+10007042;Servicio Jurídico;10000586;10000001;5;;;;Plaza de Chamberí, 4
+10007046;Servicio Económico;10000586;10000001;5;;;;Plaza de Chamberí, 4
+10007048;Servicio de Medio Ambiente y Escena Urbana;10007039;10000001;4;;;;Plaza de Chamberí, 4
+10007049;Servicio de Salud;10007039;10000001;4;;;;Calle Raimundo Fernández Villaverde, 8
+10007055;Coordinación del Distrito de Fuencarral-El Pardo;10000009;10000001;3;;JOSE LUIS FERNANDEZ MARTINEZ;COORDINADOR/A DEL DISTRITO;Avenida de Monforte de Lemos, 40
+10007058;Servicio Jurídico;10000873;10000001;5;;;;Avenida de Monforte de Lemos, 40
+10007062;Servicio Económico;10000873;10000001;5;;;;Avenida de Monforte de Lemos, 40
+10007064;Servicio de Medio Ambiente y Escena Urbana;10007055;10000001;4;;;;Avenida de Monforte de Lemos, 40
+10007065;Servicio de Salud;10007055;10000001;4;;;;Avenida de Monforte de Lemos, 40
+10007072;Coordinación del Distrito de Moncloa-Aravaca;10000010;10000001;3;;ALBERTO MERCHANTE SOMALO;COORDINADOR/A DEL DISTRITO;Calle de Francos Rodríguez, 77
+10007072;Coordinación del Distrito de Moncloa-Aravaca;10000010;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle de Francos Rodríguez, 77
+10007075;Servicio Jurídico;10001004;10000001;5;;;;Calle de Francos Rodríguez, 77
+10007079;Servicio Económico;10001004;10000001;5;;;;Calle de Francos Rodríguez, 77
+10007081;Servicio de Medio Ambiente y Escena Urbana;10007072;10000001;4;;;;Calle de Francos Rodríguez, 77
+10007082;Servicio de Salud;10007072;10000001;4;;;;Calle de Francos Rodríguez, 77
+10007090;Coordinación del Distrito de Latina;10000011;10000001;3;;LUIS JESUS GARCIA REDONDO;COORDINADOR/A DEL DISTRITO;Avenida de las Águilas, 2A
+10007093;Servicio Jurídico;10001132;10000001;5;;;;Avenida de las Águilas, 2A
+10007097;Servicio Económico;10001132;10000001;5;;;;Avenida de las Águilas, 2A
+10007099;Servicio de Medio Ambiente y Escena Urbana;10007090;10000001;4;;;;Avenida de las Águilas, 2A
+10007100;Servicio de Salud;10007090;10000001;4;;;;Avenida de las Águilas, 2A
+10007106;Coordinación del Distrito de Carabanchel;10000012;10000001;3;;MARIA TERESA REGALADO SONSECA;COORDINADOR/A DEL DISTRITO;Plaza de Carabanchel, 1
+10007109;Servicio Jurídico;10001206;10000001;5;;;;Plaza de Carabanchel, 1
+10007113;Servicio Económico I;10001206;10000001;5;;;;Plaza de Carabanchel, 1
+10007116;Servicio de Salud;10007106;10000001;4;;;;Plaza de Carabanchel, 1
+10007124;Coordinación del Distrito de Usera;10000013;10000001;3;;FRANCISCO JAVIER BLAZQUEZ ARROYO;COORDINADOR/A DEL DISTRITO;Avenida de Rafaela Ybarra, 41
+10007124;Coordinación del Distrito de Usera;10000013;10000001;3;CONSEJERO/A TÉCNICO/A;;;Avenida de Rafaela Ybarra, 41
+10007127;Servicio Jurídico;10001245;10000001;5;;;;Avenida de Rafaela Ybarra, 41
+10007131;Servicio Económico;10001245;10000001;5;;;;Avenida de Rafaela Ybarra, 41
+10007133;Servicio de Medio Ambiente y Escena Urbana;10007124;10000001;4;;;;Avenida de Rafaela Ybarra, 41
+10007134;Servicio de Salud;10007124;10000001;4;;;;Avenida de Rafaela Ybarra, 41
+10007141;Coordinación del Distrito de Puente de Vallecas;10000014;10000001;3;;NURIA TABOADA RODRIGUEZ;COORDINADOR/A DEL DISTRITO;Calle Sierra Salvada, 6
+10007144;Servicio Jurídico;10001279;10000001;5;;;;Calle Sierra Salvada, 6
+10007148;Servicio Económico;10001279;10000001;5;;;;Calle Sierra Salvada, 6
+10007150;Servicio de Medio Ambiente y Escena Urbana;10001279;10000001;5;;;;Calle Sierra Salvada, 6
+10007151;Servicio de Salud;10007141;10000001;4;;;;Calle Sierra Salvada, 6
+10007158;Coordinación del Distrito de Moratalaz;10000015;10000001;3;;GONZALO RUIZ GALVEZ;COORDINADOR/A DEL DISTRITO;Calle de la Fuente Carrantona, 8
+10007161;Servicio Jurídico;10001351;10000001;5;;;;Calle de la Fuente Carrantona, 8
+10007165;Servicio Económico;10001351;10000001;5;;;;Calle de la Fuente Carrantona, 8
+10007167;Servicio de Medio Ambiente y Escena Urbana;10007158;10000001;4;;;;Calle de la Fuente Carrantona, 8
+10007168;Servicio de Salud;10007158;10000001;4;;;;Calle de la Fuente Carrantona, 8
+10007174;Coordinación del Distrito de Ciudad Lineal;10000016;10000001;3;;FERNANDO ALONSO BARAHONA;COORDINADOR/A DEL DISTRITO;Calle de los Hermanos García Noblejas 16
+10007174;Coordinación del Distrito de Ciudad Lineal;10000016;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle de los Hermanos García Noblejas 16
+10007177;Servicio Jurídico;10001423;10000001;5;;;;Calle de los Hermanos García Noblejas 16
+10007181;Servicio Económico;10001423;10000001;5;;;;Calle de los Hermanos García Noblejas 16
+10007183;Servicio de Medio Ambiente y Escena Urbana;10007174;10000001;4;;;;Calle de los Hermanos García Noblejas 16
+10007184;Servicio de Salud;10007174;10000001;4;;;;Calle de los Hermanos García Noblejas 16
+10007190;Coordinación del Distrito de Hortaleza;10000017;10000001;3;;MIGUEL ANGEL LOPEZ DEL POZO;COORDINADOR/A DEL DISTRITO;Carretera de Canillas, 2
+10007193;Servicio Jurídico;10001629;10000001;5;;;;Carretera de Canillas, 2
+10007197;Servicio Económico;10001629;10000001;5;;;;Carretera de Canillas, 2
+10007199;Servicio de Medio Ambiente y Escena Urbana;10007190;10000001;4;;;;Carretera de Canillas, 2
+10007200;Servicio de Salud;10007190;10000001;4;;;;Carretera de Canillas, 2
+10007206;Coordinación del Distrito de Villaverde;10000018;10000001;3;;MARIA PALOMA MOLINA MOLINA;COORDINADOR/A DEL DISTRITO;Calle del Arroyo Bueno, 53
+10007209;Servicio Jurídico;10001682;10000001;5;;;;Calle del Arroyo Bueno, 53
+10007213;Servicio Económico;10001682;10000001;5;;;;Calle del Arroyo Bueno, 53
+10007215;Servicio de Medio Ambiente y Escena Urbana;10007206;10000001;4;;;;Calle del Arroyo Bueno, 53
+10007216;Servicio de Salud;10007206;10000001;4;;;;Calle del Arroyo Bueno, 53
+10007222;Coordinación del Distrito de Villa de Vallecas;10000019;10000001;3;;CARLOS SERRANO MARTIN DE VIDALES;COORDINADOR/A DEL DISTRITO;Paseo de Federico García Lorca, 12
+10007225;Servicio Jurídico;10001753;10000001;5;;;;Paseo de Federico García Lorca, 12
+10007229;Servicio Económico;10001753;10000001;5;;;;Paseo de Federico García Lorca, 12
+10007231;Servicio de Medio Ambiente y Escena Urbana;10007222;10000001;4;;;;Paseo de Federico García Lorca, 12
+10007232;Servicio de Salud;10007222;10000001;4;;;;Paseo de Federico García Lorca, 12
+10007238;Coordinación del Distrito de Vicálvaro;10000020;10000001;3;;MARIA LUISA VIÑUELA CHAVES;COORDINADOR/A DEL DISTRITO;Calle Titanio, 5
+10007241;Servicio Jurídico;10001812;10000001;5;;;;Calle Titanio, 5
+10007245;Servicio Económico;10001812;10000001;5;;;;Calle Titanio, 5
+10007247;Servicio de Medio Ambiente y Escena Urbana;10007238;10000001;4;;;;Calle Titanio, 5
+10007248;Servicio de Salud;10007238;10000001;4;;;;Plaza de Don Antonio de Andrés, s/n
+10007256;Servicio Jurídico;10001848;10000001;5;;;;Avenida de Arcentales, 28
+10007260;Servicio Económico;10001848;10000001;5;;;;Avenida de Arcentales, 28
+10007262;Servicio de Medio Ambiente y Escena Urbana;10006155;10000001;4;;;;Avenida de Arcentales, 28
+10007263;Servicio de Salud;10006155;10000001;4;;;;Avenida de Arcentales, 28
+10007271;Servicio Jurídico;10001903;10000001;5;;;;Plaza de Mercurio, 1
+10007275;Servicio Económico;10001903;10000001;5;;;;Plaza de Mercurio, 1
+10007277;Servicio de Medio Ambiente y Escena Urbana;10006164;10000001;4;;;;Plaza de Mercurio, 1
+10007278;Servicio de Salud;10006164;10000001;4;;;;Plaza de Mercurio, 1
+10007505;Subdirección General de Recursos Humanos y Administración;10008174;10008173;3;;PILAR COVADONGA MONTERO PEREZ;SUBDIRECTOR/A GENERAL;Calle de Albarracín, 33
+10007505;Subdirección General de Recursos Humanos y Administración;10008174;10008173;3;CONSEJERO/A TÉCNICO/A;;;Calle de Albarracín, 33
+10007512;Servicio de Calidad;10005299;10000001;6;;;;Calle de Montalbán, 1
+10007513;Servicio de Evaluación;10005299;10000001;6;;;;Calle de Montalbán, 1
+10007516;Oficina de la Secretaría de la Junta de Gobierno;10212955;10000001;4;;MARÍA DEL CARMEN TOSCANO RAMIRO;DIRECTOR/A OFIC. SECR. JUNTA GOBIERNO;Calle de Montalbán, 1
+10007516;Oficina de la Secretaría de la Junta de Gobierno;10212955;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10007564;Servicio de Gestión del Sistema de Seguridad Social;10008849;10000001;6;;;;Calle de Bustamante, 16
+10007565;Subdirección General de Selección;10213001;10000001;5;;LUIS GONZALEZ SOLANA;SUBDIRECTOR/A GENERAL;Calle Raimundo Fernández Villaverde, 32
+10007568;Subdirección General de Gestión de Personal;10220282;10000001;5;;CAROLINA MAZO CARDIEL;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10007568;Subdirección General de Gestión de Personal;10220282;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Bustamante, 16
+10007583;Subdirección General de Sistemas de Información Corporativos;10008174;10008173;3;;ANGEL JUAN FERNANDEZ BUENO;SUBDIRECTOR/A GENERAL;Calle de Albarracín, 33
+10007596;Subdirección General de Coordinación de los Servicios;10005924;10000001;4;;JULIA DE LA CRUZ CARRALERO;SUBDIRECTOR/A GENERAL;Paseo de la Chopera, 41
+10007601;Subdirección General de Mayores y Prevención de la Soledad no Deseada;10005936;10000001;5;;JOSE MANUEL ROPERO CAMPOS;SUBDIRECTOR/A GENERAL;Paseo de la Chopera, 41
+10007602;Subdirección General de Familia e Infancia;10005939;10000001;5;;ALFREDO ARTUÑEDO PE;SUBDIRECTOR/A GENERAL;Paseo de la Chopera, 41
+10007657;Jefatura de Policía Municipal;10006457;10000001;5;JEFE/A SUPERIOR DEL CUERPO POLICIA MUN.;;;Avenida Principal, 6
+10007657;Jefatura de Policía Municipal;10006457;10000001;5;JEFE/A DE COMISARIA PRINCIPAL PM;;;Avenida Principal, 6
+10007662;Comisaría General de Policía Judicial y Seguridad;10007657;10000001;6;;;;Avenida Principal, 6
+10007663;Comisaría Principal de Policía Judicial;10007662;10000001;7;;;;Calle del Plomo, 14
+10007667;Comisaría Principal de Seguridad Ciudadana;10007662;10000001;7;;;;Carretera de El Pardo Km 3,5
+10007676;Comisaría Principal de Seguridad Vial;10007662;10000001;7;;;;Calle del Plomo, 14
+10007681;Comisaría General Zona Este;10007657;10000001;6;;;;Avenida Principal, 6
+10007682;Comisaría Zonal II;10217252;10000001;7;;;;Paseo de la Chopera, 2
+10007688;Comisaría Zonal IV;10007681;10000001;7;;;;Calle de Javier del Quinto, s/n
+10007700;Comisaría Zonal V;10007681;10000001;7;;;;Calle Real de Arganda, 64
+10007706;Comisaría Zonal III;10217252;10000001;7;;;;Avenida de Carabanchel Alto, 61
+10007779;Subdirección General de Régimen Jurídico;10005803;10000001;4;;MARIA DE LAS MERCEDES MOLINA MARTINEZ;SUBDIRECTOR/A GENERAL;Calle de Alcalá, 45
+10007784;Servicio de Contratación de Hacienda y Personal;10004306;10000001;5;;;;Calle de Alcalá, 45
+10007786;Tribunal Económico Administrativo Municipal;10004708;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle Mayor, 83
+10007786;Tribunal Económico Administrativo Municipal;10004708;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle Mayor, 83
+10007787;Secretaría General del Tribunal Económico Administrativo Municipal;10007786;10000001;4;;NATALIA PUJANA GAÑEZ;SECRETARIO/A GENERAL TEAMM;Calle Mayor, 83
+10007794;Servicio de Secretaría General del TEAMM;10007787;10000001;5;;;;Calle Mayor, 83
+10007836;Secretaría General del Pleno;10207375;10000001;3;;  ;;Plaza de la Villa, 4
+10007836;Secretaría General del Pleno;10207375;10000001;3;CONSEJERO/A TÉCNICO/A;;;Plaza de la Villa, 4
+10007843;Subdirección General de Asistencia Institucional;10007836;10000001;4;;FRANCISCO JAVIER COLINO GIL;SUBDIRECTOR/A GENERAL;Plaza de la Villa, 4
+10007848;Subdirección General de Asistencia Técnica al Pleno;10007836;10000001;4;;MIGUEL JIMENEZ GOMEZ;SUBDIRECTOR/A GENERAL;Plaza de la Villa, 4
+10007852;Servicio de Coordinación Asistencia Técnica al Pleno I;10007848;10000001;5;;;;Plaza de la Villa, 4
+10007855;Subdirección General de Asistencia Técnica a las Comisiones del Pleno;10007836;10000001;4;;JAVIER FRANCISCO ORDOÑEZ RAMOS;SUBDIRECTOR/A GENERAL;Plaza de la Villa, 4
+10007859;Delegación Técnica 1 Asistencia a las Comisiones del Pleno;10007855;10000001;5;;;;Plaza de la Villa, 4
+10007862;Delegación Técnica 2 Asistencia a las Comisiones del Pleno;10007855;10000001;5;;;;Plaza de la Villa, 4
+10007866;Subdirección General de Coordinación de Servicios Comunes;10007836;10000001;4;;BEATRIZ SANCHEZ-CERVERA SAINZ;SUBDIRECTOR/A GENERAL;Plaza de la Villa, 4
+10007870;Servicio de Coordinación de Servicios Comunes;10007866;10000001;5;;;;Plaza de la Villa, 4
+10007876;Oficina de Contabilidad y Control Financiero;10000068;10000001;4;;CRISTINA SANZ VAZQUEZ;DIRECTOR/A OFICINA;Calle del Barquillo, 17
+10007886;Subdirección General de Régimen Jurídico, Disciplinario e Incompatibil. Personal;10213900;10000001;5;;DOMINGO GARCIA QUIROGA;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10007886;Subdirección General de Régimen Jurídico, Disciplinario e Incompatibil. Personal;10213900;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Bustamante, 16
+10007886;Subdirección General de Régimen Jurídico, Disciplinario e Incompatibil. Personal;10213900;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Bustamante, 16
+10007902;Dirección General de Planeamiento;10207429;10000001;4;;MARIA ANGELES FERNANDEZ HERNANDO;DIRECTOR/A GENERAL;Calle de la Ribera del Sena, 21
+10008105;Servicio de Contratación;10217105;10000001;5;;;;Calle de Montalbán, 1
+10008142;Agencia Tributaria de Madrid;10000000;10000001;1;;;;Calle del Sacramento, 3
+10008163;Madrid Salud;10000000;10000001;1;;;;Avenida del Mediterráneo, 62
+10008173;Informática del Ayuntamiento de Madrid;10000000;10000001;1;;;;Calle de Albarracín, 33
+10008174;Gerencia Informática Ayuntamiento de Madrid;10008173;10008173;2;;JUAN CORRO BESELER;GERENTE/A ORGANISMO AUTÓNOMO;Calle de Albarracín, 33
+10008174;Gerencia Informática Ayuntamiento de Madrid;10008173;10008173;2;CONSEJERO/A TÉCNICO/A;;;Calle de Albarracín, 33
+10008174;Gerencia Informática Ayuntamiento de Madrid;10008173;10008173;2;JEFE/A DE SERVICIO;;;Calle de Albarracín, 33
+10008178;Subdirección General de Promoción del Deporte;10006044;10000001;6;;RICARDO NAVACERRADA PEÑAS;SUBDIRECTOR/A GENERAL;Calle de San Bernardo, 68
+10008192;Servicio de Tecnología;10211826;10008142;4;;;;Calle del Sacramento, 5
+10008197;Servicio de Datos Tributarios;10211826;10008142;4;;;;Calle del Sacramento, 5
+10008215;Subdirección General de Secretaría General;10008532;10008142;3;;MICAELA TORIJA CARPINTERO;SUBDIRECTOR/A GENERAL;Calle del Sacramento, 5
+10008216;Servicio de Recursos Humanos;10008215;10008142;4;;;;Calle del Sacramento, 5
+10008240;Servicio de Programación Económica;10008215;10008142;4;;;;Calle del Sacramento, 5
+10008255;Servicio de Analítica de Tasas y Precios Públicos y Tecnologías Comunes;10008215;10008142;4;;;;Calle del Sacramento, 5
+10008259;Subdirección General de Gestión Tributaria;10008532;10008142;3;;ALMUDENA CUEVAS SACRISTAN;SUBDIRECTOR/A GENERAL;Calle del Sacramento, 5
+10008264;Servicio del Impuesto sobre Construcciones Instalaciones y Obras;10008259;10008142;4;;;;Calle de la Ribera del Sena, 21
+10008275;Servicio de Impuesto sobre Bienes Inmuebles;10008259;10008142;4;;;;Calle del Sacramento, 5
+10008329;Servicio de Recaudación Voluntaria y Procedimientos de Extinción de Deudas;10008352;10008142;4;;;;Calle del Sacramento, 1
+10008331;Servicio de Impuesto sobre Incremento del Valor de Terrenos de Naturaleza Urbana;10008259;10008142;4;;;;Calle del Sacramento, 5
+10008352;Subdirección General de Recaudación;10008532;10008142;3;;ANA MARIA HERRANZ MATE;SUBDIRECTOR/A GENERAL;Calle del Sacramento, 1
+10008362;Servicio de Análisis Jurídico y Gestión de Riesgos;10222625;10008142;4;;;;Calle del Sacramento, 5
+10008365;Servicio de Recursos I;10222625;10008142;4;;;;Plaza de la Villa, 4
+10008397;Servicio de Coordinación Jurídica;10222625;10008142;4;;;;Calle del Sacramento, 5
+10008413;Subdirección General de Inspección Tributaria;10008532;10008142;3;;ARTURO JOSE DELGADO MERCE;SUBDIRECTOR/A GENERAL;Calle del Sacramento, 1
+10008454;Servicio Impuesto Vehículos Trac. Mecánica y del Impuesto Actividades Económicas;10008259;10008142;4;;;;Calle del Sacramento, 5
+10008459;Servicio de Implantación y Seguimiento de Servicios;10218476;10000001;6;;;;Calle del Príncipe de Vergara, 140
+10008477;Servicio de Atención Integral al Contribuyente;10226329;10008142;4;;;;Calle de Alcalá, 45
+10008480;Servicio de Atención Presencial y Oficina Virtual;10004840;10000001;6;;;;Calle del Príncipe de Vergara, 140
+10008520;Servicio I;10006935;10000001;6;;;;Calle del Barquillo, 17
+10008530;Servicio de Gestión de Pagos;10000381;10000001;7;;;;Calle del Barquillo, 17
+10008532;Dirección Agencia Tributaria Madrid;10008142;10008142;2;;GEMA T. PEREZ RAMON;DIRECTOR/A OOAA. AGENCIA TRIBUTARIA;Calle del Sacramento, 5
+10008621;Vocalía 1ª Tribunal Económico-Administrativo Municipal de Madrid;10007786;10000001;4;;IGNACIO DURAN BOO;PRESIDENTE/A TRIBUNAL;Calle Mayor, 83
+10008621;Vocalía 1ª Tribunal Económico-Administrativo Municipal de Madrid;10007786;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle Mayor, 83
+10008624;Vocalía 2ª Tribunal Económico-Administrativo Municipal de Madrid;10007786;10000001;4;;MARIA LUISA ORTIZ VAAMONDE;VOCAL DEL TRIBUNAL;Calle Mayor, 83
+10008627;Vocalía 3ª Tribunal Económico-Administrativo Municipal de Madrid;10007786;10000001;4;;PABLO CHICO DE LA CAMARA;VOCAL DEL TRIBUNAL;Calle Mayor, 83
+10008630;Unidad de Apoyo Técnico Tribunal Económico-Administrativo Municipal de Madrid;10007786;10000001;4;;;;Calle Mayor, 83
+10008631;Subdirección General de Patrimonio Municipal de Suelo;10218203;10000001;5;;MARIA ARANZAZU AMOSTEGUI FERNANDEZ;SUBDIRECTOR/A GENERAL;Calle de la Ribera del Sena, 21
+10008632;Servicio de Suelos Dotacionales;10008631;10000001;6;;;;Calle de la Ribera del Sena, 21
+10008642;Servicio de Control Estructural de la Edificación;10211903;10000001;6;;;;Calle de la Ribera del Sena, 21
+10008644;Servicio Jurídico de Recursos y Revisión de Actos;10004291;10000001;6;;;;Calle de la Ribera del Sena, 21
+10008645;Gerencia de Madrid Salud;10008163;10000001;2;;ANTONIO PRIETO FERNANDEZ;GERENTE/A ORGANISMO AUTÓNOMO;Avenida del Mediterráneo, 62
+10008659;Subdirección General de Salud Pública;10008645;10008163;3;;ANA ADELA PEREZ FUENTES;SUBDIRECTOR/A GENERAL;Avenida del Mediterráneo, 62
+10008665;Servicio de Prevención y Promoción de la Salud;10207554;10008163;4;;;;Avenida del Mediterráneo, 62
+10008776;Subdirección General de Gestión Económico-Administrativa;10008645;10008163;3;;RAFAEL RUIZ BADIOLA;SUBDIRECTOR/A GENERAL;Avenida del Mediterráneo, 62
+10008776;Subdirección General de Gestión Económico-Administrativa;10008645;10008163;3;CONSEJERO/A TÉCNICO/A;;;Avenida del Mediterráneo, 62
+10008787;Subdirección General de Recursos Humanos;10008645;10008163;3;;MARIA GASCUÑANA VILLASEÑOR;SUBDIRECTOR/A GENERAL;Avenida del Mediterráneo, 62
+10008796;Subdirección General de Adicciones;10008645;10008163;3;;BEATRIZ MESIAS PEREZ;SUBDIRECTOR/A GENERAL;Avenida del Mediterráneo, 62
+10008800;Servicio de Atención Integral de Adicciones;10008796;10008163;4;;;;Avenida del Mediterráneo, 62
+10008823;Servicio de Coordinación y Apoyo a Gerencia;10008645;10008163;3;;;;Avenida del Mediterráneo, 62
+10008849;Subdirección General de Retribuciones y Seguridad Social;10220282;10000001;5;;MARIA JOSEFA GOMEZ ORIHUELA PEÑALVER;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10008849;Subdirección General de Retribuciones y Seguridad Social;10220282;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Bustamante, 16
+10008849;Subdirección General de Retribuciones y Seguridad Social;10220282;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Bustamante, 16
+10008849;Subdirección General de Retribuciones y Seguridad Social;10220282;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Bustamante, 16
+10008849;Subdirección General de Retribuciones y Seguridad Social;10220282;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Bustamante, 16
+10008849;Subdirección General de Retribuciones y Seguridad Social;10220282;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Bustamante, 16
+10008849;Subdirección General de Retribuciones y Seguridad Social;10220282;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Bustamante, 16
+10008857;Contencioso Administrativo;10204900;10000001;6;;MARIA SUAREZ JUNQUERA;LETRADO/A JEFE/A;Calle de Montalbán, 1
+10008857;Contencioso Administrativo;10204900;10000001;6;LETRADO/A COORDINADOR/A;;;Calle de Montalbán, 1
+10008857;Contencioso Administrativo;10204900;10000001;6;LETRADO/A COORDINADOR/A;;;Calle de Montalbán, 1
+10008857;Contencioso Administrativo;10204900;10000001;6;LETRADO/A COORDINADOR/A;;;Calle de Montalbán, 1
+10008857;Contencioso Administrativo;10204900;10000001;6;LETRADO/A COORDINADOR/A;;;Calle de Montalbán, 1
+10008857;Contencioso Administrativo;10204900;10000001;6;LETRADO/A;;;Calle de Montalbán, 1
+10008857;Contencioso Administrativo;10204900;10000001;6;LETRADO/A;;;Calle de Montalbán, 1
+10008857;Contencioso Administrativo;10204900;10000001;6;LETRADO/A;;;Calle de Montalbán, 1
+10008857;Contencioso Administrativo;10204900;10000001;6;LETRADO/A;;;Calle de Montalbán, 1
+10008857;Contencioso Administrativo;10204900;10000001;6;LETRADO/A;;;Calle de Montalbán, 1
+10008857;Contencioso Administrativo;10204900;10000001;6;LETRADO/A;;;Calle de Montalbán, 1
+10008857;Contencioso Administrativo;10204900;10000001;6;LETRADO/A;;;Calle de Montalbán, 1
+10008857;Contencioso Administrativo;10204900;10000001;6;LETRADO/A;;;Calle de Montalbán, 1
+10008862;Asesoría de Derechos Sociales;10005883;10000001;6;;JOSE ROMUALDO RUBIALES ZAPATA;LETRADO/A JEFE/A;Calle de Montalbán, 1
+10008862;Asesoría de Derechos Sociales;10005883;10000001;6;LETRADO/A;;;Calle de Montalbán, 1
+10008892;Servicio de Comunicaciones y Nuevas Tecnologías;10006476;10000001;6;;;;Avenida Principal, 6
+10008901;Servicio de Coordinación Jurídico Administrativa;10007601;10000001;6;;;;Paseo de la Chopera, 41
+10008992;Servicio de Gestión del BOAM y Servicios Generales;10203702;10000001;6;;;;Calle de Alcalá, 45
+10009011;Servicio II;10006935;10000001;6;;;;Calle del Barquillo, 17
+10009029;Servicio de Seguimiento Técnico y Mejora;10201707;10000001;5;;;;Calle de Bustamante, 16
+10009029;Servicio de Seguimiento Técnico y Mejora;10201707;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Bustamante, 16
+10009043;Subdirección General de Coordinación y Control Ambiental;10006021;10000001;5;;ALBERTO ORIO HERNANDEZ;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10009056;Servicio de Contratación Centralizada Municipal;10203702;10000001;6;;;;Calle de Alcalá, 45
+10009067;Servicio de Control Financiero II;10005253;10000001;6;;;;Calle del Barquillo, 17
+10009087;Servicio de Estudios;10006887;10000001;6;;;;Calle del Barquillo, 17
+10009093;Servicio de Operaciones No Presupuestarias;10005244;10000001;6;;;;Calle del Barquillo, 17
+10009202;Inspección de Prevención de Incendios;10215557;10000001;7;;FERNANDO MUNILLA SUAREZ;INSPECTOR/A;Calle de Rufino Blanco, 2
+10009203;Subinspección de Inspecciones, Proyectos y Planes;10009202;10000001;8;;;;Calle de Rufino Blanco, 2
+10009212;Inspección Adjunta de Coordinación;10000101;10000001;6;;RICARDO GABRIEL JIMENEZ PAZ;INSPECTOR/A ADJUNTO/A OPERATIVO/A;Calle de Rufino Blanco, 2
+10009212;Inspección Adjunta de Coordinación;10000101;10000001;6;CONSEJERO/A TÉCNICO/A;;;Calle de Rufino Blanco, 2
+10009223;Inspección de Infraestructuras y Prevención de Riesgos Laborales;10228889;10000001;7;;ROBERTO MOREIRA MORENO;INSPECTOR/A;Calle de Rufino Blanco, 2
+10009240;Agencia para el Empleo;10000000;10000001;1;;;;Paseo de los Pontones, 10
+10009241;Gerencia de la Agencia para el Empleo;10009240;10009240;2;;JOSE ANIORTE RUEDA;GERENTE/A ORGANISMO AUTÓNOMO;Paseo de los Pontones, 10
+10009253;Subinspección de Infraestructuras;10009223;10000001;8;;;;Calle de Rufino Blanco, 2
+10009264;Subdirección General de Prevención de Riesgos Laborales;10008645;10008163;3;;MARIA ANGELES HERRADON GARCIA;SUBDIRECTOR/A GENERAL;Avenida del Mediterráneo, 62
+10009286;Servicio de Recursos Humanos;10226006;10000001;5;;;;Calle del Doctor Esquerdo, 138
+10009286;Servicio de Recursos Humanos;10226006;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle del Doctor Esquerdo, 138
+10200176;Servicio de Procedimientos Especiales;10008352;10008142;4;;;;Calle del Sacramento, 1
+10200177;Servicio de Embargos;10008352;10008142;4;;;;Calle del Sacramento, 1
+10200225;Subdirección General de Gestión de la Movilidad;10005788;10000001;4;;ANGELA MARIA MANZANO SALCEDO;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10200355;Servicio de Medio Ambiente y Escena Urbana;10007106;10000001;4;;;;Plaza de Carabanchel, 1
+10200478;Servicio de Análisis de Ingresos y Sistemas de Financiación;10008215;10008142;4;;;;Calle del Sacramento, 5
+10200906;Servicio de Recursos II;10222625;10008142;4;;;;Plaza de la Villa, 4
+10200911;Servicio de Recursos III;10222625;10008142;4;;;;Plaza de la Villa, 4
+10200925;Dirección General de Gestión del Agua y Zonas Verdes;10225885;10000001;4;;FRANCISCO MUÑOZ GARCIA;DIRECTOR/A GENERAL;Calle de Montalbán, 1
+10200925;Dirección General de Gestión del Agua y Zonas Verdes;10225885;10000001;4;VOCAL/A ASESOR/A;;;Calle de Montalbán, 1
+10200925;Dirección General de Gestión del Agua y Zonas Verdes;10225885;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10201025;Servicio de Proyectos y Obras de Regeneración;10226008;10000001;6;;;;Calle del Doctor Esquerdo, 138
+10201383;Servicio de Alianzas y Redes;10005308;10000001;6;;;;Calle de Montalbán, 1
+10201384;Oficina de Proyectos Estratégicos y Participación Empresarial;10220335;10000001;5;;NURIA ROMAN BERNET;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10201384;Oficina de Proyectos Estratégicos y Participación Empresarial;10220335;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10201384;Oficina de Proyectos Estratégicos y Participación Empresarial;10220335;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10201385;Servicio de Coordinación Económico-Administrativa;10220335;10000001;5;;;;Calle de Montalbán, 1
+10201401;Subdirección General de Estadística, Padrón y Procesos Electorales;10005822;10000001;5;;FELIX MANUEL GONZALVEZ DIAZ;SUBDIRECTOR/A GENERAL;Calle del Barquillo, 17
+10201407;Oficina de Calidad Regulatoria;10005808;10000001;5;;MARTA GOMEZ ALONSO;SUBDIRECTOR/A GENERAL;Plaza de la Villa, 5
+10201470;Subdirección General de Control de la Urbanización;10213125;10000001;5;;MANUEL DE PAZOS LIAÑO;SUBDIRECTOR/A GENERAL;Calle de Alcalá, 45
+10201470;Subdirección General de Control de la Urbanización;10213125;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10201477;Subdirección General de Administración Digital;10220333;10000001;5;;LUISA ANA BLANCO LOSADA;SUBDIRECTOR/A GENERAL;Calle de Albarracín, 33
+10201478;Servicio de Administración Electrónica;10201477;10000001;6;;;;Calle de Albarracín, 33
+10201500;Servicio de Estudios;10201407;10000001;6;;;;Plaza de la Villa, 5
+10201526;Subdirección General de Infraestructuras y Equipamientos Deportivos;10006044;10000001;6;;MARIA DEL PILAR GOMEZ QUILES;SUBDIRECTOR/A GENERAL;Calle de San Bernardo, 68
+10201527;Servicio de Recursos Humanos;10208302;10000001;6;;;;Calle de Montalbán, 1
+10201532;Servicio de Inventario;10201700;10000001;6;;;;Calle del Barquillo, 17
+10201535;Servicio de Gestión del Patrimonio;10000079;10000001;6;;;;Calle de Alcalá, 45
+10201538;Servicio de Obras y Proyectos III;10000095;10000001;6;;;;Calle de Alcalá, 45
+10201539;Servicio de Supervisión de Proyectos;10220326;10000001;5;;;;Calle de Alcalá, 45
+10201550;Servicio de Registro y Análisis de la Gestión Contractual;10006284;10000001;6;;;;Calle de Alcalá, 45
+10201601;Servicio de Recursos Humanos;10226026;10000001;5;;;;Calle de Montalbán, 1
+10201650;Servicio de Concesiones y Actuaciones Administrativas;10211126;10000001;6;;;;Calle de Montalbán, 1
+10201679;Dirección General de la Edificación;10207429;10000001;4;;JUAN CARLOS ALVAREZ RODRIGUEZ;DIRECTOR/A GENERAL;Calle de la Ribera del Sena, 21
+10201679;Dirección General de la Edificación;10207429;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de la Ribera del Sena, 21
+10201679;Dirección General de la Edificación;10207429;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de la Ribera del Sena, 21
+10201685;Subdirección General de Gestión Urbanística;10218203;10000001;5;;TERESA LOPEZ DIAZ;SUBDIRECTOR/A GENERAL;Calle de la Ribera del Sena, 21
+10201700;Subdirección General de Gestión Técnica e Inventario;10006023;10000001;5;;JULIO ALVAREZ ATARES;SUBDIRECTOR/A GENERAL;Calle de Alcalá, 45
+10201700;Subdirección General de Gestión Técnica e Inventario;10006023;10000001;5;TÉCNICO/A COORDINACIÓN GENERAL ADJUNTO/A;;;Calle de Alcalá, 45
+10201701;Servicio de Obras y Proyectos IV;10000095;10000001;6;;;;Calle de Alcalá, 45
+10201703;Servicio Técnico del Patrimonio;10201700;10000001;6;;;;Calle de Alcalá, 45
+10201705;Servicio de Depuración;10002250;10000001;6;;;;Calle de Montalbán, 1
+10201707;Dirección General de Servicios de Limpieza y Residuos;10225885;10000001;4;;VICTOR MANUEL SARABIA HERRERO;DIRECTOR/A GENERAL;Calle de Bustamante, 16
+10201734;Escuela Madrid Talento;10213001;10000001;5;;MARIA EUGENIA MATEOS RODRIGUEZ;SUBDIRECTOR/A GENERAL;Calle Raimundo Fernández Villaverde, 32
+10201776;Dirección General de Patrimonio Cultural y Paisaje Urbano;10006105;10000001;4;;ELENA MONICA HERNANDO GONZALO;DIRECTOR/A GENERAL;Calle de Montalbán, 1
+10201785;Subdirección General de Análisis y Evaluación;10220425;10000001;4;;JOSE MANUEL RODRIGUEZ CARBALLO;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10201820;Servicio de Protección de Datos;10219302;10000001;5;;;;Calle del Príncipe de Vergara, 140
+10201850;Subdirección General de Sostenibilidad;10005788;10000001;4;;MARIA ENCARNACION DE VEGA PASTOR;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10201877;Subdirección General de Participación Ciudadana e Innovación;10005911;10000001;5;;MARIA CRISTINA LOPEZ FERRANDO;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10201877;Subdirección General de Participación Ciudadana e Innovación;10005911;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10201886;Subdirección General de Planeamiento;10007902;10000001;5;;EVA MARIA TORRES BERRUEZO;SUBDIRECTOR/A GENERAL;Calle de la Ribera del Sena, 21
+10201886;Subdirección General de Planeamiento;10007902;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de la Ribera del Sena, 21
+10201886;Subdirección General de Planeamiento;10007902;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de la Ribera del Sena, 21
+10201890;Subdirección General de Régimen Jurídico y Personal;10006068;10000001;4;;MARTA NUÑEZ MORGADES GARCIA DE LEANIZ;SUBDIRECTOR/A GENERAL;Calle del Príncipe de Vergara, 140
+10201890;Subdirección General de Régimen Jurídico y Personal;10006068;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle del Príncipe de Vergara, 140
+10201928;Subdirección General de Seguimiento y Control del Sistema Económico Financiero;10006025;10000001;5;;ROBERTO CASTRO BERMEJO;SUBDIRECTOR/A GENERAL;Calle de Alcalá, 45
+10201928;Subdirección General de Seguimiento y Control del Sistema Económico Financiero;10006025;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10201928;Subdirección General de Seguimiento y Control del Sistema Económico Financiero;10006025;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10202303;Servicio de Tratamiento y Eliminación de Residuos;10225061;10000001;6;;;;Calle de Bustamante, 16
+10202377;Servicio de Conservación de Zonas Verdes;10213008;10000001;6;;;;Calle de Bustamante, 16
+10202480;Servicio de Investigación Catastral e Información Territorial;10211826;10008142;4;;;;Calle del Sacramento, 9
+10202554;Servicio de Disciplina Urbanística;10211903;10000001;6;;;;Calle de la Ribera del Sena, 21
+10202650;Servicio de Licencias;10003832;10000001;6;;;;Calle de la Ribera del Sena, 21
+10202751;Servicio de Coordinación;10008659;10008163;4;;;;Avenida del Mediterráneo, 62
+10202781;Servicio de Gestión de Suelo Público;10218203;10000001;5;;;;Calle de la Ribera del Sena, 21
+10202781;Servicio de Gestión de Suelo Público;10218203;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de la Ribera del Sena, 21
+10202782;Servicio de Gestión Privada II;10201685;10000001;6;;;;Calle de la Ribera del Sena, 21
+10202851;Servicio de Inventario de Suelo;10224236;10000001;6;;;;Calle de la Ribera del Sena, 21
+10202854;Servicio de Suelos Patrimoniales;10008631;10000001;6;;;;Calle de la Ribera del Sena, 21
+10202876;Servicio de Bancos y Gestión de Ingresos;10008352;10008142;4;;;;Calle del Sacramento, 1
+10202975;Subdirección General de Calidad y Evaluación Ambiental;10005788;10000001;4;;SONIA HERRANZ GONZALEZ;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10203008;Subdirección General de Sistemas de Información Sectoriales;10008174;10008173;3;;SERGIO RAFAEL CABALLERO BENITO;SUBDIRECTOR/A GENERAL;Calle de Albarracín, 33
+10203009;Servicio de Atención a la Ciudadanía;10203101;10008173;4;;;;Calle de Albarracín, 33
+10203016;Servicio de Sistemas de Información de Gestión de Ingresos;10007583;10008173;4;;;;Calle de Albarracín, 33
+10203100;Subdirección General de Gestión Económica y Contratación;10008174;10008173;3;;ALVARO LOPEZ MANGLANO;SUBDIRECTOR/A GENERAL;Calle de Albarracín, 33
+10203100;Subdirección General de Gestión Económica y Contratación;10008174;10008173;3;CONSEJERO/A TÉCNICO/A;;;Calle de Albarracín, 33
+10203101;Subdirección General de Innovación y Servicios Emergentes;10008174;10008173;3;;JOSÉ MIGUEL GONZALEZ AGUILERA;SUBDIRECTOR/A GENERAL;Calle de Albarracín, 33
+10203103;Servicio de Asuntos Generales;10007505;10008173;4;;;;Calle de Albarracín, 33
+10203104;Servicio de Contratación;10203100;10008173;4;;;;Calle de Albarracín, 33
+10203106;Servicio de Soporte al Desarrollo;10203164;10008173;4;;;;Calle de Albarracín, 33
+10203156;Servicio de Sistemas de Gestión de Servicios Públicos Urbanos;10203008;10008173;4;;;;Calle de Albarracín, 33
+10203164;Subdirección General de Sistemas y Tecnología;10008174;10008173;3;;MIGUEL ANGEL RODRIGUEZ RAMOS;SUBDIRECTOR/A GENERAL;Calle de Albarracín, 33
+10203165;Subdirección General de Comunicaciones y Puesto de Trabajo;10008174;10008173;3;;JOSE LUIS HERNANDEZ FERNANDEZ;SUBDIRECTOR/A GENERAL;Calle de Albarracín, 33
+10203166;Subdirección General de Plataformas Digitales;10008174;10008173;3;;MARIA DEL PILAR GONZALEZ-BLANCO GARCIA;SUBDIRECTOR/A GENERAL;Calle de Albarracín, 33
+10203167;Servicio de Operaciones;10224232;10008173;4;;;;Calle de Albarracín, 33
+10203168;Servicio de Tecnologías;10203164;10008173;4;;;;Calle de Albarracín, 33
+10203173;Servicio de Implantación y Proyectos de Comunicación y Puesto de Trabajo;10203165;10008173;4;;;;Calle de Albarracín, 33
+10203185;Servicio de Servicios Gestionados;10203164;10008173;4;;;;Calle de Albarracín, 33
+10203226;Servicio de Planificación y Gestión del Talento;10201734;10000001;6;;;;Calle Raimundo Fernández Villaverde, 32
+10203275;Subdirección General de Transformación de la Gestión e Inspección de Servicios;10213001;10000001;5;;PATRICIA ORDEN QUINTO;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10203275;Subdirección General de Transformación de la Gestión e Inspección de Servicios;10213001;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Bustamante, 16
+10203275;Subdirección General de Transformación de la Gestión e Inspección de Servicios;10213001;10000001;5; VOCAL/A ASESOR/A;;;Calle de Bustamante, 16
+10203275;Subdirección General de Transformación de la Gestión e Inspección de Servicios;10213001;10000001;5;INSPECTOR/A DE SERVICIOS;;;Calle de Bustamante, 16
+10203275;Subdirección General de Transformación de la Gestión e Inspección de Servicios;10213001;10000001;5;INSPECTOR/A DE SERVICIOS;;;Calle de Bustamante, 16
+10203275;Subdirección General de Transformación de la Gestión e Inspección de Servicios;10213001;10000001;5;INSPECTOR/A DE SERVICIOS;;;Calle de Bustamante, 16
+10203275;Subdirección General de Transformación de la Gestión e Inspección de Servicios;10213001;10000001;5;INSPECTOR/A DE SERVICIOS;;;Calle de Bustamante, 16
+10203275;Subdirección General de Transformación de la Gestión e Inspección de Servicios;10213001;10000001;5;INSPECTOR/A DE SERVICIOS;;;Calle de Bustamante, 16
+10203275;Subdirección General de Transformación de la Gestión e Inspección de Servicios;10213001;10000001;5;INSPECTOR/A DE SERVICIOS;;;Calle de Bustamante, 16
+10203425;Vocalía 4ª Tribunal Económico-Administrativo Municipal de Madrid;10007786;10000001;4;;;;Calle Mayor, 83
+10203426;Vocalía 5ª Tribunal Económico-Administrativo Municipal de Madrid;10007786;10000001;4;;;;Calle Mayor, 83
+10203609;Subdirección General de RPT y Seguimiento Presupuestario de Capítulo I;10220282;10000001;5;;MONICA MARIN VARELA;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10203650;Servicio de Normativa;10201407;10000001;6;;;;Plaza de la Villa, 5
+10203651;Servicio de Sistemas de Información Jurídica;10201407;10000001;6;;;;Plaza de la Villa, 5
+10203702;Subdirección General de Contratación Centralizada;10005822;10000001;5;;MARIA DOLORES ANDRES BELTRAN;SUBDIRECTOR/A GENERAL;Calle de Alcalá, 45
+10203727;Servicio de Selección de Personal;10007565;10000001;6;;;;Calle Raimundo Fernández Villaverde, 32
+10203750;Subdirección General de Recursos Humanos y Relaciones con los Tribunales;10009241;10009240;3;;JUAN RAMON HERNANDEZ MORENO;SUBDIRECTOR/A GENERAL;Paseo de los Pontones, 10
+10203752;Subdirección General de Administración y Gestión Económico-Financiera;10009241;10009240;3;;LUIS NAVAS LOPEZ;SUBDIRECTOR/A GENERAL;Paseo de los Pontones, 10
+10203753;Subdirección General de Políticas Activas de Empleo;10009241;10009240;3;;MIGUEL ANGEL ALEMANY HARO;SUBDIRECTOR/A GENERAL;Calle del Áncora, 41
+10203975;Servicio de Retribuciones y Relaciones Laborales;10006460;10000001;6;;;;Avenida Principal, 6
+10204176;Servicio de Oficina Azul;10002250;10000001;6;;;;Calle de Montalbán, 1
+10204375;Servicio de Asesoramiento Jurídico;10004291;10000001;6;;;;Calle de la Ribera del Sena, 21
+10204750;Servicio Jurídico de Actuaciones y Proyectos Urbanos;10004126;10000001;6;;;;Calle de la Ribera del Sena, 21
+10204900;Subdirección General de Lo Contencioso;10006049;10000001;5;;ANGELA GARCIA SANCHEZ;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10205000;Subdirección General de Energía y Cambio Climático;10005788;10000001;4;;JUAN AZCARATE LUXAN;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10205077;Servicio de Planificación, Gestión y Coordinación;10008352;10008142;4;;;;Calle del Sacramento, 1
+10205152;Comisaría General de Secretaría General;10007657;10000001;6;;;;Avenida Principal, 6
+10205376;Servicio de Estructuras, Retribuciones, Selección y Provisión;10006214;10000001;6;;;;Avenida Principal, 2
+10205428;Subdirección General de Actividades Económicas;10205551;10205550;3;;TOMAS CASANOVA RUANO;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10205428;Subdirección General de Actividades Económicas;10205551;10205550;3;CONSEJERO/A TÉCNICO/A;;;Calle de Bustamante, 16
+10205429;Servicio de Licencias y Consultas;10205428;10205550;4;;;;Calle de Bustamante, 16
+10205477;Subdirección General de Inspección y Disciplina;10205551;10205550;3;;CRISTINA FLORES FERNANDEZ;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10205477;Subdirección General de Inspección y Disciplina;10205551;10205550;3;CONSEJERO/A TÉCNICO/A;;;Calle de Bustamante, 16
+10205479;Servicio de Régimen Jurídico;10205481;10205550;4;;;;Calle de Bustamante, 16
+10205481;Subdirección General de Secretaría Técnica;10205551;10205550;3;;AMAYA CASADO ECHARREN;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10205481;Subdirección General de Secretaría Técnica;10205551;10205550;3;CONSEJERO/A TÉCNICO/A;;;Calle de Bustamante, 16
+10205481;Subdirección General de Secretaría Técnica;10205551;10205550;3;CONSEJERO/A TÉCNICO/A;;;Calle de Bustamante, 16
+10205482;Servicio de Gestión Económica y Administrativa;10205481;10205550;4;;;;Calle de Bustamante, 16
+10205550;Agencia de Actividades;10000000;10000001;1;;;;Calle de Bustamante, 16
+10205551;Gerencia de Agencia de Actividades;10205550;10205550;2;;RICARDO GALEOTE LAGO;GERENTE/A ORGANISMO AUTÓNOMO;Calle de Bustamante, 16
+10205682;Servicio de Difusión y Cooperación Institucional;10207430;10000001;5;;;;Calle de la Ribera del Sena, 21
+10206052;Servicio de Recursos Humanos y Atención al Ciudadano;10205481;10205550;4;;;;Calle de Bustamante, 16
+10206056;Servicio de Ejecuciones Forzosas y Asuntos Generales;10205477;10205550;4;;;;Calle de Bustamante, 16
+10206075;Oficina de Apoyo al Gerente;10009241;10009240;3;CONSEJERO/A TÉCNICO/A;;;Paseo de los Pontones, 10
+10206077;Servicio de Planificación y Desarrollo;10203750;10009240;4;;;;Paseo de los Pontones, 10
+10206091;Servicio de Obras y Régimen Interior;10203752;10009240;4;;;;Paseo de los Pontones, 10
+10206102;Servicio de Contabilidad y Tesorería;10203752;10009240;4;;;;Paseo de los Pontones, 10
+10206109;Servicio de Gestión de Empleo;10203753;10009240;4;;;;Paseo de los Pontones, 10
+10206133;Servicio de Formación;10203753;10009240;4;;;;Calle de la Alhambra, 89
+10207328;Oficina de Colaboración Público Privada;10005822;10000001;5;;ISABEL FACI LOPEZ;SUBDIRECTOR/A GENERAL;Calle de Alcalá, 45
+10207328;Oficina de Colaboración Público Privada;10005822;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10207329;Servicio de Análisis Económico Financiero;10207328;10000001;6;;;;Calle de Alcalá, 45
+10207330;Servicio de Análisis de las Subvenciones Municipales;10207328;10000001;6;;;;Calle de Alcalá, 45
+10207334;Servicio de Organización y Gestión;10007843;10000001;5;;;;Plaza de la Villa, 4
+10207351;Subdirección General de Coordinación y Cultura;10211125;10000001;5;;BEATRIZ SOLANO MERINO;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10207375;Presidencia del Pleno;10000001;10000001;2;;FRANCISCO DE BORJA FANJUL FERNANDEZ-PITA;PRESIDENTE/A DEL PLENO;Plaza de la Villa, 4
+10207425;Servicio de Órganos Colegiados y Desarrollo Normativo;10006176;10000001;6;;;;Calle de la Ribera del Sena, 21
+10207427;Subdirección General de Innovación e Información Urbana;10207430;10000001;5;;JOSE MARIA BOYANO SANCHEZ;SUBDIRECTOR/A GENERAL;Calle de la Ribera del Sena, 21
+10207429;Coordinación General de Urbanismo;10000027;10000001;3;;JOSE MARIA ORTEGA ANTON;COORDINADOR/A GENERAL;Calle de la Ribera del Sena, 21
+10207429;Coordinación General de Urbanismo;10000027;10000001;3;ASESOR/A TÉCNICO/A;;;Calle de la Ribera del Sena, 21
+10207429;Coordinación General de Urbanismo;10000027;10000001;3;ASESOR/A TÉCNICO/A;;;Calle de la Ribera del Sena, 21
+10207430;Dirección General de Planificación Estratégica;10207429;10000001;4;;MARGARITA MARIA TORRES RODRIGUEZ;DIRECTOR/A GENERAL;Calle de la Ribera del Sena, 21
+10207430;Dirección General de Planificación Estratégica;10207429;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de la Ribera del Sena, 21
+10207430;Dirección General de Planificación Estratégica;10207429;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de la Ribera del Sena, 21
+10207433;Subdirección General de Rehabilitación;10220187;10000001;5;;ALFONSO NICOLÁS BERNALDEZ LOPEZ;SUBDIRECTOR/A GENERAL;Calle del Doctor Esquerdo, 138
+10207439;Servicio Sancionador;10205477;10205550;4;;;;Calle de Bustamante, 16
+10207441;Servicio de Declaraciones Responsables;10205428;10205550;4;;;;Calle de Bustamante, 16
+10207500;Subdirección General de Servicios Sociales y Emergencia Social;10214926;10000001;5;;IGNACIO RAMIREZ GARCIA;SUBDIRECTOR/A GENERAL;Paseo de la Chopera, 41
+10207551;Servicio de Limpieza de Espacios Públicos;10004976;10000001;6;;;;Calle de Bustamante, 16
+10207553;Subdirección General de Contratación y Régimen Patrimonial;10008645;10008163;3;;MARIA DEL PILAR FELIP REPRESA;SUBDIRECTOR/A GENERAL;Avenida del Mediterráneo, 62
+10207554;Subdirección General de Prevención y Promoción de la Salud;10008645;10008163;3;;MARIA MERCEDES RODRIGUEZ PEREZ;SUBDIRECTOR/A GENERAL;Avenida del Mediterráneo, 62
+10207560;Servicio de Provisión de Puestos de Personal Funcionario;10226050;10000001;6;;;;Calle de Bustamante, 16
+10207579;Comisaría de Apoyo Institucional;10006457;10000001;5;;;;Avenida Principal, 6
+10207582;Servicio de Atención al Puesto de Trabajo;10203165;10008173;4;;;;Calle de Albarracín, 33
+10207729;Servicio de Sistemas de Información de Multas y Sanciones;10007583;10008173;4;;;;Calle de Albarracín, 33
+10207750;Servicio de Diseño del Puesto de Trabajo;10203165;10008173;4;;;;Calle de Albarracín, 33
+10207800;Servicio de Analítica de Datos e Inteligencia Artificial;10203101;10008173;4;;;;Calle de Albarracín, 33
+10207825;Servicio de Sistemas de Información de RRHH;10007583;10008173;4;;;;Calle de Albarracín, 33
+10207850;Servicio de Telecomunicaciones;10203165;10008173;4;;;;Calle de Albarracín, 33
+10208275;Servicio Jurídico de Relación con Tribunales y Convenios;10004291;10000001;6;;;;Calle de la Ribera del Sena, 21
+10208276;Servicio Jurídico de Planeamiento;10201886;10000001;6;;;;Calle de la Ribera del Sena, 21
+10208278;Servicio de Integración de Procesos;10207427;10000001;6;;;;Calle de la Ribera del Sena, 21
+10208302;Subdirección General de Recursos Humanos y Régimen Interior;10005875;10000001;5;;ANA PAULA SANZ VILLA;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10208400;Subdirección General de Coordinación Técnica de los Distritos;10212959;10000001;5;;ALMUDENA MARTIN GONZALEZ;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10208400;Subdirección General de Coordinación Técnica de los Distritos;10212959;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10208401;Servicio de Régimen Jurídico y Económico;10208400;10000001;6;;;;Calle de Montalbán, 1
+10208425;Servicio de Cooperación Institucional;10005308;10000001;6;;;;Calle de Montalbán, 1
+10208451;Servicio de Coordinación de la Estrategia de Promoción de la Salud;10207554;10008163;4;;;;Avenida del Mediterráneo, 62
+10208527;Servicio de Coordinación de Actividades Culturales;10207351;10000001;6;;;;Calle de Montalbán, 1
+10208529;Subdirección General de Bibliotecas y Archivos;10005973;10000001;5;;RODOLFO LOPEZ DIEZ;SUBDIRECTOR/A GENERAL;Calle del Conde Duque, 9 - 11
+10208529;Subdirección General de Bibliotecas y Archivos;10005973;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle del Conde Duque, 9 - 11
+10208675;Servicio de Coordinación Institucional;10006176;10000001;6;;;;Calle de la Ribera del Sena, 21
+10208875;Servicio de Patrocinios y Eventos de Ciudad;10201384;10000001;6;;;;Calle de Montalbán, 1
+10208950;Gabinete;10209455;10000001;4;;;;Calle de Montalbán, 1
+10209125;Gabinete;10000071;10000001;4;;;;Calle de Montalbán, 1
+10209280;Servicio de Tecnología, Innovación y Accesibilidad;10208529;10000001;6;;;;Calle del Conde Duque, 9 - 11
+10209281;Servicio de Patrimonio Bibliográfico y Documental;10208529;10000001;6;;;;Calle del Conde Duque, 9 - 11
+10209314;Servicio de Presupuestos Participativos;10201877;10000001;6;;;;Calle de Montalbán, 1
+10209319;Servicio Económico-Presupuestario;10000111;10000001;5;;;;Calle de Montalbán, 1
+10209325;Dirección General de Economía;10220067;10000001;4;;MARIA JESUS ROMERO DE AVILA TORRIJOS;DIRECTOR/A GENERAL;Calle del Príncipe de Vergara, 140
+10209325;Dirección General de Economía;10220067;10000001;4;VOCAL/A ASESOR/A;;;Calle del Príncipe de Vergara, 140
+10209325;Dirección General de Economía;10220067;10000001;4;VOCAL/A ASESOR/A;;;Calle del Príncipe de Vergara, 140
+10209376;Coordinación General de Seguridad y Emergencias;10005996;10000001;3;;JESUS GIL MARTIN;COORDINADOR/A GENERAL;Avenida Principal, 6
+10209376;Coordinación General de Seguridad y Emergencias;10005996;10000001;3;CONSEJERO/A TÉCNICO/A;;;Avenida Principal, 6
+10209376;Coordinación General de Seguridad y Emergencias;10005996;10000001;3;CONSEJERO/A TÉCNICO/A;;;Avenida Principal, 6
+10209378;Subdirección General de Fomento del Emprendimiento;10225896;10000001;5;;OLGA GEMA RUCIAN CASTELLANOS;SUBDIRECTOR/A GENERAL;Calle del Príncipe de Vergara, 140
+10209380;Servicio de Régimen Jurídico;10006236;10000001;5;;;;Calle de Montalbán, 1
+10209381;Subdirección General de Gestión de Aparcamientos;10220450;10000001;5;;AQUILINO JUAN INIESTA LOPEZ;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10209382;Servicio de Gestión y Régimen Jurídico;10209381;10000001;6;;;;Calle de Bustamante, 16
+10209401;Servicio de Contratación;10000111;10000001;5;;;;Calle de Montalbán, 1
+10209427;Subdirección General de Relaciones con la Junta de Gobierno y Comisión Preparat.;10007516;10000001;5;;MARIA CONCEPCION CONTRERAS LOPEZ BREA;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10209427;Subdirección General de Relaciones con la Junta de Gobierno y Comisión Preparat.;10007516;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10209434;Servicio de Planificación Publicitaria;10215050;10000001;6;;;;Calle de Montalbán, 1
+10209450;Servicio de Contratación y Régimen Económico-Presupuestario;10220331;10000001;6;;;;Calle de Montalbán, 1
+10209452;Servicio de Régimen Interior;10208302;10000001;6;;;;Calle de Montalbán, 1
+10209454;Servicio de Régimen Jurídico;10220331;10000001;6;;;;Calle de Montalbán, 1
+10209455;Delegación Área de Gobierno de Vicealcaldía, Portavoz, Seguridad y Emergencias;10005996;10000001;3;;MARIA INMACULADA SANZ OTERO;PRIMER/A TTE.ALC./DELEG. ÁREA GOBIERNO;Calle de Montalbán, 1
+10209476;Servicio de Coordinación Jurídica;10201890;10000001;5;;;;Calle del Príncipe de Vergara, 140
+10209577;Gestor de Información del Mando Único;10222803;10000001;5;;;;Calle de Rufino Blanco, 2
+10209604;Servicio de Acción Social;10213852;10000001;6;;;;Calle de Bustamante, 16
+10209675;Servicio Administrativo;10008776;10008163;4;;;;Avenida del Mediterráneo, 62
+10209725;Servicio de Coordinación de Ciberseguridad;10224232;10008173;4;;;;Calle de Albarracín, 33
+10210375;Oficina de Protocolo;10220337;10000001;6;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10210376;Oficina Técnica;10213126;10000001;5;VOCAL/A ASESOR/A;;;Calle de Montalbán, 1
+10210376;Oficina Técnica;10213126;10000001;5;VOCAL/A ASESOR/A;;;Calle de Montalbán, 1
+10210451;Servicio de Vigilancia de Salud Ambiental y Vectorial;10008659;10008163;4;;;;Avenida del Mediterráneo, 62
+10210576;Servicio de Contratación de Vicealcaldía, Portavoz, Seguridad y Emergencias;10005898;10000001;5;;;;Calle del Príncipe de Vergara, 140
+10210800;Gabinete;10004709;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10210803;Servicio de Promoción Económica y Desarrollo Empresarial;10006716;10000001;6;;;;Calle del Príncipe de Vergara, 140
+10210826;Consejería Técnica;10006073;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle del Príncipe de Vergara, 140
+10211050;Gabinete;10003712;10000001;4;;;;Calle de Montalbán, 1
+10211125;Dirección General de Programas y Actividades Culturales;10006105;10000001;4;;RAFAEL CABRERA YAGÜES;DIRECTOR/A GENERAL;Calle de Montalbán, 1
+10211125;Dirección General de Programas y Actividades Culturales;10006105;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10211126;Subdirección General de Publicidad e Identificación Exterior;10201776;10000001;5;;MARIA CARMEN GARCIA SEDANO;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10211127;Subdirección General de Infraestructuras Urbanas;10213125;10000001;5;;JORGE PRESA MATILLA;SUBDIRECTOR/A GENERAL;Calle de Alcalá, 45
+10211127;Subdirección General de Infraestructuras Urbanas;10213125;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10211150;Servicio de Obras de Urbanización;10211127;10000001;6;;;;Calle de Alcalá, 45
+10211155;Servicio de Apoyo;10213125;10000001;5;;;;Calle de Alcalá, 45
+10211156;Servicio de Alumbrado Público;10223850;10000001;6;;;;Calle del Barco, 20 - 22
+10211157;Servicio de Publicidad Exterior;10211126;10000001;6;;;;Calle de Montalbán, 1
+10211277;Gabinete;10000113;10000001;4;;;;Paseo de la Chopera, 41
+10211826;Subdirección General de Tecnología e Información Tributaria;10008532;10008142;3;;ALVARO TAPIAS SANCHO;SUBDIRECTOR/A GENERAL;Calle del Sacramento, 5
+10211903;Subdirección General de Control de la Edificación;10201679;10000001;5;;MIRIAM RODRIGUEZ ALVAREZ;SUBDIRECTOR/A GENERAL;Calle de la Ribera del Sena, 21
+10211926;Comisaría Adjunta de Formación;10222128;10000001;7;;;;Calle de Sepúlveda, 153
+10211927;Servicio de Selección y Provisión de Puestos de Trabajo;10006460;10000001;6;;;;Avenida Principal, 6
+10211928;Servicio de Informática;10006476;10000001;6;;;;Avenida Principal, 6
+10212000;Servicio de Estudios e Informes de Contratación del Sector Público;10006284;10000001;6;;;;Calle de Alcalá, 45
+10212025;Servicio de Recursos Humanos;10007596;10000001;5;;;;Paseo de la Chopera, 41
+10212050;Servicio de Sectores Económicos Estratégicos;10006072;10000001;6;;;;Calle del Príncipe de Vergara, 140
+10212650;Servicio de Contratación de Energía y Eficiencia Energética;10203702;10000001;6;;;;Calle de Alcalá, 45
+10212652;Servicio de Concesiones, Autorizaciones y de Defensa del Patrimonio;10000079;10000001;6;;;;Calle de Alcalá, 45
+10212654;Servicio de Situaciones Administrativas;10004271;10000001;6;;;;Calle de Bustamante, 16
+10212657;Gabinete;10000069;10000001;4;;;;Calle del Doctor Esquerdo, 138
+10212851;Dirección General de Transparencia y Calidad;10212955;10000001;4;;ANGELA PEREZ BRUNETE;DIRECTOR/A GENERAL;Calle de Montalbán, 1
+10212851;Dirección General de Transparencia y Calidad;10212955;10000001;4;VOCAL/A ASESOR/A;;;Calle de Montalbán, 1
+10212851;Dirección General de Transparencia y Calidad;10212955;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10212851;Dirección General de Transparencia y Calidad;10212955;10000001;4;ASESOR/A TÉCNICO/A;;;Calle de Montalbán, 1
+10212852;Servicio de Coordinación Participativa y Tecnológica;10201877;10000001;6;;;;Calle de Montalbán, 1
+10212853;Servicio de Innovación en la Participación;10201877;10000001;6;;;;Calle de Montalbán, 1
+10212854;Servicio de Comunicación y Publicidad;10201877;10000001;6;;;;Calle de Montalbán, 1
+10212904;Subdirección General de Planificación de la Movilidad y Transportes;10220450;10000001;5;;SUSANA MAGRO ANDRADE;SUBDIRECTOR/A GENERAL;Calle de Albarracín, 33
+10212929;SG de Análisis, Planificación Presup. y Coordinación de Servicios de Ingresos;10006025;10000001;5;;MARIA ADELAIDA SANCHEZ BUENADICHA;SUBDIRECTOR/A GENERAL;Calle de Alcalá, 45
+10212955;Coordinación General de Vicealcaldía;10005996;10000001;3;;FRANCISCO JAVIER HERNANDEZ MARTINEZ;COORDINADOR/A GENERAL;Calle de Montalbán, 1
+10212955;Coordinación General de Vicealcaldía;10005996;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10212955;Coordinación General de Vicealcaldía;10005996;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10212956;Subdirección General de Desconcentración, Acción Territorial y Estudios;10212959;10000001;5;;PEDRO VILLALONGA ARBONA;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10212956;Subdirección General de Desconcentración, Acción Territorial y Estudios;10212959;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10212959;Dirección General de Coordinación Territorial y Desconcentración;10212955;10000001;4;;IVO VILLALBA POZO;DIRECTOR/A GENERAL;Calle de Montalbán, 1
+10212959;Dirección General de Coordinación Territorial y Desconcentración;10212955;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10212959;Dirección General de Coordinación Territorial y Desconcentración;10212955;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10212960;Servicio de Estudios y Evaluación Territorial;10212956;10000001;6;;;;Calle de Montalbán, 1
+10212962;Servicio de Desconcentración y Gestión de Unidades Distritales de Colaboración;10212956;10000001;6;;;;Calle de Montalbán, 1
+10212975;Grupo Municipal Más Madrid;10000028;10000001;3;;RITA MAESTRE FERNANDEZ;PORTAVOZ GRUPO POLITICO;Calle Mayor, 71
+10213001;Dirección General de Planificación de Recursos Humanos;10220280;10000001;4;;ANTONIO SANCHEZ DIAZ;DIRECTOR/A GENERAL;Calle de Bustamante, 16
+10213001;Dirección General de Planificación de Recursos Humanos;10220280;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Bustamante, 16
+10213001;Dirección General de Planificación de Recursos Humanos;10220280;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Bustamante, 16
+10213002;Subdirección General de Planificación;10213001;10000001;5;;ANA EUGENIA MARTIN FERNANDEZ;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10213008;Subdirección General de Conservación de Zonas Verdes y Arbolado Urbano;10200925;10000001;5;;SANTIAGO CARAVANTES MORENO;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10213025;Servicio de Régimen Jurídico y Apoyo a Instalaciones Deportivas;10007568;10000001;6;;;;Calle de Bustamante, 16
+10213050;Servicio de Acceso a la Información;10213732;10000001;6;;;;Calle de Montalbán, 1
+10213052;Subdirección General de Modernización e Innovación de Procesos;10216984;10000001;4;;MANUEL RUIZ DEL CORRAL;SUBDIRECTOR/A GENERAL;Calle de Alcalá, 45
+10213053;Servicio de Relaciones Institucionales;10007779;10000001;5;;;;Calle de Alcalá, 45
+10213054;Servicio de Normativa y Legislación Presupuestaria e Intereses de Demora;10212929;10000001;6;;;;Calle de Alcalá, 45
+10213103;Servicio de Contratación de Coordinación General de Vicealcaldía;10005898;10000001;5;;;;Calle de Montalbán, 1
+10213104;Servicio de Gestión Presupuestaria e Ingresos;10220100;10000001;5;;;;Calle de Montalbán, 1
+10213105;Servicio de Recursos Humanos de Coordinación General de Vicealcaldía;10201890;10000001;5;;;;Calle de Montalbán, 1
+10213110;Subdirección General de Relaciones con el Pleno;10212955;10000001;4;;SARA MARIA GONZALEZ VIEJO RODRIGUEZ;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10213111;Servicio de Relaciones con el Pleno;10213110;10000001;5;;;;Calle de Montalbán, 1
+10213112;Servicio de Planificación;10213002;10000001;6;;;;Calle de Bustamante, 16
+10213115;Servicio de Gestión de Relaciones de Puestos de Trabajo;10203609;10000001;6;;;;Calle de Bustamante, 16
+10213118;Servicio de Organización;10006272;10000001;6;;;;Plaza de la Villa, 5
+10213119;Servicio de Régimen Jurídico;10006272;10000001;6;;;;Plaza de la Villa, 5
+10213125;Dirección General del Espacio Público, Obras e Infraestructuras;10220205;10000001;4;;JOSE LUIS INFANZON PRIORE;DIRECTOR/A GENERAL;Calle de Alcalá, 45
+10213125;Dirección General del Espacio Público, Obras e Infraestructuras;10220205;10000001;4;ASESOR/A TÉCNICO/A;;;Calle de Alcalá, 45
+10213125;Dirección General del Espacio Público, Obras e Infraestructuras;10220205;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10213126;Gabinete de Alcaldía;10000024;10000001;4;;DIEGO LOZANO PEREZ;COORDINADOR/A GENERAL;Calle de Montalbán, 1
+10213127;Subdirección General de Cooperación al Desarrollo;10005946;10000001;5;;JAVIER MARTIN NIETO;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10213327;Unidad Administrativa Más Madrid;10212975;10000001;4;VOCAL/A ASESOR/A;;;Calle Mayor, 71
+10213327;Unidad Administrativa Más Madrid;10212975;10000001;4;VOCAL/A ASESOR/A;;;Calle Mayor, 71
+10213327;Unidad Administrativa Más Madrid;10212975;10000001;4;VOCAL/A ASESOR/A;;;Calle Mayor, 71
+10213376;Dirección General de Innovación;10220053;10000001;4;;VIRGINIA BLANCO BLANCO;DIRECTOR/A GENERAL;Calle del Príncipe de Vergara, 140
+10213376;Dirección General de Innovación;10220053;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle del Príncipe de Vergara, 140
+10213376;Dirección General de Innovación;10220053;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle del Príncipe de Vergara, 140
+10213376;Dirección General de Innovación;10220053;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle del Príncipe de Vergara, 140
+10213376;Dirección General de Innovación;10220053;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle del Príncipe de Vergara, 140
+10213376;Dirección General de Innovación;10220053;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle del Príncipe de Vergara, 140
+10213376;Dirección General de Innovación;10220053;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle del Príncipe de Vergara, 140
+10213475;Subdirección General de Patrimonio Cultural;10201776;10000001;5;;MARÍA ROSA DOMINGO FOMINAYA;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10213475;Subdirección General de Patrimonio Cultural;10201776;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10213581;Consejería Técnica de Apoyo;10006716;10000001;6;;;;Calle del Príncipe de Vergara, 140
+10213608;Servicio de Actualización Catastral y Valoración;10211826;10008142;4;;;;Calle del Sacramento, 9
+10213650;Subdirección General de Innovación;10213376;10000001;5;;ESTEFANIA MORALES QUINTERO;SUBDIRECTOR/A GENERAL;Calle del Príncipe de Vergara, 140
+10213651;Servicio de Relaciones Interadministrativas y Coordinación;10220337;10000001;6;;;;Calle de Montalbán, 1
+10213653;Servicio de Innovación;10213650;10000001;6;;;;Calle del Príncipe de Vergara, 140
+10213654;Servicio de Ciudad Inteligente;10213650;10000001;6;;;;Calle del Príncipe de Vergara, 140
+10213707;Servicio de Régimen Disciplinario;10007886;10000001;6;;;;Calle de Bustamante, 16
+10213732;Subdirección General de Transparencia;10212851;10000001;5;;ASCENSION HIDALGO BELLOTA;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10213787;Servicio de Desarrollo Personal;10213002;10000001;6;;;;Calle de Bustamante, 16
+10213852;Subdirección General de Acción Social;10213900;10000001;5;;CARMEN MANZANO GONZALEZ;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10213882;Servicio de Relaciones Institucionales;10005782;10000001;4;;;;Calle de Montalbán, 1
+10213900;Dirección General de Función Pública;10220280;10000001;4;;JUAN JOSE BLAZQUEZ MAYORAL;DIRECTOR/A GENERAL;Calle de Bustamante, 16
+10214428;Servicio de Régimen Jurídico;10220062;10000001;5;;;;Calle de Montalbán, 1
+10214479;Servicio de Sugerencias y Reclamaciones;10005299;10000001;6;;;;Calle del Príncipe de Vergara, 140
+10214653;Servicio de Contratación;10226005;10000001;5;;;;Calle del Doctor Esquerdo, 138
+10214703;Unidad de Apoyo;10213900;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Bustamante, 16
+10214703;Unidad de Apoyo;10213900;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Bustamante, 16
+10214750;Servicio de Administración;10215050;10000001;6;;;;Calle de Montalbán, 1
+10214837;Servicio de Planificación, Control y Coordinación Tecnológica;10008413;10008142;4;;;;Calle del Sacramento, 1
+10214846;Servicio Jurídico y de Coordinación;10008413;10008142;4;;;;Calle del Sacramento, 1
+10214881;Subdirección General de Evaluación Urbana;10207430;10000001;5;;JUAN MANUEL FERNANDEZ ALONSO;SUBDIRECTOR/A GENERAL;Calle de la Ribera del Sena, 21
+10214926;Dirección General de Servicios Sociales y Atención a la Discapacidad;10215893;10000001;4;;MARIA DE LA CONSOLACION ALFARO MORENO;DIRECTOR/A GENERAL;Paseo de la Chopera, 41
+10214980;Servicio de Actuaciones Inspectoras I;10008413;10008142;4;;;;Calle del Sacramento, 1
+10214985;Servicio de Actuaciones Inspectoras II;10008413;10008142;4;;;;Calle del Sacramento, 1
+10215050;Subdirección General de Coordinación Administrativa;10004532;10000001;5;;FRANCISCO JAVIER GARCÍA RUIZ;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10215105;Servicio Jurídico de Rehabilitación;10207433;10000001;6;;;;Calle del Doctor Esquerdo, 138
+10215126;Servicio de Inspección Técnica de Edificios;10211903;10000001;6;;;;Calle de la Ribera del Sena, 21
+10215557;Inspección Adjunta de Extinción y Operaciones;10000101;10000001;6;;LUIS BARCENILLA GALLEGO;INSPECTOR/A ADJUNTO/A OPERATIVO/A;Calle de Rufino Blanco, 2
+10215893;Coordinación General de Políticas Sociales, Familia e Igualdad;10000040;10000001;3;;RAQUEL MUROS DELGADO;COORDINADOR/A GENERAL;Paseo de la Chopera, 41
+10215893;Coordinación General de Políticas Sociales, Familia e Igualdad;10000040;10000001;3;VOCAL/A ASESOR/A;;;Paseo de la Chopera, 41
+10215893;Coordinación General de Políticas Sociales, Familia e Igualdad;10000040;10000001;3;CONSEJERO/A TÉCNICO/A;;;Paseo de la Chopera, 41
+10215894;Subdirección General de Igualdad y Diversidad;10215895;10000001;5;;MARIA JOSE HERNAN MONTALBAN;SUBDIRECTOR/A GENERAL;Ronda de Toledo, 10
+10215895;Dirección General de Igualdad y Contra la Violencia de Género;10215893;10000001;4;;ANA FERNÁNDEZ IZQUIERDO;DIRECTOR/A GENERAL;Ronda de Toledo, 10
+10215896;Subdirección General de Prevención y Atención Frente a la Violencia de Genero;10215895;10000001;5;;AMAYA ABAIGAR SANTOS;SUBDIRECTOR/A GENERAL;Ronda de Toledo, 10
+10216176;Subdirección General de Planificación e Inversión Territorial;10005911;10000001;5;;ALICIA CACERES LOPEZ;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10216225;Subdirección General de Recogida de Residuos;10201707;10000001;5;;RAUL TORIBIO RUBIO;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10216679;Oficina Municipal Contra el Fraude y la Corrupción;10207375;10000001;3;;CARLOS GRANADOS PEREZ;DIRECTOR/A GENERAL;Plaza de la Villa, 4
+10216679;Oficina Municipal Contra el Fraude y la Corrupción;10207375;10000001;3;VOCAL/A ASESOR/A;;;Plaza de la Villa, 4
+10216679;Oficina Municipal Contra el Fraude y la Corrupción;10207375;10000001;3;CONSEJERO/A TÉCNICO/A;;;Plaza de la Villa, 4
+10216700;Servicio de Sistemas de Gestión de Población y Territorio;10203008;10008173;4;;;;Calle de Albarracín, 33
+10216734;Dirección General de Relaciones Internacionales;10000024;10000001;4;;JOSE FRANCISCO HERRERA ANTONAYA;DIRECTOR/A GENERAL;Calle de Montalbán, 1
+10216734;Dirección General de Relaciones Internacionales;10000024;10000001;4;VOCAL/A ASESOR/A;;;Calle de Montalbán, 1
+10216804;Servicio Jurídico y de Coordinación Administrativa;10201707;10000001;5;;;;Calle de Bustamante, 16
+10216887;Servicio de Servicios Digitales, Cultura, Salud y Deportes;10203008;10008173;4;;;;Calle de Albarracín, 33
+10216888;Servicio de Coordinaciones Sectoriales;10208400;10000001;6;;;;Calle de Montalbán, 1
+10216891;Servicio de Colaboración Social;10222500;10000001;6;;;;Calle de Montalbán, 1
+10216978;Servicio de Inversión Territorial;10216176;10000001;6;;;;Calle de Montalbán, 1
+10216983;Subdirección General de Régimen Jurídico y Personal;10005965;10000001;4;;MARIA MERCEDES JUAREZ GONZALEZ;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10216983;Subdirección General de Régimen Jurídico y Personal;10005965;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10216983;Subdirección General de Régimen Jurídico y Personal;10005965;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10216984;Coordinación General de Contratación y Política Financiera;10004708;10000001;3;;JOSE CANAL MUÑOZ;COORDINADOR/A GENERAL;Calle de Alcalá, 45
+10216984;Coordinación General de Contratación y Política Financiera;10004708;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10216984;Coordinación General de Contratación y Política Financiera;10004708;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10217007;Servicio de Régimen Urbanístico;10208400;10000001;6;;;;Calle de Montalbán, 1
+10217079;Subdirección General de Atracción de Inversión y Talento;10209325;10000001;5;;SAMUEL JESUS JUAREZ CASADO;SUBDIRECTOR/A GENERAL;Plaza de Jacinto Benavente, 2
+10217079;Subdirección General de Atracción de Inversión y Talento;10209325;10000001;5;CONSEJERO/A TÉCNICO/A;;;Plaza de Jacinto Benavente, 2
+10217105;Subdirección General de Gestión Económico-Administrativa;10005782;10000001;4;;EMMA POZO RODRIGUEZ;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10217178;Servicio de Gestión Económica y Asuntos Generales;10200925;10000001;5;;;;Calle de Montalbán, 1
+10217231;Servicio de Planificación de la Movilidad y Transportes;10212904;10000001;6;;;;Calle de Bustamante, 16
+10217252;Comisaría General Zona Oeste;10007657;10000001;6;;;;Avenida Principal, 6
+10217376;Servicio de Transversalidad, Igualdad y Diversidad;10215894;10000001;6;;;;Ronda de Toledo, 10
+10217654;Servicio de Personal;10216983;10000001;5;;;;Calle de Montalbán, 1
+10217826;Servicio de Asistencia Digital al Contribuyente;10226329;10008142;4;;;;Calle del Sacramento, 7
+10218026;Servicio de Atracción de Inversiones e Internacionalización;10217079;10000001;6;;;;Plaza de Jacinto Benavente, 2
+10218203;Dirección General de Gestión Urbanística;10207429;10000001;4;;PEDRO ALEJANDRO OTERO GARCIA;DIRECTOR/A GENERAL;Calle de la Ribera del Sena, 21
+10218203;Dirección General de Gestión Urbanística;10207429;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de la Ribera del Sena, 21
+10218251;Servicio de Gestión de Centros Docentes y Reconocimientos;10004271;10000001;6;;;;Calle de Bustamante, 16
+10218326;Servicio de Estudios y Evaluación Urbana;10214881;10000001;6;;;;Calle de la Ribera del Sena, 21
+10218475;Dirección General de Atención a la Ciudadanía;10212955;10000001;4;;MARIA TERESA JIMENEZ ORTIZ;DIRECTOR/A GENERAL;Calle del Príncipe de Vergara, 140
+10218475;Dirección General de Atención a la Ciudadanía;10212955;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle del Príncipe de Vergara, 140
+10218475;Dirección General de Atención a la Ciudadanía;10212955;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle del Príncipe de Vergara, 140
+10218476;Subdirección General de Coordinación de Servicios y Portal Institucional;10218475;10000001;5;;PEDRO ISMAEL JIMENEZ ARIAS;SUBDIRECTOR/A GENERAL;Calle del Príncipe de Vergara, 140
+10218716;Servicio de Ciudadanía Global y Cooperación Internacional para el Desarrollo;10213127;10000001;6;;;;Calle de Montalbán, 1
+10218717;Servicio de Análisis y Control de Tecnologías Contrato Integral de Movilidad;10200225;10000001;5;;;;Calle de Bustamante, 16
+10218725;Servicio de Contratación Electrónica;10006284;10000001;6;;;;Calle de Alcalá, 45
+10218734;Servicio Jurídico de Gestión del Agua y Zonas Verdes;10200925;10000001;5;;;;Calle de Montalbán, 1
+10218743;Servicio de Contratación;10000432;10000001;5;;;;Calle del Príncipe de Vergara, 142
+10218744;Servicio de Servicios a la Ciudadanía;10006154;10000001;4;;;;Calle del Príncipe de Vergara, 142
+10218749;Servicio de Servicios a la Ciudadanía;10007023;10000001;4;;;;Calle de Bravo Murillo, 357
+10218751;Servicio de Presupuestos y Gestión Económica;10203100;10008173;4;;;;Calle de Albarracín, 33
+10218775;Servicio de Retribuciones y Seguridad Social;10203750;10009240;4;;;;Paseo de los Pontones, 10
+10218850;Servicio de Inspección y Coordinación de Infraestructura Verde;10200925;10000001;5;;;;Calle de Montalbán, 1
+10218904;Servicio de Recursos Humanos;10007505;10008173;4;;;;Calle de Albarracín, 33
+10218925;Servicio de Gestión Administrativa;10218475;10000001;5;;;;Calle del Príncipe de Vergara, 140
+10218935;Servicio de Servicios a la Ciudadanía;10007141;10000001;4;;;;Calle Sierra Salvada, 6
+10218941;Servicio de Servicios a la Ciudadanía;10007158;10000001;4;;;;Calle de la Fuente Carrantona, 8
+10218946;Servicio de Servicios a la Ciudadanía;10006164;10000001;4;;;;Plaza de Mercurio, 1
+10218979;Servicio de Paisaje y Arte Público;10220276;10000001;6;;;;Calle de Montalbán, 1
+10219028;Servicio de Contratación;10000122;10000001;5;;;;Calle Mayor, 72
+10219029;Servicio de Servicios a la Ciudadanía;10006943;10000001;4;;;;Calle Mayor, 72
+10219034;Servicio de Servicios a la Ciudadanía;10006150;10000001;4;;;;Paseo de la Chopera, 10
+10219039;Servicio de Servicios a la Ciudadanía;10006153;10000001;4;;;;Plaza de Daoiz y Velarde, 2
+10219044;Servicio de Servicios a la Ciudadanía;10006991;10000001;4;;;;Calle de Velázquez, 52
+10219055;Servicio de Control y Gestión Ambiental;10009043;10000001;6;;;;Calle de Bustamante, 16
+10219154;Servicio de Servicios a la Ciudadanía;10007206;10000001;4;;;;Calle del Arroyo Bueno, 53
+10219160;Servicio de Servicios a la Ciudadanía;10007222;10000001;4;;;;Paseo de Federico García Lorca, 12
+10219164;Servicio de Contratación;10001812;10000001;5;;;;Calle Titanio, 5
+10219165;Servicio de Servicios a la Ciudadanía;10007238;10000001;4;;;;Calle Titanio, 5
+10219178;Servicio de Servicios a la Ciudadanía;10007072;10000001;4;;;;Calle de Francos Rodríguez, 77
+10219183;Servicio de Servicios a la Ciudadanía;10007106;10000001;4;;;;Plaza de Carabanchel, 1
+10219188;Servicio de Servicios a la Ciudadanía;10007090;10000001;4;;;;Avenida de las Águilas, 2A
+10219193;Servicio de Servicios a la Ciudadanía;10007124;10000001;4;;;;Avenida de Rafaela Ybarra, 41
+10219198;Servicio de Servicios a la Ciudadanía;10007190;10000001;4;;;;Carretera de Canillas, 2
+10219200;Servicio de Servicios a la Ciudadanía;10007174;10000001;4;;;;Calle de los Hermanos García Noblejas 16
+10219204;Servicio de Contratación;10001848;10000001;5;;;;Avenida de Arcentales, 28
+10219205;Servicio de Servicios a la Ciudadanía;10006155;10000001;4;;;;Avenida de Arcentales, 28
+10219229;Servicio de Servicios a la Ciudadanía;10007039;10000001;4;;;;Plaza de Chamberí, 4
+10219233;Servicio de Contratación;10000873;10000001;5;;;;Avenida de Monforte de Lemos, 40
+10219234;Servicio de Servicios a la Ciudadanía;10007055;10000001;4;;;;Avenida de Monforte de Lemos, 40
+10219302;Oficina de Protección de Datos;10212955;10000001;4;;MARIA BLANCA MUÑOZ PEREZ;SUBDIRECTOR/A GENERAL;Calle del Príncipe de Vergara, 140
+10219302;Oficina de Protección de Datos;10212955;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle del Príncipe de Vergara, 140
+10219450;Servicio de Contratación y Régimen Jurídico;10203752;10009240;4;;;;Paseo de los Pontones, 10
+10219458;Grupo Municipal Vox;10000028;10000001;3;;;;Calle Mayor, 71
+10219710;Área de Gobierno de Obras y Equipamientos;10000001;10000001;2;;;;Calle de Alcalá, 45
+10219711;Delegación Área de Gobierno de Obras y Equipamientos;10219710;10000001;3;;PALOMA GARCIA ROMERO;DELEGADO/A DE AREA DE GOBIERNO;Calle de Alcalá, 45
+10219713;Gabinete;10219711;10000001;4;;;;Calle de Alcalá, 45
+10220053;Área Delegada de Innovación y Emprendimiento;10004708;10000001;3;;;;Calle del Príncipe de Vergara, 140
+10220054;Delegación Área Delegada de Innovación y Emprendimiento;10220053;10000001;4;;ANGEL NIÑO QUESADA;DELEGADO/A AREA DELEGADA;Calle del Príncipe de Vergara, 140
+10220056;Área Delegada de Turismo;10003711;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10220056;Área Delegada de Turismo;10003711;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10220058;Delegación Área Delegada de Turismo;10220056;10000001;4;;ALMUDENA MAILLO DEL VALLE;DELEGADO/A AREA DELEGADA;Calle de Montalbán, 1
+10220062;Subdirección General de Estudios y Calidad;10006068;10000001;4;;MARIA ANTONIA DELGADO CRUZ;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10220067;Coordinación General de Economía, Comercio y Consumo;10004708;10000001;3;;OSCAR ROMERA JIMENEZ;COORDINADOR/A GENERAL;Calle del Príncipe de Vergara, 140
+10220067;Coordinación General de Economía, Comercio y Consumo;10004708;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle del Príncipe de Vergara, 140
+10220067;Coordinación General de Economía, Comercio y Consumo;10004708;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle del Príncipe de Vergara, 140
+10220100;Subdirección General de Gestión Económica;10006068;10000001;4;;MARIA CARMEN GARCÍA DE LA CRUZ;SUBDIRECTOR/A GENERAL;Calle del Príncipe de Vergara, 140
+10220125;Área Delegada de Deporte;10003711;10000001;3;;;;Calle de San Bernardo, 68
+10220126;Delegación Área Delegada de Deporte;10220125;10000001;4;;SONIA CEA QUINTANA;DELEGADO/A AREA DELEGADA;Calle de San Bernardo, 68
+10220147;Subdirección General  de Análisis Urbano;10225964;10000001;5;;MARIA DEL PILAR MONFORTE MARTINEZ;SUBDIRECTOR/A GENERAL;Calle del Doctor Esquerdo, 138
+10220147;Subdirección General  de Análisis Urbano;10225964;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle del Doctor Esquerdo, 138
+10220148;Subdirección General de Normativa;10007902;10000001;5;;MARTA CASTROMIL MARTINEZ;SUBDIRECTOR/A GENERAL;Calle de la Ribera del Sena, 21
+10220176;Subdirección General de Atracción de Nuevas Tecnologías;10213376;10000001;5;;AMAYA GIL MARTINEZ;SUBDIRECTOR/A GENERAL;Calle del Príncipe de Vergara, 140
+10220176;Subdirección General de Atracción de Nuevas Tecnologías;10213376;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle del Príncipe de Vergara, 140
+10220181;Subdirección General de Coordinación;10220227;10000001;4;;EVA MARIA JIMENEZ AZAÑA;SUBDIRECTOR/A GENERAL;Calle de Alcalá, 45
+10220187;Dirección General de Políticas de Vivienda y Rehabilitación;10225963;10000001;4;;BEATRIZ IZQUIERDO CUERDA;DIRECTOR/A GENERAL;Calle del Doctor Esquerdo, 138
+10220188;Servicio de Régimen Jurídico;10220203;10000001;5;;;;Calle de Alcalá, 45
+10220192;Servicio de Personal;10220203;10000001;5;;;;Calle de Alcalá, 45
+10220193;Servicio de Contratación I;10220204;10000001;5;;;;Calle de Alcalá, 45
+10220197;Servicio de Oficina Presupuestaria y Régimen Interior;10220181;10000001;5;;;;Calle de Alcalá, 45
+10220203;Subdirección General de Régimen Jurídico y Personal;10220227;10000001;4;;MARIA MERCEDES ROMERO DE TEJADA ESTEVE;SUBDIRECTOR/A GENERAL;Calle de Alcalá, 45
+10220203;Subdirección General de Régimen Jurídico y Personal;10220227;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10220204;Subdirección General de Contratación;10220227;10000001;4;;MIRYAM IRANZO FERNANDEZ VALLADARES;SUBDIRECTOR/A GENERAL;Calle de Alcalá, 45
+10220205;Coordinación General de Patrimonio Obras y Equipamientos;10219710;10000001;3;;CATALINA BENNACEUR VINDEL;COORDINADOR/A GENERAL;Calle de Alcalá, 45
+10220205;Coordinación General de Patrimonio Obras y Equipamientos;10219710;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10220207;Subdirección General de Accesibilidad;10222987;10000001;5;;ISABEL CALZAS HERNANDEZ;SUBDIRECTOR/A GENERAL;Calle del Príncipe de Vergara, 140
+10220208;Subdirección General de Responsabilidad Patrimonial;10006023;10000001;5;;HECTOR CUESTA CALLEJA;SUBDIRECTOR/A GENERAL;Calle del Barquillo, 17
+10220208;Subdirección General de Responsabilidad Patrimonial;10006023;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle del Barquillo, 17
+10220209;Dirección General de Conservación de Vías Públicas;10220205;10000001;4;;JOSÉ MIGUEL BAENA RANGEL;DIRECTOR/A GENERAL;Calle del Barco, 20 - 22
+10220209;Dirección General de Conservación de Vías Públicas;10220205;10000001;4;ASESOR/A TÉCNICO/A;;;Calle del Barco, 20 - 22
+10220227;Secretaría General Técnica del Área de Gobierno de Obras y Equipamientos;10219710;10000001;3;;MARIA DEL MAR MARTINEZ DE VERA;SECRETARIO/A GENERAL TÉCNICO/A;Calle de Alcalá, 45
+10220227;Secretaría General Técnica del Área de Gobierno de Obras y Equipamientos;10219710;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10220275;Subdirección General de Museos y Exposiciones;10005973;10000001;5;;MONICA TALLON GOMEZ;SUBDIRECTOR/A GENERAL;Calle del Conde Duque, 9 - 11
+10220275;Subdirección General de Museos y Exposiciones;10005973;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle del Conde Duque, 9 - 11
+10220276;Subdirección General de Paisaje Urbano y Arte Público;10201776;10000001;5;;DAVID REJANO PEÑA;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10220277;Subdirección General de Personal;10005803;10000001;4;;ISABEL GOMEZ GARCIA;SUBDIRECTOR/A GENERAL;Calle de Alcalá, 45
+10220278;Dirección General de Política Financiera;10216984;10000001;4;;AURORA ARNANZ MASEDO;DIRECTOR/A GENERAL;Calle de Alcalá, 45
+10220278;Dirección General de Política Financiera;10216984;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10220280;Coordinación General de Presupuestos y Recursos Humanos;10004708;10000001;3;;ELENA COLLADO MARTINEZ;COORDINADOR/A GENERAL;Calle de Alcalá, 45
+10220280;Coordinación General de Presupuestos y Recursos Humanos;10004708;10000001;3;VOCAL/A ASESOR/A;;;Calle de Alcalá, 45
+10220280;Coordinación General de Presupuestos y Recursos Humanos;10004708;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10220282;Dirección General de Costes y Gestión de Personal;10220280;10000001;4;;SILVIA ROJO LOPEZ DE LA OSA;DIRECTOR/A GENERAL;Calle de Bustamante, 16
+10220282;Dirección General de Costes y Gestión de Personal;10220280;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Bustamante, 16
+10220282;Dirección General de Costes y Gestión de Personal;10220280;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Bustamante, 16
+10220311;Servicio de Infraestructuras de Movilidad;10220452;10000001;6;;;;Calle de Bustamante, 16
+10220326;Dirección General de Arquitectura y Conservación del Patrimonio;10220205;10000001;4;;ALFONSO MURGA MENDOZA;DIRECTOR/A GENERAL;Calle de Alcalá, 45
+10220326;Dirección General de Arquitectura y Conservación del Patrimonio;10220205;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10220329;Subdirección General de Relaciones con Ciudades y Países;10216734;10000001;5;;MARIA DEL ROCIO PICON RODRIGUEZ;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10220331;SG de Contratación Régimen Económico-Presupuestario y Régimen Jurídico;10005875;10000001;5;;ELVIRA SANCHEZ TROMPETA;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10220331;SG de Contratación Régimen Económico-Presupuestario y Régimen Jurídico;10005875;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10220333;Dirección General de la Oficina Digital;10000024;10000001;4;;FERNANDO DE PABLO MARTIN;DIRECTOR/A GENERAL;Calle de Montalbán, 1
+10220333;Dirección General de la Oficina Digital;10000024;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10220333;Dirección General de la Oficina Digital;10000024;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10220335;Dirección General de Relaciones Institucionales y Proyectos Estratégicos;10000024;10000001;4;;MANUEL BELTRAN PEDREIRA;DIRECTOR/A GENERAL;Calle de Montalbán, 1
+10220335;Dirección General de Relaciones Institucionales y Proyectos Estratégicos;10000024;10000001;4;VOCAL/A ASESOR/A;;;Calle de Montalbán, 1
+10220335;Dirección General de Relaciones Institucionales y Proyectos Estratégicos;10000024;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10220337;Subdirección General de Relaciones Institucionales y Protocolo;10220335;10000001;5;;ANA MARIA DE FRUTOS ESCOBAR;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10220375;Subdirección General de Innovación Social y Atención a la Discapacidad;10214926;10000001;5;;LUIS DEL RIO GONZALEZ;SUBDIRECTOR/A GENERAL;Paseo de la Chopera, 41
+10220401;Servicio de Innovación, Calidad y Evaluación;10220375;10000001;6;;;;Paseo de la Chopera, 41
+10220425;Coordinación General de Movilidad;10000027;10000001;3;;MARIA JOSE APARICIO SANCHIZ;COORDINADOR/A GENERAL;Calle de Montalbán, 1
+10220450;Dirección General de Planificación e Infraestructuras de Movilidad;10220425;10000001;4;;MARIA DOLORES ORTIZ SANCHEZ;DIRECTOR/A GENERAL;Calle de Montalbán, 1
+10220452;Subdirección General de Infraestructuras de Movilidad;10220450;10000001;5;;JOSE MANUEL CENDON ALBERTE;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10220453;Servicio de Regeneración Urbana;10220147;10000001;6;;;;Calle del Doctor Esquerdo, 138
+10220454;Servicio de Planificación Estratégica;10220147;10000001;6;;;;Calle del Doctor Esquerdo, 138
+10220456;Servicio Técnico de Normativa;10220148;10000001;6;;;;Calle de la Ribera del Sena, 21
+10220457;Grupo Municipal Unidad Administrativa Vox;10219458;10000001;4;VOCAL/A ASESOR/A;;;Calle Mayor, 71
+10220457;Grupo Municipal Unidad Administrativa Vox;10219458;10000001;4;VOCAL/A ASESOR/A;;;Calle Mayor, 71
+10220484;Servicio de Contratación de Economía e Innovación;10004306;10000001;5;;;;Calle del Príncipe de Vergara, 140
+10220491;Servicio de Gestión;10220277;10000001;5;;;;Calle de Alcalá, 45
+10220499;Servicio de Innovación Abierta;10220176;10000001;6;;;;Calle del Príncipe de Vergara, 140
+10220500;Servicio de Análisis de Datos;10220176;10000001;6;;;;Calle del Príncipe de Vergara, 140
+10220576;Subdirección General de Consumo;10227826;10000001;5;;MARIA CONSOLACION PEREZ ESTEBAN;SUBDIRECTOR/A GENERAL;Calle del Príncipe de Vergara, 140
+10220603;Servicio de Coordinación Institucional Internacional;10220329;10000001;6;;;;Calle de Montalbán, 1
+10220725;Servicio de Coordinación de Bibliotecas Públicas;10208529;10000001;6;;;;Calle del Conde Duque, 9 - 11
+10220726;Servicio de Políticas del Libro y Apoyo Jurídico;10208529;10000001;6;;;;Calle del Conde Duque, 9 - 11
+10220775;Servicio Gestión Proyectos;10216983;10000001;5;;;;Calle de Montalbán, 1
+10221125;Servicio de Modernización de Procesos;10213052;10000001;5;;;;Calle de Alcalá, 45
+10221350;Servicio de Infraestructuras Viarias;10000096;10000001;6;;;;Calle del Barco, 20 - 22
+10221475;Servicio Jurídico de Secretaría Permanente;10007565;10000001;6;;;;Calle Raimundo Fernández Villaverde, 32
+10221700;Servicio de Contratación II;10220204;10000001;5;;;;Calle de Alcalá, 45
+10221850;Unidad Jurídica;10220187;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle del Doctor Esquerdo, 138
+10221850;Unidad Jurídica;10220187;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle del Doctor Esquerdo, 138
+10221851;Servicio de Proyectos Europeos y Comunicación;10226008;10000001;6;;;;Calle del Doctor Esquerdo, 138
+10221975;Servicio de Funcionarios Interinos y Registro de Personal;10004271;10000001;6;;;;Calle de Bustamante, 16
+10222075;Comisaría General de Régimen Interior;10006457;10000001;5;;;;Avenida Principal, 6
+10222076;Comisaría General de Seguridad Corporativa;10007657;10000001;6;;;;Avenida Principal, 6
+10222076;Comisaría General de Seguridad Corporativa;10007657;10000001;6;JEFE/A DE COMISARIA PRINCIPAL PM;;;Avenida Principal, 6
+10222078;Servicio de Apoyo Jurídico y Administrativo;10220275;10000001;6;;;;Calle del Conde Duque, 9 - 11
+10222079;Servicio de Prevención y Atención Frente a la Violencia de Género;10215896;10000001;6;;;;Ronda de Toledo, 10
+10222125;Oficina de Actos en la Vía Pública;10212955;10000001;4;;VICTORIA EUGENIA MENDEZ SANCHEZ;SUBDIRECTOR/A GENERAL;Avenida Principal, 6
+10222128;Comisaría Principal de Formación y Desarrollo;10007657;10000001;6;;;;Calle de Sepúlveda, 153
+10222129;Comisaría Principal Adjunta;10205152;10000001;7;;;;Avenida Principal, 6
+10222130;Comisaría Zonal I;10217252;10000001;7;;;;Plaza Sta. M.ª Soledad Torres Acosta, 2
+10222150;Servicio de Contratación;10000586;10000001;5;;;;Plaza de Chamberí, 4
+10222178;Subdirección General de Planificación y Construcción de Aparcamientos;10220450;10000001;5;;FEDERICO JOSE ADRADOS CUESTA;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10222200;Servicio de Subvenciones;10005782;10000001;4;;;;Calle de Montalbán, 1
+10222207;Servicio de Tecnologías Limpias;10205000;10000001;5;;;;Calle de Bustamante, 16
+10222229;Servicio de Logística y Protección Civil;10222803;10000001;5;;;;Avenida Principal, 6
+10222251;Servicio de Planificación y Coordinación de Servicios de Ingresos;10212929;10000001;6;;;;Calle de Alcalá, 45
+10222251;Servicio de Planificación y Coordinación de Servicios de Ingresos;10212929;10000001;6;CONSEJERO/A TÉCNICO/A;;;Calle de Alcalá, 45
+10222275;Servicio de Restauración y de Patrimonio Histórico;10213475;10000001;6;;;;Calle de Montalbán, 1
+10222276;Servicio de Patrimonio Mundial y Difusión del Patrimonio;10213475;10000001;6;;;;Calle de Montalbán, 1
+10222328;Subdirección General de Estrategia del Dato;10220333;10000001;5;;ANTONIO JOSE GARCIA DE LA PAZ;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10222329;Subdirección General de Transformación Digital;10220333;10000001;5;;FERNANDO ALVAREZ GARCIA;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10222352;Subdirección General de Contratación y Gestión Económica y Presupuestaria;10005924;10000001;4;;MARGARITA AVILA BLANCO;SUBDIRECTOR/A GENERAL;Paseo de la Chopera, 41
+10222500;Oficina de Colaboración Participada;10005911;10000001;5;;EVA MARIA MOLINA ARROBA;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10222558;Servicio de Promoción y Marca Madrid;10201384;10000001;6;;;;Calle de Montalbán, 1
+10222579;Servicio de Gestión Privada I;10201685;10000001;6;;;;Calle de la Ribera del Sena, 21
+10222609;Servicio de Estrategias Urbanas;10214881;10000001;6;;;;Calle de la Ribera del Sena, 21
+10222610;Vicesecretaría General del Pleno;10007836;10000001;4;;JUAN JOSE ORQUIN SERRANO;VICESECRETARIO/A GENERAL DEL PLENO;Plaza de la Villa, 4
+10222613;Servicio de Coordinación Jurídico-Administrativa;10207500;10000001;6;;;;Paseo de la Chopera, 41
+10222625;Subdirección General de Servicios Jurídicos Tributarios;10008532;10008142;3;;MARIA ROSARIO VILLENA CERON;SUBDIRECTOR/A GENERAL;Calle del Sacramento, 5
+10222628;Servicio Jurídico;10207430;10000001;5;;;;Calle de la Ribera del Sena, 21
+10222629;Servicio de Coordinación Jurídico Administrativa;10004711;10000001;6;;;;Paseo de la Chopera, 41
+10222650;Subinspección de Proyectos y Decisiones Técnicas;10215557;10000001;7;;;;Calle de Rufino Blanco, 2
+10222750;Servicio de Farmacia;10008645;10008163;3;;;;Calle de Montesa, 22
+10222755;Servicio de Coordinación Asistencia Técnica al Pleno II;10007848;10000001;5;;;;Plaza de la Villa, 4
+10222758;Servicio de Asuntos Generales;10007866;10000001;5;;;;Plaza de la Villa, 4
+10222763;Servicio de Estadísticas Económicas, GIS y Big Data;10201401;10000001;6;;;;Calle del Barquillo, 17
+10222766;Servicio de Régimen Interior y Contratación;10008215;10008142;4;;;;Calle del Sacramento, 5
+10222803;Subdirección General de Coordinación y Planificación;10209376;10000001;4;;  ;;Avenida Principal, 6
+10222832;Servicio de Asuntos Generales;10226005;10000001;5;;;;Calle del Doctor Esquerdo, 138
+10222836;Servicio de Actividades Educativas;10005250;10000001;6;;;;Paseo de la Chopera, 41
+10222976;Servicio de Impulso Transformación Digital;10222329;10000001;6;;;;Calle de Montalbán, 1
+10222981;Servicio de Impulso Gobierno del Dato;10222328;10000001;6;;;;Calle de Montalbán, 1
+10222987;Dirección General de Accesibilidad;10212955;10000001;4;;NOELIA CUENCA GALAN;DIRECTOR/A GENERAL;Calle del Príncipe de Vergara, 140
+10222990;Servicio de Planificación;10211826;10008142;4;;;;Calle del Sacramento, 5
+10222991;Laboratorio Tributario;10211826;10008142;4;;;;Calle del Sacramento, 5
+10223009;Subdirección General de Fondos Europeos;10006025;10000001;5;;ALBERTO ALONSO SAGREDO;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10223009;Subdirección General de Fondos Europeos;10006025;10000001;5; VOCAL/A ASESOR/A;;;Calle de Montalbán, 1
+10223125;Servicio de Coordinación Jurídico Administrativa;10007602;10000001;6;;;;Paseo de la Chopera, 41
+10223282;Servicio de Fondos Europeos;10223009;10000001;6;;;;Calle de Montalbán, 1
+10223283;Servicio de Seguimiento y Justificación de Proyectos;10223009;10000001;6;;;;Calle de Montalbán, 1
+10223326;Servicio de Instalaciones y Mantenimiento del Patrimonio Inmueble I;10223851;10000001;6;;;;Calle de Alcalá, 45
+10223401;Servicio de Atención Telefónica y Telemática;10004840;10000001;6;;;;Calle del Príncipe de Vergara, 140
+10223405;Servicio de Coordinación del Portal Institucional;10218476;10000001;6;;;;Calle del Príncipe de Vergara, 140
+10223477;Servicio de Tramitación de Resoluciones;10205428;10205550;4;;;;Calle de Bustamante, 16
+10223504;Servicio de Protección Civil I;10222803;10000001;5;;;;Avenida Principal, 2
+10223505;Servicio de Protección Civil II;10222803;10000001;5;;;;Avenida Principal, 2
+10223507;Servicio de Inspección y Disciplina;10205477;10205550;4;;;;Calle de Bustamante, 16
+10223575;Servicio de Planificación y Construcción de Aparcamientos;10222178;10000001;6;;;;Calle de Bustamante, 16
+10223581;Servicio de Innovación de Procesos;10213052;10000001;5;;;;Calle de Alcalá, 45
+10223603;Servicio de Contratación;10001753;10000001;5;;;;Paseo de Federico García Lorca, 12
+10223628;Servicio de Sistemas de Información Económico Financiero y Contratación;10007583;10008173;4;;;;Calle de Albarracín, 33
+10223672;Servicio de Contratación;10000224;10000001;5;;;;Paseo de la Chopera, 10
+10223675;Servicio de Coordinación Jurídico Administrativa;10005250;10000001;6;;;;Paseo de la Chopera, 41
+10223754;Contencioso Civil;10204900;10000001;6;;JUDIT-GEA HERNANDEZ LARGACHA;LETRADO/A JEFE/A;Calle de Montalbán, 1
+10223754;Contencioso Civil;10204900;10000001;6;LETRADO/A;;;Calle de Montalbán, 1
+10223755;Contencioso Penal;10204900;10000001;6;;MARIA ALBANES PANIAGUA;LETRADO/A JEFE/A;Calle de Montalbán, 1
+10223755;Contencioso Penal;10204900;10000001;6;LETRADO/A;;;Calle de Montalbán, 1
+10223756;Contencioso Social;10204900;10000001;6;;ALEJANDRO ORIOL RODRIGUEZ RODRIGUEZ;LETRADO/A JEFE/A;Calle de Montalbán, 1
+10223756;Contencioso Social;10204900;10000001;6;LETRADO/A;;;Calle de Montalbán, 1
+10223757;Asesoría en Distritos;10005883;10000001;6;;MARIA LUISA ASENSIO SANCHEZ;LETRADO/A JEFE/A;Calle de Montalbán, 1
+10223757;Asesoría en Distritos;10005883;10000001;6;LETRADO/A;;;Calle de Montalbán, 1
+10223758;Asesoría en Seguridad;10005883;10000001;6;;PALOMA BENAVIDES SCHÜLLER;LETRADO/A JEFE/A;Calle de Montalbán, 1
+10223758;Asesoría en Seguridad;10005883;10000001;6;LETRADO/A;;;Calle de Montalbán, 1
+10223759;Asesoría en Medio Ambiente;10005883;10000001;6;;LUCIA MARIA VILLANUEVA AYALA;LETRADO/A JEFE/A;Calle de Montalbán, 1
+10223759;Asesoría en Medio Ambiente;10005883;10000001;6;LETRADO/A;;;Calle de Montalbán, 1
+10223760;Asesoría en Hacienda;10005883;10000001;6;;GUILLERMO HERVAS ALONSO;LETRADO/A JEFE/A;Calle de Montalbán, 1
+10223760;Asesoría en Hacienda;10005883;10000001;6;LETRADO/A;;;Calle de Montalbán, 1
+10223761;Asesoría en Urbanismo;10005883;10000001;6;;LAURA TERRIZA RIOS;LETRADO/A JEFE/A;Calle de Montalbán, 1
+10223761;Asesoría en Urbanismo;10005883;10000001;6;LETRADO/A;;;Calle de Montalbán, 1
+10223762;Asesoría en Obras;10005883;10000001;6;;ESTHER BARRIOS GRADOS;LETRADO/A JEFE/A;Calle de Montalbán, 1
+10223762;Asesoría en Obras;10005883;10000001;6;LETRADO/A;;;Calle de Montalbán, 1
+10223775;Servicio de Contratación;10000283;10000001;5;;;;Plaza de Daoiz y Velarde, 2
+10223778;Servicio de Actuaciones en Inmuebles Catalogados;10003832;10000001;6;;;;Calle de la Ribera del Sena, 21
+10223811;Servicio de Estructuras;10211127;10000001;6;;;;Calle de Alcalá, 45
+10223813;Servicio Jurídico;10003832;10000001;6;;;;Calle de la Ribera del Sena, 21
+10223815;Servicio de Seguridad y Proyectos Prestacionales;10003832;10000001;6;;;;Calle de la Ribera del Sena, 21
+10223850;Subdirección General de Instalaciones Urbanas;10220209;10000001;5;;CARLOS RUBIO AREVALO;SUBDIRECTOR/A GENERAL;Calle del Barco, 20 - 22
+10223851;Subdirección General de Instalaciones de la Edificación;10220326;10000001;5;;AMPARO DE LA PUERTA QUESADA;SUBDIRECTOR/A GENERAL;Calle de Alcalá, 45
+10223858;Servicio de Gestión Administrativa;10226004;10000001;6;;;;Calle de Alcalá, 45
+10223897;Servicio de Contratación;10000349;10000001;5;;;;Calle de Velázquez, 52
+10223902;Unidad de Coordinación y Apoyo a la Dirección;10008532;10008142;3;CONSEJERO/A TÉCNICO/A;;;Calle del Sacramento, 5
+10223908;Servicio de Análisis e Informes del Procedimiento;10008352;10008142;4;;;;Calle del Sacramento, 1
+10223955;Servicio Técnico de Planeamiento;10201886;10000001;6;;;;Calle de la Ribera del Sena, 21
+10223956;Servicio de Grandes Deudores;10008352;10008142;4;;;;Calle del Sacramento, 1
+10224075;Servicio de Gestión Administrativa;10228836;10009240;4;;;;Calle de la Alhambra, 89
+10224077;Servicio de Formación y Talento;10228836;10009240;4;;;;Calle de la Alhambra, 89
+10224081;Servicio de Gestión de Personal y Coordinación Jurídica;10203750;10009240;4;;;;Paseo de los Pontones, 10
+10224084;Servicio de Planificación, Coordinación Administrativa y Comunicación;10206075;10009240;4;;;;Paseo de los Pontones, 10
+10224091;Servicio de Medios Técnicos y Materiales;10006468;10000001;6;;;;Avenida Principal, 6
+10224092;Servicio de Régimen Jurídico y Económico;10006468;10000001;6;;;;Avenida Principal, 6
+10224093;Servicio de Gestión Presupuestaria y Contratación;10006468;10000001;6;;;;Avenida Principal, 6
+10224198;Servicio de Instalaciones Especiales;10223850;10000001;6;;;;Calle del Barco, 20 - 22
+10224232;Centro de Ciberseguridad del Ayuntamiento de Madrid;10008174;10008173;3;;JOSE ANGEL ALVAREZ PEREZ;SUBDIRECTOR/A GENERAL;Calle de Albarracín, 33
+10224235;Subdirección General de Vivienda;10220187;10000001;5;;ELISA GARCIA LASTRA;SUBDIRECTOR/A GENERAL;Calle del Doctor Esquerdo, 138
+10224236;Subdirección General de Inventario y Valoraciones;10218203;10000001;5;;JOSE IGNACIO DEL FRESNO MARTIN;SUBDIRECTOR/A GENERAL;Calle de la Ribera del Sena, 21
+10224236;Subdirección General de Inventario y Valoraciones;10218203;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle de la Ribera del Sena, 21
+10224238;Servicio de Valoraciones;10224236;10000001;6;;;;Calle de la Ribera del Sena, 21
+10224239;Servicio de Obras;10008631;10000001;6;;;;Calle de la Ribera del Sena, 21
+10224375;Servicio de Organismos Públicos;10203609;10000001;6;;;;Calle de Bustamante, 16
+10224452;Servicio de Contratación;10001279;10000001;5;;;;Calle Sierra Salvada, 6
+10224604;Servicio de Estrategias de Vivienda;10224235;10000001;6;;;;Calle del Doctor Esquerdo, 138
+10224800;Servicio Sancionador y de Multas;10211903;10000001;6;;;;Calle de la Ribera del Sena, 21
+10224928;Delegado Digital;10212959;10000001;5;;MARIA ISABEL DIAZ PEREZ;DELEGADO/A DIGITAL;Calle de Montalbán, 1
+10224929;Delegado Digital;10005965;10000001;4;;PABLO BURGOS CASADO;DELEGADO/A DIGITAL;Calle de Montalbán, 1
+10224930;Delegado Digital;10220227;10000001;4;;JUAN MIGUEL MORENO PEREZ;DELEGADO/A DIGITAL;Calle de Alcalá, 45
+10224934;Delegado Digital;10005924;10000001;4;;FRANCISCO DE BORJA PRIETO URSUA;DELEGADO/A DIGITAL;Paseo de la Chopera, 41
+10224939;Delegado Digital;10006068;10000001;4;;SEGUNDO SANCHEZ MORENO;DELEGADO/A DIGITAL;Calle del Príncipe de Vergara, 140
+10224976;Servicio de Contratación;10001004;10000001;5;;;;Calle de Francos Rodríguez, 77
+10224985;Servicio de Apoyo al Sector Cultural;10207351;10000001;6;;;;Calle de Montalbán, 1
+10224990;Servicio de Subvenciones;10228836;10009240;4;;;;Calle de la Alhambra, 89
+10225053;Servicio de Obras y Proyectos I;10000095;10000001;6;;;;Calle de Alcalá, 45
+10225054;Servicio de Asuntos Generales, Régimen Interior y Mantenimiento;10007596;10000001;5;;;;Paseo de la Chopera, 41
+10225061;Subdirección General de Tratamiento de Residuos;10006021;10000001;5;;MIGUEL ANGEL MAGAÑA LOARTE;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10225153;Servicio de Coordinación;10008259;10008142;4;;;;Calle del Sacramento, 5
+10225277;Servicio de Regulación de la Circulación;10000099;10000001;6;;;;Calle de Albarracín, 33
+10225281;Servicio de Tecnologías del Tráfico;10000099;10000001;6;;;;Calle de Albarracín, 33
+10225292;Servicio de Comisiones Especiales y No Permanentes;10007855;10000001;5;;;;Plaza de la Villa, 4
+10225307;Servicio de Régimen Disciplinario;10006457;10000001;5;;;;Avenida Principal, 6
+10225373;Servicio Jurídico de Normativa;10220148;10000001;6;;;;Calle de la Ribera del Sena, 21
+10225660;Servicio de Supervisión de Proyectos y Homologaciones;10201470;10000001;6;;;;Calle de Alcalá, 45
+10225789;Servicio de Administración Digital;10211826;10008142;4;;;;Calle del Sacramento, 5
+10225825;Unidad Tecnológica;10219302;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle del Príncipe de Vergara, 140
+10225825;Unidad Tecnológica;10219302;10000001;5;TÉCNICO/A COORDINACIÓN GENERAL ADJUNTO/A;;;Calle del Príncipe de Vergara, 140
+10225885;Área Delegada de Limpieza y Zonas Verdes;10000027;10000001;3;;;;Calle de Montalbán, 1
+10225896;Dirección General de Emprendimiento;10220053;10000001;4;;MARIA ESTRELLA MARTIN MARTIN;DIRECTOR/A GENERAL;Calle del Príncipe de Vergara, 140
+10225897;Dirección General de Educación, Juventud y Voluntariado;10215893;10000001;4;;CARLOS ANSELMO BLANCO BRAVO;DIRECTOR/A GENERAL;Paseo de la Chopera, 41
+10225897;Dirección General de Educación, Juventud y Voluntariado;10215893;10000001;4;CONSEJERO/A TÉCNICO/A;;;Paseo de la Chopera, 41
+10225958;Servicio del Taxi;10000099;10000001;6;;;;Calle de Albarracín, 33
+10225963;Coordinación General de Políticas de Vivienda;10000025;10000001;3;;SONSOLES MEDINA CAMPOS;COORDINADOR/A GENERAL;Calle del Doctor Esquerdo, 138
+10225963;Coordinación General de Políticas de Vivienda;10000025;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle del Doctor Esquerdo, 138
+10225964;Dirección General de Regeneración Urbana;10225963;10000001;4;;RAUL MONTE HIDALGO;DIRECTOR/A GENERAL;Calle del Doctor Esquerdo, 138
+10225965;Dirección General de Samur-Protección Civil;10209376;10000001;4;;ESPERANZA JUNQUERA DE VIZCARRONDO;DIRECTOR/A GENERAL;Ronda de las Provincias, 7
+10225966;Secretaría General Técnica del Área de Gobierno de Políticas de Vivienda;10000025;10000001;3;;EUGENIA DE CASTRO SAEZ;SECRETARIO/A GENERAL TÉCNICO/A;Calle del Doctor Esquerdo, 138
+10225966;Secretaría General Técnica del Área de Gobierno de Políticas de Vivienda;10000025;10000001;3;CONSEJERO/A TÉCNICO/A;;;Calle del Doctor Esquerdo, 138
+10225978;Delegación Área Delegada de Limpieza y Zonas Verdes;10225885;10000001;4;;JOSE ANTONIO MARTINEZ PARAMO;DELEGADO/A AREA DELEGADA;Calle de Montalbán, 1
+10225979;Oficina del Nuevo Plan General de Ordenación Urbana de Madrid;10000027;10000001;3;;MYRIAM INMACULADA PEON GONZALEZ;DIRECTOR/A GENERAL;Plaza de la Villa, 5
+10225979;Oficina del Nuevo Plan General de Ordenación Urbana de Madrid;10000027;10000001;3;CONSEJERO/A TÉCNICO/A;;;Plaza de la Villa, 5
+10225980;Dirección General de Régimen Jurídico Urbanístico;10207429;10000001;4;;BEATRIZ PROVENCIO GARCIA;DIRECTOR/A GENERAL;Calle de la Ribera del Sena, 21
+10225980;Dirección General de Régimen Jurídico Urbanístico;10207429;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de la Ribera del Sena, 21
+10226002;Subdirección General de Coordinación y Gestión de Proyectos;10220209;10000001;5;;JESUS ARRIBAS DIAZ;SUBDIRECTOR/A GENERAL;Calle del Barco, 20 - 22
+10226003;Subdirección General de Apoyo Técnico, Innovación y Sostenibilidad;10220209;10000001;5;;EMILIO MARTINEZ HERRANZ;SUBDIRECTOR/A GENERAL;Calle del Barco, 20 - 22
+10226004;Subdirección General de Coordinación y Gestión de Proyectos;10220326;10000001;5;;ROCIO LOPEZ-QUESADA PACHECO;SUBDIRECTOR/A GENERAL;Calle de Alcalá, 45
+10226005;Subdirección General de Contratación y Asuntos Generales;10225966;10000001;4;;PAULA MATO GARCIA AUGUSTIN;SUBDIRECTOR/A GENERAL;Calle del Doctor Esquerdo, 138
+10226006;Subdirección General de Régimen Jurídico y Personal;10225966;10000001;4;;LUIS SALVADOR GIRALDES GUTIÉRREZ;SUBDIRECTOR/A GENERAL;Calle del Doctor Esquerdo, 138
+10226007;Delegado Digital;10225966;10000001;4;;LAURA FERNANDEZ SORIA;DELEGADO/A DIGITAL;Calle del Doctor Esquerdo, 138
+10226008;Subdirección General de Transformación Urbana;10225964;10000001;5;;LAURA GOMEZ-ELVIRA GARCIA;SUBDIRECTOR/A GENERAL;Calle del Doctor Esquerdo, 138
+10226008;Subdirección General de Transformación Urbana;10225964;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle del Doctor Esquerdo, 138
+10226009;Oficina de Mediación;10220335;10000001;5;;EVA MARIA GARCIA CAMAÑO;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10226025;Subdirección General Jurídica de la Oficina del Nuevo PGOUM;10225979;10000001;4;;MARIA CRISTINA GONCER ORTEGA;SUBDIRECTOR/A GENERAL;Plaza de la Villa, 5
+10226026;Subdirección General de Recursos Humanos;10005782;10000001;4;;BEATRIZ FERNANDEZ GARCIA;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10226026;Subdirección General de Recursos Humanos;10005782;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10226027;Subdirección General de Relaciones Institucionales;10005782;10000001;4;;FRANCISCO JAVIER CALVO GARCIA;SUBDIRECTOR/A GENERAL;Calle de Montalbán, 1
+10226028;Subdirección General de Análisis y Acompañamiento;10225896;10000001;5;;ALMUDENA MORALES GONZALEZ-QUIJANO;SUBDIRECTOR/A GENERAL;Calle del Príncipe de Vergara, 140
+10226029;Subdirección General de Recursos Humanos;10225965;10000001;5;;SILVIA MORAN QUINTANA;SUBDIRECTOR/A GENERAL;Ronda de las Provincias, 7
+10226030;Subdirección General Económico-Administrativa;10225965;10000001;5;;MARIA JESUS DEL CUETO BARAHONA;SUBDIRECTOR/A GENERAL;Ronda de las Provincias, 7
+10226031;Subdirección General de Informática, Comunicaciones y Nuevas Tecnologías;10225965;10000001;5;;JULIO PERALES DIAZ;SUBDIRECTOR/A GENERAL;Ronda de las Provincias, 7
+10226050;Subdirección General de Provisión y Movilidad del Personal Funcionario;10220282;10000001;5;;SARA ALVAREZ PEREZ;SUBDIRECTOR/A GENERAL;Calle de Bustamante, 16
+10226226;Gabinete Área Delegada;10225978;10000001;5;;;;Calle de Montalbán, 1
+10226227;Gabinete Área Delegada Turismo;10220058;10000001;5;;;;Calle de Montalbán, 1
+10226228;Gabinete Área Delegada Deporte;10220126;10000001;5;;;;Calle de San Bernardo, 68
+10226229;Gabinete Área Delegada;10220054;10000001;5;;;;Calle del Príncipe de Vergara, 140
+10226230;Servicio de Estrategias Sectoriales Innovadoras;10226028;10000001;6;;;;Calle del Príncipe de Vergara, 140
+10226233;Servicio de Redes Emprendedoras;10226028;10000001;6;;;;Calle del Príncipe de Vergara, 140
+10226254;Servicio de Régimen Jurídico;10226006;10000001;5;;;;Calle del Doctor Esquerdo, 138
+10226257;Servicio de Coordinación Institucional;10226006;10000001;5;;;;Calle del Doctor Esquerdo, 138
+10226257;Servicio de Coordinación Institucional;10226006;10000001;5;CONSEJERO/A TÉCNICO/A;;;Calle del Doctor Esquerdo, 138
+10226325;Servicio de Coordinación del Sistema de Archivos;10208529;10000001;6;;;;Calle del Conde Duque, 9 - 11
+10226329;Subdirección General de Atención al Contribuyente;10008532;10008142;3;;ROSA MARIA RODRIGUEZ GUTIERREZ;SUBDIRECTOR/A GENERAL;Calle del Sacramento, 5
+10226351;Servicio de Mediación Administrativa;10226009;10000001;6;;;;Calle de Montalbán, 1
+10226377;Servicio de Tramitación Jurídico Administrativo de Transformación Urbana;10226008;10000001;6;;;;Calle del Doctor Esquerdo, 138
+10226394;Servicio de Selección, Provisión, Régimen Disciplinario y Negociación;10226029;10000001;6;;;;Ronda de las Provincias, 7
+10226395;Servicio de Estructuras, Régimen Económico e Incapacidad Temporal;10226029;10000001;6;;;;Ronda de las Provincias, 7
+10226396;Servicio Económico y de Presupuestos;10226030;10000001;6;;;;Ronda de las Provincias, 7
+10226398;Servicio de Gestión Administrativa;10226030;10000001;6;;;;Ronda de las Provincias, 7
+10226450;Servicio de Medios Técnicos y Recursos Materiales;10226030;10000001;6;;;;Ronda de las Provincias, 7
+10226606;Servicio de Contratación;10001629;10000001;5;;;;Carretera de Canillas, 2
+10226608;Servicio de Gestión de Zonas Verdes;10213008;10000001;6;;;;Calle de Montalbán, 1
+10226642;Subdirección General Técnica de la Oficina del Nuevo PGOUM;10225979;10000001;4;;JOSE MARIA SANCHEZ LAFORET;SUBDIRECTOR/A GENERAL;Plaza de la Villa, 5
+10226682;Servicio de Apoyo Técnico, Innovación y Sostenibilidad;10226003;10000001;6;;;;Calle del Barco, 20 - 22
+10226690;Servicio Jurídico y de Coordinación Administrativa;10226025;10000001;5;;;;Plaza de la Villa, 5
+10226691;Servicio de Comunicación, Participación e Información;10226025;10000001;5;;;;Plaza de la Villa, 5
+10226692;Servicio de Planificación y Propuesta;10226642;10000001;5;;;;Plaza de la Villa, 5
+10226693;Servicio de Diagnóstico y Análisis;10226642;10000001;5;;;;Plaza de la Villa, 5
+10226786;Servicio de Obras de Vicealcaldía, Portavoz, Seguridad y Emergencias;10005898;10000001;5;;;;Calle del Príncipe de Vergara, 140
+10227050;Servicio de Obras;10220452;10000001;6;;;;Calle de Bustamante, 16
+10227105;Servicio de Orientación e Intermediación Laboral;10203753;10009240;4;;;;Calle del Áncora, 41
+10227175;Servicio de Coordinación e Innovación de Licencias;10003832;10000001;6;;;;Calle de la Ribera del Sena, 21
+10227204;Servicio de Contratación y Cobertura Temporal;10007568;10000001;6;;;;Calle de Bustamante, 16
+10227211;Consejería Técnica de Apoyo a Proyectos Estratégicos y Colaboración Público-Priv;10201384;10000001;6;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10227211;Consejería Técnica de Apoyo a Proyectos Estratégicos y Colaboración Público-Priv;10201384;10000001;6;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10227211;Consejería Técnica de Apoyo a Proyectos Estratégicos y Colaboración Público-Priv;10201384;10000001;6;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10227252;Servicio de Relaciones con la Ciudadanía;10004963;10000001;6;;;;Calle de Albarracín, 33
+10227256;Servicio de Instrucción de Multas de Circulación;10004963;10000001;6;;;;Calle de Albarracín, 33
+10227257;Servicio de Recursos y Devoluciones;10004963;10000001;6;;;;Calle de Albarracín, 33
+10227258;Servicio de Relaciones con los Tribunales;10004963;10000001;6;;;;Calle de Albarracín, 33
+10227265;Servicio de Tribunales;10222625;10008142;4;;;;Calle del Sacramento, 5
+10227284;Servicio de Registro Electrónico General;10218475;10000001;5;;;;Calle del Príncipe de Vergara, 140
+10227329;Servicio de Instalaciones y Mantenimiento del Patrimonio Inmueble II;10223851;10000001;6;;;;Calle de Alcalá, 45
+10227402;Gabinete;10207375;10000001;3;;;;Plaza de la Villa, 4
+10227438;Servicio de Gestión Económica;10008776;10008163;4;;;;Avenida del Mediterráneo, 62
+10227440;Servicio de Contratación;10207553;10008163;4;;;;Avenida del Mediterráneo, 62
+10227454;Unidad de Coordinación;10000064;10000001;5;VOCAL/A ASESOR/A;;;Calle de Montalbán, 1
+10227468;Servicio de Inspección;10201470;10000001;6;;;;Calle de Alcalá, 45
+10227489;Servicio de Juventud y Voluntariado;10005250;10000001;6;;;;Paseo de la Chopera, 41
+10227498;Servicio de Gestión de la Rehabilitación;10207433;10000001;6;;;;Calle del Doctor Esquerdo, 138
+10227503;Servicio de Tasas;10008259;10008142;4;;;;Calle del Sacramento, 5
+10227519;Servicio de Actuaciones en Vía Pública;10004289;10000001;6;;;;Calle de Paraguay, 8
+10227530;Servicio de Plataformas de Gestión de Procesos;10203166;10008173;4;;;;Calle de Albarracín, 33
+10227533;Servicio de Gestión Económico-Administrativa;10220276;10000001;6;;;;Calle de Montalbán, 1
+10227535;Servicio de Conservación Preventiva;10213475;10000001;6;;;;Calle de Montalbán, 1
+10227550;Unidad de Apoyo Técnico;10005911;10000001;5;;;;Calle de Montalbán, 1
+10227577;Servicio de Gestión Económico-Administrativa;10211903;10000001;6;;;;Calle de la Ribera del Sena, 21
+10227678;Servicio de Impresión y Gestión Postal;10007505;10008173;4;;;;Calle de Albarracín, 33
+10227679;Servicio de Desarrollo, Innovación y Transformación Digital de los Servicios Soc;10203166;10008173;4;;;;Calle de Albarracín, 33
+10227826;Instituto Municipal de Consumo;10220067;10000001;4;;ARMANDO TEIXEIRO FEIJOO;DIRECTOR/A GENERAL;Calle del Príncipe de Vergara, 140
+10227826;Instituto Municipal de Consumo;10220067;10000001;4;CONSEJERO/A TÉCNICO/A;;;Calle del Príncipe de Vergara, 140
+10227997;Servicio de Inteligencia Artificial;10203101;10008173;4;;;;Calle de Albarracín, 33
+10228011;Servicio de Patrimonio de Vivienda;10224235;10000001;6;;;;Calle del Doctor Esquerdo, 138
+10228016;Servicio de Proyectos de la Ciudad;10207430;10000001;5;;;;Calle de la Ribera del Sena, 21
+10228024;Servicio de Promoción del Talento, Evaluación y Relaciones Institucionales;10201734;10000001;6;;;;Calle Raimundo Fernández Villaverde, 32
+10228053;Servicio de Innovación y Analítica;10226642;10000001;5;;;;Plaza de la Villa, 5
+10228056;Servicio de Proyectos;10212956;10000001;6;;;;Calle de Montalbán, 1
+10228088;Servicio de Presupuestos y Financiación Afectada;10203752;10009240;4;;;;Paseo de los Pontones, 10
+10228091;Servicio Económico II;10001206;10000001;5;;;;Plaza de Carabanchel, 1
+10228105;Servicio de Estudios Socioeconómicos;10006072;10000001;6;;;;Calle del Príncipe de Vergara, 140
+10228114;Servicio de Inteligencia Digital de la Ciudad;10222329;10000001;6;;;;Calle de Montalbán, 1
+10228115;Servicio de Analítica de Datos;10222328;10000001;6;;;;Calle de Montalbán, 1
+10228128;Servicio de Ciberseguridad Ciudad;10224232;10008173;4;;;;Calle de Albarracín, 33
+10228155;Servicio de Contratación;10001132;10000001;5;;;;Avenida de las Águilas, 2A
+10228228;Consejería Técnica Madrid Audiovisual;10201384;10000001;6;VOCAL/A ASESOR/A;;;Calle de Montalbán, 1
+10228228;Consejería Técnica Madrid Audiovisual;10201384;10000001;6;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10228228;Consejería Técnica Madrid Audiovisual;10201384;10000001;6;CONSEJERO/A TÉCNICO/A;;;Calle de Montalbán, 1
+10228534;Servicio de Gestión de Recursos Humanos;10008787;10008163;4;;;;Avenida del Mediterráneo, 62
+10228539;Servicio Jurídico Administrativo;10004289;10000001;6;;;;Calle de Paraguay, 8
+10228600;Servicio de Salud y Bienestar Animal;10008659;10008163;4;;;;Carretera del Barrio de La Fortuna, 33
+10228601;Servicio de Control Oficial, Calidad y Seguridad Alimentaria;10008659;10008163;4;;;;Avenida del Mediterráneo, 62
+10228602;Servicio del Laboratorio Municipal de Salud Pública;10008659;10008163;4;;;;Calle de los Emigrantes, 20
+10228630;Servicio de Tecnología, Datos e Innovación;10203753;10009240;4;;;;Calle del Áncora, 41
+10228788;Servicio de Régimen Interior;10216983;10000001;5;;;;Calle de Montalbán, 1
+10228836;Subdirección General de Formación;10009241;10009240;3;;LUIS MIGUEL GONZALEZ DURÁN;SUBDIRECTOR/A GENERAL;Calle de la Alhambra, 89
+10228857;Servicio de Geoportal;10207427;10000001;6;;;;Calle de la Ribera del Sena, 21
+10228881;Servicio de Proyectos y Obras Singulares;10000096;10000001;6;;;;Calle del Barco, 20 - 22
+10228887;Inspección de Proyectos y Control Operativo;10009212;10000001;7;;MIGUEL SEGUI BUENAVENTURA;INSPECTOR/A;Calle de Rufino Blanco, 2
+10228888;Subinspección de Gestión de Eventos y Agenda;10228887;10000001;8;;;;Calle de Rufino Blanco, 2
+10228889;Inspección Adjunta de Gestión y Recursos;10000101;10000001;6;;ANTONIO MARIA MARCHESI HERCULES DE SOLAS;INSPECTOR/A ADJUNTO/A OPERATIVO/A;Calle de Rufino Blanco, 2
+10228889;Inspección Adjunta de Gestión y Recursos;10000101;10000001;6;CONSEJERO/A TÉCNICO/A;;;Calle de Rufino Blanco, 2
+10228894;Inspección de Logística;10228889;10000001;7;;ALBERTO TIRADO VELASCO;INSPECTOR/A;Calle de Rufino Blanco, 2
+10228895;Subinspección de Logística;10228894;10000001;8;;;;Calle de Rufino Blanco, 2
+10228898;Subinspección de Planes y Procedimientos Externos;10215557;10000001;7;;;;Calle de Rufino Blanco, 2
+10228902;Servicio de Prevención de Riesgos Laborales para Operativos;10009264;10008163;4;;;;Avenida Principal, 6
+10228912;Servicio de la Sede Electrónica del Padrón de Habitantes;10201401;10000001;6;;;;Calle del Barquillo, 17
+10228920;Servicio de Análisis, Explotación y Tratamiento de Datos;10203609;10000001;6;;;;Calle de Bustamante, 16
+10228939;IAM Servicio de Capacitación Especializada y Certificación TIC;10008174;10008173;3;;;;Calle de Albarracín, 33
+10228953;Servicio de Contratación;10000508;10000001;5;;;;Calle de Bravo Murillo, 357
+10228954;Servicio de Contratación;10001206;10000001;5;;;;Plaza de Carabanchel, 1
+10228955;Servicio de Contratación;10001245;10000001;5;;;;Avenida de Rafaela Ybarra, 41
+10228956;Servicio de Contratación;10001351;10000001;5;;;;Calle de la Fuente Carrantona, 8
+10228957;Servicio de Contratación;10001423;10000001;5;;;;Calle de los Hermanos García Noblejas 16
+10228958;Servicio de Contratación;10001682;10000001;5;;;;Calle del Arroyo Bueno, 53
+10228959;Servicio de Contratación;10001903;10000001;5;;;;Plaza de Mercurio, 1
+10228993;Servicio de Información y Relaciones con los Medios;10004532;10000001;5;;;;Calle de Montalbán, 1
+10228994;Servicio de Comunicación Digital y de Distritos;10004532;10000001;5;;;;Calle de Montalbán, 1
+10229016;Servicio de Geoinformación, Analítica e Innovación;10218203;10000001;5;;;;Calle de la Ribera del Sena, 21
+10229046;Servicio de Actuaciones Informativas y Control;10005708;10000001;5;;;;Calle de Bustamante, 16

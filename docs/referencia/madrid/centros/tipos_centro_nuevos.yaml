@@ -1,0 +1,18 @@
+# Paquete municipal Madrid - generado por build.py el 2026-12-14 a partir de fuentes oficiales (ver README.md).
+# BORRADOR para revisión de Francisco. No cargar sin revisar.
+# Tipos de centro que NO existen todavía en el repo (catálogo centro.tipo). Los centros de estos tipos llevan tipo_nuevo: true.
+tipos_centro_nuevos:
+- codigo: centro_mayores
+  nombre: Centro Municipal de Mayores
+  siglas: CMM
+  orden_catalogo: 14
+  tipo_nuevo: true
+  uo_funcional: Dirección General de Mayores y Prevención de la Soledad No Deseada
+  uo_funcional_propuesta: true
+  motivo: Los Centros Municipales de Mayores (equipamientos no residenciales de convivencia y participación) no encajan en ninguno de los 13 tipos. Dependen de los distritos. Pedido por Francisco Ursua
+    el 14/12/2026.
+  convencion: Código en snake_case, sustantivo en singular + calificador, como centro_dia, residencia_mayores, punto_encuentro, centro_dia_inf. Siglas de 2-4 letras en mayúsculas.
+  fuente:
+    fuente: Francisco Ursua, 14/12/2026
+    consultado: '2026-12-14'
+    nota_fuente: Decisión D2 de Francisco; código y siglas propuestos por ZXBot, a confirmar.

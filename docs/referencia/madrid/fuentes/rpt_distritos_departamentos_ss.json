@@ -1,0 +1,191 @@
+{
+  "10": {
+    "url": "https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Latina1T2026.pdf",
+    "fecha_rpt": "31.03.2026",
+    "coordinacion": "10007090",
+    "departamento_ss": [
+      "10007102",
+      "1016"
+    ]
+  },
+  "11": {
+    "url": "https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Carabanchel1T2026.pdf",
+    "fecha_rpt": "31.03.2026",
+    "coordinacion": "10007106",
+    "departamento_ss": [
+      "10007118",
+      "1116"
+    ]
+  },
+  "12": {
+    "url": "https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Usera1T2026.pdf",
+    "fecha_rpt": "31.03.2026",
+    "coordinacion": "10007124",
+    "departamento_ss": [
+      "10007136",
+      "1216"
+    ]
+  },
+  "13": {
+    "url": "https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/PuentedeVallecas1T2026.pdf",
+    "fecha_rpt": "31.03.2026",
+    "coordinacion": "10007141",
+    "departamento_ss": [
+      "10007153",
+      "1316"
+    ]
+  },
+  "14": {
+    "url": "https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Moratalaz1T2026.pdf",
+    "fecha_rpt": "31.03.2026",
+    "coordinacion": "10007158",
+    "departamento_ss": [
+      "10007170",
+      "1416"
+    ]
+  },
+  "15": {
+    "url": "https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/CiudadLineal1T2026.pdf",
+    "fecha_rpt": "31.03.2026",
+    "coordinacion": "10007174",
+    "departamento_ss": [
+      "10007186",
+      "1516"
+    ]
+  },
+  "16": {
+    "url": "https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Hortaleza1T2026.pdf",
+    "fecha_rpt": "31.03.2026",
+    "coordinacion": "10007190",
+    "departamento_ss": [
+      "10007202",
+      "1616"
+    ]
+  },
+  "17": {
+    "url": "https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Villaverde1T2026.pdf",
+    "fecha_rpt": "31.03.2026",
+    "coordinacion": "10007206",
+    "departamento_ss": [
+      "10007218",
+      "1716"
+    ]
+  },
+  "18": {
+    "url": "https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/VilladeVallecas1T2026.pdf",
+    "fecha_rpt": "31.03.2026",
+    "coordinacion": "10007222",
+    "departamento_ss": [
+      "10007234",
+      "1816"
+    ]
+  },
+  "19": {
+    "url": "https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Vicalvaro1T2026.pdf",
+    "fecha_rpt": "31.03.2026",
+    "coordinacion": "10007238",
+    "departamento_ss": [
+      "10007250",
+      "1916"
+    ]
+  },
+  "20": {
+    "url": "https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/SanBlasCanillejas1T2026.pdf",
+    "fecha_rpt": "09.04.2026",
+    "coordinacion": "10006155",
+    "departamento_ss": [
+      "10007265",
+      "2016"
+    ]
+  },
+  "21": {
+    "url": "https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Barajas1T2026.pdf",
+    "fecha_rpt": "09.04.2026",
+    "coordinacion": "10006164",
+    "departamento_ss": [
+      "10007280",
+      "2116"
+    ]
+  },
+  "01": {
+    "url": "https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Centro1T2026.pdf",
+    "fecha_rpt": "31.03.2026",
+    "coordinacion": "10006943",
+    "departamento_ss": [
+      "10006955",
+      "0116"
+    ]
+  },
+  "02": {
+    "url": "https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Arganzuela1T2026.pdf",
+    "fecha_rpt": "31.03.2026",
+    "coordinacion": "10006150",
+    "departamento_ss": [
+      "10006970",
+      "0216"
+    ]
+  },
+  "03": {
+    "url": "https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Retiro1T2026.pdf",
+    "fecha_rpt": "31.03.2026",
+    "coordinacion": "10006153",
+    "departamento_ss": [
+      "10006986",
+      "0316"
+    ]
+  },
+  "04": {
+    "url": "https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Salamanca1T2026.pdf",
+    "fecha_rpt": "31.03.2026",
+    "coordinacion": "10006991",
+    "departamento_ss": [
+      "10007003",
+      "0416"
+    ]
+  },
+  "05": {
+    "url": "https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Chamartin1T2026.pdf",
+    "fecha_rpt": "31.03.2026",
+    "coordinacion": "10006154",
+    "departamento_ss": [
+      "10007019",
+      "0516"
+    ]
+  },
+  "06": {
+    "url": "https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Tetuan1T2026.pdf",
+    "fecha_rpt": "31.03.2026",
+    "coordinacion": "10007023",
+    "departamento_ss": [
+      "10007035",
+      "0616"
+    ]
+  },
+  "07": {
+    "url": "https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Chamberi1T2026.pdf",
+    "fecha_rpt": "31.03.2026",
+    "coordinacion": "10007039",
+    "departamento_ss": [
+      "10007051",
+      "0716"
+    ]
+  },
+  "08": {
+    "url": "https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/FuencarralElPardo1T2026.pdf",
+    "fecha_rpt": "31.03.2026",
+    "coordinacion": "10007055",
+    "departamento_ss": [
+      "10007067",
+      "0816"
+    ]
+  },
+  "09": {
+    "url": "https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/MoncloaAravaca1T2026.pdf",
+    "fecha_rpt": "31.03.2026",
+    "coordinacion": "10007072",
+    "departamento_ss": [
+      "10007084",
+      "0916"
+    ]
+  }
+}

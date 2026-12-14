@@ -1,0 +1,215 @@
+# Paquete municipal Madrid - generado por build.py el 2026-12-14 a partir de fuentes oficiales (ver README.md).
+# BORRADOR para revisión de Francisco. No cargar sin revisar.
+# Centros municipales que NO encajan en los 13 tipos VIDA. No se cargan; decisión pendiente.
+centros_sin_tipo_vida:
+- codigo: MAD-C-84763
+  nombre: Centro Comunitario Casino de la Reina
+  tipo_centro: null
+  uo: null
+  tipo_gestion: null
+  titularidad: municipal
+  direccion_texto: CALLE CASINO 3, 28005 Madrid
+  origen_direccion: null
+  tipo_via: CALLE
+  nombre_via: CASINO
+  tipo_numeracion: V
+  numero: '3'
+  escalera: null
+  piso: null
+  puerta: null
+  codigo_postal: '28005'
+  municipio: Madrid
+  coordenadas_lat: 40.40674822842535
+  coordenadas_lng: -3.7049529795516976
+  distrito_codigo: '01'
+  barrio_codigo: '012'
+  telefono: 91 539 63 10
+  email: cccreina@madrid.es
+  web: http://www.madrid.es/sites/v/index.jsp?vgnextchannel=bfa48ab43d6bb410VgnVCM100000171f5a0aRCRD&vgnextoid=326f38d60b41c010VgnVCM2000000c205a0aRCRD
+  pendiente_verificar: false
+  nota: 'Centro social comunitario del distrito Centro. madrid.es («Centros sociales comunitarios Centro - ¿Quiénes somos?»): equipamiento municipal de la Junta de Distrito, gestionado por el Departamento
+    de Servicios Sociales a través del Proyecto de Intervención Social Comunitaria (ejes interdisciplinar, vecinal y asociativo; cede espacios a asociaciones). Gestiona también la Casa del Cura. Tipo del
+    dataset: CentrosServiciosSociales.'
+  fuente:
+    dataset: 212774-0-atencion-social
+    titulo: Sedes. Centros de atención social
+    url: https://datos.madrid.es/dataset/212774-0-atencion-social
+    pk: '84763'
+    consultado: '2026-12-14'
+  tipo_sugerido: servicio_especifico
+  uo_sugerida: MAD-UO-10006955
+- codigo: MAD-C-10750546
+  nombre: Centro Comunitario Guatemala
+  tipo_centro: null
+  uo: null
+  tipo_gestion: null
+  titularidad: municipal
+  direccion_texto: CALLE CELANOVA 2, 28029 Madrid
+  origen_direccion: null
+  tipo_via: CALLE
+  nombre_via: CELANOVA
+  tipo_numeracion: V
+  numero: '2'
+  escalera: null
+  piso: null
+  puerta: null
+  codigo_postal: '28029'
+  municipio: Madrid
+  coordenadas_lat: 40.47185296971466
+  coordenadas_lng: -3.714201462972278
+  distrito_codigo: 08
+  barrio_codigo: 084
+  telefono: 682 596 151
+  email: cecoguatemala@madrid.es
+  web: http://www.madrid.es/sites/v/index.jsp?vgnextchannel=bfa48ab43d6bb410VgnVCM100000171f5a0aRCRD&vgnextoid=7feeecb7607a4610VgnVCM1000001d4a900aRCRD
+  pendiente_verificar: false
+  nota: 'Centro comunitario municipal de Fuencarral-El Pardo, titularidad Ayuntamiento de Madrid. Aparece en el portal de Servicios Sociales de madrid.es; es un espacio polivalente en el que conviven programas
+    municipales (ASPA, Madrid Salud, infancia vulnerable, espacio de mayores) y entidades sociales. La ficha oficial no dice qué unidad lo gestiona: pendiente de confirmar.'
+  fuente:
+    dataset: 212774-0-atencion-social
+    titulo: Sedes. Centros de atención social
+    url: https://datos.madrid.es/dataset/212774-0-atencion-social
+    pk: '10750546'
+    consultado: '2026-12-14'
+  tipo_sugerido: servicio_especifico
+  uo_sugerida: MAD-UO-10007067
+- codigo: MAD-C-10384242
+  nombre: Centro Social Comunitario Annette Cabelli
+  tipo_centro: null
+  uo: null
+  tipo_gestion: null
+  titularidad: municipal
+  direccion_texto: CALLE RIBERA DE CURTIDORES 2, 28005 Madrid
+  origen_direccion: null
+  tipo_via: CALLE
+  nombre_via: RIBERA DE CURTIDORES
+  tipo_numeracion: V
+  numero: '2'
+  escalera: null
+  piso: 1ª y entreplanta
+  puerta: null
+  codigo_postal: '28005'
+  municipio: Madrid
+  coordenadas_lat: 40.409204628196015
+  coordenadas_lng: -3.7074619620718403
+  distrito_codigo: '01'
+  barrio_codigo: '012'
+  telefono: 913 546 043
+  email: eacabelli@madrid.es
+  web: http://www.madrid.es/sites/v/index.jsp?vgnextchannel=bfa48ab43d6bb410VgnVCM100000171f5a0aRCRD&vgnextoid=eddde6087c76c510VgnVCM1000001d4a900aRCRD
+  pendiente_verificar: false
+  nota: 'Centro social comunitario del distrito Centro: igual que Casino de la Reina (Departamento de Servicios Sociales, Proyecto de Intervención Social Comunitaria, Junta de Distrito Centro).'
+  fuente:
+    dataset: 212774-0-atencion-social
+    titulo: Sedes. Centros de atención social
+    url: https://datos.madrid.es/dataset/212774-0-atencion-social
+    pk: '10384242'
+    consultado: '2026-12-14'
+  tipo_sugerido: servicio_especifico
+  uo_sugerida: MAD-UO-10006955
+- codigo: MAD-C-12155422
+  nombre: Centro Social Comunitario Casa del Cura
+  tipo_centro: null
+  uo: null
+  tipo_gestion: null
+  titularidad: municipal
+  direccion_texto: PLAZA DOS DE MAYO 1, 28004 Madrid
+  origen_direccion: null
+  tipo_via: PLAZA
+  nombre_via: DOS DE MAYO
+  tipo_numeracion: V
+  numero: '1'
+  escalera: null
+  piso: null
+  puerta: null
+  codigo_postal: '28004'
+  municipio: Madrid
+  coordenadas_lat: 40.426680736940675
+  coordenadas_lng: -3.704464811057942
+  distrito_codigo: '01'
+  barrio_codigo: '015'
+  telefono: 91 315 07 21
+  email: cscasadelcura@madrid.es
+  web: http://www.madrid.es/sites/v/index.jsp?vgnextchannel=bfa48ab43d6bb410VgnVCM100000171f5a0aRCRD&vgnextoid=5f96edc67d4ab810VgnVCM2000001f4a900aRCRD
+  pendiente_verificar: false
+  nota: 'Centro social comunitario del distrito Centro: igual que Casino de la Reina (Departamento de Servicios Sociales, Proyecto de Intervención Social Comunitaria). Según un blog vecinal (2023, no oficial)
+    lo gestiona el equipo del Casino de la Reina.'
+  fuente:
+    dataset: 212774-0-atencion-social
+    titulo: Sedes. Centros de atención social
+    url: https://datos.madrid.es/dataset/212774-0-atencion-social
+    pk: '12155422'
+    consultado: '2026-12-14'
+  tipo_sugerido: servicio_especifico
+  uo_sugerida: MAD-UO-10006955
+- codigo: MAD-C-6396299
+  nombre: Centro Social Comunitario Josefa Amar
+  tipo_centro: null
+  uo: null
+  tipo_gestion: null
+  titularidad: municipal
+  direccion_texto: CALLE MATILDE LANDA 30, 28029 Madrid
+  origen_direccion: null
+  tipo_via: CALLE
+  nombre_via: MATILDE LANDA
+  tipo_numeracion: V
+  numero: '30'
+  escalera: null
+  piso: null
+  puerta: null
+  codigo_postal: '28029'
+  municipio: Madrid
+  coordenadas_lat: 40.4731994125293
+  coordenadas_lng: -3.6940812660649414
+  distrito_codigo: '06'
+  barrio_codigo: '064'
+  telefono: 917 330 258
+  email: participaciontetuan@madrid.es
+  web: http://www.madrid.es/sites/v/index.jsp?vgnextchannel=bfa48ab43d6bb410VgnVCM100000171f5a0aRCRD&vgnextoid=edda0bb16aba6310VgnVCM1000000b205a0aRCRD
+  pendiente_verificar: false
+  nota: 'Centro social comunitario de Tetuán. La ficha oficial lo describe como espacio abierto a la comunidad, con salas que las entidades usan con autorización de la Junta Municipal de Distrito de Tetuán;
+    el correo de contacto es de participación ciudadana (participaciontetuan@madrid.es) y alberga un Centro de Día Infantil. No está claro que dependa de Servicios Sociales: posible sexto de la lista (ver
+    README).'
+  fuente:
+    dataset: 212774-0-atencion-social
+    titulo: Sedes. Centros de atención social
+    url: https://datos.madrid.es/dataset/212774-0-atencion-social
+    pk: '6396299'
+    consultado: '2026-12-14'
+  tipo_sugerido: servicio_especifico
+  uo_sugerida: MAD-UO-10007035
+- codigo: MAD-C-10269952
+  nombre: Centro Socio Comunitario Colonias Históricas
+  tipo_centro: null
+  uo: null
+  tipo_gestion: null
+  titularidad: municipal
+  direccion_texto: CALLE ENRIQUE JARDIEL PONCELA 8, 28016 Madrid
+  origen_direccion: null
+  tipo_via: CALLE
+  nombre_via: ENRIQUE JARDIEL PONCELA
+  tipo_numeracion: V
+  numero: '8'
+  escalera: null
+  piso: null
+  puerta: null
+  codigo_postal: '28016'
+  municipio: Madrid
+  coordenadas_lat: 40.460889951689694
+  coordenadas_lng: -3.6700725698826675
+  distrito_codigo: '05'
+  barrio_codigo: '055'
+  telefono: 915 884 936
+  email: coloniashistoricas@madrid.es
+  web: http://www.madrid.es/sites/v/index.jsp?vgnextchannel=bfa48ab43d6bb410VgnVCM100000171f5a0aRCRD&vgnextoid=fc8e5fb87db5a510VgnVCM2000001f4a900aRCRD
+  pendiente_verificar: false
+  nota: Centro socio comunitario de Chamartín, inaugurado en abril de 2017 por la Junta de Distrito; las jornadas del centro las organiza el departamento de servicios sociales de la Junta (diario.madrid.es,
+    20/06/2018). Espacio abierto de participación y trabajo en red con asociaciones y entidades.
+  fuente:
+    dataset: 212774-0-atencion-social
+    titulo: Sedes. Centros de atención social
+    url: https://datos.madrid.es/dataset/212774-0-atencion-social
+    pk: '10269952'
+    consultado: '2026-12-14'
+  tipo_sugerido: servicio_especifico
+  uo_sugerida: MAD-UO-10007019

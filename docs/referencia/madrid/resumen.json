@@ -1,0 +1,416 @@
+{
+ "uo_tipo": {
+  "ayuntamiento": 1,
+  "area_gobierno": 1,
+  "dg": 6,
+  "sg": 9,
+  "distrito": 21,
+  "departamento": 23
+ },
+ "centros_tipo": {
+  "css_general": 40,
+  "centro_vg": 8,
+  "albergue": 14,
+  "recurso_educativo": 8,
+  "css_especializado": 21,
+  "centro_dia_inf": 31,
+  "punto_encuentro": 1,
+  "centro_dia": 65,
+  "piso_insercion": 2,
+  "residencia_mayores": 3,
+  "servicio_especifico": 5,
+  "centro_mayores": 94,
+  "ciam": 1
+ },
+ "centros_distrito": {
+  "09": 13,
+  "19": 9,
+  "08": 19,
+  "15": 16,
+  "16": 14,
+  "17": 17,
+  "13": 21,
+  "14": 10,
+  "10": 21,
+  "04": 6,
+  "02": 8,
+  "12": 16,
+  "20": 20,
+  "01": 19,
+  "07": 9,
+  "06": 17,
+  "18": 10,
+  "11": 21,
+  "03": 8,
+  "05": 6,
+  "21": 6,
+  "None": 7
+ },
+ "centros_tipo_distrito": {
+  "css_general|09": 3,
+  "css_general|19": 2,
+  "css_general|08": 2,
+  "css_general|15": 2,
+  "css_general|16": 2,
+  "css_general|17": 2,
+  "css_general|13": 4,
+  "css_general|14": 1,
+  "css_general|10": 3,
+  "css_general|04": 1,
+  "css_general|02": 1,
+  "css_general|12": 2,
+  "css_general|20": 2,
+  "css_general|01": 2,
+  "css_general|07": 1,
+  "css_general|06": 2,
+  "css_general|18": 2,
+  "css_general|11": 3,
+  "css_general|03": 1,
+  "css_general|05": 1,
+  "css_general|21": 1,
+  "centro_vg|11": 2,
+  "centro_vg|07": 1,
+  "centro_vg|None": 2,
+  "centro_vg|06": 1,
+  "centro_vg|13": 1,
+  "centro_vg|15": 1,
+  "albergue|19": 1,
+  "albergue|20": 1,
+  "albergue|10": 3,
+  "albergue|18": 2,
+  "recurso_educativo|06": 1,
+  "recurso_educativo|20": 1,
+  "recurso_educativo|17": 1,
+  "recurso_educativo|10": 1,
+  "recurso_educativo|None": 1,
+  "recurso_educativo|19": 1,
+  "recurso_educativo|13": 1,
+  "recurso_educativo|08": 1,
+  "css_especializado|01": 2,
+  "css_especializado|16": 2,
+  "css_especializado|12": 2,
+  "css_especializado|13": 2,
+  "css_especializado|14": 1,
+  "css_especializado|06": 2,
+  "css_especializado|10": 2,
+  "css_especializado|11": 2,
+  "css_especializado|None": 1,
+  "css_especializado|20": 1,
+  "css_especializado|07": 1,
+  "css_especializado|18": 1,
+  "css_especializado|19": 1,
+  "css_especializado|08": 1,
+  "centro_dia_inf|02": 1,
+  "centro_dia_inf|11": 2,
+  "centro_dia_inf|01": 3,
+  "centro_dia_inf|05": 1,
+  "centro_dia_inf|07": 1,
+  "centro_dia_inf|15": 1,
+  "centro_dia_inf|08": 1,
+  "centro_dia_inf|16": 1,
+  "centro_dia_inf|10": 3,
+  "centro_dia_inf|14": 2,
+  "centro_dia_inf|13": 2,
+  "centro_dia_inf|03": 1,
+  "centro_dia_inf|20": 2,
+  "centro_dia_inf|06": 3,
+  "centro_dia_inf|12": 2,
+  "centro_dia_inf|19": 1,
+  "centro_dia_inf|18": 1,
+  "centro_dia_inf|17": 3,
+  "punto_encuentro|02": 1,
+  "centro_dia|11": 6,
+  "centro_dia|21": 2,
+  "centro_dia|09": 3,
+  "centro_dia|02": 2,
+  "centro_dia|15": 3,
+  "centro_dia|01": 3,
+  "centro_dia|None": 2,
+  "centro_dia|18": 2,
+  "centro_dia|20": 8,
+  "centro_dia|16": 2,
+  "centro_dia|08": 5,
+  "centro_dia|13": 3,
+  "centro_dia|10": 4,
+  "centro_dia|14": 3,
+  "centro_dia|12": 3,
+  "centro_dia|05": 1,
+  "centro_dia|04": 2,
+  "centro_dia|06": 4,
+  "centro_dia|03": 2,
+  "centro_dia|07": 1,
+  "centro_dia|17": 3,
+  "centro_dia|19": 1,
+  "piso_insercion|03": 1,
+  "piso_insercion|01": 1,
+  "residencia_mayores|07": 1,
+  "residencia_mayores|15": 1,
+  "residencia_mayores|04": 1,
+  "servicio_especifico|01": 2,
+  "servicio_especifico|None": 1,
+  "centro_mayores|02": 3,
+  "centro_mayores|21": 3,
+  "centro_mayores|08": 8,
+  "centro_mayores|13": 7,
+  "centro_mayores|20": 5,
+  "centro_mayores|07": 2,
+  "centro_mayores|01": 4,
+  "centro_mayores|09": 4,
+  "centro_mayores|12": 7,
+  "centro_mayores|15": 8,
+  "centro_mayores|03": 3,
+  "centro_mayores|16": 7,
+  "centro_mayores|10": 5,
+  "centro_mayores|05": 3,
+  "centro_mayores|19": 2,
+  "centro_mayores|17": 8,
+  "centro_mayores|11": 5,
+  "centro_mayores|14": 3,
+  "centro_mayores|04": 2,
+  "centro_mayores|06": 3,
+  "centro_mayores|18": 2,
+  "albergue|09": 3,
+  "albergue|01": 2,
+  "albergue|08": 1,
+  "albergue|07": 1,
+  "servicio_especifico|06": 1,
+  "servicio_especifico|11": 1,
+  "ciam|13": 1
+ },
+ "no_encajan_sugerido": {
+  "servicio_especifico": 6
+ },
+ "excluidos": 142,
+ "pendientes": [
+  [
+   "MAD-C-11089192",
+   "Centro de crisis 24h contra la violencia sexual Pilar Estébanez",
+   "La fuente no publica distrito/barrio."
+  ],
+  [
+   "MAD-C-12600960",
+   "Centro ASPA 5. Ámbito de actuación: Cañada Real.",
+   "Programa de Apoyo Socioeducativo y Prelaboral para Adolescentes. La fuente no publica distrito/barrio."
+  ],
+  [
+   "MAD-C-10201656",
+   "Centro de Atención a la Infancia CAI 10 Villaverde",
+   "Centro de Atención a la Infancia (protección de menores). La fuente no publica distrito/barrio."
+  ],
+  [
+   "MAD-C-5426327",
+   "Centro de Día Infantil del Distrito Arganzuela (en CEIP Menéndez Pelayo)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-6107406",
+   "Centro de Día Infantil del Distrito Carabanchel 1 (en CEIP Perú)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-171026",
+   "Centro de Día Infantil del Distrito Carabanchel 2 (en CEIP Capitán Cortés)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-169324",
+   "Centro de Día Infantil del Distrito Centro 1 (en sede Cruz Roja)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-6108331",
+   "Centro de Día Infantil del Distrito Centro 2 (en CEIP Antonio Moreno Rosales)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-170988",
+   "Centro de Día Infantil del Distrito Chamartín (en Centro Cultural Nicolás Salmerón)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-6108345",
+   "Centro de Día Infantil del Distrito Chamberí (en CEIP Fernando el Católico)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-6107330",
+   "Centro de Día Infantil del Distrito Ciudad Lineal (en CEIP Ghandi)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-170993",
+   "Centro de Día Infantil del Distrito Fuencarral-El Pardo (en Casa de los Niños)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-171058",
+   "Centro de Día Infantil del Distrito Hortaleza (en Centro Santiago Apóstol)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-171009",
+   "Centro de Día Infantil del Distrito Latina 1 (en CEIP Costa Rica)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-6105543",
+   "Centro de Día Infantil del Distrito Latina 2 (en CEIP Bolivia)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-10922826",
+   "Centro de Día Infantil del Distrito Latina 3 (en CEIP Jovellanos)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-6106604",
+   "Centro de Día Infantil del Distrito Moratalaz (en CEIP Fontarron)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-170979",
+   "Centro de Día Infantil del Distrito Puente de Vallecas 1 (en CEIP García Morente)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-6108383",
+   "Centro de Día Infantil del Distrito Puente de Vallecas 2 (en CEIP Javier de Miguel)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-6106345",
+   "Centro de Día Infantil del Distrito Retiro (en CEIP Ciudad de Roma)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-171083",
+   "Centro de Día Infantil del Distrito San Blas-Canillejas 1 (en CEIP La Alameda)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-6107166",
+   "Centro de Día Infantil del Distrito San Blas-Canillejas 2 (en CEIP República de Chile)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-5426500",
+   "Centro de Día Infantil del Distrito Tetuán 1 (en Centro Social Comunitario Josefa Amar)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-6106536",
+   "Centro de Día Infantil del Distrito Tetuán 2 (en CEIP Ignacio Zuloaga)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-11388150",
+   "Centro de Día Infantil del Distrito Tetuán 3 (en sede Cruz Roja)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-6108339",
+   "Centro de Día Infantil del Distrito Usera 1 (en CEIP Marcelo Usera)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-5426510",
+   "Centro de Día Infantil del Distrito Usera 2 (en CEIP Ciudad de Jaén)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-5426540",
+   "Centro de Día Infantil del Distrito Vicálvaro (en CEIP Doctor Severo Ochoa)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-6107095",
+   "Centro de Día Infantil del Distrito Villa de Vallecas (en CEIP Honduras)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-171077",
+   "Centro de Día Infantil del Distrito Villaverde 1 (en CEIP Navas de Tolosa)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-6107234",
+   "Centro de Día Infantil del Distrito Villaverde 2 (en CEIP Cristóbal Colón)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-11826998",
+   "Centro de Día Infantil del Distrito Villaverde 3 (en CEIP El Espinillo)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+  ],
+  [
+   "MAD-C-173553",
+   "Programa Quedamos al salir de clase Distrito Centro (en CEIP Emilia Pardo Bazán)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. Es un programa en un colegio, no un centro propio."
+  ],
+  [
+   "MAD-C-173540",
+   "Programa Quedamos al salir de clase Distrito de Moratalaz (en CEIP Francisco de Luis)",
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. Es un programa en un colegio, no un centro propio."
+  ],
+  [
+   "MAD-C-5505290",
+   "Puntos de Encuentro Familiar (PEF)",
+   "El dataset publica un único registro para todos los Puntos de Encuentro Familiar; puede haber varias sedes no desglosadas."
+  ],
+  [
+   "MAD-C-4563721",
+   "Centro de Día Municipal 'Carmen Laforet'",
+   "Centro de día municipal para mayores. La fuente no publica distrito/barrio."
+  ],
+  [
+   "MAD-C-11779",
+   "Centro de Día Municipal 'Santa Engracia'",
+   "Centro de día municipal para mayores. La fuente no publica distrito/barrio."
+  ],
+  [
+   "MAD-C-11602107",
+   "Oficina de Vida Independiente para personas con discapacidad intelectual o del desarrollo",
+   "Oficina municipal (correo @madrid.es). La fuente no publica distrito/barrio."
+  ],
+  [
+   "MAD-C-12316326",
+   "Centro Acogida El Vivero",
+   "Centro de acogida que figura solo en el dataset genérico 212774; no consta expresamente que sea de la red municipal."
+  ],
+  [
+   "MAD-C-12076300",
+   "Centro de Acogida Mejía Lequerica",
+   "Centro de acogida que figura solo en el dataset genérico 212774; no consta expresamente que sea de la red municipal."
+  ],
+  [
+   "MAD-C-5309191",
+   "Centro de acogida para familias inmigrantes - San Roque",
+   "Centro de acogida que figura solo en el dataset genérico 212774; no consta expresamente que sea de la red municipal."
+  ],
+  [
+   "MAD-C-5428135",
+   "Centro de Acogida 'Ciudad Lineal'",
+   "Centro de acogida que figura solo en el dataset genérico 212774; no consta expresamente que sea de la red municipal."
+  ],
+  [
+   "MAD-C-11571909",
+   "Centro de emergencia para víctimas de trata Mariana Pineda",
+   "Solo aparece en el dataset genérico 212774; gestionado por una entidad (Trabe). No consta expresamente la titularidad municipal. La fuente no publica distrito/barrio."
+  ],
+  [
+   "MAD-C-180107",
+   "Oficina municipal de información, orientación y acompañamiento para la integración social de la población inmigrante. Oficina norte",
+   "Oficina municipal de información y acompañamiento a inmigrantes; correo de una entidad gestora. UO asignada por materia (Inclusión Social)."
+  ],
+  [
+   "MAD-C-185496",
+   "Oficina municipal de información, orientación y acompañamiento para la integración social de la población inmigrante. Oficina sur",
+   "Oficina municipal de información y acompañamiento a inmigrantes; correo de una entidad gestora. UO asignada por materia (Inclusión Social)."
+  ],
+  [
+   "MAD-C-CIAM-PUENTE-VALLECAS",
+   "CIAM Puente de Vallecas",
+   "Empieza a funcionar oficialmente el 15/12/2026 (Francisco Ursua, 14/12/2026). Dirección sin publicar: la nota de prensa oficial del Ayuntamiento (28/05/2026) no la da y no he encontrado ficha del centro en madrid.es ni en datos.madrid.es (dataset 205736). Madridiario (14/12/2026) cita al delegado del Área diciendo que empezó su actividad el 1 de noviembre y que está en un centro cultural: discrepancia con la fecha de Francisco, por aclarar. La Junta de Gobierno aprobó el 28/05/2026 el contrato para gestionarlo (1,5 M€, plurianual, Plan SURES), de modo que la gestión es contratada: tipo_gestion sin rellenar hasta confirmarlo."
+  ]
+ ]
+}
