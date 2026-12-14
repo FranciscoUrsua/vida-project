@@ -1,25 +1,47 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-14 (comentarios de las DS del 8 y 9 dic, hecho)
+**Última actualización:** 2026-12-14 (correcciones de los informes 11-14, tareas 2 a 14, hecho)
 
 ---
 
-**Tarea completada (14 dic):** comentarios de las DS del 8 y 9 dic (`grok/2026-12-comentarios-ds-08-09.md`), tareas 1 a 7, de `2cd626e6` a `23126863`, con un commit por DS.
-- Solo cambian comentarios y los dos mensajes de `UnauthorizedException`: `noEsSupervisor()` ya no nombra el rol y `uoAjena()` habla del ámbito.
-- **DS-2026-12-14-04** (Francisco: «Reescribirla»): la cabecera de `InformeResource` nombra `BackofficePolicy::verDocumentos` y el filtro de personas protegidas.
-- Las DS-2026-12-08-01 y las 2026-12-09-01 a 06 quedan `aplicada` en `decisiones-sesion.md`, con su commit.
-- Tests: `ControlAlertasSupervisorTest` y `MensajeriaServiceTest` (27), y `ComentariosSinRellenoTest` y `DocblocksEstructuralesTest`, en verde.
-- Siguen en el BACKLOG: retirar `RegistroAtencion::crearDesdeOrigen()` y el texto de pantalla de `ConfiguracionHorarioLaboralResource`.
-- Prueba de aceptación con `rg` desde `vida/`: solo sale la descripción de pantalla que sigue en el BACKLOG.
+**Tarea completada (14 dic):** correcciones de los informes de calidad del 11 al 14 dic (`grok/2026-12-correcciones-informes-11-14.md`), tareas 2 a 14, de `42fba769` a `4e78cdd2`, con un commit por paso. La tarea 1 ya estaba hecha.
 
-```
-app/Filament/Resources/ConfiguracionHorarioLaboralResource.php:47:                ->description('Este horario se usa para calcular vencimientos de alertas hasta que el módulo de Agenda esté disponible.')
-```
+**Calidad de código** en verde sobre `4e78cdd2`, run 49377025077. Los commits anteriores de la instrucción también en verde.
+
+| Tarea | Estado | Commits |
+|---|---|---|
+| 2. Historia vigente y persona sin ámbito | hecha (DS-2026-12-14-05) | `42fba769`, `d89455cb` |
+| 3. `VerificadorRequisitos::ejecutar()` | hecha; los bypass que quedan, anotados en el BACKLOG | `d26a7fd8` a `30b28541` |
+| 4. Pendientes filtrados antes del límite | hecha | `cc540a74` |
+| 5. Domicilio y número de página del documento del plan | hecha | `cdd85dc3` a `f1630d15` |
+| 6. `x-requisitos::resultado` sin consultas | hecha | `61d8482e`, `20180e9b` |
+| 7. `ConsentimientosPersona` partida | hecha (DS-2026-12-14-06) | `ec63a778` a `29a8e73e` |
+| 8. `SinLogicaEspecificaTest` sobre todo el código | hecha | `1901fb24` |
+| 9. Coste de consultas (custodia, ficha, instrumentos) | hecha | `879d0f9f`, `c77ce858`, `537c761e`, `34f9a165` |
+| 10. Vistas de instrumentos sin lógica | hecha | `538c6267`, `ac0b4cfd` |
+| 11. Padrón: regla de gestión y alta mínima | hecha; **DS-2026-12-14-07 y 08 abiertas** | `fd2c105d` a `5ab227c1` |
+| 12. Encuestas: auditoría en la transacción y `catch` muerto | hecha | `01f0363e`, `324f7551` |
+| 13. `generarAlguno` | hecha | `2d6ef194` |
+| 14. `TutelaEntidadPublicaForm` | hecha | `4e78cdd2` |
+
+**Tests nuevos**: TF-CON-48 a 60, TF-PFE-36 a 40, TF-PAD-33 y 34, y TF-ENC-41, cada uno con su negativo comprobado. Los detalles de cada tarea están en `CHANGELOG-122026.md`.
+
+**Comprobaciones**
+- CI-03: `'en_seguimiento'` solo sale en `HistoriaVigenteTest`.
+- CI-04: quedan los usos anotados de la tarea 3.
+- CI-05: el baseline no tiene líneas nuevas.
 
 **Siguiente paso propuesto:**
-1. Tareas 2 a 14 de `grok/2026-12-correcciones-informes-11-14.md`. La 2 está adelantada en parte: Consentimientos ya usa los scopes de la historia.
-2. Luego, `grok/2026-12-separacion-municipio-madrid.md`.
-3. Pendiente de Francisco: confirmar la DS-2026-12-14-03 (la vigilancia de centros con la fecha de hoy).
+1. **Francisco hará una recarga limpia de los datos.** Después, las contraseñas antiguas del historial dejan de servir. Antes de lanzar `Demo\EncuestasPruebaSeeder` hay que crear `admin@vida.local` con `vida:crear-admin`.
+2. Pendiente de Francisco:
+   - DS-2026-12-14-03 (confirmar la fecha de hoy en la vigilancia de centros);
+   - DS-2026-12-14-07 (el botón del Padrón en la Historia Social);
+   - DS-2026-12-14-08 (umbral del conviviente del Padrón);
+   - PD-2026-12-14-01 y 02.
+3. Lanzar a mano la suite nocturna, porque los refactors de requisitos (tarea 3) y de la ficha (tareas 7 y 9) son transversales: `gh workflow run nightly-tests.yml`.
+4. Luego, `grok/2026-12-separacion-municipio-madrid.md`.
+
+**Antes (14 dic):** comentarios de las DS del 8 y 9 dic (`grok/2026-12-comentarios-ds-08-09.md`), de `2cd626e6` a `23126863`. La DS-2026-12-14-04 está aplicada. Siguen en el BACKLOG retirar `RegistroAtencion::crearDesdeOrigen()` y el texto de pantalla de `ConfiguracionHorarioLaboralResource`.
 
 **Antes (14 dic):** informes de calidad del 9 y 10 dic (instrucción `grok/2026-12-calidad-informes-09-10-dic.md`), las seis tareas. «Calidad de código» en verde en todos los commits; el último de código es `5cb01d67`, run 49325142630. BACKLOG §1.4 marcado como hecho.
 
