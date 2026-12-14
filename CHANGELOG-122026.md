@@ -2,6 +2,22 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 3.2 (Centro): la inscripción en una actividad por `ejecutar()`; la persona dada de baja ya no se inscribe
+
+Módulo: Centro. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 3, commit 3.2.
+
+**Qué cambia**
+- `InscripcionActividadService::registrar()` usa `VerificadorRequisitos::ejecutar()`. El bloqueo consultivo de la sesión sigue en la transacción de fuera.
+- El closure contiene la comprobación de plazas, la inscripción en el centro y la creación de la inscripción. El orden es el de antes: verificar, plazas, centro, crear, justificaciones y después `alInscribir`.
+
+**Cambio de conducta declarado**: una persona dada de baja ya no supera la verificación. Antes, `withoutGlobalScopes()` la encontraba y la inscripción seguía adelante.
+
+**TF-CON-51** (`Modules/Consentimientos/tests/Feature/Enganches/PersonaDeBajaTest.php`)
+- Inscribir a una persona dada de baja falla y no deja inscripción. Restaurada, se inscribe.
+- Negativo comprobado: con `withoutGlobalScopes()` en `ejecutar()`, la inscripción sale y el test falla.
+
+**Regresión**: `AccionesTest` (enganches) y los cinco de actividades (`AforoTest`, `PermisosInscripcionTest`, `CicloVidaActividadTest`, `InscripcionPrescripcionTest` e `InscripcionLibreTest`), sin tocar. 38 en verde contando TF-CON-51.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 3.2 (Intervención): apertura, plan y derivación por `ejecutar()`
 
 Módulo: Intervención. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 3, commit 3.2.

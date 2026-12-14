@@ -191,44 +191,43 @@ class InscripcionActividadService
             }
 
             // El centro que cuenta es el de la actividad (§7.1 del diseño de consentimientos)
-            $requisitos = app(VerificadorRequisitos::class);
-            $verificacion = $requisitos->exigir(
+            $inscripcion = app(VerificadorRequisitos::class)->ejecutar(
                 ContextoAccion::paraActividad($actividad, $actor),
-                Ciudadano::withoutGlobalScopes()->findOrFail($ciudadanoId),
+                $ciudadanoId,
                 $justificacionRequisitos,
+                function () use ($sesion, $actividad, $ciudadanoId, $via, $actor, $prescripcion, $inscribirEnCentro): InscripcionSesion {
+                    $plazas = $sesion->plazasLibres($via);
+
+                    if ($plazas !== null && $plazas < 1) {
+                        throw new DomainException($via === ViaInscripcion::Prescripcion
+                            ? 'No quedan plazas de prescripción en esta sesión.'
+                            : 'No quedan plazas de acceso libre en esta sesión.');
+                    }
+
+                    if ($actividad->requiere_inscripcion_centro && ! $actividad->ciudadanoInscritoEnCentro($ciudadanoId)) {
+                        if (! $inscribirEnCentro) {
+                            throw new InscripcionCentroRequerida($actividad->centro);
+                        }
+
+                        InscripcionCentro::create([
+                            'centro_id' => $actividad->centro_id,
+                            'ciudadano_id' => $ciudadanoId,
+                            'fecha_alta' => today(),
+                            'activa' => true,
+                        ]);
+                    }
+
+                    return InscripcionSesion::create([
+                        'sesion_actividad_id' => $sesion->id,
+                        'ciudadano_id' => $ciudadanoId,
+                        'via' => $via,
+                        'prescripcion_id' => $prescripcion?->id,
+                        'estado' => EstadoInscripcionSesion::Inscrita,
+                        'inscrita_por_id' => $actor->id,
+                    ]);
+                },
             );
 
-            $plazas = $sesion->plazasLibres($via);
-
-            if ($plazas !== null && $plazas < 1) {
-                throw new DomainException($via === ViaInscripcion::Prescripcion
-                    ? 'No quedan plazas de prescripción en esta sesión.'
-                    : 'No quedan plazas de acceso libre en esta sesión.');
-            }
-
-            if ($actividad->requiere_inscripcion_centro && ! $actividad->ciudadanoInscritoEnCentro($ciudadanoId)) {
-                if (! $inscribirEnCentro) {
-                    throw new InscripcionCentroRequerida($actividad->centro);
-                }
-
-                InscripcionCentro::create([
-                    'centro_id' => $actividad->centro_id,
-                    'ciudadano_id' => $ciudadanoId,
-                    'fecha_alta' => today(),
-                    'activa' => true,
-                ]);
-            }
-
-            $inscripcion = InscripcionSesion::create([
-                'sesion_actividad_id' => $sesion->id,
-                'ciudadano_id' => $ciudadanoId,
-                'via' => $via,
-                'prescripcion_id' => $prescripcion?->id,
-                'estado' => EstadoInscripcionSesion::Inscrita,
-                'inscrita_por_id' => $actor->id,
-            ]);
-
-            $requisitos->registrarJustificaciones($verificacion, $inscripcion);
             ($this->alInscribir)($inscripcion);
 
             return $inscripcion;
