@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Separación del municipio de Madrid, tarea 2.10 (cierre): TF-MUN-26
+
+Área: tests (Municipios). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.10. El tipo `centro_mayores` se añadió al paquete en la primera parte, y el validador de la 2.2 ya controla que el tipo de cada centro esté en `tipos_centro.yaml`. No hacía falta tocar el núcleo.
+
+- `tests/Feature/Municipios/CentrosMayoresTest.php` (TF-MUN-26, nuevo):
+  - `DatosInicialesSeeder` + `vida:municipio:cargar madrid` crea el tipo «Centro Municipal de Mayores» (CMM) y sus 94 centros. La UO instrumental de cada uno (RN-14) cuelga de la UO que le da el paquete: son los 21 «Departamento de Servicios Sociales del Distrito de …».
+  - Una segunda carga no cambia ninguna fila de tipos de centro, centros, UO, denominaciones ni catálogos.
+  - Una copia del paquete sin `centro_mayores` en `tipos_centro.yaml` no valida: 94 errores, y `vida:municipio:validar` sale con 1.
+  - Negativo comprobado: sin el tipo en el paquete, el primer caso falla.
+
 ## 2026-12-14 — Separación del municipio de Madrid, tarea 2.8: `MigracionTipoCentro` sin datos de Madrid
 
 Área: Centro, instalación. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.8.
