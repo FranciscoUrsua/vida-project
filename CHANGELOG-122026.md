@@ -2,6 +2,21 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Calidad del 9 y 10 dic, tarea 3.1 (vigilancia): la de centros reutiliza `MotivoCuadranteVacio`
+
+Área: sistema (`vida/app`). Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 3, commit 3.1. DS-2026-12-14-03 (implementada, a confirmar por Francisco).
+
+- `VigilanciaSistema::configuracionCentros()` usa `MotivoCuadranteVacio::todosEn($centro, today())`.
+  - Pierde sus consultas propias a `HorarioCentro`, `PerfilHorarioProfesional` y `ConfiguracionEfectivaCentro`, y esos tres `use`.
+  - Pasa de 439 a 422 líneas.
+- El orden de los motivos y el texto no cambian (tipo de slot, horario, perfiles), así que la huella es la misma y los avisos ya enviados no se repiten.
+- **Fecha que manda: hoy** (DS-2026-12-14-03, opción (a)), no el día 1 del mes como el cuadrante.
+  - La vigilancia mira si el centro está configurado ahora, para corregirlo. El cuadrante del mes que se quedó sin huecos ya lo avisa la publicación.
+  - Es la conducta de antes.
+- **TF-BLQ-64** (`VigilanciaConfiguracionCentrosTest::tf_blq_64…`): con fecha 20 dic y un horario vigente desde el 15 dic, `delMes(…, 2026, 12)` da «sin horario vigente», pero `sistema:vigilar` da «Todo en orden.». El 10 dic sí avisa de «sin horario vigente».
+  - **Negativo comprobado**: con `today()->startOfMonth()` en la vigilancia, el test falla («Expected status code 0 but received 1»).
+- **Regresión**, sin tocar los tests salvo añadir TF-BLQ-64: `VigilanciaSistemaTest`, `VigilanciaCatalogosTest`, `VigilanciaConfiguracionCentrosTest` y `CentroMinimoFuncionalTest`, 19 en verde.
+
 ## 2026-12-14 — Calidad del 9 y 10 dic, tarea 3.1 (Agenda): `MotivoCuadranteVacio::todosEn()` y scope `vigentesEn`
 
 Área: Agenda (servicio compartido que usará la vigilancia del sistema). Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 3, commit 3.1, la parte del módulo (va antes que el commit de `app/`).

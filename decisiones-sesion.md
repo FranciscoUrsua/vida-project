@@ -828,3 +828,17 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «created_at e id (Recomendado)».
 - **Estado:** `aplicada`
 - **Dónde se aplicó:** `HistoriaSocial::scopePrincipalDe()` (commit 1.1 de la tarea 1).
+
+## DS-2026-12-14-03
+
+- **Fecha y hora:** 2026-12-14 15:16 (Europe/Madrid)
+- **Tarea:** informes de calidad del 9 y 10 dic (`docs/instrucciones-cli/grok/2026-12-calidad-informes-09-10-dic.md`), tarea 3, commit 3.1: la vigilancia de centros reutiliza `MotivoCuadranteVacio`.
+- **Pregunta (literal):** «¿Qué fecha manda en la vigilancia de la configuración de centros (`sistema:vigilar`)? (a) Hoy, como hasta ahora: un horario que entra en vigor a mitad del mes actual deja de dar aviso desde ese día, aunque el cuadrante de este mes, que se genera con el horario vigente el día 1, se haya quedado sin huecos. (b) El primer día del mes actual, como el cuadrante: la vigilancia sigue avisando de «sin horario vigente» hasta fin de mes aunque el centro ya tenga horario, y deja de avisar el día 1 del mes siguiente.»
+- **Opción implementada:** (a), hoy.
+  - La vigilancia mira si el centro está configurado ahora, para que `adm_sistema` lo corrija. Con (b), el aviso seguiría abierto después de corregirlo y no habría nada que hacer hasta el mes siguiente.
+  - El cuadrante del mes en curso que se quedó sin huecos ya lo avisa la publicación (`MotivoCuadranteVacio::delMes()`, a la supervisión del centro y en pantalla).
+  - Además, (a) es la conducta de antes: nada cambia al desplegar.
+  - Lo fija TF-BLQ-64.
+- **Respuesta (literal):** pendiente de que Francisco la confirme (la instrucción pide implementar una opción y anotarla).
+- **Estado:** `aplicada` (a confirmar)
+- **Dónde se aplicó:** `VigilanciaSistema::configuracionCentros()` → `MotivoCuadranteVacio::todosEn($centro, today())`; test `tf_blq_64` en `tests/Feature/Sistema/VigilanciaConfiguracionCentrosTest.php`.

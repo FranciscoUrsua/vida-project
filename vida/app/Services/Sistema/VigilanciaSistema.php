@@ -10,11 +10,8 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
-use Modules\Agenda\Models\HorarioCentro;
-use Modules\Agenda\Models\PerfilHorarioProfesional;
 use Modules\Agenda\Services\MotivoCuadranteVacio;
 use Modules\Centro\Models\Centro;
-use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 use Modules\Comunicaciones\Avisos\Aviso;
 use Modules\Comunicaciones\Avisos\Destinatario;
 use Modules\Comunicaciones\Avisos\TextoCorreo;
@@ -287,27 +284,13 @@ class VigilanciaSistema
      */
     private function configuracionCentros(): ?FalloVigilancia
     {
-        $configuracion = app(ConfiguracionEfectivaCentro::class);
-        $hoy = today()->toDateString();
+        $motivos = app(MotivoCuadranteVacio::class);
         $incompletos = [];
 
+        // Hoy, no el día 1 del mes como el cuadrante: un horario que entra en vigor a mitad de mes
+        // deja de avisar desde ese día (DS-2026-12-14-03)
         foreach (Centro::where('activo', true)->orderBy('nombre')->get() as $centro) {
-            $faltan = [];
-            $tipoSlot = $configuracion->tipoSlotCitas($centro);
-            if ($tipoSlot === null || ! $tipoSlot->activo) {
-                $faltan[] = MotivoCuadranteVacio::SIN_TIPOS_SLOT;
-            }
-            if (HorarioCentro::vigenteDelCentro($centro->id) === null) {
-                $faltan[] = MotivoCuadranteVacio::SIN_HORARIO;
-            }
-            $hayPerfiles = PerfilHorarioProfesional::where('centro_id', $centro->id)
-                ->where('activo', true)
-                ->whereDate('vigente_desde', '<=', $hoy)
-                ->where(fn ($q) => $q->whereNull('vigente_hasta')->orWhereDate('vigente_hasta', '>=', $hoy))
-                ->exists();
-            if (! $hayPerfiles) {
-                $faltan[] = MotivoCuadranteVacio::SIN_PERFILES;
-            }
+            $faltan = $motivos->todosEn($centro, today());
             if ($faltan !== []) {
                 $incompletos[] = "{$centro->nombre} (#{$centro->id}): ".implode(', ', $faltan);
             }

@@ -10,6 +10,7 @@ use App\Services\Sistema\VigilanciaSistema;
 use Database\Seeders\PermisosSeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Process;
 use Modules\Agenda\Models\HorarioCentro;
@@ -118,6 +119,32 @@ class VigilanciaConfiguracionCentrosTest extends TestCase
         $this->artisan('sistema:vigilar')->assertSuccessful();
 
         $this->assertCount(0, $this->avisosDe($this->admSistema));
+    }
+
+    /**
+     * TF-BLQ-64 — Manda la fecha de hoy (DS-2026-12-14-03): un horario que entra en vigor a mitad del
+     * mes actual no avisa desde ese día, aunque el cuadrante de este mes, del día 1, no lo tenga. [negativo]
+     */
+    #[Test]
+    public function tf_blq_64_un_horario_que_entra_en_vigor_a_mitad_de_mes_cuenta_desde_ese_dia(): void
+    {
+        // El resto de comprobaciones en verde en la fecha fingida: el latido es de «ahora»
+        Carbon::setTestNow('2026-12-20 10:00:00');
+        app(LatidoPlanificador::class)->registrar();
+        $this->tipoSlotDeCitas();
+        $this->perfilHorario();
+        $this->horario();
+        HorarioCentro::where('centro_id', $this->centro->id)->update(['vigente_desde' => '2026-12-15']);
+
+        $this->assertSame(MotivoCuadranteVacio::SIN_HORARIO, app(MotivoCuadranteVacio::class)->delMes($this->centro->id, 2026, 12), 'El cuadrante del mes mira el día 1.');
+        $this->artisan('sistema:vigilar')->expectsOutputToContain('Todo en orden.')->assertSuccessful();
+        $this->assertCount(0, $this->avisosDe($this->admSistema));
+
+        // [negativo] Antes de que entre en vigor, avisa
+        Carbon::setTestNow('2026-12-10 10:00:00');
+        app(LatidoPlanificador::class)->registrar();
+        $this->artisan('sistema:vigilar')->assertFailed();
+        $this->assertStringContainsString(MotivoCuadranteVacio::SIN_HORARIO, $this->avisosDe($this->admSistema)->first()->cuerpo);
     }
 
     private function tipoSlotDeCitas(): void
