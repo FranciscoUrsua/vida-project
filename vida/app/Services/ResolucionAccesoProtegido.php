@@ -152,7 +152,7 @@ class ResolucionAccesoProtegido
         }
 
         return $this->resolver($acceso, $resolutor, [
-            'estado' => 'aprobado',
+            'estado' => AccesoProtegido::ESTADO_APROBADO,
             'acceso_valido_hasta' => $hasta,
         ], 'Tu solicitud de acceso a una persona protegida ha sido aprobada hasta el '.$hasta->format('d/m/Y').'.');
     }

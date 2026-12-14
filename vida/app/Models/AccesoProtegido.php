@@ -43,6 +43,8 @@ class AccesoProtegido extends Model
     /** @use HasFactory<AccesoProtegidoFactory> */
     use HasFactory;
 
+    public const ESTADO_APROBADO = 'aprobado';
+
     protected $table = 'accesos_protegidos';
 
     protected $fillable = [
@@ -75,19 +77,26 @@ class AccesoProtegido extends Model
     }
 
     /**
-     * Aprobaciones vigentes de un usuario para un ciudadano: aprobadas y sin caducar.
+     * Aprobaciones vigentes: aprobadas y sin caducar. Único criterio de vigencia (policies,
+     * ámbito y listados).
      *
-     * Único criterio de vigencia: lo usan CiudadanoPolicy y AccesoExpediente.
+     * @param Builder<self> $query
      *
+     * @return Builder<self>
+     */
+    public function scopeVigentes(Builder $query): Builder
+    {
+        return $query->where($query->qualifyColumn('estado'), self::ESTADO_APROBADO)
+            ->where(fn (Builder $q) => $q->whereNull($query->qualifyColumn('acceso_valido_hasta'))->orWhere($query->qualifyColumn('acceso_valido_hasta'), '>=', now()));
+    }
+
+    /**
      * @param Builder<self> $query
      *
      * @return Builder<self>
      */
     public function scopeVigentePara(Builder $query, int $usuarioId, int $ciudadanoId): Builder
     {
-        return $query->where('usuario_id', $usuarioId)
-            ->where('ciudadano_id', $ciudadanoId)
-            ->where('estado', 'aprobado')
-            ->where(fn (Builder $q) => $q->whereNull('acceso_valido_hasta')->orWhere('acceso_valido_hasta', '>=', now()));
+        return $query->where('usuario_id', $usuarioId)->where('ciudadano_id', $ciudadanoId)->vigentes();
     }
 }

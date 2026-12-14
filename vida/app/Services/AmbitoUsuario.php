@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
 use Modules\Centro\Models\Centro;
+use Modules\Intervencion\Enums\EstadoPlan;
 
 /**
  * Único punto de cálculo del ámbito de un usuario (RN-13 de docs/modulo-tipo-centro.md).
@@ -121,7 +122,7 @@ class AmbitoUsuario
      */
     public function gestionaProtegido(User $usuario, Ciudadano|HistoriaSocial $objetivo): bool
     {
-        $historia = $objetivo instanceof HistoriaSocial ? $objetivo : $this->historiaAbiertaDe($objetivo->id);
+        $historia = $objetivo instanceof HistoriaSocial ? $objetivo : $this->historiaPrincipalDe($objetivo->id);
 
         if ($historia === null) {
             return false;
@@ -151,7 +152,7 @@ class AmbitoUsuario
      */
     public function centrosDeLaPersona(Ciudadano|HistoriaSocial $objetivo): Collection
     {
-        $historia = $objetivo instanceof HistoriaSocial ? $objetivo : $this->historiaAbiertaDe($objetivo->id);
+        $historia = $objetivo instanceof HistoriaSocial ? $objetivo : $this->historiaPrincipalDe($objetivo->id);
 
         if ($historia === null) {
             return new Collection;
@@ -172,7 +173,7 @@ class AmbitoUsuario
         return $this->cachePlanes[$historia->id] ??= array_values(array_map('intval', DB::table('planes_intervencion as p')
             ->join('centros as c', 'c.id', '=', 'p.centro_id')
             ->where('p.historia_id', $historia->id)
-            ->where('p.estado', '<>', 'cerrado')
+            ->where('p.estado', '<>', EstadoPlan::Cerrado->value)
             ->whereNull('p.deleted_at')
             ->whereNotNull('c.unidad_organizativa_id')
             ->distinct()
@@ -210,7 +211,7 @@ class AmbitoUsuario
                 ->orWhereIn('historias_sociales.id', function (QueryBuilder $planes) use ($protegidas): void {
                     $planes->select('p.historia_id')->from('planes_intervencion as p')
                         ->join('centros as c', 'c.id', '=', 'p.centro_id')
-                        ->where('p.estado', '<>', 'cerrado')
+                        ->where('p.estado', '<>', EstadoPlan::Cerrado->value)
                         ->whereNull('p.deleted_at')
                         ->whereIn('c.unidad_organizativa_id', $protegidas);
                 })
@@ -224,13 +225,15 @@ class AmbitoUsuario
         });
     }
 
-    /** Historia abierta más reciente de una persona, sin scope. */
-    private function historiaAbiertaDe(int $ciudadanoId): ?HistoriaSocial
+    /**
+     * Historia principal de la persona, la que da su UO. Sin AmbitoUoScope: con él, la historia de
+     * otra UO no se encontraría y se confundiría con «sin historia» (B3 de estabilización).
+     */
+    public function historiaPrincipalDe(int $ciudadanoId): ?HistoriaSocial
     {
         return HistoriaSocial::withoutGlobalScope(AmbitoUoScope::class)
             ->where('ciudadano_id', $ciudadanoId)
-            ->whereIn('estado', ['abierta', 'en_seguimiento'])
-            ->latest()
+            ->principal()
             ->first();
     }
 

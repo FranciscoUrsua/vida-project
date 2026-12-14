@@ -818,3 +818,13 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «Solo el correo (Recomendado)».
 - **Estado:** `aplicada`
 - **Dónde se aplicó:** `vida/app/Console/Commands/CrearAdminCommand.php` y `vida/tests/Feature/Auth/CrearAdminCommandTest.php` (commit 1.4).
+
+
+## DS-2026-12-14-02
+
+- **Fecha y hora:** 2026-12-14 13:58 (Europe/Madrid)
+- **Tarea:** informes de calidad del 9 y 10 dic (`docs/instrucciones-cli/grok/2026-12-calidad-informes-09-10-dic.md`), tarea 1, commit 1.1 (scope de «historia principal» en `HistoriaSocial`).
+- **Pregunta (literal):** «La historia principal hoy está escrita dos veces en PHP con `latest()` (solo `created_at` descendente: `CiudadanoPolicy::obtenerHistoriaPrincipal()` y `AmbitoUsuario::historiaAbiertaDe()`) y una en SQL con `created_at` y después `id` descendentes (la lista de documentos). Con dos historias abiertas de la misma persona y el mismo `created_at`, `latest()` devuelve cualquiera de las dos (PostgreSQL no garantiza el orden de los empates) y la lista puede elegir otra. La instrucción dice que si el desempate por `id` cambia el resultado de `latest()` en algún caso, es un cambio de conducta y se pregunta. ¿Qué hago? (a) Un solo scope con `created_at` y `id` descendentes para los tres: el resultado deja de ser arbitrario en los empates y la policy y las listas coinciden siempre. (b) Un solo scope solo con `created_at` (como `latest()`) y la consulta SQL sin el desempate: nada cambia en PHP, pero en los empates la policy y la lista pueden seguir sin coincidir.»
+- **Respuesta (literal):** «created_at e id (Recomendado)».
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** `HistoriaSocial::scopePrincipalDe()` (commit 1.1 de la tarea 1).

@@ -86,11 +86,7 @@ class AmbitoUoScope implements Scope
 
         // Obtener los ciudadano_ids con AccesoProtegido vigente para este usuario
         $ciudadanosConAcceso = AccesoProtegido::where('usuario_id', $usuario->id)
-            ->where('estado', 'aprobado')
-            ->where(function ($q) {
-                $q->whereNull('acceso_valido_hasta')
-                    ->orWhere('acceso_valido_hasta', '>=', now());
-            })
+            ->vigentes()
             ->pluck('ciudadano_id')
             ->toArray();
 

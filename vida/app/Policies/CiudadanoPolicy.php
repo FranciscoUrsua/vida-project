@@ -13,6 +13,7 @@ use Illuminate\Auth\Access\HandlesAuthorization;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
+use Modules\Intervencion\Enums\EstadoPlan;
 use Modules\Intervencion\Services\EncargosDeUsuario;
 
 /**
@@ -279,15 +280,15 @@ class CiudadanoPolicy
         return $consulta
             ->whereNotExists(function (QueryBuilder $historia) use ($protegidas): void {
                 $historia->from('historias_sociales as h')
-                    // La historia principal, como obtenerHistoriaPrincipal()
-                    ->whereRaw("h.id = (SELECT h2.id FROM historias_sociales h2 WHERE h2.ciudadano_id = cp.id AND h2.deleted_at IS NULL AND h2.estado IN ('abierta', 'en_seguimiento') ORDER BY h2.created_at DESC, h2.id DESC LIMIT 1)")
+                    ->where('h.id', '=', HistoriaSocial::withoutGlobalScope(AmbitoUoScope::class)
+                        ->select('historias_sociales.id')->whereColumn('historias_sociales.ciudadano_id', 'cp.id')->principal()->limit(1))
                     ->where(function (QueryBuilder $q) use ($protegidas): void {
                         $q->whereIn('h.unidad_organizativa_id', $protegidas)
                             ->orWhereExists(function (QueryBuilder $planes) use ($protegidas): void {
                                 $planes->from('planes_intervencion as p')
                                     ->join('centros as c', 'c.id', '=', 'p.centro_id')
                                     ->whereColumn('p.historia_id', 'h.id')
-                                    ->where('p.estado', '<>', 'cerrado')
+                                    ->where('p.estado', '<>', EstadoPlan::Cerrado->value)
                                     ->whereNull('p.deleted_at')
                                     ->whereIn('c.unidad_organizativa_id', $protegidas);
                             });
@@ -297,8 +298,7 @@ class CiudadanoPolicy
                 $acceso->from('accesos_protegidos as ap')
                     ->whereColumn('ap.ciudadano_id', 'cp.id')
                     ->where('ap.usuario_id', $usuario->id)
-                    ->where('ap.estado', 'aprobado')
-                    ->where(fn (QueryBuilder $q) => $q->whereNull('ap.acceso_valido_hasta')->orWhere('ap.acceso_valido_hasta', '>=', now()));
+                    ->whereIn('ap.id', AccesoProtegido::vigentes()->select('id'));
             });
     }
 
@@ -335,23 +335,9 @@ class CiudadanoPolicy
         return $this->consultaExternaPermitida($usuario, $ciudadano->id, $ciudadano->colectivo_extra_protegido);
     }
 
-    /**
-     * Obtiene la Historia Social principal del ciudadano para determinar su UO.
-     *
-     * Devuelve la Historia Social más reciente y activa del ciudadano,
-     * que determina a qué UO pertenece funcionalmente.
-     *
-     * Sin AmbitoUoScope: con el scope, la historia de otra UO no se encuentra y se
-     * confundía con «sin historia», que update() y delete() permiten (corregido el
-     * 2026-11-12, B3 de estabilización).
-     */
     private function obtenerHistoriaPrincipal(Ciudadano $ciudadano): ?HistoriaSocial
     {
-        return HistoriaSocial::withoutGlobalScope(AmbitoUoScope::class)
-            ->where('ciudadano_id', $ciudadano->id)
-            ->whereIn('estado', ['abierta', 'en_seguimiento'])
-            ->latest()
-            ->first();
+        return app(AmbitoUsuario::class)->historiaPrincipalDe($ciudadano->id);
     }
 
     /**

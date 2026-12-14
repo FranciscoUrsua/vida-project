@@ -6,6 +6,7 @@ use App\Contracts\AuditableModel;
 use App\Models\Scopes\AmbitoUoScope;
 use App\Traits\Auditable;
 use Database\Factories\HistoriaSocialFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -54,6 +55,9 @@ class HistoriaSocial extends Model implements AuditableModel
     use HasFactory;
 
     use SoftDeletes;
+
+    /** Estados en los que la historia cuenta como abierta (la de la persona, si hay varias, es la principal). */
+    public const ESTADOS_ABIERTA = ['abierta', 'en_seguimiento'];
 
     /**
      * Columna de FK a unidades_organizativas usada por AmbitoUoScope.
@@ -172,6 +176,22 @@ class HistoriaSocial extends Model implements AuditableModel
         }
 
         $this->update(['estado' => 'cerrada']);
+    }
+
+    /**
+     * La historia principal de cada persona, la que da su UO: la abierta más reciente. El
+     * desempate por id hace que la policy y los listados elijan la misma (DS-2026-12-14-02).
+     * Se combina con `where('ciudadano_id', …)` o con `whereColumn` en una subconsulta.
+     *
+     * @param Builder<self> $query
+     *
+     * @return Builder<self>
+     */
+    public function scopePrincipal(Builder $query): Builder
+    {
+        return $query->whereIn($query->qualifyColumn('estado'), self::ESTADOS_ABIERTA)
+            ->orderByDesc($query->qualifyColumn('created_at'))
+            ->orderByDesc($query->qualifyColumn('id'));
     }
 
     /**

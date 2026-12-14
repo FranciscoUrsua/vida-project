@@ -2,6 +2,21 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Calidad del 9 y 10 dic, tarea 1.1: historia principal, estados y acceso vigente en un solo sitio
+
+Área: autorización (modelos y servicios compartidos de `vida/app`). Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 1, commit 1.1. DS-2026-12-14-02 (aplicada).
+
+- **`HistoriaSocial`**:
+  - `ESTADOS_ABIERTA` (`abierta`, `en_seguimiento`): sin enum, como pide la instrucción;
+  - scope `principal()`: abiertas, por `created_at` y después `id` descendentes. El desempate por `id` es DS-2026-12-14-02: antes, `latest()` devolvía cualquiera de dos historias abiertas con el mismo `created_at`, y la lista de documentos podía elegir otra.
+- **`AccesoProtegido`**: `ESTADO_APROBADO` y scope `vigentes()` (aprobado y sin caducar); `vigentePara()` lo reutiliza.
+- **Una sola «historia principal» en PHP**: `AmbitoUsuario::historiaPrincipalDe()` (antes, el privado `historiaAbiertaDe()`) usa el scope, y `CiudadanoPolicy::obtenerHistoriaPrincipal()` delega en él. La subconsulta de `protegidasNoVisibles()` usa el mismo scope en lugar del `whereRaw` con los estados escritos.
+- **Literales fuera**:
+  - `'aprobado'` de `AmbitoUoScope` y `protegidasNoVisibles()` (pasan por `vigentes()`) y de `ResolucionAccesoProtegido` (`ESTADO_APROBADO`);
+  - `'cerrado'` de `AmbitoUsuario::uoIdsPlanesEnCurso()`, `restringirHistoriasGestionables()` y `protegidasNoVisibles()` (`EstadoPlan::Cerrado->value`).
+- Quedan para el commit siguiente, por ser de módulos: `AvisoPlazasService` y `SolicitudPrestacionService`.
+- **Regresión** (8 ficheros, en paralelo con una configuración que los lista): `DocumentosProtegidasListaTest` (TF-CIE-18 y 19), `AdmSistemaSinContenidoTest` (TF-CIE-15 a 17), `PersonasProtegidasTest` (Centro), `AccesoExpedienteTest`, `PersonasRelacionadasProtegidasTest`, `ProtegidosConsultaBasicaTest`, `BuscadorPorPolicyTest` y `AutoridadCentroTest`: 47 en verde, sin tocarlos.
+
 ## 2026-12-14 — Contraseñas fuera del repositorio, paso 1.6: la red
 
 Área: tests de arquitectura y documentación de trabajo. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 1, commit 1.6 (cierre de la tarea 1).
