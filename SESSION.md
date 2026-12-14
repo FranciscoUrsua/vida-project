@@ -1,45 +1,46 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-14 (correcciones de los informes 11-14, tareas 2 a 14, hecho)
+**Última actualización:** 2026-12-14 (separación del municipio de Madrid, fase 1, hecha)
 
 ---
 
-**Tarea completada (14 dic):** correcciones de los informes de calidad del 11 al 14 dic (`grok/2026-12-correcciones-informes-11-14.md`), tareas 2 a 14, de `42fba769` a `4e78cdd2`, con un commit por paso. La tarea 1 ya estaba hecha.
+**Tarea completada (14 dic):** fase 1 de `grok/2026-12-separacion-municipio-madrid.md`: los datos de Madrid fuera de las migraciones y de `DatosInicialesSeeder`. Un commit por tarea:
 
-**Calidad de código** en verde sobre `4e78cdd2`, run 49377025077. Los commits anteriores de la instrucción también en verde.
+| Tarea | Commit |
+|---|---|
+| 0. Instantánea de la instalación de hoy | `3c042068` |
+| 1.1 `Database\Seeders\Municipios\MadridSeeder` provisional y el trait `Tests\Concerns\ConDatosMunicipioMadrid` | `130a047b` |
+| 1.2 La migración territorial `2026_09_30_100003`, vacía (TF-MUN-03) | `e1b45d6c` |
+| 1.3 `DatosInicialesSeeder` sin Madrid; claves de configuración vacías, con `codigo_ine` (TF-MUN-01 y 02) | `c3802e35` |
+| 1.4 Los seeders municipales fallan en una transacción; `AreasEncargoSeeder` avisa (TF-MUN-04 y 05) | `13afee52` |
+| 1.5 La Guía de prestaciones en `vida/database/municipios/madrid/prestaciones/guia-2026.json` (copia idéntica, sha256 `7468bafa…347d`) | `112a3618` |
 
-| Tarea | Estado | Commits |
-|---|---|---|
-| 2. Historia vigente y persona sin ámbito | hecha (DS-2026-12-14-05) | `42fba769`, `d89455cb` |
-| 3. `VerificadorRequisitos::ejecutar()` | hecha; los bypass que quedan, anotados en el BACKLOG | `d26a7fd8` a `30b28541` |
-| 4. Pendientes filtrados antes del límite | hecha | `cc540a74` |
-| 5. Domicilio y número de página del documento del plan | hecha | `cdd85dc3` a `f1630d15` |
-| 6. `x-requisitos::resultado` sin consultas | hecha | `61d8482e`, `20180e9b` |
-| 7. `ConsentimientosPersona` partida | hecha (DS-2026-12-14-06) | `ec63a778` a `29a8e73e` |
-| 8. `SinLogicaEspecificaTest` sobre todo el código | hecha | `1901fb24` |
-| 9. Coste de consultas (custodia, ficha, instrumentos) | hecha | `879d0f9f`, `c77ce858`, `537c761e`, `34f9a165` |
-| 10. Vistas de instrumentos sin lógica | hecha | `538c6267`, `ac0b4cfd` |
-| 11. Padrón: regla de gestión y alta mínima | hecha; **DS-2026-12-14-07 y 08 abiertas** | `fd2c105d` a `5ab227c1` |
-| 12. Encuestas: auditoría en la transacción y `catch` muerto | hecha | `01f0363e`, `324f7551` |
-| 13. `generarAlguno` | hecha | `2d6ef194` |
-| 14. `TutelaEntidadPublicaForm` | hecha | `4e78cdd2` |
+**Estado de la instalación**
+- `DatosInicialesSeeder` solo deja lo general: sin UO, tipos de centro, tipos de plan ni prestaciones.
+- Madrid se instala con `DatosInicialesSeeder`, `vida:crear-admin` y `db:seed --class='Database\Seeders\Municipios\MadridSeeder' --force`.
+- TF-MUN-02 comprueba que eso deja lo mismo que la instantánea `vida/tests/fixtures/municipios/instantanea-madrid-01d9afec.json`.
+- Staging no cambia: no se ha ejecutado nada contra él.
+- Los tests que necesitan Madrid usan `ConDatosMunicipioMadrid`: `cargarDistritosMadrid()`, `cargarTerritorioMadrid()`, `cargarTiposCentroMadrid()` y `cargarMunicipioMadrid()`.
 
-**Tests nuevos**: TF-CON-48 a 60, TF-PFE-36 a 40, TF-PAD-33 y 34, y TF-ENC-41, cada uno con su negativo comprobado. Los detalles de cada tarea están en `CHANGELOG-122026.md`.
-
-**Comprobaciones**
-- CI-03: `'en_seguimiento'` solo sale en `HistoriaVigenteTest`.
-- CI-04: quedan los usos anotados de la tarea 3.
-- CI-05: el baseline no tiene líneas nuevas.
+**Calidad de código** en verde en todos los commits de la fase; el último, `112a3618`, run 49400319462.
 
 **Siguiente paso propuesto:**
-1. **Francisco hará una recarga limpia de los datos.** Después, las contraseñas antiguas del historial dejan de servir. Antes de lanzar `Demo\EncuestasPruebaSeeder` hay que crear `admin@vida.local` con `vida:crear-admin`.
-2. Pendiente de Francisco:
-   - DS-2026-12-14-03 (confirmar la fecha de hoy en la vigilancia de centros);
-   - DS-2026-12-14-07 (el botón del Padrón en la Historia Social);
-   - DS-2026-12-14-08 (umbral del conviviente del Padrón);
-   - PD-2026-12-14-01 y 02.
-3. Lanzar a mano la suite nocturna, porque los refactors de requisitos (tarea 3) y de la ficha (tareas 7 y 9) son transversales: `gh workflow run nightly-tests.yml`.
-4. Luego, `grok/2026-12-separacion-municipio-madrid.md`.
+1. Pendiente de Francisco, de esta fase:
+   - DS-2026-12-14-09 (quitada la inserción de `ciam` en `centro.tipo` de la migración `100010`);
+   - DS-2026-12-14-10 (no completar los enlaces de prestaciones al relanzar; enlaza con la tarea 2.3);
+   - DS-2026-12-14-11 (las fichas de las áreas del encargo, ¿generales o municipales?);
+   - DS-2026-12-14-12 (consentimientos del CIAM: aviso en vez de excepción hasta que el paquete traiga los centros);
+   - PD-2026-12-14-03 (runbook) y 04 (el original de la guía en `docs/referencia/`).
+2. Lanzar a mano la suite nocturna: la fase 1 cambia seeders que usan muchos tests (`gh workflow run nightly-tests.yml`).
+3. Fase 2 de la instrucción: el paquete `municipios/madrid/` y los comandos `vida:municipio:validar` y `vida:municipio:cargar`.
+   - Ojo: `DatabaseSeeder` (desarrollo) llama una a una a las piezas de Madrid (`ConfiguracionMadridSeeder`, SAMUR Social, territorio, `CatalogoTiposCentroSeeder`).
+   - `DemoWorldBuilder` sigue llamando a `MigracionTipoCentro` (tarea 2.7).
+4. Sigue pendiente de antes:
+   - DS-2026-12-14-03, 07 y 08;
+   - PD-2026-12-14-01 y 02;
+   - la recarga limpia de los datos.
+
+**Antes (14 dic):** correcciones de los informes 11-14, tareas 2 a 14, de `42fba769` a `4e78cdd2`, con un commit por paso. «Calidad de código» en verde, run 49377025077. Tests nuevos: TF-CON-48 a 60, TF-PFE-36 a 40, TF-PAD-33 y 34, TF-ENC-41.
 
 **Antes (14 dic):** comentarios de las DS del 8 y 9 dic (`grok/2026-12-comentarios-ds-08-09.md`), de `2cd626e6` a `23126863`. La DS-2026-12-14-04 está aplicada. Siguen en el BACKLOG retirar `RegistroAtencion::crearDesdeOrigen()` y el texto de pantalla de `ConfiguracionHorarioLaboralResource`.
 

@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Separación del municipio de Madrid: fase 1 cerrada
+
+Área: documentación del proyecto (SESSION, BACKLOG).
+
+- BACKLOG §1.4 «Separar lo de Madrid del núcleo»: la fase 1 queda marcada como hecha, con los commits de `3c042068` a `112a3618` y las DS y PD abiertas.
+- SESSION, al día.
+- «Calidad de código» en verde en todos los commits de la fase. El último, `112a3618`, run 49400319462.
+- Queda sin lanzar la suite nocturna a mano.
+
 ## 2026-12-14 — Separación del municipio de Madrid, tarea 1.5: la Guía de prestaciones, fuera de `docs/`
 
 Área: Prestaciones. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 1.5.
