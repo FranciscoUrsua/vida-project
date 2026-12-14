@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Comentarios de las DS, tarea 4: Supervisión (DS-2026-12-09-03)
+
+Instrucción `grok/2026-12-comentarios-ds-08-09.md`, tarea 4. Solo comentarios.
+
+- El resumen de `centroDelSupervisor()` en `ActividadesPage` y en `ConfiguracionCentroPage` describe ahora el orden de `CentroDeUsuario::centroSupervisado()`:
+  1. el centro elegido en el selector;
+  2. si no, el activo;
+  3. si no, el primero supervisable.
+- Antes decía «la primera UO activa».
+
 ## 2026-12-14 — Comentarios de las DS, tarea 3: Ciudadanía (DS-2026-12-09-02)
 
 Instrucción `grok/2026-12-comentarios-ds-08-09.md`, tarea 3. Solo comentarios: nombran la policy que decide, no el rol.

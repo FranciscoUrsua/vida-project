@@ -929,7 +929,7 @@ class ActividadesPage extends Component
             ->firstOrFail();
     }
 
-    /** Resuelve el Centro asociado a la primera UO activa del supervisor autenticado. */
+    /** Centro supervisado: el elegido en el selector de Supervisión o el activo; si no, el primero que puede supervisar. */
     private function centroDelSupervisor(): ?Centro
     {
         return app(CentroDeUsuario::class)->centroSupervisado(auth()->user());
