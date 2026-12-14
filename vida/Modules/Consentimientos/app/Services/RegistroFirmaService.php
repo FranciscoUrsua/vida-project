@@ -3,7 +3,6 @@
 namespace Modules\Consentimientos\Services;
 
 use App\Models\Ciudadano;
-use App\Models\Scopes\AmbitoUoScope;
 use App\Models\User;
 use App\Support\FolioGenerator;
 use DomainException;
@@ -219,7 +218,7 @@ class RegistroFirmaService
             if ($documento !== null) {
                 DocumentoConsentimiento::create([
                     'consentimiento_id' => $consentimiento->id,
-                    'documento_id' => $alta($documento, [$this->titular($consentimiento)], $consentimiento->tipo, $usuario, 'Revocación del consentimiento')->id,
+                    'documento_id' => $alta($documento, [$consentimiento->titularSinAmbito()], $consentimiento->tipo, $usuario, 'Revocación del consentimiento')->id,
                     'rol' => RolDocumentoConsentimiento::Revocacion,
                 ]);
             }
@@ -304,7 +303,7 @@ class RegistroFirmaService
     {
         /** @var Consentimiento $primero */
         $primero = $hoja->first();
-        $titulares = $hoja->map(fn (Consentimiento $c) => $this->titular($c))->all();
+        $titulares = $hoja->map(fn (Consentimiento $c) => $c->titularSinAmbito())->all();
         $apartados ??= ($primero->version === null ? collect() : $primero->version->apartados);
 
         return $this->conDocumentos(function (callable $alta) use ($hoja, $escaneo, $datos, $usuario, $otorgantes, $apartados, $primero, $titulares): Collection {
@@ -377,10 +376,5 @@ class RegistroFirmaService
 
             throw $e;
         }
-    }
-
-    private function titular(Consentimiento $consentimiento): Ciudadano
-    {
-        return Ciudadano::withoutGlobalScope(AmbitoUoScope::class)->findOrFail($consentimiento->titular_id);
     }
 }

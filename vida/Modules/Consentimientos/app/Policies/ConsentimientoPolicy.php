@@ -3,7 +3,6 @@
 namespace Modules\Consentimientos\Policies;
 
 use App\Models\Ciudadano;
-use App\Models\Scopes\AmbitoUoScope;
 use App\Models\User;
 use App\Services\AmbitoUsuario;
 use Illuminate\Support\Facades\Gate;
@@ -58,7 +57,7 @@ class ConsentimientoPolicy
     /** Subir el firmado de una hoja generada. */
     public function registrar(User $usuario, Consentimiento $consentimiento): bool
     {
-        return $this->generar($usuario, $consentimiento->tipo, $this->titular($consentimiento));
+        return $this->generar($usuario, $consentimiento->tipo, $consentimiento->titularSinAmbito());
     }
 
     public function revisar(User $usuario, Consentimiento $consentimiento): bool
@@ -89,7 +88,7 @@ class ConsentimientoPolicy
     /** La persona en su ámbito, o el tipo de uno de sus centros o servicios; y, si es reservado, acceso a la HS. */
     private function alcanza(User $usuario, Consentimiento $consentimiento): bool
     {
-        $persona = $this->titular($consentimiento);
+        $persona = $consentimiento->titularSinAmbito();
 
         if (! $this->enAmbito($usuario, $persona) && ! $this->propietarios->incluye($usuario, $consentimiento->tipo)) {
             return false;
@@ -101,15 +100,15 @@ class ConsentimientoPolicy
         return ! $consentimiento->reservado || $this->historia->ve($usuario, $persona);
     }
 
+    /**
+     * Por la historia vigente, como `CiudadanoPolicy`: con la historia cerrada la persona sale del
+     * ámbito. No es la de `AccesoHistoriaPersona`, que cae a la cerrada para los reservados
+     * (DS-2026-12-14-05).
+     */
     private function enAmbito(User $usuario, Ciudadano $persona): bool
     {
         $historia = $this->ambito->historiaPrincipalDe($persona->id);
 
         return $historia !== null && ($this->ambito->gestionaHistoria($usuario, $historia) || $this->ambito->leePorPlan($usuario, $historia));
-    }
-
-    private function titular(Consentimiento $consentimiento): Ciudadano
-    {
-        return Ciudadano::withoutGlobalScope(AmbitoUoScope::class)->findOrFail($consentimiento->titular_id);
     }
 }

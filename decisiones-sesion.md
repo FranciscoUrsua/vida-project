@@ -851,3 +851,13 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «Reescribirla (Recomendado)»
 - **Estado:** `aplicada`
 - **Dónde se aplicó:** `23126863`, `app/Filament/Resources/InformeResource.php`.
+
+## DS-2026-12-14-05
+
+- **Fecha y hora:** 2026-12-14 17:20 (Europe/Madrid)
+- **Tarea:** correcciones de los informes del 11 al 14 dic (`grok/2026-12-correcciones-informes-11-14.md`), tarea 2.2: la historia que eligen `ConsentimientoPolicy::enAmbito()` y `AccesoHistoriaPersona::ve()`.
+- **Pregunta (literal):** «DS-2026-12-14-05 (tarea 2 de correcciones 11-14). La instrucción pide que ConsentimientoPolicy::enAmbito() y AccesoHistoriaPersona::ve() elijan la misma historia: «la vigente más reciente o, si no hay, la última». Hoy enAmbito() solo mira la historia vigente (abierta o en seguimiento; sin ella, la persona está fuera de ámbito), igual que CiudadanoPolicy. AccesoHistoriaPersona sí cae a la última cerrada, para decidir quién ve los consentimientos reservados. Unificarlas cambia el acceso: con una persona que solo tiene una historia cerrada en la UO del usuario, enAmbito pasaría de falso a verdadero y ese usuario vería sus consentimientos. ¿Qué hago?» Opciones: «Mantener las dos (Recomendado)»: es a propósito; el ámbito se decide por el caso abierto, como en CiudadanoPolicy, y ver la historia (aunque esté cerrada) decide los reservados; se documenta el porqué en cada una, sin cambio de acceso. «Unificar en la última»: enAmbito usa también la vigente o, si no hay, la última cerrada; cambia el acceso.
+- **Respuesta (literal):** «Mantener las dos (Recomendado)»
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** tarea 2.2 de las correcciones 11-14: comentario en `ConsentimientoPolicy::enAmbito()` y en `AccesoHistoriaPersona::ve()`; TF-CON-48 lo fija.
+

@@ -4,7 +4,6 @@ namespace Modules\Consentimientos\Support;
 
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
-use App\Models\Scopes\AmbitoUoScope;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 
@@ -17,10 +16,9 @@ class AccesoHistoriaPersona
 {
     public function ve(User $usuario, Ciudadano $persona): bool
     {
-        $historia = HistoriaSocial::withoutGlobalScope(AmbitoUoScope::class)
-            ->where('ciudadano_id', $persona->id)
-            ->abiertaPrimero()
-            ->first();
+        // También la cerrada: los reservados de una historia cerrada siguen siendo de quien la ve.
+        // No es la de `ConsentimientoPolicy::enAmbito`, que solo mira la vigente (DS-2026-12-14-05)
+        $historia = HistoriaSocial::masSignificativaDe($persona->id);
 
         if ($historia !== null) {
             return Gate::forUser($usuario)->allows('view', $historia);

@@ -2,6 +2,40 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 2.2: Consentimientos usa la historia vigente y el titular sin ámbito del núcleo
+
+Módulo: Consentimientos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 2, commit 2.2.
+
+**Cambios**
+- **`Consentimiento::titularSinAmbito()`** sustituye a los dos `titular()` privados de `ConsentimientoPolicy` y de `RegistroFirmaService`.
+- **`GeneracionConsentimientoService`** usa `Ciudadano::sinAmbito()`.
+- **`AccesoHistoriaPersona::ve()`** usa `HistoriaSocial::masSignificativaDe()`.
+- **`MantenimientoConsentimientos::historiaCerrada()`** pasa a «tiene historia y ninguna está `vigente()`». Es lo que ya decía su comentario.
+  - Antes comparaba con el literal `'cerrada'`.
+  - Con los tres estados que existen (`abierta`, `en_seguimiento`, `cerrada`), el resultado es el mismo.
+
+**DS-2026-12-14-05**, respuesta «Mantener las dos»: la policy y `AccesoHistoriaPersona` no se unifican.
+- Unificarlas cambiaba el acceso. Con solo una historia cerrada, `enAmbito` pasaba de falso a verdadero.
+- El porqué queda en el comentario de cada una. `enAmbito` solo cuenta la vigente, como `CiudadanoPolicy`; los reservados también la cerrada.
+
+**Quedan sin tocar**
+- Los tres `Ciudadano::withoutGlobalScope(AmbitoUoScope::class)` de `ConsentimientosPersona`: son de la tarea 7.
+- El de `EscaneoReservado`: es de la tarea 9.1.
+
+**Tests**: `HistoriaVigenteTest`, nuevo.
+- **TF-CON-48**: con una historia vigente, `masSignificativaDe()` y `historiaPrincipalDe()` eligen la misma. Sin vigente, la primera cae a la última y la segunda da null.
+- **TF-CON-49**: `vigente()` excluye la cerrada. El mantenimiento y la policy dan el mismo resultado con la historia en seguimiento y después cerrada.
+- **Negativos comprobados**:
+
+| Cambio | Resultado |
+|---|---|
+| `masSignificativaDe()` con `latest('id')` en vez de `abiertaPrimero()` | falla TF-CON-48 |
+| `vigente()` que incluye `cerrada` | fallan los dos |
+
+**Regresión**: `PermisosTest`, `ReservadosTest`, `MantenimientoTest`, `VerificacionTest`, `RegistroFirmaTest` y `GeneracionTest`, sin tocarlos: 27 en verde junto a los nuevos.
+
+**CI-03**: `rg "'en_seguimiento'" vida/Modules/Consentimientos` no encuentra nada, y ya no queda ningún `HistoriaSocial::withoutGlobalScope` en el módulo.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 2.1: historia vigente y persona sin ámbito, piezas compartidas
 
 Área: modelos del núcleo (`vida/app`). Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 2, commit 2.1.

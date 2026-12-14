@@ -3,7 +3,6 @@
 namespace Modules\Consentimientos\Services;
 
 use App\Models\Ciudadano;
-use App\Models\Scopes\AmbitoUoScope;
 use App\Models\User;
 use App\Support\FolioGenerator;
 use DomainException;
@@ -160,7 +159,7 @@ class GeneracionConsentimientoService
             if ($id === null) {
                 throw new DomainException("Elige quién firma como «{$hueco->etiqueta()}».");
             }
-            if (! $hueco->admite($id) || ($hueco->libre && ! Ciudadano::withoutGlobalScope(AmbitoUoScope::class)->whereKey($id)->exists())) {
+            if (! $hueco->admite($id) || ($hueco->libre && ! Ciudadano::sinAmbito()->whereKey($id)->exists())) {
                 throw new DomainException("La persona elegida no puede firmar como «{$hueco->etiqueta()}».");
             }
             if (in_array($id, $firmantes, true)) {
@@ -186,7 +185,7 @@ class GeneracionConsentimientoService
                 if ($hueco->esDeEntidad()) {
                     return ['rol' => $hueco->etiqueta(), 'nombre' => $hueco->entidad, 'documento' => null, 'relacion' => null];
                 }
-                $persona = Ciudadano::withoutGlobalScope(AmbitoUoScope::class)->findOrFail($firmantes[$n]);
+                $persona = Ciudadano::sinAmbito()->findOrFail($firmantes[$n]);
 
                 return [
                     'rol' => $hueco->etiqueta(),

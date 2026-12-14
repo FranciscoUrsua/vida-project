@@ -160,6 +160,12 @@ class Consentimiento extends Model
         return $this->belongsTo(Ciudadano::class, 'titular_id');
     }
 
+    /** El titular aunque esté fuera del ámbito del usuario: quien lo pide autoriza después. */
+    public function titularSinAmbito(): Ciudadano
+    {
+        return Ciudadano::sinAmbito()->findOrFail($this->titular_id);
+    }
+
     /** @return BelongsTo<User, $this> */
     public function creadoPor(): BelongsTo
     {

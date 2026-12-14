@@ -3,7 +3,6 @@
 namespace Modules\Consentimientos\Console;
 
 use App\Models\HistoriaSocial;
-use App\Models\Scopes\AmbitoUoScope;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Modules\Consentimientos\Enums\EstadoConsentimiento;
@@ -51,8 +50,8 @@ class MantenimientoConsentimientos extends Command
     /** Tiene historia y ninguna está abierta ni en seguimiento. */
     private function historiaCerrada(int $ciudadanoId): bool
     {
-        $historias = HistoriaSocial::withoutGlobalScope(AmbitoUoScope::class)->where('ciudadano_id', $ciudadanoId)->pluck('estado');
+        $historias = HistoriaSocial::query()->deCiudadanoSinAmbito($ciudadanoId);
 
-        return $historias->isNotEmpty() && $historias->every(fn (string $estado) => $estado === 'cerrada');
+        return $historias->clone()->exists() && ! $historias->vigente()->exists();
     }
 }
