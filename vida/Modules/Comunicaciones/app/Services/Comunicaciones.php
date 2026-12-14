@@ -24,6 +24,23 @@ class Comunicaciones
      */
     public function canalPara(Destinatario $destinatario, Aviso $aviso): ?CanalAviso
     {
+        return $this->primerCanal($destinatario, $aviso->admite(...));
+    }
+
+    /**
+     * Si algún aviso por esos canales llegaría al destinatario, sin montar el aviso: para decidir
+     * antes de crearlo (la recuperación de contraseña solo va por correo).
+     */
+    public function puedeAvisarPor(Destinatario $destinatario, CanalAviso ...$canales): bool
+    {
+        return $this->primerCanal($destinatario, fn (CanalAviso $canal): bool => in_array($canal, $canales, true)) !== null;
+    }
+
+    /**
+     * @param callable(CanalAviso): bool $admite
+     */
+    private function primerCanal(Destinatario $destinatario, callable $admite): ?CanalAviso
+    {
         $orden = array_values(array_filter(array_map(
             fn (string $valor): ?CanalAviso => CanalAviso::tryFrom($valor),
             (array) config('comunicaciones.orden', []),
@@ -34,7 +51,7 @@ class Comunicaciones
         }
 
         foreach ($orden as $canal) {
-            if ($canal->activo() && $aviso->admite($canal) && $destinatario->datoPara($canal) !== null) {
+            if ($canal->activo() && $admite($canal) && $destinatario->datoPara($canal) !== null) {
                 return $canal;
             }
         }

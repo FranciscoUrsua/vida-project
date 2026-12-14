@@ -2,6 +2,19 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Calidad del 9 y 10 dic, tarea 5a (1/2): `Comunicaciones::puedeAvisarPor`
+
+Módulo: Comunicaciones. Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 5 (a).
+
+- `puedeAvisarPor(Destinatario, CanalAviso ...$canales): bool`: si algún canal de los pedidos está activo y el destinatario tiene su dato. Sigue el mismo orden y la misma preferencia que `canalPara()`, sin montar un aviso.
+- `canalPara()` y el nuevo método comparten el recorrido en el privado `primerCanal($destinatario, callable $admite)`. `canalPara()` no cambia: le pasa `$aviso->admite(...)`.
+- Test **TF-CIE-42** (`Modules/Comunicaciones/tests/Feature/PuedeAvisarPorTest.php`):
+  - con el correo inactivo, falso aunque el SMS esté activo;
+  - verdadero si se pide también el SMS;
+  - con el correo activo, falso sin dirección de correo y sin canales pedidos.
+- Negativo comprobado: sin el filtro de canales, el test falla.
+- `AvisosTest` sigue en verde sin tocarlo.
+
 ## 2026-12-14 — Calidad del 9 y 10 dic, tarea 4.2: los canales de ventanilla
 
 Módulo: Agenda. Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 4, commit 4.2.
