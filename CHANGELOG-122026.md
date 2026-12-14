@@ -2,6 +2,41 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Calidad del 9 y 10 dic, tarea 2.2: TF-QC-32 y TF-QC-33, docblocks huérfanos y resúmenes de relleno sin lista de frases
+
+Área: tests de arquitectura y comentarios de Agenda y Supervisión. Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 2, commit 2.2.
+
+**Comprobaciones nuevas** en `Tests\Support\ComentariosDeRelleno`, sobre `token_get_all()` y sin frases. Recorren `app/` y la carpeta `app` de cada módulo. El test es `tests/Feature/Arquitectura/DocblocksEstructuralesTest.php`.
+- **TF-QC-32** (`docblocksHuerfanos`): un docblock seguido de otro sin más que espacios o comentarios `//` entre medias, o un docblock sin declaración detrás (`}` o fin de fichero).
+- **TF-QC-33 (a)** (`paramsQueRepitenLaFirma`): `@param int|string|bool|float $x` cuyo tipo, con `?` si lo lleva, ya está en la firma de la función, y cuya descripción está vacía o solo repite el nombre o el tipo. Los tipos que necesita PHPStan no entran.
+- **TF-QC-33 (b)** (`resumenesQueSoloSonElVerbo`, solo en `/Policies/`): un docblock de una línea en un método público que empieza por un infinitivo (morfología `-ar/-er/-ir`, no una lista), de 8 palabras o menos y sin «:», paréntesis, comas, código, cifras, «RN» ni `@`.
+  - Un falso positivo entre los 61 resúmenes de una línea que quedan: `ConsentimientoPolicy::registrar` («Subir el firmado de una hoja generada.» dice qué es «registrar» frente a «generar»).
+  - Se exceptúa por fichero y método, con su motivo, en `RESUMENES_CON_MATIZ`. Así que (b) se queda.
+- **Comentario obsoleto**: no hay comprobación general. Un comentario que describe algo que el código ya no hace no se detecta sin una lista de frases; la defensa es la regla de `CLAUDE.md` §2 y la revisión.
+
+**Recuentos**
+- Sobre el árbol anterior al 2.1 (`99215fed`):
+  - TF-QC-32: 5, los tres del informe (`User.php:205`, `CitaPage.php:63`, `CitacionService.php:453`) y dos en `ConfiguracionCentroPage.php:56` y `:58`, que no estaban en la lista;
+  - TF-QC-33 (a): 1;
+  - TF-QC-33 (b): 10, los 8 del informe, `CitaPolicy::identificar` y el falso positivo.
+- Después del 2.1: TF-QC-32, 2; (a), 1; (b), 1 (el falso positivo).
+- (a) encuentra muy pocos, así que no hace falta DS.
+
+**Correcciones de este commit** (solo comentarios; CI-08: «OK (2 ficheros, tokens idénticos)»)
+- `ConfiguracionCentroPage`: dos docblocks de propiedades que ya no existen («Modo de agenda…», «Modo de agenda anterior al cambio…»).
+- `PublicacionAutomaticaCuadrantes::motivoParaSaltar()`: los `@param` «Centro.», «Año.» y «Mes.».
+
+**Negativo comprobado**: devolví a su versión de `99215fed` `User.php`, `CitaPage.php`, `CitacionService.php`, `ElementoDirectorioPolicy.php` y `PublicacionAutomaticaCuadrantes.php`. Los dos tests fallan con:
+```
+app/Models/User.php:205: docblock seguido de otro docblock
+Modules/Agenda/app/Livewire/Citas/CitaPage.php:63: docblock seguido de otro docblock
+Modules/Agenda/app/Services/Citas/CitacionService.php:453: docblock seguido de otro docblock
+Modules/Agenda/app/Services/PublicacionAutomaticaCuadrantes.php:85: @param int $mes Mes.
+Modules/Comunitaria/app/Policies/ElementoDirectorioPolicy.php:20: viewAny — Ver el directorio.
+Modules/Comunitaria/app/Policies/ElementoDirectorioPolicy.php:26: view — Ver la ficha y sus contactos.
+```
+Restaurados, los dos pasan. La rama «docblock sin declaración detrás» la comprobé con un fichero sintético: un docblock antes del `}` de la clase da «6: docblock sin declaración detrás».
+
 ## 2026-12-14 — Calidad del 9 y 10 dic, tarea 2.1: docblocks apilados y huérfanos, cabecera de `VigilanciaSistema` y resúmenes de relleno en policies
 
 Área: transversal (solo comentarios). Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 2, commit 2.1.

@@ -82,13 +82,7 @@ class PublicacionAutomaticaCuadrantes
         return $resultados;
     }
 
-    /**
-     * Motivo por el que no se publica el cuadrante del centro ese mes, o null si procede.
-     *
-     * @param Centro $centro Centro.
-     * @param int $anyo Año.
-     * @param int $mes Mes.
-     */
+    /** Motivo por el que no se publica el cuadrante del centro ese mes, o null si procede. */
     private function motivoParaSaltar(Centro $centro, int $anyo, int $mes): ?string
     {
         if (CuadranteMes::delCentro($centro->id)->delMes($anyo, $mes)->exists()) {

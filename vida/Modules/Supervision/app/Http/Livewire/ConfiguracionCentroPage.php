@@ -53,10 +53,6 @@ class ConfiguracionCentroPage extends Component
     /** Nombre corto del centro (badge y cabeceras) */
     public string $nombreCorto = '';
 
-    /** Modo de agenda: basico | estandar | avanzado */
-
-    /** Modo de agenda anterior al cambio (para comparación) */
-
     /** Umbral de ratio personas/profesional para alerta en el dashboard */
     public float $umbralRatio = 5;
 
