@@ -199,6 +199,28 @@ class CiudadanoPolicy
     }
 
     /**
+     * Quién gestiona la unidad de convivencia del titular en cada superficie: la única regla, que
+     * usan el panel y el Padrón (correcciones 11-14, tarea 11.1). RN-15 (poder actuar en el centro)
+     * va aparte, porque en modo lectura el panel avisa en vez de dar 403.
+     *
+     * - `historia`: `update` del titular (decisión del desarrollador, 30 nov 2026).
+     * - `ficha`: `gestionarConvivencia` (padrón D1, 10 dic 2026).
+     * - `padron`: dar altas con los convivientes del Padrón, `create` y `gestionarConvivencia`. En
+     *   la Historia Social el botón del Padrón exige además la regla de `historia`; si basta con
+     *   una de las dos está pendiente (DS-2026-12-14-07).
+     * - `plan` y cualquier otra: solo lectura.
+     */
+    public function gestionarUnidadConvivencia(User $usuario, Ciudadano $titular, string $superficie): bool
+    {
+        return match ($superficie) {
+            'historia' => $this->update($usuario, $titular),
+            'ficha' => $this->gestionarConvivencia($usuario, $titular),
+            'padron' => $this->create($usuario) && $this->gestionarConvivencia($usuario, $titular),
+            default => false,
+        };
+    }
+
+    /**
      * Decide si el usuario puede eliminar (baja lógica) el ciudadano.
      *
      * La eliminación solo está permitida dentro del ámbito de UO del usuario.

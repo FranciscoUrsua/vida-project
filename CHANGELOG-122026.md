@@ -2,6 +2,21 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 11.1 (compartido): `CiudadanoPolicy::gestionarUnidadConvivencia`
+
+Área: políticas (`app/Policies`). Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 11.1. Es el cambio compartido, antes del de Ciudadanía.
+
+`gestionarUnidadConvivencia(User, Ciudadano $titular, string $superficie)` es nuevo. Es la única regla de quién gestiona la unidad de convivencia:
+
+| Superficie | Regla |
+|---|---|
+| `historia` | `update` |
+| `ficha` | `gestionarConvivencia` |
+| `padron` (altas con los convivientes del Padrón) | `create` y `gestionarConvivencia` |
+| `plan` y cualquier otra | nunca |
+
+RN-15 va aparte, porque en modo lectura el panel avisa en vez de dar 403. Por ahora nadie llama al método: el siguiente commit lo usa.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 10: vistas de instrumentos sin lógica
 
 Módulo: Intervención. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 10. Sin cambios visibles.
