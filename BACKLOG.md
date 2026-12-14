@@ -370,3 +370,7 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
 ## 2026-12-14 — Municipios: `tipo_numeracion` de los centros del paquete de Madrid
 
 El dataset de centros (`docs/referencia/madrid/centros/centros.yaml`) trae en `tipo_numeracion` los códigos del callejero del Ayuntamiento (`V` en 274 centros, `NUM` en 10, `T` en 3), y el enum `TipoNumeracion` solo admite `numero`, `sin_numero` y `km`. El cargador los deja fuera y los lista (tarea 2.3: no se traduce un valor del dataset). Está por decidir si se traducen en la conversión a columnas del proyecto (tarea 3.2) o si el enum gana esos valores.
+
+## 2026-12-14 — Desarrollo: `DatabaseSeeder` falla en `TiposDocumentalesSeeder`
+
+`DatabaseSeeder` (desarrollo) termina con una `QueryException`: `TiposDocumentalesSeeder` (L41, L68), llamado desde `DocumentosSeeder`, inserta el tipo documental `informe_medico` sin `max_bytes`, y la columna es NOT NULL. `DatosInicialesSeeder` no falla (TF-RBK-01). Lo encontró TF-MUN-12 al intentar simular staging con `DatabaseSeeder`. Nadie lo lanza (`migrate:fresh` está prohibido sin pedirlo), pero un entorno de desarrollo nuevo no arranca.

@@ -177,6 +177,7 @@ class ValidadorPaquete
         }
 
         $padres = [];
+        $nombres = [];
         foreach ($unidades as $i => $uo) {
             $donde = $this->donde('unidades_organizativas', $i, $uo['codigo'] ?? null);
             $this->reglas(self::UO, $donde, $uo, [
@@ -193,6 +194,8 @@ class ValidadorPaquete
                 $this->resultado->error(self::UO, $donde, "el código {$codigo} está repetido");
             }
             $this->uo[$codigo] = true;
+            // El cargador reconoce una UO existente por su nombre: dos con el mismo nombre serían la misma
+            $this->repetido(self::UO, $donde, $nombres, (string) ($uo['nombre'] ?? ''));
             $this->nombresUo[(string) ($uo['nombre'] ?? '')] = true;
             if (isset($uo['alias_repo'])) {
                 $this->nombresUo[(string) $uo['alias_repo']] = true;
@@ -333,6 +336,7 @@ class ValidadorPaquete
             $this->resultado->aviso(self::CENTROS, '', 'el paquete no trae ningún centro');
         }
 
+        $nombresCentro = [];
         foreach ($centros as $i => $centro) {
             $donde = $this->donde('centros', $i, $centro['codigo'] ?? null);
             $this->reglas(self::CENTROS, $donde, $centro, [
@@ -350,6 +354,8 @@ class ValidadorPaquete
             ], ['origen_direccion.prohibited' => 'origen_direccion va siempre vacío: ninguno de los orígenes describe estos datos']);
             $this->clavesConocidas(self::CENTROS, $donde, $centro, self::CLAVES_CENTRO);
             $this->repetido(self::CENTROS, $donde, $this->centros, (string) ($centro['codigo'] ?? ''));
+            // Como en las UO: un centro existente se reconoce por su nombre
+            $this->repetido(self::CENTROS, $donde, $nombresCentro, (string) ($centro['nombre'] ?? ''));
 
             $tipo = $centro['tipo_centro'] ?? null;
             if (is_string($tipo) && ! isset($this->tiposCentro[$tipo])) {

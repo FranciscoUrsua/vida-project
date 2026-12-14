@@ -18,7 +18,7 @@ use Modules\Centro\Models\TipoCentro;
  *
  * Cada centro tiene su propia UO (RN-14, índice `centros_una_por_uo`) y el paquete agrupa muchos
  * centros bajo una misma UO: se crea la UO instrumental del centro, de tipo `centro`, como hija de
- * la UO del paquete (DS-2026-12-14-14).
+ * la UO del paquete (DS-2026-12-14-14), salvo que ya exista una UO con su nombre y sin centro.
  *
  * Se crea sin eventos: el `DireccionObserver` geocodificaría la dirección y cambiaría los datos de
  * referencia (dirección, coordenadas, distrito y barrio) por los del geocodificador activo.
@@ -91,12 +91,7 @@ class CargaCentros implements ModuloPaquete
             if (isset($centro['uo']) && $uoPadre === null) {
                 $informe->aviso(self::MODULO, "{$nombre}: su UO {$centro['uo']} no está cargada; el centro queda sin UO");
             }
-            $uo = $uoPadre === null ? null : UnidadOrganizativa::create([
-                'nombre' => $centro['nombre'],
-                'tipo' => 'centro',
-                'parent_id' => $uoPadre,
-                'activa' => true,
-            ]);
+            $uo = $this->uoDelCentro($centro['nombre'], $uoPadre, $nombre, $informe);
 
             $alta = Carbon::today()->toDateString();
             $nuevo = Centro::withoutEvents(fn () => Centro::create([
@@ -161,6 +156,32 @@ class CargaCentros implements ModuloPaquete
         }
 
         return [$datos, $fuera];
+    }
+
+    /**
+     * La UO del centro: la que ya exista con su nombre y sin centro (staging la tiene, D1: no se
+     * duplica, y no se modifica aunque cuelgue de otra UO), o una instrumental nueva.
+     */
+    private function uoDelCentro(string $nombreCentro, ?int $uoPadre, string $nombre, InformeCarga $informe): ?UnidadOrganizativa
+    {
+        $existente = UnidadOrganizativa::where('nombre', $nombreCentro)
+            ->whereNotIn('id', Centro::withTrashed()->whereNotNull('unidad_organizativa_id')->select('unidad_organizativa_id'))
+            ->orderBy('id')
+            ->first();
+        if ($existente !== null) {
+            if ($uoPadre !== null && $existente->parent_id !== $uoPadre) {
+                $informe->aviso(self::MODULO, "{$nombre}: usa la UO «{$existente->nombre}» que ya existía, que cuelga de otra UO que la del paquete");
+            }
+
+            return $existente;
+        }
+
+        return $uoPadre === null ? null : UnidadOrganizativa::create([
+            'nombre' => $nombreCentro,
+            'tipo' => 'centro',
+            'parent_id' => $uoPadre,
+            'activa' => true,
+        ]);
     }
 
     private function existente(string $slug, string $codigo, string $nombre): ?Centro

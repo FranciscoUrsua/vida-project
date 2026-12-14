@@ -2,6 +2,24 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Separación del municipio de Madrid, tarea 2.5: transición de staging
+
+Área: instalación (cargador y tests). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.5.
+
+- **TF-MUN-12** (`tests/Feature/Municipios/TransicionStagingTest.php`, nuevo).
+  - La base se siembra como staging: `DatosInicialesSeeder`, las piezas de Madrid de antes del paquete que siguen (configuración, SAMUR Social, territorio, catálogo de tipos, prestaciones), `UoSeeder` y `CentroSeeder` de desarrollo, y los tipos de plan. No queda rastro de una carga del paquete.
+  - El administrador cambia la UO funcional de `css_general`, desactiva la prestación `010100`, da de baja la `010101` y renombra `esp_mayores`.
+  - `vida:municipio:cargar madrid` no cambia ni borra ninguna fila de ninguna tabla de datos (huella md5 fila a fila), conserva lo editado sin reactivar nada, no duplica tipos, planes ni prestaciones, no añade nombres repetidos de UO o de centro, y deja su fila en `municipio_paquetes`.
+  - Crea lo que el paquete trae y staging no tiene (D1), como diferencia declarada.
+  - Negativo comprobado: si el cargador actualiza la UO funcional de un tipo existente, falla en `tipos_centro`.
+- **Lo que encontró el test y se corrige en el cargador**: el entorno de desarrollo, como staging, tiene la UO «Centro de Servicios Sociales Retiro» sin centro, y el paquete trae ese centro. La carga creaba otra UO con el mismo nombre.
+  - Ahora la UO del centro también se reconoce por su nombre: si existe una UO con el nombre del centro y sin centro, el centro la usa, sin modificarla. Si cuelga de otra UO que la del paquete, el informe lo dice.
+  - Lo dice D1: «por el nombre, para no duplicar lo que staging ya tiene».
+- **Validador**: un nombre repetido de UO o de centro en el paquete es ahora un error, porque el cargador reconoce los existentes por su nombre y dos registros con el mismo nombre serían el mismo. El paquete `madrid` no tiene ninguno.
+- **Runbook**: PD-2026-12-14-05, con los cuatro pasos (validar, `--dry-run`, cargar, estado) y la transición de staging. Sustituye la parte de PD-03 que nombraba `MadridSeeder`. No se ha lanzado nada contra staging.
+- **Encontrado de paso**: `DatabaseSeeder` (desarrollo) falla en `TiposDocumentalesSeeder`, que inserta un tipo documental sin `max_bytes` (NOT NULL). Es ajeno a esta tarea y nadie lo lanza: está en el BACKLOG.
+- Regresión en verde: `ValidarPaqueteTest`, `CargarPaqueteTest`, `EquivalenciaPaqueteTest` y `TransicionStagingTest` (9 tests, 303 aserciones).
+
 ## 2026-12-14 — Separación del municipio de Madrid, tarea 2.4 (segunda parte): retirada de `MadridSeeder`
 
 Área: instalación, tests (Intervención, Consentimientos, Centro, Prestaciones). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.4. TF-MUN-11 ya estaba en verde (paso anterior).

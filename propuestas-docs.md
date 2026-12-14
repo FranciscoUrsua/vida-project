@@ -582,3 +582,20 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto propuesto:** decidir entre (a) borrarlo de `docs/referencia/`, porque la fuente del seeder es ya la copia idéntica `vida/database/municipios/madrid/prestaciones/guia-2026.json` (y desde la tarea 2.1, su conversión a CSV); o (b) mantenerlo como referencia, con una línea en `docs/referencia/` (o donde se listen las referencias) que diga que la fuente de la carga es la copia del paquete y que los cambios se hacen allí.
 - **Motivo:** la tarea 1.5 copia el fichero, sin cambiar un byte, al paquete de Madrid y hace que el seeder lea la copia. Quedan dos ejemplares que pueden divergir. La instrucción pide no tocar el original y abrir esta PD.
 - **Estado:** pendiente
+
+## PD-2026-12-14-05
+
+- **Fecha y hora:** 2026-12-15 00:12 (Europe/Madrid)
+- **Tarea:** separación del municipio de Madrid (`grok/2026-12-separacion-municipio-madrid.md`), tareas 2.3 a 2.5.
+- **Fichero y sección:** `docs/puesta-en-produccion.md`: una sección nueva «7.2 Paquete del municipio», entre §7.1 (L143) y §8 (L180), y un punto nuevo en §10 (L209). Sustituye la parte provisional de PD-2026-12-14-03 que nombra `MadridSeeder`, retirado en la tarea 2.4.
+- **Texto actual:** no hay. PD-03 proponía `db:seed --class='Database\Seeders\Municipios\MadridSeeder' --force`.
+- **Texto propuesto:**
+  - §7.2: «Lo de cada municipio (UO, territorio, tipos de centro y de plan, prestaciones, centros y consentimientos) está en `vida/database/municipios/<slug>/` y no lo carga ningún seeder ni ninguna migración. Después de `vida:crear-admin`:
+    1. `sudo -u www-data php artisan vida:municipio:validar madrid`: los errores impiden la carga; los avisos de paquete parcial, no.
+    2. `sudo -u www-data php artisan vida:municipio:cargar madrid --dry-run`: revisar el informe (creados, ya existentes, distintos del paquete, omitidos y avisos). No escribe nada.
+    3. `sudo -u www-data php artisan vida:municipio:cargar madrid`: crea lo que falta y no modifica nada de lo que existe. Se puede relanzar.
+    4. `sudo -u www-data php artisan vida:municipio:estado`: qué paquete hay y qué falta (tipos de centro, planes, territorio, consentimientos omitidos y registros pendientes de verificar).»
+  - §7.2, «Transición de una instalación que ya tenía los datos de Madrid (staging)»: «Los mismos cuatro pasos. La carga reconoce lo que hay por su código o su nombre (las UO también por su nombre en el repositorio) y no lo cambia: lo que difiere sale como "distinto del paquete". Crea las UO y los centros del paquete que no existían (D1), con una UO propia por centro (RN-14), o la UO que ya tenga el nombre del centro y no tenga centro. Hay que revisar en el `--dry-run` cuántos centros y UO va a crear antes de lanzar la carga real.»
+  - §10, punto nuevo: «Si ha cambiado el paquete del municipio (`version` de `municipio.yaml`), `vida:municipio:cargar <slug>` (después de `--dry-run`). Hoy solo crea lo nuevo: lo que el paquete cambia en registros existentes se aplica a mano a partir de la lista de "distintos" (DS-2026-12-14-15).»
+- **Motivo:** la tarea 2.5 pide que la carga en staging, que no se lanza desde aquí, vaya en el runbook. TF-MUN-12 prueba que en una base como staging, con ediciones del administrador, la carga no modifica ni borra ninguna fila, no reactiva lo desactivado y no duplica nada.
+- **Estado:** pendiente
