@@ -2,6 +2,20 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 7 (1/4): `RequisitosPersonaCard`
+
+Módulo: Consentimientos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 7, primer componente.
+
+**`RequisitosPersonaCard`** (`consentimientos.requisitos-persona-card`)
+- Contiene la sección «Requisitos en sus centros», que sale de `ConsentimientosPersona`.
+- Autoriza `view` de la persona al montarse y la busca con `Ciudadano::sinAmbito()`.
+- Pinta `$detalle->descripcion`, la de la tarea 6: la vista ya no resuelve el verificador.
+- Recalcula al recibir `consentimiento-actualizado`. Ahora lo emite la tarjeta al revisar, revocar y anular; antes vaciaba su propio `requisitos`.
+
+`VerificadorRequisitos::descripcion()` se retira: ya no lo usa nadie y queda el `describir()` privado.
+
+Sin cambios visibles. Regresión en verde, sin tocar ningún test: `InterfazTest` (incluido `requisitos_en_sus_centros`), `RequisitosDePersonaTest`, `ResultadoSinConsultasTest` y `VerificadorRequisitosTest`. `ui:auditar` sin infracciones.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 6 (2/2): `x-requisitos::resultado` sin consultas ni reglas en la vista
 
 Módulo: Requisitos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 6.

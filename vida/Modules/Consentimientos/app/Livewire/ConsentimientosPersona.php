@@ -20,9 +20,6 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
-use Modules\Centro\Models\AsignacionCentro;
-use Modules\Centro\Models\Centro;
-use Modules\Centro\Models\InscripcionCentro;
 use Modules\Ciudadania\Models\CiudadanoRelacion;
 use Modules\Consentimientos\Enums\EstadoConsentimiento;
 use Modules\Consentimientos\Enums\RolDocumentoConsentimiento;
@@ -39,16 +36,13 @@ use Modules\Consentimientos\Support\OtorgantesElegidos;
 use Modules\Consentimientos\Support\OtorgantesEsperados;
 use Modules\Documentos\Models\Documento;
 use Modules\Documentos\Services\LecturaDocumentoService;
-use Modules\Requisitos\Services\RequisitosDePersona;
-use Modules\Requisitos\Support\RequisitoEnCentro;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Tarjeta «Consentimientos» de la ficha (paso 7.1 y 7.2 de las instrucciones; §6 y §8 del diseño).
  *
  * Lista los consentimientos de la persona que el usuario puede ver (de todos los propietarios; los
- * reservados, solo con acceso a la Historia Social) y los requisitos que le aplican en los centros
- * donde está asignada o inscrita. Genera la hoja, sube el firmado, registra uno existente, revisa,
+ * reservados, solo con acceso a la Historia Social); los requisitos van en `RequisitosPersonaCard`. Genera la hoja, sube el firmado, registra uno existente, revisa,
  * revoca y anula. Cada acción autoriza aquí y otra vez en su servicio.
  *
  * Las personas que pueden firmar viajan al navegador por su posición en la lista, nunca por su id:
@@ -56,7 +50,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  *
  * @property-read Ciudadano $persona
  * @property-read Collection<int, Consentimiento> $consentimientos
- * @property-read list<RequisitoEnCentro> $requisitos
  * @property-read Collection<int, TipoConsentimiento> $tiposDisponibles
  * @property-read TipoConsentimiento|null $tipoElegido
  * @property-read OtorgantesEsperados|Indeterminado|null $propuesta
@@ -148,21 +141,6 @@ class ConsentimientosPersona extends Component
             ->filter(fn (Consentimiento $c) => Gate::allows('view', $c))
             ->values()
             ->toBase();
-    }
-
-    /**
-     * Los requisitos que aplican a la persona en los centros donde está asignada o inscrita.
-     *
-     * @return list<RequisitoEnCentro>
-     */
-    #[Computed]
-    public function requisitos(): array
-    {
-        $ids = AsignacionCentro::where('ciudadano_id', $this->ciudadanoId)->vigentes()->pluck('centro_id')
-            ->merge(InscripcionCentro::where('ciudadano_id', $this->ciudadanoId)->activas()->pluck('centro_id'))
-            ->unique();
-
-        return app(RequisitosDePersona::class)->enCentros($this->persona, Centro::whereIn('id', $ids)->orderBy('nombre')->get(), $this->usuario());
     }
 
     /** @return Collection<int, TipoConsentimiento> */
@@ -499,7 +477,8 @@ class ConsentimientosPersona extends Component
         }
 
         $this->aviso = 'Revisado.';
-        unset($this->consentimientos, $this->hojasPendientes, $this->requisitos);
+        unset($this->consentimientos, $this->hojasPendientes);
+        $this->dispatch('consentimiento-actualizado');
     }
 
     public function abrirRevocar(int $id): void
@@ -526,7 +505,8 @@ class ConsentimientosPersona extends Component
 
         $this->aviso = 'Consentimiento revocado.';
         $this->cerrar();
-        unset($this->consentimientos, $this->requisitos);
+        unset($this->consentimientos);
+        $this->dispatch('consentimiento-actualizado');
     }
 
     public function abrirAnular(int $id): void
@@ -553,7 +533,8 @@ class ConsentimientosPersona extends Component
 
         $this->aviso = 'Consentimiento anulado.';
         $this->cerrar();
-        unset($this->consentimientos, $this->hojasPendientes, $this->requisitos);
+        unset($this->consentimientos, $this->hojasPendientes);
+        $this->dispatch('consentimiento-actualizado');
     }
 
     public function cerrar(): void

@@ -148,11 +148,6 @@ class VerificadorRequisitos
     }
 
     /** Texto del requisito para el usuario; si es reservado y no ve la Historia Social, no lo nombra (RN-13). */
-    public function descripcion(DetalleVerificacion $detalle, User $usuario, Ciudadano $persona): string
-    {
-        return $this->describir($detalle->requisito, $usuario, $persona);
-    }
-
     private function describir(RequisitoAccion $requisito, User $usuario, Ciudadano $persona): string
     {
         $tipo = $this->tipos->tipo($requisito->tipo_requisito);
