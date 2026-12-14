@@ -53,17 +53,9 @@
                                 @endif
                             </div>
                             @forelse($escala['pases'] as $pase)
-                                @php $resultado = \Modules\Escalas\Support\ResultadoEscala::dePase($pase); @endphp
                                 <div class="border-top pt-2 mt-2" wire:key="instrumento-pase-{{ $pase->id }}">
                                     <p class="small text-body-secondary mb-1">{{ $loop->first ? 'Último pase' : 'Pase anterior' }} · {{ $pase->fecha?->format('d/m/Y') }}</p>
-                                    @if($resultado['valoracion'] && mb_strlen($resultado['valoracion']) > 200)
-                                        <details class="mb-2">
-                                            <summary class="small"><strong>Valoración profesional:</strong> {{ \Illuminate\Support\Str::limit($resultado['valoracion'], 200) }} <span class="link-primary">Ver más</span></summary>
-                                            <p class="small mb-0 mt-1">{!! nl2br(e($resultado['valoracion'])) !!}</p>
-                                        </details>
-                                        @php $resultado['valoracion'] = null; @endphp
-                                    @endif
-                                    @include('intervencion::partials.resultado-escala', ['resultado' => $resultado])
+                                    @include('intervencion::partials.resultado-escala', ['resultado' => $escala['resultados'][$pase->id], 'resumirValoracion' => true])
                                 </div>
                             @empty
                                 <p class="small text-body-secondary mb-0">Sin pases completados.</p>

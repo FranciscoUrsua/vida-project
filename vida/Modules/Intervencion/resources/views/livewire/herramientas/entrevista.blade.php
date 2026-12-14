@@ -82,7 +82,7 @@
                                 <li class="list-group-item d-flex align-items-center gap-2 small" wire:key="seguimiento-escala-{{ $escala['tipo']->id }}">
                                     <span class="flex-fill">
                                         {{ $escala['tipo']->nombre }}
-                                        <span class="text-body-secondary">· {{ $escala['pases']->first()?->fecha ? 'Último pase: '.$escala['pases']->first()->fecha->format('d/m/Y') : 'Sin pases' }}</span>
+                                        <span class="text-body-secondary">· {{ $escala['ultimo_pase'] }}</span>
                                     </span>
                                     <a href="{{ route('intervencion.escala.nueva', ['historia' => $historiaId, 'tipo_escala' => $escala['tipo']->id]) }}" class="btn btn-outline-secondary btn-sm">Aplicar</a>
                                 </li>

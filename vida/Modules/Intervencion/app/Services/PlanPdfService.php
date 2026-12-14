@@ -8,7 +8,6 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Gate;
 use Modules\Documentos\Models\EstiloInforme;
 use Modules\Documentos\Services\ResolverEstiloInforme;
-use Modules\Escalas\Support\ResultadoEscala;
 use Modules\Intervencion\Enums\ContenidoEscalasDocumento;
 use Modules\Intervencion\Enums\ContenidoValoracionesDocumento;
 use Modules\Intervencion\Models\PlanDeIntervencion;
@@ -115,8 +114,10 @@ class PlanPdfService
                 continue;
             }
 
-            $resultado = ResultadoEscala::dePase($pase);
+            // El documento nunca lleva la valoración profesional (D4, D10)
+            $resultado = $escala['resultados'][$pase->id];
             $resultado['valoracion'] = null;
+            $resultado['valoracion_resumen'] = null;
             $escalas[] = ['nombre' => $escala['tipo']->nombre, 'fecha' => $pase->fecha->format('d/m/Y'), 'resultado' => $resultado];
         }
 

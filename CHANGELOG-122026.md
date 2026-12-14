@@ -2,6 +2,30 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 10: vistas de instrumentos sin lógica
+
+Módulo: Intervención. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 10. Sin cambios visibles.
+
+**`InstrumentosPlanService::escalas()`** (el mismo método que la tarea 9.3) devuelve, por escala:
+- `resultados`: el `ResultadoEscala` de cada pase, por id;
+- `ultimo_pase`: «Último pase: dd/mm/aaaa» o «Sin pases».
+
+`PlanPdfService` usa esos resultados y sigue sin poner la valoración profesional (D4, D10).
+
+**Vistas**
+- `plan/instrumentos.blade.php`: sin `@php`, sin `ResultadoEscala::dePase` y sin vaciar la valoración. Pasa `resumirValoracion` al parcial.
+- `partials/resultado-escala.blade.php`: con `resumirValoracion` y una valoración larga, pinta el resumen con «Ver más». Sin él, la valoración entera, como en el pase y en el modal del apunte. Cada sección pinta su `texto`: ya no hay `@php`.
+- `herramientas/entrevista.blade.php`: pinta `ultimo_pase`.
+
+**TF-PFE-40** (`Modules/Intervencion/tests/Feature/Livewire/InstrumentosVistasTest.php`, sin base de datos)
+- La valoración de más de 200 caracteres se resume y la corta no.
+- El resultado conserva la valoración entera.
+- Las tres vistas no tienen `@php`, no llaman a `ResultadoEscala::` y no vacían la valoración.
+- `textoSeccion()` con y sin máximo y porcentaje.
+- Negativo comprobado: con el parcial anterior, falla.
+
+**Regresión** (39 en verde): `InstrumentosPlanTest`, `InterpretacionSeccionTest`, `DocumentoPlanTest` e `InstrumentosConsultasTest`. `ui:auditar` sin infracciones.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 10 (compartido): `ResultadoEscala` da el texto de la sección y la valoración resumida
 
 Módulo: Escalas. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 10. Es el cambio compartido, antes del de las vistas de Intervención.

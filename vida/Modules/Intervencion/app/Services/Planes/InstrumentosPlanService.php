@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Gate;
 use Modules\Escalas\Enums\EstadoPase;
 use Modules\Escalas\Models\PaseEscala;
 use Modules\Escalas\Models\TipoEscala;
+use Modules\Escalas\Support\ResultadoEscala;
 use Modules\Intervencion\Models\Ficha;
 use Modules\Intervencion\Models\PlanDeIntervencion;
 use Modules\Intervencion\Models\TipoFicha;
@@ -23,7 +24,10 @@ use Modules\Intervencion\Models\TipoFicha;
  * tipos activos; uno desactivado sigue en la configuración pero ya no se ofrece.
  *
  * @phpstan-type Valoracion array{tipo: TipoFicha, ultima: Ficha|null, fecha: Carbon|null, en_diagnostico: bool}
- * @phpstan-type Escala array{tipo: TipoEscala, pases: Collection<int, PaseEscala>}
+ *
+ * @phpstan-import-type Resultado from ResultadoEscala
+ *
+ * @phpstan-type Escala array{tipo: TipoEscala, pases: Collection<int, PaseEscala>, resultados: array<int, Resultado>, ultimo_pase: string}
  */
 class InstrumentosPlanService
 {
@@ -140,10 +144,15 @@ class InstrumentosPlanService
 
         $resultado = [];
         foreach ($tipos as $tipo) {
+            $deLaEscala = $pases->get($tipo->id, collect())->take(2)->values()
+                ->each(fn (PaseEscala $pase) => $pase->setRelation('tipoEscala', $tipo));
+            $ultimo = $deLaEscala->first();
+
             $resultado[] = [
                 'tipo' => $tipo,
-                'pases' => $pases->get($tipo->id, collect())->take(2)->values()
-                    ->each(fn (PaseEscala $pase) => $pase->setRelation('tipoEscala', $tipo)),
+                'pases' => $deLaEscala,
+                'resultados' => $deLaEscala->mapWithKeys(fn (PaseEscala $pase) => [$pase->id => ResultadoEscala::dePase($pase)])->all(),
+                'ultimo_pase' => $ultimo?->fecha === null ? 'Sin pases' : 'Último pase: '.$ultimo->fecha->format('d/m/Y'),
             ];
         }
 
