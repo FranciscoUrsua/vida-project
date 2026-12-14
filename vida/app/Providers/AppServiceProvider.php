@@ -11,6 +11,14 @@ use App\Policies\BackofficePolicy;
 use App\Services\AmbitoUsuario;
 use App\Services\Auditoria\AuditarAutenticacion;
 use App\Services\Auth\LimiteIntentosAcceso;
+use App\Services\Sistema\Comprobaciones\ComprobacionAntivirus;
+use App\Services\Sistema\Comprobaciones\ComprobacionCallejero;
+use App\Services\Sistema\Comprobaciones\ComprobacionColaFallidos;
+use App\Services\Sistema\Comprobaciones\ComprobacionDisco;
+use App\Services\Sistema\Comprobaciones\ComprobacionHerramientasPdf;
+use App\Services\Sistema\Comprobaciones\ComprobacionPlanificador;
+use App\Services\Sistema\ComprobacionVigilancia;
+use App\Services\Sistema\VigilanciaSistema;
 use App\Support\Errores\AvisoExcepcionDominio;
 use Illuminate\Auth\EloquentUserProvider;
 use Illuminate\Contracts\Foundation\Application;
@@ -37,6 +45,17 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->scoped(AmbitoUsuario::class);
         $this->app->scoped(CentroDeUsuario::class);
+
+        // Las comprobaciones de infraestructura; las de dominio las registra su módulo
+        $this->app->tag([
+            ComprobacionPlanificador::class,
+            ComprobacionColaFallidos::class,
+            ComprobacionCallejero::class,
+            ComprobacionAntivirus::class,
+            ComprobacionHerramientasPdf::class,
+            ComprobacionDisco::class,
+        ], ComprobacionVigilancia::ETIQUETA);
+        $this->app->when(VigilanciaSistema::class)->needs('$comprobaciones')->giveTagged(ComprobacionVigilancia::ETIQUETA);
     }
 
     public function boot(): void

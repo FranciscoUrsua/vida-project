@@ -2,6 +2,39 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Calidad del 9 y 10 dic, tarea 3.2 (c) y 3.3: `VigilanciaSistema` solo recorre las comprobaciones, y factoría de avisos
+
+Área: sistema (`vida/app`). Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 3, commits 3.2 (c) y 3.3.
+
+**Comprobaciones de infraestructura**, una clase cada una en `App\Services\Sistema\Comprobaciones\`: `ComprobacionPlanificador`, `ComprobacionColaFallidos`, `ComprobacionCallejero`, `ComprobacionAntivirus`, `ComprobacionHerramientasPdf` (con su `pdfMinimo()`) y `ComprobacionDisco`.
+- Tienen el mismo código, `clave`, `titulo`, `detalle` y `huella` que antes.
+- Se etiquetan en `AppServiceProvider`. `VigilanciaSistema` recibe la etiqueta con `giveTagged()`.
+
+**`VigilanciaSistema`**
+- Solo recorre las comprobaciones, deduplica por huella (`CLAVE_ACTIVOS`, sin cambios) y avisa.
+- Ya no importa modelos de Intervención, Organización, Prestaciones ni Agenda.
+- Pasa de 422 a 110 líneas.
+- El correo sale de la factoría `AvisosSistema::falloVigilancia()`, como `AvisosContrasena`.
+- El orden de los fallos sigue el de registro (núcleo y luego módulos por `bootstrap/providers.php`). Solo cambia el orden de las líneas que escribe el comando; los avisos son los mismos.
+
+**TF-BLQ-63** (`tests/Feature/Sistema/VigilanciaComprobacionesTest.php`), con todo fallando a la vez:
+- cada comprobación etiquetada devuelve un `FalloVigilancia`, sin claves repetidas, y son las 10 de hoy;
+- una comprobación nueva registrada solo con la etiqueta aparece en `VigilanciaSistema::comprobar()` y en la salida de `sistema:vigilar`.
+
+**Negativos comprobados**:
+
+| Protección quitada | Qué falla |
+|---|---|
+| Agenda sin registrar la suya | los dos tests, «two arrays are equal» |
+| la vigilancia con una lista fija en lugar de la etiqueta | el segundo |
+| `ComprobacionDisco` con la clave `cola` | el primero, «Hay claves repetidas: …» |
+
+**Regresión**: sin tocar `VigilanciaSistemaTest`, `VigilanciaCatalogosTest` ni `VigilanciaConfiguracionCentrosTest` (más `CentroMinimoFuncionalTest` y TF-BLQ-63), 21 en verde.
+
+**3.3, retoques**: no queda nada que cambiar.
+- Las cabeceras de `VigilanciaSistema` y de `ComprobacionVigilancia` ya no enumeran las comprobaciones.
+- «Sin modelo de origen» sigue teniendo sentido: `origen_type` es la vigilancia con `origen_id` 0. No se toca, como tampoco `$description` de `VigilarSistemaCommand`.
+
 ## 2026-12-14 — Calidad del 9 y 10 dic, tarea 3.2 (b): las comprobaciones de dominio, en su módulo
 
 Área: Agenda, Organización, Intervención y Prestaciones. Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 3, commit 3.2 (b).
