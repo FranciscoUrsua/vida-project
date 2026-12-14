@@ -63,6 +63,15 @@ use Modules\Prestaciones\Models\Prestacion;
  */
 class TipoCentro extends Model
 {
+    /** Configuración de un tipo de centro nuevo cuando no se dice otra (addenda §6.1). */
+    public const CONFIGURACION_COMUN = [
+        'inscripcion_libre' => false,
+        'modo_asignacion_referencia' => 'quien_abre',
+        'ventana_reparto_meses' => 12,
+        'meses_inactividad_caso' => 6,
+        'permite_restriccion_en_centro' => false,
+    ];
+
     use TieneDenominaciones;
     use Versionable;
 

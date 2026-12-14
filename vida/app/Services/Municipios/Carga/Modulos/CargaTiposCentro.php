@@ -10,12 +10,11 @@ use App\Services\Municipios\PaqueteMunicipal;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Modules\Centro\Models\TipoCentro;
-use Modules\Centro\Support\MigracionTipoCentro;
 use RuntimeException;
 
 /**
- * Tipos de centro, con su denominación y su clave del catálogo `centro.tipo`, como los crea
- * `MigracionTipoCentro`. La UO funcional se busca por nombre (en la base o entre las UO del paquete,
+ * Tipos de centro, con su denominación y su clave del catálogo `centro.tipo`, como los creaba la
+ * migración de la fase Tipo de Centro (`database/migrations/legacy/`). La UO funcional se busca por nombre (en la base o entre las UO del paquete,
  * por su nombre o su `alias_repo`); si no existe, el tipo cuelga de la UO raíz y el informe lo dice.
  */
 class CargaTiposCentro implements ModuloPaquete
@@ -39,7 +38,7 @@ class CargaTiposCentro implements ModuloPaquete
                 ['etiqueta' => $tipo['nombre'], 'orden' => $tipo['orden'] ?? 0, 'activo' => true],
             );
 
-            $config = array_merge(MigracionTipoCentro::CONFIGURACION_COMUN, $tipo['configuracion'] ?? []);
+            $config = array_merge(TipoCentro::CONFIGURACION_COMUN, $tipo['configuracion'] ?? []);
             $uoFuncional = isset($tipo['uo_funcional']) ? $this->uoPorNombre($paquete, $tipo['uo_funcional']) : null;
             $existente = TipoCentro::where('codigo', $tipo['codigo'])->first();
 

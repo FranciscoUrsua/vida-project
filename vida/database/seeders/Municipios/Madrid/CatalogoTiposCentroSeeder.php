@@ -6,9 +6,10 @@ use App\Models\CatalogoSistema;
 use Illuminate\Database\Seeder;
 
 /**
- * Catálogo `centro.tipo` de Madrid para `DatabaseSeeder` (desarrollo), del que `MigracionTipoCentro`
- * crea los tipos de centro desde `CentroSeeder`. Solo crea lo que falta y no reactiva lo desactivado
- * (RB1). Fuera de desarrollo los tipos vienen del paquete; sale en la tarea 2.8 con `CentroSeeder`.
+ * Catálogo `centro.tipo` de Madrid de antes del paquete municipal, del que la migración de la fase
+ * Tipo de Centro (`database/migrations/legacy/`) creó los tipos de staging. Ningún seeder lo llama
+ * desde la tarea 2.8: lo usa TF-MUN-12 para reproducir staging. Solo crea lo que falta y no reactiva
+ * lo desactivado (RB1).
  */
 class CatalogoTiposCentroSeeder extends Seeder
 {

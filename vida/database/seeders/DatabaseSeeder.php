@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use Database\Seeders\Concerns\SoloFueraDeProduccion;
-use Database\Seeders\Municipios\Madrid\CatalogoTiposCentroSeeder;
 use Database\Seeders\Municipios\Madrid\ConfiguracionMadridSeeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -28,6 +27,11 @@ use Modules\Prestaciones\Database\Seeders\PrestacionesSeeder;
  * Orquesta la ejecución de todos los seeders en el orden correcto.
  * El orden importa: RolesSeeder depende de PermisosSeeder,
  * y los seeders de módulos deben ejecutarse después de los del core.
+ *
+ * Los tipos de centro vienen del paquete del municipio, que no carga ningún seeder (separación del
+ * municipio de Madrid, tarea 2.8). Un entorno de desarrollo nuevo: `migrate:fresh`, `db:seed
+ * --class=DatosInicialesSeeder`, `vida:municipio:cargar madrid` y, después, `db:seed`. Sin el
+ * paquete, `CentroSeeder` se niega diciendo que hay que cargarlo.
  */
 class DatabaseSeeder extends Seeder
 {
@@ -66,9 +70,8 @@ class DatabaseSeeder extends Seeder
         $this->call(TitulacionesSeeder::class);
         $this->call(TiposRelacionProfesionalSeeder::class);
 
-        // 7. Catálogos del sistema y el `centro.tipo` de Madrid, del que salen los tipos de centro
+        // 7. Catálogos del sistema (el `centro.tipo` y los tipos de centro vienen del paquete)
         $this->call(CatalogosSistemaSeeder::class);
-        $this->call(CatalogoTiposCentroSeeder::class);
         // 7 ter. Catálogos comunes desde fuentes oficiales (países, estudios, situación laboral, idiomas)
         $this->call(CatalogosOficialesSeeder::class);
 

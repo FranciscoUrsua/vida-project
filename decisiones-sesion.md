@@ -1017,4 +1017,5 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - (b) Que `DatabaseSeeder` deje de traer Madrid y que el desarrollo sea `db:seed`, después `vida:municipio:cargar madrid` y después un seeder de desarrollo con `CentroSeeder` y lo que dependa de él.
 - **Opción implementada:** (a). Se retiran `MadridSeeder`, `UnidadOrganizativaRaizSeeder`, `TiposCentroSeeder`, `TipoPlanSeeder` y `TiposConsentimientoCiamSeeder`.
 - **Respuesta (literal):** pendiente de Francisco.
+- **Actualización (tarea 2.8):** `MigracionTipoCentro` desaparece de la aplicación. `CentroSeeder` ya no crea los tipos de centro: los exige y, si faltan, se niega diciendo que hay que cargar el paquete. Un entorno de desarrollo nuevo pasa a ser `migrate:fresh`, `db:seed --class=DatosInicialesSeeder`, `vida:municipio:cargar madrid` y, después, `db:seed` (`DatabaseSeeder` sigue sin llamar al cargador). `CatalogoTiposCentroSeeder` sale de `DatabaseSeeder`; las otras cinco piezas de Madrid se quedan, y como solo crean lo que falta, no estorban después de la carga. Si Francisco elige (b), se retiran.
 - **Estado:** `abierta`

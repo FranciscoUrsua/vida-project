@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Centro\Support;
+namespace Database\Migrations\Legacy;
 
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -10,6 +10,13 @@ use Modules\Centro\Models\TipoCentro;
 use RuntimeException;
 
 /**
+ * Congelada el 2026-12-14 (separación del municipio de Madrid, tarea 2.8): es la antigua
+ * `Modules\Centro\Support\MigracionTipoCentro`, sin cambiar nada de lo que hace, para que la
+ * migración `2026_11_12_100004`, ya aplicada en staging, haga lo mismo en una base nueva sin
+ * depender de la aplicación. Lleva los datos de Madrid de entonces (siglas, UO funcionales,
+ * centros de Entrevías); en una base nueva el catálogo `centro.tipo` está vacío al migrar y no
+ * crea nada. Solo la usan esa migración y sus tests: los tipos de centro vienen del paquete.
+ *
  * Migración de datos de la fase Tipo de Centro (rama A, addenda D2: «el tipo manda»).
  *
  * Crea un tipo por cada clave del catálogo `centro.tipo`, asigna su UO funcional,
@@ -30,7 +37,7 @@ use RuntimeException;
  * Decisiones del desarrollador del 2026-11-12 (ver CHANGELOG-112026.md): mapeo de
  * centros sin tipo, UO del centro de día de Entrevías y UO funcionales por tipo.
  */
-class MigracionTipoCentro
+final class MigracionTipoCentro20261112
 {
     /** Siglas iniciales de cada clave del catálogo (editables después en la ficha del tipo). */
     public const SIGLAS = [

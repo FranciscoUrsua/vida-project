@@ -4,6 +4,7 @@ namespace Tests\Feature\Municipios;
 
 use App\Models\MunicipioPaquete;
 use App\Models\UnidadOrganizativa;
+use Database\Migrations\Legacy\MigracionTipoCentro20261112;
 use Database\Seeders\DatosInicialesSeeder;
 use Database\Seeders\Municipios\Madrid\CatalogoTiposCentroSeeder;
 use Database\Seeders\Municipios\Madrid\ConfiguracionMadridSeeder;
@@ -49,8 +50,12 @@ class TransicionStagingTest extends TestCase
         // los centros de desarrollo y los tipos de plan, sin rastro de una carga del paquete
         $this->seed([
             DatosInicialesSeeder::class, ConfiguracionMadridSeeder::class, ServiciosEmergenciaSeeder::class, DistritosSeeder::class,
-            UnidadesTerritorialesSeeder::class, UoSeeder::class, CatalogoTiposCentroSeeder::class, CentroSeeder::class, PrestacionesSeeder::class,
+            UnidadesTerritorialesSeeder::class, UoSeeder::class, CatalogoTiposCentroSeeder::class,
         ]);
+        // Los tipos de centro de staging los creó la migración de la fase Tipo de Centro, desde el catálogo
+        require_once database_path('migrations/legacy/MigracionTipoCentro20261112.php');
+        (new MigracionTipoCentro20261112)->ejecutar();
+        $this->seed([CentroSeeder::class, PrestacionesSeeder::class]);
         $this->cargarPaqueteMadrid(['tipos_plan']);
         DB::table('municipio_paquetes')->delete();
         $this->assertSame(0, DB::table('municipio_paquete_codigos')->count());

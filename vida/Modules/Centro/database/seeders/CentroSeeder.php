@@ -9,14 +9,15 @@ use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\Red;
 use Modules\Centro\Models\SegmentoPoblacion;
 use Modules\Centro\Models\TipoCentro;
-use Modules\Centro\Support\MigracionTipoCentro;
+use RuntimeException;
 
 /**
  * Seeder del módulo Centro.
  *
  * Datos de ejemplo (tipo c, nunca en producción). Siembra:
  * 1-3. Los catálogos base, con `CatalogosCentroSeeder` (tipo a).
- * 4. Tipos de centro a partir del catálogo `centro.tipo` (MigracionTipoCentro).
+ * 4. Los tipos de centro no los crea: vienen del paquete del municipio, que se carga antes
+ *    (`php artisan vida:municipio:cargar madrid`; separación del municipio de Madrid, tarea 2.8).
  * 5. Tres centros de ejemplo, cada uno con su UO instrumental (RN-14):
  *    - Albergue Municipal San Isidro (personas sin hogar) — en Red de Albergues
  *    - Albergue Municipal Vallecas (personas sin hogar)  — en Red de Albergues
@@ -59,16 +60,14 @@ class CentroSeeder extends Seeder
      */
     private function sembrarCentrosYRed(array $segmentos): void
     {
-        // Tipos de centro desde el catálogo (idempotente)
-        app(MigracionTipoCentro::class)->ejecutar();
-
         // Cada centro tiene su propia UO (RN-14), colgada del Departamento de Atención Primaria
         $uoDepartamento = UnidadOrganizativa::where('nombre', 'Departamento de Atención Primaria')->first();
         $uoDe = fn (string $nombre): ?int => UnidadOrganizativa::firstOrCreate(
             ['nombre' => $nombre],
             ['tipo' => 'centro', 'parent_id' => $uoDepartamento?->id, 'activa' => true],
         )->id;
-        $tipo = fn (string $codigo): TipoCentro => TipoCentro::where('codigo', $codigo)->firstOrFail();
+        $tipo = fn (string $codigo): TipoCentro => TipoCentro::where('codigo', $codigo)->first()
+            ?? throw new RuntimeException("No existe el tipo de centro «{$codigo}»: carga antes el paquete del municipio (php artisan vida:municipio:cargar madrid).");
 
         // ---- Centro 1: Albergue Municipal San Isidro ----------------------------
         $albergueSanIsidro = Centro::firstOrCreate(

@@ -2,6 +2,26 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Separación del municipio de Madrid, tarea 2.8: `MigracionTipoCentro` sin datos de Madrid
+
+Área: Centro, instalación. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.8.
+
+- **Congelada**: la lógica de `Modules\Centro\Support\MigracionTipoCentro`, con sus datos de Madrid (siglas, UO funcionales, UO por defecto, centros de Entrevías, la configuración del CIAM), pasa sin cambios a `database/migrations/legacy/MigracionTipoCentro20261112.php` (`Database\Migrations\Legacy`).
+  - La migración `2026_11_12_100004`, ya aplicada en staging, la incluye con `require_once`: las migraciones no se cargan con el autoload, y el migrador no lee la subcarpeta. Hace lo mismo que antes; solo cambia de dónde lee (regla 4). Es el único cambio en esa migración.
+  - En una base nueva no crea nada: el catálogo `centro.tipo` está vacío al migrar.
+- **Retirada** la clase de la aplicación (`git rm`): todo lo demás lo hace el cargador. `CONFIGURACION_COMUN` pasa a `TipoCentro::CONFIGURACION_COMUN`, porque no es de Madrid, y la usa `CargaTiposCentro`.
+- **`CentroSeeder`** (desarrollo) ya no crea tipos: los usa del paquete y, si falta uno, se niega diciendo `php artisan vida:municipio:cargar madrid`.
+  - `DatabaseSeeder` deja de llamar a `CatalogoTiposCentroSeeder` y explica el orden de un entorno nuevo: `DatosInicialesSeeder`, cargar el paquete y `db:seed`. No llama al cargador.
+  - `CatalogoTiposCentroSeeder` se queda solo para reproducir staging en TF-MUN-12. Ver la actualización de DS-2026-12-14-16.
+- **Tests**
+  - TF-MUN-16 (`tests/Feature/Municipios/NucleoSinMadridTest.php`, nuevo):
+    - en una base recién migrada no hay filas en `tipos_centro`, `centros` ni `unidades_organizativas`;
+    - ninguna clase de `app/` ni de `Modules/*/app` contiene «Entrevías», «Dirección General de Servicios Sociales» ni «CIAM - Centros Integrales».
+    - Negativo comprobado: con el código de antes, el escáner falla con los tres textos en `MigracionTipoCentro.php`.
+  - `MigracionTipoCentroTest` (TF-TCE-34) prueba la migración, sin cambios. `ConfiguracionAsignacionTest` prueba la clase congelada con los mismos asertos.
+  - TF-MUN-12 crea los tipos de staging como se crearon, con la clase congelada sobre el catálogo de antes, y después `CentroSeeder`.
+  - Regresión en verde: `NucleoSinMadridTest`, `MigracionTipoCentroTest`, `ConfiguracionAsignacionTest`, `TransicionStagingTest`, `CargarPaqueteTest`, `EquivalenciaPaqueteTest`, `SeedersProduccionTest`, `DatosInicialesSeederTest` y `FallosSeedersMunicipalesTest`. `CargarPaqueteTest` falló en esa misma tanda por el escáner de TF-MUN-10; está corregido en el commit anterior.
+
 ## 2026-12-14 — Separación del municipio de Madrid: el escáner de TF-MUN-10 y la lista de módulos
 
 Área: tests (Municipios). Corrige el commit de la tarea 2.7 (`12c816f4`).

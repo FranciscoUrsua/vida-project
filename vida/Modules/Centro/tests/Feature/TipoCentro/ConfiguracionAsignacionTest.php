@@ -2,13 +2,13 @@
 
 namespace Modules\Centro\Tests\Feature\TipoCentro;
 
+use Database\Migrations\Legacy\MigracionTipoCentro20261112;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Modules\Centro\Enums\ModoAsignacionReferenciaCentro;
 use Modules\Centro\Services\Asignacion\AsignacionCentroService;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
-use Modules\Centro\Support\MigracionTipoCentro;
 use Modules\Centro\Tests\Concerns\AsignacionTestSetup;
 use Modules\Intervencion\Enums\OrigenAsignacionReferencia;
 use Modules\Intervencion\Models\AsignacionProfesional;
@@ -117,7 +117,8 @@ class ConfiguracionAsignacionTest extends TestCase
         DB::table('centros')->where('id', $this->cssSur->id)->update(['tipo_centro' => 'css_general', 'modo_asignacion_referencia' => 'libre_eleccion']);
         DB::table('centros')->where('id', $this->ciam->id)->update(['tipo_centro' => 'ciam', 'inscripcion_libre' => true, 'modo_asignacion_referencia' => 'quien_abre']);
 
-        $informe = app(MigracionTipoCentro::class)->ejecutar();
+        require_once database_path('migrations/legacy/MigracionTipoCentro20261112.php');
+        $informe = (new MigracionTipoCentro20261112)->ejecutar();
 
         $css = DB::table('tipos_centro')->where('codigo', 'css_general')->first();
         $this->assertSame('quien_abre', $css->modo_asignacion_referencia);
