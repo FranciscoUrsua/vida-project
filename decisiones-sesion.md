@@ -904,3 +904,19 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Opción implementada:** ninguna todavía, como pide la instrucción. El valor sigue en 0.85, como constante con nombre (`ConvivientesPadronService::UMBRAL_CONVIVIENTE_PADRON`), sin cambio de conducta.
 - **Respuesta (literal):** pendiente de Francisco.
 - **Estado:** `abierta`
+
+## DS-2026-12-14-09
+
+- **Fecha y hora:** 2026-12-14 21:55 (Europe/Madrid)
+- **Tarea:** separación del municipio de Madrid (`grok/2026-12-separacion-municipio-madrid.md`), tarea 1.3.
+- **Pregunta:** la instrucción dice que `2026_09_30_100010` no se toca («en una base nueva no encuentran el tipo `ciam` y no hacen nada»), pero esa migración **inserta** la clave `ciam` en `centro.tipo` en cada base migrada. Así `TF-MUN-01` («el grupo `centro.tipo` no existe») no puede pasar. ¿Se quita esa inserción de la migración o se acepta la clave en el general?
+- **Contexto:**
+  - En staging la migración ya está aplicada y quitar la inserción no cambia nada. Allí las 13 claves de `centro.tipo` están inactivas: es el catálogo antiguo, que `2026_11_12_100006` conservó inactivo.
+  - En una base nueva, antes, `ciam` nacía inactiva (la insertaba `100010` y la desactivaba `100006`), y las otras 12 las creaba activas `CatalogosSistemaSeeder`. Ahora las 13 las crea activas el seeder de Madrid. El campo `activo` de ese grupo no lo lee nadie (`MigracionTipoCentro` no filtra por él).
+  - Ningún test depende de la clave en el catálogo: los que usan `ciam` crean el tipo de centro a mano.
+- **Opciones:**
+  - (a) Quitar la inserción de `up()`, con el mismo criterio que la tarea 1.2 (no se borra la migración, `down()` igual).
+  - (b) Dejar la migración y aceptar la clave `ciam` en una instalación general (`TF-MUN-01` con esa excepción).
+- **Opción implementada:** (a). `TF-MUN-02` compara con la instantánea con `ciam` activa, con el motivo comentado en el test.
+- **Respuesta (literal):** pendiente de Francisco.
+- **Estado:** `abierta`

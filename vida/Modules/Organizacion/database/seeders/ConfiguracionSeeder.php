@@ -2,19 +2,13 @@
 
 namespace Modules\Organizacion\Database\Seeders;
 
-/**
- * Datos de ejemplo basados en la estructura del Ayuntamiento de Madrid.
- * Deben adaptarse a la organización que despliega VIDA 360.
- */
-
 use Illuminate\Database\Seeder;
 use Modules\Organizacion\Models\Configuracion;
 
 /**
- * Seeder de configuración inicial de la organización.
- *
- * Establece los parámetros mínimos necesarios para el funcionamiento
- * del sistema. Deben editarse tras el despliegue inicial.
+ * Claves de la configuración de la organización, vacías: los valores son de cada municipio
+ * (los trae su paquete, o se rellenan en el backoffice). Solo crea las que faltan.
+ * `provincia` ya no se crea en instalaciones nuevas (separación del municipio, tarea 2.6).
  */
 class ConfiguracionSeeder extends Seeder
 {
@@ -26,20 +20,20 @@ class ConfiguracionSeeder extends Seeder
     private const CONFIGURACIONES = [
         [
             'clave' => 'nombre_organizacion',
-            'valor' => 'Ayuntamiento de Madrid',
+            'valor' => '',
             'descripcion' => 'Nombre de la organización que despliega VIDA 360',
             'tipo' => 'texto',
         ],
         [
             'clave' => 'municipio',
-            'valor' => 'Madrid',
+            'valor' => '',
             'descripcion' => 'Nombre del municipio',
             'tipo' => 'texto',
         ],
         [
-            'clave' => 'provincia',
-            'valor' => 'Madrid',
-            'descripcion' => 'Nombre de la provincia',
+            'clave' => 'codigo_ine',
+            'valor' => '',
+            'descripcion' => 'Código INE del municipio (5 cifras)',
             'tipo' => 'texto',
         ],
     ];
@@ -56,6 +50,6 @@ class ConfiguracionSeeder extends Seeder
             );
         }
 
-        $this->command->info('✓ Configuraciones iniciales creadas.');
+        $this->command->info('✓ Claves de configuración creadas.');
     }
 }

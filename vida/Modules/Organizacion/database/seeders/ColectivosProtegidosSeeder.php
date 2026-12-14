@@ -2,11 +2,6 @@
 
 namespace Modules\Organizacion\Database\Seeders;
 
-/**
- * Datos de ejemplo basados en la estructura del Ayuntamiento de Madrid.
- * Deben adaptarse a la organización que despliega VIDA 360.
- */
-
 use Illuminate\Database\Seeder;
 use Modules\Organizacion\Models\ColectivoProtegido;
 

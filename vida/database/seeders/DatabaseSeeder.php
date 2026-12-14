@@ -3,6 +3,8 @@
 namespace Database\Seeders;
 
 use Database\Seeders\Concerns\SoloFueraDeProduccion;
+use Database\Seeders\Municipios\Madrid\CatalogoTiposCentroSeeder;
+use Database\Seeders\Municipios\Madrid\ConfiguracionMadridSeeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Modules\Agenda\Database\Seeders\AgendaSeeder;
@@ -13,7 +15,10 @@ use Modules\Escalas\Database\Seeders\EscalaSeeder;
 use Modules\Intervencion\Database\Seeders\AreasEncargoSeeder;
 use Modules\Intervencion\Database\Seeders\FichaSociodemograficaSeeder;
 use Modules\Intervencion\Database\Seeders\IntervencionSeeder;
+use Modules\Organizacion\Database\Seeders\DistritosSeeder;
 use Modules\Organizacion\Database\Seeders\OrganizacionSeeder;
+use Modules\Organizacion\Database\Seeders\ServiciosEmergenciaSeeder;
+use Modules\Organizacion\Database\Seeders\UnidadesTerritorialesSeeder;
 use Modules\Prestaciones\Database\Seeders\CatalogosSistemaSeeder;
 use Modules\Prestaciones\Database\Seeders\PrestacionesSeeder;
 
@@ -44,8 +49,13 @@ class DatabaseSeeder extends Seeder
         // 3. Estructura de Unidades Organizativas de ejemplo
         $this->call(UoSeeder::class);
 
-        // 4. Datos del módulo Organizacion (configuracion, colectivos, distritos, etc.)
+        // 4. Datos del módulo Organizacion (configuración y colectivos) y, de Madrid, sus valores,
+        // el SAMUR Social y el territorio: el entorno de desarrollo es de Madrid
         $this->call(OrganizacionSeeder::class);
+        $this->call(ConfiguracionMadridSeeder::class);
+        $this->call(ServiciosEmergenciaSeeder::class);
+        $this->call(DistritosSeeder::class);
+        $this->call(UnidadesTerritorialesSeeder::class);
 
         // 5. Catálogos del módulo Ciudadanía
         $this->call(TipoRelacionSeeder::class);
@@ -56,8 +66,9 @@ class DatabaseSeeder extends Seeder
         $this->call(TitulacionesSeeder::class);
         $this->call(TiposRelacionProfesionalSeeder::class);
 
-        // 7. Catálogos del sistema (incluye `centro.tipo`, del que salen los tipos de centro)
+        // 7. Catálogos del sistema y el `centro.tipo` de Madrid, del que salen los tipos de centro
         $this->call(CatalogosSistemaSeeder::class);
+        $this->call(CatalogoTiposCentroSeeder::class);
         // 7 ter. Catálogos comunes desde fuentes oficiales (países, estudios, situación laboral, idiomas)
         $this->call(CatalogosOficialesSeeder::class);
 

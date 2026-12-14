@@ -10,8 +10,9 @@ use Illuminate\Support\Facades\Schema;
  * profesional de referencia (docs/modulo-asignacion.md §8).
  *
  * - `tipo_centro`: clave del catálogo `centro.tipo`. Una persona tiene como
- *   máximo un centro asignado vigente por tipo (RN-02). Añade `ciam` al
- *   catálogo; el centro de servicios sociales es `css_general`, que ya existía.
+ *   máximo un centro asignado vigente por tipo (RN-02).
+ * - Ya no añade `ciam` al catálogo `centro.tipo`, que es del paquete del municipio (separación del
+ *   municipio de Madrid, tarea 1.3; DS-2026-12-14-09): las instalaciones existentes ya lo tienen.
  * - `modo_asignacion_referencia`: los centros existentes pasan a `quien_abre`
  *   para no cambiar el comportamiento de sus datos (RN-12); los nuevos
  *   nacen en `sorteo`.
@@ -19,9 +20,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Añade las columnas, migra los centros existentes y carga la clave `ciam`.
-     *
-     * @return void
+     * Añade las columnas y migra los centros existentes.
      */
     public function up(): void
     {
@@ -37,12 +36,6 @@ return new class extends Migration
         });
 
         DB::table('centros')->update(['modo_asignacion_referencia' => 'quien_abre']);
-
-        $ahora = now();
-        DB::table('catalogos_sistema')->updateOrInsert(
-            ['grupo' => 'centro.tipo', 'clave' => 'ciam'],
-            ['etiqueta' => 'Centro Integral de Atención a la Mujer (CIAM)', 'orden' => 13, 'activo' => true, 'created_at' => $ahora, 'updated_at' => $ahora],
-        );
     }
 
     /**

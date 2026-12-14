@@ -7,6 +7,7 @@ use App\Models\UnidadOrganizativa;
 use App\Models\User;
 use App\Models\UsuarioUo;
 use Database\Seeders\DatosInicialesSeeder;
+use Database\Seeders\Municipios\MadridSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Queue;
@@ -54,7 +55,8 @@ class CentroMinimoFuncionalTest extends TestCase
         parent::setUp();
         Carbon::setTestNow('2027-02-01 09:00:00');
         Queue::fake();
-        $this->seed(DatosInicialesSeeder::class);
+        // Los tipos de centro y la UO raíz son del paquete del municipio (separación de Madrid, tarea 1.3)
+        $this->seed([DatosInicialesSeeder::class, MadridSeeder::class]);
     }
 
     #[Test]

@@ -2,6 +2,49 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Separación del municipio de Madrid, tarea 1.3: `DatosInicialesSeeder` sin datos de Madrid
+
+Área: instalación (Organización, Prestaciones). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 1.3.
+
+**Qué sale de `DatosInicialesSeeder`**
+- `OrganizacionSeeder` queda solo con la configuración y los colectivos protegidos. El SAMUR Social, los distritos, los barrios y las secciones pasan a `MadridSeeder`.
+- `ConfiguracionSeeder` crea vacías las claves `nombre_organizacion` y `municipio`, más `codigo_ine`, que es nueva. Ya no crea `provincia` (tarea 2.6). Los valores los pone `ConfiguracionMadridSeeder`.
+- `CatalogosSistemaSeeder` pierde el grupo `centro.tipo`, que pasa a `CatalogoTiposCentroSeeder` de Madrid.
+- `DatosInicialesSeeder` ya no llama a:
+  - `UnidadOrganizativaRaizSeeder`;
+  - `TiposCentroSeeder`;
+  - `TipoPlanSeeder`;
+  - `PrestacionesSeeder`;
+  - `TiposConsentimientoCiamSeeder`.
+- `DatosInicialesSeeder` termina con dos avisos por consola: el siguiente paso es `vida:crear-admin` y, después, cargar el paquete del municipio (hoy, `MadridSeeder`).
+- Corregidas las cabeceras «basados en Madrid» de `ColectivosProtegidosSeeder`, `ConfiguracionSeeder` y `OrganizacionSeeder`, y la de `CargosSeeder`.
+- La descripción del cargo «Abogado/a» («Servicio de Orientación Jurídica (SOJ)») se queda: no es solo de Madrid.
+
+**Consecuencia aceptada** (PD-2026-12-14-03, para el runbook): una instalación con solo el general **no tiene UO, tipos de centro, tipos de plan ni prestaciones**. No se pueden crear centros ni abrir planes hasta cargar el paquete del municipio o configurarlos en el backoffice.
+
+**Migración `2026_09_30_100010`**: se quita de su `up()` la inserción de la clave `ciam` en `centro.tipo`.
+- Con ella, cualquier base migrada tenía esa clave de Madrid y `TF-MUN-01` no podía pasar. La instrucción la daba por inerte en una base nueva.
+- En staging ya está aplicada: no cambia nada.
+- DS-2026-12-14-09, abierta, con la opción (a) implementada.
+
+**`DatabaseSeeder` (desarrollo)** llama, una a una, a las piezas de Madrid que antes le llegaban por `OrganizacionSeeder` y `CatalogosSistemaSeeder`: `ConfiguracionMadridSeeder`, el SAMUR Social, el territorio y `CatalogoTiposCentroSeeder`.
+- Decisión de implementación: el entorno de desarrollo es de Madrid (su `CentroSeeder` crea centros de Madrid).
+- No llama a `MadridSeeder`, como pide la instrucción. Los mundos se tratan en la tarea 2.7.
+
+**Tests**
+- **TF-MUN-01** (`InstalacionGeneralTest`): tras el general no hay territorio, UO, tipos de centro ni de plan, prestaciones, servicios de emergencia ni grupo `centro.tipo`. Las claves de configuración existen vacías y ningún valor contiene «Madrid» ni `28079`.
+  - Negativo comprobado: con el código anterior, «21 is identical to 0» en distritos.
+  - Con el seeder ya cambiado pero la migración `100010` sin tocar, fallaba en `centro.tipo`.
+- **TF-MUN-02** (`MadridSeederTest`, nuevo): el general más `MadridSeeder` dan los recuentos y la instantánea normalizada del paso 0 (`instantanea-madrid-01d9afec.json`), y relanzarlo no duplica. Dos diferencias, explícitas en el test:
+  - la fila nueva `codigo_ine` = `28079`;
+  - la clave `ciam` de `centro.tipo`, que ahora nace activa como las otras 12. Antes la insertaba `100010` y la desactivaba `2026_11_12_100006`; el campo no lo lee nadie.
+- **Adaptados** sembrando lo de Madrid, sin cambiar lo que comprueban:
+  - `DatosInicialesSeederTest` (TF-RBK-01 y 02 y el de la estructura de UO): `DatosInicialesSeeder` más `MadridSeeder`;
+  - `CentroMinimoFuncionalTest` (TF-RBK-04): ídem;
+  - `ContrasenasMundosDemoTest`: más `CatalogoTiposCentroSeeder`.
+- **Regresión** en verde: los 13 ficheros que llaman a los seeders tocados, entre ellos `SeedersProduccionTest` (TF-CIE-22 y 23), `PrestacionSeederTest`, los de datos iniciales de Consentimientos, `DemoCiamTest`, los de demo, `ConfiguracionCiamTest`, `MigracionTipoCentroTest` y `MigracionCircuitoTest`.
+- Retirado de `InstalacionGeneralTest` (tarea 1.2) un `@var Migration` que PHPStan por ruta daba como error.
+
 ## 2026-12-14 — Separación del municipio de Madrid, tarea 1.2: la migración territorial, sin efecto en instalaciones nuevas (TER-1)
 
 Área: Organización. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 1.2.

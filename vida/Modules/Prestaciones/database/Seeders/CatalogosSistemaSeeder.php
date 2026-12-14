@@ -69,22 +69,6 @@ class CatalogosSistemaSeeder extends Seeder
             ['clave' => 'migrantes',         'etiqueta' => 'Personas migrantes y refugiadas',       'orden' => 11],
             ['clave' => 'sin_hogar',         'etiqueta' => 'Personas sin hogar',                    'orden' => 12],
         ]);
-
-        $this->cargarGrupo('centro.tipo', [
-            ['clave' => 'css_general',        'etiqueta' => 'Centro de Servicios Sociales General',        'orden' => 1],
-            ['clave' => 'css_especializado',  'etiqueta' => 'Centro de Servicios Sociales Especializado',  'orden' => 2],
-            ['clave' => 'centro_dia',         'etiqueta' => 'Centro de Día',                               'orden' => 3],
-            ['clave' => 'residencia_mayores', 'etiqueta' => 'Residencia para personas mayores',            'orden' => 4],
-            ['clave' => 'residencia_disc',    'etiqueta' => 'Residencia para personas con discapacidad',   'orden' => 5],
-            ['clave' => 'albergue',           'etiqueta' => 'Albergue o centro de acogida',                'orden' => 6],
-            ['clave' => 'piso_insercion',     'etiqueta' => 'Piso de inserción o vivienda tutelada',       'orden' => 7],
-            ['clave' => 'centro_vg',          'etiqueta' => 'Centro de atención a víctimas de VG',         'orden' => 8],
-            ['clave' => 'punto_encuentro',    'etiqueta' => 'Punto de encuentro familiar',                 'orden' => 9],
-            ['clave' => 'servicio_especifico', 'etiqueta' => 'Servicio o recurso específico',               'orden' => 10],
-            ['clave' => 'recurso_educativo',  'etiqueta' => 'Recurso educativo o de formación',            'orden' => 11],
-            ['clave' => 'centro_dia_inf',     'etiqueta' => 'Centro de Día para infancia y adolescencia',  'orden' => 12],
-            ['clave' => 'ciam',               'etiqueta' => 'Centro Integral de Atención a la Mujer (CIAM)', 'orden' => 13],
-        ]);
     }
 
     /**

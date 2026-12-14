@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Municipios;
 
-use Illuminate\Database\Migrations\Migration;
+use Database\Seeders\DatosInicialesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
@@ -19,6 +19,27 @@ class InstalacionGeneralTest extends TestCase
 
     private const MIGRACION_TERRITORIAL = 'Modules/Organizacion/database/migrations/2026_09_30_100003_cargar_unidades_territoriales.php';
 
+    /** TF-MUN-01 — El seeder general no trae nada de Madrid. [negativo] */
+    #[Test]
+    public function tf_mun_01_el_general_no_trae_nada_de_madrid(): void
+    {
+        // Dado una base migrada, cuando se lanzan los datos iniciales
+        $this->seed(DatosInicialesSeeder::class);
+
+        // Entonces no hay territorio, UO, tipos de centro ni de plan, prestaciones ni servicios de emergencia
+        foreach (['distritos', 'barrios', 'secciones_censales', 'unidades_organizativas', 'tipos_centro', 'tipos_plan', 'prestaciones', 'servicios_emergencia_preautorizados'] as $tabla) {
+            $this->assertSame(0, DB::table($tabla)->count(), "El seeder general no crea filas en {$tabla}.");
+        }
+        $this->assertFalse(DB::table('catalogos_sistema')->where('grupo', 'centro.tipo')->exists(), 'El grupo centro.tipo es del municipio.');
+
+        // Y la configuración tiene sus claves, vacías
+        $valores = DB::table('organizacion_configuracion')->pluck('valor', 'clave');
+        foreach (['nombre_organizacion', 'municipio', 'codigo_ine'] as $clave) {
+            $this->assertSame('', $valores[$clave] ?? null, "La clave {$clave} existe y está vacía.");
+        }
+        $this->assertSame([], $valores->filter(fn (?string $v) => str_contains((string) $v, 'Madrid') || str_contains((string) $v, '28079'))->all());
+    }
+
     /** TF-MUN-03 — Migrar no carga el territorio de Madrid, y la migración territorial ya no lo toca. [negativo] */
     #[Test]
     public function tf_mun_03_migrar_no_carga_territorio(): void
@@ -32,7 +53,6 @@ class InstalacionGeneralTest extends TestCase
         // Dado el territorio ya cargado, cuando se ejecutan el up() y el down() de la migración territorial
         $this->cargarTerritorioMadrid();
         $antes = $this->recuentoTerritorial();
-        /** @var Migration $migracion */
         $migracion = require base_path(self::MIGRACION_TERRITORIAL);
         $migracion->up();
         $this->assertSame($antes, $this->recuentoTerritorial(), 'El up() no carga nada.');

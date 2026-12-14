@@ -7,6 +7,7 @@ use Database\Seeders\CargosSeeder;
 use Database\Seeders\Demo\CredencialesDemo;
 use Database\Seeders\Demo\DemoWorldBuilder;
 use Database\Seeders\Demo\DemoWorldLoader;
+use Database\Seeders\Municipios\Madrid\CatalogoTiposCentroSeeder;
 use Database\Seeders\PermisosSeeder;
 use Database\Seeders\RolesSeeder;
 use Database\Seeders\TiposRelacionProfesionalSeeder;
@@ -33,7 +34,7 @@ class ContrasenasMundosDemoTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed([PermisosSeeder::class, RolesSeeder::class, CargosSeeder::class, TiposRelacionProfesionalSeeder::class, UnidadOrganizativaRaizSeeder::class, CatalogosSistemaSeeder::class]);
+        $this->seed([PermisosSeeder::class, RolesSeeder::class, CargosSeeder::class, TiposRelacionProfesionalSeeder::class, UnidadOrganizativaRaizSeeder::class, CatalogosSistemaSeeder::class, CatalogoTiposCentroSeeder::class]);
     }
 
     /**

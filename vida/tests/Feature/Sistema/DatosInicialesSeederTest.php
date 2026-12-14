@@ -7,6 +7,7 @@ use App\Models\Ciudadano;
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
 use Database\Seeders\DatosInicialesSeeder;
+use Database\Seeders\Municipios\MadridSeeder;
 use Database\Seeders\TiposUnidadOrganizativaSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -36,8 +37,8 @@ use Tests\TestCase;
  * TF-RBK-01 y 02 — `DatosInicialesSeeder`, el seeder de producción con los datos de tipo (a)
  * del criterio RB1 (`docs/instrucciones-cli/2026-12-runbook-datos-iniciales.md`).
  *
- * Parte de la BD de tests migrada y vacía (las migraciones ya cargan distritos, barrios,
- * tipos de cita y catálogos oficiales).
+ * Parte de la BD de tests migrada y vacía. Lo de Madrid (UO raíz, tipos de centro y de plan,
+ * prestaciones) lo trae `MadridSeeder` desde la separación del municipio (tarea 1.3).
  */
 class DatosInicialesSeederTest extends TestCase
 {
@@ -46,7 +47,7 @@ class DatosInicialesSeederTest extends TestCase
     #[Test]
     public function tf_rbk_01_en_una_bd_vacia_crea_los_datos_institucionales_y_ningun_dato_de_prueba(): void
     {
-        $this->seed(DatosInicialesSeeder::class);
+        $this->seed([DatosInicialesSeeder::class, MadridSeeder::class]);
 
         $this->assertEqualsCanonicalizing(
             ['adm_sistema', 'supervision', 'adm_usuarios', 'intervencion', 'tramitacion', 'consulta_profesional', 'consulta_basica'],
@@ -97,10 +98,10 @@ class DatosInicialesSeederTest extends TestCase
     #[Test]
     public function tf_rbk_02_dos_ejecuciones_dejan_lo_mismo_y_no_cambian_lo_modificado_a_mano(): void
     {
-        $this->seed(DatosInicialesSeeder::class);
+        $this->seed([DatosInicialesSeeder::class, MadridSeeder::class]);
         $huella = $this->huella();
 
-        $this->seed(DatosInicialesSeeder::class);
+        $this->seed([DatosInicialesSeeder::class, MadridSeeder::class]);
         $this->assertSame($huella, $this->huella());
 
         // [negativo] Lo cambiado en el backoffice sobrevive a una nueva ejecución
@@ -113,7 +114,7 @@ class DatosInicialesSeederTest extends TestCase
         TipoEspacio::where('slug', 'sala-comun')->sole()->update(['nombre' => 'Sala común (revisada)']);
         $modificada = $this->huella();
 
-        $this->seed(DatosInicialesSeeder::class);
+        $this->seed([DatosInicialesSeeder::class, MadridSeeder::class]);
 
         $this->assertSame($modificada, $this->huella());
         $this->assertSame('TS (revisado)', Cargo::where('slug', 'ts')->sole()->nombre);
@@ -127,7 +128,7 @@ class DatosInicialesSeederTest extends TestCase
         $this->seed(TiposUnidadOrganizativaSeeder::class);
         $propia = UnidadOrganizativa::create(['nombre' => 'Diputación de Ejemplo', 'tipo' => 'ayuntamiento', 'activa' => true]);
 
-        $this->seed(DatosInicialesSeeder::class);
+        $this->seed([DatosInicialesSeeder::class, MadridSeeder::class]);
 
         $this->assertSame([$propia->id], UnidadOrganizativa::pluck('id')->all());
         $this->assertSame(13, TipoCentro::where('unidad_organizativa_id', $propia->id)->count());

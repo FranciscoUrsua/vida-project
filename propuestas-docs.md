@@ -552,3 +552,23 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - `docs/puesta-en-produccion.md`: en L133, quitar `UsuariosSeeder` de la lista y añadir al final «Los constructores de mundos de demo (`demo:reset`, `demo:load`, `DemoCiamSeeder`) también se niegan, y la página «Entornos Demo» de Filament no aparece.»; quitar la fila L174; L182: «1. Crear el primer usuario `adm_sistema` con `sudo -u www-data php artisan vida:crear-admin` (pide correo, nombre y contraseña, o `--generar`); queda con `debe_cambiar_contrasena = true`.»
 - **Motivo:** la tarea 1 retira `UsuariosSeeder` (sus contraseñas estaban escritas en el código de un repositorio público) y crea el comando `vida:crear-admin` (`vida/app/Console/Commands/CrearAdminCommand.php`), que funciona también en producción.
 - **Estado:** pendiente
+
+## PD-2026-12-14-03
+
+- **Fecha y hora:** 2026-12-14 21:56 (Europe/Madrid)
+- **Tarea:** separación del municipio de Madrid (`grok/2026-12-separacion-municipio-madrid.md`), tarea 1.3.
+- **Fichero y sección:** `docs/puesta-en-produccion.md`, §7 (L135 a L141), §7.1 (tabla, filas L150 a L152, L154, L157, L161, L162 y L164) y §8, puntos 2 y 3 (L183 y L184).
+- **Texto actual (literal):**
+  - L141: «Las dos cargas desde fuentes oficiales (catálogos oficiales; barrios y secciones censales) sí actualizan desde la fuente.»
+  - L150: «| Configuración global (nombre de la organización, municipio…) | a | `OrganizacionSeeder` → `ConfiguracionSeeder` | seeder; revisar en «Configuración del sistema» | …»
+  - L151: «| Colectivos protegidos y SAMUR Social | a | `OrganizacionSeeder` | …»
+  - L152: «| Distritos, barrios y secciones censales de Madrid | a | `OrganizacionSeeder` (y las migraciones) | …»
+  - L154: «| UO raíz, con `nombre_organizacion` | a | `UnidadOrganizativaRaizSeeder` (solo si no hay ninguna UO) | …»
+  - L157: «| Catálogos del sistema (incluido `centro.tipo`) | a | `CatalogosSistemaSeeder` | …»
+  - L161, L162 y L164: los 13 tipos de centro base, los tipos de plan y las 113 prestaciones, de tipo (a), con `TiposCentroSeeder`, `TipoPlanSeeder` y `PrestacionesSeeder`.
+- **Texto propuesto:**
+  - §7, tras el bloque de L138, añadir: «`DatosInicialesSeeder` no trae nada de un municipio concreto. Con solo él **no hay UO, tipos de centro, tipos de plan ni prestaciones**: no se pueden crear centros ni abrir planes hasta cargar el paquete del municipio o configurarlos en el backoffice. Para Madrid, después de `vida:crear-admin`: `sudo -u www-data php artisan db:seed --class='Database\Seeders\Municipios\MadridSeeder' --force` (provisional; desde la fase 2 de la separación, `vida:municipio:cargar madrid`).» En L141, «barrios y secciones censales» pasa a ser parte del paquete del municipio.
+  - §7.1: nueva columna o nota «municipal» para las filas de Madrid, que pasan a tipo (b) con origen «paquete del municipio (hoy `MadridSeeder`)»: SAMUR Social (separado de los colectivos protegidos, que siguen en `OrganizacionSeeder`); distritos, barrios y secciones (ya sin «y las migraciones»); UO raíz; el grupo `centro.tipo` (fuera de la fila de catálogos del sistema); tipos de centro; tipos de plan; prestaciones y sus categorías; tipos de consentimiento del CIAM. En L150: «`ConfiguracionSeeder` crea las claves `nombre_organizacion`, `municipio` y `codigo_ine` vacías; los valores los trae el paquete o se rellenan en «Configuración del sistema».»
+  - §8, punto 2: empezar por «Si el municipio no tiene paquete, crear la UO raíz, los tipos de centro y los tipos de plan; si lo tiene, cargarlo (§7).» Punto 3: «Revisar a mano las vías de acceso y los tipos de centro de las prestaciones del paquete.»
+- **Motivo:** la tarea 1.3 saca de `DatosInicialesSeeder` todo lo de Madrid y lo lleva a `Database\Seeders\Municipios\MadridSeeder`. La instrucción pide que la consecuencia (una instalación general sin tipos de centro, planes, prestaciones ni UO) quede dicha en el runbook.
+- **Estado:** pendiente
