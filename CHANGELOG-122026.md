@@ -2,6 +2,23 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Separación del municipio de Madrid, tarea 2.4 (primera parte): equivalencia del paquete con la instalación de antes
+
+Área: instalación (tests). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.4.
+
+- **TF-MUN-11** (`tests/Feature/Municipios/EquivalenciaPaqueteTest.php`, nuevo): `DatosInicialesSeeder` más `vida:municipio:cargar madrid` dejan la instantánea del paso 0 (`instantanea-madrid-01d9afec.json`) fila a fila, salvo estas diferencias declaradas en el test, cada una con su porqué:
+  - configuración: sin `provincia` (tarea 1.3, DS-13), con `codigo_ine`, `responsable_tratamiento` y `delegado_proteccion_datos` (tarea 1.3 y D2), con sus valores comprobados;
+  - catálogo `centro.tipo`: `ciam` activa (DS-09) y la clave `centro_mayores` (tarea 2.10);
+  - tipos de centro: la UO funcional es la del paquete y no la raíz, porque el paquete crea las UO (D1). Se comprueba tipo a tipo contra `tipos_centro.yaml` y `uo.yaml`, también por `alias_repo`: «Dirección General de Servicios Sociales» es la DG «… y Atención a la Discapacidad». `ciam` tiene `intervencion_comunitaria` (CIAM-7), y está el tipo `centro_mayores` (2.10);
+  - UO: además de la raíz, las 60 del paquete y las 290 instrumentales de los centros (D1, DS-14), comprobadas por nombre;
+  - centros: los 290 del paquete (D1), comprobados por nombre;
+  - consentimientos: los 4 tipos del CIAM con su versión, que antes no se creaban porque no existía el centro (D1).
+  - El tipo de plan PIA ofrecido en `ciam` (la otra mitad de CIAM-7) llega con la tarea 2.9.
+  - Negativo comprobado: con «Información general» en vez de «Información» en `categorias.csv`, falla con «La tabla catalogos_sistema tiene una diferencia no declarada».
+- **TF-MUN-02 dependía de la fecha** y habría fallado en la suite nocturna de mañana. La instantánea guarda la `fecha_alta` de los 13 tipos de centro, que es la del día en que se tomó (14 dic), y la carga pone la del día en que corre. Los dos tests fijan ahora ese día con `travelTo`.
+  - Comprobado: con el 15 de diciembre, TF-MUN-02 falla en `tipos_centro`.
+- La retirada de `MadridSeeder` va en el paso siguiente.
+
 ## 2026-12-14 — Separación del municipio de Madrid, tarea 2.3: `vida:municipio:cargar` y `vida:municipio:estado`
 
 Área: instalación (Organización, Centro, Intervención, Prestaciones, Consentimientos). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.3.
