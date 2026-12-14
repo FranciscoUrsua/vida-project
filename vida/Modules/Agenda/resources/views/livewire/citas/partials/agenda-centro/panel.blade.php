@@ -216,18 +216,12 @@
             </fieldset>
             <fieldset class="mb-2">
                 <legend class="form-label fw-semibold mb-1 fs-6">Canal</legend>
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="radio" id="mover-canal-presencial" value="presencial" wire:model="mover.canal">
-                    <label class="form-check-label" for="mover-canal-presencial">Presencial</label>
-                </div>
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="radio" id="mover-canal-telefono" value="telefonico" wire:model="mover.canal">
-                    <label class="form-check-label" for="mover-canal-telefono">Teléfono</label>
-                </div>
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="radio" id="mover-canal-interno" value="interno" wire:model="mover.canal">
-                    <label class="form-check-label" for="mover-canal-interno">Sin la persona</label>
-                </div>
+                @foreach($this->canalesFormulario as $canal)
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" id="mover-canal-{{ $canal->value }}" value="{{ $canal->value }}" wire:model="mover.canal">
+                        <label class="form-check-label" for="mover-canal-{{ $canal->value }}">{{ $canal->etiquetaFormulario() }}</label>
+                    </div>
+                @endforeach
             </fieldset>
             <div class="mb-3">
                 <label for="mover-motivo" class="form-label fw-semibold mb-1">Motivo</label>
@@ -259,18 +253,12 @@
             </fieldset>
             <fieldset class="mb-2">
                 <legend class="form-label fw-semibold mb-1 fs-6">Canal</legend>
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="radio" id="cancelar-canal-presencial" value="presencial" wire:model="cancelacion.canal">
-                    <label class="form-check-label" for="cancelar-canal-presencial">Presencial</label>
-                </div>
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="radio" id="cancelar-canal-telefono" value="telefonico" wire:model="cancelacion.canal">
-                    <label class="form-check-label" for="cancelar-canal-telefono">Teléfono</label>
-                </div>
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="radio" id="cancelar-canal-interno" value="interno" wire:model="cancelacion.canal">
-                    <label class="form-check-label" for="cancelar-canal-interno">Sin la persona</label>
-                </div>
+                @foreach($this->canalesFormulario as $canal)
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" id="cancelar-canal-{{ $canal->value }}" value="{{ $canal->value }}" wire:model="cancelacion.canal">
+                        <label class="form-check-label" for="cancelar-canal-{{ $canal->value }}">{{ $canal->etiquetaFormulario() }}</label>
+                    </div>
+                @endforeach
             </fieldset>
             <div class="form-check mb-3">
                 <input class="form-check-input" type="checkbox" id="cancelar-solicitud" wire:model="cancelacion.abrir_solicitud">

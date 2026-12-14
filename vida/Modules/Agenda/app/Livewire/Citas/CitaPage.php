@@ -7,6 +7,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use InvalidArgumentException;
@@ -117,6 +118,17 @@ class CitaPage extends Component
             ->values();
     }
 
+    /**
+     * Canales que ofrecen los formularios de reprogramar y cancelar.
+     *
+     * @return list<CanalCitaEvento>
+     */
+    #[Computed]
+    public function canalesFormulario(): array
+    {
+        return CanalCitaEvento::deFormulario();
+    }
+
     /** Si el usuario puede reprogramar esta cita ahora (política y estado). */
     #[Computed]
     public function puedeReprogramar(): bool
@@ -175,7 +187,7 @@ class CitaPage extends Component
     {
         $this->validate([
             'formReprogramar.pedido_por' => ['required', 'in:ciudadano,centro,profesional'],
-            'formReprogramar.canal' => ['required', 'in:'.CanalCitaEvento::VALORES_FORMULARIO],
+            'formReprogramar.canal' => ['required', Rule::in(array_column(CanalCitaEvento::deFormulario(), 'value'))],
             'formReprogramar.motivo' => ['required', 'string', 'max:1000'],
         ], ['formReprogramar.motivo.required' => 'Indica el motivo del cambio.']);
 
@@ -202,7 +214,7 @@ class CitaPage extends Component
     {
         $this->validate([
             'formCancelar.pedido_por' => ['required', 'in:ciudadano,centro,profesional'],
-            'formCancelar.canal' => ['required', 'in:'.CanalCitaEvento::VALORES_FORMULARIO],
+            'formCancelar.canal' => ['required', Rule::in(array_column(CanalCitaEvento::deFormulario(), 'value'))],
             'formCancelar.motivo' => ['required', 'string', 'max:1000'],
         ], ['formCancelar.motivo.required' => 'Indica el motivo de la cancelación.']);
 

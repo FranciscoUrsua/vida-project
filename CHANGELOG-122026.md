@@ -2,6 +2,37 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Calidad del 9 y 10 dic, tarea 4.1: los canales de los formularios de la cita salen del enum
+
+Módulo: Agenda. Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 4, commit 4.1.
+
+**`CanalCitaEvento`**
+- Nuevo `deFormulario(): list<self>`, que devuelve presencial, teléfono e interno.
+- Nuevo `etiquetaFormulario()`: «Sin la persona» para `Interno`. `label()` no cambia, porque la usa el historial.
+- Se elimina `VALORES_FORMULARIO`.
+
+**Pantallas**
+- `CitaPage` y el trait `MueveCitasEnAgenda` (de `AgendaCentroPage`) exponen la propiedad computada `canalesFormulario`.
+- Sus cuatro reglas pasan a `Rule::in(array_column(CanalCitaEvento::deFormulario(), 'value'))`.
+- `cita-page.blade.php` pierde el array `$canales` del `@php`. Los dos selectores y los radios de «mover» y «cancelar» de `panel.blade.php` se pintan con un `@foreach`.
+- Los ids de los radios pasan a ser `{mover|cancelar}-canal-{valor}`: el de teléfono era `-telefono` y ahora es `-telefonico`. Ningún test ni script dependía de él.
+
+**TF-CIE-41** (`Modules/Agenda/tests/Feature/AgendaCentro/CanalesFormularioTest.php`, 2 tests)
+- La cita ofrece en reprogramar y en cancelar exactamente los canales de `deFormulario()`, con su etiqueta. Sin `api`, que la validación rechaza en los dos formularios.
+- La agenda del centro ofrece en cancelar los mismos canales como radios.
+- Negativos comprobados:
+
+| Cambio | Resultado |
+|---|---|
+| `Api` en `deFormulario()` | falla |
+| cancelar sin `Rule::in` | falla |
+| el panel con `label()` en lugar de `etiquetaFormulario()` | falla |
+
+**Regresión y comprobaciones**
+- `CanalHistorialTest` (TF-CIE-11 y 12, sin tocarlo), `HistorialFichaTest` y TF-CIE-41: 11 en verde.
+- `ui:auditar`: sin infracciones.
+- CI-04: `VALORES_FORMULARIO` ya no aparece.
+
 ## 2026-12-14 — Calidad del 9 y 10 dic, tarea 3.2 (c) y 3.3: `VigilanciaSistema` solo recorre las comprobaciones, y factoría de avisos
 
 Área: sistema (`vida/app`). Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 3, commits 3.2 (c) y 3.3.

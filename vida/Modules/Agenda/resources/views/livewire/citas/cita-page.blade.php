@@ -7,7 +7,6 @@
         'centro' => 'El centro',
         'profesional' => 'El profesional',
     ];
-    $canales = ['interno' => 'Sin la persona', 'presencial' => 'Presencial', 'telefonico' => 'Teléfono'];
 @endphp
 
 <div class="op-page d-flex flex-column gap-3 p-3">
@@ -77,8 +76,8 @@
                 <div class="col-md-4">
                     <label for="rep-canal" class="form-label small fw-semibold mb-1">Canal</label>
                     <select id="rep-canal" wire:model="formReprogramar.canal" class="form-select form-select-sm">
-                        @foreach($canales as $valor => $etiqueta)
-                            <option value="{{ $valor }}">{{ $etiqueta }}</option>
+                        @foreach($this->canalesFormulario as $canal)
+                            <option value="{{ $canal->value }}">{{ $canal->etiquetaFormulario() }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -128,8 +127,8 @@
                 <div class="col-md-4">
                     <label for="can-canal" class="form-label small fw-semibold mb-1">Canal</label>
                     <select id="can-canal" wire:model="formCancelar.canal" class="form-select form-select-sm">
-                        @foreach($canales as $valor => $etiqueta)
-                            <option value="{{ $valor }}">{{ $etiqueta }}</option>
+                        @foreach($this->canalesFormulario as $canal)
+                            <option value="{{ $canal->value }}">{{ $canal->etiquetaFormulario() }}</option>
                         @endforeach
                     </select>
                 </div>

@@ -22,6 +22,23 @@ enum CanalCitaEvento: string
         };
     }
 
+    /**
+     * Canales de las pantallas que actúan en nombre de una persona (reprogramar, mover y cancelar):
+     * los selectores y su validación salen de aquí.
+     *
+     * @return list<self>
+     */
+    public static function deFormulario(): array
+    {
+        return [self::Presencial, self::Telefonico, self::Interno];
+    }
+
+    /** En los formularios, «interno» es actuar sin la persona; el historial sigue con `label()`. */
+    public function etiquetaFormulario(): string
+    {
+        return $this === self::Interno ? 'Sin la persona' : $this->label();
+    }
+
     /** Canal de una acción hecha desde una pantalla (P7 del cierre de la 1.0): sin canal conocido, interno. */
     public static function desdeFormulario(?string $valor): self
     {
@@ -37,7 +54,4 @@ enum CanalCitaEvento: string
     {
         return self::desdeFormulario($canal->value);
     }
-
-    /** Valores que ofrecen las pantallas que actúan en nombre de una persona. */
-    public const VALORES_FORMULARIO = 'presencial,telefonico,interno';
 }

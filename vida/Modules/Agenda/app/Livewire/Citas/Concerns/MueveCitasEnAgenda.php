@@ -4,6 +4,8 @@ namespace Modules\Agenda\Livewire\Citas\Concerns;
 
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
+use Livewire\Attributes\Computed;
 use Modules\Agenda\Enums\CanalCitaEvento;
 use Modules\Agenda\Enums\EstadoCita;
 use Modules\Agenda\Enums\PedidoPor;
@@ -58,6 +60,17 @@ trait MueveCitasEnAgenda
         $this->alcanceMover = $this->alcanceMover === 'perfil' ? 'perfil' : 'mismo';
         $this->destinoId = null;
         unset($this->huecosResaltados);
+    }
+
+    /**
+     * Canales que ofrecen los formularios de mover y cancelar.
+     *
+     * @return list<CanalCitaEvento>
+     */
+    #[Computed]
+    public function canalesFormulario(): array
+    {
+        return CanalCitaEvento::deFormulario();
     }
 
     /**
@@ -119,7 +132,7 @@ trait MueveCitasEnAgenda
     {
         $this->validate([
             'mover.pedido_por' => ['required', 'in:ciudadano,centro'],
-            'mover.canal' => ['required', 'in:'.CanalCitaEvento::VALORES_FORMULARIO],
+            'mover.canal' => ['required', Rule::in(array_column(CanalCitaEvento::deFormulario(), 'value'))],
             'mover.motivo' => ['required', 'string', 'max:500'],
         ], [], ['mover.pedido_por' => 'a petición de quién', 'mover.canal' => 'canal', 'mover.motivo' => 'motivo']);
 
@@ -193,7 +206,7 @@ trait MueveCitasEnAgenda
     {
         $this->validate([
             'cancelacion.pedido_por' => ['required', 'in:ciudadano,centro'],
-            'cancelacion.canal' => ['required', 'in:'.CanalCitaEvento::VALORES_FORMULARIO],
+            'cancelacion.canal' => ['required', Rule::in(array_column(CanalCitaEvento::deFormulario(), 'value'))],
             'cancelacion.motivo' => ['required', 'string', 'max:500'],
             'cancelacion.abrir_solicitud' => ['boolean'],
         ], [], ['cancelacion.pedido_por' => 'a petición de quién', 'cancelacion.canal' => 'canal', 'cancelacion.motivo' => 'motivo']);
