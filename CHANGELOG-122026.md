@@ -2,6 +2,14 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 10 (compartido): `ResultadoEscala` da el texto de la sección y la valoración resumida
+
+Módulo: Escalas. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 10. Es el cambio compartido, antes del de las vistas de Intervención.
+
+- `ResultadoEscala::textoSeccion()` compone «título · puntuación/máximo · porcentaje %»: sin máximo, solo la puntuación, y sin porcentaje, sin él. `componer()` lo deja en la clave `texto` de cada sección.
+- El resultado trae `valoracion_resumen`: la valoración cortada a `LIMITE_RESUMEN` (200) cuando pasa de ese límite, y `null` si no.
+- Solo se añaden claves: lo que ya había no cambia.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 9.3: instrumentos del plan con una consulta por clase de instrumento
 
 Módulo: Intervención. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 9, punto 3.
