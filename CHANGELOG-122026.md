@@ -2,6 +2,19 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Contraseñas fuera del repositorio, paso 1.1: fuera del texto
+
+Área: documentación de trabajo (raíz). Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 1, commit 1.1.
+
+- **`SESSION.md`:** sin la sección de contraseñas de la demo; en su lugar, una línea: las contraseñas de la demo no se guardan en el repositorio, viven en el fichero local de credenciales.
+- **`CHANGELOG-092026.md`** (comprobación del mundo «Prueba CIAM»): queda «validan credenciales», sin la contraseña.
+- **`CHANGELOG-062026.md`** (recreación del administrador): también llevaba la contraseña de `admin@vida.local`; quitada. No estaba en la lista de la instrucción: salió al buscar en los ficheros de la raíz.
+- Sin más contraseñas de cuentas en `CHANGELOG-*.md`, `SESSION.md`, `BACKLOG.md`, `propuestas-docs.md`, `decisiones-sesion.md` ni `README.md` (el `DB_PASSWORD=tu_contraseña` de `README.md` es un marcador).
+- **Propuestas de documentación:**
+  - PD-2026-12-14-01: quitar la columna de contraseñas de la tabla de usuarios de `2026-09-demo-ciam-aditivo.md` §5.2;
+  - PD-2026-12-14-02: `docs/seeders.md` y `docs/puesta-en-produccion.md`, `UsuariosSeeder` sustituido por `vida:crear-admin`.
+- El historial de git no se toca. **Francisco hará una recarga limpia de los datos**; después, las contraseñas antiguas que siguen en el historial dejan de servir.
+
 ## 2026-12-13 — Configuración del CIAM y demo: cierre
 
 Área: documentación de trabajo. Instrucción `2026-12-configuracion-ciam-demo.md`, cierre.

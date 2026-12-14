@@ -505,7 +505,7 @@
 #### Infraestructura / base de datos
 - Creada BD `vida_agents` en PostgreSQL para aislar Codex.
 - `~/.bashrc`: alias `codex="DB_DATABASE=vida_agents codex"`.
-- Admin `admin@vida.local` / `Admin!Vida360` recreado con roles `adm_sistema` + `adm_usuarios`.
+- Admin `admin@vida.local` recreado con roles `adm_sistema` + `adm_usuarios`.
 - `php artisan db:seed` ejecutado — datos base reconstruidos tras vaciado accidental.
 
 ### Decisiones de implementación

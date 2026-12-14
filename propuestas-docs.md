@@ -526,3 +526,29 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   > - Qué enseñar: los tipos de plan del CIAM sin lógica específica.
 - **Motivo:** el cierre de la instrucción pide el guion.
 - **Estado:** pendiente
+
+
+## PD-2026-12-14-01
+
+- **Fecha y hora:** 2026-12-14 11:58 (Europe/Madrid)
+- **Tarea:** correcciones de los informes de calidad del 11 al 14 dic (`docs/instrucciones-cli/grok/2026-12-correcciones-informes-11-14.md`), tarea 1, commit 1.1.
+- **Fichero y sección:** `docs/instrucciones-cli/2026-09-demo-ciam-aditivo.md` § «5.2 Personal (10 personas, todas mujeres, adscritas a la UO del CIAM)», tabla de usuarios (L266 a L277).
+- **Texto actual (literal):** la cabecera es `| Puesto | Cargo (crear si no existe) | Roles | Usuario / correo | Contraseña |`, y cada fila lleva en la última columna la contraseña de la cuenta. No se copian aquí las filas para no volver a escribir las contraseñas en el repositorio.
+- **Texto propuesto:** quitar la columna «Contraseña» (cabecera, separador y la última celda de las diez filas) y añadir debajo de la tabla: «Las contraseñas no van en el repositorio: el constructor del mundo las lee del fichero local `vida/database/seeders/worlds/credenciales-demo.json` (ignorado por git) y, si a un usuario le falta, la genera, la guarda allí y la muestra una vez.»
+- **Motivo:** el repositorio es público y la tabla publica las contraseñas de las cuentas del mundo «Prueba CIAM» de staging. Desde la tarea 1, los mundos YAML no admiten `password` (`DemoWorldLoader`) y las contraseñas salen del fichero local (`Database\Seeders\Demo\CredencialesDemo`). Hasta la recarga limpia de los datos que hará Francisco, esas contraseñas siguen sirviendo en staging. La instrucción dice que Francisco no ha decidido qué hacer con la tabla.
+- **Estado:** pendiente
+
+
+## PD-2026-12-14-02
+
+- **Fecha y hora:** 2026-12-14 11:58 (Europe/Madrid)
+- **Tarea:** correcciones de los informes de calidad del 11 al 14 dic (`docs/instrucciones-cli/grok/2026-12-correcciones-informes-11-14.md`), tarea 1, commits 1.1 y 1.4.
+- **Fichero y sección:** `docs/seeders.md` (orden de `DatabaseSeeder`, L48 y L51; L83; § «`UsuariosSeeder`», L396 a L399) y `docs/puesta-en-produccion.md` (§7, L133 y la fila «Usuarios de desarrollo» de la tabla, L174; §8, punto 1, L182).
+- **Texto actual (literal):**
+  - `docs/seeders.md` L48: «22. UsuariosSeeder                  (4 usuarios de desarrollo)»; L51: «No crea el usuario admin directamente: los usuarios de desarrollo los crea `UsuariosSeeder` (paso 22).»; L83: «No llama a `UoSeeder`, `CentroSeeder`, `AgendaSeeder`, `DocumentosSeeder`, `IntervencionSeeder` ni `UsuariosSeeder`, que crean datos de ejemplo o de desarrollo.»; § «`UsuariosSeeder`»: «**4 usuarios de desarrollo** con credenciales conocidas: `admin@vida.local` (`adm_sistema`), `supervisor@vida.local` (`supervision` + `adm_usuarios`), `intervencion@vida.local` (`intervencion`) y `consulta@vida.local` (`consulta_basica`). Tipo (c). Solo `DatabaseSeeder`; el primer `adm_sistema` de producción se crea a mano (`docs/puesta-en-produccion.md` §8).»
+  - `docs/puesta-en-produccion.md` L133: «… `DatabaseSeeder`, `UsuariosSeeder`, `UoSeeder`, …»; L174: «| Usuarios de desarrollo | c | `UsuariosSeeder` | nunca | Contraseñas conocidas |»; L182: «1. Crear el primer usuario `adm_sistema` con `php artisan tinker` como `www-data` (el modelo cifra la contraseña con el cast `hashed`), con `debe_cambiar_contrasena = true`.»
+- **Texto propuesto:**
+  - `docs/seeders.md`: quitar el paso 22 y la línea de L51; en L83, quitar «ni `UsuariosSeeder`» (dejar «… `DocumentosSeeder` ni `IntervencionSeeder`, …»); sustituir § «`UsuariosSeeder`» por: «### Usuarios (sin seeder) — Ningún seeder crea usuarios con contraseña. El administrador inicial de cualquier entorno se crea con `php artisan vida:crear-admin` (pide correo, nombre y contraseña, o la genera con `--generar` y la muestra una vez; asigna `adm_sistema`; se niega si el correo ya existe). Los usuarios de desarrollo y de demo salen de los mundos (`demo:reset`, `demo:load`), con las contraseñas del fichero local `database/seeders/worlds/credenciales-demo.json`, ignorado por git.»
+  - `docs/puesta-en-produccion.md`: en L133, quitar `UsuariosSeeder` de la lista y añadir al final «Los constructores de mundos de demo (`demo:reset`, `demo:load`, `DemoCiamSeeder`) también se niegan, y la página «Entornos Demo» de Filament no aparece.»; quitar la fila L174; L182: «1. Crear el primer usuario `adm_sistema` con `sudo -u www-data php artisan vida:crear-admin` (pide correo, nombre y contraseña, o `--generar`); queda con `debe_cambiar_contrasena = true`.»
+- **Motivo:** la tarea 1 retira `UsuariosSeeder` (sus contraseñas estaban escritas en el código de un repositorio público) y crea el comando `vida:crear-admin` (`vida/app/Console/Commands/CrearAdminCommand.php`), que funciona también en producción.
+- **Estado:** pendiente

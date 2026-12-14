@@ -857,7 +857,7 @@ Instrucciones: `docs/instrucciones-cli/2026-09-demo-ciam-aditivo.md` (incluye la
 ### Carga en staging (autorizada por el desarrollador en la sesión)
 - La BD de desarrollo local **es la misma** que la de staging (`vida@127.0.0.1`), así que se aplicaron allí las 2 migraciones y `demo:load --world=demo_ciam`.
 - La carga creó 980 registros. Una segunda ejecución crea 0. El centro CIAM (id 13) queda idéntico, campo a campo.
-- `dir.ciam@vida.local / dir987` y `ts2.ciam@vida.local / ts2987` validan credenciales. ts2 tiene 10 historias asignadas, 6 de ellas vigentes.
+- `dir.ciam@vida.local` y `ts2.ciam@vida.local` validan credenciales. ts2 tiene 10 historias asignadas, 6 de ellas vigentes.
 
 ### Decisiones de implementación no previstas en las instrucciones
 - **Cargos:** se reutilizan los del catálogo con nombre neutro. La directora usa «Coordinador/a de Centro». No se crea ningún cargo (decisión del desarrollador).

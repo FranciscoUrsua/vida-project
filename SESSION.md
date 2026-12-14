@@ -25,15 +25,7 @@
   - Inés Navarro Lozano.
   - Rosario Delgado Fuentes (protegida).
 
-**Contraseñas de la demo:**
-- `psicologa.infantil.ciam@vida.local` → `infantil987` (usuaria nueva, Irene Salvador Muñoz, `intervencion`).
-- Las del mundo «Prueba CIAM» (`demo_ciam.yaml`):
-  - `dir.ciam` → `dir987` (directora: supervisión + `intervencion`);
-  - `ts1.ciam` → `ts1987`;
-  - `psicologa.ciam` → `psicologa987`;
-  - `abogada.ciam` → `abogada987`;
-  - `aux1.ciam` (recepción, `consulta_basica`) → `aux1987`.
-- `ts1.css@vida.local`: se creó a mano en staging y su contraseña no está en el repositorio. Si hace falta, el desarrollador la confirma o la cambia antes de la demo.
+Las contraseñas de la demo no se guardan en el repositorio; viven en el fichero local de credenciales (`vida/database/seeders/worlds/credenciales-demo.json`, ignorado por git).
 
 **Lecturas sencillas (regla de trabajo):**
 - Paso 3: la tipología de la violencia, las listas «señalar la que corresponda» como selección múltiple y la entrevista de malestares sin los datos complementarios (detalle en CHANGELOG).
