@@ -9,7 +9,7 @@
  },
  "centros_tipo": {
   "css_general": 40,
-  "centro_vg": 8,
+  "centro_vg": 5,
   "albergue": 14,
   "recurso_educativo": 8,
   "css_especializado": 21,
@@ -29,7 +29,7 @@
   "15": 16,
   "16": 14,
   "17": 17,
-  "13": 21,
+  "13": 20,
   "14": 10,
   "10": 21,
   "04": 6,
@@ -38,9 +38,9 @@
   "20": 20,
   "01": 19,
   "07": 9,
-  "06": 17,
+  "06": 16,
   "18": 10,
-  "11": 21,
+  "11": 20,
   "03": 8,
   "05": 6,
   "21": 6,
@@ -68,11 +68,9 @@
   "css_general|03": 1,
   "css_general|05": 1,
   "css_general|21": 1,
-  "centro_vg|11": 2,
+  "centro_vg|11": 1,
   "centro_vg|07": 1,
   "centro_vg|None": 2,
-  "centro_vg|06": 1,
-  "centro_vg|13": 1,
   "centro_vg|15": 1,
   "albergue|19": 1,
   "albergue|20": 1,
@@ -180,7 +178,7 @@
  "no_encajan_sugerido": {
   "servicio_especifico": 6
  },
- "excluidos": 142,
+ "excluidos": 145,
  "pendientes": [
   [
    "MAD-C-11089192",

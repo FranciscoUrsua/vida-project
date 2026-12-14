@@ -164,6 +164,36 @@ excluidos:
     url: https://datos.madrid.es/dataset/205736-0-atencion-mujeres
     pk: '10759244'
     consultado: '2026-12-14'
+- codigo: MAD-C-165256
+  nombre: Punto Municipal I del Observatorio Regional de la Violencia de Género
+  motivo: 'Fuera del paquete por decisión de Francisco Ursua (14/12/2026): los Puntos Municipales del Observatorio Regional de VG están a extinguir, igual que los Espacios de Igualdad; no merece la pena
+    modelarlos, porque si VIDA llega a producción será como herramienta para los CIAM.'
+  fuente:
+    dataset: 205736-0-atencion-mujeres
+    titulo: Puntos de atención a mujeres
+    url: https://datos.madrid.es/dataset/205736-0-atencion-mujeres
+    pk: '165256'
+    consultado: '2026-12-14'
+- codigo: MAD-C-7135449
+  nombre: Punto Municipal II del Observatorio Regional de Violencia de Género
+  motivo: 'Fuera del paquete por decisión de Francisco Ursua (14/12/2026): los Puntos Municipales del Observatorio Regional de VG están a extinguir, igual que los Espacios de Igualdad; no merece la pena
+    modelarlos, porque si VIDA llega a producción será como herramienta para los CIAM.'
+  fuente:
+    dataset: 205736-0-atencion-mujeres
+    titulo: Puntos de atención a mujeres
+    url: https://datos.madrid.es/dataset/205736-0-atencion-mujeres
+    pk: '7135449'
+    consultado: '2026-12-14'
+- codigo: MAD-C-11902424
+  nombre: Punto Municipal III del Observatorio Regional de Violencia de Género
+  motivo: 'Fuera del paquete por decisión de Francisco Ursua (14/12/2026): los Puntos Municipales del Observatorio Regional de VG están a extinguir, igual que los Espacios de Igualdad; no merece la pena
+    modelarlos, porque si VIDA llega a producción será como herramienta para los CIAM.'
+  fuente:
+    dataset: 205736-0-atencion-mujeres
+    titulo: Puntos de atención a mujeres
+    url: https://datos.madrid.es/dataset/205736-0-atencion-mujeres
+    pk: '11902424'
+    consultado: '2026-12-14'
 - codigo: MAD-C-178080
   nombre: Comedor Social Santa María Josefa
   motivo: Comedor social de entidad privada/religiosa; no es recurso municipal ni encaja en los 13 tipos.

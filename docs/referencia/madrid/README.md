@@ -10,10 +10,10 @@ Preparado por ZXBot el 14/12/2026 para la decisión D1 (tareas 2.1 y 2.3 de
 | Fichero | Qué contiene |
 |---|---|
 | `organizacion/uo.yaml` | 61 UO (`parcial: true`). Dos llevan código provisional y `pendiente_verificar` |
-| `centros/centros.yaml` | 293 centros que encajan en un tipo (`parcial: true`), incluido «CIAM Puente de Vallecas» |
+| `centros/centros.yaml` | 290 centros que encajan en un tipo (`parcial: true`), incluido «CIAM Puente de Vallecas» |
 | `centros/tipos_centro_nuevos.yaml` | Tipos de centro que no existen en el repo (hoy: `centro_mayores`) |
 | `centros/no_encajan.yaml` | 6 centros sociales comunitarios que no encajan en ningún tipo (no se cargan) |
-| `centros/excluidos.yaml` | 142 registros descartados, cada uno con su motivo |
+| `centros/excluidos.yaml` | 145 registros descartados, cada uno con su motivo |
 | `fuentes/` | Copias de los CSV oficiales (1,7 MB) y los códigos de departamento sacados de las RPT |
 | `build.py` | Regenera los YAML desde `fuentes/` |
 | `validar.py` | Validador (ver el final) |
@@ -55,7 +55,7 @@ Regenerar y validar (hace falta PyYAML: `python3 -m venv .venv && .venv/bin/pip 
    - Según Madridiario, está en un centro cultural abierto al público (sin nombre). Es prensa, no dato oficial.
    - Los demás CIAM no se incluyen: abren previsiblemente en abril. La prensa oficial habla de 19 contratos de CIAM y de abrirlos «de forma progresiva en los 21 distritos».
    - **UO:** el repo no tiene ninguna UO concreta para el CIAM; solo el nombre de la UO funcional del tipo `ciam` (`MigracionTipoCentro::UO_FUNCIONAL`: «CIAM - Centros Integrales de Atención a la Mujer») y `demo_ciam.yaml` busca el centro por nombre. El organigrama oficial no tiene unidades de CIAM. Se crea esa UO como `MAD-UO-PROV-CIAM` (tipo `departamento`, **provisional**), hija de la DG de Igualdad y contra la Violencia de Género, y el centro cuelga de ella. Francisco debe confirmar nombre, tipo y padre (SG de Igualdad y Diversidad o SG de Prevención y Atención frente a la VG).
-2. **Espacios de Igualdad (18): fuera**, en `excluidos.yaml` con el motivo «los sustituirán los CIAM». El Ayuntamiento presenta los CIAM como «la evolución de los antiguos Espacios de Igualdad y los centros ambulatorios de atención a víctimas de violencia de género». Esto afecta también a los 3 Puntos Municipales del Observatorio Regional de VG, que siguen en el paquete como `centro_vg` (Francisco no los ha mencionado). Decide si salen.
+2. **Espacios de Igualdad (18): fuera**, en `excluidos.yaml` con el motivo «los sustituirán los CIAM». El Ayuntamiento presenta los CIAM como «la evolución de los antiguos Espacios de Igualdad y los centros ambulatorios de atención a víctimas de violencia de género». **3 Puntos Municipales del Observatorio Regional de VG: fuera también** (confirmación de Francisco, 14/12/2026): «Sí, los 3 puntos del observatorio son a extinguir como los espacios de igualdad. No merece la pena modelarlos porque si VIDA se pone en producción será como herramienta para los CIAM». Están en `excluidos.yaml`; `centro_vg` pasa de 8 a 5.
 3. **Centros Municipales de Mayores (94):** tipo nuevo `centro_mayores` (ver más abajo), con `tipo_nuevo: true`.
 4. **Centros sociales comunitarios:** siguen en `no_encajan.yaml`, con una nota cada uno (ver más abajo).
 5. **«CSS Arganzuela»:** era de prueba; se ignora y se quita la anotación.
@@ -90,12 +90,12 @@ No encajan en los 13 tipos porque no son centros de atención sino espacios comu
 
 **UO por nivel:** ayuntamiento 1 · area_gobierno 1 · dg 6 · sg 9 · distrito 21 · departamento 23 (21 de distrito + Atención Primaria + CIAM) → **61**
 
-**Centros por tipo (293):**
+**Centros por tipo (290):**
 
 | Tipo VIDA | Centros |
 |---|---|
 | css_general | 40 |
-| centro_vg | 8 |
+| centro_vg | 5 |
 | albergue | 14 |
 | recurso_educativo | 8 |
 | css_especializado | 21 |
@@ -115,9 +115,9 @@ No encajan en los 13 tipos porque no son centros de atención sino espacios comu
 | Distrito | Total | css_general | centro_vg | albergue | recurso_educativo | css_especializado | centro_dia_inf | punto_encuentro | centro_dia | piso_insercion | residencia_mayores | servicio_especifico | centro_mayores | ciam |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 10 Latina | 21 | 3 | 0 | 3 | 1 | 2 | 3 | 0 | 4 | 0 | 0 | 0 | 5 | 0 |
-| 11 Carabanchel | 21 | 3 | 2 | 0 | 0 | 2 | 2 | 0 | 6 | 0 | 0 | 1 | 5 | 0 |
+| 11 Carabanchel | 20 | 3 | 1 | 0 | 0 | 2 | 2 | 0 | 6 | 0 | 0 | 1 | 5 | 0 |
 | 12 Usera | 16 | 2 | 0 | 0 | 0 | 2 | 2 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
-| 13 Puente de Vallecas | 21 | 4 | 1 | 0 | 1 | 2 | 2 | 0 | 3 | 0 | 0 | 0 | 7 | 1 |
+| 13 Puente de Vallecas | 20 | 4 | 0 | 0 | 1 | 2 | 2 | 0 | 3 | 0 | 0 | 0 | 7 | 1 |
 | 14 Moratalaz | 10 | 1 | 0 | 0 | 0 | 1 | 2 | 0 | 3 | 0 | 0 | 0 | 3 | 0 |
 | 15 Ciudad Lineal | 16 | 2 | 1 | 0 | 0 | 0 | 1 | 0 | 3 | 0 | 1 | 0 | 8 | 0 |
 | 16 Hortaleza | 14 | 2 | 0 | 0 | 0 | 2 | 1 | 0 | 2 | 0 | 0 | 0 | 7 | 0 |
@@ -131,7 +131,7 @@ No encajan en los 13 tipos porque no son centros de atención sino espacios comu
 | 03 Retiro | 8 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 2 | 1 | 0 | 0 | 3 | 0 |
 | 04 Salamanca | 6 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 1 | 0 | 2 | 0 |
 | 05 Chamartín | 6 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 1 | 0 | 0 | 0 | 3 | 0 |
-| 06 Tetuán | 17 | 2 | 1 | 0 | 1 | 2 | 3 | 0 | 4 | 0 | 0 | 1 | 3 | 0 |
+| 06 Tetuán | 16 | 2 | 0 | 0 | 1 | 2 | 3 | 0 | 4 | 0 | 0 | 1 | 3 | 0 |
 | 07 Chamberí | 9 | 1 | 1 | 1 | 0 | 1 | 1 | 0 | 1 | 0 | 1 | 0 | 2 | 0 |
 | 08 Fuencarral-El Pardo | 19 | 2 | 0 | 1 | 1 | 1 | 1 | 0 | 5 | 0 | 0 | 0 | 8 | 0 |
 | 09 Moncloa-Aravaca | 13 | 3 | 0 | 3 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 4 | 0 |
@@ -139,7 +139,7 @@ No encajan en los 13 tipos porque no son centros de atención sino espacios comu
 
 **No encajan (6):** los centros sociales comunitarios de arriba.
 
-**Excluidos (142):** 76 centros de discapacidad no municipales · 24 centros de día privados · 23 residencias no municipales o con titularidad no acreditada (María Orué, por ejemplo) · **18 Espacios de Igualdad (por decisión de Francisco)** · 1 comedor social.
+**Excluidos (145):** 76 centros de discapacidad no municipales · 24 centros de día privados · 23 residencias no municipales o con titularidad no acreditada (María Orué, por ejemplo) · **18 Espacios de Igualdad** y **3 Puntos Municipales del Observatorio Regional de VG** (por decisión de Francisco) · 1 comedor social.
 
 ## Criterios de mapeo
 

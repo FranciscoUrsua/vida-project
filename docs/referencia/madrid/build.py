@@ -110,7 +110,8 @@ def tel(raw):
 
 SIN_HOGAR_RED = {'12044276','12046758','12046796','12052491','12578736','12079668','12060347','6322988','6323009','179409'}
 SIN_HOGAR_DUDA = {'12316326','12076300','5309191','5428135'}
-VG = {'5433767','11952990','11089192','165256','7135449','11902424','185182'}
+VG = {'5433767','11952990','11089192','185182'}
+PUNTOS_OBSERVATORIO = {'165256','7135449','11902424'}
 COMUNITARIOS = {'84763','10384242','12155422','10750546','6396299','10269952'}
 RES_MUN = {'4603128','5416084','4682195'}
 APART_MUN = {'23711','11824'}
@@ -135,6 +136,8 @@ def clasifica(ds, r):
         return 'incluido', 'centro_vg', SG_VG, False, None, None, None
     if pk == '11571909':
         return 'incluido', 'centro_vg', SG_VG, True, 'Solo aparece en el dataset genérico 212774; gestionado por una entidad (Trabe). No consta expresamente la titularidad municipal.', None, None
+    if pk in PUNTOS_OBSERVATORIO:
+        return 'excluido', None, None, False, 'Fuera del paquete por decisión de Francisco Ursua (14/12/2026): los Puntos Municipales del Observatorio Regional de VG están a extinguir, igual que los Espacios de Igualdad; no merece la pena modelarlos, porque si VIDA llega a producción será como herramienta para los CIAM.', None, None
     if n.startswith('Espacio de Igualdad'):
         return 'excluido', None, None, False, 'Fuera del paquete por decisión de Francisco Ursua (14/12/2026): los Espacios de Igualdad serán sustituidos por los CIAM (el Ayuntamiento los presenta como su evolución).', None, None
     if pk == '11645971':
