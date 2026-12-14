@@ -2,6 +2,31 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 7 (2/4): `GenerarConsentimiento`
+
+Módulo: Consentimientos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 7, segundo componente.
+
+**`GenerarConsentimiento`** (`consentimientos.generar-consentimiento`)
+- Contiene el botón «Generar documento» y su modal: tipo, vía, quién firma y hermanos con los mismos otorgantes.
+- Autoriza `view` de la persona al montarse, y `generar` de cada titular en la acción, igual que antes.
+- Al generar, emite `consentimiento-actualizado` con el aviso de la hoja y descarga el PDF.
+
+**Traits nuevos** en `Livewire/Concerns/`
+- `PersonaDeLaTarjeta`: la persona con `Ciudadano::sinAmbito()`, `nombre()` y `usuario()`.
+- `EligeTipoDeConsentimiento`: `tipoId`, `via`, `tiposDisponibles`, `tipoElegido`, `propuesta`, `relacionados()` y `viaElegida()`.
+- Los usan `GenerarConsentimiento` y, hasta el commit siguiente, la tarjeta, que sigue registrando los existentes.
+- Dos de los tres `withoutGlobalScope(AmbitoUoScope::class)` de la tarjeta (`persona`, `hermanosPosibles` y `relacionados`) pasan a `Ciudadano::sinAmbito()`. El tercero, el de `relacionados()`, va en el trait.
+
+**Vistas**
+- Marco común de los modales: `partials/modal.blade.php`, con título, cuerpo, cancelar y enviar.
+- El cuerpo de generar va en `partials/cuerpo-generar.blade.php`.
+
+**La tarjeta** escucha `consentimiento-actualizado`: recarga la lista y muestra el aviso si viene. El que emite ella misma no lo trae y no borra el suyo.
+
+**`InterfazTest::circuito_desde_la_tarjeta`** (DS-2026-12-14-06): la generación se hace sobre `GenerarConsentimiento`, con las mismas comprobaciones y además `assertDispatched('consentimiento-actualizado')`. Subir y revisar siguen en la tarjeta.
+
+**Regresión**: `InterfazTest` y `PantallasTest` en verde (9). `ui:auditar` sin infracciones.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 7 (1/4): `RequisitosPersonaCard`
 
 Módulo: Consentimientos. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 7, primer componente.

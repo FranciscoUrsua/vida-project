@@ -12,6 +12,7 @@ use Modules\Consentimientos\Enums\EstadoConsentimiento;
 use Modules\Consentimientos\Enums\RolDocumentoConsentimiento;
 use Modules\Consentimientos\Enums\ViaAlternativa;
 use Modules\Consentimientos\Livewire\ConsentimientosPersona;
+use Modules\Consentimientos\Livewire\GenerarConsentimiento;
 use Modules\Consentimientos\Livewire\PendientesPage;
 use Modules\Consentimientos\Models\Consentimiento;
 use Modules\Consentimientos\Services\VerificadorConsentimiento;
@@ -58,13 +59,15 @@ class InterfazTest extends TestCase
         // toma por un temporal de más de 24 horas
         Carbon::setTestNow();
 
-        $tarjeta = Livewire::actingAs($this->psicologaVallecas)->test(ConsentimientosPersona::class, ['ciudadanoId' => $this->lucas->id])
+        Livewire::actingAs($this->psicologaVallecas)->test(GenerarConsentimiento::class, ['ciudadanoId' => $this->lucas->id])
             ->call('abrirGenerar')
             ->set('tipoId', $this->tipoPsico->id)
             ->assertSee('Quién firma')
             ->call('generar')
             ->assertHasNoErrors()
-            ->assertFileDownloaded();
+            ->assertFileDownloaded()
+            ->assertDispatched('consentimiento-actualizado');
+        $tarjeta = Livewire::actingAs($this->psicologaVallecas)->test(ConsentimientosPersona::class, ['ciudadanoId' => $this->lucas->id]);
 
         $pendiente = Consentimiento::where('titular_id', $this->lucas->id)->sole();
         $this->assertSame(EstadoConsentimiento::PendienteFirma, $pendiente->estado);

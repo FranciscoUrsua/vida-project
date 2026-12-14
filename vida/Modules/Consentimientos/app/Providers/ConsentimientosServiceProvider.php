@@ -7,6 +7,7 @@ use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Modules\Consentimientos\Console\MantenimientoConsentimientos;
 use Modules\Consentimientos\Livewire\ConsentimientosPersona;
+use Modules\Consentimientos\Livewire\GenerarConsentimiento;
 use Modules\Consentimientos\Livewire\PendientesPage;
 use Modules\Consentimientos\Livewire\RequisitosPersonaCard;
 use Modules\Consentimientos\Models\Consentimiento;
@@ -46,6 +47,7 @@ class ConsentimientosServiceProvider extends ServiceProvider
         Livewire::component('consentimientos.consentimientos-persona', ConsentimientosPersona::class);
         Livewire::component('consentimientos.pendientes-page', PendientesPage::class);
         Livewire::component('consentimientos.requisitos-persona-card', RequisitosPersonaCard::class);
+        Livewire::component('consentimientos.generar-consentimiento', GenerarConsentimiento::class);
 
         if ($this->app->runningInConsole()) {
             $this->commands([MantenimientoConsentimientos::class]);

@@ -2,58 +2,46 @@
 
 namespace Modules\Consentimientos\Livewire;
 
-use App\Models\Ciudadano;
-use App\Models\Scopes\AmbitoUoScope;
-use App\Models\User;
 use App\Services\PresentacionPersona;
 use App\Support\FolioGenerator;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
-use Modules\Ciudadania\Models\CiudadanoRelacion;
 use Modules\Consentimientos\Enums\EstadoConsentimiento;
 use Modules\Consentimientos\Enums\RolDocumentoConsentimiento;
 use Modules\Consentimientos\Enums\ViaAlternativa;
+use Modules\Consentimientos\Livewire\Concerns\EligeTipoDeConsentimiento;
+use Modules\Consentimientos\Livewire\Concerns\PersonaDeLaTarjeta;
 use Modules\Consentimientos\Models\ApartadoConsentimiento;
 use Modules\Consentimientos\Models\Consentimiento;
-use Modules\Consentimientos\Models\TipoConsentimiento;
-use Modules\Consentimientos\Services\GeneracionConsentimientoService;
 use Modules\Consentimientos\Services\RegistroFirmaService;
 use Modules\Consentimientos\Support\DatosFirma;
 use Modules\Consentimientos\Support\HuecoFirma;
-use Modules\Consentimientos\Support\Indeterminado;
-use Modules\Consentimientos\Support\OtorgantesElegidos;
 use Modules\Consentimientos\Support\OtorgantesEsperados;
 use Modules\Documentos\Models\Documento;
 use Modules\Documentos\Services\LecturaDocumentoService;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Tarjeta «Consentimientos» de la ficha (paso 7.1 y 7.2 de las instrucciones; §6 y §8 del diseño).
  *
  * Lista los consentimientos de la persona que el usuario puede ver (de todos los propietarios; los
  * reservados, solo con acceso a la Historia Social); los requisitos van en `RequisitosPersonaCard`. Genera la hoja, sube el firmado, registra uno existente, revisa,
- * revoca y anula. Cada acción autoriza aquí y otra vez en su servicio.
+ * revoca y anula; generar la hoja está en `GenerarConsentimiento`. Cada acción autoriza aquí y otra
+ * vez en su servicio.
  *
  * Las personas que pueden firmar viajan al navegador por su posición en la lista, nunca por su id:
  * una protegida que el usuario no ve sale como «Persona con protección especial».
  *
- * @property-read Ciudadano $persona
  * @property-read Collection<int, Consentimiento> $consentimientos
- * @property-read Collection<int, TipoConsentimiento> $tiposDisponibles
- * @property-read TipoConsentimiento|null $tipoElegido
- * @property-read OtorgantesEsperados|Indeterminado|null $propuesta
- * @property-read Collection<int, Ciudadano> $hermanosPosibles
  * @property-read Collection<string, Collection<int, Consentimiento>> $hojasPendientes
  * @property-read Collection<int, Consentimiento> $hojaElegida
  * @property-read list<array{id: int|null, nombre: string, rol: string}> $firmantesPosibles
@@ -63,26 +51,15 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class ConsentimientosPersona extends Component
 {
+    use EligeTipoDeConsentimiento;
+    use PersonaDeLaTarjeta;
     use WithFileUploads;
 
     #[Locked]
     public int $ciudadanoId;
 
-    /** generar | subir | existente | revocar | anular */
+    /** subir | existente | revocar | anular */
     public ?string $modal = null;
-
-    public ?int $tipoId = null;
-
-    public string $via = '';
-
-    /** @var array<int, string> Hueco => posición del candidato elegido. */
-    public array $elegidos = [];
-
-    /** @var array<int, string> Hueco libre (resolución judicial) => posición en la lista de relacionados. */
-    public array $libres = [];
-
-    /** @var list<string> Posiciones de los hermanos añadidos a la hoja. */
-    public array $hermanos = [];
 
     public string $codigoHoja = '';
 
@@ -123,12 +100,6 @@ class ConsentimientosPersona extends Component
     // Lo que se muestra
     // -------------------------------------------------------------------------
 
-    #[Computed]
-    public function persona(): Ciudadano
-    {
-        return Ciudadano::withoutGlobalScope(AmbitoUoScope::class)->findOrFail($this->ciudadanoId);
-    }
-
     /** @return Collection<int, Consentimiento> */
     #[Computed]
     public function consentimientos(): Collection
@@ -139,69 +110,6 @@ class ConsentimientosPersona extends Component
             ->orderByDesc('id')
             ->get()
             ->filter(fn (Consentimiento $c) => Gate::allows('view', $c))
-            ->values()
-            ->toBase();
-    }
-
-    /** @return Collection<int, TipoConsentimiento> */
-    #[Computed]
-    public function tiposDisponibles(): Collection
-    {
-        $tipos = app(GeneracionConsentimientoService::class)->tiposDisponibles($this->usuario(), $this->persona);
-
-        return (new EloquentCollection($tipos->all()))->load(['propietario', 'versionPublicada.apartados', 'vias'])->toBase();
-    }
-
-    #[Computed]
-    public function tipoElegido(): ?TipoConsentimiento
-    {
-        return $this->tiposDisponibles->firstWhere('id', $this->tipoId);
-    }
-
-    /** Quién debe firmar por la persona hoy con el tipo y la vía elegidos. */
-    #[Computed]
-    public function propuesta(): OtorgantesEsperados|Indeterminado|null
-    {
-        $tipo = $this->tipoElegido;
-
-        return $tipo === null ? null : app(GeneracionConsentimientoService::class)->propuesta($tipo, $this->persona, $this->usuario(), $this->viaElegida());
-    }
-
-    /**
-     * Hermanos que se pueden añadir a la hoja (RN-04): personas relacionadas con quienes firman, que el
-     * usuario puede ver y para las que el tipo propone exactamente los mismos huecos y personas.
-     *
-     * @return Collection<int, Ciudadano>
-     */
-    #[Computed]
-    public function hermanosPosibles(): Collection
-    {
-        $propuesta = $this->propuesta;
-        $tipo = $this->tipoElegido;
-        if (! $propuesta instanceof OtorgantesEsperados || $tipo === null) {
-            return collect();
-        }
-
-        $candidatos = collect($propuesta->huecos)->flatMap(fn (HuecoFirma $h) => array_map(fn ($c) => $c->persona->id, $h->candidatos))->unique();
-        if ($candidatos->isEmpty()) {
-            return collect();
-        }
-
-        $ids = CiudadanoRelacion::activas()->whereIn('ciudadano_relacionado_id', $candidatos)->pluck('ciudadano_id')
-            ->unique()
-            ->reject(fn (int $id) => $id === $this->ciudadanoId || $candidatos->contains($id));
-
-        $servicio = app(GeneracionConsentimientoService::class);
-
-        return Ciudadano::withoutGlobalScope(AmbitoUoScope::class)->whereIn('id', $ids)->orderBy('id')->get()
-            ->filter(function (Ciudadano $hermano) use ($tipo, $propuesta, $servicio): bool {
-                if (! Gate::allows('generar', [Consentimiento::class, $tipo, $hermano])) {
-                    return false;
-                }
-                $suya = $servicio->propuesta($tipo, $hermano, $this->usuario(), $this->viaElegida());
-
-                return $suya instanceof OtorgantesEsperados && $suya->equivaleA($propuesta);
-            })
             ->values()
             ->toBase();
     }
@@ -299,24 +207,6 @@ class ConsentimientosPersona extends Component
         return $this->propuesta instanceof OtorgantesEsperados && collect($this->propuesta->huecos)->contains(fn (HuecoFirma $h) => $h->esDeEntidad());
     }
 
-    /**
-     * Personas relacionadas con la persona, para el hueco libre de una resolución judicial.
-     *
-     * @return Collection<int, Ciudadano>
-     */
-    public function relacionados(): Collection
-    {
-        $ids = CiudadanoRelacion::activas()->where('ciudadano_id', $this->ciudadanoId)->pluck('ciudadano_relacionado_id');
-
-        return Ciudadano::withoutGlobalScope(AmbitoUoScope::class)->whereIn('id', $ids)->orderBy('id')->get()->toBase();
-    }
-
-    /** Nombre de una persona tal como el usuario la puede ver. */
-    public function nombre(?Ciudadano $persona): string
-    {
-        return PresentacionPersona::paraListado($persona, $this->usuario())['nombre'];
-    }
-
     /** URL del documento firmado, si el usuario lo puede ver. */
     public function urlFirmado(Consentimiento $consentimiento): ?string
     {
@@ -326,67 +216,20 @@ class ConsentimientosPersona extends Component
     }
 
     // -------------------------------------------------------------------------
-    // Generar
+    // Subir firmado y registrar existente
     // -------------------------------------------------------------------------
-
-    public function abrirGenerar(): void
-    {
-        $this->cerrar();
-        $this->modal = 'generar';
-    }
 
     public function updatedTipoId(): void
     {
-        $this->reset(['via', 'elegidos', 'libres', 'hermanos', 'firmaron', 'resultados']);
+        $this->reset(['via', 'firmaron', 'resultados']);
         $this->limpiarCalculos();
     }
 
     public function updatedVia(): void
     {
-        $this->reset(['elegidos', 'libres', 'hermanos', 'firmaron']);
+        $this->reset(['firmaron']);
         $this->limpiarCalculos();
     }
-
-    /** Genera la hoja y la descarga para imprimirla. */
-    public function generar(): ?StreamedResponse
-    {
-        $this->resetErrorBag();
-        $tipo = $this->tipoElegido;
-        if ($tipo === null) {
-            $this->addError('tipoId', 'Elige el tipo de consentimiento.');
-
-            return null;
-        }
-
-        $titulares = [$this->persona];
-        foreach ($this->hermanos as $posicion) {
-            $hermano = $this->hermanosPosibles->get((int) $posicion);
-            if ($hermano !== null) {
-                $titulares[] = $hermano;
-            }
-        }
-
-        try {
-            foreach ($titulares as $titular) {
-                Gate::authorize('generar', [Consentimiento::class, $tipo, $titular]);
-            }
-            $pdf = app(GeneracionConsentimientoService::class)->generar($tipo, $titulares, $this->otorgantesElegidos(), $this->viaElegida(), $this->usuario());
-        } catch (DomainException|AuthorizationException $e) {
-            $this->addError('generar', $e->getMessage());
-
-            return null;
-        }
-
-        $this->aviso = "Hoja {$pdf->codigoHoja} generada: queda pendiente de firma 30 días.";
-        $this->cerrar();
-        unset($this->consentimientos, $this->hojasPendientes);
-
-        return response()->streamDownload(fn () => print ($pdf->contenido), $pdf->nombreFichero, ['Content-Type' => 'application/pdf']);
-    }
-
-    // -------------------------------------------------------------------------
-    // Subir firmado y registrar existente
-    // -------------------------------------------------------------------------
 
     public function abrirSubir(?string $codigo = null): void
     {
@@ -537,9 +380,19 @@ class ConsentimientosPersona extends Component
         $this->dispatch('consentimiento-actualizado');
     }
 
+    /** Lo emiten la tarjeta y sus modales al cambiar un consentimiento; el aviso, si lo traen. */
+    #[On('consentimiento-actualizado')]
+    public function actualizado(?string $aviso = null): void
+    {
+        if ($aviso !== null) {
+            $this->aviso = $aviso;
+        }
+        unset($this->consentimientos, $this->hojasPendientes);
+    }
+
     public function cerrar(): void
     {
-        $this->reset(['modal', 'tipoId', 'via', 'elegidos', 'libres', 'hermanos', 'codigoHoja', 'firmaron', 'resultados', 'fechaFirma',
+        $this->reset(['modal', 'tipoId', 'via', 'codigoHoja', 'firmaron', 'resultados', 'fechaFirma',
             'firmaEntidad', 'informadoFecha', 'informadoMedio', 'escaneo', 'soporte', 'objetivoId', 'motivo']);
         $this->resetErrorBag();
         $this->limpiarCalculos();
@@ -554,41 +407,10 @@ class ConsentimientosPersona extends Component
     // Privados
     // -------------------------------------------------------------------------
 
-    private function usuario(): User
-    {
-        /** @var User */
-        return Auth::user();
-    }
-
-    private function viaElegida(): ?ViaAlternativa
-    {
-        $via = ViaAlternativa::tryFrom($this->via);
-
-        return $via !== null && $this->tipoElegido?->vias->contains('via', $via) ? $via : null;
-    }
-
     /** Un consentimiento de la persona de la tarjeta: ninguno de otra persona entra por aquí. */
     private function deLaPersona(int $id): Consentimiento
     {
         return Consentimiento::where('titular_id', $this->ciudadanoId)->findOrFail($id);
-    }
-
-    /** Las posiciones elegidas en el formulario, traducidas a personas. */
-    private function otorgantesElegidos(): OtorgantesElegidos
-    {
-        $propuesta = $this->propuesta;
-        $porHueco = [];
-        if ($propuesta instanceof OtorgantesEsperados) {
-            foreach ($propuesta->huecos as $n => $hueco) {
-                if ($hueco->libre) {
-                    $porHueco[$n] = isset($this->libres[$n]) ? $this->relacionados()->get((int) $this->libres[$n])?->id : null;
-                } elseif (isset($this->elegidos[$n])) {
-                    $porHueco[$n] = ($hueco->candidatos[(int) $this->elegidos[$n]] ?? null)?->persona->id;
-                }
-            }
-        }
-
-        return new OtorgantesElegidos($porHueco);
     }
 
     private function datosFirma(): DatosFirma
@@ -623,6 +445,6 @@ class ConsentimientosPersona extends Component
 
     private function limpiarCalculos(): void
     {
-        unset($this->tipoElegido, $this->propuesta, $this->hermanosPosibles, $this->hojaElegida, $this->firmantesPosibles, $this->apartados, $this->viaDelRegistro, $this->hayEntidad);
+        unset($this->tipoElegido, $this->propuesta, $this->hojaElegida, $this->firmantesPosibles, $this->apartados, $this->viaDelRegistro, $this->hayEntidad);
     }
 }

@@ -7,7 +7,7 @@
         </h2>
         @if($this->tiposDisponibles->isNotEmpty())
             <div class="d-flex flex-wrap gap-2">
-                <button type="button" wire:click="abrirGenerar" class="btn btn-outline-primary btn-sm">Generar documento</button>
+                <livewire:consentimientos.generar-consentimiento :ciudadano-id="$ciudadanoId" wire:key="generar-{{ $ciudadanoId }}" />
                 @if($this->hojasPendientes->isNotEmpty())
                     <button type="button" wire:click="abrirSubir" class="btn btn-outline-secondary btn-sm">Subir firmado</button>
                 @endif
@@ -114,24 +114,19 @@
         <div class="modal fade show d-block" wire:click.self="cerrar" x-data x-on:keydown.escape.window="$wire.cerrar()"
              role="dialog" aria-modal="true" aria-labelledby="modal-consentimiento-titulo" tabindex="-1">
             <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
-                <form class="modal-content border-0 shadow" wire:submit="{{ ['generar' => 'generar', 'subir' => 'subir', 'existente' => 'registrarExistente', 'revocar' => 'revocar', 'anular' => 'anular'][$modal] }}">
+                <form class="modal-content border-0 shadow" wire:submit="{{ ['subir' => 'subir', 'existente' => 'registrarExistente', 'revocar' => 'revocar', 'anular' => 'anular'][$modal] }}">
                     <div class="modal-header">
                         <h2 id="modal-consentimiento-titulo" class="modal-title fs-6">
-                            {{ ['generar' => 'Generar documento de consentimiento', 'subir' => 'Subir hoja firmada', 'existente' => 'Registrar consentimiento firmado fuera de VIDA', 'revocar' => 'Revocar consentimiento', 'anular' => 'Anular consentimiento'][$modal] }}
+                            {{ ['subir' => 'Subir hoja firmada', 'existente' => 'Registrar consentimiento firmado fuera de VIDA', 'revocar' => 'Revocar consentimiento', 'anular' => 'Anular consentimiento'][$modal] }}
                         </h2>
                         <button type="button" wire:click="cerrar" aria-label="Cerrar" class="btn-close"></button>
                     </div>
 
                     <div class="modal-body d-flex flex-column gap-3">
-                        @error('generar') <div class="alert alert-danger py-2 mb-0" role="alert">{{ $message }}</div> @enderror
                         @error('registro') <div class="alert alert-danger py-2 mb-0" role="alert">{{ $message }}</div> @enderror
 
-                        @if(in_array($modal, ['generar', 'existente'], true))
+                        @if($modal === 'existente')
                             @include('consentimientos::livewire.partials.tipo-y-via')
-                        @endif
-
-                        @if($modal === 'generar' && $this->propuesta !== null)
-                            @include('consentimientos::livewire.partials.propuesta')
                         @endif
 
                         @if($modal === 'subir')
@@ -176,7 +171,7 @@
                             <button type="submit" class="btn btn-danger btn-sm" wire:loading.attr="disabled">Anular</button>
                         @else
                             <button type="submit" class="btn btn-primary btn-sm" wire:loading.attr="disabled">
-                                {{ ['generar' => 'Generar e imprimir', 'subir' => 'Registrar la hoja', 'existente' => 'Registrar', 'revocar' => 'Revocar'][$modal] }}
+                                {{ ['subir' => 'Registrar la hoja', 'existente' => 'Registrar', 'revocar' => 'Revocar'][$modal] }}
                             </button>
                         @endif
                     </div>
