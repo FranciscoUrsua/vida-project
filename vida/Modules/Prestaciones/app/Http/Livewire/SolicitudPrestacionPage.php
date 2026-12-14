@@ -7,6 +7,7 @@ use App\Models\Ciudadano;
 use App\Models\User;
 use App\Services\AmbitoUsuario;
 use App\Services\AuditService;
+use App\Services\PresentacionPersona;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
@@ -55,6 +56,7 @@ use Throwable;
  * @property-read Collection<int, Documento> $documentosVinculados
  * @property-read Collection<int, Documento> $documentosCarpeta
  * @property-read Collection<int, TipoDocumental> $tiposDocumentales
+ * @property-read Collection<int, Ciudadano> $miembrosUc
  */
 class SolicitudPrestacionPage extends Component
 {
@@ -215,7 +217,8 @@ class SolicitudPrestacionPage extends Component
     }
 
     /**
-     * Miembros activos de la unidad de convivencia que se pueden añadir como afectados.
+     * Miembros activos de la unidad de convivencia que se pueden añadir como afectados. Un colectivo
+     * protegido que el usuario no ve no se ofrece, ni por su nombre (CLAUDE.md §3, TF-AUT-19).
      *
      * @return Collection<int, Ciudadano>
      */
@@ -226,7 +229,18 @@ class SolicitudPrestacionPage extends Component
         $ids = UnidadConvivenciaMiembro::whereIn('unidad_convivencia_id', $unidades)->whereNull('fecha_fin')
             ->where('ciudadano_id', '!=', $this->solicitud->ciudadano_id)->pluck('ciudadano_id');
 
-        return Ciudadano::withoutGlobalScopes()->whereIn('id', $ids)->whereNotIn('id', $this->solicitud->personasAfectadas->pluck('id'))->get();
+        return Ciudadano::withoutGlobalScopes()->whereIn('id', $ids)->whereNotIn('id', $this->solicitud->personasAfectadas->pluck('id'))->get()
+            ->filter(fn (Ciudadano $miembro): bool => PresentacionPersona::visible($miembro, Auth::user()))
+            ->values();
+    }
+
+    /** Las otras personas afectadas, como se pintan: la protegida que no se ve, sin nombre. */
+    #[Computed]
+    public function nombresAfectadas(): string
+    {
+        return $this->solicitud->personasAfectadas
+            ->map(fn (Ciudadano $persona): string => PresentacionPersona::paraListado($persona, Auth::user())['nombre'])
+            ->join(', ');
     }
 
     /**
@@ -299,7 +313,8 @@ class SolicitudPrestacionPage extends Component
     /** Añade una persona afectada. */
     public function anadirPersona(): void
     {
-        $persona = Ciudadano::withoutGlobalScopes()->find($this->personaId);
+        // Solo una de las que se ofrecen: un id manipulado no añade a una protegida que no se ve
+        $persona = $this->miembrosUc->firstWhere('id', (int) $this->personaId);
         if ($persona === null) {
             $this->addError('personaId', 'Elige una persona.');
 
@@ -437,7 +452,7 @@ class SolicitudPrestacionPage extends Component
         }
 
         $this->mensaje = $mensaje;
-        unset($this->solicitud, $this->puede, $this->documentosVinculados, $this->documentosCarpeta, $this->documentosExigidos, $this->miembrosUc);
+        unset($this->solicitud, $this->puede, $this->documentosVinculados, $this->documentosCarpeta, $this->documentosExigidos, $this->miembrosUc, $this->nombresAfectadas);
 
         return true;
     }

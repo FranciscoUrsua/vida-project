@@ -2,6 +2,62 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Calidad del 9 y 10 dic, tarea 1.4: inventario de listados de personas y corrección de la solicitud de prestación
+
+Área: transversal (inventario) y Prestaciones (corrección). Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 1, commit 1.4.
+
+**Inventario.** Revisé los puntos de partida de la instrucción y además todas las consultas de personas, informes, documentos o historias (`Ciudadano::withoutGlobalScope…`, `Ciudadano::query`, `Informe::query`, `Documento::query`, `HistoriaSocial::withoutGlobalScope`) de Livewire, Filament y los controladores que no pasan por `PresentacionPersona`, `Gate`, `can` ni el servicio. Fuera de los de la tabla, solo salieron:
+- `DocumentoController`, que autoriza con `DocumentoPolicy::view`;
+- `SolicitarPrestacion`, que no es un listado;
+- `AccesosRecientes`, que autoriza con `AccesoExpediente`;
+- `ConvivientesPadron`, con el titular de la ficha ya autorizada.
+
+Los recursos de Filament con `nombre_completo` (`ProfesionalResource`, `UsuarioResource`, `UnidadOrganizativaResource`) son de profesionales.
+
+| Lista | Qué enseña de la persona | Cómo filtra hoy |
+|---|---|---|
+| `AuditResource` (columna «Ciudadano») y `ViewAudit` | `CIU-<id>` / el id | Nada. Basta con el id: no identifica a la persona sin otra consulta, y el registro de auditoría es justo donde se revisan los accesos a protegidas. No se cambia |
+| `DocumentoResource` | documentos vinculados | Servicio (`VisibilidadProtegidas`, 1.2) |
+| `InformeResource` | nombre, plantilla | Servicio (1.3) |
+| `DocumentosCiudadano` (lista y otros vinculados) | documentos y convivientes | `view` por fila (`Gate` y `PresentacionPersona::visible`) |
+| `BuscarCiudadanoPage` (alias, nombre, documento, HSU) | la protegida sale sin datos, con iniciales y «Solicitar acceso» | `view` por fila. **Deliberado**: lo decidió Francisco en DS-2026-12-12-03 (iniciales solo donde se pide acceso), así que no hay DS nueva |
+| `MisCasosPage` (búsqueda, orden y página) | nombre | `view` por fila (`PresentacionPersona::paraListado`): enmascarada, y no se encuentra por su nombre real |
+| `MisEncargosPage` | nombre | `view` por fila (`paraListado`) |
+| `CasosProfesional` (Supervisión) | nombre | `view` por fila (`paraListado`) |
+| `UnidadConvivenciaPanel` (convivientes y buscador) | nombre | `view` por fila (`paraListado`; el buscador descarta lo que no es visible) |
+| `RelacionesPersona` | nombre | `view` por fila (`paraListado`) |
+| **`SolicitudPrestacionPage`** (desplegable de convivientes y «Otras personas afectadas») | **nombre completo** | **Nada. Corregido** (abajo) |
+| `BuscadorPersonasCita` y `BuscaPersonas` | nombre, documento y teléfono | Por nombre se descarta lo que no es visible. Por documento la protegida sale «restringida», sin datos (`visible` por fila) |
+| `BuscaCitasEnAgenda` | nombre y citas | `view` por fila: la protegida sale «restringida», sin citas |
+| `PanelRedaccion` (Mensajes, buscador y `agregarCiudadano`) | nombre | `Gate::allows('view')` por fila; `Gate::authorize` al añadir |
+| `AuditoriaPage` (Supervisión) | nombre | `AmbitoUoScope` (RN-17 y accesos aprobados) |
+
+**Corrección.** `SolicitudPrestacionPage` enseñaba el nombre completo de una conviviente protegida que el usuario no ve:
+- en el desplegable «Añadir persona de la unidad de convivencia…» (`miembrosUc`);
+- en «Otras personas afectadas».
+
+Además, `anadirPersona()` aceptaba cualquier id de la unidad de convivencia. Ahora:
+- `miembrosUc` descarta a quien no es visible (`PresentacionPersona::visible`), como `DocumentosCiudadano`;
+- `anadirPersona()` solo acepta a una de las personas que se ofrecen;
+- el nombre de las afectadas sale de `PresentacionPersona::paraListado()` (nuevo computed `nombresAfectadas`). La protegida sale como «Persona con protección especial».
+
+**TF-AUT-19** (`Modules/Prestaciones/tests/Feature/Solicitudes/ConvivientesProtegidosSolicitudTest.php`):
+- `$tsNorte` no ve a las dos convivientes protegidas de Ana (con la historia en CSS Sur):
+  - el desplegable solo ofrece a Luis;
+  - la página no enseña sus nombres y sí «Persona con protección especial»;
+  - con el id manipulado, `anadirPersona` da error y no la añade.
+- Con un acceso aprobado vigente, se ofrecen y salen con su nombre.
+- **Negativos comprobados**, una protección rota cada vez:
+
+| Protección quitada | Qué falla |
+|---|---|
+| filtro del desplegable | `assertSame([luis])`: «two arrays are identical» |
+| `anadirPersona` con `find` | `assertFalse(…exists())`: «false is true» |
+| nombre de las afectadas con `nombre_completo` | `assertDontSee` del nombre |
+
+- `ui:auditar`: sin infracciones (tras `npm run build`).
+- **Regresión**: `SolicitudCicloTest`, `PermisosSolicitudTest`, `ResolucionTest` y `ActualizacionTest`, más TF-AUT-19: 33 en verde.
+
 ## 2026-12-14 — Calidad del 9 y 10 dic, tarea 1.3: `InformeResource` sin los informes de protegidas que el usuario no ve
 
 Área: Documentos (backoffice). Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 1, commit 1.3. Cierra la entrada del BACKLOG §1.1 «Lista de informes del backoffice con personas protegidas».

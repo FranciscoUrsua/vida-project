@@ -53,7 +53,7 @@
                 </dl>
                 @if($s->personasAfectadas->isNotEmpty())
                     <p class="small mb-0 mt-2"><span class="text-body-secondary">Otras personas afectadas:</span>
-                        {{ $s->personasAfectadas->map(fn ($c) => $c->nombre_completo)->join(', ') }}</p>
+                        {{ $this->nombresAfectadas }}</p>
                 @endif
                 @if($p['editar'] && $this->miembrosUc->isNotEmpty())
                     <div class="d-flex gap-2 mt-2">
