@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Calidad del 9 y 10 dic, tarea 5b: un aviso sin texto de correo es un error de programación
+
+Módulo: Comunicaciones. Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 5 (b).
+
+- `AvisoNotification::toMail()` lanza `LogicException("El aviso «tipo» no tiene texto de correo.")` en vez de `abort_if(..., 500)`. Un helper HTTP no tiene sentido en un job de cola y dejaba `HttpException` en `failed()` y en `envios_aviso.error`.
+- Test **TF-CIE-43** (`Modules/Comunicaciones/tests/Feature/AvisoSinTextoCorreoTest.php`): un aviso solo con SMS enviado al transporte de correo falla con `LogicException`, y el envío queda «fallido» con `LogicException: …` en `error`.
+- Negativo comprobado: con el `abort_if` de antes, el test falla porque llega un `HttpException`.
+- `AvisosTest` sigue en verde sin tocarlo.
+
 ## 2026-12-14 — Calidad del 9 y 10 dic, tarea 5a (2/2): la recuperación de contraseña pregunta por el canal sin un aviso vacío
 
 Área: autenticación (`vida/app`). Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 5 (a).

@@ -7,6 +7,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
+use LogicException;
 use Modules\Comunicaciones\Avisos\Aviso;
 use Modules\Comunicaciones\Enums\CanalAviso;
 use Modules\Comunicaciones\Enums\EstadoEnvio;
@@ -44,8 +45,8 @@ class AvisoNotification extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        $correo = $this->aviso->correo;
-        abort_if($correo === null, 500, 'Aviso sin texto de correo');
+        // Fuera de una petición: un error HTTP dejaría en `envios_aviso.error` un motivo engañoso
+        $correo = $this->aviso->correo ?? throw new LogicException("El aviso «{$this->aviso->tipo}» no tiene texto de correo.");
 
         return (new MailMessage)
             ->from((string) config('comunicaciones.remitente.direccion'), (string) config('comunicaciones.remitente.nombre'))
