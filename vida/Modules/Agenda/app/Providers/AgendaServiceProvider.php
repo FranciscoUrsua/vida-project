@@ -4,6 +4,7 @@ namespace Modules\Agenda\Providers;
 
 use App\Models\User;
 use App\Models\UsuarioUo;
+use App\Services\Sistema\ComprobacionVigilancia;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
@@ -34,6 +35,7 @@ use Modules\Agenda\Policies\SolicitudCitaPolicy;
 use Modules\Agenda\Services\Citas\AtencionCitaService;
 use Modules\Agenda\Services\Citas\CitaPrevia\AdaptadorCitaPrevia;
 use Modules\Agenda\Services\Citas\CitaPrevia\MockCitaPrevia;
+use Modules\Agenda\Services\Vigilancia\ComprobacionConfiguracionCentros;
 use Modules\Atencion\Models\RegistroAtencion;
 use Modules\Intervencion\Models\Apunte;
 
@@ -59,6 +61,7 @@ class AgendaServiceProvider extends ServiceProvider
     {
         $this->app->singleton(AdaptadorCitaPrevia::class, MockCitaPrevia::class);
         $this->app->singleton(AtencionCitaService::class);
+        $this->app->tag([ComprobacionConfiguracionCentros::class], ComprobacionVigilancia::ETIQUETA);
     }
 
     public function boot(): void

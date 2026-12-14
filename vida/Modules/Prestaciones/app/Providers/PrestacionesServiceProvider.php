@@ -2,6 +2,7 @@
 
 namespace Modules\Prestaciones\Providers;
 
+use App\Services\Sistema\ComprobacionVigilancia;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -23,6 +24,7 @@ use Modules\Prestaciones\Services\Gestor\AdaptadorGestorExpedientes;
 use Modules\Prestaciones\Services\Gestor\GestorManual;
 use Modules\Prestaciones\Services\Gestor\GestorSimulado;
 use Modules\Prestaciones\Services\PrestacionPersonaService;
+use Modules\Prestaciones\Services\Vigilancia\ComprobacionPrestacionesSinTipoCentro;
 
 /**
  * Provider del módulo Prestaciones: catálogo, solicitudes de prestación y prestaciones de la persona.
@@ -45,6 +47,7 @@ class PrestacionesServiceProvider extends ServiceProvider
 
         // Tramitación ve los documentos de las personas cuyas solicitudes tramita (fase 4)
         $this->app->tag([AccesoDocumentosTramitacion::class], DocumentoPolicy::ETIQUETA_ACCESOS);
+        $this->app->tag([ComprobacionPrestacionesSinTipoCentro::class], ComprobacionVigilancia::ETIQUETA);
 
         // Al asignar una plaza a una prescripción nacida de una prestación, prestación de la persona activa
         $this->app->afterResolving(PrescripcionService::class, function (PrescripcionService $prescripciones): void {

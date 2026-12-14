@@ -3,6 +3,7 @@
 namespace Modules\Intervencion\Providers;
 
 use App\Models\HistoriaSocial;
+use App\Services\Sistema\ComprobacionVigilancia;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -53,6 +54,7 @@ use Modules\Intervencion\Services\AccesoDocumentosEncargo;
 use Modules\Intervencion\Services\AvisoActividadesService;
 use Modules\Intervencion\Services\AvisoPlazasService;
 use Modules\Intervencion\Services\IntervencionSidebarDataService;
+use Modules\Intervencion\Services\Vigilancia\ComprobacionTiposPlan;
 use Random\Engine\Secure;
 use Random\Randomizer;
 
@@ -75,6 +77,7 @@ class IntervencionServiceProvider extends ServiceProvider
 
         // El profesional de encargo ve los documentos de sus encargos (encargo profesional, bloque D)
         $this->app->tag([AccesoDocumentosEncargo::class], DocumentoPolicy::ETIQUETA_ACCESOS);
+        $this->app->tag([ComprobacionTiposPlan::class], ComprobacionVigilancia::ETIQUETA);
 
         // Plazas y profesional de referencia (fase 3, bloque D): al liberar una plaza, la lista
         // de espera apunta al TSR vigente y se le avisa por AlertaService.

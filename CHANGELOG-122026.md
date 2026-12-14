@@ -2,6 +2,18 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Calidad del 9 y 10 dic, tarea 3.2 (b): las comprobaciones de dominio, en su módulo
+
+Área: Agenda, Organización, Intervención y Prestaciones. Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 3, commit 3.2 (b).
+
+- Cuatro clases que implementan `ComprobacionVigilancia`, cada una registrada con `ComprobacionVigilancia::ETIQUETA` en el proveedor de su módulo:
+  - `Modules\Agenda\Services\Vigilancia\ComprobacionConfiguracionCentros`, sobre `MotivoCuadranteVacio::todosEn()` y con la fecha de hoy (DS-2026-12-14-03);
+  - `Modules\Organizacion\Services\Vigilancia\ComprobacionColectivosProtegidos`;
+  - `Modules\Intervencion\Services\Vigilancia\ComprobacionTiposPlan`;
+  - `Modules\Prestaciones\Services\Vigilancia\ComprobacionPrestacionesSinTipoCentro`.
+- Copian tal cual de `VigilanciaSistema` la `clave`, el `titulo`, el `detalle` y la `huella`.
+- Todavía nada recorre la etiqueta, así que la vigilancia no cambia. El commit (c) quita las versiones de `VigilanciaSistema`.
+
 ## 2026-12-14 — Calidad del 9 y 10 dic, tarea 3.2 (a): interfaz `ComprobacionVigilancia`
 
 Área: sistema (`vida/app`, lo compartido). Instrucción `grok/2026-12-calidad-informes-09-10-dic.md`, tarea 3, commit 3.2, partido en tres para no tocar a la vez lo compartido y los módulos que lo usan:
