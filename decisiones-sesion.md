@@ -920,3 +920,48 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Opción implementada:** (a). `TF-MUN-02` compara con la instantánea con `ciam` activa, con el motivo comentado en el test.
 - **Respuesta (literal):** pendiente de Francisco.
 - **Estado:** `abierta`
+
+## DS-2026-12-14-10
+
+- **Fecha y hora:** 2026-12-14 22:22 (Europe/Madrid)
+- **Tarea:** separación del municipio de Madrid, tarea 1.4: `PrestacionesSeeder` al relanzarse.
+- **Pregunta (de la instrucción):** completar los enlaces con tipos de centro que falten en las prestaciones ya existentes «salvo que no se pueda distinguir "quitado a mano" de "nunca creado": en ese caso, no completes nada, para y abre una DS» (la misma pregunta que la tarea 2.3 sobre actualizar lo cargado).
+- **Contexto:**
+  - `prestacion_tipo_centro` no tiene borrado lógico y `PrestacionTipoCentro` no lleva historial. Quitar un enlace en el backoffice lo borra, así que no se distingue de uno que nunca se creó.
+  - Hoy el hueco solo se da en una instalación que cargó las prestaciones sin tipos de centro. Desde la tarea 1.4 eso ya no puede pasar: el seeder falla y no crea nada.
+- **Opciones:**
+  - (a) No completar nunca; quien lo necesite, a mano en el backoffice.
+  - (b) Completar los que falten y aceptar que vuelvan los quitados a mano.
+  - (c) Llevar registro de lo quitado (borrado lógico o una marca) y completar solo lo que nunca se creó. Encaja con la tarea 2.3.
+- **Opción implementada:** (a), como pide la instrucción: no se completa nada.
+- **Respuesta (literal):** pendiente de Francisco.
+- **Estado:** `abierta`
+
+## DS-2026-12-14-11
+
+- **Fecha y hora:** 2026-12-14 22:22 (Europe/Madrid)
+- **Tarea:** separación del municipio de Madrid, tarea 1.4: `AreasEncargoSeeder`.
+- **Pregunta (literal, de la instrucción):** «¿esas tres fichas son generales (y las crea el general) o municipales (y las trae el paquete)?»
+- **Contexto:**
+  - Las áreas jurídica y formativa enlazan por nombre «Situación de vivienda», «Situación económica» y «Valoración social libre».
+  - Esas fichas solo las crean seeders de desarrollo o `FichasCiam`. En una instalación productiva las áreas nacen sin fichas.
+  - Desde la tarea 1.4 el seeder avisa de cada ficha que falta (por consola o, sin consola, en el log), y la migración de las áreas también.
+- **Opciones:**
+  - (a) Generales: `DatosInicialesSeeder` las crea.
+  - (b) Municipales: las trae el paquete del municipio, y las áreas las enlazan al cargarlo.
+- **Opción implementada:** ninguna, como pide la instrucción. Solo el aviso, y las áreas enlazan a las mismas fichas.
+- **Respuesta (literal):** pendiente de Francisco.
+- **Estado:** `abierta`
+
+## DS-2026-12-14-12
+
+- **Fecha y hora:** 2026-12-14 22:22 (Europe/Madrid)
+- **Tarea:** separación del municipio de Madrid, tarea 1.4: `TiposConsentimientoCiamSeeder` sin su centro.
+- **Pregunta:** la instrucción pide que los seeders de `MadridSeeder` fallen con una excepción que nombre lo que falta, «el centro» incluido, y que «en una instalación correcta no fallan». Pero `MadridSeeder` no crea centros (la instantánea del paso 0 tiene 0), así que con la excepción fallaría siempre en una instalación nueva. ¿Excepción ya, o aviso hasta que el paquete traiga los centros?
+- **Contexto:** los centros de Madrid llegan con el paquete (fase 2, dataset de `docs/referencia/madrid/`). Hoy los tipos de consentimiento del CIAM solo se crean donde ya existe el «CIAM Puente de Vallecas» (staging).
+- **Opciones:**
+  - (a) Aviso por consola y `Log::warning`, sin excepción, hasta la fase 2; con el paquete trayendo el centro, excepción.
+  - (b) Excepción ya, y sacar el seeder de `MadridSeeder` hasta la fase 2.
+- **Opción implementada:** (a). Antes avisaba solo por consola; ahora también en el log.
+- **Respuesta (literal):** pendiente de Francisco.
+- **Estado:** `abierta`

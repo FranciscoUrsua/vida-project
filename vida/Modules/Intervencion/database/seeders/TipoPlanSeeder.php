@@ -3,8 +3,10 @@
 namespace Modules\Intervencion\Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Modules\Centro\Models\TipoCentro;
 use Modules\Intervencion\Models\TipoPlan;
+use RuntimeException;
 
 /**
  * Carga los tipos de plan iniciales del sistema.
@@ -23,6 +25,11 @@ use Modules\Intervencion\Models\TipoPlan;
 class TipoPlanSeeder extends Seeder
 {
     public function run(): void
+    {
+        DB::transaction(fn () => $this->cargar());
+    }
+
+    private function cargar(): void
     {
         $tipos = [
             [
@@ -95,19 +102,14 @@ class TipoPlanSeeder extends Seeder
     }
 
     /**
-     * Añade los tipos de plan indicados al catálogo del tipo de centro `css_general`, si existe.
-     *
      * @param list<string> $slugs
      *
-     * @return void
+     * @throws RuntimeException si no existe el tipo de centro `css_general`
      */
     private function ofrecerEnCss(array $slugs): void
     {
-        $tipoCentro = TipoCentro::where('codigo', 'css_general')->first();
-
-        if ($tipoCentro === null) {
-            return;
-        }
+        $tipoCentro = TipoCentro::where('codigo', 'css_general')->first()
+            ?? throw new RuntimeException('No existe el tipo de centro «css_general», que ofrece los planes de ASP ('.implode(', ', $slugs).'): carga antes los tipos de centro.');
 
         $tipoCentro->tiposPlan()->syncWithoutDetaching(TipoPlan::whereIn('slug', $slugs)->pluck('id'));
     }

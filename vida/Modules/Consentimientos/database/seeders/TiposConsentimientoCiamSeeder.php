@@ -4,6 +4,7 @@ namespace Modules\Consentimientos\Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Modules\Centro\Models\Centro;
 use Modules\Ciudadania\Enums\AmbitoRepresentacion;
 use Modules\Consentimientos\Enums\EfectoCambioOtorgante;
@@ -35,7 +36,10 @@ class TiposConsentimientoCiamSeeder extends Seeder
     {
         $centro = Centro::where('nombre', self::CENTRO)->first();
         if ($centro === null) {
-            $this->command?->warn('No existe el «'.self::CENTRO.'»: no se crean sus tipos de consentimiento.');
+            // Aviso y no excepción: hasta que el paquete de Madrid traiga los centros, `MadridSeeder` no crea este (DS-2026-12-14-12)
+            $aviso = 'No existe el «'.self::CENTRO.'»: no se crean sus tipos de consentimiento.';
+            $this->command?->warn($aviso);
+            Log::warning($aviso);
 
             return;
         }

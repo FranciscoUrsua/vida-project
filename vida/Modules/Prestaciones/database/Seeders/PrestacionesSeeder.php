@@ -4,6 +4,7 @@ namespace Modules\Prestaciones\Database\Seeders;
 
 use App\Models\CatalogoSistema;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Modules\Centro\Models\TipoCentro;
 use Modules\Prestaciones\Models\Prestacion;
 use RuntimeException;
@@ -24,6 +25,19 @@ class PrestacionesSeeder extends Seeder
     public function run(): void
     {
         $guia = $this->guia();
+        DB::transaction(fn () => $this->cargar($guia));
+    }
+
+    /**
+     * Los enlaces con tipos de centro de las prestaciones que ya existen no se completan: quitar un
+     * enlace en el backoffice lo borra, y no se distingue de uno que nunca se creó (DS-2026-12-14-10).
+     *
+     * @param array{categorias: array<string, string>, prestaciones: list<array<string, mixed>>} $guia
+     *
+     * @throws RuntimeException si una prestación que hay que crear pide un tipo de centro que no existe
+     */
+    private function cargar(array $guia): void
+    {
 
         foreach ($guia['categorias'] as $clave => $etiqueta) {
             CatalogoSistema::firstOrCreate(
@@ -43,7 +57,9 @@ class PrestacionesSeeder extends Seeder
             unset($datos['tipos_centro']);
 
             $prestacion = Prestacion::create($datos);
-            foreach (TipoCentro::whereIn('codigo', $tiposCentro)->pluck('id') as $tipoId) {
+            $ids = TipoCentro::whereIn('codigo', $tiposCentro)->pluck('id', 'codigo');
+            foreach ($tiposCentro as $codigo) {
+                $tipoId = $ids[$codigo] ?? throw new RuntimeException("La prestación «{$datos['codigo']}» pide el tipo de centro «{$codigo}», que no existe: carga antes los tipos de centro.");
                 $prestacion->tiposCentro()->create(['tipo_centro_id' => $tipoId]);
             }
         }

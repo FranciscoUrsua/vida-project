@@ -2,7 +2,10 @@
 
 namespace Tests\Concerns;
 
+use Database\Seeders\Municipios\Madrid\CatalogoTiposCentroSeeder;
 use Database\Seeders\Municipios\MadridSeeder;
+use Database\Seeders\UnidadOrganizativaRaizSeeder;
+use Modules\Centro\Database\Seeders\TiposCentroSeeder;
 use Modules\Organizacion\Database\Seeders\DistritosSeeder;
 use Modules\Organizacion\Database\Seeders\UnidadesTerritorialesSeeder;
 
@@ -16,6 +19,12 @@ trait ConDatosMunicipioMadrid
     protected function cargarDistritosMadrid(): void
     {
         $this->seed(DistritosSeeder::class);
+    }
+
+    /** La UO raíz y los 13 tipos de centro de Madrid: para los seeders que los necesitan (planes, prestaciones). */
+    protected function cargarTiposCentroMadrid(): void
+    {
+        $this->seed([UnidadOrganizativaRaizSeeder::class, CatalogoTiposCentroSeeder::class, TiposCentroSeeder::class]);
     }
 
     /** Distritos, barrios y secciones censales de Madrid. */

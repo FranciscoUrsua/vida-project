@@ -3,6 +3,7 @@
 namespace Modules\Centro\Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Modules\Centro\Support\MigracionTipoCentro;
 
 /**
@@ -13,12 +14,12 @@ use Modules\Centro\Support\MigracionTipoCentro;
  * prestaciones sin tipos de centro y no lo corrige al volver a lanzarse. Necesita la UO
  * raíz (`UnidadOrganizativaRaizSeeder`): los tipos cuya UO funcional prevista no existe
  * quedan colgados de ella y `adm_sistema` la cambia después en la ficha del tipo.
- * Solo crea los tipos que faltan.
+ * Solo crea los tipos que faltan. Sin ninguna UO falla y no crea ninguno.
  */
 class TiposCentroSeeder extends Seeder
 {
     public function run(MigracionTipoCentro $migracion): void
     {
-        $migracion->ejecutar();
+        DB::transaction(fn () => $migracion->ejecutar());
     }
 }

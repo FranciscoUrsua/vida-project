@@ -3,6 +3,7 @@
 namespace Modules\Intervencion\Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Log;
 use Modules\Escalas\Models\TipoEscala;
 use Modules\Intervencion\Models\AreaEncargo;
 use Modules\Intervencion\Models\TipoFicha;
@@ -16,6 +17,9 @@ use Modules\Intervencion\Models\TipoFicha;
  * staging con el despliegue) y DatabaseSeeder (en una instalación nueva, las fichas y escalas
  * se siembran después de migrar). No asocia plantillas de informe: las de ejemplo leen la
  * Historia Social y un área no las admite (EA-9).
+ *
+ * Las fichas son de cada organización: si una no existe, el área se crea sin ella y se avisa
+ * (separación del municipio, tarea 1.4; si son generales o municipales, DS-2026-12-14-11).
  */
 class AreasEncargoSeeder extends Seeder
 {
@@ -43,8 +47,24 @@ class AreasEncargoSeeder extends Seeder
                 ['nombre' => $nombre, 'descripcion' => $descripcion, 'activa' => true],
             );
 
-            $area->tiposFicha()->syncWithoutDetaching(TipoFicha::whereIn('nombre', $fichas)->pluck('id')->all());
+            $encontradas = TipoFicha::whereIn('nombre', $fichas)->pluck('id', 'nombre');
+            foreach (array_diff($fichas, $encontradas->keys()->all()) as $ficha) {
+                $this->avisar("Área del encargo «{$codigo}»: no existe la ficha «{$ficha}», se crea sin ella.");
+            }
+
+            $area->tiposFicha()->syncWithoutDetaching($encontradas->values()->all());
             $area->tiposEscala()->syncWithoutDetaching(TipoEscala::whereIn('codigo', $escalas)->pluck('id')->all());
         }
+    }
+
+    private function avisar(string $mensaje): void
+    {
+        if (isset($this->command)) {
+            $this->command->warn($mensaje);
+
+            return;
+        }
+
+        Log::warning($mensaje);
     }
 }

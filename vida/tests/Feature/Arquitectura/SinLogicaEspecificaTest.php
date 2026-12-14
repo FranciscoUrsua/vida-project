@@ -106,10 +106,14 @@ class SinLogicaEspecificaTest extends TestCase
      */
     private function prohibidos(): array
     {
+        // Los tipos de centro que deja la instalación general. El `css_general` que se crea después lo pide
+        // `TipoPlanSeeder`, que sin él falla (separación de Madrid, tarea 1.4), y no es de la instalación
+        $tiposCentro = TipoCentro::withoutGlobalScopes()->pluck('codigo');
+        $this->tipoCentroId('css_general');
         $this->seed([TipoPlanSeeder::class, EscalaSeeder::class, FichaSociodemograficaSeeder::class]);
 
         return collect()
-            ->merge(TipoCentro::withoutGlobalScopes()->pluck('codigo'))
+            ->merge($tiposCentro)
             ->merge(TipoPlan::withoutGlobalScopes()->pluck('slug'))
             ->merge(TipoEscala::withoutGlobalScopes()->pluck('codigo'))
             ->merge(TipoFicha::withoutGlobalScopes()->whereNotNull('codigo')->pluck('codigo'))

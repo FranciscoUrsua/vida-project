@@ -8,6 +8,7 @@ use Modules\Prestaciones\Database\Seeders\CatalogosSistemaSeeder;
 use Modules\Prestaciones\Database\Seeders\PrestacionesSeeder;
 use Modules\Prestaciones\Models\Prestacion;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\ConDatosMunicipioMadrid;
 use Tests\TestCase;
 
 /**
@@ -17,7 +18,15 @@ use Tests\TestCase;
  */
 class PrestacionSeederTest extends TestCase
 {
+    use ConDatosMunicipioMadrid;
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Las prestaciones de la guía se enlazan a los tipos de centro y sin ellos fallan (separación de Madrid, tarea 1.4)
+        $this->cargarTiposCentroMadrid();
+    }
 
     // -------------------------------------------------------------------------
     // CatalogosSistemaSeeder

@@ -8,6 +8,7 @@ use Modules\Prestaciones\Database\Seeders\PrestacionesSeeder;
 use Modules\Prestaciones\Enums\ViaAcceso;
 use Modules\Prestaciones\Models\Prestacion;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\ConDatosMunicipioMadrid;
 use Tests\TestCase;
 
 /**
@@ -15,7 +16,15 @@ use Tests\TestCase;
  */
 class PrestacionesSeederGuiaTest extends TestCase
 {
+    use ConDatosMunicipioMadrid;
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Las prestaciones de la guía se enlazan a los tipos de centro y sin ellos fallan (separación de Madrid, tarea 1.4)
+        $this->cargarTiposCentroMadrid();
+    }
 
     #[Test]
     public function tf_blq_59_no_cambia_una_prestacion_existente_crea_las_que_faltan_y_repetirlo_deja_lo_mismo(): void

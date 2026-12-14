@@ -2,6 +2,34 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Separación del municipio de Madrid, tarea 1.4: los seeders municipales fallan o avisan en lugar de callar
+
+Área: instalación (Centro, Intervención, Prestaciones, Consentimientos). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 1.4.
+
+**Fallan con una excepción que nombra lo que falta, en una transacción, sin dejar nada a medias**
+- `MigracionTipoCentro::ejecutar()`: si hay tipos de centro por crear y no existe ninguna UO, lanza la excepción con la lista de tipos antes de insertar nada. Antes saltaba cada tipo con `continue`.
+  - La migración `2026_11_12_100004` no cambia: en una base nueva el catálogo `centro.tipo` está vacío desde la tarea 1.3 (DS-2026-12-14-09).
+  - `TiposCentroSeeder` la ejecuta dentro de una transacción.
+- `TipoPlanSeeder`: sin el tipo de centro `css_general`, falla. Antes no ofrecía los planes de ASP, sin avisar. La transacción deshace también los tipos de plan.
+- `PrestacionesSeeder`: si una prestación que hay que crear pide un tipo de centro que no existe, falla nombrando la prestación y el tipo. Antes la creaba sin ese enlace. La transacción deshace también las categorías.
+  - Al relanzarlo **no completa** los enlaces de las prestaciones que ya existen: quitar un enlace en el backoffice lo borra (sin borrado lógico ni historial) y no se distingue de uno que nunca se creó. DS-2026-12-14-10, abierta.
+
+**Avisan**
+- `AreasEncargoSeeder` (se queda en el general) avisa de cada ficha que no encuentra: por consola o, sin consola (la migración de las áreas), con `Log::warning`. Sigue enlazando las mismas fichas. Si son generales o municipales: DS-2026-12-14-11, abierta.
+- `TiposConsentimientoCiamSeeder`, sin el «CIAM Puente de Vallecas», avisa también en el log (antes, solo por consola).
+  - No lanza excepción: `MadridSeeder` no crea centros hasta la fase 2 y fallaría en toda instalación nueva. DS-2026-12-14-12, abierta, con el aviso implementado.
+
+**Tests**
+- **TF-MUN-04** y **TF-MUN-05**, en `tests/Feature/Municipios/FallosSeedersMunicipalesTest.php`, nuevo.
+  - TF-MUN-04: sin UO no hay ningún tipo de centro; sin `css_general` no hay ningún tipo de plan; sin tipos de centro no hay prestaciones ni categorías. Cada excepción nombra lo que falta.
+  - TF-MUN-05: sin fichas se crean las tres áreas y cada ficha que falta sale una vez en el aviso.
+  - Negativos comprobados: con el código anterior, «TiposCentroSeeder no falla aunque falta: UO» y «TipoPlanSeeder… css_general»; con el `continue` repuesto en prestaciones, «PrestacionesSeeder no falla aunque falta: tipo de centro»; sin el aviso, «Sin aviso de la ficha Situación de vivienda».
+- `ConDatosMunicipioMadrid` gana `cargarTiposCentroMadrid()`: la UO raíz, el catálogo `centro.tipo` y los 13 tipos.
+- **Adaptados**, porque sembraban `TipoPlanSeeder` o `PrestacionesSeeder` sin tipos de centro y ahora fallan. No cambia lo que comprueban:
+  - `CierrePlanTest`, `PlanPageTest`, `ObjetivosIndicadoresTest`, `PlanContenidoTest`, `PrestacionSeederTest` y `PrestacionesSeederGuiaTest`, con `cargarTiposCentroMadrid()`;
+  - `SinLogicaEspecificaTest` (TF-PFE-32): crea solo `css_general`, y los códigos de tipo de centro prohibidos se leen antes de crearlo, como hasta ahora (una base migrada no tiene ninguno).
+- **Regresión** en verde: los 21 ficheros que llaman a estos seeders, a `MigracionTipoCentro` o a los constructores de mundos, en dos tandas (117 tests). Los 5 `Incomplete` son de `DemoWorldLoaderTest` y ya estaban.
+
 ## 2026-12-14 — Separación del municipio de Madrid, tarea 1.3: `DatosInicialesSeeder` sin datos de Madrid
 
 Área: instalación (Organización, Prestaciones). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 1.3.

@@ -14,6 +14,7 @@ use Modules\Intervencion\Database\Seeders\TipoPlanSeeder;
 use Modules\Intervencion\Http\Livewire\PlanPage;
 use Modules\Intervencion\Models\PlanDeIntervencion;
 use Modules\Intervencion\Models\TipoPlan;
+use Tests\Concerns\ConDatosMunicipioMadrid;
 use Tests\TestCase;
 
 /**
@@ -22,6 +23,7 @@ use Tests\TestCase;
  */
 class CierrePlanTest extends TestCase
 {
+    use ConDatosMunicipioMadrid;
     use RefreshDatabase;
 
     /**
@@ -34,6 +36,8 @@ class CierrePlanTest extends TestCase
         $user = User::factory()->create();
         $this->actingAs($user);
         Gate::before(fn () => true);
+        // `TipoPlanSeeder` ofrece los planes de ASP en `css_general` y sin él falla (separación de Madrid, tarea 1.4)
+        $this->cargarTiposCentroMadrid();
         $this->seed(TipoPlanSeeder::class);
 
         $ciudadano = Ciudadano::factory()->create();

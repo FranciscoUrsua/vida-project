@@ -86,7 +86,7 @@ class MigracionTipoCentro
     /**
      * @return array{tipos: int, descartes: list<array{tipo: string, centro: string, propiedad: string, valor: string}>, uo_creadas: list<string>}
      *
-     * @throws RuntimeException Si un centro queda sin tipo deducible.
+     * @throws RuntimeException Si un centro queda sin tipo deducible, o si hay tipos que crear y ninguna UO.
      */
     public function ejecutar(): array
     {
@@ -103,16 +103,18 @@ class MigracionTipoCentro
         $claves = DB::table('catalogos_sistema')->where('grupo', 'centro.tipo')->orderBy('orden')->get(['clave', 'etiqueta']);
         $uoRaiz = DB::table('unidades_organizativas')->whereNull('parent_id')->orderBy('id')->value('id');
 
+        // Antes saltaba en silencio y la instalación se quedaba sin tipos de centro (separación de Madrid, tarea 1.4)
+        $pendientes = $claves->pluck('clave')->diff(DB::table('tipos_centro')->pluck('codigo'));
+        if ($uoRaiz === null && $pendientes->isNotEmpty()) {
+            throw new RuntimeException('No hay ninguna UO de la que colgar los tipos de centro ('.$pendientes->implode(', ').'): crea antes la UO raíz.');
+        }
+
         foreach ($claves as $clave) {
             if (DB::table('tipos_centro')->where('codigo', $clave->clave)->exists()) {
                 continue;
             }
 
             $uoFuncional = $this->uoPorNombre(self::UO_FUNCIONAL[$clave->clave] ?? self::UO_FUNCIONAL_POR_DEFECTO) ?? $uoRaiz;
-            if ($uoFuncional === null) {
-                // Base sin organigrama (p. ej. la de tests recién migrada): no hay tipo que crear.
-                continue;
-            }
 
             $config = array_merge(self::CONFIGURACION_COMUN, self::CONFIGURACION[$clave->clave] ?? []);
             $tipoId = DB::table('tipos_centro')->insertGetId(array_merge($config, [

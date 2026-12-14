@@ -18,6 +18,7 @@ use Modules\Intervencion\Models\FirmaPlan;
 use Modules\Intervencion\Models\PlanDeIntervencion;
 use Modules\Intervencion\Models\PlanFichaDiagnostico;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\ConDatosMunicipioMadrid;
 use Tests\TestCase;
 
 /**
@@ -26,6 +27,7 @@ use Tests\TestCase;
  */
 class PlanPageTest extends TestCase
 {
+    use ConDatosMunicipioMadrid;
     use RefreshDatabase;
 
     /**
@@ -39,6 +41,8 @@ class PlanPageTest extends TestCase
         $user = User::factory()->create();
         $this->actingAs($user);
         Gate::before(fn () => true);
+        // `TipoPlanSeeder` ofrece los planes de ASP en `css_general` y sin él falla (separación de Madrid, tarea 1.4)
+        $this->cargarTiposCentroMadrid();
         $this->seed(TipoPlanSeeder::class);
 
         $ciudadano = Ciudadano::factory()->create();

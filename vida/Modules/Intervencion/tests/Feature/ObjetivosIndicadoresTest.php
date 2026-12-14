@@ -11,6 +11,7 @@ use Modules\Intervencion\Models\PlanObjetivo;
 use Modules\Intervencion\Models\PlanObjetivoIndicador;
 use Modules\Intervencion\Models\TipoFicha;
 use Modules\Intervencion\Models\TipoPlan;
+use Tests\Concerns\ConDatosMunicipioMadrid;
 use Tests\TestCase;
 
 /**
@@ -19,10 +20,13 @@ use Tests\TestCase;
  */
 class ObjetivosIndicadoresTest extends TestCase
 {
+    use ConDatosMunicipioMadrid;
     use RefreshDatabase;
 
     private function crearPlan(): PlanDeIntervencion
     {
+        // `TipoPlanSeeder` ofrece los planes de ASP en `css_general` y sin él falla (separación de Madrid, tarea 1.4)
+        $this->cargarTiposCentroMadrid();
         $this->seed(TipoPlanSeeder::class);
 
         return PlanDeIntervencion::factory()->create([
