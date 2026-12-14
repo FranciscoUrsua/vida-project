@@ -149,20 +149,17 @@ class CitacionService
         $this->exigirCompatible($solicitud->tipoCita, $slot, $solicitud->centro_id);
         $eraUrgencia = $slot->estado === EstadoSlot::BloqueadoUrgencia;
 
-        $requisitos = app(VerificadorRequisitos::class);
-        $verificacion = $requisitos->exigir(
+        $cita = app(VerificadorRequisitos::class)->ejecutar(
             new ContextoAccion(AccionRequisito::DarCita, $slot->centro, $usuario),
-            Ciudadano::withoutGlobalScopes()->findOrFail($solicitud->ciudadano_id),
+            $solicitud->ciudadano_id,
             $justificacionRequisitos,
+            fn (): Cita => $this->crearCita($slot, $solicitud->tipoCita, $modo, [
+                'solicitud_cita_id' => $solicitud->id,
+                'ciudadano_id' => $solicitud->ciudadano_id,
+                'origen' => OrigenCita::Interno,
+                'creado_por_id' => $usuario->id,
+            ]),
         );
-
-        $cita = $this->crearCita($slot, $solicitud->tipoCita, $modo, [
-            'solicitud_cita_id' => $solicitud->id,
-            'ciudadano_id' => $solicitud->ciudadano_id,
-            'origen' => OrigenCita::Interno,
-            'creado_por_id' => $usuario->id,
-        ]);
-        $requisitos->registrarJustificaciones($verificacion, $cita);
 
         $antes = $solicitud->estado;
         $solicitud->update(['estado' => EstadoSolicitudCita::Citada, 'resuelta_en' => now(), 'gestionada_por_id' => $usuario->id]);

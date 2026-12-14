@@ -2,6 +2,24 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Correcciones 11-14, tarea 3.2 (Agenda): dar cita por `ejecutar()`; cierre de la tarea 3
+
+Módulo: Agenda. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 3, commit 3.2.
+
+**`CitacionService::darCita()`** crea la cita con `VerificadorRequisitos::ejecutar()`, dentro de la transacción de quien llama, con la solicitud y el slot ya bloqueados.
+
+**Regresión**: sin tocar ningún test, 45 en verde:
+- `CitasTest` de Consentimientos (enganches);
+- de Agenda: `AccionesTest` de la agenda del centro, `PermisosCitaTest`, `InterfazCitasTest`, `CanalExternoCitaTest` y `TramitacionCitasTest`.
+
+**CI-04, usos que quedan** de `Ciudadano::withoutGlobalScopes()` en las rutas de la comprobación. Ninguno es uno de los siete bloques y no se tocan:
+- `CitacionService::marcarRequisitosPendientes()` (canal externo). Deliberado: solo verifica para dejar el evento «requisitos pendientes», sin bloquear ni crear (§7.2 del diseño de consentimientos). Cambiarlo haría fallar la cita externa de una persona dada de baja.
+- `FichaPolicy` (`:41` y `:86`), `DerivacionesPlan:190`, `DetalleAccesoDrawer:106` y `AccesosRecientes:63` (Intervención). Son bypass de lectura que ya estaban; la instrucción los deja fuera.
+
+**Tarea 3 cerrada**: `ejecutar()` (`d26a7fd8`) y los seis bloques de Intervención, Centro, Atención y Agenda.
+- La instrucción hablaba de siete: `CitacionService` tenía dos usos, pero el segundo es el del canal externo, que solo verifica.
+- TF-CON-50 y 51.
+
 ## 2026-12-14 — Correcciones 11-14, tarea 3.2 (Atención): el registro de atención por `ejecutar()`
 
 Módulo: Atención. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 3, commit 3.2.
