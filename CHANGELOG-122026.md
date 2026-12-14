@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Comentarios de las DS: cabecera de `InformeResource` (DS-2026-12-14-04)
+
+Instrucción `grok/2026-12-comentarios-ds-08-09.md`, tarea 7. Era la frase de la cabecera que la instrucción mandaba consultar si nombraba roles de forma incorrecta.
+
+- **Antes**: «permite a supervisores y administradores consultar el estado de todos los informes». Nombraba roles y decía «todos».
+- **Ahora**: «Lista los informes que deja ver `BackofficePolicy::verDocumentos`, sin los de personas protegidas que el usuario no puede ver, y permite anularlos cuando proceda.»
+- Decisión de Francisco: reescribirla, la opción recomendada.
+- Solo cambia el comentario.
+
 ## 2026-12-14 — Comentarios de las DS, tarea 7: `vida/app` (DS-2026-12-09-06)
 
 Instrucción `grok/2026-12-comentarios-ds-08-09.md`, tarea 7. Solo comentarios.

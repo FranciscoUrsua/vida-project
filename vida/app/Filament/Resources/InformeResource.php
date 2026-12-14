@@ -29,8 +29,8 @@ use Modules\Documentos\Services\ServicioFirmaInforme;
 /**
  * Supervisión y gestión operativa de informes profesionales.
  *
- * Este recurso permite a supervisores y administradores consultar el estado de todos
- * los informes y ejecutar la acción de anulación cuando proceda.
+ * Lista los informes que deja ver `BackofficePolicy::verDocumentos`, sin los de personas protegidas
+ * que el usuario no puede ver, y permite anularlos cuando proceda.
  */
 class InformeResource extends Resource
 {
