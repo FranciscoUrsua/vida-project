@@ -2,6 +2,42 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-14 — Separación del municipio de Madrid, paso 0: medida de la instalación de hoy
+
+Área: instalación. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, paso 0. Se mide antes del primer cambio, sobre `01d9afec`.
+
+**Comprobaciones previas**
+- «Calidad de código» en verde (run 49377664773).
+- `vida:crear-admin` existe y `UsuariosSeeder` no: la tarea 1 del 11 al 14 dic está cerrada.
+
+**Cómo se ha medido.** «`migrate:fresh` + `DatosInicialesSeeder` en una base vacía» se ha hecho dentro de PHPUnit, sobre `vida_testing` (`RefreshDatabase`). No se lanza `php artisan migrate:fresh`, porque las instrucciones del proyecto lo prohíben y, además, la base local es la de staging. La forma de medir la recoge `Tests\Concerns\InstantaneaMunicipal`, que es nuevo.
+
+**Instantánea normalizada**: `vida/tests/fixtures/municipios/instantanea-madrid-01d9afec.json` (1,9 MB).
+- Va sin `id` ni marcas de tiempo, y cada clave ajena está traducida a la clave natural de la fila a la que apunta (código, slug, clave o nombre). Así dos instalaciones cargadas en otro orden se pueden comparar.
+- Dos ejecuciones dan un fichero idéntico byte a byte: no hay campos cifrados ni referencias sin resolver.
+
+**Recuentos** de `DatosInicialesSeeder` sobre una base migrada (los distritos, barrios y secciones los carga ya la migración `2026_09_30_100003`):
+
+| Tabla | Filas |
+|---|---|
+| distritos | 21 |
+| barrios | 131 |
+| secciones censales | 2.462 |
+| tipos de centro (con siglas y configuración; todos colgados de la UO raíz) | 13 |
+| tipos de plan | 7 |
+| tipos de plan ofrecidos en un tipo de centro (los dos `asp_*` en `css_general`) | 2 |
+| prestaciones | 113 |
+| enlaces de prestaciones con tipos de centro | 160 |
+| servicios de emergencia (SAMUR Social) | 1 |
+| UO (solo la raíz, «Ayuntamiento de Madrid») | 1 |
+| tipos de UO | 7 |
+| cargos | 9 |
+| colectivos protegidos | 2 |
+| catálogos del sistema (todos los grupos) | 796 |
+| tipos y versiones de consentimiento (no hay centro CIAM) | 0 |
+| centros | 0 |
+| claves de configuración: `nombre_organizacion` = «Ayuntamiento de Madrid», `municipio` = «Madrid», `provincia` = «Madrid» | 3 |
+
 ## 2026-12-14 — Correcciones 11-14, tarea 14: `TutelaEntidadPublicaForm`, fuera de `RelacionesPersona`
 
 Módulo: Ciudadanía. Instrucción `grok/2026-12-correcciones-informes-11-14.md`, tarea 14. Sin cambios de comportamiento.
