@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — Datos de la demo del CIAM, paso 3: objetivos del CIAM sin el número del bloque
+
+Área: paquete de Madrid (servicio CIAM). Instrucción `docs/instrucciones-cli/2026-12-datos-demo-ciam.md`, paso 3.
+
+- **3.1 y 3.2, ya hechos:** el domicilio del documento del plan (`cdd85dc3`, TF-PFE-36) y el marcador `{{ numero_pagina }}` del pie (`f1630d15`, TF-PFE-37) se arreglaron el 14 dic, en las correcciones de los informes 11-14 (tarea 5). El pie lleva una sola numeración («pág.») y ningún `{{`. No se cambia nada.
+- **3.3, en el paquete:** quitado el «N. » del principio de los 105 objetivos con número de `servicios/ciam/tipos_plan.yaml` (PIA psicológico, infantil, de familiares y de orfandad). El resto del texto se conserva («Restablecer la seguridad psicológica — Reducir…»), y también el orden.
+- **3.3, en staging (pendiente):** hay 105 objetivos de catálogo y 4 de planes que siguen numerados. Se corrigen después de la instantánea de seguridad (paso 1), con el seeder de la demo del paso 4.
+- **Tests:** en `ConfiguracionCiamTest`, el primer objetivo del PIA psicológico se espera ya sin número, y ningún objetivo de los tipos del CIAM empieza por número. En verde `ConfiguracionCiamTest` (8 tests) y `DemoCiamTest` (5 tests).
+
 ## 2026-12-15 — Datos de la demo del CIAM, paso 2: puntos de restauración (`vida:instantanea:*`)
 
 Área: sistema (comandos de consola). Instrucción `docs/instrucciones-cli/2026-12-datos-demo-ciam.md`, paso 2. El paso 0 (verificación) se informó en la sesión, sin cambios.

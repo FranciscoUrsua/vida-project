@@ -15,6 +15,7 @@ use Modules\Escalas\Models\TipoEscala;
 use Modules\Intervencion\Enums\ContenidoEscalasDocumento;
 use Modules\Intervencion\Enums\ContenidoValoracionesDocumento;
 use Modules\Intervencion\Enums\PeriodicidadSeguimiento;
+use Modules\Intervencion\Models\ObjetivoCatalogo;
 use Modules\Intervencion\Models\TipoFicha;
 use Modules\Intervencion\Models\TipoPlan;
 use Modules\Prestaciones\Enums\ViaAcceso;
@@ -179,7 +180,9 @@ class ConfiguracionCiamTest extends TestCase
         $this->assertSame(8, $pia->objetivosCatalogo()->count());
         $psicologica = $tipos['pia_psicologica']->objetivosCatalogo()->orderBy('orden')->with('indicador')->get();
         $this->assertCount(27, $psicologica);
-        $this->assertSame('1. Restablecer la seguridad psicológica — Reducir la sensación de amenaza constante', $psicologica->first()->texto);
+        // Sin el número del bloque del documento fuente: el documento del plan numera solo (datos demo CIAM, 3.3)
+        $this->assertSame('Restablecer la seguridad psicológica — Reducir la sensación de amenaza constante', $psicologica->first()->texto);
+        $this->assertSame(0, ObjetivoCatalogo::whereIn('tipo_plan_id', $tipos->pluck('id'))->where('texto', '~', '^[0-9]+\\. ')->count());
         $this->assertSame('Reducir la sensación de amenaza constante', $psicologica->first()->indicador->descripcion);
         $this->assertSame('conseguido_proceso_no', $psicologica->first()->indicador->tipo_valoracion);
         // Sin los objetivos de maternidad en el PIA de familiares (10 propios + 8 bloques × 3)
