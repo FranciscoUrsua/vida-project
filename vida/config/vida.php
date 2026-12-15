@@ -45,6 +45,10 @@ return [
             'queue:restart' => [],
         ],
 
+        // Comprobaciones de los datos de demo que se lanzan al terminar la restauración: todos los
+        // comandos registrados cuyo nombre encaja; si alguno falla, la restauración termina con error.
+        'comprobaciones' => '/^demo:[a-z0-9_-]+:comprobar$/',
+
         'binarios' => [
             'pg_dump' => env('VIDA_PG_DUMP', 'pg_dump'),
             'pg_restore' => env('VIDA_PG_RESTORE', 'pg_restore'),

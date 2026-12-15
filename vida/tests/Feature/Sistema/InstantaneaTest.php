@@ -46,6 +46,8 @@ class InstantaneaTest extends TestCase
             'vida.instantaneas.carpetas' => ['storage' => $this->storage],
             'vida.instantaneas.mantenimiento' => false,
             'vida.instantaneas.tras_restaurar' => [],
+            // Solo la de TF-INST-06: las de las demos reales fallarían sobre la base de tests
+            'vida.instantaneas.comprobaciones' => '/^demo:prueba:comprobar$/',
         ]);
 
         Schema::dropIfExists(self::TABLA);

@@ -318,7 +318,8 @@ class GestorInstantaneas
 
     private function commit(): ?string
     {
-        $resultado = Process::path(base_path())->run(['git', 'rev-parse', 'HEAD']);
+        // Lanzada como www-data, git rechaza un repositorio de otro propietario («dubious ownership»)
+        $resultado = Process::path(base_path())->run(['git', '-c', 'safe.directory=*', 'rev-parse', 'HEAD']);
 
         return $resultado->successful() ? trim($resultado->output()) : null;
     }

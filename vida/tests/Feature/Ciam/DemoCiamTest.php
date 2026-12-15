@@ -14,6 +14,7 @@ use Database\Seeders\Demo\DemoInvariantChecker;
 use Database\Seeders\Demo\DemoRegistrador;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
@@ -269,6 +270,46 @@ class DemoCiamTest extends TestCase
         $this->assertSame($registros, DemoWorldRegistro::count());
         $this->assertSame(1, Actividad::where('nombre', DemoCiamGuionSeeder::ACTIVIDAD)->count());
         $this->assertSame($auditorias, DB::table('audits')->count());
+    }
+
+    /**
+     * Paso 5: `demo:ciam:comprobar` da ✔ a lo que está como dice el guion y ✘ a lo que no, termina
+     * con error si hay algún ✘ y no escribe nada. [negativo: Carmen protegida sale ✘]
+     */
+    #[Test]
+    public function comprobar_dice_que_esta_bien_y_que_no_sin_escribir(): void
+    {
+        Carbon::setTestNow('2026-12-16 09:00');
+        $this->seed(DemoCiamSeeder::class);
+        $this->seed(DemoCiamConsentimientosSeeder::class);
+        $this->abogadaComoEnStaging();
+        $this->mesaComoEnStaging();
+        $this->seed(DemoCiamGuionSeeder::class);
+
+        $antes = [DB::table('audits')->count(), DB::table('protecciones_ciudadano')->count(), PlanDeIntervencion::withoutGlobalScopes()->count()];
+        $salida = $this->comprobar();
+        $this->assertSame($antes, [DB::table('audits')->count(), DB::table('protecciones_ciudadano')->count(), PlanDeIntervencion::withoutGlobalScopes()->count()]);
+
+        foreach (['Carmen sin nada en el CIAM', 'Lucía protegida, con sus tres planes', 'Alba con consentimiento', 'Actividad abierta del CIAM con plazas para Nerea',
+            'Inés con PIA', 'Accesos de varias profesionales', 'Objetivos del catálogo del CIAM', 'Documento del PIA psicológico de Lucía', 'abogada.ciam@vida.local'] as $linea) {
+            $this->assertMatchesRegularExpression('/'.preg_quote($linea, '/').'[^\n]*✔/u', $salida, $linea);
+        }
+        $this->assertStringNotContainsString('secreto', $salida);
+
+        $carmen = $this->persona('carmen');
+        $carmen->forceFill(['colectivo_extra_protegido' => true])->saveQuietly();
+        $salida = $this->comprobar(esperado: 1);
+        $this->assertMatchesRegularExpression('/Carmen sin nada en el CIAM[^\n]*✘[^\n]*está protegida/u', $salida);
+    }
+
+    private function comprobar(int $esperado = 1): string
+    {
+        $codigo = Artisan::call('demo:ciam:comprobar');
+        $salida = Artisan::output();
+        // Sin agenda ni reunión comunitaria en la prueba, siempre hay algún ✘
+        $this->assertSame($esperado, $codigo, $salida);
+
+        return $salida;
     }
 
     /** La abogada como está en staging: `consulta_profesional` en `usuario_rol` y, en spatie, también `intervencion`. */

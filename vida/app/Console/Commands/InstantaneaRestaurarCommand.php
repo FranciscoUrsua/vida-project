@@ -15,9 +15,6 @@ use Illuminate\Support\Facades\Process;
  */
 class InstantaneaRestaurarCommand extends Command
 {
-    /** Comprobaciones de los datos de demo que se lanzan al terminar: todas las registradas con este nombre. */
-    public const COMPROBACIONES = '/^demo:[a-z0-9_-]+:comprobar$/';
-
     /** @var string */
     protected $signature = 'vida:instantanea:restaurar
         {nombre : Nombre de la instantánea}
@@ -83,8 +80,9 @@ class InstantaneaRestaurarCommand extends Command
         $this->info(sprintf('Instantánea «%s» restaurada en %.0f s.', $nombre, microtime(true) - $inicio));
 
         $codigo = self::SUCCESS;
+        $comprobaciones = (string) config('vida.instantaneas.comprobaciones', '/^demo:[a-z0-9_-]+:comprobar$/');
         foreach (array_keys(Artisan::all()) as $comando) {
-            if (preg_match(self::COMPROBACIONES, $comando) === 1 && $this->call($comando) !== self::SUCCESS) {
+            if (preg_match($comprobaciones, $comando) === 1 && $this->call($comando) !== self::SUCCESS) {
                 $codigo = self::FAILURE;
             }
         }

@@ -2,6 +2,30 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — Datos de la demo del CIAM, paso 5: `demo:ciam:comprobar`
+
+Área: paquete de Madrid (consola) e instantáneas. Instrucción `docs/instrucciones-cli/2026-12-datos-demo-ciam.md`, paso 5.
+
+- **`demo:ciam:comprobar`** (`app/Municipios/Madrid/Console/ComprobarDemoCiamCommand.php`): de solo lectura. Lo hace todo dentro de una transacción que se deshace siempre, también el PDF que genera, así que no escribe nada. Recorre la tabla del paso 4.2 y responde ✔ o ✘ con el motivo, por escena. Si hay algún ✘, termina con código 1.
+- **Qué comprueba:**
+  - los 8 usuarios del guion: que existen, roles, centro, que no están desactivados y que la contraseña de `credenciales-demo.json` es la suya (si el usuario no está en el fichero, ⚠; nunca muestra contraseñas);
+  - Carmen sin nada en el CIAM (historia, planes, citas) y sin proteger, con PISO activo de `ts1.css`, que es su referencia;
+  - huecos libres de `ts1.ciam` en los 3 próximos días hábiles;
+  - Lucía protegida, con sus tres planes y dos E-EIIM con valoración;
+  - Alba con consentimiento otorgado y PIA infantil;
+  - Nerea sin consentimientos y con los dos requisitos activos;
+  - el taller para adolescentes con una sesión futura con plazas en la que Nerea aún no está inscrita;
+  - Inés con PIA, seis sesiones, encuesta y dos pases;
+  - la Mesa con contactos y reunión cerrada con acuerdos, y la sensibilización con asistentes por sexo;
+  - accesos de al menos dos profesionales a Lucía;
+  - la CMGB inactiva;
+  - el catálogo del CIAM sin números delante;
+  - el PDF del PIA psicológico de Lucía, generado como su psicóloga: contiene la calle y no contiene `{{` ni «1. 1.».
+- **Dónde vive:** en el paquete de Madrid, porque el núcleo no puede nombrar el CIAM (TF-MUN-23). Se registra solo, como `madrid:territorio:traducir`.
+- **Instantáneas:** qué comprobaciones lanza la restauración al terminar es ahora configurable (`vida.instantaneas.comprobaciones`). Los tests de instantáneas solo lanzan la suya, porque `demo:ciam:comprobar` falla sobre la base de tests. Además, el commit del manifiesto salía `null` al crear la instantánea como `www-data`, porque git rechaza un repositorio de otro propietario; ahora se lee con `-c safe.directory=*`.
+- **Staging (15 dic):** con `DemoCiamGuionSeeder` lanzado, todo ✔ menos Alba, pendiente de `DemoCiamConsentimientosSeeder` como `www-data`.
+- **Tests:** en `DemoCiamTest`, «comprobar dice que está bien y que no sin escribir»: ✔ en las escenas cargadas, nada escrito y sin contraseñas en la salida. **[negativo]** Con Carmen protegida, su línea sale ✘ con el motivo. En verde `InstantaneaTest` (6 tests) y `SinDatosMunicipalesEnNucleoTest` (4 tests).
+
 ## 2026-12-15 — Datos de la demo del CIAM, paso 4: `DemoCiamGuionSeeder`
 
 Área: demo (seeders `Demo\Ciam`). Instrucción `docs/instrucciones-cli/2026-12-datos-demo-ciam.md`, paso 4, con el guion `docs/guion-demo-ciam-2026-12-21.md`.
