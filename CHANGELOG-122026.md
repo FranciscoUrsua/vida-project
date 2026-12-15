@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — Datos de la demo del CIAM, paso 2 (corrección): TF-MUN-23 y comprobaciones de demo genéricas
+
+Área: sistema. La suite completa lanzada a mano sobre `09bf5ba1` (run 49660904932) dio 1 fallo de 2807: TF-MUN-23 encontró «ciam» en tres comentarios del núcleo (la ruta de la instrucción en `GestorInstantaneas` y en `config/vida.php`) y en la constante `demo:ciam:comprobar` de `InstantaneaRestaurarCommand`.
+
+- Los comentarios citan la instrucción sin su ruta.
+- La restauración ya no nombra un comando concreto: al terminar lanza todos los comandos registrados que se llamen `demo:<nombre>:comprobar`, y termina con error si alguno falla.
+- TF-INST-06, nuevo: una comprobación de demo que falla hace fallar la restauración. En verde `InstantaneaTest` (6 tests) y `SinDatosMunicipalesEnNucleoTest` (4 tests).
+- En esa misma ejecución, el paso nuevo instala `pg_dump` 18.7 en el runner y `InstantaneaTest` pasa en el CI.
+
 ## 2026-12-15 — Datos de la demo del CIAM, paso 3: objetivos del CIAM sin el número del bloque
 
 Área: paquete de Madrid (servicio CIAM). Instrucción `docs/instrucciones-cli/2026-12-datos-demo-ciam.md`, paso 3.
@@ -25,7 +34,7 @@
   - se niega en producción, si la base del manifiesto no es la de la conexión y si una suma de comprobación no coincide;
   - pide escribir el nombre, salvo con `--confirmar`;
   - pone la aplicación en mantenimiento (503 propio), desempaqueta las carpetas al lado de las actuales, corta las demás conexiones, lanza `pg_restore --clean --if-exists --no-owner --single-transaction` y cambia las carpetas;
-  - después lanza `migrate --force`, `optimize:clear` y `queue:restart`, da escritura al grupo en `storage` y `bootstrap/cache` (`chmod -R ug+rwX`), levanta la aplicación y lanza `demo:ciam:comprobar` si existe.
+  - después lanza `migrate --force`, `optimize:clear` y `queue:restart`, da escritura al grupo en `storage` y `bootstrap/cache` (`chmod -R ug+rwX`), levanta la aplicación y lanza las comprobaciones de demo (ver la corrección siguiente).
 - **Decisiones que no estaban en la instrucción:**
   - **Documentos.** En staging, los de la custodia están fuera de `storage/app` (`DOCUMENTOS_RUTA=/srv/vida/documentos`), así que la instantánea guarda también el disco `documentos`: `storage.tar.gz` y `documentos.tar.gz`. Si una carpeta está dentro de otra, no se guarda dos veces.
   - **Orden.** Las carpetas se desempaquetan **antes** de tocar la base: si el tar está roto, ni la base ni los ficheros cambian. La instrucción ponía `pg_restore` primero.

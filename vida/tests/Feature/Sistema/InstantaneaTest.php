@@ -4,6 +4,7 @@ namespace Tests\Feature\Sistema;
 
 use App\Services\Instantaneas\GestorInstantaneas;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
@@ -11,7 +12,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * TF-INST-01 a 05 — Puntos de restauración (`vida:instantanea:*`,
+ * TF-INST-01 a 06 — Puntos de restauración (`vida:instantanea:*`,
  * docs/instrucciones-cli/2026-12-datos-demo-ciam.md, paso 2.4).
  *
  * Volcado y restauración reales con pg_dump y pg_restore sobre la base de tests, sin la
@@ -151,6 +152,21 @@ class InstantaneaTest extends TestCase
         $this->assertFileExists($this->storage.'/documentos/nueva.txt');
         $this->assertSame([], glob(dirname($this->storage).'/app.restaurando-*'));
         $this->assertSame('cambiado', $this->valor());
+    }
+
+    #[Test]
+    public function tf_inst_06_al_terminar_lanza_las_comprobaciones_de_demo_y_falla_si_alguna_falla(): void
+    {
+        Artisan::command('demo:prueba:comprobar', function (): int {
+            $this->comment('comprobación lanzada');
+
+            return 1;
+        });
+        $this->artisan('vida:instantanea:crear', ['nombre' => 'prueba'])->assertSuccessful();
+
+        $this->artisan('vida:instantanea:restaurar', ['nombre' => 'prueba', '--confirmar' => true])
+            ->expectsOutputToContain('comprobación lanzada')
+            ->assertFailed();
     }
 
     #[Test]

@@ -27,7 +27,7 @@ return [
     ],
 
     // Puntos de restauración de entornos de prueba y demo, nunca de producción
-    // (docs/instrucciones-cli/2026-12-datos-demo-ciam.md, paso 2).
+    // (instrucciones CLI de los datos de la demo de diciembre de 2026, paso 2).
     'instantaneas' => [
         'ruta' => env('VIDA_INSTANTANEAS_RUTA', '/var/backups/vida/instantaneas'),
 

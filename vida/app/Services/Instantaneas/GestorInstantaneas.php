@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Process;
  * Puntos de restauración de un entorno de prueba o demo: la base de la conexión por defecto
  * (`pg_dump -Fc`) y las carpetas de ficheros (storage/app y los documentos custodiados), con un
  * manifiesto que permite comprobar que se restaura lo mismo que se guardó
- * (docs/instrucciones-cli/2026-12-datos-demo-ciam.md, paso 2). Nunca restaura en producción.
+ * (instrucciones CLI de los datos de la demo de diciembre de 2026, paso 2). Nunca restaura en producción.
  */
 class GestorInstantaneas
 {
