@@ -223,7 +223,7 @@ class FichaCiudadanoPage extends Component
     /**
      * Centro al que el usuario puede asignar a la persona desde la ficha («Asignar a este centro»).
      *
-     * Solo su centro activo y solo si es de libre elección (el CIAM): registrar que la persona
+     * Solo su centro activo y solo si es de libre elección (`inscripcion_libre`): registrar que la persona
      * lo elige no contradice RN-04 ni RN-09. Los centros por domicilio siguen pasando por la
      * bandeja del supervisor (decisión del desarrollador, 27 nov 2026). Exige además poder editar
      * a la persona, poder actuar en ese centro (RN-15) y que la persona no tenga ningún centro

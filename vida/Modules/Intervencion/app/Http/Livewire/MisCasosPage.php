@@ -27,7 +27,7 @@ use Modules\Intervencion\Queries\MisCasosQuery;
  *
  * Listado único de las Historias Sociales que lleva el profesional autenticado:
  * aquellas de las que es profesional de referencia y aquellas con un plan en curso
- * del que es responsable (p. ej. el PIA en el CIAM), cada una una sola vez. La columna
+ * del que es responsable (p. ej. uno de entrada directa en un centro especializado), cada una una sola vez. La columna
  * «Planes» muestra todos los planes en curso de la persona por su tipo de plan
  * (PISO, PIA, plan psicológico…), de cualquier centro. Filtros por seguimiento y por
  * tipo de plan.

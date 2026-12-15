@@ -9,7 +9,7 @@ use Modules\Intervencion\Enums\EstadoPlan;
 /**
  * Historias Sociales que lleva un profesional: las que tiene como referencia
  * (asignación vigente) y las que tienen un plan en curso del que es responsable
- * (p. ej. el PIA en el CIAM), cada una una sola vez.
+ * (p. ej. uno de entrada directa en un centro especializado), cada una una sola vez.
  *
  * Es la definición de «Mis casos»: la usan el listado y el contador del menú,
  * para que el número del menú coincida siempre con las filas del listado.

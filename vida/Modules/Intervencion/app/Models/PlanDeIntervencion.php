@@ -182,7 +182,7 @@ class PlanDeIntervencion extends Model
      *
      * Regla de dominio: el plan especializado nace de una derivación desde un plan ASP
      * (plan_asp_id obligatorio). Excepción: los tipos de plan con admite_entrada_directa
-     * (p. ej. el PIA del CIAM, puerta alternativa de entrada) pueden no tener plan ASP.
+     * (puerta alternativa de entrada al sistema) pueden no tener plan ASP.
      * Si más adelante la persona recibe un PISO, el plan de entrada directa no se vincula
      * retroactivamente: ambos conviven como planes independientes de la misma Historia Social.
      *
@@ -414,7 +414,7 @@ class PlanDeIntervencion extends Model
     /**
      * Plan en curso al que se vinculan los apuntes que un profesional registra en la Historia
      * Social: el principal en curso; si no hay, el último en curso del que es responsable
-     * (p. ej. el PIA en el CIAM). Con varios planes por persona (fase 3, F3-1).
+     * (p. ej. uno de entrada directa). Con varios planes por persona (fase 3, F3-1).
      *
      * @param int $historiaId Historia Social.
      * @param int $usuarioId Profesional que registra el apunte.

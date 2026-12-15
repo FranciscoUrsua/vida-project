@@ -23,7 +23,10 @@ use Tests\TestCase;
  */
 class SinDatosMunicipalesEnNucleoTest extends TestCase
 {
-    /** Literales prohibidos, en minúsculas y sin distinguir mayúsculas. «madrid» cubre «madrid.es» y «Línea Madrid». */
+    /**
+     * Literales prohibidos, en minúsculas y sin distinguir mayúsculas. «madrid» cubre «madrid.es» y «Línea
+     * Madrid». «CIAM», que se busca como palabra, se añadió con la tarea 4.8 (CIAM-8).
+     */
     private const LITERALES = ['28079', 'madrid.es', 'vallecas', 'entrevías', 'entrevias', 'samur', 'línea madrid', 'madrid'];
 
     /** Carpetas del paquete de Madrid, fuera del recorrido. Las únicas que se excluyen enteras. */
@@ -87,6 +90,8 @@ class SinDatosMunicipalesEnNucleoTest extends TestCase
         $this->assertContains('samur', $this->literalesEn("'nombre' => 'SAMUR Social',"));
         $this->assertContains('línea madrid', $this->literalesEn('Llame a Línea Madrid'));
         $this->assertContains('madrid', $this->literalesEn("municipio: 'MADRID',"));
+        $this->assertContains('ciam', $this->literalesEn(' * (p. ej. el PIA en el CIAM)'));
+        $this->assertSame([], $this->literalesEn('use Modules\\Ciudadania\\Models\\UnidadConvivenciaMiembro;'));
 
         $this->assertSame([], $this->literalesEn(' * @property string $codigo_ine Código de 10 dígitos, ej: 2807921028.'));
         $this->assertSame([], $this->literalesEn(' * @see docs/instrucciones-cli/2026-11-callejero-madrid.md'));
@@ -122,8 +127,13 @@ class SinDatosMunicipalesEnNucleoTest extends TestCase
             return [];
         }
         $texto = mb_strtolower($linea);
+        $encontrados = array_values(array_filter(self::LITERALES, fn (string $literal) => str_contains($texto, $literal)));
+        // «CIAM» como palabra: la subcadena está en `ConvivenciaMiembro` o `CompetenciaMunicipal`
+        if (preg_match('/\bciam\b/u', $texto) === 1) {
+            $encontrados[] = 'ciam';
+        }
 
-        return array_values(array_filter(self::LITERALES, fn (string $literal) => str_contains($texto, $literal)));
+        return $encontrados;
     }
 
     /** @return array<string, string> ruta relativa a `vida/` => ruta absoluta */

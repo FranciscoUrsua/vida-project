@@ -20,8 +20,8 @@ use Modules\Intervencion\Enums\PeriodicidadSeguimiento;
  * Los tipos del seeder tienen eliminable=false y no pueden borrarse desde UI.
  *
  * admite_entrada_directa: si es true, los planes especializados de este tipo
- * pueden existir sin plan ASP previo (plan_asp_id = null). Es el caso del PIA
- * del CIAM, que es una puerta alternativa de entrada al sistema. Si es false,
+ * pueden existir sin plan ASP previo (plan_asp_id = null): son una puerta
+ * alternativa de entrada al sistema. Si es false,
  * el plan especializado debe nacer de una derivación desde un plan ASP.
  *
  * es_principal (fase 3, F3-1): uno de los tipos de ámbito ASP es el plan principal

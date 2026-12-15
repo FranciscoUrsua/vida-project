@@ -29,7 +29,7 @@ use Modules\Intervencion\Models\PlanDeIntervencion;
  * Quien llama ya ha autorizado a la persona (`AccesoExpediente`). Aquí se decide qué se muestra:
  * nada reservado de la Historia Social ni de los planes (C1: ni apuntes, ni valoraciones, ni
  * objetivos, ni motivos de cita, ni prestaciones); los colectivos calculados, nunca violencia de
- * género (C3); centros, citas y planes del CIAM con normalidad (C4); de un menor, solo iniciales y
+ * género (C3); centros, citas y planes de los centros especializados con normalidad (C4); de un menor, solo iniciales y
  * los datos de su padre, madre o tutor, que se dejan fuera del DTO y no solo de la vista (C5); y
  * cada botón solo si el usuario pasaría la comprobación de la pantalla de destino (C6).
  *

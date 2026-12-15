@@ -21,7 +21,7 @@ use Modules\Agenda\Enums\ModalidadCita;
  *
  * Catálogo global gestionado en Filament (solo adm_sistema). Separa el nombre
  * interno, que solo ven los roles con acceso a la Historia Social, de la
- * etiqueta pública: en un CIAM, quien da la cita no debe poder deducir de la
+ * etiqueta pública: en un centro de violencia de género, quien da la cita no debe poder deducir de la
  * etiqueta que se trata de violencia de género. La resolución por usuario está
  * solo en nombreParaUsuario(); las vistas no deciden.
  *

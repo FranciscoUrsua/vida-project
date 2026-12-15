@@ -31,7 +31,7 @@ use Modules\Intervencion\Enums\EstadoPlan;
  *
  * Equipo del plan (fase 3, F3-3 y F3-4): el personal de los centros de los planes
  * en curso de una persona (no cerrados) lee su Historia Social completa, aunque la
- * historia sea de otro centro (p. ej. el CIAM con el PIA de una persona del CSS).
+ * historia sea de otro centro (p. ej. un centro especializado con el plan de una persona de otro centro).
  * Cuenta quien está adscrito directamente a ese centro y quien tiene rol
  * `intervencion` y el centro en su ámbito: las mismas UO que `uoIdsProtegidos()`, por
  * lo que la regla vale igual para personas protegidas (RN-17 ampliada). Esta vía da

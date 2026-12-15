@@ -2,6 +2,19 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — Separación del municipio de Madrid, tarea 4.8 (CIAM-8): el CIAM fuera de los comentarios del núcleo
+
+Área: comentarios y textos de ayuda (Intervencion, Centro, Ciudadania, Agenda, Filament). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 4.8, primera parte (CIAM-8, cosmético).
+
+- Los comentarios y ayudas que ponían el CIAM como ejemplo hablan ahora de la opción que decide:
+  - `admite_entrada_directa`, «puerta alternativa de entrada», en `TipoPlanResource` (ayuda visible), `TipoPlan`, `PlanDeIntervencion` (L185 y L417), `MisCasosPage` y `MisCasosQuery`;
+  - `inscripcion_libre` en `AsignacionCentroService` y `FichaCiudadanoPage`;
+  - «centro especializado» o «centro de violencia de género» en `AmbitoUsuario`, `CabeceraPersona` y `TipoCita`;
+  - un nombre neutro en el ejemplo de `PendientesSalida`.
+- **Más de lo que listaba la instrucción:** también `CargaConsentimientos` (L20) y la cabecera de `RolesSugeridosCargoSeeder` («el mundo demo CIAM»). El recurso `RequisitoAccionResource` se hizo en la tarea 3.8.
+- **TF-MUN-23** busca también «CIAM», como palabra: la subcadena aparece en `ConvivenciaMiembro`, `CompetenciaMunicipal` y `AdvertenciaModoAgenda`. El negativo comprueba que lo detecta en un comentario y que no lo detecta en `UnidadConvivenciaMiembro`.
+- Ningún test compara esos textos.
+
 ## 2026-12-15 — Separación del municipio de Madrid, tarea 4.6: organización
 
 Área: Organizacion, seeders. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 4.6 (ORG-3, ORG-4, ORG-6, ORG-8). Sin cambios de código en este punto: lo que faltaba se hizo antes.

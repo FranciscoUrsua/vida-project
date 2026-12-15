@@ -91,7 +91,7 @@ class AsignacionCentroService
     }
 
     /**
-     * Asigna un centro de libre elección elegido por la persona (CIAM).
+     * Asigna un centro de libre elección elegido por la persona (tipo con `inscripcion_libre`).
      *
      * @param Centro $centro Centro elegido; debe ser de libre elección.
      * @param User $actor Profesional que registra la elección.

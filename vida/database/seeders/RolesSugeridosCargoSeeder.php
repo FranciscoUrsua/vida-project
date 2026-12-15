@@ -17,7 +17,7 @@ use Spatie\Permission\Models\Role;
  * Los cargos se buscan por nombre, que es lo que se ha mantenido estable entre
  * instalaciones (los slugs estuvieron vacíos hasta esa fecha). Los nombres del
  * catálogo difieren de los del diseño: «Directora de centro» es «Coordinador/a
- * de Centro» (el mismo que usa el mundo demo CIAM para la dirección) y
+ * de Centro» (el mismo que usan los mundos de demo para la dirección) y
  * «Administrativa» es «Administrativo/a».
  *
  * @see docs/instrucciones-cli/2026-09-roles-sugeridos-cargo.md Fase 3
