@@ -301,6 +301,8 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
   - faltan en el repositorio `docs/analisis-documentos-ciam-2026-12.md` y `docs/plan-demo-ciam-2026-12-21.md` (DS-2026-12-13-03, 4): sin el segundo, el guion de PD-2026-12-13-06 no sale de su §4.2;
   - la aplicación no registra asistencia a las sesiones (F6-6): la demo la sustituye por la inscripción en sesiones celebradas.
 
+- **Paquete municipal: actualizar lo ya cargado** (2026-12-15) · Municipios (DS-2026-12-14-15). Hoy `vida:municipio:cargar` solo crea lo que falta y lista como «distinto del paquete» lo que no coincide, sin tocarlo. Cuando haga falta llevar a una instalación los cambios de una versión nueva del paquete en registros existentes: guardar el hash de cada registro al cargarlo (en `municipio_paquete_codigos` o en una tabla parecida) y, en la carga siguiente, actualizar solo los registros cuyo hash no ha cambiado, es decir, los que el administrador no ha tocado; los tocados siguen saliendo como «distintos». Francisco decidió el 15 dic quedarse de momento con «solo crear»: lo que viene (los CIAM de abril) son altas.
+
 ## 3.2 Versión 2.0 — funcionalidades nuevas
 
 - **Página de documentación técnica** (2026-12-13) · Portada: manuales de uso, referencia de la API, sistema de diseño y arquitectura y despliegue, enlazados desde la portada mediante `vida.portada.documentacion` (`config/vida.php`). Puede llevar ilustraciones (P10). Origen: rediseño de la portada, 13 dic 2026.

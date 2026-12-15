@@ -918,8 +918,9 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - (a) Quitar la inserción de `up()`, con el mismo criterio que la tarea 1.2 (no se borra la migración, `down()` igual).
   - (b) Dejar la migración y aceptar la clave `ciam` en una instalación general (`TF-MUN-01` con esa excepción).
 - **Opción implementada:** (a). `TF-MUN-02` compara con la instantánea con `ciam` activa, con el motivo comentado en el test.
-- **Respuesta (literal):** pendiente de Francisco.
-- **Estado:** `abierta`
+- **Respuesta (literal):** «(a) Vaciarla en up(), como ya está» (Francisco, 15 dic 2026, 16:18).
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** tarea 1.3 de la separación: `2026_09_30_100010` sin la inserción en `up()`, `down()` igual; `TF-MUN-02` lo comenta.
 
 ## DS-2026-12-14-10
 
@@ -990,8 +991,9 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - (b) Cargar los centros sin UO y que alguien les asigne una en el backoffice.
   - (c) Añadir al dataset la UO propia de cada centro (un cambio de los datos de referencia, que hace ZXBot).
 - **Opción implementada:** (a). Si la UO del paquete no está cargada, el centro queda sin UO y el informe lo dice.
-- **Respuesta (literal):** pendiente de Francisco.
-- **Estado:** `abierta`
+- **Respuesta (literal):** «(a) Una UO instrumental por centro, hija de la del paquete» (Francisco, 15 dic 2026, 16:18).
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** tarea 2.3 de la separación: el cargador crea una UO de tipo `centro` por centro, con su nombre, hija de la UO del paquete.
 
 ## DS-2026-12-14-15
 
@@ -1003,8 +1005,9 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - (A) Solo crear, como ahora. Los cambios del paquete en registros existentes se aplican a mano, a partir de la lista de «distintos».
   - (B) Guardar el hash de cada registro al cargarlo (en `municipio_paquete_codigos` o en una tabla parecida) y, en la carga siguiente, actualizar solo los registros cuyo hash sigue igual, es decir, los que el administrador no ha tocado. Los tocados siguen saliendo como «distintos».
 - **Opción implementada:** (A), mientras no haya respuesta.
-- **Respuesta (literal):** pendiente de Francisco.
-- **Estado:** `abierta`
+- **Respuesta (literal):** «(A) Solo crear, y el hash al BACKLOG» (Francisco, 15 dic 2026, 16:18).
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** tarea 2.3 de la separación: el cargador solo crea y lista lo «distinto del paquete». La actualización por hash queda en `BACKLOG.md` §3.1.
 
 ## DS-2026-12-14-16
 
