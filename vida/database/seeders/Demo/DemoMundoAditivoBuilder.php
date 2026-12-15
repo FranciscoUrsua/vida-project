@@ -52,24 +52,6 @@ class DemoMundoAditivoBuilder
         'ciam_informacion' => CiamInformacion::class,
     ];
 
-    /** Calles reales del distrito de Puente de Vallecas con su código postal. */
-    private const CALLES = [
-        ['Avenida', 'de la Albufera', '28038'],
-        ['Calle', 'de Martínez de la Riva', '28018'],
-        ['Calle', 'de Monte Igueldo', '28053'],
-        ['Calle', 'de Peña Prieta', '28038'],
-        ['Calle', 'del Puerto de Canfranc', '28038'],
-        ['Calle', 'del Arroyo del Olivar', '28018'],
-        ['Calle', 'de Sierra Carbonera', '28053'],
-        ['Calle', 'de Picos de Europa', '28038'],
-        ['Calle', 'de Villalobos', '28038'],
-        ['Calle', 'de Pedro Laborde', '28038'],
-        ['Avenida', 'de San Diego', '28053'],
-        ['Calle', 'del Payaso Fofó', '28018'],
-        ['Calle', 'de Carlos Martín Álvarez', '28018'],
-        ['Calle', 'de Ramón Pérez de Ayala', '28038'],
-    ];
-
     /** @var callable|null Función para mensajes de progreso */
     private mixed $output;
 
@@ -123,7 +105,7 @@ class DemoMundoAditivoBuilder
         );
 
         $this->line('Creando ciudadanas y escenarios...');
-        $this->buildEscenarios($worldConfig['escenarios'] ?? [], $profesionales, $ctx);
+        $this->buildEscenarios($worldConfig['escenarios'] ?? [], $profesionales, $ctx, $worldConfig['domicilios'] ?? []);
 
         if (! empty($worldConfig['comunitaria'])) {
             // Sin el módulo activo en el centro, los servicios lo rechazarían: se omite sin romper la carga
@@ -331,8 +313,9 @@ class DemoMundoAditivoBuilder
      * @param list<array{profesional: string, ciudadanos: list<array{escenario: string, cantidad: int}>}> $config Escenarios del YAML
      * @param array<string, User> $profesionales Usuarios por login
      * @param DemoContextoAditivo $ctx Contexto del mundo aditivo
+     * @param array{municipio?: string, calles?: list<array{tipo_via: string, nombre_via: string, codigo_postal: string}>} $domicilios Municipio y calles del YAML
      */
-    private function buildEscenarios(array $config, array $profesionales, DemoContextoAditivo $ctx): void
+    private function buildEscenarios(array $config, array $profesionales, DemoContextoAditivo $ctx, array $domicilios): void
     {
         $n = 0;
 
@@ -346,7 +329,7 @@ class DemoMundoAditivoBuilder
                     $clave = sprintf('usuaria_%03d', ++$n);
                     $ctx->sembrar($clave);
 
-                    $ciudadana = $this->registrador->obtenerOCrear($clave, Ciudadano::class, fn () => $this->crearCiudadana($ctx));
+                    $ciudadana = $this->registrador->obtenerOCrear($clave, Ciudadano::class, fn () => $this->crearCiudadana($ctx, $domicilios));
                     $escenario->construir($clave, $ciudadana, $responsable, $ctx);
                 }
 
@@ -356,18 +339,23 @@ class DemoMundoAditivoBuilder
     }
 
     /**
-     * Crea una ciudadana ficticia: mujer, 18–75 años, domicilio en Puente de Vallecas.
+     * Crea una ciudadana ficticia: mujer, 18–75 años, con domicilio en una de las calles del YAML
+     * del mundo (`domicilios`; antes, una constante de esta clase: tarea 4.8, CIAM-6).
      *
      * Los datos personales se cifran por el cast 'encrypted' del modelo. Sin marca
      * de VVG ni de colectivo protegido (decisión explícita de esta fase). Sin documento
      * de identidad: los mundos demo existentes no generan ninguno.
      *
      * @param DemoContextoAditivo $ctx Contexto del mundo aditivo (Faker sembrado)
+     * @param array{municipio?: string, calles?: list<array{tipo_via: string, nombre_via: string, codigo_postal: string}>} $domicilios Municipio y calles del YAML
      */
-    private function crearCiudadana(DemoContextoAditivo $ctx): Ciudadano
+    private function crearCiudadana(DemoContextoAditivo $ctx, array $domicilios): Ciudadano
     {
         $f = $ctx->faker;
-        [$tipoVia, $nombreVia, $cp] = $f->randomElement(self::CALLES);
+        $municipio = (string) ($domicilios['municipio'] ?? '');
+        /** @var array{tipo_via: string, nombre_via: string, codigo_postal: string} $calle */
+        $calle = $f->randomElement($domicilios['calles'] ?? []);
+        [$tipoVia, $nombreVia, $cp] = [$calle['tipo_via'], $calle['nombre_via'], $calle['codigo_postal']];
         $numero = (string) $f->numberBetween(1, 120);
         $piso = $f->numberBetween(1, 8).'º';
         $puerta = $f->randomElement(['A', 'B', 'C', 'D', 'Izda.', 'Dcha.']);
@@ -380,7 +368,7 @@ class DemoMundoAditivoBuilder
             'fecha_nacimiento' => Carbon::instance($f->dateTimeBetween('-75 years', '-18 years'))->toDateString(),
             // Catálogo de sexo: M = masculino, F = femenino, D = no especificado.
             'sexo' => 'F',
-            'direccion_texto' => "{$tipoVia} {$nombreVia}, {$numero}, {$piso} {$puerta}, {$cp} Madrid",
+            'direccion_texto' => "{$tipoVia} {$nombreVia}, {$numero}, {$piso} {$puerta}, {$cp} {$municipio}",
             'tipo_via' => $tipoVia,
             'nombre_via' => $nombreVia,
             'tipo_numeracion' => 'numero',
@@ -388,7 +376,7 @@ class DemoMundoAditivoBuilder
             'piso' => $piso,
             'puerta' => $puerta,
             'codigo_postal' => $cp,
-            'municipio' => 'Madrid',
+            'municipio' => $municipio,
             'telefono' => $telefono,
             'telefono_hash' => hash('sha256', $telefono),
             'nivel_identificacion' => 'identificado',

@@ -2,6 +2,26 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — Separación del municipio de Madrid, tarea 4.8 (CIAM-6): los domicilios del mundo «Prueba CIAM», en su YAML
+
+Área: demo (mundos aditivos). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 4.8, segunda parte (CIAM-6, molesta). Cierra la fase 4.
+
+- **Qué pasa al YAML:** las 14 calles reales de Puente de Vallecas (antes la constante `CALLES` de `DemoMundoAditivoBuilder`) y el municipio de las direcciones (antes `'Madrid'` fijo en `direccion_texto` y `municipio`). Están en `demo_ciam.yaml`, clave nueva `domicilios: { municipio, calles: [{ tipo_via, nombre_via, codigo_postal }] }`, en el mismo orden. Como cada usuaria elige su calle con su semilla, **los datos que crea el mundo no cambian**.
+- **`DemoWorldLoader`:** pasa `domicilios` a la configuración. En un mundo aditivo con escenarios, la exige con municipio y al menos una calle con sus tres campos. La comprobación va después de la de `tipo_plan`, así que los mensajes de los demás rechazos no cambian.
+- **Lo que ya estaba en el YAML:** el centro (`existentes.centros`, buscado por nombre) y el tipo de plan (`tipo_plan: pia`) ya salían del YAML.
+- **Lo que se queda, por ser escenarios con lógica propia del CIAM:**
+  - el mapa escenario → clase `Ciam*` del constructor;
+  - `Scenarios/Ciam*.php`;
+  - `AgendaCentroPruebaSeeder` y `ConsentimientosPruebaSeeder`. Estos dos no los carga ningún YAML: son seeders sueltos de datos de prueba de staging para el CIAM, con su centro, sus correos `*.ciam@vida.local` y `municipio = 'Madrid'`. Llevarlos a un YAML sería otro mecanismo y no estaba en la instrucción.
+  - Están fuera del recorrido de TF-MUN-23, que no mira los seeders de demo.
+- **Tests:**
+  - Nuevo, `tests/Feature/Demo/DomiciliosMundoTest.php`:
+    - «Prueba CIAM» declara Madrid y las 14 calles en el orden de la antigua constante;
+    - un mundo con escenarios sin `domicilios`, o con la lista de calles vacía, se rechaza.
+
+    Negativo: sin la validación, el segundo falla.
+  - En verde, con sus asertos sin cambiar: `DemoAditivoTest` (los 16 `tf_demo_ciam_*`, que construyen el mundo entero: 100 usuarias, planes y actividades), `MundosDelPaqueteTest`, `PlanEntradaDirectaTest` y `DemoEnProduccionTest`.
+
 ## 2026-12-15 — Separación del municipio de Madrid, tarea 4.8 (CIAM-8): el CIAM fuera de los comentarios del núcleo
 
 Área: comentarios y textos de ayuda (Intervencion, Centro, Ciudadania, Agenda, Filament). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 4.8, primera parte (CIAM-8, cosmético).

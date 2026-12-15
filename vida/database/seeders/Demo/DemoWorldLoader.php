@@ -135,6 +135,8 @@ class DemoWorldLoader
             'etiqueta' => $raw['etiqueta'] ?? null,
             'existentes' => $raw['existentes'] ?? [],
             'tipo_plan' => $raw['tipo_plan'] ?? null,
+            // Domicilios de las personas que crean los escenarios aditivos (tarea 4.8, CIAM-6)
+            'domicilios' => $raw['domicilios'] ?? null,
             'centros' => $raw['centros'] ?? [],
             'profesionales' => $raw['profesionales'],
             'escenarios' => $raw['escenarios'] ?? [],
@@ -555,6 +557,31 @@ class DemoWorldLoader
     }
 
     /**
+     * Valida `domicilios`: el municipio y una lista no vacía de calles con su tipo de vía, su nombre
+     * y su código postal. Con ellos se escriben las direcciones de las personas de los escenarios.
+     *
+     * @throws \InvalidArgumentException Si falta o no tiene esa forma
+     */
+    private function validateDomicilios(mixed $domicilios, string $worldName): void
+    {
+        $calles = is_array($domicilios) ? ($domicilios['calles'] ?? null) : null;
+        $valida = is_array($domicilios) && is_string($domicilios['municipio'] ?? null) && $domicilios['municipio'] !== ''
+            && is_array($calles) && $calles !== [] && array_is_list($calles);
+        foreach ($valida ? $calles : [] as $calle) {
+            foreach (['tipo_via', 'nombre_via', 'codigo_postal'] as $campo) {
+                if (! is_array($calle) || ! is_string($calle[$campo] ?? null) || $calle[$campo] === '') {
+                    $valida = false;
+                }
+            }
+        }
+        if (! $valida) {
+            throw new \InvalidArgumentException(
+                "[{$worldName}] La clave 'domicilios' es obligatoria si hay escenarios: 'municipio' y una lista 'calles' con tipo_via, nombre_via y codigo_postal."
+            );
+        }
+    }
+
+    /**
      * Valida la estructura de un mundo aditivo.
      *
      * Un mundo aditivo no crea centros: los referencia en 'existentes'. Valida meta,
@@ -708,6 +735,11 @@ class DemoWorldLoader
             throw new \InvalidArgumentException(
                 "[{$worldName}] tipo_plan '{$raw['tipo_plan']}' no está declarado en 'existentes.tipos_plan'."
             );
+        }
+
+        // --- domicilios de las personas de los escenarios (el municipio y las calles, en el YAML) ---
+        if (! empty($raw['escenarios'])) {
+            $this->validateDomicilios($raw['domicilios'] ?? null, $worldName);
         }
 
         // --- actividades ---

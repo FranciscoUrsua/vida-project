@@ -29,6 +29,26 @@ requiere: [organizacion, tipos_centro, centros]
 # Tipo de plan (id de existentes.tipos_plan) de los escenarios con plan.
 tipo_plan: pia
 
+# Domicilios de las usuarias: calles reales del distrito de Puente de Vallecas con su código postal,
+# en este orden (cada usuaria elige una con su semilla). Antes estaban en DemoMundoAditivoBuilder.
+domicilios:
+  municipio: Madrid
+  calles:
+    - { tipo_via: Avenida, nombre_via: "de la Albufera", codigo_postal: "28038" }
+    - { tipo_via: Calle, nombre_via: "de Martínez de la Riva", codigo_postal: "28018" }
+    - { tipo_via: Calle, nombre_via: "de Monte Igueldo", codigo_postal: "28053" }
+    - { tipo_via: Calle, nombre_via: "de Peña Prieta", codigo_postal: "28038" }
+    - { tipo_via: Calle, nombre_via: "del Puerto de Canfranc", codigo_postal: "28038" }
+    - { tipo_via: Calle, nombre_via: "del Arroyo del Olivar", codigo_postal: "28018" }
+    - { tipo_via: Calle, nombre_via: "de Sierra Carbonera", codigo_postal: "28053" }
+    - { tipo_via: Calle, nombre_via: "de Picos de Europa", codigo_postal: "28038" }
+    - { tipo_via: Calle, nombre_via: "de Villalobos", codigo_postal: "28038" }
+    - { tipo_via: Calle, nombre_via: "de Pedro Laborde", codigo_postal: "28038" }
+    - { tipo_via: Avenida, nombre_via: "de San Diego", codigo_postal: "28053" }
+    - { tipo_via: Calle, nombre_via: "del Payaso Fofó", codigo_postal: "28018" }
+    - { tipo_via: Calle, nombre_via: "de Carlos Martín Álvarez", codigo_postal: "28018" }
+    - { tipo_via: Calle, nombre_via: "de Ramón Pérez de Ayala", codigo_postal: "28038" }
+
 existentes:
   centros:
     - id: ciam_pv
