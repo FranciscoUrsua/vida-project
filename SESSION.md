@@ -1,44 +1,48 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-14 (separación del municipio de Madrid, fase 1, hecha)
+**Última actualización:** 2026-12-15 (separación del municipio de Madrid, fase 2, hecha)
 
 ---
 
-**Tarea completada (14 dic):** fase 1 de `grok/2026-12-separacion-municipio-madrid.md`: los datos de Madrid fuera de las migraciones y de `DatosInicialesSeeder`. Un commit por tarea:
+**Tarea completada (14-15 dic):** fase 2 de `grok/2026-12-separacion-municipio-madrid.md`: el paquete municipal `vida/database/municipios/madrid/` y los comandos que lo validan y lo cargan. Un commit por paso:
 
 | Tarea | Commit |
 |---|---|
-| 0. Instantánea de la instalación de hoy | `3c042068` |
-| 1.1 `Database\Seeders\Municipios\MadridSeeder` provisional y el trait `Tests\Concerns\ConDatosMunicipioMadrid` | `130a047b` |
-| 1.2 La migración territorial `2026_09_30_100003`, vacía (TF-MUN-03) | `e1b45d6c` |
-| 1.3 `DatosInicialesSeeder` sin Madrid; claves de configuración vacías, con `codigo_ine` (TF-MUN-01 y 02) | `c3802e35` |
-| 1.4 Los seeders municipales fallan en una transacción; `AreasEncargoSeeder` avisa (TF-MUN-04 y 05) | `13afee52` |
-| 1.5 La Guía de prestaciones en `vida/database/municipios/madrid/prestaciones/guia-2026.json` (copia idéntica, sha256 `7468bafa…347d`) | `112a3618` |
+| 2.1 Paquete de Madrid (manifiesto, organización, territorio, tipos de centro y de plan, prestaciones, 290 centros, consentimientos) | `6d11301a` |
+| 2.2 `vida:municipio:validar` (TF-MUN-06, 07 y 24) | `4ef7f8a6` |
+| 2.3 `vida:municipio:cargar` y `vida:municipio:estado`; `municipio_paquetes` (TF-MUN-08 a 10) | `c9b46b58` |
+| 2.4 Equivalencia con la instalación de antes (TF-MUN-11) y retirada de `MadridSeeder` | `ff57d703`, `feedada3` |
+| 2.5 Transición de staging (TF-MUN-12); la UO del centro también se reconoce por nombre | `f8d6fe52` |
+| 2.6 `IdentidadMunicipio` y las etiquetas `{{municipio}}` y `{{entidad}}` (TF-MUN-13) | `b78b38ca`, `f56739f5` |
+| 2.7 Los mundos declaran `municipio` y `requiere`, y el distrito por código (TF-MUN-14 y 15) | `12c816f4` (arreglo del escáner de TF-MUN-10: `1e89ab21`) |
+| 2.8 `MigracionTipoCentro` fuera de la aplicación, congelada en `database/migrations/legacy/` (TF-MUN-16) | `5d39621f` (arreglo de PHPStan: `738aa865`) |
+| 2.9 La configuración del CIAM, servicio `servicios/ciam/` del paquete, también en producción (TF-MUN-25) | `3a7dd081` |
+| 2.10 Tipo `centro_mayores` y sus 94 centros (TF-MUN-26) | `ced1dd72`, `1ec9fc4e` |
 
 **Estado de la instalación**
-- `DatosInicialesSeeder` solo deja lo general: sin UO, tipos de centro, tipos de plan ni prestaciones.
-- Madrid se instala con `DatosInicialesSeeder`, `vida:crear-admin` y `db:seed --class='Database\Seeders\Municipios\MadridSeeder' --force`.
-- TF-MUN-02 comprueba que eso deja lo mismo que la instantánea `vida/tests/fixtures/municipios/instantanea-madrid-01d9afec.json`.
-- Staging no cambia: no se ha ejecutado nada contra él.
-- Los tests que necesitan Madrid usan `ConDatosMunicipioMadrid`: `cargarDistritosMadrid()`, `cargarTerritorioMadrid()`, `cargarTiposCentroMadrid()` y `cargarMunicipioMadrid()`.
+- **Instalación nueva**: `DatosInicialesSeeder`, `vida:crear-admin` y `vida:municipio:cargar madrid`. Antes de la carga real, `vida:municipio:validar madrid` y `vida:municipio:cargar madrid --dry-run`; después, `vida:municipio:estado`.
+- **El cargador** crea lo que falta y no toca lo que existe, aunque difiera: lo lista como «distinto del paquete» (opción A de DS-2026-12-14-15). Reconoce lo que ya hay por su código o por su nombre. Nadie lo llama por defecto (TF-MUN-10).
+- **Lo que trae el paquete**: 62 UO y el SAMUR Social, 2.614 unidades territoriales, 14 tipos de centro, 7 tipos de plan, 113 prestaciones, 290 centros (cada uno con su UO instrumental, DS-14), los consentimientos del CIAM y el servicio CIAM (11 prestaciones, 2 escalas, 26 fichas y 8 planes).
+- **Staging**: no se ha lanzado nada contra él. La transición son los mismos pasos (PD-2026-12-14-05); TF-MUN-12 prueba que la carga no cambia ninguna fila de lo que hay.
+- **Desarrollo**: `migrate:fresh`, `db:seed --class=DatosInicialesSeeder`, `vida:municipio:cargar madrid` y `db:seed`. `CentroSeeder` se niega sin los tipos de centro del paquete. Ver DS-2026-12-14-16.
+- **Mundos de demo**: exigen su paquete (`PaqueteDelMundo`) antes de crear o borrar nada.
+- **Tests**: los que necesitan Madrid usan `ConDatosMunicipioMadrid`, que carga con el cargador solo los módulos que hacen falta.
 
-**Calidad de código** en verde en todos los commits de la fase; el último, `112a3618`, run 49400319462.
+**Calidad de código**: los runs de `5d39621f`, `1ec9fc4e` y `3a7dd081` fallaron. PHPStan no encontraba la clase congelada de la migración, que no está en el autoload; lo arregla `738aa865` (`scanFiles`). En verde desde `738aa865`, run 49427538190.
 
 **Siguiente paso propuesto:**
-1. Pendiente de Francisco, de esta fase:
-   - DS-2026-12-14-09 (quitada la inserción de `ciam` en `centro.tipo` de la migración `100010`);
-   - DS-2026-12-14-10 (no completar los enlaces de prestaciones al relanzar; enlaza con la tarea 2.3);
-   - DS-2026-12-14-11 (las fichas de las áreas del encargo, ¿generales o municipales?);
-   - DS-2026-12-14-12 (consentimientos del CIAM: aviso en vez de excepción hasta que el paquete traiga los centros);
-   - PD-2026-12-14-03 (runbook) y 04 (el original de la guía en `docs/referencia/`).
-2. Lanzar a mano la suite nocturna: la fase 1 cambia seeders que usan muchos tests (`gh workflow run nightly-tests.yml`).
-3. Fase 2 de la instrucción: el paquete `municipios/madrid/` y los comandos `vida:municipio:validar` y `vida:municipio:cargar`.
-   - Ojo: `DatabaseSeeder` (desarrollo) llama una a una a las piezas de Madrid (`ConfiguracionMadridSeeder`, SAMUR Social, territorio, `CatalogoTiposCentroSeeder`).
-   - `DemoWorldBuilder` sigue llamando a `MigracionTipoCentro` (tarea 2.7).
-4. Sigue pendiente de antes:
-   - DS-2026-12-14-03, 07 y 08;
-   - PD-2026-12-14-01 y 02;
-   - la recarga limpia de los datos.
+1. Lanzar a mano la suite nocturna (`gh workflow run nightly-tests.yml`): la fase 2 cambia el cargador, los mundos de demo, `CentroSeeder`, la configuración del CIAM y muchos tests.
+2. Pendiente de Francisco, de esta fase:
+   - DS-2026-12-14-13 (la fila `provincia` de las instalaciones existentes);
+   - DS-2026-12-14-14 (UO instrumental por centro);
+   - DS-2026-12-14-15 (cómo actualizar lo ya cargado; implementada la A);
+   - DS-2026-12-14-16 (el entorno de desarrollo y las piezas de Madrid de `DatabaseSeeder`);
+   - PD-2026-12-14-05 (runbook del paquete) y PD-2026-12-15-01 (`docs/seeders.md`: el CIAM ya no es un seeder).
+3. Cargar el paquete en staging según PD-2026-12-14-05 (`--dry-run` primero), cuando Francisco lo decida. No se ha hecho.
+4. Fases 3 y 4 de la instrucción (adaptadores y lo que siga).
+5. Sigue pendiente de antes: DS-2026-12-14-03, 07 a 12; PD-2026-12-14-01 a 04; la recarga limpia de los datos.
+
+**Antes (14 dic):** fase 1 de la separación del municipio de Madrid, de `3c042068` a `112a3618`: los datos de Madrid fuera de las migraciones y de `DatosInicialesSeeder` (TF-MUN-01 a 05).
 
 **Antes (14 dic):** correcciones de los informes 11-14, tareas 2 a 14, de `42fba769` a `4e78cdd2`, con un commit por paso. «Calidad de código» en verde, run 49377025077. Tests nuevos: TF-CON-48 a 60, TF-PFE-36 a 40, TF-PAD-33 y 34, TF-ENC-41.
 
