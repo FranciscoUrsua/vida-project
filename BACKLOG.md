@@ -380,3 +380,11 @@ El dataset de centros (`docs/referencia/madrid/centros/centros.yaml`) trae en `t
 ## 2026-12-14 — Demo: `demo:reset` trunca los centros del paquete municipal
 
 Desde la separación del municipio de Madrid, los centros vienen del paquete (`vida:municipio:cargar madrid`: 290 centros con su UO). `demo:reset` trunca `centros` (CASCADE) para reconstruir un mundo de modo reset, y con ellos los del paquete. `municipio_paquete_codigos` se queda apuntando a ids que ya no existen, y una carga posterior del paquete los volvería a crear con otro id. Además, las UO que crea el mundo cuelgan de ninguna (`parent_id` null) y son raíces nuevas junto a la del paquete. En staging solo se usan mundos aditivos (`demo:load`), que no truncan, así que hoy no pasa. Decidir si `demo:reset` debe limitarse a lo que crearon los mundos (como `demo_world_registros` en los aditivos) o negarse cuando hay un paquete cargado, y si las UO del mundo cuelgan de la raíz del paquete.
+
+## 2026-12-15 — Demo: seeders de prueba del CIAM atados a Madrid
+
+`AgendaCentroPruebaSeeder` y `ConsentimientosPruebaSeeder` (`database/seeders/Demo/`) son seeders sueltos de datos de prueba de staging. Buscan el «CIAM Puente de Vallecas» y el «Centro de Servicios Sociales Entrevías» por nombre, usan los correos `*.ciam@vida.local` y crean personas con `municipio = 'Madrid'`. La tarea 4.8 (CIAM-6) solo sacó al YAML lo del mundo «Prueba CIAM», que ya leía un YAML. Si se quiere que funcionen en otro municipio, habría que llevarlos a un mundo aditivo o darles un YAML propio. No bloquea nada: solo se lanzan a mano en staging.
+
+## 2026-12-15 — Organización: cargos casados por nombre
+
+`RolesSugeridosCargoSeeder` busca los cargos por nombre (`Cargo::where('nombre', …)`), y `DemoWorldBuilder` (L195 a L206) busca cargos y el tipo de relación con `LIKE` («%Trabajador%», «%Coordinador%», «%Auxiliar%Servicios%», «%Funcionario%»). Un municipio con otros nombres de cargo se queda sin sugerencias de rol y sin esos datos de demo. Anotado en la tarea 4.6 de la separación del municipio, sin cambiarlo. Una opción es casar por `slug`, que los cargos ya tienen.

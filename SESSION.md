@@ -1,46 +1,50 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-15 (separación del municipio de Madrid, fase 2, hecha)
+**Última actualización:** 2026-12-15 (separación del municipio de Madrid, fases 3 y 4, hechas)
 
 ---
 
-**Tarea completada (14-15 dic):** fase 2 de `grok/2026-12-separacion-municipio-madrid.md`: el paquete municipal `vida/database/municipios/madrid/` y los comandos que lo validan y lo cargan. Un commit por paso:
+**Tarea completada (15 dic):** fases 3 y 4 de `grok/2026-12-separacion-municipio-madrid.md`. Sin `28079` ni Madrid en el código del núcleo, y adaptadores por municipio. Un commit por paso:
 
 | Tarea | Commit |
 |---|---|
-| 2.1 Paquete de Madrid (manifiesto, organización, territorio, tipos de centro y de plan, prestaciones, 290 centros, consentimientos) | `6d11301a` |
-| 2.2 `vida:municipio:validar` (TF-MUN-06, 07 y 24) | `4ef7f8a6` |
-| 2.3 `vida:municipio:cargar` y `vida:municipio:estado`; `municipio_paquetes` (TF-MUN-08 a 10) | `c9b46b58` |
-| 2.4 Equivalencia con la instalación de antes (TF-MUN-11) y retirada de `MadridSeeder` | `ff57d703`, `feedada3` |
-| 2.5 Transición de staging (TF-MUN-12); la UO del centro también se reconoce por nombre | `f8d6fe52` |
-| 2.6 `IdentidadMunicipio` y las etiquetas `{{municipio}}` y `{{entidad}}` (TF-MUN-13) | `b78b38ca`, `f56739f5` |
-| 2.7 Los mundos declaran `municipio` y `requiere`, y el distrito por código (TF-MUN-14 y 15) | `12c816f4` (arreglo del escáner de TF-MUN-10: `1e89ab21`) |
-| 2.8 `MigracionTipoCentro` fuera de la aplicación, congelada en `database/migrations/legacy/` (TF-MUN-16) | `5d39621f` (arreglo de PHPStan: `738aa865`) |
-| 2.9 La configuración del CIAM, servicio `servicios/ciam/` del paquete, también en producción (TF-MUN-25) | `3a7dd081` |
-| 2.10 Tipo `centro_mayores` y sus 94 centros (TF-MUN-26) | `ced1dd72`, `1ec9fc4e` |
+| 3.1 Prefijo INE de las secciones desde la configuración (TF-MUN-17) | `db853391` |
+| 2.11 Estructura de UO con códigos de la RPT, 97 UO (TF-MUN-27) | `1c941e6b`, `b6df45e4` |
+| 3.2 Territorio con columnas del proyecto; `madrid:territorio:traducir` (TF-MUN-18) | `87202ac7` |
+| 3.3 Importador del callejero por municipio (TF-MUN-19) | `2c141656` |
+| 3.4 `PaqueteCargado` y `CallejeroLocalGeocodificador` (TF-MUN-20) | `3e176666`, `235747a4` |
+| 3.5 Código postal de la provincia configurada (TF-MUN-21) | `35c245a5` |
+| 3.6 `callejero:importar` solo con importador y el callejero como proveedor (TF-MUN-22) | `6055e49c` |
+| 3.7 Textos del domicilio con el municipio configurado | `058d931a` |
+| 3.8 Nada de Madrid fuera del paquete (TF-MUN-23); seeders de desarrollo de Madrid a `database/seeders/Municipios/Madrid/` | `3d77cc6b`, `1f2f907e` |
+| Suite nocturna manual (run 49567127292): 1 fallo de 2797, un docblock apilado, arreglado | `4efe36d1` |
+| 4.4, 4.7 y 4.9: solo preguntas (DS-2026-12-15-01 a 03) | `aed48760` |
+| 4.2 Conector ePob del Padrón al paquete, identificador `epob_conecta` | `b8a55e4d` |
+| 4.3 Códigos de barrio y sección más largos (migración nueva; TF-MUN-18 ampliado) | `aa494497` |
+| 4.5 y 4.6: notas (PD-2026-12-15-03 y 04) | `c6df5117`, `5ca7f9e7` |
+| 4.8 CIAM-8 (comentarios; TF-MUN-23 busca «CIAM») y CIAM-6 (domicilios del mundo en su YAML) | `cccda750`, `e2b9c8a1` |
 
-**Estado de la instalación**
-- **Instalación nueva**: `DatosInicialesSeeder`, `vida:crear-admin` y `vida:municipio:cargar madrid`. Antes de la carga real, `vida:municipio:validar madrid` y `vida:municipio:cargar madrid --dry-run`; después, `vida:municipio:estado`.
-- **El cargador** crea lo que falta y no toca lo que existe, aunque difiera: lo lista como «distinto del paquete» (opción A de DS-2026-12-14-15). Reconoce lo que ya hay por su código o por su nombre. Nadie lo llama por defecto (TF-MUN-10).
-- **Lo que trae el paquete**: 62 UO y el SAMUR Social, 2.614 unidades territoriales, 14 tipos de centro, 7 tipos de plan, 113 prestaciones, 290 centros (cada uno con su UO instrumental, DS-14), los consentimientos del CIAM y el servicio CIAM (11 prestaciones, 2 escalas, 26 fichas y 8 planes).
-- **Staging**: no se ha lanzado nada contra él. La transición son los mismos pasos (PD-2026-12-14-05); TF-MUN-12 prueba que la carga no cambia ninguna fila de lo que hay.
-- **Desarrollo**: `migrate:fresh`, `db:seed --class=DatosInicialesSeeder`, `vida:municipio:cargar madrid` y `db:seed`. `CentroSeeder` se niega sin los tipos de centro del paquete. Ver DS-2026-12-14-16.
-- **Mundos de demo**: exigen su paquete (`PaqueteDelMundo`) antes de crear o borrar nada.
-- **Tests**: los que necesitan Madrid usan `ConDatosMunicipioMadrid`, que carga con el cargador solo los módulos que hacen falta.
-
-**Calidad de código**: los runs de `5d39621f`, `1ec9fc4e` y `3a7dd081` fallaron. PHPStan no encontraba la clase congelada de la migración, que no está en el autoload; lo arregla `738aa865` (`scanFiles`). En verde desde `738aa865`, run 49427538190.
+**Estado**
+- **Adaptadores del municipio**: el manifiesto (`adaptadores`) los declara por nombre. Sus clases viven en `vida/app/Municipios/Madrid/` y su configuración en `config/municipios/madrid.php`. Son el importador del callejero, el geocodificador (`callejero`, genérico) y el conector del Padrón (`epob_conecta`). Solo existen con el paquete cargado (`PaqueteCargado`).
+- **TF-MUN-23** (`tests/Feature/Arquitectura/SinDatosMunicipalesEnNucleoTest.php`) vigila que no vuelva Madrid al núcleo. Sus excepciones, que solo pueden bajar, son los simuladores de TER-13 y los «ej:» de PHPDoc.
+- **Staging**: no se ha lanzado nada contra él.
+  - Mientras no se cargue allí el paquete (`vida:municipio:cargar madrid`, PD-2026-12-14-05), la importación semanal del callejero no corre, porque no hay importador declarado.
+  - El geocodificador sigue funcionando con el callejero ya importado.
+  - La migración `2026_12_15_100001` (columnas del territorio más anchas) la aplica el despliegue.
+- **Calidad de código**: en verde en todos los commits; el último es `e2b9c8a1`, run 49579247560. La última suite nocturna completa (manual, run 49567127292, sobre `1f2f907e`) tuvo un solo fallo, arreglado en `4efe36d1`. La fase 4 no ha pasado aún por la nocturna.
 
 **Siguiente paso propuesto:**
-1. Lanzar a mano la suite nocturna (`gh workflow run nightly-tests.yml`): la fase 2 cambia el cargador, los mundos de demo, `CentroSeeder`, la configuración del CIAM y muchos tests.
-2. Pendiente de Francisco, de esta fase:
-   - DS-2026-12-14-13 (la fila `provincia` de las instalaciones existentes);
-   - DS-2026-12-14-14 (UO instrumental por centro);
-   - DS-2026-12-14-15 (cómo actualizar lo ya cargado; implementada la A);
-   - DS-2026-12-14-16 (el entorno de desarrollo y las piezas de Madrid de `DatabaseSeeder`);
-   - PD-2026-12-14-05 (runbook del paquete) y PD-2026-12-15-01 (`docs/seeders.md`: el CIAM ya no es un seeder).
-3. Cargar el paquete en staging según PD-2026-12-14-05 (`--dry-run` primero), cuando Francisco lo decida. No se ha hecho.
-4. Fases 3 y 4 de la instrucción (adaptadores y lo que siga).
-5. Sigue pendiente de antes: DS-2026-12-14-03, 07 a 12; PD-2026-12-14-01 a 04; la recarga limpia de los datos.
+1. Revisar la suite nocturna de mañana: la fase 4 toca el Padrón, el territorio y el cargador de mundos.
+2. Pendiente de Francisco, de la separación:
+   - DS-2026-12-15-01: objetivos de las prestaciones, seeder o Guía.
+   - DS-2026-12-15-02: etiquetas «Compromisos del Ayuntamiento» y «PISO firmado».
+   - DS-2026-12-15-03: idioma y zona horaria. Hoy es UTC fijo, sin conversión a la hora peninsular.
+   - DS-2026-12-14-13 y 16.
+   - PD-2026-12-14-05, PD-2026-12-15-01 a 04.
+3. Cargar el paquete en staging según PD-2026-12-14-05 (`--dry-run` primero), cuando Francisco lo decida.
+4. Sigue pendiente de antes: DS-2026-12-14-03, 07, 08 y de 10 a 12; PD-2026-12-14-01 a 04; la recarga limpia de los datos.
+
+**Antes (14-15 dic):** fase 2 de la separación, de `6d11301a` a `1ec9fc4e`: el paquete `vida/database/municipios/madrid/` y los comandos `vida:municipio:validar`, `cargar` y `estado` (TF-MUN-06 a 16, 24 a 26).
 
 **Antes (14 dic):** fase 1 de la separación del municipio de Madrid, de `3c042068` a `112a3618`: los datos de Madrid fuera de las migraciones y de `DatosInicialesSeeder` (TF-MUN-01 a 05).
 
