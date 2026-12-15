@@ -235,18 +235,28 @@ class ValidadorPaquete
             $this->distritos[$fila['codigo'] ?? ''] = true;
         }
 
-        foreach ($this->leerCsv($paquete, self::BARRIOS, ';') as $n => $fila) {
-            $distrito = str_pad($fila['CODDIS'] ?? '', 2, '0', STR_PAD_LEFT);
-            $barrio = str_pad($fila['COD_BAR'] ?? '', 3, '0', STR_PAD_LEFT);
+        $barrios = $this->leerCsv($paquete, self::BARRIOS, ';');
+        $this->columnas(self::BARRIOS, $barrios, ['codigo', 'codigo_distrito', 'codigo_en_distrito', 'nombre']);
+        foreach ($barrios as $n => $fila) {
+            $this->reglas(self::BARRIOS, 'fila '.$n, $fila, ['codigo' => ['required', 'max:3'], 'codigo_en_distrito' => ['required', 'max:2'], 'nombre' => ['required']]);
+            $distrito = $fila['codigo_distrito'] ?? '';
+            $barrio = $fila['codigo'] ?? '';
             if (! isset($this->distritos[$distrito])) {
                 $this->resultado->error(self::BARRIOS, 'fila '.$n, "el barrio {$barrio} es del distrito {$distrito}, que no está en ".self::DISTRITOS);
             }
             $this->barrios[$barrio] = $distrito;
         }
 
-        foreach ($this->leerCsv($paquete, self::SECCIONES, ';') as $n => $fila) {
-            $distrito = $fila['distrito'] ?? '';
-            $barrio = $fila['barrio'] ?? '';
+        $secciones = $this->leerCsv($paquete, self::SECCIONES, ';');
+        $this->columnas(self::SECCIONES, $secciones, ['codigo_ine', 'codigo_distrito', 'codigo_barrio', 'codigo_en_distrito']);
+        $municipio = (string) ($paquete->manifiesto()['codigo_ine'] ?? '');
+        foreach ($secciones as $n => $fila) {
+            $distrito = $fila['codigo_distrito'] ?? '';
+            $barrio = $fila['codigo_barrio'] ?? '';
+            $codigoIne = $fila['codigo_ine'] ?? '';
+            if (preg_match('/^\d{10}$/', $codigoIne) !== 1 || ! str_starts_with($codigoIne, $municipio)) {
+                $this->resultado->error(self::SECCIONES, 'fila '.$n, "el código INE {$codigoIne} no son 10 cifras que empiecen por el código del municipio ({$municipio})");
+            }
             if (! isset($this->distritos[$distrito])) {
                 $this->resultado->error(self::SECCIONES, 'fila '.$n, "el distrito {$distrito} no está en ".self::DISTRITOS);
             }
@@ -558,6 +568,21 @@ class ValidadorPaquete
     {
         if (in_array(self::MODULO_DE[$fichero] ?? null, $this->modulos, true)) {
             $this->resultado->aviso($fichero, '', 'el paquete no trae este fichero');
+        }
+    }
+
+    /**
+     * Un CSV del territorio lleva exactamente las columnas del proyecto, separadas por `;`: con otro
+     * separador, la cabecera se lee como una sola columna y tampoco casa.
+     *
+     * @param array<int, array<string, string>> $filas
+     * @param list<string> $columnas
+     */
+    private function columnas(string $fichero, array $filas, array $columnas): void
+    {
+        $primera = $filas === [] ? null : reset($filas);
+        if ($primera !== null && array_keys($primera) !== $columnas) {
+            $this->resultado->error($fichero, 'cabecera', 'las columnas tienen que ser '.implode(';', $columnas).' (separadas por «;»)');
         }
     }
 

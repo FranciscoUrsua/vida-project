@@ -1,0 +1,10 @@
+# Paquete de prueba (TF-MUN-18): un municipio de un solo distrito cuyos barrios tienen un número
+# de dos cifras dentro del distrito. Los códigos se cargan tal cual vienen.
+slug: un_distrito
+nombre: Villaúnica
+codigo_ine: "99998"
+version: 1
+identidad:
+  entidad: Ayuntamiento de Villaúnica
+  municipio: Villaúnica
+modulos: [territorio]

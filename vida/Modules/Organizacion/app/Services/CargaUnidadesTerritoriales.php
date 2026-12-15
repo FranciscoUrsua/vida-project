@@ -14,12 +14,11 @@ use RuntimeException;
  * ni reactiva lo desactivado, ni deshace un cambio hecho a mano (tarea 2.3: el paquete crea lo que
  * falta y no modifica lo que existe).
  *
- * Fuentes:
- * - `barrios.csv`: fichero de barrios del Ayuntamiento de Madrid, tal cual
- *   (separador `;`, UTF-8 con BOM, fin de línea CRLF).
- * - `secciones_censales.csv`: distrito, barrio y sección extraídos de
- *   `fuentes/secciones_censales.topojson` (el TopoJSON conserva la geometría,
- *   que la v1 no usa).
+ * Lee los CSV con las columnas del proyecto (tarea 3.2), sin saber de qué municipio son: cada
+ * paquete traduce a esta forma los ficheros de su ayuntamiento.
+ * - `barrios.csv`: `codigo`, `codigo_distrito`, `codigo_en_distrito`, `nombre`.
+ * - `secciones_censales.csv`: `codigo_ine` (10 cifras), `codigo_distrito`, `codigo_barrio`,
+ *   `codigo_en_distrito`.
  *
  * @see docs/modulo-asignacion.md §2
  */
@@ -40,20 +39,17 @@ class CargaUnidadesTerritoriales
         $filas = [];
 
         foreach ($paquete->csv('territorio/barrios.csv', ';') as $fila) {
-            $codigoDistrito = str_pad($fila['CODDIS'], 2, '0', STR_PAD_LEFT);
-            $codigo = str_pad($fila['COD_BAR'], 3, '0', STR_PAD_LEFT);
+            $codigo = $fila['codigo'];
             if (isset($existentes[$codigo])) {
                 continue;
             }
 
             $filas[] = [
-                'distrito_id' => $distritos[$codigoDistrito]
-                    ?? throw new RuntimeException("Barrio {$codigo}: no existe el distrito {$codigoDistrito}."),
+                'distrito_id' => $distritos[$fila['codigo_distrito']]
+                    ?? throw new RuntimeException("Barrio {$codigo}: no existe el distrito {$fila['codigo_distrito']}."),
                 'codigo' => $codigo,
-                // El número de barrio es el último dígito del código municipal. No se usa la
-                // columna NUM_BAR: en el fichero oficial Sol (016) figura con NUM_BAR = 8.
-                'codigo_en_distrito' => substr($codigo, 2),
-                'nombre' => $fila['NOMBRE'],
+                'codigo_en_distrito' => $fila['codigo_en_distrito'],
+                'nombre' => $fila['nombre'],
                 'activo' => true,
                 'created_at' => $ahora,
                 'updated_at' => $ahora,
@@ -77,23 +73,22 @@ class CargaUnidadesTerritoriales
         $distritos = $this->idsDistritos();
         $barrios = DB::table('barrios')->pluck('id', 'codigo')->all();
         $existentes = array_flip(DB::table('secciones_censales')->pluck('codigo_ine')->all());
-        $municipio = (string) $paquete->manifiesto()['codigo_ine'];
         $ahora = now();
         $filas = [];
 
         foreach ($paquete->csv('territorio/secciones_censales.csv', ';') as $fila) {
-            $codigoIne = $municipio.$fila['distrito'].$fila['seccion'];
+            $codigoIne = $fila['codigo_ine'];
             if (isset($existentes[$codigoIne])) {
                 continue;
             }
 
             $filas[] = [
-                'distrito_id' => $distritos[$fila['distrito']]
-                    ?? throw new RuntimeException("Sección {$codigoIne}: no existe el distrito {$fila['distrito']}."),
-                'barrio_id' => $barrios[$fila['barrio']]
-                    ?? throw new RuntimeException("Sección {$codigoIne}: no existe el barrio {$fila['barrio']}."),
+                'distrito_id' => $distritos[$fila['codigo_distrito']]
+                    ?? throw new RuntimeException("Sección {$codigoIne}: no existe el distrito {$fila['codigo_distrito']}."),
+                'barrio_id' => $barrios[$fila['codigo_barrio']]
+                    ?? throw new RuntimeException("Sección {$codigoIne}: no existe el barrio {$fila['codigo_barrio']}."),
                 'codigo_ine' => $codigoIne,
-                'codigo_en_distrito' => ltrim($fila['seccion'], '0'),
+                'codigo_en_distrito' => $fila['codigo_en_distrito'],
                 'activa' => true,
                 'created_at' => $ahora,
                 'updated_at' => $ahora,

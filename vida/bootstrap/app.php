@@ -20,6 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    // Comandos de los adaptadores de cada municipio (separación del municipio de Madrid, tarea 3.2)
+    ->withCommands([__DIR__.'/../app/Municipios/Madrid/Console'])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
 

@@ -2,6 +2,34 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — Separación del municipio de Madrid, tarea 3.2: el territorio con columnas del proyecto
+
+Área: Organización (territorio), paquete de Madrid, validador. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 3.2 (TER-3).
+
+- **CSV del paquete con columnas del proyecto**: separador `;` (lo exige el validador), UTF-8 sin BOM, fin de línea LF.
+  - `barrios.csv`: `codigo`, `codigo_distrito`, `codigo_en_distrito`, `nombre`.
+  - `secciones_censales.csv`: `codigo_ine` (10 cifras), `codigo_distrito`, `codigo_barrio`, `codigo_en_distrito`.
+  - `distritos.csv` ya tenía columnas propias (`codigo`, `nombre`, `latitud`, `longitud`) y no cambia.
+  - Cada CSV lleva el valor tal cual se guarda: `codigo_en_distrito` de una sección es «1», no «001».
+- **Traducción desde el formato de Madrid**: `App\Municipios\Madrid\Territorio\TraductorTerritorioMadrid` y el comando `madrid:territorio:traducir` (`app/Municipios/Madrid/Console/`, registrado con `withCommands` en `bootstrap/app.php`).
+  - Lee `territorio/fuentes/barrios.csv`, el fichero del Ayuntamiento, movido con `git mv` desde `territorio/`, y `territorio/fuentes/secciones_censales.topojson`.
+  - Ahí quedan las cabeceras nativas, la regla de Sol (número de barrio = última cifra del código) y el prefijo, que lee del manifiesto del paquete.
+  - Se vuelve a lanzar cuando el Ayuntamiento publique otra versión. `fuentes/LEEME.md` lo explica.
+  - El script que en septiembre sacó `secciones_censales.csv` del TopoJSON no estaba en el repositorio. El traductor lo rehace desde `COD_SECCIO` (distrito y sección).
+- **Mismos datos**: comprobado fila a fila contra lo que daba el cargador de antes. Son 131 barrios y 2.462 secciones, con los mismos códigos, números dentro del distrito, nombres y relaciones.
+- **`CargaUnidadesTerritoriales`** lee las columnas del proyecto: ya no tiene `28079`, `substr` del código ni la regla de Sol. Sigue creando solo lo que falta.
+- **Validador**:
+  - exige las columnas exactas de `barrios.csv` y `secciones_censales.csv`;
+  - comprueba que cada código INE de sección tiene 10 cifras y empieza por el `codigo_ine` del manifiesto;
+  - limita `codigo` de barrio a 3 caracteres y `codigo_en_distrito` a 2, el esquema de hoy (TER-5, tarea 4.3).
+  - El fichero de barrios del paquete roto (TF-MUN-07) pasa a las columnas nuevas con el mismo fallo sembrado.
+- **Tests**:
+  - TF-MUN-18 (`tests/Feature/Municipios/TerritorioPaqueteTest.php`, con el paquete de prueba `tests/fixtures/municipios/un_distrito/`): un municipio de un solo distrito con los barrios 110 y 111, números 10 y 11, se carga con los códigos tal cual.
+  - Más casos: un `barrios.csv` con las cabeceras del Ayuntamiento no valida, y los CSV de Madrid son la traducción exacta de sus fuentes.
+  - Negativo: con `codigo_en_distrito => substr($codigo, 2)` de vuelta en el cargador de barrios, TF-MUN-18 falla (quedan «0» y «1» en vez de «10» y «11»).
+  - En verde: TF-ASG-01 y 02, TF-MUN-06 a 12, 24 y el resto de `tests/Feature/Municipios` que carga el territorio.
+- **PD-2026-12-15-02**: `docs/modulo-asignacion.md` §2.1 (el prefijo INE, de la configuración; la carga, del paquete con columnas del proyecto).
+
 ## 2026-12-15 — Separación del municipio de Madrid, tarea 2.11 (2 de 2): la estructura del Área desde la RPT
 
 Área: paquete municipal de Madrid, cargador y validador. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.11 (D5).

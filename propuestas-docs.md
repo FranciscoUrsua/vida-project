@@ -612,3 +612,17 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - En `docs/puesta-en-produccion.md` §7.2 (PD-2026-12-14-05), en el paso 3: «… también los servicios (`servicios/<servicio>/`), como la configuración del CIAM.»
 - **Motivo:** la tarea 2.9 lleva la configuración del CIAM al paquete y retira `database/seeders/Ciam/`. La parte de PD-2026-12-13-05 sobre `ConfiguracionCiamSeeder` queda superada; la de `DemoCiamConsentimientosSeeder` sigue valiendo.
 - **Estado:** pendiente
+
+## PD-2026-12-15-02
+
+- **Fecha y hora:** 2026-12-15 11:37 (Europe/Madrid)
+- **Tarea:** separación del municipio de Madrid (`grok/2026-12-separacion-municipio-madrid.md`), tareas 3.1 y 3.2 (TER-3, TER-4); punto 4 de «Documentación».
+- **Fichero y sección:** `docs/modulo-asignacion.md` §2.1, la fila «Sección censal» de la tabla y el párrafo que la sigue.
+- **Texto actual (literal):**
+  - «| Sección censal | 2807921028 | Código INE de 10 dígitos: provincia (28), municipio (079), distrito (21), sección (028). El número de sección solo es único dentro de su distrito |»
+  - «Se cargan de los datos oficiales y se gestionan como catálogo. No se editan a mano salvo corrección.»
+- **Texto propuesto:**
+  - «| Sección censal | 2807921028 (en Madrid) | Código INE de 10 dígitos: el código del municipio (5: provincia y municipio; en Madrid, 28 y 079), distrito (21) y sección (028). El código del municipio es el de la configuración (`codigo_ine`, que pone el paquete municipal): sin él, VIDA no construye el código de una sección. El número de sección solo es único dentro de su distrito |»
+  - «Las carga el paquete del municipio (`vida:municipio:cargar <slug>`, módulo `territorio`), no una migración. Los CSV del paquete (`territorio/distritos.csv`, `barrios.csv` y `secciones_censales.csv`) llevan columnas del proyecto y los códigos tal cual se guardan: el cargador no sabe de qué municipio son. Cada municipio traduce a esa forma los ficheros de su ayuntamiento; en Madrid lo hace `php artisan madrid:territorio:traducir` desde `territorio/fuentes/`. Se gestionan como catálogo. No se editan a mano salvo corrección.»
+- **Motivo:** desde la tarea 1.2 la migración territorial no carga nada en una instalación nueva; desde la 3.1 el prefijo INE sale de la configuración (antes, la constante `SeccionCensal::PREFIJO_MUNICIPIO = '28079'`), y desde la 3.2 el cargador lee columnas del proyecto en lugar de las del fichero del Ayuntamiento.
+- **Estado:** pendiente
