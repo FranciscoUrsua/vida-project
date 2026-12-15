@@ -78,6 +78,18 @@ AYTO = uo('10000001', 'ayuntamiento', None, by['10000001']['unidad'].strip(), OR
 
 # --- Estructura del Área, deducida de la RPT (area_rpt.py: reglas de Francisco, 15/12/2026) ---
 NODOS, UO_EXCLUIDAS = area_rpt.arbol(BASE)
+
+# --- Confirmación de Francisco (pt63u, 15/12/2026) sobre los Departamentos marcados a confirmar ---
+# Se quedan (y ya no se marcan): 10001061, 10005945, 10228046, 10002061, 10005940, 10005942.
+# Salen como Departamentos de apoyo a la gestión: 10225902, 10228261, 10227501, 10207409, 10225832 (este ya estaba fuera).
+CONFIRMADOS_ENTRAN = {'10001061', '10005945', '10228046', '10002061', '10005940', '10005942'}
+CONFIRMADOS_SALEN = {'10225902', '10228261', '10227501', '10207409'}
+_fuera = [n for n in NODOS if n['codigo'] in CONFIRMADOS_SALEN]
+assert len(_fuera) == len(CONFIRMADOS_SALEN) and CONFIRMADOS_ENTRAN <= {n['codigo'] for n in NODOS}
+NODOS = [n for n in NODOS if n['codigo'] not in CONFIRMADOS_SALEN]
+for n in _fuera:
+    UO_EXCLUIDAS.append(dict(codigo=n['codigo'], nombre=n['nombre'], tipo=n['tipo'], padre=n['padre'], pagina=n['pagina'],
+                             motivo='Departamento de apoyo a la gestión: sale de VIDA, confirmado por Francisco Ursua el 15/12/2026.'))
 AREA = uo('10000040', 'area_gobierno', AYTO, by['10000040']['unidad'].strip(), ORIGEN_RPT_AREA, fuente=src_rpt_area(1))
 SG_SSES_COD = area_rpt.SG_SSES
 for n in NODOS:
@@ -89,15 +101,16 @@ for n in NODOS:
         if n['padre'] == SG_SSES_COD:
             nota.append('El orden del documento lo pone dentro del Servicio de Coordinación Jurídico-Administrativa %s (no incluido en VIDA); cuelga de la SG: en la SG de Servicios Sociales y Emergencia Social todos los Departamentos cuelgan de la SG (Francisco, 15/12/2026).' % n['recolgado_de'])
         else:
-            pend = True
-            nota.append('Recolgado de la SG: el orden del documento lo pone dentro del Servicio de Coordinación Jurídico Administrativa %s (de apoyo, no incluido en VIDA) pero no es un Departamento claramente de apoyo. Francisco debe confirmar que entra y cuelga de la SG.' % n['recolgado_de'])
+            nota.append('Recolgado de la SG: el orden del documento lo pone dentro del Servicio de Coordinación Jurídico Administrativa %s (de apoyo, no incluido en VIDA) pero no es un Departamento claramente de apoyo.' % n['recolgado_de'])
+            if n['codigo'] in CONFIRMADOS_ENTRAN:
+                nota.append('Se queda colgado de la SG: confirmado por Francisco el 15/12/2026.')
+            else:
+                pend = True
+                nota.append('Francisco debe confirmar que entra y cuelga de la SG.')
     if n['tipo'] == 'departamento':
         pp = n.get('primer_puesto')
         if pp and pp != 'JEFE/A DE DEPARTAMENTO':
             nota.append('Sin jefatura de departamento en la RPT (primer puesto: %s); entra igualmente: no importa quién sea el titular ni su nivel (Francisco, 15/12/2026).' % pp)
-        if re.search(r'Apoyo (Técnico y )?Administrativo|Apoyo Técnico$', n['nombre']) and not n.get('recolgado_de'):
-            pend = True
-            nota.append('Por el nombre parece de apoyo, pero la regla solo quita los Departamentos que el orden pone dentro de un Servicio Jurídico Administrativo; se mantiene. Francisco puede quitarlo.')
         if 'Progr.' in n['nombre']:
             nota.append('Nombre tal como figura en la RPT, con «Progr.» abreviado.')
     alias = ALIAS_REPO.get(n['codigo'])
@@ -235,7 +248,7 @@ def clasifica(ds, r):
     if pk in COMUNITARIOS:
         return 'no_encaja', None, None, False, COMUN_NOTA[pk], 'servicio_especifico', dep
     if pk in ('180107','185496'):
-        return 'incluido', 'servicio_especifico', U['D_CONVIVENCIA'], True, 'Oficina municipal de información y acompañamiento a inmigrantes; correo de una entidad gestora. ' + crit('Departamento de Convivencia e Integración (10005945). La RPT lo apoya: su Sección de Atención a la Inmigración e Interculturalidad viene a continuación (p.52). Ese Departamento está marcado a confirmar (la RPT lo pone dentro de un Servicio Jurídico Administrativo).'), None, None
+        return 'incluido', 'servicio_especifico', U['D_CONVIVENCIA'], True, 'Oficina municipal de información y acompañamiento a inmigrantes; correo de una entidad gestora. ' + crit('Departamento de Convivencia e Integración (10005945). La RPT lo apoya: su Sección de Atención a la Inmigración e Interculturalidad viene a continuación (p.52).'), None, None
     return 'excluido', None, None, False, 'Fuera del alcance (no municipal o no de servicios sociales) según el tipo del dataset: ' + t, None, None
 
 incl, noenc, excl = [], [], []
@@ -314,7 +327,7 @@ CAB = '# Paquete municipal Madrid - generado por build.py el ' + CONSULTA + ' a 
 dump(os.path.join(BASE, 'organizacion', 'uo.yaml'), {'parcial': True, 'unidades_organizativas': uos}, CAB)
 dump(os.path.join(BASE, 'organizacion', 'tipos_uo_nuevos.yaml'), {'tipos_uo_nuevos': TIPOS_UO_NUEVOS}, CAB + '# Tipos de UO que NO existen todavía en el repo (TiposUnidadOrganizativaSeeder, 7 tipos). Las UO de estos tipos llevan tipo_nuevo: true.\n')
 EXC = [dict(codigo=e['codigo'], nombre=e['nombre'], tipo=e['tipo'], parent_en_rpt=e['padre'], rpt_pagina=e['pagina'], origen=ORIGEN_RPT_AREA, motivo=e['motivo'],
-            **({'a_confirmar': True, 'nota': 'Está en la SG de Servicios Sociales y Emergencia Social, donde Francisco dijo que todos los Departamentos cuelgan de la SG salvo la Coordinación Jurídico Administrativa. Por el nombre es de apoyo y se quita con la misma regla que en las demás DG; Francisco debe confirmarlo.'} if e['codigo'] == '10225832' else {}),
+            **({'nota': 'Está en la SG de Servicios Sociales y Emergencia Social, donde Francisco dijo que todos los Departamentos cuelgan de la SG salvo la Coordinación Jurídico Administrativa. Por el nombre es de apoyo. Confirmado como Departamento de apoyo a la gestión por Francisco el 15/12/2026.'} if e['codigo'] == '10225832' else {}),
             fuente=src_rpt_area(e['pagina'])) for e in UO_EXCLUIDAS]
 dump(os.path.join(BASE, 'organizacion', 'uo_excluidas.yaml'), {'uo_excluidas': EXC}, CAB + '# Unidades de la RPT del Área que cumplen el nivel (Servicio o Departamento) pero NO entran en VIDA, con el motivo. Nada se descarta en silencio.\n')
 dump(os.path.join(BASE, 'centros', 'centros.yaml'), {'parcial': True, 'centros': incl}, CAB)

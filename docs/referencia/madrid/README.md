@@ -9,9 +9,9 @@ Preparado por ZXBot el 14/12/2026 para la decisión D1 (tareas 2.1 y 2.3 de
 
 | Fichero | Qué contiene |
 |---|---|
-| `organizacion/uo.yaml` | 101 UO (`parcial: true`): Ayuntamiento, Área, Coordinación General, 6 DG, 9 SG, 7 Servicios, 34 Departamentos del Área, 21 distritos y sus 21 Departamentos de Servicios Sociales. Todas con código numérico y `origen`. 10 Departamentos con `pendiente_verificar` |
+| `organizacion/uo.yaml` | 97 UO (`parcial: true`): Ayuntamiento, Área, Coordinación General, 6 DG, 9 SG, 7 Servicios, 30 Departamentos del Área, 21 distritos y sus 21 Departamentos de Servicios Sociales. Todas con código numérico y `origen`. Ninguna UO lleva ya `pendiente_verificar` |
 | `organizacion/tipos_uo_nuevos.yaml` | Tipos de UO que no existen en el repo: `coordinacion` y `servicio` |
-| `organizacion/uo_excluidas.yaml` | 10 unidades de la RPT del Área que cumplen el nivel pero no entran (los Servicios de Coordinación Jurídico Administrativa y sus Departamentos de apoyo), con motivo |
+| `organizacion/uo_excluidas.yaml` | 14 unidades de la RPT del Área que cumplen el nivel pero no entran (los 5 Servicios de Coordinación Jurídico Administrativa y 9 Departamentos de apoyo a la gestión), con motivo |
 | `organizacion/arbol_area.md` | El árbol del Área en texto, para revisarlo sin abrir el YAML |
 | `centros/centros.yaml` | 290 centros que encajan en un tipo (`parcial: true`), incluido «CIAM Puente de Vallecas» |
 | `centros/tipos_centro_nuevos.yaml` | Tipos de centro que no existen en el repo (hoy: `centro_mayores`) |
@@ -81,10 +81,10 @@ Francisco adjuntó la RPT del Área (30.09.2026) y dio las reglas (t62u). Se apl
 - **Departamentos sin jefatura (primer puesto Adjunto, Técnico/a Superior o Consultor/a): entran.** Es por los trabajadores sociales (grupo A2 en jefaturas de nivel 28, que exigen A1): el titular y el nivel no importan. Llevan una nota con el primer puesto: 10002381, 10222614, 10005945, 10004089, 10216876, 10225832 (excluido), 10228046.
 
 **Servicios de Coordinación Jurídico Administrativa (con y sin guion): no entran.** Son apoyo a la gestión de la SG; no depende de ellos ningún centro ni servicio. Son 5: 10223675 (SG Educación y Juventud, p.16), 10222629 (SG Inclusión Social, p.51), 10008901 (SG Mayores, p.68), 10222613 (SG Servicios Sociales y Emergencia Social, p.77) y 10223125 (SG Familia e Infancia, p.82). Sus Departamentos, que el orden del documento pone dentro de ellos:
-- **Quitados** (claramente de apoyo; ver `uo_excluidas.yaml`): 10223676 Departamento Jurídico y de Asuntos Generales (p.16), 10227490 Departamento de Contratación (p.17), 10229018 Departamento de Coordinación Jurídico Administrativa (p.51), 10225832 Departamento de Coordinación Jurídico Administrativa (p.77, **a confirmar**: está en la SG de Servicios Sociales, donde Francisco dijo que todos los Departamentos cuelgan de la SG, pero por el nombre es de apoyo) y 10219001 Departamento Jurídico y de Asuntos Generales (p.82).
-- **Recolgados de la SG y marcados `pendiente_verificar`** (no son claramente de apoyo; Francisco debe confirmar que entran): 10001061 Centros Docentes (SG Educación y Juventud), 10005945 Convivencia e Integración (SG Inclusión Social), 10225902 Gestión Económica y 10228261 Apoyo Técnico (SG Mayores), y 10228046 Planificación y Estrategia de Familia e Infancia, 10002061 Prevención del Riesgo Social en la Infancia y Adolescencia, 10005940 Protección a la Infancia y Adolescencia y 10005942 Familia (SG Familia e Infancia).
+- **Quitados** (claramente de apoyo; ver `uo_excluidas.yaml`): 10223676 Departamento Jurídico y de Asuntos Generales (p.16), 10227490 Departamento de Contratación (p.17), 10229018 Departamento de Coordinación Jurídico Administrativa (p.51), 10225832 Departamento de Coordinación Jurídico Administrativa (p.77, confirmado por Francisco el 15/12/2026) y 10219001 Departamento Jurídico y de Asuntos Generales (p.82).
+- **Recolgados de la SG** (no son claramente de apoyo): 10001061 Centros Docentes (SG Educación y Juventud), 10005945 Convivencia e Integración (SG Inclusión Social), 10225902 Gestión Económica y 10228261 Apoyo Técnico (SG Mayores), y 10228046 Planificación y Estrategia de Familia e Infancia, 10002061 Prevención del Riesgo Social en la Infancia y Adolescencia, 10005940 Protección a la Infancia y Adolescencia y 10005942 Familia (SG Familia e Infancia). **Confirmación de Francisco (15/12/2026):** se quedan 10001061, 10005945, 10228046, 10002061, 10005940 y 10005942; salen 10225902 y 10228261 (ver «Confirmación del 15/12/2026», abajo).
 - **SG de Servicios Sociales y Emergencia Social (10207500):** está «muy desordenada»; todos sus Departamentos cuelgan de la SG: 10216876, 10216879, **10002059** (el de Atención Primaria) y 10005934 (SAMUR Social y Emergencia Social). 10002059 y 10005934 estaban dentro del Servicio 10222613; se recuelgan sin marcar (lo decidió Francisco).
-- Dos Departamentos «de apoyo» por el nombre quedan **fuera de la regla** porque no caen dentro de un Servicio Jurídico: 10227501 Departamento de Apoyo Administrativo (SG Mayores) y 10207409 Departamento de Apoyo Técnico y Administrativo (SG Igualdad y Diversidad). Se mantienen con `pendiente_verificar` por si Francisco quiere quitarlos.
+- Dos Departamentos «de apoyo» por el nombre quedaban **fuera de la regla** porque no caen dentro de un Servicio Jurídico: 10227501 Departamento de Apoyo Administrativo (SG Mayores) y 10207409 Departamento de Apoyo Técnico y Administrativo (SG Igualdad y Diversidad). Francisco confirmó el 15/12/2026 que salen (ver abajo).
 
 **Atención Primaria.** El Departamento que coordina los CSS es el **10002059** «Departamento de Coordinación y Programación de la Atención Social Primaria» (p.77). Sustituye a `MAD-UO-PROV-ATENCION-PRIMARIA` (borrada), con `alias_repo: Departamento de Atención Primaria` para reconocerlo en staging. Los CSS siguen colgando del Departamento de Servicios Sociales de su distrito (RPT de la Junta), como antes.
 
@@ -100,12 +100,12 @@ Francisco adjuntó la RPT del Área (30.09.2026) y dio las reglas (t62u). Se apl
 |---|---|---|---|
 | 12 albergues de la Red de Personas Sin Hogar (incluidos los 3 dispositivos de Campaña contra el Frío y 3 de los 4 «dudosos») | SG Inclusión Social | 10222614 Dpto. de Prevención del Sinhogarismo y Atención a Personas sin Hogar | La RPT lo confirma: su Sección de Atención a Personas sin Hogar y la Unidad Técnica del Centro de Acogida San Isidro vienen a continuación (p.39-40) |
 | 2 albergues de inmigrantes (CATI San Blas 179409 y San Roque 5309191) | SG Inclusión Social | **sin cambio** (SG 10004711) | Podría ser también el Dpto. de Convivencia e Integración; no está claro |
-| 2 oficinas de inmigración (180107, 185496) | SG Inclusión Social | 10005945 Dpto. de Convivencia e Integración | Su Sección de Atención a la Inmigración e Interculturalidad viene a continuación (p.52). **Ese Departamento está a confirmar** (ver arriba) |
+| 2 oficinas de inmigración (180107, 185496) | SG Inclusión Social | 10005945 Dpto. de Convivencia e Integración | Su Sección de Atención a la Inmigración e Interculturalidad viene a continuación (p.52). Departamento confirmado por Francisco el 15/12/2026 |
 | 65 centros de día de mayores | SG Mayores | 10005937 Dpto. de Centros de Día y Residenciales | La RPT lo confirma: Secciones de Centros de Día Zona 1 y Zona 2 y Recursos Residenciales, Atención Geriátrica (p.63-64) |
 | 3 residencias municipales | SG Mayores | 10005937 | Sección de Centro de Día Zona 2 y Recursos Residenciales (p.63) |
 | 2 apartamentos municipales de mayores | SG Mayores | 10005937 | Recurso residencial; competencia por el nombre, la RPT no los lista |
-| 13 CAI | SG Familia e Infancia | 10005940 Dpto. de Protección a la Infancia y Adolescencia | La RPT lo confirma: Sección de Coordinación de Centros de Atención a la Infancia y Unidades de los CAI I-III (p.84-87). **Ese Departamento está a confirmar** (ver arriba) |
-| 8 CAF y el PEF | SG Familia e Infancia | 10005942 Dpto. de Familia | Competencia por el nombre; la RPT no los lista (solo la Sección de Coordinación de Programas de Familia, p.88). **Departamento a confirmar** |
+| 13 CAI | SG Familia e Infancia | 10005940 Dpto. de Protección a la Infancia y Adolescencia | La RPT lo confirma: Sección de Coordinación de Centros de Atención a la Infancia y Unidades de los CAI I-III (p.84-87). Departamento confirmado por Francisco el 15/12/2026 |
+| 8 CAF y el PEF | SG Familia e Infancia | 10005942 Dpto. de Familia | Competencia por el nombre; la RPT no los lista (solo la Sección de Coordinación de Programas de Familia, p.88). Departamento confirmado por Francisco el 15/12/2026 |
 | 8 ASPA | SG Familia e Infancia | **sin cambio** | El candidato es 10002061 Prevención del Riesgo Social en la Infancia y Adolescencia, pero la RPT no lo documenta |
 | 31 centros de día infantiles y 2 «Quedamos al salir de clase» | SG Familia e Infancia | **sin cambio** | Ningún Departamento los recoge claramente y puede gestionarlos la Junta de Distrito |
 | SAVG 24 h (185182) | SG Prevención y Atención VG | 10216641 Dpto. de Atención a la Violencia de Pareja/Expareja | Atiende violencia de género en la pareja; competencia por el nombre |
@@ -117,6 +117,17 @@ Francisco adjuntó la RPT del Área (30.09.2026) y dio las reglas (t62u). Se apl
 Resultado: **114 centros pasan a un Departamento del Área** y **1 (el CIAM) a la DG de Igualdad**; **41 siguen en una SG** (2 albergues de inmigrantes, 8 ASPA y 31 centros de día infantiles, por los motivos de la tabla); **134 siguen en el Departamento de Servicios Sociales de su distrito** (40 CSS y 94 CMM). Total: 290.
 
 **Qué se ha guardado de la RPT.** Solo el extracto de líneas de unidad y las cadenas de cabecera (`fuentes/rpt-area-2026-09-30-*.csv`): código, DEP, nombre, página y el primer puesto de cada unidad (un título, p. ej. «JEFE/A DE SERVICIO»). Ni ocupantes, ni vinculación, ni género, ni retribuciones. `validar.py` comprueba que las columnas del CSV son solo esas.
+
+## Confirmación del 15/12/2026 (pt63u)
+
+Francisco confirmó los Departamentos que habían quedado marcados:
+
+- **Se quedan, sin `pendiente_verificar`:** Educación 10001061; Inclusión 10005945; Familia 10228046, 10002061, 10005940 y 10005942.
+- **Salen, a `uo_excluidas.yaml` como Departamentos de apoyo a la gestión** (confirmado por Francisco el 15/12/2026): 10225902 Gestión Económica, 10228261 Apoyo Técnico y 10227501 Apoyo Administrativo (SG Mayores), 10207409 Apoyo Técnico y Administrativo (SG Igualdad y Diversidad) y 10225832 Coordinación Jurídico Administrativa (ya estaba fuera; se quita su marca «a confirmar»).
+- **Ningún centro colgaba de las UO que salen**, así que ningún centro cambia de sitio.
+- **Centros de las 2 oficinas de inmigración, los 13 CAI y los 8 CAF (y el PEF):** las oficinas de inmigración siguen pendientes porque su correo es de una entidad gestora; el CAI 10 Villaverde, porque la fuente no publica distrito; el PEF, porque es un único registro para todos los Puntos de Encuentro Familiar. Los 8 CAF y los otros 12 CAI no estaban marcados. Ninguna de esas marcas se debía al Departamento, así que se dejan todas.
+- Los centros de día infantiles, los ASPA y los 2 albergues de inmigrantes siguen como estaban.
+- El dataset pasa de 101 a **97 UO** (30 Departamentos del Área en vez de 34) y `uo_excluidas.yaml` de 10 a 14.
 
 ## Tipo nuevo: `centro_mayores` (Centro Municipal de Mayores)
 
@@ -145,7 +156,7 @@ No encajan en los 13 tipos porque no son centros de atención sino espacios comu
 
 ## Recuentos
 
-**UO por nivel:** ayuntamiento 1 · area_gobierno 1 · coordinacion 1 (**tipo nuevo**) · dg 6 · sg 9 · servicio 7 (**tipo nuevo**) · departamento 55 (34 del Área + 21 de distrito) · distrito 21 → **101**. Por DG (SG / Servicios / Departamentos): Educación 1/3/9 · Inclusión y Cooperación 2/1/2 · Igualdad y contra la VG 2/2/5 · Mayores 1/0/7 · Servicios Sociales y Discapacidad 2/1/7 · Familia e Infancia 1/0/4. **Fuera** (`uo_excluidas.yaml`): 5 Servicios y 5 Departamentos de apoyo. Los 61 previos se mantienen salvo las dos UO provisionales (eliminadas).
+**UO por nivel:** ayuntamiento 1 · area_gobierno 1 · coordinacion 1 (**tipo nuevo**) · dg 6 · sg 9 · servicio 7 (**tipo nuevo**) · departamento 51 (30 del Área + 21 de distrito) · distrito 21 → **97**. Por DG (SG / Servicios / Departamentos): Educación 1/3/9 · Inclusión y Cooperación 2/1/2 · Igualdad y contra la VG 2/2/4 · Mayores 1/0/4 · Servicios Sociales y Discapacidad 2/1/7 · Familia e Infancia 1/0/4. **Fuera** (`uo_excluidas.yaml`): 5 Servicios y 9 Departamentos de apoyo. Los 61 previos se mantienen salvo las dos UO provisionales (eliminadas).
 
 **Centros por tipo (290):**
 
@@ -201,7 +212,7 @@ No encajan en los 13 tipos porque no son centros de atención sino espacios comu
 ## Criterios de mapeo
 
 **UO**
-- Ayuntamiento → Área → Coordinación General (tipo nuevo `coordinacion`) → 6 DG → 9 SG → 7 Servicios (tipo nuevo `servicio`) → 34 Departamentos, deducidos de la RPT del Área del 30.09.2026 con las reglas de Francisco (ver «Cambios del 15/12/2026»). Se omiten la Delegación, la SGT y los Servicios de Coordinación Jurídico Administrativa.
+- Ayuntamiento → Área → Coordinación General (tipo nuevo `coordinacion`) → 6 DG → 9 SG → 7 Servicios (tipo nuevo `servicio`) → 30 Departamentos, deducidos de la RPT del Área del 30.09.2026 con las reglas de Francisco (ver «Cambios del 15/12/2026»). Se omiten la Delegación, la SGT y los Servicios de Coordinación Jurídico Administrativa.
 - Ayuntamiento → 21 Distritos → 21 «Departamento de Servicios Sociales» (tipo `departamento`). En la RPT cuelga de la «Coordinación del Distrito», que no se modela. El nombre oficial es solo «Departamento de Servicios Sociales»; se usa «… del Distrito de X» para que sea único, y el oficial va en `nombre_oficial`.
 - Nombres oficiales distintos a los del repo, con `alias_repo`: DG de Servicios Sociales (oficial: «… y Atención a la Discapacidad»), DG de Mayores («… y Prevención de la Soledad No Deseada»), DG de Igualdad («… y Contra la Violencia de Género») y los distritos Arganzuela y Retiro («Distrito de X», con nombre_corto = X).
 - No se crean UO de tipo `centro`: cada centro apunta a su UO responsable.
@@ -232,7 +243,7 @@ No encajan en los 13 tipos porque no son centros de atención sino espacios comu
 - `tipo_gestion` queda **vacío (null)** en todos: las fuentes no dicen si la gestión es directa o contratada. Sí consta `titularidad: municipal`.
 - `telefono` lleva el primer número (máx. 30 caracteres); si la fuente traía texto adicional, el original va en `telefono_texto_fuente`.
 
-## Huecos y dudas (46 centros y 10 UO con `pendiente_verificar: true`)
+## Huecos y dudas (46 centros con `pendiente_verificar: true`; ninguna UO)
 1. **31 Centros de Día Infantiles:** no consta si dependen de la DG de Familia e Infancia o de la Junta de Distrito. Se asignaron a la SG de Familia e Infancia.
 2. **7 centros sin distrito ni barrio en la fuente:** Pilar Estébanez y Mariana Pineda (probablemente ubicación reservada), ASPA 5 Cañada Real, CAI 10 Villaverde, los centros de día Carmen Laforet y Santa Engracia, y OVIDI.
 3. **4 centros de acogida** que solo aparecen en el dataset genérico, sin constancia de que sean de la red municipal: El Vivero, Mejía Lequerica, San Roque y Ciudad Lineal.
@@ -240,7 +251,7 @@ No encajan en los 13 tipos porque no son centros de atención sino espacios comu
 5. **Oficinas municipales de inmigración (2):** el correo es de una entidad gestora; la UO se asignó por materia.
 6. **PEF:** un solo registro para todos los Puntos de Encuentro Familiar; puede haber más sedes.
 7. **CIAM Puente de Vallecas:** sin dirección, sin coordenadas, sin `tipo_gestion`. Cuelga de la DG de Igualdad (provisional hasta que cambie la RPT).
-8. **10 Departamentos del Área marcados a confirmar** (ver «Cambios del 15/12/2026»): 8 recolgados de un Servicio Jurídico Administrativo (10001061, 10005945, 10225902, 10228261, 10228046, 10002061, 10005940, 10005942) y 2 de apoyo por el nombre (10227501, 10207409). Además, 10225832 se excluyó y está a confirmar.
+8. **Departamentos marcados a confirmar:** resuelto. Francisco confirmó el 15/12/2026 cuáles se quedan y cuáles salen (ver «Confirmación del 15/12/2026»).
 9. **SAMUR Social:** como UO ya está (Departamento 10005934, p.78, de la SG de Servicios Sociales y Emergencia Social). Como centro, solo aparece como referencia («Central del SAMUR Social Darío Pérez Madera») sin registro propio con dirección; sigue sin estar.
 10. **Nombres de la RPT con abreviaturas:** 10222837 «Departamento de Progr. Socioeducativos Conciliación de Vida Familiar y Laboral» (p.14). Se conserva tal cual.
 11. **Los códigos `DEP:` antiguos contradicen el orden** en algunos Departamentos (p. ej. 10002409 `659402` tiene el prefijo de 10002381 `6594`, que viene después). Por eso se usa el orden del documento y el DEP se ignora.

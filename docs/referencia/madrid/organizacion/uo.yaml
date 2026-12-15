@@ -109,14 +109,13 @@ unidades_organizativas:
   parent: '10005250'
   origen: rpt-2026-09-30
   rpt_pagina: 17
-  pendiente_verificar: true
   fuente:
     fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.17
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
     consultado: '2026-12-15'
     nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
   nota: 'Recolgado de la SG: el orden del documento lo pone dentro del Servicio de Coordinación Jurídico Administrativa 10223675 (de apoyo, no incluido en VIDA) pero no es un Departamento claramente de
-    apoyo. Francisco debe confirmar que entra y cuelga de la SG.'
+    apoyo. Se queda colgado de la SG: confirmado por Francisco el 15/12/2026.'
 - codigo: '10227489'
   nombre: Servicio de Juventud y Voluntariado
   tipo: servicio
@@ -259,15 +258,14 @@ unidades_organizativas:
   parent: '10004711'
   origen: rpt-2026-09-30
   rpt_pagina: 52
-  pendiente_verificar: true
   fuente:
     fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.52
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
     consultado: '2026-12-15'
     nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
   nota: 'Recolgado de la SG: el orden del documento lo pone dentro del Servicio de Coordinación Jurídico Administrativa 10222629 (de apoyo, no incluido en VIDA) pero no es un Departamento claramente de
-    apoyo. Francisco debe confirmar que entra y cuelga de la SG. Sin jefatura de departamento en la RPT (primer puesto: CONSULTOR/A); entra igualmente: no importa quién sea el titular ni su nivel (Francisco,
-    15/12/2026).'
+    apoyo. Se queda colgado de la SG: confirmado por Francisco el 15/12/2026. Sin jefatura de departamento en la RPT (primer puesto: CONSULTOR/A); entra igualmente: no importa quién sea el titular ni su
+    nivel (Francisco, 15/12/2026).'
 - codigo: '10215895'
   nombre: Dirección General de Igualdad y Contra la Violencia de Género
   tipo: dg
@@ -325,19 +323,6 @@ unidades_organizativas:
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
     consultado: '2026-12-15'
     nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
-- codigo: '10207409'
-  nombre: Departamento de Apoyo Técnico y Administrativo
-  tipo: departamento
-  parent: '10217376'
-  origen: rpt-2026-09-30
-  rpt_pagina: 56
-  pendiente_verificar: true
-  fuente:
-    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.56
-    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
-    consultado: '2026-12-15'
-    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
-  nota: Por el nombre parece de apoyo, pero la regla solo quita los Departamentos que el orden pone dentro de un Servicio Jurídico Administrativo; se mantiene. Francisco puede quitarlo.
 - codigo: '10215896'
   nombre: Subdirección General de Prevención y Atención Frente a la Violencia de Genero
   tipo: sg
@@ -406,19 +391,6 @@ unidades_organizativas:
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
     consultado: '2026-12-15'
     nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
-- codigo: '10227501'
-  nombre: Departamento de Apoyo Administrativo
-  tipo: departamento
-  parent: '10007601'
-  origen: rpt-2026-09-30
-  rpt_pagina: 60
-  pendiente_verificar: true
-  fuente:
-    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.60
-    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
-    consultado: '2026-12-15'
-    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
-  nota: Por el nombre parece de apoyo, pero la regla solo quita los Departamentos que el orden pone dentro de un Servicio Jurídico Administrativo; se mantiene. Francisco puede quitarlo.
 - codigo: '10004089'
   nombre: Departamento de Servicios de Ayuda a Domicilio
   tipo: departamento
@@ -464,34 +436,6 @@ unidades_organizativas:
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
     consultado: '2026-12-15'
     nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
-- codigo: '10225902'
-  nombre: Departamento de Gestión Económica
-  tipo: departamento
-  parent: '10007601'
-  origen: rpt-2026-09-30
-  rpt_pagina: 68
-  pendiente_verificar: true
-  fuente:
-    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.68
-    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
-    consultado: '2026-12-15'
-    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
-  nota: 'Recolgado de la SG: el orden del documento lo pone dentro del Servicio de Coordinación Jurídico Administrativa 10008901 (de apoyo, no incluido en VIDA) pero no es un Departamento claramente de
-    apoyo. Francisco debe confirmar que entra y cuelga de la SG.'
-- codigo: '10228261'
-  nombre: Departamento de Apoyo Técnico
-  tipo: departamento
-  parent: '10007601'
-  origen: rpt-2026-09-30
-  rpt_pagina: 68
-  pendiente_verificar: true
-  fuente:
-    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.68
-    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
-    consultado: '2026-12-15'
-    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
-  nota: 'Recolgado de la SG: el orden del documento lo pone dentro del Servicio de Coordinación Jurídico Administrativa 10008901 (de apoyo, no incluido en VIDA) pero no es un Departamento claramente de
-    apoyo. Francisco debe confirmar que entra y cuelga de la SG.'
 - codigo: '10214926'
   nombre: Dirección General de Servicios Sociales y Atención a la Discapacidad
   tipo: dg
@@ -651,57 +595,53 @@ unidades_organizativas:
   parent: '10007602'
   origen: rpt-2026-09-30
   rpt_pagina: 83
-  pendiente_verificar: true
   fuente:
     fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.83
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
     consultado: '2026-12-15'
     nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
   nota: 'Recolgado de la SG: el orden del documento lo pone dentro del Servicio de Coordinación Jurídico Administrativa 10223125 (de apoyo, no incluido en VIDA) pero no es un Departamento claramente de
-    apoyo. Francisco debe confirmar que entra y cuelga de la SG. Sin jefatura de departamento en la RPT (primer puesto: TÉCNICO/A SUPERIOR); entra igualmente: no importa quién sea el titular ni su nivel
-    (Francisco, 15/12/2026).'
+    apoyo. Se queda colgado de la SG: confirmado por Francisco el 15/12/2026. Sin jefatura de departamento en la RPT (primer puesto: TÉCNICO/A SUPERIOR); entra igualmente: no importa quién sea el titular
+    ni su nivel (Francisco, 15/12/2026).'
 - codigo: '10002061'
   nombre: Departamento de Prevención del Riesgo Social en la Infancia y Adolescencia
   tipo: departamento
   parent: '10007602'
   origen: rpt-2026-09-30
   rpt_pagina: 83
-  pendiente_verificar: true
   fuente:
     fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.83
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
     consultado: '2026-12-15'
     nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
   nota: 'Recolgado de la SG: el orden del documento lo pone dentro del Servicio de Coordinación Jurídico Administrativa 10223125 (de apoyo, no incluido en VIDA) pero no es un Departamento claramente de
-    apoyo. Francisco debe confirmar que entra y cuelga de la SG.'
+    apoyo. Se queda colgado de la SG: confirmado por Francisco el 15/12/2026.'
 - codigo: '10005940'
   nombre: Departamento de Protección a la Infancia y Adolescencia
   tipo: departamento
   parent: '10007602'
   origen: rpt-2026-09-30
   rpt_pagina: 84
-  pendiente_verificar: true
   fuente:
     fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.84
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
     consultado: '2026-12-15'
     nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
   nota: 'Recolgado de la SG: el orden del documento lo pone dentro del Servicio de Coordinación Jurídico Administrativa 10223125 (de apoyo, no incluido en VIDA) pero no es un Departamento claramente de
-    apoyo. Francisco debe confirmar que entra y cuelga de la SG.'
+    apoyo. Se queda colgado de la SG: confirmado por Francisco el 15/12/2026.'
 - codigo: '10005942'
   nombre: Departamento de Familia
   tipo: departamento
   parent: '10007602'
   origen: rpt-2026-09-30
   rpt_pagina: 88
-  pendiente_verificar: true
   fuente:
     fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.88
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
     consultado: '2026-12-15'
     nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
   nota: 'Recolgado de la SG: el orden del documento lo pone dentro del Servicio de Coordinación Jurídico Administrativa 10223125 (de apoyo, no incluido en VIDA) pero no es un Departamento claramente de
-    apoyo. Francisco debe confirmar que entra y cuelga de la SG.'
+    apoyo. Se queda colgado de la SG: confirmado por Francisco el 15/12/2026.'
 - codigo: '10000002'
   nombre: Distrito de Centro
   tipo: distrito
