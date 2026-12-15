@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Documentos\Database\Seeders;
+namespace Database\Seeders\Municipios\Madrid;
 
 use Database\Seeders\Concerns\SoloFueraDeProduccion;
 use Illuminate\Database\Seeder;

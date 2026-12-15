@@ -3,21 +3,22 @@
 namespace Database\Seeders;
 
 use Database\Seeders\Concerns\SoloFueraDeProduccion;
+use Database\Seeders\Municipios\Madrid\CentroSeeder;
 use Database\Seeders\Municipios\Madrid\ConfiguracionMadridSeeder;
+use Database\Seeders\Municipios\Madrid\DistritosSeeder;
+use Database\Seeders\Municipios\Madrid\ParametroInformeSeeder;
+use Database\Seeders\Municipios\Madrid\ServiciosEmergenciaSeeder;
+use Database\Seeders\Municipios\Madrid\UnidadesTerritorialesSeeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Modules\Agenda\Database\Seeders\AgendaSeeder;
-use Modules\Centro\Database\Seeders\CentroSeeder;
 use Modules\Ciudadania\Database\Seeders\TipoRelacionSeeder;
 use Modules\Documentos\Database\Seeders\DocumentosSeeder;
 use Modules\Escalas\Database\Seeders\EscalaSeeder;
 use Modules\Intervencion\Database\Seeders\AreasEncargoSeeder;
 use Modules\Intervencion\Database\Seeders\FichaSociodemograficaSeeder;
 use Modules\Intervencion\Database\Seeders\IntervencionSeeder;
-use Modules\Organizacion\Database\Seeders\DistritosSeeder;
 use Modules\Organizacion\Database\Seeders\OrganizacionSeeder;
-use Modules\Organizacion\Database\Seeders\ServiciosEmergenciaSeeder;
-use Modules\Organizacion\Database\Seeders\UnidadesTerritorialesSeeder;
 use Modules\Prestaciones\Database\Seeders\CatalogosSistemaSeeder;
 use Modules\Prestaciones\Database\Seeders\PrestacionesSeeder;
 
@@ -86,6 +87,8 @@ class DatabaseSeeder extends Seeder
 
         // 10. Módulo Documentos: catálogos y plantilla de informe de ejemplo
         $this->call(DocumentosSeeder::class);
+        // Parámetros de los informes con los valores de Madrid (salió de DocumentosSeeder, tarea 3.8)
+        $this->call(ParametroInformeSeeder::class);
 
         // 11. Módulo Intervención: tipos de ficha y valoración
         $this->call(IntervencionSeeder::class);

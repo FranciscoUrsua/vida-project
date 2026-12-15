@@ -1,10 +1,11 @@
 <?php
 
-namespace Modules\Centro\Database\Seeders;
+namespace Database\Seeders\Municipios\Madrid;
 
 use App\Models\UnidadOrganizativa;
 use Database\Seeders\Concerns\SoloFueraDeProduccion;
 use Illuminate\Database\Seeder;
+use Modules\Centro\Database\Seeders\CatalogosCentroSeeder;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\Red;
 use Modules\Centro\Models\SegmentoPoblacion;
@@ -27,7 +28,7 @@ use RuntimeException;
  * Seeder idempotente: usa firstOrCreate en todos los registros.
  *
  * Ejecución directa:
- *   php artisan db:seed --class=Modules\\Centro\\Database\\Seeders\\CentroSeeder
+ *   php artisan db:seed --class=Database\\Seeders\\Municipios\\Madrid\\CentroSeeder
  */
 class CentroSeeder extends Seeder
 {

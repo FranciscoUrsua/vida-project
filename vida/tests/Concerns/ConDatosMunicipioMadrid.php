@@ -5,7 +5,7 @@ namespace Tests\Concerns;
 use App\Services\Municipios\Carga\CargadorPaquete;
 use App\Services\Municipios\Carga\InformeCarga;
 use App\Services\Municipios\PaqueteMunicipal;
-use Modules\Organizacion\Database\Seeders\DistritosSeeder;
+use Database\Seeders\Municipios\Madrid\DistritosSeeder;
 use RuntimeException;
 
 /**

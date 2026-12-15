@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Organizacion\Database\Seeders;
+namespace Database\Seeders\Municipios\Madrid;
 
 use App\Services\Municipios\PaqueteMunicipal;
 use Illuminate\Database\Seeder;

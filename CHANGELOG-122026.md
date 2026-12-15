@@ -2,6 +2,22 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — Seeders de desarrollo de Madrid fuera de los módulos
+
+Área: seeders (Organizacion, Centro, Documentos). Preparación de la tarea 3.8, en su propio commit.
+
+- **Qué se mueve:** `DistritosSeeder`, `UnidadesTerritorialesSeeder` y `ServiciosEmergenciaSeeder` (Organizacion), `CentroSeeder` (Centro) y `ParametroInformeSeeder` (Documentos). Todos sembraban datos de Madrid en el camino de desarrollo (`DatabaseSeeder`), no en el general.
+  - Pasan con `git mv` a `database/seeders/Municipios/Madrid/`, donde ya estaban `ConfiguracionMadridSeeder` y `CatalogoTiposCentroSeeder`.
+  - Cambia el espacio de nombres a `Database\Seeders\Municipios\Madrid`; las clases se llaman igual.
+- **`ParametroInforme`:** sus valores de ejemplo son de Madrid («Madrid», `www.madrid.es`, 010). `DocumentosSeeder` ya no lo llama: lo llama `DatabaseSeeder` justo después, así que el orden del camino de desarrollo no cambia.
+- **Imports actualizados:** `DatabaseSeeder`, `TransicionStagingTest` y `ConDatosMunicipioMadrid`. `CentroSeeder` importa `CatalogosCentroSeeder`, que antes estaba en su mismo espacio de nombres.
+- **Sin cambio de datos:** no se ha lanzado `db:seed`, porque la BD local es la de staging. Las cinco clases cargan con el autoload.
+- **En verde:**
+  - TF-MUN-12 y `DatosInicialesSeederTest`;
+  - TF-CIE-22 (seeders de desarrollo en producción) y `InstalacionGeneralTest`;
+  - `UnidadesTerritorialesTest` y `AmbitoTerritorialTest`;
+  - `SinContrasenasEnElRepositorioTest` y `SinLogicaEspecificaTest`.
+
 ## 2026-12-15 — Separación del municipio de Madrid, tarea 3.7: textos del domicilio sin «Madrid»
 
 Área: domicilio (Ciudadania, Filament). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 3.7 (TER-14, cosmético).

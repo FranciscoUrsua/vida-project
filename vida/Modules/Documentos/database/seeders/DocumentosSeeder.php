@@ -14,22 +14,22 @@ use Modules\Documentos\Models\PlantillaInforme;
  *
  * Crea:
  * 1. Los tipos documentales de la custodia v2 (TiposDocumentalesSeeder).
- * 2. Los parámetros configurables de ejemplo de los informes (ParametroInformeSeeder).
- * 3. Una plantilla de informe de ejemplo en la UO raíz (inactiva por defecto).
+ * 2. Una plantilla de informe de ejemplo en la UO raíz (inactiva por defecto).
+ *
+ * Los parámetros de los informes con valores de ejemplo los siembra `DatabaseSeeder` aparte.
  */
 class DocumentosSeeder extends Seeder
 {
     use SoloFueraDeProduccion;
 
     /**
-     * Siembra tipos documentales, parámetros y plantilla de ejemplo.
+     * Siembra tipos documentales y la plantilla de ejemplo.
      *
      * @return void
      */
     public function run(): void
     {
         $this->call(TiposDocumentalesSeeder::class);
-        $this->call(ParametroInformeSeeder::class);
         $this->sembrarPlantillaEjemplo();
     }
 

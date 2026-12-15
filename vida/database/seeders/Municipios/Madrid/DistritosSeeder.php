@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Organizacion\Database\Seeders;
+namespace Database\Seeders\Municipios\Madrid;
 
 /**
  * Datos de ejemplo basados en la estructura del Ayuntamiento de Madrid.
