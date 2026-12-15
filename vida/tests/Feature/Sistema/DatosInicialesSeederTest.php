@@ -60,7 +60,7 @@ class DatosInicialesSeederTest extends TestCase
             Role::pluck('name')->all(),
         );
         $this->assertTrue(Role::findByName('intervencion')->permissions()->exists());
-        $this->assertSame(7, DB::table('tipos_unidad_organizativa')->count());
+        $this->assertSame(9, DB::table('tipos_unidad_organizativa')->count());
 
         // La UO raíz es la del paquete, y cada tipo de centro cuelga de su UO funcional (D1, tarea 2.4)
         $raiz = UnidadOrganizativa::whereNull('parent_id')->sole();

@@ -62,6 +62,12 @@ class EquivalenciaPaqueteTest extends TestCase
         $esperada['catalogos_sistema'] = array_map(fn (array $f) => $f['grupo'] === 'centro.tipo' && $f['clave'] === 'ciam' ? [...$f, 'activo' => true] : $f, $esperada['catalogos_sistema']);
         $foto['catalogos_sistema'] = $this->sinFila($foto['catalogos_sistema'], fn (array $f) => $f['grupo'] === 'centro.tipo' && $f['clave'] === 'centro_mayores');
 
+        // 2 bis. Tipos de UO `coordinacion` y `servicio`, nuevos en el seeder general: niveles de la RPT
+        // del Área sin tipo hasta ahora (tarea 2.11, D5)
+        foreach (['coordinacion', 'servicio'] as $tipoUo) {
+            $foto['tipos_unidad_organizativa'] = $this->sinFila($foto['tipos_unidad_organizativa'], fn (array $f) => $f['codigo'] === $tipoUo);
+        }
+
         // 3. Tipos de centro. Su UO funcional existe ahora porque el paquete crea las UO (D1): antes
         // colgaban todos de la raíz. `ciam` tiene la intervención comunitaria (CIAM-7). `centro_mayores`, 2.10.
         $uoFuncional = [];

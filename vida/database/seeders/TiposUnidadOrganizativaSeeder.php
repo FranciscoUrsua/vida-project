@@ -18,9 +18,11 @@ class TiposUnidadOrganizativaSeeder extends Seeder
     public const TIPOS = [
         ['codigo' => 'ayuntamiento', 'nombre' => 'Ayuntamiento'],
         ['codigo' => 'area_gobierno', 'nombre' => 'Área de Gobierno'],
+        ['codigo' => 'coordinacion', 'nombre' => 'Coordinación General'],
         ['codigo' => 'distrito', 'nombre' => 'Distrito'],
         ['codigo' => 'dg', 'nombre' => 'Dirección General'],
         ['codigo' => 'sg', 'nombre' => 'Subdirección General'],
+        ['codigo' => 'servicio', 'nombre' => 'Servicio'],
         ['codigo' => 'departamento', 'nombre' => 'Departamento'],
         ['codigo' => 'centro', 'nombre' => 'Centro'],
     ];
