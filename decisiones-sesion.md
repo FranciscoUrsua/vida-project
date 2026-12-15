@@ -1019,3 +1019,61 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** pendiente de Francisco.
 - **Actualización (tarea 2.8):** `MigracionTipoCentro` desaparece de la aplicación. `CentroSeeder` ya no crea los tipos de centro: los exige y, si faltan, se niega diciendo que hay que cargar el paquete. Un entorno de desarrollo nuevo pasa a ser `migrate:fresh`, `db:seed --class=DatosInicialesSeeder`, `vida:municipio:cargar madrid` y, después, `db:seed` (`DatabaseSeeder` sigue sin llamar al cargador). `CatalogoTiposCentroSeeder` sale de `DatabaseSeeder`; las otras cinco piezas de Madrid se quedan, y como solo crean lo que falta, no estorban después de la carga. Si Francisco elige (b), se retiran.
 - **Estado:** `abierta`
+
+## DS-2026-12-15-01
+
+- **Fecha y hora:** 2026-12-15 16:10 (Europe/Madrid)
+- **Tarea:** separación del municipio de Madrid, tarea 4.4 (PRE-3: dos verdades en los objetivos de las prestaciones).
+- **Pregunta (de la instrucción):** ¿qué lista de objetivos generales de las prestaciones manda?
+- **Contexto:** `Modules/Prestaciones/database/Seeders/CatalogosSistemaSeeder.php` (camino general) crea `prestacion.objetivo_general` con 8 claves. La Guía 2026 de Madrid (`docs/referencia/prestaciones-guia-2026.json`, `objetivos`) usa las mismas claves con otras etiquetas. Las prestaciones del paquete (`prestaciones.csv`, columna `objetivo_general`) usan las claves, así que hoy se ven con las etiquetas del seeder. `PrestacionesSeeder` ignora las de la Guía. `PrestacionSeederTest` comprueba que hay 8.
+
+  | Clave | Seeder (hoy, general) | Guía 2026 de Madrid |
+  |---|---|---|
+  | 01 | Acceso, información y valoración | Acceso, información y valoración |
+  | 02 | Inclusión social y empleo | Inclusión. Atención de necesidades básicas |
+  | 03 | Familia, infancia y adolescencia | Apoyo a la familia e infancia |
+  | 04 | Autonomía personal y vida independiente | Apoyo a la autonomía y promoción de la vida independiente |
+  | 05 | Atención a la dependencia | Promoción de la autonomía personal y atención a la dependencia |
+  | 06 | Urgencia social, emergencia y violencia de género | Protección. Atención de situaciones de urgencia y emergencia social. Atención integral a la violencia de género y sexual |
+  | 07 | Desarrollo comunitario | Participación y desarrollo comunitario |
+  | 08 | Participación social, cultura y ocio | Promoción sociocultural y educativa |
+
+- **Opciones:**
+  - (A) Las de la Guía, al paquete de Madrid: el paquete carga sus etiquetas. El seeder general no crea el grupo, o lo deja vacío para que lo rellene cada municipio.
+  - (B) Las del seeder, generales: se quedan como están y la Guía solo aporta las claves.
+  - (C) Las dos: las del seeder como clasificación general y las de la Guía en otro grupo del paquete (p. ej. `prestacion.objetivo_guia`).
+- **Opción implementada:** ninguna; no se cambia nada hasta la respuesta.
+- **Respuesta (literal):** pendiente de Francisco.
+- **Estado:** `abierta`
+
+## DS-2026-12-15-02
+
+- **Fecha y hora:** 2026-12-15 16:10 (Europe/Madrid)
+- **Tarea:** separación del municipio de Madrid, tarea 4.7 (ORG-7 y ORG-9: terminología «Ayuntamiento» y «PISO»).
+- **Pregunta (de la instrucción):** ¿las etiquetas visibles «Compromisos del Ayuntamiento» y «PISO» pasan a configuración o a un término neutro, o se quedan?
+- **Contexto:** las tablas, modelos y códigos (`plan_actuaciones_ayuntamiento`, `PlanActuacionAyuntamiento`, `piso_firmados`, código documental `piso_firmado`) no se renombran en ningún caso. Lo visible:
+  - «Compromisos del Ayuntamiento», «Nueva actuación del Ayuntamiento» y «Editar actuación del Ayuntamiento» en el editor del plan (`plan/actuaciones-ayuntamiento.blade.php`). En el PDF del plan, la columna «Del Ayuntamiento». Y el mensaje de validación «Las actuaciones del Ayuntamiento deben estar vinculadas a una prestación».
+  - «PISO firmado» en la subida del plan firmado (`piso-firmado-upload.blade.php`, mensajes de `PisoFirmadoUpload`) y el título del documento «PISO firmado» (`PisoFirmadoService`). El PISO también da nombre al plan principal en comentarios y en el aviso de vigilancia de tipos de plan («Ningún tipo de plan activo es el principal (el PISO)»).
+- **Opciones:**
+  - (A) Término neutro fijo: «Compromisos de la entidad» / «De la entidad», y «plan principal firmado» en lugar de «PISO firmado».
+  - (B) Desde la configuración: «Compromisos de {entidad}» con la clave `nombre_organizacion` (que da el paquete) y, para el plan principal, el nombre de su tipo de plan («{tipo de plan} firmado»), que en Madrid sigue siendo el PISO.
+  - (C) Se quedan como están.
+- **Opción implementada:** ninguna; no se cambia nada hasta la respuesta.
+- **Respuesta (literal):** pendiente de Francisco.
+- **Estado:** `abierta`
+
+## DS-2026-12-15-03
+
+- **Fecha y hora:** 2026-12-15 16:10 (Europe/Madrid)
+- **Tarea:** separación del municipio de Madrid, tarea 4.9 (OTR-3: idioma y zona horaria).
+- **Pregunta (de la instrucción):** ¿se mantienen `timezone = 'UTC'` y `locale = 'en'`? ¿La zona horaria va al manifiesto del municipio, por Canarias?
+- **Contexto:**
+  - **Zona horaria.** `config/app.php` L68 fija `'timezone' => 'UTC'` sin variable de entorno, y en el código no hay ninguna conversión a `Europe/Madrid`. Solo el listado de auditoría pasa `config('app.timezone')`, que es UTC. Así que `now()`, «hoy» y las horas que se guardan con `now()` (auditoría, citas cerradas por el planificador, plazos) van en UTC, una o dos horas por detrás de la hora peninsular. Las horas que teclea un profesional se guardan tal cual. Cambiar la zona horaria cambia la lectura de todas las fechas ya guardadas con `now()`. Por eso la instrucción dice que no se toque nada.
+  - **Idioma.** L81 y L83: `locale` y `fallback_locale` por defecto `en`, con `APP_LOCALE=en` en `.env.example`. Existen `lang/es` y `lang/es.json`.
+- **Opciones:**
+  - (A) Se mantienen UTC y `en`.
+  - (B) `es` como idioma por defecto (cambio sin riesgo para los datos) y la zona horaria sigue en UTC.
+  - (C) Además, la zona horaria pasa a `Europe/Madrid` por configuración (`APP_TIMEZONE`) o al manifiesto del municipio (`Atlantic/Canary` en Canarias). Antes hay que migrar o reinterpretar las fechas guardadas en UTC.
+- **Opción implementada:** ninguna; no se cambia nada hasta la respuesta.
+- **Respuesta (literal):** pendiente de Francisco.
+- **Estado:** `abierta`

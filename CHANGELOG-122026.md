@@ -2,6 +2,14 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — Separación del municipio de Madrid, tareas 4.4, 4.7 y 4.9: tres preguntas
+
+Área: prestaciones, plan, configuración. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, fase 4. Sin cambios de código: cada tarea pide solo una pregunta.
+
+- DS-2026-12-15-01 (4.4, PRE-3): qué lista de objetivos generales de las prestaciones manda, la del seeder o la de la Guía. Incluye las dos listas lado a lado.
+- DS-2026-12-15-02 (4.7, ORG-7 y ORG-9): si las etiquetas visibles «Compromisos del Ayuntamiento» y «PISO firmado» pasan a un término neutro o a la configuración, o se quedan. Las tablas, los modelos y los códigos no se renombran en ningún caso.
+- DS-2026-12-15-03 (4.9, OTR-3): idioma y zona horaria. Se ha visto que `timezone` está fijo en UTC sin variable de entorno y que nada convierte a hora peninsular; está en el contexto de la pregunta. No se toca nada.
+
 ## 2026-12-15 — Corrección: docblock apilado en `GeocodificadorService` (suite nocturna manual)
 
 Área: geocodificación. La suite nocturna lanzada a mano tras la fase 3 (run 49567127292) dio 1 fallo en 2797 tests: TF-QC-32 (`DocblocksEstructuralesTest`).
