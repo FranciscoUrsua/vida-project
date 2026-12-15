@@ -2,6 +2,13 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — Corrección: docblock apilado en `GeocodificadorService` (suite nocturna manual)
+
+Área: geocodificación. La suite nocturna lanzada a mano tras la fase 3 (run 49567127292) dio 1 fallo en 2797 tests: TF-QC-32 (`DocblocksEstructuralesTest`).
+
+- En la tarea 3.6 el docblock de `usaCallejeroLocal()` quedó entre el de `proveedorActivo()` y su método, así que había dos docblocks seguidos. Cada uno vuelve a estar sobre su método; el código no cambia.
+- `DocblocksEstructuralesTest` en verde.
+
 ## 2026-12-15 — Separación del municipio de Madrid, tarea 3.8: nada de Madrid fuera del paquete (TF-MUN-23)
 
 Área: arquitectura, textos del núcleo. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 3.8 (E.11 de la auditoría). Cierra la fase 3.
