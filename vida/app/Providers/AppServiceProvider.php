@@ -11,6 +11,7 @@ use App\Policies\BackofficePolicy;
 use App\Services\AmbitoUsuario;
 use App\Services\Auditoria\AuditarAutenticacion;
 use App\Services\Auth\LimiteIntentosAcceso;
+use App\Services\Geocodificacion\ParserDireccion;
 use App\Services\Sistema\Comprobaciones\ComprobacionAntivirus;
 use App\Services\Sistema\Comprobaciones\ComprobacionCallejero;
 use App\Services\Sistema\Comprobaciones\ComprobacionColaFallidos;
@@ -32,6 +33,7 @@ use Modules\Agenda\Models\PerfilHorarioProfesional;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\TipoCentro;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
+use Modules\Organizacion\Services\IdentidadMunicipio;
 use Throwable;
 
 /**
@@ -45,6 +47,9 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->scoped(AmbitoUsuario::class);
         $this->app->scoped(CentroDeUsuario::class);
+
+        // El código postal que reconoce el parser es el de la provincia del municipio configurado (tarea 3.5)
+        $this->app->bind(ParserDireccion::class, fn () => new ParserDireccion(substr(app(IdentidadMunicipio::class)->codigoIne(), 0, 2) ?: null));
 
         // Las comprobaciones de infraestructura; las de dominio las registra su módulo
         $this->app->tag([

@@ -18,7 +18,7 @@ final class DireccionAnalizada
      * @param TipoNumeracion|null $tipoNumeracion Número, sin número o kilómetro; null si no hay.
      * @param string|null $numero Número (solo cifras, o con «bis»), sin calificador.
      * @param string|null $calificador Letra pegada al número («15B» → «B»).
-     * @param string|null $codigoPostal Código postal de Madrid (28xxx) si aparece.
+     * @param string|null $codigoPostal Código postal si aparece (de la provincia configurada, si la hay).
      * @param string|null $localidad Localidad escrita tras el número («Alcalá de Henares»), si la hay.
      */
     public function __construct(

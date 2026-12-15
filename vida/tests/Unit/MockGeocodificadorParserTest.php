@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Enums\TipoNumeracion;
 use App\Services\Geocodificacion\Adaptadores\MockGeocodificador;
+use App\Services\Geocodificacion\ParserDireccion;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -21,8 +22,9 @@ class MockGeocodificadorParserTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        // Sin catálogo territorial: el parser se prueba sin base de datos
-        $this->geocodificador = new MockGeocodificador(fn () => null);
+        // Sin catálogo territorial: el parser se prueba sin base de datos. La provincia es la de
+        // Madrid (28): sin ella reconocería cualquier código postal español (tarea 3.5)
+        $this->geocodificador = new MockGeocodificador(fn () => null, new ParserDireccion('28'));
     }
 
     // -------------------------------------------------------------------------

@@ -21,6 +21,13 @@ use App\Enums\TipoNumeracion;
 class ParserDireccion
 {
     /**
+     * @param string|null $provincia Dos primeras cifras del código INE del municipio: solo se reconocen
+     *                               los códigos postales de esa provincia. Sin ella, cualquiera de España
+     *                               (01 a 52). El contenedor la da desde la configuración (tarea 3.5).
+     */
+    public function __construct(private readonly ?string $provincia = null) {}
+
+    /**
      * Tipos de vía reconocidos con sus variantes abreviadas.
      *
      * @var array<string, list<string>>
@@ -208,13 +215,16 @@ class ParserDireccion
     }
 
     /**
-     * Extrae el código postal de Madrid (cinco cifras que empiezan por 28).
+     * Extrae el código postal: cinco cifras que empiezan por la provincia o, sin provincia, por
+     * cualquiera de las de España.
      *
      * @param string $texto Texto completo.
      */
     private function extraerCodigoPostal(string $texto): ?string
     {
-        return preg_match('/\b(28\d{3})\b/', $texto, $m) ? $m[1] : null;
+        $provincia = $this->provincia !== null ? preg_quote($this->provincia, '/') : '(?:0[1-9]|[1-4]\d|5[0-2])';
+
+        return preg_match('/\b('.$provincia.'\d{3})\b/', $texto, $m) ? $m[1] : null;
     }
 
     /**

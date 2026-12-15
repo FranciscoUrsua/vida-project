@@ -2,6 +2,20 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — Separación del municipio de Madrid, tarea 3.5: el código postal de la provincia configurada
+
+Área: geocodificación (parser de direcciones). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 3.5 (TER-8).
+
+- `ParserDireccion` recibe por constructor la provincia (las dos primeras cifras del código INE) y solo reconoce los códigos postales que empiezan por ella. Sin provincia, reconoce cualquier código postal español (01 a 52 seguido de tres cifras).
+  - La configuración no se lee dentro del parser: la pasa el contenedor (`AppServiceProvider`, `bind` con `IdentidadMunicipio::codigoIne()`). Los dos geocodificadores, que se resuelven con el contenedor, la reciben. En Madrid (28) la conducta no cambia.
+- El PHPDoc de `DireccionAnalizada::$codigoPostal` ya no dice «de Madrid (28xxx)».
+- **Tests**:
+  - TF-MUN-21 (`tests/Feature/Municipios/CodigoPostalProvinciaTest.php`): con `codigo_ine = 08019`, «Carrer de Mallorca 1, 08013 Barcelona» da `08013` y «…, 28013 Madrid» no da nada. Sin código INE se extraen los dos, y uno de la «provincia» 53 no.
+  - `tests/Unit/MockGeocodificadorParserTest.php` construye el simulador sin el contenedor: su «Dado» pasa ahora `new ParserDireccion('28')`. Sin provincia, `no_extrae_codigo_postal_si_no_empieza_por_28` fallaba porque se reconocía 08001. El aserto no cambia.
+  - Negativo: con `/\b(28\d{3})\b/` fijo, TF-MUN-21 falla en el primer caso.
+  - En verde: `GeocodificadorCallejeroTest`, TF-MUN-20, `DomicilioCallejeroTest`, `AsignacionPorCallejeroTest`, `DireccionObserverTest` y `MockGeocodificadorParserTest`.
+- **Nota sobre la tarea 3.4**: el commit `3e176666` (`PaqueteCargado`) se llevó por error el `git mv` del geocodificador sin el cambio de nombre de la clase. En ese commit el autoload no encuentra `CallejeroMadridGeocodificador`. Lo arregla el siguiente (`235747a4`), y los dos se subieron juntos. No se reescribe la historia; solo importa a quien haga checkout o bisect sobre `3e176666`.
+
 ## 2026-12-15 — Separación del municipio de Madrid, tarea 3.4: el geocodificador del callejero, del municipio configurado
 
 Área: geocodificación. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 3.4 (TER-7).
