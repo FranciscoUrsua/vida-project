@@ -3,7 +3,7 @@
 namespace App\Services\Geocodificacion\Callejero;
 
 /**
- * Lo que un municipio aporta para importar su callejero (separación del municipio de Madrid,
+ * Lo que un municipio aporta para importar su callejero (separación del municipio,
  * tarea 3.3): dónde está el fichero vigente y cómo se lee. La escritura en `callejero_portales`,
  * el registro en `callejero_importaciones` y la vigilancia son del núcleo (`ImportadorCallejero`).
  *

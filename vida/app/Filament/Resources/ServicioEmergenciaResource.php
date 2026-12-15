@@ -59,7 +59,7 @@ class ServicioEmergenciaResource extends Resource
                         ->required()
                         ->unique(ignoreRecord: true)
                         ->maxLength(100)
-                        ->helperText('Identificador estable en minúsculas con guiones. Ej: samur-social'),
+                        ->helperText('Identificador estable en minúsculas con guiones. Ej: emergencia-social'),
 
                     Textarea::make('descripcion')
                         ->label('Descripción')

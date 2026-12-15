@@ -6,7 +6,7 @@ use Illuminate\Database\Seeder;
 
 /**
  * Lo general del módulo Organizacion: las claves de configuración y los colectivos protegidos.
- * El SAMUR Social y el territorio son del paquete de Madrid (`database/municipios/madrid/`).
+ * Los servicios de emergencia y el territorio son del paquete del municipio (`database/municipios/`).
  */
 class OrganizacionSeeder extends Seeder
 {

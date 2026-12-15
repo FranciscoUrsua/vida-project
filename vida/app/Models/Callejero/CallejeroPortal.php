@@ -8,9 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 /**
- * Número de policía del callejero oficial de Madrid (portal, parcela, fachada…).
+ * Número de policía del callejero oficial del municipio (portal, parcela, fachada…).
  *
- * Copia local del fichero de numeraciones del conjunto 200075 de datos.madrid.es. La
+ * Copia local del fichero de numeraciones que traduce el importador del paquete municipal
+ * (`ImportadorCallejeroInterface`); las columnas siguen la forma del primer callejero importado (TER-10). La
  * consulta el geocodificador `callejero` para normalizar domicilios sin enviar ninguna
  * dirección de una persona a terceros. Se reemplaza entera en cada importación
  * (`callejero:importar`): no tiene baja lógica ni versionado porque no es un dato de

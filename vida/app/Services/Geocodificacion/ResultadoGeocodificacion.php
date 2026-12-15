@@ -31,7 +31,7 @@ use App\Enums\TipoNumeracion;
  * @property-read string|null         $codigoNdp      Identificador del portal (NDP de la BDC)
  * @property-read string|null         $codigoDistrito Dos dígitos, ej: 21
  * @property-read string|null         $codigoBarrio   Código municipal completo, ej: 214
- * @property-read string|null         $seccionCensal  Código INE de 10 dígitos, ej: 2807921028
+ * @property-read string|null         $seccionCensal  Código INE de 10 dígitos: municipio (5), distrito (2) y sección (3)
  * @property-read bool                $reintentable   Si un fallo puede resolverse reintentando (error transitorio)
  *
  * Los cuatro códigos territoriales llegan ya normalizados: el adaptador es

@@ -17,7 +17,7 @@ use Modules\Organizacion\Models\Distrito;
  *
  * Un domicilio elegido en el callejero llega ya normalizado (origen `callejero`) y no
  * pasa por el geocodificador de texto. El texto libre queda como alternativa para
- * personas sin hogar, domicilios fuera de Madrid o direcciones que no estén en el
+ * personas sin hogar, domicilios fuera del municipio o direcciones que no estén en el
  * callejero; ese texto sí lo intenta casar el geocodificador (decisión 2 de las
  * instrucciones).
  *

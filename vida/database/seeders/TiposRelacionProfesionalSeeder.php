@@ -8,7 +8,7 @@ use Modules\Usuarios\Models\TipoRelacionProfesional;
 /**
  * Seeder del catálogo de tipos de relación profesional.
  *
- * Carga los tipos de vínculo habituales en el Ayuntamiento de Madrid.
+ * Carga los tipos de vínculo habituales en una administración local.
  * El campo es_externo=true indica que el campo organizacion del
  * profesional es relevante para ese tipo de relación.
  * Configurable desde el backoffice.

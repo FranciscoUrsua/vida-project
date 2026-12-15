@@ -7,8 +7,8 @@ use SplFileObject;
 use Symfony\Component\Yaml\Yaml;
 
 /**
- * Lectura de un paquete municipal de `database/municipios/<slug>/` (separación del municipio de
- * Madrid, fase 2). Solo lee: no valida ni toca la base de datos.
+ * Lectura de un paquete municipal de `database/municipios/<slug>/` (separación del municipio,
+ * fase 2). Solo lee: no valida ni toca la base de datos.
  */
 class PaqueteMunicipal
 {

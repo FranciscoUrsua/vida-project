@@ -20,7 +20,7 @@ use RuntimeException;
  * @property int $id
  * @property int $distrito_id
  * @property int|null $barrio_id
- * @property string $codigo_ine Código de 10 dígitos, ej: 2807921028.
+ * @property string $codigo_ine Código INE de 10 dígitos: municipio (5), distrito (2) y sección (3).
  * @property string $codigo_en_distrito Número dentro del distrito, ej: 28.
  * @property bool $activa
  * @property Carbon|null $vigente_desde

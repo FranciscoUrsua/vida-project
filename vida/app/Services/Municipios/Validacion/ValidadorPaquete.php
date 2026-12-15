@@ -24,7 +24,7 @@ use Symfony\Component\Yaml\Yaml;
 use Throwable;
 
 /**
- * Valida un paquete municipal sin tocar la base de datos (separación del municipio de Madrid,
+ * Valida un paquete municipal sin tocar la base de datos (separación del municipio,
  * tarea 2.2): el esquema de cada fichero y las referencias cruzadas entre ficheros del paquete.
  *
  * Paquete parcial (D1): que falte un fichero, una UO o un centro, o que se referencie una UO o un

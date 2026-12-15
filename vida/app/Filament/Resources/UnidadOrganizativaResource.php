@@ -54,7 +54,7 @@ class UnidadOrganizativaResource extends Resource
                     TextInput::make('nombre_corto')
                         ->label('Nombre corto / acrónimo')
                         ->maxLength(40)
-                        ->placeholder('p. ej.: CSS Vallecas')
+                        ->placeholder('p. ej.: Centro de Servicios Sociales Norte')
                         ->helperText('Se muestra en badges y cabeceras de expediente.'),
 
                     Select::make('tipo')

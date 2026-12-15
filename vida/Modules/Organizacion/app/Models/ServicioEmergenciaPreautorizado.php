@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
  * consulta a Historias de ciudadanos especialmente protegidos,
  * sin necesidad de aprobación previa (principio 3.6, excepción urgencia).
  * El acceso queda registrado en auditoría.
- * Por defecto: SAMUR Social.
+ * Los declara el paquete municipal (`organizacion/servicios_emergencia.yaml`).
  *
  * @property int $id
  * @property string $nombre

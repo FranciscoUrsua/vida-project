@@ -81,7 +81,7 @@ class EstiloInformeResource extends Resource
                         ->label('Nombre de la unidad')
                         ->maxLength(200)
                         ->nullable()
-                        ->helperText('Ej: Centro de Servicios Sociales de Vallecas.'),
+                        ->helperText('Ej: Centro de Servicios Sociales Norte.'),
 
                     TextInput::make('telefono_cabecera')
                         ->label('Teléfono')

@@ -73,7 +73,7 @@
                             wire:model="nombre"
                             type="text"
                             class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 @error('nombre') border-red-500 @enderror"
-                            placeholder="Ej: Centro de Servicios Sociales Arganzuela"
+                            placeholder="Ej: Centro de Servicios Sociales Norte"
                         />
                         @error('nombre')
                             <p class="mt-1 text-xs text-red-600">{{ $message }}</p>

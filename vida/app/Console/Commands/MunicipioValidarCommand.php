@@ -8,7 +8,7 @@ use Illuminate\Console\Command;
 use Throwable;
 
 /**
- * Valida un paquete municipal sin tocar la base de datos (separación del municipio de Madrid, tarea 2.2).
+ * Valida un paquete municipal sin tocar la base de datos (separación del municipio, tarea 2.2).
  * Termina con 1 si hay errores; los avisos de un paquete parcial no lo impiden.
  */
 class MunicipioValidarCommand extends Command

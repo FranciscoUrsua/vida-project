@@ -23,7 +23,7 @@ use Modules\Prestaciones\Database\Seeders\CatalogosSistemaSeeder;
  * organización (centros, tipos de slot, tipos de cita, horarios, plantillas, fichas de valoración,
  * parámetros de informe) se crea en el backoffice. `DatabaseSeeder` sigue siendo el de desarrollo.
  *
- * Nada de un municipio concreto (separación del municipio de Madrid, tarea 1.3): sin UO, tipos de
+ * Nada de un municipio concreto (separación del municipio, tarea 1.3): sin UO, tipos de
  * centro, tipos de plan ni prestaciones no se pueden crear centros ni abrir planes hasta cargar el
  * paquete del municipio (`vida:municipio:cargar <slug>`) o configurarlos en el backoffice.
  */

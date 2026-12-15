@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Qué paquete municipal tiene la instalación y qué le falta para que un centro funcione con sus
- * datos (separación del municipio de Madrid, tarea 2.3). Es el sitio donde mirar en vez de los
+ * datos (separación del municipio, tarea 2.3). Es el sitio donde mirar en vez de los
  * avisos que antes se perdían en la consola de los seeders.
  */
 class MunicipioEstadoCommand extends Command

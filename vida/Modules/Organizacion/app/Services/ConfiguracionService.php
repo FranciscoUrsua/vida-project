@@ -16,7 +16,7 @@ use Modules\Organizacion\Models\Configuracion;
  *
  * Uso:
  *   app(ConfiguracionService::class)->get('nombre_organizacion');
- *   app(ConfiguracionService::class)->set('nombre_organizacion', 'Ayuntamiento de Madrid');
+ *   app(ConfiguracionService::class)->set('nombre_organizacion', 'Ayuntamiento de Ejemplo');
  */
 class ConfiguracionService
 {

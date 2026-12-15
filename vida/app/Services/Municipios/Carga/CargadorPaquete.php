@@ -21,7 +21,7 @@ use InvalidArgumentException;
 use Modules\Organizacion\Services\ConfiguracionService;
 
 /**
- * Carga un paquete municipal (separación del municipio de Madrid, tarea 2.3): valida, y solo sin
+ * Carga un paquete municipal (separación del municipio, tarea 2.3): valida, y solo sin
  * errores carga los módulos en el orden de D1, cada uno en su transacción. Crea lo que falta y no
  * modifica lo que existe (opción A de DS-2026-12-14-15). Nadie lo llama por defecto: ni los
  * seeders, ni las migraciones, ni el planificador (TF-MUN-10).

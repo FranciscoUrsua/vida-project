@@ -2,6 +2,37 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — Separación del municipio de Madrid, tarea 3.8: nada de Madrid fuera del paquete (TF-MUN-23)
+
+Área: arquitectura, textos del núcleo. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 3.8 (E.11 de la auditoría). Cierra la fase 3.
+
+- **TF-MUN-23** (`tests/Feature/Arquitectura/SinDatosMunicipalesEnNucleoTest.php`):
+  - **Qué busca:** «28079», «madrid.es», «Vallecas», «Entrevías», «SAMUR», «Línea Madrid» y «Madrid», sin distinguir mayúsculas.
+  - **Dónde:** en `app/`, `Modules/*/app`, `Modules/*/resources`, `resources/`, `config/`, `routes/`, los seeders de los módulos y los del camino general (`DatosInicialesSeeder` y los que llama, sacados de su código).
+  - **Qué no recorre:** `app/Municipios/Madrid/` y `config/municipios/`.
+  - **Recorrido propio:** el de `SinLogicaEspecificaTest` es privado y mira otras carpetas; no se fusionan.
+- **Excepciones, por fichero y con su motivo:**
+  - los simuladores de TER-13: `MockGeocodificador`, `HabitantesInventados` y `config/padron.php`. Este último también lleva la sección ePob;
+  - los dos ficheros del conector ePob, hasta la tarea 4.2;
+  - las líneas de comentario o PHPDoc que dicen «ej:».
+
+  Una prueba comprueba que cada fichero exceptuado existe, para retirar el que sobre.
+- **Decisión no prevista en la instrucción:** antes de buscar, el escáner quita el nombre del documento `docs/instrucciones-cli/2026-11-callejero-madrid.md`, que citan seis `@see`. Es una referencia a un documento, no un dato, y `docs/` no se toca. Es un literal exacto, no un comodín.
+- **Negativo:**
+  - el escáner detecta cada literal en un texto de prueba;
+  - un «Madrid» añadido a `routes/console.php` hace fallar TF-MUN-23;
+  - «Ej: samur-social» fuera de un comentario se detecta.
+- **Textos corregidos para dejarlo en verde:**
+  - Las citas «(separación del municipio de Madrid, tarea …)» de los comandos y servicios del paquete y de `DatosInicialesSeeder` pasan a «(separación del municipio, tarea …)».
+  - PHPDoc de `CallejeroPortal`, `TipoNumeroCallejero`, `Distrito`, `ConfiguracionService` («Ayuntamiento de Ejemplo»), `SeleccionDomicilio`, `ServicioEmergenciaPreautorizado` (los servicios los declara el paquete) y `OrganizacionSeeder`.
+  - Los ejemplos de código INE de `ResultadoGeocodificacion` y `SeccionCensal` describen la forma (municipio, distrito y sección) en lugar de dar uno de Madrid. Así `rg 28079 app Modules/*/app config routes` no encuentra nada, como pide el cierre de la fase.
+  - **ORG-8, adelantado de la tarea 4.6:** los placeholders y ayudas «CSS Vallecas», «Centro de Servicios Sociales de Vallecas» y «Centro de Servicios Sociales Arganzuela» pasan a «Centro de Servicios Sociales Norte». Están en `UnidadOrganizativaResource`, `EstiloInformeResource` y `gestor-unidades-organizativas.blade.php`.
+  - Más textos:
+    - la ayuda del slug de `ServicioEmergenciaResource` («Ej: emergencia-social»);
+    - el PHPDoc de `RequisitoAccionResource`, que es CIAM-8 de la 4.8;
+    - la cabecera de `TiposRelacionProfesionalSeeder`, que es ORG-6 de la 4.6.
+- `ui:auditar` en verde tras `npm run build`. No hay test que compare esos textos.
+
 ## 2026-12-15 — Seeders de desarrollo de Madrid fuera de los módulos
 
 Área: seeders (Organizacion, Centro, Documentos). Preparación de la tarea 3.8, en su propio commit.

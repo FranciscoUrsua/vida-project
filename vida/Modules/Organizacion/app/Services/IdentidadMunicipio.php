@@ -3,7 +3,7 @@
 namespace Modules\Organizacion\Services;
 
 /**
- * Identidad del municipio que despliega VIDA (separación del municipio de Madrid, tarea 2.6). Es el
+ * Identidad del municipio que despliega VIDA (separación del municipio, tarea 2.6). Es el
  * único sitio que lee estas claves de la configuración: las crea vacías el seeder general, les da
  * valor el paquete del municipio y se editan en el backoffice. Una clave sin valor devuelve ''.
  */

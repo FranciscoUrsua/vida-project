@@ -10,8 +10,8 @@ use Illuminate\Support\Carbon;
 /**
  * Modelo de Distrito municipal.
  *
- * División territorial del municipio. Los 21 distritos de Madrid
- * son los valores iniciales, adaptables a otros municipios.
+ * División territorial del municipio. Los distritos salen del paquete municipal
+ * (`territorio/distritos.csv`).
  * Un ciudadano tiene asignado un centro de servicios sociales
  * según su distrito de residencia.
  *

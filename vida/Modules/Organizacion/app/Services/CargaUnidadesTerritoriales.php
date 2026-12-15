@@ -8,7 +8,7 @@ use RuntimeException;
 
 /**
  * Carga idempotente del catálogo de barrios y secciones censales desde la carpeta
- * `territorio/` del paquete municipal (separación del municipio de Madrid, tarea 2.1).
+ * `territorio/` del paquete municipal (separación del municipio, tarea 2.1).
  *
  * Solo crea los códigos que faltan y no toca los que existen: volver a cargar no duplica filas,
  * ni reactiva lo desactivado, ni deshace un cambio hecho a mano (tarea 2.3: el paquete crea lo que

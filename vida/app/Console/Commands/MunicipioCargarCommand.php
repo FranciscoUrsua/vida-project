@@ -8,7 +8,7 @@ use Illuminate\Console\Command;
 use Throwable;
 
 /**
- * Carga un paquete municipal (separación del municipio de Madrid, tarea 2.3). Funciona en
+ * Carga un paquete municipal (separación del municipio, tarea 2.3). Funciona en
  * producción: son datos de producción, y solo crea lo que falta.
  */
 class MunicipioCargarCommand extends Command

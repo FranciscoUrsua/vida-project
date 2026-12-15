@@ -167,7 +167,7 @@ class RequisitoAccionResource extends Resource
             ->defaultSort('id', 'desc');
     }
 
-    /** Ámbito legible: «Centro: CIAM Puente de Vallecas». */
+    /** Ámbito legible: «Centro: Centro de Servicios Sociales Norte». */
     public static function nombreAmbito(RequisitoAccion $requisito): string
     {
         $nombre = match ($requisito->ambito_tipo) {

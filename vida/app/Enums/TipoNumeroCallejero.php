@@ -3,7 +3,7 @@
 namespace App\Enums;
 
 /**
- * Tipo de un número de policía del callejero oficial de Madrid («Tipologia del numero»).
+ * Tipo de un número de policía del callejero oficial del municipio («Tipologia del numero»).
  *
  * Es enum y no catálogo porque el código decide con él: el autocompletado del domicilio
  * ofrece primero portales y parcelas, que son donde vive la gente (en la Cañada Real hay
