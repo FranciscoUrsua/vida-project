@@ -2,6 +2,14 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — PHPStan encuentra la clase congelada de la migración de Tipo de Centro
+
+Área: calidad (CI). Corrige el commit de la tarea 2.8 (`5d39621f`). Los runs de «Calidad de código» de `5d39621f` y `1ec9fc4e` fallaron.
+
+- `ConfiguracionAsignacionTest` (en `Modules/`, dentro del análisis) usa `Database\Migrations\Legacy\MigracionTipoCentro20261112`, que no está en el autoload: la migración y el test la incluyen con `require_once`. PHPStan no la encontraba («unknown class»).
+- `phpstan.neon` la declara en `scanFiles`. No ignora ningún error ni toca el baseline. Comprobado en local: sin la línea, el error se reproduce; con ella, no.
+- En la 2.8 se dio por limpio el análisis local de ese fichero, pero el filtro con el que se leyó la salida no mostraba el error.
+
 ## 2026-12-15 — Separación del municipio de Madrid, tarea 2.9: la configuración del CIAM, al paquete
 
 Área: instalación (cargador), CIAM, demo. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.9 (D3: es dato de producción de Madrid, «uno de los servicios que se prestan»).

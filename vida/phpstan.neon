@@ -41,6 +41,11 @@ parameters:
     bootstrapFiles:
         - vendor/autoload.php
 
+    # Lógica congelada de una migración histórica (tarea 2.8 de la separación de Madrid): no está en el
+    # autoload, porque solo la incluyen la migración y su test con `require_once`
+    scanFiles:
+        - database/migrations/legacy/MigracionTipoCentro20261112.php
+
     # Ruido acotado (L7, 28 nov 2026). No ampliar: el resto de errores va al baseline o se corrige.
     ignoreErrors:
         # Livewire::test() y similares en tests: PHPStan no resuelve el tipo genérico del componente
