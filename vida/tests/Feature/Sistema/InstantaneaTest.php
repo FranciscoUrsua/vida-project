@@ -1,0 +1,176 @@
+<?php
+
+namespace Tests\Feature\Sistema;
+
+use App\Services\Instantaneas\GestorInstantaneas;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * TF-INST-01 a 05 — Puntos de restauración (`vida:instantanea:*`,
+ * docs/instrucciones-cli/2026-12-datos-demo-ciam.md, paso 2.4).
+ *
+ * Volcado y restauración reales con pg_dump y pg_restore sobre la base de tests, sin la
+ * transacción de RefreshDatabase (pg_dump no vería lo escrito dentro de ella). El dato que
+ * cambia es una tabla propia del test, que se borra al terminar. Las carpetas de ficheros son
+ * temporales del proceso; ni el mantenimiento ni los comandos de después se lanzan.
+ */
+class InstantaneaTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /** @var array<int, string> */
+    protected $connectionsToTransact = [];
+
+    private const TABLA = 'instantanea_prueba';
+
+    private string $storage;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $raiz = $this->carpetaTemporalDeTest('instantaneas');
+        File::deleteDirectory($raiz);
+        $this->storage = $raiz.'/storage/app';
+        File::ensureDirectoryExists($this->storage.'/documentos');
+        File::put($this->storage.'/documentos/hoja.txt', 'original');
+
+        config([
+            'vida.instantaneas.ruta' => $raiz.'/guardadas',
+            'vida.instantaneas.carpetas' => ['storage' => $this->storage],
+            'vida.instantaneas.mantenimiento' => false,
+            'vida.instantaneas.tras_restaurar' => [],
+        ]);
+
+        Schema::dropIfExists(self::TABLA);
+        Schema::create(self::TABLA, function ($tabla): void {
+            $tabla->id();
+            $tabla->string('valor');
+        });
+        DB::table(self::TABLA)->insert(['valor' => 'original']);
+
+        $this->beforeApplicationDestroyed(function () use ($raiz): void {
+            Schema::dropIfExists(self::TABLA);
+            File::deleteDirectory($raiz);
+        });
+    }
+
+    private function cambiarDatos(): void
+    {
+        DB::table(self::TABLA)->update(['valor' => 'cambiado']);
+        File::put($this->storage.'/documentos/hoja.txt', 'cambiado');
+        File::put($this->storage.'/documentos/nueva.txt', 'después de la instantánea');
+    }
+
+    private function valor(): string
+    {
+        return (string) DB::table(self::TABLA)->value('valor');
+    }
+
+    #[Test]
+    public function tf_inst_01_restaurar_devuelve_la_base_y_los_ficheros_al_momento_de_la_instantanea(): void
+    {
+        $this->artisan('vida:instantanea:crear', ['nombre' => 'prueba'])->assertSuccessful();
+
+        $manifiesto = app(GestorInstantaneas::class)->manifiesto('prueba');
+        $this->assertSame(DB::connection()->getDatabaseName(), $manifiesto['base']);
+        $this->assertNotEmpty($manifiesto['ultima_migracion']);
+        $this->assertSame(['base.dump', 'storage.tar.gz'], array_keys($manifiesto['ficheros']));
+
+        $this->cambiarDatos();
+
+        $this->artisan('vida:instantanea:restaurar', ['nombre' => 'prueba'])
+            ->expectsQuestion('Escribe «prueba» para confirmar', 'prueba')
+            ->assertSuccessful();
+
+        $this->assertSame('original', $this->valor());
+        $this->assertSame('original', File::get($this->storage.'/documentos/hoja.txt'));
+        $this->assertFileDoesNotExist($this->storage.'/documentos/nueva.txt');
+
+        $this->artisan('vida:instantanea:listar')->expectsOutputToContain('prueba')->assertSuccessful();
+    }
+
+    #[Test]
+    public function tf_inst_02_no_restaura_en_produccion(): void
+    {
+        $this->artisan('vida:instantanea:crear', ['nombre' => 'prueba'])->assertSuccessful();
+        $this->cambiarDatos();
+        $this->app['env'] = 'production';
+
+        $this->artisan('vida:instantanea:restaurar', ['nombre' => 'prueba', '--confirmar' => true])
+            ->expectsOutputToContain('no se restauran en producción')
+            ->assertFailed();
+
+        $this->assertSame('cambiado', $this->valor());
+        $this->assertSame('cambiado', File::get($this->storage.'/documentos/hoja.txt'));
+    }
+
+    #[Test]
+    public function tf_inst_03_no_restaura_una_instantanea_de_otra_base(): void
+    {
+        $this->artisan('vida:instantanea:crear', ['nombre' => 'prueba'])->assertSuccessful();
+        $ruta = config('vida.instantaneas.ruta').'/prueba/manifiesto.json';
+        $manifiesto = json_decode(File::get($ruta), true);
+        $manifiesto['base'] = 'otra_base';
+        File::put($ruta, (string) json_encode($manifiesto));
+        $this->cambiarDatos();
+
+        $this->artisan('vida:instantanea:restaurar', ['nombre' => 'prueba', '--confirmar' => true])
+            ->expectsOutputToContain('«otra_base»')
+            ->assertFailed();
+
+        $this->assertSame('cambiado', $this->valor());
+    }
+
+    #[Test]
+    public function tf_inst_04_un_tar_que_se_corta_a_mitad_no_deja_vacio_storage_ni_toca_la_base(): void
+    {
+        // Más de un bloque comprimido, para que el corte caiga en mitad del contenido
+        File::put($this->storage.'/documentos/grande.bin', random_bytes(256 * 1024));
+        $this->artisan('vida:instantanea:crear', ['nombre' => 'prueba'])->assertSuccessful();
+
+        // Se corta el tar y se rehace su suma, para que sea tar quien falle al desempaquetar
+        $carpeta = config('vida.instantaneas.ruta').'/prueba';
+        $tar = File::get($carpeta.'/storage.tar.gz');
+        File::put($carpeta.'/storage.tar.gz', substr($tar, 0, intdiv(strlen($tar), 2)));
+        $manifiesto = json_decode(File::get($carpeta.'/manifiesto.json'), true);
+        $manifiesto['ficheros']['storage.tar.gz']['sha256'] = hash_file('sha256', $carpeta.'/storage.tar.gz');
+        File::put($carpeta.'/manifiesto.json', (string) json_encode($manifiesto));
+        $this->cambiarDatos();
+
+        $this->artisan('vida:instantanea:restaurar', ['nombre' => 'prueba', '--confirmar' => true])
+            ->expectsOutputToContain('No se ha podido desempaquetar')
+            ->assertFailed();
+
+        $this->assertSame('cambiado', File::get($this->storage.'/documentos/hoja.txt'));
+        $this->assertFileExists($this->storage.'/documentos/nueva.txt');
+        $this->assertSame([], glob(dirname($this->storage).'/app.restaurando-*'));
+        $this->assertSame('cambiado', $this->valor());
+    }
+
+    #[Test]
+    public function tf_inst_05_crear_con_un_nombre_que_ya_existe_pide_confirmacion(): void
+    {
+        $this->artisan('vida:instantanea:crear', ['nombre' => 'prueba'])->assertSuccessful();
+        $fecha = app(GestorInstantaneas::class)->manifiesto('prueba')['fecha'];
+        $this->cambiarDatos();
+
+        $this->artisan('vida:instantanea:crear', ['nombre' => 'prueba'])
+            ->expectsConfirmation('Ya existe la instantánea «prueba». ¿Sustituirla?', 'no')
+            ->assertFailed();
+        $this->assertSame($fecha, app(GestorInstantaneas::class)->manifiesto('prueba')['fecha']);
+
+        $this->artisan('vida:instantanea:restaurar', ['nombre' => 'prueba'])
+            ->expectsQuestion('Escribe «prueba» para confirmar', 'otra cosa')
+            ->assertFailed();
+        $this->assertSame('cambiado', $this->valor());
+
+        $this->artisan('vida:instantanea:crear', ['nombre' => 'prueba', '--sobrescribir' => true])->assertSuccessful();
+        $this->artisan('vida:instantanea:crear', ['nombre' => '../fuera'])->assertFailed();
+    }
+}

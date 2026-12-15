@@ -61,6 +61,14 @@ jobs:
           qpdf --version | head -1
           echo "Ghostscript $(gs --version)"
 
+      # Las instantáneas (InstantaneaTest) vuelcan y restauran la base de tests: pg_dump no
+      # trabaja con un servidor más nuevo que él, y el runner trae un cliente anterior al 18.
+      - name: Cliente de PostgreSQL 18
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-18
+          pg_dump --version
+
       # Ubuntu confina qpdf y gs con AppArmor y no les deja leer la zona temporal de
       # ingesta («Permission denied»). Mismas reglas locales que en staging
       # (docs/decisiones-tecnicas.md, sección 14), con la ruta del runner.

@@ -26,4 +26,30 @@ return [
         ],
     ],
 
+    // Puntos de restauración de entornos de prueba y demo, nunca de producción
+    // (docs/instrucciones-cli/2026-12-datos-demo-ciam.md, paso 2).
+    'instantaneas' => [
+        'ruta' => env('VIDA_INSTANTANEAS_RUTA', '/var/backups/vida/instantaneas'),
+
+        // Carpetas que se guardan y se restauran, por nombre de fichero dentro de la
+        // instantánea. Los documentos custodiados van aparte cuando viven fuera de
+        // storage/app (en staging, DOCUMENTOS_RUTA=/srv/vida/documentos).
+        'carpetas' => null,
+
+        // La restauración pone la aplicación en mantenimiento y, al terminar, lanza estos
+        // comandos (las migraciones desplegadas después de la instantánea se aplican solas).
+        'mantenimiento' => true,
+        'tras_restaurar' => [
+            'migrate' => ['--force' => true],
+            'optimize:clear' => [],
+            'queue:restart' => [],
+        ],
+
+        'binarios' => [
+            'pg_dump' => env('VIDA_PG_DUMP', 'pg_dump'),
+            'pg_restore' => env('VIDA_PG_RESTORE', 'pg_restore'),
+            'tar' => 'tar',
+        ],
+    ],
+
 ];

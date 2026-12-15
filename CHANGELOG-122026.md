@@ -2,6 +2,34 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — Datos de la demo del CIAM, paso 2: puntos de restauración (`vida:instantanea:*`)
+
+Área: sistema (comandos de consola). Instrucción `docs/instrucciones-cli/2026-12-datos-demo-ciam.md`, paso 2. El paso 0 (verificación) se informó en la sesión, sin cambios.
+
+- **Comandos:** `vida:instantanea:crear {nombre} [--sobrescribir]`, `vida:instantanea:restaurar {nombre} [--confirmar]` y `vida:instantanea:listar`. La lógica está en `App\Services\Instantaneas\GestorInstantaneas`.
+- **Qué guarda**, en `VIDA_INSTANTANEAS_RUTA/<nombre>/` (por defecto `/var/backups/vida/instantaneas`):
+  - `base.dump`: `pg_dump -Fc --no-owner --no-privileges` de la conexión por defecto;
+  - un `tar.gz` por carpeta;
+  - `manifiesto.json`: fecha, commit, última migración, base, entorno, carpetas, tamaño y sha256 de cada fichero.
+  La instantánea se escribe en una carpeta al lado y solo al final ocupa su sitio, así que una creación fallida no estropea la anterior.
+- **Restauración:**
+  - se niega en producción, si la base del manifiesto no es la de la conexión y si una suma de comprobación no coincide;
+  - pide escribir el nombre, salvo con `--confirmar`;
+  - pone la aplicación en mantenimiento (503 propio), desempaqueta las carpetas al lado de las actuales, corta las demás conexiones, lanza `pg_restore --clean --if-exists --no-owner --single-transaction` y cambia las carpetas;
+  - después lanza `migrate --force`, `optimize:clear` y `queue:restart`, da escritura al grupo en `storage` y `bootstrap/cache` (`chmod -R ug+rwX`), levanta la aplicación y lanza `demo:ciam:comprobar` si existe.
+- **Decisiones que no estaban en la instrucción:**
+  - **Documentos.** En staging, los de la custodia están fuera de `storage/app` (`DOCUMENTOS_RUTA=/srv/vida/documentos`), así que la instantánea guarda también el disco `documentos`: `storage.tar.gz` y `documentos.tar.gz`. Si una carpeta está dentro de otra, no se guarda dos veces.
+  - **Orden.** Las carpetas se desempaquetan **antes** de tocar la base: si el tar está roto, ni la base ni los ficheros cambian. La instrucción ponía `pg_restore` primero.
+  - **Configurable** en `config/vida.php` (`instantaneas`): ruta, carpetas, mantenimiento, comandos de después y binarios. Los tests apagan el mantenimiento y los comandos de después, que en paralelo afectarían a los demás procesos.
+  - **Usuario.** En staging los documentos son de `www-data` con permisos 700, así que los comandos se lanzan como `www-data` (`sudo -u www-data php artisan …`). La instrucción decía «el usuario del despliegue», pero `jupiter` no puede leerlos.
+- **CI:** la suite nocturna instala el cliente de PostgreSQL 18, porque el `pg_dump` del runner es anterior al servidor `postgres:18`.
+- **Tests:** `tests/Feature/Sistema/InstantaneaTest.php`, TF-INST-01 a 05:
+  - crear y restaurar con un dato y un fichero cambiados entre medias;
+  - negativa en producción **[negativo]** y con un manifiesto de otra base **[negativo]**: comprobado que los dos fallan sin su comprobación;
+  - un tar cortado a mitad no vacía `storage/app` ni toca la base;
+  - confirmación al sobrescribir y al restaurar, y nombre no válido.
+  Usan `pg_dump` y `pg_restore` reales sobre la base de tests, sin la transacción de `RefreshDatabase`. Los 5 en verde.
+
 ## 2026-12-15 — Separación del municipio de Madrid, tarea 4.8 (CIAM-6): los domicilios del mundo «Prueba CIAM», en su YAML
 
 Área: demo (mundos aditivos). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 4.8, segunda parte (CIAM-6, molesta). Cierra la fase 4.
