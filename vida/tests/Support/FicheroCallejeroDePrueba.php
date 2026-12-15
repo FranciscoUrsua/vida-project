@@ -2,6 +2,9 @@
 
 namespace Tests\Support;
 
+use App\Models\MunicipioPaquete;
+use Modules\Organizacion\Services\ConfiguracionService;
+
 /**
  * Genera ficheros del callejero con el formato real del conjunto 200075 de datos.madrid.es.
  *
@@ -25,6 +28,16 @@ class FicheroCallejeroDePrueba
         'Situacion de la via respecto al terreno', 'Tipo de denominacion de la via',
         'Parcela catastral del numero', 'Tipologia del numero', 'Zona de valor del numero',
     ];
+
+    /**
+     * Dado de los tests del callejero: el paquete de Madrid figura como cargado (su manifiesto
+     * declara el importador del callejero, tarea 3.3) y el municipio tiene su código INE.
+     */
+    public static function declararPaqueteMadrid(): void
+    {
+        MunicipioPaquete::create(['slug' => 'madrid', 'version' => 1, 'usuario' => 'test', 'modulos' => [], 'resumen' => []]);
+        app(ConfiguracionService::class)->set('codigo_ine', '28079');
+    }
 
     /**
      * Número de la calle Mayor 15 (distrito 01, barrio 6), con datos con la forma de los reales.

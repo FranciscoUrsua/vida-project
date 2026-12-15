@@ -2,6 +2,7 @@
 
 namespace App\Services\Municipios\Validacion;
 
+use App\Services\Geocodificacion\Callejero\ImportadoresCallejero;
 use App\Services\Municipios\GuiaPrestaciones;
 use App\Services\Municipios\PaqueteMunicipal;
 use BackedEnum;
@@ -162,6 +163,11 @@ class ValidadorPaquete
             'modulos.*' => ['string', 'in:'.implode(',', self::MODULOS)],
             'ficheros' => ['array'],
         ], ['codigo_ine.regex' => 'el código INE del municipio tiene 5 cifras']);
+
+        $importador = $manifiesto['adaptadores']['importador_callejero'] ?? null;
+        if ($importador !== null && (! is_string($importador) || app(ImportadoresCallejero::class)->porNombre($importador) === null)) {
+            $this->resultado->error('municipio.yaml', 'adaptadores.importador_callejero', 'no hay ningún importador del callejero con ese nombre (config/municipios/<nombre>.php, clave importador_callejero)');
+        }
     }
 
     private function configuracion(PaqueteMunicipal $paquete): void

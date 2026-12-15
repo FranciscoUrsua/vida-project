@@ -29,10 +29,10 @@ modulos:
   - consentimientos
   - servicios
 
-# Se rellenan en las fases 3 y 4.
+# Adaptadores del municipio, por nombre (config/municipios/<nombre>.php). El padrón, en la fase 4.
 adaptadores:
   geocodificador: callejero
-  importador_callejero: null
+  importador_callejero: madrid
   padron: null
 
 # Ficheros de UO y de centros, y si están completos (D1: el dataset es parcial).

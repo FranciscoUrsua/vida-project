@@ -38,6 +38,8 @@ class NormalizarPendientesCallejeroTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // El importador del callejero es el del paquete cargado (tarea 3.3)
+        Fichero::declararPaqueteMadrid();
         $this->montarEscenarioAsignacion();
 
         $ruta = Fichero::escribir([Fichero::fila(['Codigo de barrio' => '01', 'Seccion censal' => '001'])], $this->carpetaTemporalDeTest('callejero').'/callejero.csv');

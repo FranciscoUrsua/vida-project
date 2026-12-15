@@ -44,6 +44,8 @@ class AsignacionPorCallejeroTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // El importador del callejero es el del paquete cargado (tarea 3.3)
+        Fichero::declararPaqueteMadrid();
         $this->montarEscenarioAsignacion();
         $this->servicio = app(AsignacionCentroService::class);
 

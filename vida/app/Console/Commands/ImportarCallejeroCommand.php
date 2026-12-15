@@ -2,19 +2,20 @@
 
 namespace App\Console\Commands;
 
-use App\Services\Geocodificacion\Callejero\FuenteCallejero;
 use App\Services\Geocodificacion\Callejero\ImportacionCallejeroException;
 use App\Services\Geocodificacion\Callejero\ImportadorCallejero;
+use App\Services\Geocodificacion\Callejero\ImportadoresCallejero;
 use Illuminate\Console\Command;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Actualiza la copia local del callejero oficial de Madrid.
+ * Actualiza la copia local del callejero oficial del municipio, con el importador que declara el
+ * paquete municipal cargado (tarea 3.3). Sin importador, termina con error sin descargar nada.
  *
- * Sin opciones, descarga la versión vigente del portal de datos abiertos; con
- * `--fichero`, importa un CSV local (tests y emergencias). Si algo falla, la copia
- * anterior se conserva. Planificado semanalmente (routes/console.php).
+ * Sin opciones, descarga la versión vigente de la fuente del municipio; con `--fichero`, importa
+ * un fichero local (tests y emergencias). Si algo falla, la copia anterior se conserva.
+ * Planificado semanalmente (routes/console.php).
  *
  * Uso:
  *   php artisan callejero:importar
@@ -25,16 +26,19 @@ use Illuminate\Support\Facades\Log;
 class ImportarCallejeroCommand extends Command
 {
     protected $signature = 'callejero:importar
-                            {--fichero= : CSV local con el formato del conjunto 200075, en vez de descargarlo}';
+                            {--fichero= : fichero local con el formato del callejero del municipio, en vez de descargarlo}';
 
-    protected $description = 'Importa el callejero oficial de Madrid (números con distrito, barrio, sección y coordenadas)';
+    protected $description = 'Importa el callejero oficial del municipio (números con distrito, barrio, sección y coordenadas)';
 
-    /**
-     * @param FuenteCallejero $fuente Localiza y descarga el fichero vigente.
-     * @param ImportadorCallejero $importador Carga el fichero en la tabla.
-     */
-    public function handle(FuenteCallejero $fuente, ImportadorCallejero $importador): int
+    public function handle(ImportadoresCallejero $importadores, ImportadorCallejero $importador): int
     {
+        $fuente = $importadores->delPaqueteCargado();
+        if ($fuente === null) {
+            $this->error('El paquete municipal cargado no declara un importador del callejero (adaptadores.importador_callejero de municipio.yaml), o no hay ningún paquete cargado. No se descarga nada.');
+
+            return self::FAILURE;
+        }
+
         $local = $this->option('fichero');
         $temporal = null;
 
@@ -47,7 +51,7 @@ class ImportarCallejeroCommand extends Command
                 }
 
                 $ruta = $local;
-                $version = FuenteCallejero::versionDe($local);
+                $version = $fuente->versionDe($local);
                 $origen = (string) realpath($local);
             } else {
                 ['url' => $origen, 'version' => $version] = $fuente->recursoVigente();
@@ -56,7 +60,7 @@ class ImportarCallejeroCommand extends Command
                 $fuente->descargar($origen, $ruta);
             }
 
-            $importacion = $importador->importar($ruta, $version, $origen);
+            $importacion = $importador->importar($ruta, $version, $origen, $fuente);
         } catch (ImportacionCallejeroException|ConnectionException $e) {
             Log::warning('callejero:importar: '.$e->getMessage());
             $this->error($e->getMessage().' La copia anterior del callejero se conserva.');

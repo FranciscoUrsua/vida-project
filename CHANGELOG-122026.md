@@ -2,6 +2,27 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — Separación del municipio de Madrid, tarea 3.3: importador del callejero por municipio
+
+Área: geocodificación (callejero), paquete de Madrid. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 3.3 (TER-6).
+
+- **Núcleo**:
+  - `ImportadorCallejeroInterface` (`app/Services/Geocodificacion/Callejero/`) da la fuente (`recursoVigente`, `descargar`, `versionDe`) y entrega las filas con la forma de `callejero_portales`, o null por cada fila ilegible.
+  - `ImportadorCallejero` se queda con lo común: la transacción, la escritura por lotes, el umbral de descartadas y `callejero_importaciones`. Pide las filas al importador del paquete cargado y conserva `importar($ruta, $version, $origen)`, que usan los tests.
+  - `ImportadoresCallejero` resuelve qué importador toca: el que declara `adaptadores.importador_callejero` en el manifiesto del último paquete cargado (`MunicipioPaquete::ultimo()`). Su clase se lee de `config/municipios/<nombre>.php` (clave `importador_callejero`).
+- **Madrid**: `App\Municipios\Madrid\Callejero\ImportadorCallejeroMadrid` reúne las columnas del conjunto 200075, la lectura en Windows-1252, la regla del código de barrio y la fuente CKAN (`FuenteCallejero`, que se retira). Ningún dato cambia.
+  - El prefijo de la sección se lee de `IdentidadMunicipio`. Sin código INE, la importación falla con mensaje y no deja secciones sin prefijo.
+- **Configuración**: los ids CKAN y el tiempo de descarga salen de `config/geocodificacion.php` a **`config/municipios/madrid.php`**. Elegí ese fichero y no el manifiesto porque es configuración del adaptador, no dato del municipio, y porque así la clase del importador y su fuente quedan juntas. `geocodificacion.php` conserva el umbral de descartadas y el de similitud.
+- **Manifiesto de Madrid**: `adaptadores.importador_callejero: madrid`. El validador rechaza un importador declarado que no exista.
+- **`callejero:importar`**:
+  - Usa el importador del paquete cargado. Sin paquete cargado, o si este no declara importador, termina con error, sin ninguna petición HTTP y sin tocar nada.
+  - **Consecuencia en staging**: mientras no se lance allí `vida:municipio:cargar madrid` (la transición, PD-2026-12-14-05), la importación semanal del domingo falla con ese mensaje. La copia del callejero que ya hay se conserva.
+- **Tests**:
+  - `FicheroCallejeroDePrueba::declararPaqueteMadrid()` es el «Dado» de los seis ficheros de test del callejero (`ImportacionCallejeroTest`, `GeocodificadorCallejeroTest`, `CentroCallejeroTest`, `NormalizarPendientesCallejeroTest`, `AsignacionPorCallejeroTest` y `DomicilioCallejeroTest`): registra el paquete `madrid` como cargado y pone `codigo_ine = 28079`. Ningún aserto cambia, y los seis pasan.
+  - TF-MUN-19 (`tests/Feature/Municipios/ImportadorCallejeroPaqueteTest.php`): sin paquete cargado, y con un paquete cuyo importador no existe, `callejero:importar` sale con 1, sin peticiones (`Http::fake` + `assertNothingSent`) y sin filas en `callejero_importaciones`. Un manifiesto con un importador desconocido no valida.
+  - Negativo: con `?? app(ImportadorCallejeroMadrid::class)` en el comando, TF-MUN-19 falla porque sale la petición al portal.
+  - `ImportacionCallejeroTest` línea 105 tiene un error de PHPStan que ya existía (`assertNotNull` sobre un `Carbon`). `tests/` no se analiza en el CI y no lo toco aquí.
+
 ## 2026-12-15 — Separación del municipio de Madrid, tarea 3.2: el territorio con columnas del proyecto
 
 Área: Organización (territorio), paquete de Madrid, validador. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 3.2 (TER-3).
