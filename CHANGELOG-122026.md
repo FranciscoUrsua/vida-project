@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — Separación del municipio de Madrid, tarea 4.5: lo que se deja como está
+
+Área: geocodificación, Padrón, auditoría. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 4.5. Sin cambios de código.
+
+- **TER-10:** `callejero_portales` conserva la forma del fichero de Madrid (`cod_ndp`, `cod_via`, `clase_via`, `particula_via`, `tipo_numero`; `CallejeroPortal`, `TipoNumeroCallejero`). Otro municipio traduce su callejero a esa forma en su importador (tarea 3.3).
+- **TER-13:** los simuladores con datos de Madrid (`MockGeocodificador`, `HabitantesInventados`, los domicilios de `config/padron.php`) son de tests y demo. Siguen en la lista de excepciones de TF-MUN-23.
+- **LEG-2, LEG-3 y OTR-4:** la auditoría los da por correctos. Son el motor de consentimientos genérico, la cabecera neutra del PDF del plan y la vigilancia del callejero.
+- **OTR-1:** lo resuelve `vida:crear-admin` (`CrearAdminCommand`, tarea 1 del 11 al 14 dic).
+- PD-2026-12-15-04: el párrafo correspondiente de la documentación del paquete.
+
 ## 2026-12-15 — Separación del municipio de Madrid, tarea 4.3: códigos de barrio y sección más largos
 
 Área: Organizacion (territorio), validador del paquete. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 4.3 (TER-5).

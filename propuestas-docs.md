@@ -636,3 +636,13 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto propuesto:** «El territorio del paquete (`territorio/distritos.csv`, `barrios.csv` y `secciones_censales.csv`, separados por `;`) lleva los códigos tal cual se guardan. El distrito, 2 cifras. El código de barrio, hasta 10 caracteres, y su número dentro del distrito, hasta 5. La sección, el código INE de 10 cifras, que empieza por el `codigo_ine` del manifiesto, y su número dentro del distrito, hasta 5. Todo barrio y toda sección pertenecen a un distrito: un municipio sin distritos usa el distrito `01`, como hace el INE en sus códigos de sección. Los adaptadores del municipio se declaran por nombre en `adaptadores` del manifiesto y viven en `vida/app/Municipios/<Municipio>/`, con su configuración en `vida/config/municipios/<nombre>.php`. Son `geocodificador`, `importador_callejero` y `padron`, cuya clave `conector_padron` da la clase. El conector del Padrón se elige después en la configuración (`padron.conector`) por su identificador; en Madrid, `epob_conecta`, y solo existe con el paquete cargado.»
 - **Motivo:** la tarea 4.3 amplía las columnas (`barrios.codigo` de 3 a 10, `codigo_en_distrito` de 2 a 5 en barrios y de 3 a 5 en secciones), y pide decir en la documentación del paquete que un municipio sin distritos usa el `01`. La 4.2 lleva el conector ePob al paquete de Madrid.
 - **Estado:** pendiente
+
+## PD-2026-12-15-04
+
+- **Fecha y hora:** 2026-12-15 16:30 (Europe/Madrid)
+- **Tarea:** separación del municipio de Madrid (`grok/2026-12-separacion-municipio-madrid.md`), tarea 4.5 (lo que se deja como está).
+- **Fichero y sección:** `docs/puesta-en-produccion.md`, el apartado «Formato del territorio y adaptadores» de §7.2 que propone PD-2026-12-15-03, con un párrafo más al final.
+- **Texto actual:** no hay.
+- **Texto propuesto:** «La copia local del callejero (`callejero_portales`) tiene la forma del fichero de numeraciones de Madrid (`cod_ndp`, `cod_via`, `clase_via`, `particula_via`, `tipo_numero`). Otro municipio traduce su callejero a esa forma en su importador (`ImportadorCallejeroInterface::filas()`), y no se cambia la tabla. Los simuladores del geocodificador y del Padrón (`MockGeocodificador`, `HabitantesInventados`, los domicilios de `config/padron.php`) inventan direcciones de Madrid: son solo de tests y de demo, y nunca corren en producción.»
+- **Motivo:** la tarea 4.5 deja sin cambio de código TER-10 y TER-13 y pide decirlo en la documentación del paquete.
+- **Estado:** pendiente
