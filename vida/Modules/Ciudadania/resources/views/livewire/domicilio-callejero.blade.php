@@ -4,7 +4,7 @@
         <input id="{{ $idCampo }}" type="text" wire:model="domicilio.texto" class="form-control form-control-sm"
                placeholder="Dirección escrita a mano" autocomplete="off" />
         <div class="form-text">
-            Para personas sin domicilio fijo, domicilios fuera de Madrid o direcciones que no están en el callejero.
+            Para personas sin domicilio fijo, domicilios fuera {{ $municipio !== '' ? 'de '.$municipio : 'del municipio' }} o direcciones que no están en el callejero.
             @if($hayCallejero)
                 <button type="button" wire:click="buscarEnCallejero" class="btn btn-link btn-sm p-0 align-baseline">Buscar en el callejero</button>
             @endif
@@ -25,7 +25,7 @@
                     @endforeach
                 </div>
             @elseif(mb_strlen(trim($busquedaVia)) >= 3)
-                <div class="form-text">Ninguna vía del callejero de Madrid contiene «{{ $busquedaVia }}».</div>
+                <div class="form-text">Ninguna vía del callejero municipal contiene «{{ $busquedaVia }}».</div>
             @endif
         @elseif($this->elegido === null)
             {{-- 2. Número --}}
@@ -77,7 +77,7 @@
             </div>
         @endif
         <div id="{{ $idCampo }}-ayuda" class="form-text">
-            Callejero oficial de Madrid.
+            Callejero oficial {{ $municipio !== '' ? 'de '.$municipio : 'del municipio' }}.
             <button type="button" wire:click="escribirAMano" class="btn btn-link btn-sm p-0 align-baseline">Escribir la dirección a mano</button>
         </div>
     @endif

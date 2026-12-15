@@ -8,13 +8,14 @@ use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Modelable;
 use Livewire\Component;
+use Modules\Organizacion\Services\IdentidadMunicipio;
 
 /**
- * Campo de domicilio con autocompletado sobre el callejero oficial de Madrid.
+ * Campo de domicilio con autocompletado sobre el callejero oficial del municipio.
  *
  * Se elige la vía (desde tres letras), después el número, y se escriben aparte portal,
  * escalera, piso y puerta. «Escribir la dirección a mano» deja el texto libre para
- * quien no tiene un domicilio del callejero (sin hogar, fuera de Madrid…). Lo usan el
+ * quien no tiene un domicilio del callejero (sin hogar, fuera del municipio…). Lo usan el
  * alta de la persona y la edición de su ficha, enlazado con `wire:model` al estado del
  * domicilio (ver SeleccionDomicilio). No envía nada fuera de VIDA: busca en la copia
  * local del callejero.
@@ -168,6 +169,9 @@ class DomicilioCallejero extends Component
 
     public function render(): View
     {
-        return view('ciudadania::livewire.domicilio-callejero');
+        // Los textos nombran el municipio configurado (TER-14)
+        return view('ciudadania::livewire.domicilio-callejero', [
+            'municipio' => app(IdentidadMunicipio::class)->municipio(),
+        ]);
     }
 }

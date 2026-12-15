@@ -14,7 +14,7 @@ use Filament\Schemas\Components\Utilities\Set;
 use Modules\Centro\Models\Centro;
 
 /**
- * Campo de dirección con autocompletado sobre el callejero oficial de Madrid para los
+ * Campo de dirección con autocompletado sobre el callejero oficial del municipio para los
  * formularios de Filament (fase 4 de low hanging fruit, punto 7). Es la versión de backoffice
  * del campo `ciudadania.domicilio-callejero` de la persona y usa el mismo servicio
  * (SeleccionDomicilio): se elige la vía (desde tres letras) y el número, o se escribe la
@@ -36,7 +36,7 @@ final class CampoDomicilioCallejero
         return Group::make([
             Toggle::make('manual')
                 ->label('Escribir la dirección a mano')
-                ->helperText('Para una dirección que no está en el callejero de Madrid.')
+                ->helperText('Para una dirección que no está en el callejero municipal.')
                 ->visible($hayCallejero)
                 ->live(),
 

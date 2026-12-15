@@ -2,6 +2,14 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — Separación del municipio de Madrid, tarea 3.7: textos del domicilio sin «Madrid»
+
+Área: domicilio (Ciudadania, Filament). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 3.7 (TER-14, cosmético).
+
+- `domicilio-callejero.blade.php`: «domicilios fuera de {municipio}» y «Callejero oficial de {municipio}», con el municipio de `IdentidadMunicipio` que pasa `DomicilioCallejero::render()`. Sin municipio configurado, «fuera del municipio» y «Callejero oficial del municipio». «Ninguna vía del callejero municipal contiene…».
+- `CampoDomicilioCallejero` (Filament): la ayuda dice «callejero municipal». Los PHPDoc de los dos campos y el comentario de `NormalizarDireccionJob` hablan del municipio.
+- Sin test propio, como dice la instrucción. `DomicilioCallejeroTest` en verde sin cambiar asertos: ninguno compara esos textos. `ui:auditar` en verde tras `npm run build`.
+
 ## 2026-12-15 — Separación del municipio de Madrid, tarea 3.6: la importación semanal del callejero, solo con importador
 
 Área: geocodificación, planificador, cargador. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 3.6 (TER-9, TER-11).
