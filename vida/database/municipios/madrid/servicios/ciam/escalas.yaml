@@ -1,0 +1,2373 @@
+# Escalas del servicio (tipos de escala), con su schema e interpretación.
+escalas:
+  -
+    codigo: e_eiim
+    nombre: 'Escala de empoderamiento integral e interseccional (E-EIIM)'
+    descripcion: 'Mide el empoderamiento de la mujer en seis ejes (agencia, autocuidado, emocional, jurídico, digital y laboral). Se lee por eje, nunca por el total.'
+    instrucciones_aplicacion: 'La mujer valora cada afirmación de 1 (nada de acuerdo) a 5 (totalmente de acuerdo). Se aplica al inicio y al final de la intervención para acompañar el proceso, no para clasificar: no es un criterio de acceso ni de exclusión, ni sirve para comparar a unas mujeres con otras.'
+    confirmar_instrucciones: false
+    fuente: 'CIAM, Ayuntamiento de Madrid. Escala E-EIIM y su manual de interpretación (documentos internos).'
+    contextos:
+      - violencia_genero
+    activa: true
+    schema:
+      secciones:
+        -
+          id: eje_a
+          titulo: 'A. Agencia personal / Autoestima'
+          instrucciones: 'Autoconcepto, capacidad de decisión y percepción de dignidad y legitimidad personal.'
+          orden: 1
+          items:
+            -
+              id: eeiim_01
+              texto: 'Control sobre decisiones de mi vida'
+              orden: 1
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+            -
+              id: eeiim_02
+              texto: 'Confío en mi capacidad para afrontar dificultades'
+              orden: 2
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+            -
+              id: eeiim_03
+              texto: 'Reconozco mis fortalezas'
+              orden: 3
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+            -
+              id: eeiim_04
+              texto: 'Puedo proponer cambios en mi vida'
+              orden: 4
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+            -
+              id: eeiim_05
+              texto: 'Merezco una vida digna y sin violencia'
+              orden: 5
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+        -
+          id: eje_b
+          titulo: 'B. Bienestar físico / Autocuidado'
+          instrucciones: 'Conexión cuerpo–emoción, acceso a recursos de salud y permiso para el autocuidado.'
+          orden: 2
+          items:
+            -
+              id: eeiim_06
+              texto: 'Escucho las señales de mi cuerpo'
+              orden: 1
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+            -
+              id: eeiim_07
+              texto: 'Tengo información para cuidar mi salud'
+              orden: 2
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+            -
+              id: eeiim_08
+              texto: 'Tengo energía para mis actividades'
+              orden: 3
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+            -
+              id: eeiim_09
+              texto: 'Sé a qué recursos sanitarios acudir'
+              orden: 4
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+            -
+              id: eeiim_10
+              texto: 'Me permito descansar sin culpa'
+              orden: 5
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+        -
+          id: eje_c
+          titulo: 'C. Empoderamiento emocional / relacional'
+          instrucciones: 'Identificación emocional, capacidad de expresión, límites, redes y relaciones seguras.'
+          orden: 3
+          items:
+            -
+              id: eeiim_11
+              texto: 'Identifico mis emociones'
+              orden: 1
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+            -
+              id: eeiim_12
+              texto: 'Expreso lo que siento sin miedo'
+              orden: 2
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+            -
+              id: eeiim_13
+              texto: 'Reconozco relaciones no sanas'
+              orden: 3
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+            -
+              id: eeiim_14
+              texto: 'Pongo límites cuando lo necesito'
+              orden: 4
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+            -
+              id: eeiim_15
+              texto: 'Tengo alguien a quien pedir apoyo'
+              orden: 5
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+            -
+              id: eeiim_16
+              texto: 'Me siento escuchada y respetada'
+              orden: 6
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+        -
+          id: eje_d
+          titulo: 'D. Empoderamiento jurídico / social'
+          instrucciones: 'Conocimiento de derechos, capacidad de agencia institucional y confianza en el sistema.'
+          orden: 4
+          items:
+            -
+              id: eeiim_17
+              texto: 'Conozco mis derechos como mujer'
+              orden: 1
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+            -
+              id: eeiim_18
+              texto: 'Sé a qué recurso legal acudir'
+              orden: 2
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+            -
+              id: eeiim_19
+              texto: 'Me siento capaz de reclamar mis derechos'
+              orden: 3
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+            -
+              id: eeiim_20
+              texto: 'Confío en el apoyo institucional'
+              orden: 4
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+        -
+          id: eje_e
+          titulo: 'E. Empoderamiento digital'
+          instrucciones: 'Autonomía tecnológica, acceso a información y seguridad digital.'
+          orden: 5
+          items:
+            -
+              id: eeiim_21
+              texto: 'Uso con seguridad tecnologías digitales'
+              orden: 1
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+            -
+              id: eeiim_22
+              texto: 'Busco información útil en internet'
+              orden: 2
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+            -
+              id: eeiim_23
+              texto: 'Realizo trámites digitales'
+              orden: 3
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+            -
+              id: eeiim_24
+              texto: 'Protejo mi privacidad online'
+              orden: 4
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+        -
+          id: eje_f
+          titulo: 'F. Empoderamiento laboral / económico'
+          instrucciones: 'Identificación de capacidades, preparación para el empleo y autonomía económica.'
+          orden: 6
+          items:
+            -
+              id: eeiim_25
+              texto: 'Identifico mis habilidades laborales'
+              orden: 1
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+            -
+              id: eeiim_26
+              texto: 'Me siento preparada para buscar empleo'
+              orden: 2
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+            -
+              id: eeiim_27
+              texto: 'Conozco recursos laborales o formativos'
+              orden: 3
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+            -
+              id: eeiim_28
+              texto: 'Manejo de manera adecuada mi economía'
+              orden: 4
+              opciones:
+                -
+                  valor: 1
+                  etiqueta: 'Nada de acuerdo'
+                -
+                  valor: 2
+                  etiqueta: 'Un poco de acuerdo'
+                -
+                  valor: 3
+                  etiqueta: 'De acuerdo'
+                -
+                  valor: 4
+                  etiqueta: 'Bastante de acuerdo'
+                -
+                  valor: 5
+                  etiqueta: 'Totalmente de acuerdo'
+    rangos_interpretacion:
+      rangos: []
+      por_seccion:
+        eje_a:
+          modo: porcentaje
+          rangos:
+            -
+              desde: 0
+              hasta: 40
+              etiqueta: Bajo
+              codigo: bajo
+              tono: alerta
+            -
+              desde: 41
+              hasta: 70
+              etiqueta: Medio
+              codigo: medio
+              tono: atencion
+            -
+              desde: 71
+              hasta: 100
+              etiqueta: Alto
+              codigo: alto
+              tono: favorable
+        eje_b:
+          modo: porcentaje
+          rangos:
+            -
+              desde: 0
+              hasta: 40
+              etiqueta: Bajo
+              codigo: bajo
+              tono: alerta
+            -
+              desde: 41
+              hasta: 70
+              etiqueta: Medio
+              codigo: medio
+              tono: atencion
+            -
+              desde: 71
+              hasta: 100
+              etiqueta: Alto
+              codigo: alto
+              tono: favorable
+        eje_c:
+          modo: porcentaje
+          rangos:
+            -
+              desde: 0
+              hasta: 40
+              etiqueta: Bajo
+              codigo: bajo
+              tono: alerta
+            -
+              desde: 41
+              hasta: 70
+              etiqueta: Medio
+              codigo: medio
+              tono: atencion
+            -
+              desde: 71
+              hasta: 100
+              etiqueta: Alto
+              codigo: alto
+              tono: favorable
+        eje_d:
+          modo: porcentaje
+          rangos:
+            -
+              desde: 0
+              hasta: 40
+              etiqueta: Bajo
+              codigo: bajo
+              tono: alerta
+            -
+              desde: 41
+              hasta: 70
+              etiqueta: Medio
+              codigo: medio
+              tono: atencion
+            -
+              desde: 71
+              hasta: 100
+              etiqueta: Alto
+              codigo: alto
+              tono: favorable
+        eje_e:
+          modo: porcentaje
+          rangos:
+            -
+              desde: 0
+              hasta: 40
+              etiqueta: Bajo
+              codigo: bajo
+              tono: alerta
+            -
+              desde: 41
+              hasta: 70
+              etiqueta: Medio
+              codigo: medio
+              tono: atencion
+            -
+              desde: 71
+              hasta: 100
+              etiqueta: Alto
+              codigo: alto
+              tono: favorable
+        eje_f:
+          modo: porcentaje
+          rangos:
+            -
+              desde: 0
+              hasta: 40
+              etiqueta: Bajo
+              codigo: bajo
+              tono: alerta
+            -
+              desde: 41
+              hasta: 70
+              etiqueta: Medio
+              codigo: medio
+              tono: atencion
+            -
+              desde: 71
+              hasta: 100
+              etiqueta: Alto
+              codigo: alto
+              tono: favorable
+      nota_interpretacion: 'Cada eje se lee en porcentaje sobre su máximo: bajo, intervención prioritaria; medio, acompañamiento; alto, fortaleza. Se interpreta siempre a la luz de la ficha de interseccionalidad: una puntuación baja no es falta de esfuerzo, puede ser una barrera estructural. No se prioriza el total.'
+  -
+    codigo: cmgb_interseccional
+    nombre: 'Cuestionario de malestares de género y bienestar (CMGB-Interseccional)'
+    descripcion: 'Malestares de género (módulos A a E) e interseccionales (F a I). Se lee por módulo: distingue el malestar emocional de la desigualdad estructural.'
+    instrucciones_aplicacion: 'La mujer indica con qué frecuencia vive cada situación, de 0 (nunca) a 4 (siempre). El cuestionario no se interpreta mecánicamente, sino en diálogo con su relato.'
+    confirmar_instrucciones: false
+    fuente: 'CIAM, Ayuntamiento de Madrid. CMGB-Interseccional y su manual técnico (documentos internos).'
+    contextos:
+      - violencia_genero
+    activa: false
+    schema:
+      secciones:
+        -
+          id: modulo_a
+          titulo: 'A. Mandatos y roles de género'
+          instrucciones: 'Malestar estructural de género. Puntuaciones altas orientan a trabajo grupal y comunitario, no a derivación psicológica.'
+          orden: 1
+          items:
+            -
+              id: cmgb_01
+              texto: 'Siento presión para anteponer el bienestar de otras personas al mío.'
+              orden: 1
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_02
+              texto: 'Me preocupo por «quedar bien» incluso cuando me perjudica.'
+              orden: 2
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_03
+              texto: 'Me siento culpable si digo «no» a peticiones de cuidado o apoyo.'
+              orden: 3
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_04
+              texto: 'Creo que se espera que yo lleve el peso del cuidado doméstico/familiar.'
+              orden: 4
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_05
+              texto: 'Me cuesta priorizar metas propias sin justificarme ante los demás.'
+              orden: 5
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_06
+              texto: 'Siento que debo ser «fuerte» y no mostrar cansancio o tristeza.'
+              orden: 6
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_07
+              texto: 'Me juzgo con dureza si no cumplo lo que creo que «debería» hacer.'
+              orden: 7
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_08
+              texto: 'Pienso que mis necesidades son menos importantes que las de mi entorno.'
+              orden: 8
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+        -
+          id: modulo_b
+          titulo: 'B. Silenciamiento y autocensura'
+          instrucciones: 'Indicador de silenciamiento emocional. Muy alto: valorar atención psicológica individual.'
+          orden: 2
+          items:
+            -
+              id: cmgb_09
+              texto: 'Evito expresar lo que siento para no causar conflictos.'
+              orden: 1
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_10
+              texto: 'Me callo cuando mis opiniones chocan con las de personas cercanas.'
+              orden: 2
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_11
+              texto: 'Me cuesta identificar lo que yo quiero si otras personas piensan distinto.'
+              orden: 3
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_12
+              texto: 'A veces aparento estar bien cuando por dentro estoy mal.'
+              orden: 4
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_13
+              texto: 'Me responsabilizo de las emociones de los demás.'
+              orden: 5
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_14
+              texto: 'Si mis necesidades chocan con las de mi pareja/familia, suelo ceder.'
+              orden: 6
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_15
+              texto: 'Procuro no «dar problemas» aunque algo me haga daño.'
+              orden: 7
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_16
+              texto: 'Me juzgo según cómo creo que me ven los demás.'
+              orden: 8
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+        -
+          id: modulo_c
+          titulo: 'C. Cargas, doble presencia y precariedad'
+          instrucciones: 'Malestar estructural de género.'
+          orden: 3
+          items:
+            -
+              id: cmgb_17
+              texto: 'La carga de tareas (hogar/cuidados) me desborda con frecuencia.'
+              orden: 1
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_18
+              texto: 'Siento «doble jornada»: trabajo (remunerado o no) + responsabilidades en casa.'
+              orden: 2
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_19
+              texto: 'La falta de tiempo propio afecta a mi descanso y ánimo.'
+              orden: 3
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_20
+              texto: 'La inseguridad económica o laboral aumenta mi preocupación diaria.'
+              orden: 4
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_21
+              texto: 'Me resulta difícil pedir y obtener corresponsabilidad en mi entorno.'
+              orden: 5
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_22
+              texto: 'Siento que no llego a todo y eso me genera tensión o culpa.'
+              orden: 6
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+        -
+          id: modulo_d
+          titulo: 'D. Sexismo cotidiano y microagresiones'
+          instrucciones: 'Malestar estructural de género.'
+          orden: 4
+          items:
+            -
+              id: cmgb_23
+              texto: 'He sentido que mis opiniones eran menos valoradas por ser mujer.'
+              orden: 1
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_24
+              texto: 'He recibido comentarios o «bromas» sobre mi aspecto o forma de ser que me incomodaron.'
+              orden: 2
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_25
+              texto: 'He percibido que se esperaba de mí que fuese «agradable» o «sumisa».'
+              orden: 3
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_26
+              texto: 'He notado trato desigual en el trabajo/estudios/servicios por ser mujer.'
+              orden: 4
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_27
+              texto: 'He evitado espacios o personas para no sentirme juzgada o sexualizada.'
+              orden: 5
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_28
+              texto: 'He sentido que mis logros se atribuían a otras personas o a la «suerte».'
+              orden: 6
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+        -
+          id: modulo_e
+          titulo: 'E. Impacto en el bienestar emocional'
+          instrucciones: 'Clave para decidir: si es alto o muy alto, intervención individual aunque los demás módulos sean sociales.'
+          orden: 5
+          items:
+            -
+              id: cmgb_29
+              texto: 'Cansancio o agotamiento que no mejora con el descanso.'
+              orden: 1
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_30
+              texto: 'Preocupación persistente que te cuesta controlar.'
+              orden: 2
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_31
+              texto: 'Dificultad para dormir o para mantener un sueño reparador.'
+              orden: 3
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_32
+              texto: 'Desánimo o falta de interés por actividades que antes te motivaban.'
+              orden: 4
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_33
+              texto: 'Irritabilidad o tensión corporal.'
+              orden: 5
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_34
+              texto: 'Sensación de culpa o de no estar «a la altura».'
+              orden: 6
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+        -
+          id: modulo_f
+          titulo: 'F. Racismo, xenofobia y antigitanismo'
+          instrucciones: 'Malestar interseccional: discriminación estructural, no deterioro emocional. Respuesta institucional y comunitaria.'
+          orden: 6
+          items:
+            -
+              id: cmgb_35
+              texto: 'He sentido que me trataban con menos respeto por mi color de piel, origen o acento.'
+              orden: 1
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_36
+              texto: 'He notado que otras personas hacen suposiciones sobre mí por mi origen cultural o racial.'
+              orden: 2
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_37
+              texto: 'Me he sentido observada o cuestionada en espacios públicos o instituciones.'
+              orden: 3
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_38
+              texto: 'He recibido comentarios o «bromas» sobre mi procedencia o cultura que me han molestado.'
+              orden: 4
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_39
+              texto: 'He percibido que mi capacidad era puesta en duda por prejuicios raciales o culturales.'
+              orden: 5
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_40
+              texto: 'He sentido que debo esforzarme más para recibir el mismo trato.'
+              orden: 6
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_41
+              texto: 'He evitado espacios o trámites por miedo a discriminación.'
+              orden: 7
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_42
+              texto: 'He sentido que se esperaba que representara a todas las personas de mi comunidad.'
+              orden: 8
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+        -
+          id: modulo_g
+          titulo: 'G. Transfobia y cisnormatividad'
+          instrucciones: 'Malestar interseccional. Solo si procede: VIDA aún no permite marcar este módulo como «no aplica».'
+          orden: 7
+          items:
+            -
+              id: cmgb_43
+              texto: 'He sentido que mi identidad de género era cuestionada.'
+              orden: 1
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_44
+              texto: 'He evitado espacios por miedo a discriminación.'
+              orden: 2
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_45
+              texto: 'He recibido curiosidad o preguntas invasivas.'
+              orden: 3
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_46
+              texto: 'He sentido inseguridad al usar baños o espacios diferenciados.'
+              orden: 4
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_47
+              texto: 'He sentido que debía justificar mi identidad para ser tratada con respeto.'
+              orden: 5
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_48
+              texto: 'He sentido miedo ante trámites o atención sanitaria por posibles discriminaciones.'
+              orden: 6
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_49
+              texto: 'He sufrido trato distante o deshumanizado.'
+              orden: 7
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_50
+              texto: 'He ocultado partes de mi identidad para evitar rechazo.'
+              orden: 8
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+        -
+          id: modulo_h
+          titulo: 'H. Precariedad administrativa y socioeconómica'
+          instrucciones: 'Malestar interseccional: activar acceso a derechos.'
+          orden: 8
+          items:
+            -
+              id: cmgb_51
+              texto: 'Mi situación administrativa o laboral me genera preocupación constante.'
+              orden: 1
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_52
+              texto: 'He sentido miedo a denunciar injusticias.'
+              orden: 2
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_53
+              texto: 'Mi acceso a servicios está limitado por mi situación administrativa.'
+              orden: 3
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_54
+              texto: 'He aceptado trabajos injustos por falta de alternativas.'
+              orden: 4
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_55
+              texto: 'He vivido desigualdades que no ocurrirían a mujeres con más recursos.'
+              orden: 5
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_56
+              texto: 'Mi energía se consume en trámites y supervivencia.'
+              orden: 6
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_57
+              texto: 'He sentido que las instituciones no reconocen mis necesidades.'
+              orden: 7
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_58
+              texto: 'Me preocupa no tener una red de apoyo suficiente.'
+              orden: 8
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+        -
+          id: modulo_i
+          titulo: 'I. Estigma cultural y tensión identitaria'
+          instrucciones: 'Malestar interseccional: mediación cultural.'
+          orden: 9
+          items:
+            -
+              id: cmgb_59
+              texto: 'He sentido tensión entre lo que mi comunidad espera de mí y mis deseos.'
+              orden: 1
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_60
+              texto: 'He experimentado juicios hacia mi cultura.'
+              orden: 2
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_61
+              texto: 'He sentido presión por representar a mi comunidad.'
+              orden: 3
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_62
+              texto: 'He ocultado partes de mi identidad cultural.'
+              orden: 4
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_63
+              texto: 'Las expectativas culturales generan conflicto o culpa.'
+              orden: 5
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_64
+              texto: 'He sentido limitaciones por estereotipos culturales.'
+              orden: 6
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_65
+              texto: 'Me preocupa cómo la discriminación afecta a mi comunidad.'
+              orden: 7
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+            -
+              id: cmgb_66
+              texto: 'He percibido infantilización o trato paternalista.'
+              orden: 8
+              opciones:
+                -
+                  valor: 0
+                  etiqueta: Nunca
+                -
+                  valor: 1
+                  etiqueta: 'Pocas veces'
+                -
+                  valor: 2
+                  etiqueta: 'A veces'
+                -
+                  valor: 3
+                  etiqueta: 'A menudo'
+                -
+                  valor: 4
+                  etiqueta: Siempre
+    rangos_interpretacion:
+      rangos: []
+      por_seccion:
+        modulo_a:
+          modo: porcentaje
+          rangos:
+            -
+              desde: 0
+              hasta: 25
+              etiqueta: Bajo
+              codigo: bajo
+              tono: favorable
+            -
+              desde: 26
+              hasta: 50
+              etiqueta: Moderado
+              codigo: moderado
+              tono: neutro
+            -
+              desde: 51
+              hasta: 75
+              etiqueta: Alto
+              codigo: alto
+              tono: atencion
+            -
+              desde: 76
+              hasta: 100
+              etiqueta: 'Muy alto'
+              codigo: muy_alto
+              tono: alerta
+        modulo_b:
+          modo: porcentaje
+          rangos:
+            -
+              desde: 0
+              hasta: 25
+              etiqueta: Bajo
+              codigo: bajo
+              tono: favorable
+            -
+              desde: 26
+              hasta: 50
+              etiqueta: Moderado
+              codigo: moderado
+              tono: neutro
+            -
+              desde: 51
+              hasta: 75
+              etiqueta: Alto
+              codigo: alto
+              tono: atencion
+            -
+              desde: 76
+              hasta: 100
+              etiqueta: 'Muy alto'
+              codigo: muy_alto
+              tono: alerta
+        modulo_c:
+          modo: porcentaje
+          rangos:
+            -
+              desde: 0
+              hasta: 25
+              etiqueta: Bajo
+              codigo: bajo
+              tono: favorable
+            -
+              desde: 26
+              hasta: 50
+              etiqueta: Moderado
+              codigo: moderado
+              tono: neutro
+            -
+              desde: 51
+              hasta: 75
+              etiqueta: Alto
+              codigo: alto
+              tono: atencion
+            -
+              desde: 76
+              hasta: 100
+              etiqueta: 'Muy alto'
+              codigo: muy_alto
+              tono: alerta
+        modulo_d:
+          modo: porcentaje
+          rangos:
+            -
+              desde: 0
+              hasta: 25
+              etiqueta: Bajo
+              codigo: bajo
+              tono: favorable
+            -
+              desde: 26
+              hasta: 50
+              etiqueta: Moderado
+              codigo: moderado
+              tono: neutro
+            -
+              desde: 51
+              hasta: 75
+              etiqueta: Alto
+              codigo: alto
+              tono: atencion
+            -
+              desde: 76
+              hasta: 100
+              etiqueta: 'Muy alto'
+              codigo: muy_alto
+              tono: alerta
+        modulo_e:
+          modo: absoluto
+          rangos:
+            -
+              desde: 0
+              hasta: 5
+              etiqueta: 'Bajo: malestar leve'
+              codigo: bajo
+              tono: favorable
+            -
+              desde: 6
+              hasta: 10
+              etiqueta: 'Moderado: afectación manejable'
+              codigo: moderado
+              tono: neutro
+            -
+              desde: 11
+              hasta: 17
+              etiqueta: 'Alto: afectación clínica probable'
+              codigo: alto
+              tono: atencion
+            -
+              desde: 18
+              hasta: 24
+              etiqueta: 'Muy alto: afectación severa'
+              codigo: muy_alto
+              tono: alerta
+        modulo_f:
+          modo: porcentaje
+          rangos:
+            -
+              desde: 0
+              hasta: 25
+              etiqueta: Bajo
+              codigo: bajo
+              tono: favorable
+            -
+              desde: 26
+              hasta: 50
+              etiqueta: Moderado
+              codigo: moderado
+              tono: neutro
+            -
+              desde: 51
+              hasta: 75
+              etiqueta: Alto
+              codigo: alto
+              tono: atencion
+            -
+              desde: 76
+              hasta: 100
+              etiqueta: 'Muy alto'
+              codigo: muy_alto
+              tono: alerta
+        modulo_g:
+          modo: porcentaje
+          rangos:
+            -
+              desde: 0
+              hasta: 25
+              etiqueta: Bajo
+              codigo: bajo
+              tono: favorable
+            -
+              desde: 26
+              hasta: 50
+              etiqueta: Moderado
+              codigo: moderado
+              tono: neutro
+            -
+              desde: 51
+              hasta: 75
+              etiqueta: Alto
+              codigo: alto
+              tono: atencion
+            -
+              desde: 76
+              hasta: 100
+              etiqueta: 'Muy alto'
+              codigo: muy_alto
+              tono: alerta
+        modulo_h:
+          modo: porcentaje
+          rangos:
+            -
+              desde: 0
+              hasta: 25
+              etiqueta: Bajo
+              codigo: bajo
+              tono: favorable
+            -
+              desde: 26
+              hasta: 50
+              etiqueta: Moderado
+              codigo: moderado
+              tono: neutro
+            -
+              desde: 51
+              hasta: 75
+              etiqueta: Alto
+              codigo: alto
+              tono: atencion
+            -
+              desde: 76
+              hasta: 100
+              etiqueta: 'Muy alto'
+              codigo: muy_alto
+              tono: alerta
+        modulo_i:
+          modo: porcentaje
+          rangos:
+            -
+              desde: 0
+              hasta: 25
+              etiqueta: Bajo
+              codigo: bajo
+              tono: favorable
+            -
+              desde: 26
+              hasta: 50
+              etiqueta: Moderado
+              codigo: moderado
+              tono: neutro
+            -
+              desde: 51
+              hasta: 75
+              etiqueta: Alto
+              codigo: alto
+              tono: atencion
+            -
+              desde: 76
+              hasta: 100
+              etiqueta: 'Muy alto'
+              codigo: muy_alto
+              tono: alerta
+      nota_interpretacion: 'El módulo E manda: si es alto o muy alto, intervención individual. A, C y D altos orientan a grupo; B muy alto, a atención individual; F a I altos, a acompañamiento institucional (no psicológico).'

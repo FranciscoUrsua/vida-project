@@ -1,0 +1,9 @@
+# Servicio del paquete (D3, 14 dic 2026): la configuración de un servicio que presta el municipio
+# (prestaciones, escalas, fichas de valoración y tipos de plan), ofrecida por un tipo de centro. Es
+# dato de producción: `vida:municipio:cargar madrid` la carga en cualquier entorno. Crea lo que
+# falta, no toca lo que existe (puede haberse editado en el backoffice) y dice lo que difiere.
+nombre: Centros Integrales de Atención a la Mujer (CIAM)
+tipo_centro: ciam
+
+# Mientras esté, cada carga lo dice en su informe, que queda en `municipio_paquetes`.
+validacion_pendiente: Los contenidos están pendientes de validar por las responsables de los CIAM.

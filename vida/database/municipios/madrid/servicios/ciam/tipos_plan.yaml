@@ -1,0 +1,270 @@
+# Tipos de plan del servicio, ofrecidos por su tipo de centro. `comunes` vale para todos.
+# `fichas`: códigos de las fichas del servicio o nombres de las que reutiliza; `escalas`: códigos (una
+# escala inactiva no se recomienda). Los objetivos son generales, con un indicador «conseguido, en
+# proceso, no»; se cargan solo si el tipo aún no tiene ninguno, y las recomendaciones solo si no tiene
+# ninguna. `configura_si_se_llama`: si el tipo existe con ese nombre, se configura una vez con lo de
+# aquí (el `pia` de staging, DS-2026-12-13-03, 1); si no, no se toca.
+comunes:
+  ambito: especializado
+  es_principal: false
+  admite_entrada_directa: true
+  activo: true
+  rotulo_diagnostico: 'Valoración y diagnóstico'
+  valoraciones_en_documento: referencia
+tipos_plan:
+  -
+    slug: pia
+    nombre: 'PIA · Área social'
+    configura_si_se_llama: PIA
+    descripcion: 'Plan individual de atención social a mujeres víctimas de violencia de género.'
+    titulo_documento: 'Plan individual de atención — Área social'
+    periodicidad_defecto: semestral
+    escalas_en_documento: 'no'
+    fichas:
+      - vg_motivo_situacion_administrativa
+      - vg_situacion_economica_laboral
+      - vg_historia_relacion_violencia
+      - vg_red_apoyo_afrontamiento
+      - vg_menores_a_cargo
+      - 'Situación de vivienda'
+    escalas: []
+    objetivos:
+      - 'Poner en conocimiento los derechos sociales, económicos, laborales y administrativos que le corresponden'
+      - 'Tramitar o apoyar en la gestión de prestaciones (ayudas económicas, vivienda, empleo…)'
+      - 'Velar por la seguridad, activando los recursos de emergencia, acogida, protección y seguridad'
+      - 'Ganar seguridad y confianza en los procesos de toma de decisiones'
+      - 'Potenciar la independencia económica y habitacional'
+      - 'Reforzar habilidades sociales y redes de apoyo'
+      - 'Acompañar procesos de inserción sociolaboral'
+      - 'Apoyar la reconstrucción de proyectos vitales propios'
+  -
+    slug: pia_psicologica
+    nombre: 'PIA · Área psicológica'
+    descripcion: 'Plan individual de atención psicológica a mujeres víctimas de violencia de género.'
+    titulo_documento: 'Plan individual de atención — Área psicológica'
+    periodicidad_defecto: semestral
+    escalas_en_documento: resultado
+    fichas:
+      - vg_psi_estado_emocional
+      - vg_psi_historia_personal
+      - vg_psi_maternidad
+      - interseccionalidad
+    escalas:
+      - e_eiim
+    objetivos:
+      - '1. Restablecer la seguridad psicológica — Reducir la sensación de amenaza constante'
+      - '1. Restablecer la seguridad psicológica — Favorecer la estabilización emocional'
+      - '1. Restablecer la seguridad psicológica — Disminuir el estado de hiperalerta'
+      - '2. Reconstruir y elaborar la historia traumática — Comprender las reacciones traumáticas'
+      - '2. Reconstruir y elaborar la historia traumática — Normalizar síntomas'
+      - '2. Reconstruir y elaborar la historia traumática — Facilitar la integración progresiva de la experiencia traumática'
+      - '3. Reducir la sintomatología emocional asociada — Disminuir la ansiedad y los síntomas depresivos'
+      - '3. Reducir la sintomatología emocional asociada — Mejorar la calidad del sueño'
+      - '3. Reducir la sintomatología emocional asociada — Reducir somatizaciones'
+      - '4. Reparar el daño en la autoestima y la identidad — Desmontar el discurso culpabilizador'
+      - '4. Reparar el daño en la autoestima y la identidad — Reconstruir una imagen personal positiva'
+      - '4. Reparar el daño en la autoestima y la identidad — Fortalecer el sentimiento de valía personal'
+      - '5. Trabajar la ambivalencia emocional hacia el agresor — Validar emociones contradictorias'
+      - '5. Trabajar la ambivalencia emocional hacia el agresor — Favorecer el distanciamiento emocional'
+      - '5. Trabajar la ambivalencia emocional hacia el agresor — Romper el vínculo traumático sin forzar decisiones'
+      - '6. Mejorar la regulación emocional — Identificar emociones'
+      - '6. Mejorar la regulación emocional — Dotar de estrategias de afrontamiento'
+      - '6. Mejorar la regulación emocional — Incrementar la sensación de control interno'
+      - '7. Fortalecer la autonomía psíquica — Recuperar la capacidad de decisión'
+      - '7. Fortalecer la autonomía psíquica — Aumentar la autoconfianza'
+      - '7. Fortalecer la autonomía psíquica — Favorecer posiciones activas frente a la vida'
+      - '8. Acompañar el impacto de la violencia en la maternidad — Reducir la culpa materna'
+      - '8. Acompañar el impacto de la violencia en la maternidad — Reforzar la confianza en el rol'
+      - '8. Acompañar el impacto de la violencia en la maternidad — Favorecer la reparación del vínculo materno-filial'
+      - '9. Favorecer la reconstrucción del proyecto vital — Recuperar sueños e intereses propios'
+      - '9. Favorecer la reconstrucción del proyecto vital — Construir expectativas de futuro realistas'
+      - '9. Favorecer la reconstrucción del proyecto vital — Salir del modo supervivencia'
+  -
+    slug: pia_juridica
+    nombre: 'PIA · Área jurídica'
+    descripcion: 'Plan individual de atención jurídica a mujeres víctimas de violencia de género.'
+    titulo_documento: 'Plan individual de atención — Área jurídica'
+    periodicidad_defecto: semestral
+    escalas_en_documento: 'no'
+    fichas:
+      - vg_juridica_penal
+      - vg_juridica_civil
+    escalas: []
+    objetivos:
+      - 'Mejorar el conocimiento sobre los derechos legales reales'
+      - 'Favorecer la toma de decisiones libres, informadas y no condicionadas'
+      - 'Garantizar el acceso a medidas de protección y seguridad jurídica'
+      - 'Prevenir la revictimización'
+      - 'Acompañar el proceso judicial de forma continuada'
+      - 'Defender activamente los derechos de la mujer'
+      - 'Acompañar jurídicamente situaciones de especial complejidad'
+      - 'Proteger los derechos relacionados con hijas e hijos'
+  -
+    slug: pia_psicologica_infantil
+    nombre: 'PIA · Área psicológica infantil'
+    descripcion: 'Plan individual de atención psicológica a hijas e hijos menores de mujeres víctimas de violencia de género.'
+    titulo_documento: 'Plan individual de atención — Área psicológica infantil'
+    periodicidad_defecto: semestral
+    escalas_en_documento: 'no'
+    fichas:
+      - vg_infantil_seguridad_trauma
+      - vg_infantil_conducta_desarrollo
+      - vg_infantil_escuela_relato
+      - vg_infantil_relacion_materno_filial
+    escalas: []
+    objetivos:
+      - '1. Restablecer la seguridad emocional — Reducir la sensación de amenaza constante'
+      - '1. Restablecer la seguridad emocional — Favorecer la relajación y la sensación de protección'
+      - '1. Restablecer la seguridad emocional — Disminuir el estado de hiperalerta'
+      - '2. Abordar el impacto traumático — Ayudar a comprender las reacciones al trauma'
+      - '2. Abordar el impacto traumático — Reducir síntomas de estrés postraumático'
+      - '2. Abordar el impacto traumático — Facilitar la integración progresiva de la experiencia traumática'
+      - '3. Favorecer la expresión emocional saludable — Identificar emociones'
+      - '3. Favorecer la expresión emocional saludable — Validar emociones complejas'
+      - '3. Favorecer la expresión emocional saludable — Ampliar el repertorio expresivo (juego, dibujo, palabra)'
+      - '4. Reducir sentimientos de culpa y responsabilidad — Desmontar creencias erróneas'
+      - '4. Reducir sentimientos de culpa y responsabilidad — Reposicionar al menor como víctima, no responsable'
+      - '4. Reducir sentimientos de culpa y responsabilidad — Liberar del rol protector hacia la madre'
+      - '5. Regular conductas y emociones — Mejorar la autorregulación emocional'
+      - '5. Regular conductas y emociones — Aumentar la sensación de control interno'
+      - '5. Regular conductas y emociones — Reducir conductas desadaptativas'
+      - '6. Reparar y fortalecer el vínculo materno-filial — Favorecer vínculos seguros'
+      - '6. Reparar y fortalecer el vínculo materno-filial — Reducir dinámicas de parentificación'
+      - '6. Reparar y fortalecer el vínculo materno-filial — Acompañar procesos de reparación relacional'
+      - '7. Favorecer un desarrollo evolutivo sano — Desbloquear regresiones'
+      - '7. Favorecer un desarrollo evolutivo sano — Apoyar la autonomía progresiva'
+      - '7. Favorecer un desarrollo evolutivo sano — Reforzar competencias propias de la edad'
+      - '8. Prevenir la reproducción de la violencia — Trabajar modelos relacionales no violentos'
+      - '8. Prevenir la reproducción de la violencia — Promover habilidades de resolución pacífica de conflictos'
+      - '8. Prevenir la reproducción de la violencia — Fomentar relaciones basadas en el respeto'
+      - '9. Reforzar recursos y resiliencia — Identificar fortalezas'
+      - '9. Reforzar recursos y resiliencia — Potenciar intereses y capacidades'
+      - '9. Reforzar recursos y resiliencia — Favorecer experiencias de disfrute y juego seguro'
+  -
+    slug: pia_malestares
+    nombre: 'PIA · Malestares de género'
+    descripcion: 'Plan individual de atención a malestares de género.'
+    titulo_documento: 'Plan individual de atención — Malestares de género'
+    periodicidad_defecto: trimestral
+    escalas_en_documento: resultado
+    fichas:
+      - malestares_entrevista
+      - interseccionalidad
+    escalas:
+      - e_eiim
+      - cmgb_interseccional
+    objetivos:
+      - 'Comprender el malestar desde una perspectiva de género'
+      - 'Fortalecer la seguridad emocional y subjetiva'
+      - 'Visibilizar y cuestionar mandatos de género internalizados'
+      - 'Favorecer la regulación emocional y corporal'
+      - 'Reforzar recursos, capacidades y autoestima'
+      - 'Promover el empoderamiento personal y relacional'
+      - 'Reconectar con el deseo y el proyecto vital propio'
+      - 'Favorecer redes de apoyo y cuidados compartidos'
+  -
+    slug: pia_familiares
+    nombre: 'PIA · Familiares de víctimas'
+    descripcion: 'Plan individual de atención psicológica a familiares de víctimas mortales y a hijas e hijos adultos de mujeres víctimas.'
+    titulo_documento: 'Plan individual de atención — Familiares de víctimas'
+    periodicidad_defecto: semestral
+    escalas_en_documento: 'no'
+    fichas:
+      - vg_hijos_adultos_salud_mental
+      - vg_hijos_adultos_historia_red
+      - vg_familiares_duelo
+      - vg_familiares_sintomatologia
+      - vg_familiares_red_recursos
+    escalas: []
+    objetivos:
+      - 'Favorecer la elaboración del duelo traumático'
+      - 'Reducir el impacto del trauma asociado al asesinato'
+      - 'Restaurar la regulación emocional'
+      - 'Trabajar la culpa y redistribuir responsabilidades'
+      - 'Acompañar y legitimar la expresión emocional'
+      - 'Prevenir la cronificación del sufrimiento psicológico'
+      - 'Disminuir la sobrecarga del rol cuidador'
+      - 'Fortalecer recursos personales y redes de apoyo'
+      - 'Promover espacios de autocuidado y legitimación subjetiva'
+      - 'Facilitar la integración narrativa de lo ocurrido'
+      - '1. Restablecer la seguridad psicológica — Reducir la sensación de amenaza constante'
+      - '1. Restablecer la seguridad psicológica — Favorecer la estabilización emocional'
+      - '1. Restablecer la seguridad psicológica — Disminuir el estado de hiperalerta'
+      - '2. Reconstruir y elaborar la historia traumática — Comprender las reacciones traumáticas'
+      - '2. Reconstruir y elaborar la historia traumática — Normalizar síntomas'
+      - '2. Reconstruir y elaborar la historia traumática — Facilitar la integración progresiva de la experiencia traumática'
+      - '3. Reducir la sintomatología emocional asociada — Disminuir la ansiedad y los síntomas depresivos'
+      - '3. Reducir la sintomatología emocional asociada — Mejorar la calidad del sueño'
+      - '3. Reducir la sintomatología emocional asociada — Reducir somatizaciones'
+      - '4. Reparar el daño en la autoestima y la identidad — Desmontar el discurso culpabilizador'
+      - '4. Reparar el daño en la autoestima y la identidad — Reconstruir una imagen personal positiva'
+      - '4. Reparar el daño en la autoestima y la identidad — Fortalecer el sentimiento de valía personal'
+      - '5. Trabajar la ambivalencia emocional hacia el agresor — Validar emociones contradictorias'
+      - '5. Trabajar la ambivalencia emocional hacia el agresor — Favorecer el distanciamiento emocional'
+      - '5. Trabajar la ambivalencia emocional hacia el agresor — Romper el vínculo traumático sin forzar decisiones'
+      - '6. Mejorar la regulación emocional — Identificar emociones'
+      - '6. Mejorar la regulación emocional — Dotar de estrategias de afrontamiento'
+      - '6. Mejorar la regulación emocional — Incrementar la sensación de control interno'
+      - '7. Fortalecer la autonomía psíquica — Recuperar la capacidad de decisión'
+      - '7. Fortalecer la autonomía psíquica — Aumentar la autoconfianza'
+      - '7. Fortalecer la autonomía psíquica — Favorecer posiciones activas frente a la vida'
+      - '8. Favorecer la reconstrucción del proyecto vital — Recuperar sueños e intereses propios'
+      - '8. Favorecer la reconstrucción del proyecto vital — Construir expectativas de futuro realistas'
+      - '8. Favorecer la reconstrucción del proyecto vital — Salir del modo supervivencia'
+  -
+    slug: pia_orfandad
+    nombre: 'PIA · Menores en orfandad por violencia de género'
+    descripcion: 'Plan individual de atención psicológica a hijas e hijos menores de mujeres asesinadas por violencia de género.'
+    titulo_documento: 'Plan individual de atención — Menores en orfandad por violencia de género'
+    periodicidad_defecto: semestral
+    escalas_en_documento: 'no'
+    fichas:
+      - vg_orfandad_contexto_duelo
+      - vg_orfandad_sintomas_emociones
+      - vg_orfandad_desarrollo_vinculos
+      - vg_orfandad_escuela_recursos
+    escalas: []
+    objetivos:
+      - '1. Restablecer la seguridad emocional — Reducir la sensación de amenaza constante'
+      - '1. Restablecer la seguridad emocional — Favorecer la relajación y la sensación de protección'
+      - '1. Restablecer la seguridad emocional — Disminuir el estado de hiperalerta'
+      - '2. Abordar el impacto traumático — Ayudar a comprender las reacciones al trauma'
+      - '2. Abordar el impacto traumático — Reducir síntomas de estrés postraumático'
+      - '2. Abordar el impacto traumático — Facilitar la integración progresiva de la experiencia traumática'
+      - '3. Favorecer la expresión emocional saludable — Identificar emociones'
+      - '3. Favorecer la expresión emocional saludable — Validar emociones complejas'
+      - '3. Favorecer la expresión emocional saludable — Ampliar el repertorio expresivo (juego, dibujo, palabra)'
+      - '4. Reducir sentimientos de culpa y responsabilidad — Desmontar creencias erróneas'
+      - '4. Reducir sentimientos de culpa y responsabilidad — Reposicionar al menor como víctima, no responsable'
+      - '4. Reducir sentimientos de culpa y responsabilidad — Liberar del rol protector hacia la madre'
+      - '5. Regular conductas y emociones — Mejorar la autorregulación emocional'
+      - '5. Regular conductas y emociones — Aumentar la sensación de control interno'
+      - '5. Regular conductas y emociones — Reducir conductas desadaptativas'
+      - '6. Reparar y fortalecer los vínculos de apego dañados — Favorecer vínculos seguros'
+      - '6. Reparar y fortalecer los vínculos de apego dañados — Reducir dinámicas de parentificación'
+      - '6. Reparar y fortalecer los vínculos de apego dañados — Acompañar procesos de reparación relacional'
+      - '7. Favorecer un desarrollo evolutivo sano — Desbloquear regresiones'
+      - '7. Favorecer un desarrollo evolutivo sano — Apoyar la autonomía progresiva'
+      - '7. Favorecer un desarrollo evolutivo sano — Reforzar competencias propias de la edad'
+      - '8. Prevenir la reproducción de la violencia — Trabajar modelos relacionales no violentos'
+      - '8. Prevenir la reproducción de la violencia — Promover habilidades de resolución pacífica de conflictos'
+      - '8. Prevenir la reproducción de la violencia — Fomentar relaciones basadas en el respeto'
+      - '9. Reforzar recursos y resiliencia — Identificar fortalezas'
+      - '9. Reforzar recursos y resiliencia — Potenciar intereses y capacidades'
+      - '9. Reforzar recursos y resiliencia — Favorecer experiencias de disfrute y juego seguro'
+  -
+    slug: plan_seguridad
+    nombre: 'Plan de seguridad'
+    descripcion: 'Medidas de seguridad acordadas con la mujer para reducir el riesgo de nuevos episodios de violencia.'
+    titulo_documento: 'Plan individual de atención — Plan de seguridad'
+    periodicidad_defecto: semestral
+    escalas_en_documento: 'no'
+    fichas:
+      - plan_seguridad
+    escalas: []
+    objetivos:
+      - 'Medidas de seguridad en el domicilio'
+      - 'Medidas de seguridad en las comunicaciones'
+      - 'Medidas de seguridad en los desplazamientos'
+      - 'Medidas de protección para hijas e hijos'
+      - 'Apoyo de la red personal y de los recursos'

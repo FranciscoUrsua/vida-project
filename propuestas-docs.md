@@ -599,3 +599,16 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - §10, punto nuevo: «Si ha cambiado el paquete del municipio (`version` de `municipio.yaml`), `vida:municipio:cargar <slug>` (después de `--dry-run`). Hoy solo crea lo nuevo: lo que el paquete cambia en registros existentes se aplica a mano a partir de la lista de "distintos" (DS-2026-12-14-15).»
 - **Motivo:** la tarea 2.5 pide que la carga en staging, que no se lanza desde aquí, vaya en el runbook. TF-MUN-12 prueba que en una base como staging, con ediciones del administrador, la carga no modifica ni borra ninguna fila, no reactiva lo desactivado y no duplica nada.
 - **Estado:** pendiente
+
+## PD-2026-12-15-01
+
+- **Fecha y hora:** 2026-12-15 01:11 (Europe/Madrid)
+- **Tarea:** separación del municipio de Madrid (`grok/2026-12-separacion-municipio-madrid.md`), tarea 2.9 (D3).
+- **Fichero y sección:** `docs/seeders.md`, la sección que proponía PD-2026-12-13-05 («Configuración del CIAM (`database/seeders/Ciam/`)»), y la línea de `DemoCiamSeeder` «Necesita antes `ConfiguracionCiamSeeder`…». También `docs/puesta-en-produccion.md` §7.2, que propone PD-2026-12-14-05.
+- **Texto actual:** el propuesto en PD-2026-12-13-05: `ConfiguracionCiamSeeder` y sus clases, «No corre en producción (`SoloFueraDeProduccion`). Se lanza a mano…».
+- **Texto propuesto:**
+  - En lugar de la sección de PD-2026-12-13-05: «La configuración del CIAM (11 prestaciones, las escalas E-EIIM y CMGB-Interseccional, 26 fichas de valoración y 8 tipos de plan con objetivos, indicadores y recomendaciones, ofrecido todo por el tipo `ciam`) es dato de producción del paquete de Madrid (D3): `vida/database/municipios/madrid/servicios/ciam/`, módulo `servicios`. La carga `vida:municipio:cargar madrid` en cualquier entorno, también en producción. Crea lo que falta, no toca lo que existe y dice lo que difiere. Cada carga avisa de que los contenidos están pendientes de validar por las responsables de los CIAM (`validacion_pendiente` en `servicio.yaml`). Ya no hay seeder.»
+  - En la línea de `DemoCiamSeeder`: «Necesita antes el paquete de Madrid (con el módulo `servicios`) y el mundo «Prueba CIAM».»
+  - En `docs/puesta-en-produccion.md` §7.2 (PD-2026-12-14-05), en el paso 3: «… también los servicios (`servicios/<servicio>/`), como la configuración del CIAM.»
+- **Motivo:** la tarea 2.9 lleva la configuración del CIAM al paquete y retira `database/seeders/Ciam/`. La parte de PD-2026-12-13-05 sobre `ConfiguracionCiamSeeder` queda superada; la de `DemoCiamConsentimientosSeeder` sigue valiendo.
+- **Estado:** pendiente

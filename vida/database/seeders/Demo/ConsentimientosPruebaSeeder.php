@@ -5,7 +5,6 @@ namespace Database\Seeders\Demo;
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Models\User;
-use Database\Seeders\Ciam\TiposPlanCiam;
 use Database\Seeders\Concerns\SoloFueraDeProduccion;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
@@ -121,8 +120,8 @@ class ConsentimientosPruebaSeeder extends Seeder
 
         $this->requisito('consentimientos.requisito.inscribir', AccionRequisito::InscribirActividad, AmbitoRequisito::Centro, $this->ciam->id,
             $actividades, NivelRequisito::Salvable, Condicion::edadMenorQue(18));
-        $tipoPlan = (int) DB::table('tipos_plan')->where('slug', TiposPlanCiam::PIA_INFANTIL)->value('id')
-            ?: throw new RuntimeException('Falta el tipo de plan «'.TiposPlanCiam::PIA_INFANTIL.'»: lanza antes ConfiguracionCiamSeeder.');
+        $tipoPlan = (int) DB::table('tipos_plan')->where('slug', 'pia_psicologica_infantil')->value('id')
+            ?: throw new RuntimeException('Falta el tipo de plan «pia_psicologica_infantil»: carga antes el paquete del municipio de Madrid (módulo servicios).');
         $this->requisito('consentimientos.requisito.plan', AccionRequisito::CrearPlan, AmbitoRequisito::TipoPlan, $tipoPlan,
             $psicologica, NivelRequisito::Bloqueante);
 

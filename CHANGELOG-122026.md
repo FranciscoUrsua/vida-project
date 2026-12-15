@@ -2,6 +2,39 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — Separación del municipio de Madrid, tarea 2.9: la configuración del CIAM, al paquete
+
+Área: instalación (cargador), CIAM, demo. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.9 (D3: es dato de producción de Madrid, «uno de los servicios que se prestan»).
+
+- **Datos**: `database/seeders/Ciam/*` (1.436 líneas de arrays, no las 2.300 de la instrucción) pasa a `vida/database/municipios/madrid/servicios/ciam/`:
+  - `servicio.yaml`: nombre, tipo de centro (`ciam`) y `validacion_pendiente`;
+  - `prestaciones.yaml` (11), `escalas.yaml` (E-EIIM y CMGB-Interseccional, con su schema e interpretación), `fichas.yaml` (26, y la «Situación de vivienda» reutilizada) y `tipos_plan.yaml` (8, con objetivos, fichas y escalas recomendadas).
+- **Sin cambiar ningún dato**:
+  - los YAML no se escribieron a mano: se generaron con los propios métodos estáticos de las clases (`definiciones()`, `eEiim()`, `cmgb()`, `CamposFicha::lista()`) y se compararon al releerlos (idénticos);
+  - además, un test temporal, no publicado, cargó con `ConfiguracionCiamSeeder` y con el módulo nuevo sobre la misma base (con el `pia` que se llamaba «PIA»), y comparó prestaciones, escalas, fichas, tipos de plan, objetivos, indicadores, recomendaciones y enlaces con el tipo: iguales;
+  - con un dato cambiado en el YAML, el test temporal fallaba.
+  - Los textos largos se quedan en el YAML como bloques literales, sin `.md` aparte: no hay ninguno de varios párrafos.
+- **Módulo `servicios`** del cargador (`CargaServicios`), después de `consentimientos`, porque una prestación puede tramitarla la UO de un centro.
+  - Recorre `servicios/*/servicio.yaml` y no conoce ningún servicio concreto.
+  - Mismas reglas que el seeder: crea lo que falta y no toca lo que existe; los enlaces con el tipo de centro, los objetivos y las recomendaciones solo se crean con el registro, y los objetivos y recomendaciones solo si el tipo de plan no tiene ninguno; una escala inactiva no se recomienda; sin el centro tramitador, la prestación no se crea.
+  - La regla única del `pia` («se configura mientras se llame PIA», DS-2026-12-13-03, 1) es ahora un dato del plan: `configura_si_se_llama: PIA`.
+  - Dice lo que difiere en lo que ya existe. Sin el tipo de centro, omite el servicio.
+  - Mientras `validacion_pendiente` esté puesto, cada carga avisa de que los contenidos están pendientes de validar por las responsables de los CIAM. El aviso queda en el resumen de `municipio_paquetes`, así que la validación se registra en cada instalación.
+  - `madrid` declara `servicios` en `modulos`.
+- **Validador**: el tipo de centro del servicio está en el paquete; prestaciones, escalas, fichas y planes con sus campos y enums; un plan solo recomienda fichas y escalas del servicio o fichas que reutiliza. `madrid`: 0 errores y 0 avisos.
+- **Producción**: no hay `SoloFueraDeProduccion`. `ConfiguracionCiamSeeder` y sus seis clases se retiran (`git rm`); no queda envoltorio, porque un seeder que llamara al cargador lo detectaría TF-MUN-10. Los seeders de demo del CIAM siguen negándose en producción. `DemoCiamSeeder`, `DemoCiamConsentimientosSeeder` y `ConsentimientosPruebaSeeder` usan los slugs de los planes y exigen el paquete en sus mensajes.
+- **Tests**
+  - TF-MUN-25 (`tests/Feature/Municipios/ServiciosEnProduccionTest.php`, nuevo):
+    - con `APP_ENV=production`, `DatosInicialesSeeder` + `vida:municipio:cargar madrid` crea las 11 prestaciones (ATEMPRO tramitada por una UO), las 2 escalas, las 26 fichas y los 8 planes ofrecidos por `ciam`;
+    - una segunda carga no cambia ninguna fila de esas tablas;
+    - `DemoCiamSeeder` sigue negándose;
+    - negativo comprobado: si el módulo se niega en producción, falla.
+  - `ConfiguracionCiamTest` carga con el cargador (`servicios`), con los mismos asertos; los códigos salen de los YAML. Su test «no corre en producción» se retira: D3 lo invierte, y lo cubre TF-MUN-25.
+  - TF-MUN-11 declara la diferencia 6: el servicio CIAM, que antes no formaba parte de la instalación (su seeder era manual y fuera de producción).
+  - Adaptados: `DemoCiamTest`, `SinLogicaEspecificaTest` (los códigos del servicio salen de los YAML) y `DatosInicialesTest` de Consentimientos.
+  - Regresión en verde: `ConfiguracionCiamTest`, `DemoCiamTest`, `SinLogicaEspecificaTest`, `DatosInicialesTest` de Consentimientos, `ValidarPaqueteTest`, `CargarPaqueteTest`, `EquivalenciaPaqueteTest`, `TransicionStagingTest`, `CentrosMayoresTest` y `ServiciosEnProduccionTest`.
+- **Docs**: PD-2026-12-15-01, que supera la parte de PD-2026-12-13-05 sobre `ConfiguracionCiamSeeder`.
+
 ## 2026-12-14 — Separación del municipio de Madrid, tarea 2.10 (cierre): TF-MUN-26
 
 Área: tests (Municipios). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.10. El tipo `centro_mayores` se añadió al paquete en la primera parte, y el validador de la 2.2 ya controla que el tipo de cada centro esté en `tipos_centro.yaml`. No hacía falta tocar el núcleo.

@@ -13,6 +13,9 @@ use Modules\Consentimientos\Enums\NaturalezaConsentimiento;
 use Modules\Consentimientos\Enums\RolOtorgante;
 use Modules\Consentimientos\Enums\ViaAlternativa;
 use Modules\Consentimientos\Services\HojaConsentimientoPdf;
+use Modules\Intervencion\Enums\ContenidoEscalasDocumento;
+use Modules\Intervencion\Enums\PeriodicidadSeguimiento;
+use Modules\Prestaciones\Enums\ViaAcceso;
 use RuntimeException;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Yaml\Exception\ParseException;
@@ -131,6 +134,7 @@ class ValidadorPaquete
         $this->prestaciones($paquete);
         $this->centros($paquete);
         $this->consentimientos($paquete);
+        $this->servicios($paquete);
 
         return $this->resultado;
     }
@@ -426,6 +430,71 @@ class ValidadorPaquete
     }
 
     /** Ninguna clave del paquete se llama `password`: las contraseñas no van en un paquete (ni en un mundo). */
+    /**
+     * Cada servicio (`servicios/<servicio>/`, D3): su tipo de centro está en el paquete, y los planes
+     * solo recomiendan fichas y escalas del propio servicio o fichas que reutiliza.
+     */
+    private function servicios(PaqueteMunicipal $paquete): void
+    {
+        foreach (glob($paquete->ruta('servicios/*/servicio.yaml')) ?: [] as $manifiesto) {
+            $carpeta = 'servicios/'.basename(dirname($manifiesto));
+            $servicio = $this->leerYaml($paquete, "{$carpeta}/servicio.yaml") ?? [];
+            $this->reglas("{$carpeta}/servicio.yaml", '', $servicio, ['nombre' => ['required', 'string'], 'tipo_centro' => ['required', 'string'], 'validacion_pendiente' => ['nullable', 'string']]);
+            if (is_string($servicio['tipo_centro'] ?? null) && ! isset($this->tiposCentro[$servicio['tipo_centro']])) {
+                $this->resultado->error("{$carpeta}/servicio.yaml", '', "el tipo de centro «{$servicio['tipo_centro']}» no está en ".self::TIPOS_CENTRO);
+            }
+
+            $fichero = "{$carpeta}/prestaciones.yaml";
+            foreach ($paquete->existe($fichero) ? $this->lista($this->leerYaml($paquete, $fichero), 'prestaciones', $fichero) : [] as $i => $prestacion) {
+                $this->reglas($fichero, $this->donde('prestaciones', $i, $prestacion['codigo'] ?? null), $prestacion, [
+                    'codigo' => ['required', 'string'], 'nombre' => ['required', 'string'], 'descripcion' => ['nullable', 'string'],
+                    'via_acceso' => ['required', 'in:'.$this->valores(ViaAcceso::class)], 'tramita_el_centro' => ['nullable', 'string'],
+                ]);
+            }
+
+            $escalas = [];
+            $fichero = "{$carpeta}/escalas.yaml";
+            foreach ($paquete->existe($fichero) ? $this->lista($this->leerYaml($paquete, $fichero), 'escalas', $fichero) : [] as $i => $escala) {
+                $donde = $this->donde('escalas', $i, $escala['codigo'] ?? null);
+                $this->reglas($fichero, $donde, $escala, ['codigo' => ['required', 'string'], 'nombre' => ['required', 'string'], 'activa' => ['boolean'], 'schema.secciones' => ['required', 'array']]);
+                $this->repetido($fichero, $donde, $escalas, (string) ($escala['codigo'] ?? ''));
+            }
+
+            $fichas = [];
+            $fichero = "{$carpeta}/fichas.yaml";
+            $datosFichas = $paquete->existe($fichero) ? $this->leerYaml($paquete, $fichero) : null;
+            foreach ($this->lista($datosFichas, 'fichas', $fichero) as $i => $ficha) {
+                $donde = $this->donde('fichas', $i, $ficha['codigo'] ?? null);
+                $this->reglas($fichero, $donde, $ficha, ['codigo' => ['required', 'string'], 'nombre' => ['required', 'string'], 'campos' => ['required', 'array']]);
+                $this->repetido($fichero, $donde, $fichas, (string) ($ficha['codigo'] ?? ''));
+            }
+            foreach ((array) ($datosFichas['reutiliza'] ?? []) as $nombre) {
+                $fichas[(string) $nombre] = true;
+            }
+
+            $fichero = "{$carpeta}/tipos_plan.yaml";
+            foreach ($paquete->existe($fichero) ? $this->lista($this->leerYaml($paquete, $fichero), 'tipos_plan', $fichero) : [] as $i => $plan) {
+                $donde = $this->donde('tipos_plan', $i, $plan['slug'] ?? null);
+                $this->reglas($fichero, $donde, $plan, [
+                    'slug' => ['required', 'string'], 'nombre' => ['required', 'string'], 'titulo_documento' => ['required', 'string'],
+                    'periodicidad_defecto' => ['required', 'in:'.$this->valores(PeriodicidadSeguimiento::class)],
+                    'escalas_en_documento' => ['required', 'in:'.$this->valores(ContenidoEscalasDocumento::class)],
+                    'fichas' => ['array'], 'escalas' => ['array'], 'objetivos' => ['array'], 'objetivos.*' => ['string'],
+                ]);
+                foreach ((array) ($plan['fichas'] ?? []) as $ficha) {
+                    if (! isset($fichas[$ficha])) {
+                        $this->resultado->error($fichero, $donde, "recomienda la ficha «{$ficha}», que no está en el servicio");
+                    }
+                }
+                foreach ((array) ($plan['escalas'] ?? []) as $escala) {
+                    if (! isset($escalas[$escala])) {
+                        $this->resultado->error($fichero, $donde, "recomienda la escala «{$escala}», que no está en el servicio");
+                    }
+                }
+            }
+        }
+    }
+
     private function sinPassword(PaqueteMunicipal $paquete): void
     {
         foreach (Finder::create()->files()->in($paquete->directorio)->name(['*.yaml', '*.yml']) as $fichero) {

@@ -1,0 +1,3551 @@
+# Fichas de valoración del servicio, ofrecidas por su tipo de centro. `grupo` es un metadato (el área)
+# que no se carga. `reutiliza`: fichas que ya existen en la instalación, por nombre, y que el tipo de
+# centro también ofrece; si no existe, el informe lo dice.
+uso: valoracion
+fichas:
+  -
+    codigo: vg_motivo_situacion_administrativa
+    grupo: social
+    nombre: 'Valoración VG · Motivo y situación administrativa'
+    descripcion: 'Motivo de consulta y demanda, situación administrativa y salud relevante para la intervención.'
+    campos:
+      -
+        id: motivo_demanda
+        tipo: texto
+        etiqueta: 'Motivo de consulta y demanda'
+        descripcion: null
+        obligatorio: true
+        orden: 1
+      -
+        id: tiempo_en_espana
+        tipo: select
+        etiqueta: 'Tiempo de permanencia en España'
+        descripcion: 'Solo si es extranjera.'
+        obligatorio: false
+        orden: 2
+        opciones:
+          - 'Menos de 1 año'
+          - 'Entre 1 y 2 años'
+          - 'Entre 2 y 5 años'
+          - 'Más de 5 años'
+      -
+        id: situacion_administrativa
+        tipo: select
+        etiqueta: 'Situación administrativa'
+        descripcion: 'Solo si es extranjera.'
+        obligatorio: false
+        orden: 3
+        opciones:
+          - Regular
+          - Irregular
+      -
+        id: salud_relevante
+        tipo: booleano
+        etiqueta: '¿Hay problemas de salud relevantes para la intervención?'
+        descripcion: 'Solo lo que afecte a la intervención social, en pocas palabras. Tratamientos y consumos se valoran en el área psicológica.'
+        obligatorio: false
+        orden: 4
+      -
+        id: salud_relevante_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 5
+  -
+    codigo: vg_situacion_economica_laboral
+    grupo: social
+    nombre: 'Valoración VG · Situación económica y laboral'
+    descripcion: 'Ingresos, prestaciones, pensiones, gestiones en curso y deudas.'
+    campos:
+      -
+        id: ingresos_trabajo
+        tipo: booleano
+        etiqueta: 'Ingresos por actividad laboral'
+        descripcion: null
+        obligatorio: false
+        orden: 1
+      -
+        id: ingresos_trabajo_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 2
+      -
+        id: prestaciones_recibidas
+        tipo: booleano
+        etiqueta: 'Prestaciones recibidas'
+        descripcion: null
+        obligatorio: false
+        orden: 3
+      -
+        id: prestaciones_recibidas_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 4
+      -
+        id: pension_alimentos
+        tipo: booleano
+        etiqueta: 'Pensión de alimentos'
+        descripcion: null
+        obligatorio: false
+        orden: 5
+      -
+        id: pension_alimentos_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 6
+      -
+        id: pension_compensatoria
+        tipo: booleano
+        etiqueta: 'Pensión compensatoria'
+        descripcion: null
+        obligatorio: false
+        orden: 7
+      -
+        id: pension_compensatoria_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 8
+      -
+        id: tramitacion_recursos
+        tipo: booleano
+        etiqueta: 'Tramitación o gestión de recursos económicos en curso'
+        descripcion: null
+        obligatorio: false
+        orden: 9
+      -
+        id: tramitacion_recursos_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 10
+      -
+        id: deudas
+        tipo: booleano
+        etiqueta: 'Deudas pendientes'
+        descripcion: 'Hacienda, Seguridad Social, compañías telefónicas…'
+        obligatorio: false
+        orden: 11
+      -
+        id: deudas_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 12
+  -
+    codigo: vg_historia_relacion_violencia
+    grupo: social
+    nombre: 'Valoración VG · Historia de la relación y tipología de la violencia'
+    descripcion: 'Historia de la relación en la que se produce la violencia y tipología. Del presunto agresor solo se recoge la relación y si conviven.'
+    campos:
+      -
+        id: antecedentes_vitales
+        tipo: booleano
+        etiqueta: 'Antecedentes vitales significativos'
+        descripcion: null
+        obligatorio: false
+        orden: 1
+      -
+        id: antecedentes_vitales_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 2
+      -
+        id: relacion_agresor
+        tipo: select
+        etiqueta: 'Relación con el presunto agresor'
+        descripcion: null
+        obligatorio: false
+        orden: 3
+        opciones:
+          - Pareja
+          - Expareja
+          - 'Otra relación'
+      -
+        id: convive_agresor
+        tipo: booleano
+        etiqueta: 'Convive actualmente con el presunto agresor'
+        descripcion: null
+        obligatorio: false
+        orden: 4
+      -
+        id: tiempo_relacion
+        tipo: texto
+        etiqueta: 'Tiempo de relación'
+        descripcion: null
+        obligatorio: false
+        orden: 5
+      -
+        id: inicio_violencia
+        tipo: texto
+        etiqueta: 'Inicio de la violencia'
+        descripcion: 'Desde cuándo.'
+        obligatorio: false
+        orden: 6
+      -
+        id: frecuencia
+        tipo: texto
+        etiqueta: Frecuencia
+        descripcion: null
+        obligatorio: false
+        orden: 7
+      -
+        id: manifestaciones
+        tipo: texto
+        etiqueta: 'Manifestaciones de la violencia'
+        descripcion: null
+        obligatorio: false
+        orden: 8
+      -
+        id: tipologia
+        tipo: seleccion_multiple
+        etiqueta: 'Tipología de la violencia'
+        descripcion: null
+        obligatorio: false
+        orden: 9
+        origen: opciones
+        opciones:
+          -
+            valor: fisica
+            etiqueta: Física
+          -
+            valor: psicologica
+            etiqueta: Psicológica
+          -
+            valor: sexual
+            etiqueta: Sexual
+          -
+            valor: economica
+            etiqueta: Económica
+          -
+            valor: vicaria
+            etiqueta: Vicaria
+          -
+            valor: digital
+            etiqueta: Digital
+        permite_otro: true
+  -
+    codigo: vg_red_apoyo_afrontamiento
+    grupo: social
+    nombre: 'Valoración VG · Red de apoyo y afrontamiento'
+    descripcion: 'Esfera social, redes de apoyo, barreras para una vida autónoma y afrontamiento.'
+    campos:
+      -
+        id: autonomia_cotidiana
+        tipo: booleano
+        etiqueta: 'Autonomía en tareas cotidianas, ocio, tiempo libre y transporte'
+        descripcion: 'Especifique tanto si la tiene como si no.'
+        obligatorio: false
+        orden: 1
+      -
+        id: autonomia_cotidiana_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 2
+      -
+        id: habilidades_sociales
+        tipo: booleano
+        etiqueta: 'Habilidades sociales y de comunicación'
+        descripcion: 'Especifique tanto si las tiene como si no.'
+        obligatorio: false
+        orden: 3
+      -
+        id: habilidades_sociales_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 4
+      -
+        id: apoyo_familiar
+        tipo: booleano
+        etiqueta: 'Familiares y amistades de apoyo'
+        descripcion: null
+        obligatorio: false
+        orden: 5
+      -
+        id: apoyo_familiar_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 6
+      -
+        id: grupos_apoyo
+        tipo: booleano
+        etiqueta: 'Grupos de apoyo o asociaciones'
+        descripcion: null
+        obligatorio: false
+        orden: 7
+      -
+        id: grupos_apoyo_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 8
+      -
+        id: aislamiento
+        tipo: booleano
+        etiqueta: 'Situación de aislamiento'
+        descripcion: null
+        obligatorio: false
+        orden: 9
+      -
+        id: aislamiento_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 10
+      -
+        id: servicios_previos
+        tipo: booleano
+        etiqueta: 'Recibe o ha recibido servicios profesionales con motivo de la violencia'
+        descripcion: 'Jurídicos, apoyo psicológico…'
+        obligatorio: false
+        orden: 11
+      -
+        id: servicios_previos_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 12
+      -
+        id: barreras
+        tipo: booleano
+        etiqueta: 'Barreras actuales para una vida autónoma'
+        descripcion: 'Económicas, culturales, legales, emocionales.'
+        obligatorio: false
+        orden: 13
+      -
+        id: barreras_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 14
+      -
+        id: afrontamiento
+        tipo: texto
+        etiqueta: 'Afrontamiento ante situaciones de conflicto'
+        descripcion: null
+        obligatorio: false
+        orden: 15
+  -
+    codigo: vg_menores_a_cargo
+    grupo: social
+    nombre: 'Valoración VG · Menores a cargo'
+    descripcion: 'Hijas e hijos, experiencia de la violencia, custodia, visitas y escolarización.'
+    campos:
+      -
+        id: hijos
+        tipo: booleano
+        etiqueta: 'Hijas e hijos de esta u otras relaciones'
+        descripcion: null
+        obligatorio: false
+        orden: 1
+      -
+        id: hijos_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 2
+      -
+        id: experiencia_maltrato
+        tipo: select
+        etiqueta: 'Experiencia de maltrato de las hijas e hijos'
+        descripcion: null
+        obligatorio: false
+        orden: 3
+        opciones:
+          - 'Maltrato directo'
+          - 'Testigos de las agresiones a la madre'
+      -
+        id: experiencia_maltrato_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: 'Si es directo: físico, insultos, intimidación…'
+        obligatorio: false
+        orden: 4
+      -
+        id: custodia
+        tipo: select
+        etiqueta: 'Patria potestad y custodia'
+        descripcion: null
+        obligatorio: false
+        orden: 5
+        opciones:
+          - Compartida
+          - 'Exclusiva de la madre'
+          - 'Exclusiva del padre'
+          - 'Partida o distributiva'
+          - 'Por terceros'
+      -
+        id: custodia_terceros
+        tipo: texto
+        etiqueta: 'Si la custodia es de terceros, de quién'
+        descripcion: 'Administración, tíos, abuelos…'
+        obligatorio: false
+        orden: 6
+      -
+        id: visitas
+        tipo: select
+        etiqueta: 'Visitas a las hijas e hijos'
+        descripcion: null
+        obligatorio: false
+        orden: 7
+        opciones:
+          - Reguladas
+          - Libres
+          - 'En punto de encuentro'
+      -
+        id: centro_escolar
+        tipo: texto
+        etiqueta: 'Centro de escolarización'
+        descripcion: null
+        obligatorio: false
+        orden: 8
+      -
+        id: problemas_academicos
+        tipo: booleano
+        etiqueta: 'Problemas académicos'
+        descripcion: null
+        obligatorio: false
+        orden: 9
+      -
+        id: problemas_academicos_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 10
+  -
+    codigo: vg_psi_estado_emocional
+    grupo: psicologica
+    nombre: 'Valoración psicológica VG · Estado emocional y sintomatología'
+    descripcion: 'Historia de salud mental, consumos y evaluación psicológica básica (se complementa con escalas).'
+    campos:
+      -
+        id: historia_psiquiatrica
+        tipo: booleano
+        etiqueta: 'Historia psiquiátrica o psicológica'
+        descripcion: null
+        obligatorio: false
+        orden: 1
+      -
+        id: historia_psiquiatrica_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 2
+      -
+        id: sintomatologia_actual
+        tipo: booleano
+        etiqueta: 'Sintomatología actual'
+        descripcion: null
+        obligatorio: false
+        orden: 3
+      -
+        id: sintomatologia_actual_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 4
+      -
+        id: tratamiento_psicofarmacologico
+        tipo: booleano
+        etiqueta: 'Tratamiento psicofarmacológico actual'
+        descripcion: null
+        obligatorio: false
+        orden: 5
+      -
+        id: tratamiento_psicofarmacologico_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 6
+      -
+        id: tratamientos_psicologicos
+        tipo: booleano
+        etiqueta: 'Tratamientos psicológicos anteriores o actuales'
+        descripcion: null
+        obligatorio: false
+        orden: 7
+      -
+        id: tratamientos_psicologicos_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 8
+      -
+        id: consumo_toxicos
+        tipo: booleano
+        etiqueta: 'Consumo de tóxicos'
+        descripcion: 'Alcohol, fármacos, drogas; también el uso funcional (para dormir, para calmarse…).'
+        obligatorio: false
+        orden: 9
+      -
+        id: consumo_toxicos_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 10
+      -
+        id: emociones
+        tipo: seleccion_multiple
+        etiqueta: 'Emociones actuales'
+        descripcion: null
+        obligatorio: false
+        orden: 11
+        origen: opciones
+        opciones:
+          -
+            valor: tristeza
+            etiqueta: Tristeza
+          -
+            valor: miedo
+            etiqueta: Miedo
+          -
+            valor: culpa
+            etiqueta: Culpa
+          -
+            valor: verguenza
+            etiqueta: Vergüenza
+          -
+            valor: rabia
+            etiqueta: Rabia
+          -
+            valor: sentimiento_de_inutilidad_o_poca_valia
+            etiqueta: 'Sentimiento de inutilidad o poca valía'
+          -
+            valor: nerviosismo_constante
+            etiqueta: 'Nerviosismo constante'
+          -
+            valor: frustracion_y_desesperacion
+            etiqueta: 'Frustración y desesperación'
+        permite_otro: false
+      -
+        id: cambios_animo
+        tipo: booleano
+        etiqueta: 'Cambios en el estado de ánimo'
+        descripcion: null
+        obligatorio: false
+        orden: 12
+      -
+        id: cambios_animo_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 13
+      -
+        id: estres_postraumatico
+        tipo: seleccion_multiple
+        etiqueta: 'Síntomas de estrés postraumático'
+        descripcion: null
+        obligatorio: false
+        orden: 14
+        origen: opciones
+        opciones:
+          -
+            valor: flashbacks
+            etiqueta: Flashbacks
+          -
+            valor: hipervigilancia
+            etiqueta: Hipervigilancia
+          -
+            valor: evitacion
+            etiqueta: Evitación
+        permite_otro: false
+      -
+        id: pensamientos
+        tipo: seleccion_multiple
+        etiqueta: 'Pensamientos habituales'
+        descripcion: null
+        obligatorio: false
+        orden: 15
+        origen: opciones
+        opciones:
+          -
+            valor: creencias_de_culpa
+            etiqueta: 'Creencias de culpa'
+          -
+            valor: indefension
+            etiqueta: Indefensión
+          -
+            valor: expectativas_negativas_de_futuro_bloqueo_desesperanza
+            etiqueta: 'Expectativas negativas de futuro (bloqueo, desesperanza…)'
+          -
+            valor: normalizacion_de_la_violencia
+            etiqueta: 'Normalización de la violencia'
+          -
+            valor: creencias_distorsionadas_sobre_el_amor_y_la_pareja
+            etiqueta: 'Creencias distorsionadas sobre el amor y la pareja'
+          -
+            valor: atribuciones_de_responsabilidad_hacia_si_misma
+            etiqueta: 'Atribuciones de responsabilidad hacia sí misma'
+          -
+            valor: ideacion_suicida_o_autolesiva
+            etiqueta: 'Ideación suicida o autolesiva'
+        permite_otro: false
+      -
+        id: autoimagen
+        tipo: texto
+        etiqueta: Autoimagen
+        descripcion: null
+        obligatorio: false
+        orden: 16
+      -
+        id: conductas
+        tipo: seleccion_multiple
+        etiqueta: Conductas
+        descripcion: null
+        obligatorio: false
+        orden: 17
+        origen: opciones
+        opciones:
+          -
+            valor: aislamiento_social
+            etiqueta: 'Aislamiento social'
+          -
+            valor: evitacion
+            etiqueta: Evitación
+          -
+            valor: impulsividad
+            etiqueta: Impulsividad
+          -
+            valor: conductas_de_proteccion
+            etiqueta: 'Conductas de protección'
+        permite_otro: false
+      -
+        id: lesiones
+        tipo: texto
+        etiqueta: 'Lesiones recientes o pasadas'
+        descripcion: 'El parte de lesiones, si lo hay, va a los documentos de la persona.'
+        obligatorio: false
+        orden: 18
+      -
+        id: somatizaciones
+        tipo: texto
+        etiqueta: Somatizaciones
+        descripcion: null
+        obligatorio: false
+        orden: 19
+      -
+        id: sueno_apetito_energia
+        tipo: texto
+        etiqueta: 'Calidad del sueño, apetito y energía'
+        descripcion: null
+        obligatorio: false
+        orden: 20
+  -
+    codigo: vg_psi_historia_personal
+    grupo: psicologica
+    nombre: 'Valoración psicológica VG · Historia personal y factores de protección'
+    descripcion: 'Autonomía psíquica y proyecto vital, historia personal y recursos.'
+    campos:
+      -
+        id: futuro_propio
+        tipo: booleano
+        etiqueta: 'Capacidad de imaginar un futuro propio'
+        descripcion: null
+        obligatorio: false
+        orden: 1
+      -
+        id: futuro_propio_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 2
+      -
+        id: decisiones_autonomas
+        tipo: booleano
+        etiqueta: 'Toma de decisiones autónomas'
+        descripcion: null
+        obligatorio: false
+        orden: 3
+      -
+        id: decisiones_autonomas_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 4
+      -
+        id: motivacion_cambio
+        tipo: booleano
+        etiqueta: 'Motivación para el cambio'
+        descripcion: null
+        obligatorio: false
+        orden: 5
+      -
+        id: motivacion_cambio_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 6
+      -
+        id: bloqueo_vital
+        tipo: booleano
+        etiqueta: 'Bloqueo vital'
+        descripcion: null
+        obligatorio: false
+        orden: 7
+      -
+        id: bloqueo_vital_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 8
+      -
+        id: expectativas_recuperacion
+        tipo: booleano
+        etiqueta: 'Expectativas realistas de recuperación'
+        descripcion: null
+        obligatorio: false
+        orden: 9
+      -
+        id: expectativas_recuperacion_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 10
+      -
+        id: historia_familiar
+        tipo: texto
+        etiqueta: 'Historia familiar y modelos de relación aprendidos'
+        descripcion: null
+        obligatorio: false
+        orden: 11
+      -
+        id: experiencias_traumaticas
+        tipo: booleano
+        etiqueta: 'Experiencias traumáticas previas'
+        descripcion: null
+        obligatorio: false
+        orden: 12
+      -
+        id: experiencias_traumaticas_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 13
+      -
+        id: relaciones_anteriores
+        tipo: booleano
+        etiqueta: 'Relaciones anteriores'
+        descripcion: null
+        obligatorio: false
+        orden: 14
+      -
+        id: relaciones_anteriores_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 15
+      -
+        id: recursos_personales
+        tipo: texto
+        etiqueta: 'Recursos personales: resiliencia y fortalezas'
+        descripcion: null
+        obligatorio: false
+        orden: 16
+  -
+    codigo: vg_psi_maternidad
+    grupo: psicologica
+    nombre: 'Valoración psicológica VG · Impacto en la maternidad'
+    descripcion: 'Relación materno-filial y cambios observados en las hijas e hijos.'
+    campos:
+      -
+        id: relacion_materno_filial
+        tipo: select
+        etiqueta: 'Relación materno-filial'
+        descripcion: null
+        obligatorio: false
+        orden: 1
+        opciones:
+          - Preservada-funcional
+          - Tensionada
+          - 'Deteriorada por la violencia'
+          - 'Fragilizada por violencia vicaria'
+          - 'En proceso de reconstrucción'
+          - 'Mediada por intervención institucional'
+      -
+        id: cambios_hijos
+        tipo: booleano
+        etiqueta: 'Cambios significativos observados recientemente en sus hijas e hijos'
+        descripcion: null
+        obligatorio: false
+        orden: 2
+      -
+        id: cambios_hijos_cuales
+        tipo: seleccion_multiple
+        etiqueta: 'Qué cambios'
+        descripcion: null
+        obligatorio: false
+        orden: 3
+        origen: opciones
+        opciones:
+          -
+            valor: regresion_evolutiva
+            etiqueta: 'Regresión evolutiva'
+          -
+            valor: alteraciones_del_sueno
+            etiqueta: 'Alteraciones del sueño'
+          -
+            valor: problemas_de_conducta
+            etiqueta: 'Problemas de conducta'
+          -
+            valor: aislamiento_social
+            etiqueta: 'Aislamiento social'
+          -
+            valor: dificultades_escolares
+            etiqueta: 'Dificultades escolares'
+          -
+            valor: somatizaciones
+            etiqueta: Somatizaciones
+          -
+            valor: reacciones_emocionales_intensas_relacionadas_con_la_violencia
+            etiqueta: 'Reacciones emocionales intensas relacionadas con la violencia'
+        permite_otro: true
+      -
+        id: explicacion_ruptura
+        tipo: booleano
+        etiqueta: 'Si hay ruptura de la pareja, ¿se ha explicado la nueva situación a las hijas e hijos?'
+        descripcion: null
+        obligatorio: false
+        orden: 4
+      -
+        id: explicacion_ruptura_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 5
+      -
+        id: necesitan_apoyo
+        tipo: booleano
+        etiqueta: '¿Podrían necesitar apoyo psicológico?'
+        descripcion: 'Especifique para qué.'
+        obligatorio: false
+        orden: 6
+      -
+        id: necesitan_apoyo_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 7
+      -
+        id: derivacion_psicologa_infantil
+        tipo: booleano
+        etiqueta: 'Derivación a psicología infantil'
+        descripcion: null
+        obligatorio: false
+        orden: 8
+  -
+    codigo: vg_infantil_seguridad_trauma
+    grupo: infantil
+    nombre: 'Valoración psicológica infantil VG · Seguridad emocional, trauma y emociones'
+    descripcion: 'Seguridad emocional y percepción de riesgo, impacto del trauma y ámbito emocional.'
+    campos:
+      -
+        id: sensacion_seguridad
+        tipo: booleano
+        etiqueta: 'Sensación subjetiva de seguridad'
+        descripcion: null
+        obligatorio: false
+        orden: 1
+      -
+        id: miedo_agresor
+        tipo: booleano
+        etiqueta: 'Miedo al agresor (explícito o implícito)'
+        descripcion: null
+        obligatorio: false
+        orden: 2
+      -
+        id: hipervigilancia
+        tipo: booleano
+        etiqueta: Hipervigilancia
+        descripcion: null
+        obligatorio: false
+        orden: 3
+      -
+        id: dificultad_relajarse
+        tipo: booleano
+        etiqueta: 'Dificultad para relajarse'
+        descripcion: null
+        obligatorio: false
+        orden: 4
+      -
+        id: alerta_constante
+        tipo: booleano
+        etiqueta: 'Conductas de alerta constante'
+        descripcion: null
+        obligatorio: false
+        orden: 5
+      -
+        id: preocupacion_madre
+        tipo: booleano
+        etiqueta: 'Preocupación excesiva por la madre'
+        descripcion: null
+        obligatorio: false
+        orden: 6
+      -
+        id: estres_postraumatico
+        tipo: booleano
+        etiqueta: 'Síntomas de estrés postraumático'
+        descripcion: null
+        obligatorio: false
+        orden: 7
+      -
+        id: estres_postraumatico_cuales
+        tipo: seleccion_multiple
+        etiqueta: Cuáles
+        descripcion: null
+        obligatorio: false
+        orden: 8
+        origen: opciones
+        opciones:
+          -
+            valor: pesadillas
+            etiqueta: Pesadillas
+          -
+            valor: flashbacks
+            etiqueta: Flashbacks
+          -
+            valor: juego_traumatico_repetitivo
+            etiqueta: 'Juego traumático repetitivo'
+          -
+            valor: evitacion
+            etiqueta: Evitación
+        permite_otro: false
+      -
+        id: ansiedad
+        tipo: booleano
+        etiqueta: 'Reacciones de ansiedad'
+        descripcion: null
+        obligatorio: false
+        orden: 9
+      -
+        id: ansiedad_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 10
+      -
+        id: sintomas_depresivos
+        tipo: booleano
+        etiqueta: 'Síntomas depresivos'
+        descripcion: null
+        obligatorio: false
+        orden: 11
+      -
+        id: sintomas_depresivos_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 12
+      -
+        id: somatizaciones
+        tipo: booleano
+        etiqueta: Somatizaciones
+        descripcion: null
+        obligatorio: false
+        orden: 13
+      -
+        id: somatizaciones_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 14
+      -
+        id: disociacion
+        tipo: booleano
+        etiqueta: Disociación
+        descripcion: null
+        obligatorio: false
+        orden: 15
+      -
+        id: disociacion_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 16
+      -
+        id: identifica_emociones
+        tipo: booleano
+        etiqueta: 'Capacidad para identificar emociones'
+        descripcion: null
+        obligatorio: false
+        orden: 17
+      -
+        id: identifica_emociones_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 18
+      -
+        id: expresion_inhibida_desbordada
+        tipo: booleano
+        etiqueta: 'Expresión emocional inhibida o desbordada'
+        descripcion: null
+        obligatorio: false
+        orden: 19
+      -
+        id: expresion_inhibida_desbordada_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 20
+      -
+        id: confusion_emocional
+        tipo: booleano
+        etiqueta: 'Confusión emocional'
+        descripcion: null
+        obligatorio: false
+        orden: 21
+      -
+        id: confusion_emocional_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 22
+      -
+        id: dificultad_palabras
+        tipo: booleano
+        etiqueta: 'Dificultad para poner en palabras lo vivido'
+        descripcion: null
+        obligatorio: false
+        orden: 23
+      -
+        id: dificultad_palabras_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 24
+      -
+        id: emociones_dominantes
+        tipo: seleccion_multiple
+        etiqueta: 'Emociones dominantes'
+        descripcion: null
+        obligatorio: false
+        orden: 25
+        origen: opciones
+        opciones:
+          -
+            valor: miedo
+            etiqueta: Miedo
+          -
+            valor: rabia
+            etiqueta: Rabia
+          -
+            valor: culpa
+            etiqueta: Culpa
+          -
+            valor: tristeza
+            etiqueta: Tristeza
+        permite_otro: false
+  -
+    codigo: vg_infantil_conducta_desarrollo
+    grupo: infantil
+    nombre: 'Valoración psicológica infantil VG · Conducta, culpa y desarrollo evolutivo'
+    descripcion: 'Ámbito conductual, culpa y responsabilización, y desarrollo evolutivo.'
+    campos:
+      -
+        id: conductas_externalizantes
+        tipo: seleccion_multiple
+        etiqueta: 'Conductas externalizantes'
+        descripcion: null
+        obligatorio: false
+        orden: 1
+        origen: opciones
+        opciones:
+          -
+            valor: agresividad
+            etiqueta: Agresividad
+          -
+            valor: desobediencia
+            etiqueta: Desobediencia
+          -
+            valor: impulsividad
+            etiqueta: Impulsividad
+        permite_otro: false
+      -
+        id: conductas_internalizantes
+        tipo: seleccion_multiple
+        etiqueta: 'Conductas internalizantes'
+        descripcion: null
+        obligatorio: false
+        orden: 2
+        origen: opciones
+        opciones:
+          -
+            valor: aislamiento
+            etiqueta: Aislamiento
+          -
+            valor: inhibicion
+            etiqueta: Inhibición
+          -
+            valor: regresiones
+            etiqueta: Regresiones
+        permite_otro: false
+      -
+        id: cambios_tras_violencia
+        tipo: booleano
+        etiqueta: 'Cambios conductuales tras episodios de violencia'
+        descripcion: null
+        obligatorio: false
+        orden: 3
+      -
+        id: cambios_tras_violencia_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 4
+      -
+        id: hipermaduracion
+        tipo: booleano
+        etiqueta: 'Conductas de control o hipermaduración'
+        descripcion: null
+        obligatorio: false
+        orden: 5
+      -
+        id: hipermaduracion_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 6
+      -
+        id: culpa
+        tipo: seleccion_multiple
+        etiqueta: 'Culpa y responsabilización'
+        descripcion: null
+        obligatorio: false
+        orden: 7
+        origen: opciones
+        opciones:
+          -
+            valor: creencias_de_haber_causado_la_violencia
+            etiqueta: 'Creencias de haber causado la violencia'
+          -
+            valor: sentimiento_de_responsabilidad_por_la_proteccion_de_la_madre
+            etiqueta: 'Sentimiento de responsabilidad por la protección de la madre'
+          -
+            valor: autoexigencia_excesiva
+            etiqueta: 'Autoexigencia excesiva'
+        permite_otro: false
+      -
+        id: hitos_evolutivos
+        tipo: booleano
+        etiqueta: 'Alteraciones en hitos evolutivos'
+        descripcion: null
+        obligatorio: false
+        orden: 8
+      -
+        id: hitos_evolutivos_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 9
+      -
+        id: regresiones
+        tipo: booleano
+        etiqueta: Regresiones
+        descripcion: null
+        obligatorio: false
+        orden: 10
+      -
+        id: regresiones_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 11
+      -
+        id: bloqueos_emocionales
+        tipo: booleano
+        etiqueta: 'Bloqueos en el desarrollo emocional'
+        descripcion: null
+        obligatorio: false
+        orden: 12
+      -
+        id: bloqueos_emocionales_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 13
+      -
+        id: autonomia_progresiva
+        tipo: booleano
+        etiqueta: 'Dificultades de autonomía progresiva'
+        descripcion: null
+        obligatorio: false
+        orden: 14
+      -
+        id: autonomia_progresiva_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 15
+      -
+        id: impacto_etapa
+        tipo: booleano
+        etiqueta: 'Impacto según edad y etapa evolutiva'
+        descripcion: null
+        obligatorio: false
+        orden: 16
+      -
+        id: impacto_etapa_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 17
+  -
+    codigo: vg_infantil_escuela_relato
+    grupo: infantil
+    nombre: 'Valoración psicológica infantil VG · Escuela, relato y recursos'
+    descripcion: 'Ámbito escolar y social, narrativa y significado, y recursos y fortalezas.'
+    campos:
+      -
+        id: dificultades_academicas
+        tipo: booleano
+        etiqueta: 'Dificultades académicas'
+        descripcion: null
+        obligatorio: false
+        orden: 1
+      -
+        id: dificultades_academicas_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 2
+      -
+        id: atencion_concentracion
+        tipo: booleano
+        etiqueta: 'Problemas de atención y concentración'
+        descripcion: null
+        obligatorio: false
+        orden: 3
+      -
+        id: atencion_concentracion_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 4
+      -
+        id: conductas_escolares
+        tipo: booleano
+        etiqueta: 'Conductas problemáticas en el entorno escolar'
+        descripcion: null
+        obligatorio: false
+        orden: 5
+      -
+        id: conductas_escolares_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 6
+      -
+        id: relaciones_iguales
+        tipo: booleano
+        etiqueta: 'Dificultades en las relaciones con iguales'
+        descripcion: null
+        obligatorio: false
+        orden: 7
+      -
+        id: relaciones_iguales_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 8
+      -
+        id: acoso_retraimiento
+        tipo: booleano
+        etiqueta: 'Señales de acoso o retraimiento'
+        descripcion: null
+        obligatorio: false
+        orden: 9
+      -
+        id: acoso_retraimiento_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 10
+      -
+        id: relato_violencia
+        tipo: booleano
+        etiqueta: 'Relato de la violencia'
+        descripcion: null
+        obligatorio: false
+        orden: 11
+      -
+        id: relato_violencia_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 12
+      -
+        id: distorsiones
+        tipo: booleano
+        etiqueta: 'Distorsiones cognitivas'
+        descripcion: null
+        obligatorio: false
+        orden: 13
+      -
+        id: distorsiones_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 14
+      -
+        id: normalizacion
+        tipo: booleano
+        etiqueta: 'Normalización de la violencia'
+        descripcion: null
+        obligatorio: false
+        orden: 15
+      -
+        id: normalizacion_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 16
+      -
+        id: mitos
+        tipo: booleano
+        etiqueta: 'Mitos sobre el amor, el poder y el miedo'
+        descripcion: null
+        obligatorio: false
+        orden: 17
+      -
+        id: mitos_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 18
+      -
+        id: silencios
+        tipo: booleano
+        etiqueta: 'Silencios protectores'
+        descripcion: null
+        obligatorio: false
+        orden: 19
+      -
+        id: silencios_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 20
+      -
+        id: capacidades_resilientes
+        tipo: texto
+        etiqueta: 'Capacidades resilientes'
+        descripcion: null
+        obligatorio: false
+        orden: 21
+      -
+        id: vinculos_protectores
+        tipo: texto
+        etiqueta: 'Vínculos protectores'
+        descripcion: null
+        obligatorio: false
+        orden: 22
+      -
+        id: intereses
+        tipo: texto
+        etiqueta: 'Intereses personales'
+        descripcion: null
+        obligatorio: false
+        orden: 23
+      -
+        id: capacidad_disfrute
+        tipo: booleano
+        etiqueta: 'Capacidad de disfrute'
+        descripcion: null
+        obligatorio: false
+        orden: 24
+      -
+        id: estrategias_afrontamiento
+        tipo: texto
+        etiqueta: 'Estrategias propias de afrontamiento'
+        descripcion: null
+        obligatorio: false
+        orden: 25
+  -
+    codigo: vg_infantil_relacion_materno_filial
+    grupo: infantil
+    nombre: 'Valoración psicológica infantil VG · Relación materno-filial'
+    descripcion: 'Ámbito vincular y relacional: relación con la madre, con el agresor y con iguales.'
+    campos:
+      -
+        id: apego
+        tipo: select
+        etiqueta: 'Tipo de apego con la madre'
+        descripcion: null
+        obligatorio: false
+        orden: 1
+        opciones:
+          - Seguro
+          - Inseguro
+          - Desorganizado
+      -
+        id: inversion_roles
+        tipo: booleano
+        etiqueta: 'Sobreprotección o inversión de roles'
+        descripcion: null
+        obligatorio: false
+        orden: 2
+      -
+        id: inversion_roles_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 3
+      -
+        id: relacion_agresor
+        tipo: seleccion_multiple
+        etiqueta: 'Relación con el agresor'
+        descripcion: null
+        obligatorio: false
+        orden: 4
+        origen: opciones
+        opciones:
+          -
+            valor: miedo
+            etiqueta: Miedo
+          -
+            valor: confusion
+            etiqueta: Confusión
+          -
+            valor: idealizacion
+            etiqueta: Idealización
+          -
+            valor: conflictos_de_lealtades
+            etiqueta: 'Conflictos de lealtades'
+        permite_otro: false
+      -
+        id: problemas_iguales
+        tipo: booleano
+        etiqueta: 'Problemas en las relaciones con iguales'
+        descripcion: null
+        obligatorio: false
+        orden: 5
+      -
+        id: problemas_iguales_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 6
+  -
+    codigo: vg_juridica_penal
+    grupo: juridica
+    nombre: 'Valoración jurídica VG · Situación jurídica penal'
+    descripcion: 'Estado del procedimiento penal, sin datos de antecedentes ni del presunto agresor.'
+    campos:
+      -
+        id: estado_procedimiento
+        tipo: select
+        etiqueta: 'Estado del procedimiento'
+        descripcion: null
+        obligatorio: false
+        orden: 1
+        opciones:
+          - 'Sin denuncia'
+          - 'Denuncia interpuesta'
+          - 'Procedimiento en curso'
+          - 'Orden de protección vigente'
+          - 'Sentencia firme'
+      -
+        id: juicio_rapido
+        tipo: booleano
+        etiqueta: 'Juicio rápido'
+        descripcion: null
+        obligatorio: false
+        orden: 2
+      -
+        id: sentido_sentencia
+        tipo: select
+        etiqueta: 'Sentido de la sentencia firme'
+        descripcion: 'Solo si hay sentencia firme.'
+        obligatorio: false
+        orden: 3
+        opciones:
+          - Absolutoria
+          - Condenatoria
+      -
+        id: incumplimiento_orden
+        tipo: booleano
+        etiqueta: 'Incumplimiento de la orden de protección'
+        descripcion: null
+        obligatorio: false
+        orden: 4
+  -
+    codigo: vg_juridica_civil
+    grupo: juridica
+    nombre: 'Valoración jurídica VG · Situación jurídica civil'
+    descripcion: 'Separación o divorcio, convenio regulador y medidas civiles (custodia, régimen de visitas, pensiones).'
+    campos:
+      -
+        id: demanda_separacion
+        tipo: booleano
+        etiqueta: 'Ha interpuesto demanda de separación o divorcio'
+        descripcion: null
+        obligatorio: false
+        orden: 1
+      -
+        id: convenio_regulador
+        tipo: booleano
+        etiqueta: 'Tienen convenio regulador'
+        descripcion: null
+        obligatorio: false
+        orden: 2
+      -
+        id: medidas_civiles
+        tipo: texto
+        etiqueta: 'Medidas civiles'
+        descripcion: 'Custodia, régimen de visitas, pensiones.'
+        obligatorio: false
+        orden: 3
+      -
+        id: medidas_cumplen
+        tipo: booleano
+        etiqueta: 'Se cumplen las medidas previstas'
+        descripcion: 'Especifique tanto si se cumplen como si no.'
+        obligatorio: false
+        orden: 4
+      -
+        id: medidas_cumplen_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 5
+  -
+    codigo: malestares_entrevista
+    grupo: malestares
+    nombre: 'Entrevista de malestares de género'
+    descripcion: 'Exploración cualitativa de los bloques activados del cuestionario de malestares. Los valores 3 y 4 indican experiencias frecuentes; los 2 orientan la escucha. No se interpreta mecánicamente, sino en diálogo con el relato de la mujer.'
+    campos:
+      -
+        id: bloque_a
+        tipo: texto
+        etiqueta: 'A. Mandatos y roles de género'
+        descripcion: 'Explorar si hay 2 o más ítems con 3 o 4. ¿Desde cuándo sientes esta presión por cuidar, cumplir o estar disponible? ¿Qué ocurre cuando intentas priorizarte? ¿Dónde pesan más? Hipótesis: culpa normativa, autoexigencia internalizada, dificultad de legitimar necesidades.'
+        obligatorio: false
+        orden: 1
+      -
+        id: bloque_b
+        tipo: texto
+        etiqueta: 'B. Silenciamiento y autocensura'
+        descripcion: 'Explorar si hay 3 o más ítems con 2 relacionados entre sí. ¿En qué situaciones te callas más? ¿Qué temes que pase si lo expresas? ¿Qué precio tiene callar? Foco: asertividad, límites, miedo al conflicto o al rechazo.'
+        obligatorio: false
+        orden: 2
+      -
+        id: bloque_c
+        tipo: texto
+        etiqueta: 'C. Cargas, doble presencia y precariedad'
+        descripcion: 'Explorar si un ítem nuclear está en 4. ¿Cómo es un día normal? ¿Quién se ocupa de qué y cómo te sientes con ese reparto? ¿Qué emociones predominan cuando sientes que no llegas?'
+        obligatorio: false
+        orden: 3
+      -
+        id: bloque_d
+        tipo: texto
+        etiqueta: 'D. Sexismo cotidiano y microagresiones'
+        descripcion: 'Explorar si hay 2 o más ítems marcados. ¿Qué situaciones recuerdas como injustas o incómodas? ¿Las interpretas como algo personal o estructural? ¿Qué haces para protegerte y te funciona?'
+        obligatorio: false
+        orden: 4
+      -
+        id: bloque_e
+        tipo: texto
+        etiqueta: 'E. Impacto en el bienestar emocional'
+        descripcion: 'Explorar siempre. ¿Qué es lo que más te limita ahora? ¿Sientes que el cansancio, la preocupación o la culpa tienen sentido con lo que vives? Diferenciar: malestar contextual, sintomatología ansiosa o depresiva, agotamiento de cuidados.'
+        obligatorio: false
+        orden: 5
+      -
+        id: bloques_f_i
+        tipo: texto
+        etiqueta: 'F a I. Bloques interseccionales'
+        descripcion: 'Solo los bloques con algún ítem en 3 o 4. ¿Cómo se suman estas experiencias a tu malestar? ¿Sientes que necesitas estar más alerta o justificarte más que otras personas? ¿Qué estrategias de resistencia has desarrollado?'
+        obligatorio: false
+        orden: 6
+      -
+        id: recursos_agencia
+        tipo: texto
+        etiqueta: 'Recursos, agencia y soportes'
+        descripcion: '¿Qué te ha ayudado a sostenerte? ¿Con quién o dónde te sientes más tú misma? ¿Qué pequeños cambios desearías?'
+        obligatorio: false
+        orden: 7
+  -
+    codigo: vg_hijos_adultos_salud_mental
+    grupo: familiares
+    nombre: 'Valoración psicológica de hijas e hijos adultos de víctimas · Motivo, salud mental y estado emocional'
+    descripcion: 'Hijas e hijos adultos de mujeres víctimas de violencia de género: motivo, salud mental y evaluación psicológica básica.'
+    campos:
+      -
+        id: motivo_demanda
+        tipo: texto
+        etiqueta: 'Motivo de consulta y demanda'
+        descripcion: null
+        obligatorio: true
+        orden: 1
+      -
+        id: tiempo_en_espana
+        tipo: select
+        etiqueta: 'Tiempo de permanencia en España'
+        descripcion: 'Solo si es extranjera o extranjero.'
+        obligatorio: false
+        orden: 2
+        opciones:
+          - 'Menos de 1 año'
+          - 'Entre 1 y 2 años'
+          - 'Entre 2 y 5 años'
+          - 'Más de 5 años'
+      -
+        id: situacion_administrativa
+        tipo: select
+        etiqueta: 'Situación administrativa'
+        descripcion: 'Solo si es extranjera o extranjero.'
+        obligatorio: false
+        orden: 3
+        opciones:
+          - Regular
+          - Irregular
+      -
+        id: historia_psiquiatrica
+        tipo: booleano
+        etiqueta: 'Historia psiquiátrica o psicológica'
+        descripcion: null
+        obligatorio: false
+        orden: 4
+      -
+        id: historia_psiquiatrica_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 5
+      -
+        id: sintomatologia_actual
+        tipo: booleano
+        etiqueta: 'Sintomatología actual'
+        descripcion: null
+        obligatorio: false
+        orden: 6
+      -
+        id: sintomatologia_actual_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 7
+      -
+        id: tratamiento_psicofarmacologico
+        tipo: booleano
+        etiqueta: 'Tratamiento psicofarmacológico actual'
+        descripcion: null
+        obligatorio: false
+        orden: 8
+      -
+        id: tratamiento_psicofarmacologico_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 9
+      -
+        id: tratamientos_psicologicos
+        tipo: booleano
+        etiqueta: 'Tratamientos psicológicos anteriores o actuales'
+        descripcion: null
+        obligatorio: false
+        orden: 10
+      -
+        id: tratamientos_psicologicos_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 11
+      -
+        id: consumo_toxicos
+        tipo: booleano
+        etiqueta: 'Consumo de tóxicos'
+        descripcion: 'Alcohol, fármacos, drogas; también el uso funcional (para dormir, para calmarse…).'
+        obligatorio: false
+        orden: 12
+      -
+        id: consumo_toxicos_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 13
+      -
+        id: emociones
+        tipo: seleccion_multiple
+        etiqueta: 'Emociones actuales'
+        descripcion: null
+        obligatorio: false
+        orden: 14
+        origen: opciones
+        opciones:
+          -
+            valor: tristeza
+            etiqueta: Tristeza
+          -
+            valor: miedo
+            etiqueta: Miedo
+          -
+            valor: culpa
+            etiqueta: Culpa
+          -
+            valor: verguenza
+            etiqueta: Vergüenza
+          -
+            valor: rabia
+            etiqueta: Rabia
+          -
+            valor: sentimiento_de_inutilidad_o_poca_valia
+            etiqueta: 'Sentimiento de inutilidad o poca valía'
+          -
+            valor: nerviosismo_constante
+            etiqueta: 'Nerviosismo constante'
+          -
+            valor: frustracion_y_desesperacion
+            etiqueta: 'Frustración y desesperación'
+        permite_otro: false
+      -
+        id: cambios_animo
+        tipo: booleano
+        etiqueta: 'Cambios en el estado de ánimo'
+        descripcion: null
+        obligatorio: false
+        orden: 15
+      -
+        id: cambios_animo_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 16
+      -
+        id: estres_postraumatico
+        tipo: seleccion_multiple
+        etiqueta: 'Síntomas de estrés postraumático'
+        descripcion: null
+        obligatorio: false
+        orden: 17
+        origen: opciones
+        opciones:
+          -
+            valor: flashbacks
+            etiqueta: Flashbacks
+          -
+            valor: hipervigilancia
+            etiqueta: Hipervigilancia
+          -
+            valor: evitacion
+            etiqueta: Evitación
+        permite_otro: false
+      -
+        id: pensamientos
+        tipo: seleccion_multiple
+        etiqueta: 'Pensamientos habituales'
+        descripcion: null
+        obligatorio: false
+        orden: 18
+        origen: opciones
+        opciones:
+          -
+            valor: creencias_de_culpa
+            etiqueta: 'Creencias de culpa'
+          -
+            valor: indefension
+            etiqueta: Indefensión
+          -
+            valor: expectativas_negativas_de_futuro_bloqueo_desesperanza
+            etiqueta: 'Expectativas negativas de futuro (bloqueo, desesperanza…)'
+          -
+            valor: normalizacion_de_la_violencia
+            etiqueta: 'Normalización de la violencia'
+          -
+            valor: creencias_distorsionadas_sobre_el_amor_y_la_pareja
+            etiqueta: 'Creencias distorsionadas sobre el amor y la pareja'
+          -
+            valor: atribuciones_de_responsabilidad_hacia_si_misma_o_si_mismo
+            etiqueta: 'Atribuciones de responsabilidad hacia sí misma o sí mismo'
+          -
+            valor: ideacion_suicida_o_autolesiva
+            etiqueta: 'Ideación suicida o autolesiva'
+        permite_otro: false
+      -
+        id: autoimagen
+        tipo: texto
+        etiqueta: Autoimagen
+        descripcion: null
+        obligatorio: false
+        orden: 19
+      -
+        id: conductas
+        tipo: seleccion_multiple
+        etiqueta: Conductas
+        descripcion: null
+        obligatorio: false
+        orden: 20
+        origen: opciones
+        opciones:
+          -
+            valor: aislamiento_social
+            etiqueta: 'Aislamiento social'
+          -
+            valor: evitacion
+            etiqueta: Evitación
+          -
+            valor: impulsividad
+            etiqueta: Impulsividad
+          -
+            valor: conductas_de_proteccion
+            etiqueta: 'Conductas de protección'
+        permite_otro: false
+      -
+        id: somatizaciones
+        tipo: texto
+        etiqueta: Somatizaciones
+        descripcion: null
+        obligatorio: false
+        orden: 21
+      -
+        id: sueno_apetito_energia
+        tipo: texto
+        etiqueta: 'Calidad del sueño, apetito y energía'
+        descripcion: null
+        obligatorio: false
+        orden: 22
+  -
+    codigo: vg_hijos_adultos_historia_red
+    grupo: familiares
+    nombre: 'Valoración psicológica de hijas e hijos adultos de víctimas · Autonomía, historia personal y red de apoyo'
+    descripcion: 'Autonomía psíquica y proyecto vital, historia personal y redes de apoyo.'
+    campos:
+      -
+        id: futuro_propio
+        tipo: booleano
+        etiqueta: 'Capacidad de imaginar un futuro propio'
+        descripcion: null
+        obligatorio: false
+        orden: 1
+      -
+        id: futuro_propio_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 2
+      -
+        id: decisiones_autonomas
+        tipo: booleano
+        etiqueta: 'Toma de decisiones autónomas'
+        descripcion: null
+        obligatorio: false
+        orden: 3
+      -
+        id: decisiones_autonomas_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 4
+      -
+        id: motivacion_cambio
+        tipo: booleano
+        etiqueta: 'Motivación para el cambio'
+        descripcion: null
+        obligatorio: false
+        orden: 5
+      -
+        id: motivacion_cambio_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 6
+      -
+        id: bloqueo_vital
+        tipo: booleano
+        etiqueta: 'Bloqueo vital'
+        descripcion: null
+        obligatorio: false
+        orden: 7
+      -
+        id: bloqueo_vital_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 8
+      -
+        id: expectativas_recuperacion
+        tipo: booleano
+        etiqueta: 'Expectativas realistas de recuperación'
+        descripcion: null
+        obligatorio: false
+        orden: 9
+      -
+        id: expectativas_recuperacion_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 10
+      -
+        id: historia_familiar
+        tipo: texto
+        etiqueta: 'Historia familiar y modelos de relación aprendidos'
+        descripcion: null
+        obligatorio: false
+        orden: 11
+      -
+        id: experiencias_traumaticas
+        tipo: booleano
+        etiqueta: 'Experiencias traumáticas previas'
+        descripcion: null
+        obligatorio: false
+        orden: 12
+      -
+        id: experiencias_traumaticas_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 13
+      -
+        id: repercusion_pareja
+        tipo: booleano
+        etiqueta: 'Repercusión en sus relaciones de pareja'
+        descripcion: 'Si procede.'
+        obligatorio: false
+        orden: 14
+      -
+        id: repercusion_pareja_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 15
+      -
+        id: recursos_personales
+        tipo: texto
+        etiqueta: 'Recursos personales: resiliencia y fortalezas'
+        descripcion: null
+        obligatorio: false
+        orden: 16
+      -
+        id: afrontamiento
+        tipo: texto
+        etiqueta: 'Afrontamiento ante situaciones de conflicto'
+        descripcion: null
+        obligatorio: false
+        orden: 17
+      -
+        id: apoyo_familiar
+        tipo: booleano
+        etiqueta: 'Familiares y amistades de apoyo'
+        descripcion: null
+        obligatorio: false
+        orden: 18
+      -
+        id: apoyo_familiar_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 19
+      -
+        id: grupos_apoyo
+        tipo: booleano
+        etiqueta: 'Grupos de apoyo o asociaciones'
+        descripcion: null
+        obligatorio: false
+        orden: 20
+      -
+        id: grupos_apoyo_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 21
+      -
+        id: aislamiento
+        tipo: booleano
+        etiqueta: 'Situación de aislamiento'
+        descripcion: null
+        obligatorio: false
+        orden: 22
+      -
+        id: aislamiento_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 23
+  -
+    codigo: vg_familiares_duelo
+    grupo: familiares
+    nombre: 'Valoración psicológica de familiares de víctimas mortales · Contexto, exposición y duelo'
+    descripcion: 'Parentesco, cambios vitales, exposición al hecho traumático y duelo.'
+    campos:
+      -
+        id: parentesco
+        tipo: select
+        etiqueta: 'Parentesco con la mujer asesinada'
+        descripcion: null
+        obligatorio: false
+        orden: 1
+        opciones:
+          - Madre
+          - Padre
+          - Hermana
+          - Hermano
+          - 'Abuela o abuelo'
+          - Otro
+      -
+        id: rol_menores
+        tipo: select
+        etiqueta: 'Rol actual con menores'
+        descripcion: 'Si procede.'
+        obligatorio: false
+        orden: 2
+        opciones:
+          - 'Cuidador/a principal'
+          - 'Cuidador/a secundario/a'
+          - 'Apoyo ocasional'
+          - Ninguno
+      -
+        id: cambios_vitales
+        tipo: select
+        etiqueta: 'Cambios vitales significativos tras el asesinato'
+        descripcion: null
+        obligatorio: false
+        orden: 3
+        opciones:
+          - Ninguno
+          - '1'
+          - '2'
+          - '3 o más'
+      -
+        id: afectacion_funcional
+        tipo: select
+        etiqueta: 'Afectación funcional global'
+        descripcion: null
+        obligatorio: false
+        orden: 4
+        opciones:
+          - Leve
+          - Moderada
+          - Grave
+      -
+        id: cambios_cotidianos
+        tipo: texto
+        etiqueta: 'Cambios percibidos en su vida cotidiana'
+        descripcion: null
+        obligatorio: false
+        orden: 5
+      -
+        id: antes_despues
+        tipo: texto
+        etiqueta: 'Vivencia subjetiva del antes y el después'
+        descripcion: null
+        obligatorio: false
+        orden: 6
+      -
+        id: forma_conocimiento
+        tipo: select
+        etiqueta: 'Forma en que conoció el asesinato'
+        descripcion: null
+        obligatorio: false
+        orden: 7
+        opciones:
+          - 'Por terceros'
+          - 'Por las autoridades'
+          - 'Presencia posterior'
+      -
+        id: conocimiento_detalles
+        tipo: select
+        etiqueta: 'Conocimiento de los detalles'
+        descripcion: null
+        obligatorio: false
+        orden: 8
+        opciones:
+          - 'No'
+          - Parcial
+          - Extenso
+      -
+        id: violencia_previa_conocida
+        tipo: booleano
+        etiqueta: 'Conocía la violencia previa'
+        descripcion: null
+        obligatorio: false
+        orden: 9
+      -
+        id: relato_momento
+        tipo: texto
+        etiqueta: 'Relato del momento en que se entera'
+        descripcion: null
+        obligatorio: false
+        orden: 10
+      -
+        id: recuerdos_persistentes
+        tipo: texto
+        etiqueta: 'Imágenes, recuerdos o escenas que persisten'
+        descripcion: null
+        obligatorio: false
+        orden: 11
+      -
+        id: tristeza
+        tipo: select
+        etiqueta: 'Tristeza persistente'
+        descripcion: null
+        obligatorio: false
+        orden: 12
+        opciones:
+          - '0 · Ausente'
+          - '1 · Leve'
+          - '2 · Moderada'
+          - '3 · Alta'
+      -
+        id: negacion
+        tipo: select
+        etiqueta: 'Negación o incredulidad'
+        descripcion: null
+        obligatorio: false
+        orden: 13
+        opciones:
+          - '0 · Ausente'
+          - '1 · Leve'
+          - '2 · Moderada'
+          - '3 · Alta'
+      -
+        id: rabia_duelo
+        tipo: select
+        etiqueta: 'Rabia o ira'
+        descripcion: null
+        obligatorio: false
+        orden: 14
+        opciones:
+          - '0 · Ausente'
+          - '1 · Leve'
+          - '2 · Moderada'
+          - '3 · Alta'
+      -
+        id: culpa_duelo
+        tipo: select
+        etiqueta: Culpa
+        descripcion: null
+        obligatorio: false
+        orden: 15
+        opciones:
+          - '0 · Ausente'
+          - '1 · Leve'
+          - '2 · Moderada'
+          - '3 · Alta'
+      -
+        id: bloqueo
+        tipo: select
+        etiqueta: 'Bloqueo emocional o vacío'
+        descripcion: null
+        obligatorio: false
+        orden: 16
+        opciones:
+          - '0 · Ausente'
+          - '1 · Leve'
+          - '2 · Moderada'
+          - '3 · Alta'
+      -
+        id: tipo_duelo
+        tipo: select
+        etiqueta: 'Tipo de duelo (orientativo)'
+        descripcion: null
+        obligatorio: false
+        orden: 17
+        opciones:
+          - 'En curso'
+          - Bloqueado
+          - Complicado
+      -
+        id: forma_hablar
+        tipo: texto
+        etiqueta: 'Forma de hablar de la mujer asesinada'
+        descripcion: null
+        obligatorio: false
+        orden: 18
+      -
+        id: significado_perdida
+        tipo: texto
+        etiqueta: 'Significado personal de la pérdida'
+        descripcion: null
+        obligatorio: false
+        orden: 19
+  -
+    codigo: vg_familiares_sintomatologia
+    grupo: familiares
+    nombre: 'Valoración psicológica de familiares de víctimas mortales · Sintomatología, regulación emocional y culpa'
+    descripcion: 'Sintomatología traumática, regulación emocional, culpa, responsabilidad y rabia.'
+    campos:
+      -
+        id: insomnio
+        tipo: select
+        etiqueta: Insomnio
+        descripcion: null
+        obligatorio: false
+        orden: 1
+        opciones:
+          - '0 · Nada'
+          - '1 · Poco'
+          - '2 · Bastante'
+          - '3 · Mucho'
+      -
+        id: pesadillas
+        tipo: select
+        etiqueta: Pesadillas
+        descripcion: null
+        obligatorio: false
+        orden: 2
+        opciones:
+          - '0 · Nada'
+          - '1 · Poco'
+          - '2 · Bastante'
+          - '3 · Mucho'
+      -
+        id: hipervigilancia
+        tipo: select
+        etiqueta: Hipervigilancia
+        descripcion: null
+        obligatorio: false
+        orden: 3
+        opciones:
+          - '0 · Nada'
+          - '1 · Poco'
+          - '2 · Bastante'
+          - '3 · Mucho'
+      -
+        id: evitacion
+        tipo: select
+        etiqueta: Evitación
+        descripcion: null
+        obligatorio: false
+        orden: 4
+        opciones:
+          - '0 · Nada'
+          - '1 · Poco'
+          - '2 · Bastante'
+          - '3 · Mucho'
+      -
+        id: reexperimentacion
+        tipo: select
+        etiqueta: Reexperimentación
+        descripcion: null
+        obligatorio: false
+        orden: 5
+        opciones:
+          - '0 · Nada'
+          - '1 · Poco'
+          - '2 · Bastante'
+          - '3 · Mucho'
+      -
+        id: irritabilidad
+        tipo: select
+        etiqueta: Irritabilidad
+        descripcion: null
+        obligatorio: false
+        orden: 6
+        opciones:
+          - '0 · Nada'
+          - '1 · Poco'
+          - '2 · Bastante'
+          - '3 · Mucho'
+      -
+        id: ansiedad
+        tipo: booleano
+        etiqueta: 'Reacciones de ansiedad'
+        descripcion: null
+        obligatorio: false
+        orden: 7
+      -
+        id: ansiedad_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 8
+      -
+        id: sintomas_depresivos
+        tipo: booleano
+        etiqueta: 'Síntomas depresivos'
+        descripcion: null
+        obligatorio: false
+        orden: 9
+      -
+        id: sintomas_depresivos_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 10
+      -
+        id: ideacion_suicida
+        tipo: booleano
+        etiqueta: 'Ideación suicida'
+        descripcion: null
+        obligatorio: false
+        orden: 11
+      -
+        id: vivencia_malestar
+        tipo: texto
+        etiqueta: 'Vivencia subjetiva del malestar'
+        descripcion: null
+        obligatorio: false
+        orden: 12
+      -
+        id: estrategias_afrontamiento
+        tipo: texto
+        etiqueta: 'Estrategias actuales de afrontamiento'
+        descripcion: null
+        obligatorio: false
+        orden: 13
+      -
+        id: identificacion_emocional
+        tipo: select
+        etiqueta: 'Identificación emocional'
+        descripcion: null
+        obligatorio: false
+        orden: 14
+        opciones:
+          - Baja
+          - Media
+          - Adecuada
+      -
+        id: expresion_emocional
+        tipo: select
+        etiqueta: 'Expresión emocional'
+        descripcion: null
+        obligatorio: false
+        orden: 15
+        opciones:
+          - Inhibida
+          - Oscilante
+          - Desbordada
+      -
+        id: autorregulacion
+        tipo: select
+        etiqueta: 'Capacidad de autorregulación'
+        descripcion: null
+        obligatorio: false
+        orden: 16
+        opciones:
+          - Limitada
+          - Media
+          - Adecuada
+      -
+        id: gestion_emocional
+        tipo: texto
+        etiqueta: 'Forma predominante de gestión emocional'
+        descripcion: null
+        obligatorio: false
+        orden: 17
+      -
+        id: somatizacion
+        tipo: texto
+        etiqueta: 'Somatización o síntomas físicos'
+        descripcion: null
+        obligatorio: false
+        orden: 18
+      -
+        id: culpa_percibida
+        tipo: select
+        etiqueta: 'Culpa percibida'
+        descripcion: null
+        obligatorio: false
+        orden: 19
+        opciones:
+          - 'No'
+          - Leve
+          - Moderada
+          - Alta
+      -
+        id: rabia
+        tipo: select
+        etiqueta: Rabia
+        descripcion: null
+        obligatorio: false
+        orden: 20
+        opciones:
+          - Inhibida
+          - Contenida
+          - Expresada
+      -
+        id: autorreproche
+        tipo: texto
+        etiqueta: 'Narrativas de autorreproche o responsabilidad'
+        descripcion: null
+        obligatorio: false
+        orden: 21
+      -
+        id: posicion_agresor
+        tipo: texto
+        etiqueta: 'Posición subjetiva frente al agresor'
+        descripcion: null
+        obligatorio: false
+        orden: 22
+  -
+    codigo: vg_familiares_red_recursos
+    grupo: familiares
+    nombre: 'Valoración psicológica de familiares de víctimas mortales · Función cuidadora, red de apoyo y recursos'
+    descripcion: 'Función cuidadora y sobrecarga, red de apoyo, recursos personales y valoración para la intervención grupal.'
+    campos:
+      -
+        id: cuidado_menores
+        tipo: select
+        etiqueta: 'Responsabilidad diaria de cuidado de menores'
+        descripcion: null
+        obligatorio: false
+        orden: 1
+        opciones:
+          - 'No'
+          - Parcial
+          - Principal
+      -
+        id: sobrecarga
+        tipo: select
+        etiqueta: 'Sobrecarga percibida'
+        descripcion: null
+        obligatorio: false
+        orden: 2
+        opciones:
+          - Baja
+          - Media
+          - Alta
+      -
+        id: autocuidado
+        tipo: select
+        etiqueta: 'Autocuidado actual'
+        descripcion: null
+        obligatorio: false
+        orden: 3
+        opciones:
+          - Nulo
+          - Escaso
+          - Adecuado
+      -
+        id: vivencia_rol
+        tipo: texto
+        etiqueta: 'Vivencia del rol cuidador'
+        descripcion: null
+        obligatorio: false
+        orden: 4
+      -
+        id: dificultades_menores
+        tipo: texto
+        etiqueta: 'Dificultades con los menores'
+        descripcion: null
+        obligatorio: false
+        orden: 5
+      -
+        id: apoyos
+        tipo: select
+        etiqueta: 'Apoyos significativos reales'
+        descripcion: null
+        obligatorio: false
+        orden: 6
+        opciones:
+          - Ninguno
+          - '1 o 2'
+          - 'Más de 2'
+      -
+        id: aislamiento
+        tipo: select
+        etiqueta: 'Aislamiento social'
+        descripcion: null
+        obligatorio: false
+        orden: 7
+        opciones:
+          - Baja
+          - Media
+          - Alta
+      -
+        id: recursos_institucionales
+        tipo: booleano
+        etiqueta: 'Usa recursos institucionales'
+        descripcion: null
+        obligatorio: false
+        orden: 8
+      -
+        id: vivencia_apoyo
+        tipo: texto
+        etiqueta: 'Vivencia del apoyo o de su falta'
+        descripcion: null
+        obligatorio: false
+        orden: 9
+      -
+        id: revictimizacion
+        tipo: texto
+        etiqueta: 'Experiencias de revictimización'
+        descripcion: null
+        obligatorio: false
+        orden: 10
+      -
+        id: capacidad_reflexiva
+        tipo: select
+        etiqueta: 'Capacidad reflexiva'
+        descripcion: null
+        obligatorio: false
+        orden: 11
+        opciones:
+          - Baja
+          - Media
+          - Alta
+      -
+        id: motivacion
+        tipo: select
+        etiqueta: 'Motivación para la intervención'
+        descripcion: null
+        obligatorio: false
+        orden: 12
+        opciones:
+          - Baja
+          - Media
+          - Alta
+      -
+        id: adherencia
+        tipo: select
+        etiqueta: 'Adherencia previsible'
+        descripcion: null
+        obligatorio: false
+        orden: 13
+        opciones:
+          - Baja
+          - Media
+          - Alta
+      -
+        id: recursos_personales
+        tipo: texto
+        etiqueta: 'Recursos personales identificados'
+        descripcion: null
+        obligatorio: false
+        orden: 14
+      -
+        id: sentido_memoria
+        tipo: texto
+        etiqueta: 'Elementos de sentido, valores o memoria'
+        descripcion: null
+        obligatorio: false
+        orden: 15
+      -
+        id: estabilidad_minima
+        tipo: booleano
+        etiqueta: 'Estabilidad emocional mínima para un grupo'
+        descripcion: 'Si procede valorar la intervención grupal.'
+        obligatorio: false
+        orden: 16
+      -
+        id: capacidad_escucha
+        tipo: select
+        etiqueta: 'Capacidad de escucha'
+        descripcion: null
+        obligatorio: false
+        orden: 17
+        opciones:
+          - Baja
+          - Media
+          - Alta
+      -
+        id: inclusion_grupo
+        tipo: texto
+        etiqueta: 'Observaciones sobre la inclusión en un grupo'
+        descripcion: null
+        obligatorio: false
+        orden: 18
+  -
+    codigo: vg_orfandad_contexto_duelo
+    grupo: orfandad
+    nombre: 'Valoración de menores en orfandad por violencia de género · Contexto, exposición y duelo'
+    descripcion: 'Datos de contexto, cambios desde el asesinato, exposición al hecho violento y duelo.'
+    campos:
+      -
+        id: escolarizacion
+        tipo: select
+        etiqueta: 'Escolarización actual'
+        descripcion: null
+        obligatorio: false
+        orden: 1
+        opciones:
+          - 'Educación infantil'
+          - Primaria
+          - Secundaria
+          - FP
+          - 'No escolarizado'
+      -
+        id: cuidadora_principal
+        tipo: select
+        etiqueta: 'Persona cuidadora principal'
+        descripcion: null
+        obligatorio: false
+        orden: 2
+        opciones:
+          - 'Abuela o abuelo'
+          - 'Otro familiar'
+          - Acogimiento
+          - Otra
+      -
+        id: tiempo_transcurrido
+        tipo: select
+        etiqueta: 'Tiempo transcurrido desde el asesinato'
+        descripcion: null
+        obligatorio: false
+        orden: 3
+        opciones:
+          - 'Menos de 6 meses'
+          - 'Entre 6 y 12 meses'
+          - 'Más de 12 meses'
+      -
+        id: cambios_significativos
+        tipo: select
+        etiqueta: 'Cambios significativos desde el asesinato'
+        descripcion: null
+        obligatorio: false
+        orden: 4
+        opciones:
+          - Ninguno
+          - '1'
+          - '2'
+          - '3 o más'
+      -
+        id: cambios_domicilio
+        tipo: numero
+        etiqueta: 'Cambios de domicilio'
+        descripcion: 'Número; 0 si no ha cambiado.'
+        obligatorio: false
+        orden: 5
+      -
+        id: cambio_centro_escolar
+        tipo: booleano
+        etiqueta: 'Cambio de centro escolar'
+        descripcion: null
+        obligatorio: false
+        orden: 6
+      -
+        id: cambios_cotidianos
+        tipo: texto
+        etiqueta: 'Cambios percibidos en su vida cotidiana'
+        descripcion: null
+        obligatorio: false
+        orden: 7
+      -
+        id: vivencia_cambios
+        tipo: texto
+        etiqueta: 'Vivencia subjetiva de los cambios (según la edad)'
+        descripcion: null
+        obligatorio: false
+        orden: 8
+      -
+        id: nivel_exposicion
+        tipo: select
+        etiqueta: 'Nivel de exposición'
+        descripcion: null
+        obligatorio: false
+        orden: 9
+        opciones:
+          - '0. No conocimiento'
+          - '1. Conocimiento indirecto'
+          - '2. Presenció las consecuencias'
+          - '3. Testigo directo'
+      -
+        id: conocimiento_actual
+        tipo: select
+        etiqueta: 'Conocimiento actual de lo ocurrido'
+        descripcion: null
+        obligatorio: false
+        orden: 10
+        opciones:
+          - Confuso
+          - Parcial
+          - 'Ajustado a la realidad'
+      -
+        id: conocia_violencia
+        tipo: booleano
+        etiqueta: 'Conocía la violencia hacia la madre'
+        descripcion: null
+        obligatorio: false
+        orden: 11
+      -
+        id: relato_espontaneo
+        tipo: texto
+        etiqueta: 'Relato espontáneo sobre lo ocurrido'
+        descripcion: 'Nivel de detalle, carga emocional, silencios, desorganización del relato…'
+        obligatorio: false
+        orden: 12
+      -
+        id: tristeza
+        tipo: select
+        etiqueta: 'Tristeza persistente'
+        descripcion: null
+        obligatorio: false
+        orden: 13
+        opciones:
+          - '0 · Ausente'
+          - '1 · Leve'
+          - '2 · Moderada'
+          - '3 · Alta'
+      -
+        id: negacion
+        tipo: select
+        etiqueta: 'Negación o incredulidad'
+        descripcion: null
+        obligatorio: false
+        orden: 14
+        opciones:
+          - '0 · Ausente'
+          - '1 · Leve'
+          - '2 · Moderada'
+          - '3 · Alta'
+      -
+        id: culpa_duelo
+        tipo: select
+        etiqueta: Culpa
+        descripcion: null
+        obligatorio: false
+        orden: 15
+        opciones:
+          - '0 · Ausente'
+          - '1 · Leve'
+          - '2 · Moderada'
+          - '3 · Alta'
+      -
+        id: rabia
+        tipo: select
+        etiqueta: Rabia
+        descripcion: null
+        obligatorio: false
+        orden: 16
+        opciones:
+          - '0 · Ausente'
+          - '1 · Leve'
+          - '2 · Moderada'
+          - '3 · Alta'
+      -
+        id: bloqueo
+        tipo: select
+        etiqueta: 'Bloqueo emocional'
+        descripcion: null
+        obligatorio: false
+        orden: 17
+        opciones:
+          - '0 · Ausente'
+          - '1 · Leve'
+          - '2 · Moderada'
+          - '3 · Alta'
+      -
+        id: estado_duelo
+        tipo: select
+        etiqueta: 'Estado del duelo (orientativo)'
+        descripcion: null
+        obligatorio: false
+        orden: 18
+        opciones:
+          - 'No iniciado'
+          - 'En curso'
+          - 'Bloqueado o complicado'
+      -
+        id: forma_hablar_madre
+        tipo: texto
+        etiqueta: 'Forma de hablar de la madre'
+        descripcion: null
+        obligatorio: false
+        orden: 19
+      -
+        id: significado_muerte
+        tipo: texto
+        etiqueta: 'Significado que atribuye a la muerte'
+        descripcion: null
+        obligatorio: false
+        orden: 20
+      -
+        id: fantasias_regreso
+        tipo: texto
+        etiqueta: 'Fantasías de regreso o permanencia'
+        descripcion: null
+        obligatorio: false
+        orden: 21
+  -
+    codigo: vg_orfandad_sintomas_emociones
+    grupo: orfandad
+    nombre: 'Valoración de menores en orfandad por violencia de género · Sintomatología, emociones y culpa'
+    descripcion: 'Sintomatología traumática, ámbito emocional y culpa.'
+    campos:
+      -
+        id: pesadillas
+        tipo: select
+        etiqueta: Pesadillas
+        descripcion: null
+        obligatorio: false
+        orden: 1
+        opciones:
+          - '0 · Nada'
+          - '1 · Poco'
+          - '2 · Bastante'
+          - '3 · Mucho'
+      -
+        id: recuerdos_intrusivos
+        tipo: select
+        etiqueta: 'Recuerdos intrusivos'
+        descripcion: null
+        obligatorio: false
+        orden: 2
+        opciones:
+          - '0 · Nada'
+          - '1 · Poco'
+          - '2 · Bastante'
+          - '3 · Mucho'
+      -
+        id: hipervigilancia
+        tipo: select
+        etiqueta: Hipervigilancia
+        descripcion: null
+        obligatorio: false
+        orden: 3
+        opciones:
+          - '0 · Nada'
+          - '1 · Poco'
+          - '2 · Bastante'
+          - '3 · Mucho'
+      -
+        id: evitacion
+        tipo: select
+        etiqueta: Evitación
+        descripcion: null
+        obligatorio: false
+        orden: 4
+        opciones:
+          - '0 · Nada'
+          - '1 · Poco'
+          - '2 · Bastante'
+          - '3 · Mucho'
+      -
+        id: disociacion
+        tipo: select
+        etiqueta: 'Disociación o desconexión'
+        descripcion: null
+        obligatorio: false
+        orden: 5
+        opciones:
+          - '0 · Nada'
+          - '1 · Poco'
+          - '2 · Bastante'
+          - '3 · Mucho'
+      -
+        id: ansiedad
+        tipo: booleano
+        etiqueta: 'Reacciones de ansiedad'
+        descripcion: null
+        obligatorio: false
+        orden: 6
+      -
+        id: ansiedad_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 7
+      -
+        id: sintomas_depresivos
+        tipo: booleano
+        etiqueta: 'Síntomas depresivos'
+        descripcion: null
+        obligatorio: false
+        orden: 8
+      -
+        id: sintomas_depresivos_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 9
+      -
+        id: ideacion_suicida
+        tipo: booleano
+        etiqueta: 'Ideación suicida'
+        descripcion: null
+        obligatorio: false
+        orden: 10
+      -
+        id: somatizaciones
+        tipo: booleano
+        etiqueta: Somatizaciones
+        descripcion: null
+        obligatorio: false
+        orden: 11
+      -
+        id: somatizaciones_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 12
+      -
+        id: miedos
+        tipo: texto
+        etiqueta: 'Miedos actuales'
+        descripcion: null
+        obligatorio: false
+        orden: 13
+      -
+        id: manifestaciones
+        tipo: texto
+        etiqueta: 'Manifestaciones traumáticas observadas'
+        descripcion: 'En el juego, el dibujo o la conducta.'
+        obligatorio: false
+        orden: 14
+      -
+        id: identificacion_emocional
+        tipo: select
+        etiqueta: 'Identificación emocional'
+        descripcion: null
+        obligatorio: false
+        orden: 15
+        opciones:
+          - Baja
+          - Media
+          - Adecuada
+      -
+        id: expresion_emocional
+        tipo: select
+        etiqueta: 'Expresión emocional'
+        descripcion: null
+        obligatorio: false
+        orden: 16
+        opciones:
+          - Inhibida
+          - Oscilante
+          - Desbordada
+      -
+        id: autorregulacion
+        tipo: select
+        etiqueta: 'Capacidad de autorregulación'
+        descripcion: null
+        obligatorio: false
+        orden: 17
+        opciones:
+          - Limitada
+          - Media
+          - Adecuada
+      -
+        id: expresion_malestar
+        tipo: texto
+        etiqueta: 'Formas habituales de expresar el malestar'
+        descripcion: null
+        obligatorio: false
+        orden: 18
+      -
+        id: emociones_intensas
+        tipo: texto
+        etiqueta: 'Reacciones ante emociones intensas'
+        descripcion: null
+        obligatorio: false
+        orden: 19
+      -
+        id: ideas_culpa
+        tipo: select
+        etiqueta: 'Ideas de culpa'
+        descripcion: null
+        obligatorio: false
+        orden: 20
+        opciones:
+          - 'No'
+          - Leve
+          - Moderada
+          - Alta
+      -
+        id: narrativas_responsabilidad
+        tipo: texto
+        etiqueta: 'Narrativas de responsabilidad'
+        descripcion: '«Si yo…», «por mi culpa…»'
+        obligatorio: false
+        orden: 21
+      -
+        id: fantasias_control
+        tipo: texto
+        etiqueta: 'Fantasías de control o reparación'
+        descripcion: null
+        obligatorio: false
+        orden: 22
+  -
+    codigo: vg_orfandad_desarrollo_vinculos
+    grupo: orfandad
+    nombre: 'Valoración de menores en orfandad por violencia de género · Desarrollo, vínculos y vida cotidiana'
+    descripcion: 'Desarrollo evolutivo, vínculo con la madre y con el agresor, y funcionamiento cotidiano.'
+    campos:
+      -
+        id: hitos_evolutivos
+        tipo: booleano
+        etiqueta: 'Alteraciones en hitos evolutivos'
+        descripcion: null
+        obligatorio: false
+        orden: 1
+      -
+        id: hitos_evolutivos_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 2
+      -
+        id: regresiones
+        tipo: booleano
+        etiqueta: Regresiones
+        descripcion: null
+        obligatorio: false
+        orden: 3
+      -
+        id: regresiones_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 4
+      -
+        id: bloqueos_emocionales
+        tipo: booleano
+        etiqueta: 'Bloqueos en el desarrollo emocional'
+        descripcion: null
+        obligatorio: false
+        orden: 5
+      -
+        id: bloqueos_emocionales_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 6
+      -
+        id: autonomia_progresiva
+        tipo: booleano
+        etiqueta: 'Dificultades de autonomía progresiva'
+        descripcion: null
+        obligatorio: false
+        orden: 7
+      -
+        id: autonomia_progresiva_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 8
+      -
+        id: vinculo_materno
+        tipo: select
+        etiqueta: 'Calidad del vínculo materno previo'
+        descripcion: null
+        obligatorio: false
+        orden: 9
+        opciones:
+          - Buena
+          - Ambivalente
+          - Conflictiva
+      -
+        id: vinculo_cuidador
+        tipo: select
+        etiqueta: 'Vínculo con la persona cuidadora actual'
+        descripcion: null
+        obligatorio: false
+        orden: 10
+        opciones:
+          - Adecuado
+          - Inestable
+          - Dificultoso
+      -
+        id: idealizacion_madre
+        tipo: booleano
+        etiqueta: 'Idealización extrema de la madre'
+        descripcion: null
+        obligatorio: false
+        orden: 11
+      -
+        id: contacto_agresor
+        tipo: select
+        etiqueta: 'Contacto actual con el agresor'
+        descripcion: 'Si está vivo.'
+        obligatorio: false
+        orden: 12
+        opciones:
+          - Frecuente
+          - Escaso
+          - Nulo
+      -
+        id: relacion_agresor
+        tipo: seleccion_multiple
+        etiqueta: 'Relación con el agresor'
+        descripcion: null
+        obligatorio: false
+        orden: 13
+        origen: opciones
+        opciones:
+          -
+            valor: miedo
+            etiqueta: Miedo
+          -
+            valor: confusion
+            etiqueta: Confusión
+          -
+            valor: idealizacion
+            etiqueta: Idealización
+          -
+            valor: conflictos_de_lealtades
+            etiqueta: 'Conflictos de lealtades'
+        permite_otro: false
+      -
+        id: recuerdos_madre
+        tipo: texto
+        etiqueta: 'Recuerdos significativos de la relación con la madre'
+        descripcion: null
+        obligatorio: false
+        orden: 14
+      -
+        id: cambios_vinculos
+        tipo: texto
+        etiqueta: 'Cambios en los vínculos tras el asesinato'
+        descripcion: null
+        obligatorio: false
+        orden: 15
+      -
+        id: cambios_sueno
+        tipo: select
+        etiqueta: 'Cambios en el sueño'
+        descripcion: null
+        obligatorio: false
+        orden: 16
+        opciones:
+          - Ninguno
+          - Leve
+          - Moderado
+          - Grave
+      -
+        id: cambios_alimentacion
+        tipo: select
+        etiqueta: 'Cambios en la alimentación'
+        descripcion: null
+        obligatorio: false
+        orden: 17
+        opciones:
+          - Ninguno
+          - Leve
+          - Moderado
+          - Grave
+      -
+        id: cambios_conducta
+        tipo: select
+        etiqueta: 'Cambios en la conducta'
+        descripcion: null
+        obligatorio: false
+        orden: 18
+        opciones:
+          - Ninguno
+          - Leve
+          - Moderado
+          - Grave
+      -
+        id: dia_a_dia
+        tipo: texto
+        etiqueta: 'Relato del día a día'
+        descripcion: null
+        obligatorio: false
+        orden: 19
+      -
+        id: actividades_perdidas
+        tipo: texto
+        etiqueta: 'Actividades evitadas o perdidas'
+        descripcion: null
+        obligatorio: false
+        orden: 20
+  -
+    codigo: vg_orfandad_escuela_recursos
+    grupo: orfandad
+    nombre: 'Valoración de menores en orfandad por violencia de género · Escuela, familia, procedimientos y recursos'
+    descripcion: 'Ámbito escolar y social, ámbito familiar, impacto de los procedimientos judiciales y recursos.'
+    campos:
+      -
+        id: dificultades_academicas
+        tipo: booleano
+        etiqueta: 'Dificultades académicas'
+        descripcion: null
+        obligatorio: false
+        orden: 1
+      -
+        id: dificultades_academicas_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 2
+      -
+        id: atencion_concentracion
+        tipo: booleano
+        etiqueta: 'Problemas de atención y concentración'
+        descripcion: null
+        obligatorio: false
+        orden: 3
+      -
+        id: atencion_concentracion_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 4
+      -
+        id: conductas_escolares
+        tipo: booleano
+        etiqueta: 'Conductas problemáticas en el entorno escolar'
+        descripcion: null
+        obligatorio: false
+        orden: 5
+      -
+        id: conductas_escolares_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 6
+      -
+        id: relaciones_iguales
+        tipo: booleano
+        etiqueta: 'Dificultades en las relaciones con iguales'
+        descripcion: null
+        obligatorio: false
+        orden: 7
+      -
+        id: relaciones_iguales_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 8
+      -
+        id: acoso_retraimiento
+        tipo: booleano
+        etiqueta: 'Señales de acoso o retraimiento'
+        descripcion: null
+        obligatorio: false
+        orden: 9
+      -
+        id: acoso_retraimiento_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 10
+      -
+        id: figuras_apoyo
+        tipo: select
+        etiqueta: 'Figuras de apoyo'
+        descripcion: null
+        obligatorio: false
+        orden: 11
+        opciones:
+          - Ninguna
+          - '1'
+          - '2 o más'
+      -
+        id: sensacion_proteccion
+        tipo: select
+        etiqueta: 'Sensación de protección'
+        descripcion: null
+        obligatorio: false
+        orden: 12
+        opciones:
+          - Baja
+          - Media
+          - Alta
+      -
+        id: vivencia_apoyo
+        tipo: texto
+        etiqueta: 'Vivencia del apoyo recibido'
+        descripcion: null
+        obligatorio: false
+        orden: 13
+      -
+        id: incomprension
+        tipo: texto
+        etiqueta: 'Experiencias de incomprensión o sobreprotección'
+        descripcion: null
+        obligatorio: false
+        orden: 14
+      -
+        id: procedimientos_abiertos
+        tipo: booleano
+        etiqueta: 'Procedimientos judiciales abiertos'
+        descripcion: 'Cómo los está viviendo.'
+        obligatorio: false
+        orden: 15
+      -
+        id: procedimientos_abiertos_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 16
+      -
+        id: declaraciones
+        tipo: booleano
+        etiqueta: 'Declaraciones, juicios, medios'
+        descripcion: 'Cómo los está viviendo.'
+        obligatorio: false
+        orden: 17
+      -
+        id: declaraciones_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 18
+      -
+        id: revictimizacion
+        tipo: booleano
+        etiqueta: 'Revictimización institucional'
+        descripcion: 'Cómo la está viviendo.'
+        obligatorio: false
+        orden: 19
+      -
+        id: revictimizacion_detalle
+        tipo: texto
+        etiqueta: Especifique
+        descripcion: null
+        obligatorio: false
+        orden: 20
+      -
+        id: vinculos_seguros
+        tipo: texto
+        etiqueta: 'Vínculos afectivos seguros'
+        descripcion: null
+        obligatorio: false
+        orden: 21
+      -
+        id: recursos_personales
+        tipo: texto
+        etiqueta: 'Recursos personales'
+        descripcion: null
+        obligatorio: false
+        orden: 22
+      -
+        id: capacidad_disfrute
+        tipo: booleano
+        etiqueta: 'Capacidad de disfrute'
+        descripcion: null
+        obligatorio: false
+        orden: 23
+      -
+        id: estrategias_afrontamiento
+        tipo: texto
+        etiqueta: 'Estrategias propias de afrontamiento'
+        descripcion: null
+        obligatorio: false
+        orden: 24
+  -
+    codigo: plan_seguridad
+    grupo: seguridad
+    nombre: 'Plan de seguridad'
+    descripcion: 'Solo lo acordado con la mujer. Las observaciones internas del equipo van en un apunte, no aquí.'
+    campos:
+      -
+        id: situaciones_riesgo
+        tipo: seleccion_multiple
+        etiqueta: 'Situaciones de mayor riesgo identificadas'
+        descripcion: null
+        obligatorio: false
+        orden: 1
+        origen: opciones
+        opciones:
+          -
+            valor: domicilio
+            etiqueta: Domicilio
+          -
+            valor: espacios_publicos
+            etiqueta: 'Espacios públicos'
+          -
+            valor: trabajo
+            etiqueta: Trabajo
+          -
+            valor: comunicaciones
+            etiqueta: Comunicaciones
+          -
+            valor: hijas_e_hijos
+            etiqueta: 'Hijas e hijos'
+        permite_otro: true
+      -
+        id: situaciones_riesgo_detalle
+        tipo: texto
+        etiqueta: 'Detalle de las situaciones de riesgo'
+        descripcion: null
+        obligatorio: false
+        orden: 2
+      -
+        id: medidas_acordadas
+        tipo: texto
+        etiqueta: 'Medidas de seguridad acordadas'
+        descripcion: '¿Qué hará si el riesgo aumenta?'
+        obligatorio: true
+        orden: 3
+      -
+        id: personas_apoyo
+        tipo: texto
+        etiqueta: 'Personas y recursos de apoyo'
+        descripcion: null
+        obligatorio: false
+        orden: 4
+      -
+        id: medidas_hijos
+        tipo: texto
+        etiqueta: 'Medidas específicas para hijas e hijos'
+        descripcion: null
+        obligatorio: false
+        orden: 5
+      -
+        id: recursos_activados
+        tipo: texto
+        etiqueta: 'Recursos institucionales activados'
+        descripcion: 'Seguimiento, coordinación, derivaciones, acompañamiento.'
+        obligatorio: false
+        orden: 6
+      -
+        id: telefonos_clave
+        tipo: texto
+        etiqueta: 'Teléfonos clave'
+        descripcion: null
+        obligatorio: false
+        orden: 7
+  -
+    codigo: interseccionalidad
+    grupo: interseccionalidad
+    nombre: Interseccionalidad
+    descripcion: 'Factores estructurales que contextualizan la escala de empoderamiento. No puntúan: se leen junto a ella.'
+    campos:
+      -
+        id: discriminacion
+        tipo: select
+        etiqueta: 'He experimentado discriminación por uno o varios motivos (origen, edad, género, orientación, discapacidad, nivel económico, otros)'
+        descripcion: null
+        obligatorio: false
+        orden: 1
+        opciones:
+          - Sí
+          - 'No'
+          - 'Prefiere no contestar'
+      -
+        id: situacion_administrativa
+        tipo: select
+        etiqueta: 'Mi situación administrativa actual limita el acceso a derechos o recursos'
+        descripcion: null
+        obligatorio: false
+        orden: 2
+        opciones:
+          - Sí
+          - 'No'
+          - 'Prefiere no contestar'
+      -
+        id: cuidados
+        tipo: select
+        etiqueta: 'Mis responsabilidades de cuidados afectan a mi autonomía personal o laboral'
+        descripcion: null
+        obligatorio: false
+        orden: 3
+        opciones:
+          - Sí
+          - 'No'
+          - 'Prefiere no contestar'
+      -
+        id: barreras_linguisticas
+        tipo: select
+        etiqueta: 'He tenido barreras lingüísticas o culturales para acceder a servicios'
+        descripcion: null
+        obligatorio: false
+        orden: 4
+        opciones:
+          - Sí
+          - 'No'
+          - 'Prefiere no contestar'
+      -
+        id: salud_diversidad
+        tipo: select
+        etiqueta: 'Mi estado de salud o diversidad funcional condiciona mi día a día'
+        descripcion: null
+        obligatorio: false
+        orden: 5
+        opciones:
+          - Sí
+          - 'No'
+          - 'Prefiere no contestar'
+      -
+        id: factores_combinados
+        tipo: select
+        etiqueta: 'Considero que varios factores se combinan para generar desigualdad en mi vida'
+        descripcion: null
+        obligatorio: false
+        orden: 6
+        opciones:
+          - Sí
+          - 'No'
+          - 'Prefiere no contestar'
+reutiliza:
+  - 'Situación de vivienda'

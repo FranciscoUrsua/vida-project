@@ -1,0 +1,68 @@
+# Prestaciones del servicio, ofrecidas por su tipo de centro. `comunes` vale para todas.
+# `tramita_el_centro`: la tramita la UO de ese centro (vía expediente externo); sin el centro, no se crea.
+comunes:
+  tipo_prestacion: servicio
+  nivel_garantia: condicionada
+  nivel_atencion: especializada
+  poblacion_destinataria:
+    - vg
+  modalidades:
+    - presencial
+  activa: true
+prestaciones:
+  -
+    codigo: atencion_social_individual
+    nombre: 'Atención social individual'
+    descripcion: 'Información, orientación y acompañamiento social individual a mujeres víctimas de violencia de género.'
+    via_acceso: directa
+  -
+    codigo: atencion_psicologica_indiv
+    nombre: 'Atención psicológica individual'
+    descripcion: 'Intervención psicológica individual con mujeres víctimas de violencia de género y sus familiares.'
+    via_acceso: directa
+  -
+    codigo: atencion_psicologica_infantil
+    nombre: 'Atención psicológica infantil'
+    descripcion: 'Intervención psicológica con hijas e hijos menores de mujeres víctimas de violencia de género.'
+    via_acceso: directa
+  -
+    codigo: asesoramiento_juridico_indiv
+    nombre: 'Asesoramiento jurídico individual'
+    descripcion: 'Información y asesoramiento jurídico sobre derechos y procedimientos penales y civiles.'
+    via_acceso: directa
+  -
+    codigo: intervencion_grupal
+    nombre: 'Intervención grupal'
+    descripcion: 'Participación en talleres y grupos terapéuticos, de empoderamiento o de formación.'
+    via_acceso: directa
+  -
+    codigo: acompanamiento_judicial
+    nombre: 'Acompañamiento en procedimientos judiciales'
+    descripcion: 'Acompañamiento de la profesional a declaraciones, juicios y otras diligencias.'
+    via_acceso: directa
+  -
+    codigo: apoyo_documentacion_juridica
+    nombre: 'Apoyo en la documentación jurídica'
+    descripcion: 'Apoyo en la cumplimentación y redacción de documentación jurídica.'
+    via_acceso: directa
+  -
+    codigo: coordinacion_recursos
+    nombre: 'Coordinación con otros recursos'
+    descripcion: 'Coordinación con otros servicios y profesionales para la atención integral y para evitar la revictimización.'
+    via_acceso: directa
+  -
+    codigo: atempro
+    nombre: 'Servicio ATEMPRO'
+    descripcion: 'Servicio telefónico de atención y protección para víctimas de violencia de género. Se solicita y se tramita como expediente externo.'
+    via_acceso: expediente_externo
+    tramita_el_centro: 'CIAM Puente de Vallecas'
+  -
+    codigo: derivacion_savg_24h
+    nombre: 'Derivación a SAVG 24 horas'
+    descripcion: 'Derivación al Servicio de Atención a Víctimas de Violencia de Género 24 horas.'
+    via_acceso: directa
+  -
+    codigo: derivacion_red_vsexual_trata
+    nombre: 'Derivación a la red de atención a la violencia sexual y la trata'
+    descripcion: 'Derivación a los centros de la red de atención a mujeres víctimas de violencia sexual y de trata.'
+    via_acceso: directa

@@ -4,7 +4,6 @@ namespace Database\Seeders\Demo\Ciam;
 
 use App\Models\Ciudadano;
 use App\Models\User;
-use Database\Seeders\Ciam\TiposPlanCiam;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Modules\Consentimientos\Models\Consentimiento;
@@ -62,7 +61,7 @@ class DemoCiamConsentimientosSeeder extends EscenasCiam
         ]);
 
         $this->momento('2026-09-14 17:00');
-        $this->plan('ciam_demo.alba.pia_infantil', $historia, TiposPlanCiam::PIA_INFANTIL, $this->ciam, $infantil, [$vinculo],
+        $this->plan('ciam_demo.alba.pia_infantil', $historia, 'pia_psicologica_infantil', $this->ciam, $infantil, [$vinculo],
             'Exposición a la violencia contra su madre, con una agresión presenciada. Miedo e hipervigilancia, problemas de sueño, inversión de roles y conflicto de lealtades con su padre.', 3,
             ['Psicóloga (madre)' => $this->usuario('psicologa.ciam@vida.local')]);
     }

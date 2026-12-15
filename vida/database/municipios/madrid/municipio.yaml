@@ -27,6 +27,7 @@ modulos:
   - prestaciones
   - centros
   - consentimientos
+  - servicios
 
 # Se rellenan en las fases 3 y 4.
 adaptadores:

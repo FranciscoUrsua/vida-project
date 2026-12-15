@@ -4,7 +4,6 @@ namespace Database\Seeders\Demo\Ciam;
 
 use App\Models\User;
 use App\Models\UsuarioUo;
-use Database\Seeders\Ciam\TiposPlanCiam;
 use Illuminate\Support\Facades\Auth;
 use Modules\Centro\Models\Actividad;
 use Modules\Centro\Models\Prescripcion;
@@ -44,7 +43,7 @@ use Spatie\Permission\PermissionRegistrar;
  * documentos (el consentimiento de Alba y su PIA infantil) está en `DemoCiamConsentimientosSeeder`,
  * que se lanza desde la copia de staging.
  *
- * Exige la configuración del CIAM (`ConfiguracionCiamSeeder`) y el mundo «Prueba CIAM». La
+ * Exige la configuración del CIAM (el servicio `ciam` del paquete de Madrid) y el mundo «Prueba CIAM». La
  * contraseña de la usuaria nueva sale del fichero local de credenciales (`CredencialesDemo`).
  * Con CIAM_DEMO_DRY_RUN=1 lo hace todo y lo deshace.
  */
@@ -143,7 +142,7 @@ class DemoCiamSeeder extends EscenasCiam
     private function repuntarRequisitoPlanInfantil(): void
     {
         $requisito = $this->delMundo('consentimientos.requisito.plan', RequisitoAccion::class);
-        $tipo = TipoPlan::where('slug', TiposPlanCiam::PIA_INFANTIL)->firstOrFail();
+        $tipo = TipoPlan::where('slug', 'pia_psicologica_infantil')->firstOrFail();
 
         if ($requisito !== null && $requisito->ambito_tipo === AmbitoRequisito::TipoPlan && $requisito->ambito_id !== $tipo->id) {
             $requisito->update(['ambito_id' => $tipo->id]);
@@ -267,7 +266,7 @@ class DemoCiamSeeder extends EscenasCiam
             'Riesgo medio por la reacción del agresor a la orden de protección. Los momentos de más exposición son la salida del trabajo y el colegio de Alba.', 3);
 
         $this->momento('2026-09-07 10:00');
-        $this->plan('ciam_demo.lucia.pia_social', $historia, TiposPlanCiam::PIA_SOCIAL, $this->ciam, $this->ts, [$motivo, $relacion],
+        $this->plan('ciam_demo.lucia.pia_social', $historia, 'pia', $this->ciam, $this->ts, [$motivo, $relacion],
             'Violencia física, psicológica y económica de su expareja durante la relación y tras la separación. Con orden de protección. Trabaja a media jornada; sin ahorros y con deudas a nombre de los dos. Red de apoyo reducida a su hermana.', 3,
             ['Psicóloga' => $this->psicologa]);
         $this->momento('2026-09-07 12:30');

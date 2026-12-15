@@ -8,6 +8,7 @@ use App\Services\Municipios\Carga\Modulos\CargaConfiguracion;
 use App\Services\Municipios\Carga\Modulos\CargaConsentimientos;
 use App\Services\Municipios\Carga\Modulos\CargaOrganizacion;
 use App\Services\Municipios\Carga\Modulos\CargaPrestaciones;
+use App\Services\Municipios\Carga\Modulos\CargaServicios;
 use App\Services\Municipios\Carga\Modulos\CargaTerritorio;
 use App\Services\Municipios\Carga\Modulos\CargaTiposCentro;
 use App\Services\Municipios\Carga\Modulos\CargaTiposPlan;
@@ -37,6 +38,8 @@ class CargadorPaquete
         CargaPrestaciones::MODULO => CargaPrestaciones::class,
         CargaCentros::MODULO => CargaCentros::class,
         CargaConsentimientos::MODULO => CargaConsentimientos::class,
+        // Después de los centros: una prestación de un servicio puede tramitarla la UO de un centro
+        CargaServicios::MODULO => CargaServicios::class,
     ];
 
     public function __construct(

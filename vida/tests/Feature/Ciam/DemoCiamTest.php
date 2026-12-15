@@ -7,8 +7,6 @@ use App\Models\DemoWorldRegistro;
 use App\Models\HistoriaSocial;
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
-use Database\Seeders\Ciam\ConfiguracionCiamSeeder;
-use Database\Seeders\Ciam\TiposPlanCiam;
 use Database\Seeders\Demo\Ciam\DemoCiamConsentimientosSeeder;
 use Database\Seeders\Demo\Ciam\DemoCiamSeeder;
 use Database\Seeders\Demo\DemoInvariantChecker;
@@ -81,7 +79,7 @@ class DemoCiamTest extends TestCase
 
         Centro::whereKey($this->cssNorte->id)->update(['nombre' => 'Centro de Servicios Sociales Entrevías']);
         DB::table('tipos_centro')->where('id', $this->tipoCiam->id)->update(['usa_encuestas_satisfaccion' => true]);
-        $this->seed(ConfiguracionCiamSeeder::class);
+        $this->cargarPaqueteMadrid(['servicios']);
 
         // El PISO de staging tiene catálogo de objetivos; el de la prueba, tres
         foreach ([1, 2, 3] as $orden) {
@@ -172,7 +170,7 @@ class DemoCiamTest extends TestCase
         $this->assertSame(1, RespuestaEncuesta::where('actividad_id', $sesiones->first()->actividad_id)->count());
 
         // El requisito del consentimiento pasa al PIA infantil (DS-2026-12-13-03)
-        $this->assertSame(TipoPlan::where('slug', TiposPlanCiam::PIA_INFANTIL)->value('id'), $this->requisitoPlan->fresh()->ambito_id);
+        $this->assertSame(TipoPlan::where('slug', 'pia_psicologica_infantil')->value('id'), $this->requisitoPlan->fresh()->ambito_id);
 
         $this->assertSame([], (new DemoInvariantChecker)->check());
     }
@@ -202,7 +200,7 @@ class DemoCiamTest extends TestCase
         $this->assertTrue($alba->colectivo_extra_protegido);
         $this->assertSame(EstadoConsentimiento::Otorgado, Consentimiento::where('titular_id', $alba->id)->sole()->estado);
         $pia = PlanDeIntervencion::withoutGlobalScopes()->whereIn('historia_id', HistoriaSocial::withoutGlobalScopes()->where('ciudadano_id', $alba->id)->select('id'))->sole();
-        $this->assertSame(TiposPlanCiam::PIA_INFANTIL, $pia->tipoPlan->slug);
+        $this->assertSame('pia_psicologica_infantil', $pia->tipoPlan->slug);
         $this->assertSame(EstadoPlan::Activo, $pia->estado);
         $this->assertSame(DemoCiamSeeder::PSICOLOGA_INFANTIL, User::find($pia->profesional_responsable_id)->email);
 

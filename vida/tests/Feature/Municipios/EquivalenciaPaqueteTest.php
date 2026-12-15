@@ -94,6 +94,23 @@ class EquivalenciaPaqueteTest extends TestCase
         $this->assertCount(4, $foto['consentimiento_versiones']);
         $foto['tipos_consentimiento'] = $foto['consentimiento_versiones'] = [];
 
+        // 6. El servicio CIAM (D3, tarea 2.9): antes lo creaba `ConfiguracionCiamSeeder`, a mano y fuera
+        // de producción, y no era parte de la instalación; ahora es un módulo del paquete. Sus
+        // prestaciones, fichas, tipos de plan y recomendaciones, enlazados al tipo `ciam`, son todo lo nuevo.
+        $servicio = fn (string $fichero, string $lista, string $clave) => array_column($paquete->yaml("servicios/ciam/{$fichero}")[$lista], $clave);
+        $prestacionesCiam = array_map(fn (string $c) => "prestaciones:{$c}", $servicio('prestaciones.yaml', 'prestaciones', 'codigo'));
+        $planesCiam = $servicio('tipos_plan.yaml', 'tipos_plan', 'slug');
+        $this->assertEqualsCanonicalizing($servicio('prestaciones.yaml', 'prestaciones', 'codigo'), array_column(array_filter($foto['prestaciones'], fn (array $f) => in_array("prestaciones:{$f['codigo']}", $prestacionesCiam, true)), 'codigo'));
+        $foto['prestaciones'] = array_values(array_filter($foto['prestaciones'], fn (array $f) => ! in_array("prestaciones:{$f['codigo']}", $prestacionesCiam, true)));
+        $foto['prestacion_tipo_centro'] = array_values(array_filter($foto['prestacion_tipo_centro'], fn (array $f) => ! in_array($f['prestacion_id'], $prestacionesCiam, true)));
+        $this->assertEqualsCanonicalizing($planesCiam, array_column(array_filter($foto['tipos_plan'], fn (array $f) => in_array($f['slug'], $planesCiam, true)), 'slug'));
+        $foto['tipos_plan'] = array_values(array_filter($foto['tipos_plan'], fn (array $f) => ! in_array($f['slug'], $planesCiam, true)));
+        $foto['tipo_centro_tipo_plan'] = array_values(array_filter($foto['tipo_centro_tipo_plan'], fn (array $f) => $f['tipo_centro_id'] !== 'tipos_centro:ciam'));
+        foreach (['tipo_centro_tipo_ficha', 'tipo_plan_escalas_recomendadas', 'tipo_plan_fichas_recomendadas'] as $tabla) {
+            $this->assertNotEmpty($foto[$tabla], $tabla);
+            $foto[$tabla] = [];
+        }
+
         // Y lo demás, fila a fila, como antes
         foreach ($esperada as $tabla => $filas) {
             usort($filas, fn (array $a, array $b) => strcmp((string) json_encode($a), (string) json_encode($b)));

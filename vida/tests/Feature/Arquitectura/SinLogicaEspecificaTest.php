@@ -2,9 +2,6 @@
 
 namespace Tests\Feature\Arquitectura;
 
-use Database\Seeders\Ciam\EscalasCiam;
-use Database\Seeders\Ciam\FichasCiam;
-use Database\Seeders\Ciam\TiposPlanCiam;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Centro\Models\TipoCentro;
 use Modules\Escalas\Database\Seeders\EscalaSeeder;
@@ -14,6 +11,7 @@ use Modules\Intervencion\Models\TipoFicha;
 use Modules\Intervencion\Models\TipoPlan;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Finder\Finder;
+use Symfony\Component\Yaml\Yaml;
 use Tests\Concerns\ConDatosMunicipioMadrid;
 use Tests\TestCase;
 
@@ -119,9 +117,10 @@ class SinLogicaEspecificaTest extends TestCase
             ->merge(TipoPlan::withoutGlobalScopes()->pluck('slug'))
             ->merge(TipoEscala::withoutGlobalScopes()->pluck('codigo'))
             ->merge(TipoFicha::withoutGlobalScopes()->whereNotNull('codigo')->pluck('codigo'))
-            ->merge(array_keys(TiposPlanCiam::definiciones()))
-            ->merge(array_keys(FichasCiam::definiciones()))
-            ->merge([EscalasCiam::E_EIIM, EscalasCiam::CMGB])
+            // Los del servicio CIAM del paquete (tarea 2.9)
+            ->merge(array_column(Yaml::parseFile(database_path('municipios/madrid/servicios/ciam/tipos_plan.yaml'))['tipos_plan'], 'slug'))
+            ->merge(array_column(Yaml::parseFile(database_path('municipios/madrid/servicios/ciam/fichas.yaml'))['fichas'], 'codigo'))
+            ->merge(array_column(Yaml::parseFile(database_path('municipios/madrid/servicios/ciam/escalas.yaml'))['escalas'], 'codigo'))
             ->filter()
             ->map(fn ($codigo) => mb_strtolower((string) $codigo))
             ->unique()
