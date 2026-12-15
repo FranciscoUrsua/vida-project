@@ -2,9 +2,7 @@
 
 namespace App\Services\Geocodificacion\Callejero;
 
-use App\Models\MunicipioPaquete;
-use App\Services\Municipios\PaqueteMunicipal;
-use RuntimeException;
+use App\Services\Municipios\PaqueteCargado;
 
 /**
  * El importador del callejero es el que declara el paquete municipal cargado
@@ -13,21 +11,13 @@ use RuntimeException;
  */
 class ImportadoresCallejero
 {
+    public function __construct(private readonly PaqueteCargado $paquete) {}
+
     public function delPaqueteCargado(): ?ImportadorCallejeroInterface
     {
-        $cargado = MunicipioPaquete::ultimo();
-        if ($cargado === null) {
-            return null;
-        }
+        $adaptador = $this->paquete->adaptador('importador_callejero');
 
-        try {
-            $adaptador = PaqueteMunicipal::porSlug($cargado->slug)->manifiesto()['adaptadores']['importador_callejero'] ?? null;
-        } catch (RuntimeException) {
-            // Un paquete que ya no está en el repositorio no declara nada
-            return null;
-        }
-
-        return is_string($adaptador) && $adaptador !== '' ? $this->porNombre($adaptador) : null;
+        return $adaptador === null ? null : $this->porNombre($adaptador);
     }
 
     /** Null si no hay ningún importador con ese nombre. */
