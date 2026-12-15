@@ -1,6 +1,48 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-15 (separación del municipio de Madrid, fases 3 y 4, hechas)
+**Última actualización:** 2026-12-15 (datos de la demo del CIAM: pasos 0, 2 y 3; espera la instantánea de seguridad)
+
+---
+
+**Tarea en curso (15 dic):** `docs/instrucciones-cli/2026-12-datos-demo-ciam.md`, con el guion `docs/guion-demo-ciam-2026-12-21.md`.
+
+| Paso | Estado | Commit |
+|---|---|---|
+| 0 Verificación | Informada en la sesión (abajo) | — |
+| 1 Instantánea de seguridad | **Pendiente del desarrollador** (necesita `sudo`) | — |
+| 2 `vida:instantanea:crear`, `restaurar` y `listar` (TF-INST-01 a 06) | Hecho | `09bf5ba1`, `5ada09e1` |
+| 3.1 y 3.2 Domicilio y número de página del documento del plan | Ya estaban hechos el 14 dic | `cdd85dc3`, `f1630d15` |
+| 3.3 Objetivos sin «N. »: en el paquete | Hecho | `a4128950` |
+| 3.3 Objetivos sin «N. »: en la base de staging (105 de catálogo y 4 de planes) | Tras el paso 1, con el seeder del paso 4 | — |
+| 4 Seeder de la demo, 5 `demo:ciam:comprobar`, 6 instantánea `demo-ciam` | Pendientes | — |
+
+**Lo que tiene que hacer el desarrollador ahora (paso 1).** En el servidor, una sola vez, la carpeta:
+```bash
+sudo install -d -o www-data -g www-data -m 750 /var/backups/vida /var/backups/vida/instantaneas
+```
+Y la instantánea, como `www-data`, porque los documentos (`/srv/vida/documentos`) son suyos con permisos 700 y `jupiter` no puede leerlos:
+```bash
+cd /var/www/vida-project/vida && sudo -u www-data php artisan vida:instantanea:crear antes-datos-demo-2026-12-15
+```
+Guarda `base.dump`, `storage.tar.gz`, `documentos.tar.gz` y `manifiesto.json`. La restauración también se lanza como `www-data`.
+
+**Paso 0, resumen** (detalle en la sesión del 15 dic):
+- Ya está en staging: los 8 usuarios del guion, Carmen (solo en el CSS, sin nada en el CIAM y sin proteger), Lucía (protegida, 3 planes y 2 E-EIIM con valoración), Rosario, Inés, Nerea y Yolanda (sin consentimientos, requisitos activos), el cuadrante de `ts1.ciam` publicado del 16 al 31 dic, la Mesa con la reunión cerrada y la jornada con asistentes por sexo, y la CMGB inactiva.
+- Falta o está mal:
+  - Alba no existe: nunca se lanzó `DemoCiamConsentimientosSeeder`;
+  - ninguna actividad abierta del CIAM tiene sesión después del 22 dic para Nerea;
+  - `abogada.ciam` tiene `consulta_profesional` en `usuario_rol` y, en spatie, también `intervencion`; el guion le da intervención;
+  - la Mesa tiene un solo contacto;
+  - en la auditoría no hay ninguna consulta del expediente de Lucía, solo altas y ediciones del seeder;
+  - quedan objetivos numerados.
+- `credenciales-demo.json` no existe en el servidor.
+- Base `vida` (174 MB), `pg_dump` y servidor 18.7, 7,5 GB libres. Claude CLI trabaja en el propio servidor de staging como `jupiter`, sin `sudo` sin contraseña salvo `chown`, `chmod`, `find` y `setfacl`.
+
+**Calidad:** «Calidad de código» en verde en `09bf5ba1` y `a4128950`. La suite completa a mano sobre `09bf5ba1` (run 49660904932) tuvo un fallo de 2807, TF-MUN-23, corregido en `5ada09e1`.
+
+**Siguiente paso:** cuando esté la instantánea, el paso 4 (seeder idempotente de la demo, que corrige también los objetivos numerados de staging) y el 5.
+
+**Antes (15 dic):** separación del municipio de Madrid, fases 3 y 4, hechas.
 
 ---
 
