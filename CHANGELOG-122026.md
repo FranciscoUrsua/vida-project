@@ -2,6 +2,39 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — Separación del municipio de Madrid, tarea 2.11 (2 de 2): la estructura del Área desde la RPT
+
+Área: paquete municipal de Madrid, cargador y validador. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.11 (D5).
+
+- **Datos**: `organizacion/uo.yaml` y `centros/centros.yaml`, copiados de nuevo de `docs/referencia/madrid/` en `3c6c4adf`. Los copió Francisco con `cp`; comprobado con `cmp` que son idénticos a la referencia.
+  - **97 UO** con el código de 8 dígitos de la RPT o del organigrama. Ya no hay códigos `MAD-UO-…` ni UO provisionales.
+  - En los 290 centros solo cambia la UO (comprobado campo a campo): **115 tienen otra**, 114 pasan a un Departamento del Área y el CIAM pasa a la DG 10215895.
+  - Ninguna UO lleva ya `pendiente_verificar`: Francisco confirmó los 10 Departamentos marcados (6 se quedan y 4 salen como apoyo a la gestión).
+  - Nombre de la RPT con abreviatura, cargado tal cual: 10222837 «Departamento de Progr. Socioeducativos Conciliación de Vida Familiar y Laboral».
+- **`centros/tipos_centro.yaml`**: la UO funcional del tipo `ciam` pasa de «CIAM - Centros Integrales de Atención a la Mujer», la UO provisional que ya no existe, a «Dirección General de Igualdad y Contra la Violencia de Género» (D5: los CIAM dependen de la DG 10215895). Es el único dato del paquete que no viene de la referencia.
+- **Validador**: acepta `origen`, `rpt_pagina` y `tipo_nuevo` como metadatos de una UO. Ya exigía antes que el código fuera único y que el padre existiera.
+- **Cargador (`CargaOrganizacion`)**:
+  - Ya reconocía una UO por código, luego por nombre y luego por `alias_repo`. Una base que cargó la versión anterior reconoce sus UO por nombre o alias, las registra con el código nuevo y no crea duplicados.
+  - **Nuevo**: avisa de las UO que registró una versión anterior del paquete y que la actual ya no trae, y no las borra. En staging saldrá así la UO provisional del CIAM (`MAD-UO-PROV-CIAM`), **que Francisco tiene que retirar a mano**.
+  - La UO provisional de Atención Primaria no sale en el aviso: es el mismo registro que la 10002059.
+- **Centros ya cargados que cambian de UO** (los 115 de arriba): el cargador no los mueve y salen como «distinto del paquete».
+- **Raíz**: la UO raíz del paquete se sigue llamando «Ayuntamiento de Madrid». `UnidadOrganizativaRaizSeeder` ya no existe desde la tarea 2.4: no hay nada con qué compararla.
+- **Tests**:
+  - TF-MUN-27 (`tests/Feature/Municipios/EstructuraAreaTest.php`): Coordinación General 10215893, de tipo `coordinacion` y bajo el Área; 6 DG bajo ella; 7 UO de tipo `servicio` bajo una SG; la 10002059 bajo la 10207500; todos los códigos de 8 dígitos; la UO instrumental del CIAM bajo la 10215895; y una segunda carga que no cambia nada.
+  - Más casos de TF-MUN-27: el «Departamento de Atención Primaria» que ya existía se reconoce como 10002059 sin duplicarse, y la UO retirada del paquete se avisa y no se borra.
+  - El número de UO se lee del paquete, no se escribe en el test.
+  - Negativo: sin `alias_repo` en `existente()`, el caso del alias crea un duplicado y falla.
+  - En verde: TF-MUN-06, 07, 08 a 10, 11, 12, 13, 14 y 15, 24, 25, 26 y 27, y `DatosInicialesSeederTest`.
+
+## 2026-12-15 — Separación del municipio de Madrid, tarea 2.11 (1 de 2): tipos de UO `coordinacion` y `servicio`
+
+Área: instalación general (seeders). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 2.11 (D5).
+
+- `TiposUnidadOrganizativaSeeder` añade `coordinacion` («Coordinación General») y `servicio` («Servicio»), con los códigos y nombres que propone `docs/referencia/madrid/organizacion/tipos_uo_nuevos.yaml`. Son niveles administrativos generales: la Coordinación General está entre el Área y las DG, y el Servicio entre la SG y el Departamento. El seeder sigue creando solo lo que falta. Quedan 9 tipos.
+- **Tests**:
+  - `DatosInicialesSeederTest` espera 9 tipos.
+  - TF-MUN-11 declara las dos filas nuevas de `tipos_unidad_organizativa` como diferencia con la instalación de antes.
+
 ## 2026-12-15 — Separación del municipio de Madrid, tarea 3.1: el prefijo INE de la sección, de la configuración
 
 Área: Organización (territorio). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 3.1 (TER-4).

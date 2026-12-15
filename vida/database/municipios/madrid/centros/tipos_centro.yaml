@@ -67,7 +67,7 @@ tipos_centro:
     nombre: "Centro Integral de Atención a la Mujer (CIAM)"
     siglas: CIAM
     orden: 13
-    uo_funcional: CIAM - Centros Integrales de Atención a la Mujer
+    uo_funcional: Dirección General de Igualdad y Contra la Violencia de Género
     configuracion:
       inscripcion_libre: true
       # CIAM-7: lo marcó en staging la migración 2026_12_01_200002, que en una base nueva no lo hace

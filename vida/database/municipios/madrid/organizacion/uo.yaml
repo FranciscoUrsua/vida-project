@@ -2,180 +2,663 @@
 # BORRADOR para revisión de Francisco. No cargar sin revisar.
 parcial: true
 unidades_organizativas:
-- codigo: MAD-UO-10000001
+- codigo: '10000001'
   nombre: Ayuntamiento de Madrid
   tipo: ayuntamiento
   parent: null
-  codigo_oficial: '10000001'
+  origen: organigrama-2026-09-01
   fuente:
     fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
     url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
     consultado: '2026-12-14'
-- codigo: MAD-UO-10000040
+- codigo: '10000040'
   nombre: Área de Gobierno de Políticas Sociales, Familia e Igualdad
   tipo: area_gobierno
-  parent: MAD-UO-10000001
-  codigo_oficial: '10000040'
+  parent: '10000001'
+  origen: rpt-2026-09-30
   fuente:
-    fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
-    url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
-    consultado: '2026-12-14'
-  nota: 'Entre el Área y las DG existe la Coordinación General de Políticas Sociales, Familia e Igualdad (10215893); VIDA no tiene tipo de UO para ella y se omite: las DG cuelgan directamente del Área.'
-- codigo: MAD-UO-10214926
-  nombre: Dirección General de Servicios Sociales y Atención a la Discapacidad
-  tipo: dg
-  parent: MAD-UO-10000040
-  codigo_oficial: '10214926'
-  alias_repo: Dirección General de Servicios Sociales
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.1
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10215893'
+  nombre: Coordinación General de Políticas Sociales, Familia e Igualdad
+  tipo: coordinacion
+  tipo_nuevo: true
+  parent: '10000040'
+  origen: rpt-2026-09-30
+  rpt_pagina: 12
   fuente:
-    fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
-    url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
-    consultado: '2026-12-14'
-- codigo: MAD-UO-10005936
-  nombre: Dirección General de Mayores y Prevención de la Soledad No Deseada
-  tipo: dg
-  parent: MAD-UO-10000040
-  codigo_oficial: '10005936'
-  alias_repo: Dirección General de Mayores
-  fuente:
-    fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
-    url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
-    consultado: '2026-12-14'
-- codigo: MAD-UO-10005939
-  nombre: Dirección General de Familia e Infancia
-  tipo: dg
-  parent: MAD-UO-10000040
-  codigo_oficial: '10005939'
-  fuente:
-    fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
-    url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
-    consultado: '2026-12-14'
-- codigo: MAD-UO-10215895
-  nombre: Dirección General de Igualdad y Contra la Violencia de Género
-  tipo: dg
-  parent: MAD-UO-10000040
-  codigo_oficial: '10215895'
-  alias_repo: Dirección General de Igualdad
-  fuente:
-    fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
-    url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
-    consultado: '2026-12-14'
-- codigo: MAD-UO-10005946
-  nombre: Dirección General de Inclusión Social y Cooperación al Desarrollo
-  tipo: dg
-  parent: MAD-UO-10000040
-  codigo_oficial: '10005946'
-  fuente:
-    fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
-    url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
-    consultado: '2026-12-14'
-- codigo: MAD-UO-10225897
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.12
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+  nota: 'Primer nivel que necesita VIDA: antes se omitía porque no había tipo de UO. Tipo nuevo coordinacion (ver organizacion/tipos_uo_nuevos.yaml).'
+- codigo: '10225897'
   nombre: Dirección General de Educación, Juventud y Voluntariado
   tipo: dg
-  parent: MAD-UO-10000040
-  codigo_oficial: '10225897'
+  parent: '10215893'
+  origen: rpt-2026-09-30
+  rpt_pagina: 13
   fuente:
-    fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
-    url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
-    consultado: '2026-12-14'
-- codigo: MAD-UO-10207500
-  nombre: Subdirección General de Servicios Sociales y Emergencia Social
-  tipo: sg
-  parent: MAD-UO-10214926
-  codigo_oficial: '10207500'
-  fuente:
-    fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
-    url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
-    consultado: '2026-12-14'
-- codigo: MAD-UO-10220375
-  nombre: Subdirección General de Innovación Social y Atención a la Discapacidad
-  tipo: sg
-  parent: MAD-UO-10214926
-  codigo_oficial: '10220375'
-  fuente:
-    fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
-    url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
-    consultado: '2026-12-14'
-- codigo: MAD-UO-10007601
-  nombre: Subdirección General de Mayores y Prevención de la Soledad no Deseada
-  tipo: sg
-  parent: MAD-UO-10005936
-  codigo_oficial: '10007601'
-  fuente:
-    fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
-    url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
-    consultado: '2026-12-14'
-- codigo: MAD-UO-10007602
-  nombre: Subdirección General de Familia e Infancia
-  tipo: sg
-  parent: MAD-UO-10005939
-  codigo_oficial: '10007602'
-  fuente:
-    fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
-    url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
-    consultado: '2026-12-14'
-- codigo: MAD-UO-10215894
-  nombre: Subdirección General de Igualdad y Diversidad
-  tipo: sg
-  parent: MAD-UO-10215895
-  codigo_oficial: '10215894'
-  fuente:
-    fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
-    url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
-    consultado: '2026-12-14'
-- codigo: MAD-UO-10215896
-  nombre: Subdirección General de Prevención y Atención Frente a la Violencia de Genero
-  tipo: sg
-  parent: MAD-UO-10215895
-  codigo_oficial: '10215896'
-  fuente:
-    fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
-    url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
-    consultado: '2026-12-14'
-- codigo: MAD-UO-10004711
-  nombre: Subdirección General de Inclusión Social
-  tipo: sg
-  parent: MAD-UO-10005946
-  codigo_oficial: '10004711'
-  fuente:
-    fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
-    url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
-    consultado: '2026-12-14'
-- codigo: MAD-UO-10213127
-  nombre: Subdirección General de Cooperación al Desarrollo
-  tipo: sg
-  parent: MAD-UO-10005946
-  codigo_oficial: '10213127'
-  fuente:
-    fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
-    url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
-    consultado: '2026-12-14'
-- codigo: MAD-UO-10005250
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.13
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10005250'
   nombre: Subdirección General de Educación y Juventud
   tipo: sg
-  parent: MAD-UO-10225897
-  codigo_oficial: '10005250'
+  parent: '10225897'
+  origen: rpt-2026-09-30
+  rpt_pagina: 13
   fuente:
-    fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
-    url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
-    consultado: '2026-12-14'
-- codigo: MAD-UO-10000002
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.13
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10222836'
+  nombre: Servicio de Actividades Educativas
+  tipo: servicio
+  tipo_nuevo: true
+  parent: '10005250'
+  origen: rpt-2026-09-30
+  rpt_pagina: 13
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.13
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10222837'
+  nombre: Departamento de Progr. Socioeducativos Conciliación de Vida Familiar y Laboral
+  tipo: departamento
+  parent: '10222836'
+  origen: rpt-2026-09-30
+  rpt_pagina: 14
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.14
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+  nota: Nombre tal como figura en la RPT, con «Progr.» abreviado.
+- codigo: '10002409'
+  nombre: Departamento de Extensión Educativa
+  tipo: departamento
+  parent: '10222836'
+  origen: rpt-2026-09-30
+  rpt_pagina: 15
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.15
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10002381'
+  nombre: Departamento de Apoyo a la Gestión Educativa
+  tipo: departamento
+  parent: '10222836'
+  origen: rpt-2026-09-30
+  rpt_pagina: 16
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.16
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+  nota: 'Sin jefatura de departamento en la RPT (primer puesto: ADJUNTO/A A DEPARTAMENTO); entra igualmente: no importa quién sea el titular ni su nivel (Francisco, 15/12/2026).'
+- codigo: '10001061'
+  nombre: Departamento de Centros Docentes
+  tipo: departamento
+  parent: '10005250'
+  origen: rpt-2026-09-30
+  rpt_pagina: 17
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.17
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+  nota: 'Recolgado de la SG: el orden del documento lo pone dentro del Servicio de Coordinación Jurídico Administrativa 10223675 (de apoyo, no incluido en VIDA) pero no es un Departamento claramente de
+    apoyo. Se queda colgado de la SG: confirmado por Francisco el 15/12/2026.'
+- codigo: '10227489'
+  nombre: Servicio de Juventud y Voluntariado
+  tipo: servicio
+  tipo_nuevo: true
+  parent: '10005250'
+  origen: rpt-2026-09-30
+  rpt_pagina: 22
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.22
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10002857'
+  nombre: Departamento de Juventud
+  tipo: departamento
+  parent: '10227489'
+  origen: rpt-2026-09-30
+  rpt_pagina: 23
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.23
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10008593'
+  nombre: Departamento de Voluntariado
+  tipo: departamento
+  parent: '10227489'
+  origen: rpt-2026-09-30
+  rpt_pagina: 24
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.24
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10008908'
+  nombre: Departamento de Coordinación y Enseñanzas Artísticas
+  tipo: departamento
+  parent: '10227489'
+  origen: rpt-2026-09-30
+  rpt_pagina: 25
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.25
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10002380'
+  nombre: Servicio de Educación Infantil y Otros Programas
+  tipo: servicio
+  tipo_nuevo: true
+  parent: '10005250'
+  origen: rpt-2026-09-30
+  rpt_pagina: 27
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.27
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10218780'
+  nombre: Departamento de Programas Educativos
+  tipo: departamento
+  parent: '10002380'
+  origen: rpt-2026-09-30
+  rpt_pagina: 27
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.27
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10214729'
+  nombre: Departamento de Educación Infantil
+  tipo: departamento
+  parent: '10002380'
+  origen: rpt-2026-09-30
+  rpt_pagina: 31
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.31
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10005946'
+  nombre: Dirección General de Inclusión Social y Cooperación al Desarrollo
+  tipo: dg
+  parent: '10215893'
+  origen: rpt-2026-09-30
+  rpt_pagina: 37
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.37
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10213127'
+  nombre: Subdirección General de Cooperación al Desarrollo
+  tipo: sg
+  parent: '10005946'
+  origen: rpt-2026-09-30
+  rpt_pagina: 37
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.37
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10218716'
+  nombre: Servicio de Ciudadanía Global y Cooperación Internacional para el Desarrollo
+  tipo: servicio
+  tipo_nuevo: true
+  parent: '10213127'
+  origen: rpt-2026-09-30
+  rpt_pagina: 37
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.37
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10004711'
+  nombre: Subdirección General de Inclusión Social
+  tipo: sg
+  parent: '10005946'
+  origen: rpt-2026-09-30
+  rpt_pagina: 38
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.38
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10222614'
+  nombre: Departamento de Prevención del Sinhogarismo y Atención a Personas sin Hogar
+  tipo: departamento
+  parent: '10004711'
+  origen: rpt-2026-09-30
+  rpt_pagina: 38
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.38
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+  nota: 'Sin jefatura de departamento en la RPT (primer puesto: TÉCNICO/A SUPERIOR); entra igualmente: no importa quién sea el titular ni su nivel (Francisco, 15/12/2026).'
+- codigo: '10005945'
+  nombre: Departamento de Convivencia e Integración
+  tipo: departamento
+  parent: '10004711'
+  origen: rpt-2026-09-30
+  rpt_pagina: 52
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.52
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+  nota: 'Recolgado de la SG: el orden del documento lo pone dentro del Servicio de Coordinación Jurídico Administrativa 10222629 (de apoyo, no incluido en VIDA) pero no es un Departamento claramente de
+    apoyo. Se queda colgado de la SG: confirmado por Francisco el 15/12/2026. Sin jefatura de departamento en la RPT (primer puesto: CONSULTOR/A); entra igualmente: no importa quién sea el titular ni su
+    nivel (Francisco, 15/12/2026).'
+- codigo: '10215895'
+  nombre: Dirección General de Igualdad y Contra la Violencia de Género
+  tipo: dg
+  parent: '10215893'
+  alias_repo: Dirección General de Igualdad
+  origen: rpt-2026-09-30
+  rpt_pagina: 53
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.53
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10215894'
+  nombre: Subdirección General de Igualdad y Diversidad
+  tipo: sg
+  parent: '10215895'
+  origen: rpt-2026-09-30
+  rpt_pagina: 53
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.53
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10217376'
+  nombre: Servicio de Transversalidad, Igualdad y Diversidad
+  tipo: servicio
+  tipo_nuevo: true
+  parent: '10215894'
+  origen: rpt-2026-09-30
+  rpt_pagina: 53
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.53
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10228017'
+  nombre: Departamento de Análisis y Asesoramiento
+  tipo: departamento
+  parent: '10217376'
+  origen: rpt-2026-09-30
+  rpt_pagina: 53
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.53
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10207410'
+  nombre: Departamento de Igualdad y Diversidad
+  tipo: departamento
+  parent: '10217376'
+  origen: rpt-2026-09-30
+  rpt_pagina: 55
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.55
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10215896'
+  nombre: Subdirección General de Prevención y Atención Frente a la Violencia de Genero
+  tipo: sg
+  parent: '10215895'
+  origen: rpt-2026-09-30
+  rpt_pagina: 57
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.57
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10216641'
+  nombre: Departamento de Atención a la Violencia de Pareja/Expareja
+  tipo: departamento
+  parent: '10215896'
+  origen: rpt-2026-09-30
+  rpt_pagina: 57
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.57
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10222079'
+  nombre: Servicio de Prevención y Atención Frente a la Violencia de Género
+  tipo: servicio
+  tipo_nuevo: true
+  parent: '10215896'
+  origen: rpt-2026-09-30
+  rpt_pagina: 58
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.58
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10227152'
+  nombre: Departamento de Otras Violencias
+  tipo: departamento
+  parent: '10222079'
+  origen: rpt-2026-09-30
+  rpt_pagina: 58
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.58
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10005936'
+  nombre: Dirección General de Mayores y Prevención de la Soledad No Deseada
+  tipo: dg
+  parent: '10215893'
+  alias_repo: Dirección General de Mayores
+  origen: rpt-2026-09-30
+  rpt_pagina: 60
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.60
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10007601'
+  nombre: Subdirección General de Mayores y Prevención de la Soledad no Deseada
+  tipo: sg
+  parent: '10005936'
+  origen: rpt-2026-09-30
+  rpt_pagina: 60
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.60
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10004089'
+  nombre: Departamento de Servicios de Ayuda a Domicilio
+  tipo: departamento
+  parent: '10007601'
+  origen: rpt-2026-09-30
+  rpt_pagina: 60
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.60
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+  nota: 'Sin jefatura de departamento en la RPT (primer puesto: ADJUNTO/A A DEPARTAMENTO); entra igualmente: no importa quién sea el titular ni su nivel (Francisco, 15/12/2026).'
+- codigo: '10005937'
+  nombre: Departamento de Centros de Día y Residenciales
+  tipo: departamento
+  parent: '10007601'
+  origen: rpt-2026-09-30
+  rpt_pagina: 62
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.62
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10203350'
+  nombre: Departamento de Coordinación y Seguimiento de la Dependencia
+  tipo: departamento
+  parent: '10007601'
+  origen: rpt-2026-09-30
+  rpt_pagina: 64
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.64
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10005938'
+  nombre: Departamento de Programación, Evaluación y Desarrollo
+  tipo: departamento
+  parent: '10007601'
+  origen: rpt-2026-09-30
+  rpt_pagina: 66
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.66
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10214926'
+  nombre: Dirección General de Servicios Sociales y Atención a la Discapacidad
+  tipo: dg
+  parent: '10215893'
+  alias_repo: Dirección General de Servicios Sociales
+  origen: rpt-2026-09-30
+  rpt_pagina: 69
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.69
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10220375'
+  nombre: Subdirección General de Innovación Social y Atención a la Discapacidad
+  tipo: sg
+  parent: '10214926'
+  origen: rpt-2026-09-30
+  rpt_pagina: 69
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.69
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10220401'
+  nombre: Servicio de Innovación, Calidad y Evaluación
+  tipo: servicio
+  tipo_nuevo: true
+  parent: '10220375'
+  origen: rpt-2026-09-30
+  rpt_pagina: 69
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.69
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10220402'
+  nombre: Departamento de Sistemas de Información
+  tipo: departamento
+  parent: '10220401'
+  origen: rpt-2026-09-30
+  rpt_pagina: 69
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.69
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10220404'
+  nombre: Departamento de Planificación
+  tipo: departamento
+  parent: '10220401'
+  origen: rpt-2026-09-30
+  rpt_pagina: 70
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.70
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10224919'
+  nombre: Departamento de Apoyo a la Discapacidad
+  tipo: departamento
+  parent: '10220401'
+  origen: rpt-2026-09-30
+  rpt_pagina: 70
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.70
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10207500'
+  nombre: Subdirección General de Servicios Sociales y Emergencia Social
+  tipo: sg
+  parent: '10214926'
+  origen: rpt-2026-09-30
+  rpt_pagina: 70
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.70
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10216876'
+  nombre: Departamento de Gestión y Prestaciones en la Atención Social Primaria
+  tipo: departamento
+  parent: '10207500'
+  origen: rpt-2026-09-30
+  rpt_pagina: 70
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.70
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+  nota: 'Sin jefatura de departamento en la RPT (primer puesto: TÉCNICO/A SUPERIOR); entra igualmente: no importa quién sea el titular ni su nivel (Francisco, 15/12/2026).'
+- codigo: '10216879'
+  nombre: Departamento de Prestaciones Económicas y Tarjeta Familias
+  tipo: departamento
+  parent: '10207500'
+  origen: rpt-2026-09-30
+  rpt_pagina: 72
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.72
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10002059'
+  nombre: Departamento de Coordinación y Programación de la Atención Social Primaria
+  tipo: departamento
+  parent: '10207500'
+  alias_repo: Departamento de Atención Primaria
+  origen: rpt-2026-09-30
+  rpt_pagina: 77
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.77
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: 'PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv. Identificación
+      como Departamento de Atención Primaria: Francisco Ursua, 15/12/2026.'
+  nota: 'El orden del documento lo pone dentro del Servicio de Coordinación Jurídico-Administrativa 10222613 (no incluido en VIDA); cuelga de la SG: en la SG de Servicios Sociales y Emergencia Social todos
+    los Departamentos cuelgan de la SG (Francisco, 15/12/2026). Es el Departamento que coordina los CSS de Atención Social Primaria (Francisco, 15/12/2026). Sustituye a la UO provisional MAD-UO-PROV-ATENCION-PRIMARIA
+    (borrada); el repo lo llama «Departamento de Atención Primaria» (alias_repo, solo para reconocerlo en staging).'
+- codigo: '10005934'
+  nombre: Departamento de SAMUR Social y Emergencia Social
+  tipo: departamento
+  parent: '10207500'
+  origen: rpt-2026-09-30
+  rpt_pagina: 78
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.78
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+  nota: 'El orden del documento lo pone dentro del Servicio de Coordinación Jurídico-Administrativa 10222613 (no incluido en VIDA); cuelga de la SG: en la SG de Servicios Sociales y Emergencia Social todos
+    los Departamentos cuelgan de la SG (Francisco, 15/12/2026).'
+- codigo: '10005939'
+  nombre: Dirección General de Familia e Infancia
+  tipo: dg
+  parent: '10215893'
+  origen: rpt-2026-09-30
+  rpt_pagina: 82
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.82
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10007602'
+  nombre: Subdirección General de Familia e Infancia
+  tipo: sg
+  parent: '10005939'
+  origen: rpt-2026-09-30
+  rpt_pagina: 82
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.82
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10228046'
+  nombre: Departamento de Planificación y Estrategia de Familia e Infancia
+  tipo: departamento
+  parent: '10007602'
+  origen: rpt-2026-09-30
+  rpt_pagina: 83
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.83
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+  nota: 'Recolgado de la SG: el orden del documento lo pone dentro del Servicio de Coordinación Jurídico Administrativa 10223125 (de apoyo, no incluido en VIDA) pero no es un Departamento claramente de
+    apoyo. Se queda colgado de la SG: confirmado por Francisco el 15/12/2026. Sin jefatura de departamento en la RPT (primer puesto: TÉCNICO/A SUPERIOR); entra igualmente: no importa quién sea el titular
+    ni su nivel (Francisco, 15/12/2026).'
+- codigo: '10002061'
+  nombre: Departamento de Prevención del Riesgo Social en la Infancia y Adolescencia
+  tipo: departamento
+  parent: '10007602'
+  origen: rpt-2026-09-30
+  rpt_pagina: 83
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.83
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+  nota: 'Recolgado de la SG: el orden del documento lo pone dentro del Servicio de Coordinación Jurídico Administrativa 10223125 (de apoyo, no incluido en VIDA) pero no es un Departamento claramente de
+    apoyo. Se queda colgado de la SG: confirmado por Francisco el 15/12/2026.'
+- codigo: '10005940'
+  nombre: Departamento de Protección a la Infancia y Adolescencia
+  tipo: departamento
+  parent: '10007602'
+  origen: rpt-2026-09-30
+  rpt_pagina: 84
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.84
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+  nota: 'Recolgado de la SG: el orden del documento lo pone dentro del Servicio de Coordinación Jurídico Administrativa 10223125 (de apoyo, no incluido en VIDA) pero no es un Departamento claramente de
+    apoyo. Se queda colgado de la SG: confirmado por Francisco el 15/12/2026.'
+- codigo: '10005942'
+  nombre: Departamento de Familia
+  tipo: departamento
+  parent: '10007602'
+  origen: rpt-2026-09-30
+  rpt_pagina: 88
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.88
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+  nota: 'Recolgado de la SG: el orden del documento lo pone dentro del Servicio de Coordinación Jurídico Administrativa 10223125 (de apoyo, no incluido en VIDA) pero no es un Departamento claramente de
+    apoyo. Se queda colgado de la SG: confirmado por Francisco el 15/12/2026.'
+- codigo: '10000002'
   nombre: Distrito de Centro
   tipo: distrito
-  parent: MAD-UO-10000001
+  parent: '10000001'
   nombre_corto: Centro
-  codigo_oficial: '10000002'
+  origen: organigrama-2026-09-01
   distrito_codigo: '01'
   fuente:
     fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
     url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
     consultado: '2026-12-14'
-- codigo: MAD-UO-10006955
+- codigo: '10006955'
   nombre: Departamento de Servicios Sociales del Distrito de Centro
   tipo: departamento
-  parent: MAD-UO-10000002
+  parent: '10000002'
   nombre_corto: Dpto. SS.SS. Centro
-  codigo_oficial: '10006955'
+  origen: rpt-juntas-2026-03-31
   distrito_codigo: '01'
   nombre_oficial: Departamento de Servicios Sociales
   codigo_rpt: '0116'
@@ -183,27 +666,27 @@ unidades_organizativas:
     fuente: RPT del Ayuntamiento de Madrid, Distrito de Centro (a 31.03.2026)
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Centro1T2026.pdf
     consultado: '2026-12-14'
-  nota: En la RPT cuelga de la Coordinación del Distrito (10006943); VIDA no tiene tipo para la Coordinación y se omite. El nombre oficial es solo "Departamento de Servicios Sociales"; se añade el distrito
-    para que sea único.
-- codigo: MAD-UO-10000003
+  nota: En la RPT cuelga de la Coordinación del Distrito (10006943), que no se modela (solo el Área de Políticas Sociales lleva Coordinación en el paquete). El nombre oficial es solo "Departamento de Servicios
+    Sociales"; se añade el distrito para que sea único.
+- codigo: '10000003'
   nombre: Distrito de Arganzuela
   tipo: distrito
-  parent: MAD-UO-10000001
+  parent: '10000001'
   nombre_corto: Arganzuela
-  codigo_oficial: '10000003'
   alias_repo: Arganzuela
+  origen: organigrama-2026-09-01
   distrito_codigo: '02'
   fuente:
     fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
     url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
     consultado: '2026-12-14'
   nota: Las UO de distrito del repo (UoSeeder) usan solo el nombre corto; aquí va en nombre_corto.
-- codigo: MAD-UO-10006970
+- codigo: '10006970'
   nombre: Departamento de Servicios Sociales del Distrito de Arganzuela
   tipo: departamento
-  parent: MAD-UO-10000003
+  parent: '10000003'
   nombre_corto: Dpto. SS.SS. Arganzuela
-  codigo_oficial: '10006970'
+  origen: rpt-juntas-2026-03-31
   distrito_codigo: '02'
   nombre_oficial: Departamento de Servicios Sociales
   codigo_rpt: '0216'
@@ -211,27 +694,27 @@ unidades_organizativas:
     fuente: RPT del Ayuntamiento de Madrid, Distrito de Arganzuela (a 31.03.2026)
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Arganzuela1T2026.pdf
     consultado: '2026-12-14'
-  nota: En la RPT cuelga de la Coordinación del Distrito (10006150); VIDA no tiene tipo para la Coordinación y se omite. El nombre oficial es solo "Departamento de Servicios Sociales"; se añade el distrito
-    para que sea único.
-- codigo: MAD-UO-10000004
+  nota: En la RPT cuelga de la Coordinación del Distrito (10006150), que no se modela (solo el Área de Políticas Sociales lleva Coordinación en el paquete). El nombre oficial es solo "Departamento de Servicios
+    Sociales"; se añade el distrito para que sea único.
+- codigo: '10000004'
   nombre: Distrito de Retiro
   tipo: distrito
-  parent: MAD-UO-10000001
+  parent: '10000001'
   nombre_corto: Retiro
-  codigo_oficial: '10000004'
   alias_repo: Retiro
+  origen: organigrama-2026-09-01
   distrito_codigo: '03'
   fuente:
     fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
     url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
     consultado: '2026-12-14'
   nota: Las UO de distrito del repo (UoSeeder) usan solo el nombre corto; aquí va en nombre_corto.
-- codigo: MAD-UO-10006986
+- codigo: '10006986'
   nombre: Departamento de Servicios Sociales del Distrito de Retiro
   tipo: departamento
-  parent: MAD-UO-10000004
+  parent: '10000004'
   nombre_corto: Dpto. SS.SS. Retiro
-  codigo_oficial: '10006986'
+  origen: rpt-juntas-2026-03-31
   distrito_codigo: '03'
   nombre_oficial: Departamento de Servicios Sociales
   codigo_rpt: '0316'
@@ -239,25 +722,25 @@ unidades_organizativas:
     fuente: RPT del Ayuntamiento de Madrid, Distrito de Retiro (a 31.03.2026)
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Retiro1T2026.pdf
     consultado: '2026-12-14'
-  nota: En la RPT cuelga de la Coordinación del Distrito (10006153); VIDA no tiene tipo para la Coordinación y se omite. El nombre oficial es solo "Departamento de Servicios Sociales"; se añade el distrito
-    para que sea único.
-- codigo: MAD-UO-10000005
+  nota: En la RPT cuelga de la Coordinación del Distrito (10006153), que no se modela (solo el Área de Políticas Sociales lleva Coordinación en el paquete). El nombre oficial es solo "Departamento de Servicios
+    Sociales"; se añade el distrito para que sea único.
+- codigo: '10000005'
   nombre: Distrito de Salamanca
   tipo: distrito
-  parent: MAD-UO-10000001
+  parent: '10000001'
   nombre_corto: Salamanca
-  codigo_oficial: '10000005'
+  origen: organigrama-2026-09-01
   distrito_codigo: '04'
   fuente:
     fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
     url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
     consultado: '2026-12-14'
-- codigo: MAD-UO-10007003
+- codigo: '10007003'
   nombre: Departamento de Servicios Sociales del Distrito de Salamanca
   tipo: departamento
-  parent: MAD-UO-10000005
+  parent: '10000005'
   nombre_corto: Dpto. SS.SS. Salamanca
-  codigo_oficial: '10007003'
+  origen: rpt-juntas-2026-03-31
   distrito_codigo: '04'
   nombre_oficial: Departamento de Servicios Sociales
   codigo_rpt: '0416'
@@ -265,25 +748,25 @@ unidades_organizativas:
     fuente: RPT del Ayuntamiento de Madrid, Distrito de Salamanca (a 31.03.2026)
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Salamanca1T2026.pdf
     consultado: '2026-12-14'
-  nota: En la RPT cuelga de la Coordinación del Distrito (10006991); VIDA no tiene tipo para la Coordinación y se omite. El nombre oficial es solo "Departamento de Servicios Sociales"; se añade el distrito
-    para que sea único.
-- codigo: MAD-UO-10000006
+  nota: En la RPT cuelga de la Coordinación del Distrito (10006991), que no se modela (solo el Área de Políticas Sociales lleva Coordinación en el paquete). El nombre oficial es solo "Departamento de Servicios
+    Sociales"; se añade el distrito para que sea único.
+- codigo: '10000006'
   nombre: Distrito de Chamartín
   tipo: distrito
-  parent: MAD-UO-10000001
+  parent: '10000001'
   nombre_corto: Chamartín
-  codigo_oficial: '10000006'
+  origen: organigrama-2026-09-01
   distrito_codigo: '05'
   fuente:
     fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
     url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
     consultado: '2026-12-14'
-- codigo: MAD-UO-10007019
+- codigo: '10007019'
   nombre: Departamento de Servicios Sociales del Distrito de Chamartín
   tipo: departamento
-  parent: MAD-UO-10000006
+  parent: '10000006'
   nombre_corto: Dpto. SS.SS. Chamartín
-  codigo_oficial: '10007019'
+  origen: rpt-juntas-2026-03-31
   distrito_codigo: '05'
   nombre_oficial: Departamento de Servicios Sociales
   codigo_rpt: '0516'
@@ -291,25 +774,25 @@ unidades_organizativas:
     fuente: RPT del Ayuntamiento de Madrid, Distrito de Chamartín (a 31.03.2026)
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Chamartin1T2026.pdf
     consultado: '2026-12-14'
-  nota: En la RPT cuelga de la Coordinación del Distrito (10006154); VIDA no tiene tipo para la Coordinación y se omite. El nombre oficial es solo "Departamento de Servicios Sociales"; se añade el distrito
-    para que sea único.
-- codigo: MAD-UO-10000007
+  nota: En la RPT cuelga de la Coordinación del Distrito (10006154), que no se modela (solo el Área de Políticas Sociales lleva Coordinación en el paquete). El nombre oficial es solo "Departamento de Servicios
+    Sociales"; se añade el distrito para que sea único.
+- codigo: '10000007'
   nombre: Distrito de Tetuán
   tipo: distrito
-  parent: MAD-UO-10000001
+  parent: '10000001'
   nombre_corto: Tetuán
-  codigo_oficial: '10000007'
+  origen: organigrama-2026-09-01
   distrito_codigo: '06'
   fuente:
     fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
     url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
     consultado: '2026-12-14'
-- codigo: MAD-UO-10007035
+- codigo: '10007035'
   nombre: Departamento de Servicios Sociales del Distrito de Tetuán
   tipo: departamento
-  parent: MAD-UO-10000007
+  parent: '10000007'
   nombre_corto: Dpto. SS.SS. Tetuán
-  codigo_oficial: '10007035'
+  origen: rpt-juntas-2026-03-31
   distrito_codigo: '06'
   nombre_oficial: Departamento de Servicios Sociales
   codigo_rpt: '0616'
@@ -317,25 +800,25 @@ unidades_organizativas:
     fuente: RPT del Ayuntamiento de Madrid, Distrito de Tetuán (a 31.03.2026)
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Tetuan1T2026.pdf
     consultado: '2026-12-14'
-  nota: En la RPT cuelga de la Coordinación del Distrito (10007023); VIDA no tiene tipo para la Coordinación y se omite. El nombre oficial es solo "Departamento de Servicios Sociales"; se añade el distrito
-    para que sea único.
-- codigo: MAD-UO-10000008
+  nota: En la RPT cuelga de la Coordinación del Distrito (10007023), que no se modela (solo el Área de Políticas Sociales lleva Coordinación en el paquete). El nombre oficial es solo "Departamento de Servicios
+    Sociales"; se añade el distrito para que sea único.
+- codigo: '10000008'
   nombre: Distrito de Chamberí
   tipo: distrito
-  parent: MAD-UO-10000001
+  parent: '10000001'
   nombre_corto: Chamberí
-  codigo_oficial: '10000008'
+  origen: organigrama-2026-09-01
   distrito_codigo: '07'
   fuente:
     fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
     url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
     consultado: '2026-12-14'
-- codigo: MAD-UO-10007051
+- codigo: '10007051'
   nombre: Departamento de Servicios Sociales del Distrito de Chamberí
   tipo: departamento
-  parent: MAD-UO-10000008
+  parent: '10000008'
   nombre_corto: Dpto. SS.SS. Chamberí
-  codigo_oficial: '10007051'
+  origen: rpt-juntas-2026-03-31
   distrito_codigo: '07'
   nombre_oficial: Departamento de Servicios Sociales
   codigo_rpt: '0716'
@@ -343,25 +826,25 @@ unidades_organizativas:
     fuente: RPT del Ayuntamiento de Madrid, Distrito de Chamberí (a 31.03.2026)
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Chamberi1T2026.pdf
     consultado: '2026-12-14'
-  nota: En la RPT cuelga de la Coordinación del Distrito (10007039); VIDA no tiene tipo para la Coordinación y se omite. El nombre oficial es solo "Departamento de Servicios Sociales"; se añade el distrito
-    para que sea único.
-- codigo: MAD-UO-10000009
+  nota: En la RPT cuelga de la Coordinación del Distrito (10007039), que no se modela (solo el Área de Políticas Sociales lleva Coordinación en el paquete). El nombre oficial es solo "Departamento de Servicios
+    Sociales"; se añade el distrito para que sea único.
+- codigo: '10000009'
   nombre: Distrito de Fuencarral-El Pardo
   tipo: distrito
-  parent: MAD-UO-10000001
+  parent: '10000001'
   nombre_corto: Fuencarral-El Pardo
-  codigo_oficial: '10000009'
+  origen: organigrama-2026-09-01
   distrito_codigo: 08
   fuente:
     fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
     url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
     consultado: '2026-12-14'
-- codigo: MAD-UO-10007067
+- codigo: '10007067'
   nombre: Departamento de Servicios Sociales del Distrito de Fuencarral-El Pardo
   tipo: departamento
-  parent: MAD-UO-10000009
+  parent: '10000009'
   nombre_corto: Dpto. SS.SS. Fuencarral-El Pardo
-  codigo_oficial: '10007067'
+  origen: rpt-juntas-2026-03-31
   distrito_codigo: 08
   nombre_oficial: Departamento de Servicios Sociales
   codigo_rpt: 0816
@@ -369,25 +852,25 @@ unidades_organizativas:
     fuente: RPT del Ayuntamiento de Madrid, Distrito de Fuencarral-El Pardo (a 31.03.2026)
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/FuencarralElPardo1T2026.pdf
     consultado: '2026-12-14'
-  nota: En la RPT cuelga de la Coordinación del Distrito (10007055); VIDA no tiene tipo para la Coordinación y se omite. El nombre oficial es solo "Departamento de Servicios Sociales"; se añade el distrito
-    para que sea único.
-- codigo: MAD-UO-10000010
+  nota: En la RPT cuelga de la Coordinación del Distrito (10007055), que no se modela (solo el Área de Políticas Sociales lleva Coordinación en el paquete). El nombre oficial es solo "Departamento de Servicios
+    Sociales"; se añade el distrito para que sea único.
+- codigo: '10000010'
   nombre: Distrito de Moncloa-Aravaca
   tipo: distrito
-  parent: MAD-UO-10000001
+  parent: '10000001'
   nombre_corto: Moncloa-Aravaca
-  codigo_oficial: '10000010'
+  origen: organigrama-2026-09-01
   distrito_codigo: 09
   fuente:
     fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
     url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
     consultado: '2026-12-14'
-- codigo: MAD-UO-10007084
+- codigo: '10007084'
   nombre: Departamento de Servicios Sociales del Distrito de Moncloa-Aravaca
   tipo: departamento
-  parent: MAD-UO-10000010
+  parent: '10000010'
   nombre_corto: Dpto. SS.SS. Moncloa-Aravaca
-  codigo_oficial: '10007084'
+  origen: rpt-juntas-2026-03-31
   distrito_codigo: 09
   nombre_oficial: Departamento de Servicios Sociales
   codigo_rpt: 0916
@@ -395,25 +878,25 @@ unidades_organizativas:
     fuente: RPT del Ayuntamiento de Madrid, Distrito de Moncloa-Aravaca (a 31.03.2026)
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/MoncloaAravaca1T2026.pdf
     consultado: '2026-12-14'
-  nota: En la RPT cuelga de la Coordinación del Distrito (10007072); VIDA no tiene tipo para la Coordinación y se omite. El nombre oficial es solo "Departamento de Servicios Sociales"; se añade el distrito
-    para que sea único.
-- codigo: MAD-UO-10000011
+  nota: En la RPT cuelga de la Coordinación del Distrito (10007072), que no se modela (solo el Área de Políticas Sociales lleva Coordinación en el paquete). El nombre oficial es solo "Departamento de Servicios
+    Sociales"; se añade el distrito para que sea único.
+- codigo: '10000011'
   nombre: Distrito de Latina
   tipo: distrito
-  parent: MAD-UO-10000001
+  parent: '10000001'
   nombre_corto: Latina
-  codigo_oficial: '10000011'
+  origen: organigrama-2026-09-01
   distrito_codigo: '10'
   fuente:
     fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
     url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
     consultado: '2026-12-14'
-- codigo: MAD-UO-10007102
+- codigo: '10007102'
   nombre: Departamento de Servicios Sociales del Distrito de Latina
   tipo: departamento
-  parent: MAD-UO-10000011
+  parent: '10000011'
   nombre_corto: Dpto. SS.SS. Latina
-  codigo_oficial: '10007102'
+  origen: rpt-juntas-2026-03-31
   distrito_codigo: '10'
   nombre_oficial: Departamento de Servicios Sociales
   codigo_rpt: '1016'
@@ -421,25 +904,25 @@ unidades_organizativas:
     fuente: RPT del Ayuntamiento de Madrid, Distrito de Latina (a 31.03.2026)
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Latina1T2026.pdf
     consultado: '2026-12-14'
-  nota: En la RPT cuelga de la Coordinación del Distrito (10007090); VIDA no tiene tipo para la Coordinación y se omite. El nombre oficial es solo "Departamento de Servicios Sociales"; se añade el distrito
-    para que sea único.
-- codigo: MAD-UO-10000012
+  nota: En la RPT cuelga de la Coordinación del Distrito (10007090), que no se modela (solo el Área de Políticas Sociales lleva Coordinación en el paquete). El nombre oficial es solo "Departamento de Servicios
+    Sociales"; se añade el distrito para que sea único.
+- codigo: '10000012'
   nombre: Distrito de Carabanchel
   tipo: distrito
-  parent: MAD-UO-10000001
+  parent: '10000001'
   nombre_corto: Carabanchel
-  codigo_oficial: '10000012'
+  origen: organigrama-2026-09-01
   distrito_codigo: '11'
   fuente:
     fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
     url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
     consultado: '2026-12-14'
-- codigo: MAD-UO-10007118
+- codigo: '10007118'
   nombre: Departamento de Servicios Sociales del Distrito de Carabanchel
   tipo: departamento
-  parent: MAD-UO-10000012
+  parent: '10000012'
   nombre_corto: Dpto. SS.SS. Carabanchel
-  codigo_oficial: '10007118'
+  origen: rpt-juntas-2026-03-31
   distrito_codigo: '11'
   nombre_oficial: Departamento de Servicios Sociales
   codigo_rpt: '1116'
@@ -447,25 +930,25 @@ unidades_organizativas:
     fuente: RPT del Ayuntamiento de Madrid, Distrito de Carabanchel (a 31.03.2026)
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Carabanchel1T2026.pdf
     consultado: '2026-12-14'
-  nota: En la RPT cuelga de la Coordinación del Distrito (10007106); VIDA no tiene tipo para la Coordinación y se omite. El nombre oficial es solo "Departamento de Servicios Sociales"; se añade el distrito
-    para que sea único.
-- codigo: MAD-UO-10000013
+  nota: En la RPT cuelga de la Coordinación del Distrito (10007106), que no se modela (solo el Área de Políticas Sociales lleva Coordinación en el paquete). El nombre oficial es solo "Departamento de Servicios
+    Sociales"; se añade el distrito para que sea único.
+- codigo: '10000013'
   nombre: Distrito de Usera
   tipo: distrito
-  parent: MAD-UO-10000001
+  parent: '10000001'
   nombre_corto: Usera
-  codigo_oficial: '10000013'
+  origen: organigrama-2026-09-01
   distrito_codigo: '12'
   fuente:
     fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
     url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
     consultado: '2026-12-14'
-- codigo: MAD-UO-10007136
+- codigo: '10007136'
   nombre: Departamento de Servicios Sociales del Distrito de Usera
   tipo: departamento
-  parent: MAD-UO-10000013
+  parent: '10000013'
   nombre_corto: Dpto. SS.SS. Usera
-  codigo_oficial: '10007136'
+  origen: rpt-juntas-2026-03-31
   distrito_codigo: '12'
   nombre_oficial: Departamento de Servicios Sociales
   codigo_rpt: '1216'
@@ -473,25 +956,25 @@ unidades_organizativas:
     fuente: RPT del Ayuntamiento de Madrid, Distrito de Usera (a 31.03.2026)
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Usera1T2026.pdf
     consultado: '2026-12-14'
-  nota: En la RPT cuelga de la Coordinación del Distrito (10007124); VIDA no tiene tipo para la Coordinación y se omite. El nombre oficial es solo "Departamento de Servicios Sociales"; se añade el distrito
-    para que sea único.
-- codigo: MAD-UO-10000014
+  nota: En la RPT cuelga de la Coordinación del Distrito (10007124), que no se modela (solo el Área de Políticas Sociales lleva Coordinación en el paquete). El nombre oficial es solo "Departamento de Servicios
+    Sociales"; se añade el distrito para que sea único.
+- codigo: '10000014'
   nombre: Distrito de Puente de Vallecas
   tipo: distrito
-  parent: MAD-UO-10000001
+  parent: '10000001'
   nombre_corto: Puente de Vallecas
-  codigo_oficial: '10000014'
+  origen: organigrama-2026-09-01
   distrito_codigo: '13'
   fuente:
     fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
     url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
     consultado: '2026-12-14'
-- codigo: MAD-UO-10007153
+- codigo: '10007153'
   nombre: Departamento de Servicios Sociales del Distrito de Puente de Vallecas
   tipo: departamento
-  parent: MAD-UO-10000014
+  parent: '10000014'
   nombre_corto: Dpto. SS.SS. Puente de Vallecas
-  codigo_oficial: '10007153'
+  origen: rpt-juntas-2026-03-31
   distrito_codigo: '13'
   nombre_oficial: Departamento de Servicios Sociales
   codigo_rpt: '1316'
@@ -499,25 +982,25 @@ unidades_organizativas:
     fuente: RPT del Ayuntamiento de Madrid, Distrito de Puente de Vallecas (a 31.03.2026)
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/PuentedeVallecas1T2026.pdf
     consultado: '2026-12-14'
-  nota: En la RPT cuelga de la Coordinación del Distrito (10007141); VIDA no tiene tipo para la Coordinación y se omite. El nombre oficial es solo "Departamento de Servicios Sociales"; se añade el distrito
-    para que sea único.
-- codigo: MAD-UO-10000015
+  nota: En la RPT cuelga de la Coordinación del Distrito (10007141), que no se modela (solo el Área de Políticas Sociales lleva Coordinación en el paquete). El nombre oficial es solo "Departamento de Servicios
+    Sociales"; se añade el distrito para que sea único.
+- codigo: '10000015'
   nombre: Distrito de Moratalaz
   tipo: distrito
-  parent: MAD-UO-10000001
+  parent: '10000001'
   nombre_corto: Moratalaz
-  codigo_oficial: '10000015'
+  origen: organigrama-2026-09-01
   distrito_codigo: '14'
   fuente:
     fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
     url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
     consultado: '2026-12-14'
-- codigo: MAD-UO-10007170
+- codigo: '10007170'
   nombre: Departamento de Servicios Sociales del Distrito de Moratalaz
   tipo: departamento
-  parent: MAD-UO-10000015
+  parent: '10000015'
   nombre_corto: Dpto. SS.SS. Moratalaz
-  codigo_oficial: '10007170'
+  origen: rpt-juntas-2026-03-31
   distrito_codigo: '14'
   nombre_oficial: Departamento de Servicios Sociales
   codigo_rpt: '1416'
@@ -525,25 +1008,25 @@ unidades_organizativas:
     fuente: RPT del Ayuntamiento de Madrid, Distrito de Moratalaz (a 31.03.2026)
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Moratalaz1T2026.pdf
     consultado: '2026-12-14'
-  nota: En la RPT cuelga de la Coordinación del Distrito (10007158); VIDA no tiene tipo para la Coordinación y se omite. El nombre oficial es solo "Departamento de Servicios Sociales"; se añade el distrito
-    para que sea único.
-- codigo: MAD-UO-10000016
+  nota: En la RPT cuelga de la Coordinación del Distrito (10007158), que no se modela (solo el Área de Políticas Sociales lleva Coordinación en el paquete). El nombre oficial es solo "Departamento de Servicios
+    Sociales"; se añade el distrito para que sea único.
+- codigo: '10000016'
   nombre: Distrito de Ciudad Lineal
   tipo: distrito
-  parent: MAD-UO-10000001
+  parent: '10000001'
   nombre_corto: Ciudad Lineal
-  codigo_oficial: '10000016'
+  origen: organigrama-2026-09-01
   distrito_codigo: '15'
   fuente:
     fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
     url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
     consultado: '2026-12-14'
-- codigo: MAD-UO-10007186
+- codigo: '10007186'
   nombre: Departamento de Servicios Sociales del Distrito de Ciudad Lineal
   tipo: departamento
-  parent: MAD-UO-10000016
+  parent: '10000016'
   nombre_corto: Dpto. SS.SS. Ciudad Lineal
-  codigo_oficial: '10007186'
+  origen: rpt-juntas-2026-03-31
   distrito_codigo: '15'
   nombre_oficial: Departamento de Servicios Sociales
   codigo_rpt: '1516'
@@ -551,25 +1034,25 @@ unidades_organizativas:
     fuente: RPT del Ayuntamiento de Madrid, Distrito de Ciudad Lineal (a 31.03.2026)
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/CiudadLineal1T2026.pdf
     consultado: '2026-12-14'
-  nota: En la RPT cuelga de la Coordinación del Distrito (10007174); VIDA no tiene tipo para la Coordinación y se omite. El nombre oficial es solo "Departamento de Servicios Sociales"; se añade el distrito
-    para que sea único.
-- codigo: MAD-UO-10000017
+  nota: En la RPT cuelga de la Coordinación del Distrito (10007174), que no se modela (solo el Área de Políticas Sociales lleva Coordinación en el paquete). El nombre oficial es solo "Departamento de Servicios
+    Sociales"; se añade el distrito para que sea único.
+- codigo: '10000017'
   nombre: Distrito de Hortaleza
   tipo: distrito
-  parent: MAD-UO-10000001
+  parent: '10000001'
   nombre_corto: Hortaleza
-  codigo_oficial: '10000017'
+  origen: organigrama-2026-09-01
   distrito_codigo: '16'
   fuente:
     fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
     url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
     consultado: '2026-12-14'
-- codigo: MAD-UO-10007202
+- codigo: '10007202'
   nombre: Departamento de Servicios Sociales del Distrito de Hortaleza
   tipo: departamento
-  parent: MAD-UO-10000017
+  parent: '10000017'
   nombre_corto: Dpto. SS.SS. Hortaleza
-  codigo_oficial: '10007202'
+  origen: rpt-juntas-2026-03-31
   distrito_codigo: '16'
   nombre_oficial: Departamento de Servicios Sociales
   codigo_rpt: '1616'
@@ -577,25 +1060,25 @@ unidades_organizativas:
     fuente: RPT del Ayuntamiento de Madrid, Distrito de Hortaleza (a 31.03.2026)
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Hortaleza1T2026.pdf
     consultado: '2026-12-14'
-  nota: En la RPT cuelga de la Coordinación del Distrito (10007190); VIDA no tiene tipo para la Coordinación y se omite. El nombre oficial es solo "Departamento de Servicios Sociales"; se añade el distrito
-    para que sea único.
-- codigo: MAD-UO-10000018
+  nota: En la RPT cuelga de la Coordinación del Distrito (10007190), que no se modela (solo el Área de Políticas Sociales lleva Coordinación en el paquete). El nombre oficial es solo "Departamento de Servicios
+    Sociales"; se añade el distrito para que sea único.
+- codigo: '10000018'
   nombre: Distrito de Villaverde
   tipo: distrito
-  parent: MAD-UO-10000001
+  parent: '10000001'
   nombre_corto: Villaverde
-  codigo_oficial: '10000018'
+  origen: organigrama-2026-09-01
   distrito_codigo: '17'
   fuente:
     fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
     url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
     consultado: '2026-12-14'
-- codigo: MAD-UO-10007218
+- codigo: '10007218'
   nombre: Departamento de Servicios Sociales del Distrito de Villaverde
   tipo: departamento
-  parent: MAD-UO-10000018
+  parent: '10000018'
   nombre_corto: Dpto. SS.SS. Villaverde
-  codigo_oficial: '10007218'
+  origen: rpt-juntas-2026-03-31
   distrito_codigo: '17'
   nombre_oficial: Departamento de Servicios Sociales
   codigo_rpt: '1716'
@@ -603,25 +1086,25 @@ unidades_organizativas:
     fuente: RPT del Ayuntamiento de Madrid, Distrito de Villaverde (a 31.03.2026)
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Villaverde1T2026.pdf
     consultado: '2026-12-14'
-  nota: En la RPT cuelga de la Coordinación del Distrito (10007206); VIDA no tiene tipo para la Coordinación y se omite. El nombre oficial es solo "Departamento de Servicios Sociales"; se añade el distrito
-    para que sea único.
-- codigo: MAD-UO-10000019
+  nota: En la RPT cuelga de la Coordinación del Distrito (10007206), que no se modela (solo el Área de Políticas Sociales lleva Coordinación en el paquete). El nombre oficial es solo "Departamento de Servicios
+    Sociales"; se añade el distrito para que sea único.
+- codigo: '10000019'
   nombre: Distrito de Villa de Vallecas
   tipo: distrito
-  parent: MAD-UO-10000001
+  parent: '10000001'
   nombre_corto: Villa de Vallecas
-  codigo_oficial: '10000019'
+  origen: organigrama-2026-09-01
   distrito_codigo: '18'
   fuente:
     fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
     url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
     consultado: '2026-12-14'
-- codigo: MAD-UO-10007234
+- codigo: '10007234'
   nombre: Departamento de Servicios Sociales del Distrito de Villa de Vallecas
   tipo: departamento
-  parent: MAD-UO-10000019
+  parent: '10000019'
   nombre_corto: Dpto. SS.SS. Villa de Vallecas
-  codigo_oficial: '10007234'
+  origen: rpt-juntas-2026-03-31
   distrito_codigo: '18'
   nombre_oficial: Departamento de Servicios Sociales
   codigo_rpt: '1816'
@@ -629,25 +1112,25 @@ unidades_organizativas:
     fuente: RPT del Ayuntamiento de Madrid, Distrito de Villa de Vallecas (a 31.03.2026)
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/VilladeVallecas1T2026.pdf
     consultado: '2026-12-14'
-  nota: En la RPT cuelga de la Coordinación del Distrito (10007222); VIDA no tiene tipo para la Coordinación y se omite. El nombre oficial es solo "Departamento de Servicios Sociales"; se añade el distrito
-    para que sea único.
-- codigo: MAD-UO-10000020
+  nota: En la RPT cuelga de la Coordinación del Distrito (10007222), que no se modela (solo el Área de Políticas Sociales lleva Coordinación en el paquete). El nombre oficial es solo "Departamento de Servicios
+    Sociales"; se añade el distrito para que sea único.
+- codigo: '10000020'
   nombre: Distrito de Vicálvaro
   tipo: distrito
-  parent: MAD-UO-10000001
+  parent: '10000001'
   nombre_corto: Vicálvaro
-  codigo_oficial: '10000020'
+  origen: organigrama-2026-09-01
   distrito_codigo: '19'
   fuente:
     fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
     url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
     consultado: '2026-12-14'
-- codigo: MAD-UO-10007250
+- codigo: '10007250'
   nombre: Departamento de Servicios Sociales del Distrito de Vicálvaro
   tipo: departamento
-  parent: MAD-UO-10000020
+  parent: '10000020'
   nombre_corto: Dpto. SS.SS. Vicálvaro
-  codigo_oficial: '10007250'
+  origen: rpt-juntas-2026-03-31
   distrito_codigo: '19'
   nombre_oficial: Departamento de Servicios Sociales
   codigo_rpt: '1916'
@@ -655,25 +1138,25 @@ unidades_organizativas:
     fuente: RPT del Ayuntamiento de Madrid, Distrito de Vicálvaro (a 31.03.2026)
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Vicalvaro1T2026.pdf
     consultado: '2026-12-14'
-  nota: En la RPT cuelga de la Coordinación del Distrito (10007238); VIDA no tiene tipo para la Coordinación y se omite. El nombre oficial es solo "Departamento de Servicios Sociales"; se añade el distrito
-    para que sea único.
-- codigo: MAD-UO-10000021
+  nota: En la RPT cuelga de la Coordinación del Distrito (10007238), que no se modela (solo el Área de Políticas Sociales lleva Coordinación en el paquete). El nombre oficial es solo "Departamento de Servicios
+    Sociales"; se añade el distrito para que sea único.
+- codigo: '10000021'
   nombre: Distrito de San Blas-Canillejas
   tipo: distrito
-  parent: MAD-UO-10000001
+  parent: '10000001'
   nombre_corto: San Blas-Canillejas
-  codigo_oficial: '10000021'
+  origen: organigrama-2026-09-01
   distrito_codigo: '20'
   fuente:
     fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
     url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
     consultado: '2026-12-14'
-- codigo: MAD-UO-10007265
+- codigo: '10007265'
   nombre: Departamento de Servicios Sociales del Distrito de San Blas-Canillejas
   tipo: departamento
-  parent: MAD-UO-10000021
+  parent: '10000021'
   nombre_corto: Dpto. SS.SS. San Blas-Canillejas
-  codigo_oficial: '10007265'
+  origen: rpt-juntas-2026-03-31
   distrito_codigo: '20'
   nombre_oficial: Departamento de Servicios Sociales
   codigo_rpt: '2016'
@@ -681,25 +1164,25 @@ unidades_organizativas:
     fuente: RPT del Ayuntamiento de Madrid, Distrito de San Blas-Canillejas (a 09.04.2026)
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/SanBlasCanillejas1T2026.pdf
     consultado: '2026-12-14'
-  nota: En la RPT cuelga de la Coordinación del Distrito (10006155); VIDA no tiene tipo para la Coordinación y se omite. El nombre oficial es solo "Departamento de Servicios Sociales"; se añade el distrito
-    para que sea único.
-- codigo: MAD-UO-10000022
+  nota: En la RPT cuelga de la Coordinación del Distrito (10006155), que no se modela (solo el Área de Políticas Sociales lleva Coordinación en el paquete). El nombre oficial es solo "Departamento de Servicios
+    Sociales"; se añade el distrito para que sea único.
+- codigo: '10000022'
   nombre: Distrito de Barajas
   tipo: distrito
-  parent: MAD-UO-10000001
+  parent: '10000001'
   nombre_corto: Barajas
-  codigo_oficial: '10000022'
+  origen: organigrama-2026-09-01
   distrito_codigo: '21'
   fuente:
     fuente: datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)
     url: https://datos.madrid.es/dataset/795391-0-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/resource/795391-1-organigrama-del-ayuntamiento-de-madrid-y-sus-organismos-autonomos/download/organigrama_ayto_madrid_2026_09_01_transparencia.csv
     consultado: '2026-12-14'
-- codigo: MAD-UO-10007280
+- codigo: '10007280'
   nombre: Departamento de Servicios Sociales del Distrito de Barajas
   tipo: departamento
-  parent: MAD-UO-10000022
+  parent: '10000022'
   nombre_corto: Dpto. SS.SS. Barajas
-  codigo_oficial: '10007280'
+  origen: rpt-juntas-2026-03-31
   distrito_codigo: '21'
   nombre_oficial: Departamento de Servicios Sociales
   codigo_rpt: '2116'
@@ -707,30 +1190,5 @@ unidades_organizativas:
     fuente: RPT del Ayuntamiento de Madrid, Distrito de Barajas (a 09.04.2026)
     url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/Barajas1T2026.pdf
     consultado: '2026-12-14'
-  nota: En la RPT cuelga de la Coordinación del Distrito (10006164); VIDA no tiene tipo para la Coordinación y se omite. El nombre oficial es solo "Departamento de Servicios Sociales"; se añade el distrito
-    para que sea único.
-- codigo: MAD-UO-PROV-ATENCION-PRIMARIA
-  nombre: Departamento de Atención Primaria
-  tipo: departamento
-  parent: MAD-UO-10207500
-  codigo_oficial: null
-  pendiente_verificar: true
-  fuente:
-    fuente: Francisco Ursua, 14/12/2026
-    consultado: '2026-12-14'
-    nota_fuente: Existe según Francisco, que lo sitúa debajo de la SG de Servicios Sociales y Emergencia Social. El repo ya lo usa (UoSeeder, MigracionTipoCentro.UO_FUNCIONAL[css_general]).
-  nota: 'Código PROVISIONAL: no aparece en el organigrama de datos.madrid.es (01/09/2026) ni en el PDF del Área (23/02/2026); la RPT del Área (AGPoliticaSociales_3T2026.pdf) no se pudo leer entera. Sustituir
-    por el código oficial cuando se conozca. Los CSS del paquete cuelgan del Departamento de Servicios Sociales de su distrito (RPT); este departamento es la UO funcional del tipo css_general en el repo.'
-- codigo: MAD-UO-PROV-CIAM
-  nombre: CIAM - Centros Integrales de Atención a la Mujer
-  tipo: departamento
-  parent: MAD-UO-10215895
-  codigo_oficial: null
-  pendiente_verificar: true
-  fuente:
-    fuente: Francisco Ursua, 14/12/2026
-    consultado: '2026-12-14'
-    nota_fuente: 'Nombre tomado de Modules/Centro/app/Support/MigracionTipoCentro.php (UO_FUNCIONAL[ciam]). Padre propuesto: la DG de Igualdad y contra la Violencia de Género (mismo nivel que usa el repo
-      para centro_vg).'
-  nota: 'Código PROVISIONAL y padre por confirmar: el organigrama oficial no tiene ninguna unidad de CIAM (ni la RPT del Área, que no se pudo leer entera). El tipo `departamento` es el más cercano; Francisco
-    debe confirmar nombre, tipo y padre (SG de Igualdad y Diversidad o SG de Prevención y Atención frente a la VG).'
+  nota: En la RPT cuelga de la Coordinación del Distrito (10006164), que no se modela (solo el Área de Políticas Sociales lleva Coordinación en el paquete). El nombre oficial es solo "Departamento de Servicios
+    Sociales"; se añade el distrito para que sea único.

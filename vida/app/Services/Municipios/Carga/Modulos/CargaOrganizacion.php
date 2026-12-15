@@ -6,14 +6,16 @@ use App\Models\UnidadOrganizativa;
 use App\Services\Municipios\Carga\CodigosPaquete;
 use App\Services\Municipios\Carga\InformeCarga;
 use App\Services\Municipios\PaqueteMunicipal;
+use Illuminate\Support\Facades\DB;
 use Modules\Organizacion\Models\ServicioEmergenciaPreautorizado;
 
 /**
  * Árbol de UO (D1), de la raíz hacia abajo, y servicios de emergencia preautorizados.
  *
- * Una UO existente se reconoce por su código del paquete, luego por su nombre y luego por
- * `alias_repo` (los nombres oficiales difieren de los del repo, y no se renombra nada). Las bajas
- * cuentan: una UO dada de baja con ese nombre no se vuelve a crear.
+ * Una UO existente se reconoce por su código del paquete y, solo como transición para lo que ya
+ * existía antes de los códigos de la RPT (D5), por su nombre y luego por `alias_repo` (los nombres
+ * oficiales difieren de los del repo, y no se renombra nada). Las bajas cuentan: una UO dada de baja
+ * con ese nombre no se vuelve a crear.
  */
 class CargaOrganizacion implements ModuloPaquete
 {
@@ -77,6 +79,30 @@ class CargaOrganizacion implements ModuloPaquete
             $ids[$codigo] = $nueva->id;
             $this->codigos->registrar($paquete->slug, self::ENTIDAD, $codigo, $nueva->id);
             $informe->creado(self::MODULO, "UO {$codigo} «{$nueva->nombre}»");
+        }
+
+        $this->retiradasDelPaquete($paquete->slug, $ids, $informe);
+    }
+
+    /**
+     * Las UO que registró una versión anterior del paquete y que la actual ya no trae: no se borran
+     * (el cargador no toca lo que existe), se avisan para que el administrador decida.
+     *
+     * @param array<string, int> $ids código del paquete actual => id
+     */
+    private function retiradasDelPaquete(string $slug, array $ids, InformeCarga $informe): void
+    {
+        $registradas = DB::table('municipio_paquete_codigos')
+            ->where(['slug' => $slug, 'entidad' => self::ENTIDAD])
+            ->whereNotIn('registro_id', array_values($ids))
+            ->orderBy('codigo')
+            ->get(['codigo', 'registro_id']);
+
+        foreach ($registradas as $registrada) {
+            $uo = UnidadOrganizativa::withTrashed()->find($registrada->registro_id);
+            if ($uo !== null && ! $uo->trashed()) {
+                $informe->aviso(self::MODULO, "UO {$registrada->codigo} «{$uo->nombre}»: la cargó una versión anterior del paquete y ya no está en él; no se borra");
+            }
         }
     }
 

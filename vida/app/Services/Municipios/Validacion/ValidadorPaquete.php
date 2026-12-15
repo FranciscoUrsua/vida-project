@@ -58,7 +58,7 @@ class ValidadorPaquete
     private const PRESTACIONES = 'prestaciones/prestaciones.csv';
 
     /** Claves de una UO que se cargan y metadatos que se conservan sin cargar. */
-    private const CLAVES_UO = ['codigo', 'nombre', 'tipo', 'parent', 'nombre_corto', 'codigo_oficial', 'alias_repo', 'distrito_codigo', 'nombre_oficial', 'codigo_rpt', 'fuente', 'pendiente_verificar', 'nota'];
+    private const CLAVES_UO = ['codigo', 'nombre', 'tipo', 'parent', 'nombre_corto', 'codigo_oficial', 'alias_repo', 'distrito_codigo', 'nombre_oficial', 'codigo_rpt', 'fuente', 'pendiente_verificar', 'nota', 'origen', 'rpt_pagina', 'tipo_nuevo'];
 
     /** Claves de un centro que son columnas de `centros` y metadatos que se conservan sin cargar. */
     private const CLAVES_CENTRO = [
