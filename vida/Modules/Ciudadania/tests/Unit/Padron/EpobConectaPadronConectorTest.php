@@ -2,14 +2,14 @@
 
 namespace Modules\Ciudadania\Tests\Unit\Padron;
 
+use App\Municipios\Madrid\Padron\EpobConectaPadronConector;
+use App\Municipios\Madrid\Padron\PeticionEpob;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Modules\Ciudadania\Enums\EstadoConsultaPadron;
-use Modules\Ciudadania\Services\Padron\Conectores\EpobConecta\EpobConectaPadronConector;
-use Modules\Ciudadania\Services\Padron\Conectores\EpobConecta\PeticionEpob;
 use Modules\Ciudadania\Services\Padron\Datos\HabitantePadron;
 use Modules\Ciudadania\Services\Padron\Datos\ResultadoPadron;
 use PHPUnit\Framework\Attributes\Test;
@@ -33,7 +33,7 @@ class EpobConectaPadronConectorTest extends TestCase
     {
         parent::setUp();
 
-        config(['padron.epob_conecta' => [
+        config(['municipios.madrid.padron' => [
             'endpoint' => self::ENDPOINT,
             'usuario' => 'CONSPADRO',
             'password' => 'secreto',

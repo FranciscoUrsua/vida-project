@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Ciudadania\Services\Padron\Conectores\EpobConecta;
+namespace App\Municipios\Madrid\Padron;
 
 use DOMDocument;
 use DOMElement;

@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Ciudadania\Services\Padron\Conectores\EpobConecta;
+namespace App\Municipios\Madrid\Padron;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
@@ -25,7 +25,7 @@ class EpobConectaPadronConector implements PadronConectorInterface
     public function consultarPorDocumento(string $tipo, string $valor): ResultadoPadron
     {
         /** @var array<string, mixed> $config */
-        $config = config('padron.epob_conecta', []);
+        $config = config('municipios.madrid.padron', []);
         /** @var array<string, string|null> $tipos */
         $tipos = $config['tipos_documento'] ?? [];
         $tipoDoc = $tipos[$tipo] ?? null;

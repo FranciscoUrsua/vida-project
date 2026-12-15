@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Ciudadania\Services\Padron\Conectores\EpobConecta;
+namespace App\Municipios\Madrid\Padron;
 
 /**
  * Mensajes SOAP de Conecta (manual «ePob - Conecta WS v5.1», §3.2 y anexo §11).

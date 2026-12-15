@@ -9,6 +9,7 @@ use BackedEnum;
 use Database\Seeders\TiposUnidadOrganizativaSeeder;
 use Illuminate\Support\Facades\Validator;
 use Modules\Ciudadania\Enums\AmbitoRepresentacion;
+use Modules\Ciudadania\Services\Padron\PadronService;
 use Modules\Consentimientos\Enums\EfectoCambioOtorgante;
 use Modules\Consentimientos\Enums\NaturalezaConsentimiento;
 use Modules\Consentimientos\Enums\RolOtorgante;
@@ -167,6 +168,11 @@ class ValidadorPaquete
         $importador = $manifiesto['adaptadores']['importador_callejero'] ?? null;
         if ($importador !== null && (! is_string($importador) || app(ImportadoresCallejero::class)->porNombre($importador) === null)) {
             $this->resultado->error('municipio.yaml', 'adaptadores.importador_callejero', 'no hay ningún importador del callejero con ese nombre (config/municipios/<nombre>.php, clave importador_callejero)');
+        }
+
+        $padron = $manifiesto['adaptadores']['padron'] ?? null;
+        if ($padron !== null && (! is_string($padron) || PadronService::conectorDelAdaptador($padron) === null)) {
+            $this->resultado->error('municipio.yaml', 'adaptadores.padron', 'no hay ningún conector del Padrón con ese nombre (config/municipios/<nombre>.php, clave conector_padron)');
         }
     }
 

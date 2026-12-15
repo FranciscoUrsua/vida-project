@@ -3,11 +3,11 @@
 namespace Modules\Ciudadania\Services\Padron;
 
 use App\Models\Ciudadano;
+use App\Services\Municipios\PaqueteCargado;
 use Illuminate\Support\Facades\Log;
 use LogicException;
 use Modules\Ciudadania\Contracts\PadronConectorInterface;
 use Modules\Ciudadania\Services\NormalizadorCiudadano;
-use Modules\Ciudadania\Services\Padron\Conectores\EpobConecta\EpobConectaPadronConector;
 use Modules\Ciudadania\Services\Padron\Conectores\MockPadronConector;
 use Modules\Ciudadania\Services\Padron\Datos\ResultadoPadron;
 use Throwable;
@@ -20,11 +20,44 @@ use Throwable;
  */
 class PadronService
 {
-    /** @var array<string, class-string<PadronConectorInterface>> */
+    /**
+     * Los conectores del núcleo. El del municipio lo añade su paquete: ver conectores().
+     *
+     * @var array<string, class-string<PadronConectorInterface>>
+     */
     public const CONECTORES = [
         MockPadronConector::IDENTIFICADOR => MockPadronConector::class,
-        EpobConectaPadronConector::IDENTIFICADOR => EpobConectaPadronConector::class,
     ];
+
+    /**
+     * Los del núcleo más el que declara el paquete municipal cargado (`adaptadores.padron` del
+     * manifiesto; su clase, `conector_padron` de `config/municipios/<adaptador>.php`). El conector
+     * de un municipio vive con su paquete (tarea 4.2).
+     *
+     * @return array<string, class-string<PadronConectorInterface>>
+     */
+    public static function conectores(): array
+    {
+        $conectores = self::CONECTORES;
+        $clase = self::conectorDelAdaptador(app(PaqueteCargado::class)->adaptador('padron'));
+        if ($clase !== null) {
+            $conectores[app($clase)->identificador()] = $clase;
+        }
+
+        return $conectores;
+    }
+
+    /**
+     * Clase del conector que da la configuración de un adaptador municipal, o null si no da ninguna.
+     *
+     * @return class-string<PadronConectorInterface>|null
+     */
+    public static function conectorDelAdaptador(?string $adaptador): ?string
+    {
+        $clase = $adaptador === null ? null : config("municipios.{$adaptador}.conector_padron");
+
+        return is_string($clase) && is_a($clase, PadronConectorInterface::class, true) ? $clase : null;
+    }
 
     /**
      * Consulta el Padrón por documento.
@@ -86,7 +119,7 @@ class PadronService
         $porDefecto = app()->environment('testing') ? MockPadronConector::IDENTIFICADOR : null;
         $configurado = configuracion_sistema('padron.conector', $porDefecto);
 
-        if (! is_string($configurado) || ! isset(self::CONECTORES[$configurado])) {
+        if (! is_string($configurado) || ! isset(self::conectores()[$configurado])) {
             return null;
         }
 
@@ -124,6 +157,6 @@ class PadronService
     {
         $clave = self::conectorConfigurado();
 
-        return $clave === null ? null : app(self::CONECTORES[$clave]);
+        return $clave === null ? null : app(self::conectores()[$clave]);
     }
 }

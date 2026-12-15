@@ -38,11 +38,8 @@ class SinDatosMunicipalesEnNucleoTest extends TestCase
         // TER-13 (tarea 4.5): simuladores de tests y demo con direcciones inventadas de Madrid
         'app/Services/Geocodificacion/Adaptadores/MockGeocodificador.php' => 'simulador del geocodificador (TER-13)',
         'Modules/Ciudadania/app/Services/Padron/Conectores/Mock/HabitantesInventados.php' => 'simulador del padrón (TER-13)',
-        // L9, domicilios del simulador (TER-13), y L59-L74, la sección del conector ePob (tarea 4.2)
-        'config/padron.php' => 'simulador del padrón (TER-13) y conector ePob hasta la tarea 4.2',
-        // El conector del Padrón de Madrid, mientras no se mueva a app/Municipios/Madrid/ (tarea 4.2)
-        'Modules/Ciudadania/app/Services/Padron/Conectores/EpobConecta/EpobConectaPadronConector.php' => 'conector ePob (tarea 4.2)',
-        'Modules/Ciudadania/app/Services/Padron/Conectores/EpobConecta/PeticionEpob.php' => 'conector ePob (tarea 4.2)',
+        // L9, domicilios del simulador del padrón (TER-13). El conector ePob ya está en app/Municipios/Madrid/ (tarea 4.2)
+        'config/padron.php' => 'simulador del padrón (TER-13)',
     ];
 
     /**

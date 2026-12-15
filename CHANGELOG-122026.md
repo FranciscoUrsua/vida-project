@@ -2,6 +2,28 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — Separación del municipio de Madrid, tarea 4.2: el conector del Padrón de Madrid, al paquete
+
+Área: Ciudadania (Padrón), paquete de Madrid. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 4.2 (TER-12).
+
+- **Qué se mueve:** los cuatro ficheros del conector ePob/Conecta (`EpobConectaPadronConector`, `PeticionEpob`, `LectorRespuestaEpob`, `FalloIntegracionEpob`). Pasan con `git mv` de `Modules/Ciudadania/app/Services/Padron/Conectores/EpobConecta/` a `app/Municipios/Madrid/Padron/` (espacio de nombres `App\Municipios\Madrid\Padron`). La instrucción decía seis ficheros; en el repositorio había cuatro.
+- **Configuración:** la sección `epob_conecta` de `config/padron.php` pasa a `config/municipios/madrid.php`, clave `padron`, con las mismas variables `PADRON_EPOB_*`. Allí, `conector_padron` da la clase. La clave de caché del token no cambia.
+- **Registro:**
+  - `PadronService::CONECTORES` solo tiene el simulador.
+  - `PadronService::conectores()` añade el del paquete cargado (`adaptadores.padron`, y su clase en `conector_padron`) con **el mismo identificador**, `epob_conecta`.
+  - El manifiesto de Madrid pasa de `padron: null` a `padron: madrid`, y el validador rechaza un nombre sin conector.
+- **Conducta:** con el paquete de Madrid cargado, `padron.conector = epob_conecta` funciona como antes. Sin paquete, ese conector no existe y la consulta da «Padrón no configurado», como pasa con el importador del callejero en la tarea 3.3. Staging usa el simulador (migración `2026_12_10_100001`), así que no le afecta.
+- **Tests:**
+  - Nuevo, `tests/Feature/Municipios/PadronPaqueteTest.php`:
+    - `epob_conecta` solo existe con el paquete de Madrid declarado;
+    - el manifiesto lo declara;
+    - un nombre desconocido no valida.
+
+    Negativo: con ePob otra vez en `CONECTORES`, el primer caso falla.
+  - `EpobConectaPadronConectorTest` (TF-PAD-11 a 18): cambian solo los imports y la clave de configuración de su `setUp`; los asertos no cambian.
+  - En verde: los tests del Padrón (`PadronServiceTest`, `AltaPadronTest`, `ConvivientesPadronTest`, `PanelPadronTest`, `MockPadronConectorTest`), TF-MUN-19 y `ValidarPaqueteTest`.
+  - TF-MUN-23 pierde las dos excepciones del conector. `config/padron.php` sigue exceptuado solo por el simulador (TER-13).
+
 ## 2026-12-15 — Separación del municipio de Madrid, tareas 4.4, 4.7 y 4.9: tres preguntas
 
 Área: prestaciones, plan, configuración. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, fase 4. Sin cambios de código: cada tarea pide solo una pregunta.
