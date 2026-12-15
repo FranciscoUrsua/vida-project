@@ -2,6 +2,18 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — Separación del municipio de Madrid, tarea 3.1: el prefijo INE de la sección, de la configuración
+
+Área: Organización (territorio). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 3.1 (TER-4).
+
+- `SeccionCensal::codigoIne()` toma el prefijo de `IdentidadMunicipio::codigoIne()`. Sin código INE configurado, lanza una `RuntimeException` («Falta el código INE del municipio: carga el paquete municipal o configúralo»). Se borra la constante `PREFIJO_MUNICIPIO = '28079'`.
+- Hoy solo llaman al método los tests; ningún código de la aplicación lo usa.
+- Los ejemplos con `2807921028` de `ResultadoGeocodificacion` y de la migración de secciones se quedan: dicen «ej:».
+- **Tests**:
+  - TF-ASG-01 (`UnidadesTerritorialesTest`) configura `codigo_ine = 28079` en el «Dado» y conserva sus cuatro asertos.
+  - TF-MUN-17 (`tests/Feature/Municipios/CodigoIneSeccionTest.php`): con `08019`, la sección 28 del distrito 2 da `0801902028`; sin código, la excepción.
+  - Negativo: con `$prefijo = '28079'` fijo en el método, fallan los dos casos de TF-MUN-17.
+
 ## 2026-12-15 — Los tres fallos de la suite nocturna lanzada tras la fase 2
 
 Área: tests (Municipios, arquitectura, Encuestas), Ciudadanía. Run 49427986871: de 2.777 tests, 3 fallos.

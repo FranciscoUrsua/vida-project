@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Modules\Organizacion\Services\IdentidadMunicipio;
+use RuntimeException;
 
 /**
  * Sección censal del INE: unidad territorial más fina de VIDA.
@@ -32,9 +34,6 @@ use Illuminate\Support\Carbon;
  */
 class SeccionCensal extends Model
 {
-    /** Prefijo INE del municipio: provincia 28 (Madrid) + municipio 079 (Madrid). */
-    public const PREFIJO_MUNICIPIO = '28079';
-
     /** @var string */
     protected $table = 'secciones_censales';
 
@@ -61,11 +60,20 @@ class SeccionCensal extends Model
      * y sección tal como los devuelve la BDC (sin ceros a la izquierda).
      *
      * @param string $distrito Código de distrito, ej: 21 o 2.
+     *                         El prefijo es el código INE del municipio configurado: sin él, falla en vez de suponer uno.
+     * @param string $distrito Código de distrito, ej: 21 o 2.
      * @param string $seccion Número de sección dentro del distrito, ej: 28.
+     *
+     * @throws RuntimeException si el municipio no tiene código INE.
      */
     public static function codigoIne(string $distrito, string $seccion): string
     {
-        return self::PREFIJO_MUNICIPIO
+        $prefijo = app(IdentidadMunicipio::class)->codigoIne();
+        if ($prefijo === '') {
+            throw new RuntimeException('Falta el código INE del municipio: carga el paquete municipal o configúralo (clave codigo_ine).');
+        }
+
+        return $prefijo
             .str_pad(ltrim($distrito, '0') ?: '0', 2, '0', STR_PAD_LEFT)
             .str_pad(ltrim($seccion, '0') ?: '0', 3, '0', STR_PAD_LEFT);
     }

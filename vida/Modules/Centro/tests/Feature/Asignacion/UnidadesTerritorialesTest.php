@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Organizacion\Models\Barrio;
 use Modules\Organizacion\Models\Distrito;
 use Modules\Organizacion\Models\SeccionCensal;
+use Modules\Organizacion\Services\ConfiguracionService;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Concerns\ConDatosMunicipioMadrid;
 use Tests\TestCase;
@@ -36,6 +37,9 @@ class UnidadesTerritorialesTest extends TestCase
     #[Test]
     public function el_codigo_ine_se_construye_con_distrito_y_seccion_rellenos_de_ceros(): void
     {
+        // Dado el municipio de Madrid configurado: el prefijo sale de la configuración (tarea 3.1)
+        app(ConfiguracionService::class)->set('codigo_ine', '28079');
+
         $this->assertSame('2807921028', SeccionCensal::codigoIne('21', '28'));
         $this->assertSame('2807902028', SeccionCensal::codigoIne('2', '28'));
         $this->assertSame('2807921001', SeccionCensal::codigoIne('21', '1'));
