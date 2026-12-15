@@ -17,7 +17,7 @@ return [
         'max_descartados' => 0.01,
 
         // Similitud por trigramas mínima para considerar una vía al buscar erratas. Solo
-        // preselecciona: decide la distancia de edición (CallejeroMadridGeocodificador).
+        // preselecciona: decide la distancia de edición (CallejeroLocalGeocodificador).
         'umbral_similitud' => 0.3,
     ],
 

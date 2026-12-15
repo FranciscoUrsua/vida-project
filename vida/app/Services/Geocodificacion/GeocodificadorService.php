@@ -2,7 +2,7 @@
 
 namespace App\Services\Geocodificacion;
 
-use App\Services\Geocodificacion\Adaptadores\CallejeroMadridGeocodificador;
+use App\Services\Geocodificacion\Adaptadores\CallejeroLocalGeocodificador;
 use App\Services\Geocodificacion\Adaptadores\MockGeocodificador;
 use App\Services\Geocodificacion\Adaptadores\SinGeocodificador;
 use Illuminate\Contracts\Container\BindingResolutionException;
@@ -34,7 +34,7 @@ class GeocodificadorService implements GeocodificadorInterface
     private const ADAPTADORES = [
         SinGeocodificador::IDENTIFICADOR => SinGeocodificador::class,
         'mock' => MockGeocodificador::class,
-        CallejeroMadridGeocodificador::IDENTIFICADOR => CallejeroMadridGeocodificador::class,
+        CallejeroLocalGeocodificador::IDENTIFICADOR => CallejeroLocalGeocodificador::class,
         // 'bdc'   => BdcGeocodificador::class,   // pendiente
     ];
 

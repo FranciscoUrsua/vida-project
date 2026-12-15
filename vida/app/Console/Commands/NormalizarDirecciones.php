@@ -5,7 +5,7 @@ namespace App\Console\Commands;
 use App\Enums\OrigenDireccion;
 use App\Events\DireccionCiudadanoNormalizada;
 use App\Models\Ciudadano;
-use App\Services\Geocodificacion\Adaptadores\CallejeroMadridGeocodificador;
+use App\Services\Geocodificacion\Adaptadores\CallejeroLocalGeocodificador;
 use App\Services\Geocodificacion\GeocodificadorInterface;
 use App\Services\Geocodificacion\GeocodificadorService;
 use Illuminate\Console\Command;
@@ -97,7 +97,7 @@ class NormalizarDirecciones extends Command
             $consulta->sinNormalizar();
         }
 
-        $pausar = GeocodificadorService::proveedorActivo() !== CallejeroMadridGeocodificador::IDENTIFICADOR;
+        $pausar = GeocodificadorService::proveedorActivo() !== CallejeroLocalGeocodificador::IDENTIFICADOR;
         $motivos = [];
 
         $total = $consulta->count();

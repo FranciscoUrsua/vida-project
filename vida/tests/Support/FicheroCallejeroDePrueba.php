@@ -31,12 +31,14 @@ class FicheroCallejeroDePrueba
 
     /**
      * Dado de los tests del callejero: el paquete de Madrid figura como cargado (su manifiesto
-     * declara el importador del callejero, tarea 3.3) y el municipio tiene su código INE.
+     * declara el importador del callejero, tarea 3.3, y las formas del nombre del municipio, 3.4) y el
+     * municipio tiene su nombre y su código INE.
      */
     public static function declararPaqueteMadrid(): void
     {
         MunicipioPaquete::create(['slug' => 'madrid', 'version' => 1, 'usuario' => 'test', 'modulos' => [], 'resumen' => []]);
         app(ConfiguracionService::class)->set('codigo_ine', '28079');
+        app(ConfiguracionService::class)->set('municipio', 'Madrid');
     }
 
     /**

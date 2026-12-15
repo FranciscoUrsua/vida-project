@@ -2,6 +2,27 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — Separación del municipio de Madrid, tarea 3.4: el geocodificador del callejero, del municipio configurado
+
+Área: geocodificación. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 3.4 (TER-7).
+
+- `CallejeroMadridGeocodificador` pasa a **`CallejeroLocalGeocodificador`** (`git mv`). El identificador sigue siendo `callejero`, así que `geocoder.proveedor` de staging no cambia.
+  - Consumidores actualizados: `GeocodificadorService`, `SeleccionDomicilio`, `NormalizarDirecciones` y el comentario de `config/geocodificacion.php`.
+- **Localidad**: se compara con las formas normalizadas de `localidades` del manifiesto del paquete cargado. Si no declara ninguna, con `IdentidadMunicipio::municipio()`. Sin ninguna de las dos, toda localidad escrita queda fuera.
+- **Mensajes y resultado**: los mensajes dicen «Fuera del municipio de {municipio} (…)» y «El código postal … no es del municipio de {municipio}». `resultadoDePortal()`, que usa también el autocompletado, devuelve el `municipio` de `IdentidadMunicipio`, o null si no está configurado. El PHPDoc ya no dice «del Ayuntamiento de Madrid».
+- **Tests**:
+  - `FicheroCallejeroDePrueba::declararPaqueteMadrid()` pone también `municipio = Madrid`. Ningún aserto de `GeocodificadorCallejeroTest`, `AsignacionPorCallejeroTest`, `NormalizarPendientesCallejeroTest` ni `DomicilioCallejeroTest` cambia. En `GeocodificadorCallejeroTest` cambia el nombre de la clase.
+  - TF-MUN-20 (`tests/Feature/Municipios/GeocodificadorMunicipioTest.php`): con `municipio = Getafe` y un portal de la calle de Toledo, «…, Getafe» se normaliza con `municipio = Getafe`, y «…, Madrid» da «Fuera del municipio de Getafe (Madrid).».
+  - TF-MUN-20 no carga ningún paquete: las localidades salen del nombre configurado, que es el caso de reserva, porque en el repositorio solo está el paquete de Madrid. El caso con paquete (`localidades: [madrid]`) lo cubren los tests del callejero.
+  - Negativo: con `['madrid']` fijo en la comparación de la localidad, la dirección de Getafe se rechaza y TF-MUN-20 falla.
+
+## 2026-12-15 — `PaqueteCargado`: el manifiesto del paquete municipal de la instalación
+
+Área: paquetes municipales (compartido). Preparación de la tarea 3.4, en su propio commit.
+
+- `App\Services\Municipios\PaqueteCargado` da el manifiesto del último paquete cargado (`MunicipioPaquete::ultimo()`), o null si no hay ninguno o ya no está en el repositorio. También el adaptador que declara (`adaptador($tipo)`) y sus `localidades`.
+- `ImportadoresCallejero` (tarea 3.3) lo usa en lugar de leer el manifiesto por su cuenta, sin cambio de conducta: TF-MUN-19 y `ImportacionCallejeroTest` en verde.
+
 ## 2026-12-15 — Separación del municipio de Madrid, tarea 3.3: importador del callejero por municipio
 
 Área: geocodificación (callejero), paquete de Madrid. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 3.3 (TER-6).

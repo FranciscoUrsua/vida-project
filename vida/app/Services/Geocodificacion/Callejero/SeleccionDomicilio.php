@@ -6,7 +6,7 @@ use App\Enums\OrigenDireccion;
 use App\Enums\TipoNumeroCallejero;
 use App\Models\Callejero\CallejeroPortal;
 use App\Models\Ciudadano;
-use App\Services\Geocodificacion\Adaptadores\CallejeroMadridGeocodificador;
+use App\Services\Geocodificacion\Adaptadores\CallejeroLocalGeocodificador;
 use Illuminate\Support\Facades\DB;
 use Modules\Centro\Models\Centro;
 use Modules\Organizacion\Models\Distrito;
@@ -159,9 +159,9 @@ class SeleccionDomicilio
     {
         // Sin partícula no queda un hueco doble («Calle Mayor»)
         return implode(' ', array_filter([
-            CallejeroMadridGeocodificador::claseParaMostrar($clase),
+            CallejeroLocalGeocodificador::claseParaMostrar($clase),
             mb_strtolower(trim((string) $particula)),
-            CallejeroMadridGeocodificador::nombreParaMostrar($nombre),
+            CallejeroLocalGeocodificador::nombreParaMostrar($nombre),
         ], fn (string $parte) => $parte !== ''));
     }
 
@@ -185,7 +185,7 @@ class SeleccionDomicilio
 
         if ($portal !== null) {
             $complemento = fn (string $clave) => trim((string) ($estado[$clave] ?? '')) ?: null;
-            $resultado = CallejeroMadridGeocodificador::resultadoDePortal(
+            $resultado = CallejeroLocalGeocodificador::resultadoDePortal(
                 $portal,
                 portalInterior: $complemento('portal'),
                 escalera: $complemento('escalera'),

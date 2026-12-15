@@ -9,14 +9,19 @@ use App\Services\Geocodificacion\DireccionAnalizada;
 use App\Services\Geocodificacion\GeocodificadorInterface;
 use App\Services\Geocodificacion\ParserDireccion;
 use App\Services\Geocodificacion\ResultadoGeocodificacion;
+use App\Services\Municipios\PaqueteCargado;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Modules\Organizacion\Services\IdentidadMunicipio;
 use Throwable;
 
 /**
- * Geocodificador local sobre el callejero oficial del Ayuntamiento de Madrid.
+ * Geocodificador local sobre el callejero oficial del municipio (tarea 3.4 de la separación del
+ * municipio: no sabe de cuál es). La localidad de la dirección se compara con las
+ * formas del nombre del municipio que declara el paquete cargado (`localidades`) o, si no declara
+ * ninguna, con el municipio configurado.
  *
  * Contrasta la dirección escrita con la copia local del callejero (`callejero_portales`,
  * comando `callejero:importar`): ninguna dirección de una persona sale de VIDA, porque
@@ -31,7 +36,7 @@ use Throwable;
  *
  * @see docs/instrucciones-cli/2026-11-callejero-madrid.md
  */
-class CallejeroMadridGeocodificador implements GeocodificadorInterface
+class CallejeroLocalGeocodificador implements GeocodificadorInterface
 {
     /** Identificador del adaptador en `geocoder.proveedor` y `geocoder_proveedor`. */
     public const IDENTIFICADOR = 'callejero';
@@ -43,7 +48,11 @@ class CallejeroMadridGeocodificador implements GeocodificadorInterface
     private const PALABRAS_MENORES = ['de', 'del', 'la', 'las', 'los', 'el', 'y', 'a', 'al', 'en'];
 
     /** @param ParserDireccion $parser Análisis del texto, compartido con el simulador. */
-    public function __construct(private readonly ParserDireccion $parser = new ParserDireccion) {}
+    public function __construct(
+        private readonly IdentidadMunicipio $identidad,
+        private readonly PaqueteCargado $paquete,
+        private readonly ParserDireccion $parser = new ParserDireccion,
+    ) {}
 
     /**
      * Normaliza la dirección si casa con un único número del callejero.
@@ -71,12 +80,14 @@ class CallejeroMadridGeocodificador implements GeocodificadorInterface
             return $this->fallo('Sin número: no se puede saber el portal.');
         }
 
-        if ($direccion->localidad !== null && TextoBusqueda::normalizar($direccion->localidad) !== 'madrid') {
-            return $this->fallo("Fuera del municipio de Madrid ({$direccion->localidad}).");
+        $municipio = $this->identidad->municipio();
+
+        if ($direccion->localidad !== null && ! in_array(TextoBusqueda::normalizar($direccion->localidad), $this->localidades($municipio), true)) {
+            return $this->fallo("Fuera del municipio de {$municipio} ({$direccion->localidad}).");
         }
 
         if ($direccion->codigoPostal !== null && ! CallejeroPortal::where('codigo_postal', $direccion->codigoPostal)->exists()) {
-            return $this->fallo("El código postal {$direccion->codigoPostal} no es del municipio de Madrid.");
+            return $this->fallo("El código postal {$direccion->codigoPostal} no es del municipio de {$municipio}.");
         }
 
         $nombres = $this->formasDelNombre($direccion->nombreVia);
@@ -102,6 +113,19 @@ class CallejeroMadridGeocodificador implements GeocodificadorInterface
         }
 
         return self::resultadoDePortal($portales->first(), $direccion->tipoVia, $direccion->portal, $direccion->escalera, $direccion->piso, $direccion->puerta);
+    }
+
+    /**
+     * Formas normalizadas del nombre del municipio: las del paquete cargado o, si no declara
+     * ninguna, el municipio configurado. Sin ninguna, toda localidad escrita queda fuera.
+     *
+     * @return list<string>
+     */
+    private function localidades(string $municipio): array
+    {
+        $localidades = $this->paquete->localidades() ?: array_filter([$municipio]);
+
+        return array_map(fn (string $l) => TextoBusqueda::normalizar($l), $localidades);
     }
 
     /**
@@ -311,7 +335,7 @@ class CallejeroMadridGeocodificador implements GeocodificadorInterface
             piso: $piso,
             puerta: $puerta,
             codigoPostal: $portal->codigo_postal,
-            municipio: 'Madrid',
+            municipio: app(IdentidadMunicipio::class)->municipio() ?: null,
             latitud: $portal->lat,
             longitud: $portal->lng,
             proveedor: self::IDENTIFICADOR,

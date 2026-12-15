@@ -6,7 +6,7 @@ use App\Enums\OrigenDireccion;
 use App\Enums\TipoNumeracion;
 use App\Jobs\NormalizarDireccionJob;
 use App\Models\Ciudadano;
-use App\Services\Geocodificacion\Adaptadores\CallejeroMadridGeocodificador;
+use App\Services\Geocodificacion\Adaptadores\CallejeroLocalGeocodificador;
 use App\Services\Geocodificacion\Callejero\ImportadorCallejero;
 use App\Services\Geocodificacion\GeocodificadorInterface;
 use App\Services\Geocodificacion\GeocodificadorService;
@@ -88,7 +88,7 @@ class GeocodificadorCallejeroTest extends TestCase
      */
     private function normalizar(string $texto): ResultadoGeocodificacion
     {
-        return app(CallejeroMadridGeocodificador::class)->normalizar($texto);
+        return app(CallejeroLocalGeocodificador::class)->normalizar($texto);
     }
 
     #[Test]
