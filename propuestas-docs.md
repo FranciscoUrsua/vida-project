@@ -626,3 +626,13 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - «Las carga el paquete del municipio (`vida:municipio:cargar <slug>`, módulo `territorio`), no una migración. Los CSV del paquete (`territorio/distritos.csv`, `barrios.csv` y `secciones_censales.csv`) llevan columnas del proyecto y los códigos tal cual se guardan: el cargador no sabe de qué municipio son. Cada municipio traduce a esa forma los ficheros de su ayuntamiento; en Madrid lo hace `php artisan madrid:territorio:traducir` desde `territorio/fuentes/`. Se gestionan como catálogo. No se editan a mano salvo corrección.»
 - **Motivo:** desde la tarea 1.2 la migración territorial no carga nada en una instalación nueva; desde la 3.1 el prefijo INE sale de la configuración (antes, la constante `SeccionCensal::PREFIJO_MUNICIPIO = '28079'`), y desde la 3.2 el cargador lee columnas del proyecto en lugar de las del fichero del Ayuntamiento.
 - **Estado:** pendiente
+
+## PD-2026-12-15-03
+
+- **Fecha y hora:** 2026-12-15 16:25 (Europe/Madrid)
+- **Tarea:** separación del municipio de Madrid (`grok/2026-12-separacion-municipio-madrid.md`), tareas 4.2 y 4.3 (TER-12, TER-5).
+- **Fichero y sección:** `docs/puesta-en-produccion.md`, la sección «7.2 Paquete del municipio» que propone PD-2026-12-14-05, con un apartado nuevo «Formato del territorio y adaptadores».
+- **Texto actual:** no hay.
+- **Texto propuesto:** «El territorio del paquete (`territorio/distritos.csv`, `barrios.csv` y `secciones_censales.csv`, separados por `;`) lleva los códigos tal cual se guardan. El distrito, 2 cifras. El código de barrio, hasta 10 caracteres, y su número dentro del distrito, hasta 5. La sección, el código INE de 10 cifras, que empieza por el `codigo_ine` del manifiesto, y su número dentro del distrito, hasta 5. Todo barrio y toda sección pertenecen a un distrito: un municipio sin distritos usa el distrito `01`, como hace el INE en sus códigos de sección. Los adaptadores del municipio se declaran por nombre en `adaptadores` del manifiesto y viven en `vida/app/Municipios/<Municipio>/`, con su configuración en `vida/config/municipios/<nombre>.php`. Son `geocodificador`, `importador_callejero` y `padron`, cuya clave `conector_padron` da la clase. El conector del Padrón se elige después en la configuración (`padron.conector`) por su identificador; en Madrid, `epob_conecta`, y solo existe con el paquete cargado.»
+- **Motivo:** la tarea 4.3 amplía las columnas (`barrios.codigo` de 3 a 10, `codigo_en_distrito` de 2 a 5 en barrios y de 3 a 5 en secciones), y pide decir en la documentación del paquete que un municipio sin distritos usa el `01`. La 4.2 lleva el conector ePob al paquete de Madrid.
+- **Estado:** pendiente

@@ -250,7 +250,7 @@ class ValidadorPaquete
         $barrios = $this->leerCsv($paquete, self::BARRIOS, ';');
         $this->columnas(self::BARRIOS, $barrios, ['codigo', 'codigo_distrito', 'codigo_en_distrito', 'nombre']);
         foreach ($barrios as $n => $fila) {
-            $this->reglas(self::BARRIOS, 'fila '.$n, $fila, ['codigo' => ['required', 'max:3'], 'codigo_en_distrito' => ['required', 'max:2'], 'nombre' => ['required']]);
+            $this->reglas(self::BARRIOS, 'fila '.$n, $fila, ['codigo' => ['required', 'max:10'], 'codigo_en_distrito' => ['required', 'max:5'], 'nombre' => ['required']]);
             $distrito = $fila['codigo_distrito'] ?? '';
             $barrio = $fila['codigo'] ?? '';
             if (! isset($this->distritos[$distrito])) {
@@ -266,6 +266,7 @@ class ValidadorPaquete
             $distrito = $fila['codigo_distrito'] ?? '';
             $barrio = $fila['codigo_barrio'] ?? '';
             $codigoIne = $fila['codigo_ine'] ?? '';
+            $this->reglas(self::SECCIONES, 'fila '.$n, $fila, ['codigo_en_distrito' => ['required', 'max:5']]);
             if (preg_match('/^\d{10}$/', $codigoIne) !== 1 || ! str_starts_with($codigoIne, $municipio)) {
                 $this->resultado->error(self::SECCIONES, 'fila '.$n, "el código INE {$codigoIne} no son 10 cifras que empiecen por el código del municipio ({$municipio})");
             }

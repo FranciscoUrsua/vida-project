@@ -48,6 +48,32 @@ class TerritorioPaqueteTest extends TestCase
     }
 
     /**
+     * TF-MUN-18 (tarea 4.3, TER-5) — Un barrio con código de más de 3 cifras y número de más de 2, y
+     * una sección con número de 4, se cargan tal cual. [negativo: sin la migración que amplía las
+     * columnas, o con el validador en `max:3`/`max:2`, el test falla]
+     */
+    #[Test]
+    public function tf_mun_18_codigos_de_barrio_y_seccion_mas_largos(): void
+    {
+        // Dado el paquete de un distrito con un barrio 01120 (número 120) y su sección 1004
+        $copia = $this->carpetaTemporalDeTest('paquete_codigos_largos');
+        $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($copia));
+        File::copyDirectory(base_path('tests/fixtures/municipios/un_distrito'), $copia);
+        File::append($copia.'/territorio/barrios.csv', "01120;01;120;Barrio del Ensanche\n");
+        File::append($copia.'/territorio/secciones_censales.csv', "9999801004;01;01120;1004\n");
+
+        // Cuando se carga
+        $resultado = app(CargadorPaquete::class)->cargar(PaqueteMunicipal::desde($copia, 'un_distrito'));
+
+        // Entonces valida y guarda los códigos completos
+        $this->assertSame([], array_map('strval', $resultado['validacion']->errores));
+        $this->assertSame('120', Barrio::where('codigo', '01120')->sole()->codigo_en_distrito);
+        $seccion = SeccionCensal::where('codigo_ine', '9999801004')->sole();
+        $this->assertSame('1004', $seccion->codigo_en_distrito);
+        $this->assertSame('01120', $seccion->barrio?->codigo);
+    }
+
+    /**
      * Los CSV del paquete de Madrid son los que escribe `madrid:territorio:traducir` desde las
      * fuentes del Ayuntamiento: si alguien edita uno a mano o cambia la fuente sin traducir, falla.
      */

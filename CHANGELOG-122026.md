@@ -2,6 +2,17 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — Separación del municipio de Madrid, tarea 4.3: códigos de barrio y sección más largos
+
+Área: Organizacion (territorio), validador del paquete. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 4.3 (TER-5).
+
+- **Migración nueva** `Modules/Organizacion/database/migrations/2026_12_15_100001_amplia_codigos_territoriales.php`: `barrios.codigo` de 3 a 10 caracteres, `barrios.codigo_en_distrito` de 2 a 5, y `secciones_censales.codigo_en_distrito` de 3 a 5. No toca datos y conserva los índices únicos. `distrito_id` sigue siendo obligatorio. `down()` devuelve los tamaños, y falla si ya hay códigos más largos.
+  - No se ha lanzado `migrate` en local, porque la BD es la de staging: la aplica el despliegue.
+- **Validador:** barrio `codigo` hasta 10 y `codigo_en_distrito` hasta 5. Nuevo: el número de sección dentro del distrito, hasta 5.
+- **TF-MUN-18 ampliado** (`TerritorioPaqueteTest`): un barrio `01120` (número 120) y una sección de número `1004` se cargan tal cual. Negativo: sin la migración, la carga falla con «value too long for type character varying(3)».
+  - En verde: los otros casos de TF-MUN-18, `ValidarPaqueteTest`, TF-ASG-01 a 03 y TF-MUN-11.
+- PD-2026-12-15-03: la documentación del paquete dice que un municipio sin distritos usa el distrito `01`, como el INE. Recoge también los adaptadores de la tarea 4.2.
+
 ## 2026-12-15 — Separación del municipio de Madrid, tarea 4.2: el conector del Padrón de Madrid, al paquete
 
 Área: Ciudadania (Padrón), paquete de Madrid. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 4.2 (TER-12).
