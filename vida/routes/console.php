@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Geocodificacion\Callejero\ImportadoresCallejero;
 use App\Services\Sistema\LatidoPlanificador;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -32,9 +33,12 @@ $minutosExpedientes >= 60
     ? Schedule::command('expedientes:consultar')->hourly()
     : Schedule::command('expedientes:consultar')->cron("*/{$minutosExpedientes} * * * *");
 
-// Geocodificación: copia local del callejero oficial de Madrid. El fichero es mensual;
-// semanal para recogerlo a los pocos días (docs/instrucciones-cli/2026-11-callejero-madrid.md)
-Schedule::command('callejero:importar')->weeklyOn(0, '04:30')->withoutOverlapping();
+// Geocodificación: copia local del callejero oficial del municipio, con el importador de su paquete.
+// Semanal para recoger el fichero a los pocos días de publicarse. Solo si se geocodifica con el
+// callejero y el paquete cargado declara importador; se decide al ejecutar, no al cargar este fichero,
+// que también se lee sin base de datos (tarea 3.6)
+Schedule::command('callejero:importar')->weeklyOn(0, '04:30')->withoutOverlapping()
+    ->when(fn (): bool => app(ImportadoresCallejero::class)->importacionSemanalActiva());
 
 // Documentos: propuesta semanal de destrucción de las versiones con el plazo de conservación
 // vencido, que aprueba adm_sistema en Filament (fase 6 de low hanging fruit). Sin tipos con

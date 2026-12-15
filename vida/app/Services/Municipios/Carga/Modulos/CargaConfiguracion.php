@@ -37,6 +37,11 @@ class CargaConfiguracion implements ModuloPaquete
                 $valores[$clave] = [(string) $manifiesto['identidad'][$identidad], $descripcion];
             }
         }
+        // TER-11: el geocodificador que declara el paquete; no cambia el que ya haya configurado
+        $geocodificador = $manifiesto['adaptadores']['geocodificador'] ?? null;
+        if (is_string($geocodificador) && $geocodificador !== '') {
+            $valores['geocoder.proveedor'] = [$geocodificador, 'Geocodificador de direcciones: callejero (callejero municipal, local) o ninguno'];
+        }
         if ($paquete->existe('configuracion.yaml')) {
             foreach ($paquete->yaml('configuracion.yaml')['configuracion'] ?? [] as $fila) {
                 $valores[$fila['clave']] = [(string) $fila['valor'], $fila['descripcion'] ?? $fila['clave']];

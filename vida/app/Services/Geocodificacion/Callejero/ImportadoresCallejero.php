@@ -2,6 +2,7 @@
 
 namespace App\Services\Geocodificacion\Callejero;
 
+use App\Services\Geocodificacion\GeocodificadorService;
 use App\Services\Municipios\PaqueteCargado;
 
 /**
@@ -12,6 +13,15 @@ use App\Services\Municipios\PaqueteCargado;
 class ImportadoresCallejero
 {
     public function __construct(private readonly PaqueteCargado $paquete) {}
+
+    /**
+     * La importación semanal solo corre si se geocodifica con el callejero local y el paquete cargado
+     * declara un importador: en cualquier otra instalación no se descarga nada (tarea 3.6).
+     */
+    public function importacionSemanalActiva(): bool
+    {
+        return GeocodificadorService::usaCallejeroLocal() && $this->delPaqueteCargado() !== null;
+    }
 
     public function delPaqueteCargado(): ?ImportadorCallejeroInterface
     {

@@ -46,8 +46,10 @@ class EquivalenciaPaqueteTest extends TestCase
 
         // 1. Configuración. `provincia` ya no se crea: sale del código INE (tarea 1.3, DS-2026-12-14-13).
         // `codigo_ine` es nueva (tarea 1.3), y el responsable del tratamiento y el delegado, D2.
+        // `geocoder.proveedor`: la crea el cargador con el geocodificador que declara el paquete (tarea
+        // 3.6, TER-11); antes solo la creaba la migración donde ya había callejero importado.
         $esperada['organizacion_configuracion'] = array_values(array_filter($esperada['organizacion_configuracion'], fn (array $f) => $f['clave'] !== 'provincia'));
-        $nuevas = ['codigo_ine' => '28079', 'responsable_tratamiento' => 'Dirección General responsable del tratamiento', 'delegado_proteccion_datos' => 'Delegado de Protección de Datos'];
+        $nuevas = ['codigo_ine' => '28079', 'responsable_tratamiento' => 'Dirección General responsable del tratamiento', 'delegado_proteccion_datos' => 'Delegado de Protección de Datos', 'geocoder.proveedor' => 'callejero'];
         $foto['organizacion_configuracion'] = array_values(array_filter($foto['organizacion_configuracion'], function (array $f) use ($nuevas) {
             if (! array_key_exists($f['clave'], $nuevas)) {
                 return true;

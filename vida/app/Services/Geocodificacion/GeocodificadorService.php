@@ -48,6 +48,15 @@ class GeocodificadorService implements GeocodificadorInterface
      * Proveedor que se usa de verdad: el configurado si tiene adaptador; el simulador
      * solo en los tests; en cualquier otro caso, `ninguno`.
      */
+    /**
+     * Si se geocodifica con el callejero local. Es el criterio de la vigilancia del callejero y de
+     * su importación semanal (tarea 3.6).
+     */
+    public static function usaCallejeroLocal(): bool
+    {
+        return self::proveedorActivo() === CallejeroLocalGeocodificador::IDENTIFICADOR;
+    }
+
     public static function proveedorActivo(): string
     {
         $porDefecto = app()->environment('testing') ? 'mock' : SinGeocodificador::IDENTIFICADOR;

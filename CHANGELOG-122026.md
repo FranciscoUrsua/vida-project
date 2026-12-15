@@ -2,6 +2,24 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — Separación del municipio de Madrid, tarea 3.6: la importación semanal del callejero, solo con importador
+
+Área: geocodificación, planificador, cargador. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 3.6 (TER-9, TER-11).
+
+- **Criterio compartido**: `GeocodificadorService::usaCallejeroLocal()` dice si el proveedor activo es el callejero local. Lo usan la vigilancia (`ComprobacionCallejero`, que antes comparaba `configuracion_sistema('geocoder.proveedor')` con `'callejero'`) y la importación semanal. La vigilancia no cambia de conducta: `VigilanciaSistemaTest` y `VigilanciaComprobacionesTest` siguen en verde.
+- **`ImportadoresCallejero::importacionSemanalActiva()`**: hace falta el callejero como proveedor y que el paquete cargado declare un importador.
+- **`routes/console.php`**: `callejero:importar` sigue declarado los domingos a las 04:30, con `->when(...)` sobre ese método. El cierre se evalúa al ejecutar, no al leer el fichero, que también se lee sin base de datos. El comentario ya no dice «de Madrid».
+- **TER-11**: la migración `2026_11_25_100004` no se toca.
+  - El módulo `configuracion` del cargador crea `geocoder.proveedor` con el geocodificador que declara el manifiesto (`adaptadores.geocodificador`; en Madrid, `callejero`) cuando la clave no existe o está vacía. La descripción es neutra: «callejero municipal».
+  - Si la clave ya tiene otro valor no la cambia, y sale como «distinta del paquete».
+- **Efecto en una instalación nueva de Madrid**: tras cargar el paquete el proveedor es `callejero`. Hasta la primera importación, las direcciones no se normalizan y la vigilancia avisa de que no consta ninguna importación, que es lo que ya hacía con el proveedor puesto. En staging la clave ya existe y no cambia.
+- **Tests**:
+  - TF-MUN-22 (`tests/Feature/Municipios/ImportacionCallejeroProgramadaTest.php`): el evento del planificador no pasa sus filtros sin paquete cargado, ni con Madrid cargado y `proveedor = ninguno`. Con Madrid y `callejero`, sí.
+  - Más casos de TF-MUN-22: cargar el paquete crea la clave con la descripción neutra, y con `ninguno` puesto a mano no la cambia y la lista como distinta.
+  - Negativo: sin el `->when(...)`, el primer caso pasa los filtros y TF-MUN-22 falla.
+  - TF-MUN-11 declara `geocoder.proveedor = callejero` como clave nueva de la configuración.
+  - En verde: TF-MUN-11, 12, 13 y 19, `DatosInicialesSeederTest` y `CentroMinimoFuncionalTest`, que cargan la configuración del paquete.
+
 ## 2026-12-15 — Separación del municipio de Madrid, tarea 3.5: el código postal de la provincia configurada
 
 Área: geocodificación (parser de direcciones). Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 3.5 (TER-8).

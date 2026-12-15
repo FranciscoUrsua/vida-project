@@ -3,6 +3,7 @@
 namespace App\Services\Sistema\Comprobaciones;
 
 use App\Models\Callejero\CallejeroImportacion;
+use App\Services\Geocodificacion\GeocodificadorService;
 use App\Services\Sistema\ComprobacionVigilancia;
 use App\Services\Sistema\FalloVigilancia;
 
@@ -15,7 +16,7 @@ final class ComprobacionCallejero implements ComprobacionVigilancia
 
         if ($ultima === null) {
             // Antes de la primera importación solo importa si ya se geocodifica con el callejero.
-            if (configuracion_sistema('geocoder.proveedor') !== 'callejero') {
+            if (! GeocodificadorService::usaCallejeroLocal()) {
                 return null;
             }
 
