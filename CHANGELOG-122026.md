@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — Separación del municipio de Madrid, tarea 4.6: organización
+
+Área: Organizacion, seeders. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 4.6 (ORG-3, ORG-4, ORG-6, ORG-8). Sin cambios de código en este punto: lo que faltaba se hizo antes.
+
+- **ORG-3:** `TiposUnidadOrganizativaSeeder` sigue en el camino general como vocabulario editable, y el paquete puede añadir tipos. Desde la tarea 2.11 son nueve, con `coordinacion` y `servicio`. Las UO `css`/`especializada` de `DemoWorldBuilder` las arregló la tarea 2.7.
+- **ORG-4 y ORG-6:** las cabeceras de `CargosSeeder`, `RolesSugeridosCargoSeeder` y `ColectivosProtegidosSeeder` ya no nombran Madrid (tarea 1.3). La de `TiposRelacionProfesionalSeeder` se corrigió en la tarea 3.8.
+  - **Anotado, sin cambiar:** `RolesSugeridosCargoSeeder` casa los cargos por **nombre** (`Cargo::where('nombre', …)`, L52). `DemoWorldBuilder` (L195 a L206) busca cargos y el tipo de relación con `LIKE` («%Trabajador%», «%Coordinador%», «%Auxiliar%Servicios%», «%Funcionario%»). Un municipio con otros nombres de cargo se queda sin sugerencias de rol y sin esos datos de demo.
+- **ORG-8:** hecho en la tarea 3.8. Los placeholders de `UnidadOrganizativaResource`, `gestor-unidades-organizativas.blade.php` y `EstiloInformeResource` dicen «Centro de Servicios Sociales Norte». `UoSeeder` (desarrollo, árbol de Madrid) no se toca.
+
 ## 2026-12-15 — Separación del municipio de Madrid, tarea 4.5: lo que se deja como está
 
 Área: geocodificación, Padrón, auditoría. Instrucción `grok/2026-12-separacion-municipio-madrid.md`, tarea 4.5. Sin cambios de código.
