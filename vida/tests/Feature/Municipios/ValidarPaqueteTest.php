@@ -75,7 +75,12 @@ class ValidarPaqueteTest extends TestCase
         DB::listen(function () use (&$consultas) {
             $consultas++;
         });
-        $ruta = base_path(self::FIXTURES.'roto');
+        // La clave `password` se siembra en una copia: escrita en el fixture, TF-AUT-20 la denuncia.
+        $ruta = sys_get_temp_dir().'/vida-paquete-roto-'.getmypid();
+        File::deleteDirectory($ruta);
+        File::copyDirectory(base_path(self::FIXTURES.'roto'), $ruta);
+        File::append($ruta.'/configuracion.yaml', "    password: no-va-aqui\n");
+        $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($ruta));
 
         $resultado = app(ValidadorPaquete::class)->validar(PaqueteMunicipal::desde($ruta, 'roto'));
 

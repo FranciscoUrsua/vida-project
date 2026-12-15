@@ -592,9 +592,6 @@ class AltaCiudadano extends Component
     }
 
     /**
-     * Determina el nivel de identificación según los datos disponibles.
-     */
-    /**
      * Si el usuario puede usar las excepciones de padrón protegidas (persona sin hogar, víctima
      * de violencia de género): CiudadanoPolicy::altaSinPadronProtegida, la misma que el servidor.
      */

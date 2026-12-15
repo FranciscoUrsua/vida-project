@@ -429,7 +429,6 @@ class ValidadorPaquete
         }
     }
 
-    /** Ninguna clave del paquete se llama `password`: las contraseñas no van en un paquete (ni en un mundo). */
     /**
      * Cada servicio (`servicios/<servicio>/`, D3): su tipo de centro está en el paquete, y los planes
      * solo recomiendan fichas y escalas del propio servicio o fichas que reutiliza.
@@ -495,6 +494,7 @@ class ValidadorPaquete
         }
     }
 
+    /** Ninguna clave del paquete se llama `password`: las contraseñas no van en un paquete (ni en un mundo). */
     private function sinPassword(PaqueteMunicipal $paquete): void
     {
         foreach (Finder::create()->files()->in($paquete->directorio)->name(['*.yaml', '*.yml']) as $fichero) {

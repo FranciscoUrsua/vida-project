@@ -75,8 +75,9 @@ class ImpresionTest extends TestCase
         foreach ($folios as $folio) {
             $this->assertSame(1, substr_count($texto, FolioGenerator::formatear($folio->codigo)));
         }
-        // Sin QR ni enlaces
-        $this->assertDoesNotMatchRegularExpression('/https?:|www\.|QR/i', $texto);
+        // Sin QR ni enlaces. Los folios salen del texto: son aleatorios y pueden contener «QR».
+        $sinFolios = str_replace($folios->map(fn ($folio) => FolioGenerator::formatear($folio->codigo))->all(), '', $texto);
+        $this->assertDoesNotMatchRegularExpression('/https?:|www\.|QR/i', $sinFolios);
         $this->assertStringNotContainsString('/URI', $pdf);
     }
 

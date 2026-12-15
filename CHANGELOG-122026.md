@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — Los tres fallos de la suite nocturna lanzada tras la fase 2
+
+Área: tests (Municipios, arquitectura, Encuestas), Ciudadanía. Run 49427986871: de 2.777 tests, 3 fallos.
+
+- **TF-AUT-20**: el fixture `tests/fixtures/municipios/roto/configuracion.yaml` llevaba una clave `password` para que TF-MUN-07 comprobara que el validador la rechaza, y el escáner de contraseñas lo denunciaba como un mundo con contraseña. Se quita del fixture: TF-MUN-07 copia el paquete roto a un directorio temporal y añade allí la clave. TF-MUN-07 sigue esperando el error `configuracion.0.password`, y el escáner no se toca.
+- **TF-QC-32**: dos docblocks seguidos.
+  - En `ValidadorPaquete`, el de `sinPassword()` se había quedado encima de `servicios()`: se mueve a su método.
+  - En `AltaCiudadano`, el docblock «Determina el nivel de identificación» había quedado huérfano tras el refactor `5ab227c1`: se borra.
+- **TF-ESA-09**: fallaba por azar. Comprueba que la hoja impresa no diga «QR», y el folio aleatorio de esa noche era `SRQR-CTB5-J`. La comprobación se hace sobre el texto sin los folios, que el test ya verifica uno a uno.
+
 ## 2026-12-15 — PHPStan encuentra la clase congelada de la migración de Tipo de Centro
 
 Área: calidad (CI). Corrige el commit de la tarea 2.8 (`5d39621f`). Los runs de «Calidad de código» de `5d39621f` y `1ec9fc4e` fallaron.
