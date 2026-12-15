@@ -964,8 +964,9 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - (a) Aviso por consola y `Log::warning`, sin excepción, hasta la fase 2; con el paquete trayendo el centro, excepción.
   - (b) Excepción ya, y sacar el seeder de `MadridSeeder` hasta la fase 2.
 - **Opción implementada:** (a). Antes avisaba solo por consola; ahora también en el log.
-- **Respuesta (literal):** pendiente de Francisco.
-- **Estado:** `abierta`
+- **Respuesta (literal):** «Cerrarla como superada» (Francisco, 15 dic 2026, 16:46).
+- **Estado:** `cerrada` (sin objeto)
+- **Por qué:** `TiposConsentimientoCiamSeeder` se retiró en la tarea 2.4 y los tipos de consentimiento del CIAM vienen en el paquete (`database/municipios/madrid/consentimientos/tipos.yaml`), que también trae el centro.
 
 ## DS-2026-12-14-13
 
@@ -977,8 +978,9 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - (a) Dejarla: no estorba y se puede borrar a mano en «Configuración del sistema».
   - (b) Borrarla con una migración de datos.
 - **Opción implementada:** (a); no se toca.
-- **Respuesta (literal):** pendiente de Francisco.
-- **Estado:** `abierta`
+- **Respuesta (literal):** «(a) Dejarla; se va con la recarga limpia» (Francisco, 15 dic 2026, 16:46).
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** no se toca. Una instalación nueva no crea `provincia`, y staging la perderá con la recarga limpia de datos que hará Francisco.
 
 ## DS-2026-12-14-14
 
@@ -1019,9 +1021,10 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - (a) Mantener esas seis piezas en `DatabaseSeeder` hasta la tarea 2.8, que las retira junto con los datos de `MigracionTipoCentro`. El desarrollo sigue con `migrate:fresh --seed` como hoy.
   - (b) Que `DatabaseSeeder` deje de traer Madrid y que el desarrollo sea `db:seed`, después `vida:municipio:cargar madrid` y después un seeder de desarrollo con `CentroSeeder` y lo que dependa de él.
 - **Opción implementada:** (a). Se retiran `MadridSeeder`, `UnidadOrganizativaRaizSeeder`, `TiposCentroSeeder`, `TipoPlanSeeder` y `TiposConsentimientoCiamSeeder`.
-- **Respuesta (literal):** pendiente de Francisco.
+- **Respuesta (literal):** «(b) Retirar los cinco seeders; Madrid solo por el paquete» (Francisco, 15 dic 2026, 16:46).
 - **Actualización (tarea 2.8):** `MigracionTipoCentro` desaparece de la aplicación. `CentroSeeder` ya no crea los tipos de centro: los exige y, si faltan, se niega diciendo que hay que cargar el paquete. Un entorno de desarrollo nuevo pasa a ser `migrate:fresh`, `db:seed --class=DatosInicialesSeeder`, `vida:municipio:cargar madrid` y, después, `db:seed` (`DatabaseSeeder` sigue sin llamar al cargador). `CatalogoTiposCentroSeeder` sale de `DatabaseSeeder`; las otras cinco piezas de Madrid se quedan, y como solo crean lo que falta, no estorban después de la carga. Si Francisco elige (b), se retiran.
-- **Estado:** `abierta`
+- **Estado:** `respondida`, pendiente de aplicar por Claude CLI
+- **Qué hay que hacer:** sacar de `DatabaseSeeder` y retirar los seeders de Madrid que duplican el paquete (`ConfiguracionMadridSeeder`, `ServiciosEmergenciaSeeder`, `DistritosSeeder`, `UnidadesTerritorialesSeeder` y `ParametroInformeSeeder` de `database/seeders/Municipios/`, salvo lo que el paquete no traiga: si algo de ellos no está en el paquete, se para y se pregunta). Madrid llega a desarrollo solo por `vida:municipio:cargar madrid`. El orden de un entorno nuevo sigue siendo `migrate:fresh`, `db:seed --class=DatosInicialesSeeder`, `vida:municipio:cargar madrid` y `db:seed`; `docs/seeders.md` lo recoge con una PD.
 
 ## DS-2026-12-15-01
 
