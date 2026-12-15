@@ -2,6 +2,22 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-15 — Datos de la demo del CIAM, paso 4: `DemoCiamGuionSeeder`
+
+Área: demo (seeders `Demo\Ciam`). Instrucción `docs/instrucciones-cli/2026-12-datos-demo-ciam.md`, paso 4, con el guion `docs/guion-demo-ciam-2026-12-21.md`.
+
+- **`Database\Seeders\Demo\Ciam\DemoCiamGuionSeeder`**, nuevo, con la etiqueta `TEST_CIAM`. Es idempotente y admite `CIAM_DEMO_DRY_RUN=1`. Completa lo que `DemoCiamSeeder` no dejaba como dice el guion:
+  - **`abogada.ciam` con intervención** (guion §1): se revoca la asignación de `consulta_profesional` del 16 nov (fin hoy, inactiva), se le da `intervencion` y spatie queda igual que `usuario_rol` (tenía los dos roles).
+  - **Objetivos sin «N. »** (paso 3.3, en la base): en el catálogo de los tipos de plan del paquete del CIAM y en los objetivos ya copiados a sus planes.
+  - **Escena 6:** el «Taller «Relaciones sanas» para chicas adolescentes», de acceso libre y con 12 plazas, con sesiones el 23 y el 30 dic y el 13 ene. El requisito salvable de autorización para menores ya era del centro.
+  - **Escena 8:** dos contactos más en la Mesa de Igualdad, y lecturas de la historia de Lucía por `ts1.ciam` (20 nov), `psicologa.ciam` (9 dic) y `abogada.ciam` (11 dic). Las registra `AccesoExpediente::historia()`, como al abrirla, y quedan como `acceso_restringido` porque Lucía está protegida.
+- **Lo que no hace:** la escena de Alba sigue en `DemoCiamConsentimientosSeeder`, que guarda la hoja en la custodia y se lanza como `www-data`.
+- **Lo que no cambia de regla (para el guion):**
+  - Escena 1, paso 5: recepción del CIAM (`aux1.ciam`) **sí ve la ficha** de Lucía Moreno, porque es una protegida de su propio centro (F4-1). No ve su Historia Social. Las iniciales solo salen a quien no puede verla, por ejemplo recepción de otro centro.
+  - Escena 2, paso 7: **ninguna profesional del CIAM puede marcar protegida a Carmen**. `marcarProtegida` exige gestionar su historia (la del CSS) o dirigir su centro (el CSS). Abrir un PIA no da gestión de la historia. Pueden `ts1.css` y la dirección del CSS. Simulado en una transacción deshecha.
+  - Escena 3: con el PIA del CIAM abierto y Carmen protegida por `ts1.css`, `ts1.css` sigue viendo su ficha, la historia, su PISO y el PIA del CIAM, y recepción del CIAM su ficha.
+- **Tests:** en `DemoCiamTest`, «guion completa lo que falta y es idempotente», con la abogada y la Mesa como están en staging y objetivos numerados. En verde los 6 tests del fichero.
+
 ## 2026-12-15 — Datos de la demo del CIAM, paso 2 (corrección): TF-MUN-23 y comprobaciones de demo genéricas
 
 Área: sistema. La suite completa lanzada a mano sobre `09bf5ba1` (run 49660904932) dio 1 fallo de 2807: TF-MUN-23 encontró «ciam» en tres comentarios del núcleo (la ruta de la instrucción en `GestorInstantaneas` y en `config/vida.php`) y en la constante `demo:ciam:comprobar` de `InstantaneaRestaurarCommand`.

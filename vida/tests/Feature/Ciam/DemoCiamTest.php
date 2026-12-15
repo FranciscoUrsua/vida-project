@@ -8,6 +8,7 @@ use App\Models\HistoriaSocial;
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
 use Database\Seeders\Demo\Ciam\DemoCiamConsentimientosSeeder;
+use Database\Seeders\Demo\Ciam\DemoCiamGuionSeeder;
 use Database\Seeders\Demo\Ciam\DemoCiamSeeder;
 use Database\Seeders\Demo\DemoInvariantChecker;
 use Database\Seeders\Demo\DemoRegistrador;
@@ -16,12 +17,15 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Modules\Centro\Models\Actividad;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\InscripcionSesion;
 use Modules\Centro\Models\SesionActividad;
 use Modules\Centro\Models\TipoActividad;
 use Modules\Centro\Tests\Concerns\TipoCentroTestSetup;
 use Modules\Ciudadania\Database\Seeders\TipoRelacionSeeder;
+use Modules\Comunitaria\Models\ContactoComunitario;
+use Modules\Comunitaria\Models\EspacioComunitario;
 use Modules\Consentimientos\Enums\EstadoConsentimiento;
 use Modules\Consentimientos\Models\Consentimiento;
 use Modules\Consentimientos\Models\TipoConsentimiento;
@@ -46,8 +50,10 @@ use Modules\Requisitos\Models\RequisitoAccion;
 use Modules\Usuarios\Models\Cargo;
 use Modules\Usuarios\Models\Profesional;
 use Modules\Usuarios\Models\TipoRelacionProfesional;
+use Modules\Usuarios\Models\UsuarioRol;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
+use Spatie\Permission\Models\Role;
 use Tests\Concerns\ConDatosMunicipioMadrid;
 use Tests\TestCase;
 
@@ -218,6 +224,68 @@ class DemoCiamTest extends TestCase
             'fecha_inicio' => today()->toDateString(),
             'version' => 1,
         ], $this->ciamVallecas, $infantil);
+    }
+
+    /**
+     * Paso 4 de los datos de la demo: el seeder del guion corrige el rol de la abogada, quita el
+     * número de los objetivos, crea el taller de Nerea, completa los contactos de la Mesa y deja
+     * accesos a Lucía en la auditoría. Relanzado, no duplica nada.
+     */
+    #[Test]
+    public function guion_completa_lo_que_falta_y_es_idempotente(): void
+    {
+        Carbon::setTestNow('2026-12-16 09:00');
+        $this->seed(DemoCiamSeeder::class);
+        $abogada = $this->abogadaComoEnStaging();
+        $this->mesaComoEnStaging();
+        $psicologica = TipoPlan::where('slug', 'pia_psicologica')->firstOrFail();
+        $numerado = ObjetivoCatalogo::where('tipo_plan_id', $psicologica->id)->orderBy('orden')->firstOrFail();
+        $numerado->update(['texto' => '1. '.$numerado->texto]);
+        $plan = PlanDeIntervencion::withoutGlobalScopes()->where('tipo_plan_id', $psicologica->id)->firstOrFail();
+        DB::table('plan_objetivos')->where('plan_id', $plan->id)->update(['texto' => DB::raw("'1. ' || texto")]);
+
+        $this->seed(DemoCiamGuionSeeder::class);
+
+        $this->assertSame(['intervencion'], $abogada->fresh()->getRoleNames()->all());
+        $this->assertSame(0, UsuarioRol::where('usuario_id', $abogada->id)->vigentes()->whereHas('rol', fn ($q) => $q->where('name', 'consulta_profesional'))->count());
+        $this->assertSame(0, ObjetivoCatalogo::where('texto', '~', '^[0-9]+\. ')->count());
+        $this->assertSame(0, DB::table('plan_objetivos')->where('texto', '~', '^[0-9]+\. ')->count());
+
+        $taller = Actividad::where('nombre', DemoCiamGuionSeeder::ACTIVIDAD)->sole();
+        $this->assertSame($this->ciamVallecas->id, $taller->centro_id);
+        $this->assertSame('libre', $taller->modo_acceso);
+        $this->assertSame(DemoCiamGuionSeeder::SESIONES_TALLER, $taller->sesiones()->orderBy('fecha')->get()->map(fn ($s) => $s->fecha->toDateString())->all());
+
+        $mesa = EspacioComunitario::where('nombre', DemoCiamGuionSeeder::MESA)->sole();
+        $this->assertSame(3, ContactoComunitario::where('contactable_type', $mesa->getMorphClass())->where('contactable_id', $mesa->id)->count());
+
+        $lucia = $this->persona('lucia');
+        $accesos = DB::table('audits')->where('ciudadano_id', $lucia->id)->where('accion', 'acceso_restringido')->pluck('user_id')->unique();
+        $this->assertCount(3, $accesos);
+
+        $registros = DemoWorldRegistro::count();
+        $auditorias = DB::table('audits')->count();
+        $this->seed(DemoCiamGuionSeeder::class);
+        $this->assertSame($registros, DemoWorldRegistro::count());
+        $this->assertSame(1, Actividad::where('nombre', DemoCiamGuionSeeder::ACTIVIDAD)->count());
+        $this->assertSame($auditorias, DB::table('audits')->count());
+    }
+
+    /** La abogada como está en staging: `consulta_profesional` en `usuario_rol` y, en spatie, también `intervencion`. */
+    private function abogadaComoEnStaging(): User
+    {
+        $abogada = $this->profesional('abogada.ciam', 'intervencion', $this->uoCiamVallecas);
+        UsuarioRol::create(['usuario_id' => $abogada->id, 'rol_id' => Role::where('name', 'consulta_profesional')->value('id'), 'fecha_inicio' => '2026-11-16', 'estado' => 'activo']);
+        $this->assertEqualsCanonicalizing(['intervencion', 'consulta_profesional'], $abogada->fresh()->getRoleNames()->all());
+
+        return $abogada;
+    }
+
+    /** La Mesa del mundo «Prueba CIAM», con un solo contacto. */
+    private function mesaComoEnStaging(): void
+    {
+        $mesa = EspacioComunitario::create(['nombre' => DemoCiamGuionSeeder::MESA, 'tipo_espacio' => 'mesa', 'activo' => true]);
+        ContactoComunitario::create(['contactable_type' => $mesa->getMorphClass(), 'contactable_id' => $mesa->id, 'nombre' => 'Lucía', 'apellidos' => 'Herrera (prueba)', 'email' => 'mesa.igualdad@prueba.test', 'activo' => true]);
     }
 
     /** El de consentimientos necesita a Lucía. [negativo] */
