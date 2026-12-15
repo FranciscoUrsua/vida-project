@@ -15,64 +15,119 @@ DS_URL = 'https://datos.madrid.es/dataset/{id}'
 DISTRITOS = {'01':'Centro','02':'Arganzuela','03':'Retiro','04':'Salamanca','05':'Chamartín','06':'Tetuán','07':'Chamberí','08':'Fuencarral-El Pardo','09':'Moncloa-Aravaca','10':'Latina','11':'Carabanchel','12':'Usera','13':'Puente de Vallecas','14':'Moratalaz','15':'Ciudad Lineal','16':'Hortaleza','17':'Villaverde','18':'Villa de Vallecas','19':'Vicálvaro','20':'San Blas-Canillejas','21':'Barajas'}
 
 # ---------- UO ----------
+import sys
+sys.path.insert(0, BASE)
+import area_rpt
+
 org = list(csv.DictReader(open(F('795391-organigrama-2026-09-01.csv'), encoding='utf-8-sig'), delimiter=';'))
 by = {}
 for r in org: by.setdefault(r['cod_unidad'], r)
 rpt = json.load(open(F('rpt_distritos_departamentos_ss.json')))
+
+URL_RPT_AREA = 'https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf'
+CONSULTA_RPT = '2026-12-15'
+ORIGEN_ORG, ORIGEN_RPT_AREA, ORIGEN_RPT_JUNTAS = 'organigrama-2026-09-01', 'rpt-2026-09-30', 'rpt-juntas-2026-03-31'
+ORIGENES = {ORIGEN_ORG, ORIGEN_RPT_AREA, ORIGEN_RPT_JUNTAS}
+FRANCISCO = {'fuente': 'Francisco Ursua, 14/12/2026', 'consultado': CONSULTA}
+FRANCISCO15 = {'fuente': 'Francisco Ursua, 15/12/2026', 'consultado': CONSULTA_RPT}
 
 def src_org(extra=None):
     s = {'fuente': 'datos.madrid.es 795391 Organigrama del Ayuntamiento de Madrid (corte 01/09/2026)', 'url': URL_ORG, 'consultado': CONSULTA}
     if extra: s['nota_fuente'] = extra
     return s
 
+def src_rpt_area(pagina):
+    return {'fuente': 'RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.%d' % pagina, 'url': URL_RPT_AREA, 'consultado': CONSULTA_RPT,
+            'nota_fuente': 'PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.'}
+
+# Tipos de UO que NO existen en el repo (TiposUnidadOrganizativaSeeder tiene 7). Las UO de estos tipos llevan tipo_nuevo: true.
+TIPOS_UO_NUEVOS = [
+    {'codigo': 'coordinacion', 'nombre': 'Coordinación General', 'tipo_nuevo': True, 'nivel': 'entre area_gobierno y dg',
+     'motivo': 'La Coordinación General de Políticas Sociales, Familia e Igualdad (10215893) es el primer nivel que Francisco necesita; cuelga del Área y de ella cuelgan las DG. Ninguno de los 7 tipos del repo es ese nivel: dg es otro rango (órgano directivo inferior a la Coordinación) y mezclarlos haría que dos niveles distintos de la RPT compartieran tipo.',
+     'convencion': 'Código en snake_case como los 7 del repo (ayuntamiento, area_gobierno, distrito, dg, sg, departamento, centro).',
+     'fuente': dict(FRANCISCO15, nota_fuente='Decisión de Francisco (t62u, regla 7): usar el tipo del repo que encaje y, si no hay ninguno, proponer un tipo nuevo. Código y nombre propuestos por ZXBot, a confirmar.')},
+    {'codigo': 'servicio', 'nombre': 'Servicio', 'tipo_nuevo': True, 'nivel': 'entre sg y departamento',
+     'motivo': 'En la RPT hay Servicios (jefatura «JEFE/A DE SERVICIO», nivel 29) entre la SG y el Departamento (nivel 28). El repo no tiene tipo de UO para ellos y asimilarlos a departamento borraría un nivel de la RPT que Francisco quiere modelar.',
+     'convencion': 'Código en snake_case como los 7 del repo.',
+     'fuente': dict(FRANCISCO15, nota_fuente='Decisión de Francisco (t62u, regla 7): niveles Área, Coordinación General, DG, SG, Servicios y Departamentos. Código y nombre propuestos por ZXBot, a confirmar.')},
+]
+TIPOS_UO_NUEVOS_COD = {t['codigo'] for t in TIPOS_UO_NUEVOS}
+
 uos = []
-def uo(cod_oficial, tipo, padre, nombre=None, nombre_corto=None, alias_repo=None, fuente=None, nota=None, extra=None):
-    nombre = nombre or by[cod_oficial]['unidad'].strip()
-    d = {'codigo': 'MAD-UO-' + cod_oficial, 'nombre': nombre, 'tipo': tipo, 'parent': padre}
+def uo(codigo, tipo, padre, nombre, origen, nombre_corto=None, alias_repo=None, fuente=None, nota=None, extra=None, pendiente=False):
+    assert origen in ORIGENES and re.fullmatch(r'\d{8}', codigo), (codigo, origen)
+    d = {'codigo': codigo, 'nombre': nombre, 'tipo': tipo}
+    if tipo in TIPOS_UO_NUEVOS_COD: d['tipo_nuevo'] = True
+    d['parent'] = padre
     if nombre_corto: d['nombre_corto'] = nombre_corto
-    d['codigo_oficial'] = cod_oficial
     if alias_repo: d['alias_repo'] = alias_repo
+    d['origen'] = origen
     if extra: d.update(extra)
+    if pendiente: d['pendiente_verificar'] = True
     d['fuente'] = fuente or src_org()
     if nota: d['nota'] = nota
     uos.append(d)
     return d['codigo']
 
-AYTO = uo('10000001', 'ayuntamiento', None)
-AREA = uo('10000040', 'area_gobierno', AYTO, nota='Entre el Área y las DG existe la Coordinación General de Políticas Sociales, Familia e Igualdad (10215893); VIDA no tiene tipo de UO para ella y se omite: las DG cuelgan directamente del Área.')
-DG = {}
-for cod, alias in [('10214926','Dirección General de Servicios Sociales'), ('10005936','Dirección General de Mayores'), ('10005939',None), ('10215895','Dirección General de Igualdad'), ('10005946',None), ('10225897',None)]:
-    DG[cod] = uo(cod, 'dg', AREA, alias_repo=alias)
-SG = {}
-for cod in ['10207500','10220375','10007601','10007602','10215894','10215896','10004711','10213127','10005250']:
-    padre = 'MAD-UO-' + by[cod]['unidad_padre']
-    SG[cod] = uo(cod, 'sg', padre)
+# Nombres con los que el repo (UoSeeder, MigracionTipoCentro) ya conoce algunas UO: el reconocimiento por nombre es solo TRANSITORIO,
+# para las UO que ya existen en staging; las UO nuevas se reconocen por código.
+ALIAS_REPO = {'10214926': 'Dirección General de Servicios Sociales', '10005936': 'Dirección General de Mayores', '10215895': 'Dirección General de Igualdad',
+              '10002059': 'Departamento de Atención Primaria'}
+
+AYTO = uo('10000001', 'ayuntamiento', None, by['10000001']['unidad'].strip(), ORIGEN_ORG)
+
+# --- Estructura del Área, deducida de la RPT (area_rpt.py: reglas de Francisco, 15/12/2026) ---
+NODOS, UO_EXCLUIDAS = area_rpt.arbol(BASE)
+AREA = uo('10000040', 'area_gobierno', AYTO, by['10000040']['unidad'].strip(), ORIGEN_RPT_AREA, fuente=src_rpt_area(1))
+SG_SSES_COD = area_rpt.SG_SSES
+for n in NODOS:
+    nota, pend, extra = [], False, {'rpt_pagina': n['pagina']}
+    padre = AREA if n['tipo'] == 'coordinacion' else n['padre']
+    if n['tipo'] == 'coordinacion':
+        nota.append('Primer nivel que necesita VIDA: antes se omitía porque no había tipo de UO. Tipo nuevo coordinacion (ver organizacion/tipos_uo_nuevos.yaml).')
+    if n.get('recolgado_de'):
+        if n['padre'] == SG_SSES_COD:
+            nota.append('El orden del documento lo pone dentro del Servicio de Coordinación Jurídico-Administrativa %s (no incluido en VIDA); cuelga de la SG: en la SG de Servicios Sociales y Emergencia Social todos los Departamentos cuelgan de la SG (Francisco, 15/12/2026).' % n['recolgado_de'])
+        else:
+            pend = True
+            nota.append('Recolgado de la SG: el orden del documento lo pone dentro del Servicio de Coordinación Jurídico Administrativa %s (de apoyo, no incluido en VIDA) pero no es un Departamento claramente de apoyo. Francisco debe confirmar que entra y cuelga de la SG.' % n['recolgado_de'])
+    if n['tipo'] == 'departamento':
+        pp = n.get('primer_puesto')
+        if pp and pp != 'JEFE/A DE DEPARTAMENTO':
+            nota.append('Sin jefatura de departamento en la RPT (primer puesto: %s); entra igualmente: no importa quién sea el titular ni su nivel (Francisco, 15/12/2026).' % pp)
+        if re.search(r'Apoyo (Técnico y )?Administrativo|Apoyo Técnico$', n['nombre']) and not n.get('recolgado_de'):
+            pend = True
+            nota.append('Por el nombre parece de apoyo, pero la regla solo quita los Departamentos que el orden pone dentro de un Servicio Jurídico Administrativo; se mantiene. Francisco puede quitarlo.')
+        if 'Progr.' in n['nombre']:
+            nota.append('Nombre tal como figura en la RPT, con «Progr.» abreviado.')
+    alias = ALIAS_REPO.get(n['codigo'])
+    if n['codigo'] == '10002059':
+        nota.append('Es el Departamento que coordina los CSS de Atención Social Primaria (Francisco, 15/12/2026). Sustituye a la UO provisional MAD-UO-PROV-ATENCION-PRIMARIA (borrada); el repo lo llama «Departamento de Atención Primaria» (alias_repo, solo para reconocerlo en staging).')
+    fuente = src_rpt_area(n['pagina'])
+    if n['codigo'] == '10002059': fuente = dict(fuente, nota_fuente=fuente['nota_fuente'] + ' Identificación como Departamento de Atención Primaria: Francisco Ursua, 15/12/2026.')
+    uo(n['codigo'], n['tipo'] if n['tipo'] != 'coordinacion' else 'coordinacion', padre, n['nombre'], ORIGEN_RPT_AREA, alias_repo=alias, fuente=fuente, extra=extra, pendiente=pend, nota=' '.join(nota) or None)
+COD_UO = {u['codigo'] for u in uos}
+
+# --- Distritos y sus Departamentos de Servicios Sociales (siguen como estaban; el código es el de la RPT de la Junta) ---
 DISTUO, DEPSS = {}, {}
 orgdist = {r['unidad'].replace('Distrito de ', '').strip(): c for c, r in by.items() if r['nivel_jerarquico'] == '2' and r['unidad'].startswith('Distrito de ')}
 for dc, dn in DISTRITOS.items():
     oc = orgdist[dn]
-    DISTUO[dc] = uo(oc, 'distrito', AYTO, nombre_corto=dn, alias_repo=dn if dn in ('Arganzuela','Retiro') else None, extra={'distrito_codigo': dc},
+    DISTUO[dc] = uo(oc, 'distrito', AYTO, by[oc]['unidad'].strip(), ORIGEN_ORG, nombre_corto=dn, alias_repo=dn if dn in ('Arganzuela','Retiro') else None, extra={'distrito_codigo': dc},
                     nota='Las UO de distrito del repo (UoSeeder) usan solo el nombre corto; aquí va en nombre_corto.' if dn in ('Arganzuela','Retiro') else None)
     depcod, depnum = rpt[dc]['departamento_ss']
-    DEPSS[dc] = uo(depcod, 'departamento', DISTUO[dc], nombre='Departamento de Servicios Sociales del Distrito de ' + dn,
+    DEPSS[dc] = uo(depcod, 'departamento', DISTUO[dc], 'Departamento de Servicios Sociales del Distrito de ' + dn, ORIGEN_RPT_JUNTAS,
                    nombre_corto=('Dpto. SS.SS. ' + dn)[:40], extra={'distrito_codigo': dc, 'nombre_oficial': 'Departamento de Servicios Sociales', 'codigo_rpt': depnum},
                    fuente={'fuente': 'RPT del Ayuntamiento de Madrid, Distrito de ' + dn + ' (a ' + rpt[dc]['fecha_rpt'] + ')', 'url': rpt[dc]['url'], 'consultado': CONSULTA},
-                   nota='En la RPT cuelga de la Coordinación del Distrito (' + rpt[dc]['coordinacion'] + '); VIDA no tiene tipo para la Coordinación y se omite. El nombre oficial es solo "Departamento de Servicios Sociales"; se añade el distrito para que sea único.')
+                   nota='En la RPT cuelga de la Coordinación del Distrito (' + rpt[dc]['coordinacion'] + '), que no se modela (solo el Área de Políticas Sociales lleva Coordinación en el paquete). El nombre oficial es solo "Departamento de Servicios Sociales"; se añade el distrito para que sea único.')
 
-FRANCISCO = {'fuente': 'Francisco Ursua, 14/12/2026', 'consultado': CONSULTA}
-def uo_prov(codigo, nombre, tipo, padre, fuente, nota):
-    d = {'codigo': codigo, 'nombre': nombre, 'tipo': tipo, 'parent': padre, 'codigo_oficial': None, 'pendiente_verificar': True, 'fuente': fuente, 'nota': nota}
-    uos.append(d)
-    return codigo
-
-DAP = uo_prov('MAD-UO-PROV-ATENCION-PRIMARIA', 'Departamento de Atención Primaria', 'departamento', SG['10207500'],
-              dict(FRANCISCO, nota_fuente='Existe según Francisco, que lo sitúa debajo de la SG de Servicios Sociales y Emergencia Social. El repo ya lo usa (UoSeeder, MigracionTipoCentro.UO_FUNCIONAL[css_general]).'),
-              'Código PROVISIONAL: no aparece en el organigrama de datos.madrid.es (01/09/2026) ni en el PDF del Área (23/02/2026); la RPT del Área (AGPoliticaSociales_3T2026.pdf) no se pudo leer entera. Sustituir por el código oficial cuando se conozca. Los CSS del paquete cuelgan del Departamento de Servicios Sociales de su distrito (RPT); este departamento es la UO funcional del tipo css_general en el repo.')
-CIAM_UO = uo_prov('MAD-UO-PROV-CIAM', 'CIAM - Centros Integrales de Atención a la Mujer', 'departamento', DG['10215895'],
-                  dict(FRANCISCO, nota_fuente='Nombre tomado de Modules/Centro/app/Support/MigracionTipoCentro.php (UO_FUNCIONAL[ciam]). Padre propuesto: la DG de Igualdad y contra la Violencia de Género (mismo nivel que usa el repo para centro_vg).'),
-                  'Código PROVISIONAL y padre por confirmar: el organigrama oficial no tiene ninguna unidad de CIAM (ni la RPT del Área, que no se pudo leer entera). El tipo `departamento` es el más cercano; Francisco debe confirmar nombre, tipo y padre (SG de Igualdad y Diversidad o SG de Prevención y Atención frente a la VG).')
-
-SG_SSES, SG_DISC, SG_MAY, SG_FAM, SG_IGU, SG_VG, SG_INC = (SG[c] for c in ['10207500','10220375','10007601','10007602','10215894','10215896','10004711'])
+# UO de la RPT a las que se asignan los centros (cada una debe existir)
+U = {k: v for k, v in dict(
+    SG_INC='10004711', SG_MAY='10007601', SG_FAM='10007602', SG_VG='10215896',
+    D_SINHOGAR='10222614', D_CONVIVENCIA='10005945', D_CENTROS_DIA='10005937', D_PROTECCION='10005940', D_FAMILIA='10005942',
+    D_PAREJA='10216641', D_OTRAS_VIOLENCIAS='10227152', D_IGUALDAD='10207410', D_DISCAPACIDAD='10224919', DG_IGUALDAD='10215895').items()}
+for k, v in U.items(): assert v in COD_UO, (k, v)
+SG_INC, SG_MAY, SG_FAM, SG_VG = U['SG_INC'], U['SG_MAY'], U['SG_FAM'], U['SG_VG']
 
 # ---------- Tipos de centro nuevos (no existen en el repo) ----------
 TIPOS_NUEVOS = [{
@@ -112,6 +167,8 @@ SIN_HOGAR_RED = {'12044276','12046758','12046796','12052491','12578736','1207966
 SIN_HOGAR_DUDA = {'12316326','12076300','5309191','5428135'}
 VG = {'5433767','11952990','11089192','185182'}
 PUNTOS_OBSERVATORIO = {'165256','7135449','11902424'}
+INMIGRANTES = {'179409', '5309191'}
+def crit(t): return 'UO por competencia: ' + t
 COMUNITARIOS = {'84763','10384242','12155422','10750546','6396299','10269952'}
 RES_MUN = {'4603128','5416084','4682195'}
 APART_MUN = {'23711','11824'}
@@ -133,46 +190,52 @@ def clasifica(ds, r):
     if ds.startswith('209094') or (t == 'CentrosServiciosSociales' and n.startswith('Centro de Servicios Sociales')):
         return 'incluido', 'css_general', dep, False, 'CSS de atención social primaria; dependen orgánicamente del Departamento de Servicios Sociales de la Junta de Distrito (RPT).', None, None
     if pk in VG:
-        return 'incluido', 'centro_vg', SG_VG, False, None, None, None
+        if pk == '185182':   # SAVG 24 h: violencia de género en la pareja
+            return 'incluido', 'centro_vg', U['D_PAREJA'], False, crit('Departamento de Atención a la Violencia de Pareja/Expareja (10216641): el SAVG 24 h atiende a mujeres víctimas de violencia de género en la pareja o expareja. Criterio de competencia por nombre; la RPT no lista el centro.'), None, None
+        return 'incluido', 'centro_vg', U['D_OTRAS_VIOLENCIAS'], False, crit('Departamento de Otras Violencias (10227152): violencia sexual y trata y explotación sexual, o sea, las violencias que no son de pareja. Criterio de competencia por exclusión; la RPT no lista el centro.'), None, None
     if pk == '11571909':
-        return 'incluido', 'centro_vg', SG_VG, True, 'Solo aparece en el dataset genérico 212774; gestionado por una entidad (Trabe). No consta expresamente la titularidad municipal.', None, None
+        return 'incluido', 'centro_vg', U['D_OTRAS_VIOLENCIAS'], True, 'Solo aparece en el dataset genérico 212774; gestionado por una entidad (Trabe). No consta expresamente la titularidad municipal. ' + crit('Departamento de Otras Violencias (10227152): trata de mujeres, criterio de competencia por exclusión.'), None, None
     if pk in PUNTOS_OBSERVATORIO:
         return 'excluido', None, None, False, 'Fuera del paquete por decisión de Francisco Ursua (14/12/2026): los Puntos Municipales del Observatorio Regional de VG están a extinguir, igual que los Espacios de Igualdad; no merece la pena modelarlos, porque si VIDA llega a producción será como herramienta para los CIAM.', None, None
     if n.startswith('Espacio de Igualdad'):
         return 'excluido', None, None, False, 'Fuera del paquete por decisión de Francisco Ursua (14/12/2026): los Espacios de Igualdad serán sustituidos por los CIAM (el Ayuntamiento los presenta como su evolución).', None, None
     if pk == '11645971':
-        return 'incluido', 'servicio_especifico', SG_IGU, False, None, None, None
+        return 'incluido', 'servicio_especifico', U['D_IGUALDAD'], False, crit('Departamento de Igualdad y Diversidad (10207410): atención a víctimas de LGTBIfobia, competencia de igualdad y diversidad por el nombre.'), None, None
     if pk in SIN_HOGAR_RED:
         nota = 'Recurso de la Red Municipal de Atención a Personas Sin Hogar.'
         if 'Frío' in n or 'Frio' in n: nota += ' Dispositivo estacional (Campaña contra el Frío, 23 nov - 31 mar).'
-        return 'incluido', 'albergue', SG_INC, False, nota, None, None
+        if pk in INMIGRANTES:
+            return 'incluido', 'albergue', SG_INC, False, nota + ' ' + crit('SG de Inclusión Social (10004711): centro de acogida para inmigrantes, que podría depender también del Departamento de Convivencia e Integración (10005945); no está claro, así que se queda en la SG.'), None, None
+        return 'incluido', 'albergue', U['D_SINHOGAR'], False, nota + ' ' + crit('Departamento de Prevención del Sinhogarismo y Atención a Personas sin Hogar (10222614). La RPT lo confirma: su Sección de Atención a Personas sin Hogar y la Unidad Técnica del Centro de Acogida San Isidro vienen a continuación (p.39-40).'), None, None
     if pk in SIN_HOGAR_DUDA:
-        return 'incluido', 'albergue', SG_INC, True, 'Centro de acogida que figura solo en el dataset genérico 212774; no consta expresamente que sea de la red municipal.', None, None
+        if pk in INMIGRANTES:
+            return 'incluido', 'albergue', SG_INC, True, 'Centro de acogida que figura solo en el dataset genérico 212774; no consta expresamente que sea de la red municipal. ' + crit('SG de Inclusión Social (10004711): centro de acogida para familias inmigrantes; no está claro si depende del Departamento de Convivencia e Integración (10005945) o del de Sinhogarismo, así que se queda en la SG.'), None, None
+        return 'incluido', 'albergue', U['D_SINHOGAR'], True, 'Centro de acogida que figura solo en el dataset genérico 212774; no consta expresamente que sea de la red municipal. ' + crit('Departamento de Prevención del Sinhogarismo y Atención a Personas sin Hogar (10222614), como el resto de la red.'), None, None
     if t == 'ComedoresSociales':
         return 'excluido', None, None, False, 'Comedor social de entidad privada/religiosa; no es recurso municipal ni encaja en los 13 tipos.', None, None
     if ds.startswith('205244'):
-        if 'CAI' in n: return 'incluido', 'css_especializado', SG_FAM, False, 'Centro de Atención a la Infancia (protección de menores).', None, None
-        if 'CAF' in n: return 'incluido', 'css_especializado', SG_FAM, False, 'Centro de Apoyo a las Familias.', None, None
-        if 'PEF' in n: return 'incluido', 'punto_encuentro', SG_FAM, True, 'El dataset publica un único registro para todos los Puntos de Encuentro Familiar; puede haber varias sedes no desglosadas.', None, None
-        if 'ASPA' in n: return 'incluido', 'recurso_educativo', SG_FAM, False, 'Programa de Apoyo Socioeducativo y Prelaboral para Adolescentes.', None, None
+        if 'CAI' in n: return 'incluido', 'css_especializado', U['D_PROTECCION'], False, 'Centro de Atención a la Infancia (protección de menores). ' + crit('Departamento de Protección a la Infancia y Adolescencia (10005940). La RPT lo confirma: la Sección de Coordinación de Centros de Atención a la Infancia y las Unidades de los CAI I, II y III vienen a continuación (p.84-87).'), None, None
+        if 'CAF' in n: return 'incluido', 'css_especializado', U['D_FAMILIA'], False, 'Centro de Apoyo a las Familias. ' + crit('Departamento de Familia (10005942): competencia por el nombre; la RPT no lista los CAF, solo su Sección de Coordinación de Programas de Familia (p.88).'), None, None
+        if 'PEF' in n: return 'incluido', 'punto_encuentro', U['D_FAMILIA'], True, 'El dataset publica un único registro para todos los Puntos de Encuentro Familiar; puede haber varias sedes no desglosadas. ' + crit('Departamento de Familia (10005942): competencia por el nombre, la RPT no lista el servicio.'), None, None
+        if 'ASPA' in n: return 'incluido', 'recurso_educativo', SG_FAM, False, 'Programa de Apoyo Socioeducativo y Prelaboral para Adolescentes. ' + crit('SG de Familia e Infancia (10007602): el candidato es el Departamento de Prevención del Riesgo Social en la Infancia y Adolescencia (10002061), pero la RPT no lo documenta; se queda en la SG hasta que Francisco lo confirme.'), None, None
         if 'Centro de Día Infantil' in n or 'Quedamos al salir' in n:
-            return 'incluido', 'centro_dia_inf', SG_FAM, True, 'UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito.' + (' Es un programa en un colegio, no un centro propio.' if 'Quedamos' in n else ''), None, None
+            return 'incluido', 'centro_dia_inf', SG_FAM, True, 'UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. ' + crit('SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG.') + (' Es un programa en un colegio, no un centro propio.' if 'Quedamos' in n else ''), None, None
     if ds.startswith('200342'):
         if 'Privado' in n: return 'excluido', None, None, False, 'Centro de día privado (no municipal).', None, None
-        return 'incluido', 'centro_dia', SG_MAY, False, 'Centro de día municipal para mayores.', None, None
+        return 'incluido', 'centro_dia', U['D_CENTROS_DIA'], False, 'Centro de día municipal para mayores. ' + crit('Departamento de Centros de Día y Residenciales (10005937). La RPT lo confirma: sus Secciones de Centros de Día Zona 1 y Zona 2 y Recursos Residenciales y la Sección de Atención Geriátrica vienen a continuación (p.63-64).'), None, None
     if ds.startswith('300048'):
-        if pk in RES_MUN: return 'incluido', 'residencia_mayores', SG_MAY, False, None, None, None
-        if pk in APART_MUN: return 'incluido', 'piso_insercion', SG_MAY, False, 'Apartamentos municipales para mayores, asimilados a vivienda tutelada.', None, None
+        if pk in RES_MUN: return 'incluido', 'residencia_mayores', U['D_CENTROS_DIA'], False, crit('Departamento de Centros de Día y Residenciales (10005937): lo confirma su Sección de Centro de Día Zona 2 y Recursos Residenciales (p.63).'), None, None
+        if pk in APART_MUN: return 'incluido', 'piso_insercion', U['D_CENTROS_DIA'], False, 'Apartamentos municipales para mayores, asimilados a vivienda tutelada. ' + crit('Departamento de Centros de Día y Residenciales (10005937): son un recurso residencial; competencia por el nombre, la RPT no los lista.'), None, None
         return 'excluido', None, None, False, 'Residencia no municipal (Comunidad de Madrid o privada) o titularidad no acreditada en la fuente.', None, None
     if ds.startswith('205712'):
-        if '@madrid.es' in r['EMAIL']: return 'incluido', 'servicio_especifico', SG_DISC, False, 'Oficina municipal (correo @madrid.es).', None, None
+        if '@madrid.es' in r['EMAIL']: return 'incluido', 'servicio_especifico', U['D_DISCAPACIDAD'], False, 'Oficina municipal (correo @madrid.es). ' + crit('Departamento de Apoyo a la Discapacidad (10224919): competencia por el nombre; es el único Departamento de discapacidad de la SG de Innovación Social y Atención a la Discapacidad.'), None, None
         return 'excluido', None, None, False, 'Centro de discapacidad de entidad privada, estatal o de la Comunidad de Madrid.', None, None
     if ds.startswith('200337') or t in ('CentrosMayores',):
         return 'incluido', 'centro_mayores', dep, dep is None, 'Centro Municipal de Mayores. Tipo NUEVO (centro_mayores). Cuelga del Departamento de Servicios Sociales de su distrito: en las RPT 1T2026 de los 21 distritos, todos los puestos «Coordinador/a de Centro de Mayores» están dentro de ese departamento.', None, None
     if pk in COMUNITARIOS:
         return 'no_encaja', None, None, False, COMUN_NOTA[pk], 'servicio_especifico', dep
     if pk in ('180107','185496'):
-        return 'incluido', 'servicio_especifico', SG_INC, True, 'Oficina municipal de información y acompañamiento a inmigrantes; correo de una entidad gestora. UO asignada por materia (Inclusión Social).', None, None
+        return 'incluido', 'servicio_especifico', U['D_CONVIVENCIA'], True, 'Oficina municipal de información y acompañamiento a inmigrantes; correo de una entidad gestora. ' + crit('Departamento de Convivencia e Integración (10005945). La RPT lo apoya: su Sección de Atención a la Inmigración e Interculturalidad viene a continuación (p.52). Ese Departamento está marcado a confirmar (la RPT lo pone dentro de un Servicio Jurídico Administrativo).'), None, None
     return 'excluido', None, None, False, 'Fuera del alcance (no municipal o no de servicios sociales) según el tipo del dataset: ' + t, None, None
 
 incl, noenc, excl = [], [], []
@@ -228,12 +291,12 @@ for ds, titulo in DATASETS:
             noenc.append(c)
 
 incl.append({
-    'codigo': 'MAD-C-CIAM-PUENTE-VALLECAS', 'nombre': 'CIAM Puente de Vallecas', 'tipo_centro': 'ciam', 'uo': CIAM_UO,
+    'codigo': 'MAD-C-CIAM-PUENTE-VALLECAS', 'nombre': 'CIAM Puente de Vallecas', 'tipo_centro': 'ciam', 'uo': U['DG_IGUALDAD'],
     'tipo_gestion': None, 'titularidad': 'municipal',
     'direccion_texto': None, 'origen_direccion': None, 'municipio': 'Madrid',
     'distrito_codigo': '13', 'barrio_codigo': None,
     'pendiente_verificar': True,
-    'nota': 'Empieza a funcionar oficialmente el 15/12/2026 (Francisco Ursua, 14/12/2026). Dirección sin publicar: la nota de prensa oficial del Ayuntamiento (28/05/2026) no la da y no he encontrado ficha del centro en madrid.es ni en datos.madrid.es (dataset 205736). Madridiario (14/12/2026) cita al delegado del Área diciendo que empezó su actividad el 1 de noviembre y que está en un centro cultural: discrepancia con la fecha de Francisco, por aclarar. La Junta de Gobierno aprobó el 28/05/2026 el contrato para gestionarlo (1,5 M€, plurianual, Plan SURES), de modo que la gestión es contratada: tipo_gestion sin rellenar hasta confirmarlo.',
+    'nota': 'Empieza a funcionar oficialmente el 15/12/2026 (Francisco Ursua, 14/12/2026). Dirección sin publicar: la nota de prensa oficial del Ayuntamiento (28/05/2026) no la da y no he encontrado ficha del centro en madrid.es ni en datos.madrid.es (dataset 205736). Madridiario (14/12/2026) cita al delegado del Área diciendo que empezó su actividad el 1 de noviembre y que está en un centro cultural: discrepancia con la fecha de Francisco, por aclarar. La Junta de Gobierno aprobó el 28/05/2026 el contrato para gestionarlo (1,5 M€, plurianual, Plan SURES), de modo que la gestión es contratada: tipo_gestion sin rellenar hasta confirmarlo. UO: ' + 'Cuelga directamente de la DG de Igualdad y contra la Violencia de Género (10215895), por decisión de Francisco (15/12/2026): los CIAM cubren competencias de las dos SG (Igualdad y Diversidad, y Prevención y Atención frente a la VG) y hoy las dos subdirectoras llevan el proyecto. Es previsible que la RPT cambie y que esto cambie con ella.',
     'fuente': dict(FRANCISCO, nota_fuente='Existencia, nombre, distrito y fecha: Francisco Ursua.'),
     'fuentes_complementarias': [
         {'titulo': 'El primer Centro Integral de Atención a la Mujer abrirá en octubre en Puente de Vallecas (nota de prensa, Ayuntamiento de Madrid, 28/05/2026)', 'url': 'https://diario.madrid.es/blog/notas-de-prensa/el-primer-centro-integral-de-atencion-a-la-mujer-abrira-en-octubre-en-puente-de-vallecas/', 'consultado': CONSULTA},
@@ -249,10 +312,30 @@ def dump(path, obj, cabecera):
 
 CAB = '# Paquete municipal Madrid - generado por build.py el ' + CONSULTA + ' a partir de fuentes oficiales (ver README.md).\n# BORRADOR para revisión de Francisco. No cargar sin revisar.\n'
 dump(os.path.join(BASE, 'organizacion', 'uo.yaml'), {'parcial': True, 'unidades_organizativas': uos}, CAB)
+dump(os.path.join(BASE, 'organizacion', 'tipos_uo_nuevos.yaml'), {'tipos_uo_nuevos': TIPOS_UO_NUEVOS}, CAB + '# Tipos de UO que NO existen todavía en el repo (TiposUnidadOrganizativaSeeder, 7 tipos). Las UO de estos tipos llevan tipo_nuevo: true.\n')
+EXC = [dict(codigo=e['codigo'], nombre=e['nombre'], tipo=e['tipo'], parent_en_rpt=e['padre'], rpt_pagina=e['pagina'], origen=ORIGEN_RPT_AREA, motivo=e['motivo'],
+            **({'a_confirmar': True, 'nota': 'Está en la SG de Servicios Sociales y Emergencia Social, donde Francisco dijo que todos los Departamentos cuelgan de la SG salvo la Coordinación Jurídico Administrativa. Por el nombre es de apoyo y se quita con la misma regla que en las demás DG; Francisco debe confirmarlo.'} if e['codigo'] == '10225832' else {}),
+            fuente=src_rpt_area(e['pagina'])) for e in UO_EXCLUIDAS]
+dump(os.path.join(BASE, 'organizacion', 'uo_excluidas.yaml'), {'uo_excluidas': EXC}, CAB + '# Unidades de la RPT del Área que cumplen el nivel (Servicio o Departamento) pero NO entran en VIDA, con el motivo. Nada se descarta en silencio.\n')
 dump(os.path.join(BASE, 'centros', 'centros.yaml'), {'parcial': True, 'centros': incl}, CAB)
 dump(os.path.join(BASE, 'centros', 'tipos_centro_nuevos.yaml'), {'tipos_centro_nuevos': TIPOS_NUEVOS}, CAB + '# Tipos de centro que NO existen todavía en el repo (catálogo centro.tipo). Los centros de estos tipos llevan tipo_nuevo: true.\n')
 dump(os.path.join(BASE, 'centros', 'no_encajan.yaml'), {'centros_sin_tipo_vida': noenc}, CAB + '# Centros municipales que NO encajan en los 13 tipos VIDA. No se cargan; decisión pendiente.\n')
 dump(os.path.join(BASE, 'centros', 'excluidos.yaml'), {'excluidos': excl}, CAB + '# Registros de las fuentes descartados (no municipales o fuera de alcance), con motivo.\n')
+
+# árbol del Área (texto legible, para revisar sin abrir el YAML)
+_por = collections.defaultdict(list)
+for _u in uos: _por[_u['parent']].append(_u)
+_lin = ['# Estructura del Área de Gobierno de Políticas Sociales, Familia e Igualdad que entra en VIDA (RPT 30.09.2026)', '',
+        'Generado por build.py. Formato: código, tipo, nombre, [página de la RPT]. La marca ⚠ es pendiente_verificar (Francisco debe confirmar). Los distritos y sus Departamentos de Servicios Sociales no se repiten aquí.', '', '~~~']
+def _pr(cod, d=0):
+    for _u in _por[cod]:
+        if _u['tipo'] in ('distrito',) or _u.get('distrito_codigo'): continue
+        _lin.append('%s%s  %-12s %s%s%s' % ('  ' * d, _u['codigo'], _u['tipo'], _u['nombre'], '  [p.%s]' % _u['rpt_pagina'] if _u.get('rpt_pagina') else '', '  ⚠' if _u.get('pendiente_verificar') else ''))
+        _pr(_u['codigo'], d + 1)
+_pr(AYTO)
+_lin += ['~~~', '', '## Unidades del Área que NO entran (ver organizacion/uo_excluidas.yaml)', '']
+for _e in UO_EXCLUIDAS: _lin.append('- %s  %s  %s  [p.%s]' % (_e['codigo'], _e['tipo'], _e['nombre'], _e['pagina']))
+open(os.path.join(BASE, 'organizacion', 'arbol_area.md'), 'w', encoding='utf-8').write('\n'.join(_lin) + '\n')
 
 # resumen
 print('UO', len(uos), collections.Counter(u['tipo'] for u in uos))

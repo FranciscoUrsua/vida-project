@@ -1,0 +1,255 @@
+orden;pagina;codigo;dep;nombre;primer_puesto
+1;1;10000113;65A;Delegación Área de Gobierno de Políticas Sociales, Familia e Igualdad;CONSEJERO/A TÉCNICO/A
+2;1;10002047;65A00031;Oficina Auxiliar de la Delegación AG de Políticas Sociales, Familia e Igualdad;ENCARGADO/A OF.AUX. SECRETARÍA CONCEJALÍ
+3;1;10211277;65X;Gabinete;
+4;2;10005924;65B;Secretaría General Técnica del AG de Políticas Sociales, Familia e Igualdad;CONSEJERO/A TÉCNICO/A
+5;2;10006076;65B-0032;Oficina Auxiliar Secretaría General Técnica de Políticas Sociales Famil e Iguald;ENCARGADO/A OF. AUX. SECRETARÍA DIRECCIÓ
+6;2;10222352;CO_10222352;Subdirección General de Contratación y Gestión Económica y Presupuestaria;SUBDIRECTOR/A GENERAL
+7;2;10002058;65C6;Servicio de Contratación;JEFE/A DE SERVICIO
+8;2;10224108;CO_10224108;Departamento de Contratación III;JEFE/A DE DEPARTAMENTO
+9;3;10224109;CO_10224109;Negociado de Contratación;ADJUNTO/A A SECCION
+10;3;10204080;65C7;Departamento de Contratación I;JEFE/A DE DEPARTAMENTO
+11;3;10008589;65C603;Sección de Contratación;ADJUNTO/A A SECCION
+12;3;10002075;65C60241;Sección de Tramitación de Contratos;ADJUNTO/A A SECCION
+13;3;10213077;CO_10213077;Departamento de Contratación II;JEFE/A DE DEPARTAMENTO
+14;3;10003156;65C60141;Negociado Administrativo;ADJUNTO/A A SECCION
+15;4;10005927;65C3;Servicio de Oficina Presupuestaria;JEFE/A DE SERVICIO
+16;4;10222101;CO_10222101;Departamento de Gestión Económica;JEFE/A DE DEPARTAMENTO
+17;4;10005928;65C301;Sección de Gestión Presupuestaria;ADJUNTO/A A DEPARTAMENTO
+18;4;10002070;65C30141;Negociado de Gestión Presupuestaria;ADJUNTO/A A SECCION
+19;4;10008893;65C30142;Negociado de Gastos de Financiación Afectada;ADJUNTO/A A SECCION
+20;4;10004717;65C302;Sección de Seguimiento Económico;ADJUNTO/A A DEPARTAMENTO
+21;4;10226950;CO_10226950;Negociado de Gestión Administrativa;ADJUNTO/A A SECCION
+22;5;10004719;65C30241;Negociado de Seguimiento Económico;ADJUNTO/A A SECCION
+23;5;10224934;CO_10224934;Delegado Digital;DELEGADO/A DIGITAL
+24;5;10007596;65C;Subdirección General de Coordinación de los Servicios;SUBDIRECTOR/A GENERAL
+25;5;10213075;CO_10213075;Departamento de Apoyo Administrativo;JEFE/A DE DEPARTAMENTO
+26;5;10225054;CO_10225054;Servicio de Asuntos Generales, Régimen Interior y Mantenimiento;JEFE/A DE SERVICIO
+27;5;10222830;CO_10222830;Departamento de Asuntos Generales y Régimen Interior;JEFE/A DE DEPARTAMENTO
+28;6;10004594;65C40141;Negociado Administrativo;ADJUNTO/A A SECCION
+29;6;10006790;65C40142;Negociado de Asuntos Generales;ADJUNTO/A A SECCION
+30;6;10005347;65C40143;Negociado de Registro y Atención al Ciudadano;JEFE/A DE NEGOCIADO
+31;6;10002072;65C40341;Negociado de Compras;ADJUNTO/A A SECCION
+32;6;10008098;65C40041;Unidad de Apoyo Conductores AG Familia;CONDUCTOR/A INCIDENCIAS
+33;7;10007947;65C40042;Unidad de Apoyo POSI AG Familia y Servicios Sociales;RESPONSABLE DE EDIFICIO
+34;9;10223450;CO_10223450;Departamento de Mantenimiento de Infraestructuras;JEFE/A DE DEPARTAMENTO
+35;9;10207812;65C404;Unidad Técnica de Mantenimiento de Infraestructuras;ADJUNTO/A A DEPARTAMENTO
+36;9;10004714;65C1;Servicio de Régimen Jurídico;JEFE/A DE SERVICIO
+37;9;10204079;65C2;Departamento de Régimen Jurídico;JEFE/A DE DEPARTAMENTO
+38;9;10006788;65C102;Unidad de Seguimiento Jurídico;ADJUNTO/A A DEPARTAMENTO
+39;10;10213076;CO_10213076;Departamento de Planificación, Evaluación y Seguimiento;ADJUNTO/A A DEPARTAMENTO
+40;10;10004718;65C20141;Negociado de Tramitación Administrativa;ADJUNTO/A A SECCION
+41;10;10212025;CO_10212025;Servicio de Recursos Humanos;JEFE/A DE SERVICIO
+42;10;10222831;CO_10222831;Departamento de Recursos Humanos;JEFE/A DE DEPARTAMENTO
+43;10;10228301;CO_10228301;Departamento de Provisión de Puestos de Trabajo;ADJUNTO/A A DEPARTAMENTO
+44;10;10225295;CO_10225295;Unidad de Provisión de Puestos de Trabajo I;ADJUNTO/A A UNIDAD
+45;11;10210227;65C50142;Unidad de Provisión de Puestos de Trabajo II;ADJUNTO/A A UNIDAD
+46;11;10005930;65C501;Sección de Gestión de Personal;ADJUNTO/A A DEPARTAMENTO
+47;11;10008896;65C50141;Negociado de Gestión de Personal;ADJUNTO/A A SECCION
+48;11;10008897;65C502;Unidad de Organización de Personal;ADMINISTRATIVO/A-AUXILIAR ADMINISTRATIV.
+49;11;10200026;65C50241;Negociado de Organización de Personal;ADJUNTO/A A SECCION
+50;12;10215893;CO_10215893;Coordinación General de Políticas Sociales, Familia e Igualdad;VOCAL/A ASESOR/A
+51;12;10217001;CO_10217001;Oficina Auxiliar de Coordinación General de Políticas Sociales, Familia e Iguald;ENCARGADO/A OF. AUX. SECRETARÍA DIRECCIÓ
+52;13;10225897;CO_10225897;Dirección General de Educación, Juventud y Voluntariado;CONSEJERO/A TÉCNICO/A
+53;13;10005250;659;Subdirección General de Educación y Juventud;SUBDIRECTOR/A GENERAL
+54;13;10007607;659-0032;Oficina Auxiliar de la Subdirección General de Educación y Juventud;ENCARGADO/A OFICINA AUXILIAR SECRETARÍA
+55;13;10222836;CO_10222836;Servicio de Actividades Educativas;JEFE/A DE SERVICIO
+56;13;10219700;CO_10219700;Unidad de Coordinación Aulas Naturaleza;ADJUNTO/A A DEPARTAMENTO
+57;13;10002416;65940441;Sección de Naturaleza Casa de Campo;JEFE/A DE SECCION
+58;14;10002761;65940461;Sección de Naturaleza Palacio Valdés;JEFE/A DE SECCION
+59;14;10002749;65940462;Sección de Naturaleza Nuestra Señora de la Paloma;JEFE/A DE SECCION
+60;14;10222837;CO_10222837;Departamento de Progr. Socioeducativos Conciliación de Vida Familiar y Laboral;JEFE/A DE DEPARTAMENTO
+61;14;10228290;CO_10228290;Sección de Educación Especial;JEFE/A DE DIVISION
+62;14;10002410;659403;Unidad de Apoyo Escolar;JEFE/A DE UNIDAD
+63;15;10002409;659402;Departamento de Extensión Educativa;JEFE/A DE DEPARTAMENTO
+64;15;10002412;65940251;Sección de Recorridos Urbanos;JEFE/A DE SECCION
+65;15;10002413;65940451;Sección de Actividades al Aire Libre;JEFE/A DE SECCION
+66;15;10004676;65940452;Sección de Educación Ambiental;JEFE/A DE SECCION
+67;15;10002414;65940253;Sección de Actividades Artísticas;JEFE/A DE SECCION
+68;16;10003778;65940254;Sección de Museos;JEFE/A DE DIVISION
+69;16;10002381;6594;Departamento de Apoyo a la Gestión Educativa;ADJUNTO/A A DEPARTAMENTO
+70;16;10002408;659401;Sección de Gestión Administrativa I;JEFE/A DE NEGOCIADO
+71;16;10002411;65940141;Sección de Gestión Administrativa II;ADJUNTO/A A SECCION
+72;16;10211675;CO_10211675;Sección de Gestión Administrativa III;ADJUNTO/A A SECCION
+73;16;10223675;CO_10223675;Servicio de Coordinación Jurídico Administrativa;JEFE/A DE SERVICIO
+74;16;10223676;CO_10223676;Departamento Jurídico y de Asuntos Generales;JEFE/A DE DEPARTAMENTO
+75;17;10227490;CO_10227490;Departamento de Contratación;JEFE/A DE DEPARTAMENTO
+76;17;10223705;CO_10223705;Negociado de Contratación;ADJUNTO/A A UNIDAD
+77;17;10001061;6591;Departamento de Centros Docentes;JEFE/A DE DEPARTAMENTO
+78;17;10001070;659101;Sección de Subvenciones;ADJUNTO/A A SECCION
+79;17;10002398;65910142;Sección de Personal de Centros Docentes;ADMINISTRATIVO/A-AUXILIAR ADMINISTRATIV.
+80;22;10227489;CO_10227489;Servicio de Juventud y Voluntariado;JEFE/A DE SERVICIO
+81;23;10002857;6592;Departamento de Juventud;JEFE/A DE DEPARTAMENTO
+82;23;10219750;CO_10219750;Unidad de Coordinación de Centros Juveniles;ADJUNTO/A A DEPARTAMENTO
+83;23;10002863;659201;Unidad de Gestión y Actividades Juveniles;ADJUNTO/A A DEPARTAMENTO
+84;23;10002865;65920141;Negociado de Actividades;JEFE/A DE NEGOCIADO
+85;23;10002866;65920142;Negociado de Gestión Administrativa;ADJUNTO/A A SECCION
+86;24;10008911;659202;Unidad de Programas y Recursos Juveniles;ADJUNTO/A A DEPARTAMENTO
+87;24;10211162;CO_10211162;Negociado de Gestión de Centros Juveniles;JEFE/A DE NEGOCIADO
+88;24;10008912;65920241;Negociado de Recursos Juveniles;JEFE/A DE NEGOCIADO
+89;24;10008593;65L4;Departamento de Voluntariado;JEFE/A DE DEPARTAMENTO
+90;24;10214065;CO_10214065;Unidad de Relaciones con Entidades Sociales y Gestión Económico-Administrativa;ADJUNTO/A A DEPARTAMENTO
+91;25;10209925;65L401;Sección de Proyectos de Voluntariado con Entidades Sociales;JEFE/A DE SECCION
+92;25;10211331;CO_10211331;Sección de Proyectos Permanentes;JEFE/A DE SECCION
+93;25;10008908;659A;Departamento de Coordinación y Enseñanzas Artísticas;JEFE/A DE DEPARTAMENTO
+94;25;10002391;659A02;Sección de Enseñanzas Artísticas;ADJUNTO/A A DEPARTAMENTO
+95;26;10002404;659A0200;Negociado de Asuntos Generales;ADJUNTO/A A SECCION
+96;26;10204950;659A0202;Escuela Municipal de Arte Dramático;P.O.S.I./P.O.D.O.
+97;26;10002400;659A0204;Escuela Municipal de Cerámica de la Moncloa;DIRECTOR DE CENTRO
+98;27;10008910;659A03;Sección de Recursos;JEFE/A DE SECCION
+99;27;10002380;6593;Servicio de Educación Infantil y Otros Programas;JEFE/A DE SERVICIO
+100;27;10218780;CO_10218780;Departamento de Programas Educativos;JEFE/A DE DEPARTAMENTO
+101;27;10228460;CO_10228460;Sección de Apoyo a Programas Educativos;JEFE/A DE SECCION
+102;28;10002397;65930242;Negociado de Programas;ADJUNTO/A A SECCION
+103;28;10002403;659303;Sección de Educación de Adultos;JEFE/A DE SECCION
+104;28;10008913;659301;Sección de Gestión Administrativa y Apoyo Jurídico;ADJUNTO/A A DEPARTAMENTO
+105;29;10008914;65930141;Sección de Gestión;ADJUNTO/A A SECCION
+106;29;10002820;659304;Residencia Internado San Ildefonso;PSICÓLOGO/A
+107;31;10214729;CO_10214729;Departamento de Educación Infantil;JEFE/A DE DEPARTAMENTO
+108;31;10224450;CO_10224450;Unidad de Apoyo y Coordinación de Escuelas Infantiles;EDUCADOR/A
+109;32;10002402;659305;Unidad de Educación Infantil;ADJUNTO/A A DEPARTAMENTO
+110;32;10005503;659306;Sección de Escuelas Infantiles;JEFE/A DE SECCION
+111;32;10229055;CO_10229055;Negociado de Escuelas Infantiles II;JEFE/A DE NEGOCIADO
+112;33;10002396;65930641;Negociado de Escuelas Infantiles I;JEFE/A DE NEGOCIADO
+113;33;10003762;659307;Sección de Escuela Infantil El Sol;DIRECTOR DE CENTRO
+114;35;10004087;659308;Sección de Escuela Infantil La Paloma;DIRECTOR DE CENTRO
+115;36;10006094;65K-0032;Oficina Auxiliar Dirección General de Educación, Juventud y Voluntariado;ENCARGADO/A OF. AUX. SECRETARÍA DIRECCIÓ
+116;37;10005946;65P;Dirección General de Inclusión Social y Cooperación al Desarrollo;CONSEJERO/A TÉCNICO/A
+117;37;10004721;65P00032;Oficina Auxiliar de la Dirección General de Inclusión Social;ENCARGADO/A OF. AUX. SECRETARÍA DIRECCIÓ
+118;37;10213127;CO_10213127;Subdirección General de Cooperación al Desarrollo;SUBDIRECTOR/A GENERAL
+119;37;10213511;CO_10213511;Oficina Auxiliar SG de Cooperación al Desarrollo;ENCARGADO/A OFICINA AUXILIAR SECRETARÍA
+120;37;10218716;CO_10218716;Servicio de Ciudadanía Global y Cooperación Internacional para el Desarrollo;JEFE/A DE SERVICIO
+121;38;10219000;CO_10219000;Unidad de Gestión;ADMINISTRATIVO/A-AUXILIAR ADMINISTRATIV.
+122;38;10223380;CO_10223380;Sección de Educación e Investigación;ADJUNTO/A A DEPARTAMENTO
+123;38;10223381;CO_10223381;Sección de Comunicación y Participación;ADJUNTO/A A DEPARTAMENTO
+124;38;10005351;65L501;Unidad de Planificación y Programación;ADJUNTO/A A DEPARTAMENTO
+125;38;10004711;65Q;Subdirección General de Inclusión Social;SUBDIRECTOR/A GENERAL
+126;38;10004728;65Q00032;Oficina Auxiliar de la Subdirección General de Inclusión Social;ENCARGADO/A OFICINA AUXILIAR SECRETARÍA
+127;38;10222614;CO_10222614;Departamento de Prevención del Sinhogarismo y Atención a Personas sin Hogar;TÉCNICO/A SUPERIOR
+128;39;10223534;CO_10223534;Sección de Atención a Personas sin Hogar;ADJUNTO/A A DEPARTAMENTO
+129;39;10229075;CO_10229075;Sección de Colaboración Público Privada;ADJUNTO/A A DEPARTAMENTO
+130;39;10229076;CO_10229076;Sección de Recursos y Programas;ADJUNTO/A A DEPARTAMENTO
+131;39;10229077;CO_10229077;Negociado de Apoyo;JEFE/A DE NEGOCIADO
+132;40;10002093;65S203;Unidad Técnica de Centro de Acogida San Isidro;PSICÓLOGO/A
+133;50;10003115;65S20341;Negociado Administrativo del Centro de Acogida San Isidro;JEFE/A DE NEGOCIADO
+134;50;10004092;65S01;Sección de Inclusión Social;ADJUNTO/A A DEPARTAMENTO
+135;51;10222629;CO_10222629;Servicio de Coordinación Jurídico Administrativa;JEFE/A DE SERVICIO
+136;51;10229018;CO_10229018;Departamento de Coordinación Jurídico Administrativa;JEFE/A DE DEPARTAMENTO
+137;51;10229019;CO_10229019;Unidad de Gestión Económica;ADJUNTO/A A DEPARTAMENTO
+138;51;10229020;CO_10229020;Sección de Gestión Administrativa;ADJUNTO/A A SECCION
+139;51;10229022;CO_10229022;Negociado de Gestión Administrativa I;JEFE/A DE NEGOCIADO
+140;52;10229023;CO_10229023;Negociado de Gestión Administrativa II;JEFE/A DE NEGOCIADO
+141;52;10229024;CO_10229024;Negociado de Gestión Administrativa III;JEFE/A DE NEGOCIADO
+142;52;10005945;CO_10005945;Departamento de Convivencia e Integración;CONSULTOR/A
+143;52;10004876;65Q4201;Sección de Atención a la Inmigración e Interculturalidad;ADJUNTO/A A DEPARTAMENTO
+144;52;10006801;65Q402;Sección de Seguimiento de Programas;JEFE/A DE SECCION
+145;52;10008592;65Q40241;Negociado de Seguimiento de Programas;AUXILIAR ADMINISTRATIVO/A
+146;53;10217004;CO_10217004;Oficina Auxiliar de la DG de Igualdad y Contra la Violencia de Género;ENCARGADO/A OF. AUX. SECRETARÍA DIRECCIÓ
+147;53;10215894;CO_10215894;Subdirección General de Igualdad y Diversidad;SUBDIRECTOR/A GENERAL
+148;53;10217002;CO_10217002;Oficina Auxiliar de la Subdirección General de Igualdad y Diversidad;ENCARGADO/A OFICINA AUXILIAR SECRETARÍA
+149;53;10217376;CO_10217376;Servicio de Transversalidad, Igualdad y Diversidad;JEFE/A DE SERVICIO
+150;53;10228017;CO_10228017;Departamento de Análisis y Asesoramiento;JEFE/A DE DEPARTAMENTO
+151;53;10004725;65Q101;Sección de Programas de Transversalidad;AGENTE DE IGUALDAD
+152;55;10207410;65S3;Departamento de Igualdad y Diversidad;JEFE/A DE DEPARTAMENTO
+153;55;10006102;65P01;Sección de Coordinación Recursos;JEFE/A DE SECCION
+154;56;10006103;65Q106;Unidad de Promoción de la Igualdad;ADJUNTO/A A DEPARTAMENTO
+155;56;10207409;65P1;Departamento de Apoyo Técnico y Administrativo;JEFE/A DE DEPARTAMENTO
+156;57;10228940;CO_10228940;Negociado de Gestión Administrativa;JEFE/A DE NEGOCIADO
+157;57;10207816;65P002;Unidad de Subvenciones;ADJUNTO/A A DEPARTAMENTO
+158;57;10215896;CO_10215896;Subdirección General de Prevención y Atención Frente a la Violencia de Genero;SUBDIRECTOR/A GENERAL
+159;57;10216641;CO_10216641;Departamento de Atención a la Violencia de Pareja/Expareja;JEFE/A DE DEPARTAMENTO
+160;58;10006802;65Q104;Unidad de Atención a la Violencia de Pareja/Expareja;JEFE/A DE UNIDAD
+161;58;10005646;65Q105;Sección de Atención a la Violencia de Pareja/Expareja;JEFE/A DE SECCION
+162;58;10217005;CO_10217005;Oficina Auxiliar de la SG Prevención y Atención frente a la Violencia de Género;ENCARGADO/A OFICINA AUXILIAR SECRETARÍA
+163;58;10222079;CO_10222079;Servicio de Prevención y Atención Frente a la Violencia de Género;JEFE/A DE SERVICIO
+164;58;10227152;CO_10227152;Departamento de Otras Violencias;JEFE/A DE DEPARTAMENTO
+165;58;10216642;CO_10216642;Unidad de Atención a Otras Violencias;JEFE/A DE UNIDAD
+166;59;10216643;CO_10216643;Sección de Atención a Otras Violencias;JEFE/A DE SECCION
+167;60;10005936;65H;Dirección General de Mayores y Prevención de la Soledad No Deseada;VOCAL/A ASESOR/A
+168;60;10006086;65H-0032;Oficina Auxiliar de la Dirección General de Mayores y Prev de la soledad no des;ENCARGADO/A OF. AUX. SECRETARÍA DIRECCIÓ
+169;60;10007601;65J;Subdirección General de Mayores y Prevención de la Soledad no Deseada;SUBDIRECTOR/A GENERAL
+170;60;10008899;65J00032;Oficina Auxiliar de la Subdirección General de Mayores y Prev soledad no deseada;ENCARGADO/A OFICINA AUXILIAR SECRETARÍA
+171;60;10227501;CO_10227501;Departamento de Apoyo Administrativo;JEFE/A DE DEPARTAMENTO
+172;60;10004089;65J1;Departamento de Servicios de Ayuda a Domicilio;ADJUNTO/A A DEPARTAMENTO
+173;61;10228897;CO_10228897;Unidad de Análisis y Control;ADJUNTO/A A DEPARTAMENTO
+174;61;10002107;65J10241;Negociado Administrativo;ADJUNTO/A A SECCION
+175;61;10002090;65J101;Sección de Recursos Humanos a Domicilio;JEFE/A DE SECCION
+176;61;10006087;65J102;Sección de Recursos Técnicos a Domicilio;JEFE/A DE SECCION
+177;62;10005937;65J2;Departamento de Centros de Día y Residenciales;JEFE/A DE DEPARTAMENTO
+178;62;10205851;65J20241;Unidad Administrativa y de Control;ADJUNTO/A A DEPARTAMENTO
+179;63;10227502;CO_10227502;Sección de Centro de Día Zona 2 y Recursos Residenciales;JEFE/A DE SECCION
+180;63;10008900;65J203;Sección de Centros de Día Zona 1;JEFE/A DE SECCION
+181;64;10002106;65J205;Sección de Atención Geriátrica;MÉDICO/A
+182;64;10203350;65R3;Departamento de Coordinación y Seguimiento de la Dependencia;JEFE/A DE DEPARTAMENTO
+183;65;10203875;65R301;Unidad de Tramitación y Seguimiento de la Dependencia;ADJUNTO/A A DEPARTAMENTO
+184;65;10203851;65R302;Unidad de Gestión y Acceso a Servicios y Prestaciones del Sistema;JEFE/A DE SECCION
+185;66;10005938;65J3;Departamento de Programación, Evaluación y Desarrollo;JEFE/A DE DEPARTAMENTO
+186;67;10004879;65J301;Sección de Desarrollo;JEFE/A DE SECCION
+187;67;10006089;65J302;Sección de Programación, Evaluación y Formación;ADJUNTO/A A DEPARTAMENTO
+188;67;10008905;65J204;Sección de Centros de Mayores;JEFE/A DE SECCION
+189;68;10008901;65R1;Servicio de Coordinación Jurídico Administrativa;JEFE/A DE SERVICIO
+190;68;10225902;CO_10225902;Departamento de Gestión Económica;JEFE/A DE DEPARTAMENTO
+191;68;10228261;CO_10228261;Departamento de Apoyo Técnico;JEFE/A DE DEPARTAMENTO
+192;68;10008939;65R10141;Negociado Administrativo;ADJUNTO/A A SECCION
+193;69;10216751;CO_10216751;Oficina Auxiliar de la Dirección General de Serv. Sociales y Atención a la disc;ENCARGADO/A OF. AUX. SECRETARÍA DIRECCIÓ
+194;69;10220375;CO_10220375;Subdirección General de Innovación Social y Atención a la Discapacidad;SUBDIRECTOR/A GENERAL
+195;69;10220229;CO_10220229;Oficina Auxiliar de la Subdirección General de Innovación Social;ENCARGADO/A OFICINA AUXILIAR SECRETARÍA
+196;69;10220401;CO_10220401;Servicio de Innovación, Calidad y Evaluación;JEFE/A DE SERVICIO
+197;69;10220402;CO_10220402;Departamento de Sistemas de Información;JEFE/A DE DEPARTAMENTO
+198;70;10220404;CO_10220404;Departamento de Planificación;JEFE/A DE DEPARTAMENTO
+199;70;10224919;CO_10224919;Departamento de Apoyo a la Discapacidad;JEFE/A DE DEPARTAMENTO
+200;70;10207500;65S;Subdirección General de Servicios Sociales y Emergencia Social;SUBDIRECTOR/A GENERAL
+201;70;10002056;65S00032;Oficina Auxiliar de la Subdirección Gral. de Serv. Sociales y Emergencia Social;ENCARGADO/A OFICINA AUXILIAR SECRETARÍA
+202;70;10216876;CO_10216876;Departamento de Gestión y Prestaciones en la Atención Social Primaria;TÉCNICO/A SUPERIOR
+203;71;10216877;CO_10216877;Unidad de Asesoramiento 1;JEFE/A DE UNIDAD
+204;71;10216878;CO_10216878;Unidad de Asesoramiento 2;ADJUNTO/A A DEPARTAMENTO
+205;72;10216880;CO_10216880;Sección de Tramitación Administrativa;ADJUNTO/A A SECCION
+206;72;10216879;CO_10216879;Departamento de Prestaciones Económicas y Tarjeta Familias;JEFE/A DE DEPARTAMENTO
+207;76;10225805;CO_10225805;Negociado I. Oficina de Tramitación, Gestión y Jutificación de Prestaciones Eco;JEFE/A DE NEGOCIADO
+208;76;10225806;CO_10225806;Negociado II. Oficina de Tramitación, Gestión y Justific. de Prestaciones Econ.;JEFE/A DE NEGOCIADO
+209;76;10225807;CO_10225807;Negociado III Oficina de Tramitación Gestión y Justificación de Prestaciones eco;JEFE/A DE NEGOCIADO
+210;76;10225808;CO_10225808;Negociado IV Oficina de Tramitación Gestión y Justificación de Prestaciones Econ;JEFE/A DE NEGOCIADO
+211;76;10225809;CO_10225809;Negociado de Prestaciones Económicas;JEFE/A DE NEGOCIADO
+212;77;10222613;CO_10222613;Servicio de Coordinación Jurídico-Administrativa;JEFE/A DE SERVICIO
+213;77;10225832;CO_10225832;Departamento de Coordinación Jurídico Administrativa;ADJUNTO/A A DEPARTAMENTO
+214;77;10002059;65R2;Departamento de Coordinación y Programación de la Atención Social Primaria;JEFE/A DE DEPARTAMENTO
+215;78;10225833;CO_10225833;Unidad de Programación de Sistemas de Información;ADJUNTO/A A DEPARTAMENTO
+216;78;10002078;65R201;Unidad de Coordinación de Atención Social Primaria;ADJUNTO/A A DEPARTAMENTO
+217;78;10006081;65R202;Sección de Coordinación de Atención Social Primaria Zona 3;JEFE/A DE SECCION
+218;78;10006082;65R203;Sección de Coordinación de Atención Social Primaria Zona 1;JEFE/A DE SECCION
+219;78;10006083;65R204;Sección de Coordinación de Atención Social Primaria Zona 2;JEFE/A DE SECCION
+220;78;10005934;65S2;Departamento de SAMUR Social y Emergencia Social;JEFE/A DE DEPARTAMENTO
+221;79;10223200;CO_10223200;Unidad de Comunicación Centros, Recursos de Alojamiento y Material de Emergenc.;ADJUNTO/A A DEPARTAMENTO
+222;79;10006796;65S201;Sección de Coordinación y Apoyo;ADJUNTO/A A DEPARTAMENTO
+223;79;10002092;65S202;Unidad de Información y Atención Permanente Emergencias Sociales;JEFE/A DE UNIDAD
+224;81;10004095;65S20241;Negociado Administrativo;ADJUNTO/A A UNIDAD
+225;81;10002076;65F105;Unidad Técnica de Apoyo y Documentación;ADJUNTO/A A DEPARTAMENTO
+226;82;10216806;CO_10216806;Oficina Auxiliar de la Dirección General de Familia e Infancia;ENCARGADO/A OF. AUX. SECRETARÍA DIRECCIÓ
+227;82;10007602;65L;Subdirección General de Familia e Infancia;SUBDIRECTOR/A GENERAL
+228;82;10007604;65L00032;Oficina Auxiliar de la Subdirección General de Familia e Infancia;ENCARGADO/A OFICINA AUXILIAR SECRETARÍA
+229;82;10223125;CO_10223125;Servicio de Coordinación Jurídico Administrativa;JEFE/A DE SERVICIO
+230;82;10219001;CO_10219001;Departamento Jurídico y de Asuntos Generales;JEFE/A DE DEPARTAMENTO
+231;82;10225863;CO_10225863;Negociado de Subvenciones;ADJUNTO/A A SECCION
+232;83;10228046;CO_10228046;Departamento de Planificación y Estrategia de Familia e Infancia;TÉCNICO/A SUPERIOR
+233;83;10219003;CO_10219003;Unidad de Participación de Infancia y Adolescencia y Difusión de sus Derechos;JEFE/A DE UNIDAD
+234;83;10228809;CO_10228809;Negociado de Planificación y Estrategia;ADJUNTO/A A SECCION
+235;83;10002061;65L1;Departamento de Prevención del Riesgo Social en la Infancia y Adolescencia;JEFE/A DE DEPARTAMENTO
+236;83;10002098;65L10241;Negociado de Programas de Prevención;ADJUNTO/A A SECCION
+237;84;10209950;65L103;Unidad Técnica de Programas de Prevención;JEFE/A DE UNIDAD
+238;84;10004103;65L101;Sección de Coordinación de Programas de Prevención;ASESOR/A TÉCNICO/A
+239;84;10005940;65L2;Departamento de Protección a la Infancia y Adolescencia;JEFE/A DE DEPARTAMENTO
+240;84;10004878;65L201;Sección de Coordinación de Centros de Atención a la Infancia;PSICÓLOGO/A
+241;85;10002088;65L203;Unidad de Centro Atención a la Infancia I;PSICÓLOGO/A
+242;85;10005653;65L20341;Negociado de Centro Atención a la Infancia I;JEFE/A DE NEGOCIADO
+243;85;10008904;65L204;Sección de Coordinación de Centro Atención Infancia I;JEFE/A DE SECCION
+244;86;10002089;65L205;Unidad Centro Atención a la Infancia II;PSICÓLOGO/A
+245;86;10206301;65L20A;Sección de Coordinación Centro de Atención a la Infancia II;JEFE/A DE SECCION
+246;86;10005654;65L20541;Negociado de Centro Atención a la Infancia II;JEFE/A DE NEGOCIADO
+247;87;10004188;65L207;Unidad Centro Atención a la Infancia III;PSICÓLOGO/A
+248;87;10005655;65L20741;Negociado de Centro Atención a la Infancia III;JEFE/A DE NEGOCIADO
+249;87;10008903;65L208;Sección de Coordinación Centro Atención Infancia III;JEFE/A DE SECCION
+250;88;10004104;65L20241;Negociado de Programas Atención;ADJUNTO/A A SECCION
+251;88;10006097;65L20251;División de Seguimiento de Recursos;ADJUNTO/A A SECCION
+252;88;10005942;65L3;Departamento de Familia;JEFE/A DE DEPARTAMENTO
+253;88;10219002;CO_10219002;Unidad Técnica de Intervención Parental;JEFE/A DE UNIDAD
+254;88;10006098;65L301;Sección de Coordinación de Programas de Familia;ADJUNTO/A A DEPARTAMENTO

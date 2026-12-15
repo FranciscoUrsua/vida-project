@@ -1,0 +1,26 @@
+# Paquete municipal Madrid - generado por build.py el 2026-12-14 a partir de fuentes oficiales (ver README.md).
+# BORRADOR para revisión de Francisco. No cargar sin revisar.
+# Tipos de UO que NO existen todavía en el repo (TiposUnidadOrganizativaSeeder, 7 tipos). Las UO de estos tipos llevan tipo_nuevo: true.
+tipos_uo_nuevos:
+- codigo: coordinacion
+  nombre: Coordinación General
+  tipo_nuevo: true
+  nivel: entre area_gobierno y dg
+  motivo: 'La Coordinación General de Políticas Sociales, Familia e Igualdad (10215893) es el primer nivel que Francisco necesita; cuelga del Área y de ella cuelgan las DG. Ninguno de los 7 tipos del repo
+    es ese nivel: dg es otro rango (órgano directivo inferior a la Coordinación) y mezclarlos haría que dos niveles distintos de la RPT compartieran tipo.'
+  convencion: Código en snake_case como los 7 del repo (ayuntamiento, area_gobierno, distrito, dg, sg, departamento, centro).
+  fuente:
+    fuente: Francisco Ursua, 15/12/2026
+    consultado: '2026-12-15'
+    nota_fuente: 'Decisión de Francisco (t62u, regla 7): usar el tipo del repo que encaje y, si no hay ninguno, proponer un tipo nuevo. Código y nombre propuestos por ZXBot, a confirmar.'
+- codigo: servicio
+  nombre: Servicio
+  tipo_nuevo: true
+  nivel: entre sg y departamento
+  motivo: En la RPT hay Servicios (jefatura «JEFE/A DE SERVICIO», nivel 29) entre la SG y el Departamento (nivel 28). El repo no tiene tipo de UO para ellos y asimilarlos a departamento borraría un nivel
+    de la RPT que Francisco quiere modelar.
+  convencion: Código en snake_case como los 7 del repo.
+  fuente:
+    fuente: Francisco Ursua, 15/12/2026
+    consultado: '2026-12-15'
+    nota_fuente: 'Decisión de Francisco (t62u, regla 7): niveles Área, Coordinación General, DG, SG, Servicios y Departamentos. Código y nombre propuestos por ZXBot, a confirmar.'

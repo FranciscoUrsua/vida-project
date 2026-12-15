@@ -2,10 +2,12 @@
  "uo_tipo": {
   "ayuntamiento": 1,
   "area_gobierno": 1,
+  "coordinacion": 1,
   "dg": 6,
   "sg": 9,
-  "distrito": 21,
-  "departamento": 23
+  "servicio": 7,
+  "departamento": 55,
+  "distrito": 21
  },
  "centros_tipo": {
   "css_general": 40,
@@ -183,232 +185,232 @@
   [
    "MAD-C-11089192",
    "Centro de crisis 24h contra la violencia sexual Pilar Estébanez",
-   "La fuente no publica distrito/barrio."
+   "UO por competencia: Departamento de Otras Violencias (10227152): violencia sexual y trata y explotación sexual, o sea, las violencias que no son de pareja. Criterio de competencia por exclusión; la RPT no lista el centro. La fuente no publica distrito/barrio."
   ],
   [
    "MAD-C-12600960",
    "Centro ASPA 5. Ámbito de actuación: Cañada Real.",
-   "Programa de Apoyo Socioeducativo y Prelaboral para Adolescentes. La fuente no publica distrito/barrio."
+   "Programa de Apoyo Socioeducativo y Prelaboral para Adolescentes. UO por competencia: SG de Familia e Infancia (10007602): el candidato es el Departamento de Prevención del Riesgo Social en la Infancia y Adolescencia (10002061), pero la RPT no lo documenta; se queda en la SG hasta que Francisco lo confirme. La fuente no publica distrito/barrio."
   ],
   [
    "MAD-C-10201656",
    "Centro de Atención a la Infancia CAI 10 Villaverde",
-   "Centro de Atención a la Infancia (protección de menores). La fuente no publica distrito/barrio."
+   "Centro de Atención a la Infancia (protección de menores). UO por competencia: Departamento de Protección a la Infancia y Adolescencia (10005940). La RPT lo confirma: la Sección de Coordinación de Centros de Atención a la Infancia y las Unidades de los CAI I, II y III vienen a continuación (p.84-87). La fuente no publica distrito/barrio."
   ],
   [
    "MAD-C-5426327",
    "Centro de Día Infantil del Distrito Arganzuela (en CEIP Menéndez Pelayo)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-6107406",
    "Centro de Día Infantil del Distrito Carabanchel 1 (en CEIP Perú)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-171026",
    "Centro de Día Infantil del Distrito Carabanchel 2 (en CEIP Capitán Cortés)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-169324",
    "Centro de Día Infantil del Distrito Centro 1 (en sede Cruz Roja)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-6108331",
    "Centro de Día Infantil del Distrito Centro 2 (en CEIP Antonio Moreno Rosales)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-170988",
    "Centro de Día Infantil del Distrito Chamartín (en Centro Cultural Nicolás Salmerón)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-6108345",
    "Centro de Día Infantil del Distrito Chamberí (en CEIP Fernando el Católico)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-6107330",
    "Centro de Día Infantil del Distrito Ciudad Lineal (en CEIP Ghandi)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-170993",
    "Centro de Día Infantil del Distrito Fuencarral-El Pardo (en Casa de los Niños)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-171058",
    "Centro de Día Infantil del Distrito Hortaleza (en Centro Santiago Apóstol)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-171009",
    "Centro de Día Infantil del Distrito Latina 1 (en CEIP Costa Rica)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-6105543",
    "Centro de Día Infantil del Distrito Latina 2 (en CEIP Bolivia)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-10922826",
    "Centro de Día Infantil del Distrito Latina 3 (en CEIP Jovellanos)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-6106604",
    "Centro de Día Infantil del Distrito Moratalaz (en CEIP Fontarron)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-170979",
    "Centro de Día Infantil del Distrito Puente de Vallecas 1 (en CEIP García Morente)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-6108383",
    "Centro de Día Infantil del Distrito Puente de Vallecas 2 (en CEIP Javier de Miguel)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-6106345",
    "Centro de Día Infantil del Distrito Retiro (en CEIP Ciudad de Roma)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-171083",
    "Centro de Día Infantil del Distrito San Blas-Canillejas 1 (en CEIP La Alameda)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-6107166",
    "Centro de Día Infantil del Distrito San Blas-Canillejas 2 (en CEIP República de Chile)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-5426500",
    "Centro de Día Infantil del Distrito Tetuán 1 (en Centro Social Comunitario Josefa Amar)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-6106536",
    "Centro de Día Infantil del Distrito Tetuán 2 (en CEIP Ignacio Zuloaga)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-11388150",
    "Centro de Día Infantil del Distrito Tetuán 3 (en sede Cruz Roja)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-6108339",
    "Centro de Día Infantil del Distrito Usera 1 (en CEIP Marcelo Usera)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-5426510",
    "Centro de Día Infantil del Distrito Usera 2 (en CEIP Ciudad de Jaén)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-5426540",
    "Centro de Día Infantil del Distrito Vicálvaro (en CEIP Doctor Severo Ochoa)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-6107095",
    "Centro de Día Infantil del Distrito Villa de Vallecas (en CEIP Honduras)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-171077",
    "Centro de Día Infantil del Distrito Villaverde 1 (en CEIP Navas de Tolosa)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-6107234",
    "Centro de Día Infantil del Distrito Villaverde 2 (en CEIP Cristóbal Colón)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-11826998",
    "Centro de Día Infantil del Distrito Villaverde 3 (en CEIP El Espinillo)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG."
   ],
   [
    "MAD-C-173553",
    "Programa Quedamos al salir de clase Distrito Centro (en CEIP Emilia Pardo Bazán)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. Es un programa en un colegio, no un centro propio."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG. Es un programa en un colegio, no un centro propio."
   ],
   [
    "MAD-C-173540",
    "Programa Quedamos al salir de clase Distrito de Moratalaz (en CEIP Francisco de Luis)",
-   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. Es un programa en un colegio, no un centro propio."
+   "UO asignada por materia (Familia e Infancia); el dataset no indica si lo gestiona la DG o la Junta de Distrito. UO por competencia: SG de Familia e Infancia (10007602): ningún Departamento de la RPT recoge claramente estos centros de día infantiles (según el dataset puede gestionarlos la Junta de Distrito), así que se queda en la SG. Es un programa en un colegio, no un centro propio."
   ],
   [
    "MAD-C-5505290",
    "Puntos de Encuentro Familiar (PEF)",
-   "El dataset publica un único registro para todos los Puntos de Encuentro Familiar; puede haber varias sedes no desglosadas."
+   "El dataset publica un único registro para todos los Puntos de Encuentro Familiar; puede haber varias sedes no desglosadas. UO por competencia: Departamento de Familia (10005942): competencia por el nombre, la RPT no lista el servicio."
   ],
   [
    "MAD-C-4563721",
    "Centro de Día Municipal 'Carmen Laforet'",
-   "Centro de día municipal para mayores. La fuente no publica distrito/barrio."
+   "Centro de día municipal para mayores. UO por competencia: Departamento de Centros de Día y Residenciales (10005937). La RPT lo confirma: sus Secciones de Centros de Día Zona 1 y Zona 2 y Recursos Residenciales y la Sección de Atención Geriátrica vienen a continuación (p.63-64). La fuente no publica distrito/barrio."
   ],
   [
    "MAD-C-11779",
    "Centro de Día Municipal 'Santa Engracia'",
-   "Centro de día municipal para mayores. La fuente no publica distrito/barrio."
+   "Centro de día municipal para mayores. UO por competencia: Departamento de Centros de Día y Residenciales (10005937). La RPT lo confirma: sus Secciones de Centros de Día Zona 1 y Zona 2 y Recursos Residenciales y la Sección de Atención Geriátrica vienen a continuación (p.63-64). La fuente no publica distrito/barrio."
   ],
   [
    "MAD-C-11602107",
    "Oficina de Vida Independiente para personas con discapacidad intelectual o del desarrollo",
-   "Oficina municipal (correo @madrid.es). La fuente no publica distrito/barrio."
+   "Oficina municipal (correo @madrid.es). UO por competencia: Departamento de Apoyo a la Discapacidad (10224919): competencia por el nombre; es el único Departamento de discapacidad de la SG de Innovación Social y Atención a la Discapacidad. La fuente no publica distrito/barrio."
   ],
   [
    "MAD-C-12316326",
    "Centro Acogida El Vivero",
-   "Centro de acogida que figura solo en el dataset genérico 212774; no consta expresamente que sea de la red municipal."
+   "Centro de acogida que figura solo en el dataset genérico 212774; no consta expresamente que sea de la red municipal. UO por competencia: Departamento de Prevención del Sinhogarismo y Atención a Personas sin Hogar (10222614), como el resto de la red."
   ],
   [
    "MAD-C-12076300",
    "Centro de Acogida Mejía Lequerica",
-   "Centro de acogida que figura solo en el dataset genérico 212774; no consta expresamente que sea de la red municipal."
+   "Centro de acogida que figura solo en el dataset genérico 212774; no consta expresamente que sea de la red municipal. UO por competencia: Departamento de Prevención del Sinhogarismo y Atención a Personas sin Hogar (10222614), como el resto de la red."
   ],
   [
    "MAD-C-5309191",
    "Centro de acogida para familias inmigrantes - San Roque",
-   "Centro de acogida que figura solo en el dataset genérico 212774; no consta expresamente que sea de la red municipal."
+   "Centro de acogida que figura solo en el dataset genérico 212774; no consta expresamente que sea de la red municipal. UO por competencia: SG de Inclusión Social (10004711): centro de acogida para familias inmigrantes; no está claro si depende del Departamento de Convivencia e Integración (10005945) o del de Sinhogarismo, así que se queda en la SG."
   ],
   [
    "MAD-C-5428135",
    "Centro de Acogida 'Ciudad Lineal'",
-   "Centro de acogida que figura solo en el dataset genérico 212774; no consta expresamente que sea de la red municipal."
+   "Centro de acogida que figura solo en el dataset genérico 212774; no consta expresamente que sea de la red municipal. UO por competencia: Departamento de Prevención del Sinhogarismo y Atención a Personas sin Hogar (10222614), como el resto de la red."
   ],
   [
    "MAD-C-11571909",
    "Centro de emergencia para víctimas de trata Mariana Pineda",
-   "Solo aparece en el dataset genérico 212774; gestionado por una entidad (Trabe). No consta expresamente la titularidad municipal. La fuente no publica distrito/barrio."
+   "Solo aparece en el dataset genérico 212774; gestionado por una entidad (Trabe). No consta expresamente la titularidad municipal. UO por competencia: Departamento de Otras Violencias (10227152): trata de mujeres, criterio de competencia por exclusión. La fuente no publica distrito/barrio."
   ],
   [
    "MAD-C-180107",
    "Oficina municipal de información, orientación y acompañamiento para la integración social de la población inmigrante. Oficina norte",
-   "Oficina municipal de información y acompañamiento a inmigrantes; correo de una entidad gestora. UO asignada por materia (Inclusión Social)."
+   "Oficina municipal de información y acompañamiento a inmigrantes; correo de una entidad gestora. UO por competencia: Departamento de Convivencia e Integración (10005945). La RPT lo apoya: su Sección de Atención a la Inmigración e Interculturalidad viene a continuación (p.52). Ese Departamento está marcado a confirmar (la RPT lo pone dentro de un Servicio Jurídico Administrativo)."
   ],
   [
    "MAD-C-185496",
    "Oficina municipal de información, orientación y acompañamiento para la integración social de la población inmigrante. Oficina sur",
-   "Oficina municipal de información y acompañamiento a inmigrantes; correo de una entidad gestora. UO asignada por materia (Inclusión Social)."
+   "Oficina municipal de información y acompañamiento a inmigrantes; correo de una entidad gestora. UO por competencia: Departamento de Convivencia e Integración (10005945). La RPT lo apoya: su Sección de Atención a la Inmigración e Interculturalidad viene a continuación (p.52). Ese Departamento está marcado a confirmar (la RPT lo pone dentro de un Servicio Jurídico Administrativo)."
   ],
   [
    "MAD-C-CIAM-PUENTE-VALLECAS",
    "CIAM Puente de Vallecas",
-   "Empieza a funcionar oficialmente el 15/12/2026 (Francisco Ursua, 14/12/2026). Dirección sin publicar: la nota de prensa oficial del Ayuntamiento (28/05/2026) no la da y no he encontrado ficha del centro en madrid.es ni en datos.madrid.es (dataset 205736). Madridiario (14/12/2026) cita al delegado del Área diciendo que empezó su actividad el 1 de noviembre y que está en un centro cultural: discrepancia con la fecha de Francisco, por aclarar. La Junta de Gobierno aprobó el 28/05/2026 el contrato para gestionarlo (1,5 M€, plurianual, Plan SURES), de modo que la gestión es contratada: tipo_gestion sin rellenar hasta confirmarlo."
+   "Empieza a funcionar oficialmente el 15/12/2026 (Francisco Ursua, 14/12/2026). Dirección sin publicar: la nota de prensa oficial del Ayuntamiento (28/05/2026) no la da y no he encontrado ficha del centro en madrid.es ni en datos.madrid.es (dataset 205736). Madridiario (14/12/2026) cita al delegado del Área diciendo que empezó su actividad el 1 de noviembre y que está en un centro cultural: discrepancia con la fecha de Francisco, por aclarar. La Junta de Gobierno aprobó el 28/05/2026 el contrato para gestionarlo (1,5 M€, plurianual, Plan SURES), de modo que la gestión es contratada: tipo_gestion sin rellenar hasta confirmarlo. UO: Cuelga directamente de la DG de Igualdad y contra la Violencia de Género (10215895), por decisión de Francisco (15/12/2026): los CIAM cubren competencias de las dos SG (Igualdad y Diversidad, y Prevención y Atención frente a la VG) y hoy las dos subdirectoras llevan el proyecto. Es previsible que la RPT cambie y que esto cambie con ella."
   ]
  ]
 }

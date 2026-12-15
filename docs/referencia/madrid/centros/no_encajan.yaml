@@ -37,7 +37,7 @@ centros_sin_tipo_vida:
     pk: '84763'
     consultado: '2026-12-14'
   tipo_sugerido: servicio_especifico
-  uo_sugerida: MAD-UO-10006955
+  uo_sugerida: '10006955'
 - codigo: MAD-C-10750546
   nombre: Centro Comunitario Guatemala
   tipo_centro: null
@@ -72,7 +72,7 @@ centros_sin_tipo_vida:
     pk: '10750546'
     consultado: '2026-12-14'
   tipo_sugerido: servicio_especifico
-  uo_sugerida: MAD-UO-10007067
+  uo_sugerida: '10007067'
 - codigo: MAD-C-10384242
   nombre: Centro Social Comunitario Annette Cabelli
   tipo_centro: null
@@ -106,7 +106,7 @@ centros_sin_tipo_vida:
     pk: '10384242'
     consultado: '2026-12-14'
   tipo_sugerido: servicio_especifico
-  uo_sugerida: MAD-UO-10006955
+  uo_sugerida: '10006955'
 - codigo: MAD-C-12155422
   nombre: Centro Social Comunitario Casa del Cura
   tipo_centro: null
@@ -141,7 +141,7 @@ centros_sin_tipo_vida:
     pk: '12155422'
     consultado: '2026-12-14'
   tipo_sugerido: servicio_especifico
-  uo_sugerida: MAD-UO-10006955
+  uo_sugerida: '10006955'
 - codigo: MAD-C-6396299
   nombre: Centro Social Comunitario Josefa Amar
   tipo_centro: null
@@ -177,7 +177,7 @@ centros_sin_tipo_vida:
     pk: '6396299'
     consultado: '2026-12-14'
   tipo_sugerido: servicio_especifico
-  uo_sugerida: MAD-UO-10007035
+  uo_sugerida: '10007035'
 - codigo: MAD-C-10269952
   nombre: Centro Socio Comunitario Colonias Históricas
   tipo_centro: null
@@ -212,4 +212,4 @@ centros_sin_tipo_vida:
     pk: '10269952'
     consultado: '2026-12-14'
   tipo_sugerido: servicio_especifico
-  uo_sugerida: MAD-UO-10007019
+  uo_sugerida: '10007019'

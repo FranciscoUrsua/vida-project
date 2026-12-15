@@ -1,0 +1,127 @@
+# Paquete municipal Madrid - generado por build.py el 2026-12-14 a partir de fuentes oficiales (ver README.md).
+# BORRADOR para revisión de Francisco. No cargar sin revisar.
+# Unidades de la RPT del Área que cumplen el nivel (Servicio o Departamento) pero NO entran en VIDA, con el motivo. Nada se descarta en silencio.
+uo_excluidas:
+- codigo: '10223675'
+  nombre: Servicio de Coordinación Jurídico Administrativa
+  tipo: servicio
+  parent_en_rpt: '10005250'
+  rpt_pagina: 16
+  origen: rpt-2026-09-30
+  motivo: 'Servicio de Coordinación Jurídico Administrativa: apoyo a la gestión de la SG, de él no depende ningún centro ni servicio (decisión de Francisco Ursua, 15/12/2026).'
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.16
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10223676'
+  nombre: Departamento Jurídico y de Asuntos Generales
+  tipo: departamento
+  parent_en_rpt: '10223675'
+  rpt_pagina: 16
+  origen: rpt-2026-09-30
+  motivo: 'Departamento de apoyo (jurídico, asuntos generales o contratación) dentro de un Servicio de Coordinación Jurídico Administrativa (10223675): no entra en VIDA.'
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.16
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10227490'
+  nombre: Departamento de Contratación
+  tipo: departamento
+  parent_en_rpt: '10223675'
+  rpt_pagina: 17
+  origen: rpt-2026-09-30
+  motivo: 'Departamento de apoyo (jurídico, asuntos generales o contratación) dentro de un Servicio de Coordinación Jurídico Administrativa (10223675): no entra en VIDA.'
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.17
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10222629'
+  nombre: Servicio de Coordinación Jurídico Administrativa
+  tipo: servicio
+  parent_en_rpt: '10004711'
+  rpt_pagina: 51
+  origen: rpt-2026-09-30
+  motivo: 'Servicio de Coordinación Jurídico Administrativa: apoyo a la gestión de la SG, de él no depende ningún centro ni servicio (decisión de Francisco Ursua, 15/12/2026).'
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.51
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10229018'
+  nombre: Departamento de Coordinación Jurídico Administrativa
+  tipo: departamento
+  parent_en_rpt: '10222629'
+  rpt_pagina: 51
+  origen: rpt-2026-09-30
+  motivo: 'Departamento de apoyo (jurídico, asuntos generales o contratación) dentro de un Servicio de Coordinación Jurídico Administrativa (10222629): no entra en VIDA.'
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.51
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10008901'
+  nombre: Servicio de Coordinación Jurídico Administrativa
+  tipo: servicio
+  parent_en_rpt: '10007601'
+  rpt_pagina: 68
+  origen: rpt-2026-09-30
+  motivo: 'Servicio de Coordinación Jurídico Administrativa: apoyo a la gestión de la SG, de él no depende ningún centro ni servicio (decisión de Francisco Ursua, 15/12/2026).'
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.68
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10222613'
+  nombre: Servicio de Coordinación Jurídico-Administrativa
+  tipo: servicio
+  parent_en_rpt: '10207500'
+  rpt_pagina: 77
+  origen: rpt-2026-09-30
+  motivo: 'Servicio de Coordinación Jurídico Administrativa: apoyo a la gestión de la SG, de él no depende ningún centro ni servicio (decisión de Francisco Ursua, 15/12/2026).'
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.77
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10225832'
+  nombre: Departamento de Coordinación Jurídico Administrativa
+  tipo: departamento
+  parent_en_rpt: '10222613'
+  rpt_pagina: 77
+  origen: rpt-2026-09-30
+  motivo: 'Departamento de apoyo (jurídico, asuntos generales o contratación) dentro de un Servicio de Coordinación Jurídico Administrativa (10222613): no entra en VIDA.'
+  a_confirmar: true
+  nota: Está en la SG de Servicios Sociales y Emergencia Social, donde Francisco dijo que todos los Departamentos cuelgan de la SG salvo la Coordinación Jurídico Administrativa. Por el nombre es de apoyo
+    y se quita con la misma regla que en las demás DG; Francisco debe confirmarlo.
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.77
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10223125'
+  nombre: Servicio de Coordinación Jurídico Administrativa
+  tipo: servicio
+  parent_en_rpt: '10007602'
+  rpt_pagina: 82
+  origen: rpt-2026-09-30
+  motivo: 'Servicio de Coordinación Jurídico Administrativa: apoyo a la gestión de la SG, de él no depende ningún centro ni servicio (decisión de Francisco Ursua, 15/12/2026).'
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.82
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
+- codigo: '10219001'
+  nombre: Departamento Jurídico y de Asuntos Generales
+  tipo: departamento
+  parent_en_rpt: '10223125'
+  rpt_pagina: 82
+  origen: rpt-2026-09-30
+  motivo: 'Departamento de apoyo (jurídico, asuntos generales o contratación) dentro de un Servicio de Coordinación Jurídico Administrativa (10223125): no entra en VIDA.'
+  fuente:
+    fuente: RPT del Área de Gobierno de Políticas Sociales, Familia e Igualdad, 30.09.2026 (3T2026), p.82
+    url: https://www.madrid.es/UnidadAyre/Estructura/RPT/FicherosRPT/AGPoliticaSociales_3T2026.pdf
+    consultado: '2026-12-15'
+    nota_fuente: PDF aportado por Francisco Ursua el 15/12/2026; la URL devuelve 403 a las descargas automáticas. Extracto de las líneas de unidad en fuentes/rpt-area-2026-09-30-unidades.csv.
