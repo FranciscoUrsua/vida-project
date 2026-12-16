@@ -37,11 +37,10 @@ php artisan demo:ciam:comprobar                                      # como jupi
 - **Suite nocturna del 16 dic** (run 49803024509): 2 fallos de 2810, los dos de `ComprobarDemoCiamCommand` (TF-PFE-32 y TF-MUN-16). Corregidos en `75ffe6a5`: los datos del guion viven en `Database\Seeders\Demo\Ciam\GuionDemoCiam`.
 - **Dependencias** (`71a04394`): 34 avisos de seguridad publicados el 16 dic bloqueaban el commit. Symfony a 7.4.27 (sin pasar a la 8), laravel-medialibrary 11.25.0 y phpdotenv 5.8.1; `composer audit` limpio.
 
-**Calidad:** ver `gh run list --workflow quality.yml --limit 1` tras el push de este cierre. Lanzada a mano la suite nocturna sobre el cierre, por la actualización de dependencias (transversal).
+**Calidad:** «Calidad de código» en verde en `570d26c3` (run 49843206695); despliegue en verde (run 49843206566) y `demo:ciam:comprobar` todo ✔ en staging después. Suite completa lanzada a mano sobre `570d26c3` (run 49843222488): **en verde**.
 
 **Siguiente paso:**
-1. Revisar la suite nocturna lanzada a mano (`gh run list --workflow=nightly-tests.yml --limit 1`).
-2. Pendiente de Francisco, de la separación del municipio de Madrid:
+1. Pendiente de Francisco, de la separación del municipio de Madrid:
    - DS-2026-12-15-01 (objetivos de las prestaciones), 02 (etiquetas «Compromisos del Ayuntamiento» y «PISO firmado») y 03 (idioma y zona horaria: hoy UTC fijo);
    - DS-2026-12-14-03, 07, 08, de 10 a 13 y 16;
    - PD-2026-12-14-01 a 05 y PD-2026-12-15-01 a 04;
