@@ -1083,3 +1083,13 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Opción implementada:** ninguna; no se cambia nada hasta la respuesta.
 - **Respuesta (literal):** pendiente de Francisco.
 - **Estado:** `abierta`
+
+## DS-2026-12-16-01
+
+- **Fecha y hora:** 2026-12-16 18:00 (Europe/Madrid)
+- **Tarea:** demo del CIAM, escena 2, paso 7 (B11, quién marca la protección especial).
+- **Pregunta:** ninguna profesional del CIAM puede marcar protegida a Carmen, cuya historia es del CSS (pueden `ts1.css` y la dirección del CSS). ¿Se cambia el guion o la regla?
+- **Respuesta (literal):** «En realidad, el problema de la escena 2, paso 7 es que no están bien definidos los permisos. Una trabajadora social de CIAM puede marcar a cualquier persona de ese CIAM con la que esté trabajando como protegida. Tiene todo el sentido, sobre todo teniendo en cuenta que una mujer víctima de violencia de género puede pasar por un CIAM antes que por un CSS. Hay que cambiar esto»
+- **Cómo se ha leído:** sin nombrar el CIAM en el núcleo. «Persona de ese CIAM con la que esté trabajando» es la persona con un plan no cerrado de su centro, la misma idea que da lectura (F3-3) y ver a una protegida (RN-17). Marca intervención (`historia.acceder`) adscrita a ese centro, aunque la historia sea de otro. No le da la edición de la ficha. Con el plan cerrado, no. Retirar la protección sigue siendo solo de la dirección del centro de la historia: la respuesta no lo cambia.
+- **Estado:** aplicada
+- **Dónde se aplicó:** `CiudadanoPolicy::marcarProtegida()`, TF-BLQ-26 bis en `ProteccionPersonaTest`; propuestas PD-2026-12-16-03 (`docs/modulo-ciudadania.md` §6.3) y PD-2026-12-16-02 (guion, escena 2).

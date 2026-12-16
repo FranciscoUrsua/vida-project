@@ -100,7 +100,9 @@ class CiudadanoPolicy
     /**
      * Marcar la protección especial (B11 de los bloqueantes de la 1.0): intervención que gestiona a
      * la persona (`historia.acceder` y `update`: su ámbito y RN-17; la consulta libre no basta) o
-     * la dirección de su centro.
+     * que trabaja con ella desde un plan en curso de su centro, aunque la historia sea de otro
+     * (DS-2026-12-16-01: una víctima puede llegar a un centro especializado antes que a su CSS), o
+     * la dirección del centro de su historia.
      */
     public function marcarProtegida(User $usuario, Ciudadano $ciudadano): bool
     {
@@ -108,7 +110,12 @@ class CiudadanoPolicy
             return false;
         }
 
-        return ($usuario->can('historia.acceder') && $this->update($usuario, $ciudadano))
+        $historia = $this->obtenerHistoriaPrincipal($ciudadano);
+
+        return ($usuario->can('historia.acceder') && (
+            $this->update($usuario, $ciudadano)
+            || ($historia !== null && app(AmbitoUsuario::class)->leePorPlan($usuario, $historia))
+        ))
             || $this->dirigeElCentroDe($usuario, $ciudadano);
     }
 

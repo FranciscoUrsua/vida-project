@@ -673,7 +673,18 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto propuesto:**
   - §0, filas 1 a 4: «Hecho (16 dic)». Añadir una fila: «| 9 | Después de cada sesión (16, 18 y 21): `vida:instantanea:restaurar demo-ciam` como `www-data` y `demo:ciam:comprobar` todo ✔ | Desarrollador | Tras cada sesión |».
   - Escena 1, paso 5: «| 5 | Busca «Moreno Gil» | **Acceso por centro:** Lucía es persona protegida del CIAM. Recepción del propio CIAM ve su ficha, porque es de su centro (F4-1), pero no su Historia Social. Recepción de otro centro solo vería las iniciales |».
-  - Escena 2, paso 7: según lo que se decida; hoy ningún usuario del CIAM puede marcar protegida a Carmen (pueden `ts1.css`, su referencia, o la dirección del CSS). Opciones: que lo haga `ts1.css` en la escena 3, o contarlo sin hacerlo.
+  - Escena 2, paso 7: se queda como está. Desde DS-2026-12-16-01, `ts1.ciam` puede marcar a Carmen en cuanto le abre el PIA en el CIAM (PD-2026-12-16-03). Si se quiere precisar el comentario: «**Acceso:** quien trabaja con ella desde un plan de su centro puede protegerla, aunque su historia sea del CSS. Desde ahora, recepción y otros centros solo ven datos objetivos. Quitar la protección es de la dirección del CSS».
+  - Escena 3, paso 1: lo que ve `ts1.css` es lo mismo, la marque quien la marque.
   - Escena 3, paso 1: «| 1 | Abre a Carmen | **Acceso:** como profesional de referencia sigue viendo su ficha, su Historia Social, el PISO y el PIA del CIAM con quién lo lleva, también después de marcarla protegida |».
 - **Motivo:** el punto 3 del cierre pide anotar en el guion lo que ve recepción de una protegida, lo que ve `ts1.css` y la checklist. Lo comprobado está en el CHANGELOG del 15 dic (paso 4). La regla de trabajo dice que se cambia el guion, no la aplicación.
+- **Estado:** pendiente
+
+## PD-2026-12-16-03
+
+- **Fecha y hora:** 2026-12-16 18:00 (Europe/Madrid)
+- **Tarea:** DS-2026-12-16-01 (quién marca la protección especial).
+- **Fichero y sección:** `docs/modulo-ciudadania.md`, §6.3 «Quién marca y quién retira la protección especial (B11, 3 dic 2026)», primera frase.
+- **Texto actual (literal):** «El indicador `colectivo_extra_protegido` lo marca el alta VVG y, desde la ficha, intervención que gestiona a la persona o la dirección del centro (la supervisión adscrita al centro de su historia), con motivo obligatorio (`CiudadanoPolicy::marcarProtegida()`).»
+- **Texto propuesto:** «El indicador `colectivo_extra_protegido` lo marca el alta VVG y, desde la ficha, intervención que gestiona a la persona, intervención adscrita al centro de un plan en curso de la persona aunque su historia sea de otro centro (DS-2026-12-16-01: una víctima puede llegar a un centro especializado antes que a su CSS; no le da la edición de la ficha), o la dirección del centro (la supervisión adscrita al centro de su historia), con motivo obligatorio (`CiudadanoPolicy::marcarProtegida()`).»
+- **Motivo:** DS-2026-12-16-01. TF-BLQ-26 bis lo prueba, con los negativos: sin plan en su centro, con el plan cerrado o sin intervención no se marca, y retirarla sigue siendo de la dirección del centro de la historia.
 - **Estado:** pendiente

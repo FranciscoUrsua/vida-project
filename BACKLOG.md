@@ -29,7 +29,7 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 - **Confirmar en los logs la pantalla en negro del 10 dic** (2026-12-10) · CI/CD: mirar `storage/logs/laravel-2026-12-10.log` y el log de errores de nginx entre las 12:49 y las 12:50 (hora de Madrid). Si confirman que fue el despliegue de `9a18535f`, ya está resuelto (despliegue con mantenimiento y sin despliegue para cambios de documentación). Si es otra cosa, se abre como fallo de la inscripción en actividades.
 - **Prestación de derivación al PIA** (2026-11-18): `DER-PIA` no existe en staging (confirmado el 28 nov: no hay ninguna prestación de derivación, ni retirada); configurar una en Filament para probar la derivación.
 
-- **Guion de la demo del CIAM, escena 2, paso 7** (2026-12-16) · Demo del CIAM: ninguna profesional del CIAM puede marcar protegida a Carmen (pueden `ts1.css` y la dirección del CSS). Decidir cómo se cuenta en el guion (PD-2026-12-16-02). Si se cambia la escena y los datos de partida, volver a crear la instantánea `demo-ciam`.
+- **Quién retira la protección que marca un centro especializado** (2026-12-16) · Ciudadanía: desde DS-2026-12-16-01 marca también quien trabaja con la persona desde un plan de su centro, pero retirarla sigue siendo solo de la dirección del centro de la historia (en la demo, la del CSS, no la del CIAM). Decidir si la dirección del centro del plan también puede retirarla.
 
 ## 1.3 Funcionalidad pequeña con mucho uso
 

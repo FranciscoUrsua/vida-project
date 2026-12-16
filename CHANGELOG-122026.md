@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-16 — Marca la protección quien trabaja con la persona desde un plan de su centro (Ciudadanía)
+
+Área: autorización (B11). Decisión del desarrollador DS-2026-12-16-01: una TS del CIAM puede marcar como protegida a una persona del CIAM con la que esté trabajando, aunque su historia sea del CSS, porque una víctima puede pasar por un CIAM antes que por un CSS. Sin migraciones ni permisos nuevos.
+
+- **`CiudadanoPolicy::marcarProtegida()`:** además de intervención que gestiona a la persona y de la dirección del centro de su historia, marca intervención (`historia.acceder`) adscrita al centro de un plan no cerrado de la persona (`AmbitoUsuario::leePorPlan()`, la misma idea que la lectura F3-3 y RN-17). Genérico: no nombra el CIAM. No da la edición de la ficha. Retirar la protección no cambia: solo la dirección del centro de la historia (abierto en el BACKLOG si la del centro del plan también).
+- **Demo:** la escena 2, paso 7 funciona como dice el guion. Comprobado contra la base en una transacción deshecha: `ts1.ciam` no puede marcar a Carmen; con un PIA suyo en el CIAM, sí; `aux1.ciam`, no.
+- **Tests:** TF-BLQ-26 bis en `ProteccionPersonaTest` (psicóloga de otro centro con un plan en curso de la persona marca desde la ficha; **[negativo]** sin plan, con el plan cerrado, la dirección solo con supervisión y desmarcar). Negativo comprobado: sin el cambio, falla. El fichero en verde (5 tests). Pint y PHPStan limpios.
+- **Propuestas:** PD-2026-12-16-03 (`docs/modulo-ciudadania.md` §6.3) y la escena 2 de PD-2026-12-16-02, actualizada.
+
 ## 2026-12-16 — Datos de la demo del CIAM, paso 6 y cierre: instantánea `demo-ciam`
 
 Área: demo del CIAM (staging). Instrucción `docs/instrucciones-cli/2026-12-datos-demo-ciam.md`, paso 6 y cierre. Sin código ni migraciones.

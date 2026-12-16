@@ -28,9 +28,10 @@ php artisan demo:ciam:comprobar                                      # como jupi
 - Entre sesiones no se cargan datos ni se lanzan seeders en staging. Si se despliegan migraciones, la restauración las aplica. Si cambian los datos de la demo, se vuelve a crear la instantánea (`vida:instantanea:crear demo-ciam --sobrescribir`, como `www-data`).
 - La restauración devuelve **toda** la base de staging (y la local, que es la misma) al momento de la instantánea: lo que se haga entre medias se pierde.
 
+**Escena 2, paso 7 (16 dic, DS-2026-12-16-01):** cambiada la regla, no el guion. Marca la protección también intervención adscrita al centro de un plan en curso de la persona (`CiudadanoPolicy::marcarProtegida()`, TF-BLQ-26 bis). `ts1.ciam` puede marcar a Carmen en cuanto le abre el PIA. Sin cambio de datos: la instantánea `demo-ciam` sigue valiendo. Queda abierto quién retira esa protección (BACKLOG 1.2).
+
 **Pendiente del desarrollador para la demo:**
-- **Escena 2, paso 7:** ninguna profesional del CIAM puede marcar protegida a Carmen (pueden `ts1.css` y la dirección del CSS). Decidir cómo se cuenta (BACKLOG 1.2, PD-2026-12-16-02).
-- **Guion:** PD-2026-12-16-02 (checklist, escenas 1 y 3, con lo comprobado). **Seeders:** PD-2026-12-16-01 (y las anteriores PD-2026-12-13-05 y PD-2026-12-15-01).
+- **Guion:** PD-2026-12-16-02 (checklist, escenas 1, 2 y 3, con lo comprobado). **Ciudadanía:** PD-2026-12-16-03 (§6.3, quién marca). **Seeders:** PD-2026-12-16-01 (y las anteriores PD-2026-12-13-05 y PD-2026-12-15-01).
 - Ensayo en el navegador el 18 o 19 dic (checklist §0, punto 5).
 
 **Hoy, además:**
