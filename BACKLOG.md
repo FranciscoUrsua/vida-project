@@ -29,8 +29,7 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 - **Confirmar en los logs la pantalla en negro del 10 dic** (2026-12-10) · CI/CD: mirar `storage/logs/laravel-2026-12-10.log` y el log de errores de nginx entre las 12:49 y las 12:50 (hora de Madrid). Si confirman que fue el despliegue de `9a18535f`, ya está resuelto (despliegue con mantenimiento y sin despliegue para cambios de documentación). Si es otra cosa, se abre como fallo de la inscripción en actividades.
 - **Prestación de derivación al PIA** (2026-11-18): `DER-PIA` no existe en staging (confirmado el 28 nov: no hay ninguna prestación de derivación, ni retirada); configurar una en Filament para probar la derivación.
 
-- **Alba en staging** (2026-12-13) · Demo del CIAM: lanzar `DemoCiamConsentimientosSeeder` desde la copia de staging como www-data, primero con `CIAM_DEMO_DRY_RUN=1`. Deja el consentimiento de Alba y su PIA infantil. Antes del 21 dic.
-- **Contraseña de `ts1.css`** (2026-12-13) · Demo del CIAM: se creó a mano en staging y no está en el repositorio. Confirmarla antes de la demo; la escena de Carmen la usa.
+- **Guion de la demo del CIAM, escena 2, paso 7** (2026-12-16) · Demo del CIAM: ninguna profesional del CIAM puede marcar protegida a Carmen (pueden `ts1.css` y la dirección del CSS). Decidir cómo se cuenta en el guion (PD-2026-12-16-02). Si se cambia la escena y los datos de partida, volver a crear la instantánea `demo-ciam`.
 
 ## 1.3 Funcionalidad pequeña con mucho uso
 
@@ -42,14 +41,6 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 - **Objetivos específicos sin generales en el catálogo** (2026-12-13, Intervención): el modal «Añadir objetivo» del plan (`plan/objetivos*.blade.php`) solo lista los específicos derivados de las fichas del diagnóstico si el tipo tiene también objetivos generales en el catálogo; si solo tiene específicos, enseña el mensaje de catálogo vacío. Visto al escribir TF-PFE-08. Afecta a los tipos de plan del CIAM si se configuran solo con específicos.
 
-- **Domicilio y número de página en el documento del plan** (2026-12-13) · Intervención:
-  - `Modules/Intervencion/resources/views/pdf/plan.blade.php:166` lee `$ciudadano->domicilio`, que no existe (es `direccion_texto`), así que todos los planes salen con «Domicilio: —»;
-  - el pie imprime `{{ numero_pagina }}` literal.
-
-  Visto en el recorrido de la demo del CIAM. Se arregla antes del 21 dic si se quiere enseñar el documento.
-- **Objetivos del CIAM con doble número** (2026-12-13) · Configuración del CIAM: los objetivos del catálogo llevan el número del bloque («1. Restablecer…»), y el documento del plan numera otra vez («1. 1. …»).
-  - Propuesta: quitar el «N. » en `TiposPlanCiam`, y con datos en los objetivos ya creados de los 8 tipos del CIAM y en los de los planes de la demo.
-  - Pendiente de decisión del desarrollador.
 - **Proteger al abrir un PIA de violencia de género** (2026-12-13) · Intervención/Ciudadanía: abrir un PIA del CIAM no marca a la persona como protegida; hay que hacerlo a mano desde la ficha. Decidir si un tipo de plan debe poder «proteger al abrir» (sería código y una decisión de producto).
 
 ## 1.4 Calidad de código, tests y rendimiento

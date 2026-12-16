@@ -646,3 +646,34 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto propuesto:** «La copia local del callejero (`callejero_portales`) tiene la forma del fichero de numeraciones de Madrid (`cod_ndp`, `cod_via`, `clase_via`, `particula_via`, `tipo_numero`). Otro municipio traduce su callejero a esa forma en su importador (`ImportadorCallejeroInterface::filas()`), y no se cambia la tabla. Los simuladores del geocodificador y del Padrón (`MockGeocodificador`, `HabitantesInventados`, los domicilios de `config/padron.php`) inventan direcciones de Madrid: son solo de tests y de demo, y nunca corren en producción.»
 - **Motivo:** la tarea 4.5 deja sin cambio de código TER-10 y TER-13 y pide decirlo en la documentación del paquete.
 - **Estado:** pendiente
+
+## PD-2026-12-16-01
+
+- **Fecha y hora:** 2026-12-16 17:05 (Europe/Madrid)
+- **Tarea:** `2026-12-datos-demo-ciam.md`, cierre, punto 2.
+- **Fichero y sección:** `docs/seeders.md`, «Seeders de prueba (tipo c, a mano, nunca en producción)», detrás de la línea de `AgendaCentroPruebaSeeder` (y de las de `DemoCiamSeeder` y `DemoCiamConsentimientosSeeder` que propone PD-2026-12-13-05).
+- **Texto actual (literal):** `` - `Database\Seeders\Demo\AgendaCentroPruebaSeeder`: datos de prueba de la agenda del centro en staging (etiqueta `TEST_CIAM`). ``
+- **Texto propuesto:** tres líneas más:
+  - «`Database\Seeders\Demo\Ciam\DemoCiamGuionSeeder`: completa lo que el guion de la demo del CIAM (`docs/guion-demo-ciam-2026-12-21.md`) da por hecho y `DemoCiamSeeder` no deja así (roles de `abogada.ciam`, objetivos sin «N. », taller para adolescentes de la escena 6, contactos de la Mesa y accesos a Lucía de la escena 8). Etiqueta `TEST_CIAM`, idempotente, admite `CIAM_DEMO_DRY_RUN=1`. Después de `DemoCiamSeeder`; Alba sigue en `DemoCiamConsentimientosSeeder`.»
+  - «`php artisan demo:ciam:comprobar` (paquete de Madrid): de solo lectura; recorre el guion escena por escena y responde ✔ o ✘ con el motivo, también si la contraseña de cada usuario del guion es la de `credenciales-demo.json` (sin mostrarla). Termina con código 1 si hay algún ✘. Se lanza tras cada restauración y la mañana de cada demo.»
+  - «Puntos de restauración: `vida:instantanea:crear {nombre}`, `vida:instantanea:restaurar {nombre}` y `vida:instantanea:listar` (`pg_dump` de la base y `tar` de `storage/app`, en `/var/backups/vida/instantaneas/<nombre>/`). En staging, como `www-data`. La de la demo es `demo-ciam` (16 dic 2026, commit `2a15663e`): después de cada sesión, `vida:instantanea:restaurar demo-ciam` y `demo:ciam:comprobar`. Entre sesiones no se lanzan seeders en staging. Se niegan en producción.»
+- **Motivo:** la instrucción pide documentar el seeder de la demo y `demo:ciam:comprobar` en `docs/seeders.md`.
+- **Estado:** pendiente
+
+## PD-2026-12-16-02
+
+- **Fecha y hora:** 2026-12-16 17:05 (Europe/Madrid)
+- **Tarea:** `2026-12-datos-demo-ciam.md`, cierre, punto 3.
+- **Fichero y sección:** `docs/guion-demo-ciam-2026-12-21.md`: §0 (filas 1 a 4), escena 1 (paso 5), escena 2 (paso 7) y escena 3 (paso 1).
+- **Texto actual (literal):**
+  - §0, columna «Estado» de las filas 1 a 4: «Pendiente».
+  - Escena 1, paso 5: «| 5 | Busca «Moreno Gil» | **Denegación por protección:** Lucía es persona protegida. Recepción no ve sus datos (solo iniciales) |»
+  - Escena 2, paso 7: «| 7 | Marca a Carmen como **persona protegida**, con motivo | **Acceso:** desde ahora, recepción y otros centros solo ven datos objetivos. (Hoy se hace a mano; ver «Lo que no está») |»
+  - Escena 3, paso 1: «| 1 | Abre a Carmen | **Acceso:** como profesional de referencia ve que hay un PIA del CIAM en curso y quién lo lleva. *(Comprobar en el ensayo qué ve exactamente tras marcarla protegida.)* |»
+- **Texto propuesto:**
+  - §0, filas 1 a 4: «Hecho (16 dic)». Añadir una fila: «| 9 | Después de cada sesión (16, 18 y 21): `vida:instantanea:restaurar demo-ciam` como `www-data` y `demo:ciam:comprobar` todo ✔ | Desarrollador | Tras cada sesión |».
+  - Escena 1, paso 5: «| 5 | Busca «Moreno Gil» | **Acceso por centro:** Lucía es persona protegida del CIAM. Recepción del propio CIAM ve su ficha, porque es de su centro (F4-1), pero no su Historia Social. Recepción de otro centro solo vería las iniciales |».
+  - Escena 2, paso 7: según lo que se decida; hoy ningún usuario del CIAM puede marcar protegida a Carmen (pueden `ts1.css`, su referencia, o la dirección del CSS). Opciones: que lo haga `ts1.css` en la escena 3, o contarlo sin hacerlo.
+  - Escena 3, paso 1: «| 1 | Abre a Carmen | **Acceso:** como profesional de referencia sigue viendo su ficha, su Historia Social, el PISO y el PIA del CIAM con quién lo lleva, también después de marcarla protegida |».
+- **Motivo:** el punto 3 del cierre pide anotar en el guion lo que ve recepción de una protegida, lo que ve `ts1.css` y la checklist. Lo comprobado está en el CHANGELOG del 15 dic (paso 4). La regla de trabajo dice que se cambia el guion, no la aplicación.
+- **Estado:** pendiente

@@ -2,6 +2,17 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-16 — Datos de la demo del CIAM, paso 6 y cierre: instantánea `demo-ciam`
+
+Área: demo del CIAM (staging). Instrucción `docs/instrucciones-cli/2026-12-datos-demo-ciam.md`, paso 6 y cierre. Sin código ni migraciones.
+
+- **Alba:** el desarrollador lanzó `DemoCiamConsentimientosSeeder` como `www-data`, primero en seco. Alba Herrera Moreno queda con consentimiento otorgado (hoja firmada en la custodia, en `/srv/vida/documentos`, en la subcarpeta de los dos primeros caracteres de la clave) y PIA infantil.
+- **Contraseñas:** `credenciales-demo.json` de la copia de staging era la plantilla, con las 59 contraseñas vacías. El desarrollador puso las de los 8 usuarios del guion, `ts1.css` y `admin` incluidos. Las de `psicologa.infantil.ciam` y `admin` no eran las de la base y, a petición suya, se cambiaron en la base por las del fichero.
+- **`demo:ciam:comprobar`:** todo ✔ (22 comprobaciones).
+- **Paso 6:** instantánea `demo-ciam` creada por el desarrollador el 16 dic en `/var/backups/vida/instantaneas/demo-ciam` (9,5 MB, 7 s), base `vida`, commit `2a15663e`, última migración `2026_12_15_100001_amplia_codigos_territoriales`.
+- **Propuestas:** PD-2026-12-16-01 (`docs/seeders.md`: `DemoCiamGuionSeeder`, `demo:ciam:comprobar` y las instantáneas) y PD-2026-12-16-02 (guion: checklist, escenas 1, 2 y 3).
+- **BACKLOG:** fuera Alba, la contraseña de `ts1.css`, el domicilio y el pie del documento y el doble número de los objetivos; entra la decisión de la escena 2, paso 7.
+
 ## 2026-12-16 — Suite nocturna: `demo:ciam:comprobar` sin slugs ni nombres de Madrid (demo del CIAM)
 
 Área: paquete de Madrid (consola) y seeders `Demo\Ciam`. La suite nocturna del 16 dic (run 49803024509) dio 2 fallos de 2810, los dos de `ComprobarDemoCiamCommand` (paso 5): TF-PFE-32 (slugs de tipos de plan y códigos de escala en `app/`) y TF-MUN-16 («Entrevías» en `app/`).
