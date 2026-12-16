@@ -31,7 +31,7 @@ class DemoCiamGuionSeeder extends EscenasCiam
 {
     public const ACTIVIDAD = 'Taller «Relaciones sanas» para chicas adolescentes';
 
-    public const MESA = 'Mesa de Igualdad de Puente de Vallecas (prueba)';
+    public const MESA = GuionDemoCiam::MESA;
 
     /** Sesiones del taller, después del 22 dic para que estén por venir el día de la demo. */
     public const SESIONES_TALLER = ['2026-12-23', '2026-12-30', '2027-01-13'];

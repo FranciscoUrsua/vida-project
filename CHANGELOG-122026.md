@@ -2,6 +2,13 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-16 — Suite nocturna: `demo:ciam:comprobar` sin slugs ni nombres de Madrid (demo del CIAM)
+
+Área: paquete de Madrid (consola) y seeders `Demo\Ciam`. La suite nocturna del 16 dic (run 49803024509) dio 2 fallos de 2810, los dos de `ComprobarDemoCiamCommand` (paso 5): TF-PFE-32 (slugs de tipos de plan y códigos de escala en `app/`) y TF-MUN-16 («Entrevías» en `app/`).
+
+- **`Database\Seeders\Demo\Ciam\GuionDemoCiam`**, nueva: lo que el guion da por hecho (centros, Mesa, usuarios con roles y centro, tipos de plan y escalas de cada escena). El comando lo lee de ahí y ya no repite ningún dato; `EscenasCiam` y `DemoCiamGuionSeeder` toman de ahí el CIAM, el CSS y la Mesa. Así el seeder y la comprobación tienen una sola fuente, entre los datos y no en el código de la aplicación.
+- **Tests:** en verde `SinLogicaEspecificaTest`, `NucleoSinMadridTest`, `DemoCiamTest` y `SinDatosMunicipalesEnNucleoTest` (16 tests). Negativo: con el comando anterior, TF-PFE-32 y TF-MUN-16 fallaban (run nocturno). `demo:ciam:comprobar` sale igual que antes contra la base. Pint y PHPStan de lo tocado, limpios.
+
 ## 2026-12-16 — Dependencias: Symfony 7.4.27, laravel-medialibrary 11.25.0 y phpdotenv 5.8.1 (transversal)
 
 Área: dependencias PHP. El hook de seguridad bloqueó el commit de la corrección de la suite nocturna: `composer audit` daba 34 avisos en 9 paquetes, publicados el 16 dic (`spatie/laravel-medialibrary`, `symfony/error-handler`, `html-sanitizer`, `http-foundation`, `http-kernel`, `mailer`, `mime`, `routing` y `vlucas/phpdotenv`).

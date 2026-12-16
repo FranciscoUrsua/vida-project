@@ -5,6 +5,7 @@ namespace App\Municipios\Madrid\Console;
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Models\User;
+use Database\Seeders\Demo\Ciam\GuionDemoCiam;
 use Database\Seeders\Demo\DemoRegistrador;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Auth;
@@ -24,24 +25,6 @@ use Modules\Intervencion\Services\PlanPdfService;
  */
 class ComprobarDemoCiamCommand extends Command
 {
-    public const CIAM = 'CIAM Puente de Vallecas';
-
-    public const CSS = 'Centro de Servicios Sociales Entrevías';
-
-    public const MESA = 'Mesa de Igualdad de Puente de Vallecas (prueba)';
-
-    /** Guion §1: roles que tiene que tener cada usuario y centro al que está adscrito. */
-    public const USUARIOS = [
-        'aux1.ciam@vida.local' => [['consulta_basica'], self::CIAM],
-        'ts1.ciam@vida.local' => [['intervencion'], self::CIAM],
-        'ts1.css@vida.local' => [['intervencion'], self::CSS],
-        'psicologa.ciam@vida.local' => [['intervencion'], self::CIAM],
-        'abogada.ciam@vida.local' => [['intervencion'], self::CIAM],
-        'psicologa.infantil.ciam@vida.local' => [['intervencion'], self::CIAM],
-        'dir.ciam@vida.local' => [['intervencion', 'supervision'], self::CIAM],
-        'admin@vida.local' => [['adm_sistema'], null],
-    ];
-
     /** @var string */
     protected $signature = 'demo:ciam:comprobar';
 
@@ -68,8 +51,8 @@ class ComprobarDemoCiamCommand extends Command
 
         DB::beginTransaction();
         try {
-            $ciam = Centro::where('nombre', self::CIAM)->first();
-            $css = Centro::where('nombre', self::CSS)->first();
+            $ciam = Centro::where('nombre', GuionDemoCiam::CIAM)->first();
+            $css = Centro::where('nombre', GuionDemoCiam::CSS)->first();
             if ($ciam === null || $css === null) {
                 $this->anotar('—', 'Centros de la demo', false, 'falta el CIAM o el CSS');
             } else {
@@ -103,7 +86,7 @@ class ComprobarDemoCiamCommand extends Command
     private function usuarios(): void
     {
         $credenciales = $this->credenciales();
-        foreach (self::USUARIOS as $email => [$roles, $centro]) {
+        foreach (GuionDemoCiam::USUARIOS as $email => [$roles, $centro]) {
             $usuario = User::where('email', $email)->first();
             if ($usuario === null) {
                 $this->anotar('§1', $email, false, 'no existe');
@@ -203,7 +186,7 @@ class ComprobarDemoCiamCommand extends Command
         $historias = HistoriaSocial::withoutGlobalScopes()->where('ciudadano_id', $lucia->id)->pluck('id');
         $planes = PlanDeIntervencion::withoutGlobalScopes()->whereIn('historia_id', $historias)->where('estado', 'activo')
             ->with('tipoPlan')->get()->pluck('tipoPlan.slug')->all();
-        $faltan = array_diff(['plan_seguridad', 'pia', 'pia_psicologica'], $planes);
+        $faltan = array_diff(GuionDemoCiam::PLANES_LUCIA, $planes);
         $pases = $this->pasesConValoracion($historias->all());
 
         $motivos = [];
@@ -229,7 +212,7 @@ class ComprobarDemoCiamCommand extends Command
             if (! $this->consentimientoOtorgado($alba->id)) {
                 $motivos[] = 'sin consentimiento de atención psicológica otorgado';
             }
-            if (! $this->planActivo($alba->id, 'pia_psicologica_infantil')) {
+            if (! $this->planActivo($alba->id, GuionDemoCiam::PLAN_INFANTIL)) {
                 $motivos[] = 'sin PIA infantil activo';
             }
         }
@@ -242,7 +225,7 @@ class ComprobarDemoCiamCommand extends Command
         } elseif (DB::table('consentimientos')->where('titular_id', $nerea->id)->exists()) {
             $motivos[] = 'Nerea tiene algún consentimiento';
         }
-        $infantil = DB::table('tipos_plan')->where('slug', 'pia_psicologica_infantil')->value('id');
+        $infantil = DB::table('tipos_plan')->where('slug', GuionDemoCiam::PLAN_INFANTIL)->value('id');
         if (! $this->requisito('crear_plan', 'tipo_plan', (int) $infantil, 'bloqueante', 'atencion_psicologica_menores')) {
             $motivos[] = 'falta el requisito bloqueante de crear el PIA infantil';
         }
@@ -290,7 +273,7 @@ class ComprobarDemoCiamCommand extends Command
         $pases = $this->pasesConValoracion($historias);
 
         $motivos = [];
-        if (! $this->planActivo($ines->id, 'pia_malestares')) {
+        if (! $this->planActivo($ines->id, GuionDemoCiam::PLAN_INES)) {
             $motivos[] = 'sin PIA de malestares activo';
         }
         if ($inscripciones < 6) {
@@ -307,7 +290,7 @@ class ComprobarDemoCiamCommand extends Command
 
     private function comunitaria(Centro $ciam): void
     {
-        $mesa = DB::table('espacios_comunitarios')->where('nombre', self::MESA)->first();
+        $mesa = DB::table('espacios_comunitarios')->where('nombre', GuionDemoCiam::MESA)->first();
         $motivos = [];
         if ($mesa === null) {
             $motivos[] = 'no existe la Mesa de Igualdad';
@@ -339,7 +322,7 @@ class ComprobarDemoCiamCommand extends Command
 
     private function administracion(): void
     {
-        $cmgb = DB::table('tipo_escalas')->where('codigo', 'cmgb_interseccional')->first();
+        $cmgb = DB::table('tipo_escalas')->where('codigo', GuionDemoCiam::ESCALA_INACTIVA)->first();
         $this->anotar('9', 'Escala CMGB configurada e inactiva', $cmgb !== null && ! $cmgb->activa, $cmgb === null ? 'no existe' : 'está activa');
 
         $numerados = DB::table('objetivos_catalogo as o')->join('tipos_plan as t', 't.id', '=', 'o.tipo_plan_id')
@@ -354,7 +337,7 @@ class ComprobarDemoCiamCommand extends Command
         $lucia = $this->persona('lucia');
         $plan = $lucia === null ? null : PlanDeIntervencion::withoutGlobalScopes()
             ->whereIn('historia_id', HistoriaSocial::withoutGlobalScopes()->where('ciudadano_id', $lucia->id)->pluck('id'))
-            ->whereHas('tipoPlan', fn ($q) => $q->where('slug', 'pia_psicologica'))->first();
+            ->whereHas('tipoPlan', fn ($q) => $q->where('slug', GuionDemoCiam::PLAN_DOCUMENTO_LUCIA))->first();
         $psicologa = User::where('email', 'psicologa.ciam@vida.local')->first();
         if ($plan === null || $psicologa === null) {
             $this->anotar('4', 'Documento del PIA psicológico de Lucía', false, 'falta el plan o la psicóloga');
@@ -403,7 +386,7 @@ class ComprobarDemoCiamCommand extends Command
     private function pasesConValoracion(array $historias): int
     {
         return DB::table('pases_escala as p')->join('tipo_escalas as t', 't.id', '=', 'p.tipo_escala_id')
-            ->whereIn('p.historia_id', $historias)->where('t.codigo', 'e_eiim')->where('p.estado', 'completado')
+            ->whereIn('p.historia_id', $historias)->where('t.codigo', GuionDemoCiam::ESCALA_PASES)->where('p.estado', 'completado')
             ->whereNotNull('p.valoracion_profesional')->where('p.valoracion_profesional', '<>', '')->count();
     }
 

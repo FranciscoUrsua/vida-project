@@ -54,9 +54,9 @@ abstract class EscenasCiam extends Seeder
 
     protected const ETIQUETA = 'TEST_CIAM';
 
-    protected const CIAM = 'CIAM Puente de Vallecas';
+    protected const CIAM = GuionDemoCiam::CIAM;
 
-    protected const CSS = 'Centro de Servicios Sociales Entrevías';
+    protected const CSS = GuionDemoCiam::CSS;
 
     protected DemoRegistrador $registrador;
 
