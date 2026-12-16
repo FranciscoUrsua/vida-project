@@ -2,6 +2,13 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-16 — Dependencias: Symfony 7.4.27, laravel-medialibrary 11.25.0 y phpdotenv 5.8.1 (transversal)
+
+Área: dependencias PHP. El hook de seguridad bloqueó el commit de la corrección de la suite nocturna: `composer audit` daba 34 avisos en 9 paquetes, publicados el 16 dic (`spatie/laravel-medialibrary`, `symfony/error-handler`, `html-sanitizer`, `http-foundation`, `http-kernel`, `mailer`, `mime`, `routing` y `vlucas/phpdotenv`).
+
+- `composer update spatie/laravel-medialibrary "symfony/*" vlucas/phpdotenv --with-dependencies`, con `symfony/translation`, `clock` y `css-selector` sujetos a `^7.4`: sin ellos, subían a la 8. Todo Symfony queda en la 7.4 (7.4.26 o 7.4.27); medialibrary 11.23.8 → 11.25.0, phpdotenv 5.8.0 → 5.8.1 y sus dependencias. Solo cambia `composer.lock`; no se republican assets.
+- `composer audit`: sin avisos. En verde `RecuperacionContrasenaTest` y `VigilanciaSistemaTest` (correo, 13 tests) y `SinLogicaEspecificaTest`.
+
 ## 2026-12-15 — Datos de la demo del CIAM, paso 5: `demo:ciam:comprobar`
 
 Área: paquete de Madrid (consola) e instantáneas. Instrucción `docs/instrucciones-cli/2026-12-datos-demo-ciam.md`, paso 5.
