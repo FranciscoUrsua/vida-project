@@ -2,6 +2,17 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-16 — Retira la protección quien la marcó o la dirección de su centro (Ciudadanía)
+
+Área: autorización (B11). Decisión del desarrollador DS-2026-12-16-02: «Debe retirarla quien la ha marcado»; y si no está, la dirección de su centro.
+
+- **Migración** `2026_12_16_100001_add_centro_id_to_protecciones_ciudadano_table` (Ciudadanía): `protecciones_ciudadano.centro_id`, opcional, centro desde el que se marcó o se retiró. Las filas anteriores no se rellenan (historial inmutable).
+- **`ProteccionCiudadanoService`** guarda ese centro. Es el centro de la persona (historia o plan en curso) al que está adscrito quien actúa, y si hay varios, su centro activo. Si no está adscrito a ninguno, el de la historia; sin historia (alta VVG), su centro activo. `ProteccionCiudadano` lo admite y lo audita.
+- **`CiudadanoPolicy::desmarcarProtegida()`:** retira quien hizo la última marca o la dirección (supervisión adscrita) del centro de esa marca. La dirección del centro de la historia ya no retira lo que marcó otro centro. Para las marcas sin centro (todas las de antes de hoy, también las de la demo) y las protegidas sin registro, quien la marcó o la dirección del centro de la historia.
+- **Tests:** TF-BLQ-27 bis en `ProteccionPersonaTest` (la psicóloga del CIAM y su dirección retiran; **[negativo]** la dirección del CSS y la referencia no; con una marca nueva desde el CSS cambia quién; marca antigua sin centro). Negativo comprobado: sin el cambio, falla. En verde `ProteccionPersonaTest`, `DemoCiamTest` y `Consentimientos/DatosInicialesTest` (17 tests). Pint y PHPStan limpios.
+- **Propuestas:** PD-2026-12-16-03 ampliada con la retirada; escena 2 de PD-2026-12-16-02.
+- **Staging:** la migración la aplica el despliegue; la restauración de `demo-ciam` también.
+
 ## 2026-12-16 — Marca la protección quien trabaja con la persona desde un plan de su centro (Ciudadanía)
 
 Área: autorización (B11). Decisión del desarrollador DS-2026-12-16-01: una TS del CIAM puede marcar como protegida a una persona del CIAM con la que esté trabajando, aunque su historia sea del CSS, porque una víctima puede pasar por un CIAM antes que por un CSS. Sin migraciones ni permisos nuevos.

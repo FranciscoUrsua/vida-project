@@ -11,6 +11,7 @@ use App\Policies\Concerns\ConcedePorOtroRol;
 use App\Services\AmbitoUsuario;
 use Illuminate\Auth\Access\HandlesAuthorization;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
+use Modules\Ciudadania\Models\ProteccionCiudadano;
 use Modules\Intervencion\Services\EncargosDeUsuario;
 
 /**
@@ -119,10 +120,33 @@ class CiudadanoPolicy
             || $this->dirigeElCentroDe($usuario, $ciudadano);
     }
 
-    /** Quitar la protección especial: solo la dirección del centro de la persona (B11). */
+    /**
+     * Quitar la protección especial (DS-2026-12-16-02): quien la marcó o la dirección del centro
+     * desde el que se marcó. Si la marca no tiene centro (anterior a la decisión, o protegida sin
+     * registro), la dirección del centro de su historia, como en B11.
+     */
     public function desmarcarProtegida(User $usuario, Ciudadano $ciudadano): bool
     {
-        return $ciudadano->colectivo_extra_protegido && $this->dirigeElCentroDe($usuario, $ciudadano);
+        if (! $ciudadano->colectivo_extra_protegido) {
+            return false;
+        }
+
+        $marca = ProteccionCiudadano::where('ciudadano_id', $ciudadano->id)
+            ->where('accion', ProteccionCiudadano::MARCAR)
+            ->latest('id')
+            ->first();
+
+        if ($marca !== null && $marca->usuario_id === $usuario->id) {
+            return true;
+        }
+
+        if ($marca?->centro === null) {
+            return $this->dirigeElCentroDe($usuario, $ciudadano);
+        }
+
+        $centros = app(CentroDeUsuario::class);
+
+        return $centros->supervisa($usuario, $marca->centro) && $centros->adscritoA($usuario, $marca->centro);
     }
 
     /**

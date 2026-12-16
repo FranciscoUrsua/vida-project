@@ -1093,3 +1093,13 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Cómo se ha leído:** sin nombrar el CIAM en el núcleo. «Persona de ese CIAM con la que esté trabajando» es la persona con un plan no cerrado de su centro, la misma idea que da lectura (F3-3) y ver a una protegida (RN-17). Marca intervención (`historia.acceder`) adscrita a ese centro, aunque la historia sea de otro. No le da la edición de la ficha. Con el plan cerrado, no. Retirar la protección sigue siendo solo de la dirección del centro de la historia: la respuesta no lo cambia.
 - **Estado:** aplicada
 - **Dónde se aplicó:** `CiudadanoPolicy::marcarProtegida()`, TF-BLQ-26 bis en `ProteccionPersonaTest`; propuestas PD-2026-12-16-03 (`docs/modulo-ciudadania.md` §6.3) y PD-2026-12-16-02 (guion, escena 2).
+
+## DS-2026-12-16-02
+
+- **Fecha y hora:** 2026-12-16 18:40 (Europe/Madrid)
+- **Tarea:** continuación de DS-2026-12-16-01 (quién retira la protección especial).
+- **Pregunta:** con DS-2026-12-16-01, si `ts1.ciam` marca a Carmen, solo la dirección del CSS (centro de su historia) puede retirarla. ¿Puede también la dirección del centro del plan?
+- **Respuesta (literal):** «Debe retirarla quien la ha marcado». A la repregunta (si quien la marcó se va, ¿quién más?): «Quien la marcó + dirección de su centro».
+- **Cómo se ha aplicado:** la retira quien hizo la última marca o la dirección (supervisión adscrita) del centro desde el que se marcó. La dirección del centro de la historia ya no la retira si la marcó otro centro. El centro se guarda en la marca (`protecciones_ciudadano.centro_id`). Es el centro de la persona (historia o plan en curso) al que está adscrito quien marca, el activo si hay varios; si no está adscrito a ninguno, el de la historia; sin historia (alta VVG), su centro activo. Las marcas anteriores no tienen centro y no se rellenan (historial inmutable). Para ellas, y para protegidas sin registro, retira quien la marcó o la dirección del centro de la historia, como hasta ahora.
+- **Estado:** aplicada
+- **Dónde se aplicó:** `CiudadanoPolicy::desmarcarProtegida()`, `ProteccionCiudadanoService`, migración `2026_12_16_100001`, TF-BLQ-27 bis; PD-2026-12-16-03 ampliada.

@@ -9,6 +9,8 @@ use App\Services\AmbitoUsuario;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
+use Modules\Centro\Models\Centro;
+use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Ciudadania\Models\ProteccionCiudadano;
 
 /**
@@ -49,7 +51,9 @@ class ProteccionCiudadanoService
             throw ValidationException::withMessages(['motivo' => 'Indica el motivo.']);
         }
 
-        $registro = DB::transaction(function () use ($ciudadano, $actor, $motivo, $protegida): ProteccionCiudadano {
+        $centro = $this->centroDesdeElQueActua($actor, $ciudadano);
+
+        $registro = DB::transaction(function () use ($ciudadano, $actor, $motivo, $protegida, $centro): ProteccionCiudadano {
             $ciudadano->update(['colectivo_extra_protegido' => $protegida]);
 
             // La historia también cuenta en RN-17 (AmbitoUsuario::historiaProtegida): se iguala
@@ -64,11 +68,32 @@ class ProteccionCiudadanoService
                 'accion' => $protegida ? ProteccionCiudadano::MARCAR : ProteccionCiudadano::DESMARCAR,
                 'motivo' => $motivo,
                 'usuario_id' => $actor->id,
+                'centro_id' => $centro?->id,
             ]);
         });
 
         app(AmbitoUsuario::class)->olvidar();
 
         return $registro;
+    }
+
+    /**
+     * El centro desde el que se marca, cuya dirección podrá retirarla (DS-2026-12-16-02): de los
+     * centros de la persona (historia y planes en curso) a los que está adscrito quien actúa, el
+     * activo si es uno de ellos; si no está adscrito a ninguno, el de la historia; sin historia
+     * (alta VVG), su centro activo.
+     */
+    private function centroDesdeElQueActua(User $actor, Ciudadano $ciudadano): ?Centro
+    {
+        $centros = app(CentroDeUsuario::class);
+        $ambito = app(AmbitoUsuario::class);
+        $suyos = $ambito->centrosDeLaPersona($ciudadano)->filter(fn (Centro $centro) => $centros->adscritoA($actor, $centro));
+        $activo = $centros->centroActivo($actor);
+
+        if ($activo !== null && $suyos->contains('id', $activo->id)) {
+            return $activo;
+        }
+
+        return $suyos->first() ?? $ambito->historiaPrincipalDe($ciudadano->id)->centro ?? $activo;
     }
 }

@@ -10,6 +10,7 @@ use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LogicException;
+use Modules\Centro\Models\Centro;
 
 /**
  * Una marca o desmarca de la protección especial de una persona (B11). Inmutable: el pasado no
@@ -20,6 +21,7 @@ use LogicException;
  * @property string $accion marcar | desmarcar
  * @property string $motivo
  * @property int|null $usuario_id
+ * @property int|null $centro_id Centro desde el que se hizo; null en las anteriores al 16 dic 2026
  */
 class ProteccionCiudadano extends Model implements AuditableModel
 {
@@ -31,7 +33,7 @@ class ProteccionCiudadano extends Model implements AuditableModel
 
     protected $table = 'protecciones_ciudadano';
 
-    protected $fillable = ['ciudadano_id', 'accion', 'motivo', 'usuario_id'];
+    protected $fillable = ['ciudadano_id', 'accion', 'motivo', 'usuario_id', 'centro_id'];
 
     /** @var array<string, string> */
     protected $casts = ['motivo' => 'encrypted'];
@@ -54,10 +56,16 @@ class ProteccionCiudadano extends Model implements AuditableModel
         return $this->belongsTo(User::class, 'usuario_id');
     }
 
+    /** @return BelongsTo<Centro, $this> */
+    public function centro(): BelongsTo
+    {
+        return $this->belongsTo(Centro::class);
+    }
+
     /** Sin el motivo: en la auditoría queda cifrado igualmente, pero no aporta al resumen. */
     public function camposAuditables(): array
     {
-        return ['ciudadano_id', 'accion', 'usuario_id'];
+        return ['ciudadano_id', 'accion', 'usuario_id', 'centro_id'];
     }
 
     public function getCiudadanoId(): ?int

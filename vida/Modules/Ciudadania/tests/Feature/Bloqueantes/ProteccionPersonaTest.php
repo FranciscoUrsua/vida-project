@@ -168,6 +168,51 @@ class ProteccionPersonaTest extends TestCase
         $this->assertSame('desmarcar', ProteccionCiudadano::where('ciudadano_id', $this->marta->id)->sole()->accion);
     }
 
+    /**
+     * TF-BLQ-27 bis — La retira quien la marcó o la dirección del centro desde el que se marcó
+     * (DS-2026-12-16-02), no la del centro de la historia. Sin centro en la marca (anterior a la
+     * decisión o sin registro), la del centro de la historia, como TF-BLQ-27. [negativo]
+     */
+    #[Test]
+    public function tf_blq_27_bis_retira_quien_la_marco_o_la_direccion_de_su_centro(): void
+    {
+        $this->planActivo($this->historiaAna, $this->planPsicologico, $this->ciamVallecas, $this->psicologaVallecas);
+        app(AmbitoUsuario::class)->olvidar();
+        $this->actingAs($this->psicologaVallecas);
+        $marca = app(ProteccionCiudadanoService::class)->marcar($this->ana, $this->psicologaVallecas, 'Violencia de género comunicada en el CIAM');
+        $this->assertSame($this->ciamVallecas->id, $marca->centro_id, 'La marca guarda el centro desde el que se hizo');
+        app(AmbitoUsuario::class)->olvidar();
+        $ana = $this->ana->fresh();
+
+        $this->assertTrue(Gate::forUser($this->psicologaVallecas)->allows('desmarcarProtegida', $ana));
+        $this->assertTrue(Gate::forUser($this->directoraVallecas)->allows('desmarcarProtegida', $ana));
+        // [negativo] Ni la dirección del centro de la historia ni su referencia
+        $this->assertFalse(Gate::forUser($this->directoraNorte)->allows('desmarcarProtegida', $ana));
+        $this->assertFalse(Gate::forUser($this->tsNorte)->allows('desmarcarProtegida', $ana));
+
+        Livewire::actingAs($this->psicologaVallecas)->test(ProteccionPersona::class, ['ciudadanoId' => $ana->id])
+            ->assertSee('Retirar protección especial')
+            ->call('abrir', 'desmarcar')
+            ->set('motivo', 'La persona lo pide tras la valoración')
+            ->call('confirmar')
+            ->assertHasNoErrors();
+        $this->assertFalse($this->ana->fresh()->colectivo_extra_protegido);
+
+        // Quien marcó desde su propia historia también la retira
+        $this->actingAs($this->tsNorte);
+        app(ProteccionCiudadanoService::class)->marcar($this->ana->fresh(), $this->tsNorte, 'Nueva situación de riesgo');
+        app(AmbitoUsuario::class)->olvidar();
+        $this->assertTrue(Gate::forUser($this->tsNorte)->allows('desmarcarProtegida', $this->ana->fresh()));
+        $this->assertTrue(Gate::forUser($this->directoraNorte)->allows('desmarcarProtegida', $this->ana->fresh()));
+        $this->assertFalse(Gate::forUser($this->psicologaVallecas)->allows('desmarcarProtegida', $this->ana->fresh()), 'Solo la última marca cuenta');
+
+        // Marca anterior a la decisión, sin centro: quien la marcó y la dirección del centro de la historia
+        ProteccionCiudadano::create(['ciudadano_id' => $this->marta->id, 'accion' => ProteccionCiudadano::MARCAR, 'motivo' => 'Anterior', 'usuario_id' => $this->psicologoNorte->id]);
+        $this->assertTrue(Gate::forUser($this->psicologoNorte)->allows('desmarcarProtegida', $this->marta));
+        $this->assertTrue(Gate::forUser($this->directoraNorte)->allows('desmarcarProtegida', $this->marta));
+        $this->assertFalse(Gate::forUser($this->directoraVallecas)->allows('desmarcarProtegida', $this->marta));
+    }
+
     /** TF-BLQ-28 — Tras marcar, una coordinación de otra UO ve a la persona enmascarada en el buscador. [negativo] */
     #[Test]
     public function tf_blq_28_efecto_inmediato_en_el_buscador(): void
