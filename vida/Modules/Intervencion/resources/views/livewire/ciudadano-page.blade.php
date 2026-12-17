@@ -23,8 +23,9 @@
 
 <div class="op-page op-page--fill">
 
-    {{-- Escribir un mensaje sobre este expediente (panel de redacción global) --}}
-    <div class="d-flex justify-content-end px-3 pt-2">
+    {{-- Vuelta a la cabecera (arriba a la izquierda, antes de los planes) y escribir un mensaje sobre la historia --}}
+    <div class="d-flex align-items-center justify-content-between gap-2 px-3 py-2">
+        <x-op.volver-a-persona :ciudadano-id="$historia->ciudadano_id"/>
         @include('mensajes::partials.boton-escribir-mensaje', ['tipo' => 'historia', 'id' => $historia->id])
     </div>
 
@@ -76,13 +77,8 @@
         {{-- ZONA SUPERIOR IZQUIERDA — datos del ciudadano + UC colapsable --}}
         <div class="col-4 border-end p-3">
 
-            {{-- Fila superior: retorno + acciones --}}
-            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                {{-- Vuelta a la cabecera de la persona (C7) --}}
-                <a href="{{ route('ciudadania.ciudadano.cabecera', $historia->ciudadano_id) }}" wire:navigate
-                   class="link-secondary small text-decoration-none d-inline-flex align-items-center gap-1">
-                    <x-heroicon-o-arrow-left class="icon-12" aria-hidden="true"/> Volver a la persona
-                </a>
+            {{-- Fila superior: acciones --}}
+            <div class="d-flex align-items-center justify-content-end gap-2 mb-2">
                 <div>
                     @if($ciudadano)
                         <a href="{{ route('ciudadania.ciudadano.ficha', $ciudadano->id) }}"

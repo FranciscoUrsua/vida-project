@@ -27,6 +27,7 @@ use Modules\Intervencion\Enums\TipoApunte;
 use Modules\Intervencion\Enums\VisibilidadApunte;
 use Modules\Intervencion\Http\Livewire\BuscarCiudadanoPage;
 use Modules\Intervencion\Http\Livewire\CiudadanoPage;
+use Modules\Intervencion\Http\Livewire\PlanPage;
 use Modules\Intervencion\Models\Apunte;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -412,6 +413,38 @@ class CabeceraPersonaTest extends TestCase
         $this->actingAs($this->tsNorte);
         Livewire::test(FichaCiudadanoPage::class, ['ciudadano' => $this->ana->id])->assertSeeHtml($vuelta);
         Livewire::test(CiudadanoPage::class, ['historia' => $this->historiaAna])->assertSeeHtml($vuelta);
+    }
+
+    /**
+     * TF-CAB-21 bis — La ficha, la Historia Social y el plan vuelven a la cabecera igual: el primer
+     * enlace de la página es el botón «Volver a la persona» (outline primario, tamaño medio), sin
+     * migas de pan en el plan. En la ficha, el nombre es el `h1`, sin clase de otro encabezado.
+     */
+    #[Test]
+    public function tf_cab_21_bis_volver_a_la_persona_igual_en_las_tres_paginas(): void
+    {
+        $vuelta = route('ciudadania.ciudadano.cabecera', $this->ana->id);
+        $this->actingAs($this->tsNorte);
+
+        $paginas = [
+            'ficha' => Livewire::test(FichaCiudadanoPage::class, ['ciudadano' => $this->ana->id])->html(),
+            'historia' => Livewire::test(CiudadanoPage::class, ['historia' => $this->historiaAna])->html(),
+            'plan' => Livewire::test(PlanPage::class, ['plan' => $this->pisoAna])->html(),
+        ];
+
+        foreach ($paginas as $pagina => $html) {
+            $this->assertSame(1, preg_match('/<a\s[^>]*>.*?<\/a>/s', $html, $primero), $pagina);
+            $this->assertStringContainsString('href="'.$vuelta.'"', $primero[0], $pagina);
+            $this->assertMatchesRegularExpression('/class="btn btn-outline-primary[" ]/', $primero[0], $pagina);
+            $this->assertDoesNotMatchRegularExpression('/btn-(sm|lg)/', $primero[0], $pagina);
+            $this->assertStringContainsString('Volver a la persona', $primero[0], $pagina);
+        }
+
+        $this->assertSame(1, preg_match('/<h1\b([^>]*)>(.*?)<\/h1>/s', $paginas['ficha'], $h1));
+        $this->assertStringContainsString($this->ana->nombre, $h1[2]);
+        $this->assertDoesNotMatchRegularExpression('/\bh[1-6]\b/', $h1[1]);
+
+        $this->assertStringNotContainsString('breadcrumb', $paginas['plan']);
     }
 
     /** TF-CAB-22 — Abrir la cabecera se audita como consulta con `pantalla = cabecera`. */

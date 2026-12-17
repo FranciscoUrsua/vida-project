@@ -14,18 +14,12 @@
 >
 
 {{-- ============================================================
-     BREADCRUMB + ACCIONES (sticky)
+     VUELTA A LA PERSONA + ACCIONES (sticky)
      ============================================================ --}}
 <div class="sticky-top d-flex align-items-center gap-3 px-3 py-2 bg-body border-bottom">
-    <nav aria-label="Ubicación">
-        <ol class="breadcrumb mb-0 small">
-            <li class="breadcrumb-item">
-                <a href="{{ route('intervencion.ciudadano.show', $this->plan?->historia_id ?? $this->historiaId) }}"
-                   wire:navigate>{{ $this->ciudadano?->nombre_completo ?? 'Intervención' }}</a>
-            </li>
-            <li class="breadcrumb-item active" aria-current="page">Plan de intervención</li>
-        </ol>
-    </nav>
+    @if($this->ciudadano)
+    <x-op.volver-a-persona :ciudadano-id="$this->ciudadano->id"/>
+    @endif
 
     <div class="d-flex gap-2 align-items-center ms-auto">
         @if($this->plan)

@@ -24,13 +24,9 @@
 {{-- ===== CABECERA ===== --}}
 <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 px-3 py-3 border-bottom bg-body">
     <div>
-        {{-- Vuelta a la cabecera de la persona (C7) --}}
-        <a href="{{ route('ciudadania.ciudadano.cabecera', $ciudadanoId) }}" wire:navigate
-           class="link-secondary small text-decoration-none d-inline-flex align-items-center gap-1 mb-1">
-            <x-heroicon-o-arrow-left class="icon-12" aria-hidden="true"/> Volver a la persona
-        </a>
+        <div class="mb-2"><x-op.volver-a-persona :ciudadano-id="$ciudadanoId"/></div>
         <div class="d-flex flex-wrap align-items-center gap-2">
-            <h1 class="h4 fw-bold mb-0">
+            <h1 class="fs-4 fw-bold mb-0">
                 {{ $ciudadano->nombre_completo ?: '—' }}
             </h1>
             <span class="badge {{ Tonos::nivelIdentificacion($ciudadano->nivel_identificacion)->clasesFuerte() }}">{{ $nivelEtiqueta }}</span>

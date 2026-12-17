@@ -2,6 +2,17 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-17 — «Volver a la persona», igual en la ficha, la Historia Social y el plan (Ciudadanía, Intervención)
+
+Área: usabilidad, navegación a la cabecera de la persona (C7). Propuesta del desarrollador del 17 dic: la vuelta era distinta en cada página (enlace gris sin aspecto de enlace en la ficha; el mismo enlace en la Historia Social, pero debajo de la banda de planes; migas de pan con el nombre en el plan, que llevaban a la Historia Social y no a la cabecera).
+
+- **Componente `<x-op.volver-a-persona :ciudadano-id>`** (`resources/views/components/op/volver-a-persona.blade.php`): botón `btn btn-outline-primary` de tamaño medio con la flecha y «Volver a la persona», a `ciudadania.ciudadano.cabecera`. Solo clases de Bootstrap: nada nuevo en el catálogo.
+- **Ficha:** el botón sustituye al enlace, arriba a la izquierda; el nombre sigue siendo el `h1`, ahora con `fs-4` en lugar de la clase `h4`.
+- **Historia Social:** el botón va en la primera fila de la página, a la izquierda del de escribir un mensaje y encima de la banda «Planes de la persona»; sale de la columna de datos.
+- **Plan:** el botón sustituye a las migas de pan en la barra fija superior. Desde el plan ya no hay enlace directo a la Historia Social (el camino es la cabecera); en el alta del plan sigue «Volver a la Historia Social».
+- **Test:** TF-CAB-21 bis (`CabeceraPersonaTest`): en las tres páginas el primer enlace es el botón, a la cabecera, outline primario y sin `btn-sm` ni `btn-lg`; el plan no tiene migas de pan; el `h1` de la ficha lleva el nombre y no la clase de otro encabezado. Fallaba antes del cambio. En verde `CabeceraPersonaTest` (27), `NavegacionTest` (22), `ResumenPersonaTest` (5) y `FichaCiudadanoPageTest` (18). `npm run build` y `ui:auditar` sin infracciones; Pint y PHPStan limpios.
+- **No cambia:** el nombre en la Historia Social y en el plan sigue siendo un `div` del resumen compartido (en el plan está dentro de la tarjeta «Datos de la persona»); esas dos páginas siguen sin `h1` (BACKLOG).
+
 ## 2026-12-17 — Demo del CIAM: dos sesiones por venir del grupo de Inés (datos de la demo)
 
 Área: datos de la demo (`DemoCiamGuionSeeder`). Petición del desarrollador durante el ensayo: en la escena 7 no se podía prescribir el grupo «Cuerpo, cuidados y malestar» porque sus seis sesiones están celebradas y «Prescribir recurso» solo ofrece sesiones programadas desde hoy.

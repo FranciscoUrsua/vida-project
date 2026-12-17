@@ -1,8 +1,10 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-17 (demo del CIAM: sesiones por venir del grupo de Inés)
+**Última actualización:** 2026-12-17 («Volver a la persona» unificado)
 
 ---
+
+**Usabilidad (17 dic):** «Volver a la persona» igual en la ficha, la Historia Social y el plan: componente `<x-op.volver-a-persona>`, botón outline primario de tamaño medio arriba a la izquierda, siempre a la cabecera. El plan pierde las migas de pan. TF-CAB-21 bis. Pendiente en el BACKLOG: los demás `h1` con clase de otro encabezado.
 
 **Demo del CIAM (17 dic, ensayo):** `DemoCiamGuionSeeder` añade dos sesiones programadas del grupo de Inés (22 y 23 dic) para prescribirlo en directo desde la Historia Social (escena 7; PD-2026-12-17-02). Lanzado en staging. **La instantánea `demo-ciam` (16 dic, 16:02 UTC) no las tiene, y la base de ahora tampoco vale para sustituirla:** lleva datos del ensayo (consentimientos, una solicitud de cita, una actividad comunitaria…). Tras el ensayo, como `www-data` en `/var/www/vida-project/vida`: restaurar `demo-ciam` (`vida:instantanea:restaurar demo-ciam`), relanzar `DemoCiamGuionSeeder` (solo crea las dos sesiones) y `vida:instantanea:crear demo-ciam --sobrescribir`.
 
