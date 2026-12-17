@@ -1,8 +1,10 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-17 (404 al abrir el PIA de entrada directa: corregido)
+**Última actualización:** 2026-12-17 (demo del CIAM: sesiones por venir del grupo de Inés)
 
 ---
+
+**Demo del CIAM (17 dic, ensayo):** `DemoCiamGuionSeeder` añade dos sesiones programadas del grupo de Inés (22 y 23 dic) para prescribirlo en directo desde la Historia Social (escena 7; PD-2026-12-17-02). Lanzado en staging. **La instantánea `demo-ciam` (16 dic, 16:02 UTC) no las tiene, y la base de ahora tampoco vale para sustituirla:** lleva datos del ensayo (consentimientos, una solicitud de cita, una actividad comunitaria…). Tras el ensayo, como `www-data` en `/var/www/vida-project/vida`: restaurar `demo-ciam` (`vida:instantanea:restaurar demo-ciam`), relanzar `DemoCiamGuionSeeder` (solo crea las dos sesiones) y `vida:instantanea:crear demo-ciam --sobrescribir`.
 
 **Corrección (17 dic, guion de la demo del CIAM):** `ERR-9AY3GCFX`, 404 al abrir el PIA de la historia 1006 como `ts1.ciam`. `PlanPage::crearNuevoPlan()` buscaba la historia con `AmbitoUoScope` y la de otra UO no aparecía hasta existir el PIA. Ahora sin el scope y con `historiaId` bloqueada; TF-CIR-06 bis y ter. Sin cambios de datos: la instantánea `demo-ciam` sigue valiendo.
 

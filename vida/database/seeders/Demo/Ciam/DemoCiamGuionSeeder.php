@@ -36,6 +36,11 @@ class DemoCiamGuionSeeder extends EscenasCiam
     /** Sesiones del taller, después del 22 dic para que estén por venir el día de la demo. */
     public const SESIONES_TALLER = ['2026-12-23', '2026-12-30', '2027-01-13'];
 
+    public const GRUPO_MALESTARES = 'Grupo «Cuerpo, cuidados y malestar»';
+
+    /** Escena 7: sesiones por venir del grupo de Inés, para prescribirlo en directo desde la Historia Social. */
+    public const SESIONES_GRUPO_MALESTARES = ['2026-12-22', '2026-12-23'];
+
     /** Accesos de lectura del equipo a la historia de Lucía, para la auditoría (escena 8). */
     public const ACCESOS_LUCIA = [
         'ts1.ciam@vida.local' => '2026-11-20 10:15',
@@ -48,6 +53,7 @@ class DemoCiamGuionSeeder extends EscenasCiam
         $this->abogadaConIntervencion();
         $this->objetivosSinNumero();
         $this->tallerAdolescentes();
+        $this->sesionesFuturasGrupoMalestares();
         $this->contactosMesa();
         $this->accesosLucia();
     }
@@ -124,6 +130,27 @@ class DemoCiamGuionSeeder extends EscenasCiam
                 'fecha' => $fecha,
                 'hora_inicio' => '17:30',
                 'hora_fin' => '19:00',
+                'estado' => 'programada',
+            ]));
+        }
+        $this->momento(null);
+    }
+
+    /**
+     * Escena 7: las seis sesiones del grupo están celebradas y «Prescribir recurso» solo ofrece
+     * sesiones programadas desde hoy; con estas dos, sin inscritas, se prescribe en directo.
+     */
+    private function sesionesFuturasGrupoMalestares(): void
+    {
+        $this->momento('2026-12-17 09:00');
+        $actividad = Actividad::where('centro_id', $this->ciam->id)->where('nombre', self::GRUPO_MALESTARES)->firstOrFail();
+
+        foreach (self::SESIONES_GRUPO_MALESTARES as $fecha) {
+            $this->registrador->obtenerOCrear("ciam_demo.taller_malestares.sesion_{$fecha}", SesionActividad::class, fn () => SesionActividad::create([
+                'actividad_id' => $actividad->id,
+                'fecha' => $fecha,
+                'hora_inicio' => '17:00',
+                'hora_fin' => '18:30',
                 'estado' => 'programada',
             ]));
         }

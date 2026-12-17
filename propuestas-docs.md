@@ -698,3 +698,14 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto propuesto:** «Lo retira, también con motivo, la dirección (supervisión adscrita) del centro desde el que se marcó, que queda guardado en la marca (`protecciones_ciudadano.centro_id`; DS-2026-12-16-02). Quien hizo la última marca también la retira, pero solo mientras siga actuando con la persona: tiene `historia.acceder`, sigue adscrita al centro de la marca y es responsable o participante activa del plan más reciente de la persona en ese centro, esté abierto o cerrado, porque la protección se retira a menudo al cerrar el episodio (decisión del 17 dic 2026). Cuenta solo la fila más reciente del plan (por creación, no por `fecha_inicio`), y no la participación ya cerrada. En las marcas anteriores al 16 dic 2026, que no tienen centro, y en las protegidas sin registro, rige lo mismo con el centro de su historia: quien la marcó, con esas condiciones, o la dirección de ese centro (`desmarcarProtegida()`).»
 - **Motivo:** decisión de Francisco del 17 dic 2026 (nota en DS-2026-12-16-02), tras el hallazgo 1 del informe de calidad del 17 dic. Completa PD-2026-12-16-03 en lo que toca a la retirada; la parte de quién marca de esa PD no cambia. TF-BLQ-65 a 72 lo prueban, con los negativos.
 - **Estado:** pendiente
+
+## PD-2026-12-17-02
+
+- **Fecha y hora:** 2026-12-17 15:17 (Europe/Madrid)
+- **Tarea:** ensayo de la demo del CIAM: prescribir el grupo de Inés en directo (decisión del desarrollador del 17 dic 2026).
+- **Fichero y sección:** `docs/guion-demo-ciam-2026-12-21.md`, §3, escena 7, paso 2.
+- **Texto actual (literal):** «| 2 | El grupo «Cuerpo, cuidados y malestar»: prescrito desde el plan, seis sesiones | **Flujo:** de lo individual a lo grupal sin salir de la historia |»
+- **Texto propuesto:** «| 2 | En la Historia Social de Inés, la banda «Recursos prescritos»: el grupo «Cuerpo, cuidados y malestar», seis sesiones ya celebradas, prescritas desde su PIA (al abrir una se ve el plan). Después, «Prescribir recurso» → actividad → el grupo → sesión del 22 o 23 de diciembre, ligada al PIA | **Flujo:** de lo individual a lo grupal sin salir de la historia |»
+- **Motivo:** la página del plan no lista lo prescrito desde él (BACKLOG, 1.3) y las seis sesiones están celebradas, así que «Prescribir recurso» no ofrecía ninguna. `DemoCiamGuionSeeder` añade dos sesiones programadas del grupo, el 22 y el 23 de diciembre, sin inscritas.
+- **Estado:** pendiente
+

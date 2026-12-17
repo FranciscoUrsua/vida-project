@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-17 — Demo del CIAM: dos sesiones por venir del grupo de Inés (datos de la demo)
+
+Área: datos de la demo (`DemoCiamGuionSeeder`). Petición del desarrollador durante el ensayo: en la escena 7 no se podía prescribir el grupo «Cuerpo, cuidados y malestar» porque sus seis sesiones están celebradas y «Prescribir recurso» solo ofrece sesiones programadas desde hoy.
+
+- **`DemoCiamGuionSeeder::sesionesFuturasGrupoMalestares()`:** dos sesiones programadas del grupo, el 22 y el 23 de diciembre de 17:00 a 18:30, sin inscritas (claves `ciam_demo.taller_malestares.sesion_2026-12-22` y `_2026-12-23`). Van en el seeder del guion y no en `DemoCiamSeeder`, para que el mundo base siga con seis sesiones y las prescripciones de Inés no cambien.
+- **Test:** `DemoCiamTest::guion_completa_lo_que_falta_y_es_idempotente` comprueba las dos sesiones, sin inscritas, y que al relanzarlo sigue habiendo ocho. En verde `DemoCiamTest` (7 tests).
+- **Staging:** lanzado el seeder (antes en simulación: solo crea las dos sesiones). Sesiones 89 y 90, con 10 plazas de prescripción libres cada una. **La instantánea `demo-ciam` no las tiene:** ver SESSION.
+- **Propuestas:** PD-2026-12-17-02 (escena 7, paso 2 del guion). **BACKLOG:** lo prescrito desde el plan, en la página del plan.
+
 ## 2026-12-17 — El PIA de entrada directa daba 404 al elegir el tipo (Intervención)
 
 Área: plan de intervención, alta desde la pantalla. Error `ERR-9AY3GCFX` en staging (guion de la demo del CIAM): `ts1.ciam` abría el PIA de la historia 1006, de la UO del CSS Entrevías, y la actualización de Livewire al elegir el tipo devolvía 404. Sin migraciones ni permisos.

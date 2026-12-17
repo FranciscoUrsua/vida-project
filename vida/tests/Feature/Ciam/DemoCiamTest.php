@@ -257,6 +257,12 @@ class DemoCiamTest extends TestCase
         $this->assertSame('libre', $taller->modo_acceso);
         $this->assertSame(DemoCiamGuionSeeder::SESIONES_TALLER, $taller->sesiones()->orderBy('fecha')->get()->map(fn ($s) => $s->fecha->toDateString())->all());
 
+        $grupo = Actividad::where('nombre', DemoCiamGuionSeeder::GRUPO_MALESTARES)->sole();
+        $futuras = $grupo->sesiones()->where('estado', 'programada')->orderBy('fecha')->get();
+        $this->assertSame(DemoCiamGuionSeeder::SESIONES_GRUPO_MALESTARES, $futuras->map(fn ($s) => $s->fecha->toDateString())->all());
+        $this->assertSame(0, InscripcionSesion::whereIn('sesion_actividad_id', $futuras->pluck('id'))->count());
+        $this->assertSame(8, $grupo->sesiones()->count());
+
         $mesa = EspacioComunitario::where('nombre', DemoCiamGuionSeeder::MESA)->sole();
         $this->assertSame(3, ContactoComunitario::where('contactable_type', $mesa->getMorphClass())->where('contactable_id', $mesa->id)->count());
 
@@ -269,6 +275,7 @@ class DemoCiamTest extends TestCase
         $this->seed(DemoCiamGuionSeeder::class);
         $this->assertSame($registros, DemoWorldRegistro::count());
         $this->assertSame(1, Actividad::where('nombre', DemoCiamGuionSeeder::ACTIVIDAD)->count());
+        $this->assertSame(8, $grupo->sesiones()->count());
         $this->assertSame($auditorias, DB::table('audits')->count());
     }
 
