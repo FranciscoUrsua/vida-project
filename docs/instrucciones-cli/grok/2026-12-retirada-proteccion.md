@@ -49,10 +49,13 @@ Si no cumple alguna, solo la retira la supervisión adscrita al centro de la mar
 
 **Marcas antiguas sin centro** (`centro_id` nulo) **o protegidas sin registro:** se mantiene lo de hoy para la supervisión, que es la dirección del centro de la historia principal (`dirigeElCentroDe()`). Quien la marcó, si hay registro, también tiene que cumplir las condiciones 1 y 3, tomando como centro **el de la historia principal** (`AmbitoUsuario::historiaPrincipalDe($ciudadano->id)?->centro`).
 
+**Dos casos ya decididos por Francisco (17 dic 2026, 09:42), no abras DS por ellos:**
+
+- **Participante que ya salió del plan** (`plan_participantes.fecha_fin` no nula; `ParticipantesPlanService::retirar()` cierra así la participación). Respuesta literal: «De acuerdo, no sigue contando como alguien que actúa con la persona». Cuenta solo la participación activa, la misma que da `participantesActivos()`. Lo fija `TF-BLQ-72`.
+- **Versiones del plan** (`PlanDeIntervencion::crearNuevaVersion()` deja la anterior en `en_revision` y crea una fila nueva). Respuesta literal: «Consideramos solo el plan más reciente». Cuenta solo la fila más reciente con el orden de arriba, aunque no lleve a los participantes de la versión anterior; no se miran versiones anteriores.
+
 **Casos dudosos: para y abre una `DS-…`, no decidas.** En particular:
 
-- **Participante que ya salió del plan** (`plan_participantes.fecha_fin` no nula): `ParticipantesPlanService::retirar()` cierra la participación poniendo `fecha_fin`, y `participantesActivos()` solo cuenta las que la tienen nula. Francisco no ha dicho si esa persona sigue contando.
-- **Versiones del plan:** `PlanDeIntervencion::crearNuevaVersion()` deja la versión anterior en `en_revision` y crea una fila nueva. Si la versión nueva no lleva a los participantes de la anterior, «el plan más reciente» puede dejar fuera a quien sigue con la persona.
 - **Sin centro que comparar:** una marca sin centro de una persona sin historia, o una historia cuyo centro no se encuentra. Entonces no hay plan que mirar.
 - **Un plan antiguo sin `centro_id`** (`centro_id` es nullable para planes antiguos): no coincide con ningún centro.
 
@@ -99,6 +102,7 @@ Usa el escenario de `CircuitoTestSetup` que ya usa el fichero (`ana` con histori
 | TF-BLQ-69 | Quien marcó estaba en un plan **anterior** del mismo centro, pero el más reciente lo lleva otra persona; y, aparte, su plan es de **otro centro** **[negativo]** | No puede en ninguno de los dos |
 | TF-BLQ-70 | La supervisión adscrita al centro de la marca, cuando quien marcó ya no cumple las condiciones | Puede retirarla |
 | TF-BLQ-71 | Marca antigua sin centro: quien la marcó cumple 1 y 3 con el centro de la historia; y otra igual que no cumple 3 **[negativo]**. La dirección del centro de la historia sigue pudiendo | Puede; no puede; puede |
+| TF-BLQ-72 | Quien la marcó fue participante del plan más reciente del centro de la marca, pero su participación tiene `fecha_fin` **[negativo]**; y la misma persona con la participación activa | No puede; puede |
 
 - Para cerrar un plan en el test, haz como `TF-BLQ-26 bis`: `forceFill(['estado' => EstadoPlan::Cerrado])` y `saveQuietly()`. Después de cambiar roles o adscripciones, llama a `app(AmbitoUsuario::class)->olvidar()`.
 - **TF-BLQ-27 bis cambia de resultado en un caso:** la marca antigua de `$marta` la hizo `$psicologoNorte`, que no es responsable de `$pisoMarta` (lo es `$tsNorte`) ni consta como participante. Con la regla nueva no podrá retirarla. Ajusta esa aserción a la regla nueva (por ejemplo, añadiéndolo como participante del plan) y explica el cambio en el CHANGELOG. No rebajes la regla para que pase el test antiguo. Revisa también el resto de `TF-BLQ-27 bis`: `$psicologaVallecas` es responsable del plan que le crea el test, y `$tsNorte` del PISO de Ana, así que deberían seguir pasando; si no, para y avisa.
@@ -124,7 +128,7 @@ Usa el escenario de `CircuitoTestSetup` que ya usa el fichero (`ana` con histori
 ## Criterios de cierre
 
 - Pint y PHPStan en verde, sin entradas nuevas en el baseline.
-- La suite de tests en verde, incluidos los nuevos `TF-BLQ-65` a `TF-BLQ-71` y `ProteccionPersonaTest` con `TF-BLQ-27 bis` ajustado. El run de «Calidad de código» del último commit, en verde.
+- La suite de tests en verde, incluidos los nuevos `TF-BLQ-65` a `TF-BLQ-72` y `ProteccionPersonaTest` con `TF-BLQ-27 bis` ajustado. El run de «Calidad de código» del último commit, en verde.
 - `CHANGELOG-122026.md` y `SESSION.md` al día.
 - `decisiones-sesion.md`: la nota en `DS-2026-12-16-02`.
 - `propuestas-docs.md`: la `PD-…` de §6.3.
