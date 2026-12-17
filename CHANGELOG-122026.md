@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-17 — Demo del CIAM: Lucía Moreno asignada al CSS Entrevías (datos de la demo)
+
+Área: datos de la demo (`DemoCiamGuionSeeder`). Petición del desarrollador: Lucía Moreno Gil salía «Sin centro asignado».
+
+- **`DemoCiamGuionSeeder::luciaAsignadaAlCss()`:** asignación manual de Lucía al CSS Entrevías desde el 1 sep 2026 (clave `ciam_demo.lucia.asignacion_centro`). A mano y no por domicilio: los datos territoriales de staging no sirven; la asignación geográfica queda para la segunda versión del entorno de demo, que partirá de los seeders comunes y los de Madrid (BACKLOG).
+- **Acceso:** la asignación a un centro no entra en ninguna regla de acceso (policies, `AmbitoUoScope`, buscador): ts1.css sigue sin ver a Lucía (escena 3). Cambia solo lo que se enseña: su centro en la ficha, la cabecera y la Historia Social, el orden de centros al derivar y los requisitos de sus centros.
+- **Test:** `DemoCiamTest::guion_completa_lo_que_falta_y_es_idempotente` comprueba la asignación vigente, que ts1.css no puede ver a Lucía **[negativo]** y que relanzado no la duplica. En verde `DemoCiamTest` (7).
+- **Staging:** lanzado el seeder (simulación primero). Creó la asignación y las dos sesiones del grupo de Inés, que faltaban: tras la restauración no se habían relanzado. `demo:ciam:comprobar`, todo ✔. **La instantánea `demo-ciam` sigue siendo la del 16 dic:** hay que volver a crearla (SESSION).
+
 ## 2026-12-17 — La restauración de instantáneas aguanta las migraciones posteriores (transversal)
 
 Área: puntos de restauración (`vida:instantanea:restaurar`). Al restaurar `demo-ciam` en staging, `pg_restore` falló: «cannot drop constraint centros_pkey … protecciones_ciudadano_centro_id_foreign depends on it». `pg_restore --clean` solo borra lo que el volcado conoce, y la migración del 16 dic (`protecciones_ciudadano.centro_id`), posterior a la instantánea, había añadido una clave foránea a `centros`. La transacción se deshizo: la base no cambió y la web no se quedó en mantenimiento.

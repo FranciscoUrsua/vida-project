@@ -54,6 +54,7 @@ class DemoCiamGuionSeeder extends EscenasCiam
         $this->objetivosSinNumero();
         $this->tallerAdolescentes();
         $this->sesionesFuturasGrupoMalestares();
+        $this->luciaAsignadaAlCss();
         $this->contactosMesa();
         $this->accesosLucia();
     }
@@ -154,6 +155,24 @@ class DemoCiamGuionSeeder extends EscenasCiam
                 'estado' => 'programada',
             ]));
         }
+        $this->momento(null);
+    }
+
+    /**
+     * Lucía Moreno sale «Sin centro asignado»: se le asigna su CSS, el de Entrevías. A mano y no
+     * por domicilio, porque los datos territoriales de staging no sirven (la segunda versión del
+     * entorno de demo partirá de los seeders comunes y de Madrid). La asignación no da acceso:
+     * ts1.css sigue sin verla (escena 3).
+     */
+    private function luciaAsignadaAlCss(): void
+    {
+        $lucia = $this->registrador->buscar('ciam_demo.lucia', Ciudadano::class);
+        if (! $lucia instanceof Ciudadano) {
+            throw new RuntimeException('Falta Lucía (ciam_demo.lucia): lanza antes DemoCiamSeeder.');
+        }
+
+        $this->momento('2026-09-01 09:00');
+        $this->asignarCentro('ciam_demo.lucia', $lucia, $this->css);
         $this->momento(null);
     }
 

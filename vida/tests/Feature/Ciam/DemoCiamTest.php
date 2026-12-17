@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Modules\Centro\Models\Actividad;
+use Modules\Centro\Models\AsignacionCentro;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\InscripcionSesion;
 use Modules\Centro\Models\SesionActividad;
@@ -267,6 +268,9 @@ class DemoCiamTest extends TestCase
         $this->assertSame(3, ContactoComunitario::where('contactable_type', $mesa->getMorphClass())->where('contactable_id', $mesa->id)->count());
 
         $lucia = $this->persona('lucia');
+        $this->assertSame([$this->cssNorte->id], AsignacionCentro::where('ciudadano_id', $lucia->id)->vigentes()->pluck('centro_id')->all());
+        // [negativo] La asignación no da acceso: ts1.css sigue sin verla (escena 3)
+        $this->assertFalse(User::where('email', 'ts1.css@vida.local')->firstOrFail()->can('view', $lucia));
         $accesos = DB::table('audits')->where('ciudadano_id', $lucia->id)->where('accion', 'acceso_restringido')->pluck('user_id')->unique();
         $this->assertCount(3, $accesos);
 
@@ -276,6 +280,7 @@ class DemoCiamTest extends TestCase
         $this->assertSame($registros, DemoWorldRegistro::count());
         $this->assertSame(1, Actividad::where('nombre', DemoCiamGuionSeeder::ACTIVIDAD)->count());
         $this->assertSame(8, $grupo->sesiones()->count());
+        $this->assertSame(1, AsignacionCentro::where('ciudadano_id', $lucia->id)->count());
         $this->assertSame($auditorias, DB::table('audits')->count());
     }
 
