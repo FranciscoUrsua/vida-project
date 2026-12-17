@@ -77,20 +77,6 @@
         {{-- ZONA SUPERIOR IZQUIERDA — datos del ciudadano + UC colapsable --}}
         <div class="col-4 border-end p-3">
 
-            {{-- Fila superior: acciones --}}
-            <div class="d-flex align-items-center justify-content-end gap-2 mb-2">
-                <div>
-                    @if($ciudadano)
-                        <a href="{{ route('ciudadania.ciudadano.ficha', $ciudadano->id) }}"
-                           wire:navigate
-                           class="btn btn-sm btn-outline-primary">
-                            Ficha completa
-                        </a>
-                    @endif
-                    {{-- TODO: menú ⋯ con acciones adicionales del expediente --}}
-                </div>
-            </div>
-
             {{-- Resumen de la persona: el mismo bloque que la cabecera del plan (páginas grandes, fase 4) --}}
             @if($this->resumenPersona)
                 @include('ciudadania::partials.resumen-persona', ['resumen' => $this->resumenPersona])

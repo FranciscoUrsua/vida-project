@@ -2,6 +2,13 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-17 — La Historia Social sin «Ficha completa» (Intervención)
+
+Área: usabilidad. Petición del desarrollador, a continuación de «Volver a la persona»: la ficha se abre desde la cabecera, así que el botón «Ficha completa» de la Historia Social sobra.
+
+- **`ciudadano-page.blade.php`:** fuera la fila de encima del nombre, que solo tenía ese botón y un TODO de un menú ⋯ sin entrada en el BACKLOG.
+- **Test:** TF-CAB-21 bis comprueba además que la Historia Social no muestra «Ficha completa» ni enlaza a la ficha. En verde `CabeceraPersonaTest` (27) y `FichaPersonaInterfazTest` (7); `ui:auditar` sin infracciones.
+
 ## 2026-12-17 — «Volver a la persona», igual en la ficha, la Historia Social y el plan (Ciudadanía, Intervención)
 
 Área: usabilidad, navegación a la cabecera de la persona (C7). Propuesta del desarrollador del 17 dic: la vuelta era distinta en cada página (enlace gris sin aspecto de enlace en la ficha; el mismo enlace en la Historia Social, pero debajo de la banda de planes; migas de pan con el nombre en el plan, que llevaban a la Historia Social y no a la cabecera).

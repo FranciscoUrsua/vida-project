@@ -418,7 +418,8 @@ class CabeceraPersonaTest extends TestCase
     /**
      * TF-CAB-21 bis — La ficha, la Historia Social y el plan vuelven a la cabecera igual: el primer
      * enlace de la página es el botón «Volver a la persona» (outline primario, tamaño medio), sin
-     * migas de pan en el plan. En la ficha, el nombre es el `h1`, sin clase de otro encabezado.
+     * migas de pan en el plan ni «Ficha completa» en la Historia Social. En la ficha, el nombre es el
+     * `h1`, sin clase de otro encabezado.
      */
     #[Test]
     public function tf_cab_21_bis_volver_a_la_persona_igual_en_las_tres_paginas(): void
@@ -445,6 +446,10 @@ class CabeceraPersonaTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/\bh[1-6]\b/', $h1[1]);
 
         $this->assertStringNotContainsString('breadcrumb', $paginas['plan']);
+
+        // La ficha se abre desde la cabecera: la Historia Social ya no tiene «Ficha completa»
+        $this->assertStringNotContainsString('Ficha completa', $paginas['historia']);
+        $this->assertStringNotContainsString(route('ciudadania.ciudadano.ficha', $this->ana->id), $paginas['historia']);
     }
 
     /** TF-CAB-22 — Abrir la cabecera se audita como consulta con `pantalla = cabecera`. */
