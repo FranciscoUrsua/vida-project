@@ -1,10 +1,24 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-16 (datos de la demo del CIAM: hecha, con la instantánea `demo-ciam`)
+**Última actualización:** 2026-12-17 (retirada de la protección por quien la marcó: hecha)
 
 ---
 
-**Tarea completada (16 dic):** `docs/instrucciones-cli/2026-12-datos-demo-ciam.md`, pasos 0 a 6 y cierre. Staging tiene los datos del guion `docs/guion-demo-ciam-2026-12-21.md` y un punto de restauración.
+**Tarea completada (17 dic):** instrucciones de Grok «retirada de la protección especial» (hallazgo 1 del informe de calidad del 17 dic). `CiudadanoPolicy::desmarcarProtegida()`: quien hizo la última marca solo la retira si sigue con `historia.acceder`, adscrita al centro de la marca y como responsable o participante activa del plan más reciente de la persona en ese centro (abierto o cerrado). La supervisión del centro de la marca, como antes.
+
+| Paso | Commit |
+|---|---|
+| Dependencias (Guzzle 7.19.1, nette/php-generator 4.2.5: el hook de seguridad bloqueaba) | `762143a5` |
+| 1 Regla en la policy | `6452a457` |
+| 2 Tests TF-BLQ-65 a 72 y TF-BLQ-27 bis ajustado (negativos comprobados) | `1d47e7fb` |
+| 3 PD-2026-12-17-01, nota en DS-2026-12-16-02, DS-2026-12-17-01, CHANGELOG, BACKLOG | este commit |
+
+- **Abierta para Francisco: DS-2026-12-17-01.** Una marca sin centro de una persona sin historia no la puede retirar nadie, y un plan antiguo sin `centro_id` no cuenta como plan del centro. Mientras tanto, solo la vía de la supervisión.
+- **La demo no cambia:** `ts1.ciam` marca a Carmen desde su PIA y, como responsable, puede retirarla; `dir.ciam`, también. La instantánea `demo-ciam` sigue valiendo.
+
+---
+
+**Demo del CIAM (16 dic, sigue vigente).** `docs/instrucciones-cli/2026-12-datos-demo-ciam.md`, pasos 0 a 6 y cierre. Staging tiene los datos del guion `docs/guion-demo-ciam-2026-12-21.md` y un punto de restauración.
 
 | Paso | Estado | Commit |
 |---|---|---|
@@ -28,19 +42,20 @@ php artisan demo:ciam:comprobar                                      # como jupi
 - Entre sesiones no se cargan datos ni se lanzan seeders en staging. Si se despliegan migraciones, la restauración las aplica. Si cambian los datos de la demo, se vuelve a crear la instantánea (`vida:instantanea:crear demo-ciam --sobrescribir`, como `www-data`).
 - La restauración devuelve **toda** la base de staging (y la local, que es la misma) al momento de la instantánea: lo que se haga entre medias se pierde.
 
-**Escena 2, paso 7 (16 dic, DS-2026-12-16-01):** cambiada la regla, no el guion. Marca la protección también intervención adscrita al centro de un plan en curso de la persona (`CiudadanoPolicy::marcarProtegida()`, TF-BLQ-26 bis). `ts1.ciam` puede marcar a Carmen en cuanto le abre el PIA. Sin cambio de datos: la instantánea `demo-ciam` sigue valiendo. La retira quien la marcó o la dirección del centro desde el que se marcó (DS-2026-12-16-02; `protecciones_ciudadano.centro_id`, migración `2026_12_16_100001`, TF-BLQ-27 bis). En la demo: si `ts1.ciam` marca a Carmen, la quitan `ts1.ciam` o `dir.ciam`, no la dirección del CSS.
+**Escena 2, paso 7 (16 dic, DS-2026-12-16-01):** cambiada la regla, no el guion. Marca la protección también intervención adscrita al centro de un plan en curso de la persona (`CiudadanoPolicy::marcarProtegida()`, TF-BLQ-26 bis). `ts1.ciam` puede marcar a Carmen en cuanto le abre el PIA. Sin cambio de datos: la instantánea `demo-ciam` sigue valiendo. La retira la dirección del centro desde el que se marcó, o quien la marcó mientras siga actuando con la persona (DS-2026-12-16-02 precisada el 17 dic; `protecciones_ciudadano.centro_id`). En la demo: si `ts1.ciam` marca a Carmen, la quitan `ts1.ciam` o `dir.ciam`, no la dirección del CSS.
 
 **Pendiente del desarrollador para la demo:**
-- **Guion:** PD-2026-12-16-02 (checklist, escenas 1, 2 y 3, con lo comprobado). **Ciudadanía:** PD-2026-12-16-03 (§6.3, quién marca). **Seeders:** PD-2026-12-16-01 (y las anteriores PD-2026-12-13-05 y PD-2026-12-15-01).
+- **Guion:** PD-2026-12-16-02 (checklist, escenas 1, 2 y 3, con lo comprobado). **Ciudadanía:** PD-2026-12-16-03 (§6.3, quién marca) y PD-2026-12-17-01 (§6.3, quién retira). **Seeders:** PD-2026-12-16-01 (y las anteriores PD-2026-12-13-05 y PD-2026-12-15-01).
 - Ensayo en el navegador el 18 o 19 dic (checklist §0, punto 5).
 
-**Hoy, además:**
+**El 16 dic, además:**
 - **Suite nocturna del 16 dic** (run 49803024509): 2 fallos de 2810, los dos de `ComprobarDemoCiamCommand` (TF-PFE-32 y TF-MUN-16). Corregidos en `75ffe6a5`: los datos del guion viven en `Database\Seeders\Demo\Ciam\GuionDemoCiam`.
 - **Dependencias** (`71a04394`): 34 avisos de seguridad publicados el 16 dic bloqueaban el commit. Symfony a 7.4.27 (sin pasar a la 8), laravel-medialibrary 11.25.0 y phpdotenv 5.8.1; `composer audit` limpio.
 
-**Calidad:** «Calidad de código» en verde en `570d26c3` (run 49843206695); despliegue en verde (run 49843206566) y `demo:ciam:comprobar` todo ✔ en staging después. Suite completa lanzada a mano sobre `570d26c3` (run 49843222488): **en verde**.
+**Calidad:** «Calidad de código» en verde en `1d47e7fb` (run 50014957505), con la policy y los tests de la retirada. Suite completa: la última, la nocturna del 17 dic (run 50005329533), en verde sobre el commit anterior a esta tarea; la de esta noche cubre el cambio.
 
 **Siguiente paso:**
+0. Francisco: DS-2026-12-17-01 (retirada sin centro que comparar) y PD-2026-12-17-01.
 1. Pendiente de Francisco, de la separación del municipio de Madrid:
    - DS-2026-12-15-01 (objetivos de las prestaciones), 02 (etiquetas «Compromisos del Ayuntamiento» y «PISO firmado») y 03 (idioma y zona horaria: hoy UTC fijo);
    - DS-2026-12-14-03, 07, 08, de 10 a 13 y 16;

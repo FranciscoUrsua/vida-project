@@ -2,6 +2,19 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-17 — Quien marcó la protección solo la retira mientras sigue actuando con la persona (Ciudadanía)
+
+Área: autorización (B11). Hallazgo 1 (gravedad alta) del informe de calidad del 17 dic: desde `48437d73`, quien hizo la última marca la retiraba sin más comprobación. Decisión de Francisco del 17 dic, que precisa DS-2026-12-16-02 sin anularla. Sin migraciones ni permisos nuevos.
+
+- **`CiudadanoPolicy::desmarcarProtegida()`** (`6452a457`): la supervisión adscrita al centro de la marca sigue igual (sin centro en la marca, la dirección del centro de la historia). Quien hizo la última marca la retira solo si cumple a la vez: (1) `historia.acceder`; (2) adscrita al centro de la marca (o, si la marca no tiene centro, al de la historia principal); (3) responsable o participante activa (`participantesActivos()`, sin `fecha_fin`) del plan más reciente de la persona en ese centro, en cualquier estado. El plan más reciente se busca en el método privado `actuaEnElUltimoPlanDelCentro()`, sin `AmbitoUoScope`, sin los planes con baja lógica y ordenado por `created_at` e `id` descendentes (no por `fecha_inicio`); solo cuenta esa fila, aunque sea una versión nueva sin los participantes de la anterior. El servicio y el componente Livewire no cambian: ya preguntan a la policy.
+- **Tests** (`1d47e7fb`, `ProteccionPersonaTest`): TF-BLQ-65 (plan cerrado, la retira, también por el servicio), 66 **[negativo]** (sin `historia.acceder`: la policy y el servicio la rechazan), 67 **[negativo]** (adscripción al CIAM cerrada), 68 **[negativo]** (el plan pasa a otra responsable), 69 **[negativo]** (plan más nuevo del mismo centro de otra persona, aunque con `fecha_inicio` anterior; y plan de otro centro con la marca en el CSS; con participación en el más reciente del centro de la marca, sí), 70 (la dirección del CIAM la retira desde la ficha; la del CSS, no), 71 (marca sin centro: participante del plan más reciente del centro de la historia, sí; **[negativo]** quien no está en él, no; la dirección de la historia, sí), 72 **[negativo]** (participación con `fecha_fin`, no; reabierta, sí).
+- **Negativos comprobados**, quitando cada pieza de la policy y relanzando el fichero: sin `historia.acceder` fallan 66 y 70; sin `adscritoA()`, 67; sin la comprobación del plan, 68, 69, 71 y 72; con `participantes()` en lugar de `participantesActivos()`, 72; con el plan más antiguo en lugar del más reciente, 69.
+- **TF-BLQ-27 bis ajustado:** la marca antigua de Marta la hizo `psicologoNorte`, que no es responsable ni participante de `pisoMarta`. Con la regla nueva ya no podría retirarla; el test lo añade como participante del plan, que es el caso que quería probar (quien la marcó y sigue con ella). La regla no se rebaja. El resto de TF-BLQ-27 bis pasa sin cambios.
+- **En verde** `ProteccionPersonaTest` (14 tests, 79 aserciones). Pint y PHPStan de lo tocado, limpios; sin entradas nuevas en el baseline.
+- **Propuestas:** PD-2026-12-17-01 (`docs/modulo-ciudadania.md` §6.3, la frase de la retirada; completa PD-2026-12-16-03).
+- **Decisiones:** nota en DS-2026-12-16-02 con la decisión del 17 dic; abierta **DS-2026-12-17-01** (marca sin centro de una persona sin historia, donde nadie puede retirarla, y planes antiguos sin `centro_id`; mientras tanto, solo la vía de la supervisión).
+- **Demo del CIAM:** no cambia. `ts1.ciam` marca a Carmen desde su PIA y es su responsable, así que puede retirarla; `dir.ciam`, también.
+
 ## 2026-12-17 — Dependencias: Guzzle 7.19.1 y nette/php-generator 4.2.5 (transversal)
 
 Área: dependencias PHP. El hook de seguridad bloqueó el commit de la retirada de la protección: `composer audit` daba dos avisos publicados el 16 y 17 dic, PKSA-m2sm-vwsc-j9wy (`guzzlehttp/guzzle` < 7.19.1, cabecera Proxy usada como proxy HTTP en CLI) y PKSA-255c-td5d-vgjc (`nette/php-generator` < 4.2.5, la usa `filament/support`).
