@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-17 — El PIA de entrada directa daba 404 al elegir el tipo (Intervención)
+
+Área: plan de intervención, alta desde la pantalla. Error `ERR-9AY3GCFX` en staging (guion de la demo del CIAM): `ts1.ciam` abría el PIA de la historia 1006, de la UO del CSS Entrevías, y la actualización de Livewire al elegir el tipo devolvía 404. Sin migraciones ni permisos.
+
+- **Causa:** `PlanPage::crearNuevoPlan()` buscaba la historia con `HistoriaSocial::findOrFail()`, con `AmbitoUoScope`. Una historia de otra UO sin plan en curso en el CIAM queda fuera del ámbito hasta que existe el PIA, así que la búsqueda fallaba justo antes de crearlo. El selector de tipos (`tiposPlanes`) y el servicio (`PlanDeIntervencionService::crear()`) ya la buscaban sin ámbito; el test de entrada directa (TF-CIR-06) solo pasaba por el servicio.
+- **Arreglo:** la historia se busca con `withoutGlobalScope(AmbitoUoScope::class)`. El acceso ya lo autoriza `mount()` (`AccesoExpediente::historia()`) y las reglas de apertura siguen en el servicio. `historiaId` pasa a `#[Locked]`, para que no se pueda cambiar desde el navegador después de esa autorización.
+- **Tests** (`PlanCentroTest`): TF-CIR-06 bis (PIA de entrada directa desde la pantalla con la historia en otra UO; fallaba antes del arreglo) y TF-CIR-06 ter **[negativo]** (`historiaId` no se cambia desde el navegador). En verde, además, `AbrirPlanTest`, `PlanTipoTest`, `PeriodicidadDefectoTest`, `InstrumentosPlanTest`, `UsuarioSinCentroTest` y los `PantallasTest` y `AccionesTest` de Consentimientos. Pint y PHPStan de lo tocado, limpios.
+- **Demo del CIAM:** no cambian datos; la instantánea `demo-ciam` sigue valiendo.
+
 ## 2026-12-17 — Quien marcó la protección solo la retira mientras sigue actuando con la persona (Ciudadanía)
 
 Área: autorización (B11). Hallazgo 1 (gravedad alta) del informe de calidad del 17 dic: desde `48437d73`, quien hizo la última marca la retiraba sin más comprobación. Decisión de Francisco del 17 dic, que precisa DS-2026-12-16-02 sin anularla. Sin migraciones ni permisos nuevos.

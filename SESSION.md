@@ -1,10 +1,12 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-17 (retirada de la protección por quien la marcó: hecha)
+**Última actualización:** 2026-12-17 (404 al abrir el PIA de entrada directa: corregido)
 
 ---
 
-**Tarea completada (17 dic):** instrucciones de Grok «retirada de la protección especial» (hallazgo 1 del informe de calidad del 17 dic). `CiudadanoPolicy::desmarcarProtegida()`: quien hizo la última marca solo la retira si sigue con `historia.acceder`, adscrita al centro de la marca y como responsable o participante activa del plan más reciente de la persona en ese centro (abierto o cerrado). La supervisión del centro de la marca, como antes.
+**Corrección (17 dic, guion de la demo del CIAM):** `ERR-9AY3GCFX`, 404 al abrir el PIA de la historia 1006 como `ts1.ciam`. `PlanPage::crearNuevoPlan()` buscaba la historia con `AmbitoUoScope` y la de otra UO no aparecía hasta existir el PIA. Ahora sin el scope y con `historiaId` bloqueada; TF-CIR-06 bis y ter. Sin cambios de datos: la instantánea `demo-ciam` sigue valiendo.
+
+**Tarea anterior (17 dic):** instrucciones de Grok «retirada de la protección especial» (hallazgo 1 del informe de calidad del 17 dic). `CiudadanoPolicy::desmarcarProtegida()`: quien hizo la última marca solo la retira si sigue con `historia.acceder`, adscrita al centro de la marca y como responsable o participante activa del plan más reciente de la persona en ese centro (abierto o cerrado). La supervisión del centro de la marca, como antes.
 
 | Paso | Commit |
 |---|---|

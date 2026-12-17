@@ -4,6 +4,7 @@ namespace Modules\Intervencion\Tests\Feature\Circuito;
 
 use DomainException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 use Modules\Intervencion\Enums\EstadoPlan;
 use Modules\Intervencion\Http\Livewire\PlanPage;
@@ -95,6 +96,41 @@ class PlanCentroTest extends TestCase
         $this->assertNull($pia->plan_asp_id);
         $this->assertSame($this->ciamVallecas->id, $pia->centro_id);
         $this->assertSame($this->psicologaVallecas->id, $pia->profesional_responsable_id);
+    }
+
+    /**
+     * TF-CIR-06 bis — Entrada directa desde la pantalla: la historia es de otra UO (fuera del
+     * ámbito del CIAM) y el PIA se abre igual. Antes daba 404 al elegir el tipo (demo CIAM, 17 dic).
+     */
+    #[Test]
+    public function tf_cir_06_bis_entrada_directa_desde_la_pantalla_con_historia_de_otra_uo(): void
+    {
+        $this->planPia->update(['admite_entrada_directa' => true]);
+        [, $historia] = $this->personaEnCentro($this->cssNorte);
+
+        $this->actingAs($this->psicologaVallecas);
+        Livewire::test(PlanPage::class, ['historia' => $historia->id])
+            ->set('tipoPlanId', $this->planPia->id)
+            ->assertHasNoErrors()
+            ->assertRedirect();
+
+        $pia = PlanDeIntervencion::withoutGlobalScopes()->where('historia_id', $historia->id)->sole();
+        $this->assertSame($this->ciamVallecas->id, $pia->centro_id);
+        $this->assertSame($this->planPia->id, $pia->tipo_plan_id);
+    }
+
+    /** TF-CIR-06 ter — La historia del formulario no se puede cambiar desde el navegador. [negativo] */
+    #[Test]
+    public function tf_cir_06_ter_la_historia_del_formulario_no_se_cambia_desde_el_navegador(): void
+    {
+        $this->planPia->update(['admite_entrada_directa' => true]);
+        [, $historia] = $this->personaEnCentro($this->cssNorte);
+        [, $otra] = $this->personaEnCentro($this->cssNorte);
+
+        $this->actingAs($this->psicologaVallecas);
+        $this->expectException(CannotUpdateLockedPropertyException::class);
+        Livewire::test(PlanPage::class, ['historia' => $historia->id])
+            ->set('historiaId', $otra->id);
     }
 
     /**

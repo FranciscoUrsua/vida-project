@@ -4,6 +4,7 @@ namespace Modules\Intervencion\Http\Livewire;
 
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
+use App\Models\Scopes\AmbitoUoScope;
 use App\Services\AccesoExpediente;
 use App\Support\Fichas\ValorCampo;
 use DomainException;
@@ -11,6 +12,7 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
@@ -82,6 +84,8 @@ class PlanPage extends Component
     // --- Parámetros de ruta ---
     public ?int $planId = null;
 
+    /** Bloqueada: el acceso a la historia se autoriza en mount() y crearNuevoPlan() la busca sin ámbito. */
+    #[Locked]
     public ?int $historiaId = null;
 
     public ?int $ucId = null;
@@ -631,7 +635,9 @@ class PlanPage extends Component
             return null;
         }
 
-        $historia = HistoriaSocial::findOrFail($this->historiaId);
+        // Sin el ámbito: la historia de otra UO (entrada directa al CIAM) no se vería y daría 404;
+        // el acceso ya se autorizó en mount() y las reglas de apertura están en el servicio.
+        $historia = HistoriaSocial::withoutGlobalScope(AmbitoUoScope::class)->findOrFail($this->historiaId);
 
         // Todas las reglas de apertura (tipo del centro, plan principal, entrada directa,
         // un plan vigente por tipo) están en el servicio (fase 3, A2.2).
