@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\User;
+use App\Services\ResolucionAccesoProtegido;
 use App\Support\Menu\EntradaMenu;
 use App\Support\Menu\RegistroMenu;
 use Illuminate\Support\Facades\Auth;
@@ -18,6 +19,7 @@ use Modules\Mensajes\Services\ContadoresBandejaService;
 use Modules\Prestaciones\Enums\EstadoSolicitudPrestacion;
 use Modules\Prestaciones\Models\SolicitudPrestacion;
 use Modules\Supervision\Services\SupervisionSidebarDataService;
+use Modules\Usuarios\Models\UsuarioRol;
 
 /**
  * Menú lateral único de la superficie operativa (R4.1 y R4.2): el mismo en todas las pantallas,
@@ -96,6 +98,9 @@ class MenuOperativo extends Component
             'ausencias' => ['ausencias' => ($centro = $centros->centroSupervisado($usuario)) !== null
                 ? Cita::canceladasPorAusenciaSinGestionar($centro->id)->count()
                 : 0],
+            // Lo mismo que lista Aprobaciones: accesos a protegidas y solicitudes de rol que resuelve
+            'aprobaciones' => ['aprobaciones' => app(ResolucionAccesoProtegido::class)->pendientesPara($usuario)->count()
+                + UsuarioRol::resolublesPor($usuario)->count()],
             default => [$clave => 0],
         };
     }

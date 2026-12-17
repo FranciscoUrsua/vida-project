@@ -32,7 +32,6 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 ## 1.3 Funcionalidad pequeña con mucho uso
 
-- **«Ver origen» en las alertas de `AccesoProtegido`** (2026-09-26; 2026-11-29): la bandeja y los toasts ya enlazan al origen con `EnlaceOrigenAlerta` (fase 5 de low hanging fruit); las de `AccesoProtegido` siguen sin enlace hasta que haya pantalla para resolverlas.
 - **Ajuste del cuadrante pendiente tras reprogramar la cita** (2026-12-03, Agenda): un ajuste de la supervisión no se aplica el día en que choca con una cita confirmada. Cuando esa cita se reprograma o se cancela, el ajuste no se aplica solo: hay que volver a guardar un ajuste o regenerar. Se podría aplicar en `CitacionService` al liberar el hueco.
 - **Retirar `horario_centro_tipo_slot`** (2026-12-03, Agenda/Centro): desde la rejilla única (fase 5, paso 2) los tipos de slot están en el tipo de centro (`tipo_centro_tipo_slot`), y la tabla del horario ya no se lee. Hay que borrarla en una migración posterior, cuando staging lleve un tiempo sin ella.
 - **Retirar `horarios_centro.modo_agenda`** (2026-12-09, Agenda): desde P1 del cierre de la 1.0 el modo de agenda lo manda el tipo de centro (`tipos_centro.modo_agenda`) y la columna del horario ya no se lee ni se edita. Borrarla en una migración posterior, junto con su `@property`, el `modo_agenda` de `HorarioCentroFactory`/`AgendaSeeder` y los tests que la siguen rellenando al crear horarios.

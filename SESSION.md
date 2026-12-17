@@ -1,8 +1,10 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-17 («Volver a la persona» unificado)
+**Última actualización:** 2026-12-17 (Aprobaciones en el menú de Supervisión)
 
 ---
+
+**Accesos a protegidas (17 dic):** la directora no encontraba dónde conceder un acceso pedido. Ahora «Aprobaciones» está en el menú de Supervisión, con contador, y la alerta de la solicitud enlaza allí (TF-APR-01 y 02). En staging hay dos solicitudes pendientes para `dir.ciam` (ids 1 y 2), del ensayo.
 
 **Usabilidad (17 dic):** «Volver a la persona» igual en la ficha, la Historia Social y el plan: componente `<x-op.volver-a-persona>`, botón outline primario de tamaño medio arriba a la izquierda, siempre a la cabecera. El plan pierde las migas de pan y la Historia Social, «Ficha completa». TF-CAB-21 bis. Pendiente en el BACKLOG: los demás `h1` con clase de otro encabezado.
 

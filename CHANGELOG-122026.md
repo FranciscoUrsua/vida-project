@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-17 — La supervisión llega a las solicitudes de acceso a personas protegidas (Supervisión, Mensajes)
+
+Área: usabilidad, acceso a protegidas (RN-18). Ensayo de la demo del CIAM: una TS del CSS pidió acceso a una persona protegida del CIAM, la directora recibió la alerta y la reconoció, pero no encontraba dónde concederlo. La pantalla existía (Supervisión → Aprobaciones, pestaña «Accesos a expedientes») y ya le listaba la solicitud, pero no tenía entrada en el menú y la alerta no enlazaba a ella.
+
+- **Menú** (`RegistroMenu`): entrada «Aprobaciones» en Supervisión, con contador en tono de alerta (`MenuOperativo`, clave `aprobaciones`): solicitudes de acceso que el usuario resuelve (`ResolucionAccesoProtegido::pendientesPara()`) más solicitudes de rol (`UsuarioRol::resolublesPor()`), lo mismo que lista la pantalla.
+- **Alerta** (`EnlaceOrigenAlerta`): la de `AccesoProtegido` enlaza a Aprobaciones con «Ver origen», con la misma regla que la de solicitud de rol (`supervision.panel`). Cierra la entrada del BACKLOG «Ver origen en las alertas de `AccesoProtegido`», que esperaba a que hubiera pantalla.
+- **Tests** (`AprobacionesAccesoProtegidoTest`, fallaban antes): TF-APR-01 (entrada y contador; **[negativo]** la supervisión de otro centro no la cuenta y quien no supervisa no tiene la entrada) y TF-APR-02 (de la alerta a Aprobaciones y la aprobación; el contador vuelve a 0). En verde además `BandejaTodosLosRolesTest`, `ContadorDerivacionesTest`, `SuperficieEncargoTest`, `AccesoTest` (Agenda), `PermisosTest` (Comunitaria) y `ActivacionTest` (Encuestas). Pint, PHPStan y `ui:auditar`, limpios.
+- **No cambia:** el bloque «Aprobaciones pendientes» del inicio de Supervisión sigue con las solicitudes de rol solamente.
+
 ## 2026-12-17 — La Historia Social sin «Ficha completa» (Intervención)
 
 Área: usabilidad. Petición del desarrollador, a continuación de «Volver a la persona»: la ficha se abre desde la cabecera, así que el botón «Ficha completa» de la Historia Social sobra.

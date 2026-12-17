@@ -137,6 +137,9 @@ final class RegistroMenu
                 fn () => route('supervision.inicio'), $ruta('supervision.inicio'), $supervisa),
             new EntradaMenu('supervision.control-alertas', 'supervision', 'Control de alertas', 'shield-exclamation',
                 fn () => route('supervision.control-alertas'), $ruta('supervision.control-alertas'), $supervisa, 'escaladas', true),
+            // Solicitudes de acceso a personas protegidas y de rol que el usuario resuelve
+            new EntradaMenu('supervision.aprobaciones', 'supervision', 'Aprobaciones', 'check-badge',
+                fn () => route('supervision.aprobaciones'), $ruta('supervision.aprobaciones'), $supervisa, 'aprobaciones', true),
             new EntradaMenu('supervision.cuadrante', 'supervision', 'Cuadrante del centro', 'calendar-days',
                 fn () => route('supervision.cuadrante'), $ruta('supervision.cuadrante', 'agenda.cuadrante'), $supervisa),
             new EntradaMenu('supervision.ausencias', 'supervision', 'Ausencias', 'exclamation-triangle',

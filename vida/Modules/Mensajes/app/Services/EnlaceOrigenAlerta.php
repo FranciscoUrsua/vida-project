@@ -2,6 +2,7 @@
 
 namespace Modules\Mensajes\Services;
 
+use App\Models\AccesoProtegido;
 use App\Models\HistoriaSocial;
 use App\Models\User;
 use Modules\Agenda\Models\Cita;
@@ -43,7 +44,7 @@ class EnlaceOrigenAlerta
         }
 
         // Aprobaciones está en la superficie de Supervisión: el mismo permiso que su ruta
-        if ($alerta->origen_type === UsuarioRol::class && $usuario->can('supervision.panel')) {
+        if (in_array($alerta->origen_type, [UsuarioRol::class, AccesoProtegido::class], true) && $usuario->can('supervision.panel')) {
             return route('supervision.aprobaciones');
         }
 
