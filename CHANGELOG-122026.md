@@ -2,6 +2,13 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-17 — Dependencias: Guzzle 7.19.1 y nette/php-generator 4.2.5 (transversal)
+
+Área: dependencias PHP. El hook de seguridad bloqueó el commit de la retirada de la protección: `composer audit` daba dos avisos publicados el 16 y 17 dic, PKSA-m2sm-vwsc-j9wy (`guzzlehttp/guzzle` < 7.19.1, cabecera Proxy usada como proxy HTTP en CLI) y PKSA-255c-td5d-vgjc (`nette/php-generator` < 4.2.5, la usa `filament/support`).
+
+- `composer update guzzlehttp/guzzle nette/php-generator --with-dependencies`: Guzzle 7.18.0 → 7.19.1, `guzzlehttp/psr7` 2.13.7 → 2.13.8, `nette/php-generator` 4.2.4 → 4.2.5. Solo cambia `composer.lock`; no se republican assets.
+- `composer audit`: sin avisos. En verde `EpobConectaPadronConectorTest` e `ImportacionCallejeroTest` (cliente HTTP, 14 tests).
+
 ## 2026-12-16 — Retira la protección quien la marcó o la dirección de su centro (Ciudadanía)
 
 Área: autorización (B11). Decisión del desarrollador DS-2026-12-16-02: «Debe retirarla quien la ha marcado»; y si no está, la dirección de su centro.
