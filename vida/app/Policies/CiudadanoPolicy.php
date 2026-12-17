@@ -10,8 +10,10 @@ use App\Models\User;
 use App\Policies\Concerns\ConcedePorOtroRol;
 use App\Services\AmbitoUsuario;
 use Illuminate\Auth\Access\HandlesAuthorization;
+use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Ciudadania\Models\ProteccionCiudadano;
+use Modules\Intervencion\Models\PlanDeIntervencion;
 use Modules\Intervencion\Services\EncargosDeUsuario;
 
 /**
@@ -121,9 +123,12 @@ class CiudadanoPolicy
     }
 
     /**
-     * Quitar la protección especial (DS-2026-12-16-02): quien la marcó o la dirección del centro
-     * desde el que se marcó. Si la marca no tiene centro (anterior a la decisión, o protegida sin
-     * registro), la dirección del centro de su historia, como en B11.
+     * Quitar la protección especial (DS-2026-12-16-02, precisada por Francisco el 17 dic 2026):
+     * la supervisión adscrita al centro desde el que se marcó, o quien hizo la última marca solo
+     * mientras siga con `historia.acceder`, adscrita a ese centro y responsable o participante
+     * activa del plan más reciente de la persona en él, abierto o cerrado (se retira a menudo
+     * al cerrar el episodio). Si la marca no tiene centro (anterior a la decisión, o protegida
+     * sin registro), las mismas reglas con el centro de su historia y la dirección de ese centro.
      */
     public function desmarcarProtegida(User $usuario, Ciudadano $ciudadano): bool
     {
@@ -136,17 +141,44 @@ class CiudadanoPolicy
             ->latest('id')
             ->first();
 
-        if ($marca !== null && $marca->usuario_id === $usuario->id) {
-            return true;
-        }
+        $centro = $marca->centro ?? $this->obtenerHistoriaPrincipal($ciudadano)?->centro;
 
         if ($marca?->centro === null) {
-            return $this->dirigeElCentroDe($usuario, $ciudadano);
+            $dirige = $this->dirigeElCentroDe($usuario, $ciudadano);
+        } else {
+            $centros = app(CentroDeUsuario::class);
+            $dirige = $centros->supervisa($usuario, $marca->centro) && $centros->adscritoA($usuario, $marca->centro);
         }
 
-        $centros = app(CentroDeUsuario::class);
+        return $dirige
+            || ($marca !== null
+                && $marca->usuario_id === $usuario->id
+                && $centro !== null
+                && $usuario->can('historia.acceder')
+                && app(CentroDeUsuario::class)->adscritoA($usuario, $centro)
+                && $this->actuaEnElUltimoPlanDelCentro($usuario, $ciudadano, $centro));
+    }
 
-        return $centros->supervisa($usuario, $marca->centro) && $centros->adscritoA($usuario, $marca->centro);
+    /**
+     * Sin AmbitoUoScope: la autorización no depende de lo que ve quien pregunta. Orden de
+     * creación, no `fecha_inicio`, que se puede poner hacia atrás. Solo cuenta la fila más
+     * reciente, aunque sea una versión nueva sin los participantes de la anterior.
+     */
+    private function actuaEnElUltimoPlanDelCentro(User $usuario, Ciudadano $ciudadano, Centro $centro): bool
+    {
+        $plan = PlanDeIntervencion::withoutGlobalScope(AmbitoUoScope::class)
+            ->where('centro_id', $centro->id)
+            ->whereIn('historia_id', HistoriaSocial::withoutGlobalScope(AmbitoUoScope::class)
+                ->select('id')
+                ->where('ciudadano_id', $ciudadano->id))
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->first();
+
+        return $plan !== null && (
+            $plan->profesional_responsable_id === $usuario->id
+            || $plan->participantesActivos()->where('user_id', $usuario->id)->exists()
+        );
     }
 
     /**
