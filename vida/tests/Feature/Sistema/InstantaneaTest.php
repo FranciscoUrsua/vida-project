@@ -29,6 +29,9 @@ class InstantaneaTest extends TestCase
 
     private const TABLA = 'instantanea_prueba';
 
+    /** Tabla creada después de la instantánea, con clave foránea a TABLA (como una migración posterior). */
+    private const POSTERIOR = 'instantanea_posterior';
+
     private string $storage;
 
     protected function setUp(): void
@@ -50,6 +53,7 @@ class InstantaneaTest extends TestCase
             'vida.instantaneas.comprobaciones' => '/^demo:prueba:comprobar$/',
         ]);
 
+        Schema::dropIfExists(self::POSTERIOR);
         Schema::dropIfExists(self::TABLA);
         Schema::create(self::TABLA, function ($tabla): void {
             $tabla->id();
@@ -58,6 +62,7 @@ class InstantaneaTest extends TestCase
         DB::table(self::TABLA)->insert(['valor' => 'original']);
 
         $this->beforeApplicationDestroyed(function () use ($raiz): void {
+            Schema::dropIfExists(self::POSTERIOR);
             Schema::dropIfExists(self::TABLA);
             File::deleteDirectory($raiz);
         });
@@ -154,6 +159,48 @@ class InstantaneaTest extends TestCase
         $this->assertFileExists($this->storage.'/documentos/nueva.txt');
         $this->assertSame([], glob(dirname($this->storage).'/app.restaurando-*'));
         $this->assertSame('cambiado', $this->valor());
+    }
+
+    /**
+     * TF-INST-07 — Una migración posterior a la instantánea con clave foránea a una tabla del volcado
+     * no impide restaurar (demo del CIAM, 17 dic 2026: `protecciones_ciudadano.centro_id` bloqueaba
+     * el borrado de `centros_pkey`). Lo posterior desaparece; la base vuelve a la instantánea.
+     */
+    #[Test]
+    public function tf_inst_07_restaura_aunque_despues_se_creasen_claves_foraneas_a_tablas_del_volcado(): void
+    {
+        $this->artisan('vida:instantanea:crear', ['nombre' => 'prueba'])->assertSuccessful();
+        $this->cambiarDatos();
+        Schema::create(self::POSTERIOR, function ($tabla): void {
+            $tabla->id();
+            $tabla->foreignId('prueba_id')->constrained(self::TABLA);
+        });
+
+        $this->artisan('vida:instantanea:restaurar', ['nombre' => 'prueba', '--confirmar' => true])->assertSuccessful();
+
+        $this->assertSame('original', $this->valor());
+        $this->assertFalse(Schema::hasTable(self::POSTERIOR));
+        $this->assertTrue(Schema::hasTable('migrations'));
+    }
+
+    /** TF-INST-08 — Un volcado que pg_restore no puede leer deja la base como estaba. [negativo] */
+    #[Test]
+    public function tf_inst_08_un_volcado_danado_no_toca_la_base(): void
+    {
+        $this->artisan('vida:instantanea:crear', ['nombre' => 'prueba'])->assertSuccessful();
+
+        $carpeta = config('vida.instantaneas.ruta').'/prueba';
+        $volcado = File::get($carpeta.'/base.dump');
+        File::put($carpeta.'/base.dump', substr($volcado, 0, intdiv(strlen($volcado), 2)));
+        $manifiesto = json_decode(File::get($carpeta.'/manifiesto.json'), true);
+        $manifiesto['ficheros']['base.dump']['sha256'] = hash_file('sha256', $carpeta.'/base.dump');
+        File::put($carpeta.'/manifiesto.json', (string) json_encode($manifiesto));
+        $this->cambiarDatos();
+
+        $this->artisan('vida:instantanea:restaurar', ['nombre' => 'prueba', '--confirmar' => true])->assertFailed();
+
+        $this->assertSame('cambiado', $this->valor());
+        $this->assertTrue(Schema::hasTable('migrations'));
     }
 
     #[Test]

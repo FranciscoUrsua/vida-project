@@ -224,16 +224,76 @@ class GestorInstantaneas
         ));
     }
 
+    /**
+     * Borra lo que el usuario de la aplicación tiene en `public`: extensiones, tablas, vistas,
+     * secuencias, funciones y tipos. En cascada, para que lo creado después de la instantánea
+     * (claves foráneas incluidas) no bloquee nada.
+     */
+    private const VACIAR_PUBLIC = <<<'SQL'
+        DO $$
+        DECLARE
+            r record;
+        BEGIN
+            FOR r IN SELECT extname FROM pg_extension
+                     WHERE extowner = current_user::regrole AND extnamespace = 'public'::regnamespace LOOP
+                EXECUTE format('DROP EXTENSION IF EXISTS %I CASCADE', r.extname);
+            END LOOP;
+            FOR r IN SELECT c.relname, c.relkind FROM pg_class c
+                     WHERE c.relnamespace = 'public'::regnamespace AND c.relowner = current_user::regrole
+                       AND c.relkind IN ('r', 'p', 'v', 'm', 'S', 'f') LOOP
+                EXECUTE format('DROP %s IF EXISTS public.%I CASCADE', CASE r.relkind
+                    WHEN 'v' THEN 'VIEW' WHEN 'm' THEN 'MATERIALIZED VIEW' WHEN 'S' THEN 'SEQUENCE'
+                    WHEN 'f' THEN 'FOREIGN TABLE' ELSE 'TABLE' END, r.relname);
+            END LOOP;
+            FOR r IN SELECT p.oid::regprocedure AS firma FROM pg_proc p
+                     WHERE p.pronamespace = 'public'::regnamespace AND p.proowner = current_user::regrole
+                       AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e') LOOP
+                EXECUTE format('DROP ROUTINE IF EXISTS %s CASCADE', r.firma);
+            END LOOP;
+            FOR r IN SELECT t.typname FROM pg_type t
+                     WHERE t.typnamespace = 'public'::regnamespace AND t.typowner = current_user::regrole
+                       AND t.typtype IN ('e', 'd', 'r', 'm') LOOP
+                EXECUTE format('DROP TYPE IF EXISTS public.%I CASCADE', r.typname);
+            END LOOP;
+        END
+        $$;
+
+        SQL;
+
+    /**
+     * Vuelve la base al volcado, en una sola transacción: o queda entera como en la instantánea o
+     * no cambia nada. No se usa `pg_restore --clean`: solo borra lo que el volcado conoce, y una
+     * migración posterior con clave foránea a una tabla del volcado impedía borrar su clave
+     * primaria (demo del CIAM, 17 dic 2026). Se borra en cascada todo lo del usuario en `public`
+     * (VACIAR_PUBLIC) y se carga el volcado convertido antes a SQL, para que un volcado ilegible no
+     * llegue a tocar la base. No se borra el esquema: en staging es del propietario de la base.
+     */
     public function restaurarBase(string $nombre): void
     {
         $conexion = $this->conexion();
-        $resultado = Process::timeout(1800)->env($this->entornoPostgres())->run([
-            $this->binario('pg_restore'), '--clean', '--if-exists', '--no-owner', '--no-privileges', '--single-transaction',
-            '-h', (string) $conexion['host'], '-p', (string) $conexion['port'], '-U', (string) $conexion['username'],
-            '-d', (string) $conexion['database'], $this->carpeta($nombre).'/'.self::VOLCADO,
-        ]);
-        if ($resultado->failed()) {
-            throw new InstantaneaException('pg_restore ha fallado: '.trim($resultado->errorOutput()));
+        $sql = $this->carpeta($nombre).'/.restaurando-'.getmypid().'.sql';
+        $vaciar = $this->carpeta($nombre).'/.vaciando-'.getmypid().'.sql';
+
+        try {
+            $volcado = Process::timeout(1800)->run([
+                $this->binario('pg_restore'), '--no-owner', '--no-privileges', '-f', $sql,
+                $this->carpeta($nombre).'/'.self::VOLCADO,
+            ]);
+            if ($volcado->failed()) {
+                throw new InstantaneaException('pg_restore ha fallado: '.trim($volcado->errorOutput()));
+            }
+
+            File::put($vaciar, self::VACIAR_PUBLIC);
+            $carga = Process::timeout(1800)->env($this->entornoPostgres())->run([
+                $this->binario('psql'), '--no-psqlrc', '--quiet', '--single-transaction', '-v', 'ON_ERROR_STOP=1',
+                '-h', (string) $conexion['host'], '-p', (string) $conexion['port'], '-U', (string) $conexion['username'],
+                '-d', (string) $conexion['database'], '-f', $vaciar, '-f', $sql,
+            ]);
+            if ($carga->failed()) {
+                throw new InstantaneaException('La carga del volcado ha fallado y la base no ha cambiado: '.trim($carga->errorOutput()));
+            }
+        } finally {
+            File::delete([$sql, $vaciar]);
         }
 
         DB::purge();

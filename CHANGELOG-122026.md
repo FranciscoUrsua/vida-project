@@ -2,6 +2,14 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-17 — La restauración de instantáneas aguanta las migraciones posteriores (transversal)
+
+Área: puntos de restauración (`vida:instantanea:restaurar`). Al restaurar `demo-ciam` en staging, `pg_restore` falló: «cannot drop constraint centros_pkey … protecciones_ciudadano_centro_id_foreign depends on it». `pg_restore --clean` solo borra lo que el volcado conoce, y la migración del 16 dic (`protecciones_ciudadano.centro_id`), posterior a la instantánea, había añadido una clave foránea a `centros`. La transacción se deshizo: la base no cambió y la web no se quedó en mantenimiento.
+
+- **`GestorInstantaneas::restaurarBase()`:** `pg_restore` convierte antes el volcado a SQL (si no lo puede leer, la base no se toca) y `psql --single-transaction -v ON_ERROR_STOP=1` lo carga después de `VACIAR_PUBLIC`: un bloque que borra en cascada las extensiones, tablas, vistas, secuencias, funciones y tipos del usuario en `public`. No se borra el esquema `public`: en staging es del propietario de la base (`postgres`) y `vida_user` no podría. Los dos ficheros SQL temporales van en la carpeta de la instantánea y se borran siempre.
+- **Tests** (`InstantaneaTest`): TF-INST-07 (una tabla creada después de la instantánea con clave foránea a una tabla del volcado; antes fallaba igual que en staging) y TF-INST-08 **[negativo]** (un volcado cortado no toca la base). En verde los ocho. Pint y PHPStan, limpios.
+- **Ensayo con datos reales** en una base aparte (`vida_prueba_restaurar`, borrada al terminar): con el estado actual de staging cargado, el volcado de `demo-ciam` se aplica sin errores y la deja como el 16 dic (6 sesiones del grupo de Inés, migraciones hasta `2026_12_15_100001`, `pg_trgm` y `unaccent` recreadas).
+
 ## 2026-12-17 — La supervisión llega a las solicitudes de acceso a personas protegidas (Supervisión, Mensajes)
 
 Área: usabilidad, acceso a protegidas (RN-18). Ensayo de la demo del CIAM: una TS del CSS pidió acceso a una persona protegida del CIAM, la directora recibió la alerta y la reconoció, pero no encontraba dónde concederlo. La pantalla existía (Supervisión → Aprobaciones, pestaña «Accesos a expedientes») y ya le listaba la solicitud, pero no tenía entrada en el menú y la alerta no enlazaba a ella.

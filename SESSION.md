@@ -1,8 +1,10 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-17 (Aprobaciones en el menú de Supervisión)
+**Última actualización:** 2026-12-17 (restauración de instantáneas corregida; cambios congelados hasta la demo del 21)
 
 ---
+
+**Cambios congelados hasta la demo del CIAM (lunes 21 dic)**, por decisión del desarrollador. Solo queda regenerar los datos: como `www-data` en `/var/www/vida-project/vida`, `vida:instantanea:restaurar demo-ciam`, `DemoCiamGuionSeeder` (las dos sesiones del grupo de Inés), `demo:ciam:comprobar` y `vida:instantanea:crear demo-ciam --sobrescribir`. La restauración fallaba por la clave foránea de la migración del 16 dic; corregida el 17 (TF-INST-07 y 08).
 
 **Accesos a protegidas (17 dic):** la directora no encontraba dónde conceder un acceso pedido. Ahora «Aprobaciones» está en el menú de Supervisión, con contador, y la alerta de la solicitud enlaza allí (TF-APR-01 y 02). En staging hay dos solicitudes pendientes para `dir.ciam` (ids 1 y 2), del ensayo.
 
