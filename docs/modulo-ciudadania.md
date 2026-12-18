@@ -424,7 +424,7 @@ Para los datos de la tabla `ciudadanos` (Capa 1), los cambios se registran en un
 
 ### 7.3 Integración con el módulo de Integraciones
 
-El flujo de alta consume las integraciones de padrón y Ciudadano360 a través de sus interfaces, nunca directamente. Ver `docs/modulo-integraciones.md`.
+El flujo de alta consume las integraciones de padrón y Ciudadano360 a través de sus interfaces, nunca directamente. Ver `docs/marco-integraciones.md`.
 
 En entornos de desarrollo y pruebas, los adaptadores mock devuelven datos ficticios coherentes que permiten ejercitar el flujo completo sin conexión a sistemas externos.
 

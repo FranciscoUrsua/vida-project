@@ -166,7 +166,7 @@ Se crea por la vía que corresponda: al registrar una prestación directa (activ
 
 ## 4. Integración con el gestor de expedientes
 
-Se amplía la interfaz de `modulo-integraciones.md` §4.3:
+Se amplía la interfaz del gestor de expedientes (`docs/marco-integraciones.md` §8):
 
 | Operación | Uso |
 |---|---|
@@ -206,7 +206,7 @@ Tramitación accede a la persona solo a través de solicitudes de su unidad (RN-
 
 - **`modulo-prestaciones.md`:** atributos de §2.1 (vía de acceso, unidad tramitadora, formulario, documentos exigidos, código en el gestor). El campo actual que indica si la prestación implica tramitación económica externa se sustituye por la vía de acceso.
 - **`modulo-centros.md` §3.3 y §5.4:** `SolicitudServicio` queda sustituida por la Solicitud de prestación con vía de tramitación interna y unidad tramitadora = servicio. Migrar los registros que haya (solo de prueba).
-- **`modulo-integraciones.md` §4.3 y §6:** operaciones y adaptadores de §4; adaptador manual por defecto; estados normalizados.
+- **`marco-integraciones.md` §8:** operaciones y adaptadores de §4 (gestor de expedientes); adaptador manual por defecto; estados normalizados.
 - **`modulo-intervencion.md`:** acción «Solicitar prestación» desde la ficha y desde el objetivo del plan; prestaciones de la persona; apunte automático de resolución; `nuevas_prestaciones` del seguimiento pasa a referenciar solicitudes o prestaciones de la persona.
 - **`modulo-documentos.md` §2.1:** vínculo documento–solicitud (ya anotado como pendiente).
 - **`modulo-ciudadania.md`:** el resumen de prestaciones de la ficha se alimenta de las prestaciones de la persona; bloque de solicitudes en curso.
