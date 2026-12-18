@@ -33,7 +33,7 @@ La API se organiza en cuatro facetas con contratos diferenciados por audiencia. 
 
 Dentro de cada faceta, las rutas se organizan por capacidad: `/api/v1/operacional/citas`, `/api/v1/operacional/expedientes`…
 
-Una instalación no publica ningún API por defecto: cada faceta puede estar publicada o no (§16).
+Una instalación no publica ningún API por defecto: cada faceta puede estar publicada o no (§15).
 
 **Faceta operacional.** Acceso al modelo completo con todas las salvaguardas de seguridad. Operaciones de lectura y escritura según scopes. Siempre requiere identificación de sistema cliente y usuario actuante.
 
@@ -398,7 +398,7 @@ Funcionalidad mínima:
 - **Panel de errores:** errores recientes agrupados por cliente y código de error, con enlace a la traza en el log de auditoría.
 - **Panel de jobs:** estado de las extracciones asíncronas activas y recientes.
 - **Gestión de perfiles de anonimización:** configuración de los perfiles aplicables a cada tipo de extracción.
-- **Publicación del API:** interruptor general, un interruptor por faceta y parámetros iniciales, dentro de lo que permite el `.env` (§16).
+- **Publicación del API:** interruptor general, un interruptor por faceta y parámetros iniciales, dentro de lo que permite el `.env` (§15).
 - **Estado de las integraciones:** configurada, sin configurar, caída o en mock (`docs/marco-integraciones.md` §2.4).
 - **Clave pública de cada cliente** para verificar la aserción del usuario actuante (URL JWKS o PEM, §3.2.1).
 
@@ -418,7 +418,7 @@ La especificación OpenAPI es la referencia oficial, versionada en el repositori
 
 Hay una segunda documentación, para desarrolladores de conectores (`docs/marco-integraciones.md` §6).
 
-La documentación pública solo se sirve si el API está publicado (§16).
+La documentación pública solo se sirve si el API está publicado (§15).
 
 ### 14.2 Sandbox
 
@@ -430,23 +430,11 @@ El sandbox es útil pero no urgente. Se creará cuando haya el primer integrador
 
 ---
 
-## 15. Decisiones pendientes
-
-- Definición detallada de los scopes iniciales de la faceta operacional.
-- Diseño del sistema de notificaciones del ciclo de vida de clientes (plantillas técnicas y ejecutivas).
-- Estrategia concreta de k-anonimato: valor de K por defecto, proceso de validación del resultado antes de publicar. Ver `docs/anonimizacion.md`.
-- Diseño detallado del panel Filament para el backoffice de API.
-- Definición de los flujos end-to-end prioritarios a documentar como tutoriales (GEA como primer candidato).
-- Sandbox: diferido hasta que haya un integrador externo real. Registrado en `BACKLOG.md`.
-- Pendientes del marco de integraciones que afectan al API (`docs/marco-integraciones.md` §10): acreditación del ciudadano, lista de niveles de datos y rutas definitivas.
-
----
-
-## 16. Publicación del API
+## 15. Publicación del API
 
 Una instalación de VIDA **no publica ningún API por defecto**. Publicarlo es una decisión consciente, que se toma en dos sitios:
 
-### 16.1 Tope en el servidor (`.env`)
+### 15.1 Tope en el servidor (`.env`)
 
 Lo fija quien administra el servidor y **manda sobre Filament**: si el `.env` no lo permite, el backoffice no puede activarlo.
 
@@ -457,7 +445,7 @@ Lo fija quien administra el servidor y **manda sobre Filament**: si el `.env` no
 
 Si una faceta no está en la lista, no se puede publicar desde el backoffice, y el backoffice muestra por qué.
 
-### 16.2 Decisión en el backoffice (`/api-admin`)
+### 15.2 Decisión en el backoffice (`/api-admin`)
 
 Dentro de lo que permite el `.env`, el `adm_sistema` decide en `/api-admin` (panel con doble factor obligatorio, §13):
 
@@ -474,14 +462,14 @@ Dentro de lo que permite el `.env`, el `adm_sistema` decide en `/api-admin` (pan
 
 Solo el `adm_sistema` ve y cambia esta pantalla. Cada cambio queda en la auditoría con usuario, fecha, valor anterior y nuevo, y pide confirmación.
 
-### 16.3 Comportamiento
+### 15.3 Comportamiento
 
 - **API o faceta no publicada:** la respuesta es `404`, no `403`, con el mismo cuerpo que una ruta inexistente, para no anunciar que existe. Lo que no permite el `.env` **no registra sus rutas**; lo que está permitido pero apagado en el backoffice lo corta un middleware (registrar o quitar rutas según la base de datos rompería la caché de rutas).
 - **Al despublicar,** los clientes de esa faceta **quedan suspendidos, no borrados**, y sus responsables reciben el aviso del ciclo de vida (§5.5). Al volver a publicar, siguen suspendidos hasta que alguien los reactive.
 - **Los endpoints de los conectores traducidos no dependen de este interruptor**, sino de que el conector esté activo (`docs/marco-integraciones.md` §3). Apagar el API público no rompe, por ejemplo, la integración con la Cita Previa de Madrid.
 - **La documentación pública** (Scribe, `public/docs`) solo se sirve si el API está publicado y la opción de documentación pública está activa.
 
-### 16.4 Tests mínimos
+### 15.4 Tests mínimos
 
 - Con `VIDA_API_PERMITIDA=false`, activar el API en el backoffice es imposible y las rutas no existen. **[negativo]**
 - Con el API permitido pero no publicado, `404` en todas las rutas de las facetas.
@@ -489,3 +477,15 @@ Solo el `adm_sistema` ve y cambia esta pantalla. Cada cambio queda en la auditor
 - Despublicar suspende los clientes de la faceta y no los borra.
 - Con el API apagado, el endpoint de un conector traducido activo sigue respondiendo.
 - Cambiar un interruptor queda en la auditoría; un usuario que no es `adm_sistema` no puede ni ver la pantalla. **[negativo]**
+
+---
+
+## 16. Decisiones pendientes
+
+- Definición detallada de los scopes iniciales de la faceta operacional.
+- Diseño del sistema de notificaciones del ciclo de vida de clientes (plantillas técnicas y ejecutivas).
+- Estrategia concreta de k-anonimato: valor de K por defecto, proceso de validación del resultado antes de publicar. Ver `docs/anonimizacion.md`.
+- Diseño detallado del panel Filament para el backoffice de API.
+- Definición de los flujos end-to-end prioritarios a documentar como tutoriales (GEA como primer candidato).
+- Sandbox: diferido hasta que haya un integrador externo real. Registrado en `BACKLOG.md`.
+- Pendientes del marco de integraciones que afectan al API (`docs/marco-integraciones.md` §10): acreditación del ciudadano, lista de niveles de datos y rutas definitivas.

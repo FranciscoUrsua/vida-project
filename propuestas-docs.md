@@ -85,7 +85,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 
 - **Fecha y hora:** 2026-12-10 13:20 (Europe/Madrid)
 - **Tarea:** cierre del Padrón por conectores (`docs/instrucciones-cli/2026-12-padron-conectores.md`, cierre 2).
-- **Fichero y sección:** `docs/modulo-integraciones.md` §1 (párrafos «Desacoplamiento total» y «Configuración, no código»), §2 y §6.
+- **Fichero y sección:** `docs/modulo-integraciones.md` §1 (párrafos «Desacoplamiento total» y «Configuración, no código»), §2 y §6. Nota (18 dic 2026): `docs/modulo-integraciones.md` se borró el 18 dic 2026 y lo sustituye `docs/marco-integraciones.md`, todavía en revisión. Lo que trataban esas secciones está ahora en `docs/marco-integraciones.md` §2 (las cuatro capas), §2.3 (conector) y §7 (convenciones, selección del conector). Al revisar esta PD hay que decidir si sigue haciendo falta y, si es así, adaptarla a la estructura de `docs/marco-integraciones.md`; no se ha cambiado el texto propuesto de Claude CLI.
 - **Texto actual (literal):**
   - §1: «El módulo `Ciudadania` llama a `FuenteIdentidadInterface::consultar($nif)` sin saber si detrás hay una llamada REST al padrón municipal o un adaptador mock que devuelve datos ficticios.» y «el adaptador activo para cada integración se configura en `config/integraciones.php`. Cambiar de mock a real es una operación de configuración y despliegue, no de desarrollo.»
   - §2: el bloque `// config/integraciones.php` con los adaptadores `Modules\Integraciones\Adapters\Mock\…` y el párrafo del `IntegracionesServiceProvider`.
@@ -110,7 +110,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 
 - **Fecha y hora:** 2026-12-10 13:20 (Europe/Madrid)
 - **Tarea:** la misma que PD-2026-12-10-04.
-- **Fichero y sección:** `docs/modulo-integraciones.md` §4.1 «Padrón municipal» (entera) y §4.2 «Ciudadano360» (línea «Interfaz»).
+- **Fichero y sección:** `docs/modulo-integraciones.md` §4.1 «Padrón municipal» (entera) y §4.2 «Ciudadano360» (línea «Interfaz»). Nota (18 dic 2026): `docs/modulo-integraciones.md` se borró el 18 dic 2026 y lo sustituye `docs/marco-integraciones.md`, todavía en revisión. El Padrón y Ciudadano360 aparecen ahora en el inventario de `docs/marco-integraciones.md` §8, y cada integración tendrá su ficha con el formato de §9. Al revisar esta PD hay que decidir si sigue haciendo falta y, si es así, adaptarla a la estructura de `docs/marco-integraciones.md`; no se ha cambiado el texto propuesto de Claude CLI.
 - **Texto actual (literal):** §4.1 desde «**Interfaz:** `FuenteIdentidadInterface`» hasta «…empadronado con convivientes, empadronado sin convivientes, no empadronado.»; §4.2: «**Interfaz:** `FuenteIdentidadInterface` (segunda implementación de la misma interfaz)».
 - **Texto propuesto:**
   - §4.1:
@@ -139,7 +139,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 
 - **Fecha y hora:** 2026-12-10 13:20 (Europe/Madrid)
 - **Tarea:** la misma que PD-2026-12-10-04 (cierre 2, tercera viñeta).
-- **Fichero y sección:** `docs/modulo-integraciones.md`, sección nueva «4.1 bis Cómo añadir el conector de otro municipio», detrás de §4.1.
+- **Fichero y sección:** `docs/modulo-integraciones.md`, sección nueva «4.1 bis Cómo añadir el conector de otro municipio», detrás de §4.1. Nota (18 dic 2026): `docs/modulo-integraciones.md` se borró el 18 dic 2026 y lo sustituye `docs/marco-integraciones.md`, todavía en revisión. `docs/marco-integraciones.md` §6 prevé una guía «Cómo escribir un conector» para desarrolladores de conectores y dice que esta sección del Padrón es su plantilla. Al revisar esta PD hay que decidir si sigue haciendo falta y, si es así, adaptarla a la estructura de `docs/marco-integraciones.md`; no se ha cambiado el texto propuesto de Claude CLI.
 - **Texto actual (literal):** no existe.
 - **Texto propuesto:**
 
@@ -166,7 +166,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto actual (literal):** «El flujo de alta consume las integraciones de padrón y Ciudadano360 a través de sus interfaces, nunca directamente. Ver `docs/modulo-integraciones.md`.» y «En entornos de desarrollo y pruebas, los adaptadores mock devuelven datos ficticios coherentes que permiten ejercitar el flujo completo sin conexión a sistemas externos.»
 - **Texto propuesto:** título «7.3 Padrón en el alta y en la unidad de convivencia», y:
 
-  > El alta consulta el Padrón solo a través de `PadronService` (`docs/modulo-integraciones.md` §4.1); con la excepción VVG no se consulta (principio 4.1).
+  > El alta consulta el Padrón solo a través de `PadronService` (`docs/marco-integraciones.md` §2.1); con la excepción VVG no se consulta (principio 4.1).
   >
   > 1. **Búsqueda previa y «Consultar padrón»:** según el estado:
   >    - `encontrado`: precarga nombre, apellidos, fecha de nacimiento, sexo y domicilio (marcados «padrón») y pasa al formulario. Si el titular está protegido en el Padrón, avisa «Persona con datos protegidos en el Padrón».
