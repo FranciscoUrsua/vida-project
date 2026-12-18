@@ -568,7 +568,7 @@ No realiza ninguna acción sobre profesionales ni sobre citas.
 Las citas pueden llegar desde sistemas externos (p. ej., el sistema centralizado de Cita Previa del Ayuntamiento de Madrid). El módulo expone un endpoint para recepción de citas que sigue el patrón adaptador (Principio 4.6).
 
 ```
-POST /api/v1/agenda/citas
+POST /api/v1/operacional/citas
 ```
 
 El adaptador valida que el slot existe, está disponible y que el tipo de slot admite `origen_permitido = api_externa` o `ambos`. Crea la `Cita` con `origen = api_externa` y guarda la `referencia_externa` para trazabilidad y sincronización.
@@ -786,7 +786,7 @@ Esperado: se crea la `Cita` en estado `confirmada` con `origen = interno` y su s
 
 **PF-05.2 ✅ — Creación de cita desde API externa**
 Contexto: slot disponible cuyo `tipo_slot.origen_permitido = ambos`.
-Pasos: el sistema externo envía una petición `POST /api/v1/agenda/citas` con los datos del slot y un `referencia_externa`.
+Pasos: el sistema externo envía una petición `POST /api/v1/operacional/citas` con los datos del slot y un `referencia_externa`.
 Esperado: se crea la `Cita` con `origen = api_externa` y `referencia_externa` registrada. El slot pasa a `reservado`.
 
 **PF-05.3 ✅ — Intento de cita sobre slot no disponible desde API externa**

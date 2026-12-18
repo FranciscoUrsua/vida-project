@@ -1,8 +1,8 @@
 # API de VIDA 360
 
-> **Estado: BORRADOR** — documento generado en sesión de diseño el 2026-05-20. Pendiente de revisión y refinamiento antes de incorporar al repositorio.
+> **Estado:** actualizado el 2026-12-18 para alinearlo con `docs/marco-integraciones.md`. Generado en sesión de diseño el 2026-05-20.
 >
-> Este documento recoge las decisiones de arquitectura y diseño de la API de VIDA 360. Debe leerse junto a `docs/principios-vida360.md` (especialmente el principio 4.5) y `docs/modulo-usuarios-permisos.md`. Antes de implementar cualquier componente de la API, este documento es de lectura obligatoria.
+> Este documento describe el **contrato canónico de entrada (modo nativo)** de la API de VIDA 360. El marco de integraciones — contratos por capacidad, conectores y modo traducido — está en `docs/marco-integraciones.md`. Recoge las decisiones de arquitectura y diseño de la API. Debe leerse junto a `docs/principios-vida360.md` (especialmente el principio 4.5) y `docs/modulo-usuarios-permisos.md`. Antes de implementar cualquier componente de la API, este documento es de lectura obligatoria.
 
 ---
 
@@ -31,6 +31,10 @@ La API se organiza en cuatro facetas con contratos diferenciados por audiencia. 
 /api/v1/ciudadano     — carpeta social ciudadana, app móvil
 ```
 
+Dentro de cada faceta, las rutas se organizan por capacidad: `/api/v1/operacional/citas`, `/api/v1/operacional/expedientes`…
+
+Una instalación no publica ningún API por defecto: cada faceta puede estar publicada o no (§16).
+
 **Faceta operacional.** Acceso al modelo completo con todas las salvaguardas de seguridad. Operaciones de lectura y escritura según scopes. Siempre requiere identificación de sistema cliente y usuario actuante.
 
 **Faceta analítica.** Solo lectura. Datos anonimizados o agregados según el perfil de anonimización configurado. Orientada a consultas bulk mediante jobs asíncronos, no a peticiones síncronas. Ver sección 8.
@@ -53,13 +57,75 @@ Identifica qué sistema está realizando la llamada. Se implementa mediante OAut
 
 Identifica a la persona que está realizando la acción a través del sistema cliente. Esta capa es **obligatoria** para cualquier operación sobre entidades que contengan datos de ciudadanos. Es opcional para operaciones sobre entidades de catálogo o configuración (centros, actividades, catálogo de prestaciones).
 
-El comportamiento difiere según el origen del usuario:
+El usuario actuante llega mediante una **aserción firmada por el sistema cliente** (decidido el 18 de diciembre de 2026).
 
-**Usuario interno** (profesional con `User` en VIDA): el token de la petición lleva el identificador del `User`. VIDA resuelve internamente su rol, su UO y sus permisos. El sistema cliente no necesita declarar nada sobre el rol.
+Los tipos de usuario actuante son los de `docs/marco-integraciones.md` §4:
 
-**Usuario externo** (profesional de otra administración o proveedor): el usuario no existe en VIDA. El sistema cliente declara explícitamente el rol con el que actúa mediante un claim en el token. VIDA confía en ese claim porque ha autorizado a ese sistema y los scopes del cliente limitan qué roles puede declarar.
+- **Profesional interno**: profesional con `User` en VIDA.
+- **Profesional externo**: profesional de otra administración o proveedor.
+- **Operador de un servicio de atención** (p. ej., el 010).
+- **Ciudadano**, con su nivel de acreditación.
+- **«Solo el sistema»**, sin persona detrás, para operaciones sin datos de ciudadanos o procesos automáticos acordados.
 
-La lógica es: **los scopes OAuth2 del sistema cliente hacen dos cosas a la vez** — autorizan qué endpoints puede llamar Y acotan qué roles de usuario puede declarar. Un cliente no puede declarar un rol que no tiene concedido en sus scopes.
+La lógica es: **los scopes OAuth2 del sistema cliente hacen dos cosas a la vez** — autorizan qué endpoints puede llamar Y acotan qué tipos de usuario actuante y qué roles puede declarar. Un cliente no puede declarar un rol que no tiene concedido.
+
+#### 3.2.1 Dos credenciales por petición
+
+1. **El sistema cliente** obtiene su token con OAuth2 client credentials (Passport) y lo envía en `Authorization: Bearer …`. Dice **qué sistema** llama.
+2. **En cada petición con datos de personas**, el cliente añade la cabecera **`VIDA-Usuario-Actuante`**: un JWT de vida corta **firmado con la clave privada del propio cliente**. Dice **en nombre de quién** actúa.
+
+La clave pública del cliente se registra en `/api-admin` al darlo de alta (URL JWKS o PEM). Se admiten **dos claves a la vez** para poder rotarlas sin corte.
+
+#### 3.2.2 Contenido de la aserción
+
+| Claim | Contenido |
+|---|---|
+| `iss` | El `client_id` del cliente |
+| `aud` | La URL de esta instalación de VIDA |
+| `sub` | El identificador del usuario en el sistema de origen |
+| `tipo` | `profesional_interno` / `profesional_externo` / `operador` / `ciudadano` / `sistema` |
+| `rol` | Solo usuarios externos y operadores: el rol con el que actúa |
+| `organismo` | Organismo del usuario (p. ej., «Ayuntamiento de Getafe») |
+| `nombre` | Nombre para la traza |
+| `acreditacion` | Solo ciudadanos: `clave`, `certificado`, `sin_acreditar`… |
+| `iat`, `exp` | Emisión y caducidad; `exp` como máximo 5 minutos después de `iat` |
+| `jti` | Identificador único de la aserción |
+
+#### 3.2.3 Lo que comprueba VIDA
+
+1. La firma, con la clave registrada del cliente, y que `iss` es el cliente autenticado por el token.
+2. `aud` es esta instalación; `exp` no ha pasado y no supera los 5 minutos.
+3. El `jti` no se ha usado antes (se guarda hasta su caducidad): una aserción no se puede reutilizar.
+4. El `tipo` está permitido a ese cliente (un scope por tipo) y el `rol` está en `cliente_api_roles_permitidos`.
+5. Después, las reglas de siempre: `AccesoExpediente`, colectivos protegidos y el filtro de niveles de datos (`docs/marco-integraciones.md` §5).
+
+Cualquier fallo: `401` con `codigo = USUARIO_ACTUANTE_INVALIDO`, sin decir cuál de las comprobaciones falló.
+
+#### 3.2.4 Según el tipo
+
+- **Profesional interno:** `sub` es su identificador corporativo. VIDA busca su `User` (activo, no bloqueado) y aplica **su rol y sus permisos de VIDA**; lo que declare el cliente sobre el rol se ignora. Exige el scope `actuar.profesional_interno`, porque el cliente responde de haber autenticado a la persona (SSO municipal).
+- **Profesional externo y operador:** se usa el rol declarado, acotado por los roles permitidos del cliente.
+- **Ciudadano:** el nivel de acreditación condiciona lo que puede hacer; cada scope declara el nivel mínimo (p. ej., pedir una cita puede admitir `sin_acreditar`; consultar datos propios exige `clave`).
+- **Sistema:** sin aserción, solo en operaciones cuyo scope lo permite expresamente (§3.3).
+
+#### 3.2.5 Actores externos en la auditoría
+
+`audits.user_id` apunta a `users`, y los profesionales externos, los operadores y los ciudadanos no están ahí. Se crea un **registro mínimo de actores**, `actores_api` (`cliente_api_id`, `sub`, `tipo`, `nombre`, `organismo`), dado de alta la primera vez que aparece cada uno. La auditoría apunta a él (`contexto.actor_api_id`), además de al `user_id` cuando es un profesional interno. Así el supervisor ve «TS de Getafe, a través de la HSU-CM», y no solo «sistema HSU-CM». Solo lo imprescindible para la traza; nombre y organismo, cifrados.
+
+La auditoría guarda además el `jti`, el tipo, el rol declarado y el efectivo y, para ciudadanos, la acreditación.
+
+#### 3.2.6 Por qué así y no de otra forma
+
+| Opción | Decisión |
+|---|---|
+| Cabeceras sin firmar con usuario y rol | Descartada: no prueban nada; cualquiera en el camino puede cambiarlas |
+| Intercambio de tokens OAuth (RFC 8693): VIDA emite un token para el usuario | Aplazada: más estándar, pero suma una ida y vuelta y complejidad. Es compatible con esta propuesta y se puede añadir después |
+| Authorization code + PKCE: el usuario se identifica en VIDA | Reservada para la **faceta ciudadano** (carpeta social, app) y para aplicaciones de terceros sin el SSO municipal. No sirve para externos, operadores ni ciudadanos de otro portal |
+| **Aserción firmada por el cliente** | **Elegida:** un solo mecanismo para los cinco tipos; la firma prueba en la auditoría que fue el cliente quien dijo en nombre de quién actuaba |
+
+#### 3.2.7 Fase
+
+Fase 2 del API: aserción y su validación, registro de actores, protección contra la reutilización y auditoría ampliada. El primer endpoint operacional con datos de personas prueba los tipos `profesional_interno` y `operador`.
 
 ### 3.3 Excepciones a la Capa 2
 
@@ -71,19 +137,25 @@ Las siguientes entidades no contienen datos de ciudadanos y no requieren identif
 - Segmentos de población
 - Cualquier entidad de catálogo o configuración sin referencia a ciudadanos
 
+Las operaciones «solo el sistema» con datos de ciudadanos (p. ej., un aviso de resolución) se permiten solo con un scope que lo diga expresamente.
+
 ---
 
 ## 4. Modelo de autorización de clientes externos
 
 ### 4.1 Scopes con granularidad contextual
 
-La autorización de un cliente externo se define en tres dimensiones independientes:
+La autorización de un cliente externo se define en cuatro dimensiones independientes:
 
 **Operaciones permitidas** — qué puede hacer. Ejemplos: `participantes.crear`, `expediente.leer`, `prestacion.actualizar_estado`. Definibles y configurables desde el backoffice de API sin necesidad de código.
 
 **Ámbito** — sobre qué recursos puede hacerlo. Un proveedor que gestiona un centro concreto solo puede operar sobre ese centro. Una administración solo puede actualizar expedientes cuya gestión le corresponde. El ámbito se define en el momento del alta del cliente.
 
 **Roles declarables** — qué categorías profesionales puede presentar ese sistema para sus usuarios externos. Un sistema cliente no puede declarar `adm_sistema` si ese rol no está en su lista de roles permitidos.
+
+**Niveles de datos autorizados** — qué niveles de datos puede recibir o enviar ese sistema (`docs/marco-integraciones.md` §5). Por defecto, el mínimo. Los niveles más altos exigen que en `clientes_api` consten la base legal y la referencia a la EIPD o al convenio.
+
+Los scopes se nombran con la notación `recurso.accion` (como `participantes.crear`), no `recurso:accion`.
 
 ### 4.2 Modelo de datos
 
@@ -99,6 +171,10 @@ clientes_api
 - responsable_tecnico_interno_id  (FK a users)
 - contacto_responsable_externo  (nombre + email)
 - contacto_tecnico_externo  (nombre + email)
+- modo  (nativo / traducido)
+- conector  (si es traducido)
+- base_legal  (obligatoria para los niveles de datos más altos)
+- referencia_eipd  (EIPD o convenio; obligatoria para los niveles de datos más altos)
 - created_at, updated_at
 
 cliente_api_scopes
@@ -110,6 +186,10 @@ cliente_api_scopes
 cliente_api_roles_permitidos
 - cliente_id
 - rol  (debe ser uno de los roles definidos en el sistema)
+
+cliente_api_niveles_datos
+- cliente_id
+- nivel
 ```
 
 ---
@@ -229,6 +309,8 @@ Este modelo elimina los timeouts en consultas largas, permite priorizar según c
 
 Para sistemas con los que VIDA mantiene un diálogo bidireccional (ejemplo: Gestor de Expedientes Administrativos), el modelo preferido es **webhooks entrantes** en lugar de clientes mutuos.
 
+El modelo de webhooks es una **capacidad del conector** (`docs/marco-integraciones.md` §2.2). Lo que entra por webhook lo recibe la cola de recepción común, sea cual sea el modo de entrada (nativo o traducido).
+
 VIDA registra una URL de callback en el sistema externo en el momento en que inicia una operación: "cuando este expediente cambie de estado, avísame aquí". El sistema externo no necesita ser cliente de la API de VIDA — solo necesita poder hacer un POST a una URL cuando ocurre un evento.
 
 VIDA recibe el webhook en una **cola de recepción** que desacopla la disponibilidad: responde inmediatamente con `202 Accepted` y procesa el evento de forma asíncrona. Si el procesamiento interno falla, reintenta con backoff exponencial antes de generar una alerta a los responsables técnicos.
@@ -316,6 +398,9 @@ Funcionalidad mínima:
 - **Panel de errores:** errores recientes agrupados por cliente y código de error, con enlace a la traza en el log de auditoría.
 - **Panel de jobs:** estado de las extracciones asíncronas activas y recientes.
 - **Gestión de perfiles de anonimización:** configuración de los perfiles aplicables a cada tipo de extracción.
+- **Publicación del API:** interruptor general, un interruptor por faceta y parámetros iniciales, dentro de lo que permite el `.env` (§16).
+- **Estado de las integraciones:** configurada, sin configurar, caída o en mock (`docs/marco-integraciones.md` §2.4).
+- **Clave pública de cada cliente** para verificar la aserción del usuario actuante (URL JWKS o PEM, §3.2.1).
 
 ---
 
@@ -328,6 +413,12 @@ La documentación de la API se genera automáticamente mediante **Scribe**, que 
 La documentación generada vive en `public/docs` y está orientada a integradores externos, no al equipo de desarrollo. No se crea un "manual del integrador" como documento independiente — los flujos de integración end-to-end se documentan como tutoriales en la sección correspondiente de Scribe.
 
 Scribe genera además una **colección de Postman** que los integradores pueden importar directamente y usar contra el entorno sandbox.
+
+La especificación OpenAPI es la referencia oficial, versionada en el repositorio. Un test en el CI falla ante cambios incompatibles (p. ej., `oasdiff`).
+
+Hay una segunda documentación, para desarrolladores de conectores (`docs/marco-integraciones.md` §6).
+
+La documentación pública solo se sirve si el API está publicado (§16).
 
 ### 14.2 Sandbox
 
@@ -343,7 +434,58 @@ El sandbox es útil pero no urgente. Se creará cuando haya el primer integrador
 
 - Definición detallada de los scopes iniciales de la faceta operacional.
 - Diseño del sistema de notificaciones del ciclo de vida de clientes (plantillas técnicas y ejecutivas).
-- Estrategia concreta de k-anonimato: valor de K por defecto, proceso de validación del resultado antes de publicar. Ver `docs/anonimizacion.md` (pendiente de creación).
+- Estrategia concreta de k-anonimato: valor de K por defecto, proceso de validación del resultado antes de publicar. Ver `docs/anonimizacion.md`.
 - Diseño detallado del panel Filament para el backoffice de API.
 - Definición de los flujos end-to-end prioritarios a documentar como tutoriales (GEA como primer candidato).
 - Sandbox: diferido hasta que haya un integrador externo real. Registrado en `BACKLOG.md`.
+- Pendientes del marco de integraciones que afectan al API (`docs/marco-integraciones.md` §10): acreditación del ciudadano, lista de niveles de datos y rutas definitivas.
+
+---
+
+## 16. Publicación del API
+
+Una instalación de VIDA **no publica ningún API por defecto**. Publicarlo es una decisión consciente, que se toma en dos sitios:
+
+### 16.1 Tope en el servidor (`.env`)
+
+Lo fija quien administra el servidor y **manda sobre Filament**: si el `.env` no lo permite, el backoffice no puede activarlo.
+
+| Variable | Valores | Por defecto |
+|---|---|---|
+| `VIDA_API_PERMITIDA` | `true` / `false` | `false` |
+| `VIDA_API_FACETAS_PERMITIDAS` | lista: `operacional,analitica,publica,ciudadano` | vacía |
+
+Si una faceta no está en la lista, no se puede publicar desde el backoffice, y el backoffice muestra por qué.
+
+### 16.2 Decisión en el backoffice (`/api-admin`)
+
+Dentro de lo que permite el `.env`, el `adm_sistema` decide en `/api-admin` (panel con doble factor obligatorio, §13):
+
+- **Interruptor general** del API público.
+- **Un interruptor por faceta.**
+- **Parámetros iniciales:**
+  - URL pública base;
+  - documentación pública o solo interna;
+  - límites de uso por defecto (escrituras por minuto, tamaño de página);
+  - caducidad máxima de las credenciales de un cliente;
+  - contacto técnico del municipio que aparece en la documentación;
+  - sandbox sí o no;
+  - IP permitidas (opcional).
+
+Solo el `adm_sistema` ve y cambia esta pantalla. Cada cambio queda en la auditoría con usuario, fecha, valor anterior y nuevo, y pide confirmación.
+
+### 16.3 Comportamiento
+
+- **API o faceta no publicada:** la respuesta es `404`, no `403`, con el mismo cuerpo que una ruta inexistente, para no anunciar que existe. Lo que no permite el `.env` **no registra sus rutas**; lo que está permitido pero apagado en el backoffice lo corta un middleware (registrar o quitar rutas según la base de datos rompería la caché de rutas).
+- **Al despublicar,** los clientes de esa faceta **quedan suspendidos, no borrados**, y sus responsables reciben el aviso del ciclo de vida (§5.5). Al volver a publicar, siguen suspendidos hasta que alguien los reactive.
+- **Los endpoints de los conectores traducidos no dependen de este interruptor**, sino de que el conector esté activo (`docs/marco-integraciones.md` §3). Apagar el API público no rompe, por ejemplo, la integración con la Cita Previa de Madrid.
+- **La documentación pública** (Scribe, `public/docs`) solo se sirve si el API está publicado y la opción de documentación pública está activa.
+
+### 16.4 Tests mínimos
+
+- Con `VIDA_API_PERMITIDA=false`, activar el API en el backoffice es imposible y las rutas no existen. **[negativo]**
+- Con el API permitido pero no publicado, `404` en todas las rutas de las facetas.
+- Una faceta publicada y otra no: la primera responde y la segunda da `404`.
+- Despublicar suspende los clientes de la faceta y no los borra.
+- Con el API apagado, el endpoint de un conector traducido activo sigue respondiendo.
+- Cambiar un interruptor queda en la auditoría; un usuario que no es `adm_sistema` no puede ni ver la pantalla. **[negativo]**

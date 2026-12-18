@@ -58,7 +58,7 @@ Niveles de generalización definidos en VIDA por campo:
 |---|---|---|
 | `fecha_nacimiento` | Año (`anio`): 1943 | Década (`decada`): "1940-1949" |
 | `nombre_via` + `numero` | Calle sin número (`calle_sin_numero`): "Calle Gran Vía" | — (ver cascada k-anonimato) |
-| `codigo_postal` | Distrito proxy (`distrito_proxy`): primeros 3 dígitos, "280" | — |
+| `codigo_postal` | Distrito o barrio reales (`distrito` / `barrio`), obtenidos por geocodificación o a partir de la sección censal. Los tres primeros dígitos del código postal valen "280" en toda la ciudad de Madrid, así que no generalizan nada | — |
 | `sexo` | Se mantiene — baja cardinalidad, necesario para análisis | — |
 
 La generalización de la dirección merece atención específica: la precisión territorial es **relevante para la toma de decisiones** (distribución de recursos por zona, detección de concentraciones de necesidad). La estrategia no es degradar a barrio o distrito desde el principio, sino mantener la calle sin número como primer nivel. Solo la cascada de k-anonimato degrada más si es necesario.
@@ -69,9 +69,9 @@ La generalización de la dirección merece atención específica: la precisión 
 
 Garantiza que cada combinación de atributos cuasi-identificadores aparece **al menos K veces** en el conjunto de datos. Si una combinación aparece menos de K veces, se generaliza o suprime según la cascada definida hasta que se cumpla el umbral.
 
-Ejemplo con K=5: si en el conjunto de datos solo hay 3 mujeres en la década 1940-1949 en la "Calle Mayor", sus registros se generalizan — el campo de calle pasa a `distrito_proxy` — hasta que haya al menos 5 personas con ese perfil combinado.
+Ejemplo con K=5: si en el conjunto de datos solo hay 3 mujeres en la década 1940-1949 en la "Calle Mayor", sus registros se generalizan — el campo de calle pasa al distrito o barrio reales — hasta que haya al menos 5 personas con ese perfil combinado.
 
-**Cuasi-identificadores en VIDA:** los cuatro atributos que se evalúan en el k-anonimato son `sexo`, `rango_edad` (fecha generalizada), `calle_generalizada` (nombre de calle o distrito proxy según el nivel de generalización alcanzado) y `colectivo_principal`. La elección de estos cuatro responde a que son los atributos que, combinados, tienen mayor capacidad discriminante en el contexto de servicios sociales.
+**Cuasi-identificadores en VIDA:** los cuatro atributos que se evalúan en el k-anonimato son `sexo`, `rango_edad` (fecha generalizada), `calle_generalizada` (nombre de calle o distrito o barrio reales según el nivel de generalización alcanzado) y `colectivo_principal`. La elección de estos cuatro responde a que son los atributos que, combinados, tienen mayor capacidad discriminante en el contexto de servicios sociales.
 
 El k-anonimato no se puede aplicar registro a registro: requiere procesar el conjunto completo de datos para evaluar las combinaciones. Esto lo hace apropiado para extracciones asíncronas (jobs) pero no para respuestas síncronas de la API.
 
@@ -155,7 +155,7 @@ Los perfiles pueden crearse y modificarse desde el backoffice. Crear un perfil n
     { "campo": "nombre_via", "tecnica": "generalizar", "precision": "calle_sin_numero",
       "prerequisito": "direccion_normalizada", "fallback": "suprimir" },
     { "campo": "numero", "tecnica": "suprimir" },
-    { "campo": "codigo_postal", "tecnica": "generalizar", "precision": "distrito_proxy" },
+    { "campo": "codigo_postal", "tecnica": "generalizar", "precision": "distrito" },
     { "campo": "sexo", "tecnica": "mantener" }
   ],
   "k_anonimato": null
@@ -207,7 +207,7 @@ Los cuatro atributos que se evalúan en la fase de k-anonimato son, por orden de
 
 1. `sexo`
 2. `rango_edad` — fecha de nacimiento ya generalizada (`anio` o `decada`)
-3. `calle_generalizada` — `nombre_via` sin número, o `distrito_proxy` si ya se generalizó más
+3. `calle_generalizada` — `nombre_via` sin número, o el distrito o barrio reales si ya se generalizó más
 4. `colectivo_principal` — colectivo de atención principal del ciudadano
 
 **Cascada de generalización cuando una combinación no alcanza K:**
@@ -217,7 +217,7 @@ Cuando una combinación de cuasi-identificadores aparece menos de K veces en el 
 | Paso | Acción |
 |---|---|
 | 1 | `rango_edad`: pasar de precisión `anio` a `decada` |
-| 2 | `calle_generalizada`: pasar de `calle_sin_numero` a `distrito_proxy` (primeros 3 dígitos del CP) |
+| 2 | `calle_generalizada`: pasar de `calle_sin_numero` al distrito o barrio reales (geocodificación o sección censal) |
 | 3 | `colectivo_principal`: suprimir |
 | 4 | Registro completo: suprimir del resultado |
 
