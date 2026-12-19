@@ -635,7 +635,7 @@ class PlanPage extends Component
             return null;
         }
 
-        // Sin el ámbito: la historia de otra UO (entrada directa al CIAM) no se vería y daría 404;
+        // Sin el ámbito: la historia de otra UO (entrada directa a un centro especializado) no se vería y daría 404;
         // el acceso ya se autorizó en mount() y las reglas de apertura están en el servicio.
         $historia = HistoriaSocial::withoutGlobalScope(AmbitoUoScope::class)->findOrFail($this->historiaId);
 

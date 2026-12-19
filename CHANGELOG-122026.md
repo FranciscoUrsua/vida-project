@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-19 — Suite nocturna en verde: tres fallos del 18 y 19 dic (tests, núcleo)
+
+Área: tests. La suite nocturna falló el 18 dic (run 50249552214: 1 error, 2 fallos) y el 19 (run 50458975546: 2 fallos).
+
+- **`SupervisionTest::sidebar_sin_plazas_no_muestra_item_plazas`:** seguía exigiendo que «Aprobaciones» no estuviera en el menú; desde `da197408` (17 dic) está, con contador. Ahora lo exige, y el PHPDoc (también el de TF-SUP-B03) cuenta el cambio.
+- **TF-MUN-23 (`SinDatosMunicipalesEnNucleoTest`):** dos comentarios del 17 dic nombraban el CIAM en el núcleo (`PlanPage::crearNuevoPlan()` y `GestorInstantaneas::restaurarBase()`). Reescritos sin el nombre.
+- **`CitasTest::tf_con_32_flujos_internos_rechazan` (Consentimientos; intermitente, solo el 18):** `CiudadanoFactory` generaba la fecha de nacimiento con `fake()->date('Y-m-d', '-18 years')`, que mide con el reloj real y no ve `Carbon::setTestNow()`. Con el escenario de citas en el 6 oct 2026, María podía nacer entre el 7 oct y el 18 dic de 2008 y tener 17 años: el requisito para menores la bloqueaba. Ahora `dateTimeBetween('1970-01-01', now()->subYears(18))`, mayor de edad en la fecha del test. La ventana crecía cada día desde la fecha simulada y alcanzaba a cualquier test con fecha pasada y condición de edad.
+- En verde los tres ficheros (54 tests). Pint, limpio.
+
 ## 2026-12-17 — Demo del CIAM: Lucía Moreno asignada al CSS Entrevías (datos de la demo)
 
 Área: datos de la demo (`DemoCiamGuionSeeder`). Petición del desarrollador: Lucía Moreno Gil salía «Sin centro asignado».

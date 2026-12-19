@@ -265,8 +265,8 @@ class SupervisionTest extends TestCase
      * Desde R4 (ronda 1 de staging) el menú es el único `menu-operativo`, que pinta la
      * sección «Supervisión» a quien tiene `supervision.panel`.
      *
-     * «Aprobaciones» no está en el menú desde el 2026-06-29 (3eb4458): se llega desde la
-     * zona de aprobaciones de Inicio y desde las alertas. Decisión confirmada el 2026-11-11.
+     * «Aprobaciones» volvió al menú el 2026-12-17, con contador (da197408): la supervisión no
+     * encontraba dónde conceder un acceso a una persona protegida.
      */
     #[Test]
     public function sidebar_sin_plazas_no_muestra_item_plazas(): void
@@ -279,7 +279,7 @@ class SupervisionTest extends TestCase
             ->assertSee('Actividades grupales')
             ->assertSee('Mi equipo')
             ->assertSee('Accesos')
-            ->assertDontSee('Aprobaciones')
+            ->assertSee('Aprobaciones')
             ->assertSee('Configuración');
     }
 
@@ -301,8 +301,8 @@ class SupervisionTest extends TestCase
     /**
      * TF-SUP-B03 — El contador de aprobaciones cuenta solo las solicitudes del ámbito.
      *
-     * El badge del menú desapareció con el ítem «Aprobaciones» (2026-06-29); el contador
-     * sigue alimentando la zona de aprobaciones de Inicio.
+     * Alimenta la zona de aprobaciones de Inicio; el contador del menú es otro
+     * (`MenuOperativo`, clave `aprobaciones`).
      */
     #[Test]
     public function contador_aprobaciones_cuenta_las_solicitudes_del_ambito(): void

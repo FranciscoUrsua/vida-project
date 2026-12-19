@@ -1,8 +1,10 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-17 (restauración de instantáneas corregida; cambios congelados hasta la demo del 21)
+**Última actualización:** 2026-12-19 (suite nocturna corregida; cambios congelados hasta la demo del 21)
 
 ---
+
+**Suite nocturna (19 dic):** corregidos los fallos del 18 y 19 dic: el test del menú de Supervisión, «CIAM» en dos comentarios del núcleo y `CiudadanoFactory`, que daba menores con la fecha simulada. **Commit sin push** por la congelación hasta la demo, porque el push despliega en staging. Empujar tras la demo, o antes si lo decide el desarrollador.
 
 **Cambios congelados hasta la demo del CIAM (lunes 21 dic)**, por decisión del desarrollador. Staging está restaurado y con `DemoCiamGuionSeeder` aplicado (las dos sesiones del grupo de Inés y Lucía Moreno asignada al CSS Entrevías); `demo:ciam:comprobar`, todo ✔. **Falta volver a crear la instantánea** (la de ahora es del 16 dic y no tiene nada de eso): como `www-data` en `/var/www/vida-project/vida`, `vida:instantanea:crear demo-ciam --sobrescribir`. Después, para volver al inicio basta `vida:instantanea:restaurar demo-ciam`. En la instantánea hay una solicitud de acceso pendiente del 19 nov (tec.ciam, ciudadano 1067, fuera del guion) que `dir.ciam` verá en «Aprobaciones». La restauración fallaba por la clave foránea de la migración del 16 dic; corregida el 17 (TF-INST-07 y 08).
 

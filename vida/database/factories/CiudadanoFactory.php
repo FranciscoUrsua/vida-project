@@ -18,7 +18,9 @@ class CiudadanoFactory extends Factory
             'nombre' => fake()->firstName(),
             'apellido1' => fake()->lastName(),
             'apellido2' => fake()->optional()->lastName(),
-            'fecha_nacimiento' => fake()->date('Y-m-d', '-18 years'),
+            // Mayor de edad en la fecha del test: `fake()->date()` mide con el reloj real y no ve
+            // `Carbon::setTestNow()`, así que un test en una fecha pasada recibía a veces un menor.
+            'fecha_nacimiento' => fake()->dateTimeBetween('1970-01-01', now()->subYears(18))->format('Y-m-d'),
             'sexo' => fake()->randomElement(['hombre', 'mujer', 'otro']),
             'nivel_identificacion' => 'basico',
             'activo' => true,

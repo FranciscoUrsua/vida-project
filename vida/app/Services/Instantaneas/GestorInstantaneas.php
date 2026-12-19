@@ -264,7 +264,7 @@ class GestorInstantaneas
      * Vuelve la base al volcado, en una sola transacción: o queda entera como en la instantánea o
      * no cambia nada. No se usa `pg_restore --clean`: solo borra lo que el volcado conoce, y una
      * migración posterior con clave foránea a una tabla del volcado impedía borrar su clave
-     * primaria (demo del CIAM, 17 dic 2026). Se borra en cascada todo lo del usuario en `public`
+     * primaria (ensayo de una demo, 17 dic 2026). Se borra en cascada todo lo del usuario en `public`
      * (VACIAR_PUBLIC) y se carga el volcado convertido antes a SQL, para que un volcado ilegible no
      * llegue a tocar la base. No se borra el esquema: en staging es del propietario de la base.
      */
