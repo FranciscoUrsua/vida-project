@@ -2,6 +2,10 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-19 — Workflow PHPDoc retirado (CI)
+
+Área: CI. `.github/workflows/phpdoc.yml` (27 jun 2026) falló en todas sus ejecuciones semanales (15): llamaba a `./vendor/bin/phpdoc` y phpDocumentor no estuvo nunca en `composer.json`. Además, la verificación salía en verde sin ejecutar nada (`| tee` ocultaba el error) y el paso que debía regenerar el documento de código estaba sin escribir. Retirado por decisión del desarrollador, que borra a mano el documento generado (desfasado desde el 19 jun). Los tipos ya los vigila PHPStan nivel 6 en cada push.
+
 ## 2026-12-19 — Suite nocturna en verde: tres fallos del 18 y 19 dic (tests, núcleo)
 
 Área: tests. La suite nocturna falló el 18 dic (run 50249552214: 1 error, 2 fallos) y el 19 (run 50458975546: 2 fallos).
