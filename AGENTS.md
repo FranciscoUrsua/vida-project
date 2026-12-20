@@ -4,6 +4,14 @@ Instrucciones permanentes para Codex en VIDA 360. Se aplican a todo el repositor
 
 `CLAUDE.md` es la referencia compartida de estándares del proyecto. Leerlo al iniciar cada sesión de trabajo y aplicar también sus convenciones de código, restricciones de dominio y referencias documentales. Mantener ambos documentos alineados cuando se modifiquen los estándares. Para el flujo de trabajo de Codex rigen las adaptaciones de este fichero.
 
+## 0. Elección del modelo de Codex
+
+- El modelo habitual elegido por el desarrollador es GPT-6.2-Sol con esfuerzo de razonamiento medio (`medium`), adecuado como punto de partida para las tareas ordinarias.
+- Al recibir una tarea, valorar su complejidad, alcance, incertidumbre y consecuencias de un error. Mantener el modelo habitual para cambios acotados, implementación rutinaria, tests específicos y documentación.
+- Recomendar un esfuerzo de razonamiento superior o un modelo más capaz cuando aporte una ventaja significativa: refactors transversales, cambios de arquitectura, migraciones delicadas, problemas difíciles de reproducir, concurrencia, seguridad, privacidad o reglas de dominio complejas.
+- Comunicar la recomendación y su motivo brevemente, antes de implementar, o en cuanto se descubra una complejidad inesperada. Indicar el modelo y el esfuerzo concretos si se conoce su disponibilidad. Si se desconoce, recomendar el nivel de capacidad o razonamiento necesario sin inventar nombres ni prestaciones.
+- La elección final corresponde al desarrollador. La recomendación no exige una confirmación rutinaria ni interrumpe por sí sola el trabajo autorizado. No afirmar haber cambiado el modelo de la sesión si el cambio no se ha realizado.
+
 ## 1. Antes de modificar ficheros
 
 1. Comprobar `git status --short --branch` y el remoto. En `master`, sincronizar con `origin/master` mediante `git pull --ff-only origin master` antes de empezar a desarrollar, siempre que los permisos y el estado del árbol de trabajo lo permitan. En otras ramas, respetar la rama de trabajo y comprobar su base. Preservar los cambios locales del usuario y no forzar merges, rebases ni resets.
