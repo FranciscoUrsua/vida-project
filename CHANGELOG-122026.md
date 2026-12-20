@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-20 — Fase 5 de la revisión documental: interfaz, instalación y demo
+
+Área: documentación, autorización expresa del responsable (master). Sin cambios de código, configuración, paquete municipal, datos o despliegue. Contraste estático sobre rutas, componentes, vistas, manifiestos, seeders, comandos y tests versionados, no verificación en el navegador o servidor.
+
+- README: instalación exclusivamente aislada, PHP 8.5 como CI y servidor (el lock contiene requisitos de PHP 8.4), datos generales, administrador y paquete separados. Corregir la instrucción peligrosa de `demo:reset --world=demo_ciam`: el mundo es aditivo y el comando lo rechaza; otros resets pueden truncar ciudadanos y centros. Recordar que local y staging comparten BD.
+- Seeders y runbook: eliminar el inventario duplicado de permisos; referir los roles a su especificación; corregir `vida:crear-admin` (correo y contraseña), configuración municipal y checklist sin recuentos madrileños fijos.
+- UI: guías de alta, cabecera/ficha, intervención, plan, plazas, supervisión, autenticación y agenda de supervisión actualizadas, con enlaces a las versiones históricas en Git. Resolver contradicciones comprobadas sobre navegación, autorización, alta, planes y custodia. Corregir referencias del sistema de diseño sin cambiar decisiones visuales. La pantalla de inventario de plazas en Supervisión es todavía un esqueleto; registrar la discrepancia en BACKLOG, no modificar código. Registrar las ideas del diseño de ficha que requieren comprobar vigencia.
+- El responsable confirma «Sí, está recreada y comprobada» la instantánea `demo-ciam`; actualizar SESSION y checklist del guion Markdown, mantener el PDF histórico sin regenerar. ChatGPT no ha accedido a staging ni ejecutado operaciones. Sigue congelado el código hasta el 21 de diciembre.
+- Solo queda abierta la PD-2026-12-10-03. No se realizan cambios funcionales o arquitectónicos nuevos ni se ejecutan tests de aplicación por esta revisión documental.
+
 ## 2026-12-20 — Fase 4 de la revisión documental: mapa y documentos históricos
 
 Área: documentación. El responsable autoriza publicar en master («OK, haz los cambios en el repo»). Sin cambios de código, configuración, datos operativos ni despliegue.

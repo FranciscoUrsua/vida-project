@@ -19,10 +19,10 @@
 | 6 | Un perfil de navegador (o ventana privada) por usuario, ya identificado, para cambiar de uno a otro sin escribir contraseñas delante del público. Contraseñas en `credenciales-demo.json` | Tú | El mismo 21 |
 | 7 | Comprobar que Carmen **no** tiene aún PIA ni nada en el CIAM (si el ensayo los creó, recargar su escena o usar otra persona del CSS) | Tú | Tras el ensayo |
 | 8 | Llevar impresa una hoja de encuesta del taller de Inés, rellenada a mano, para grabarla en directo | Tú | El mismo 21 |
-| 9 | Comprobar el estado limpio actual y recrear la instantánea `demo-ciam` antes de usarla para restaurar; la del 16 dic no incluye los datos añadidos el 17 | Responsable | **Pendiente según SESSION.md (20 dic)** |
+| 9 | Comprobar el estado limpio actual y recrear la instantánea `demo-ciam` antes de usarla para restaurar; la del 16 dic no incluye los datos añadidos el 17 | Responsable | **Hecho según confirmación del responsable (20 dic)** |
 | 10 | Tras cada sesión, restaurar únicamente la instantánea actualizada y ejecutar `demo:ciam:comprobar` | Responsable | Tras cada sesión |
 
-La instantánea original del 16 dic es anterior a los datos añadidos el 17. El procedimiento, entorno y estado efectivo son los documentados en `SESSION.md`; no restaurar una instantánea desactualizada durante la demo. Esta revisión no ejecuta restauraciones ni seeders.
+El responsable confirma el 20 dic que `demo-ciam` ha sido recreada y comprobada. No utilizar la copia antigua del 16 dic. Consultar el procedimiento en `SESSION.md`; una restauración devuelve toda la base compartida y la custodia al estado de la instantánea, por lo que solo la ejecuta el responsable entre sesiones. ChatGPT no ha accedido al servidor ni ha ejecutado restauraciones, comprobaciones o seeders. El Markdown es la copia de trabajo: el PDF exportado anteriormente no incorpora por sí mismo esta actualización.
 
 **Coincidencias de nombre:** la directora se llama Carmen (Ortega) y la trabajadora social del CIAM, Lucía (Benítez); las personas atendidas son Carmen Ruiz Dorado y Lucía Moreno Gil. **Busca siempre por apellidos.**
 

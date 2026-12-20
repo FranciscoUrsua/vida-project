@@ -12,7 +12,7 @@ This folder is the design system that drives every UI, slide, prototype, mock an
 
 ## Product context
 
-VIDA 360 is a Laravel 12 / PHP 8.3 monolith with a Blade + Livewire + Alpine.js frontend styled **only with Bootstrap 5.3** (tokens as Sass/Bootstrap variables, a closed catalogue of `op-*` components), and a Filament 5.3 admin backoffice that keeps its own Tailwind theme. See `docs/instrucciones-cli/2026-09-bootstrap-unico.md`. Interfaces split into two distinct surfaces with different ergonomics:
+VIDA 360 is a Laravel 12 / PHP 8.5 monolith with a Blade + Livewire + Alpine.js frontend styled **only with Bootstrap 5.3** (tokens as Sass/Bootstrap variables, a closed catalogue of `op-*` components), and a Filament 5.x admin backoffice that keeps its own Tailwind theme. See `docs/instrucciones-cli/2026-09-bootstrap-unico.md`. Interfaces split into two distinct surfaces with different ergonomics:
 
 - **Filament backoffice** — configuration, catalogues, users, roles, permissions. Table-dense, keyboard-driven.
 - **Livewire operational surface** — the daily professional workspace: citizen histories, intervention plans, notes, agenda, prescriptions, alerts, internal messaging. New operational UI is built on **Bootstrap 5.3** (installed locally via npm + Vite) as the primitive layer, with VIDA tokens applied as Bootstrap variables and a shared `op-*` product component library on top. Structural inline styles are not used.
@@ -33,7 +33,7 @@ Two kinds of people use it, with different access rules:
 
 ### Sources consulted to build this system
 - GitHub repo: `FranciscoUrsua/vida-project@master` (imported on demand via `github_read_file` / `github_import_files`)
-  - `README.md`, `CLAUDE.md` — project overview, stack, architecture
+  - `README.md`, `AGENTS.md` — introducción, entorno y metodología vigentes; `CLAUDE.md` es histórico
   - `docs/principios-vida360.md` — design principles, tone, privacy posture
   - `docs/documentacion-proyecto.md` — mapa de documentación y referencias a las especificaciones funcionales
   - `docs/glosario.md`, `docs/modulo-*.md` — module briefs (ciudadanía, agenda, centros, documentos, integraciones, intervención, mensajes, prestaciones, usuarios-permisos)
@@ -93,7 +93,7 @@ Warm neutrals + one trustworthy blue + one caring terracotta accent. White space
 - **Accent — `--color-accent` / `#C76E4A`** — *Terracotta Madrileña*, a warm burnt-sienna. Used sparingly for highlights, hero shapes and to signal the citizen-care side of the product. Not for clickable actions. Como color de tema Bootstrap `accent`, usar `bg-accent-subtle` y `text-accent-emphasis` para etiquetas de acento (DS-2026-12-13-01).
 - **Neutrals** — a warm grey ramp (`--color-ink-*`) tuned slightly towards sepia rather than pure grey, so text on background feels softer.
 - **Semantic** — four functional colours, kept muted: `--color-success` sage-green, `--color-warning` amber ochre, `--color-danger` brick-red, `--color-info` mid-blue.
-- **Protected-records** — `--color-protected` deep plum, used only as a badge/border accent on screens showing protected citizens (VG, minors).
+- **Protección especial:** color ciruela, como acento de borde o aviso cuando la especificación permite mostrar el estado. No identificar automáticamente menores o VVG con la marca de protección especial. Ver [Ciudadanía](../modulo-ciudadania.md) §3.6 y §6.3; no filtrar información por el propio color o aviso a quien no pueda verla.
 
 ### Typography
 - **Primary:** *Source Sans 3* (Adobe / Google Fonts). Humanist sans, designed for long-form UI text, excellent legibility at small sizes. Weights used: 400, 500, 600, 700.
@@ -163,7 +163,7 @@ Always visible. `2px` outline in `--color-primary` with a `2px` offset. Keyboard
 Used only on modal scrims: `rgba(29, 22, 14, .40)` + `backdrop-filter: blur(2px)`. Nowhere else.
 
 ### Layout rules
-- A persistent left sidebar (240px) on desktop for the operational surface.
+- Un menú lateral común en escritorio (`MenuOperativo` y `RegistroMenu`), con entradas según permisos y capacidades; no un menú independiente ni selector de rol activo. El centro de trabajo se muestra en la barra superior.
 - A persistent top header (56px) with breadcrumb, search, user menu, alerts bell.
 - Content area is max 1280px wide, centred when viewport exceeds it. Internal forms and tables sit in a 2-column `40% / 60%` split on wide screens.
 - Filament backoffice uses its own default chrome; we only restyle tokens (colours + radii + type).

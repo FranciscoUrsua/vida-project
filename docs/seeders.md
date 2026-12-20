@@ -9,7 +9,7 @@ el orden de ejecución y el estado de integración en el flujo principal.
 
 Hay dos seeders que orquestan a los demás, con distinto fin:
 
-- **`DatabaseSeeder`** (`database/seeders/DatabaseSeeder.php`) es el de **desarrollo**. Mezcla datos generales con datos de ejemplo y aún invoca algunos seeders de Madrid redundantes respecto al paquete. No crea usuarios. Se ejecuta con `php artisan db:seed` desde `vida/`, solo en desarrollo. **No se ejecuta en producción.**
+- **`DatabaseSeeder`** (`database/seeders/DatabaseSeeder.php`) es el de **desarrollo**. Mezcla datos generales con datos de ejemplo y aún invoca algunos seeders de Madrid redundantes respecto al paquete. No crea usuarios. Se ejecuta con `php artisan db:seed` desde `vida/`, solo en una base de desarrollo aislada. **No se ejecuta en producción ni desde local sobre la base compartida con staging.**
 - **`DatosInicialesSeeder`** (`database/seeders/DatosInicialesSeeder.php`) es el general, también para **producción**: carga solo datos institucionales comunes (tipo a), nunca UO, tipos de centro, planes ni prestaciones de un municipio. Se ejecuta con `php artisan db:seed --class='Database\Seeders\DatosInicialesSeeder' --force`. Procedimiento: `docs/puesta-en-produccion.md` §7.
 
 Criterio RB1 (`docs/instrucciones-cli/2026-12-runbook-datos-iniciales.md`): **(a)** datos institucionales comunes a cualquier organización → seeder idempotente (los de tipo a solo crean lo que falta, salvo las cargas desde fuentes oficiales), también en producción; **(b)** configuración de cada organización → paquete municipal explícito o backoffice; **(c)** datos de prueba o demo → nunca en producción (`DS-2026-12-07-01` y `DS-2026-12-07-02`).
@@ -54,63 +54,12 @@ Después se crea el administrador inicial y se carga explícitamente el paquete 
 ## Seeders del core (`database/seeders/`)
 
 ### `PermisosSeeder`
-Crea los **89 permisos atómicos** del sistema en formato `recurso.accion` (contados en el código el 7 dic 2026).
-Todos los permisos tienen correspondencia con una verificación en código (Policy, middleware o Gate).
-Idempotente: `firstOrCreate`. Solo crea los que faltan.
 
-Permisos por prefijo:
-
-| Prefijo | Permisos |
-|---|---|
-| `agenda` |  `agenda.ver_centro` · `agenda.ver_propia` · `agenda.tipos_slot_gestionar` · `agenda.cuadrante_gestionar` |
-| `alertas` |  `alertas.log_ver` |
-| `ambito` |  `ambito.global` |
-| `apunte` |  `apunte.crear` · `apunte.leer` · `apunte.leer_propio` · `apunte.leer_ajeno` · `apunte.editar` · `apunte.eliminar` |
-| `asignacion_centro` |  `asignacion_centro.resolver` |
-| `atencion` |  `atencion.crear` · `atencion.leer` · `atencion.leer_ajeno` |
-| `backoffice` |  `backoffice.acceder` · `backoffice.documentos_ver` · `backoffice.estado_ver` |
-| `centro` |  `centro.gestionar` · `centro.supervisar` · `centro.configurar` |
-| `cita` |  `cita.ver_historial` |
-| `citas` |  `citas.solicitar` · `citas.gestionar` · `citas.atender` · `citas.supervisar` |
-| `ciudadano` |  `ciudadano.ver_ficha` · `ciudadano.ver_datos_contacto` · `ciudadano.leer` · `ciudadano.crear` · `ciudadano.editar` · `ciudadano.eliminar` · `ciudadano.editar_relaciones` · `ciudadano.buscar` · `ciudadano.leer_por_encargo` · `ciudadano.leer_fichas_persona` · `ciudadano.registrar_fichas_persona` · `ciudadano.alta_sin_padron_protegida` · `ciudadano.abrir_ficha` |
-| `colectivo_protegido` |  `colectivo_protegido.solicitar_acceso` · `colectivo_protegido.aprobar_acceso` |
-| `comunitaria` |  `comunitaria.ver` · `comunitaria.directorio_editar` · `comunitaria.directorio_baja` · `comunitaria.gestionar` · `comunitaria.vinculos_administrar` |
-| `configuracion` |  `configuracion.acceder` |
-| `derivacion` |  `derivacion.ver_asignadas` · `derivacion.registrar_resultado` · `derivacion.supervisar` |
-| `documento` |  `documento.ver_carpeta` · `documento.subir` · `documento.gestionar_propios` · `documento.resolver_destruccion` |
-| `historia` |  `historia.leer` · `historia.abrir` · `historia.crear` · `historia.editar` · `historia.cerrar` · `historia.reabrir` · `historia.eliminar` · `historia.ver_estado` · `historia.acceder` |
-| `informe` |  `informe.anular_backoffice` |
-| `informes` |  `informes.plantillas_gestionar` |
-| `mensajes` |  `mensajes.bandeja` · `mensajes.aviso_uo` |
-| `plan` |  `plan.leer` · `plan.crear` · `plan.editar` · `plan.eliminar` |
-| `prestacion_persona` |  `prestacion_persona.gestionar` |
-| `prestacion` |  `prestacion.asignar` |
-| `red` |  `red.ver` |
-| `referencia` |  `referencia.cambiar` |
-| `rol` |  `rol.aprobar` |
-| `solicitud` |  `solicitud.crear` · `solicitud.ver` · `solicitud.tramitar` · `solicitud.registrar_manual` · `solicitud.anular_supervision` |
-| `supervision` |  `supervision.panel` |
-| `tramitacion` |  `tramitacion.bandeja` |
-| `trazabilidad` |  `trazabilidad.consultar` |
-| `usuario` |  `usuario.crear` · `usuario.editar` · `usuario.dar_baja` · `usuario.desactivar_equipo` |
-
----
+Crea los permisos atómicos declarados en [`PermisosSeeder.php`](../vida/database/seeders/PermisosSeeder.php) con `firstOrCreate`. La lista vigente y sus descripciones se consultan allí; no se mantiene una segunda lista ni un recuento en Markdown. El alcance funcional lo definen [Usuarios y permisos](modulo-usuarios-permisos.md) y las especificaciones de cada módulo.
 
 ### `RolesSeeder`
-Crea los **7 roles** del sistema y les asigna sus permisos. Es **aditivo**: añade con `givePermissionTo` los permisos que falten y no quita los que se hayan añadido desde el backoffice.
-Debe ejecutarse después de `PermisosSeeder`.
 
-| Rol | Descripción |
-|---|---|
-| `adm_sistema` | Acceso global. Todos los permisos. |
-| `supervision` | Lectura de su ámbito, auditoría y aprobación de accesos protegidos. |
-| `adm_usuarios` | Gestión de usuarios en su UO. |
-| `intervencion` | Gestión completa de Historias Sociales en su UO. |
-| `tramitacion` | Gestión administrativa y cierre de Historias. **No abre Historias Sociales** (solo `intervencion`, desde el 25 nov 2026). Sin acceso a contenido clínico. |
-| `consulta_profesional` | Acceso acotado a ciudadanos y procesos asignados explícitamente. |
-| `consulta_basica` | Ficha del ciudadano y citas. Sin acceso a Historia ni apuntes. |
-
----
+Crea los roles iniciales descritos en [Usuarios y permisos](modulo-usuarios-permisos.md) y les asigna sus permisos según [`RolesSeeder.php`](../vida/database/seeders/RolesSeeder.php). Es aditivo: agrega permisos que falten, sin quitar los que se hayan añadido desde el backoffice. Debe ejecutarse después de `PermisosSeeder`. El seeder no define por sí mismo el ámbito de acceso: rigen las policies y las decisiones funcionales.
 
 ### `UoSeeder`
 Datos de ejemplo (tipo c, nunca en producción). Llama a `TiposUnidadOrganizativaSeeder` y crea una
@@ -333,12 +282,12 @@ Los cuatro perfiles de anonimización del sistema (`supervision_interna`, `anali
 `datos_abiertos`, `investigacion_externa`), con `es_sistema = true`. `firstOrCreate`. Tipo (a).
 
 ### Usuarios (sin seeder de usuarios con credenciales)
-`vida:crear-admin` crea el administrador inicial después de los datos generales: pide correo, nombre y contraseña o la genera con `--generar`, asigna `adm_sistema` y exige cambio de contraseña; se niega si el correo existe. Los usuarios de demo/desarrollo salen de los mundos, con credenciales en el fichero local ignorado por Git `database/seeders/worlds/credenciales-demo.json`. No se incluyen contraseñas en el repositorio.
+`vida:crear-admin` crea el administrador inicial después de los datos generales: pide correo y contraseña o la genera con `--generar`, asigna `adm_sistema` y exige cambio de contraseña; se niega si el correo existe. Los usuarios de demo/desarrollo salen de los mundos, con credenciales en el fichero local ignorado por Git `database/seeders/worlds/credenciales-demo.json`. No se incluyen contraseñas en el repositorio.
 
 ### Seeders de prueba (tipo c, a mano, nunca en producción)
 - `HerramientasPruebaAreaJuridicaSeeder`: ficha, escala `prueba_riesgo_vivienda` y plantilla de prueba del área jurídica.
 - `Database\Seeders\Demo\AgendaCentroPruebaSeeder`: datos de prueba de la agenda del centro en staging (etiqueta `TEST_CIAM`).
-- Mundos demo: `demo:load` y `demo:reset` se niegan con `APP_ENV=production`.
+- Mundos demo: `demo:load` y `demo:reset` se niegan con `APP_ENV=production`. Cada mundo declara su modo y paquete. `demo_ciam` tiene `modo: aditivo`: usar `demo:load --world=demo_ciam --dry-run` para simular y `demo:load --world=demo_ciam` para cargar exclusivamente donde se autorice. `demo:reset` rechaza ese mundo y puede truncar ciudadanos y centros de otros mundos; no utilizarlo en la base compartida.
 - `Database\Seeders\Demo\Ciam\DemoCiamSeeder`: escenas y datos ficticios de la demo, etiqueta `TEST_CIAM`; requiere paquete de Madrid (módulo `servicios`) y mundo «Prueba CIAM». Idempotente, admite `CIAM_DEMO_DRY_RUN=1`; la contraseña se obtiene de la configuración local del entorno.
 - `Database\Seeders\Demo\Ciam\DemoCiamConsentimientosSeeder`: datos de Alba y hoja firmada en la custodia; después del anterior, desde staging como `www-data`.
 - `Database\Seeders\Demo\Ciam\DemoCiamGuionSeeder`: completa escenas, roles, objetivos, actividades y accesos de la demo, incluidas las sesiones programadas de Inés y la asignación de Lucía. Idempotente, admite `CIAM_DEMO_DRY_RUN=1`; Alba sigue en el seeder de consentimientos.
@@ -352,7 +301,7 @@ Los cuatro perfiles de anonimización del sistema (`supervision_interna`, `anali
 ```bash
 # Desde vida/
 
-# Desarrollo: una vez aplicadas migraciones, datos iniciales y paquete municipal de Madrid
+# Solo desarrollo aislado, después de datos iniciales y paquete de Madrid; nunca sobre staging
 php artisan db:seed
 
 # Instalación general: solo datos comunes (tipo a)

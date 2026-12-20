@@ -40,7 +40,7 @@ Se parte de `vida/.env.example`. Las que **no** pueden faltar o quedarse con el 
 | `APP_KEY` | `php artisan key:generate --show`, una vez | Cifra los datos personales (casts `encrypted`). **Si se pierde, los datos son ilegibles.** Guardar copia fuera del servidor. Para rotarla, `APP_PREVIOUS_KEYS` |
 | `APP_URL` | URL pública con `https://` | Enlaces y documentos compartidos |
 | `APP_PSEUDONYM_KEY` | aleatoria, 64 caracteres | Alias estables de la anonimización y la API |
-| `VIDA_INDICE_BUSQUEDA_CLAVE` | aleatoria, 64 caracteres | Índice ciego de búsqueda (B15). Sin ella, crear o editar personas falla. Si cambia, hay que lanzar `busqueda:reindexar` |
+| `VIDA_INDICE_BUSQUEDA_CLAVE` | `base64:` seguido de al menos 32 bytes aleatorios codificados en base64, distinta de las claves de cifrado | Índice ciego de búsqueda (B15). Sin ella, crear o editar personas falla. Si cambia, hay que lanzar `busqueda:reindexar` |
 | `DOCUMENTOS_CLAVE_MAESTRA_FICHERO` | `/etc/vida/clave-documentos` | Clave maestra de los documentos en un fichero (B20, §3). **No** usar `DOCUMENTOS_CLAVE_MAESTRA` en producción |
 | `DOCUMENTOS_CLAVES_ANTERIORES_FICHEROS` | vacía | Solo durante una rotación (`documentos:rotar-clave`) |
 | `DOCUMENTOS_ANTIVIRUS` | `clamav` | `fake` solo se admite en tests |
@@ -127,7 +127,7 @@ sudo -u www-data php artisan migrate --force
 sudo -u www-data php artisan storage:link --force
 ```
 
-**No se ejecuta `php artisan db:seed` sin `--class`.** `DatabaseSeeder` mezcla datos generales y de ejemplo; no crea usuarios. Los mundos demo y sus constructores se niegan en producción; la página «Entornos Demo» no se ofrece en Filament.
+**No se ejecuta `php artisan db:seed` sin `--class`, `migrate:fresh`, ni ningún comando de demo o restauración de instantáneas de staging en producción.** `DatabaseSeeder` mezcla datos generales y de ejemplo; no crea usuarios. Los mundos demo y sus constructores se niegan en producción; la página «Entornos Demo» no se ofrece en Filament.
 
 Desde el 9 dic 2026 (cierre de la 1.0, fase 3) los seeders de desarrollo o de prueba se niegan con `APP_ENV=production` antes de crear nada, con un mensaje que remite a `DatosInicialesSeeder` (trait `Database\Seeders\Concerns\SoloFueraDeProduccion`): `DatabaseSeeder`, los seeders de datos de ejemplo y los de demo. `UsuariosSeeder` fue retirado; los usuarios se crean explícitamente. Un seeder nuevo de tipo (c) usa el trait.
 
@@ -190,13 +190,15 @@ La configuración municipal reside en `vida/database/municipios/<slug>/`; el man
 
 En instalaciones existentes se siguen los mismos pasos, revisando detenidamente el informe en seco; no presupone que los datos anteriores coincidan con el paquete ni los reactiva. Los cambios de una versión del paquete sobre registros existentes se revisan manualmente a partir de las diferencias (DS-2026-12-14-15).
 
+**Fuentes y formato.** En Madrid, el material de procedencia de UO y centros se conserva en [docs/referencia/madrid/](referencia/madrid/README.md), no se carga desde ahí. La configuración operativa está en el [paquete de Madrid](../vida/database/municipios/madrid/). Su manifiesto declara la estructura parcial y el orden de módulos; los CSV de prestaciones usan coma con listas separadas por `|`, mientras que los territoriales usan punto y coma. No copiar a ciegas los documentos históricos ni reemplazar registros existentes mediante una nueva carga.
+
 **Formato del territorio y adaptadores.** Los CSV separados por punto y coma (`territorio/distritos.csv`, `barrios.csv`, `secciones_censales.csv`) tienen los códigos tal como se guardan: distrito de dos cifras; barrio hasta 10 caracteres, número dentro del distrito hasta 5; sección INE de diez cifras con prefijo `codigo_ine` y número dentro del distrito de hasta 5. Todo barrio y sección pertenece a distrito; si el municipio no tiene distritos se utiliza `01`. Los adaptadores se declaran en `adaptadores` del manifiesto, con implementación fuera del núcleo en `vida/app/Municipios/<Municipio>/` y configuración en `vida/config/municipios/<nombre>.php`. El adaptador de padrón declara la clase mediante `conector_padron`; se activa por su identificador en `padron.conector` (Madrid: `epob_conecta`). Las credenciales no se ponen en el manifiesto.
 
 El formato de almacenamiento de `callejero_portales` conserva la estructura del callejero madrileño (entre otros `cod_ndp`, `cod_via`, `clase_via`, `particula_via` y `tipo_numero`); cada importador traduce su fuente a esa estructura mediante `ImportadorCallejeroInterface::filas()`. El simulador del geocodificador solo se usa en tests; el del padrón solo fuera de producción si está seleccionado. Los datos inventados no representan geografía real.
 
 ## 8. Primer usuario y configuración inicial
 
-1. Crear el administrador inicial con `sudo -u www-data php artisan vida:crear-admin` (pide correo, nombre y contraseña, o `--generar`); se exige cambio de contraseña.
+1. Crear el administrador inicial con `sudo -u www-data php artisan vida:crear-admin` (pide correo y contraseña, o `--generar`); se exige cambio de contraseña.
 2. Cargar el paquete si existe (§7.2); en otro caso crear UO raíz, tipos de centro y de plan manualmente. Entrar en `/admin` y revisar la estructura real, UO funcionales, centros, unidades tramitadoras, profesionales y usuarios. Para que un centro dé citas, seguir §8 bis.
 3. Revisar a mano las vías de acceso y los tipos de centro de las prestaciones del municipio.
 
@@ -260,12 +262,12 @@ Y a mano, con un usuario de prueba autorizado: entrar, buscar una persona, subir
 
 **Datos**
 - [ ] Migraciones aplicadas y `DatosInicialesSeeder` ejecutado; ningún otro seeder ni mundo demo.
-- [ ] Los 13 tipos de centro con su UO funcional real y las prestaciones con sus tipos de centro.
+- [ ] Tipos de centro del municipio con su UO funcional real y prestaciones con sus tipos de centro (§§7.2 y 8).
 - [ ] Cada centro que da citas, configurado según §8 bis: su Agenda muestra huecos.
 - [ ] Primer `adm_sistema` creado y contraseña cambiada en el primer acceso.
-- [ ] Callejero importado y `geocoder.proveedor = callejero`.
+- [ ] Adaptador geográfico del municipio configurado y probado; en Madrid, callejero importado y `geocoder.proveedor = callejero`.
 - [ ] Estructura real configurada (UO, tipos de centro, centros, unidades tramitadoras).
-- [ ] Vías de acceso y tipos de centro de las 113 prestaciones revisados a mano.
+- [ ] Vías de acceso y tipos de centro de las prestaciones del municipio revisados a mano.
 - [ ] DNI de los profesionales que firman informes.
 
 **Tareas manuales fuera del CLI** (encargo de los bloqueantes)

@@ -1,6 +1,6 @@
 # UI Agenda — Vista del supervisor de centro
 
-> **Referencia de diseño inicial de junio de 2026; parcialmente desactualizada.** No tomar la cabecera de estado ni las pantallas como especificación vigente de la agenda. Consultar [Agenda](../modulo-agenda.md), [Agenda de centro](../modulo-agenda-centro.md), [Citas](../modulo-citas.md), [Tipo de centro](../modulo-tipo-centro.md) y [sistema de diseño](../design-system/README.md). Pendiente de contraste detallado de UI.
+> **Referencia de diseño inicial de junio de 2026; parcialmente desactualizada.** No tomar la cabecera de estado ni las pantallas como especificación vigente de la agenda. Consultar [Agenda](../modulo-agenda.md), [Agenda de centro](../modulo-agenda-centro.md), [Citas](../modulo-citas.md), [Tipo de centro](../modulo-tipo-centro.md) y [sistema de diseño](../design-system/README.md). La guía de navegación contrastada se encuentra en [UI Agenda de supervisión](ui-supervisor-agenda.md). Se conserva esta primera versión como contexto histórico.
 
 **Módulo:** `Modules\Agenda`
 **Última revisión:** junio 2026

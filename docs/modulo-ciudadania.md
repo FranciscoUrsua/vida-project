@@ -259,39 +259,15 @@ El alta de un ciudadano sigue un flujo estructurado que garantiza la unicidad de
 
 `consulta_basica` también puede dar altas, con el mismo control de duplicados (fase 4: el rol tiene `ciudadano.crear`). `AltaCiudadano` autoriza con `CiudadanoPolicy::create` al abrirse y al guardar, así que supervisión sola ya no da altas.
 
-```
-1. El profesional selecciona el contexto de alta
-   (CSS general / equipo de calle PSH / recurso VVG / urgencia / importación...)
-   El contexto determina qué campos son obligatorios y qué excepciones aplican.
+El contexto se determina conforme a los permisos y las excepciones disponibles; no hay una pantalla inicial separada de selección de servicio. El flujo de la interfaz es:
 
-2. Consulta al padrón (según contexto)
-   - Contexto VVG → la consulta NO se realiza (protección de datos)
-   - Contexto PSH → la consulta se realiza si hay documento; si no, se omite
-   - Resto → consulta cuando procede; si no está disponible, no encuentra o no está configurado, aplicar excepciones y estados de §7.3
-   Si el padrón devuelve datos, se precargan con fuente: padron / verificado: false
-   El profesional verifica y corrige si es necesario.
+1. Búsqueda previa en VIDA por documento o datos personales, con normalización y detección de duplicados (§5). Revisar candidatos antes de crear otro registro.
+2. Verificación de padrón, cuando procede, o excepción permitida (§7.3 y §6.4). No consultar el padrón en el supuesto VVG; para PSH se aplica el tratamiento previsto cuando hay documento. La precarga de Ciudadano360 es una integración futura, no un paso del alta actual.
+3. Datos del ciudadano: completar o revisar los datos precargados, identidad y contacto. Guardar con el control de duplicados correspondiente y origen/verificación de datos según §7.3.
+4. Si procede, paso de convivientes del padrón: solo se incorporan los seleccionados con su relación. Los demás no se guardan. Se registra la auditoría.
+5. Confirmación: primera demanda si procede y opción desmarcable de abrir la Historia Social para quien puede abrirla, marcada inicialmente en ese caso. Se aplican las reglas de asignación, centro y requisitos; si la apertura no procede, el alta del ciudadano no se deshace. «Ir a la persona» abre la cabecera común (§3.6), «Crear una cita ahora» sigue el circuito autorizado de Citas y «Solo guardar y volver a la búsqueda» finaliza el alta.
 
-3. Precarga de contacto de Ciudadano360 (prevista, no implementada)
-   Se concretará al abordar esta integración; no es un paso del alta vigente.
-
-4. Normalización de datos introducidos
-   Aplicación de reglas de normalización antes del matching.
-
-5. Búsqueda de duplicados en VIDA
-   El sistema ejecuta el motor de matching con los datos disponibles.
-   Ver sección 5.
-
-6. Resolución de duplicados (si los hay)
-   - Sin coincidencias → continuar al paso 7
-   - Coincidencias probables → el profesional revisa y decide
-   - Coincidencia casi segura → el sistema bloquea y fuerza resolución
-
-7. Creación del registro
-   Se crea el ciudadano con su id interno.
-   Se registran los identificadores complementarios disponibles.
-   Se crea la unidad de convivencia si procede.
-   Todo queda en la auditoría.
-```
+La apertura de Historia Social, inscripción y otros actos posteriores son actuaciones diferentes, sujetas a sus propios permisos.
 
 ---
 

@@ -550,10 +550,7 @@ La firma es presencial y manuscrita. El flujo en la versión actual es:
 3. El TSR marca en el sistema que cada parte ha firmado, registrando la fecha.
 4. Cuando ambas firmas están marcadas, el plan puede pasar a estado `activo`.
 
-No se requiere subir el documento escaneado para activar el plan. La gestión
-de documentos adjuntos (escaneados, certificados, nóminas, justificantes) es
-funcionalidad del módulo de Documentos, pendiente de implementar, y no bloquea
-el flujo del plan.
+No se requiere subir el documento escaneado para activar el plan. El módulo [Documentos](modulo-documentos.md) ya ofrece la custodia del PISO firmado escaneado en el plan principal activo, con control de permisos y versiones (sección 4 de esa especificación). No cambia la condición de activación. La extensión de la subida firmada a los demás tipos de plan sigue en BACKLOG.
 
 **Tabla `firmas_plan`**:
 
@@ -568,7 +565,7 @@ el flujo del plan.
 | `ciudadano_firmado_en` | timestamp nullable | Fecha en que el TSR marcó la firma del ciudadano |
 | `metodo_firma` | enum | `manuscrita` (único método activo; `digital_certificada` previsto) |
 | `fecha_firma` | date nullable | Fecha de la firma presencial (la registra el TSR) |
-| `documento_firmado_id` | FK nullable | Reservado para cuando exista el módulo de Documentos |
+| `documento_firmado_id` | FK nullable | Referencia al documento lógico en custodia (véase Módulo Documentos); la subida del PISO firmado utiliza `PisoFirmado` |
 | `observaciones_seguimiento` | text nullable | Acuerdos sobre el seguimiento (almacenados aquí por versión) |
 
 El plan no pasa a estado `activo` sin un registro `FirmaPlan` con

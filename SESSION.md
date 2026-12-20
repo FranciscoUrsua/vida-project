@@ -1,24 +1,26 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-20 (fase 3 de la revisión documental; código congelado hasta la demo del 21)
+**Última actualización:** 2026-12-20 (fase 5 de la revisión documental; código congelado hasta la demo del 21)
 
-**Revisión documental:** fases 1–3 completadas: 34 PD de las 36 restantes resueltas mediante incorporación a las fuentes vigentes o retirada por superación; quedan PD-2026-12-10-03 (guion de staging del padrón, ya referenciado en BACKLOG) y PD-2026-12-14-04 (conservación de la guía original). La anulación de consentimientos por el autor queda especificada conforme a DS-2026-12-20-02; su ajuste de código es posterior a la demo. Se redactó el runbook y el guion de demo, sin ejecutar operaciones. Sigue pendiente recrear la instantánea `demo-ciam` desde el estado limpio comprobado, como se indica abajo. Próxima fase documental: mapa y documentos obsoletos.
+**Revisión documental:** fases 1–5 completadas. Mapa documental y clasificación histórica publicados; guías UI y procedimientos de instalación y demo contrastados con master. Solo queda PD-2026-12-10-03 (guion de staging del padrón, ausente y registrado en BACKLOG). El JSON original de prestaciones se conserva como referencia (DS-2026-12-20-04). La anulación de consentimientos por el autor queda especificada conforme a DS-2026-12-20-02; su ajuste de código es posterior a la demo. **El responsable confirma el 20 dic: «Sí, está recreada y comprobada» la instantánea `demo-ciam`.** ChatGPT no ha accedido al servidor, ni ha ejecutado comprobaciones o restauraciones. El procedimiento vigente es el del guion Markdown y el de restauración más abajo. Mantener congelado el código y los datos hasta la demo; no lanzar seeders ni cargar paquetes nuevos. Tras la demo, priorizar BACKLOG con el responsable.
+
+> Las entradas fechadas de abajo conservan la trazabilidad de los trabajos anteriores. Los estados de PD, tareas y de la instantánea de aquellas fechas no son el estado actual. La cabecera anterior prevalece.
 
 ---
 
-**Revisión documental, fase 1 (20 dic):** `AGENTS.md` actualizado para Codex: español para el código propio, fuentes protegidas, decisiones DS y propuestas PD, tests acotados y commits selectivos. `BACKLOG.md` es el registro operativo único de pendientes; retirado `docs/decisiones-pendientes.md` tras contrastarlo con el BACKLOG, especificaciones y código. En adelante, cualquier modificación documental aprobada la realiza el responsable o ChatGPT; Codex consulta las fuentes y propone cambios. Siguiente paso documental: fase 2 (contradicciones normativas). No se ha tocado código ni staging.
+**Revisión documental, fase 1 (20 dic):** `AGENTS.md` actualizado para Codex: español para el código propio, fuentes protegidas, decisiones DS y propuestas PD, tests acotados y commits selectivos. `BACKLOG.md` es el registro operativo único de pendientes; retirado `docs/decisiones-pendientes.md` tras contrastarlo con el BACKLOG, especificaciones y código. En adelante, cualquier modificación documental aprobada la realiza el responsable o ChatGPT; Codex consulta las fuentes y propone cambios. En aquella fecha quedó prevista la fase 2 (contradicciones normativas), ya completada. No se tocó código ni staging.
 
 **Suite nocturna (19 dic):** corregidos los fallos del 18 y 19 dic: el test del menú de Supervisión, «CIAM» en dos comentarios del núcleo y `CiudadanoFactory`, que daba menores con la fecha simulada (`5740acaa`, empujado con el visto bueno del desarrollador; Calidad, CI/CD y Security en verde). La suite de esta madrugada debe confirmarlo.
 
 **Workflow PHPDoc retirado (19 dic):** no funcionó nunca (phpDocumentor no estaba instalado; 15 fallos semanales desde junio). El desarrollador borra a mano `codigo-phpdoc.md`, desfasado desde el 19 jun. Quedan sin uso `vida/scripts/generate-phpdoc-docs.php` y la rama `codex/phpdoc-batchs`.
 
-**Cambios de código congelados hasta la demo del CIAM (lunes 21 dic)**, por decisión del desarrollador. El 20 dic aclaró que se permite modificar la documentación. Staging está restaurado y con `DemoCiamGuionSeeder` aplicado (las dos sesiones del grupo de Inés y Lucía Moreno asignada al CSS Entrevías); `demo:ciam:comprobar`, todo ✔. **Falta volver a crear la instantánea** (la de ahora es del 16 dic y no tiene nada de eso): como `www-data` en `/var/www/vida-project/vida`, `vida:instantanea:crear demo-ciam --sobrescribir`. Después, para volver al inicio basta `vida:instantanea:restaurar demo-ciam`. En la instantánea hay una solicitud de acceso pendiente del 19 nov (tec.ciam, ciudadano 1067, fuera del guion) que `dir.ciam` verá en «Aprobaciones». La restauración fallaba por la clave foránea de la migración del 16 dic; corregida el 17 (TF-INST-07 y 08).
+**Cambios de código congelados hasta la demo del CIAM (lunes 21 dic)**, por decisión del desarrollador. El 20 dic aclaró que se permite modificar la documentación. Staging está restaurado y con `DemoCiamGuionSeeder` aplicado (las dos sesiones del grupo de Inés y Lucía Moreno asignada al CSS Entrevías); `demo:ciam:comprobar`, todo ✔. **Actualización del 20 dic:** el responsable confirma que la instantánea fue recreada y comprobada; no repetir la operación por esta entrada histórica. Para restaurar entre sesiones, seguir el procedimiento autorizado del guion. La copia del 16 dic anterior a los añadidos del 17 ya no es la referencia. En la copia descrita en aquella sesión había una solicitud de acceso pendiente del 19 nov (tec.ciam, ciudadano 1067, fuera del guion) que podía aparecer a `dir.ciam` en «Aprobaciones». La restauración fallaba por la clave foránea de la migración del 16 dic; corregida el 17 (TF-INST-07 y 08).
 
 **Accesos a protegidas (17 dic):** la directora no encontraba dónde conceder un acceso pedido. Ahora «Aprobaciones» está en el menú de Supervisión, con contador, y la alerta de la solicitud enlaza allí (TF-APR-01 y 02). En staging hay dos solicitudes pendientes para `dir.ciam` (ids 1 y 2), del ensayo.
 
 **Usabilidad (17 dic):** «Volver a la persona» igual en la ficha, la Historia Social y el plan: componente `<x-op.volver-a-persona>`, botón outline primario de tamaño medio arriba a la izquierda, siempre a la cabecera. El plan pierde las migas de pan y la Historia Social, «Ficha completa». TF-CAB-21 bis. Pendiente en el BACKLOG: los demás `h1` con clase de otro encabezado.
 
-**Demo del CIAM (17 dic, ensayo):** `DemoCiamGuionSeeder` añade dos sesiones programadas del grupo de Inés (22 y 23 dic) para prescribirlo en directo desde la Historia Social (escena 7; PD-2026-12-17-02). Lanzado en staging. **La instantánea `demo-ciam` (16 dic, 16:02 UTC) no las tiene, y la base de ahora tampoco vale para sustituirla:** lleva datos del ensayo (consentimientos, una solicitud de cita, una actividad comunitaria…). Tras el ensayo, como `www-data` en `/var/www/vida-project/vida`: restaurar `demo-ciam` (`vida:instantanea:restaurar demo-ciam`), relanzar `DemoCiamGuionSeeder` (solo crea las dos sesiones) y `vida:instantanea:crear demo-ciam --sobrescribir`.
+**Demo del CIAM (17 dic, ensayo):** `DemoCiamGuionSeeder` añade dos sesiones programadas del grupo de Inés (22 y 23 dic) para prescribirlo en directo desde la Historia Social (escena 7; PD-2026-12-17-02). Lanzado en staging. **Situación histórica del ensayo, no vigente:** la instantánea `demo-ciam` (16 dic, 16:02 UTC) no las tenía y la base del ensayo tampoco valía para sustituirla: lleva datos del ensayo (consentimientos, una solicitud de cita, una actividad comunitaria…). Tras el ensayo, como `www-data` en `/var/www/vida-project/vida`: restaurar `demo-ciam` (`vida:instantanea:restaurar demo-ciam`), relanzar `DemoCiamGuionSeeder` (solo crea las dos sesiones) y `vida:instantanea:crear demo-ciam --sobrescribir`.
 
 **Corrección (17 dic, guion de la demo del CIAM):** `ERR-9AY3GCFX`, 404 al abrir el PIA de la historia 1006 como `ts1.ciam`. `PlanPage::crearNuevoPlan()` buscaba la historia con `AmbitoUoScope` y la de otra UO no aparecía hasta existir el PIA. Ahora sin el scope y con `historiaId` bloqueada; TF-CIR-06 bis y ter. Sin cambios de datos: la instantánea `demo-ciam` sigue valiendo.
 
@@ -36,7 +38,7 @@
 
 ---
 
-**Demo del CIAM (16 dic, sigue vigente).** `docs/instrucciones-cli/2026-12-datos-demo-ciam.md`, pasos 0 a 6 y cierre. Staging tiene los datos del guion `docs/guion-demo-ciam-2026-12-21.md` y un punto de restauración.
+**Demo del CIAM (registro histórico del 16 dic; la instantánea ha sido recreada según confirmación del 20 dic).** `docs/instrucciones-cli/2026-12-datos-demo-ciam.md`, pasos 0 a 6 y cierre. Staging tiene los datos del guion `docs/guion-demo-ciam-2026-12-21.md` y un punto de restauración.
 
 | Paso | Estado | Commit |
 |---|---|---|
@@ -62,7 +64,7 @@ php artisan demo:ciam:comprobar                                      # como jupi
 
 **Escena 2, paso 7 (16 dic, DS-2026-12-16-01):** cambiada la regla, no el guion. Marca la protección también intervención adscrita al centro de un plan en curso de la persona (`CiudadanoPolicy::marcarProtegida()`, TF-BLQ-26 bis). `ts1.ciam` puede marcar a Carmen en cuanto le abre el PIA. Sin cambio de datos: la instantánea `demo-ciam` sigue valiendo. La retira la dirección del centro desde el que se marcó, o quien la marcó mientras siga actuando con la persona (DS-2026-12-16-02 precisada el 17 dic; `protecciones_ciudadano.centro_id`). En la demo: si `ts1.ciam` marca a Carmen, la quitan `ts1.ciam` o `dir.ciam`, no la dirección del CSS.
 
-**Pendiente del desarrollador para la demo:**
+**Pendientes anotados el 16 dic (histórico; PD resueltas en fase 3 y estado actual en cabecera):**
 - **Guion:** PD-2026-12-16-02 (checklist, escenas 1, 2 y 3, con lo comprobado). **Ciudadanía:** PD-2026-12-16-03 (§6.3, quién marca) y PD-2026-12-17-01 (§6.3, quién retira). **Seeders:** PD-2026-12-16-01 (y las anteriores PD-2026-12-13-05 y PD-2026-12-15-01).
 - Ensayo en el navegador el 18 o 19 dic (checklist §0, punto 5).
 
@@ -72,7 +74,7 @@ php artisan demo:ciam:comprobar                                      # como jupi
 
 **Calidad:** «Calidad de código» en verde en `1d47e7fb` (run 50014957505), con la policy y los tests de la retirada. Suite completa: la última, la nocturna del 17 dic (run 50005329533), en verde sobre el commit anterior a esta tarea; la de esta noche cubre el cambio.
 
-**Siguiente paso:**
+**Siguiente paso anotado en aquella sesión (histórico; pendientes vigentes en BACKLOG):**
 0. Francisco: DS-2026-12-17-01 (retirada sin centro que comparar) y PD-2026-12-17-01.
 1. Pendiente de Francisco, de la separación del municipio de Madrid:
    - DS-2026-12-15-01 (objetivos de las prestaciones), 02 (etiquetas «Compromisos del Ayuntamiento» y «PISO firmado») y 03 (idioma y zona horaria: hoy UTC fijo);

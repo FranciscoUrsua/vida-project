@@ -5,7 +5,7 @@
 **Módulo:** `Modules\Agenda`
 **Scope:** Interfaz de supervisión — Filament + Livewire
 **Referencia funcional:** `docs/modulo-agenda.md`
-**Referencia UI:** `docs/ui-supervisor-agenda.md`
+**Referencia UI:** [UI Agenda de supervisión](ui-supervisor-agenda.md); el diseño inicial al que correspondían estas pruebas se conserva en [Git](https://github.com/FranciscoUrsua/vida-project/blob/011af2e6dbdc3e15a5be8cd4fa948559f31dfd82/docs/front/ui-supervisor-agenda.md).
 
 ---
 

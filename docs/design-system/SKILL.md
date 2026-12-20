@@ -6,7 +6,7 @@ Use this when producing UI, slides, prototypes or marketing for **VIDA 360** (*V
 - **Tone.** Warm calm, not cheerful. Serious, respectful, reassuring. Never gamified.
 - **Audience.** Trained municipal social workers. Do not patronise.
 - **Language.** Spanish. Sentence case. No emoji in product UI.
-- **Stack shown to.** Laravel 12 · Bootstrap 5.3 · Livewire (operational surface) · Filament 5.3 (backoffice) · VIDA `op-*` components.
+- **Stack shown to.** Laravel 12 · Bootstrap 5.3 · Livewire (operational surface) · Filament 5.x (backoffice) · VIDA `op-*` components.
 
 ## Getting started
 1. Read `README.md` top-to-bottom before any design work.
@@ -30,7 +30,7 @@ Source Sans 3 (UI) · Source Serif 4 (display only) · JetBrains Mono (codes, DN
 - Cards: white bg, 1px ink-200 border, `--shadow-1`, 8px radius, 20px padding.
 - Focus ring is mandatory: Bootstrap's focus ring (`$focus-ring-*` in `_bootstrap-overrides.scss`).
 - AI-assisted output carries the `Sugerencia IA` chip + `<x-heroicon-o-sparkles />` icon and needs professional validation.
-- Protected records (menores, VG): show the protected banner only to intervencion when they try to open sensitive data (social situation, health, Historia Social content). Never show it on identification/contact views or to roles without access to sensitive data (consulta_basica, tramitacion): the banner itself would reveal the protection.
+- Protección especial: aplicar las reglas de Ciudadanía §3.6 y §6.3 y de Usuarios y permisos. No deducir la protección del colectivo (menores, VVG); no revelar datos ni estado por el propio aviso o color. La cabecera enmascarada y la solicitud de acceso seguirán la autorización de C8; los avisos sensibles solo se muestran en las pantallas y a los profesionales autorizados según la especificación.
 - Bootstrap 5.3 is the primitive layer for Blade/Livewire UI: buttons, forms, tables, modals, grid, spacing. Install locally via npm + Vite, never via CDN.
 - Layer order: (1) VIDA tokens as Bootstrap variables → (2) Bootstrap standard classes → (3) shared `op-*` product components → (4) screen-specific classes only for genuine structural needs.
 - Never create `xxx-btn`, `xxx-input`, `xxx-modal` classes when Bootstrap already covers it.
