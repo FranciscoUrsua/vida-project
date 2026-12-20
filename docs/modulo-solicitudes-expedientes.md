@@ -212,7 +212,7 @@ Tramitación accede a la persona solo a través de solicitudes de su unidad (RN-
 - **`modulo-ciudadania.md`:** el resumen de prestaciones de la ficha se alimenta de las prestaciones de la persona; bloque de solicitudes en curso.
 - **`modulo-mensajes.md`:** avisos de cambio de estado, incidencia y resolución.
 - **`roles-consulta-basica-tramitacion.md` §4:** `tramitacion` deja de estar diferido en lo que toca a este módulo. Quedan resueltas las cuestiones 1 (nota de tramitación: eventos de la solicitud, no apuntes), 2 (entrada de peticiones: bandeja de la unidad tramitadora) y 3 (documentación requerida por prestación). La 4 queda resuelta para las solicitudes (RN-10). Sigue pendiente la 5 (traslados y fusiones).
-- **`decisiones-pendientes.md`:** P-01 resuelta; P-03 (`statPrestaciones`) resuelta en diseño.
+- **Pendientes del proyecto:** P-01 (solicitudes de prestación) y P-03 (`statPrestaciones`) quedaron resueltas; no se trasladan al `BACKLOG.md` al retirar el inventario histórico de decisiones pendientes el 20 dic 2026.
 
 ---
 

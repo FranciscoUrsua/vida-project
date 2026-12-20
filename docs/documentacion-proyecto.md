@@ -392,7 +392,7 @@ Gestión de la Historia Social, planes de intervención, apuntes y herramientas 
 
 ## 14. Módulo Integraciones — Planificado
 
-Pendiente. Ver `docs/decisiones-pendientes.md` sección Integraciones para el detalle de las 6 decisiones pendientes.
+El diseño de un módulo central de Integraciones fue sustituido por la propuesta `docs/marco-integraciones.md` (pendiente de revisión). Consultar `BACKLOG.md` para los trabajos y decisiones pendientes de integración.
 
 ---
 

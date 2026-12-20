@@ -220,15 +220,15 @@ Las entidades principales de dominio (ciudadanos, planes, apuntes, etc.) usan `S
 
 ### 5.1 Mensajes de commit
 
-Formato: `[Módulo] verbo en imperativo + descripción breve`. Ejemplos:
+Formato vigente: **Conventional Commits**, un commit por tarea o paso lógico, con mensaje en español. Ejemplos:
 
 ```
-[Auditoría] Añadir AuditService con resolución de ciudadano_id
-[Agenda] Corregir scope de slots en días festivos
-[Infra] Actualizar phpunit.xml con suite de Auditoría
+feat(auditoria): añadir resolución de ciudadano_id
+fix(agenda): corregir ámbito de slots en festivos
+docs(metodologia): actualizar instrucciones de colaboración
 ```
 
-Los commits de documentación usan `[Docs]` como prefijo.
+La autorización de commits y publicación, y la selección explícita de ficheros, se rigen por `AGENTS.md` §6. El antiguo formato `[Módulo] ...` queda en el historial de Git.
 
 ---
 
@@ -243,13 +243,13 @@ Los commits de documentación usan `[Docs]` como prefijo.
 
 ## 6. Control de cambios generados por IA
 
-Este proyecto usa Claude CLI para generar código. Las herramientas de IA pueden tomar decisiones de implementación que no afloran a menos que se revise el código generado línea a línea. Las siguientes prácticas tienen como objetivo mantener esas decisiones visibles y auditables, sin depender de que alguien lea todo el código producido en cada sesión.
+El responsable del proyecto toma las decisiones; ChatGPT analiza y redacta especificaciones e instrucciones, y Codex implementa código y tests. GitHub Actions realiza las validaciones automatizadas y el despliegue; Grok realiza la auditoría independiente de seguridad y calidad. Las instrucciones permanentes de colaboración, incluidas las fuentes protegidas y los registros DS/PD, están en `AGENTS.md` §1.1 y §6. Su fin es mantener la trazabilidad sin permitir decisiones de producto o arquitectura no aprobadas.
 
 ---
 
 ### 6.1 CHANGELOG
 
-Claude CLI tiene instrucción explícita de hacer una entrada en el CHANGELOG al final de cada tarea de codificación, describiendo los cambios realizados: ficheros creados o modificados, decisiones tomadas, y cualquier desviación respecto a la especificación original.
+Codex registra al final de cada tarea significativa los cambios realizados, las validaciones y las referencias a las decisiones aprobadas (`DS-…`) y propuestas documentales (`PD-…`). Las decisiones y trabajos pendientes se siguen en `BACKLOG.md`; el detalle de DS y PD está en sus registros.
 
 **Formato:** [Keep a Changelog](https://keepachangelog.com/es/1.0.0/). Cada entrada bajo la versión o fecha correspondiente, con subsecciones `Añadido`, `Modificado`, `Corregido` según aplique.
 
@@ -261,11 +261,11 @@ Claude CLI tiene instrucción explícita de hacer una entrada en el CHANGELOG al
 
 ### 6.2 Registro de instrucciones a CLI
 
-Cada conjunto de instrucciones enviado a Claude CLI se guarda en `docs/instrucciones-cli/` como fichero de texto, con nombre que incluye fecha y módulo. Ejemplos:
+Cada conjunto de instrucciones aprobado por el responsable y enviado al agente de implementación se conserva en `docs/instrucciones-cli/`, con nombre que incluye fecha y módulo. Las instrucciones históricas se conservan; Codex no las edita. Ejemplos:
 
 ```
-docs/instrucciones-cli/2024-11-agenda-tests-funcionales.md
-docs/instrucciones-cli/2024-11-auditoria-implementacion-service.md
+docs/instrucciones-cli/2026-09-citas-implementacion.md
+docs/instrucciones-cli/2026-09-citas-tests.md
 ```
 
 **Propósito:** tener la referencia exacta de qué se le pidió a la IA en cada ocasión. Junto con el CHANGELOG, permite reconstruir la cadena: *instrucción recibida → código generado → cambios registrados*. Si el código generado no corresponde a lo que se pidió, la discrepancia es detectable sin ambigüedad.

@@ -1,14 +1,16 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-19 (suite nocturna corregida y workflow PHPDoc retirado; cambios congelados hasta la demo del 21)
+**Última actualización:** 2026-12-20 (fase 1 de la revisión documental; código congelado hasta la demo del 21)
 
 ---
+
+**Revisión documental, fase 1 (20 dic):** `AGENTS.md` actualizado para Codex: español para el código propio, fuentes protegidas, decisiones DS y propuestas PD, tests acotados y commits selectivos. `BACKLOG.md` es el registro operativo único de pendientes; retirado `docs/decisiones-pendientes.md` tras contrastarlo con el BACKLOG, especificaciones y código. En adelante, cualquier modificación documental aprobada la realiza el responsable o ChatGPT; Codex consulta las fuentes y propone cambios. Siguiente paso documental: fase 2 (contradicciones normativas). No se ha tocado código ni staging.
 
 **Suite nocturna (19 dic):** corregidos los fallos del 18 y 19 dic: el test del menú de Supervisión, «CIAM» en dos comentarios del núcleo y `CiudadanoFactory`, que daba menores con la fecha simulada (`5740acaa`, empujado con el visto bueno del desarrollador; Calidad, CI/CD y Security en verde). La suite de esta madrugada debe confirmarlo.
 
 **Workflow PHPDoc retirado (19 dic):** no funcionó nunca (phpDocumentor no estaba instalado; 15 fallos semanales desde junio). El desarrollador borra a mano `codigo-phpdoc.md`, desfasado desde el 19 jun. Quedan sin uso `vida/scripts/generate-phpdoc-docs.php` y la rama `codex/phpdoc-batchs`.
 
-**Cambios congelados hasta la demo del CIAM (lunes 21 dic)**, por decisión del desarrollador. Staging está restaurado y con `DemoCiamGuionSeeder` aplicado (las dos sesiones del grupo de Inés y Lucía Moreno asignada al CSS Entrevías); `demo:ciam:comprobar`, todo ✔. **Falta volver a crear la instantánea** (la de ahora es del 16 dic y no tiene nada de eso): como `www-data` en `/var/www/vida-project/vida`, `vida:instantanea:crear demo-ciam --sobrescribir`. Después, para volver al inicio basta `vida:instantanea:restaurar demo-ciam`. En la instantánea hay una solicitud de acceso pendiente del 19 nov (tec.ciam, ciudadano 1067, fuera del guion) que `dir.ciam` verá en «Aprobaciones». La restauración fallaba por la clave foránea de la migración del 16 dic; corregida el 17 (TF-INST-07 y 08).
+**Cambios de código congelados hasta la demo del CIAM (lunes 21 dic)**, por decisión del desarrollador. El 20 dic aclaró que se permite modificar la documentación. Staging está restaurado y con `DemoCiamGuionSeeder` aplicado (las dos sesiones del grupo de Inés y Lucía Moreno asignada al CSS Entrevías); `demo:ciam:comprobar`, todo ✔. **Falta volver a crear la instantánea** (la de ahora es del 16 dic y no tiene nada de eso): como `www-data` en `/var/www/vida-project/vida`, `vida:instantanea:crear demo-ciam --sobrescribir`. Después, para volver al inicio basta `vida:instantanea:restaurar demo-ciam`. En la instantánea hay una solicitud de acceso pendiente del 19 nov (tec.ciam, ciudadano 1067, fuera del guion) que `dir.ciam` verá en «Aprobaciones». La restauración fallaba por la clave foránea de la migración del 16 dic; corregida el 17 (TF-INST-07 y 08).
 
 **Accesos a protegidas (17 dic):** la directora no encontraba dónde conceder un acceso pedido. Ahora «Aprobaciones» está en el menú de Supervisión, con contador, y la alerta de la solicitud enlaza allí (TF-APR-01 y 02). En staging hay dos solicitudes pendientes para `dir.ciam` (ids 1 y 2), del ensayo.
 

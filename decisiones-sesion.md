@@ -1,10 +1,10 @@
 # Decisiones de sesión — VIDA 360
 
-Registro de las preguntas que Claude CLI hace durante el desarrollo y de las respuestas literales del desarrollador. Es el único sitio donde una decisión tomada sobre la marcha deja rastro. Lo escribe Claude CLI. El desarrollador puede corregir una respuesta; la corrección se añade, no sustituye al texto original.
+Registro de las preguntas que el agente de implementación (Codex; anteriormente Claude CLI) hace durante el desarrollo y de las respuestas literales del responsable. Conserva la trazabilidad de las decisiones DS. Codex registra pregunta y respuesta antes de aplicar la decisión. Si el responsable corrige una respuesta, la corrección se añade, no sustituye al texto original. Si queda trabajo o una decisión pendiente, se referencia la DS desde `BACKLOG.md` sin duplicar su texto.
 
-**No es** `docs/decisiones-tecnicas.md`. Ese fichero es una fuente protegida y Claude CLI no lo edita.
+**No es** `docs/decisiones-tecnicas.md`. Ese fichero es una fuente protegida y Codex no lo edita.
 
-Formato de identificador: `DS-AAAA-MM-DD-NN` (hora de Madrid; `NN` correlativo del día). Reglas: `docs/instrucciones-cli/grok/2026-12-fuentes-protegidas-decisiones-sesion.md` y `CLAUDE.md` §1.2.
+Formato de identificador: `DS-AAAA-MM-DD-NN` (hora de Madrid; `NN` correlativo del día). Reglas vigentes: `AGENTS.md` §1.1. Origen histórico: `docs/instrucciones-cli/grok/2026-12-fuentes-protegidas-decisiones-sesion.md`.
 
 Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · `rechazada` · `en BACKLOG`.
 

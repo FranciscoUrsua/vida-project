@@ -1,5 +1,7 @@
 # CLAUDE.md — VIDA 360
 
+> **Documento histórico (20 dic 2026).** Las instrucciones vigentes para el agente de implementación están en `AGENTS.md` (Codex). Se conserva temporalmente este fichero para mantener las referencias históricas y los hooks de Claude CLI; no utilizarlo como fuente normativa de Codex.
+
 Instrucciones permanentes para Claude CLI en el proyecto VIDA 360.
 Este fichero se aplica a todas las sesiones sin necesidad de repetirlo en cada prompt.
 

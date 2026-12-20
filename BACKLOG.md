@@ -1,6 +1,6 @@
 # BACKLOG — VIDA 360
 
-Registro de ideas, mejoras, decisiones pendientes y deuda técnica.
+Registro operativo único de ideas, mejoras, decisiones pendientes y deuda técnica. Los detalles de las decisiones de sesión (`DS-…`) y las propuestas documentales (`PD-…`) siguen en sus registros correspondientes; enlazar desde aquí los trabajos o decisiones aún pendientes.
 Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se retira (queda en el CHANGELOG y en git).
 **Reorganizado el 2026-11-27** en cuatro bloques; las entradas que trataban lo mismo se han fundido. La fecha entre paréntesis es la de la entrada más antigua fundida.
 
@@ -192,6 +192,7 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
 - **Bandeja de citación sin previa de requisitos** (paso 6): dar cita desde la bandeja no enseña el resultado ni pide la justificación antes; el servicio rechaza y la bandeja enseña el motivo.
 
 **Ciudadanía**
+- **Evolución del matching y las fusiones** (2026-12-20, procedente de T-01 del inventario histórico retirado). El motor de matching y los identificadores historizados existen; no reabrir su diseño general. Calibrar los umbrales con datos de prueba representativos y concretar el tratamiento de cambios de identidad, las fusiones de duplicados y su reversión, con autorización y trazabilidad (`docs/modulo-ciudadania.md` §5 y §8; traslados y fusiones siguen diferidos en el diseño de tramitación).
 - **Fecha de cierre de la Historia Social** (2026-12-12, Intervención / Consentimientos, paso 5): `historias_sociales` no guarda cuándo se cerró. `consentimientos:mantenimiento` caduca los consentimientos de tipos «hasta el cierre de la HS» con `vigente_hasta` = el día en que corre (como mucho un día después del cierre). Si se añade `cerrada_at` a la historia, usarla ahí y en los informes.
 - **Cabecera de un adulto con medida de apoyo** (2026-12-11, Ciudadanía, consentimientos paso 1): la cabecera de un adulto muestra como representantes las relaciones `representante` y `tutor_legal`, no el curador representativo, el defensor judicial ni el guardador de hecho. Decidir si se muestran (y con qué alcance) o si el representante voluntario debe dejar de salir, porque no representa legalmente (modulo-consentimientos §5).
 - **Alta de un conviviente nuevo sin salir del alta** (2026-12-10, Ciudadanía, padrón D2): en el paso «Convivientes» del alta, «Añadir conviviente que no figura en el Padrón» abre el panel de unidad de convivencia, pero si la persona no está en VIDA el panel solo ofrece «Dar de alta ciudadano nuevo», que abre otra alta y deja a medias el paso de convivientes (el titular ya está guardado). Mejora: un alta mínima del conviviente dentro del modal (nombre, apellidos, fecha, documento opcional, con el control de duplicados).
@@ -222,6 +223,7 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
 - Visibilidad condicional de campos (citada en el docblock de `TipoFicha`, sin implementar).
 
 **Solicitudes, prestaciones y recursos**
+- **Prestaciones en planes históricos** (2026-12-20, P-02 del inventario retirado). Revisar si la cobertura de catálogo y solicitudes garantiza que el plan histórico conserva la versión de la prestación que se prescribió, también tras modificaciones o bajas (`docs/modulo-prestaciones.md`, «Versionado histórico» y «Consumo desde otros módulos»). El antiguo identificador TF-PRE-13 y su stub no son la referencia vigente; no recuperar el test antiguo sin comprobar primero la cobertura existente.
 - Listas de espera: por sesión en actividades (F6-3) y de prestaciones con plaza (`modulo-solicitudes-expedientes.md` §8), diseñadas juntas.
 - Reasignar una solicitud tomada (TF-SOL-12).
 - Prescripciones de plaza abiertas desde Recursos: sin prestación, no crean prestación de la persona.
@@ -239,8 +241,13 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
 - Onboarding de un centro nuevo: configuración mínima, comportamiento sin `HorarioCentro`, tipo de slot «Cita» automático en `modo_agenda = basico` (`tipos_slot` no tiene código).
 - Enlazar las citas del cuadrante del supervisor con su detalle.
 - Perfil horario por defecto con pausa (hoy, de apertura a cierre: 45 h/semana en el CIAM).
+- **Guía de adopción: paso de agenda básica a estándar** (2026-12-20, A-05 del inventario retirado): documentar el procedimiento y comprobar la compatibilidad con los cuadrantes y eventos existentes bajo el modelo actual de configuración por tipo de centro, junto con el onboarding.
+- **Alcance del cuadrante para el profesional** (2026-12-20, parte de A-02 del inventario retirado). La agenda propia y la petición de cambio de cita ya existen. Queda por decidir, si hay necesidad operativa, si debe poder proponer otros cambios en su cuadrante y qué disponibilidad de compañeros puede consultar sin permiso de agenda del centro; no ampliar acceso sin decisión de producto.
 
 **Mensajes**
+- **Vencimiento de alertas conforme al calendario laboral efectivo** (2026-12-20, M-01 del inventario retirado). `HorarioLaboralService` aún usa el horario laboral general configurable. Definir qué calendario y horario se aplican según destinatario y centro, usando la infraestructura existente de Agenda y respetando el plazo definido en `modulo-mensajes.md`.
+- **Avisos externos de mensajes internos** (2026-12-20, M-02): valorar un aviso genérico sin contenido sensible a profesionales que no consultan VIDA habitualmente; reutilizar Comunicaciones y confirmar condiciones de envío antes de implementar.
+- **Delegación de mensajes por ausencia** (2026-12-20, M-03): diseñar el tratamiento de mensajes directos cuando el destinatario esté de baja o vacaciones, en coordinación con Agenda y sin cambiar las reglas actuales de escalado de alertas.
 - Alertas «a cualquiera del colectivo» (el primer reconocimiento cierra las demás) y avisos por cargo (nuevo `destinatario_type`).
 - Destinatarios que dejan la UO: ¿se traspasan o cierran sus alertas pendientes?
 
@@ -289,6 +296,7 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
 - **Comunicación clara: versión en lectura fácil** (2026-12-11) · Encuestas. Una hoja en lectura fácil de la misma versión, sin cambiar las preguntas para no romper la serie.
 
 **Otros**
+- **Pilotaje de la SSM (matriz de autosuficiencia)** (2026-12-20, I-02 del inventario retirado): decisión organizativa sobre adopción, pilotaje y formación; utilizar la configuración de fichas existente si se aprueba.
 - Requisitos de acción y tareas guiadas (`propuesta-requisitos-y-tareas-guiadas.md`, con apartados «Por decidir»; dependencias resueltas).
 - Licencias de las escalas Zarit ZBI y GDS de Yesavage (`modulo-escala.md` §7.2).
 - Adaptador real de la BDC: decidir si hace falta ahora que el callejero da los códigos en Madrid.
@@ -311,6 +319,12 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
 - **Tipografía servida en local** (2026-12-13) · UI: Source Sans 3 está declarada en el CSS pero no se sirve (se ve la fuente del sistema) y Source Serif 4 tampoco existe; la portada usa la del cuerpo en negrita (DS-2026-12-13-01). Decidir si se sirven en local (sin CDN) para toda la aplicación.
 
 - **Integraciones:** Cita Previa (contrato, mapeo de servicios, reconciliación, canales de cita por tipo de centro; `modulo-citas.md` §11); gestor de expedientes (endpoint de avisos sobre `SolicitudPrestacionService::procesarAviso()`); proveedores para el inicio efectivo; directorio corporativo si no entra en la 1.0.
+  - **RRHH** (2026-12-20, A-03 del inventario retirado): integrar las excepciones horarias una vez identificado el sistema de RRHH del municipio adoptante (`ExcepcionProfesional.origen = api_rrhh`).
+  - **Videollamada** (2026-12-20, INT-02): decidir proveedor e integración al abordar ese canal de atención.
+  - **HSU de la Comunidad de Madrid** (2026-12-20, INT-03): integración condicionada al convenio; definir capacidades, ámbitos de acceso y usuario actuante siguiendo el marco de integraciones cuando se apruebe.
+  - **Autenticación para otros municipios** (2026-12-20, INT-04): concretar las opciones de autenticación y directorio de cada administración, diferenciando las capacidades generales de VIDA de los conectores específicos.
+  - **VIOMAD** (2026-12-20, INT-05): no abordar su integración sin la base legal y la EIPD o el instrumento que las cubra; es un requisito previo de esa integración, no un bloqueante de la 1.0.
+  - **Scopes de API** (2026-12-20, INT-06): concretar los permisos y niveles de acceso por cliente y capacidad cuando se identifiquen los primeros integradores, en el marco de `docs/api.md` y `docs/marco-integraciones.md` (este último pendiente de aprobar).
 - **Comunicaciones con el ciudadano:** canal oficial bidireccional (carpeta ciudadana, SMS, correo), avisos y recordatorios de cita con la etiqueta pública del tipo; portal del ciudadano (CSV, representantes); remisión a otras administraciones. Se apoya en el módulo `Comunicaciones` (cierre de la 1.0, fase 4). Además (2026-12-09): preferencias de canal y consentimiento del ciudadano, al llegar el primer envío real (P9e); adaptador real de SMS (preguntar a IAM por la plataforma corporativa); adaptador real de WhatsApp (exige plantillas aprobadas por Meta y la aceptación de la persona; consultar antes a la DPD).
 - **Notificaciones formales (Ley 39/2015)** (2026-12-09) · Comunicaciones / Prestaciones. VIDA no gestiona expedientes administrativos, pero algunas comunicaciones al ciudadano deberían ser notificaciones formales, con acuse y efectos jurídicos (arts. 40 a 46 de la Ley 39/2015): por ejemplo, la concesión o denegación de una prestación. Hoy en Madrid no se hace así y lo comunica el trabajador social a mano; hacerlo daría fiabilidad y le quitaría trabajo. Valorar la integración con la plataforma de notificaciones del Ayuntamiento (sede electrónica, Carpeta Ciudadana) o de la AGE (Notific@), a través del gestor de expedientes o directamente mientras no exista. El módulo `Comunicaciones` solo envía avisos (P9f): una notificación formal sería un tipo distinto, con su propio circuito.
 - **Analítica y cuadro de mandos:** carga por UO, demanda, prestaciones, indicadores de citas (`cita_eventos`) y de prestaciones, cofinanciación e HSU. BigQuery tendrá que descifrar en la aplicación (`fichas.datos` va cifrado).
@@ -319,10 +333,15 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
 - **Datos abiertos y extracciones anonimizadas:** valor K por perfil, exclusión de colectivos protegidos (VVG, PSH), generalización de la ubicación de las PSH y validación formal del k-anonimato por el DPD (bloqueante solo para activar `datos_abiertos`). Sandbox de API cuando haya un integrador real.
 - **Asignación avanzada** (`modulo-asignacion.md` §11): PSH por coordenadas de pernocta y equipos de calle, zonas por profesional, cambio a petición y cupos, fórmulas mixtas, revisión de secciones censales y reasignación por NDP.
 - **Seguridad avanzada:** alertas por patrones anómalos de acceso; exportación a SIEM.
-- **IA** (principio 3.9: consulta, nunca modifica): asistente conversacional con los permisos del profesional y log de consultas; propuesta de cuadrantes a partir de la demanda histórica.
+- **IA** (principio 3.10: asiste, nunca decide; principio 3.11: análisis de sesgo): asistente conversacional con los permisos del profesional y log de consultas; propuesta de cuadrantes a partir de la demanda histórica (A-07 del inventario retirado: cuando haya datos históricos suficientes; se contemplaba al menos un año de producción).
+  - **RAG para el SIA** (2026-12-20, T-04): evaluar la incorporación opcional del asistente de consulta al catálogo de prestaciones.
+  - **Asistencia durante la entrevista** (2026-12-20, I-03): valorar sugerencias de preguntas y estructura de fichas cuando el flujo base esté consolidado, sin sustituir el criterio profesional.
+  - **Transcripción de audio** (2026-12-20, I-04): se descartó como flujo estándar por el posible efecto inhibidor, la dificultad del consentimiento en contextos de vulnerabilidad, las diferencias de lenguaje y el coste de mantenimiento. Solo reconsiderar como opción voluntaria en tipos específicos de entrevista, tras la evaluación correspondiente.
+  - **Metodología de evaluación de sesgo** (2026-12-20, T-05): definir criterios y procedimientos antes de introducir componentes de IA, conforme al principio 3.11.
 - **Espacios:** conflictos de sala con bloqueo real y aforo de sala frente a inscritos.
 - **Genograma** (bloqueado por `tipo_dinamica`, `fecha_fallecimiento` y nodos ligeros; `modulo-ciudadania.md` §8).
 - **Protocolos estructurados** por tipo de centro.
+- **Gestión presupuestaria de centros privados puros** (2026-12-20, C-03 del inventario retirado): coste por plaza contratada y distribución presupuestaria anual, condicionada a los procesos administrativos externos.
 - **Editor de texto enriquecido** empaquetado con Vite (tablas, variables), sustituyendo el `contenteditable` con `execCommand`.
 
 ---
@@ -368,7 +387,7 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
 - `[Demo]` `historias_sociales` sin `fecha_apertura`, `fecha_cierre` ni `sia_contacto_id`: actualizar los escenarios si se añaden.
 
 **Documentación**
-- **Fuentes protegidas y decisiones de sesión** (2026-12-01) · transversal. Claude CLI no edita `CLAUDE.md` ni `docs/`; los cambios de esos ficheros se proponen en `propuestas-docs.md` y los aplica Francisco. Cada pregunta de CLI durante el desarrollo se registra antes de aplicarla en `decisiones-sesion.md` (`DS-…`, fecha y hora de Madrid, tarea, pregunta y respuesta literales). Gancho `.claude/hooks/proteger-fuentes.py`. Falta pegar en `CLAUDE.md` el bloque §1.2 y sustituir `git add -A` del cierre de sesión. Instrucciones: `docs/instrucciones-cli/grok/2026-12-fuentes-protegidas-decisiones-sesion.md`.
+- **Fuentes protegidas y límites de tests: automatización para Codex** (2026-12-20) · metodología. Las reglas de protección documental, DS/PD, staging selectivo de Git y tests acotados ya están incorporadas en `AGENTS.md` (fase 1 de la revisión documental). Pendiente evaluar cómo reforzarlas en Codex; los hooks `.claude/hooks/` no se presuponen efectivos allí. No alterar hooks ni workflows durante la congelación de código.
 - `instrucciones-cli-mensajes.md`: «17:30 → 09:00 del día siguiente» es incorrecto; con 4 horas laborales son las 12:00 (T-HLS-04).
 
 ## 2026-12-14 — Municipios: `tipo_numeracion` de los centros del paquete de Madrid

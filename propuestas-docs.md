@@ -1,10 +1,10 @@
 # Propuestas de cambio en fuentes protegidas — VIDA 360
 
-Claude CLI no edita `CLAUDE.md` ni nada bajo `docs/`. Cuando cree que uno de esos ficheros está desactualizado, es contradictorio o necesita un cambio, escribe aquí una propuesta. El desarrollador la revisa, la discute con Claude Web y, si procede, edita él el documento. Hasta entonces, el código sigue la versión vigente del documento.
+Codex no edita `AGENTS.md`, `CLAUDE.md` ni nada bajo `docs/`. Cuando detecte que una fuente protegida está desactualizada, es contradictoria o necesita un cambio, escribe aquí una propuesta. El responsable la revisa con ChatGPT y, si la aprueba, puede editar el documento o encargar a ChatGPT la aplicación del cambio. Una PD pendiente no autoriza a apartarse de la versión vigente: si no es posible seguirla, Codex para y consulta al responsable.
 
-Formato de identificador: `PD-AAAA-MM-DD-NN` (hora de Madrid; `NN` correlativo del día). Reglas: `docs/instrucciones-cli/grok/2026-12-fuentes-protegidas-decisiones-sesion.md` y `CLAUDE.md` §1.2.
+Formato de identificador: `PD-AAAA-MM-DD-NN` (hora de Madrid; `NN` correlativo del día). Reglas vigentes: `AGENTS.md` §1.1. Origen histórico: `docs/instrucciones-cli/grok/2026-12-fuentes-protegidas-decisiones-sesion.md`.
 
-Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El estado lo cambia el desarrollador, no Claude CLI. Una propuesta resuelta (aplicada o rechazada) se borra de este fichero: su rastro queda en git, en el commit que la aplicó. Aquí solo quedan las pendientes.
+Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El estado lo cambia el responsable, no Codex. Una propuesta resuelta (aplicada o rechazada) se borra de este fichero: su rastro queda en git, en el commit que la aplicó. Aquí solo quedan las pendientes.
 
 ---
 
@@ -393,6 +393,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - SKILL.md, en la regla «No gradients… no decorative SVGs…»: «Exception: flat illustrations on the login page and on pages outside the application, with the conditions above. Still forbidden on the operational surface and in Filament.» Y, en los colores de tema: «`accent` (terracota) es color de tema: `bg-accent-subtle` y `text-accent-emphasis` para etiquetas de acento.»
   - `modulo-usuarios-permisos.md`, pantalla de acceso: «Portada en cuatro bandas: cabecera (marca, «Documentación», «GitHub»), presentación con la tarjeta de acceso (en móvil, la tarjeta primero), banda con «Software libre», «Documentación técnica» y, con `APP_DEMO=true`, «Sobre esta demo», y pie. El repositorio y las cuatro entradas de documentación están en `config/vida.php` (`portada.repositorio_url`, `portada.documentacion`): una entrada sin URL sale como texto con «Próximamente». La etiqueta de entorno sale de `APP_ENV_LABEL` (en la demo, «Demo»). El formulario no cambia.»
   - `decisiones-pendientes.md`: P1–P11 de la portada, decididas el 13 dic 2026 (Delegado Digital); DS-2026-12-13-01 para la fuente, los colores de la ilustración y el color `accent`.
+  - **Nota de revisión documental (20 dic 2026):** `docs/decisiones-pendientes.md` se retira. Esta parte de la propuesta no se aplica a ningún nuevo inventario: son decisiones ya tomadas, registradas en las fuentes de la portada y en DS; las demás partes de la PD siguen pendientes.
 - **Motivo:** el paso 4 y el cierre de la instrucción piden actualizar estos documentos; son fuentes protegidas.
 - **Estado:** pendiente
 

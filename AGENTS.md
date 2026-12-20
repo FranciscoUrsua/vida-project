@@ -1,6 +1,6 @@
 # AGENTS.md — VIDA 360
 
-Instrucciones permanentes para Codex en VIDA 360. Se aplican a todo el repositorio. Los `AGENTS.md` de subdirectorios pueden concretarlas dentro de su ámbito.
+Instrucciones permanentes para Codex en VIDA 360. Se aplican a todo el repositorio. Los `AGENTS.md` de subdirectorios pueden concretarlas dentro de su ámbito. El responsable del proyecto decide; ChatGPT analiza y redacta especificaciones; Codex implementa código y tests; GitHub Actions valida y despliega; Grok realiza la auditoría independiente.
 
 **Última actualización:** 2026-12-20
 
@@ -11,7 +11,8 @@ Instrucciones permanentes para Codex en VIDA 360. Se aplican a todo el repositor
 - Datos personales de ciudadanos siempre cifrados en base de datos.
 - Tests solo con PostgreSQL (`vida_testing`). Máximo 15 ficheros por ejecución local.
 - Antes de tocar UI (Blade, Livewire, SCSS): leer `docs/design-system/SKILL.md`.
-- No modificar permisos o roles sin decisión de producto explícita (`DS-…`).
+- No modificar permisos o roles ni tomar decisiones funcionales o arquitectónicas por cuenta propia: requieren aprobación explícita del responsable (`DS-…` si surge durante el desarrollo).
+- No modificar fuentes protegidas: `AGENTS.md`, `CLAUDE.md` y `docs/`. Ver §1.1.
 - La IA asiste, nunca decide: ninguna acción con consecuencias sobre personas sin validación de un profesional.
 
 ## 0. Elección del modelo de Codex
@@ -25,17 +26,27 @@ Instrucciones permanentes para Codex en VIDA 360. Se aplican a todo el repositor
 ## 1. Antes de modificar ficheros
 
 1. Comprobar `git status --short --branch` y el remoto. En `master`, sincronizar con `git pull --ff-only origin master` si es posible. Preservar cambios locales del usuario.
-2. Consultar la última ejecución de `nightly-tests.yml` (`gh run list --workflow nightly-tests.yml --limit 1`). Si ha fallado, revisar logs y corregir lo atribuible al desarrollo previo dentro del alcance autorizado. Si no es posible consultar GitHub, indicarlo explícitamente.
-3. Leer `SESSION.md` y respetar las decisiones y restricciones vigentes.
-4. Leer `docs/principios-vida360.md`, `docs/decisiones-tecnicas.md` y `docs/documentacion-proyecto.md`.
+2. Leer `SESSION.md` y respetar las decisiones y restricciones vigentes, incluida cualquier congelación de cambios.
+3. En encargos de código, consultar la última ejecución de `nightly-tests.yml` (`gh run list --workflow nightly-tests.yml --limit 1`). Si ha fallado, revisar logs y corregir lo atribuible al desarrollo previo solo si el alcance autorizado y las restricciones de SESSION lo permiten; en otro caso, informar y registrar el pendiente. Si no es posible consultar GitHub, indicarlo explícitamente.
+4. Antes de implementar, consultar los principios aplicables de `docs/principios-vida360.md`; para cambios técnicos o arquitectónicos, `docs/decisiones-tecnicas.md`. Leer las decisiones aprobadas (`DS-…`) relevantes para el encargo. `docs/documentacion-proyecto.md` es una referencia histórica parcialmente desactualizada hasta que se sustituya por el mapa documental: no utilizar sus inventarios como especificación vigente.
 5. Antes de cualquier tarea de UI: leer `docs/design-system/SKILL.md`. Antes de modificar Blade o SCSS, leer también `docs/instrucciones-cli/2026-09-bootstrap-unico.md`.
 6. Leer `docs/modulo-{nombre}.md` de los módulos afectados y las instrucciones aplicables de `docs/instrucciones-cli/`.
 
 La aplicación Laravel está en `vida/`. Ejecutar allí los comandos Artisan, Composer, PHPStan, Pint y npm.
 
+### 1.1 Fuentes protegidas, decisiones y propuestas
+
+- Codex no crea, edita, mueve ni borra `AGENTS.md`, `CLAUDE.md` ni nada bajo `docs/`, incluidas las especificaciones, el sistema de diseño y las instrucciones históricas. El responsable aprueba las modificaciones documentales, que puede aplicar él mismo o encargar a ChatGPT.
+- Codex puede actualizar los registros de trabajo de la raíz: `SESSION.md`, `BACKLOG.md`, `CHANGELOG-*.md`, `decisiones-sesion.md` y `propuestas-docs.md`.
+- Ante una contradicción, ambigüedad, caso no previsto o necesidad de cambiar una fuente protegida, no ajustar la especificación al código ni elegir una solución funcional o arquitectónica unilateralmente. Si hace falta cambiar un documento, registrar una `PD-…` con fichero, sección, texto actual, propuesta y motivo. Seguir la especificación vigente; si no es posible o existe una decisión aprobada incompatible, detener la parte afectada y consultar al responsable. Una propuesta pendiente no autoriza a apartarse de la especificación.
+- Si durante el desarrollo hay que tomar una decisión no cubierta por el encargo, registrar la pregunta literal en `decisiones-sesion.md` antes de esperar respuesta (`DS-AAAA-MM-DD-NN`, fecha y hora de Madrid, tarea). Anotar la respuesta literal y las condiciones aprobadas antes de implementarlas; si falta respuesta, no implementar esa parte y dejar el pendiente en `BACKLOG.md` con su `DS-…`. Las correcciones se añaden sin borrar la respuesta original.
+- Citar los identificadores `DS-…` en código o comentarios cuando aporten contexto, en el CHANGELOG y en SESSION; citar allí también las `PD-…` abiertas. Solo el responsable puede aceptar o rechazar una propuesta y autorizar su incorporación. Las plantillas están en los dos registros.
+- `BACKLOG.md` es el registro operativo único de trabajos y decisiones pendientes. DS conserva las decisiones y PD las propuestas de modificación documental; no duplicar sus textos en BACKLOG, sino enlazar los identificadores pertinentes. Las instrucciones históricas no son especificaciones vigentes ni se actualizan para reflejar cómo se terminó implementando.
+- Estas reglas sustituyen a las instrucciones de colaboración de `CLAUDE.md`. Los hooks bajo `.claude/` son propios del entorno anterior; Codex debe respetar las restricciones aunque no exista un mecanismo equivalente de bloqueo.
+
 ## 2. Convenciones de código y arquitectura
 
-- PHP según PSR-12 y Pint del proyecto. Nombres de variables, métodos y clases en inglés. Comentarios y PHPDoc en español.
+- PHP según PSR-12 y Pint del proyecto. Todo el código propio, incluidos nombres de variables, métodos, clases, entidades, tablas, campos, configuración y tests, así como comentarios, PHPDoc, mensajes y documentación, se escribe en español. Se respetan los nombres exigidos por frameworks, librerías, protocolos y contratos externos, y los términos técnicos sin traducción establecida. No efectuar renombrados masivos de identificadores existentes como consecuencia de esta regla.
 - Comentarios y PHPDoc solo cuando aporten una regla de negocio, decisión, efecto secundario o restricción no evidente.
 - Usar el cast `hashed` para contraseñas. No llamar manualmente a `bcrypt()`.
 - Soft deletes en entidades sensibles. No hard deletes en producción.
@@ -45,7 +56,7 @@ La aplicación Laravel está en `vida/`. Ejecutar allí los comandos Artisan, Co
 - Filament Resources centralizados en `vida/app/Filament/Resources/`.
 - Filament para backoffice. Livewire para la operación diaria.
 - Integrar sistemas externos mediante adaptadores con mock activo por defecto.
-- Reutilizar servicios, modelos, policies y componentes existentes. Mantener los cambios acotados.
+- Examinar la funcionalidad existente antes de añadir código; reutilizar servicios, modelos, policies y componentes. Mantener los cambios acotados, sin duplicación ni abstracciones prematuras.
 
 ## 3. Frontend y sistema de diseño
 
@@ -82,8 +93,8 @@ Restricciones que requieren decisión explícita y documentada para cualquier mo
 ### Tests
 
 - Usar siempre PostgreSQL (`vida_testing`).
-- Escribir tests antes o en paralelo a la implementación.
-- Durante el día: ejecutar solo los ficheros nuevos o directamente relacionados con el cambio (máximo 15 ficheros por ejecución).
+- Escribir tests antes o en paralelo a la implementación. Comprobar comportamiento observable; incluir casos negativos pertinentes. Para reglas críticas de seguridad o dominio, comprobar que el test falla si se elimina la restricción que protege.
+- Durante el día: ejecutar solo los ficheros nuevos o directamente relacionados con el cambio (máximo 15 ficheros por ejecución). La lista de regresión del encargo es el máximo, no el mínimo. No lanzar directorios, módulos ni la suite completa en local. Tras un fallo, relanzar solo los ficheros que fallaron o los del código recién modificado; si se necesita la suite completa, solicitar el lanzamiento de la nocturna en GitHub Actions.
 - Nunca ejecutar dos suites locales simultáneas (comparten la base de datos).
 - Nunca ejecutar `php artisan migrate:fresh` salvo petición explícita.
 - La suite completa corre cada noche en GitHub Actions (`nightly-tests.yml`).
@@ -92,12 +103,12 @@ Restricciones que requieren decisión explícita y documentada para cualquier mo
 
 Al terminar cada tarea significativa:
 
-1. Añadir entrada al CHANGELOG vigente.
+1. Añadir entrada al CHANGELOG vigente con los cambios, validaciones y referencias a las `DS-…` aplicadas y `PD-…` abiertas.
 2. Registrar en `BACKLOG.md` las decisiones aplazadas o trabajos pendientes.
 3. Actualizar `SESSION.md` con el estado y el siguiente paso.
 4. Revisar `git diff` y `git status`.
-5. Si el usuario autoriza commits: usar Conventional Commits. Un commit por tarea o paso lógico.
-6. Si se autoriza el push: publicar y comprobar el CI de calidad. Si no hay autorización de commit o push, no intentarlo.
+5. Si el usuario autoriza commits: usar Conventional Commits. Un commit por tarea o paso lógico; añadir únicamente los ficheros autorizados, uno a uno. No usar `git add -A`, `git add .`, `git add -u` ni `git commit -a`; no incluir fuentes protegidas ni cambios del usuario ajenos a la tarea.
+6. Si se autoriza el push: publicar y comprobar el CI de calidad que corresponda. Si no hay autorización de commit o push, no intentarlo.
 
 ## 7. Referencias documentales
 
@@ -105,12 +116,14 @@ Al terminar cada tarea significativa:
 |---|---|
 | `SESSION.md` | Al iniciar y al retomar trabajo |
 | `CHANGELOG-MMYYYY.md` | Cambios y decisiones recientes |
-| `BACKLOG.md` | Deuda y decisiones pendientes |
-| `docs/principios-vida360.md` | Antes de implementar cualquier tarea |
+| `BACKLOG.md` | Registro operativo único de deuda, trabajo y decisiones pendientes |
+| `decisiones-sesion.md` | Decisiones de sesión relevantes y nuevas preguntas `DS-…` |
+| `propuestas-docs.md` | Propuestas `PD-…` de cambio de fuentes protegidas |
+| `docs/principios-vida360.md` | Principios y restricciones aplicables antes de implementar |
 | `docs/decisiones-tecnicas.md` | Antes de modificar arquitectura |
-| `docs/documentacion-proyecto.md` | Arquitectura y convenciones generales |
+| `docs/documentacion-proyecto.md` | Referencia histórica hasta su sustitución por el mapa documental; no normativa |
 | `docs/design-system/SKILL.md` | Antes de trabajar en UI |
 | `docs/modulo-{nombre}.md` | Antes de modificar el módulo |
 | `docs/instrucciones-cli/` | Requisitos y pasos específicos |
 
-Consultar la documentación vigente y `SESSION.md` antes de reutilizar instrucciones antiguas.
+Consultar la documentación vigente y `SESSION.md` antes de reutilizar instrucciones antiguas. No usar `CLAUDE.md` como instrucciones vigentes para Codex.

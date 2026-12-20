@@ -2,6 +2,20 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-20 — Fase 1 de la revisión documental: metodología Codex y BACKLOG único
+
+Área: documentación. Decisiones expresas del responsable del 20 dic: el código propio se escribe en español; se retira `docs/decisiones-pendientes.md` y `BACKLOG.md` queda como registro operativo único. La congelación hasta la demo del 21 afecta al código, no a la documentación.
+
+- `AGENTS.md`: español para los identificadores propios y la documentación, respetando contratos externos; sin renombrados de código en este encargo. Reparto de responsabilidades, fuentes protegidas, procedimiento DS/PD, staging selectivo de Git, tests negativos y límites de ejecución. La lectura del contexto se acota al encargo; `documentacion-proyecto.md` deja de ser referencia normativa de lectura obligatoria hasta sustituirlo por el mapa documental. No se corrigen las contradicciones funcionales o técnicas restantes sin revisión.
+- `decisiones-sesion.md`, `propuestas-docs.md` y `decisiones-tecnicas.md` (§5.1 y §6): referencias al procedimiento vigente de `AGENTS.md`. `CLAUDE.md` queda identificado como histórico; no se modifican los hooks existentes. Pendiente evaluar su equivalente en Codex.
+- Se contrastaron las 40 filas del inventario retirado (no el total de 34 de su cabecera):
+  - 19 con pendientes que se incorporan o precisan por materia en BACKLOG: A-02 (restos), A-03, A-05, I-02, I-03, I-04, C-03, P-02 (revisión de cobertura vigente; no recuperar un stub antiguo), M-01, M-02, M-03, INT-02, INT-03, INT-04, INT-05, INT-06, T-01 (restos), T-04 y T-05. Las prioridades son provisionales y no constituyen aprobación de la implementación.
+  - 6 ya cubiertas: A-04, A-07 (se conserva su condición de madurez de datos), INT-01, T-02, T-03 y T-06.
+  - 13 resueltas: CIU-CAB, P-01, P-03, R1 a R4 y U1–U5 constan como cerradas; CIU-03, I-01, I-05, I-06 y C-02 quedaron superadas por la implementación de centro activo, objetivos e indicadores, derivaciones, pases de escalas y profesional de referencia en las plazas (TF-CIR-34/35).
+  - U-01/U-02 se retiran como planteamiento superado: la policy y los tests actuales de Apunte usan la historia, las anotaciones privadas y los encargos, y no el modelado antiguo de la UO del apunte ni la instrucción de tests desaparecida. No se afirma que los TF-USU-16/17 antiguos se hayan ejecutado; cualquier nuevo caso se revisará contra las reglas de seguridad vigentes.
+- Se ajustan las referencias de `documentacion-proyecto.md` y `modulo-solicitudes-expedientes.md` al inventario retirado; se conserva el historial en Git y las referencias históricas en instrucciones e informes. La PD-2026-12-13-01 lleva una nota sobre su parte que ya no procede.
+- `SESSION.md` recoge la tarea documental sin alterar el estado ni los siguientes pasos de la demo. Solo ficheros Markdown; no se ejecutan tests de aplicación ni acciones de despliegue. El workflow CI/CD ignora cambios exclusivamente documentales.
+
 ## 2026-12-19 — Workflow PHPDoc retirado (CI)
 
 Área: CI. `.github/workflows/phpdoc.yml` (27 jun 2026) falló en todas sus ejecuciones semanales (15): llamaba a `./vendor/bin/phpdoc` y phpDocumentor no estuvo nunca en `composer.json`. Además, la verificación salía en verde sin ejecutar nada (`| tee` ocultaba el error) y el paso que debía regenerar el documento de código estaba sin escribir. Retirado por decisión del desarrollador, que borra a mano el documento generado (desfasado desde el 19 jun). Los tipos ya los vigila PHPStan nivel 6 en cada push.
