@@ -124,7 +124,7 @@ El filtro y su resultado quedan en la auditoría (qué niveles se enviaron a qu�
 - **El contrato canónico es lo que se compromete** (mínimo 10 años la v1, `docs/api.md` §6). Si un municipio cambia de producto, cambia el conector y nada más.
 - **Dos documentaciones, para dos públicos:**
   - **Integradores** (modo nativo): especificación OpenAPI, tutoriales de flujos completos y sandbox (`docs/api.md` §14).
-  - **Desarrolladores de conectores**: las interfaces PHP de cada capacidad, sus DTO, sus capacidades declarables, y una guía «Cómo escribir un conector» con configuración, fixtures, mock y tests mínimos. La sección que se pidió para el Padrón («Cómo añadir el conector de otro municipio») es la plantilla.
+  - **Desarrolladores de conectores**: las interfaces PHP de cada capacidad, sus DTO, sus capacidades declarables, y una guía «Cómo escribir un conector» con configuración, fixtures, mock y tests mínimos. La sección de Padrón de `modulo-ciudadania.md` §7.3 recoge el patrón vigente para esa capacidad y sirve de referencia para esta guía, sin anticipar la aprobación de este marco.
 - **La especificación OpenAPI es la referencia oficial**, versionada en el repositorio. Un test en el CI la compara con la versión publicada y falla ante un cambio incompatible.
 
 ---
@@ -147,13 +147,13 @@ Estado al 17 de diciembre de 2026. Cada integración tendrá su ficha con el for
 | Padrón | `PadronConectorInterface` (Ciudadanía) | Mock; ePob de Madrid (paquete de Madrid) | — | En uso con mock; ePob pendiente de datos de IAM |
 | Cita previa | `AdaptadorCitaPrevia` (Agenda) | Mock | Traducida (Madrid, previsible) o nativa | Contrato mínimo; sin endpoint; falta decidir quién lleva la agenda |
 | Gestor de expedientes | `AdaptadorGestorExpedientes` (Prestaciones) | `GestorManual` (defecto), `GestorSimulado` | Aviso de resolución (`procesarAviso()`) | Sin gestor real; sin endpoint |
-| Geocodificación | `GeocodificadorInterface` | Mock; por municipio (fase 3 de la separación de Madrid) | — | En uso con mock |
+| Geocodificación | `GeocodificadorInterface` | `ninguno`, mock (solo tests), callejero local según configuración | — | Infraestructura vigente; usar `geocodificacion.md` (no mock en otros entornos) |
 | Callejero | `ImportadorCallejeroInterface` | Madrid | — | En uso |
 | Canales de aviso | Módulo Comunicaciones (`Comunicaciones::avisar`) | Correo real; SMS y WhatsApp simulados | — | Fuera de este marco por ahora; conviene alinearlo |
 | HSU de la Comunidad | — | — | Consulta entre administraciones | Pendiente del convenio |
 | CIVIS (migración) | — | — | Previsiblemente traducida | Por definir; datos sensibles (§5) |
 | VIOMAD | — | — | Alerta externa al buzón de revisión | Requiere base legal y EIPD; datos de VG (§5) |
-| Ciudadano360 | — | — | — | Precarga de contacto en el alta; sin diseño nuevo |
+| Ciudadano360 | — | — | — | Precarga de contacto prevista, no implementada; sin contrato aprobado |
 | Carpeta ciudadana | — | — | — | Pendiente |
 | Directorio corporativo | — | — | — | Pendiente; puede no existir fuera de Madrid |
 | Proveedores externos | — | — | Ficheros | Pendiente |

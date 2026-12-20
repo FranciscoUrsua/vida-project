@@ -105,7 +105,7 @@ Los tres niveles son opcionales en el schema, pero el administrador debe poder i
 }
 ```
 
-Los rangos deben cubrir sin huecos el rango completo de scores posibles del instrumento. El sistema valida en backoffice que no existan solapamientos ni huecos antes de publicar el `TipoEscala`. La `nota_interpretacion` se muestra junto al resultado al cerrar el pase; puede ser `null`.
+Los rangos del total admiten `tono` opcional (`favorable`, `neutro`, `atencion`, `alerta`) y son opcionales si se define al menos una interpretación por sección. El objeto `por_seccion` tiene como claves los identificadores de sección y como valor `{modo: absoluto|porcentaje, rangos: [...]}`; se usan los mismos campos de rango, incluyendo tono. En modo porcentaje el ámbito es 0–100, calculado sobre la suma de valores máximos de cada ítem por su peso, redondeo al entero con medios hacia arriba. Cada conjunto presente debe cubrir su rango sin huecos ni solapamientos. No se guarda una escala sin interpretación del total ni de sección. Ver `evolucion-planes-fichas-escalas.md` §7.
 
 ---
 
@@ -126,6 +126,8 @@ Registra la aplicación concreta de un instrumento a un ciudadano en una fecha d
 | `score_total` | integer nullable | Suma de todos los valores. Calculado y persistido al completar. |
 | `scores_seccion` | jsonb nullable | Score parcial por sección. Calculado y persistido al completar. |
 | `interpretacion_codigo` | varchar(50) nullable | El `codigo` del rango que corresponde al `score_total` |
+| `interpretaciones_seccion` | json nullable | Foto al completar: código, etiqueta, tono y porcentaje, si procede, de cada sección |
+| `valoracion_profesional` | text cifrado | Obligatoria para completar (mínimo 20 caracteres); inmutable, distinta de las notas |
 | `notas` | text nullable | Observaciones del profesional sobre las condiciones del pase |
 | `estado` | enum | `borrador` / `completado` |
 | `ficha_id` | FK nullable | Si el pase se realizó en el contexto de una ficha de valoración |
@@ -133,7 +135,7 @@ Registra la aplicación concreta de un instrumento a un ciudadano en una fecha d
 | `derivacion_id` | FK nullable | Encargo profesional desde el que se registró (26 nov 2026); solo escalas del área del encargo. Ver `docs/modulo-intervencion.md` §5.7.1 |
 | `created_at`, `updated_at` | | |
 
-**Sobre la inmutabilidad:** el `score_total`, `scores_seccion` e `interpretacion_codigo` se calculan en el momento del cierre y se persisten. No se recalculan en lectura. Si en el futuro se modifica el schema de un `TipoEscala`, los pases anteriores conservan el score calculado con el schema vigente en el momento de su realización. El historial es siempre fiel.
+**Sobre la inmutabilidad:** el `score_total`, `scores_seccion`, `interpretacion_codigo` e `interpretaciones_seccion` se calculan en el momento del cierre y se persisten junto con la valoración profesional. En el circuito operativo, `RegistrarEscalaPage` registra el pase completado mediante `PaseEscalaService::registrar` (DS-2026-12-13-02). Las valoraciones profesionales no se imprimen en el documento del plan; se presentan antes de las puntuaciones. No se recalculan en lectura. Si en el futuro se modifica el schema de un `TipoEscala`, los pases anteriores conservan el score calculado con el schema vigente en el momento de su realización. El historial es siempre fiel.
 
 **Sobre los vínculos opcionales:** `ficha_id` y `entrevista_id` son de conveniencia. Un pase puede existir sin estar vinculado a ninguno de los dos (pase autónomo). La relación es de referencia: el `PaseEscala` no depende estructuralmente de la `Ficha` ni de la `Entrevista`.
 
@@ -196,7 +198,7 @@ Se crea un recurso Filament `TipoEscalaResource` con las siguientes pantallas:
 - Una vez que existe al menos un `PaseEscala` asociado, los ítems existentes quedan bloqueados para edición. Solo se pueden añadir nuevas secciones o ítems al final.
 
 **Formulario — pestaña Rangos e interpretación:**
-- Tabla editable de rangos: `desde`, `hasta`, `etiqueta`, `codigo`.
+- Tabla editable de rangos: `desde`, `hasta`, `etiqueta`, `codigo`, `tono` opcional; bloque de interpretación por sección (modo absoluto o porcentaje).
 - Validación en tiempo real de solapamientos y huecos.
 - Campo `nota_interpretacion` (textarea opcional).
 - Vista previa del bloque de resultado tal como lo verá el profesional.
@@ -215,7 +217,7 @@ Se crea un recurso Filament `TipoEscalaResource` con las siguientes pantallas:
 
 **Relación con `catalogos_sistema`.** El campo `contextos` de `TipoEscala` usa valores del grupo `escala.contexto` de `catalogos_sistema`. Esto permite añadir nuevos contextos desde backoffice sin desarrollo. Los contextos son puramente clasificatorios; ninguna lógica de negocio opera sobre ellos directamente.
 
-**Subescalas con interpretación independiente.** No se implementa en esta fase. La arquitectura soporta `scores_seccion` (puntuación parcial por sección), pero la tabla `rangos_interpretacion` es única por escala. Si en el futuro surge la necesidad, el campo podría extenderse con un subobjeto `por_seccion`. A retomar cuando se identifique un instrumento concreto que lo requiera.
+**Subescalas con interpretación independiente.** Implementadas en diciembre de 2026 mediante `por_seccion` (§2.3). Los resultados anteriores no se recalculan.
 
 ---
 

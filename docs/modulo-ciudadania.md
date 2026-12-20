@@ -147,6 +147,8 @@ La reciprocidad automática la gestiona el trait TieneRelacionesReciprocas aplic
 
 Esta tabla es la fuente única de verdad sobre el vínculo entre dos ciudadanos. No existe ningún otro lugar en el modelo donde se registre el rol de una persona respecto a otra.
 
+**Representación legal:** para las implicaciones de progenitor, tutor legal, curatela representativa o asistencial, defensor judicial, guarda de hecho y representante voluntario, véase `modulo-consentimientos.md` §5 y RN-11. Las medidas con representación llevan alcance por ámbito; sin alcance no se presume representación. Se registra la posible limitación de patria potestad y, cuando proceda, la tutela de entidad pública con órgano, fechas y documentación.
+
 **Dónde se gestionan**: las relaciones se crean y editan en la **ficha del ciudadano** (módulo Ciudadanía, FichaCiudadanoPage), no en la pantalla de intervención. Desde el 30 nov 2026 (páginas grandes, fase 3) el bloque es el componente `Modules\Ciudadania\Http\Livewire\RelacionesPersona` (`ciudadania.relaciones-persona`): en la ficha, con gestión; en la Historia Social, con `soloLectura` (representante, «Ver todas las relaciones» y sus modales, sin alta ni cierre). Las escrituras van a `Modules\Ciudadania\Services\RelacionCiudadanoService` (tipo activo, sin duplicados y rechazo de cualquier escritura sobre un protegido que no se puede ver). Tras cada cambio emite `relaciones-cambiadas`. Las razones:
 - Las crea, edita y cierra quien tiene `ciudadano.editar_relaciones` (`intervencion`, `tramitacion` y `consulta_basica`; fase 4), sin necesitar a un trabajador social, con la regla de operación de la Capa 1: en su ámbito o sobre una persona sin historia (`CiudadanoPolicy::editarRelaciones()`). Fuera de él, solo lectura.
 - Tienen utilidad administrativa y de comunicación más allá del diagnóstico social (p. ej., saber quién es el representante legal de un ciudadano a efectos de notificaciones). 
@@ -201,11 +203,9 @@ Un ciudadano puede pertenecer a más de una unidad de convivencia a lo largo del
 
 Los miembros importados desde el padrón se marcan con fuente: padron y verificado: false hasta confirmación del profesional.
 
-**Dónde se gestiona:** la creación y edición de unidades de convivencia y su composición pertenece a la **pantalla de intervención** (módulo Intervención, CiudadanoPage). La gestión de UC requiere criterio profesional porque su composición tiene consecuencias directas en el cálculo de prestaciones económicas.
+**Dónde se gestiona:** en la Historia Social, con la policy `update` del titular; desde el 10 dic 2026 también en la ficha y el alta, con `CiudadanoPolicy::gestionarConvivencia` (regla de `editarRelaciones`: permiso `ciudadano.editar_relaciones`, ámbito y RN-17). En ambos casos se exige poder actuar en el centro (RN-15/R1). La composición registrada no equivale por sí misma a una residencia verificada: los datos del padrón llegan sin verificar (PAD-7). El plan la muestra en solo lectura.
 
-Desde el 30 nov 2026 (páginas grandes, fase 3) el bloque es un solo componente, `Modules\Ciudadania\Http\Livewire\UnidadConvivenciaPanel` (`ciudadania.unidad-convivencia-panel`), con tres superficies: `historia` (acordeón y modal de gestión), `ficha` (tarjeta) y `plan` (insignias, con la UC del plan si la tiene). La gestión solo se ofrece en la Historia Social, a quien puede actuar en su centro (RN-15/R1; en modo lectura no aparece y el servidor la rechaza) y tiene la policy `update` del titular (decisión del desarrollador del 30 nov 2026: la misma regla que editar sus datos; antes no se comprobaba nada y la supervisión sola podía cambiar la UC). Las escrituras van a `Modules\Ciudadania\Services\UnidadConvivenciaService`. Tras cada cambio emite `uc-cambiada`; escucha `relaciones-cambiadas` para refrescar el tipo de relación de cada conviviente.
-
-En la **ficha del ciudadano** (FichaCiudadanoPage) la UC se muestra en **modo solo lectura**: un resumen compacto de los convivientes actuales (nombre y relación si existe en ciudadano_relaciones), sin posibilidad de edición. Esto permite a cualquier usuario con acceso a la ficha conocer el contexto de convivencia sin necesitar acceso a la pantalla de intervención.
+El bloque común es `Modules\Ciudadania\Http\Livewire\UnidadConvivenciaPanel` (`ciudadania.unidad-convivencia-panel`), con las superficies `historia`, `ficha` y `plan`. La gestión se ofrece en las dos primeras cuando la policy la permite, nunca en el plan. El servidor rechaza las operaciones no autorizadas. Las escrituras van a `UnidadConvivenciaService`; se emite `uc-cambiada` y se escucha `relaciones-cambiadas` para refrescar el tipo de relación.
 
 ### 3.5 Situación social (Capa 2)
 
@@ -267,13 +267,12 @@ El alta de un ciudadano sigue un flujo estructurado que garantiza la unicidad de
 2. Consulta al padrón (según contexto)
    - Contexto VVG → la consulta NO se realiza (protección de datos)
    - Contexto PSH → la consulta se realiza si hay documento; si no, se omite
-   - Resto → consulta obligatoria
+   - Resto → consulta cuando procede; si no está disponible, no encuentra o no está configurado, aplicar excepciones y estados de §7.3
    Si el padrón devuelve datos, se precargan con fuente: padron / verificado: false
    El profesional verifica y corrige si es necesario.
 
-3. Consulta a Ciudadano360 (opcional, según contexto)
-   Precarga datos de contacto electrónico si están disponibles.
-   Marcados con fuente: ciudadano360 / verificado: false.
+3. Precarga de contacto de Ciudadano360 (prevista, no implementada)
+   Se concretará al abordar esta integración; no es un paso del alta vigente.
 
 4. Normalización de datos introducidos
    Aplicación de reglas de normalización antes del matching.
@@ -424,11 +423,21 @@ El versionado de la situación social sigue el patrón de filas con `fecha_inici
 
 Para los datos de la tabla `ciudadanos` (Capa 1), los cambios se registran en una tabla de auditoría `ciudadanos_auditoria` con el valor anterior, el nuevo valor, el tipo de cambio (modificacion / correccion), el usuario y el timestamp.
 
-### 7.3 Integración con el módulo de Integraciones
+### 7.3 Padrón en el alta y en la unidad de convivencia
 
-El flujo de alta consume las integraciones de padrón y Ciudadano360 a través de sus interfaces, nunca directamente. Ver `docs/marco-integraciones.md`.
+El único punto de entrada es `Modules\Ciudadania\Services\Padron\PadronService::consultar($persona, $tipo, $valor)`; nunca se llama directamente al conector. No se consulta el padrón para VVG (principio 4.1).
 
-En entornos de desarrollo y pruebas, los adaptadores mock devuelven datos ficticios coherentes que permiten ejercitar el flujo completo sin conexión a sistemas externos.
+**Flujo funcional** (PAD-1 a PAD-7):
+- Tras la búsqueda previa, «Consultar padrón» precarga nombre, apellidos, fecha de nacimiento, sexo y domicilio del titular, con fuente padrón, si se encuentra. Si el titular está protegido en el padrón, se avisa. Si no se encuentra, hay varios resultados o no está disponible/configurado, se muestra el mensaje y las excepciones habilitadas; si no está disponible, se permite reintentar.
+- Al guardar, el identificador del titular tiene fuente `padron` si se conservan documento, nombre, apellidos y fecha de nacimiento procedentes de la consulta; si se modifican, `manual`. Siempre sin verificar.
+- El paso «Convivientes según el Padrón» propone convivientes no protegidos sin marcar, con documento enmascarado y relación obligatoria para los seleccionados (incluida «Sin relación de parentesco»). Se reconoce a quienes ya están en VIDA o ya pertenecen a la UC. Al confirmar se da de alta mínimamente a los nuevos y se crean los vínculos y relaciones recíprocas que procedan. Los miembros llegan con fuente `padron` y sin verificar; omitir o no seleccionar no persiste dato alguno del conviviente. La convivencia real puede diferir del padrón: se ofrece el panel de UC para añadir personas que ya estén en VIDA.
+- Desde el modal de gestión de UC de la ficha y la Historia Social se pueden consultar convivientes en el padrón para una persona con NIF o NIE, nunca VVG. Se aplican las policies de alta y convivencia y RN-15 (§3.4). En Historia Social el panel comprueba `update` y la consulta al padrón exige además `create` y `gestionarConvivencia` (`CiudadanoPolicy::gestionarUnidadConvivencia`, superficies `historia` y `padron`); se conserva esa conducta hasta resolver DS-2026-12-14-07. El umbral de matching de convivientes sin documento sigue pendiente (DS-2026-12-14-08).
+
+**Contrato de consulta vigente.** `PadronConectorInterface` define `consultarPorDocumento(string $tipo, string $valor): ResultadoPadron` e `identificador(): string`. Los documentos llegan normalizados; los conectores solo leen. `ResultadoPadron` distingue encontrado, no encontrado, varios resultados, no disponible y no configurado; incluye titular y convivientes cuando procede. El conector debe devolver el estado correspondiente en vez de propagar fallos de red o respuesta inválida. El servicio aplica la regla VVG antes de elegir conector (sin log de esa consulta), registra metadatos técnicos sin nombres, documentos en claro ni direcciones y no duplica el control de dominio en el conector. El log de consulta incluye una huella del documento, que no debe tratarse como dato anónimo. Los convivientes propuestos se manejan cifrados hasta la confirmación.
+
+**Selección y estado.** `padron.conector` selecciona el conector disponible; el mock determinista está en el núcleo, y el de Madrid, `epob_conecta`, en `vida/app/Municipios/Madrid/Padron/` (servicio SOAP ePob/Conecta). Se declara mediante el adaptador del manifiesto municipal y `conector_padron` en la configuración de su adaptador. Las credenciales y parámetros técnicos van en variables de entorno y configuración, nunca en el manifiesto. El mock no funciona en producción; sin selección explícita solo los tests lo usan por defecto. El conector de Madrid está implementado con fixtures; la comprobación real con IAM y sus parámetros sigue pendiente (BACKLOG). Ciudadano360 sigue sin contrato implementado. El marco general de integraciones está en revisión (`marco-integraciones.md`), no se aprueba con esta descripción del padrón.
+
+**Añadir un conector de padrón.** Implementar el contrato anterior fuera del núcleo en el adaptador correspondiente, declarar su clase en la configuración municipal y seleccionarlo en `padron.conector`. Mapear documento, nombre, nacimiento, sexo, dirección e indicador de protección al DTO `HabitantePadron`; no repetir reglas VVG ni registrar datos personales en el log. Preparar fixtures anonimizados o del manual del proveedor, tests sin red de estados, mapeo, errores y ausencia de configuración. Tomar como referencia `EpobConectaPadronConectorTest`. No añadir conectores municipales a la constante de conectores del núcleo.
 
 ### 7.4 Referencias de código
 

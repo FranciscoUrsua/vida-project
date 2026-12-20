@@ -439,3 +439,9 @@ Dado ningún parámetro existente. Cuando se intenta crear un `ParametroInforme`
 | Escalas | `PaseEscala`, `TipoEscala` — scores de valoración disponibles como merge tags |
 | Usuarios y Permisos | `User` — autor, firmante, control de acceso |
 | Integraciones | `CarpetaCiudadanaInterface` — publicación futura de informes firmados (pendiente) |
+
+---
+
+## Consentimientos y restricciones de acceso documental (diciembre 2026)
+
+Cada tipo de consentimiento tiene asociado su tipo documental de la familia «aportado por el ciudadano»; la custodia conserva el escaneo firmado, el soporte de la vía y el documento de revocación conforme a `modulo-consentimientos.md`. Además de los accesos adicionales de otros módulos, estos pueden restringir el acceso mediante `RestriccionDocumento` (etiqueta `documentos.restricciones`). Un escaneo asociado a un consentimiento reservado no puede abrirse por una vía documental que eluda RN-13 de consentimientos. La restricción resta acceso, no lo concede; se mantienen las policies y las reglas de persona más restrictiva.

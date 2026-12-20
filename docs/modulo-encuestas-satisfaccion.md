@@ -1,13 +1,13 @@
 # Encuestas de satisfacción — Diseño funcional
 
-**Módulos afectados:** `Encuestas` (nuevo), `Centro` (tipo de centro: opción de encuestas), `Prestaciones` y `Actividades` (contexto opcional de la respuesta), `Analitica` (exportación), `Usuarios` (permisos).
-**Estado:** diseño funcional v1 cerrado. Sin implementar.
+**Módulos afectados:** `Encuestas` (nuevo), `Centro` (tipo de centro: opción de encuestas), `Prestaciones` y `Actividades` (contexto opcional de la respuesta), analítica (exportación pendiente), `Usuarios` (permisos).
+**Estado:** implementado el 2026-12-11 (recogida en papel o entrevista, sin exportación analítica). DS-2026-12-10-01 y DS-2026-12-11-01; exportación al datalake pendiente en BACKLOG.
 **Última revisión:** 10 de diciembre de 2026
 
 **Documentos relacionados:**
 - Fuente del análisis previo: `MemoriaActividades2024.pdf` (§0).
 - Instrucciones de implementación: `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-implementacion.md`.
-- Tests funcionales: `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-tests.md` (TF-ENC-01 a TF-ENC-32).
+- Tests funcionales: `docs/instrucciones-cli/2026-12-encuestas-satisfaccion-tests.md` (identificadores históricos TF-ENC; en la implementación TF-ESA-01 a TF-ESA-32, con el grupo G de exportación pendiente).
 - Modifica: `docs/modulo-tipo-centro.md` (§10).
 
 ---
@@ -75,7 +75,7 @@ Cinco ideas vertebran el módulo:
 - **Opcional.** Cada tipo de centro decide si la usa. El valor está en que sea mejor que la alternativa, no en que sea obligatoria.
 - **Anónima de verdad.** La respuesta no se vincula a ninguna persona, ni directa ni indirectamente. Se diseña para que no se pueda reconstruir quién respondió, ni siquiera cruzando datos de la aplicación.
 - **Solo respuestas cerradas.** Todo lo que se recoge se puede medir. No hay comentarios libres.
-- **VIDA recoge; la analítica analiza.** VIDA no fija cuándo ni a quién se pasa la encuesta (lo decide el protocolo de cada centro) ni calcula indicadores de satisfacción: graba respuestas y las exporta. El análisis se hace en el módulo de analítica, fuera de VIDA. Lo único que VIDA muestra es la gestión de la recogida (§7.2).
+- **VIDA recoge; la analítica analiza.** VIDA no fija cuándo ni a quién se pasa la encuesta (lo decide el protocolo de cada centro) ni calcula indicadores de satisfacción: graba respuestas y prevé su exportación. El análisis se hará fuera de VIDA en la capa analítica; no se ha implementado todavía la exportación (DS-2026-12-10-01 D1). Lo único que VIDA muestra es la gestión de la recogida (§7.2).
 
 ---
 
@@ -99,7 +99,7 @@ Cinco ideas vertebran el módulo:
 
 **RN-09 — Solo preguntas cerradas.** La encuesta no admite texto libre.
 
-**RN-10 — Nunca hay respuestas obligatorias.** Toda pregunta admite "No sabe / No contesta". Una encuesta se puede grabar aunque tenga preguntas sin responder.
+**RN-10 — Nunca hay respuestas obligatorias.** Toda pregunta admite "No sabe / No contesta". Una encuesta se puede grabar aunque tenga preguntas sin responder; al grabar, cada pregunta debe llevar un valor o NS/NC explícito. Una casilla en blanco en papel se graba como NS/NC; no se convierte automáticamente una pregunta sin marcar en pantalla. El servidor y la pantalla rechazan una grabación incompleta e identifican las preguntas que faltan (DS-2026-12-11-01).
 
 **RN-11 — Operativa libre.** VIDA no programa campañas, no fija periodicidad ni sugiere a quién pasar la encuesta. Cuándo y a quién se pasa lo decide el protocolo de cada centro, fuera de VIDA.
 
@@ -231,7 +231,7 @@ Para evitar que alguien responda varias veces, el portal guardará en una tabla 
 
 ### 7.1 Exportación
 
-VIDA no calcula indicadores de satisfacción. Exporta los datos al módulo de analítica (BigQuery y Power BI), anonimizados como el resto:
+**Pendiente de implementación (DS-2026-12-10-01 D1, BACKLOG).** VIDA no calcula indicadores de satisfacción. El contrato previsto para exportar datos al datalake de analítica es:
 
 - Las respuestas, con los datos de §5.1.
 - Los folios por centro y mes: impresos, grabados y anulados, para calcular la tasa de respuesta en papel.
@@ -255,18 +255,20 @@ Las UO superiores ven lo mismo de sus centros descendientes, en lectura.
 
 ## 8. Permisos
 
-| Acción | adm_sistema | Supervisión / dirección del centro | Intervención | consulta_basica |
-|---|---|---|---|---|
-| Diseñar y publicar versiones | Sí | No | No | No |
-| Activar las encuestas en un tipo de centro | Sí | No | No | No |
-| Imprimir hojas | Sí | Sí | Sí | Sí |
-| Grabar respuestas (papel o entrevista) | Sí | Sí | Sí | Sí |
-| Anular un folio | Sí | Sí, su centro | No | No |
-| Gestión de la recogida (§7.2) | Sí | Sí, su centro; UO superior, sus descendientes en lectura | No | No |
+| Acción | adm_sistema | Supervisión / dirección del centro | Intervención | consulta_basica | tramitacion |
+|---|---|---|---|---|---|
+| Diseñar y publicar versiones | Sí | No | No | No | No |
+| Activar las encuestas en un tipo de centro | Sí | No | No | No | No |
+| Imprimir hojas | No | Sí | Sí | Sí | Sí |
+| Grabar respuestas (papel o entrevista) | No | Sí | Sí | Sí | Sí |
+| Anular un folio | Sí | Sí, su centro | No | No | No |
+| Gestión de la recogida (§7.2) | Sí | Sí, su centro; UO superior, sus descendientes en lectura | No | No | No |
+
+Permisos: `encuestas.grabar` para intervención, consulta básica, tramitación y supervisión; `encuestas.gestionar_recogida` para supervisión y administrador del sistema, con las reglas específicas de centro y ámbito. `adm_sistema` diseña la plantilla, no imprime ni graba (DS-2026-12-10-01 D2 y D3).
 
 Nadie, ni siquiera adm_sistema, ve una respuesta individual en la interfaz. Las restricciones se aplican en el servidor.
 
-Solo se pueden imprimir y grabar encuestas en centros cuyo tipo tiene activada la opción (RN-04), y solo en el centro al que está adscrito el profesional.
+Solo se pueden imprimir y grabar encuestas en centros cuyo tipo tiene activada la opción (RN-04), y solo en el centro al que está adscrito el profesional. Desactivarla no borra lo registrado; la supervisión conserva el acceso a la gestión de recogidas anteriores si hay folios o grabaciones.
 
 ---
 
@@ -283,7 +285,7 @@ Solo se pueden imprimir y grabar encuestas en centros cuyo tipo tiene activada l
 ## 10. Impacto en otros documentos
 
 - **`modulo-tipo-centro.md` §2.1, §4 y §10:** nueva opción *usa las encuestas de satisfacción de VIDA*, política solo tipo.
-- **Analítica:** nuevas tablas de respuestas, folios y versiones en la exportación.
+- **Analítica (pendiente):** datos de respuestas, folios y versiones conforme a §7.1.
 - **Portal del ciudadano (futuro):** canal de autorrelleno y control de respuesta única por periodo.
 
 ---

@@ -1,7 +1,8 @@
 # Planes, fichas y escalas configurables (evolución 1)
 
-**Estado:** borrador para validar, 13 de diciembre de 2026.
+**Estado:** implementado el 13 de diciembre de 2026, con las precisiones aprobadas en DS-2026-12-13-02. Las especificaciones de Intervención y Escalas incorporan estas reglas; se conserva este documento como diseño de la evolución.
 **Origen:** análisis de los documentos del CIAM (`docs/analisis-documentos-ciam-2026-12.md`, puntos B1, B6 y B11) y plan de la demo del 21 de diciembre (`docs/plan-demo-ciam-2026-12-21.md`, alcance «imprescindible» y «muy recomendable»).
+**Nota sobre el contexto:** los documentos de análisis y plan de demo citados en el origen no estaban en el repositorio al realizar la instrucción; el responsable autorizó seguir sin ellos (DS-2026-12-13-03, 4). No son una dependencia normativa de esta especificación.
 **Instrucciones:** `docs/instrucciones-cli/2026-12-planes-fichas-escalas-implementacion.md`. **Tests:** `docs/instrucciones-cli/2026-12-planes-fichas-escalas-tests.md`.
 
 ---
@@ -42,10 +43,10 @@ Lógica condicional en fichas (BACKLOG), encabezados de sección en fichas, obje
 |---|---|---|
 | **Título del documento** | Texto (máx. 120) | «Plan de intervención social» |
 | **Rótulo del diagnóstico** | Texto (máx. 60) | «Diagnóstico social» |
-| **Valoraciones en el documento** | `completo` (todos los campos con valor) · `referencia` (solo nombre de la ficha y fecha) · `ninguno` | `completo` para los tipos que ya existen; `referencia` para los nuevos |
+| **Valoraciones en el documento** | `completo` (todos los campos con valor) · `referencia` (solo nombre de la ficha y fecha) · `ninguno` | `referencia` para todos, incluidos los existentes al introducir la configuración (DS-2026-12-13-02) |
 | **Escalas en el documento** | `no` · `resultado` (nombre, fecha, puntuación total y por sección con su interpretación; nunca las respuestas a los ítems) | `no` |
 
-Ejemplos: un PISO de mayores puede seguir imprimiendo su valoración completa; un plan de un centro de jóvenes puede mostrar solo la referencia a sus valoraciones; un PIA puede imprimir la referencia a la valoración y el resultado de la escala de empoderamiento.
+Ejemplos: un PISO de mayores puede configurarse expresamente para imprimir su valoración completa; un plan de un centro de jóvenes puede mostrar solo la referencia a sus valoraciones; un PIA puede imprimir la referencia a la valoración y el resultado de la escala de empoderamiento.
 
 ### 3.2 Reglas
 
@@ -130,12 +131,16 @@ Ejemplos: una escala de empoderamiento con 6 ejes en porcentaje (≤ 40 % alerta
 
 ### 7.2 Reglas
 
-- **RN-PFE-14.** La puntuación máxima de una sección es la suma, ítem a ítem, del valor máximo de sus opciones. El porcentaje es `puntuación / máximo × 100` redondeado al entero más próximo (los medios hacia arriba) (D6).
+- **RN-PFE-14.** La puntuación máxima de una sección es la suma, ítem a ítem, del valor máximo de sus opciones multiplicado por el peso del ítem. El porcentaje es `puntuación / máximo × 100` redondeado al entero más próximo (los medios hacia arriba) (D6).
 - **RN-PFE-15.** Los rangos de una sección no se solapan ni dejan huecos (la misma validación que el total). En modo `porcentaje` cubren de 0 a 100.
 - **RN-PFE-16.** La interpretación del total pasa a ser **opcional** cuando al menos una sección tiene interpretación. Sin ninguna de las dos, la escala no se guarda (D9).
 - **RN-PFE-17.** Al completar un pase se guarda, junto a las puntuaciones por sección que ya se guardan, la interpretación de cada sección con su código, etiqueta, tono y, en modo porcentaje, el porcentaje. Es una foto: cambiar los rangos después no cambia los pases ya hechos (D8).
 - **RN-PFE-18.** El resultado del pase (al cerrarlo, en el timeline y en el bloque de instrumentos del plan) muestra cada sección con su puntuación, el porcentaje si procede y la etiqueta con el color del tono, siguiendo el design system. Sin tono, neutro.
-- **RN-PFE-19.** Las escalas que ya existen (Barthel, Pfeiffer, Lawton) no cambian.
+- **RN-PFE-19.** Las escalas ya existentes conservan sus instrumentos y rangos; los pases nuevos calculan y guardan sus interpretaciones, también en estas escalas. Los pases históricos no se recalculan (DS-2026-12-13-02).
+
+### 7.3 Valoración profesional del pase
+
+Para completar cualquier pase, la valoración profesional es obligatoria (mínimo 20 caracteres), cifrada, distinta de las notas e inmutable una vez completado. En el resultado se presenta antes que las puntuaciones. Nunca se imprime en el documento del plan, incluso cuando se imprime el resultado de la escala. La pantalla operativa es `RegistrarEscalaPage`; el servicio `PaseEscalaService::registrar` calcula y persiste puntuaciones e interpretaciones. El modelo admite borrador sin valoración, no completado sin ella. DS-2026-12-13-02 aprueba estas reglas (paso 4.8 de la instrucción).
 
 ---
 
@@ -149,12 +154,15 @@ Sin cambios: configurar tipos de plan, fichas y escalas sigue siendo de adm_sist
 
 | # | Decisión | Estado |
 |---|---|---|
-| D1 | Las notas de las fichas no se imprimen nunca en el documento del plan. Cambia el PISO actual, que las imprime. Son anotaciones de trabajo del profesional, no contenido acordado con la persona | Propuesta |
-| D2 | Los tipos de plan existentes conservan `completo`; los nuevos nacen con `referencia` | Propuesta |
-| D3 | Los instrumentos son recomendaciones, nunca obligaciones; exigir algo es cosa del motor de requisitos | Propuesta |
-| D4 | El documento imprime de las escalas solo el resultado, nunca las respuestas | Propuesta |
-| D5 | Formato del valor de la selección múltiple: `{"seleccion": [...], "otro": ...}` | Propuesta |
-| D6 | Porcentaje entero, redondeo al más próximo con los medios hacia arriba | Propuesta |
-| D7 | Cuatro tonos (`favorable`, `neutro`, `atencion`, `alerta`), sin colores libres | Propuesta |
-| D8 | La interpretación por sección se guarda en el pase; los pases anteriores no se recalculan | Propuesta |
-| D9 | La interpretación del total es opcional si hay interpretación por sección | Propuesta |
+| D1 | Las notas de las fichas no se imprimen nunca en el documento del plan. Cambia el PISO actual, que las imprime. Son anotaciones de trabajo del profesional, no contenido acordado con la persona | Incorporada |
+| D2 | Todos los tipos, incluidos los existentes, parten de `referencia` | Aprobada (DS-2026-12-13-02) |
+| D3 | Los instrumentos son recomendaciones, nunca obligaciones; exigir algo es cosa del motor de requisitos | Incorporada |
+| D4 | El documento imprime de las escalas solo el resultado, nunca las respuestas | Incorporada |
+| D5 | Formato del valor de la selección múltiple: `{"seleccion": [...], "otro": ...}` | Incorporada |
+| D6 | Porcentaje entero, redondeo al más próximo con los medios hacia arriba | Incorporada |
+| D7 | Cuatro tonos (`favorable`, `neutro`, `atencion`, `alerta`), sin colores libres | Incorporada |
+| D8 | La interpretación por sección se guarda en el pase; los pases anteriores no se recalculan | Incorporada |
+| D9 | La interpretación del total es opcional si hay interpretación por sección | Incorporada |
+| D10 | Valoración profesional obligatoria al completar; no se imprime en el documento del plan | Aprobada (DS-2026-12-13-02) |
+
+La instrucción histórica llamó «D9» a la valoración profesional y «D10» a su exclusión del PDF. Aquí se conserva la numeración original del diseño (D9: interpretación total opcional) y se agrupan ambas reglas aprobadas en D10 y §7.3.

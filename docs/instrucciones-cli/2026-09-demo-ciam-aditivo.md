@@ -263,18 +263,20 @@ internas son valores de partida.
 
 ### 5.2 Personal (10 personas, todas mujeres, adscritas a la UO del CIAM)
 
-| Puesto | Cargo (crear si no existe) | Roles | Usuario / correo | Contraseña |
-|---|---|---|---|---|
-| Directora | Directora de centro | `intervencion`, `supervision`, `adm_usuarios` | `dir.ciam@vida.local` | `dir987` |
-| Trabajadora social 1 | Trabajadora social | `intervencion` | `ts1.ciam@vida.local` | `ts1987` |
-| Trabajadora social 2 | Trabajadora social | `intervencion` | `ts2.ciam@vida.local` | `ts2987` |
-| Trabajadora social 3 | Trabajadora social | `intervencion` | `ts3.ciam@vida.local` | `ts3987` |
-| Abogada | Abogada | `intervencion` | `abogada.ciam@vida.local` | `abogada987` |
-| Psicóloga | Psicóloga | `intervencion` | `psicologa.ciam@vida.local` | `psicologa987` |
-| Administrativa 1 | Administrativa | `tramitacion` | `adm1.ciam@vida.local` | `adm1987` |
-| Administrativa 2 | Administrativa | `tramitacion` | `adm2.ciam@vida.local` | `adm2987` |
-| Auxiliar de SS 1 | Auxiliar de servicios sociales | `consulta_basica` | `aux1.ciam@vida.local` | `aux1987` |
-| Auxiliar de SS 2 | Auxiliar de servicios sociales | `consulta_basica` | `aux2.ciam@vida.local` | `aux2987` |
+| Puesto | Cargo (crear si no existe) | Roles | Usuario / correo |
+|---|---|---|---|
+| Directora | Directora de centro | `intervencion`, `supervision`, `adm_usuarios` | `dir.ciam@vida.local` |
+| Trabajadora social 1 | Trabajadora social | `intervencion` | `ts1.ciam@vida.local` |
+| Trabajadora social 2 | Trabajadora social | `intervencion` | `ts2.ciam@vida.local` |
+| Trabajadora social 3 | Trabajadora social | `intervencion` | `ts3.ciam@vida.local` |
+| Abogada | Abogada | `intervencion` | `abogada.ciam@vida.local` |
+| Psicóloga | Psicóloga | `intervencion` | `psicologa.ciam@vida.local` |
+| Administrativa 1 | Administrativa | `tramitacion` | `adm1.ciam@vida.local` |
+| Administrativa 2 | Administrativa | `tramitacion` | `adm2.ciam@vida.local` |
+| Auxiliar de SS 1 | Auxiliar de servicios sociales | `consulta_basica` | `aux1.ciam@vida.local` |
+| Auxiliar de SS 2 | Auxiliar de servicios sociales | `consulta_basica` | `aux2.ciam@vida.local` |
+
+Las contraseñas no van en el repositorio. El constructor del mundo utiliza el fichero local de credenciales ignorado por Git (`vida/database/seeders/worlds/credenciales-demo.json`); esta redacción no revoca credenciales ni elimina el historial de Git.
 
 Las dos auxiliares atienden sin llevar casos ni agenda propia: registran los contactos informativos (`ciam_informacion`); las prescripciones a actividades de los participantes las hace `ts3`.
 

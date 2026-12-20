@@ -1,8 +1,10 @@
 # Consentimientos y requisitos de acción — Diseño funcional
 
 **Módulos afectados:** `Requisitos` (nuevo, transversal), `Consentimientos` (nuevo), `Ciudadania` (representación legal), `Documentos` (custodia del escaneo, generación del PDF), `Centro` (centros y servicios propietarios; actividades), `Intervencion`, `Agenda` y `Atencion` (puntos de verificación), `Usuarios` (permisos), `Auditoria`.
-**Estado:** diseño funcional v1 cerrado. Sin implementar.
-**Última revisión:** 11 de diciembre de 2026 (revisión 2: textos en borrador utilizables; consentimientos por centro o servicio)
+**Estado:** implementado el 2026-12-12. El motor de requisitos se especifica en `modulo-requisitos.md`. Se incorporan las decisiones DS-2026-12-11-02, DS-2026-12-12-01/02 y DS-2026-12-14-05; la discrepancia pendiente sobre anulación por el autor está en BACKLOG.
+**Última revisión:** 20 de diciembre de 2026 (consolidación documental; sin cambios de código)
+
+Los cuatro tipos iniciales de consentimiento del CIAM (`tratamiento_datos`, `autorizacion_actividades_menores`, `atencion_psicologica_menores`, `uso_imagen`) son configuración del paquete municipal, no siete tipos independientes (DS-2026-12-12-02). Las vías, soportes y firmas adicionales se configuran dentro de esos tipos; no hay lógica específica de CIAM en el núcleo.
 
 **Documentos relacionados:**
 - Origen: `docs/analisis-documentos-ciam-2026-12.md` (A8, B14, B16) y `docs/plan-demo-ciam-2026-12-21.md` (4.1, 4.2, riesgo R1).
@@ -66,16 +68,18 @@ No todo lo que hoy se firma como «consentimiento» lo es. El tipo indica su nat
 
 **RN-04 — Un registro por titular.** El consentimiento siempre es de una persona (el titular). Si una hoja cubre a varios hermanos con el mismo otorgante, se crea un registro por cada uno, todos vinculados al mismo documento (vínculo n:M de la custodia).
 
-**RN-05 — Ciclo de vida.** Estados: *pendiente de firma* → *pendiente de revisión* → *otorgado* / *denegado*; después, *revocado*, *caducado* o *anulado* (error de registro, con motivo). Solo *otorgado* y vigente cumple un requisito. Un *denegado* también se registra.
+**RN-05 — Ciclo de vida.** Estados: *pendiente de firma* → *pendiente de revisión* → *otorgado* / *denegado*; después, *revocado*, *caducado* o *anulado* (error de registro, con motivo). Solo *otorgado* y vigente cumple un requisito. Un *denegado* también se registra. El modelo valida las transiciones de estado y conserva el registro revisado; las acciones de revocación, caducidad y anulación se gestionan por los servicios.
 
-**RN-06 — Prueba en la custodia.** Un consentimiento solo pasa a *otorgado* o *denegado* con su documento firmado subido a la custodia (tipo documental del tipo de consentimiento) y marcado como **revisado** por un profesional con rol `intervencion`. Excepción: la naturaleza *información recibida* puede registrarse sin escaneo si así se configura en el tipo.
+**RN-06 — Prueba en la custodia.** Un consentimiento solo pasa a *otorgado* o *denegado* con su documento firmado subido a la custodia (tipo documental del tipo de consentimiento) y marcado como **revisado** por quien tiene el permiso de revisión y acceso correspondiente (§8). Excepción: la naturaleza *información recibida* puede registrarse sin escaneo si así se configura en el tipo.
 
 **RN-07 — Vigencia y renovación.** El tipo define la vigencia por defecto: indefinida, N meses, o hasta el fin de la Historia Social. También define qué pasa cuando cambia quién debería consentir (la persona cumple la edad umbral, cesa la representación) o cuando se publica una versión que exige renovar:
 - *sigue vigente*;
 - *requiere renovación* (por defecto): sigue cumpliendo durante un **periodo de gracia** de 30 días con aviso; después, no cumple;
 - *caduca*: deja de cumplir ese mismo día.
 
-**RN-08 — Revocación.** Un consentimiento o autorización se puede revocar en cualquier momento, con fecha y, si lo hay, documento. Efectos desde la fecha de revocación, nunca hacia atrás. La registra un profesional con rol `intervencion`.
+La publicación de una versión que exige renovar es una decisión expresa del administrador del sistema: los consentimientos de versiones anteriores pasan a aviso durante `dias_gracia` y después no cumplen, con independencia del efecto configurado para un cambio de otorgante. En tipos con vigencia hasta el cierre de la Historia Social, el mantenimiento registra la caducidad al detectarlo (la historia no conserva una fecha específica de cierre; verificar esta limitación si se requiere precisión temporal).
+
+**RN-08 — Revocación.** Un consentimiento o autorización se puede revocar en cualquier momento, con fecha y, si lo hay, documento. Efectos desde la fecha de revocación, nunca hacia atrás. La registra quien puede revisar el consentimiento (§8).
 
 **RN-09 — Verificación en el servidor.** Los requisitos se comprueban en el servidor, dentro del servicio que ejecuta la acción. Toda verificación con resultado distinto de *cumple*, y toda justificación, queda en la auditoría.
 
@@ -85,13 +89,13 @@ No todo lo que hoy se firma como «consentimiento» lo es. El tipo indica su nat
 
 **RN-12 — Permisos y requisitos son cosas distintas.** Los permisos dicen *quién* puede hacer una acción; los requisitos, *cuándo* se puede. Un requisito nunca da acceso a nada.
 
-**RN-13 — Tipos reservados.** Un tipo puede marcarse como *reservado* cuando su mera existencia revela información sensible. La vía del art. 156 CC (§4.3) marca como reservado el consentimiento aunque el tipo no lo sea. Los consentimientos reservados solo los ve quien puede ver la Historia Social de la persona. En los mensajes de verificación que ven otros roles, el requisito reservado aparece como «Requisito pendiente: consulte con el profesional de referencia», sin nombrar el tipo.
+**RN-13 — Tipos reservados.** Un tipo puede marcarse como *reservado* cuando su mera existencia revela información sensible. La vía del art. 156 CC (§4.3) marca como reservado el consentimiento aunque el tipo no lo sea. Los consentimientos reservados solo los ve quien puede ver la Historia Social de la persona. A estos efectos se elige la historia vigente y, si no existe, la última cerrada; si no hay historia se exige `historia.leer` y poder ver a la persona (DS-2026-12-11-02 D3 y DS-2026-12-14-05). Es una condición adicional, no sustituye las reglas de ámbito y titularidad de §8. En los mensajes de verificación que ven otros roles, el requisito reservado aparece como «Requisito pendiente: consulte con el profesional de referencia», sin nombrar el tipo.
 
 **RN-14 — Bloqueante es bloqueante.** Nadie, ni adm_sistema, puede saltarse un requisito *bloqueante*. Las urgencias se cubren configurando el requisito como *salvable con justificación*.
 
 **RN-15 — Los requisitos se suman.** Si a una acción le aplican varios requisitos, se exigen todos. El nivel del resultado es el más estricto de los que no se cumplen.
 
-**RN-16 — Propietario: centro o servicio.** Todo tipo de consentimiento pertenece a un centro o a un servicio (uno de los dos, obligatorio e inmutable si hay registros). Lo pueden generar y registrar los profesionales adscritos a ese centro o servicio, y los de UO superiores de las que desciende. Un consentimiento registrado vale para el tipo de su propietario, no para los de otros: el uso de imagen firmado en un CIAM no cuenta para otro CIAM aunque compartan clave común.
+**RN-16 — Propietario: centro o servicio.** Todo tipo de consentimiento pertenece a un centro o a un servicio (uno de los dos, obligatorio e inmutable si hay registros). Lo pueden generar y registrar los profesionales con el permiso correspondiente cuando la UO del centro o servicio propietario pertenece a su ámbito (`AmbitoUsuario`: adscripción directa, jerarquía orgánica o funcional; DS-2026-12-11-02 D2). Un consentimiento registrado vale para el tipo de su propietario, no para los de otros: el uso de imagen firmado en un CIAM no cuenta para otro CIAM aunque compartan clave común.
 
 **RN-17 — Cabecera del documento.** El documento impreso lleva en la cabecera el nombre del centro o servicio propietario, con el estilo institucional que le corresponda por su UO.
 
@@ -161,7 +165,7 @@ Situaciones en las que la ley permite un otorgante distinto del general. Se conf
 |---|---|---|
 | Art. 156 CC, violencia contra el otro progenitor o los hijos | El progenitor no agresor | Constancia de sentencia o procedimiento penal; registro de que se **informó previamente** al otro progenitor (fecha y medio) |
 | Imposibilidad de comunicar con el otro progenitor | Un progenitor | Declaración responsable |
-| Resolución judicial | Quien designe la resolución | La resolución |
+| Resolución judicial | Quien designe la resolución, registrado como persona en VIDA para identificar el bloque de firma | La resolución |
 
 ### 4.4 Ejemplos de configuración
 
@@ -199,7 +203,7 @@ Hoy `ciudadano_relaciones` distingue `progenitor`, `tutor_legal` y `representant
 - **Representante voluntario** (`representante`, sin título legal): no otorga consentimientos en nombre de la persona.
 - **Entidad pública tutora:** se registra en la ficha de la persona como *tutela de entidad pública* (órgano, fechas, documento).
 
-Estos datos se editan en el panel de Relaciones de la ficha, con el permiso `ciudadano.editar`.
+Estos datos se editan en el panel de Relaciones de la ficha con `CiudadanoPolicy::editarRelaciones` (permiso `ciudadano.editar_relaciones`, DS-2026-12-11-02 D4).
 
 ---
 
@@ -223,7 +227,7 @@ El PDF lleva: **nombre del centro o servicio propietario en la cabecera** (RN-17
 
 ### 6.3 Firmados fuera de VIDA
 
-«Registrar consentimiento existente»: sin código, con los mismos datos y el escaneo. La versión queda como «modelo externo».
+«Registrar consentimiento existente»: sin código impreso, con los mismos datos y el escaneo. VIDA asigna un código interno para agrupar la hoja y revisar los registros de varios titulares; los apartados corresponden a la versión publicada. Se conserva el carácter de documento firmado fuera de VIDA.
 
 ### 6.4 Pendientes
 
@@ -247,14 +251,14 @@ Un *pendiente de firma* caduca a los 30 días si no se sube. La tarjeta muestra 
 
 **Restricción del propietario.** Un requisito de *consentimiento vigente* solo aplica a acciones cuyo centro de la acción es el centro propietario del tipo. El ámbito lo acota más (un tipo de plan, una actividad), nunca lo amplía: Filament solo ofrece ámbitos compatibles (el propio centro, tipos de plan, actividades de ese centro). Los tipos cuyo propietario es un servicio no se pueden usar como requisito en la v1, porque ninguna acción del catálogo ocurre en un servicio; se generan, registran y consultan igual.
 
-Los requisitos se suman (RN-15). El centro que cuenta es el de la acción (el de la actividad, el del plan, el de la cita), no el de la UO del profesional.
+Los requisitos se suman (RN-15). El centro que cuenta es el de la acción (el de la actividad, el del plan, el de la cita), no el de la UO del profesional. Véase `modulo-requisitos.md` para el motor transversal.
 
 ### 7.2 Catálogo de acciones v1
 
 | Acción | Dónde se comprueba |
 |---|---|
-| Abrir Historia Social | `AperturaHistoriaService::abrir` |
-| Crear plan | `PlanDeIntervencionService::crear` (ámbito: tipo de plan) |
+| Abrir Historia Social | `AperturaHistoriaService::abrir`; no verifica si la historia ya existe y no se crea nada (DS-2026-12-11-02 D6) |
+| Crear plan | `PlanDeIntervencionService::crear` (ámbito: tipo de plan); los planes de unidad de convivencia sin titular individual no se verifican (DS-2026-12-11-02 D7) |
 | Inscribir en actividad | `InscripcionActividadService::inscribir` e `inscribirPorPrescripcion` |
 | Dar cita | `CitacionService::citar`, `citarDirecto`, `citarEnAgendaPropia` (las citas externas recibidas no se bloquean: se marcan con aviso) |
 | Registrar atención | `RegistroAtencionService::registrar` |
@@ -269,20 +273,20 @@ Los requisitos se suman (RN-15). El centro que cuenta es el de la acción (el de
 
 ## 8. Permisos
 
-| Acción | adm_sistema | Supervisión (sin intervención) | Intervención | consulta_basica |
-|---|---|---|---|---|
-| Catálogo de tipos, textos y reglas | Sí | No | No | No |
-| Requisitos de acción | Sí | No | No | No |
-| Ver consentimientos de la persona | Sí | No reservados, su ámbito, lectura | Sí, su ámbito | No reservados |
-| Generar documento | Sí | No | Sí, tipos de sus centros o servicios | Sí, no reservados de sus centros o servicios |
-| Subir firmado y registrar lo que figura | Sí | No | Sí, ídem | Sí, ídem (sus registros, el día de la subida) |
-| Marcar revisado | Sí | No | Sí | No |
-| Revocar | Sí | No | Sí | No |
-| Anular (error) | Sí | Sí, su centro o servicio | El autor, el mismo día | No |
-| Justificar un requisito salvable | — | — | Sí | Sí, en las acciones que puede hacer (dar cita) |
-| Editar representación legal | Sí | Según `ciudadano.editar` | Según `ciudadano.editar` | Según `ciudadano.editar` |
+| Acción | adm_sistema | Supervisión (sin intervención) | Intervención | consulta_basica | tramitacion |
+|---|---|---|---|---|---|
+| Catálogo de tipos, textos y reglas | Sí | No | No | No | No |
+| Requisitos de acción | Sí | No | No | No | No |
+| Ver consentimientos de la persona | Según ámbito, propietario y acceso definidos abajo | No reservados, según ámbito | Según ámbito | No reservados, según ámbito | Según acceso a persona y ámbito; sin permiso de generación |
+| Generar documento y registrar firmado | Sí, tipos en ámbito | No | Sí, tipos en ámbito | Sí, no reservados de tipos en ámbito | No |
+| Marcar revisado y revocar | Sí, sujeto a acceso | No | Sí, sujeto a acceso | No | No |
+| Anular (error) | Sí, conforme a la policy | Sí, su centro o servicio | El autor, el mismo día | El autor, el mismo día | No genera |
+| Justificar un requisito salvable | — | — | Sí | Sí, en las acciones que puede hacer (dar cita) | Según la acción autorizada |
+| Editar representación legal | Según `editarRelaciones` | Según `editarRelaciones` | Según `editarRelaciones` | Según `editarRelaciones` | Según `editarRelaciones` |
 
-Ver los consentimientos de una persona no depende del propietario: un profesional con acceso a la persona ve los de todos los centros y servicios (salvo reservados), porque le ayudan a saber qué ha firmado.
+Los permisos específicos son `consentimientos.generar` (adm_sistema, intervencion, consulta_basica), `consentimientos.revisar` (adm_sistema, intervencion) y `consentimientos.anular` (adm_sistema, supervision), DS-2026-12-12-01. Para ver, revisar o revocar hace falta poder ver a la persona y que esté en el ámbito de gestión de su Historia Social vigente (o se lea por equipo de plan en curso), o que el tipo sea de un centro o servicio del ámbito del usuario. La consulta libre desde fuera del ámbito no basta. La historia cerrada no amplía el ámbito (DS-2026-12-14-05); los reservados exigen además RN-13. Generar exige el tipo de su centro o servicio y poder ver a la persona, además de RN-13 si es reservado.
+
+**Anulación por error.** El permiso de anulación permite actuar sobre un tipo de su centro o servicio con acceso al consentimiento. El autor puede anular el mismo día sin permiso adicional de revisión (DS-2026-12-12-01, confirmada por DS-2026-12-20-02). La implementación actual exige además poder revisar para esta vía; la discrepancia está en BACKLOG y se corregirá solo tras autorización posterior a la demo. Se mantienen los requisitos de acceso al consentimiento y la auditoría.
 
 ---
 
@@ -305,14 +309,14 @@ requisitos_accion            id, accion, ambito_tipo, ambito_id, condicion (json
 requisito_justificaciones    id, requisito_id, accion, ciudadano_id, sujeto_type, sujeto_id, texto, usuario_id, created_at
 
 -- Consentimientos
-tipos_consentimiento         id, propietario_type (centro|servicio), propietario_id, codigo, clave_comun, nombre,
+tipos_consentimiento         id, propietario_type (clase del modelo Centro o Servicio), propietario_id, codigo, clave_comun, nombre,
                              naturaleza, ambito_representacion, tipo_documental_id, vigencia_meses,
                              vigencia_hasta_cierre_hs, efecto_cambio_otorgante, dias_gracia,
                              exige_escaneo, reservado, activo
 consentimiento_versiones     id, tipo_id, numero, texto, estado, validada, publicada_at, exige_renovar
 consentimiento_apartados     id, version_id, codigo, texto, orden
 consentimiento_reglas        id, tipo_id, orden, condicion (json), otorgante, firma_persona
-consentimiento_vias          id, tipo_id, via, otorgante
+consentimiento_vias          id, tipo_id, via, otorgante (determinado por la vía; vacío en resolución judicial)
 consentimientos              id, uuid, codigo_hoja, tipo_id, version_id, titular_id, estado, via,
                              reservado, fecha_firma, vigente_desde, vigente_hasta, revisado_por, revisado_at,
                              revocado_at, anulado_motivo, creado_por, timestamps

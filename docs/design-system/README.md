@@ -90,7 +90,7 @@ Warm neutrals + one trustworthy blue + one caring terracotta accent. White space
 
 ### Colour
 - **Primary — `--color-primary` / `#2A5B8A`** — *Azul Retiro*, a deep lake-blue. Used for primary actions, selected states and focus rings. Derived from the `blue-600/700` pair already present in Livewire templates, desaturated to feel calmer and more institutional.
-- **Accent — `--color-accent` / `#C76E4A`** — *Terracotta Madrileña*, a warm burnt-sienna. Used sparingly for highlights, hero shapes and to signal the citizen-care side of the product. Not for clickable actions.
+- **Accent — `--color-accent` / `#C76E4A`** — *Terracotta Madrileña*, a warm burnt-sienna. Used sparingly for highlights, hero shapes and to signal the citizen-care side of the product. Not for clickable actions. Como color de tema Bootstrap `accent`, usar `bg-accent-subtle` y `text-accent-emphasis` para etiquetas de acento (DS-2026-12-13-01).
 - **Neutrals** — a warm grey ramp (`--color-ink-*`) tuned slightly towards sepia rather than pure grey, so text on background feels softer.
 - **Semantic** — four functional colours, kept muted: `--color-success` sage-green, `--color-warning` amber ochre, `--color-danger` brick-red, `--color-info` mid-blue.
 - **Protected-records** — `--color-protected` deep plum, used only as a badge/border accent on screens showing protected citizens (VG, minors).
@@ -133,6 +133,7 @@ Flat-ish. White background, `1px` border, `--shadow-1`, `--radius-md`. Never sha
 - Content surfaces: `#FFFFFF`.
 - Section hero backgrounds (rare): `--color-sand` `#F2EADA`, with a single wide terracotta circle clipped at low opacity as a motif — never a photograph, never a gradient.
 - No repeating patterns, no grain, no noise, no illustrations behind text.
+- Excepción aprobada para la portada de acceso y páginas exteriores a la aplicación (documentación técnica, sistema de diseño, arquitectura): una ilustración plana en su propio bloque, nunca detrás del texto.
 
 ### Imagery
 Iconography instead of photos wherever possible (see ICONOGRAPHY). When a photograph is needed (e.g. a centre's exterior), treat it with a warm duotone filter — terracotta + cream — to keep it calm and consistent. Edges always rounded to `--radius-md`.
@@ -207,7 +208,7 @@ Pill (`--radius-pill`), `12px` text, `600` weight, uppercase-off. Background is 
 
 **Logos & wordmark.** No municipal logo is shipped with the repo. A provisional VIDA 360 wordmark has been drafted as `vida360-wordmark.svg` using the product typography. **Flagged** — please provide the real municipal logo usage rules if this is to appear alongside the Ayuntamiento de Madrid brand.
 
-**Illustrations.** None shipped, none invented. Empty states use a single large Heroicons glyph in `--color-ink-400` with accompanying copy.
+**Ilustraciones.** Solo en la portada de acceso y páginas exteriores a la aplicación: SVG propio, colores de los tokens, formas planas sin degradados ni sombras, bloque independiente y `alt` apropiado (vacío si es decorativa). Referencia: `vida/public/images/portada/barrio.svg`. No se permiten en la superficie operativa ni en Filament. Los estados vacíos usan un único icono Heroicons y su texto.
 
 ---
 

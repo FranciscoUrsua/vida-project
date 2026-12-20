@@ -127,10 +127,9 @@ sudo -u www-data php artisan migrate --force
 sudo -u www-data php artisan storage:link --force
 ```
 
-**No se ejecuta `php artisan db:seed` sin `--class`.** `DatabaseSeeder` mezcla catálogos con datos de
-ejemplo y crea usuarios de desarrollo con contraseñas conocidas.
+**No se ejecuta `php artisan db:seed` sin `--class`.** `DatabaseSeeder` mezcla datos generales y de ejemplo; no crea usuarios. Los mundos demo y sus constructores se niegan en producción; la página «Entornos Demo» no se ofrece en Filament.
 
-Desde el 9 dic 2026 (cierre de la 1.0, fase 3) los seeders de desarrollo o de prueba se niegan con `APP_ENV=production` antes de crear nada, con un mensaje que remite a `DatosInicialesSeeder` (trait `Database\Seeders\Concerns\SoloFueraDeProduccion`): `DatabaseSeeder`, `UsuariosSeeder`, `UoSeeder`, `CentroSeeder`, `AgendaSeeder`, `DocumentosSeeder`, `ParametroInformeSeeder`, `IntervencionSeeder`, `HerramientasPruebaAreaJuridicaSeeder` y `Demo\AgendaCentroPruebaSeeder`. Un seeder nuevo de tipo (c) usa el trait.
+Desde el 9 dic 2026 (cierre de la 1.0, fase 3) los seeders de desarrollo o de prueba se niegan con `APP_ENV=production` antes de crear nada, con un mensaje que remite a `DatosInicialesSeeder` (trait `Database\Seeders\Concerns\SoloFueraDeProduccion`): `DatabaseSeeder`, los seeders de datos de ejemplo y los de demo. `UsuariosSeeder` fue retirado; los usuarios se crean explícitamente. Un seeder nuevo de tipo (c) usa el trait.
 
 **Se ejecuta un solo seeder**, `DatosInicialesSeeder`, que carga los datos institucionales (tipo a) y nada más:
 
@@ -138,30 +137,33 @@ Desde el 9 dic 2026 (cierre de la 1.0, fase 3) los seeders de desarrollo o de pr
 sudo -u www-data php artisan db:seed --class='Database\Seeders\DatosInicialesSeeder' --force
 ```
 
-Cada seeder que llama solo crea lo que falta: no sobrescribe lo cambiado en el backoffice ni reactiva lo desactivado. Se puede volver a lanzar después de una actualización para añadir lo nuevo. Las dos cargas desde fuentes oficiales (catálogos oficiales; barrios y secciones censales) sí actualizan desde la fuente.
+Cada seeder general crea lo que falta, sin sobrescribir ni reactivar lo desactivado, salvo los catálogos oficiales que se actualizan desde su fuente. `DatosInicialesSeeder` no contiene UO, tipos de centro, planes, prestaciones ni territorio de municipio concreto. Tras crear el administrador inicial (§8), cargar el paquete municipal (§7.2) o configurar la organización manualmente. Ver `seeders.md` y `decisiones-tecnicas.md` §20.
 
 ### 7.1 Datos iniciales
 
-Criterio (RB1): **(a)** datos institucionales comunes a cualquier organización → `DatosInicialesSeeder`; **(b)** configuración de cada organización → backoffice (§8 y §8 bis); **(c)** datos de prueba o demo → nunca en producción.
+Criterio (RB1): **(a)** datos institucionales comunes a cualquier organización → `DatosInicialesSeeder`; **(b)** configuración de cada organización → paquete municipal explícito o backoffice (§7.2, §8 y §8 bis); **(c)** datos de prueba o demo → nunca en producción.
 
 | Elemento | Tipo | De dónde sale | Quién | Qué falla si falta |
 |---|---|---|---|---|
 | Permisos, roles y nivel de supervisión de cada rol | a | `PermisosSeeder`, `RolesSeeder`, `ConfiguracionRolesSeeder` | seeder | Nadie puede hacer nada; sin roles no se puede crear el primer `adm_sistema` |
-| Configuración global (nombre de la organización, municipio…) | a | `OrganizacionSeeder` → `ConfiguracionSeeder` | seeder; revisar en «Configuración del sistema» | Nombre de la organización vacío en la UO raíz y en la interfaz |
-| Colectivos protegidos y SAMUR Social | a | `OrganizacionSeeder` | seeder | No se puede marcar a una persona como protegida, **sin aviso** |
-| Distritos, barrios y secciones censales de Madrid | a | `OrganizacionSeeder` (y las migraciones) | seeder | La asignación de centro por domicilio no encuentra centro |
+| Configuración global (nombre de la organización, municipio, código INE) | a / b | `ConfiguracionSeeder` crea claves vacías; el paquete municipal o el administrador les da valores | `adm_sistema` | Identidad de organización incompleta; sin código INE no se construye sección censal |
+| Colectivos protegidos | a | `OrganizacionSeeder` | seeder | Catálogo de protección incompleto |
+| Servicios de emergencia del municipio (Madrid: SAMUR Social) | b | Paquete municipal | administrador | Configuración municipal incompleta; su existencia no concede acceso por sí sola |
+| Distritos, barrios y secciones censales | b | Paquete municipal, módulo `territorio`, o configuración | administrador | La asignación por domicilio no encuentra territorio |
 | Tipos de unidad organizativa | a | `TiposUnidadOrganizativaSeeder` | seeder | El formulario de UO no ofrece tipos: no se puede crear la estructura |
-| UO raíz, con `nombre_organizacion` | a | `UnidadOrganizativaRaizSeeder` (solo si no hay ninguna UO) | seeder; `adm_sistema` la renombra si hace falta | Sin UO no se crean los tipos de centro |
+| UO raíz y estructura | b | Paquete municipal o backoffice | `adm_sistema` | Sin UO no se crean centros |
 | Tipos de relación entre personas | a | `TipoRelacionSeeder` | seeder | No se pueden registrar relaciones |
 | Cargos, roles sugeridos por cargo, titulaciones, tipos de relación laboral | a | `CargosSeeder`, `RolesSugeridosCargoSeeder`, `TitulacionesSeeder`, `TiposRelacionProfesionalSeeder` | seeder | El alta de profesionales no ofrece opciones |
-| Catálogos del sistema (incluido `centro.tipo`) | a | `CatalogosSistemaSeeder` | seeder | Formularios de prestaciones sin opciones; sin `centro.tipo` no hay tipos de centro |
+| Catálogos del sistema | a | `CatalogosSistemaSeeder` (sin `centro.tipo`) | seeder | Formularios sin opciones |
+| Catálogo `centro.tipo` | b | Paquete municipal o configuración | administrador | No hay catálogo de tipos de centro |
 | Países, estudios, situación laboral e idiomas | a | `CatalogosOficialesSeeder` (y una migración) | seeder | Ficha sociodemográfica sin opciones |
 | Catálogos de intervención comunitaria | a | `CatalogosComunitariaSeeder` (y una migración) | seeder | Directorio y actividades comunitarias sin opciones |
 | Tipos de espacio, tipos de actividad y segmentos de población | a | `CatalogosCentroSeeder` | seeder | Centros, espacios y actividades sin opciones |
-| Los 13 tipos de centro base | a | `TiposCentroSeeder`, con la UO raíz como UO funcional si no existe la prevista | seeder; `adm_sistema` ajusta UO funcional, horario y «Citas» en cada tipo (§8 bis) | No se pueden crear centros, y las prestaciones quedan **sin tipos de centro, sin aviso** |
-| Tipos de plan (ASP general y especializados) | a | `TipoPlanSeeder` | seeder | «+ Abrir plan» no aparece, **sin aviso** |
+| Tipos de centro | b | Paquete municipal o backoffice | `adm_sistema` | No se pueden crear centros |
+| Tipos de plan | b | Paquete municipal o backoffice | `adm_sistema` | No se pueden abrir planes |
 | Tipos documentales | a | `TiposDocumentalesSeeder` (el del PISO, una migración) | seeder | No se pueden subir documentos |
-| Las 113 prestaciones de la Guía 2026 y sus 22 categorías | a | `PrestacionesSeeder`, después de los tipos de centro | seeder; revisar vías de acceso y tipos de centro (§8) | Catálogo de prestaciones vacío |
+| Prestaciones municipales y sus categorías | b | Paquete municipal o backoffice | `adm_sistema`; revisar vías de acceso y tipos de centro | Catálogo de prestaciones vacío |
+| Tipos de consentimiento y configuración de servicios (p. ej. CIAM) | b | Paquete municipal o backoffice | `adm_sistema`; validar contenido con los responsables | Sin tipos, instrumentos y requisitos específicos |
 | Escalas (Barthel, Pfeiffer, Lawton-Brody) y áreas del encargo | a | `EscalaSeeder`, `AreasEncargoSeeder` | seeder | Sin escalas; encargos profesionales sin áreas |
 | Ficha sociodemográfica | a | `FichaSociodemograficaSeeder` | seeder | La tarjeta de la ficha de la persona no tiene ficha |
 | Perfiles de anonimización | a | `PerfilesAnonimizacionSeeder` | seeder | No hay exportaciones anonimizadas |
@@ -171,17 +173,32 @@ Criterio (RB1): **(a)** datos institucionales comunes a cualquier organización 
 | UO, centros, unidades tramitadoras | b | Backoffice (§8) | `adm_sistema` | — |
 | Profesionales, usuarios y perfiles horarios | b | Backoffice, «Usuarios y Profesionales»; el perfil horario lo crea la adscripción y lo verifica la supervisión | `adm_usuarios`, supervisión | Sin perfil horario el profesional no está en el cuadrante |
 | Plantillas de informe, fichas y tipos de valoración, parámetros de informe | b | Backoffice | `adm_sistema` | El asistente de informes y las valoraciones no ofrecen nada; pie de informe sin datos |
-| Usuarios de desarrollo | c | `UsuariosSeeder` | nunca | Contraseñas conocidas |
+| Usuarios de desarrollo y demo | c | Mundos, fichero local de credenciales | nunca | No hay cuentas de demo en producción |
 | Estructura de UO, centros, red, horario y tipos de slot de ejemplo | c | `UoSeeder`, `CentroSeeder`, `AgendaSeeder` | nunca | — |
 | Plantilla, parámetros, fichas y valoración de ejemplo | c | `DocumentosSeeder`, `ParametroInformeSeeder`, `IntervencionSeeder` | nunca | — |
 | Herramientas y agenda de prueba | c | `HerramientasPruebaAreaJuridicaSeeder`, `Demo\AgendaCentroPruebaSeeder` | nunca | — |
 | Mundos demo | c | `demo:load`, `demo:reset`, página de Filament | nunca: se niegan con `APP_ENV=production` | — |
 
+### 7.2 Paquete del municipio
+
+La configuración municipal reside en `vida/database/municipios/<slug>/`; el manifiesto declara los módulos y adaptadores. La carga no la inicia ninguna migración ni el seeder general. Para una instalación de Madrid, después de crear el administrador inicial:
+
+1. `sudo -u www-data php artisan vida:municipio:validar madrid`: comprobar errores y avisos; los errores impiden cargar.
+2. `sudo -u www-data php artisan vida:municipio:cargar madrid --dry-run`: revisar creados, existentes, diferencias y omisiones, especialmente nuevas UO y centros.
+3. `sudo -u www-data php artisan vida:municipio:cargar madrid`: crea lo que falta, no cambia ni borra lo existente, incluidas las configuraciones de servicios como CIAM (contenidos aún pendientes de validación por sus responsables).
+4. `sudo -u www-data php artisan vida:municipio:estado`: comprobar paquete cargado y lo que falta.
+
+En instalaciones existentes se siguen los mismos pasos, revisando detenidamente el informe en seco; no presupone que los datos anteriores coincidan con el paquete ni los reactiva. Los cambios de una versión del paquete sobre registros existentes se revisan manualmente a partir de las diferencias (DS-2026-12-14-15).
+
+**Formato del territorio y adaptadores.** Los CSV separados por punto y coma (`territorio/distritos.csv`, `barrios.csv`, `secciones_censales.csv`) tienen los códigos tal como se guardan: distrito de dos cifras; barrio hasta 10 caracteres, número dentro del distrito hasta 5; sección INE de diez cifras con prefijo `codigo_ine` y número dentro del distrito de hasta 5. Todo barrio y sección pertenece a distrito; si el municipio no tiene distritos se utiliza `01`. Los adaptadores se declaran en `adaptadores` del manifiesto, con implementación fuera del núcleo en `vida/app/Municipios/<Municipio>/` y configuración en `vida/config/municipios/<nombre>.php`. El adaptador de padrón declara la clase mediante `conector_padron`; se activa por su identificador en `padron.conector` (Madrid: `epob_conecta`). Las credenciales no se ponen en el manifiesto.
+
+El formato de almacenamiento de `callejero_portales` conserva la estructura del callejero madrileño (entre otros `cod_ndp`, `cod_via`, `clase_via`, `particula_via` y `tipo_numero`); cada importador traduce su fuente a esa estructura mediante `ImportadorCallejeroInterface::filas()`. El simulador del geocodificador solo se usa en tests; el del padrón solo fuera de producción si está seleccionado. Los datos inventados no representan geografía real.
+
 ## 8. Primer usuario y configuración inicial
 
-1. Crear el primer usuario `adm_sistema` con `php artisan tinker` como `www-data` (el modelo cifra la contraseña con el cast `hashed`), con `debe_cambiar_contrasena = true`.
-2. Entrar en `/admin` y configurar la estructura real: renombrar la UO raíz si hace falta y crear debajo el resto de UO; en cada tipo de centro, su UO funcional (los tipos nacen colgados de la UO raíz); centros (tipo, ámbito y modo; todos los del mismo tipo con igual modo, ventana y segmentos), unidades tramitadoras, profesionales y usuarios (con DNI para firmar informes, B18). Para que un centro dé citas, seguir §8 bis.
-3. Revisar a mano las vías de acceso y los tipos de centro de las 113 prestaciones.
+1. Crear el administrador inicial con `sudo -u www-data php artisan vida:crear-admin` (pide correo, nombre y contraseña, o `--generar`); se exige cambio de contraseña.
+2. Cargar el paquete si existe (§7.2); en otro caso crear UO raíz, tipos de centro y de plan manualmente. Entrar en `/admin` y revisar la estructura real, UO funcionales, centros, unidades tramitadoras, profesionales y usuarios. Para que un centro dé citas, seguir §8 bis.
+3. Revisar a mano las vías de acceso y los tipos de centro de las prestaciones del municipio.
 
 ## 8 bis. Configuración mínima para que un centro funcione
 
@@ -218,8 +235,7 @@ sudo -u www-data php artisan sistema:vigilar                                    
 curl -fsS https://<dominio>/up                                                         # 200
 ```
 
-Y a mano, con un usuario de prueba: entrar, buscar una persona, subir un PDF y una imagen a su
-ficha y abrirlos.
+Y a mano, con un usuario de prueba autorizado: entrar, buscar una persona, subir un PDF y una imagen a su ficha y abrirlos. Si cambia la versión del paquete municipal, revisar primero `vida:municipio:cargar <slug> --dry-run` y cargar solo previa autorización, teniendo presente que no actualiza registros existentes (§7.2).
 
 ## 11. Checklist de salida
 

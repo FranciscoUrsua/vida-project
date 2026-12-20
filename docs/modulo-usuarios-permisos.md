@@ -254,10 +254,10 @@ El rol depende del servicio, no de la titulación: las abogadas integradas en el
 **Perfil:** Ordenanzas, personal de información y control, personal auxiliar de programas temporales de empleo en servicios de gestión directa, personal auxiliar de gestión indirecta.
 
 **Capacidades** (implementadas en la fase 4, 15 nov 2026; detalle en `docs/roles-consulta-basica-tramitacion.md` §3):
-- Buscar ciudadanos y abrir su ficha: identificación y contacto, unidad de convivencia (solo lectura), relaciones, existencia y estado de la Historia Social con su profesional de referencia, e historial de citas. Sin prestaciones, situación social ni contenido de la Historia Social.
+- Buscar ciudadanos y abrir su ficha: identificación y contacto, unidad de convivencia y relaciones (gestión conforme a las reglas de ámbito y permisos de `modulo-ciudadania.md` §3.4), existencia y estado de la Historia Social con su profesional de referencia, e historial de citas. Sin prestaciones, situación social ni contenido de la Historia Social.
 - Dar de alta ciudadanos, con el control de duplicados del flujo existente (`AltaCiudadano`).
 - Modificar datos de identificación y contacto.
-- Crear, editar y cerrar relaciones entre ciudadanos. No edita la unidad de convivencia.
+- Crear, editar y cerrar relaciones entre ciudadanos; gestionar la convivencia desde la ficha y el alta según `modulo-ciudadania.md` §3.4 (10 dic 2026).
 - Gestionar citas según `docs/modulo-citas.md` §7: bandeja de citación, dar citas, reprogramar y cancelar (no las propias), identificar citas externas pendientes.
 - Subir documentos a la carpeta del ciudadano o a una solicitud, y gestionar solo los suyos durante el día de la subida (sustituir, recatalogar, retirar).
 
@@ -349,9 +349,11 @@ Sugerencias iniciales (seeder `RolesSugeridosCargoSeeder`, alineado el 2026-09-2
 
 **Política (provisional, B2).** Al menos 12 caracteres, con letras y números, y distinta de la actual. Sin caducidad periódica. La confirmación con el Ayuntamiento la lleva el Delegado Digital.
 
-**Cambio obligatorio.** La contraseña que pone `adm_usuarios` en el backoffice, al dar de alta un usuario o al cambiársela, marca `users.debe_cambiar_contrasena`. Mientras esté marcada, el usuario solo puede abrir «Cambiar contraseña» y cerrar la sesión, tanto en la aplicación como en `/admin` (middleware `ExigirCambioContrasena`). Al cambiarla sigue el acceso normal: la bienvenida si es su primer acceso, o su página de inicio. Los usuarios creados por seeders o por consola no quedan marcados. Recuperar la contraseña por el atajo sin correo (`AvisoContrasenaOlvidada`) termina en una contraseña asignada, así que también obliga a cambiarla.
+**Cambio obligatorio.** La contraseña que pone `adm_usuarios` en el backoffice, al dar de alta un usuario o al cambiársela, marca `users.debe_cambiar_contrasena`. Mientras esté marcada, el usuario solo puede abrir «Cambiar contraseña» y cerrar la sesión, tanto en la aplicación como en `/admin` (middleware `ExigirCambioContrasena`). Al cambiarla sigue el acceso normal: la bienvenida si es su primer acceso, o su página de inicio. El administrador inicial creado con `vida:crear-admin` queda marcado; las cuentas de desarrollo y demo proceden de mundos, no de un seeder de usuarios con credenciales escritas en el repositorio. Ver `seeders.md`. Recuperar la contraseña por el atajo sin correo (`AvisoContrasenaOlvidada`) termina en una contraseña asignada, así que también obliga a cambiarla.
 
 **Bloqueo por intentos.** Cinco fallos en 15 minutos con el mismo identificador desde la misma IP bloquean ese identificador en esa IP durante 15 minutos, aunque después se escriba la contraseña correcta. El mensaje es el mismo exista o no la cuenta: «Demasiados intentos fallidos. Vuelve a intentarlo dentro de 15 minutos.» El login operativo y el del backoffice comparten la cuenta de fallos (`LimiteIntentosAcceso`). Un acceso correcto antes del bloqueo pone la cuenta a cero. El inicio del bloqueo queda en la auditoría (`acceso_bloqueado`), una sola vez.
+
+**Portada de acceso (13 dic 2026).** Cuatro bandas: cabecera (marca y enlaces Documentación/GitHub), presentación con tarjeta de acceso (en móvil, tarjeta primero), información sobre software libre y documentación técnica, y sobre la demo si `APP_DEMO=true`, más pie. La configuración de enlaces es `portada.repositorio_url` y `portada.documentacion` en `config/vida.php`; sin URL se muestra como texto próximo. La etiqueta de entorno viene de `APP_ENV_LABEL`. El formulario no cambia; ilustración y colores conforme al sistema de diseño y DS-2026-12-13-01.
 
 ---
 

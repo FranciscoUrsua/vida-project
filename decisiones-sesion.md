@@ -1123,3 +1123,21 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «Sí, reformularlo en esos términos (recomendado)».
 - **Estado:** aplicada (documentación; no implementación).
 - **Dónde se aplicó:** `docs/principios-vida360.md` §4.5 y `docs/api.md` §2. No aprueba el resto de `docs/marco-integraciones.md` ni cambios en el código.
+
+## DS-2026-12-20-02
+
+- **Fecha y hora:** 2026-12-20 19:39 (Europe/Madrid; registro documental)
+- **Tarea:** fase 3 de revisión documental, discrepancia de PD-2026-12-12-02.
+- **Pregunta (literal):** «La decisión de consentimientos decía que el autor puede anular el mismo día sin permiso adicional; la implementación propuesta exige además poder revisar. ¿Qué regla debe quedar en la especificación? Cualquier ajuste de código quedará para después de la demo.»
+- **Respuesta (literal):** «Mantener la decisión original y registrar la discrepancia en BACKLOG».
+- **Estado:** en BACKLOG (especificación actualizada; discrepancia de implementación pendiente).
+- **Dónde se aplicó:** `docs/modulo-consentimientos.md` §8; BACKLOG. No se modificó la policy.
+
+## DS-2026-12-20-03
+
+- **Fecha y hora:** 2026-12-20 19:39 (Europe/Madrid; registro documental)
+- **Tarea:** fase 3 de revisión documental, PD-2026-12-14-01.
+- **Pregunta (literal):** «La PD del 14 de diciembre propone retirar una columna con antiguas contraseñas de demo de una instrucción histórica pública. ¿Autorizas esa excepción a la regla de no reescribir instrucciones históricas? Quitarlas del fichero actual no las elimina del historial de Git ni revoca posibles credenciales activas.»
+- **Respuesta (literal):** «Sí, retirar la columna del fichero actual; no tocar historial ni cuentas».
+- **Estado:** aplicada (documentación).
+- **Dónde se aplicó:** `docs/instrucciones-cli/2026-09-demo-ciam-aditivo.md` §5.2; no se reescribe el historial ni se tocan las cuentas.

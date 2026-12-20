@@ -2,6 +2,18 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-20 — Fase 3 de la revisión documental: consolidación de PD
+
+Área: documentación, autorización expresa del responsable para publicar en master sin código ni configuración. Se revisan las 36 PD abiertas después de la fase 2. Se cierran 34 por incorporación o superación, se mantienen 2 pendientes. Los textos de origen y su trazabilidad se conservan en Git; las instrucciones históricas no se reescriben, salvo la excepción expresa de seguridad.
+
+- Padrón y convivencia: PD-2026-12-10-01/02 y 04–07 incorporadas, adaptadas al paquete municipal y a las decisiones posteriores. PD-10-04 queda superada como propuesta de marco general (en revisión); se documenta el contrato vigente de padrón sin aprobar el marco de integraciones. PD-10-08 superada por AGENTS y la retirada del PHPDoc generado. PD-10-03 abierta: falta el guion de staging citado; ya referenciada en BACKLOG. DS-2026-12-14-07/08 siguen pendientes.
+- Encuestas: PD-2026-12-10-09 a 11 y PD-2026-12-11-01 a 03 consolidadas en módulo y tipo de centro: permisos, TF-ESA, NS/NC explícito, gestión tras desactivar y exportación pendiente (DS-2026-12-10-01, DS-2026-12-11-01). No editar instrucciones históricas ni ejecutar tests.
+- Consentimientos y requisitos: PD-2026-12-11-04 y PD-2026-12-12-01 a 03 incorporadas en las fuentes de consentimiento, ciudadanía, documentos y centros; nuevo `modulo-requisitos.md`. El responsable confirma conservar la anulación por autor el mismo día sin permiso de revisión adicional (DS-2026-12-20-02); discrepancia de implementación en BACKLOG. Se conserva la distinción de historia vigente/cerrada (DS-2026-12-14-05).
+- Portada y planes: PD-2026-12-13-01 a 04 consolidadas (DS-2026-12-13-01/02), incluyendo valoración profesional, interpretación por sección, instrumentos e impresión. PD-13-05 consolidada junto con PD-15-01: seeder de configuración del CIAM retirado; configura el paquete municipal. PD-13-06 superada por el guion completo existente. No aprobar fuentes ausentes por referencia.
+- PD-2026-12-14-01: retirada autorizada de la columna de contraseñas de la instrucción histórica (DS-2026-12-20-03); no se reformula el resto de la instrucción, ni se borra el historial ni se cambian cuentas. PD-14-02/03/05 y PD-15-01 a 04 incorporadas y conciliadas en el runbook, seeders y asignación. PD-14-04 abierta: decidir conservación del JSON de referencia, ahora que la carga usa CSV del paquete; no se elimina ningún fichero de referencia.
+- PD-2026-12-16-01/02 y PD-2026-12-17-02: documentación de seeders de demo, comprobaciones y guion operativo. La instantánea del 16 dic sigue desactualizada según SESSION (faltan los cambios de Inés y Lucía); no se ha recreado ni restaurado. Se deja el paso pendiente antes de usarla como punto de restauración.
+- Validación: revisión documental de fuentes, DS y código asociado en la revisión de master, sin modificar ni ejecutar código, tests, seeders, configuración ni despliegue. Pendientes adicionales de seguridad y operación en BACKLOG; siguiente fase: mapa documental y retirada de documentos obsoletos.
+
 ## 2026-12-20 — Fase 2 de la revisión documental: coherencia normativa
 
 Área: documentación. El responsable autorizó expresamente la modificación directa en master y la reformulación de API First (DS-2026-12-20-01). Sigue vigente la congelación de código hasta la demo del 21.

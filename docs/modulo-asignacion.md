@@ -76,9 +76,9 @@ Divisiones oficiales del municipio, jerárquicas:
 |---|---|---|
 | Distrito | 21 — Barajas | Código de distrito (2 dígitos) |
 | Barrio | 214 — Timón | Distrito + barrio. El código del barrio solo es único dentro de su distrito |
-| Sección censal | 2807921028 | Código INE de 10 dígitos: provincia (28), municipio (079), distrito (21), sección (028). El número de sección solo es único dentro de su distrito |
+| Sección censal | 2807921028 (ejemplo de Madrid) | Código INE de 10 cifras: código de municipio (5: provincia y municipio), distrito (2) y sección (3). El prefijo se toma de `codigo_ine` de la configuración, no de una constante. Sin él no se construye el código. El número de sección solo es único dentro del distrito |
 
-Se cargan de los datos oficiales y se gestionan como catálogo. No se editan a mano salvo corrección.
+Se cargan mediante el módulo `territorio` del paquete municipal (`vida:municipio:cargar <slug>`), no en una migración. Los CSV canónicos `territorio/distritos.csv`, `barrios.csv` y `secciones_censales.csv` incluyen los códigos tal como se guardan y columnas propias de VIDA. El adaptador de Madrid los traduce desde las fuentes oficiales (`madrid:territorio:traducir`); otros municipios traducen sus fuentes al mismo contrato. Se gestionan como catálogo; no se editan a mano salvo corrección. Ver `puesta-en-produccion.md` §7.2.
 
 Las "zonas censales" que usa Madrid para repartir profesionales son agrupaciones de secciones censales; el modelo las admitiría si en el futuro se implementa la asignación geográfica de profesionales.
 

@@ -18,7 +18,7 @@ Use this when producing UI, slides, prototypes or marketing for **VIDA 360** (*V
    - Filament: tema VIDA y componentes nativos.
 
 ## Palette in one line
-Primary `#2A5B8A` (Azul Retiro) · Accent `#C76E4A` (Terracotta) · Paper `#FAF7F1` · Ink-900 `#1D160E` · Protected `#6B3D6B`.
+Primary `#2A5B8A` (Azul Retiro) · Accent `#C76E4A` (Terracotta; tema Bootstrap `accent`, utilidades `bg-accent-subtle` y `text-accent-emphasis`) · Paper `#FAF7F1` · Ink-900 `#1D160E` · Protected `#6B3D6B`.
 
 ## Type in one line
 Source Sans 3 (UI) · Source Serif 4 (display only) · JetBrains Mono (codes, DNI, audit IDs).
@@ -36,7 +36,7 @@ Source Sans 3 (UI) · Source Serif 4 (display only) · JetBrains Mono (codes, DN
 - Never create `xxx-btn`, `xxx-input`, `xxx-modal` classes when Bootstrap already covers it.
 - Icons: **Heroicons** everywhere via `<x-heroicon-o-name />` (outline) or `<x-heroicon-s-name />` (solid), using `blade-ui-kit/blade-heroicons`. Dynamic names: `<x-dynamic-component :component="'heroicon-o-' . $name" />`. No Bootstrap Icons, no Tabler Icons, no icon CDNs, no icon fonts.
 - No structural inline styles in Blade. Inline styles only for unavoidable dynamic values.
-- No gradients, no glassmorphism, no bounce animation, no decorative SVGs, no emoji in product chrome. Exception: the agenda hatch (`.op-agenda-trama`, a `repeating-linear-gradient` of thin diagonal lines) marks travel time and pauses in the centre agenda, so that colour never carries the meaning alone (RN-AC-03).
+- No gradients, no glassmorphism, no bounce animation, no decorative SVGs, no emoji in product chrome. Excepción: solo portada de acceso y páginas exteriores a la aplicación pueden contener una ilustración plana en bloque independiente, con SVG propio, tokens y texto alternativo apropiado; prohibida en operación y Filament. Ver README. Exception: the agenda hatch (`.op-agenda-trama`, a `repeating-linear-gradient` of thin diagonal lines) marks travel time and pauses in the centre agenda, so that colour never carries the meaning alone (RN-AC-03).
 
 ## Fixed terminology
 `Ciudadano/a` · `Historia Social` · `Plan de intervención` · `Prestación` · `Apunte` · `Derivación` · TSR · SIA · ASP · VG · PSH · UO.

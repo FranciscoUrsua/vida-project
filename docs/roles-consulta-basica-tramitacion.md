@@ -25,7 +25,7 @@ Perfil: ordenanzas, personal de información y control, personal auxiliar de pro
 | Bloque | Acceso | Detalle |
 |---|---|---|
 | Datos de identificación y contacto (Capa 1) | Lectura y edición | Nombre, fecha de nacimiento, sexo, domicilio, teléfono, email, canal preferido, documentos de identidad |
-| Unidad de convivencia | Lectura | Convivientes actuales, como ya muestra la ficha en modo solo lectura |
+| Unidad de convivencia | Lectura y gestión | Convivientes actuales. Alta, baja, verificación y aceptación de convivientes propuestos por el padrón según la regla de `modulo-ciudadania.md` §3.4 |
 | Relaciones | Lectura y edición | Relaciones vigentes con su tipo, con alta, edición y cierre. Los tipos de relación son datos objetivos (cónyuge, pareja de hecho, hijo/a…) |
 | Historia Social | Solo existencia | Si existe, su estado (abierta, en seguimiento, cerrada) y el profesional de referencia, si lo hay. Nada más: ni número de historia, ni fechas, ni planes, ni apuntes, ni timeline |
 | Citas | Historial completo | Pasadas y programadas, de cualquier centro, con etiqueta pública del tipo y centro (`modulo-citas.md` §6 bis) |
@@ -64,7 +64,7 @@ Puede subir documentos a la carpeta del ciudadano o a un proceso administrativo 
 - Gestionar citas según `modulo-citas.md` §7: bandeja de citación, dar citas, reprogramar y cancelar (no las propias), identificar citas externas pendientes. Desde la **agenda del centro** (`agenda.ver_centro`, `docs/modulo-agenda-centro.md`) ve la agenda de todos los profesionales de los centros de sus UO y da, reprograma y cancela citas sobre la rejilla; sin el motivo de la solicitud, el título de los eventos internos ni el tipo de las ausencias, y sin el nombre de las personas protegidas fuera de su centro (F4-1).
 - Subir documentos y gestionar los suyos del día (§3.3).
 
-No edita la unidad de convivencia: su composición pertenece a la pantalla de intervención (`modulo-ciudadania.md` §3.4).
+Gestiona la unidad de convivencia en la ficha y en el alta (decisión del 10 dic 2026), con las reglas de `modulo-ciudadania.md` §3.4. Esto no le concede acceso a la Historia Social.
 
 ## 4. Tramitación (`tramitacion`) — implantado en solicitudes, ficha, citas y documentos (15 nov 2026)
 
@@ -147,7 +147,7 @@ Implementados en la fase 4; la lista definitiva por rol está en `modulo-usuario
 | Citas en la ficha | Historial completo, pasadas y programadas, con etiqueta pública del tipo y centro |
 | Alta de ciudadanos | `consulta_basica` puede dar altas |
 | Relaciones | `consulta_basica` las ve y las edita; son datos objetivos |
-| Unidad de convivencia | `consulta_basica` solo la ve |
+| Unidad de convivencia | `consulta_basica` y `tramitacion` la gestionan desde la ficha con la misma regla que las relaciones (10 dic 2026) |
 | Colectivos protegidos | `consulta_basica` ve solo datos objetivos y no ve el banner de protegido |
 | Banner de protegido | Solo para `intervencion` al intentar acceder a datos sensibles (sociales, de salud…) |
 | Documentos de `consulta_basica` | Solo los suyos, durante el día de la subida: sustituir, recatalogar y retirar |

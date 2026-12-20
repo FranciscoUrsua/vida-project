@@ -1,6 +1,6 @@
 # Seeders — VIDA 360
 
-Inventario completo de seeders del proyecto, con descripción de los datos que genera cada uno,
+Inventario de seeders del proyecto, con descripción de los datos que genera cada uno,
 el orden de ejecución y el estado de integración en el flujo principal.
 
 ---
@@ -9,78 +9,45 @@ el orden de ejecución y el estado de integración en el flujo principal.
 
 Hay dos seeders que orquestan a los demás, con distinto fin:
 
-- **`DatabaseSeeder`** (`database/seeders/DatabaseSeeder.php`) es el de **desarrollo**. Mezcla los datos institucionales con datos de ejemplo (estructura de UO, centros, red, horario y tipos de slot) y usuarios de desarrollo con contraseñas conocidas. Se ejecuta con `php artisan db:seed` desde `vida/`, solo en desarrollo. **No se ejecuta en producción.**
-- **`DatosInicialesSeeder`** (`database/seeders/DatosInicialesSeeder.php`) es el de **producción**: carga solo los datos institucionales (tipo a del criterio RB1) y nada más. Se ejecuta con `php artisan db:seed --class='Database\Seeders\DatosInicialesSeeder' --force`. Procedimiento: `docs/puesta-en-produccion.md` §7.
+- **`DatabaseSeeder`** (`database/seeders/DatabaseSeeder.php`) es el de **desarrollo**. Mezcla datos generales con datos de ejemplo y aún invoca algunos seeders de Madrid redundantes respecto al paquete. No crea usuarios. Se ejecuta con `php artisan db:seed` desde `vida/`, solo en desarrollo. **No se ejecuta en producción.**
+- **`DatosInicialesSeeder`** (`database/seeders/DatosInicialesSeeder.php`) es el general, también para **producción**: carga solo datos institucionales comunes (tipo a), nunca UO, tipos de centro, planes ni prestaciones de un municipio. Se ejecuta con `php artisan db:seed --class='Database\Seeders\DatosInicialesSeeder' --force`. Procedimiento: `docs/puesta-en-produccion.md` §7.
 
-Criterio RB1 (`docs/instrucciones-cli/2026-12-runbook-datos-iniciales.md`): **(a)** datos institucionales comunes a cualquier organización → seeder idempotente (los de tipo a solo crean lo que falta, salvo las cargas desde fuentes oficiales), también en producción; **(b)** configuración de cada organización → backoffice; **(c)** datos de prueba o demo → nunca en producción (`DS-2026-12-07-01` y `DS-2026-12-07-02`).
+Criterio RB1 (`docs/instrucciones-cli/2026-12-runbook-datos-iniciales.md`): **(a)** datos institucionales comunes a cualquier organización → seeder idempotente (los de tipo a solo crean lo que falta, salvo las cargas desde fuentes oficiales), también en producción; **(b)** configuración de cada organización → paquete municipal explícito o backoffice; **(c)** datos de prueba o demo → nunca en producción (`DS-2026-12-07-01` y `DS-2026-12-07-02`).
 
 ### `DatabaseSeeder` (desarrollo)
 
-Invoca los seeders en este orden:
+Orden actual, según su implementación: permisos, roles, configuración de roles, UO de ejemplo; Organización; las cuatro piezas municipales `ConfiguracionMadridSeeder`, `ServiciosEmergenciaSeeder`, `DistritosSeeder`, `UnidadesTerritorialesSeeder`; relaciones; cargos, sugerencias de roles, titulaciones y tipos de relación profesional; catálogos de sistema y oficiales; `CentroSeeder` (requiere tipos del paquete), `PrestacionesSeeder`, `AgendaSeeder`, `DocumentosSeeder`, `ParametroInformeSeeder`, `IntervencionSeeder`, `EscalaSeeder`, `AreasEncargoSeeder`, `FichaSociodemograficaSeeder`, perfiles de anonimización.
 
-```
- 1. PermisosSeeder
- 2. RolesSeeder
- 3. ConfiguracionRolesSeeder
- 4. UoSeeder                        →  TiposUnidadOrganizativaSeeder; estructura de UO de ejemplo
- 5. OrganizacionSeeder              →  ConfiguracionSeeder
-                                    →  ColectivosProtegidosSeeder
-                                    →  ServiciosEmergenciaSeeder
-                                    →  DistritosSeeder
-                                    →  UnidadesTerritorialesSeeder
- 6. TipoRelacionSeeder
- 7. CargosSeeder
- 8. RolesSugeridosCargoSeeder
- 9. TitulacionesSeeder
-10. TiposRelacionProfesionalSeeder
-11. CatalogosSistemaSeeder
-12. CatalogosOficialesSeeder
-13. CentroSeeder                    →  CatalogosCentroSeeder; tipos de centro; 3 centros y 1 red de ejemplo
-14. PrestacionesSeeder
-15. AgendaSeeder                    (horario y tipos de slot de ejemplo)
-16. DocumentosSeeder                →  TiposDocumentalesSeeder
-                                    →  ParametroInformeSeeder; plantilla de informe de ejemplo
-17. IntervencionSeeder              →  IntervencionFichaSeeder; valoración ASP inicial de ejemplo
-18. EscalaSeeder
-19. AreasEncargoSeeder
-20. FichaSociodemograficaSeeder
-21. PerfilesAnonimizacionSeeder
-22. UsuariosSeeder                  (4 usuarios de desarrollo)
-```
-
-No crea el usuario admin directamente: los usuarios de desarrollo los crea `UsuariosSeeder` (paso 22).
+No crea usuarios ni llama al cargador de paquetes. En una instalación de desarrollo nueva se ejecutan migraciones, `DatosInicialesSeeder`, se carga el paquete de Madrid y solo después `DatabaseSeeder`. El diseño aprobado exige retirar la duplicación de los seeders municipales (DS-2026-12-14-16, pendiente de implementación); no se presupone que ya esté hecha. No ejecutar `migrate:fresh` sin autorización explícita.
 
 ### `DatosInicialesSeeder` (producción)
 
-Invoca solo seeders de tipo (a), en este orden:
+Invoca en este orden, exclusivamente datos comunes:
 
 ```
- 1. PermisosSeeder
- 2. RolesSeeder
- 3. ConfiguracionRolesSeeder
- 4. OrganizacionSeeder              (con sus cinco sub-seeders)
- 5. TiposUnidadOrganizativaSeeder
- 6. UnidadOrganizativaRaizSeeder    (solo si no hay ninguna UO)
- 7. TipoRelacionSeeder
- 8. CargosSeeder
- 9. RolesSugeridosCargoSeeder
-10. TitulacionesSeeder
-11. TiposRelacionProfesionalSeeder
-12. CatalogosSistemaSeeder          (incluye `centro.tipo`)
-13. CatalogosOficialesSeeder
-14. CatalogosComunitariaSeeder
-15. CatalogosCentroSeeder
-16. TiposCentroSeeder               (los 13 tipos de centro base, después de `centro.tipo` y de la UO raíz)
-17. TipoPlanSeeder
-18. TiposDocumentalesSeeder
-19. PrestacionesSeeder              (después de los tipos de centro, a los que enlaza las prestaciones)
-20. EscalaSeeder
-21. AreasEncargoSeeder
-22. FichaSociodemograficaSeeder
-23. PerfilesAnonimizacionSeeder
+PermisosSeeder
+RolesSeeder
+ConfiguracionRolesSeeder
+OrganizacionSeeder (claves vacías y colectivos protegidos)
+TiposUnidadOrganizativaSeeder
+TipoRelacionSeeder
+CargosSeeder
+RolesSugeridosCargoSeeder
+TitulacionesSeeder
+TiposRelacionProfesionalSeeder
+CatalogosSistemaSeeder
+CatalogosOficialesSeeder
+CatalogosComunitariaSeeder
+CatalogosCentroSeeder
+TiposDocumentalesSeeder
+EscalaSeeder
+AreasEncargoSeeder
+FichaSociodemograficaSeeder
+PerfilesAnonimizacionSeeder
+EncuestaVersionInicialSeeder
 ```
 
-No llama a `UoSeeder`, `CentroSeeder`, `AgendaSeeder`, `DocumentosSeeder`, `IntervencionSeeder` ni `UsuariosSeeder`, que crean datos de ejemplo o de desarrollo.
+Después se crea el administrador inicial y se carga explícitamente el paquete del municipio si existe, o se configura la organización en el backoffice. Ver `puesta-en-produccion.md` §§7–8.
 
 ---
 
@@ -169,10 +136,8 @@ Catálogo de los **7 tipos de unidad organizativa**: `ayuntamiento`, `area_gobie
 (`DS-2026-12-07-02`). Sin él, el formulario de UO del backoffice no ofrece ningún tipo.
 Solo crea lo que falta, por código.
 
-### `UnidadOrganizativaRaizSeeder`
-Crea la **UO raíz** de una instalación nueva, con el nombre de `configuracion.nombre_organizacion`
-y tipo `ayuntamiento`, **solo si no existe ninguna UO** (aunque esté dada de baja). Los tipos de
-centro necesitan una UO funcional (`DS-2026-12-07-02`, opción A). Tipo (a): solo en `DatosInicialesSeeder`.
+### UO raíz
+El antiguo `UnidadOrganizativaRaizSeeder` se retiró al separar los datos municipales. Se configura por el paquete o en backoffice, no es parte de los datos generales.
 
 ### `ConfiguracionRolesSeeder`
 Nivel de supervisión de cada rol (aprobación previa para `adm_sistema` y `supervision`; alerta
@@ -222,11 +187,11 @@ Empresa externa (contrata pública) · Voluntario/a.
 
 ## Módulo Organización (`Modules/Organizacion/`)
 
-Orquestado por `OrganizacionSeeder`, que llama a los cinco sub-seeders en orden.
+Orquestado por `OrganizacionSeeder`, que llama a `ConfiguracionSeeder` y `ColectivosProtegidosSeeder`. Los datos territoriales y servicios de emergencia específicos pertenecen al paquete municipal.
 
 ### `ConfiguracionSeeder`
 Crea las **claves de configuración global** del sistema en la tabla `configuracion`.
-Son `nombre_organizacion`, `municipio` y `provincia`.
+Crea, entre otras, las claves `nombre_organizacion`, `municipio` y `codigo_ine` sin valores municipales; `provincia` ya no se crea en una instalación nueva.
 Idempotente: `firstOrCreate` por clave.
 
 ### `ColectivosProtegidosSeeder`
@@ -235,12 +200,10 @@ Son dos: menores y víctimas de violencia de género, con
 `requiere_aprobacion_previa` según su nivel de protección.
 Idempotente: `firstOrCreate` por nombre.
 
-### `ServiciosEmergenciaSeeder`
-Crea los **servicios de emergencia social preautorizados** (tabla `servicios_emergencia_preautorizados`).
-Es uno: SAMUR Social.
-Idempotente: `firstOrCreate` por nombre.
+### `ServiciosEmergenciaSeeder` (Madrid; desarrollo transitorio)
+Crea la entrada de SAMUR Social. El paquete municipal incorpora estos datos; la decisión de retirar el seeder redundante está pendiente (DS-2026-12-14-16). Su existencia no acredita un permiso de acceso especial; véase `modulo-usuarios-permisos.md` §3.
 
-### `DistritosSeeder`
+### `DistritosSeeder` (Madrid; desarrollo transitorio)
 Crea los **21 distritos municipales de Madrid** con su código oficial y coordenadas geográficas centradas.
 Idempotente: `firstOrCreate` por código.
 
@@ -249,8 +212,8 @@ Fuencarral-El Pardo · Moncloa-Aravaca · Latina · Carabanchel · Usera ·
 Puente de Vallecas · Moratalaz · Ciudad Lineal · Hortaleza · Villaverde ·
 Villa de Vallecas · Vicálvaro · San Blas-Canillejas · Barajas.
 
-### `UnidadesTerritorialesSeeder`
-Barrios y secciones censales de Madrid, desde los ficheros oficiales. Delega en
+### `UnidadesTerritorialesSeeder` (Madrid; desarrollo transitorio)
+Barrios y secciones censales de Madrid, desde el paquete; la carga municipal ordinaria se rige por `puesta-en-produccion.md` §7.2. Delega en
 `CargaUnidadesTerritoriales`, que **actualiza** por código (carga desde fuente oficial, `DS-2026-12-07-01`).
 Necesita los distritos ya sembrados.
 
@@ -280,22 +243,7 @@ Datos de ejemplo (tipo c, solo `DatabaseSeeder`). Crea sobre el primer centro di
 
 ## Módulo Prestaciones (`Modules/Prestaciones/`)
 
-Integrados en `DatabaseSeeder` y en `DatosInicialesSeeder`. `CatalogosSistemaSeeder` va antes que `PrestacionesSeeder`.
-
-### `CatalogosSistemaSeeder`
-Crea los **catálogos del módulo** en `catalogos_sistema` (objetivos generales, nivel de
-atención, competencia, forma de gestión, financiación, población) y el grupo `centro.tipo`,
-del que salen los tipos de centro. Solo crea lo que falta (`firstOrCreate`) y no reactiva lo
-desactivado a mano (`DS-2026-12-07-01`). Las **22 categorías** de la Guía 2026 (`prestacion.categoria`) las
-carga `PrestacionesSeeder`, no este seeder.
-
-### `PrestacionesSeeder`
-Carga las **113 fichas** de la Guía de Prestaciones 2026
-(`docs/referencia/prestaciones-guia-2026.json`, con vía de acceso, unidad tramitadora
-y tipos de centro) y las **22 categorías** de la guía (`prestacion.categoria`).
-**Solo crea lo que falta**, por código, contando las prestaciones dadas de baja: no
-sobrescribe prestaciones ni categorías existentes. Sin datos de prueba ni la
-derivación `DER-PIA`.
+`CatalogosSistemaSeeder` entra en ambos seeders principales y crea los catálogos generales; `centro.tipo`, las prestaciones y sus categorías municipales proceden del paquete. `PrestacionesSeeder` permanece en el flujo de desarrollo y usa la guía del paquete de Madrid (`GuiaPrestaciones`); crea lo que falta por código y no sobrescribe prestaciones existentes. No es parte de `DatosInicialesSeeder`. La revisión de la duplicación entre desarrollo y paquete sigue en BACKLOG.
 
 ---
 
@@ -311,8 +259,7 @@ se retiró el 28 nov 2026. El tipo del PISO firmado lo crea una migración. Solo
 código: no cambia ni el nombre de un tipo existente. Tipo (a): entra en `DatosInicialesSeeder`.
 
 ### `DocumentosSeeder`
-Solo en `DatabaseSeeder` (desarrollo). Llama a `TiposDocumentalesSeeder` y a `ParametroInformeSeeder`
-(parámetros configurables de ejemplo de los informes) y crea una **plantilla de informe social de ejemplo**
+Solo en `DatabaseSeeder` (desarrollo). Llama a `TiposDocumentalesSeeder` y crea una **plantilla de informe social de ejemplo**
 en la UO raíz, inactiva.
 
 ---
@@ -323,17 +270,8 @@ en la UO raíz, inactiva.
 Catálogos base: tipos de espacio, tipos de actividad y segmentos de población. Salió de `CentroSeeder`
 (`DS-2026-12-07-01`). Solo crea lo que falta, por `slug`. Tipo (a): entra en `DatosInicialesSeeder`.
 
-### `TiposCentroSeeder`
-Los **13 tipos de centro base**, uno por clave del catálogo `centro.tipo`, con `MigracionTipoCentro`.
-Los tipos cuya UO funcional prevista no existe quedan colgados de la UO raíz (`UnidadOrganizativaRaizSeeder`);
-`adm_sistema` la cambia después. Solo crea los tipos que faltan. Tipo (a): entra en `DatosInicialesSeeder`,
-antes de `PrestacionesSeeder`.
-
-### `CentroSeeder`
-Datos de ejemplo (tipo c, solo `DatabaseSeeder`). Llama a `CatalogosCentroSeeder`, crea los tipos de centro
-con `MigracionTipoCentro`, tres centros de ejemplo (cada uno con su UO instrumental) y una red de ejemplo.
-Idempotente: `firstOrCreate`. `DatabaseSeeder` lo ejecuta antes de `AgendaSeeder`, así que `AgendaSeeder`
-siempre encuentra un centro.
+### Tipos de centro y `CentroSeeder`
+El antiguo `TiposCentroSeeder` y `MigracionTipoCentro` se retiraron. El paquete municipal o el administrador crean los tipos de centro. `CentroSeeder` (datos de ejemplo, solo desarrollo) exige esos tipos, crea centros de ejemplo y una red; se ejecuta antes de `AgendaSeeder`. No crea tipos ni sustituye la carga del paquete.
 
 ---
 
@@ -349,11 +287,8 @@ Lo usa también una migración de datos. Tipo (a): entra en `DatosInicialesSeede
 
 ## Módulo Intervención (`Modules/Intervencion/`)
 
-### `TipoPlanSeeder`
-Los **7 tipos de plan** iniciales (`asp_general`, `asp_psicologico`, `asp_socioeducativo`,
-`esp_familia_infancia`, `esp_violencia_genero`, `esp_mayores`, `esp_inclusion`). Solo crea lo que falta, por
-`slug`. Marca `asp_general` como principal solo si no hay ya un tipo principal, y ofrece los dos ASP
-especializados en `css_general` si ese tipo de centro existe. Tipo (a): entra en `DatosInicialesSeeder`.
+### Tipos de plan
+`TipoPlanSeeder` se retiró; los tipos de plan se incorporan por paquete municipal o configuración de administración. No forman parte de los datos iniciales generales.
 
 ### `AreasEncargoSeeder`
 Las tres áreas del encargo profesional (Jurídica, Psicológica, Formativa) y sus enlaces con fichas y
@@ -381,6 +316,10 @@ Tipo (a).
 
 ---
 
+## Configuración municipal del CIAM
+
+La configuración del CIAM es dato de producción del paquete de Madrid (`vida/database/municipios/madrid/servicios/ciam/`, módulo `servicios`): prestaciones, escalas, fichas, tipos de plan, objetivos, indicadores e instrumentos recomendados. No existe ya `ConfiguracionCiamSeeder` (DS-2026-12-13-03 y separación municipal). `vida:municipio:cargar madrid` crea lo que falta y lista diferencias sin sobrescribir; el manifiesto del servicio advierte `validacion_pendiente` de sus responsables. Los datos ficticios de la demo son independientes y nunca se cargan en producción.
+
 ## Otros seeders del core
 
 ### `CatalogosOficialesSeeder`
@@ -393,16 +332,18 @@ migración `2026_11_26_200002_cargar_catalogos_oficiales`. Tipo (a).
 Los cuatro perfiles de anonimización del sistema (`supervision_interna`, `analitica_interna`,
 `datos_abiertos`, `investigacion_externa`), con `es_sistema = true`. `firstOrCreate`. Tipo (a).
 
-### `UsuariosSeeder`
-**4 usuarios de desarrollo** con credenciales conocidas: `admin@vida.local` (`adm_sistema`),
-`supervisor@vida.local` (`supervision` + `adm_usuarios`), `intervencion@vida.local` (`intervencion`) y
-`consulta@vida.local` (`consulta_basica`). Tipo (c). Solo `DatabaseSeeder`; el primer `adm_sistema` de
-producción se crea a mano (`docs/puesta-en-produccion.md` §8).
+### Usuarios (sin seeder de usuarios con credenciales)
+`vida:crear-admin` crea el administrador inicial después de los datos generales: pide correo, nombre y contraseña o la genera con `--generar`, asigna `adm_sistema` y exige cambio de contraseña; se niega si el correo existe. Los usuarios de demo/desarrollo salen de los mundos, con credenciales en el fichero local ignorado por Git `database/seeders/worlds/credenciales-demo.json`. No se incluyen contraseñas en el repositorio.
 
 ### Seeders de prueba (tipo c, a mano, nunca en producción)
 - `HerramientasPruebaAreaJuridicaSeeder`: ficha, escala `prueba_riesgo_vivienda` y plantilla de prueba del área jurídica.
 - `Database\Seeders\Demo\AgendaCentroPruebaSeeder`: datos de prueba de la agenda del centro en staging (etiqueta `TEST_CIAM`).
 - Mundos demo: `demo:load` y `demo:reset` se niegan con `APP_ENV=production`.
+- `Database\Seeders\Demo\Ciam\DemoCiamSeeder`: escenas y datos ficticios de la demo, etiqueta `TEST_CIAM`; requiere paquete de Madrid (módulo `servicios`) y mundo «Prueba CIAM». Idempotente, admite `CIAM_DEMO_DRY_RUN=1`; la contraseña se obtiene de la configuración local del entorno.
+- `Database\Seeders\Demo\Ciam\DemoCiamConsentimientosSeeder`: datos de Alba y hoja firmada en la custodia; después del anterior, desde staging como `www-data`.
+- `Database\Seeders\Demo\Ciam\DemoCiamGuionSeeder`: completa escenas, roles, objetivos, actividades y accesos de la demo, incluidas las sesiones programadas de Inés y la asignación de Lucía. Idempotente, admite `CIAM_DEMO_DRY_RUN=1`; Alba sigue en el seeder de consentimientos.
+
+**Comprobación y restauración en staging.** `demo:ciam:comprobar` comprueba el guion sin escribir, con salida no cero si falla una comprobación (también contrasta las credenciales locales sin mostrarlas). Los comandos `vida:instantanea:crear {nombre}`, `vida:instantanea:restaurar {nombre}` y `vida:instantanea:listar` gestionan puntos de restauración de base de datos y ficheros de custodia. Consultar el procedimiento y el estado de la instantánea vigente exclusivamente en `SESSION.md` y `guion-demo-ciam-2026-12-21.md`; restaurar es una operación destructiva y se realiza solo por el responsable en staging, nunca producción. No lanzar seeders entre sesiones.
 
 ---
 
@@ -411,17 +352,14 @@ producción se crea a mano (`docs/puesta-en-produccion.md` §8).
 ```bash
 # Desde vida/
 
-# Desarrollo: catálogos, datos de ejemplo y usuarios de desarrollo
+# Desarrollo: una vez aplicadas migraciones, datos iniciales y paquete municipal de Madrid
 php artisan db:seed
 
-# Producción: solo los datos institucionales (tipo a)
+# Instalación general: solo datos comunes (tipo a)
 sudo -u www-data php artisan db:seed --class='Database\Seeders\DatosInicialesSeeder' --force
 
 # Un seeder concreto, si hace falta
 # php artisan db:seed --class="Modules\Prestaciones\Database\Seeders\PrestacionesSeeder"
 ```
 
-Todos los seeders son **idempotentes**: se pueden ejecutar varias veces sin generar duplicados. Los de tipo (a)
-solo crean lo que falta, salvo las dos cargas desde fuentes oficiales (catálogos oficiales; barrios y secciones
-censales), que actualizan desde la fuente. Algunos seeders de ejemplo sí sobrescriben: `IntervencionFichaSeeder`
-y `ParametroInformeSeeder` (`updateOrCreate`).
+Los seeders generales crean lo que falta, salvo los catálogos oficiales que se actualizan desde su fuente. Los paquetes municipales tienen su propia regla de creación sin sobrescritura (DS-2026-12-14-15). Algunos seeders de ejemplo sí sobrescriben; no deben ejecutarse sobre datos de producción o como mecanismo de actualización.

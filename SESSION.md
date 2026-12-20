@@ -1,6 +1,8 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-20 (fase 1 de la revisión documental; código congelado hasta la demo del 21)
+**Última actualización:** 2026-12-20 (fase 3 de la revisión documental; código congelado hasta la demo del 21)
+
+**Revisión documental:** fases 1–3 completadas: 34 PD de las 36 restantes resueltas mediante incorporación a las fuentes vigentes o retirada por superación; quedan PD-2026-12-10-03 (guion de staging del padrón, ya referenciado en BACKLOG) y PD-2026-12-14-04 (conservación de la guía original). La anulación de consentimientos por el autor queda especificada conforme a DS-2026-12-20-02; su ajuste de código es posterior a la demo. Se redactó el runbook y el guion de demo, sin ejecutar operaciones. Sigue pendiente recrear la instantánea `demo-ciam` desde el estado limpio comprobado, como se indica abajo. Próxima fase documental: mapa y documentos obsoletos.
 
 ---
 

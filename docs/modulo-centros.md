@@ -863,3 +863,9 @@ SolicitudServicioTest
 ---
 
 *Documento elaborado en fase de diseño del proyecto VIDA 360. Versión 1.3 — Junio 2026.*
+
+---
+
+## Centros y servicios como propietarios de consentimientos
+
+Ambos pueden ser propietarios de tipos de consentimiento. La propiedad, configuración y autorización funcional se rigen por RN-16 y §8 de `modulo-consentimientos.md`. No se deduce acceso del mero nombramiento o de la propiedad de un documento.

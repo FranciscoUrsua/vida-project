@@ -11,14 +11,18 @@
 
 | # | Qué | Quién | Estado |
 |---|---|---|---|
-| 1 | Lanzar en staging el seeder de Alba (`DemoCiamConsentimientosSeeder`, primero con `CIAM_DEMO_DRY_RUN=1`) | Desarrollador | Pendiente |
-| 2 | Arreglar el domicilio «—» del documento del plan (`plan.blade.php:166`, `domicilio` → `direccion_texto`) | CLI | Pendiente |
-| 3 | Arreglar el `{{ numero_pagina }}` literal en el pie del documento | CLI | Pendiente |
-| 4 | Quitar el «N. » del texto de los objetivos del catálogo (sale «1. 1. Restablecer…») | CLI (datos) | Pendiente |
+| 1 | Lanzar en staging el seeder de Alba (`DemoCiamConsentimientosSeeder`, primero con `CIAM_DEMO_DRY_RUN=1`) | Desarrollador | Hecho (16 dic, según CHANGELOG) |
+| 2 | Arreglar el domicilio «—» del documento del plan (`plan.blade.php:166`, `domicilio` → `direccion_texto`) | CLI | Hecho (16 dic, según CHANGELOG) |
+| 3 | Arreglar el `{{ numero_pagina }}` literal en el pie del documento | CLI | Hecho (16 dic, según CHANGELOG) |
+| 4 | Quitar el «N. » del texto de los objetivos del catálogo (sale «1. 1. Restablecer…») | CLI (datos) | Hecho (16 dic, según CHANGELOG) |
 | 5 | Ensayo completo en el navegador, con cada usuario, siguiendo este guion. Anotar lo que falle o confunda | Tú | 18 o 19 dic |
 | 6 | Un perfil de navegador (o ventana privada) por usuario, ya identificado, para cambiar de uno a otro sin escribir contraseñas delante del público. Contraseñas en `credenciales-demo.json` | Tú | El mismo 21 |
 | 7 | Comprobar que Carmen **no** tiene aún PIA ni nada en el CIAM (si el ensayo los creó, recargar su escena o usar otra persona del CSS) | Tú | Tras el ensayo |
 | 8 | Llevar impresa una hoja de encuesta del taller de Inés, rellenada a mano, para grabarla en directo | Tú | El mismo 21 |
+| 9 | Comprobar el estado limpio actual y recrear la instantánea `demo-ciam` antes de usarla para restaurar; la del 16 dic no incluye los datos añadidos el 17 | Responsable | **Pendiente según SESSION.md (20 dic)** |
+| 10 | Tras cada sesión, restaurar únicamente la instantánea actualizada y ejecutar `demo:ciam:comprobar` | Responsable | Tras cada sesión |
+
+La instantánea original del 16 dic es anterior a los datos añadidos el 17. El procedimiento, entorno y estado efectivo son los documentados en `SESSION.md`; no restaurar una instantánea desactualizada durante la demo. Esta revisión no ejecuta restauraciones ni seeders.
 
 **Coincidencias de nombre:** la directora se llama Carmen (Ortega) y la trabajadora social del CIAM, Lucía (Benítez); las personas atendidas son Carmen Ruiz Dorado y Lucía Moreno Gil. **Busca siempre por apellidos.**
 
@@ -42,7 +46,7 @@
 | Persona | Situación al empezar | Escenas |
 |---|---|---|
 | **Carmen Ruiz Dorado** (38) y su hijo **Mario** (9) | Alta en el CSS Entrevías en julio: NIF, unidad de convivencia, ficha sociodemográfica, Historia Social con PISO activo de la TS del CSS. **Nada en el CIAM** | 1, 2, 3 |
-| **Lucía Moreno Gil** (42), protegida | Historia en el CIAM: valoraciones, E-EIIM pre (septiembre) y post (diciembre), plan de seguridad, PIA social (TS) y PIA psicológico (psicóloga) | 1, 3, 4 |
+| **Lucía Moreno Gil** (42), protegida | Centro territorial asignado: CSS Entrevías; Historia Social en el CIAM (la asignación territorial no concede autoridad de acceso): valoraciones, E-EIIM pre (septiembre) y post (diciembre), plan de seguridad, PIA social (TS) y PIA psicológico (psicóloga) | 1, 3, 4 |
 | **Alba Herrera Moreno** (11), hija de Lucía, protegida | Consentimiento de atención psicológica otorgado y PIA infantil activo | 5 |
 | **Nerea Vidal Campos** (14) y su madre **Yolanda** | Historia en el CIAM; **sin consentimiento** | 5, 6 |
 | **Inés Navarro Lozano** (29) | Malestares de género: entrevista, E-EIIM pre y post, PIA trimestral, grupo «Cuerpo, cuidados y malestar» con seis sesiones, una encuesta del taller grabada | 7 |
@@ -70,7 +74,7 @@ Cada escena: quién entra, qué hace, qué se quiere mostrar (flujo, acceso, den
 | 2 | Abre su ficha | **Interfaz de recepción:** datos identificativos y de contacto, unidad de convivencia (Mario), su profesional de referencia en el CSS, sus citas. Los sociodemográficos ya están: no se los vuelven a preguntar |
 | 3 | Intenta entrar en la Historia Social | **Denegación:** recepción no ve la intervención social. No es desconfianza: no lo necesita para su trabajo |
 | 4 | Va a la **Agenda del centro** y da cita a Carmen con Lucía Benítez (TS) | **Interfaz:** vista semanal del centro con colores, huecos por profesional. Las ausencias salen como «No disponible», sin motivo |
-| 5 | Busca «Moreno Gil» | **Denegación por protección:** Lucía es persona protegida. Recepción no ve sus datos (solo iniciales) |
+| 5 | Busca «Moreno Gil» | **Acceso por centro:** recepción del CIAM ve la ficha de Lucía, cuya Historia Social pertenece al CIAM, pero no la abre. Recepción de otro centro sin acceso vería sus iniciales solo al solicitar acceso |
 
 > **Frase:** «Carmen no ha tenido que contar quién es ni con quién vive. Ya lo sabíamos.»
 
@@ -86,7 +90,7 @@ Cada escena: quién entra, qué hace, qué se quiere mostrar (flujo, acceso, den
 | 4 | «Registrar» → *Valoración VG · Historia de la relación y tipología de la violencia*; marca varias tipologías | **Interfaz:** selección múltiple con «Otros». Es una ficha configurada a partir de su documento, troceada por bloques |
 | 5 | «Incluir en el diagnóstico» y escribe dos líneas de síntesis | **Flujo:** la valoración sustenta el diagnóstico y propone objetivos |
 | 6 | Añade dos objetivos del catálogo del PIA social | **Interfaz:** objetivos e indicadores del catálogo, los de su documento |
-| 7 | Marca a Carmen como **persona protegida**, con motivo | **Acceso:** desde ahora, recepción y otros centros solo ven datos objetivos. (Hoy se hace a mano; ver «Lo que no está») |
+| 7 | Marca a Carmen como **persona protegida**, con motivo | **Acceso:** puede marcarla porque trabaja con ella desde un plan de su centro. Se aplican las reglas de protección y enmascaramiento, no se revela a quien carece de acceso. La retirada exige las condiciones de `modulo-ciudadania.md` §6.3 |
 
 > **Frase:** «Cada profesional trabaja desde su competencia sobre la misma persona. El CIAM no empieza de cero y el CSS no pierde a Carmen.»
 
@@ -96,7 +100,7 @@ Cada escena: quién entra, qué hace, qué se quiere mostrar (flujo, acceso, den
 
 | Paso | Qué hace | Qué se muestra |
 |---|---|---|
-| 1 | Abre a Carmen | **Acceso:** como profesional de referencia ve que hay un PIA del CIAM en curso y quién lo lleva. *(Comprobar en el ensayo qué ve exactamente tras marcarla protegida.)* |
+| 1 | Abre a Carmen | **Acceso:** como profesional de referencia sigue viendo ficha, Historia Social, PISO y PIA del CIAM con quién lo lleva, también tras marcarla protegida |
 | 2 | Busca a Lucía Moreno Gil | **Denegación:** persona protegida que no es de su ámbito: no la ve |
 
 > **Frase:** «El CSS sabe que Carmen está acompañada en el CIAM. Lo que no le corresponde, no lo ve.»
@@ -147,7 +151,7 @@ Cada escena: quién entra, qué hace, qué se quiere mostrar (flujo, acceso, den
 | Paso | Qué hace | Qué se muestra |
 |---|---|---|
 | 1 | Abre a Inés → PIA de malestares (revisión trimestral) | **Configuración:** la periodicidad viene del tipo de plan |
-| 2 | El grupo «Cuerpo, cuidados y malestar»: prescrito desde el plan, seis sesiones | **Flujo:** de lo individual a lo grupal sin salir de la historia |
+| 2 | En la Historia Social de Inés, banda «Recursos prescritos»: grupo «Cuerpo, cuidados y malestar», seis sesiones celebradas, prescritas desde su PIA. Después, «Prescribir recurso» → actividad → grupo → sesión del 22 o 23 de diciembre, ligada al PIA | **Flujo:** de lo individual a lo grupal sin salir de la historia |
 | 3 | E-EIIM pre y post de Inés | Igual que con Lucía, en otro tipo de plan |
 | 4 | **Encuestas** → grabar la hoja en papel que llevas | **Principio:** la encuesta es anónima (sin nombre ni historia: solo la actividad) y es la misma para todos los centros. Cuándo y a quién se pasa lo decide el protocolo del centro; el análisis, fuera de VIDA |
 
