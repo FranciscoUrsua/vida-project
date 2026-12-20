@@ -7,7 +7,7 @@
 > **Relación con otros documentos:**
 > - `principios-vida360.md` — marco conceptual y principios de diseño. Leer antes de este documento.
 > - `glosario.md` — definiciones del dominio.
-> - `documentacion-proyecto.md` — visión general y estructura del proyecto.
+> - `AGENTS.md` — procedimiento y convenciones vigentes. `documentacion-proyecto.md` es de referencia histórica hasta su sustitución por el mapa documental.
 
 ---
 
@@ -29,15 +29,15 @@
 
 ### 1.2 Estilo de especificación de tests en documentación
 
-**Decisión:** los tests en los documentos de diseño funcional (sección `Tests funcionales` de cada módulo) se escriben en **estilo PHPUnit** con el atributo `#[Test]` y nombres en snake_case, no en sintaxis Pest (`it('...')`).
+**Decisión:** las especificaciones identifican pruebas funcionales de comportamiento observable, incluidos los negativos pertinentes. Cuando incluyan firmas de métodos, se usa el estilo PHPUnit (`#[Test]`, nombres en snake_case), no Pest (`it('...')`). No se exige redactar código de test en la especificación.
 
-**Motivo:** coherencia entre especificación y código generado. Claude CLI lee los documentos y genera los ficheros PHP directamente; si la sintaxis del documento coincide con la del proyecto, la traducción es directa y sin ambigüedad.
+**Motivo:** separar especificación funcional e implementación y mantener coherencia con el framework de tests. Ver `AGENTS.md` §5.
 
 ---
 
 ### 1.3 Estructura de cada test en documentación
 
-Cada test en los documentos de diseño sigue esta estructura:
+Cuando la especificación enumera tests individualizados, puede usar esta estructura:
 
 ```
 [bloque de código con la firma del método]
@@ -46,13 +46,13 @@ Cada test en los documentos de diseño sigue esta estructura:
 - **Entonces** — aserciones esperadas
 ```
 
-El bloque de código incluye solo la firma (no el cuerpo). El cuerpo lo genera el CLI a partir de la descripción Dado/Cuando/Entonces.
+La firma es opcional; si se incluye, no se escribe el cuerpo. Codex implementa o reutiliza los tests a partir del comportamiento descrito.
 
 ---
 
 ### 1.4 Rol mínimo en tests de autenticación: `consulta_basica`
 
-**Decisión:** los tests de autenticación y de rutas protegidas asignan siempre el rol `consulta_basica` como mínimo a los usuarios de test.
+**Decisión:** en tests de autenticación y rutas protegidas donde se espera el comportamiento ordinario post-login, asignar al usuario los permisos del caso, como mínimo los de `consulta_basica` si corresponde. No concederlos en pruebas de usuario sin rol, acceso denegado u otras excepciones cuya precondición sea distinta.
 
 **Motivo:** sin rol, `destino()` en `LoginController` y la ruta `/` redirigen a `sin-rol` en lugar de `inicio`, generando falsos negativos en tests que verifican comportamiento post-login. Este patrón se consolidó durante la corrección de 17 tests fallidos (2026-06-03).
 
@@ -64,7 +64,7 @@ El bloque de código incluye solo la firma (no el cuerpo). El cuerpo lo genera e
 
 ### 1.5 Suite completa de noche, en paralelo; de día, solo lo tocado (2026-11-25)
 
-**Decisión:** la suite completa corre cada madrugada en GitHub Actions (`.github/workflows/nightly-tests.yml`, 02:00 UTC) con `php artisan test --parallel --processes=4`, sobre un PostgreSQL desechable del runner. No bloquea el despliegue. Durante el día solo se pasan los ficheros de test de lo que se ha tocado, y por la mañana se revisa la noche (`CLAUDE.md`, paso 1 bis).
+**Decisión:** la suite completa corre cada madrugada en GitHub Actions (`.github/workflows/nightly-tests.yml`, 02:00 UTC) con `php artisan test --parallel --processes=4`, sobre un PostgreSQL desechable del runner. No bloquea el despliegue. Durante el día solo se pasan los ficheros de test de lo que se ha tocado, y por la mañana se revisa la noche (`AGENTS.md` §5: límite local, negativos pertinentes y ejecución nocturna).
 
 **Motivo:** la suite completa tardaba más de una hora en la máquina de desarrollo (un droplet de 1 núcleo y 1 GB), y un solo módulo, de 10 a 30 minutos. En fase de desarrollo se acepta que algo quede roto unas horas a cambio de no parar el trabajo.
 
@@ -96,9 +96,11 @@ El bloque de código incluye solo la firma (no el cuerpo). El cuerpo lo genera e
 
 ---
 
-### 2.3 Cifrado en aplicación: [pendiente]
+### 2.3 Cifrado en aplicación
 
-Paquete o estrategia para cifrado de campos sensibles de ciudadanos antes de persistencia. Ver principio técnico 4.10 en `principios-vida360.md`. Decisión diferida hasta el módulo Ciudadanía.
+**Decisión aplicada en Ciudadanía:** cifrado nativo de Laravel mediante casts `encrypted` para campos sensibles (entre otros, nombre, apellidos, fecha de nacimiento, dirección en texto libre, teléfono, correo y valor de identificadores). No se requiere un paquete de cifrado de modelos adicional para este mecanismo. Las claves están fuera de la base de datos. Ver `modulo-ciudadania.md` §7.1 y §4.3 de este documento.
+
+La revisión de cobertura de todos los campos respecto al principio 4.10 sigue pendiente; constatar el mecanismo implementado no implica que todos los datos personales ya estén cifrados ni que se admitan nuevas excepciones.
 
 ---
 
@@ -122,15 +124,13 @@ Paquete o estrategia para cifrado de campos sensibles de ciudadanos antes de per
 
 ### 3.1 Idioma del código: español
 
-Todo el código, comentarios, nombres de entidades, mensajes de error y documentación están en español. Excepciones: nombres de librerías y frameworks externos, y términos técnicos sin traducción establecida (`trait`, `middleware`, `observer`, etc.).
-
-Esto incluye: nombres de métodos, variables, clases de dominio, columnas de base de datos, claves de configuración, comandos Artisan y mensajes de validación.
+Se aplica la regla de `AGENTS.md` §2, incluida la documentación, las excepciones exigidas por contratos externos y la prohibición de renombrados masivos.
 
 ---
 
-### 3.2 PHPDoc obligatorio en clases y métodos públicos
+### 3.2 Comentarios y PHPDoc útiles
 
-Toda cabecera de clase y método público lleva PHPDoc con descripción, `@param`, `@return` y `@throws` donde aplique. Los comentarios explican el *por qué*, no el *qué*. El *qué* lo dice el código.
+Se aplica `AGENTS.md` §2 y el principio 4.8: documentar reglas de negocio, decisiones, efectos secundarios y restricciones no evidentes. No se exige PHPDoc rutinario que repita una firma o un cuerpo autoexplicativo.
 
 ---
 
@@ -154,9 +154,9 @@ Todas las factories de modelos con estados relevantes para los tests definen eso
 
 ### 3.6 Principio "binding encuentra, policy decide"
 
-**Decisión (2026-06-03):** el route model binding de modelos con GlobalScopes de UO (HistoriaSocial, Apunte, etc.) se realiza **sin** el scope (`withoutGlobalScopes()`), de modo que el binding siempre resuelve el modelo. La autorización de acceso la emite la Policy o el middleware de rol (403), no el binding (404).
+**Decisión (2026-06-03):** el route model binding de modelos con GlobalScopes de UO (HistoriaSocial, Apunte, etc.) se realiza **sin** el scope (`withoutGlobalScopes()`), de modo que el binding siempre resuelve el modelo. La autorización por recurso la emite la policy, no el binding. La autenticación y los controles de entrada no sustituyen esa decisión.
 
-**Motivo:** un 404 por scope es confuso para el usuario y puede ser un vector de enumeración de recursos. Un 403 explícito es correcto: el recurso existe, pero el usuario no tiene acceso.
+**Motivo:** separar la resolución del recurso de su autorización. El acceso denegado no autoriza a revelar datos del recurso; las respuestas y el enmascaramiento se rigen por la especificación de cada superficie.
 
 **Implementación:** `Route::bind('historia', fn ($value) => HistoriaSocial::withoutGlobalScopes()->findOrFail($value))` en `IntervencionServiceProvider::boot()`.
 
@@ -164,7 +164,7 @@ Todas las factories de modelos con estados relevantes para los tests definen eso
 
 ### 3.7 Separación Filament / Livewire
 
-**Filament** gestiona la capa de configuración y backoffice: catálogos, plantillas, parámetros del sistema, usuarios y permisos. **Livewire** gestiona las capas operativas: el trabajo diario de los profesionales con ciudadanos, planes, apuntes y agenda. Esta separación es estructural (ver Principio 3.12).
+**Filament** gestiona la capa de configuración y backoffice: catálogos, plantillas, parámetros del sistema, usuarios y permisos. **Livewire** gestiona las capas operativas: el trabajo diario de los profesionales con ciudadanos, planes, apuntes y agenda. Esta separación es estructural (ver principio 4.12).
 
 Los modelos sensibles de ciudadanos (`HistoriaSocial`, `Apunte`, `Ciudadano`, `PlanDeIntervencion`) se gestionan exclusivamente vía Livewire, no desde Resources de Filament.
 
@@ -204,15 +204,13 @@ La tabla `audits` no tiene operación de UPDATE ni DELETE en la capa de aplicaci
 
 ### 4.2 Soft deletes como norma en entidades de dominio
 
-Las entidades principales de dominio (ciudadanos, planes, apuntes, etc.) usan `SoftDeletes`. El borrado físico solo se aplica en datos auxiliares o de catálogo sin valor histórico.
+Las entidades principales de dominio que admiten baja usan `SoftDeletes`. No se fuerza esta operación sobre entidades cuyo ciclo de vida prohíbe el borrado (usuarios y profesionales, §15; colectivos protegidos, `AGENTS.md` §4), ni sobre registros históricos inmutables. En producción, el borrado físico está prohibido salvo procesos específicos expresamente autorizados y documentados, como la purga por retención (§4.1); no se deriva ninguna autorización de borrado de la naturaleza auxiliar de un registro.
 
 ---
 
-### 4.3 Búsqueda sobre campos cifrados: carga en PHP (temporal)
+### 4.3 Búsqueda sobre campos cifrados: índices ciegos
 
-**Decisión (2026-06-01):** mientras no exista un índice hash determinista, la búsqueda por nombre en ciudadanos cifrados carga ≤ 500 registros y filtra en PHP (`BuscarCiudadanoPage`). Aceptable para el volumen actual de desarrollo; revisar en producción.
-
-**TODO documentado:** reemplazar por índice hash determinista cuando el módulo Ciudadanía esté completo.
+**Decisión aplicada (B15, 4 dic 2026):** se sustituye el filtrado en PHP sobre hasta 500 registros por el índice ciego de nombres, apellidos y fecha de nacimiento (`ciudadano_tokens_busqueda`, HMAC-SHA256, clave independiente `VIDA_INDICE_BUSQUEDA_CLAVE`). Se descifran los resultados que lo requieren para su presentación y ordenación, con las reglas de visibilidad aplicables. Las reglas de normalización, prefijos, información que revelan las huellas, reindexación y límites se mantienen en `modulo-ciudadania.md` §5.5. No debe recuperarse el mecanismo temporal anterior.
 
 ---
 
@@ -673,3 +671,13 @@ La integración o sustitución de los cuadros de mando existentes (BI-CIVIS y ot
 **Paso previo cuando se aborde:** análisis de huecos que cruce cada variable de reporte obligatorio con lo que captura VIDA y la clasifique como directa, derivable, solo en texto libre o inexistente. Para las inexistentes: campo ligero en una ficha configurable o reporte como «no consta».
 
 **Fuera de esta decisión:** la definición concreta de parámetros de clasificación (tramos de ingresos y similares).
+
+---
+
+## Sección 20 — Núcleo genérico y configuración municipal
+
+**Decisión (14–15 dic 2026):** separar la instalación general de los datos y la configuración propios del municipio. La instalación general no crea UO, centros, tipos o prestaciones municipales; el administrador inicial se crea explícitamente con `vida:crear-admin`.
+
+Cada paquete municipal reside en `vida/database/municipios/<slug>/`; contiene su manifiesto `municipio.yaml`, configuración estructural en YAML y datos oficiales en CSV. Se incorpora explícitamente mediante `vida:municipio:cargar <slug>`. La carga es idempotente: crea lo que falta y lista diferencias sin sobrescribir registros existentes. La actualización selectiva por hash queda en BACKLOG (DS-2026-12-14-15).
+
+El diseño aprobado exige que Madrid llegue también a desarrollo solo mediante su paquete (DS-2026-12-14-16). Su retirada completa de `DatabaseSeeder` está pendiente de implementación; no describirla como completada. Los ejemplos organizativos de Madrid no son requisitos del núcleo. Ver `principios-vida360.md` §1 y `seeders.md` para el procedimiento y BACKLOG para el trabajo pendiente.

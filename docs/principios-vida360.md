@@ -7,6 +7,8 @@
 
 ## 1. Contexto organizativo
 
+El contexto que sigue describe el modelo de referencia de Madrid, no una organización obligatoria para todos los municipios. VIDA es una solución genérica: las estructuras organizativas, centros, tipos, catálogos y datos territoriales propios de cada municipio se incorporan mediante configuración y paquetes municipales; no forman parte del núcleo. Ver §4.2 y `decisiones-tecnicas.md` §20.
+
 ### 1.1 La Atención Social Primaria como puerta de entrada universal
 
 El modelo organizativo de los servicios sociales municipales es análogo al sanitario. Toda persona tiene asignado un **centro de servicios sociales** y un **Trabajador Social de Referencia (TSR)** según su dirección postal. El TSR es el gestor global del caso: conoce la situación integral de la persona, coordina las intervenciones activas y decide las derivaciones a atención especializada.
@@ -28,7 +30,7 @@ El TSR de ASP puede derivar a la persona a **atención especializada** cuando de
 
 ### 1.4 Puertas de entrada alternativas
 
-Existen dos ámbitos con puerta de entrada propia, por razones de seguridad o por las características específicas de la población atendida:
+En Madrid existen, entre otros, tres ámbitos con puerta de entrada propia, por razones de seguridad o por las características específicas de la población atendida:
 
 **Violencia de Género (VG):** Dispone de circuito de acceso independiente para proteger a las víctimas. Una vez estabilizada la situación, se produce integración con ASP cuando procede, aunque el seguimiento especializado continúa en paralelo.
 
@@ -46,11 +48,11 @@ En todos los casos, la Historia Social de la persona es única en el sistema. La
 
 VIDA distingue explícitamente entre tres situaciones competenciales, que implican flujos y registros distintos:
 
-**Informar sobre prestaciones ajenas.** Cuando la demanda corresponde a prestaciones de otra administración (Comunidad Autónoma, Estado, Diputación), el profesional proporciona información y orientación. Se registra como prestación de tipo *información* (código 010101 del catálogo), con una observación sobre la información concreta prestada. No se abre Historia Social, pero queda traza de la interacción vinculada al ciudadano.
+**Informar sobre prestaciones ajenas.** Cuando la demanda corresponde a prestaciones de otra administración (Comunidad Autónoma, Estado, Diputación), el profesional proporciona información y orientación. Se registra como prestación de tipo *información* (según el catálogo configurado por el municipio), con una observación sobre la información concreta prestada. No se abre Historia Social, pero queda traza de la interacción vinculada al ciudadano.
 
 **Colaborar en tramitaciones compartidas.** Algunas prestaciones implican que el Ayuntamiento realiza ciertos pasos de la tramitación y otra administración realiza otros, habitualmente en el marco de un convenio de colaboración. Esto requiere un mecanismo de intercambio de información entre administraciones. En la práctica, cuando el otro sistema no dispone de API, este intercambio se realiza mediante ficheros estructurados (Excel). Ambos modos —API e importación/exportación de ficheros— son realidades permanentes del ecosistema administrativo, no soluciones provisionales.
 
-**Gestionar íntegramente una prestación municipal.** Cuando la prestación es propia del Ayuntamiento, prestada con recursos propios o contratados, se abre una Historia Social y se establece un Plan de Intervención con sus seguimientos. Este es el núcleo funcional de VIDA.
+**Gestionar íntegramente una prestación municipal.** Cuando la prestación es propia del Ayuntamiento, prestada con recursos propios o contratados, si requiere intervención profesional, se abre explícitamente una Historia Social y se establece un Plan de Intervención con sus seguimientos. La participación en una actividad o una atención informativa no exige abrirla. Ver `modulo-ciudadania.md` §1.1 y `modulo-atencion.md`.
 
 ### 2.2 Prestaciones externalizadas
 
@@ -66,17 +68,17 @@ Las prestaciones económicas y algunas prestaciones de servicio con mayor comple
 
 ### 3.1 Sin valores de negocio hardcodeados
 
-Los catálogos, estructuras de valoración, plantillas de planes y clasificaciones son configurables desde backoffice sin necesidad de desarrollo. Este principio no aplica a valores que el código necesita conocer para tomar decisiones de lógica de negocio — esos van como enums PHP (ver principio 3.10).
+Los catálogos, estructuras de valoración, plantillas de planes y clasificaciones son configurables desde backoffice sin necesidad de desarrollo. Este principio no aplica a valores que el código necesita conocer para tomar decisiones de lógica de negocio — esos van como enums PHP (ver principio 4.2).
 
 ### 3.2 Diferimiento explícito sobre ambigüedad
 
-Las decisiones no maduras se documentan explícitamente como diferidas con su justificación, en lugar de resolverlas prematuramente o ignorarlas. Las decisiones diferidas son ciudadanas de primera clase en la documentación: tienen su sección, su justificación y su condición de resolución.
+Las decisiones no maduras se documentan explícitamente como diferidas con su justificación, en lugar de resolverlas prematuramente o ignorarlas. El registro operativo único es `BACKLOG.md`; se conserva la justificación y la condición de resolución en el registro DS correspondiente o en el contexto de la especificación, con una referencia desde BACKLOG, sin mantener un segundo inventario de pendientes. Ver `AGENTS.md` §1.1.
 
 ### 3.3 Separación de dimensiones en permisos
 
 El rol (¿qué puede hacer?) y la UO (¿dónde puede hacerlo?) son dimensiones independientes que se evalúan secuencialmente. Los roles son globales al usuario; la UO determina dónde los ejerce. Un mismo usuario puede tener varios roles y estar adscrito a varias UO. Esta separación estructural no debe colapsarse en una única dimensión.
 
-**Los roles se asignan individualmente, por lo que la persona debe hacer en su servicio.** No se deducen de su cargo ni de su titulación: una abogada puede tener rol `intervencion` en un CIAM y `consulta_profesional` en el Servicio de Orientación Jurídica; una directora de centro tiene `supervision` y, si interviene con casos, también `intervencion`. El cargo puede servir para *sugerir* roles en el alta, nunca para asignarlos. Tampoco el cargo ni el nombramiento (por ejemplo, director de centro) autorizan nada: autoriza el rol, con sus permisos, en la UO donde el usuario está adscrito.
+**Los roles se asignan individualmente, por lo que la persona debe hacer en su servicio.** No se deducen de su cargo ni de su titulación: una abogada puede tener rol `intervencion` en un CIAM y `consulta_profesional` en el Servicio de Orientación Jurídica; una directora de centro tiene `supervision` y, si interviene con casos, también `intervencion`. El cargo puede servir para *sugerir* roles en el alta, nunca para asignarlos. Tampoco el cargo ni el nombramiento (por ejemplo, director de centro) autorizan nada: autoriza la policy de la operación, que verifica los permisos y el ámbito organizativo y aplica las reglas específicas del recurso. Los roles asignan permisos y solo intervienen directamente en las excepciones funcionales expresamente aprobadas.
 
 Resolver una regla organizativa creando roles o perfiles específicos ("intervención sin planes", "rol de psicóloga") o cruzando rol y UO lleva a la proliferación de perfiles que este principio pretende evitar. Qué profesional ejecuta cada acto dentro de lo que su rol permite se rige por el principio 3.15.
 
@@ -84,9 +86,9 @@ Resolver una regla organizativa creando roles o perfiles específicos ("interven
 
 El expediente social no es "propiedad" del trabajador social que lo gestiona. Pertenece al ciudadano. Este principio tiene consecuencias concretas sobre el modelo de acceso:
 
-- Cualquier trabajador social identificado en el sistema puede consultar una Historia Social.
-- Solo el profesional asignado a una prestación concreta puede editarla.
-- El acceso a información no está regulado por departamento, sino por necesidad asistencial. Un profesional de un departamento puede necesitar conocer si existe intervención activa en otro departamento con la misma persona.
+- La consulta de la Historia Social no está limitada al profesional responsable; se concede según los permisos y las reglas de acceso de `modulo-usuarios-permisos.md`, incluida la protección especial (§3.7).
+- La edición exige permiso y ámbito de gestión; cada recurso (ficha, Historia Social, plan, prestación, apunte) tiene además sus reglas particulares. Ser responsable de un recurso no convierte al profesional en propietario de los datos.
+- Un profesional puede necesitar conocer si existe una intervención activa en otro departamento con la misma persona; la consulta transversal se somete a esas reglas.
 
 La restricción de acceso como mecanismo de "propiedad" del profesional sobre su trabajo es un uso incorrecto del principio de privacidad y no debe estar soportado por el sistema.
 
@@ -94,7 +96,7 @@ La restricción de acceso como mecanismo de "propiedad" del profesional sobre su
 
 El acceso a la información del ciudadano no se protege principalmente mediante barreras de acceso, sino mediante trazabilidad y responsabilidad. El principio rector es: **acceso amplio, auditoría total, visibilidad de la traza**.
 
-**Acceso:** cualquier profesional con rol `intervencion` puede leer cualquier Historia Social, independientemente de su UO. La edición sigue restringida por el binomio rol+UO. El acceso de lectura no requiere justificación previa.
+**Acceso:** el profesional con los permisos de lectura y acceso pertinentes puede consultar Historias Sociales aun fuera de su ámbito, sin justificación previa para la consulta libre de personas no protegidas. La gestión requiere el ámbito y los permisos de la operación. La consulta por un plan en curso en un centro del equipo no concede edición de la ficha ni de la Historia Social. La supervisión sin intervención no abre la Historia Social (R2). Ver `modulo-usuarios-permisos.md` §§1.5, 2 y 3.
 
 **Trazabilidad:** todas las operaciones sobre datos de ciudadanos quedan registradas, incluidas las de lectura. No existe acceso anónimo ni acceso sin huella en el sistema.
 
@@ -104,7 +106,7 @@ El acceso a la información del ciudadano no se protege principalmente mediante 
 
 Este modelo convierte la auditoría en un instrumento de *accountability* profesional y cultura organizativa, no solo de cumplimiento normativo. La transparencia interna es la mejor garantía de un uso responsable de la información.
 
-**Excepción — colectivos especialmente protegidos:** este principio no aplica para los colectivos definidos en el principio 3.6. Para ellos, la responsabilidad a posteriori no es suficiente dado el nivel de sensibilidad de los datos: se requiere autorización previa incluso para accesos de lectura.
+**Excepción — personas especialmente protegidas:** fuera del ámbito y de las vías específicas de acceso autorizadas, la responsabilidad a posteriori no es suficiente: incluso la consulta exige aprobación previa vigente. Ver §3.7.
 
 ### 3.6 Auditoría visible, no solo técnica
 
@@ -112,11 +114,15 @@ Todo acceso a un expediente queda registrado: quién ha accedido, cuándo y qué
 
 Este mecanismo convierte la auditoría en un instrumento de *accountability* profesional y de cultura organizativa, no solo de cumplimiento normativo. La transparencia interna es la mejor garantía de un uso responsable de la información.
 
-### 3.7 Colectivos especialmente protegidos: configurables, no hardcodeados
+### 3.7 Personas especialmente protegidas
 
-Determinados colectivos requieren un nivel de protección adicional en el acceso a su información. Actualmente son las **mujeres víctimas de violencia de género** y los **menores**. El acceso a sus expedientes requiere autorización previa explícita, incluso para operaciones de solo lectura.
+Determinadas personas requieren una protección adicional de su información. La regla de acceso se aplica al indicador de protección de la persona y, cuando corresponda, al de su Historia Social. No se resuelve por el nombre del colectivo. Se mantienen los circuitos específicos de alta (en particular VVG, §4.1).
 
-El diseño debe implementar este mecanismo de forma **configurable**: una tabla de colectivos protegidos con sus niveles de acceso requeridos, de forma que añadir un nuevo colectivo sea una operación de configuración y no de desarrollo. El middleware de autorización consulta dinámicamente esta tabla. Cualquier implementación que hardcodee los colectivos protegidos debe ser considerada deuda técnica a corregir.
+El acceso se evalúa en las policies mediante los permisos, el ámbito reducido de gestión y las vías específicas previstas en las especificaciones: RN-17 a RN-19 de `modulo-tipo-centro.md`, lectura por equipo de un plan en curso, encargo profesional en sus condiciones y aprobación de acceso vigente. La consulta concedida no habilita la edición de la ficha o de la Historia Social. Fuera de esas vías se enmascaran los datos. Solo donde se solicita acceso (buscador, cabecera enmascarada y su modal) se muestran las iniciales junto a «Persona con protección especial» (DS-2026-12-12-03); no en otros listados.
+
+Las reglas de quién marca y quién retira la protección especial se mantienen exclusivamente en `modulo-ciudadania.md` §6.3; las de acceso en `modulo-usuarios-permisos.md` §3. El diseño no debe hardcodear nombres de colectivos ni de servicios municipales.
+
+El diseño inicial citaba VVG y menores y contemplaba un acceso preautorizado de urgencia. La concreción del alcance de la protección de menores y del eventual régimen de urgencia que no quede cubierto por las reglas vigentes está pendiente de contraste y decisión (BACKLOG). No se deduce una nueva autorización ni un marcado automático de este principio.
 
 ### 3.8 Modelo de planes de intervención
 
@@ -159,11 +165,13 @@ El ciudadano tiene derecho a elegir el canal de comunicación con los servicios 
 
 La apertura de canales digitales no puede convertirse en un carril preferente para ciudadanos con mayores capacidades tecnológicas. Cuando se incorpore un nuevo canal, debe acompañarse de vías de interacción equivalentes y accesibles para personas con menos competencias digitales.
 
-### 3.13 Toda interacción forma parte de la Historia Social, independientemente del canal
+### 3.13 Toda interacción asistencial queda registrada, independientemente del canal
 
-Una llamada telefónica, una visita presencial o un mensaje de WhatsApp tienen el mismo valor asistencial que una interacción a través de una plataforma digital. El profesional es responsable de registrar en VIDA las interacciones que se producen por canales no integrados técnicamente. El sistema debe facilitar ese registro —minimizando la fricción para el profesional— y no ignorar lo que no puede capturar automáticamente.
+Una llamada telefónica, una visita presencial o un mensaje por un canal digital tienen el mismo valor asistencial. El profesional es responsable de registrar en VIDA las interacciones que se producen por canales no integrados técnicamente. El sistema debe facilitar ese registro.
 
-La integración técnica de canales es incremental: las decisiones sobre cada canal (centralización, gestión de identidad, trazabilidad) deben tomarse antes de su implementación. Ningún canal puede implantarse si no garantiza que las interacciones quedan registradas en la Historia Social y que el acceso cumple con los principios de privacidad y auditoría establecidos en este documento.
+El registro se vincula a la persona sin que ello obligue a abrir una Historia Social: una atención informativa o una actividad puede registrarse sin ella. Cuando procede la intervención, la Historia Social incorpora los sucesos de intervención y permite consultar la actividad anterior según los permisos aplicables. La apertura es un acto profesional explícito (ver `modulo-ciudadania.md` §1.1 y `modulo-atencion.md`).
+
+La integración técnica de canales es incremental: las decisiones sobre cada canal (centralización, identidad, trazabilidad) deben tomarse antes de su implementación. Ningún canal puede implantarse si no garantiza el registro de las interacciones en el lugar que corresponde y el cumplimiento de los principios de privacidad y auditoría.
 
 ### 3.14 Separación entre indicadores operativos y analítica de negocio
 
@@ -173,9 +181,9 @@ El criterio que separa ambos dominios es funcional, no técnico:
 
 **Va en el sistema operativo** si el dato responde a una pregunta que requiere una acción inmediata dentro de la propia aplicación: reasignar un caso, aprobar un rol, actuar sobre una lista de espera. El indicador es un acceso rápido, no un fin en sí mismo; debe tener siempre un destino al que lleva dentro de VIDA.
 
-**Va en Power BI / datalake** si el dato responde a una pregunta de planificación, evaluación o rendición de cuentas: evolución temporal, comparativas entre UOs, tiempo medio de espera, perfiles de demanda. Estas preguntas no desencadenan ninguna acción dentro de la aplicación; su destino natural es una reunión, un informe o una decisión de política.
+**Va en la capa analítica (por ejemplo, Power BI / datalake en Madrid)** si el dato responde a una pregunta de planificación, evaluación o rendición de cuentas: evolución temporal, comparativas entre UOs, tiempo medio de espera, perfiles de demanda. Estas preguntas no desencadenan ninguna acción dentro de la aplicación; su destino natural es una reunión, un informe o una decisión de política.
 
-**Test de comprobación**: cuando el usuario ve el número, ¿hay algo en VIDA en lo que pueda hacer clic a continuación? Si sí, el indicador pertenece al sistema. Si la respuesta natural es "voy a comentarlo en el comité" o "voy a exportar esto", pertenece a Power BI.
+**Test de comprobación**: cuando el usuario ve el número, ¿hay algo en VIDA en lo que pueda hacer clic a continuación? Si sí, el indicador pertenece al sistema. Si la respuesta natural es "voy a comentarlo en el comité" o "voy a exportar esto", pertenece a la capa analítica.
 
 Este principio protege el backlog: la petición de añadir un indicador al dashboard se evalúa siempre con este criterio, no con criterios de complejidad técnica.
 
@@ -211,7 +219,7 @@ Complementa el principio 3.1 con la distinción técnica concreta: usar **enum P
 
 ### 4.3 Pasado inmutable
 
-Ningún dato histórico se sobrescribe. Los cambios generan nuevas versiones; los errores se corrigen con trazabilidad explícita (campo `tipo_actualizacion`: `modificacion` vs `correccion`). En cualquier momento debe ser posible reconstruir el estado de cualquier entidad en una fecha pasada.
+Ningún dato histórico se sobrescribe. Las entidades versionadas preservan el estado anterior, mediante nuevas filas temporales o instantáneas de la versión precedente y actualización del registro vigente (`Versionable`), según la especificación del recurso. Los hechos históricos y registros de auditoría conservan su propia inmutabilidad. Los errores se corrigen con trazabilidad explícita; cuando la entidad lo contempla se distingue `modificacion` de `correccion`. El objetivo es poder reconstruir lo registrado en una fecha pasada.
 
 El pasado inmutable se extiende a la interpretación de los datos: VIDA guarda hechos con fecha, y toda interpretación posterior —deflactores, umbrales de referencia, tramos de clasificación, equivalencias con catálogos externos, codificaciones oficiales— es una capa derivada y versionada que nunca se escribe sobre el dato. Así, un cambio de criterio (una nueva definición de «nivel de ingresos», una nueva versión de un catálogo, otra codificación exigida por la Comunidad) puede aplicarse hacia atrás sin tocar lo registrado, y cualquier cifra calculada en el pasado puede reproducirse con el criterio que estaba vigente entonces. Ver decisiones-tecnicas.md, sección 19.
 
@@ -221,34 +229,34 @@ Toda operación sobre datos de ciudadanos queda registrada con usuario, timestam
 
 ### 4.5 API First
 
-Todas las entidades del sistema disponen de una API REST completa. La API no es solo para el frontend: es el mecanismo por el que sistemas externos autorizados consultan o actúan sobre VIDA.
+VIDA se diseña para la interoperabilidad mediante contratos de API explícitos, estables y diferenciados por capacidad y audiencia (DS-2026-12-20-01). La API permite a sistemas externos autorizados consultar o actuar sobre las capacidades que se hayan previsto para ellos; no obliga a exponer cada entidad interna ni todas sus operaciones CRUD. La interfaz externa no es un reflejo automático del esquema de base de datos. Cada contrato define su finalidad, operaciones, datos, autorización, trazabilidad y compatibilidad; su implementación y publicación se deciden según necesidades reales.
 
 La API se estructura en cuatro facetas con contratos diferenciados por audiencia: operacional (proveedores, otras administraciones, sistemas municipales), analítica (datalake, inteligencia de negocio), pública (portal de datos abiertos) y ciudadano (carpeta social ciudadana).
 
-La autorización para sistemas externos opera en dos capas independientes: sistema cliente (OAuth2 client credentials con scopes) y usuario actuante (token que identifica al profesional que realiza la acción, con su rol). Para usuarios externos al Ayuntamiento, el sistema cliente declara el rol del usuario actuante; los scopes del cliente acotan qué roles puede declarar. Sin la capa de usuario actuante, un sistema externo podría actuar sin trazabilidad real.
+La autorización de sistemas externos distingue la autenticación y alcance del sistema cliente de la identidad y autorización del usuario actuante, cuando corresponda. En operaciones con datos de ciudadanos se exige identificar al usuario actuante conforme al contrato aplicable. El diseño concreto se mantiene en `api.md`; el marco de integraciones (`marco-integraciones.md`) está pendiente de revisión y aprobación, no constituye por sí solo autorización para implementar conectores.
 
 El compromiso de compatibilidad hacia atrás de la v1 es de mínimo 10 años. Una nueva versión de la API solo se crea si existe una nueva versión de VIDA que la justifique.
 Ver docs/api.md para el diseño completo.
 
 ### 4.6 Adaptador como patrón por defecto para integraciones
 
-Toda integración con sistemas externos se implementa mediante el patrón adaptador con mock activo por defecto. Ningún módulo funcional conoce la implementación concreta de una integración — solo la interfaz. Cambiar de mock a real es una operación de configuración, no de desarrollo.
+Toda integración con sistemas externos se implementa mediante adaptadores, con mock activo por defecto salvo excepciones expresamente aprobadas. Ningún módulo funcional conoce la implementación concreta, solo la interfaz. El adaptador activo se selecciona por configuración, sin presentar datos simulados como reales. La geocodificación es una infraestructura interna: fuera de tests solo admite `ninguno` o un proveedor real configurado (§4.14).
 
 ### 4.7 Español por defecto
 
-Todo el código, comentarios, nombres de entidades, mensajes de error y documentación están en español. Las excepciones son los nombres de librerías y frameworks externos, y los términos técnicos sin traducción establecida.
+El código y la documentación propios se escriben en español. La regla, las excepciones por contratos externos y la prohibición de renombrados masivos se concretan en `AGENTS.md` §2.
 
-### 4.8 Código comentado
+### 4.8 Código autoexplicativo y documentación útil
 
-PHPDoc obligatorio en todas las cabeceras de clase y método público: descripción, `@param`, `@return`, `@throws` donde aplique. Los comentarios explican el *por qué*, no el *qué*.
+Los comentarios y PHPDoc explican reglas de negocio, decisiones, efectos secundarios o restricciones no evidentes. No reiteran la firma ni el código. Ver `AGENTS.md` §2.
 
 ### 4.9 Tests automatizados como parte del desarrollo
 
-Los tests no son una fase posterior. Cada módulo tiene su estrategia de testing definida antes de la implementación. Las Policies de autorización tienen cobertura de test obligatoria.
+Los tests no son una fase posterior. La especificación del módulo identifica los comportamientos observables que deben verificarse antes de la implementación. Se cubren las reglas críticas de autorización, incluidos casos negativos, y se reutilizan los tests existentes. Se aplican los criterios y límites de ejecución de `AGENTS.md` §5.
 
 ### 4.10 Cifrado en aplicación para datos sensibles
 
-Los datos del ciudadano se cifran en la capa de aplicación antes de persistirse. Las claves residen en el `.env` o en un gestor de secretos externo, nunca en la base de datos. Un acceso directo a la BD sin las claves de aplicación devuelve texto ilegible. Los campos cifrados no son buscables directamente: las búsquedas operan sobre hashes deterministas almacenados en columnas auxiliares.
+Se mantiene la exigencia de cifrado en la capa de aplicación de los datos personales del ciudadano, con claves fuera de la base de datos. Los campos cifrados no se consultan directamente por su texto; para búsquedas se emplean índices auxiliares según `decisiones-tecnicas.md` §4.3 y `modulo-ciudadania.md` §5.5. La existencia de campos estructurados o metadatos no cifrados en el modelo actual no equivale a una excepción aprobada: queda pendiente revisar y delimitar por campo la cobertura del principio, sin reducirla por vía documental (BACKLOG).
 
 ### 4.11 Abstracción y configuración sobre proliferación de módulos
 
@@ -266,7 +274,7 @@ El campo `sexo` se recoge en todas las entidades que representen personas físic
 
 ### 4.14 Geoposicionamiento en todas las entidades con expresión física
 
-Las coordenadas geográficas (latitud, longitud) se incluyen en todas las entidades que tienen expresión física: ciudadanos (domicilio), unidades de convivencia, centros, servicios. La geocodificación a partir de dirección postal se realiza mediante el adaptador `GeocodificacionInterface`, con mock activo por defecto.
+Las coordenadas geográficas (latitud, longitud) se incluyen en todas las entidades que tienen expresión física: ciudadanos (domicilio), unidades de convivencia, centros, servicios. La geocodificación a partir de dirección postal se realiza mediante el adaptador `GeocodificadorInterface`. El proveedor es configurable; el valor por defecto es `ninguno` fuera de tests y `mock` en tests. Ver `decisiones-tecnicas.md` §9 y `geocodificacion.md`.
 
 ### 4.15 Preferir paquetes consolidados para funcionalidades transversales
 
@@ -274,7 +282,7 @@ Para funcionalidades transversales (roles/permisos, jerarquías, adjuntos, audit
 
 ### 4.16 La IA propone, el equipo valida
 
-Las herramientas de IA (Claude CLI, etc.) pueden generar código, tests y documentación, pero cualquier decisión con consecuencias —arquitectónicas, de modelado, de comportamiento— debe ser visible y revisable por el equipo. Ninguna sesión de generación de código cierra sin entrada en el CHANGELOG.md. Las instrucciones enviadas a la IA se conservan en docs/instrucciones-cli/ para que la cadena instrucción → código generado → cambios registrados sea reconstruible en cualquier momento. Ver decisiones-tecnicas.md, sección 6, para los mecanismos concretos.
+Las herramientas de IA asisten al equipo, pero las decisiones arquitectónicas, de modelado y de comportamiento pertenecen al responsable del proyecto. El reparto de funciones, las fuentes protegidas y el procedimiento de decisiones, propuestas, instrucciones históricas y CHANGELOG mensual se rigen por `AGENTS.md` §1.1 y `decisiones-tecnicas.md` §6.
 
 ### 4.17 Anonimización como capacidad transversal
 
@@ -309,16 +317,8 @@ Regla de implementación: **primero Bootstrap; si hace falta un componente de pr
 
 ## 5. Decisiones pendientes de desarrollo
 
-Las siguientes áreas están identificadas como complejas y se abordarán en fases posteriores, una vez consolidada la funcionalidad principal:
-
-- **Matching y deduplicación de identidades**: estrategia para gestionar cambios de documento identificativo, cambios de nombre/sexo y posibles duplicidades.
-- **Interfaz con el gestor de expedientes administrativos**: integración para iniciar solicitudes, consultar estados e incorporar resoluciones a la Historia Social.
-- **Integración con la carpeta ciudadana del ayuntamiento**: exposición de APIs para publicar información y documentos.
-- **Integración con el RAG del SIA**: incorporación de la herramienta de asistencia al profesional del SIA como capa opcional de apoyo.
-- **Importación de ficheros de proveedores externos**: módulo de importación con matching automático y resolución manual de conflictos.
-- **Integración técnica de canales de comunicación**: definición de arquitectura para cada canal (mensajería, notificaciones, acceso ciudadano), garantizando trazabilidad y cumplimiento de privacidad antes de su implementación.
-- **Análisis de sesgo para componentes de IA**: metodología y criterios específicos para evaluar el impacto de cada componente de IA sobre los distintos colectivos atendidos.
+El registro único de trabajos y decisiones pendientes es `BACKLOG.md` en la raíz del repositorio. Los ámbitos anteriormente enumerados aquí se conservan allí: integración, matching e identidades, comunicaciones y evaluación de IA. No mantener un inventario paralelo.
 
 ---
 
-*Documento elaborado en fase de diseño del proyecto. Versión inicial: marzo 2026. Actualizado: septiembre 2026 (CIAM como puerta de entrada alternativa, entrada directa de planes, asignación individual de roles y responsabilidad profesional de los actos).*
+*Documento elaborado en fase de diseño del proyecto. Versión inicial: marzo 2026. Actualizado: septiembre 2026 (CIAM como puerta de entrada alternativa, entrada directa de planes, asignación individual de roles y responsabilidad profesional de los actos); diciembre 2026 (revisión de coherencia normativa y DS-2026-12-20-01).*

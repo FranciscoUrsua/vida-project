@@ -2,6 +2,17 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-20 — Fase 2 de la revisión documental: coherencia normativa
+
+Área: documentación. El responsable autorizó expresamente la modificación directa en master y la reformulación de API First (DS-2026-12-20-01). Sigue vigente la congelación de código hasta la demo del 21.
+
+- `principios-vida360.md`, `decisiones-tecnicas.md` y `AGENTS.md`: separar núcleo y configuración municipal, corregir registro de atenciones sin apertura automática de historia, reglas de acceso y protección, versionado, convenciones de código y pruebas, excepciones de borrado expresamente documentadas y geocodificación. Sustituir la decisión técnica temporal de búsqueda por el índice ciego vigente y documentar el mecanismo nativo de cifrado, sin declarar cobertura completa. Mantener BACKLOG como registro único de pendientes.
+- `modulo-ciudadania.md`, `modulo-usuarios-permisos.md` y `modulo-tipo-centro.md`: trasladar decisiones de protección aprobadas (DS-2026-12-12-03, DS-2026-12-16-01/02 y precisión del 17 dic); se retiran PD-2026-12-12-04 (en las fuentes vigentes, no en CLAUDE histórico), PD-2026-12-16-03 y PD-2026-12-17-01 del registro de propuestas resueltas. DS-2026-12-17-01 sigue abierta. No se aborda la consolidación general de propuestas de la fase 3.
+- `geocodificacion.md`: alinear el ejemplo de selección del proveedor y el uso del simulador con la decisión del 25 nov 2026 (solo tests).
+- `api.md`: API First por capacidad y audiencia, no por exposición universal del modelo; el marco general de integraciones sigue pendiente de aprobación.
+- `BACKLOG.md`: conservar los pendientes de protección de menores/urgencias, cobertura de cifrado e importación periódica de ficheros de proveedores. Los demás pendientes del §5 de principios ya tenían entrada. Las prioridades y las soluciones de esos trabajos no quedan aprobadas.
+- Validación documental: contraste con las especificaciones, decisiones registradas y código de policies, cifrado, índices y geocodificación en la revisión de master; sin cambios de código, tests, configuración, CI ni despliegue. No se ejecutan tests: cambio exclusivamente Markdown.
+
 ## 2026-12-20 — Fase 1 de la revisión documental: metodología Codex y BACKLOG único
 
 Área: documentación. Decisiones expresas del responsable del 20 dic: el código propio se escribe en español; se retira `docs/decisiones-pendientes.md` y `BACKLOG.md` queda como registro operativo único. La congelación hasta la demo del 21 afecta al código, no a la documentación.

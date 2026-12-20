@@ -81,17 +81,17 @@ Un usuario puede estar adscrito a más de una UO. La adscripción tiene fechas d
 - **UO del centro (RN-14).** Cada centro tiene su UO instrumental, 1:1 y sin hijas.
 - **Atender exige centro (RN-15).** Abrir una Historia Social, dar o atender citas, registrar atenciones y crear apuntes exige estar adscrito al centro de la operación; se comprueba en el servidor.
 - **Multicentro (RN-16).** Quien está adscrito a varios centros trabaja en el centro activo (selector de la barra superior; por defecto, el de su perfil horario de hoy). `CentroDeUsuario` resuelve el centro activo y el supervisado.
-- **Personas protegidas (RN-17 a RN-19).** Una persona protegida solo la gestiona el personal adscrito al centro de su historia (y `intervencion` de una UO superior con el centro en su ámbito); el resto necesita un acceso concedido por la supervisión adscrita al centro (RN-18). Ver §3.
+- **Personas protegidas (RN-17 a RN-19).** Gestiona el personal adscrito directamente al centro de la historia y `intervencion` de una UO superior que lo tenga en su ámbito, con los permisos de la operación. También hay vías de lectura por plan en curso y por encargo profesional en sus condiciones. Fuera de ellas se requiere acceso concedido por la supervisión adscrita al centro de la historia (RN-18). Ver §3.
 - **Bajas (RN-20 a RN-23).** Usuarios y profesionales no se borran: se desactivan (sin acceso, con su historial). Nadie sale de un centro ni se desactiva con casos de referencia o citas confirmadas pendientes en él; los casos son del centro. Ver `docs/decisiones-tecnicas.md` §15.
 - **Reactivar (L9, 29 nov 2026).** Lo que se desactiva se puede reactivar desde los mismos sitios: Filament (fila y ficha del usuario o del profesional) y Mi equipo (filtro «Desactivados»). Reactiva quien tenía en su ámbito alguna de las adscripciones que se cerraron al desactivarlo (las que terminan el día de la desactivación), o `adm_sistema`; nunca uno mismo (`SalidaCentroService::puedeReactivar`). Pone `desactivado_en` a `null` y deja una entrada `reactivacion` en `audits`; **no** restaura adscripciones, perfiles horarios ni roles: la confirmación recuerda que hay que adscribirlo de nuevo. Desde Mi equipo se reactivan el profesional y su cuenta; desde la lista de usuarios, solo la cuenta.
 
 ### 1.5 Tres niveles de acceso a Historias Sociales
 
-**Nivel 1 — Gestión completa:** el profesional tiene asignada esa Historia en su UO. Puede crear y editar todos los elementos del plan que le corresponden según su rol.
+**Nivel 1 — Gestión:** el profesional dispone de los permisos y ámbito de gestión aplicables a la Historia. Cada operación verifica además las reglas particulares de su recurso; no se exige ser el profesional de referencia para toda operación. Ver RN-13 y RN-17.
 
-**Nivel 2 — Consulta libre:** cualquier profesional con rol *Intervención* puede leer cualquier Historia Social fuera de su UO sin justificación previa. Garantiza la visión 360 y evita que la UO funcione como escudo. Queda registrado en la auditoría visible para el TSR (principio 3.5).
+**Nivel 2 — Consulta libre:** con los permisos pertinentes de lectura y acceso, se permite la consulta de Historias Sociales no protegidas fuera del ámbito sin justificación previa. La consulta por equipo de un plan en curso es otra vía de lectura, no de edición de la ficha ni de la Historia Social (F3-3). La supervisión sin intervención no abre la Historia Social (R2). La consulta se audita (principio 3.5).
 
-**Nivel 3 — Consulta con aprobación:** para ciudadanos de colectivos especialmente protegidos, el acceso en consulta desde fuera de la UO responsable requiere aprobación previa del supervisor competente. Ver sección 3.
+**Nivel 3 — Consulta con aprobación:** para personas protegidas fuera del ámbito y de las vías específicas autorizadas, la consulta requiere aprobación previa vigente del supervisor competente. Ver §3.
 
 ### 1.6 Actos profesionales y responsabilidad
 
@@ -357,7 +357,9 @@ Sugerencias iniciales (seeder `RolesSugeridosCargoSeeder`, alineado el 2026-09-2
 
 ## 3. Acceso a colectivos especialmente protegidos
 
-Los colectivos especialmente protegidos (actualmente mujeres víctimas de violencia de género y menores) requieren un proceso de aprobación previa para cualquier acceso desde fuera de la UO responsable. Ver principio 3.6.
+El indicador de protección de la persona (y, cuando corresponda, el de su Historia Social) exige el ámbito reducido de RN-17 o una de las vías de lectura previstas (equipo de plan en curso, encargo profesional en las condiciones de EP-7). Fuera de ellas se requiere aprobación previa vigente. La consulta aprobada no habilita edición. Ver principio 3.7 y `modulo-tipo-centro.md` RN-17 a RN-19. Quién marca o retira la protección: `modulo-ciudadania.md` §6.3.
+
+El alcance de los colectivos mencionados en el diseño inicial (en particular menores) está pendiente de concreción. No inferir del catálogo un derecho de acceso ni una decisión nueva de marcado. El enmascaramiento solo muestra iniciales al solicitar acceso (DS-2026-12-12-03, principio 3.7).
 
 ### Flujo de solicitud de acceso
 
@@ -370,9 +372,7 @@ Los colectivos especialmente protegidos (actualmente mujeres víctimas de violen
 
 ### Excepción: servicios de atención de urgencia
 
-Los servicios de atención social de urgencia (SAMUR Social en Madrid) tienen **acceso preautorizado** en modo consulta a Historias de ciudadanos especialmente protegidos, sin necesidad de aprobación previa. Este acceso queda registrado en la auditoría con indicación del régimen de emergencia. El supervisor competente puede revisarlo a posteriori.
-
-Los servicios con acceso de emergencia preautorizado son **configurables desde el backoffice** (principio 4.15).
+El diseño inicial contemplaba acceso preautorizado de consulta para servicios de urgencia (SAMUR Social en Madrid), configurable y auditado con indicación del régimen de emergencia. Esta excepción requiere contrastar su alcance y vigencia con RN-17 a RN-19 y las policies actuales; no autoriza a introducir o ampliar un bypass por nombre de servicio. Pendiente en BACKLOG.
 
 ### Gestión de suplencias del supervisor
 
@@ -565,10 +565,12 @@ Los **roles** son configurables desde el backoffice: el administrador del sistem
 
 Cada recurso sensible (HistoriaSocial, Apunte, PlanDeIntervencion, Ciudadano) tiene su Policy correspondiente. La Policy evalúa en orden:
 
-1. ¿Tiene el usuario el permiso atómico requerido para esta operación?
-2. Si sí: ¿el recurso pertenece a la UO del usuario (gestión completa) o es de otra UO (consulta libre)?
-3. Si es consulta libre: ¿el ciudadano pertenece a un colectivo especialmente protegido?
-4. Si es colectivo protegido: ¿existe una aprobación de acceso vigente para este usuario y este ciudadano?
+1. ¿Tiene el usuario el permiso requerido y cumple las reglas particulares del recurso y de la operación?
+2. ¿Está en el ámbito de gestión (RN-13 y, para protegidas, RN-17)?
+3. Para lectura, ¿procede otra vía específica (plan en curso, encargo) o la consulta libre de una persona no protegida?
+4. Para consulta externa de una persona protegida, ¿existe aprobación de acceso vigente para ese usuario y esa persona?
+
+Este esquema es conceptual: no sustituye las condiciones de las policies ni concede permisos a partir de un scope de consulta.
 
 **Lectura de un apunte (`Modules\Intervencion\Policies\ApuntePolicy::view`, L1, 28 nov 2026):** un apunte privado, solo su autor. Uno no privado, su autor, quien pasa `HistoriaSocialPolicy::view` sobre su historia o quien lo ve por un encargo (`ActuacionesEncargo::esVisible()`). La policy no se fía del scope `ambito_uo`: un apunte cargado con `withoutGlobalScopes()` de una historia que el usuario no ve queda denegado, y la supervisión sin `intervencion` no ve apuntes por esta vía (R2). La policy heredada `Modules\Usuarios\Policies\ApuntePolicy` (sobre el modelo antiguo `App\Models\Apunte`) se retiró.
 

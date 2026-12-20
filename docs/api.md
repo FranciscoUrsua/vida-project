@@ -35,7 +35,7 @@ Dentro de cada faceta, las rutas se organizan por capacidad: `/api/v1/operaciona
 
 Una instalación no publica ningún API por defecto: cada faceta puede estar publicada o no (§15).
 
-**Faceta operacional.** Acceso al modelo completo con todas las salvaguardas de seguridad. Operaciones de lectura y escritura según scopes. Siempre requiere identificación de sistema cliente y usuario actuante.
+**Faceta operacional.** Contratos explícitos por capacidad y audiencia, con las salvaguardas de seguridad y operaciones de lectura o escritura que autoricen los scopes. No implica exponer el modelo interno completo ni ofrecer CRUD universal (DS-2026-12-20-01; principio 4.5). Se exige identificar al sistema cliente y al usuario actuante conforme a §3.
 
 **Faceta analítica.** Solo lectura. Datos anonimizados o agregados según el perfil de anonimización configurado. Orientada a consultas bulk mediante jobs asíncronos, no a peticiones síncronas. Ver sección 8.
 

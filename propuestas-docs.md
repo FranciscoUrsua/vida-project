@@ -370,17 +370,6 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Estado:** pendiente
 
 
-## PD-2026-12-12-04
-
-- **Fecha y hora:** 2026-12-12 23:50 (Europe/Madrid)
-- **Tarea:** iniciales de la persona protegida al pedir acceso (DS-2026-12-12-03).
-- **Fichero y sección:** `CLAUDE.md` §3 («Colectivos protegidos»); `docs/principios-vida360.md` (principio de los colectivos protegidos).
-- **Texto actual (literal):** «**Colectivos protegidos:** no son accesibles fuera de la Unidad Orgánica responsable salvo aprobación explícita de un responsable de la UO.»
-- **Texto propuesto:** añadir: «Donde se pide el acceso (buscador, cabecera enmascarada y su modal) se muestran las iniciales de la persona junto a «Persona con protección especial», para confirmar a quién se pide (DS-2026-12-12-03). En los listados de otras personas (relaciones, convivientes, agenda, bandejas) no se muestra nada de ella.»
-- **Motivo:** es una excepción acotada a una restricción de dominio crítica; tiene que constar en la fuente.
-- **Estado:** pendiente
-
-
 ## PD-2026-12-13-01
 
 - **Fecha y hora:** 2026-12-13 00:55 (Europe/Madrid)
@@ -678,26 +667,6 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
   - Escena 3, paso 1: lo que ve `ts1.css` es lo mismo, la marque quien la marque.
   - Escena 3, paso 1: «| 1 | Abre a Carmen | **Acceso:** como profesional de referencia sigue viendo su ficha, su Historia Social, el PISO y el PIA del CIAM con quién lo lleva, también después de marcarla protegida |».
 - **Motivo:** el punto 3 del cierre pide anotar en el guion lo que ve recepción de una protegida, lo que ve `ts1.css` y la checklist. Lo comprobado está en el CHANGELOG del 15 dic (paso 4). La regla de trabajo dice que se cambia el guion, no la aplicación.
-- **Estado:** pendiente
-
-## PD-2026-12-16-03
-
-- **Fecha y hora:** 2026-12-16 18:00 (Europe/Madrid)
-- **Tarea:** DS-2026-12-16-01 (quién marca la protección especial).
-- **Fichero y sección:** `docs/modulo-ciudadania.md`, §6.3 «Quién marca y quién retira la protección especial (B11, 3 dic 2026)», las dos primeras frases.
-- **Texto actual (literal):** «El indicador `colectivo_extra_protegido` lo marca el alta VVG y, desde la ficha, intervención que gestiona a la persona o la dirección del centro (la supervisión adscrita al centro de su historia), con motivo obligatorio (`CiudadanoPolicy::marcarProtegida()`). Lo retira solo la dirección del centro, también con motivo (`desmarcarProtegida()`).»
-- **Texto propuesto:** «El indicador `colectivo_extra_protegido` lo marca el alta VVG y, desde la ficha, intervención que gestiona a la persona, intervención adscrita al centro de un plan en curso de la persona aunque su historia sea de otro centro (DS-2026-12-16-01: una víctima puede llegar a un centro especializado antes que a su CSS; no le da la edición de la ficha), o la dirección del centro (la supervisión adscrita al centro de su historia), con motivo obligatorio (`CiudadanoPolicy::marcarProtegida()`). Lo retira, también con motivo, quien hizo la última marca o la dirección del centro desde el que se marcó, que queda guardado en la marca (`protecciones_ciudadano.centro_id`; DS-2026-12-16-02). En las marcas anteriores al 16 dic 2026, que no tienen centro, y en las protegidas sin registro, la retira quien la marcó o la dirección del centro de su historia (`desmarcarProtegida()`).»
-- **Motivo:** DS-2026-12-16-01 y DS-2026-12-16-02. TF-BLQ-27 bis prueba la retirada, con los negativos (ni la dirección del centro de la historia ni su referencia retiran lo que marcó otro centro). TF-BLQ-26 bis lo prueba, con los negativos: sin plan en su centro, con el plan cerrado o sin intervención no se marca, y retirarla sigue siendo de la dirección del centro de la historia.
-- **Estado:** pendiente
-
-## PD-2026-12-17-01
-
-- **Fecha y hora:** 2026-12-17 09:55 (Europe/Madrid)
-- **Tarea:** retirada de la protección especial por quien la marcó (decisión de Francisco del 17 dic 2026, que precisa DS-2026-12-16-02).
-- **Fichero y sección:** `docs/modulo-ciudadania.md`, §6.3 «Quién marca y quién retira la protección especial (B11, 3 dic 2026)», la frase de la retirada (la segunda del texto propuesto en PD-2026-12-16-03).
-- **Texto actual (literal, el propuesto en PD-2026-12-16-03, aún sin aplicar):** «Lo retira, también con motivo, quien hizo la última marca o la dirección del centro desde el que se marcó, que queda guardado en la marca (`protecciones_ciudadano.centro_id`; DS-2026-12-16-02). En las marcas anteriores al 16 dic 2026, que no tienen centro, y en las protegidas sin registro, la retira quien la marcó o la dirección del centro de su historia (`desmarcarProtegida()`).»
-- **Texto propuesto:** «Lo retira, también con motivo, la dirección (supervisión adscrita) del centro desde el que se marcó, que queda guardado en la marca (`protecciones_ciudadano.centro_id`; DS-2026-12-16-02). Quien hizo la última marca también la retira, pero solo mientras siga actuando con la persona: tiene `historia.acceder`, sigue adscrita al centro de la marca y es responsable o participante activa del plan más reciente de la persona en ese centro, esté abierto o cerrado, porque la protección se retira a menudo al cerrar el episodio (decisión del 17 dic 2026). Cuenta solo la fila más reciente del plan (por creación, no por `fecha_inicio`), y no la participación ya cerrada. En las marcas anteriores al 16 dic 2026, que no tienen centro, y en las protegidas sin registro, rige lo mismo con el centro de su historia: quien la marcó, con esas condiciones, o la dirección de ese centro (`desmarcarProtegida()`).»
-- **Motivo:** decisión de Francisco del 17 dic 2026 (nota en DS-2026-12-16-02), tras el hallazgo 1 del informe de calidad del 17 dic. Completa PD-2026-12-16-03 en lo que toca a la retirada; la parte de quién marca de esa PD no cambia. TF-BLQ-65 a 72 lo prueban, con los negativos.
 - **Estado:** pendiente
 
 ## PD-2026-12-17-02

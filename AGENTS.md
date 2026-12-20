@@ -6,8 +6,8 @@ Instrucciones permanentes para Codex en VIDA 360. Se aplican a todo el repositor
 
 ## Reglas críticas (nunca violar)
 
-- Toda autorización fuera de `*/Policies/*` está prohibida (`hasRole`, `@role`, decisiones por cargo, etc.).
-- Soft deletes obligatorios en entidades sensibles. Nunca hard delete en producción.
+- Centralizar las decisiones de autorización por recurso en las policies; no duplicarlas fuera de ellas. Se admite invocarlas desde controladores, Livewire, vistas y servicios. Ver §4.
+- Soft deletes en entidades sensibles que admiten baja; no borrar las que deban conservarse. Nunca hard delete en producción salvo procesos específicos aprobados y documentados (`docs/decisiones-tecnicas.md` §4.2).
 - Datos personales de ciudadanos siempre cifrados en base de datos.
 - Tests solo con PostgreSQL (`vida_testing`). Máximo 15 ficheros por ejecución local.
 - Antes de tocar UI (Blade, Livewire, SCSS): leer `docs/design-system/SKILL.md`.
@@ -49,13 +49,13 @@ La aplicación Laravel está en `vida/`. Ejecutar allí los comandos Artisan, Co
 - PHP según PSR-12 y Pint del proyecto. Todo el código propio, incluidos nombres de variables, métodos, clases, entidades, tablas, campos, configuración y tests, así como comentarios, PHPDoc, mensajes y documentación, se escribe en español. Se respetan los nombres exigidos por frameworks, librerías, protocolos y contratos externos, y los términos técnicos sin traducción establecida. No efectuar renombrados masivos de identificadores existentes como consecuencia de esta regla.
 - Comentarios y PHPDoc solo cuando aporten una regla de negocio, decisión, efecto secundario o restricción no evidente.
 - Usar el cast `hashed` para contraseñas. No llamar manualmente a `bcrypt()`.
-- Soft deletes en entidades sensibles. No hard deletes en producción.
+- Aplicar las reglas de baja y conservación de las entidades de dominio de `docs/decisiones-tecnicas.md` §§4 y 15.
 - Usar enums PHP únicamente si el código toma decisiones a partir de sus valores. Los campos puramente clasificatorios pertenecen a `catalogos_sistema`.
 - Aplicar el trait `Versionable` a las entidades no auxiliares.
 - Módulos nwidart v12: código bajo `vida/Modules/NombreModulo/app/` y providers en `vida/bootstrap/providers.php`.
 - Filament Resources centralizados en `vida/app/Filament/Resources/`.
 - Filament para backoffice. Livewire para la operación diaria.
-- Integrar sistemas externos mediante adaptadores con mock activo por defecto.
+- Integrar sistemas externos mediante adaptadores con mock activo por defecto salvo excepciones expresamente aprobadas. Geocodificación es infraestructura interna: simulador solo en tests. Ver `docs/principios-vida360.md` §§4.6 y 4.14.
 - Examinar la funcionalidad existente antes de añadir código; reutilizar servicios, modelos, policies y componentes. Mantener los cambios acotados, sin duplicación ni abstracciones prematuras.
 
 ## 3. Frontend y sistema de diseño
@@ -75,11 +75,11 @@ La aplicación Laravel está en `vida/`. Ejecutar allí los comandos Artisan, Co
 
 Restricciones que requieren decisión explícita y documentada para cualquier modificación:
 
-- Colectivos protegidos: acceso fuera de la UO responsable solo con aprobación explícita. No admiten baja lógica.
+- Personas protegidas: acceso con los permisos, ámbito reducido y vías específicas de consulta previstos en `docs/modulo-usuarios-permisos.md` §3 y `docs/modulo-tipo-centro.md` RN-17 a RN-19; fuera de esas vías, solo con aprobación vigente. Enmascaramiento e iniciales solo al solicitar acceso: `docs/principios-vida360.md` §3.7. Los colectivos protegidos no admiten baja lógica. No ampliar estas excepciones.
 - Anotaciones privadas: exclusivamente accesibles por su autor.
 - Nunca consultar el padrón para VVG.
 - La IA asiste y nunca decide.
-- El pasado es inmutable: los cambios de estado generan nuevos registros.
+- El pasado es inmutable: preservar el histórico mediante el mecanismo de versionado correspondiente; no sobrescribir hechos históricos (`docs/principios-vida360.md` §4.3).
 - Datos personales de ciudadanos siempre cifrados.
 
 ## 5. Calidad, análisis estático y tests

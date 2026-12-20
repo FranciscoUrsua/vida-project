@@ -6,7 +6,7 @@
 
 ## 1. Por qué la geocodificación es infraestructura, no integración
 
-VIDA tiene un patrón establecido para integraciones con sistemas externos: adaptadores con interfaz común y mock activo por defecto. La geocodificación podría modelarse como una integración más, pero tiene una naturaleza distinta.
+VIDA tiene un patrón establecido para integraciones con sistemas externos: adaptadores con interfaz común y mock activo por defecto, salvo excepción expresamente aprobada. La geocodificación es una infraestructura interna con reglas propias: simulador solo en tests desde el 25 nov 2026 (principios §§4.6 y 4.14).
 
 Las integraciones externas (padrón, GEA, Ciudadano360) modelan sistemas con su propia lógica de negocio — VIDA los consume pero no los controla. El geocoder es diferente: es un servicio que VIDA invoca, controla y configura. El proveedor concreto que hay detrás es un detalle de infraestructura que puede cambiar sin que ningún módulo funcional lo note.
 
@@ -74,7 +74,7 @@ class GeocodificadorService implements GeocodificadorInterface
 {
     public function normalizar(string $direccionTexto): ResultadoGeocodificacion
     {
-        $proveedor = configuracion_sistema('geocoder.proveedor', 'mock');
+        $proveedor = self::proveedorActivo(); // Aplica las reglas de entorno del proveedor.
         $adaptador = $this->resolverAdaptador($proveedor);
         return $adaptador->normalizar($direccionTexto);
     }
@@ -174,7 +174,7 @@ Procesa en batches; solo con un proveedor externo espera entre ellos. Solo toca 
 
 ## 5. El geocoder mock (v1)
 
-El adaptador `MockGeocodificador` es la implementación de referencia para desarrollo y pruebas. Su objetivo es que toda la lógica que consume el resultado de la geocodificación funcione correctamente sin depender de ningún servicio externo.
+El adaptador `MockGeocodificador` se usa exclusivamente en el entorno de tests. Su objetivo es verificar la lógica que consume el resultado de la geocodificación sin depender de ningún servicio externo. No se usa para normalizar direcciones reales ni para asignaciones de centro en desarrollo o producción.
 
 ### 5.1 Parser de texto libre
 

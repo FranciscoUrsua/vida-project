@@ -1114,3 +1114,12 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Cómo se ha aplicado mientras tanto:** en los dos casos, quien la marcó no la retira por su vía; queda la de la supervisión (que en (a) no existe, porque no hay centro).
 - **Estado:** pendiente
 - **Dónde se aplicó:**
+
+## DS-2026-12-20-01
+
+- **Fecha y hora:** 2026-12-20 18:32 (Europe/Madrid)
+- **Tarea:** fase 2 de revisión documental con ChatGPT; principio API First.
+- **Pregunta (literal):** «El principio API First exige actualmente una API REST completa para todas las entidades, incluso las internas. ¿Lo reformulamos para exigir contratos explícitos por capacidad y audiencia, sin obligar a exponer cada entidad ni cada operación CRUD?»
+- **Respuesta (literal):** «Sí, reformularlo en esos términos (recomendado)».
+- **Estado:** aplicada (documentación; no implementación).
+- **Dónde se aplicó:** `docs/principios-vida360.md` §4.5 y `docs/api.md` §2. No aprueba el resto de `docs/marco-integraciones.md` ni cambios en el código.

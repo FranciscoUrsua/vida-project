@@ -12,7 +12,7 @@ El ciudadano es la unidad de continuidad del sistema: una misma persona puede se
 
 **El pasado es inmutable:** ningún dato histórico se sobrescribe. Los cambios generan nuevas versiones; los errores se corrigen con trazabilidad explícita. En cualquier momento es posible reconstruir la situación de una persona en una fecha concreta.
 
-**Cifrado en aplicación:** todos los datos del ciudadano se cifran en la capa de aplicación antes de persistirse. Las claves no residen en la base de datos. Un acceso directo a la BD sin las claves de aplicación devuelve texto ilegible.
+**Cifrado en aplicación:** se aplica el principio 4.10 de `principios-vida360.md`. La implementación concreta y la revisión de cobertura pendiente se describen en §7.1.
 
 **Separación de capas de datos:** los datos del ciudadano se organizan en capas con distintos niveles de acceso. Ver sección 2.
 
@@ -57,14 +57,14 @@ Para `consulta_basica` y `tramitacion` la ficha es accesible **sin ámbito de UO
 ### Capa 2 — Situación social
 Situación familiar, económica, laboral, de vivienda, de salud relevante para la intervención. La situación social refleja el estado del mundo en un momento dado. Es versionada: cada cambio genera una nueva versión con fecha de inicio, y la anterior recibe fecha de fin. 
 
-**No existe para todos los ciudadanos registrados:** solo se crea cuando un TSR inicia un proceso de intervención. Accesible para roles de intervención y superiores.
+**No existe para todos los ciudadanos registrados:** solo se crea cuando un TSR inicia un proceso de intervención. Accesible exclusivamente en los términos de los permisos y policies aplicables a situación social, sin deducir acceso de una supuesta jerarquía de roles. Ver `modulo-usuarios-permisos.md`.
 
 > **Nota terminológica:** esta capa no es "la ficha del ciudadano". Los datos de identificación y contacto (nombre, domicilio, teléfono) viven en la Capa 1, en
 > la tabla `ciudadanos`, y no tienen nombre de capa propio en la UI — se muestran directamente sin etiqueta. El término "Ficha Social" se reserva para su acepción
 > legal (Decreto 51/2023); ver `docs/glosario.md`.
 
 ### Capa 3 — Historia social
-El conjunto de sucesos: entrevistas, valoraciones, apuntes, planes, seguimientos, derivaciones. La historia recoge eventos, no estados. Con las restricciones adicionales de colectivos especialmente protegidos definidas en `docs/modulo-usuarios-permisos.md`. Accesible para roles de intervención y superiores, con las restricciones de colectivos protegidos.
+El conjunto de sucesos: entrevistas, valoraciones, apuntes, planes, seguimientos, derivaciones. La historia recoge eventos, no estados. Con las restricciones adicionales de colectivos especialmente protegidos definidas en `docs/modulo-usuarios-permisos.md`. Accesible con los permisos de Historia Social y las reglas de ámbito y protección que recoge `modulo-usuarios-permisos.md`; la supervisión sin intervención no la abre (R2).
 
 **Sobre la activación de capas según el contexto de alta:** No todos los ciudadanos registrados tienen las tres capas activas. La Capa 1 (identificación) existe para cualquier ciudadano desde el momento del registro. La Capa 2 (situación social) y la Capa 3 (historia social) solo se crean en contextos de intervención activa. Ver sección 1.1 para los contextos de alta y sus implicaciones.
 
@@ -396,9 +396,13 @@ Dos protecciones específicas en el alta:
 
 **Personas relacionadas protegidas (2026-11-11):** en la ficha y el expediente, un conviviente, una relación o un representante de un colectivo protegido que la policy no deja ver al usuario aparece como «Persona con protección especial»: consta que la relación existe y su tipo, pero no su nombre, documento, fecha de nacimiento, domicilio, alias, contacto ni enlace a su ficha, y no se ofrecen acciones sobre él (editar o cerrar la relación, baja o verificación en la UC); el servidor las rechaza aunque lleguen. Quien puede verla la ve como siempre. Un único presentador decide qué se muestra: `App\Services\PresentacionPersona` (criterio de `CiudadanoPolicy::view()`); lo usan también los buscadores, la bandeja de asignaciones, el PDF y la pantalla del plan, y el alta de documentos (que no ofrece vincular a esa persona).
 
-### 6.3 Quién marca y quién retira la protección especial (B11, 3 dic 2026)
+### 6.3 Quién marca y quién retira la protección especial (B11; DS-2026-12-16-01, DS-2026-12-16-02)
 
-El indicador `colectivo_extra_protegido` lo marca el alta VVG y, desde la ficha, intervención que gestiona a la persona o la dirección del centro (la supervisión adscrita al centro de su historia), con motivo obligatorio (`CiudadanoPolicy::marcarProtegida()`). Lo retira solo la dirección del centro, también con motivo (`desmarcarProtegida()`). Cada cambio queda en `protecciones_ciudadano` (inmutable, motivo cifrado) y en la auditoría; la historia social hereda y sigue la protección de la persona. Lo escribe `ProteccionCiudadanoService`.
+**Marcar.** El indicador `colectivo_extra_protegido` lo marca el alta VVG y, desde la ficha, intervención que gestiona a la persona, intervención con `historia.acceder` adscrita al centro de un plan en curso de la persona aunque su Historia Social sea de otro centro (no le da edición de la ficha), o la dirección del centro (supervisión adscrita al centro de su historia). Motivo obligatorio (`CiudadanoPolicy::marcarProtegida()`).
+
+**Retirar.** Con motivo obligatorio, puede retirarlo la dirección (supervisión adscrita) del centro desde el que se marcó, registrado en `protecciones_ciudadano.centro_id`. Quien hizo la última marca también puede retirarla, pero solo mientras mantenga `historia.acceder`, siga adscrita al centro desde el que marcó y sea responsable o participante activa del plan más reciente de la persona en ese centro, abierto o cerrado. Cuenta solo la fila más reciente por creación, no por `fecha_inicio`; la participación cerrada no cuenta (precisión de DS-2026-12-16-02 del 17 dic).
+
+En marcas anteriores sin centro y personas protegidas sin registro se aplican las mismas reglas con el centro de su Historia Social. Quedan pendientes los casos sin centro de referencia o con planes antiguos sin `centro_id` (DS-2026-12-17-01, BACKLOG); no se amplían los permisos hasta resolverlos. Cada cambio queda en `protecciones_ciudadano` (inmutable, motivo cifrado) y en la auditoría; la Historia Social hereda la protección de la persona. Lo escribe `ProteccionCiudadanoService`; la retirada se autoriza en `CiudadanoPolicy::desmarcarProtegida()`.
 
 ### 6.4 Ciudadanos sin empadronamiento
 
@@ -410,11 +414,9 @@ Para ciudadanos que no aparecen en el padrón por razones distintas a las anteri
 
 ### 7.1 Cifrado en aplicación
 
-Se utiliza cifrado en la capa de aplicación para todos los campos sensibles del ciudadano. Las claves de cifrado residen en el `.env` o en un gestor de secretos externo, nunca en la base de datos.
+El patrón vigente es el cifrado nativo de Laravel (`encrypted`), ver `decisiones-tecnicas.md` §2.3. La búsqueda de nombres y fecha de nacimiento se realiza mediante el índice ciego HMAC-SHA256 (§5.5); las búsquedas de matching siguen las reglas de §5. Las claves de cifrado e indexación residen fuera de la BD. Los índices ciegos revelan coincidencias y no son datos anónimos.
 
-Paquete recomendado: `spatie/laravel-model-encryption` o implementación equivalente. Todos los campos marcados como `encriptado` en el modelo de datos se cifran automáticamente al persistir y se descifran al recuperar, de forma transparente para el código consumidor.
-
-Los campos cifrados no son buscables directamente. Las búsquedas de duplicados operan sobre hashes deterministas de los campos clave (documento de identidad, email, teléfono) almacenados en columnas adicionales no cifradas. El hash permite la búsqueda sin exponer el dato.
+La exigencia de cifrado de datos personales sigue vigente (`principios-vida360.md` §4.10). El modelo actual tiene datos estructurados y metadatos sin cast de cifrado: su cobertura debe revisarse por campo; no se aprueba ninguna excepción por el hecho de que exista código que los persista así.
 
 ### 7.2 Versionado
 
