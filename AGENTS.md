@@ -28,7 +28,7 @@ Instrucciones permanentes para Codex en VIDA 360. Se aplican a todo el repositor
 1. Comprobar `git status --short --branch` y el remoto. En `master`, sincronizar con `git pull --ff-only origin master` si es posible. Preservar cambios locales del usuario.
 2. Leer `SESSION.md` y respetar las decisiones y restricciones vigentes, incluida cualquier congelación de cambios.
 3. En encargos de código, consultar la última ejecución de `nightly-tests.yml` (`gh run list --workflow nightly-tests.yml --limit 1`). Si ha fallado, revisar logs y corregir lo atribuible al desarrollo previo solo si el alcance autorizado y las restricciones de SESSION lo permiten; en otro caso, informar y registrar el pendiente. Si no es posible consultar GitHub, indicarlo explícitamente.
-4. Antes de implementar, consultar los principios aplicables de `docs/principios-vida360.md`; para cambios técnicos o arquitectónicos, `docs/decisiones-tecnicas.md`. Leer las decisiones aprobadas (`DS-…`) relevantes para el encargo. `docs/documentacion-proyecto.md` es una referencia histórica parcialmente desactualizada hasta que se sustituya por el mapa documental: no utilizar sus inventarios como especificación vigente.
+4. Antes de implementar, consultar los principios aplicables de `docs/principios-vida360.md`; para cambios técnicos o arquitectónicos, `docs/decisiones-tecnicas.md`. Leer las decisiones aprobadas (`DS-…`) relevantes para el encargo. Utilizar el mapa de `docs/documentacion-proyecto.md` para seleccionar las referencias pertinentes al encargo; no es una especificación adicional.
 5. Antes de cualquier tarea de UI: leer `docs/design-system/SKILL.md`. Antes de modificar Blade o SCSS, leer también `docs/instrucciones-cli/2026-09-bootstrap-unico.md`.
 6. Leer `docs/modulo-{nombre}.md` de los módulos afectados y las instrucciones aplicables de `docs/instrucciones-cli/`.
 
@@ -121,7 +121,7 @@ Al terminar cada tarea significativa:
 | `propuestas-docs.md` | Propuestas `PD-…` de cambio de fuentes protegidas |
 | `docs/principios-vida360.md` | Principios y restricciones aplicables antes de implementar |
 | `docs/decisiones-tecnicas.md` | Antes de modificar arquitectura |
-| `docs/documentacion-proyecto.md` | Referencia histórica hasta su sustitución por el mapa documental; no normativa |
+| `docs/documentacion-proyecto.md` | Mapa de documentación: qué consultar, fuentes vigentes e históricas |
 | `docs/design-system/SKILL.md` | Antes de trabajar en UI |
 | `docs/modulo-{nombre}.md` | Antes de modificar el módulo |
 | `docs/instrucciones-cli/` | Requisitos y pasos específicos |

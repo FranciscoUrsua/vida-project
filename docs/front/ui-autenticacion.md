@@ -1,4 +1,6 @@
 # Autenticación — VIDA 360
+
+> **Referencia UI parcialmente superada.** La portada y el acceso vigentes se especifican en [Usuarios y permisos](../modulo-usuarios-permisos.md) y [sistema de diseño](../design-system/README.md). Conservar las ideas originales de identidad y onboarding como contexto, no como instrucciones para sustituir la portada actual.
 ## Documento de referencia · `docs/front/ui-autenticacion.md`
 
 > Cubre la pantalla de login, la identidad visual del usuario dentro de la aplicación, el primer acceso y el onboarding mínimo. Para la implementación técnica del modelo `User` y el sistema de roles, ver `docs/modulo-usuarios-permisos.md`.

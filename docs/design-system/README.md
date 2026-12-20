@@ -35,7 +35,7 @@ Two kinds of people use it, with different access rules:
 - GitHub repo: `FranciscoUrsua/vida-project@master` (imported on demand via `github_read_file` / `github_import_files`)
   - `README.md`, `CLAUDE.md` — project overview, stack, architecture
   - `docs/principios-vida360.md` — design principles, tone, privacy posture
-  - `docs/documentacion-proyecto.md` — full module and entity documentation
+  - `docs/documentacion-proyecto.md` — mapa de documentación y referencias a las especificaciones funcionales
   - `docs/glosario.md`, `docs/modulo-*.md` — module briefs (ciudadanía, agenda, centros, documentos, integraciones, intervención, mensajes, prestaciones, usuarios-permisos)
   - `vida/resources/views/livewire/admin/gestor-unidades-organizativas.blade.php` — Livewire page rendered inside Filament (Tailwind); not a reference for the operational surface
   - `vida/resources/views/filament/prestaciones/snapshot-modal.blade.php` — Filament partial showing the admin table style

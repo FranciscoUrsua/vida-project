@@ -1,5 +1,7 @@
 # Revisión del frontend reformado (Claude CLI)
 
+> **Auditoría histórica (septiembre de 2026).** Los hallazgos reflejan el código de aquella fecha. No son un diagnóstico del estado actual; consultar [BACKLOG.md](../../BACKLOG.md), las decisiones técnicas y el sistema de diseño, y verificar el código antes de reabrir incidencias.
+
 Informe de problemas. No se ha modificado código.
 
 Ámbito: superficie operativa/pública (Blade + Livewire + Bootstrap 5.3), `php artisan ui:auditar`, `_bootstrap-vida.scss`, tests de restricción visual y `config/ui-catalogo.php` (47 clases). Código: rama `main` de [FranciscoUrsua/vida-project](https://github.com/FranciscoUrsua/vida-project), directorio `vida/`. Fecha: 29 de septiembre de 2026.

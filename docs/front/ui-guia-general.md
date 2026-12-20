@@ -1,4 +1,6 @@
 # UI Operacional — VIDA 360
+
+> **Guía histórica de la primera versión.** No usar como guía general vigente: las pantallas, permisos y circuitos han evolucionado. Consultar el [sistema de diseño](../design-system/README.md) y las especificaciones indicadas en el [mapa documental](../documentacion-proyecto.md). Se conserva el diseño inicial.
 ## Guía de diseño de interfaces · Primera versión
 
 > Este documento recoge las decisiones de diseño del interfaz operacional de VIDA 360 (la parte que usan los profesionales en su trabajo diario, distinta del backoffice de configuración en `/admin`). Debe leerse junto a `docs/modulo-usuarios-permisos.md` y `docs/modulo-ciudadania.md`.

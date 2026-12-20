@@ -1,5 +1,7 @@
 # Tests funcionales — UI Agenda Supervisor
 
+> **Diseño histórico de pruebas de la primera UI de supervisión de agenda.** Contrastar las expectativas con los módulos vigentes y los tests actuales en `vida/Modules/Agenda/tests/`; no equivale a una ejecución ni autoriza retirar cobertura.
+
 **Módulo:** `Modules\Agenda`
 **Scope:** Interfaz de supervisión — Filament + Livewire
 **Referencia funcional:** `docs/modulo-agenda.md`

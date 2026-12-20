@@ -1,5 +1,7 @@
 # Paquete municipal Madrid: UO y centros (datos de referencia)
 
+> **Material de preparación y trazabilidad del paquete municipal (14–15 de diciembre de 2026).** El paquete que se valida y carga está en [vida/database/municipios/madrid](../../../vida/database/municipios/madrid/). La tarea 2.11 de copia de la estructura de la RPT consta realizada el 15 de diciembre (CHANGELOG); no volver a copiar archivos a ciegas siguiendo este informe. Consultar las decisiones y pendientes actuales.
+
 Preparado por ZXBot el 14/12/2026 para la decisión D1 (tareas 2.1 y 2.3 de
 `docs/instrucciones-cli/grok/2026-12-separacion-municipio-madrid.md`) y ajustado con las respuestas de Francisco (D1 a D4, 14/12/2026). **Ampliado el 15/12/2026** con la estructura completa del Área (Coordinación, 6 DG, 9 SG, Servicios y Departamentos) deducida de la RPT del Área a 30.09.2026, con las reglas de Francisco (t62u, ver «Cambios del 15/12/2026»).
 

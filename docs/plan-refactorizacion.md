@@ -1,5 +1,7 @@
 # Plan de refactorización
 
+> **Plan histórico, no instrucción vigente.** El inventario, las ubicaciones previstas y las fases describen una propuesta anterior. Consultar [decisiones técnicas](decisiones-tecnicas.md), [AGENTS.md](../AGENTS.md) y [BACKLOG.md](../BACKLOG.md) antes de plantear trabajos concretos. No autoriza trasladar clases o dividir componentes de forma masiva.
+
 ## Objetivo
 
 Abordar dos deudas arquitectónicas distintas pero relacionadas:

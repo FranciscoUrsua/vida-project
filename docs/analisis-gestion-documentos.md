@@ -1,5 +1,7 @@
 # VIDA · Análisis de gestión de documentos
 
+> **Borrador histórico, sustituido como especificación por [Módulo Documentos](modulo-documentos.md).** El diseño vigente incorpora decisiones posteriores de custodia, acceso, retenciones, firma y clave maestra; consultar [BACKLOG.md](../BACKLOG.md) para cuestiones que siguen abiertas. Se conserva el análisis original.
+
 Borrador 1 · Sep 24, 2026 · @Borja
 
 ## Alcance y principios

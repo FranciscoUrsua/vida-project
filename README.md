@@ -204,7 +204,7 @@ php artisan test
 En la carpeta `docs/` encontrarás:
 
 - `docs/principios-vida360.md` — decisiones de diseño y restricciones de dominio
-- `docs/documentacion-proyecto.md` — referencia técnica por módulo
+- [`docs/documentacion-proyecto.md`](docs/documentacion-proyecto.md) — mapa documental: qué consultar en cada tarea y especificaciones por módulo
 - `docs/decisiones-tecnicas.md` — decisiones de arquitectura tomadas
 - `docs/design-system/` — sistema de diseño (Bootstrap + tokens VIDA)
 

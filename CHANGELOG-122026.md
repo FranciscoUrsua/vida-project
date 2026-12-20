@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-20 — Fase 4 de la revisión documental: mapa y documentos históricos
+
+Área: documentación. El responsable autoriza publicar en master («OK, haz los cambios en el repo»). Sin cambios de código, configuración, datos operativos ni despliegue.
+
+- `docs/documentacion-proyecto.md`: sustitución por el mapa de fuentes normativas, rutas de lectura, especificaciones por módulo, referencias históricas y separación de datos municipales. Se conserva su ruta y se enlaza la versión anterior en Git. AGENTS, README, decisiones técnicas y sistema de diseño remiten al mapa.
+- Se identifica la documentación histórica y parcialmente superada en sus cabeceras, conservando el contenido de origen y los enlaces existentes. El plan de evolución de planes, fichas y escalas conserva los apartados normativos referenciados. No se declaran ejecutados planes antiguos ni se reescriben instrucciones de `docs/instrucciones-cli/`. Las referencias de UI complementarias requieren contraste detallado posterior.
+- BACKLOG: recuperar las cuestiones abiertas de conservación, límites y posibles hitos de retención documental; revisar duplicidad/ubicación de clases cuando haya necesidad, y valorar publicación de actividades y creación de sesiones en serie. Distinguir las tareas guiadas pendientes de los requisitos v1 ya implementados. Corregir el estado de Escalas y la referencia de sus licencias.
+- Prestaciones: confirmar en `GuiaPrestaciones` y `PrestacionesSeeder` que la entrada son los CSV del paquete; corregir la especificación y cerrar PD-2026-12-14-04 (DS-2026-12-20-04). Conservar el PDF y el JSON original como referencias; conservar también el PDF anterior, distinto a nivel de fichero. No se cambia el paquete ni se borra ningún documento histórico.
+- Queda abierta PD-2026-12-10-03: guion de pruebas de staging ausente. No ejecutar tests de aplicación por cambios exclusivamente documentales.
+
 ## 2026-12-20 — Fase 3 de la revisión documental: consolidación de PD
 
 Área: documentación, autorización expresa del responsable para publicar en master sin código ni configuración. Se revisan las 36 PD abiertas después de la fase 2. Se cierran 34 por incorporación o superación, se mantienen 2 pendientes. Los textos de origen y su trazabilidad se conservan en Git; las instrucciones históricas no se reescriben, salvo la excepción expresa de seguridad.

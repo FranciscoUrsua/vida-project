@@ -1141,3 +1141,12 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «Sí, retirar la columna del fichero actual; no tocar historial ni cuentas».
 - **Estado:** aplicada (documentación).
 - **Dónde se aplicó:** `docs/instrucciones-cli/2026-09-demo-ciam-aditivo.md` §5.2; no se reescribe el historial ni se tocan las cuentas.
+
+## DS-2026-12-20-04
+
+- **Fecha y hora:** 2026-12-20 20:10 (Europe/Madrid; registro documental).
+- **Tarea:** fase 4 de revisión documental con ChatGPT, PD-2026-12-14-04.
+- **Propuesta:** conservar el PDF de la Guía de Prestaciones 2026 y el JSON original como referencias, sin sincronizarlos con los CSV operativos ni utilizarlos como fuente de carga; documentar la distinción y cerrar la PD.
+- **Respuesta (literal):** «OK, haz los cambios en el repo» (autorización al conjunto de cambios de la fase 4, tras la recomendación de conservar las fuentes).
+- **Estado:** aplicada (documentación).
+- **Dónde se aplicó:** `docs/documentacion-proyecto.md` §5, `docs/modulo-prestaciones.md` y BACKLOG. El JSON y ambos PDF permanecen intactos; el paquete municipal no cambia.

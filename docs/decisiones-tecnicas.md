@@ -7,7 +7,7 @@
 > **Relación con otros documentos:**
 > - `principios-vida360.md` — marco conceptual y principios de diseño. Leer antes de este documento.
 > - `glosario.md` — definiciones del dominio.
-> - `AGENTS.md` — procedimiento y convenciones vigentes. `documentacion-proyecto.md` es de referencia histórica hasta su sustitución por el mapa documental.
+> - `AGENTS.md` — procedimiento y convenciones vigentes. `documentacion-proyecto.md` — mapa para localizar las fuentes documentales pertinentes (no normativo).
 
 ---
 

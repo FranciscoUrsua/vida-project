@@ -1,5 +1,7 @@
 # Plan de corrección UI
 
+> **Plan histórico asociado a la auditoría de septiembre.** No es una lista vigente de tareas ni autoriza ejecutarlas; contrastar con el [sistema de diseño](../design-system/SKILL.md), decisiones técnicas, código y [BACKLOG.md](../../BACKLOG.md).
+
 Complementa `revision-frontend-ui.md`. Sigue sin tocarse el código. Orden: primero la red de CI (clases PHP + tests visuales), después catálogo y Sass, después partir pantallas y recortar repintados.
 
 Criterio de hecho:

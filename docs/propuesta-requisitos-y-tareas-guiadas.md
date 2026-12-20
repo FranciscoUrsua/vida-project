@@ -1,5 +1,7 @@
 # Requisitos de acción y Tareas guiadas — Punto de partida
 
+> **Propuesta parcialmente superada.** §1: el motor v1 se especifica en [Requisitos de acción](modulo-requisitos.md) y [Consentimientos](modulo-consentimientos.md); las alternativas originales no reabren decisiones aprobadas. §2: tareas guiadas sigue en análisis. §3: contexto de centro según [Tipo de centro](modulo-tipo-centro.md). Las cuestiones pendientes se gestionan en [BACKLOG.md](../BACKLOG.md).
+
 Estado: notas de partida para diseñar dos módulos nuevos. No es diseño funcional. Fecha: noviembre 2026
 
 ## Contexto

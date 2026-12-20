@@ -1,5 +1,7 @@
 # Plan de cierre funcional — VIDA 360
 
+> **Plan histórico de noviembre de 2026.** No es el plan de trabajo vigente. Las decisiones incorporadas se consultan en las especificaciones de los módulos y [decisiones-sesion.md](../decisiones-sesion.md); los pendientes, en [BACKLOG.md](../BACKLOG.md). Se conserva la trazabilidad D1–D6; no se presume cerrada cada tarea del plan.
+
 **Fecha:** 11 noviembre 2026 (actualizado el mismo día: decisiones D1 a D6 cerradas; avance de la fase 0)
 **Base:** repositorio a `bbfc3fa` (11 nov), `SESSION.md`, `BACKLOG.md`, `CHANGELOG-112026.md`, `docs/` tras la puesta al día documental, y las pruebas de la gestión documental en staging.
 **Objetivo:** cerrar la funcionalidad que debería estar completa antes de añadir módulos nuevos (requisitos de acción, tareas guiadas, particularidades del CIAM, grupos multifuncionales).

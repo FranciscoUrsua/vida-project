@@ -1,4 +1,6 @@
 # Instrucciones para Claude CLI — Corrección visual UI operativa
+
+> **INSTRUCCIÓN HISTÓRICA SUPERADA — no ejecutar.** La creación de `app-operativo.css`, el uso de `var(--color-*)` y los estilos propios propuestos aquí contradicen la decisión posterior de Bootstrap único. La fuente vigente es [decisiones técnicas §3.9](../decisiones-tecnicas.md) y el [sistema de diseño](../design-system/SKILL.md). Se conserva el texto de la instrucción como histórico.
 ## `docs/instrucciones-cli/ui-intervencion-design-system.md`
 
 > El interfaz operativo (Livewire) fue implementado con colores, tipografía e iconos

@@ -1,5 +1,7 @@
 # Estado del proyecto VIDA 360 — Revisión documental
 
+> **Documento histórico (10 de noviembre de 2026).** Instantánea y diagnóstico de aquella fecha; no reflejan el estado actual. Consultar [SESSION.md](../SESSION.md), [BACKLOG.md](../BACKLOG.md) y [el mapa documental](documentacion-proyecto.md). Se conserva el contenido original, incluido su seguimiento.
+
 Fecha: 10 noviembre 2026 Alcance: documentos del proyecto (análisis funcional, instrucciones CLI, tests, propuesta de requisitos y tareas guiadas) cruzados con el repositorio vida-project (rama master): `SESSION.md`, `BACKLOG.md`, CHANGELOG-*.md, `CLAUDE.md` y docs/. Último commit en master: 2 octubre 2026 (`refactor(usuarios)`: una sola pantalla de roles y permisos; retirada de zonas). `SESSION.md` también es del 2 de octubre.
 
 Desde el 2 de octubre no hay registro de desarrollo. Todo lo posterior (Tipo de Centro, propuesta de requisitos y tareas guiadas) existe solo como análisis en el proyecto.
