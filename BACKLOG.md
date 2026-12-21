@@ -294,7 +294,7 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
 - **Autorización solo en policies, lo que queda** (2026-12-01; fases 1 y 2 hechas, `DS-2026-12-01-09` a `14`): `AmbitoUsuario::uoIdsProtegidos()` decide el ámbito ampliado de RN-17 por el rol `intervencion`, sin permiso propio (punto único y excepción de TF-AUT-01): decidir si pasa a un permiso. Los roles dentro de policies de la categoría P (`CiudadanoPolicy`, `HistoriaSocialPolicy`, `InscripcionSesionPolicy`) quedaron fuera.
 
 **Demo**
-- Agenda mínima y citas en los mundos demo (`TrayectoriaNueva`, `TrayectoriaActiva`).
+- Agenda mínima y citas en los mundos demo (`TrayectoriaNueva`, `TrayectoriaActiva`). Para la demo del CIAM, hecho de forma provisional con `DemoCiamAgendaSemanaSeeder` (2026-12-21, DS-2026-12-21-01): llevarlo al mundo «Prueba CIAM» y que lo cubra un test con cuadrantes publicados.
 - `demo:load` crea prescripciones sin inscripción ni aforo: pasar por `PrescripcionService::crear()`.
 - Purga por etiqueta (`TEST_CIAM`): orden de borrado, soft/hard delete, pivotes no registrados, `inscripciones_sesion`.
 - TF-DEMO-08 a 12 en una suite separada sin `RefreshDatabase`.

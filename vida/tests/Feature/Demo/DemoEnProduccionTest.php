@@ -5,6 +5,7 @@ namespace Tests\Feature\Demo;
 use App\Filament\Pages\DemoWorldsPage;
 use App\Models\User;
 use Database\Seeders\Demo\AgendaCentroPruebaSeeder;
+use Database\Seeders\Demo\Ciam\DemoCiamAgendaSemanaSeeder;
 use Database\Seeders\Demo\Ciam\DemoCiamConsentimientosSeeder;
 use Database\Seeders\Demo\Ciam\DemoCiamSeeder;
 use Database\Seeders\Demo\ConsentimientosPruebaSeeder;
@@ -66,7 +67,7 @@ class DemoEnProduccionTest extends TestCase
             'CredencialesDemo' => fn () => app(CredencialesDemo::class)->para('alguien@demo.es'),
             'DemoCiamSeeder::run' => fn () => (new DemoCiamSeeder)->run(),
         ];
-        foreach ([DemoCiamSeeder::class, DemoCiamConsentimientosSeeder::class, ConsentimientosPruebaSeeder::class, EncuestasPruebaSeeder::class, AgendaCentroPruebaSeeder::class] as $seeder) {
+        foreach ([DemoCiamSeeder::class, DemoCiamConsentimientosSeeder::class, DemoCiamAgendaSemanaSeeder::class, ConsentimientosPruebaSeeder::class, EncuestasPruebaSeeder::class, AgendaCentroPruebaSeeder::class] as $seeder) {
             $servicios[class_basename($seeder)] = fn () => $this->artisan('db:seed', ['--class' => $seeder, '--force' => true])->run();
         }
 

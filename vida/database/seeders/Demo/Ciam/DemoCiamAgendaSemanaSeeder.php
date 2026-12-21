@@ -1,0 +1,178 @@
+<?php
+
+namespace Database\Seeders\Demo\Ciam;
+
+use App\Models\Ciudadano;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Modules\Agenda\Enums\EstadoSlot;
+use Modules\Agenda\Enums\ModoAsignacionCita;
+use Modules\Agenda\Models\Cita;
+use Modules\Agenda\Models\Slot;
+use Modules\Agenda\Models\SolicitudCita;
+use Modules\Agenda\Models\TipoCita;
+use Modules\Agenda\Services\Citas\CitacionService;
+use Modules\Agenda\Services\Citas\ProfesionalesConCita;
+use Modules\Centro\Models\Centro;
+
+/**
+ * Agendas de la semana en curso con algunas citas, para que la Agenda del centro no salga vacía
+ * en la demo del CIAM: tres citas por profesional y día laborable, de lunes a viernes, en el CIAM
+ * y en el CSS Entrevías. Se dan con `CitacionService::citarDirecto()` desde la ventanilla del
+ * centro, como en `AgendaCentroPruebaSeeder`, así que quedan sus solicitudes y sus eventos.
+ *
+ * Escena 4 del guion: recepción da en directo una cita a Carmen con Lucía Benítez. Por eso solo se
+ * ocupan tres de los huecos libres de cada día (quedan una docena) y nunca los de urgencias. Hoy
+ * solo se citan huecos que aún no han empezado: una cita pasada sin cerrar no es realista.
+ *
+ * Las citas son de personas ficticias propias de este seeder, sin Historia Social, y no de las
+ * del guion: Carmen y las demás tienen que llegar a la demo con las citas que da por hechas.
+ *
+ * Las fechas salen de la semana en curso: después de restaurar `demo-ciam` se puede relanzar, y
+ * otra semana crea las citas de esa semana. Por `DemoRegistrador`, relanzarlo en la misma semana
+ * no crea nada. Con CIAM_DEMO_DRY_RUN=1 lo hace todo y lo deshace.
+ *
+ * php artisan db:seed --class="Database\Seeders\Demo\Ciam\DemoCiamAgendaSemanaSeeder"
+ */
+class DemoCiamAgendaSemanaSeeder extends EscenasCiam
+{
+    private const CITAS_POR_DIA = 3;
+
+    /** Margen para no citar hoy un hueco que empieza ya. */
+    private const MINUTOS_MARGEN_HOY = 60;
+
+    /** Personas ficticias del CIAM, mujeres adultas. */
+    private const PERSONAS_CIAM = [
+        ['Ana', 'Castro', 'Vega', '1979-05-14'], ['Marisol', 'Benito', 'Rey', '1965-11-02'],
+        ['Patricia', 'Romero', 'Santos', '1990-01-27'], ['Lorena', 'Pascual', 'Hidalgo', '1986-08-19'],
+        ['Fátima', 'El Amrani', 'Bouzid', '1992-03-08'], ['Sandra', 'Molina', 'Arias', '1983-12-11'],
+        ['Gloria', 'Cabrera', 'León', '1958-06-30'], ['Verónica', 'Esteban', 'Rojas', '1995-09-04'],
+        ['Daniela', 'Quintero', 'Patiño', '1988-02-21'], ['Raquel', 'Marcos', 'Sanz', '1976-10-16'],
+        ['Susana', 'Peña', 'Carrasco', '1969-04-09'], ['Yasmina', 'Rahmani', 'Saidi', '1998-07-25'],
+        ['Milagros', 'Vargas', 'Huamán', '1981-01-13'], ['Cristina', 'Lorenzo', 'Blanco', '1993-05-29'],
+        ['Eva', 'Montero', 'Aguado', '1972-08-07'], ['Mónica', 'Vicente', 'Bravo', '1985-11-23'],
+        ['Rosa María', 'Caballero', 'Mora', '1961-03-17'], ['Andrea', 'Ibáñez', 'Cortés', '1997-12-02'],
+    ];
+
+    /** Personas ficticias del CSS. */
+    private const PERSONAS_CSS = [
+        ['José Luis', 'Parra', 'Toledo', '1955-02-18', 'M'], ['Encarnación', 'Rivas', 'Gómez', '1949-09-12', 'F'],
+        ['Manuel', 'Soler', 'Ramos', '1971-06-05', 'M'], ['Rocío', 'Méndez', 'Calero', '1987-04-28', 'F'],
+        ['Ahmed', 'Benali', 'Haddad', '1984-10-01', 'M'], ['Josefa', 'Cano', 'Bermejo', '1952-01-20', 'F'],
+        ['Francisco', 'Gallardo', 'Pozo', '1966-07-14', 'M'], ['Ionela', 'Popescu', 'Stan', '1991-03-03', 'F'],
+        ['Antonio', 'Herranz', 'Villa', '1960-12-09', 'M'], ['Lidia', 'Serrano', 'Polo', '1994-08-22', 'F'],
+        ['Rafael', 'Domingo', 'Cuesta', '1978-05-31', 'M'], ['Concepción', 'Arroyo', 'Luna', '1957-11-27', 'F'],
+    ];
+
+    /** Motivos de la solicitud, por el cargo de la profesional; el resto, el genérico. */
+    private const MOTIVOS = [
+        'ts' => ['Seguimiento del plan', 'Valoración social', 'Tramitación de prestación', 'Primera acogida'],
+        'psicologo' => ['Sesión de seguimiento psicológico', 'Valoración psicológica inicial', 'Sesión individual'],
+        'abogado' => ['Asesoría jurídica', 'Seguimiento del procedimiento judicial', 'Orientación sobre medidas civiles'],
+        'coordinador' => ['Entrevista de acogida', 'Revisión del caso con la usuaria'],
+        'educadorsocial' => ['Seguimiento socioeducativo', 'Visita de seguimiento familiar', 'Orientación socioeducativa'],
+    ];
+
+    private const MOTIVOS_GENERICOS = ['Entrevista de seguimiento', 'Atención social', 'Revisión de documentación'];
+
+    private TipoCita $tipo;
+
+    private CarbonImmutable $ahora;
+
+    protected function cargar(): void
+    {
+        $this->ahora = CarbonImmutable::now();
+        $this->tipo = TipoCita::activos()->where('codigo', 'cita')->firstOrFail();
+        $lunes = $this->ahora->startOfWeek();
+
+        $this->centro($this->ciam, 'ciam', $this->usuario('adm1.ciam@vida.local'), $this->personas('ciam', self::PERSONAS_CIAM), $lunes);
+        $this->centro($this->css, 'css', $this->usuario('adm1.css@vida.local'), $this->personas('css', self::PERSONAS_CSS), $lunes);
+    }
+
+    /**
+     * @param list<Ciudadano> $personas
+     */
+    private function centro(Centro $centro, string $prefijo, User $ventanilla, array $personas, CarbonImmutable $lunes): void
+    {
+        $profesionales = User::whereIn('id', app(ProfesionalesConCita::class)->ids($centro))
+            ->with('profesional.cargo')->orderBy('email')->get();
+        $turno = 0;
+
+        for ($dia = $lunes; $dia->lte($lunes->addDays(4)); $dia = $dia->addDay()) {
+            if ($dia->lt($this->ahora->startOfDay())) {
+                continue;
+            }
+
+            foreach ($profesionales as $profesional) {
+                foreach ($this->huecos($centro, $profesional, $dia) as $n => $slot) {
+                    // Una persona no tiene dos citas el mismo día: hay más personas que citas por día
+                    $persona = $personas[$turno++ % count($personas)];
+                    $this->cita("ciam_demo.agenda_semana.{$prefijo}.{$profesional->email}.{$dia->toDateString()}.{$n}", $centro, $profesional, $slot, $persona, $ventanilla);
+                }
+            }
+        }
+    }
+
+    /**
+     * Tres huecos libres del día repartidos entre mañana y tarde, siempre los mismos para el mismo
+     * profesional y día; ninguno de urgencias (no están en `disponible`).
+     *
+     * @return list<Slot>
+     */
+    private function huecos(Centro $centro, User $profesional, CarbonImmutable $dia): array
+    {
+        $desde = $dia->isSameDay($this->ahora) ? $this->ahora->addMinutes(self::MINUTOS_MARGEN_HOY)->format('H:i:s') : '00:00:00';
+
+        $libres = Slot::where('centro_id', $centro->id)->where('usuario_id', $profesional->id)
+            ->whereDate('fecha', $dia->toDateString())->where('hora_inicio', '>=', $desde)
+            ->where('estado', EstadoSlot::Disponible)->whereIn('tipo_slot_id', $this->tipo->idsTiposSlotCompatibles())
+            ->orderBy('hora_inicio')->get()->values();
+
+        if ($libres->count() <= self::CITAS_POR_DIA) {
+            return [];
+        }
+
+        // Un hueco en cada tercio del día, desplazado por profesional y día para que no coincidan
+        $tercio = intdiv($libres->count(), self::CITAS_POR_DIA);
+        $desplazamiento = ($profesional->id + $dia->dayOfWeek) % max(1, $tercio);
+
+        return collect(range(0, self::CITAS_POR_DIA - 1))
+            ->map(fn (int $i) => $libres[min($libres->count() - 1, $i * $tercio + $desplazamiento)])
+            ->unique('id')->values()->all();
+    }
+
+    private function cita(string $clave, Centro $centro, User $profesional, Slot $slot, Ciudadano $persona, User $ventanilla): void
+    {
+        $cita = $this->registrador->obtenerOCrear($clave, Cita::class, function () use ($centro, $profesional, $slot, $persona, $ventanilla) {
+            $motivos = self::MOTIVOS[$profesional->profesional?->cargo?->slug] ?? self::MOTIVOS_GENERICOS;
+
+            return app(CitacionService::class)->citarDirecto([
+                'ciudadano_id' => $persona->id,
+                'centro_id' => $centro->id,
+                'tipo_cita_id' => $this->tipo->id,
+                'urgencia' => 'ordinaria',
+                'destino' => 'profesional_concreto',
+                'profesional_destino_id' => $profesional->id,
+                'motivo' => $motivos[$slot->id % count($motivos)],
+            ], $slot, ModoAsignacionCita::ProfesionalConcreto, $this->como($ventanilla));
+        });
+
+        $this->registrador->obtenerOCrear("{$clave}.solicitud", SolicitudCita::class, fn () => $cita->solicitud);
+    }
+
+    /**
+     * @param list<array{0: string, 1: string, 2: string, 3: string, 4?: string}> $datos
+     *
+     * @return list<Ciudadano>
+     */
+    private function personas(string $prefijo, array $datos): array
+    {
+        return array_map(fn (array $p, int $n) => $this->persona("ciam_demo.agenda_semana.{$prefijo}.persona_{$n}", [
+            'nombre' => $p[0],
+            'apellido1' => $p[1],
+            'apellido2' => $p[2],
+            'fecha_nacimiento' => $p[3],
+            'sexo' => $p[4] ?? 'F',
+        ]), $datos, array_keys($datos));
+    }
+}

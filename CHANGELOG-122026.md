@@ -19,6 +19,17 @@ Por indicación del responsable, AGENTS incorpora la revisión de los manuales d
 - Enlazar los manuales desde README y mapa documental; registrar en BACKLOG la validación del manual y la instalación limpia pendientes.
 - Revisión estática de instrucciones, especificaciones, guías, rutas, menú y enlaces relativos. No se ejecutan migraciones, seeders, instalación, tests, servicios, ni pruebas de navegador o servidor en este encargo documental.
 
+## 2026-12-21 — Demo del CIAM: citas de la semana en las agendas
+
+Área: datos de demo (seeders), con autorización expresa del desarrollador para saltar la congelación (DS-2026-12-21-01). Sin cambios de código de la aplicación ni migraciones.
+
+- `DemoCiamAgendaSemanaSeeder` (`Database\Seeders\Demo\Ciam`): tres citas por profesional con cita y día laborable de la semana en curso, en el CIAM Puente de Vallecas (Lucía Benítez, Beatriz Moya, Marta Iglesias, Elena Rubio, Carmen Ortega) y en el CSS Entrevías (Marta Bellido, Pilar Pérez, Almudena Rosales). Nuria Calvo, ausente toda la semana, se queda sin citas. Se dan con `CitacionService::citarDirecto()` desde la ventanilla (`adm1.ciam`, `adm1.css`), con su solicitud y su evento, y quedan en `demo_world_registros` con `TEST_CIAM`. Es idempotente en la misma semana y otra semana crea las citas de esa semana.
+- Escena 4: solo se usan tres de los huecos libres de cada día y ninguno de urgencias. A Lucía Benítez le quedan 12 huecos libres hoy y 12 mañana. Hoy solo se citan huecos que empiezan dentro de una hora o más tarde.
+- Las citas son de 30 personas ficticias propias del seeder (18 en el CIAM y 12 en el CSS), adultas y sin Historia Social. No se usan las personas del guion: Carmen y las demás siguen con las citas que el guion da por hechas.
+- Lanzado el 21 dic en la base compartida: 30 personas, 120 citas y 120 solicitudes. `demo:ciam:comprobar` sigue con todo ✔ (en local, el aviso de siempre: `credenciales-demo.json` no está).
+- TF-AUT-23 (`DemoEnProduccionTest`) incluye el seeder entre los que se niegan en producción (3 tests en verde). Pint y PHPStan del fichero, en verde.
+- Decisiones de implementación: personas ficticias en lugar de las del guion; motivo de la solicitud según el cargo de la profesional; los huecos se reparten por tercios del día con un desplazamiento fijo por profesional y día. La instantánea `demo-ciam` **no** se ha recreado: si se restaura, el seeder se vuelve a lanzar después. A las 19:45, `CitaCierreJob` marcará las citas de hoy como pendientes de cierre y avisará a cada profesional, como con cualquier cita real.
+
 ## 2026-12-20 — Fase 5 de la revisión documental: interfaz, instalación y demo
 
 Área: documentación, autorización expresa del responsable (master). Sin cambios de código, configuración, paquete municipal, datos o despliegue. Contraste estático sobre rutas, componentes, vistas, manifiestos, seeders, comandos y tests versionados, no verificación en el navegador o servidor.

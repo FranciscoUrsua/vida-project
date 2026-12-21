@@ -1150,3 +1150,12 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «OK, haz los cambios en el repo» (autorización al conjunto de cambios de la fase 4, tras la recomendación de conservar las fuentes).
 - **Estado:** aplicada (documentación).
 - **Dónde se aplicó:** `docs/documentacion-proyecto.md` §5, `docs/modulo-prestaciones.md` y BACKLOG. El JSON y ambos PDF permanecen intactos; el paquete municipal no cambia.
+
+## DS-2026-12-21-01
+
+- **Fecha y hora:** 2026-12-21 09:40 (Europe/Madrid)
+- **Tarea:** citas de la semana en las agendas de la demo del CIAM (la Agenda del centro salía vacía).
+- **Pregunta (literal):** «¿Quieres que escriba ahora un seeder que cree citas para esta semana en la base compartida de staging, saltándonos la congelación de la demo, y que luego recree la instantánea `demo-ciam`? ¿O lo dejamos para después de la demo?»
+- **Respuesta (literal):** «Sí, escribe ese seeder y crea unas pocas citas para cada profesional (3 cada día de la semana), de manera que su agenda no aparezca vacía pero en la escena 4 se pueda dar una cita nueva sin problemas. Así después de regenerar demo-ciam puede correrse el seeder y ofrecemos una visión más realista.»
+- **Estado:** aplicada.
+- **Dónde se aplicó:** `vida/database/seeders/Demo/Ciam/DemoCiamAgendaSemanaSeeder.php`, lanzado el 21 dic en la base compartida (local = staging); TF-AUT-23 lo incluye. La instantánea `demo-ciam` no se ha recreado: la restauración borra estas citas hasta que se relance el seeder.
