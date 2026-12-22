@@ -13,6 +13,7 @@ Instrucciones permanentes para Codex en VIDA 360. Se aplican a todo el repositor
 - Antes de tocar UI (Blade, Livewire, SCSS): leer `docs/design-system/SKILL.md`.
 - No modificar permisos o roles ni tomar decisiones funcionales o arquitectónicas por cuenta propia: requieren aprobación explícita del responsable (`DS-…` si surge durante el desarrollo).
 - No modificar fuentes protegidas: `AGENTS.md`, `CLAUDE.md` y `docs/`. Ver §1.1.
+- Autonomía para ejecutar el encargo, incluidas pruebas y publicación ordinaria, dentro de los límites de §1.2. No confundir la autorización de desarrollo con permiso para operar sobre el servidor o sus datos.
 - La IA asiste, nunca decide: ninguna acción con consecuencias sobre personas sin validación de un profesional.
 
 ## 0. Elección del modelo de Codex
@@ -44,6 +45,28 @@ La aplicación Laravel está en `vida/`. Ejecutar allí los comandos Artisan, Co
 - Citar los identificadores `DS-…` en código o comentarios cuando aporten contexto, en el CHANGELOG y en SESSION; citar allí también las `PD-…` abiertas. Solo el responsable puede aceptar o rechazar una propuesta y autorizar su incorporación. Las plantillas están en los dos registros.
 - `BACKLOG.md` es el registro operativo único de trabajos y decisiones pendientes. DS conserva las decisiones y PD las propuestas de modificación documental; no duplicar sus textos en BACKLOG, sino enlazar los identificadores pertinentes. Las instrucciones históricas no son especificaciones vigentes ni se actualizan para reflejar cómo se terminó implementando.
 - Estas reglas sustituyen a las instrucciones de colaboración de `CLAUDE.md`. Los hooks bajo `.claude/` son propios del entorno anterior; Codex debe respetar las restricciones aunque no exista un mecanismo equivalente de bloqueo.
+
+### 1.2 Autorización permanente de ejecución y publicación
+
+El responsable del proyecto autoriza de forma permanente a Codex a realizar de principio a fin los encargos de desarrollo que le encomiende. No es necesario pedir confirmación por cada operación rutinaria ni volver a solicitar autorización para cada commit o push. Esta autorización cubre también un encargo ya iniciado y satisface las cláusulas generales de autorización de ejecución, commit y push de las instrucciones anteriores. Una restricción expresa del responsable para un encargo, una fase, una rama o un entorno prevalece.
+
+**Operaciones autorizadas sin confirmación adicional, dentro del alcance del encargo:**
+
+- Leer, buscar y analizar el repositorio y sus dependencias; crear, editar, mover y eliminar únicamente los ficheros de código, tests, configuración versionada de la aplicación y otros recursos propios de la tarea. Respetar las fuentes protegidas (§1.1) y los cambios ajenos.
+- Ejecutar comandos locales necesarios para desarrollar, compilar y verificar: PHP, Artisan, Composer, npm, Pint, PHPStan, Rector, scripts del proyecto, herramientas de búsqueda, edición, inspección de procesos y ficheros y otras utilidades del sistema, siempre con efectos acotados al espacio de desarrollo y sin riesgo para el servidor. Instalar dependencias del proyecto cuando proceda usando sus manifiestos y lockfiles; no actualizar indiscriminadamente versiones ni instalar paquetes del sistema sin permiso.
+- Escribir y ejecutar los tests necesarios, incluidos los relanzamientos dirigidos y las pruebas con variables de entorno explícitas. `php artisan test` y los demás comandos de comprobación no requieren autorización por invocación. Mantener **PostgreSQL `vida_testing` y la custodia temporal de test aislada**, verificar el destino efectivo y respetar los límites de §5 y de las instrucciones del encargo. Nunca usar la conexión de staging por defecto para probar.
+- Consultar Git y GitHub, sincronizar con `git pull --ff-only` cuando sea seguro, preparar selectivamente los cambios propios, realizar commits y publicar mediante push normal a la rama autorizada del repositorio (por defecto `origin/master` cuando se trabaja en master), tras las comprobaciones pertinentes de §6. Consultar el resultado de GitHub Actions y corregir los fallos atribuibles al encargo dentro de su alcance. El despliegue automatizado previsto en CI/CD como consecuencia de ese push está autorizado; no ejecutar un despliegue manual ni lanzar operaciones de datos posteriores por iniciativa propia.
+- Actualizar los registros de trabajo permitidos y, dentro del encargo, las guías no protegidas conforme a §6.1.
+
+**No autorizadas por esta regla; detener la operación y consultar al responsable antes de ejecutarla:**
+
+- Cambios de infraestructura o del sistema anfitrión: privilegios elevados (`sudo`), instalación o actualización de paquetes del sistema, configuración de nginx/PHP-FPM/PostgreSQL/Redis u otros servicios compartidos, reinicios o paradas de servicios, permisos o propietarios globales, firewall, acceso SSH para intervenir en servidores, despliegues manuales u operaciones sobre otros proyectos. La lectura no invasiva que resulte necesaria para diagnosticar el encargo está permitida sin exponer datos o secretos.
+- Migraciones, seeders, cargas de paquetes o mundos, resets, restauraciones, comandos de mantenimiento que escriban datos o manipulación de claves, credenciales, documentos o ficheros operativos en staging, producción o la base compartida con staging. Las pruebas ordinarias podrán crear y modificar datos exclusivamente en sus recursos aislados; `migrate:fresh` sigue prohibido salvo petición explícita (§5). No confiar solo en `APP_ENV` o en que un comando se lance desde local: comprobar la base, conexión, usuario y rutas reales antes de cualquier operación con efectos sobre datos.
+- Operaciones Git destructivas o no ordinarias: `git push --force` (también con lease), `git reset --hard`, `git clean` destructivo, reescribir historial publicado, borrar ramas o cambios ajenos, omitir hooks o controles de seguridad. Si el remoto ha avanzado, preservar e integrar cambios sin sobrescribirlos; consultar si existe un conflicto que impida hacerlo con seguridad.
+- Ampliar el alcance, decidir reglas funcionales o arquitectónicas, modificar permisos de aplicación o fuentes protegidas, incumplir una congelación o tratar datos reales fuera de las condiciones aprobadas. Aplicar §1.1 para DS y PD; en particular, **Codex no escribe en `docs/` ni modifica AGENTS o CLAUDE, ni siquiera para reflejar cómo quedó el código.**
+- Cualquier acción de riesgo significativo o destino incierto, que pueda afectar al servidor, a datos reales, a terceros o a la seguridad y disponibilidad del servicio. Si existe una alternativa segura, utilizarla antes de interrumpir el trabajo.
+
+Esta autorización es una regla de colaboración, no una modificación del sandbox o de los permisos técnicos del cliente Codex. Ejecutar los comandos con las capacidades disponibles; si el cliente exige una aprobación técnica, solicitar solo la necesaria para la acción autorizada, sin eludir controles ni intentar modificar su configuración de permisos, reglas, hooks o mecanismos de seguridad por iniciativa propia. No convertir una autorización de tarea en acceso irrestricto al sistema.
 
 ## 2. Convenciones de código y arquitectura
 
@@ -93,7 +116,7 @@ Restricciones que requieren decisión explícita y documentada para cualquier mo
 
 ### Tests
 
-- Usar siempre PostgreSQL (`vida_testing`).
+- Usar siempre PostgreSQL (`vida_testing`). Verificar la conexión efectiva y el almacenamiento de pruebas aislado. Las ejecuciones y relanzamientos permitidos no requieren confirmación del responsable (§1.2).
 - Escribir tests antes o en paralelo a la implementación. Comprobar comportamiento observable; incluir casos negativos pertinentes. Para reglas críticas de seguridad o dominio, comprobar que el test falla si se elimina la restricción que protege.
 - Durante el día: ejecutar solo los ficheros nuevos o directamente relacionados con el cambio (máximo 15 ficheros por ejecución). La lista de regresión del encargo es el máximo, no el mínimo. No lanzar directorios, módulos ni la suite completa en local. Tras un fallo, relanzar solo los ficheros que fallaron o los del código recién modificado; si se necesita la suite completa, solicitar el lanzamiento de la nocturna en GitHub Actions.
 - Nunca ejecutar dos suites locales simultáneas (comparten la base de datos).
@@ -109,8 +132,8 @@ Al terminar cada tarea significativa:
 3. Registrar en `BACKLOG.md` las decisiones aplazadas o trabajos pendientes.
 4. Actualizar `SESSION.md` con el estado y el siguiente paso.
 5. Revisar `git diff` y `git status`.
-6. Si el usuario autoriza commits: usar Conventional Commits. Un commit por tarea o paso lógico; añadir únicamente los ficheros autorizados, uno a uno. No usar `git add -A`, `git add .`, `git add -u` ni `git commit -a`; no incluir fuentes protegidas ni cambios del usuario ajenos a la tarea.
-7. Si se autoriza el push: publicar y comprobar el CI de calidad que corresponda. Si no hay autorización de commit o push, no intentarlo.
+6. Realizar commits conforme a la autorización permanente de §1.2, usando Conventional Commits. Un commit por tarea o paso lógico; añadir únicamente los ficheros autorizados, uno a uno. No usar `git add -A`, `git add .`, `git add -u` ni `git commit -a`; no incluir fuentes protegidas ni cambios del usuario ajenos a la tarea.
+7. Publicar mediante push ordinario conforme a §1.2 y comprobar el CI de calidad y despliegue que corresponda. No pedir autorización adicional para cada publicación ordinaria. Si hay una restricción expresa del encargo, respetarla.
 
 ### 6.1 Documentación viva
 
