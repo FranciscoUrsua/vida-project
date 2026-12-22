@@ -1,6 +1,8 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-22 (README, primer borrador de los manuales y regla de mantenimiento continuo en AGENTS)
+**Última actualización:** 2026-12-22 (especificación y encargo de separación de capas y mundos)
+
+**Separación de capas (22 dic):** el responsable aprueba [mundos.md](docs/mundos.md), especificación transversal de la tercera capa. Instrucciones de implementación por fases: [unificación de mundos](docs/instrucciones-cli/2026-12-unificacion-mundos.md). Siguiente paso: abordar fase 0/1 con Codex, respetando las autorizaciones de ejecución, commit y push. No se ha implementado el cambio ni verificado el estado de staging tras la demo; no lanzar seeders, cargas o restauraciones en la BD compartida. Las decisiones aprobadas y sus límites se consultan en la nueva especificación.
 
 **Mantenimiento continuo (22 dic):** el responsable aprueba incorporar a AGENTS §6.1 la revisión del manual de usuario, manual de administración y README en cada encargo significativo. Se respeta el procedimiento de fuentes protegidas y PD; no hay cambios de código ni de entorno.
 

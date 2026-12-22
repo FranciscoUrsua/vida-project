@@ -2,6 +2,10 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-22 — Especificación de mundos y separación de capas
+
+El responsable aprueba la especificación transversal `docs/mundos.md` y sus criterios de aceptación; se enlaza desde el mapa documental y decisiones técnicas §20. Se incorpora el encargo por fases `docs/instrucciones-cli/2026-12-unificacion-mundos.md`; continuidad y pendientes en SESSION/BACKLOG. Decisiones y límites constan en la especificación. Cambio exclusivamente documental, autorizado para master; sin cambios de código, configuración o datos ni ejecución de tests/seeders/restauraciones en staging.
+
 ## 2026-12-22 — Mantenimiento continuo de la documentación
 
 Por indicación del responsable, AGENTS incorpora la revisión de los manuales de usuario y administración y del README al inicio y cierre de cada encargo significativo (§6.1). Se comprueba también el impacto en ayuda contextual y guías operativas relacionadas. Las actualizaciones de fuentes protegidas siguen el procedimiento de PD; registrar cambios, propuestas o ausencia de impacto documental al cerrar. Cambio exclusivamente documental, sin tests ni operaciones en entornos.

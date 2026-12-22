@@ -29,7 +29,7 @@ Si dos fuentes normativas se contradicen, identificar las decisiones aprobadas a
 - **Implementación y pruebas:** AGENTS, instrucciones del encargo, especificaciones y DS aplicables; contrastar código y tests existentes. Las tablas de tests de las especificaciones describen el comportamiento a verificar; para conocer los tests reales consultar el repositorio y para su resultado, las ejecuciones correspondientes.
 - **Continuidad y priorización:** SESSION, BACKLOG y las DS/PD abiertas relacionadas con el encargo; CHANGELOG y commits cuando se necesite verificar cuándo o cómo se hizo algo.
 - **Uso y formación:** [manual de usuario](manual-usuario/README.md) y [manual de administración funcional](manual-administracion/README.md). Consultar las referencias normativas al revisar su contenido; mantener los apartados destinados a futura ayuda contextual.
-- **Instalación, datos y demo:** [README de la raíz](../README.md), [seeders](seeders.md), [puesta en producción](puesta-en-produccion.md) y decisiones técnicas §20. Consultar el paquete del municipio correspondiente y SESSION. El [guion de la demo CIAM del 21 de diciembre](guion-demo-ciam-2026-12-21.md) es la copia de trabajo; su [PDF](guion-demo-ciam-2026-12-21.md.pdf) es una exportación anterior, no sincronizada automáticamente. El responsable confirmó el 20 de diciembre que la instantánea ha sido recreada y comprobada; consultar SESSION.
+- **Instalación, datos y demo:** [README de la raíz](../README.md), [seeders](seeders.md), [puesta en producción](puesta-en-produccion.md) y decisiones técnicas §20. Consultar también [Mundos de prueba, demostración y formación](mundos.md) para las operaciones y garantías de la tercera capa, el paquete del municipio correspondiente y SESSION. El [guion de la demo CIAM del 21 de diciembre](guion-demo-ciam-2026-12-21.md) es la copia de trabajo; su [PDF](guion-demo-ciam-2026-12-21.md.pdf) es una exportación anterior, no sincronizada automáticamente. El responsable confirmó el 20 de diciembre que la instantánea ha sido recreada y comprobada; consultar SESSION.
 
 No es necesario leer toda la documentación en cada tarea; seguir las referencias pertinentes desde los documentos anteriores.
 
@@ -44,6 +44,7 @@ No es necesario leer toda la documentación en cada tarea; seguir las referencia
 | Prestaciones | [Prestaciones](modulo-prestaciones.md), [solicitudes y expedientes](modulo-solicitudes-expedientes.md). |
 | Requisitos y documentos | [Requisitos de acción](modulo-requisitos.md), [consentimientos](modulo-consentimientos.md), [documentos e informes](modulo-documentos.md). |
 | Comunicación y evaluación | [Mensajes](modulo-mensajes.md), [comunicaciones](modulo-comunicaciones.md), [encuestas de satisfacción](modulo-encuestas-satisfaccion.md). |
+| Administración de datos simulados | [Mundos de prueba, demostración y formación](mundos.md) (especificación transversal, no módulo de atención social). |
 | Auditoría y datos | [Auditoría](modulo-auditoria.md), [anonimización](anonimizacion.md), [tests funcionales de anonimización](tests-anonimizacion.md), [API](api.md), [geocodificación](geocodificacion.md). |
 
 La existencia de una especificación no implica que toda su funcionalidad esté implementada. Las reglas generales se referencian desde las especificaciones, en lugar de duplicarse.
