@@ -186,7 +186,7 @@ YAML;
      * TF-DEMO-CIAM-03: demo:load rechaza un mundo de modo reset.
      *
      * Dado el mundo ci_minimo (sin modo = reset); cuando se lanza demo:load; entonces
-     * termina con error, sugiere demo:reset y no crea nada.
+     * termina con error, explica que la carga está temporalmente deshabilitada y no crea nada.
      */
     #[Test]
     public function tf_demo_ciam_03_demo_load_rechaza_mundo_reset(): void
@@ -196,7 +196,7 @@ YAML;
         $exitCode = Artisan::call('demo:load', ['--world' => 'ci_minimo']);
 
         $this->assertSame(1, $exitCode);
-        $this->assertStringContainsString('demo:reset', Artisan::output());
+        $this->assertStringContainsString('temporalmente deshabilitada', Artisan::output());
         $this->assertSame($antes, $this->recuentos());
     }
 

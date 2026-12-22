@@ -4,12 +4,8 @@
     <x-filament::section>
         <x-slot name="heading">Entornos de demostración</x-slot>
         <x-slot name="description">
-            Selecciona un mundo para reconstruir el entorno de demo desde cero.
-            Esta operación
-            <strong class="font-semibold text-danger-600 dark:text-danger-400">
-                destruirá todos los ciudadanos, historias sociales, planes y entrevistas actuales.
-            </strong>
-            Los mundos marcados como «Aditivo» no borran nada: se añaden a los datos existentes.
+            Puedes añadir mundos aditivos a los datos existentes. El reset antiguo está deshabilitado
+            hasta disponer del reemplazo desde una instantánea limpia.
         </x-slot>
 
         <x-filament::badge color="warning" icon="heroicon-m-exclamation-triangle">
@@ -81,7 +77,7 @@
                         </div>
                     </dl>
 
-                    {{-- Carga aditiva (sin reset) o reset --}}
+                    {{-- Carga aditiva o aviso de indisponibilidad --}}
                     @if ($world['modo'] === 'aditivo')
                         <x-filament::button
                             wire:click="mountAction('cargar_{{ $world['id'] }}')"
@@ -91,15 +87,10 @@
                         >
                             Cargar (aditivo)
                         </x-filament::button>
-                    @elseif ($world['ciudadanos'] > 0)
-                        <x-filament::button
-                            wire:click="mountAction('reset_{{ $world['id'] }}')"
-                            color="gray"
-                            icon="heroicon-o-arrow-path"
-                            class="w-full"
-                        >
-                            Cargar mundo
-                        </x-filament::button>
+                    @elseif ($world['valido'])
+                        <x-filament::badge color="warning" icon="heroicon-m-exclamation-triangle" class="w-full justify-center">
+                            Carga temporalmente deshabilitada
+                        </x-filament::badge>
                     @else
                         {{-- YAML con errores: mostrar aviso en lugar de botón --}}
                         <x-filament::badge color="danger" icon="heroicon-m-exclamation-circle" class="w-full justify-center">

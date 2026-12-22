@@ -2,7 +2,6 @@
 
 namespace App\Filament\Pages;
 
-use App\Console\Commands\DemoResetCommand;
 use Database\Seeders\Demo\CredencialesDemo;
 use Database\Seeders\Demo\DemoWorldLoader;
 use Filament\Actions\Action;
@@ -18,8 +17,7 @@ use Illuminate\Support\HtmlString;
  * Página de gestión de entornos de demo en el backoffice.
  *
  * Permite a los administradores cargar mundos YAML predefinidos
- * para resetear el entorno de demostración con datos ficticios
- * pero realistas.
+ * con datos ficticios. La carga de los mundos históricos de reset está deshabilitada.
  *
  * En producción no existe para nadie: fuera del menú, la URL directa da 403 y cada acción se
  * niega en el servidor aunque se invoque por Livewire. Los constructores de mundos también se
@@ -30,7 +28,6 @@ use Illuminate\Support\HtmlString;
  * modal que enseña el resultado del dry-run antes de confirmar.
  *
  * @see DemoWorldLoader
- * @see DemoResetCommand
  */
 class DemoWorldsPage extends Page implements HasActions
 {
@@ -49,8 +46,8 @@ class DemoWorldsPage extends Page implements HasActions
     protected string $view = 'filament.pages.demo-worlds-page';
 
     /**
-     * Solo `adm_sistema` y solo fuera de producción: cargar o reiniciar un mundo
-     * borra y crea datos en la BD, que en desarrollo es la compartida con staging.
+     * Solo los usuarios autorizados y fuera de producción: cargar un mundo escribe
+     * en la BD, que en desarrollo es la compartida con staging.
      */
     public static function canAccess(): bool
     {
@@ -65,7 +62,7 @@ class DemoWorldsPage extends Page implements HasActions
     /**
      * Datos para la vista Blade: lista de mundos disponibles con metadatos.
      *
-     * @return array{worlds: list<array{id: string, nombre: string, descripcion: string, centros: int, profesionales: int, ciudadanos: int, reset_cada: string, modo: string, etiqueta: string|null}>}
+     * @return array{worlds: list<array{id: string, nombre: string, descripcion: string, centros: int, profesionales: int, ciudadanos: int, reset_cada: string, modo: string, etiqueta: string|null, valido: bool}>}
      */
     public function getViewData(): array
     {
@@ -99,9 +96,10 @@ class DemoWorldsPage extends Page implements HasActions
                     'reset_cada' => $config['meta']['reset_cada'],
                     'modo' => $config['modo'],
                     'etiqueta' => $config['etiqueta'],
+                    'valido' => true,
                 ];
             } catch (\InvalidArgumentException) {
-                // YAML inválido — mostrar tarjeta de error sin botón de reset
+                // YAML inválido — mostrar tarjeta de error sin botón de carga
                 $worlds[] = [
                     'id' => $name,
                     'nombre' => $name,
@@ -112,6 +110,7 @@ class DemoWorldsPage extends Page implements HasActions
                     'reset_cada' => '-',
                     'modo' => DemoWorldLoader::MODO_RESET,
                     'etiqueta' => null,
+                    'valido' => false,
                 ];
             }
         }
@@ -120,22 +119,21 @@ class DemoWorldsPage extends Page implements HasActions
     }
 
     /**
-     * Registra todas las Actions, una por mundo disponible.
-     * Filament requiere que estén aquí para que Livewire las reconozca.
-     * La vista las dispara con wire:click="mountAction('reset_X')" o
-     * mountAction('cargar_X') para los mundos aditivos (que no tienen reset).
+     * Registra las acciones de las tarjetas sin añadir botones a la cabecera.
      *
      * @return array<Action>
      */
-    protected function getActions(): array
+    protected function getHeaderActions(): array
     {
         $loader = new DemoWorldLoader;
 
-        return collect($loader->listWorlds())
-            ->map(fn (string $name) => $this->esAditivo($name)
-                ? $this->buildCargarAditivoAction($name)
-                : $this->buildResetAction($name))
-            ->all();
+        foreach ($loader->listWorlds() as $nombre) {
+            if ($this->esAditivo($nombre)) {
+                $this->cacheAction($this->buildCargarAditivoAction($nombre));
+            }
+        }
+
+        return [];
     }
 
     /**
@@ -198,63 +196,6 @@ class DemoWorldsPage extends Page implements HasActions
 
                     Notification::make()
                         ->title('La carga falló. No se ha guardado nada.')
-                        ->body($output ?: 'Sin output. Revisa los logs de la aplicación.')
-                        ->danger()
-                        ->send();
-                }
-            });
-    }
-
-    /**
-     * Suprime los botones de cabecera: los botones se renderizan en las tarjetas de la vista.
-     *
-     * @return array<Action>
-     */
-    protected function getHeaderActions(): array
-    {
-        return [];
-    }
-
-    /**
-     * Construye el Action de reset para un mundo concreto.
-     *
-     * @param string $worldId Nombre del mundo (sin extensión)
-     */
-    private function buildResetAction(string $worldId): Action
-    {
-        try {
-            $config = (new DemoWorldLoader)->load($worldId);
-            $nombre = $config['meta']['nombre'];
-        } catch (\InvalidArgumentException) {
-            $nombre = $worldId;
-        }
-
-        return Action::make("reset_{$worldId}")
-            ->authorize(fn (): bool => static::canAccess())
-            ->label('Cargar mundo')
-            ->icon('heroicon-o-arrow-path')
-            ->color('danger')
-            ->requiresConfirmation()
-            ->modalHeading("¿Cargar el mundo «{$nombre}»?")
-            ->modalDescription(
-                'Esta operación destruirá TODOS los ciudadanos, historias sociales, planes, '.
-                'entrevistas y seguimientos actuales, y reconstruirá el entorno desde el YAML '.
-                'seleccionado. Esta acción no se puede deshacer.'
-            )
-            ->modalSubmitActionLabel('Sí, resetear entorno')
-            ->modalCancelActionLabel('Cancelar')
-            ->action(function () use ($worldId, $nombre) {
-                self::exigirAcceso();
-                $exitCode = Artisan::call('demo:reset', ['--world' => $worldId, '--no-interaction' => true]);
-                $output = Artisan::output();
-
-                if ($exitCode === 0) {
-                    $this->avisoDeExito("Mundo «{$nombre}» cargado correctamente.", $output);
-                } else {
-                    Log::error("demo:reset falló para mundo '{$worldId}'", ['output' => $output]);
-
-                    Notification::make()
-                        ->title('El reset falló.')
                         ->body($output ?: 'Sin output. Revisa los logs de la aplicación.')
                         ->danger()
                         ->send();

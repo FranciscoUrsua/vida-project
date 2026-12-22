@@ -55,3 +55,36 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Motivo:** paso 7.2 de `docs/instrucciones-cli/2026-12-padron-conectores.md`. El guion vive fuera del repositorio o bajo `docs/`, que Claude CLI no edita (punto 2 acordado el 10 dic).
 - **Revisión 20 dic:** se conserva abierta: el fichero de guion de pruebas de staging citado no está en master. El recorrido sigue registrado en BACKLOG §2.2. No se ha ejecutado ni se ha creado un segundo guion sin decidir su ubicación.
 - **Estado:** pendiente
+
+
+## PD-2026-12-22-01
+
+- **Fecha y hora:** 2026-12-22 23:30 (Europe/Madrid)
+- **Tarea:** separación de capas y mundos, fase 1 (RN-MDO-01, 10).
+- **Fichero y sección:** `docs/seeders.md`, «Dos puntos de entrada», apartados de seeders de ejemplo, «Seeders de prueba» y «Ejecución».
+- **Texto actual (literal):** «Mezcla datos generales con datos de ejemplo y aún invoca algunos seeders de Madrid redundantes respecto al paquete.»; «En una instalación de desarrollo nueva se ejecutan migraciones, `DatosInicialesSeeder`, se carga el paquete de Madrid y solo después `DatabaseSeeder`.»; «`demo:reset` rechaza ese mundo y puede truncar ciudadanos y centros de otros mundos; no utilizarlo en la base compartida.»; «# Solo desarrollo aislado, después de datos iniciales y paquete de Madrid; nunca sobre staging».
+- **Texto propuesto:** sustituir la descripción de `DatabaseSeeder` y su lista de invocaciones por «`DatabaseSeeder` es la entrada ordinaria en desarrollo aislado. Delega exclusivamente en `DatosInicialesSeeder`, fuente única de datos generales, con los eventos de los modelos habilitados. Conserva la negativa en producción. La instalación no requiere paquete municipal ni crea datos ficticios. El paquete se carga explícitamente después de los datos generales cuando proceda». Sustituir las referencias a seeders municipales, `CentroSeeder`, `AgendaSeeder`, `DocumentosSeeder`, `ParametroInformeSeeder`, `IntervencionSeeder` y `PrestacionesSeeder` como parte de `DatabaseSeeder` por «Piezas históricas conservadas para fixtures de tests o revisión de su migración a las capas correspondientes. No forman parte del seeding ordinario». En «Seeders de prueba» sustituir la frase relativa a reset por «`demo:reset` está temporalmente deshabilitado. Los cinco mundos históricos se podrán cargar tras su migración a carga incremental. La sustitución global desde una instantánea limpia está pendiente de la fase 4. La carga aditiva existente sigue disponible». En «Ejecución», sustituir el comentario anterior a `php artisan db:seed` por «Solo desarrollo aislado: carga general, sin requerir paquete ni mundo; nunca sobre staging».
+- **Motivo:** separación aprobada en `mundos.md` y DS-2026-12-14-16. Documentar la fase 1 efectivamente implementada sin anticipar el motor unificado.
+- **Estado:** pendiente
+
+## PD-2026-12-22-02
+
+- **Fecha y hora:** 2026-12-22 23:30 (Europe/Madrid)
+- **Tarea:** separación de capas y mundos, fase 1.
+- **Fichero y sección:** `docs/puesta-en-produccion.md` §§7 y 7.1.
+- **Texto actual (literal):** «`DatabaseSeeder` mezcla datos generales y de ejemplo; no crea usuarios.»; «| Mundos demo | c | `demo:load`, `demo:reset`, página de Filament | nunca: se niegan con `APP_ENV=production` | — |».
+- **Texto propuesto:** «`DatabaseSeeder` delega en los datos generales y conserva la restricción de uso fuera de producción. En producción se utiliza explícitamente `DatosInicialesSeeder`. Los datos ficticios requieren una preparación aparte.»; en la fila de mundos demo, sustituir la columna de mecanismos por «`demo:load`, página de Filament (carga aditiva). `demo:reset` temporalmente deshabilitado». Añadir una nota a las filas de ejemplos de UO/centros/agenda, documentos e intervención: «Seeders históricos conservados para revisión y fixtures, fuera del flujo ordinario de datos generales».
+- **Motivo:** coherencia del procedimiento de instalación y restricciones con la fase 1; la configuración de producción y la preparación de un centro conservan su procedimiento.
+- **Estado:** pendiente
+
+## PD-2026-12-22-03
+
+- **Fecha y hora:** 2026-12-22 23:30 (Europe/Madrid)
+- **Tarea:** separación de capas y mundos, fase 1.
+- **Fichero y sección:** `docs/manual-administracion/README.md`, antes de «Esquema de capítulos por desarrollar».
+- **Texto actual (literal):** no existe una nota sobre la disponibilidad de los mundos históricos.
+- **Texto propuesto:** «### Entornos de prueba y demostración (transición)
+
+En un entorno no productivo autorizado, la página Sistema › Entornos Demo permite consultar los mundos YAML y cargar los que admiten la carga aditiva. El reset antiguo está deshabilitado y los mundos históricos muestran un aviso de indisponibilidad hasta completar su migración. La sustitución desde un punto limpio se documentará cuando esté implementada y verificada. Consulte el [README del proyecto](../../README.md#6-datos-de-demo-opcional) para la preparación de un entorno aislado.»
+- **Motivo:** reflejar las acciones disponibles para la administración, sin ofrecer el reset antiguo ni dar por implementadas las fases siguientes. El manual de usuario y la ayuda contextual de la operación profesional no requieren cambios.
+- **Estado:** pendiente

@@ -123,7 +123,7 @@ Reordenado el 2026-12-09 (cierre de la 1.0, fase 5): aquí solo queda lo que imp
 
 ## 2.2 Preparación de producción
 
-- **Terminar la separación de capas y unificar mundos** (2026-12-22): especificación aprobada [mundos.md](docs/mundos.md) y encargo por fases [2026-12-unificacion-mundos.md](docs/instrucciones-cli/2026-12-unificacion-mundos.md). Incluye los pendientes de DatabaseSeeder, reset destructivo e integración CIAM abajo registrados. Implementación y aceptación en entorno aislado pendientes; sin cambios de código ni staging.
+- **Terminar la separación de capas y unificar mundos** (2026-12-22): especificación aprobada [mundos.md](docs/mundos.md) y encargo por fases [2026-12-unificacion-mundos.md](docs/instrucciones-cli/2026-12-unificacion-mundos.md). Fases 0 y 1 implementadas localmente: `DatabaseSeeder` delega en los datos generales y el reset antiguo queda deshabilitado. Pendientes las fases 2–5 y aceptación operativa en entorno autorizado. Mantener los constructores históricos hasta migrar sus consumidores y los fixtures; `ParametroInformeSeeder`, `AgendaSeeder`, `DocumentosSeeder` e `IntervencionSeeder` contienen ejemplos de configuración, no incorporarlos automáticamente a la base. Revisar su destino en las fases 2–3 según `mundos.md` §2. Los cuatro parámetros de informe de Madrid no aparecen en el paquete actual: conservar el seeder de ejemplo y consultar si se requieren en la capa municipal antes de modificarla. PD-2026-12-22-01, 02 y 03 pendientes de aplicación. Sin operaciones sobre staging.
 
 - **Completar y validar el manual de la 1.0 y el procedimiento de instalación** (2026-12-22): primer borrador en [manual de usuario](docs/manual-usuario/README.md) y [manual de administración](docs/manual-administracion/README.md). Revisar recorridos con perfiles y centros representativos, usando datos ficticios; actualizar al modificar funcionalidad. Completar la guía de configuración, y verificar una instalación nueva aislada siguiendo README y runbook sin conocimientos previos; no usar la BD compartida. Las guías de entornos/datos y de autoría de paquetes municipales se desarrollarán con la separación de capas. La ayuda contextual y los enlaces de portada se analizarán aparte (ver «Página de documentación técnica» en §3.2).
 
@@ -297,7 +297,7 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
 - Agenda mínima y citas en los mundos demo (`TrayectoriaNueva`, `TrayectoriaActiva`). Para la demo del CIAM, hecho de forma provisional con `DemoCiamAgendaSemanaSeeder` (2026-12-21, DS-2026-12-21-01): llevarlo al mundo «Prueba CIAM» y que lo cubra un test con cuadrantes publicados.
 - `demo:load` crea prescripciones sin inscripción ni aforo: pasar por `PrescripcionService::crear()`.
 - Purga por etiqueta (`TEST_CIAM`): orden de borrado, soft/hard delete, pivotes no registrados, `inscripciones_sesion`.
-- TF-DEMO-08 a 12 en una suite separada sin `RefreshDatabase`.
+- TF-DEMO-08 a 11 históricos pendientes de adaptar al motor incremental en la fase 2; TF-DEMO-12 conserva su comprobación del loader.
 - **Prescripciones históricas de `aux1.ciam` en «Prueba CIAM»** (2026-12-01): las 10 ciudadanas de participantes en actividades conservan en la BD compartida las prescripciones que hizo `aux1.ciam` cuando tenía `intervencion`; el YAML ya las asigna a `ts3.ciam`, pero la carga es idempotente y no las rehace. Para igualarlas habría que retirarlas y volver a cargar el mundo (DS-2026-12-01-20).
 
 **Encuestas**
@@ -409,13 +409,9 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
 
 El dataset de centros (`docs/referencia/madrid/centros/centros.yaml`) trae en `tipo_numeracion` los códigos del callejero del Ayuntamiento (`V` en 274 centros, `NUM` en 10, `T` en 3), y el enum `TipoNumeracion` solo admite `numero`, `sin_numero` y `km`. El cargador los deja fuera y los lista (tarea 2.3: no se traduce un valor del dataset). Está por decidir si se traducen en la conversión a columnas del proyecto (tarea 3.2) o si el enum gana esos valores.
 
-## 2026-12-14 — Desarrollo: `DatabaseSeeder` falla en `TiposDocumentalesSeeder`
+## 2026-12-14 — Demo: reemplazo global de mundos pendiente
 
-`DatabaseSeeder` (desarrollo) termina con una `QueryException`: `TiposDocumentalesSeeder` (L41, L68), llamado desde `DocumentosSeeder`, inserta el tipo documental `informe_medico` sin `max_bytes`, y la columna es NOT NULL. `DatosInicialesSeeder` no falla (TF-RBK-01). Lo encontró TF-MUN-12 al intentar simular staging con `DatabaseSeeder`. Nadie lo lanza (`migrate:fresh` está prohibido sin pedirlo), pero un entorno de desarrollo nuevo no arranca. Revisar en la fase 1 del encargo de separación de capas (§2.2), sin duplicar la carga general.
-
-## 2026-12-14 — Demo: `demo:reset` trunca los centros del paquete municipal
-
-Desde la separación del municipio de Madrid, los centros vienen del paquete (`vida:municipio:cargar madrid`: 290 centros con su UO). `demo:reset` trunca `centros` (CASCADE) para reconstruir un mundo de modo reset, y con ellos los del paquete. `municipio_paquete_codigos` se queda apuntando a ids que ya no existen, y una carga posterior del paquete los volvería a crear con otro id. Además, las UO que crea el mundo cuelgan de ninguna (`parent_id` null) y son raíces nuevas junto a la del paquete. En staging solo se usan mundos aditivos (`demo:load`), que no truncan, así que hoy no pasa. **Decisión 22 dic:** sustituir el reset destructivo por el reemplazo global desde una instantánea limpia, conforme a [mundos.md](docs/mundos.md) §5.3. Implementación pendiente, incluida en el encargo de §2.2; no ejecutar el reset actual.
+Fase 1 (22 dic): eliminado el truncado de `demo:reset` y retirada la acción en Filament. Los cinco mundos de formato histórico no se pueden cargar hasta la fase 2. Falta el reemplazo mediante una instantánea limpia conforme a [mundos.md](docs/mundos.md) §5.3 (fase 4) y la integración del backoffice (fase 5). Ver encargo de §2.2. Las UO propias de los mundos deberán quedar bajo la organización municipal según sus requisitos, sin crear raíces competidoras.
 
 ## 2026-12-15 — Demo: seeders de prueba del CIAM atados a Madrid
 

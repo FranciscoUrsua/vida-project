@@ -108,6 +108,25 @@ class DemoEnProduccionTest extends TestCase
         $this->assertSame($antes, $this->recuentos());
     }
 
+    /** TF-MDO-07 — El backoffice conserva la carga aditiva y retira la acción de reset. */
+    #[Test]
+    public function tf_mdo_07_filament_no_ofrece_ni_registra_reset(): void
+    {
+        $this->actingAs($this->usuario('adm.sistema@vida360.test', 'adm_sistema'));
+        $antes = $this->recuentos();
+
+        Livewire::test(DemoWorldsPage::class)
+            ->assertSee('Carga temporalmente deshabilitada')
+            ->assertActionExists('cargar_demo_ciam')
+            ->assertActionDoesNotExist('reset_ci_minimo')
+            ->mountAction('reset_ci_minimo')
+            ->assertActionNotMounted()
+            ->mountAction('cargar_demo_ciam')
+            ->assertActionMounted('cargar_demo_ciam');
+
+        $this->assertSame($antes, $this->recuentos());
+    }
+
     /** Fuera de producción, la acción se niega en el servidor a quien no tiene configuracion.acceder. [negativo] */
     #[Test]
     public function tf_aut_24_sin_configuracion_acceder_no_se_abre_ni_se_carga(): void

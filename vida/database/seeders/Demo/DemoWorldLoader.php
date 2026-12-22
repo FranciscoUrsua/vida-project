@@ -13,7 +13,7 @@ use Symfony\Component\Yaml\Yaml;
  * de pasarlos al constructor.
  *
  * Un mundo tiene uno de dos modos (clave raíz `modo`):
- * - reset (por defecto): se construye desde cero con `demo:reset`, que trunca las tablas.
+ * - reset (por defecto): formato histórico, cuya carga está deshabilitada hasta su migración.
  * - aditivo: se carga con `demo:load` sobre datos existentes, sin borrar nada. Requiere
  *   `etiqueta` y referencia centros, salas, cargos, tipos de plan y tipos de actividad
  *   existentes en la sección `existentes` en lugar de crearlos.
@@ -29,7 +29,7 @@ use Symfony\Component\Yaml\Yaml;
  */
 class DemoWorldLoader
 {
-    /** Modo por defecto: el mundo se construye desde cero con demo:reset. */
+    /** Modo histórico de reset, admitido para validar el YAML durante la transición. */
     public const MODO_RESET = 'reset';
 
     /** Modo aditivo: el mundo se añade a los datos existentes con demo:load. */

@@ -73,7 +73,7 @@ class DemoLoadCommand extends Command
         if ($config['modo'] !== DemoWorldLoader::MODO_ADITIVO) {
             $this->error(
                 "El mundo '{$worldName}' es de modo 'reset' y demo:load solo carga mundos aditivos. ".
-                "Usa: php artisan demo:reset --world={$worldName}"
+                'Su carga está temporalmente deshabilitada hasta la migración al motor aditivo.'
             );
 
             return self::FAILURE;

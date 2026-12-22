@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Municipios;
 
+use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DatosInicialesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -43,6 +44,27 @@ class InstalacionGeneralTest extends TestCase
         // Y nada de la aplicación lee de la carpeta de documentación
         $leenDocs = Finder::create()->files()->in([app_path(), base_path('Modules'), database_path()])->contains('../docs');
         $this->assertSame([], array_keys(iterator_to_array($leenDocs)), 'Ficheros que leen de ../docs.');
+    }
+
+    /** TF-MDO-01 — El seeding ordinario funciona sin municipio y sin datos de ejemplo. */
+    #[Test]
+    public function tf_mdo_01_el_seeding_ordinario_solo_carga_la_base(): void
+    {
+        $this->artisan('db:seed')->assertSuccessful();
+
+        foreach (['unidades_organizativas', 'centros', 'tipos_centro', 'tipos_plan', 'prestaciones', 'distritos', 'municipio_paquetes', 'users', 'profesionales', 'ciudadanos', 'demo_world_registros', 'tipos_slot', 'horarios_centro', 'plantillas_informe'] as $tabla) {
+            $this->assertSame(0, DB::table($tabla)->count(), "El seeding ordinario no crea filas en {$tabla}.");
+        }
+        $this->assertDatabaseHas('roles', ['name' => 'adm_sistema']);
+        $this->assertDatabaseHas('organizacion_configuracion', ['clave' => 'municipio', 'valor' => '']);
+        $this->assertGreaterThan(0, DB::table('tipos_documentales')->where('codigo', 'informe_medico')->value('max_bytes'));
+
+        $this->cargarTiposCentroMadrid();
+        $antes = DB::table('unidades_organizativas')->orderBy('id')->get()->toArray();
+        $this->seed(DatabaseSeeder::class);
+        $this->assertEquals($antes, DB::table('unidades_organizativas')->orderBy('id')->get()->toArray());
+        $this->assertSame(0, DB::table('centros')->count());
+        $this->assertSame(0, DB::table('ciudadanos')->count());
     }
 
     /** TF-MUN-03 — Migrar no carga el territorio de Madrid, y la migración territorial ya no lo toca. [negativo] */

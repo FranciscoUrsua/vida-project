@@ -9,7 +9,7 @@ use RuntimeException;
  * Un mundo se construye sobre los datos de su municipio (UO, territorio, tipos de centro…), que
  * vienen del paquete municipal (separación del municipio de Madrid, tarea 2.7): sin él se niega
  * antes de crear o borrar nada, con un mensaje que dice cómo cargarlo, en vez de fallar a mitad
- * con un `ModelNotFoundException`. Lo llaman los comandos antes del truncado y los constructores,
+ * con un `ModelNotFoundException`. Lo llaman el comando de carga y los constructores,
  * que también se invocan desde Filament o un test; siempre después de `FueraDeProduccion`.
  */
 final class PaqueteDelMundo

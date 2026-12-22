@@ -151,7 +151,7 @@ php artisan vida:municipio:cargar madrid
 php artisan vida:municipio:estado
 ```
 
-Para otro municipio, consultar su manifiesto o configurar la organización desde el backoffice. La carga crea lo que falta y no modifica los registros existentes; revisar las diferencias mostradas en la simulación antes de cargar. Cargar un paquete no equivale por sí solo a tener un centro listo para trabajar: comprobar los horarios, los tipos de cita y de hueco, los profesionales con roles y adscripciones y los cuadrantes publicados siguiendo [puesta en producción §8 bis](docs/puesta-en-produccion.md#8-bis-configuración-mínima-para-que-un-centro-funcione). El administrador inicial debe cambiar su contraseña al entrar. `DatabaseSeeder` es un seeder de ejemplo vinculado todavía a Madrid y **no es necesario para una instalación genérica**. No ejecutarlo en la base compartida ni en producción. Ver [seeders](docs/seeders.md).
+Para otro municipio, consultar su manifiesto o configurar la organización desde el backoffice. La carga crea lo que falta y no modifica los registros existentes; revisar las diferencias mostradas en la simulación antes de cargar. Cargar un paquete no equivale por sí solo a tener un centro listo para trabajar: comprobar los horarios, los tipos de cita y de hueco, los profesionales con roles y adscripciones y los cuadrantes publicados siguiendo [puesta en producción §8 bis](docs/puesta-en-produccion.md#8-bis-configuración-mínima-para-que-un-centro-funcione). El administrador inicial debe cambiar su contraseña al entrar. `DatabaseSeeder` delega en `DatosInicialesSeeder` y conserva la restricción de uso fuera de producción. No carga paquetes municipales ni datos de ejemplo. En producción, utilizar explícitamente `DatosInicialesSeeder`. Ver [seeders](docs/seeders.md).
 
 ### 5. Compilar assets (Bootstrap + Vite)
 
@@ -177,7 +177,7 @@ php artisan demo:load --world=demo_ciam
 
 La primera orden simula la carga; revisar el resultado antes de ejecutar la segunda. El mundo no reproduce por sí solo todos los datos adicionales del guion del CIAM; consultar [seeders](docs/seeders.md) y el [guion fechado de la demo](docs/guion-demo-ciam-2026-12-21.md) si se necesita reproducir esa demostración específica. Las credenciales de los mundos se leen de un fichero local ignorado por Git; no se versionan.
 
-**No usar `demo:reset` con este mundo ni en la base compartida.** Los mundos de modo reset pueden truncar tablas, incluidos ciudadanos y centros del paquete; el comando rechaza los mundos aditivos, pero eso no hace seguros otros resets.
+**El comando `demo:reset` está temporalmente deshabilitado.** Los mundos históricos de modo reset tampoco se pueden cargar hasta su migración al motor aditivo. El reemplazo global mediante una instantánea limpia se implementará en una fase posterior.
 
 ### 7. Iniciar el servidor de desarrollo
 

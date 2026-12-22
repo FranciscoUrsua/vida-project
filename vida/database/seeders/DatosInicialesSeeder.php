@@ -15,13 +15,13 @@ use Modules\Organizacion\Database\Seeders\OrganizacionSeeder;
 use Modules\Prestaciones\Database\Seeders\CatalogosSistemaSeeder;
 
 /**
- * Seeder de entrada para producción: solo los datos institucionales de tipo (a) del criterio RB1
+ * Fuente única de datos generales: solo los datos institucionales de tipo (a) del criterio RB1
  * (`docs/instrucciones-cli/2026-12-runbook-datos-iniciales.md`).
  *
  * Cada seeder llamado solo crea lo que falta y no sobrescribe, así que se puede volver a lanzar
  * tras una actualización. Nada de datos de ejemplo ni de prueba: la configuración de cada
  * organización (centros, tipos de slot, tipos de cita, horarios, plantillas, fichas de valoración,
- * parámetros de informe) se crea en el backoffice. `DatabaseSeeder` sigue siendo el de desarrollo.
+ * parámetros de informe) se incorpora mediante el paquete municipal o el backoffice.
  *
  * Nada de un municipio concreto (separación del municipio, tarea 1.3): sin UO, tipos de
  * centro, tipos de plan ni prestaciones no se pueden crear centros ni abrir planes hasta cargar el

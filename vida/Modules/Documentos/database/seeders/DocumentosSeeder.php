@@ -16,7 +16,7 @@ use Modules\Documentos\Models\PlantillaInforme;
  * 1. Los tipos documentales de la custodia v2 (TiposDocumentalesSeeder).
  * 2. Una plantilla de informe de ejemplo en la UO raíz (inactiva por defecto).
  *
- * Los parámetros de los informes con valores de ejemplo los siembra `DatabaseSeeder` aparte.
+ * Seeder histórico de ejemplo, fuera del flujo ordinario de datos generales.
  */
 class DocumentosSeeder extends Seeder
 {
