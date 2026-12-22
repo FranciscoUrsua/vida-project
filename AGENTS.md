@@ -2,7 +2,7 @@
 
 Instrucciones permanentes para Codex en VIDA 360. Se aplican a todo el repositorio. Los `AGENTS.md` de subdirectorios pueden concretarlas dentro de su ámbito. El responsable del proyecto decide; ChatGPT analiza y redacta especificaciones; Codex implementa código y tests; GitHub Actions valida y despliega; Grok realiza la auditoría independiente.
 
-**Última actualización:** 2026-12-20
+**Última actualización:** 2026-12-22
 
 ## Reglas críticas (nunca violar)
 
@@ -31,6 +31,7 @@ Instrucciones permanentes para Codex en VIDA 360. Se aplican a todo el repositor
 4. Antes de implementar, consultar los principios aplicables de `docs/principios-vida360.md`; para cambios técnicos o arquitectónicos, `docs/decisiones-tecnicas.md`. Leer las decisiones aprobadas (`DS-…`) relevantes para el encargo. Utilizar el mapa de `docs/documentacion-proyecto.md` para seleccionar las referencias pertinentes al encargo; no es una especificación adicional.
 5. Antes de cualquier tarea de UI: leer `docs/design-system/SKILL.md`. Antes de modificar Blade o SCSS, leer también `docs/instrucciones-cli/2026-09-bootstrap-unico.md`.
 6. Leer `docs/modulo-{nombre}.md` de los módulos afectados y las instrucciones aplicables de `docs/instrucciones-cli/`.
+7. Identificar también las instrucciones de uso, administración e instalación afectadas por el encargo (§6.1), para prever su revisión antes del cierre.
 
 La aplicación Laravel está en `vida/`. Ejecutar allí los comandos Artisan, Composer, PHPStan, Pint y npm.
 
@@ -103,12 +104,29 @@ Restricciones que requieren decisión explícita y documentada para cualquier mo
 
 Al terminar cada tarea significativa:
 
-1. Añadir entrada al CHANGELOG vigente con los cambios, validaciones y referencias a las `DS-…` aplicadas y `PD-…` abiertas.
-2. Registrar en `BACKLOG.md` las decisiones aplazadas o trabajos pendientes.
-3. Actualizar `SESSION.md` con el estado y el siguiente paso.
-4. Revisar `git diff` y `git status`.
-5. Si el usuario autoriza commits: usar Conventional Commits. Un commit por tarea o paso lógico; añadir únicamente los ficheros autorizados, uno a uno. No usar `git add -A`, `git add .`, `git add -u` ni `git commit -a`; no incluir fuentes protegidas ni cambios del usuario ajenos a la tarea.
-6. Si se autoriza el push: publicar y comprobar el CI de calidad que corresponda. Si no hay autorización de commit o push, no intentarlo.
+1. Comprobar el impacto en la documentación viva y resolver o registrar sus actualizaciones según §6.1.
+2. Añadir entrada al CHANGELOG vigente con los cambios, validaciones y referencias a las `DS-…` aplicadas y `PD-…` abiertas.
+3. Registrar en `BACKLOG.md` las decisiones aplazadas o trabajos pendientes.
+4. Actualizar `SESSION.md` con el estado y el siguiente paso.
+5. Revisar `git diff` y `git status`.
+6. Si el usuario autoriza commits: usar Conventional Commits. Un commit por tarea o paso lógico; añadir únicamente los ficheros autorizados, uno a uno. No usar `git add -A`, `git add .`, `git add -u` ni `git commit -a`; no incluir fuentes protegidas ni cambios del usuario ajenos a la tarea.
+7. Si se autoriza el push: publicar y comprobar el CI de calidad que corresponda. Si no hay autorización de commit o push, no intentarlo.
+
+### 6.1 Documentación viva
+
+El mantenimiento de las instrucciones de uso, administración e instalación forma parte del desarrollo, no es una tarea aislada al final de una versión. En cada encargo significativo, revisar el impacto en:
+
+| Documento | Cuándo actualizarlo |
+|---|---|
+| [Manual de usuario](docs/manual-usuario/README.md) | Cambios visibles para profesionales: funciones, flujos, pantallas, nombres de acciones, permisos o resultados. Revisar también la ayuda contextual y sus enlaces cuando existan. |
+| [Manual de administración funcional](docs/manual-administracion/README.md) | Cambios en la configuración de organización, centros, usuarios, roles, catálogos, capacidades o procedimientos administrativos. |
+| [README de la raíz](README.md) | Cambios en requisitos, dependencias, instalación, configuración, comandos, inicialización de datos, servicios o pruebas. Revisar también sus referencias al [runbook](docs/puesta-en-produccion.md) y a los README de subdirectorios que resulten afectados. |
+
+Actualizar solo los apartados pertinentes: no duplicar procedimientos ni especificaciones, mantener los enlaces y anclas estables de los manuales y documentar el funcionamiento comprobado, distinguiéndolo de lo todavía pendiente. Las guías y ejemplos deben ser genéricos y usar datos ficticios.
+
+Aplicar las reglas de fuentes protegidas (§1.1): Codex registra una propuesta `PD-…` con los cambios concretos necesarios en los manuales y demás documentos bajo `docs/`, para su aprobación por el responsable y aplicación por él o ChatGPT. Las correcciones del README u otras guías no protegidas solo se efectúan directamente si entran en el alcance autorizado. Registrar en BACKLOG los cambios documentales pendientes, enlazando las PD cuando corresponda.
+
+En el cierre, indicar en el CHANGELOG qué documentación se ha actualizado, qué propuestas o pendientes quedan (con sus referencias) o, brevemente, que se ha comprobado que el cambio no requiere actualización documental. No posponer sistemáticamente esta revisión a la publicación de la versión ni elaborar manuales a partir de funcionalidad aún no implementada.
 
 ## 7. Referencias documentales
 

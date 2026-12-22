@@ -1,6 +1,8 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-22 (README y primer borrador del manual de usuario)
+**Última actualización:** 2026-12-22 (README, primer borrador de los manuales y regla de mantenimiento continuo en AGENTS)
+
+**Mantenimiento continuo (22 dic):** el responsable aprueba incorporar a AGENTS §6.1 la revisión del manual de usuario, manual de administración y README en cada encargo significativo. Se respeta el procedimiento de fuentes protegidas y PD; no hay cambios de código ni de entorno.
 
 **Revisión del 22 dic:** documentación de instalación ampliada y corregida, README de `vida/` redirigido al de la raíz, coherencia con el runbook y guía de despliegue; creados los borradores vivos del [manual de usuario](docs/manual-usuario/README.md) y del [manual de administración](docs/manual-administracion/README.md). Contraste estático con fuentes de master; sin instalación real, navegador, tests ni operaciones en staging. Siguiente paso: validar recorridos y completar manuales con el desarrollo; separación de capas y pendientes de la 1.0 según BACKLOG. No se ha modificado código, configuración ni datos. El estado operativo más reciente comunicado del entorno sigue siendo el del 20 dic; no se ha verificado su estado tras la demo.
 
