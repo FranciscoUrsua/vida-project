@@ -1,6 +1,6 @@
 # VIDA 360 — Visión Integral de la Persona en Atención Social
 
-[![Laravel](https://img.shields.io/badge/Laravel-12.x-red.svg)](https://laravel.com) [![PHP](https://img.shields.io/badge/PHP-8.5-blue.svg)](https://www.php.net) [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15+-blue.svg)](https://www.postgresql.org) [![Livewire](https://img.shields.io/badge/Livewire-4.x-blueviolet.svg)](https://livewire.laravel.com) [![Filament](https://img.shields.io/badge/Filament-5.x-orange.svg)](https://filamentphp.com) [![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-purple.svg)](https://getbootstrap.com) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE.md)
+[![Laravel](https://img.shields.io/badge/Laravel-12.x-red.svg)](https://laravel.com) [![PHP](https://img.shields.io/badge/PHP-8.5-blue.svg)](https://www.php.net) [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-blue.svg)](https://www.postgresql.org) [![Livewire](https://img.shields.io/badge/Livewire-4.x-blueviolet.svg)](https://livewire.laravel.com) [![Filament](https://img.shields.io/badge/Filament-5.x-orange.svg)](https://filamentphp.com) [![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-purple.svg)](https://getbootstrap.com) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE.md)
 
 ## Introducción
 
@@ -8,8 +8,8 @@
 
 ### ¿Qué resuelve VIDA 360?
 
-- **Historia social única**: cada ciudadano tiene un expediente central que integra valoraciones, intervenciones activas, prestaciones reconocidas y documentación adjunta.
-- **Coordinación por equipos**: los profesionales trabajan desde su centro de servicios sociales con visibilidad restringida a su unidad organizativa, respetando la privacidad de colectivos protegidos.
+- **Historia social única**: cada persona tiene un registro único; cuando procede, su Historia Social reúne la intervención, las valoraciones, las prestaciones y los documentos según los permisos aplicables.
+- **Coordinación por equipos**: los profesionales trabajan desde su centro de servicios sociales con acceso a la información y las acciones que les corresponden según sus permisos, el ámbito organizativo y las reglas de protección de las personas.
 - **Gestión de prestaciones**: catálogo de prestaciones y recursos con seguimiento del estado de cada solicitud y reconocimiento.
 - **Backoffice de configuración**: administración de catálogos, roles, centros, perfiles horarios y cuadrantes a través de un panel Filament.
 - **Público objetivo**: servicios sociales municipales y autonómicos que buscan una solución open-source adaptable a la Ley de Servicios Sociales.
@@ -17,20 +17,6 @@
 ### Estado del proyecto
 
 VIDA360 está en desarrollo. Consulta [SESSION.md](SESSION.md) para el punto de continuidad, [BACKLOG.md](BACKLOG.md) para el trabajo pendiente y el [mapa documental](docs/documentacion-proyecto.md) para las especificaciones. No se mantiene aquí un inventario de módulos ni una tabla de estados que pueda divergir de esas fuentes.
-
----|---|
-| Organización (UO, distritos, zonas, redes) | ✅ Completo |
-| Usuarios y Permisos | ✅ Completo |
-| Prestaciones | ✅ Completo |
-| Centro (centros, salas, tipos de actividad) | ✅ Completo |
-| Mensajes | ✅ Completo |
-| Escalas de valoración | ✅ Fase 1 |
-| Documentos e informes | ✅ Completo |
-| Agenda | ✅ Dominio completo |
-| Ciudadanía (expedientes, fichas) | 🚧 En desarrollo |
-| Intervención (planes, objetivos, compromisos) | 🚧 En desarrollo |
-| Supervisión | ✅ Completo |
-| Auditoría | ✅ Completo |
 
 ---
 
@@ -40,7 +26,7 @@ VIDA360 está en desarrollo. Consulta [SESSION.md](SESSION.md) para el punto de 
 |---|---|
 | Framework | Laravel 12 |
 | PHP | 8.5 (versión utilizada en CI y en el servidor) |
-| Base de datos | PostgreSQL 15+ |
+| Base de datos | PostgreSQL 18 (versión utilizada en CI) |
 | Frontend operativo | Blade + Livewire 4 + Alpine.js |
 | Backoffice | Filament 5.x (tema propio) |
 | Estilos | Bootstrap 5.3 en las superficies operativa y pública; tema Filament independiente |
@@ -55,11 +41,13 @@ VIDA360 está en desarrollo. Consulta [SESSION.md](SESSION.md) para el punto de 
 
 ## Requisitos del sistema
 
-- **PHP** 8.5, como en CI y el runbook. La restricción raíz de Composer no garantiza que las dependencias bloqueadas funcionen en 8.2/8.3.
-- **Composer** 2.x
-- **Node.js** 22.13+ de la rama 22 o 24+, con npm (versiones compatibles con Vite y ESLint del lock).
-- **PostgreSQL** 15 o superior
-- **Servidor web** Apache/Nginx o el servidor de desarrollo de Laravel
+- **PHP** 8.5, como en CI y el runbook. La restricción raíz de Composer no garantiza que las dependencias bloqueadas funcionen en 8.2/8.3. Extensiones: PDO PostgreSQL (`pdo_pgsql`), mbstring, XML, curl, zip, intl, GD, EXIF, bcmath e Imagick; también las extensiones habituales requeridas por Composer/Laravel. Comprobar los requisitos de Composer con `composer check-platform-reqs` tras instalar.
+- **Composer** 2.x.
+- **Node.js** 22.13 o posterior de la rama 22, con npm (compatible con Vite y ESLint del lock; CI usa Node 22).
+- **PostgreSQL** 18, con `pg_trgm`. Otras versiones no se dan por verificadas: usar la de CI como referencia.
+- **Servidor web** Apache/Nginx con raíz pública en `vida/public/`, o el servidor de desarrollo de Laravel.
+- **Custodia de documentos:** qpdf, Ghostscript, poppler-utils, LibreOffice Writer sin interfaz gráfica, Imagick y ClamAV (clamd accesible por socket). Para una instalación funcional completa, seguir los requisitos, límites y permisos de [puesta en producción](docs/puesta-en-produccion.md) §§1, 3–5. El antivirus simulado solo está permitido en tests.
+- **Git** para clonar el repositorio. Redis es el servicio de caché, sesiones y cola previsto para producción; esta instalación de desarrollo utiliza los drivers de base de datos.
 
 ---
 
@@ -82,35 +70,77 @@ cd vida-project/vida
 composer install
 ```
 
-### 3. Configurar el entorno
+### 3. Preparar la base de datos y el entorno
+
+Antes de inicializar los datos, crear una base PostgreSQL **vacía y exclusiva de desarrollo** (por ejemplo `vida_desarrollo`) y un usuario propio con permisos sobre ella para crear tablas, índices y ejecutar migraciones. Las migraciones crean la extensión `pg_trgm`; si el usuario de la aplicación no tiene autorización para hacerlo, pedir al administrador de PostgreSQL que la instale previamente en esa base. No utilizar un superusuario ni reutilizar credenciales de staging o producción.
+
+En una copia nueva que aún no tiene `.env`:
 
 ```bash
 cp .env.example .env
 php artisan key:generate
 ```
 
-Edita `.env` con tus credenciales de base de datos:
+Editar `.env` (los valores de muestra de `.env.example` no constituyen una configuración de VIDA360 válida). Ejemplo de desarrollo local:
 
 ```dotenv
+APP_NAME=VIDA360
+APP_ENV=local
+APP_ENV_LABEL=Desarrollo
+APP_DEBUG=true
+APP_URL=http://127.0.0.1:8000
+APP_LOCALE=es
+APP_FALLBACK_LOCALE=es
+APP_DEMO=false
+
 DB_CONNECTION=pgsql
 DB_HOST=127.0.0.1
 DB_PORT=5432
 DB_DATABASE=vida_desarrollo
 DB_USERNAME=tu_usuario
 DB_PASSWORD=tu_contraseña
+
+SESSION_DRIVER=database
+CACHE_STORE=database
+QUEUE_CONNECTION=database
+
+MAIL_MAILER=log
+COMUNICACIONES_CORREO_ACTIVO=false
+COMUNICACIONES_SMS_ACTIVO=false
+COMUNICACIONES_WHATSAPP_ACTIVO=false
+
+DOCUMENTOS_RUTA=/ruta/privada/vida-desarrollo/documentos
+DOCUMENTOS_DISCO=documentos
+DOCUMENTOS_ANTIVIRUS=clamav
+DOCUMENTOS_CLAMD_SOCKET=/var/run/clamav/clamd.ctl
 ```
 
-En esa instalación aislada, configurar además las claves propias de la aplicación indicadas en `.env.example` y en [el runbook](docs/puesta-en-produccion.md) §2: `APP_PSEUDONYM_KEY`, `VIDA_INDICE_BUSQUEDA_CLAVE` (prefijo `base64:` y al menos 32 bytes aleatorios; distinta de las otras claves) y la clave maestra de documentos separada. Crear el directorio de custodia no público con permisos adecuados; para producción se requiere la clave maestra en fichero. Nunca regenerar claves de un entorno existente ni copiar las credenciales de staging a la base de desarrollo.
+Sustituir las rutas y credenciales de ejemplo por las de esta instalación. El directorio de custodia debe existir, estar fuera del proyecto y de las rutas servidas por la web, pertenecer al usuario que ejecuta PHP y tener permisos 0700 (ficheros 0600). Ajustar el socket a la instalación de clamd. No abrir el directorio a otros usuarios ni publicarlo mediante enlaces simbólicos. Mantener el correo y los canales de comunicación sin envíos reales en desarrollo.
+
+En una instalación **nueva**, generar y guardar en `.env` las tres claves propias, distintas entre sí y de `APP_KEY`:
+
+| Variable | Generación |
+|---|---|
+| `APP_PSEUDONYM_KEY` | `php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'` |
+| `VIDA_INDICE_BUSQUEDA_CLAVE` | `php -r 'echo "base64:".base64_encode(random_bytes(32)), PHP_EOL;'` |
+| `DOCUMENTOS_CLAVE_MAESTRA` | Repetir el último comando para generar **otra** clave |
+
+En producción la clave maestra de documentos se usa desde un fichero, no desde `DOCUMENTOS_CLAVE_MAESTRA` (ver [runbook](docs/puesta-en-produccion.md) §§2–3). Custodiar las claves necesarias para recuperar las copias de seguridad, por separado de los datos y con acceso restringido. No versionar `.env`, no copiar claves o credenciales de otros entornos ni regenerarlas en una instalación existente. Si la configuración está cacheada en desarrollo, limpiar la caché con `php artisan config:clear` antes de continuar.
+
+**No usar `composer setup`:** el script heredado ejecuta generación de clave y migraciones de forma automática, sin estas comprobaciones. Tampoco ejecutar `migrate:fresh` ni los seeders de ejemplo por defecto.
 
 ### 4. Inicializar una base de desarrollo aislada
 
-Verificar primero la conexión y el nombre de la base. Los catálogos generales, el administrador inicial y la configuración municipal son pasos separados:
+Verificar primero que `.env` y cualquier variable de entorno externa apuntan a la base **aislada** y que no existe configuración cacheada de otro despliegue. Los catálogos generales, el administrador inicial y la configuración municipal son pasos separados. Con la capa base basta para acceder al backoffice; todavía no hay un centro configurado ni datos de personas de ejemplo:
 
 ```bash
 php artisan migrate
 php artisan db:seed --class='Database\Seeders\DatosInicialesSeeder'
 php artisan vida:crear-admin
+php artisan storage:link
 ```
+
+El enlace de almacenamiento sirve únicamente a los ficheros del disco público; no enlazar la custodia privada.
 
 Si se va a utilizar Madrid, validar su paquete, simular la carga y revisarla antes de cargar:
 
@@ -121,7 +151,7 @@ php artisan vida:municipio:cargar madrid
 php artisan vida:municipio:estado
 ```
 
-Para otro municipio, consultar su manifiesto o configurar la organización desde el backoffice. `DatabaseSeeder` es un seeder de ejemplo vinculado todavía a Madrid y **no es necesario para una instalación genérica**. No ejecutarlo en la base compartida ni en producción. Ver [seeders](docs/seeders.md).
+Para otro municipio, consultar su manifiesto o configurar la organización desde el backoffice. La carga crea lo que falta y no modifica los registros existentes; revisar las diferencias mostradas en la simulación antes de cargar. Cargar un paquete no equivale por sí solo a tener un centro listo para trabajar: comprobar los horarios, los tipos de cita y de hueco, los profesionales con roles y adscripciones y los cuadrantes publicados siguiendo [puesta en producción §8 bis](docs/puesta-en-produccion.md#8-bis-configuración-mínima-para-que-un-centro-funcione). El administrador inicial debe cambiar su contraseña al entrar. `DatabaseSeeder` es un seeder de ejemplo vinculado todavía a Madrid y **no es necesario para una instalación genérica**. No ejecutarlo en la base compartida ni en producción. Ver [seeders](docs/seeders.md).
 
 ### 5. Compilar assets (Bootstrap + Vite)
 
@@ -145,15 +175,27 @@ php artisan demo:load --world=demo_ciam --dry-run
 php artisan demo:load --world=demo_ciam
 ```
 
-La primera orden simula la carga; revisar el resultado antes de ejecutar la segunda. Los datos adicionales del guion de la demo se gestionan según [seeders](docs/seeders.md) y [SESSION.md](SESSION.md). Las credenciales de los mundos se leen de un fichero local ignorado por Git; no se versionan.
+La primera orden simula la carga; revisar el resultado antes de ejecutar la segunda. El mundo no reproduce por sí solo todos los datos adicionales del guion del CIAM; consultar [seeders](docs/seeders.md) y el [guion fechado de la demo](docs/guion-demo-ciam-2026-12-21.md) si se necesita reproducir esa demostración específica. Las credenciales de los mundos se leen de un fichero local ignorado por Git; no se versionan.
 
 **No usar `demo:reset` con este mundo ni en la base compartida.** Los mundos de modo reset pueden truncar tablas, incluidos ciudadanos y centros del paquete; el comando rechaza los mundos aditivos, pero eso no hace seguros otros resets.
 
 ### 7. Iniciar el servidor de desarrollo
 
+Ejecutar en terminales separadas, siempre desde `vida/` y después de comprobar el entorno aislado:
+
 ```bash
 php artisan serve
 ```
+
+```bash
+php artisan queue:work
+```
+
+```bash
+php artisan schedule:work
+```
+
+La cola procesa trabajos asíncronos; el planificador ejecuta tareas periódicas como el cierre de citas, publicación de cuadrantes y mantenimiento de consentimientos. Algunas tareas pueden modificar datos o consultar servicios: no iniciarlos contra la base compartida ni con integraciones reales activadas. Para producción, utilizar cron y systemd según [deploy/README.md](deploy/README.md) y el runbook, no estos procesos de terminal.
 
 Accede a:
 - **Aplicación**: `http://127.0.0.1:8000/login`
@@ -172,36 +214,38 @@ Accede a:
 
 ## Tests
 
-El proyecto usa PostgreSQL para los tests (`vida_testing`). No se usa SQLite. Verificar la conexión de pruebas antes de ejecutar; seguir los límites de ejecución y la suite nocturna descritos en [AGENTS.md](AGENTS.md).
+El proyecto usa exclusivamente PostgreSQL para los tests (`vida_testing`), nunca SQLite. Crear una base de pruebas desechable y un usuario que solo tenga permisos sobre ella, distintos de los de desarrollo/staging. En `vida/`, copiar `.env.example` a `.env.testing` si no existe; configurar `APP_ENV=testing`, una `APP_KEY` propia (`php artisan key:generate --env=testing --show`, copiar el resultado solo en `.env.testing`), `APP_LOCALE=es`, `DB_CONNECTION=pgsql` y credenciales exclusivas de pruebas según [la plantilla](vida/.env.testing.example). `phpunit.xml` configura otros valores de prueba (BD, custodia, claves de test, antivirus simulado, canales y cola). Verificar que no hay variables externas ni configuración cacheada que apunten a otra base.
+
+Ejemplos de ejecución individual desde `vida/`:
 
 ```bash
-# Tests de un módulo concreto
-php artisan test --filter=Centro
-php artisan test Modules/Supervision/tests/
-
-# Suite completa, solo sobre una BD de pruebas aislada; ver AGENTS.md
-php artisan test
+php artisan test tests/Feature/Municipios/InstalacionGeneralTest.php
+php artisan test tests/Feature/Sistema/CentroMinimoFuncionalTest.php
 ```
+
+Respetar [AGENTS.md](AGENTS.md): máximo 15 ficheros pertinentes por ejecución local, nunca directorios, módulos completos, suites simultáneas ni la suite completa en local (tampoco `composer test`). La suite completa se ejecuta en GitHub Actions.
 
 ---
 
 ## Troubleshooting
 
 - **Error de conexión a BD**: verifica credenciales en `.env` y que PostgreSQL esté activo.
-- **Permisos de storage**: `chmod -R 755 storage bootstrap/cache`
+- **Permisos:** el usuario de PHP debe poder escribir en `storage/` y `bootstrap/cache/`. Revisar propietario y permisos de los directorios concretos; nunca aplicar permisos recursivos generales a la custodia. Mantener los documentos privados (0700/0600).
 - **Assets no cargados**: ejecuta `npm run build` desde `vida/`.
-- **Logs**: `storage/logs/laravel.log`
+- **Trabajos o tareas que no avanzan:** comprobar el worker, el planificador y el backend de cola/caché configurado.
+- **Documentos que no se procesan:** comprobar ClamAV, su socket, las herramientas PDF y los permisos de custodia.
+- **Logs:** `storage/logs/` (no compartir logs con datos personales o secretos).
 
 ---
 
-## Documentación técnica
+## Documentación
 
-En la carpeta `docs/` encontrarás:
-
-- `docs/principios-vida360.md` — decisiones de diseño y restricciones de dominio
-- [`docs/documentacion-proyecto.md`](docs/documentacion-proyecto.md) — mapa documental: qué consultar en cada tarea y especificaciones por módulo
-- `docs/decisiones-tecnicas.md` — decisiones de arquitectura tomadas
-- `docs/design-system/` — sistema de diseño (Bootstrap + tokens VIDA)
+- [Manual de usuario](docs/manual-usuario/README.md) — borrador vivo por tareas profesionales.
+- [Manual de administración funcional](docs/manual-administracion/README.md) — borrador de la guía de configuración.
+- [Mapa documental](docs/documentacion-proyecto.md) — qué consultar en cada tarea y especificaciones por módulo.
+- [Principios](docs/principios-vida360.md) y [decisiones técnicas](docs/decisiones-tecnicas.md).
+- [Puesta en producción](docs/puesta-en-produccion.md), [seeders](docs/seeders.md) y [despliegue](deploy/README.md).
+- [Sistema de diseño](docs/design-system/README.md) y [referencia de la API](docs/api.md).
 
 ---
 

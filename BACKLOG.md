@@ -123,6 +123,8 @@ Reordenado el 2026-12-09 (cierre de la 1.0, fase 5): aquí solo queda lo que imp
 
 ## 2.2 Preparación de producción
 
+- **Completar y validar el manual de la 1.0 y el procedimiento de instalación** (2026-12-22): primer borrador en [manual de usuario](docs/manual-usuario/README.md) y [manual de administración](docs/manual-administracion/README.md). Revisar recorridos con perfiles y centros representativos, usando datos ficticios; actualizar al modificar funcionalidad. Completar la guía de configuración, y verificar una instalación nueva aislada siguiendo README y runbook sin conocimientos previos; no usar la BD compartida. Las guías de entornos/datos y de autoría de paquetes municipales se desarrollarán con la separación de capas. La ayuda contextual y los enlaces de portada se analizarán aparte (ver «Página de documentación técnica» en §3.2).
+
 Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, `sistema:vigilar` y el runbook en `docs/puesta-en-produccion.md` (`PD-2026-12-07-01` y `02` aplicadas). Lo que queda son tareas del montaje del servidor, recogidas en la checklist del runbook:
 
 - **Revisar el runbook con el Delegado Digital** (criterio de finalización 4).
@@ -320,7 +322,7 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
 
 ## 3.2 Versión 2.0 — funcionalidades nuevas
 
-- **Página de documentación técnica** (2026-12-13; notas de UI del 20 dic) · Portada: manuales de uso (valorar guías rápidas por perfil en lugar de crear manuales redundantes), referencia de la API, sistema de diseño y arquitectura y despliegue, enlazados desde la portada mediante `vida.portada.documentacion` (`config/vida.php`). Puede llevar ilustraciones (P10). Origen: rediseño de la portada, 13 dic 2026.
+- **Página de documentación técnica** (2026-12-13; notas de UI del 20 dic) · Portada: [manual de usuario](docs/manual-usuario/README.md) y [manual de administración](docs/manual-administracion/README.md) (borradores vivos ya iniciados; las guías rápidas podrán enlazar a los capítulos sin duplicarlos), referencia de la API, sistema de diseño y arquitectura y despliegue, enlazados desde la portada mediante `vida.portada.documentacion` (`config/vida.php`). Puede llevar ilustraciones (P10). Origen: rediseño de la portada, 13 dic 2026.
 - **Tipografía servida en local** (2026-12-13) · UI: Source Sans 3 está declarada en el CSS pero no se sirve (se ve la fuente del sistema) y Source Serif 4 tampoco existe; la portada usa la del cuerpo en negrita (DS-2026-12-13-01). Decidir si se sirven en local (sin CDN) para toda la aplicación.
 
 - **Integraciones:** Cita Previa (contrato, mapeo de servicios, reconciliación, canales de cita por tipo de centro; `modulo-citas.md` §11); gestor de expedientes (endpoint de avisos sobre `SolicitudPrestacionService::procesarAviso()`); proveedores para el inicio efectivo; directorio corporativo si no entra en la 1.0.

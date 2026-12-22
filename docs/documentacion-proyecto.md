@@ -16,6 +16,7 @@ La fuente de verdad es la rama `master` de este repositorio. Este mapa indica d�
 | [Propuestas documentales](../propuestas-docs.md) (`PD-…`) | Cambios documentales propuestos; no son decisiones aprobadas por sí solos. |
 | [SESSION.md](../SESSION.md) | Punto de continuidad y estado de trabajo declarado; comprobar su fecha. |
 | [BACKLOG.md](../BACKLOG.md) | Único registro operativo de pendientes, deuda, ideas y decisiones por tomar. |
+| [Manual de usuario](manual-usuario/README.md) y [manual de administración funcional](manual-administracion/README.md) | Borradores de uso y configuración por tareas. No sustituyen a las especificaciones ni conceden permisos. |
 | CHANGELOG mensual (p. ej. [diciembre 2026](../CHANGELOG-122026.md)) y Git | Evidencia histórica de cambios e implementación, no especificación vigente. |
 
 Si dos fuentes normativas se contradicen, identificar las decisiones aprobadas aplicables, comunicar la discrepancia y pedir aclaración si no se puede resolver. Las diferencias entre especificación e implementación se registran en BACKLOG; no se corrige la especificación para acomodarla al código sin aprobación. Consultar [AGENTS.md](../AGENTS.md) para el procedimiento de DS y PD.
@@ -27,6 +28,7 @@ Si dos fuentes normativas se contradicen, identificar las decisiones aprobadas a
 - **Interfaz:** especificación funcional, permisos correspondientes y sistema de diseño. Los documentos de `front/` son guías complementarias o referencias históricas con el alcance indicado en §4; no sustituyen a los anteriores.
 - **Implementación y pruebas:** AGENTS, instrucciones del encargo, especificaciones y DS aplicables; contrastar código y tests existentes. Las tablas de tests de las especificaciones describen el comportamiento a verificar; para conocer los tests reales consultar el repositorio y para su resultado, las ejecuciones correspondientes.
 - **Continuidad y priorización:** SESSION, BACKLOG y las DS/PD abiertas relacionadas con el encargo; CHANGELOG y commits cuando se necesite verificar cuándo o cómo se hizo algo.
+- **Uso y formación:** [manual de usuario](manual-usuario/README.md) y [manual de administración funcional](manual-administracion/README.md). Consultar las referencias normativas al revisar su contenido; mantener los apartados destinados a futura ayuda contextual.
 - **Instalación, datos y demo:** [README de la raíz](../README.md), [seeders](seeders.md), [puesta en producción](puesta-en-produccion.md) y decisiones técnicas §20. Consultar el paquete del municipio correspondiente y SESSION. El [guion de la demo CIAM del 21 de diciembre](guion-demo-ciam-2026-12-21.md) es la copia de trabajo; su [PDF](guion-demo-ciam-2026-12-21.md.pdf) es una exportación anterior, no sincronizada automáticamente. El responsable confirmó el 20 de diciembre que la instantánea ha sido recreada y comprobada; consultar SESSION.
 
 No es necesario leer toda la documentación en cada tarea; seguir las referencias pertinentes desde los documentos anteriores.

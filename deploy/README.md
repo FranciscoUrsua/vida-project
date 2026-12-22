@@ -3,7 +3,7 @@
 Configuración del servidor de producción para el planificador, la vigilancia y la cola
 (bloqueantes de la 1.0, fase 7). Sustituyen al crontab y a PM2 del usuario personal con los que
 funciona staging (`docs/decisiones-tecnicas.md` §18). El procedimiento completo de puesta en
-producción va en `docs/puesta-en-produccion.md`.
+producción va en [puesta en producción](../docs/puesta-en-produccion.md). Instalar y activar estos servicios cuando la configuración, migraciones y datos iniciales estén preparados.
 
 Las rutas suponen la aplicación en `/var/www/vida-project/vida` y PHP en `/usr/bin/php`. Si
 cambian, hay que editarlas en los dos ficheros.
@@ -23,14 +23,17 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now vida-queue
 ```
 
-Si el servidor venía de PM2 o de un crontab personal, hay que quitarlos **antes**, para no tener
-dos planificadores ni dos workers:
+Si el servidor venía de PM2 o de un crontab personal, retirar **antes de activar los servicios nuevos** únicamente el worker y la entrada del planificador de VIDA360, tras identificar exactamente los procesos y el usuario que los gestiona. No detener aplicaciones ajenas ni borrar todo el crontab. Si procede, como el usuario que tenía PM2:
 
 ```bash
-pm2 delete all && pm2 save          # como el usuario que tenía PM2
-sudo systemctl disable --now pm2-<usuario>
-crontab -e                          # borrar la línea de schedule:run
+pm2 list
+# Sustituir <proceso-vida> por el nombre comprobado del worker antiguo de VIDA360.
+pm2 delete <proceso-vida>
+pm2 save
+crontab -e                          # borrar solo la línea antigua de schedule:run de VIDA360
 ```
+
+No deshabilitar PM2 si gestiona otras aplicaciones.
 
 ## Comprobación
 
@@ -55,7 +58,8 @@ El script de despliegue tiene que terminar, como hoy en staging (`.github/workfl
 con:
 
 ```bash
-php artisan queue:restart
+cd /var/www/vida-project/vida
+sudo -u www-data php artisan queue:restart
 ```
 
 El worker termina el trabajo en curso y sale, y systemd lo arranca con el código nuevo. La señal

@@ -1,10 +1,14 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-20 (fase 5 de la revisión documental; código congelado hasta la demo del 21)
+**Última actualización:** 2026-12-22 (README y primer borrador del manual de usuario)
+
+**Revisión del 22 dic:** documentación de instalación ampliada y corregida, README de `vida/` redirigido al de la raíz, coherencia con el runbook y guía de despliegue; creados los borradores vivos del [manual de usuario](docs/manual-usuario/README.md) y del [manual de administración](docs/manual-administracion/README.md). Contraste estático con fuentes de master; sin instalación real, navegador, tests ni operaciones en staging. Siguiente paso: validar recorridos y completar manuales con el desarrollo; separación de capas y pendientes de la 1.0 según BACKLOG. No se ha modificado código, configuración ni datos. El estado operativo más reciente comunicado del entorno sigue siendo el del 20 dic; no se ha verificado su estado tras la demo.
+
+**Estado al 20 de diciembre (registro de continuidad anterior):**
 
 **Revisión documental:** fases 1–5 completadas. Mapa documental y clasificación histórica publicados; guías UI y procedimientos de instalación y demo contrastados con master. Solo queda PD-2026-12-10-03 (guion de staging del padrón, ausente y registrado en BACKLOG). El JSON original de prestaciones se conserva como referencia (DS-2026-12-20-04). La anulación de consentimientos por el autor queda especificada conforme a DS-2026-12-20-02; su ajuste de código es posterior a la demo. **El responsable confirma el 20 dic: «Sí, está recreada y comprobada» la instantánea `demo-ciam`.** ChatGPT no ha accedido al servidor, ni ha ejecutado comprobaciones o restauraciones. El procedimiento vigente es el del guion Markdown y el de restauración más abajo. Mantener congelado el código y los datos hasta la demo; no lanzar seeders ni cargar paquetes nuevos. Tras la demo, priorizar BACKLOG con el responsable.
 
-> Las entradas fechadas de abajo conservan la trazabilidad de los trabajos anteriores. Los estados de PD, tareas y de la instantánea de aquellas fechas no son el estado actual. La cabecera anterior prevalece.
+> Las entradas fechadas de abajo conservan la trazabilidad de los trabajos anteriores. Los estados de PD, tareas y de la instantánea de aquellas fechas no son el estado actual. La cabecera anterior prevalece; no se deduce de ella un estado posterior de staging que no se haya comprobado.
 
 ---
 

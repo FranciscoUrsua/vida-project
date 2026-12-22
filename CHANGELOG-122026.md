@@ -2,6 +2,15 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-22 — README y comienzo del manual vivo
+
+Área: documentación. Encargo del responsable de revisar el README y elaborar el primer borrador del manual. Sin cambios de código, configuración, despliegue ni datos.
+
+- README de la raíz: retirar la tabla de estados obsoleta; revisar requisitos contra CI y manifiestos, BD PostgreSQL aislada, variables y claves de entorno, directorio privado, custodia, centro operativo, cola y planificador y tests acotados acorde con AGENTS. Sustituir el README genérico de Laravel en `vida/` por referencias a las instrucciones únicas del repositorio. Ajustar la guía de despliegue y el runbook para mantener las instrucciones coherentes y evitar detener procesos ajenos.
+- Nuevos manuales Markdown: índice y diez capítulos por tareas profesionales, anclas para futura ayuda contextual y primer recorrido de administración funcional con índice de capítulos. Borradores en `docs/manual-usuario/` y `docs/manual-administracion/`; fuentes y estado editorial explícitos. No se incorpora ayuda al código ni se modifican las reglas de AGENTS.
+- Enlazar los manuales desde README y mapa documental; registrar en BACKLOG la validación del manual y la instalación limpia pendientes.
+- Revisión estática de instrucciones, especificaciones, guías, rutas, menú y enlaces relativos. No se ejecutan migraciones, seeders, instalación, tests, servicios, ni pruebas de navegador o servidor en este encargo documental.
+
 ## 2026-12-20 — Fase 5 de la revisión documental: interfaz, instalación y demo
 
 Área: documentación, autorización expresa del responsable (master). Sin cambios de código, configuración, paquete municipal, datos o despliegue. Contraste estático sobre rutas, componentes, vistas, manifiestos, seeders, comandos y tests versionados, no verificación en el navegador o servidor.

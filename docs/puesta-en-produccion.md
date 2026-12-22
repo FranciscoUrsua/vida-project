@@ -14,10 +14,10 @@ corren como `www-data`; los comandos de artisan que se lanzan a mano van con
 | Componente | Versión / paquete (Ubuntu) | Para qué |
 |---|---|---|
 | PHP | 8.5 con FPM (`php8.5-fpm`) y extensiones `pgsql`, `redis`, `mbstring`, `xml`, `curl`, `zip`, `intl`, `gd`, `bcmath`, `imagick` | Aplicación |
-| PostgreSQL | la de staging, con la extensión `pg_trgm` | Base de datos (las migraciones crean la extensión) |
+| PostgreSQL | 18 en CI; validar la versión del servidor, con `pg_trgm` | Base de datos (las migraciones crean la extensión) |
 | Redis | `redis-server` | Caché, sesiones, cola, latido del planificador y bloqueos |
 | Servidor web | nginx con `client_max_body_size 50M` | Debe coincidir con `DOCUMENTOS_MAX_SUBIDA_KB` |
-| Node.js y npm | los de staging | `npm ci && npm run build` en cada despliegue |
+| Node.js y npm | requisitos del [README](../README.md#requisitos-del-sistema) | `npm ci && npm run build` en cada despliegue |
 | Composer | 2.x | `composer install --no-dev --optimize-autoloader` |
 | cron | `cron` | Planificador y vigilancia (`deploy/cron.d/vida`) |
 | systemd | — | Worker de la cola (`deploy/systemd/vida-queue.service`) |
@@ -35,6 +35,10 @@ Se parte de `vida/.env.example`. Las que **no** pueden faltar o quedarse con el 
 
 | Variable | Valor en producción | Notas |
 |---|---|---|
+| `APP_NAME` | `VIDA360` | Identidad de la aplicación |
+| `APP_ENV_LABEL` | `Producción` | Etiqueta del entorno |
+| `APP_DEMO` | `false` | No presentar el entorno como demo |
+| `APP_LOCALE`, `APP_FALLBACK_LOCALE` | `es` | Idioma de la instalación en español |
 | `APP_ENV` | `production` | Bloquea los mundos demo (`demo:*`, página de Filament) y `auditoria:purgar-en-claro` |
 | `APP_DEBUG` | `false` | **Nunca `true`**: mostraría trazas con datos |
 | `APP_KEY` | `php artisan key:generate --show`, una vez | Cifra los datos personales (casts `encrypted`). **Si se pierde, los datos son ilegibles.** Guardar copia fuera del servidor. Para rotarla, `APP_PREVIOUS_KEYS` |
@@ -43,13 +47,15 @@ Se parte de `vida/.env.example`. Las que **no** pueden faltar o quedarse con el 
 | `VIDA_INDICE_BUSQUEDA_CLAVE` | `base64:` seguido de al menos 32 bytes aleatorios codificados en base64, distinta de las claves de cifrado | Índice ciego de búsqueda (B15). Sin ella, crear o editar personas falla. Si cambia, hay que lanzar `busqueda:reindexar` |
 | `DOCUMENTOS_CLAVE_MAESTRA_FICHERO` | `/etc/vida/clave-documentos` | Clave maestra de los documentos en un fichero (B20, §3). **No** usar `DOCUMENTOS_CLAVE_MAESTRA` en producción |
 | `DOCUMENTOS_CLAVES_ANTERIORES_FICHEROS` | vacía | Solo durante una rotación (`documentos:rotar-clave`) |
+| `DOCUMENTOS_RUTA`, `DOCUMENTOS_DISCO` | `/srv/vida/documentos` (ejemplo), `documentos` | Directorio exclusivo del entorno, fuera del proyecto y de la web; propietario `www-data`, 0700 (ficheros 0600) |
 | `DOCUMENTOS_ANTIVIRUS` | `clamav` | `fake` solo se admite en tests |
 | `DOCUMENTOS_CLAMD_SOCKET` | `/var/run/clamav/clamd.ctl` | El de la instalación de clamd |
 | `DOCUMENTOS_MAX_SUBIDA_KB` | `51200` | Igual o menor que nginx y PHP |
+| `DB_CONNECTION` | `pgsql` | Crear previamente una BD y un usuario propios, con permisos para las migraciones; instalar `pg_trgm` en esa BD si el usuario no puede crear la extensión |
 | `DB_*` | BD propia de producción | **Nunca** la de staging o desarrollo (B22 solo rige en desarrollo) |
 | `CACHE_STORE`, `SESSION_DRIVER`, `QUEUE_CONNECTION` | `redis` | La cola y el latido dependen de Redis |
 | `QUEUE_FAILED_DRIVER` | `database-uuids` (por defecto) | `sistema:vigilar` lee los fallidos de `failed_jobs` |
-| `MAIL_*` | SMTP de IAM | Credenciales SMTP de IAM (`MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SCHEME`). Ejemplo comentado en `.env.example` |
+| `MAIL_*` | SMTP de la organización | Credenciales del servicio de correo (IAM en Madrid) (`MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SCHEME`). Ejemplo comentado en `.env.example` |
 | `COMUNICACIONES_CORREO_ACTIVO` | `true` cuando haya SMTP | Activa el correo del módulo Comunicaciones (`docs/modulo-comunicaciones.md`): recuperación de contraseña, «contraseña cambiada», vigilancia. Con `false`, la recuperación avisa a la supervisión como antes. Comprobar con `php artisan comunicaciones:probar correo <dirección>` y ver el envío como `enviado` (cola en marcha) |
 | `COMUNICACIONES_SMS_ACTIVO`, `COMUNICACIONES_WHATSAPP_ACTIVO` | `false` | Simulados en la 1.0: si se activan, los textos solo van a la bandeja de pruebas |
 | `COMUNICACIONES_REMITENTE_DIRECCION`, `COMUNICACIONES_REMITENTE_NOMBRE` | dirección institucional sin respuesta | Remitente de los avisos por correo |
@@ -104,9 +110,10 @@ Si falla, buscar `FalloHerramientaExterna` en `storage/logs/laravel.log` (binari
 
 ## 6. Planificador, vigilancia y cola
 
-Con los ficheros de `deploy/` (detalle en `deploy/README.md`):
+Con los ficheros de `deploy/` (detalle en [deploy/README.md](../deploy/README.md)). **En un primer despliegue, ejecutar la instalación y activación siguientes después de completar las migraciones y datos iniciales (§§7–8), con la configuración definitiva del entorno.** Retirar previamente solo los procesos antiguos de VIDA360, si existen, para no duplicar el planificador ni el worker.
 
 ```bash
+cd /var/www/vida-project
 sudo install -m 0644 -o root -g root deploy/cron.d/vida /etc/cron.d/vida
 sudo install -m 0644 -o root -g root deploy/systemd/vida-queue.service /etc/systemd/system/vida-queue.service
 sudo systemctl daemon-reload && sudo systemctl enable --now vida-queue
@@ -219,7 +226,9 @@ En este orden. Lo comprueba el test TF-RBK-04 (`tests/Feature/Sistema/CentroMini
 
 ## 9. Callejero
 
-1. Primera importación: `sudo -u www-data php artisan callejero:importar` (descarga el conjunto 200075 del portal de datos abiertos; con `--fichero=` se usa un CSV local). Tarda varios minutos.
+Este procedimiento solo aplica si el paquete municipal declara un importador de callejero. En Madrid descarga el conjunto 200075 del portal de datos abiertos; otros municipios deben disponer de su adaptador.
+
+1. Primera importación: `sudo -u www-data php artisan callejero:importar` (con `--fichero=` se usa un fichero local en el formato de su importador). Tarda varios minutos.
 2. Comprobar que hay fila en `callejero_importaciones` con la versión y los números importados.
 3. Activar el geocodificador: en el backoffice, Configuración del sistema, `geocoder.proveedor = callejero`. La migración `2026_11_25_100004` solo lo activa si el callejero ya estaba cargado al migrar.
 4. Si ya hay direcciones: `sudo -u www-data php artisan vida:normalizar-direcciones --pendientes`.
@@ -255,7 +264,7 @@ Y a mano, con un usuario de prueba autorizado: entrar, buscar una persona, subir
 - [ ] `config:cache`, `route:cache` y `view:cache` hechos.
 
 **Procesos**
-- [ ] `/etc/cron.d/vida` instalado; sin crontab personal ni PM2.
+- [ ] `/etc/cron.d/vida` instalado; sin entradas de cron ni workers antiguos duplicados de VIDA360.
 - [ ] `vida-queue` habilitado y activo; un solo worker.
 - [ ] El script de despliegue termina con `queue:restart`.
 - [ ] `sistema:vigilar` da «Todo en orden.».
@@ -271,7 +280,7 @@ Y a mano, con un usuario de prueba autorizado: entrar, buscar una persona, subir
 - [ ] DNI de los profesionales que firman informes.
 
 **Tareas manuales fuera del CLI** (encargo de los bloqueantes)
-- [ ] Credenciales SMTP de IAM en `MAIL_*`, `COMUNICACIONES_CORREO_ACTIVO=true` y `php artisan comunicaciones:probar correo <dirección>` con el envío en `enviado`.
+- [ ] Credenciales SMTP de la organización en `MAIL_*`, `COMUNICACIONES_CORREO_ACTIVO=true` y `php artisan comunicaciones:probar correo <dirección>` con el envío en `enviado`.
 - [ ] Política de contraseñas confirmada con el Ayuntamiento (B2).
 - [ ] DPD informada del índice de búsqueda (B15).
 - [ ] Ronda 2 de pruebas en staging hecha por personas del Área, con la lista preparada al cerrar la fase 7.
