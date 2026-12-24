@@ -4,17 +4,15 @@ namespace Tests\Feature\Demo;
 
 use App\Filament\Pages\DemoWorldsPage;
 use App\Models\User;
-use Database\Seeders\Demo\AgendaCentroPruebaSeeder;
 use Database\Seeders\Demo\Ciam\DemoCiamAgendaSemanaSeeder;
 use Database\Seeders\Demo\Ciam\DemoCiamConsentimientosSeeder;
+use Database\Seeders\Demo\Ciam\DemoCiamGuionSeeder;
 use Database\Seeders\Demo\Ciam\DemoCiamSeeder;
-use Database\Seeders\Demo\ConsentimientosPruebaSeeder;
 use Database\Seeders\Demo\CredencialesDemo;
 use Database\Seeders\Demo\DemoComunitariaBuilder;
 use Database\Seeders\Demo\DemoMundoAditivoBuilder;
 use Database\Seeders\Demo\DemoRegistrador;
 use Database\Seeders\Demo\DemoWorldLoader;
-use Database\Seeders\Demo\EncuestasPruebaSeeder;
 use Database\Seeders\PermisosSeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -60,7 +58,7 @@ class DemoEnProduccionTest extends TestCase
             'CredencialesDemo' => fn () => app(CredencialesDemo::class)->para('alguien@demo.es'),
             'DemoCiamSeeder::run' => fn () => (new DemoCiamSeeder)->run(),
         ];
-        foreach ([DemoCiamSeeder::class, DemoCiamConsentimientosSeeder::class, DemoCiamAgendaSemanaSeeder::class, ConsentimientosPruebaSeeder::class, EncuestasPruebaSeeder::class, AgendaCentroPruebaSeeder::class] as $seeder) {
+        foreach ([DemoCiamSeeder::class, DemoCiamConsentimientosSeeder::class, DemoCiamAgendaSemanaSeeder::class, DemoCiamGuionSeeder::class] as $seeder) {
             $servicios[class_basename($seeder)] = fn () => $this->artisan('db:seed', ['--class' => $seeder, '--force' => true])->run();
         }
 
@@ -111,6 +109,8 @@ class DemoEnProduccionTest extends TestCase
         Livewire::test(DemoWorldsPage::class)
             ->assertSee('Prueba de atención inicial')
             ->assertActionExists('cargar_demo_ciam')
+            ->assertActionExists('simular_demo_ciam')
+            ->assertActionDoesNotExist('reemplazar_mundo')
             ->assertActionDoesNotExist('reset_prueba_atencion')
             ->mountAction('reset_prueba_atencion')
             ->assertActionNotMounted()

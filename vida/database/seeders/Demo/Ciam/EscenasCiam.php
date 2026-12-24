@@ -7,17 +7,16 @@ use App\Models\HistoriaSocial;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Database\Seeders\Concerns\SoloFueraDeProduccion;
-use Database\Seeders\Demo\CredencialesDemo;
 use Database\Seeders\Demo\DemoRegistrador;
 use Database\Seeders\Demo\FueraDeProduccion;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Modules\Centro\Models\AsignacionCentro;
 use Modules\Centro\Models\Centro;
 use Modules\Ciudadania\Models\CiudadanoRelacion;
+use Modules\Ciudadania\Models\ProteccionCiudadano;
 use Modules\Ciudadania\Services\ProteccionCiudadanoService;
 use Modules\Escalas\Models\PaseEscala;
 use Modules\Escalas\Models\TipoEscala;
@@ -52,15 +51,7 @@ abstract class EscenasCiam extends Seeder
 {
     use SoloFueraDeProduccion;
 
-    protected const ETIQUETA = 'TEST_CIAM';
-
-    protected const CIAM = GuionDemoCiam::CIAM;
-
-    protected const CSS = GuionDemoCiam::CSS;
-
     protected DemoRegistrador $registrador;
-
-    protected CredencialesDemo $credenciales;
 
     protected Centro $ciam;
 
@@ -70,47 +61,25 @@ abstract class EscenasCiam extends Seeder
 
     public function run(): void
     {
-        // El trait solo intercepta __invoke: también si se llama a run() directamente
         FueraDeProduccion::exigir(static::class);
-
-        $this->registrador = new DemoRegistrador(self::ETIQUETA);
-        $this->credenciales = app(CredencialesDemo::class);
-        $simulacion = filter_var(getenv('CIAM_DEMO_DRY_RUN'), FILTER_VALIDATE_BOOL);
-
-        $this->ciam = Centro::where('nombre', self::CIAM)->firstOrFail();
-        $this->css = Centro::where('nombre', self::CSS)->firstOrFail();
-
-        DB::beginTransaction();
-        try {
-            $this->cargar();
-        } catch (\Throwable $e) {
-            DB::rollBack();
-
-            throw $e;
-        } finally {
-            $this->momento(null);
-            Auth::forgetUser();
-        }
-
-        if ($simulacion) {
-            $this->deshacer();
-            DB::rollBack();
-        } else {
-            $this->credenciales->guardar();
-            DB::commit();
-        }
-
-        $this->command->info(($simulacion ? '[simulación, deshecha] ' : '').'Creados: '.json_encode($this->registrador->resumen()['creados'], JSON_UNESCAPED_UNICODE));
-
-        if (! $simulacion) {
-            foreach ($this->credenciales->lineasNuevas() as $linea) {
-                $this->command->warn($linea);
-            }
-        }
+        throw new \RuntimeException('Las escenas de CIAM se cargan juntas mediante demo:load --world=demo_ciam.');
     }
 
-    /** Lo que la transacción no deshace en la simulación (ficheros guardados). */
-    protected function deshacer(): void {}
+    public function ejecutar(DemoRegistrador $registrador, Centro $ciam, Centro $css): void
+    {
+        FueraDeProduccion::exigir(static::class);
+        $this->registrador = $registrador;
+        $this->ciam = $ciam;
+        $this->css = $css;
+        $reloj = Carbon::getTestNow();
+        $relojInmutable = CarbonImmutable::getTestNow();
+        try {
+            $this->cargar();
+        } finally {
+            Carbon::setTestNow($reloj);
+            CarbonImmutable::setTestNow($relojInmutable);
+        }
+    }
 
     /** Mueve el reloj a la fecha del paso; null lo devuelve al presente. */
     protected function momento(?string $momento): void
@@ -128,7 +97,8 @@ abstract class EscenasCiam extends Seeder
 
     protected function usuario(string $email): User
     {
-        return User::where('email', $email)->firstOrFail();
+        return $this->registrador->buscar("{$email}.usuario", User::class)
+            ?? throw new \RuntimeException("Falta el profesional {$email} propio del mundo.");
     }
 
     /**
@@ -188,12 +158,9 @@ abstract class EscenasCiam extends Seeder
         ]));
     }
 
-    protected function proteger(Ciudadano $persona, User $actor, string $motivo): void
+    protected function proteger(string $clave, Ciudadano $persona, User $actor, string $motivo): void
     {
-        $persona->refresh();
-        if (! $persona->colectivo_extra_protegido) {
-            app(ProteccionCiudadanoService::class)->marcar($persona, $this->como($actor), $motivo);
-        }
+        $this->registrador->obtenerOCrear("{$clave}.proteccion", ProteccionCiudadano::class, fn () => app(ProteccionCiudadanoService::class)->marcar($persona, $this->como($actor), $motivo));
     }
 
     protected function entrevista(string $clave, HistoriaSocial $historia, User $autor, TipoEntrevista $tipo, string $notas, ?PlanDeIntervencion $plan = null): void
@@ -244,10 +211,11 @@ abstract class EscenasCiam extends Seeder
      * @param list<Ficha> $fichas Valoraciones que entran en el diagnóstico (por referencia).
      * @param int $objetivos Cuántos objetivos del catálogo del tipo, por su orden.
      * @param array<string, User> $equipo Profesionales del equipo por su rol en el plan.
+     * @param list<string> $objetivosLibres Objetivos propios del caso, si el tipo no ofrece catálogo.
      */
-    protected function plan(string $clave, HistoriaSocial $historia, string $slug, Centro $centro, User $responsable, array $fichas, string $sintesis, int $objetivos, array $equipo = []): PlanDeIntervencion
+    protected function plan(string $clave, HistoriaSocial $historia, string $slug, Centro $centro, User $responsable, array $fichas, string $sintesis, int $objetivos, array $equipo = [], array $objetivosLibres = []): PlanDeIntervencion
     {
-        return $this->registrador->obtenerOCrear($clave, PlanDeIntervencion::class, function () use ($historia, $slug, $centro, $responsable, $fichas, $sintesis, $objetivos, $equipo): PlanDeIntervencion {
+        return $this->registrador->obtenerOCrear($clave, PlanDeIntervencion::class, function () use ($historia, $slug, $centro, $responsable, $fichas, $sintesis, $objetivos, $equipo, $objetivosLibres): PlanDeIntervencion {
             $this->como($responsable);
             $tipo = TipoPlan::where('slug', $slug)->firstOrFail();
 
@@ -265,6 +233,9 @@ abstract class EscenasCiam extends Seeder
 
             $catalogo = ObjetivoCatalogo::where('tipo_plan_id', $tipo->id)->where('activo', true)->orderBy('orden')->orderBy('id')->limit($objetivos)->pluck('id')->all();
             app(ObjetivosPlanService::class)->anadirDesdeCatalogo($plan, $responsable, $catalogo);
+            foreach ($objetivosLibres as $texto) {
+                app(ObjetivosPlanService::class)->crearLibre($plan, $responsable, $texto);
+            }
 
             foreach ($equipo as $rol => $profesional) {
                 app(ParticipantesPlanService::class)->anadir($plan, $responsable, $profesional->id, $rol);

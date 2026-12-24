@@ -5,6 +5,7 @@ namespace Tests;
 use App\Models\UnidadOrganizativa;
 use Database\Seeders\Demo\CredencialesDemo;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\ParallelTesting;
 use Modules\Agenda\Models\TipoSlot;
 use Modules\Centro\Models\Centro;
@@ -27,6 +28,23 @@ abstract class TestCase extends BaseTestCase
         @unlink($ruta);
         $this->app->bind(CredencialesDemo::class, fn () => new CredencialesDemo($ruta));
         $this->beforeApplicationDestroyed(fn () => @unlink($ruta));
+        // Los bloqueos de mundos incluyen almacenamiento: aislarlo también por proceso del nightly.
+        $almacen = $this->carpetaTemporalDeTest('mundos_storage');
+        $documentos = $this->carpetaTemporalDeTest('mundos_documentos');
+        File::ensureDirectoryExists($almacen);
+        File::ensureDirectoryExists($documentos);
+        config([
+            'vida.instantaneas.carpetas' => ['storage' => $almacen, 'documentos' => $documentos],
+            'vida.mundos.control' => $this->carpetaTemporalDeTest('mundos_control'),
+        ]);
+        $control = $this->carpetaTemporalDeTest('mundos_control');
+        $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($control));
+        if (ParallelTesting::token()) {
+            config(['filesystems.disks.documentos.root' => $documentos]);
+        } else {
+            // En local ya se exige la custodia temporal de DOCUMENTOS_RUTA.
+            config(['vida.instantaneas.carpetas.documentos' => config('filesystems.disks.documentos.root')]);
+        }
     }
 
     /**

@@ -59,7 +59,7 @@ class DemoReferenciaResolver
      *
      * @throws \RuntimeException Si una referencia no se encuentra o es ambigua
      */
-    public function resolver(array $existentes): array
+    public function resolver(array $existentes, bool $soloValidar = false): array
     {
         FueraDeProduccion::exigir(self::class);
         $resueltos = array_fill_keys(array_keys(self::MODELOS), []);
@@ -67,7 +67,7 @@ class DemoReferenciaResolver
         // El orden importa: las salas se buscan dentro de un centro ya resuelto.
         foreach (DemoWorldLoader::SECCIONES_EXISTENTES as $seccion) {
             foreach ($existentes[$seccion] ?? [] as $entrada) {
-                $resueltos[$seccion][$entrada['id']] = $this->resolverEntrada($seccion, $entrada, $resueltos);
+                $resueltos[$seccion][$entrada['id']] = $this->resolverEntrada($seccion, $entrada, $resueltos, $soloValidar);
             }
         }
 
@@ -83,7 +83,7 @@ class DemoReferenciaResolver
      *
      * @throws \RuntimeException Si no se encuentra y no se puede crear, o si es ambigua
      */
-    private function resolverEntrada(string $seccion, array $entrada, array $resueltos): Model
+    private function resolverEntrada(string $seccion, array $entrada, array $resueltos, bool $soloValidar): Model
     {
         $modelClass = self::MODELOS[$seccion];
         $criterios = $entrada['buscar_por'];
@@ -145,6 +145,10 @@ class DemoReferenciaResolver
             is_array($crear) ? $crear : [],
             $criterios
         );
+
+        if ($soloValidar) {
+            return new $modelClass($atributos);
+        }
 
         return $this->registrador->obtenerOCrear(
             $clave,

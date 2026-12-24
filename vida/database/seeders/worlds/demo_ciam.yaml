@@ -24,7 +24,8 @@ etiqueta: TEST_CIAM
 # Paquete del municipio (vida:municipio:cargar madrid): trae el CIAM Puente de Vallecas que el
 # mundo referencia. Sin él, demo:load se niega sin crear nada.
 municipio: madrid
-requiere: [organizacion, tipos_centro, centros]
+requiere: [organizacion, tipos_centro, tipos_plan, prestaciones, centros, consentimientos, servicios, requisitos]
+extensiones: [ciam_guion]
 
 # Tipo de plan (id de existentes.tipos_plan) de los escenarios con plan.
 tipo_plan: pia
@@ -53,6 +54,8 @@ existentes:
   centros:
     - id: ciam_pv
       buscar_por: { codigo_paquete: MAD-C-CIAM-PUENTE-VALLECAS }
+    - id: css_entrevias
+      buscar_por: { codigo_paquete: MAD-C-11957 }
 
   tipos_plan:
     - id: pia
@@ -102,6 +105,7 @@ profesionales:
     apellido2: Salinas
     centro: ciam_pv
     cargo: direccion
+    fecha_inicio: '2026-07-01'
     roles: [intervencion, supervision, adm_usuarios]
   - login: ts1.ciam@vida.local
     nombre: Lucía
@@ -109,6 +113,7 @@ profesionales:
     apellido2: Marín
     centro: ciam_pv
     cargo: trabajo_social
+    fecha_inicio: '2026-07-01'
     roles: [intervencion]
   - login: ts2.ciam@vida.local
     nombre: Nuria
@@ -116,6 +121,7 @@ profesionales:
     apellido2: Herrero
     centro: ciam_pv
     cargo: trabajo_social
+    fecha_inicio: '2026-07-01'
     roles: [intervencion]
   - login: ts3.ciam@vida.local
     nombre: Beatriz
@@ -123,6 +129,7 @@ profesionales:
     apellido2: Cano
     centro: ciam_pv
     cargo: trabajo_social
+    fecha_inicio: '2026-07-01'
     roles: [intervencion]
   - login: abogada.ciam@vida.local
     nombre: Elena
@@ -130,6 +137,7 @@ profesionales:
     apellido2: Pastor
     centro: ciam_pv
     cargo: abogacia
+    fecha_inicio: '2026-07-01'
     roles: [intervencion]
   - login: psicologa.ciam@vida.local
     nombre: Marta
@@ -137,6 +145,7 @@ profesionales:
     apellido2: Vidal
     centro: ciam_pv
     cargo: psicologia
+    fecha_inicio: '2026-07-01'
     roles: [intervencion]
   - login: adm1.ciam@vida.local
     nombre: Rosa
@@ -144,6 +153,7 @@ profesionales:
     apellido2: Lara
     centro: ciam_pv
     cargo: administracion
+    fecha_inicio: '2026-07-01'
     roles: [tramitacion]
   - login: adm2.ciam@vida.local
     nombre: Pilar
@@ -151,6 +161,7 @@ profesionales:
     apellido2: Soto
     centro: ciam_pv
     cargo: administracion
+    fecha_inicio: '2026-07-01'
     roles: [tramitacion]
   - login: aux1.ciam@vida.local
     nombre: Silvia
@@ -159,6 +170,7 @@ profesionales:
     centro: ciam_pv
     cargo: auxiliar_ss
     # Sin casos ni agenda propia: atención informativa (DS-2026-12-01-20)
+    fecha_inicio: '2026-07-01'
     roles: [consulta_basica]
   - login: aux2.ciam@vida.local
     nombre: Irene
@@ -167,7 +179,40 @@ profesionales:
     centro: ciam_pv
     cargo: auxiliar_ss
     # Sin casos ni agenda propia: atención informativa (DS-2026-12-01-20)
+    fecha_inicio: '2026-07-01'
     roles: [consulta_basica]
+  - login: psicologa.infantil.ciam@vida.local
+    nombre: Irene
+    apellido1: Salvador
+    apellido2: Muñoz
+    centro: ciam_pv
+    cargo: psicologia
+    fecha_inicio: '2026-07-01'
+    roles: [intervencion]
+  - login: ts1.css@vida.local
+    nombre: Ana
+    apellido1: Rivas
+    apellido2: García
+    centro: css_entrevias
+    cargo: trabajo_social
+    fecha_inicio: '2026-07-01'
+    roles: [intervencion]
+  - login: adm1.css@vida.local
+    nombre: María
+    apellido1: Martín
+    apellido2: Sánchez
+    centro: css_entrevias
+    cargo: administracion
+    fecha_inicio: '2026-07-01'
+    roles: [tramitacion]
+  - login: dir.css@vida.local
+    nombre: Elena
+    apellido1: Ruiz
+    apellido2: Torres
+    centro: css_entrevias
+    cargo: direccion
+    fecha_inicio: '2026-07-01'
+    roles: [intervencion, supervision]
 
 # 100 usuarias. Responsables de plan: predominio de las trabajadoras sociales.
 # Totales: ciam_pia_activa 30 · ciam_pia_cerrada 20 · ciam_participante_actividad 35 · ciam_informacion 15.
@@ -279,6 +324,8 @@ comunitaria:
       periodicidad_texto: "Primer martes de mes"
       contactos:
         - { nombre: "Lucía", apellidos: "Herrera (prueba)", cargo: "Secretaría técnica", email: "mesa.igualdad@prueba.test" }
+        - { nombre: "Rocío", apellidos: "Garrido (prueba)", cargo: "Técnica de igualdad de la Junta Municipal", email: "igualdad.junta@prueba.test", telefono: "910000101" }
+        - { nombre: "Amparo", apellidos: "Serrano (prueba)", cargo: "Asociación de mujeres del barrio", email: "asociacion.mujeres@prueba.test", telefono: "910000102" }
       vinculo: { rol_centro: miembro }
     - id: red_salud
       nombre: "Red de Salud Comunitaria de Vallecas (prueba)"

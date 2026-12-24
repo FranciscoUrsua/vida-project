@@ -2,226 +2,235 @@
 
 namespace App\Filament\Pages;
 
-use Database\Seeders\Demo\CredencialesDemo;
+use App\Models\User;
+use App\Services\Instantaneas\GestorInstantaneas;
+use App\Services\Mundos\CargaMundo;
+use App\Services\Mundos\DestinoMundos;
+use App\Services\Mundos\SolicitudesMundos;
 use Database\Seeders\Demo\DemoWorldLoader;
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
+use Filament\Forms\Components\Checkbox;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\HtmlString;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
-/**
- * Página de gestión de entornos de demo en el backoffice.
- *
- * Permite a los administradores cargar mundos YAML predefinidos
- * con datos ficticios. La carga de los mundos históricos de reset está deshabilitada.
- *
- * En producción no existe para nadie: fuera del menú, la URL directa da 403 y cada acción se
- * niega en el servidor aunque se invoque por Livewire. Los constructores de mundos también se
- * niegan por su cuenta (`FueraDeProduccion`).
- *
- * Los mundos aditivos (modo: aditivo) no ofrecen reset: se muestran con la
- * etiqueta «Aditivo» y su acción es «Cargar (aditivo)» (demo:load), con un
- * modal que enseña el resultado del dry-run antes de confirmar.
- *
- * @see DemoWorldLoader
- */
 class DemoWorldsPage extends Page implements HasActions
 {
     use InteractsWithActions;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-globe-alt';
 
-    protected static ?string $navigationLabel = 'Entornos Demo';
+    protected static ?string $navigationLabel = 'Mundos de prueba, demo y formación';
 
     protected static string|\UnitEnum|null $navigationGroup = 'Sistema';
 
     protected static ?int $navigationSort = 99;
 
-    protected static ?string $title = 'Entornos de Demo';
+    protected static ?string $title = 'Mundos de prueba, demo y formación';
 
     protected string $view = 'filament.pages.demo-worlds-page';
 
-    /**
-     * Solo los usuarios autorizados y fuera de producción: cargar un mundo escribe
-     * en la BD, que en desarrollo es la compartida con staging.
-     */
     public static function canAccess(): bool
     {
-        return ! app()->isProduction() && (auth()->user()?->can('configuracion.acceder') ?? false);
+        return Gate::allows('gestionarMundos');
     }
 
     public static function shouldRegisterNavigation(): bool
     {
-        return ! app()->isProduction() && parent::shouldRegisterNavigation();
+        return static::canAccess() && parent::shouldRegisterNavigation();
     }
 
-    /**
-     * Datos para la vista Blade: lista de mundos disponibles con metadatos.
-     *
-     * @return array{worlds: list<array{id: string, nombre: string, descripcion: string, centros: int, profesionales: int, ciudadanos: int, reset_cada: string, modo: string, etiqueta: string|null, valido: bool}>}
-     */
+    /** @return array<string, mixed> */
     public function getViewData(): array
     {
-        $loader = new DemoWorldLoader;
-        $worldNames = $loader->listWorlds();
-
-        $worlds = [];
-
-        foreach ($worldNames as $name) {
+        Gate::authorize('gestionarMundos');
+        $loader = app(DemoWorldLoader::class);
+        $mundos = [];
+        foreach ($loader->listWorlds() as $id) {
             try {
-                $config = $loader->load($name);
-
-                $totalCiudadanos = 0;
-
-                foreach ($config['escenarios'] as $esc) {
-                    foreach ($esc['ciudadanos'] as $c) {
-                        $totalCiudadanos += $c['cantidad'];
-                    }
+                $config = $loader->load($id);
+                $compatible = true;
+                try {
+                    app(CargaMundo::class)->validarDestino($id);
+                } catch (\Throwable) {
+                    $compatible = false;
                 }
-
-                $aditivo = $config['modo'] === DemoWorldLoader::MODO_ADITIVO;
-
-                $worlds[] = [
-                    'id' => $name,
-                    'nombre' => $config['meta']['nombre'],
-                    'descripcion' => $config['meta']['descripcion'],
-                    // Un mundo aditivo no crea centros: se cuentan los referenciados.
-                    'centros' => $aditivo ? count($config['existentes']['centros'] ?? []) : count($config['centros']),
-                    'profesionales' => count($config['profesionales']),
-                    'ciudadanos' => $totalCiudadanos,
-                    'reset_cada' => $config['meta']['reset_cada'],
-                    'modo' => $config['modo'],
-                    'etiqueta' => $config['etiqueta'],
-                    'valido' => true,
+                $mundos[] = [
+                    'id' => $id, 'nombre' => $config['meta']['nombre'], 'descripcion' => $config['meta']['descripcion'],
+                    'finalidad' => $config['meta']['finalidad'], 'etiqueta' => $config['etiqueta'],
+                    'requisitos' => $config['requiere'], 'municipio' => $config['municipio'], 'valido' => true,
+                    'compatible' => $compatible, 'cargado' => DB::table('demo_mundos')->where('identidad', $id)->exists(),
                 ];
             } catch (\InvalidArgumentException) {
-                // YAML inválido — mostrar tarjeta de error sin botón de carga
-                $worlds[] = [
-                    'id' => $name,
-                    'nombre' => $name,
-                    'descripcion' => '⚠ YAML con errores de validación',
-                    'centros' => 0,
-                    'profesionales' => 0,
-                    'ciudadanos' => 0,
-                    'reset_cada' => '-',
-                    'modo' => DemoWorldLoader::MODO_RESET,
-                    'etiqueta' => null,
-                    'valido' => false,
-                ];
+                $mundos[] = ['id' => $id, 'nombre' => $id, 'descripcion' => 'Definición YAML no válida.', 'valido' => false];
             }
         }
+        $destino = null;
+        try {
+            $destino = app(DestinoMundos::class)->identidad();
+        } catch (\Throwable) {
+            // No se ofrecen operaciones globales cuando el destino no es verificable.
+        }
+        $ocupada = $this->ocupada();
+        try {
+            $solicitudes = app(SolicitudesMundos::class)->listar();
+        } catch (\Throwable) {
+            $solicitudes = [];
+            $ocupada = true;
+        }
 
-        return ['worlds' => $worlds];
+        return [
+            'mundos' => $mundos, 'puntos' => $this->puntos(), 'destino' => $destino,
+            'habilitada' => $this->habilitada(), 'ocupada' => $ocupada,
+            'solicitudes' => $solicitudes,
+        ];
     }
 
-    /**
-     * Registra las acciones de las tarjetas sin añadir botones a la cabecera.
-     *
-     * @return array<Action>
-     */
+    /** @return array<Action> */
     protected function getHeaderActions(): array
     {
-        $loader = new DemoWorldLoader;
-
-        foreach ($loader->listWorlds() as $nombre) {
-            if ($this->esAditivo($nombre)) {
-                $this->cacheAction($this->buildCargarAditivoAction($nombre));
+        Gate::authorize('gestionarMundos');
+        $loader = app(DemoWorldLoader::class);
+        foreach ($loader->listWorlds() as $id) {
+            try {
+                $loader->load($id);
+            } catch (\InvalidArgumentException) {
+                continue;
             }
+            $this->cacheAction($this->accionMundo($id, 'validar', 'Validar'));
+            $this->cacheAction($this->accionMundo($id, 'simular', 'Simular'));
+            $this->cacheAction($this->accionMundo($id, 'cargar', 'Añadir o completar'));
+        }
+        if ($this->habilitada()) {
+            $this->cacheAction($this->accionCrearPunto());
+            $this->cacheAction($this->accionRestaurar(false));
+            $this->cacheAction($this->accionRestaurar(true));
         }
 
         return [];
     }
 
-    /**
-     * Indica si un mundo es de modo aditivo (un YAML inválido se trata como no aditivo).
-     *
-     * @param string $worldId Nombre del mundo (sin extensión)
-     */
-    private function esAditivo(string $worldId): bool
+    private function accionMundo(string $id, string $accion, string $etiqueta): Action
+    {
+        $accionFilament = Action::make("{$accion}_{$id}")
+            ->label($etiqueta)->authorize(fn (): bool => static::canAccess())
+            ->disabled(fn (): bool => $this->ocupada())
+            ->action(fn () => $this->solicitar($accion, $id));
+        if ($accion === 'cargar') {
+            $accionFilament->requiresConfirmation()
+                ->modalDescription('Se añadirán las claves nuevas del mundo conservando los datos y modificaciones existentes. La solicitud se ejecutará en segundo plano.')
+                ->modalSubmitActionLabel('Añadir o completar');
+        }
+
+        return $accionFilament;
+    }
+
+    private function accionCrearPunto(): Action
+    {
+        return Action::make('crear_punto')->label('Guardar punto')
+            ->authorize(fn (): bool => static::canAccess())->disabled(fn (): bool => $this->ocupada())
+            ->schema([
+                TextInput::make('nombre')->label('Nombre del punto')->required()->regex('/^[a-z0-9][a-z0-9._-]*$/'),
+                Checkbox::make('limpia')->label('Punto limpio'),
+                Checkbox::make('certificada')->label('Certificar que el punto limpio contiene exclusivamente la configuración de partida'),
+            ])
+            ->action(fn (array $data) => $this->solicitar('crear', punto: $data['nombre'], limpia: (bool) ($data['limpia'] ?? false), certificada: (bool) ($data['certificada'] ?? false)));
+    }
+
+    private function accionRestaurar(bool $reemplazar): Action
+    {
+        $campos = [
+            Select::make('punto')->label('Punto de restauración')->options(fn () => $this->opcionesPuntos($reemplazar))->required(),
+            TextInput::make('confirmacion')->label('Escribir el nombre del punto para confirmar')->required(),
+        ];
+        if ($reemplazar) {
+            $campos[] = Select::make('mundo')->label('Mundo que se cargará')->options(fn () => $this->opcionesMundos())->required();
+        }
+
+        return Action::make($reemplazar ? 'reemplazar_mundo' : 'restaurar_punto')
+            ->label($reemplazar ? 'Reemplazar todos los mundos' : 'Restaurar punto')
+            ->authorize(fn (): bool => static::canAccess())->disabled(fn (): bool => $this->ocupada())
+            ->color('danger')->schema($campos)
+            ->modalDescription('La restauración afecta a toda la base y sus ficheros. Se perderán todos los datos y cambios de configuración posteriores al punto elegido. Se guardará un punto de recuperación antes de modificar el entorno.')
+            ->modalSubmitActionLabel($reemplazar ? 'Reemplazar todos los mundos' : 'Restaurar punto')
+            ->action(fn (array $data) => $this->solicitar($reemplazar ? 'reemplazar' : 'restaurar', $data['mundo'] ?? null, $data['punto'], $data['confirmacion']));
+    }
+
+    private function solicitar(string $accion, ?string $mundo = null, ?string $punto = null, string $confirmacion = '', bool $limpia = false, bool $certificada = false): void
+    {
+        Gate::authorize('gestionarMundos');
+        $actor = auth()->user();
+        abort_unless($actor instanceof User, 403);
+        try {
+            app(SolicitudesMundos::class)->solicitar($actor, $accion, $mundo, $punto, $confirmacion, $limpia, $certificada);
+            Notification::make()->title('Solicitud registrada')->body('El resultado estará disponible en esta página.')->success()->send();
+        } catch (\Throwable) {
+            Notification::make()->title('No se pudo registrar la solicitud')->body('Comprueba la selección, la confirmación y si hay otra operación en curso.')->danger()->send();
+        }
+    }
+
+    private function habilitada(): bool
     {
         try {
-            return (new DemoWorldLoader)->load($worldId)['modo'] === DemoWorldLoader::MODO_ADITIVO;
-        } catch (\InvalidArgumentException) {
+            app(DestinoMundos::class)->exigirHabilitado();
+
+            return true;
+        } catch (\Throwable) {
             return false;
         }
     }
 
-    /**
-     * Construye la Action de carga aditiva (demo:load) para un mundo aditivo.
-     *
-     * El modal ejecuta primero `demo:load --dry-run` y muestra su resumen, de modo que
-     * quien confirma ve qué se va a crear y qué ya existe. La carga nunca borra datos.
-     *
-     * @param string $worldId Nombre del mundo (sin extensión)
-     */
-    private function buildCargarAditivoAction(string $worldId): Action
+    private function ocupada(): bool
     {
-        $config = (new DemoWorldLoader)->load($worldId);
-        $nombre = $config['meta']['nombre'];
-
-        return Action::make("cargar_{$worldId}")
-            // También en la acción: se puede invocar sin pasar por la carga de la página
-            ->authorize(fn (): bool => static::canAccess())
-            ->label('Cargar (aditivo)')
-            ->icon('heroicon-o-plus-circle')
-            ->color('primary')
-            ->requiresConfirmation()
-            ->modalHeading("¿Cargar el mundo aditivo «{$nombre}»?")
-            ->modalDescription(function () use ($worldId, $config) {
-                self::exigirAcceso();
-                Artisan::call('demo:load', ['--world' => $worldId, '--dry-run' => true, '--no-interaction' => true]);
-
-                return new HtmlString(
-                    '<p>No se borra ni se modifica ningún dato existente. Todo lo creado queda etiquetado como '.
-                    e($config['etiqueta']).'. Resultado del dry-run:</p>'.
-                    '<pre class="mt-2 max-h-80 overflow-auto text-left text-xs">'.e(Artisan::output()).'</pre>'
-                );
-            })
-            ->modalWidth('4xl')
-            ->modalSubmitActionLabel('Sí, cargar')
-            ->modalCancelActionLabel('Cancelar')
-            ->action(function () use ($worldId, $nombre) {
-                self::exigirAcceso();
-                $exitCode = Artisan::call('demo:load', ['--world' => $worldId, '--no-interaction' => true]);
-                $output = Artisan::output();
-
-                if ($exitCode === 0) {
-                    $this->avisoDeExito("Mundo «{$nombre}» cargado (aditivo).", $output);
-                } else {
-                    Log::error("demo:load falló para mundo '{$worldId}'", ['output' => $output]);
-
-                    Notification::make()
-                        ->title('La carga falló. No se ha guardado nada.')
-                        ->body($output ?: 'Sin output. Revisa los logs de la aplicación.')
-                        ->danger()
-                        ->send();
-                }
-            });
+        try {
+            return app(SolicitudesMundos::class)->ocupada();
+        } catch (\Throwable) {
+            return true;
+        }
     }
 
-    /** Además de `authorize()`: lo que lanza un comando comprueba el acceso justo antes. */
-    private static function exigirAcceso(): void
+    /** @return list<array<string, mixed>> */
+    private function puntos(): array
     {
-        abort_unless(static::canAccess(), 403);
+        try {
+            return app(GestorInstantaneas::class)->listar();
+        } catch (\Throwable) {
+            return [];
+        }
     }
 
-    /**
-     * Las contraseñas nuevas solo se muestran aquí, una vez: el aviso no se cierra solo y no se
-     * registra en el log (el comando las escribe tras confirmar la carga, bajo `CABECERA_NUEVAS`).
-     */
-    private function avisoDeExito(string $titulo, string $output): void
+    /** @return array<string, string> */
+    private function opcionesPuntos(bool $limpios): array
     {
-        $aviso = Notification::make()->title($titulo)->success();
-        $inicio = mb_strpos($output, CredencialesDemo::CABECERA_NUEVAS);
-
-        if ($inicio !== false) {
-            $aviso->body(new HtmlString('<pre class="text-xs">'.e(trim(mb_substr($output, $inicio))).'</pre>'))->persistent();
+        $huella = app(DestinoMundos::class)->huella();
+        $opciones = [];
+        foreach ($this->puntos() as $punto) {
+            if (($punto['huella_destino'] ?? null) === $huella && (! $limpios || ($punto['tipo'] === 'limpia' && $punto['certificada']))) {
+                $opciones[$punto['nombre']] = $punto['nombre'].' · '.$punto['tipo'].' · '.$punto['fecha'];
+            }
         }
 
-        $aviso->send();
+        return $opciones;
+    }
+
+    /** @return array<string, string> */
+    private function opcionesMundos(): array
+    {
+        $loader = app(DemoWorldLoader::class);
+        $opciones = [];
+        foreach ($loader->listWorlds() as $id) {
+            try {
+                $opciones[$id] = $loader->load($id)['meta']['nombre'];
+            } catch (\InvalidArgumentException) {
+                continue;
+            }
+        }
+
+        return $opciones;
     }
 }

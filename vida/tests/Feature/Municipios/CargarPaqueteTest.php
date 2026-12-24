@@ -10,8 +10,13 @@ use Database\Seeders\DatosInicialesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Modules\Centro\Models\TipoCentro;
+use Modules\Consentimientos\Models\TipoConsentimiento;
+use Modules\Intervencion\Models\TipoPlan;
 use Modules\Organizacion\Services\ConfiguracionService;
 use Modules\Prestaciones\Models\Prestacion;
+use Modules\Requisitos\Enums\AccionRequisito;
+use Modules\Requisitos\Enums\NivelRequisito;
+use Modules\Requisitos\Models\RequisitoAccion;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Finder\Finder;
 use Tests\TestCase;
@@ -33,6 +38,17 @@ class CargarPaqueteTest extends TestCase
     {
         $this->seed(DatosInicialesSeeder::class);
         $this->artisan('vida:municipio:cargar', ['slug' => 'madrid'])->assertExitCode(0);
+
+        // DS-2026-12-23-03: requisitos municipales vigentes e independientes del mundo.
+        $inscripcion = RequisitoAccion::where('accion', AccionRequisito::InscribirActividad)->sole();
+        $this->assertSame(NivelRequisito::Salvable, $inscripcion->nivel);
+        $this->assertSame(18, $inscripcion->condicionObjeto()->n);
+        $this->assertSame('autorizacion_actividades_menores', TipoConsentimiento::findOrFail($inscripcion->parametros['tipo_id'])->codigo);
+        $plan = RequisitoAccion::where('accion', AccionRequisito::CrearPlan)->sole();
+        $this->assertSame(NivelRequisito::Bloqueante, $plan->nivel);
+        $this->assertSame('pia_psicologica_infantil', TipoPlan::findOrFail($plan->ambito_id)->slug);
+        $this->assertSame('atencion_psicologica_menores', TipoConsentimiento::findOrFail($plan->parametros['tipo_id'])->codigo);
+        $this->assertSame(2, RequisitoAccion::count());
 
         // El administrador cambia tres cosas en el backoffice
         TipoCentro::where('codigo', 'css_general')->firstOrFail()->update(['siglas' => 'CSSG']);
@@ -56,6 +72,11 @@ class CargarPaqueteTest extends TestCase
         unset($antes['municipio_paquetes'], $despues['municipio_paquetes']);
         $this->assertSame($antes, $despues, 'La segunda carga no cambia ninguna fila');
         $this->assertSame(2, MunicipioPaquete::count());
+        $this->assertSame(2, RequisitoAccion::count());
+        $plan->update(['activo' => false]);
+        $this->cargar();
+        $this->assertFalse($plan->fresh()->activo);
+        $this->assertSame(2, RequisitoAccion::count());
     }
 
     /** TF-MUN-09 — `--dry-run` no escribe nada y su informe es el de la carga real. */

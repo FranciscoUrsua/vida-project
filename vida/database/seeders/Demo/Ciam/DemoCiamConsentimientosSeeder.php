@@ -12,30 +12,17 @@ use Modules\Consentimientos\Services\GeneracionConsentimientoService;
 use Modules\Consentimientos\Services\RegistroFirmaService;
 use Modules\Consentimientos\Support\DatosFirma;
 use Modules\Consentimientos\Support\OtorgantesElegidos;
-use Modules\Documentos\Contracts\AlmacenDocumentos;
-use Modules\Documentos\Models\DocumentoVersion;
 use Modules\Intervencion\Enums\TipoEntrevista;
 use RuntimeException;
 
-/**
- * Alba, la hija de Lucía (demo del CIAM, paso 5): consentimiento de atención psicológica
- * otorgado por su madre y PIA infantil activo con la psicóloga infantil.
- *
- * Aparte de `DemoCiamSeeder` porque guarda la hoja firmada en la custodia de documentos: se
- * lanza **desde la copia de staging y como www-data**, cuyo disco de documentos es el que sirve
- * staging (como `ConsentimientosPruebaSeeder`). Después de `DemoCiamSeeder`. Con
- * CIAM_DEMO_DRY_RUN=1 lo hace todo y lo deshace, ficheros incluidos.
- */
+/** Alba, su consentimiento firmado y PIA infantil dentro de la carga común del mundo CIAM. */
 class DemoCiamConsentimientosSeeder extends EscenasCiam
 {
-    /** @var list<int> Documentos guardados, para borrar sus ficheros en la simulación. */
-    private array $documentos = [];
-
     protected function cargar(): void
     {
         $lucia = $this->delMundo('ciam_demo.lucia', Ciudadano::class);
         if ($lucia === null) {
-            throw new RuntimeException('Falta Lucía: lanza antes DemoCiamSeeder.');
+            throw new RuntimeException('Falta Lucía en las escenas del mundo CIAM.');
         }
         $infantil = $this->usuario(DemoCiamSeeder::PSICOLOGA_INFANTIL);
 
@@ -47,7 +34,7 @@ class DemoCiamConsentimientosSeeder extends EscenasCiam
         $this->progenitor('ciam_demo.alba.madre', $alba, $lucia);
         $historia = $this->historia('ciam_demo.alba', $alba, $this->ciam, $infantil);
         $this->asignarCentro('ciam_demo.alba', $alba, $this->ciam);
-        $this->proteger($alba, $infantil, 'Hija de una víctima de violencia de género atendida en el CIAM (datos de la demo)');
+        $this->proteger('ciam_demo.alba', $alba, $infantil, 'Hija de una víctima de violencia de género atendida en el CIAM (datos de la demo)');
         $this->entrevista('ciam_demo.alba.entrevista_inicial', $historia, $infantil, TipoEntrevista::Inicial,
             'Primera cita con Alba y su madre. Alba presenció la agresión de agosto. Le cuesta dormir sola y se niega a ir a casa de su padre. Su madre firma la autorización para la atención psicológica.');
 
@@ -91,16 +78,8 @@ class DemoCiamConsentimientosSeeder extends EscenasCiam
             }
 
             $otorgado = app(RegistroFirmaService::class)->revisar($registros->sole(), $profesional)->sole();
-            array_push($this->documentos, ...$otorgado->documentos()->pluck('documento_id')->all());
 
             return $otorgado;
         });
-    }
-
-    protected function deshacer(): void
-    {
-        $almacen = app(AlmacenDocumentos::class);
-        DocumentoVersion::whereIn('documento_id', $this->documentos)->get()
-            ->each(fn (DocumentoVersion $v) => $almacen->eliminar($v->clave_almacenamiento, $v->disco));
     }
 }

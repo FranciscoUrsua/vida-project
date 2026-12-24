@@ -43,6 +43,7 @@ use Modules\Usuarios\Services\AsignacionRolesService;
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
 use Symfony\Component\Console\Output\BufferedOutput;
+use Symfony\Component\Yaml\Yaml;
 use Tests\TestCase;
 
 /**
@@ -78,6 +79,15 @@ class DemoAditivoTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Fixture del constructor declarativo; el guion completo se prueba sobre Madrid real.
+        $carpeta = $this->directorioTemporal();
+        $definicion = Yaml::parseFile(database_path('seeders/worlds/demo_ciam.yaml'));
+        unset($definicion['extensiones']);
+        $definicion['requiere'] = ['organizacion', 'tipos_centro', 'centros'];
+        $definicion['existentes']['centros'] = [$definicion['existentes']['centros'][0]];
+        $definicion['profesionales'] = array_slice($definicion['profesionales'], 0, 10);
+        File::put($carpeta.'/demo_ciam.yaml', Yaml::dump($definicion, 8));
+        $this->app->instance(DemoWorldLoader::class, new DemoWorldLoader($carpeta));
 
         // Como en staging, el paquete de Madrid está cargado; lo que el mundo usa de él se monta a mano
         MunicipioPaquete::create(['slug' => 'madrid', 'version' => 1, 'usuario' => 'consola', 'modulos' => ['organizacion', 'tipos_centro', 'centros'], 'resumen' => []]);
@@ -574,6 +584,7 @@ YAML;
     {
         $dir = sys_get_temp_dir().'/demo_aditivo_'.uniqid();
         mkdir($dir);
+        $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($dir));
 
         return $dir;
     }
@@ -606,9 +617,9 @@ profesionales:
 %s
 YAML;
         file_put_contents("{$dir}/ambos.yaml", sprintf($base, '[consulta_basica, intervencion]', ''));
-        file_put_contents("{$dir}/casos.yaml", sprintf($base, '[consulta_basica]', "escenarios:\n  - { profesional: a@test.es, ciudadanos: [{ escenario: ciam_pia_activa, cantidad: 1 }] }"));
-        file_put_contents("{$dir}/prescribe.yaml", sprintf($base, '[consulta_basica]', "escenarios:\n  - { profesional: a@test.es, ciudadanos: [{ escenario: ciam_participante_actividad, cantidad: 1 }] }"));
-        file_put_contents("{$dir}/tramita.yaml", sprintf($base, '[tramitacion]', "escenarios:\n  - { profesional: a@test.es, ciudadanos: [{ escenario: ciam_informacion, cantidad: 1 }] }"));
+        file_put_contents("{$dir}/casos.yaml", sprintf(str_replace('TEST_X', 'TEST_CASOS', $base), '[consulta_basica]', "escenarios:\n  - { profesional: a@test.es, ciudadanos: [{ escenario: ciam_pia_activa, cantidad: 1 }] }"));
+        file_put_contents("{$dir}/prescribe.yaml", sprintf(str_replace('TEST_X', 'TEST_PRESCRIBE', $base), '[consulta_basica]', "escenarios:\n  - { profesional: a@test.es, ciudadanos: [{ escenario: ciam_participante_actividad, cantidad: 1 }] }"));
+        file_put_contents("{$dir}/tramita.yaml", sprintf(str_replace('TEST_X', 'TEST_TRAMITA', $base), '[tramitacion]', "escenarios:\n  - { profesional: a@test.es, ciudadanos: [{ escenario: ciam_informacion, cantidad: 1 }] }"));
         $loader = new DemoWorldLoader($dir);
 
         $rechazos = [

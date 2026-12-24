@@ -1,11 +1,12 @@
 <?php
 
-namespace Database\Seeders\Demo;
+namespace Tests\Fixtures;
 
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Models\User;
 use Database\Seeders\Concerns\SoloFueraDeProduccion;
+use Database\Seeders\Demo\DemoRegistrador;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -35,25 +36,7 @@ use Modules\Requisitos\Models\RequisitoAccion;
 use Modules\Requisitos\Support\Condicion;
 use RuntimeException;
 
-/**
- * Datos de prueba de consentimientos en staging (paso 9.3 de
- * docs/instrucciones-cli/2026-12-consentimientos-implementacion.md), mundo «Prueba CIAM», etiqueta
- * TEST_CIAM. Aditivo e idempotente con `DemoRegistrador`:
- * - los tipos del CIAM Puente de Vallecas, que tienen que existir: los trae el paquete del municipio;
- * - un `uso_imagen` del CSS Entrevías, con la misma clave común y otro texto (la agrupación);
- * - requisito *inscribir en actividad* en el CIAM, menores de 18, autorización de actividades,
- *   salvable; requisito *crear plan* del PIA infantil (`pia_psicologica_infantil`), atención
- *   psicológica a menores, bloqueante (DS-2026-12-13-03);
- * - dos menores con su madre (una autorización otorgada, la otra no) y una madre con su hijo y el
- *   padre, con la atención psicológica otorgada por la vía del art. 156 (reservada); la madre y el
- *   hijo, protegidos (como en un caso real de violencia).
- *
- * Los consentimientos se generan, se suben y se revisan con los servicios del módulo, como
- * psicologa.ciam; el «escaneo» es la propia hoja generada. Se lanza **desde la copia de staging**,
- * cuyo disco de documentos es el que sirve staging: lanzado desde otra copia, los registros
- * apuntarían a ficheros que staging no tiene. Con CONSENTIMIENTOS_DRY_RUN=1 lo hace todo y lo
- * deshace (borra los ficheros que guardó).
- */
+/** Fixture automatizado de requisitos, consentimientos y protección por la vía del art. 156 CC. */
 class ConsentimientosPruebaSeeder extends Seeder
 {
     use SoloFueraDeProduccion;

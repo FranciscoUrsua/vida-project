@@ -99,3 +99,21 @@ En un entorno no productivo autorizado, la página Sistema › Entornos Demo per
 - **Texto propuesto:** «En la 1.0 deben funcionar los mundos vigentes basados en la configuración general y el paquete municipal. Por DS-2026-12-23-04 se retiran los cinco mundos de formato reset y las trayectorias obsoletas; se conserva `demo_ciam` y se incorpora `prueba_atencion`, un ejemplo pequeño de atención informativa. Los fixtures automatizados útiles se adaptan al modelo vigente. Cargar y completar usa el motor incremental común; la identidad y etiqueta se conservan junto a su fecha de referencia. El reemplazo desde punto limpio se documentará tras verificar la fase correspondiente.» En PD-2026-12-22-01 y 03, sustituir la promesa de migrar los cinco mundos por esta retirada aprobada.
 - **Motivo:** el responsable ha decidido retirar datos de prueba históricos de baja calidad; conservar el carácter normativo de la especificación y documentar el alcance aprobado actual. Las instrucciones históricas permanecen en su versión de origen.
 - **Estado:** pendiente
+
+## PD-2026-12-23-02
+
+- **Fecha y hora:** 2026-12-23 18:07 (Europe/Madrid)
+- **Tarea:** fase 3, DS-2026-12-23-03, 05 y 06.
+- **Fichero y sección:** `docs/mundos.md` §4 (requisitos), `docs/seeders.md` (mundos y seeders de prueba), `docs/puesta-en-produccion.md` y manual de administración funcional (preparación de entorno de demo).
+- **Texto actual (literal):** «En la 1.0 deben funcionar los mundos existentes que declaran un paquete municipal.» La preparación administrativa de agenda y encuestas y la extensión `ciam_guion` no figuran todavía en las fuentes.
+- **Texto propuesto:** «Para cargar `demo_ciam`, instalar las capas general y municipal de Madrid. El administrador prepara los horarios vigentes de CIAM Puente de Vallecas y CSS Entrevías, habilita una rejilla de citas compatible con el tipo genérico `cita` y activa las encuestas de satisfacción del tipo CIAM. El paquete `requisitos` incluye autorización de actividades para menores de 18 y consentimiento bloqueante del PIA infantil. `demo:load --world=demo_ciam [--dry-run]` ejecuta la población, escenas, agenda y custodia mediante la extensión registrada `ciam_guion`. Los hechos históricos del guion conservan las fechas explícitas de 2026; sus sesiones futuras y citas se calculan desde la fecha de referencia conservada del mundo. Después de preparar el mundo, verificar con `demo:ciam:comprobar`. Los seeders de agenda y encuestas de prueba anteriores se retiran; los de consentimientos y herramientas jurídicas que permanecen son fixtures automatizados.»
+
+## PD-2026-12-23-03
+
+- **Fecha y hora:** 2026-12-24 13:34 (Europe/Madrid)
+- **Tarea:** fases 4 y 5 de mundos, DS-2026-12-23-01 y 07.
+- **Fichero y sección:** `docs/mundos.md` §§5, 6, 8 y 10; `docs/instrucciones-cli/2026-12-unificacion-mundos.md` fases 4–5; manual de administración funcional; manual de usuario, si describe la nueva página.
+- **Texto actual (literal):** las fuentes describen instantáneas y reemplazo como tareas futuras, y no especifican el destino desechable opt-in, el registro de solicitudes fuera de las carpetas restauradas, la revalidación de autorización ni la barrera común para solicitudes web y trabajos.
+- **Texto propuesto:** documentar `vida:mundos:destino`, la huella y habilitación explícita del destino PostgreSQL desechable, los comandos de creación/restauración/reemplazo y sus confirmaciones, la conservación de registros fuera de las carpetas restauradas, el procesamiento por el planificador y la revalidación del permiso al solicitar y ejecutar. Explicar en el manual de administración que restaurar o reemplazar afecta toda la base y los ficheros respaldados, exige excluir escritores externos y se rechaza si VIDA no puede drenar las peticiones y trabajos activos. Actualizar el manual de usuario solo para el acceso y acciones visibles de la página Sistema › Mundos de prueba, demo y formación, sin presentar la restauración como operación profesional ordinaria.
+- **Motivo:** reflejar las decisiones de preparación administrativa y el recorrido verificado del guion sin mezclar capas. No se modifican las instrucciones históricas; el manual de usuario profesional no cambia.
+- **Estado:** pendiente

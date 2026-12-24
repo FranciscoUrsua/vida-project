@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Mundos\CargaMundo;
 use Database\Seeders\Demo\DemoWorldLoader;
 use Illuminate\Console\Command;
 
@@ -16,7 +17,7 @@ use Illuminate\Console\Command;
 class DemoValidateCommand extends Command
 {
     /** @var string */
-    protected $signature = 'demo:validate {world? : Nombre del mundo YAML a validar (sin extensión)}';
+    protected $signature = 'demo:validate {world? : Nombre del mundo YAML a validar (sin extensión)} {--destino : Comprueba también las referencias y configuración del destino actual}';
 
     /** @var string */
     protected $description = 'Valida un fichero YAML de mundo demo sin modificar la base de datos.';
@@ -24,6 +25,11 @@ class DemoValidateCommand extends Command
     /** @return int Código de salida (0 = válido, 1 = inválido) */
     public function handle(): int
     {
+        if (app()->isProduction()) {
+            $this->error('Los mundos de prueba no están disponibles en producción.');
+
+            return self::FAILURE;
+        }
         $loader = new DemoWorldLoader;
 
         $worldName = $this->argument('world');
@@ -44,7 +50,10 @@ class DemoValidateCommand extends Command
 
         try {
             $worldConfig = $loader->load($worldName);
-        } catch (\InvalidArgumentException $e) {
+            if ($this->option('destino')) {
+                app(CargaMundo::class)->validarDestino($worldName);
+            }
+        } catch (\Throwable $e) {
             $this->error('Validación fallida: '.$e->getMessage());
 
             return self::FAILURE;

@@ -3,7 +3,6 @@
 namespace Database\Seeders\Demo\Ciam;
 
 use App\Models\User;
-use App\Models\UsuarioUo;
 use Illuminate\Support\Facades\Auth;
 use Modules\Centro\Models\Actividad;
 use Modules\Centro\Models\Prescripcion;
@@ -24,29 +23,10 @@ use Modules\Encuestas\Support\DatosGrabacion;
 use Modules\Intervencion\Enums\TipoEntrevista;
 use Modules\Intervencion\Models\Ficha;
 use Modules\Intervencion\Models\TipoFicha;
-use Modules\Intervencion\Models\TipoPlan;
 use Modules\Intervencion\Services\Actuaciones\FichaPersonaService;
 use Modules\Prestaciones\Models\Prestacion;
-use Modules\Requisitos\Enums\AmbitoRequisito;
-use Modules\Requisitos\Models\RequisitoAccion;
-use Modules\Usuarios\Models\Cargo;
-use Modules\Usuarios\Models\Profesional;
-use Modules\Usuarios\Models\TipoRelacionProfesional;
-use Modules\Usuarios\Models\UsuarioRol;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\PermissionRegistrar;
 
-/**
- * Datos de la demo del CIAM del 21 de diciembre (paso 5 de
- * docs/instrucciones-cli/2026-12-configuracion-ciam-demo.md): la psicóloga infantil que faltaba
- * y las escenas de Carmen y Mario, Lucía, Nerea, Inés y Rosario. Lo que necesita la custodia de
- * documentos (el consentimiento de Alba y su PIA infantil) está en `DemoCiamConsentimientosSeeder`,
- * que se lanza desde la copia de staging.
- *
- * Exige la configuración del CIAM (el servicio `ciam` del paquete de Madrid) y el mundo «Prueba CIAM». La
- * contraseña de la usuaria nueva sale del fichero local de credenciales (`CredencialesDemo`).
- * Con CIAM_DEMO_DRY_RUN=1 lo hace todo y lo deshace.
- */
+/** Escenas de Carmen, Mario, Lucía, Nerea, Inés y Rosario del guion CIAM. */
 class DemoCiamSeeder extends EscenasCiam
 {
     public const PSICOLOGA_INFANTIL = 'psicologa.infantil.ciam@vida.local';
@@ -72,82 +52,13 @@ class DemoCiamSeeder extends EscenasCiam
         $this->recepcion = $this->usuario('aux1.ciam@vida.local');
 
         $this->momento('2026-08-03 09:00');
-        $this->infantil = $this->psicologaInfantil();
-        $this->repuntarRequisitoPlanInfantil();
+        $this->infantil = $this->usuario(self::PSICOLOGA_INFANTIL);
 
         $this->carmenYMario();
         $this->lucia();
         $this->ines();
         $this->rosario();
         $this->nerea();
-    }
-
-    /** Psicóloga infantil del CIAM (`intervencion`), como las del mundo «Prueba CIAM». */
-    private function psicologaInfantil(): User
-    {
-        $uo = $this->ciam->unidad_organizativa_id;
-
-        $profesional = $this->registrador->obtenerOCrear('ciam_demo.psicologa_infantil.profesional', Profesional::class, fn () => Profesional::create([
-            'nombre' => 'Irene',
-            'apellido1' => 'Salvador',
-            'apellido2' => 'Muñoz',
-            'sexo' => 'F',
-            'cargo_id' => Cargo::where('nombre', 'Psicólogo/a infantil')->value('id'),
-            'tipo_relacion_id' => TipoRelacionProfesional::where('nombre', 'like', '%Funcionario%')->value('id') ?? TipoRelacionProfesional::activos()->value('id'),
-            'email_profesional' => self::PSICOLOGA_INFANTIL,
-            'fecha_inicio' => today(),
-            'activo' => true,
-            'unidad_organizativa_id' => $uo,
-        ]));
-
-        $usuario = $this->registrador->obtenerOCrear('ciam_demo.psicologa_infantil.usuario', User::class, function () use ($profesional): User {
-            // Sin profesional_id al crear: User::booted() daría consulta_basica a un usuario con profesional y sin roles
-            $usuario = User::create([
-                'email' => self::PSICOLOGA_INFANTIL,
-                'password' => $this->credenciales->para(self::PSICOLOGA_INFANTIL),
-                'email_verified_at' => now(),
-                'primer_acceso' => false,
-            ]);
-            $usuario->update(['name' => 'Irene Salvador Muñoz', 'profesional_id' => $profesional->id]);
-
-            return $usuario;
-        });
-
-        $this->registrador->obtenerOCrear('ciam_demo.psicologa_infantil.adscripcion', UsuarioUo::class, fn () => UsuarioUo::create([
-            'usuario_id' => $usuario->id,
-            'unidad_organizativa_id' => $uo,
-            'tipo_vinculo' => 'interno',
-            'fecha_inicio' => today(),
-        ]));
-
-        $rol = Role::where('name', 'intervencion')->where('guard_name', 'web')->firstOrFail();
-        $this->registrador->obtenerOCrear('ciam_demo.psicologa_infantil.rol.intervencion', UsuarioRol::class, fn () => UsuarioRol::create([
-            'usuario_id' => $usuario->id,
-            'rol_id' => $rol->id,
-            'fecha_inicio' => today(),
-            'estado' => 'activo',
-        ]));
-        if (! $usuario->load('roles')->hasRole('intervencion')) {
-            $usuario->assignRole('intervencion');
-        }
-        app(PermissionRegistrar::class)->forgetCachedPermissions();
-
-        return $usuario->refresh();
-    }
-
-    /**
-     * El requisito de consentimiento para abrir el plan psicológico infantil apuntaba a «Plan
-     * Psicológico», que ningún centro ofrece; pasa al PIA infantil (DS-2026-12-13-03, punto 2).
-     */
-    private function repuntarRequisitoPlanInfantil(): void
-    {
-        $requisito = $this->delMundo('consentimientos.requisito.plan', RequisitoAccion::class);
-        $tipo = TipoPlan::where('slug', 'pia_psicologica_infantil')->firstOrFail();
-
-        if ($requisito !== null && $requisito->ambito_tipo === AmbitoRequisito::TipoPlan && $requisito->ambito_id !== $tipo->id) {
-            $requisito->update(['ambito_id' => $tipo->id]);
-            $this->command->info("Requisito de consentimiento para abrir plan: ahora del tipo «{$tipo->nombre}».");
-        }
     }
 
     /**
@@ -195,8 +106,12 @@ class DemoCiamSeeder extends EscenasCiam
             'Acude por dificultades económicas tras separarse hace dos meses. Vive de alquiler con su hijo Mario (9 años). Busca empleo; trabajó en hostelería. Refiere una relación anterior «muy controladora», sin querer entrar en detalles por ahora.');
 
         $this->momento('2026-07-28 11:00');
-        $piso = $this->plan('ciam_demo.carmen.piso', $historia, 'piso', $this->css, $this->tsCss, [],
-            'Unidad monoparental con ingresos insuficientes tras la separación. Riesgo de pérdida de vivienda si no se estabilizan los ingresos. Indicios de control coercitivo en la relación anterior que la usuaria aún no verbaliza: se explora con cuidado.', 3);
+        $piso = $this->plan('ciam_demo.carmen.piso', $historia, 'asp_general', $this->css, $this->tsCss, [],
+            'Unidad monoparental con ingresos insuficientes tras la separación. Riesgo de pérdida de vivienda si no se estabilizan los ingresos. Indicios de control coercitivo en la relación anterior que la usuaria aún no verbaliza: se explora con cuidado.', 3, objetivosLibres: [
+                'Estabilizar los ingresos y tramitar las ayudas económicas.',
+                'Avanzar en la formación y búsqueda de empleo.',
+                'Garantizar una vivienda estable y la seguridad de Carmen y Mario.',
+            ]);
 
         $this->momento('2026-10-27 10:00');
         $this->seguimiento('ciam_demo.carmen.piso.seguimiento_1', $piso, $this->tsCss,
@@ -219,7 +134,7 @@ class DemoCiamSeeder extends EscenasCiam
             'telefono' => '622915034', 'telefono_hash' => hash('sha256', '622915034'),
         ]);
         $historia = $this->historia('ciam_demo.lucia', $lucia, $this->ciam, $this->ts);
-        $this->proteger($lucia, $this->ts, 'Víctima de violencia de género atendida en el CIAM (datos de la demo)');
+        $this->proteger('ciam_demo.lucia', $lucia, $this->ts, 'Víctima de violencia de género atendida en el CIAM (datos de la demo)');
 
         $this->entrevista('ciam_demo.lucia.entrevista_inicial', $historia, $this->ts, TipoEntrevista::Inicial,
             'Derivada por el SAVG 24h tras una agresión de su expareja. Ha denunciado; hay orden de protección. Vive con su hija Alba (11 años). Muy angustiada, duerme mal, teme encontrárselo al salir del trabajo.');
@@ -312,8 +227,13 @@ class DemoCiamSeeder extends EscenasCiam
 
         $sesiones = $this->tallerMalestares();
         $this->momento('2026-09-10 16:30');
+        $porCelebrar = [];
         foreach ($sesiones as $n => $sesion) {
-            $this->registrador->obtenerOCrear("ciam_demo.ines.taller.sesion_{$n}", Prescripcion::class, fn () => app(PrescripcionService::class)->crear([
+            $clave = "ciam_demo.ines.taller.sesion_{$n}";
+            if ($this->registrador->buscar($clave, Prescripcion::class) === null) {
+                $porCelebrar[] = $sesion;
+            }
+            $this->registrador->obtenerOCrear($clave, Prescripcion::class, fn () => app(PrescripcionService::class)->crear([
                 'profesional_id' => $this->psicologa->profesional_id,
                 'ciudadano_id' => $ines->id,
                 'plan_intervencion_id' => $pia->id,
@@ -323,7 +243,7 @@ class DemoCiamSeeder extends EscenasCiam
                 'fecha_inicio' => $sesion->fecha,
             ], $this->como($this->psicologa), inscribirEnCentro: true));
         }
-        foreach ($sesiones as $sesion) {
+        foreach ($porCelebrar as $sesion) {
             if ($sesion->estado === 'programada') {
                 $this->momento($sesion->fecha->toDateString().' 19:00');
                 app(CicloVidaActividadService::class)->marcarCelebrada($sesion, $this->como($this->direccion));
@@ -411,7 +331,7 @@ class DemoCiamSeeder extends EscenasCiam
             'telefono' => '644172093', 'telefono_hash' => hash('sha256', '644172093'),
         ]);
         $historia = $this->historia('ciam_demo.rosario', $rosario, $this->ciam, $this->psicologa);
-        $this->proteger($rosario, $this->psicologa, 'Familiar de una víctima mortal de violencia de género (datos de la demo)');
+        $this->proteger('ciam_demo.rosario', $rosario, $this->psicologa, 'Familiar de una víctima mortal de violencia de género (datos de la demo)');
         $this->entrevista('ciam_demo.rosario.entrevista_inicial', $historia, $this->psicologa, TipoEntrevista::Inicial,
             'Su hija fue asesinada por su pareja en junio. Se ocupa de sus dos nietos. Llega derivada por la Oficina de Asistencia a las Víctimas. Habla poco; dice que «tiene que estar bien por los niños».');
         $duelo = $this->ficha('ciam_demo.rosario.ficha_duelo', $historia, $this->psicologa, 'vg_familiares_duelo', [

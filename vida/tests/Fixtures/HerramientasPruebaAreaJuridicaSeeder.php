@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Intervencion\Database\Seeders;
+namespace Tests\Fixtures;
 
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
@@ -12,19 +12,7 @@ use Modules\Escalas\Models\TipoEscala;
 use Modules\Intervencion\Models\AreaEncargo;
 use Modules\Intervencion\Models\TipoFicha;
 
-/**
- * Herramientas de prueba del área jurídica (26 nov 2026), para probar en staging el circuito
- * completo de las actuaciones del encargo (docs/instrucciones-cli/2026-11-encargo-actuaciones.md):
- * una ficha de valoración, una escala y una plantilla de informe, asociadas al área `juridica`.
- *
- * No está en `DatabaseSeeder` ni en una migración: son herramientas de prueba y no deben llegar
- * a producción. Se ejecuta a mano (`php artisan db:seed --class=...`). Es idempotente: no
- * duplica nada ni toca lo que ya exista con el mismo nombre o código.
- *
- * La escala es un instrumento orientativo sin validar, y así lo dice su descripción. La
- * plantilla solo usa fuentes permitidas en un informe del encargo (EA-9): si no, el pivote del
- * área la rechazaría.
- */
+/** Fixture automatizado de las herramientas del área jurídica de actuaciones del encargo. */
 class HerramientasPruebaAreaJuridicaSeeder extends Seeder
 {
     use SoloFueraDeProduccion;
@@ -47,8 +35,6 @@ class HerramientasPruebaAreaJuridicaSeeder extends Seeder
     {
         $area = AreaEncargo::where('codigo', 'juridica')->first();
         if ($area === null) {
-            $this->command?->warn('No existe el área «juridica»: no se siembra nada.');
-
             return;
         }
 

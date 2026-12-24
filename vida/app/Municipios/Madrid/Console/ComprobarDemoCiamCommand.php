@@ -5,7 +5,9 @@ namespace App\Municipios\Madrid\Console;
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Models\User;
+use App\Services\Municipios\Carga\CodigosPaquete;
 use Database\Seeders\Demo\Ciam\GuionDemoCiam;
+use Database\Seeders\Demo\CredencialesDemo;
 use Database\Seeders\Demo\DemoRegistrador;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Auth;
@@ -51,8 +53,9 @@ class ComprobarDemoCiamCommand extends Command
 
         DB::beginTransaction();
         try {
-            $ciam = Centro::where('nombre', GuionDemoCiam::CIAM)->first();
-            $css = Centro::where('nombre', GuionDemoCiam::CSS)->first();
+            $codigos = app(CodigosPaquete::class);
+            $ciam = Centro::find($codigos->id('madrid', 'centro', 'MAD-C-CIAM-PUENTE-VALLECAS'));
+            $css = Centro::find($codigos->id('madrid', 'centro', 'MAD-C-11957'));
             if ($ciam === null || $css === null) {
                 $this->anotar('—', 'Centros de la demo', false, 'falta el CIAM o el CSS');
             } else {
@@ -155,7 +158,7 @@ class ComprobarDemoCiamCommand extends Command
 
         $tsCss = User::where('email', 'ts1.css@vida.local')->value('id');
         $piso = PlanDeIntervencion::withoutGlobalScopes()->whereIn('historia_id', $historias)
-            ->whereHas('tipoPlan', fn ($q) => $q->where('slug', 'piso'))->where('estado', 'activo')->first();
+            ->whereHas('tipoPlan', fn ($q) => $q->where('slug', 'asp_general'))->where('estado', 'activo')->first();
         $referencia = DB::table('asignaciones_profesional')->whereIn('historia_id', $historias)->where('profesional_id', $tsCss)->whereNull('fecha_fin')->exists();
         $this->anotar('1, 3', 'Carmen con PISO activo de ts1.css, su referencia', $piso !== null && $piso->profesional_responsable_id === $tsCss && $referencia,
             $piso === null ? 'sin PISO activo' : ($referencia ? 'el PISO es de otra profesional' : 'ts1.css no es su referencia'));
@@ -415,7 +418,7 @@ class ComprobarDemoCiamCommand extends Command
     /** @return array<string, string>|null Contraseña por usuario del fichero local; null si no se puede leer. */
     private function credenciales(): ?array
     {
-        $ruta = database_path('seeders/worlds/credenciales-demo.json');
+        $ruta = app(CredencialesDemo::class)->ruta();
         if (! is_readable($ruta)) {
             $this->filas[] = ['§1', 'credenciales-demo.json', '⚠', 'no existe o no se puede leer con este usuario'];
 

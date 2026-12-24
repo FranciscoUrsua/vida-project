@@ -6,7 +6,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Documentos\Models\PlantillaInforme;
 use Modules\Documentos\Support\InformeEncargo;
 use Modules\Escalas\Models\TipoEscala;
-use Modules\Intervencion\Database\Seeders\HerramientasPruebaAreaJuridicaSeeder;
 use Modules\Intervencion\Models\AreaEncargo;
 use Modules\Intervencion\Models\TipoFicha;
 use Modules\Intervencion\Services\Actuaciones\ContextoActuacion;
@@ -15,6 +14,7 @@ use Modules\Intervencion\Services\CajaHerramientasEncargo;
 use Modules\Intervencion\Services\EncargoService;
 use Modules\Intervencion\Tests\Concerns\EncargoTestSetup;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Fixtures\HerramientasPruebaAreaJuridicaSeeder;
 use Tests\TestCase;
 
 /**

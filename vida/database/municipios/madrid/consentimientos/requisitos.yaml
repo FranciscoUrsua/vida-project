@@ -1,0 +1,16 @@
+# DS-2026-12-23-03: requisitos de acción de la configuración municipal.
+requisitos:
+  - codigo: ciam-pv-autorizacion-actividades-menores
+    centro: MAD-C-CIAM-PUENTE-VALLECAS
+    consentimiento: autorizacion_actividades_menores
+    accion: inscribir_actividad
+    ambito: centro
+    condicion: { tipo: edad_menor_que, n: 18 }
+    nivel: salvable
+  - codigo: ciam-pia-psicologica-infantil
+    centro: MAD-C-CIAM-PUENTE-VALLECAS
+    consentimiento: atencion_psicologica_menores
+    accion: crear_plan
+    ambito: tipo_plan
+    tipo_plan: pia_psicologica_infantil
+    nivel: bloqueante

@@ -15,6 +15,11 @@ class InstantaneaListarCommand extends Command
 
     public function handle(GestorInstantaneas $gestor): int
     {
+        if (app()->isProduction()) {
+            $this->error('Los puntos de mundos no están disponibles en producción.');
+
+            return self::FAILURE;
+        }
         $lista = $gestor->listar();
         if ($lista === []) {
             $this->info("No hay instantáneas en {$gestor->ruta()}.");
@@ -22,8 +27,9 @@ class InstantaneaListarCommand extends Command
             return self::SUCCESS;
         }
 
-        $this->table(['Nombre', 'Fecha', 'Commit', 'Base', 'Tamaño'], array_map(fn (array $m) => [
+        $this->table(['Nombre', 'Tipo', 'Fecha', 'Commit', 'Base', 'Tamaño'], array_map(fn (array $m) => [
             $m['nombre'],
+            $m['tipo'] ?? 'antigua sin certificar',
             $m['fecha'],
             substr((string) $m['commit'], 0, 8),
             $m['base'],

@@ -34,3 +34,5 @@ storage/test-results/
 
 # Bloqueos locales de operaciones de mundos y almacenamiento
 .vida-operaciones-*.lock
+.vida-operaciones-*.lock.pendiente
+.vida-operaciones-*.lock.actividad

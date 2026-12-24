@@ -28,6 +28,7 @@ modulos:
   - centros
   - consentimientos
   - servicios
+  - requisitos
 
 # Adaptadores del municipio, por nombre (config/municipios/<nombre>.php).
 adaptadores:

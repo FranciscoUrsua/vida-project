@@ -28,6 +28,12 @@ return [
 
     // Puntos de restauración de entornos de prueba y demo, nunca de producción
     // (instrucciones CLI de los datos de la demo de diciembre de 2026, paso 2).
+    'mundos' => [
+        'destructivos' => env('VIDA_MUNDOS_DESTRUCTIVOS', false),
+        'destino' => env('VIDA_MUNDOS_DESTINO', ''),
+        'control' => env('VIDA_MUNDOS_CONTROL', storage_path('framework/mundos-control')),
+    ],
+
     'instantaneas' => [
         'ruta' => env('VIDA_INSTANTANEAS_RUTA', '/var/backups/vida/instantaneas'),
 
@@ -44,10 +50,6 @@ return [
             'optimize:clear' => [],
             'queue:restart' => [],
         ],
-
-        // Comprobaciones de los datos de demo que se lanzan al terminar la restauración: todos los
-        // comandos registrados cuyo nombre encaja; si alguno falla, la restauración termina con error.
-        'comprobaciones' => '/^demo:[a-z0-9_-]+:comprobar$/',
 
         'binarios' => [
             'pg_dump' => env('VIDA_PG_DUMP', 'pg_dump'),

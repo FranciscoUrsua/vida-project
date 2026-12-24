@@ -3,12 +3,15 @@
 namespace App\Services\Municipios\Carga;
 
 use App\Models\MunicipioPaquete;
+use App\Services\Instantaneas\GestorInstantaneas;
+use App\Services\Mundos\DestinoMundos;
 use App\Services\Mundos\ExclusionOperaciones;
 use App\Services\Municipios\Carga\Modulos\CargaCentros;
 use App\Services\Municipios\Carga\Modulos\CargaConfiguracion;
 use App\Services\Municipios\Carga\Modulos\CargaConsentimientos;
 use App\Services\Municipios\Carga\Modulos\CargaOrganizacion;
 use App\Services\Municipios\Carga\Modulos\CargaPrestaciones;
+use App\Services\Municipios\Carga\Modulos\CargaRequisitos;
 use App\Services\Municipios\Carga\Modulos\CargaServicios;
 use App\Services\Municipios\Carga\Modulos\CargaTerritorio;
 use App\Services\Municipios\Carga\Modulos\CargaTiposCentro;
@@ -41,6 +44,7 @@ class CargadorPaquete
         CargaConsentimientos::MODULO => CargaConsentimientos::class,
         // Después de los centros: una prestación de un servicio puede tramitarla la UO de un centro
         CargaServicios::MODULO => CargaServicios::class,
+        CargaRequisitos::MODULO => CargaRequisitos::class,
     ];
 
     public function __construct(
@@ -59,7 +63,9 @@ class CargadorPaquete
      */
     public function cargar(PaqueteMunicipal $paquete, ?array $solo = null, bool $simular = false, ?string $usuario = null, ?int $userId = null): array
     {
-        return app(ExclusionOperaciones::class)->ejecutar([], fn () => $this->cargarConExclusion($paquete, $solo, $simular, $usuario, $userId));
+        $recursos = app()->isProduction() ? [] : [...array_values(app(GestorInstantaneas::class)->carpetasDeFicheros()), app(DestinoMundos::class)->control()];
+
+        return app(ExclusionOperaciones::class)->ejecutar($recursos, fn () => $this->cargarConExclusion($paquete, $solo, $simular, $usuario, $userId));
     }
 
     /**

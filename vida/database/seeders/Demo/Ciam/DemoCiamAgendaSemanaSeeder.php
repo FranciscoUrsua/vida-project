@@ -5,34 +5,29 @@ namespace Database\Seeders\Demo\Ciam;
 use App\Models\Ciudadano;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
+use Modules\Agenda\Enums\EstadoCuadrante;
 use Modules\Agenda\Enums\EstadoSlot;
 use Modules\Agenda\Enums\ModoAsignacionCita;
 use Modules\Agenda\Models\Cita;
+use Modules\Agenda\Models\CuadranteMes;
+use Modules\Agenda\Models\PerfilHorarioProfesional;
 use Modules\Agenda\Models\Slot;
 use Modules\Agenda\Models\SolicitudCita;
 use Modules\Agenda\Models\TipoCita;
 use Modules\Agenda\Services\Citas\CitacionService;
 use Modules\Agenda\Services\Citas\ProfesionalesConCita;
+use Modules\Agenda\Services\CuadranteGeneratorService;
+use Modules\Agenda\Services\CuadrantePublicadorService;
+use Modules\Agenda\Services\PerfilHorarioPorDefectoService;
 use Modules\Centro\Models\Centro;
+use RuntimeException;
 
 /**
- * Agendas de la semana en curso con algunas citas, para que la Agenda del centro no salga vacía
- * en la demo del CIAM: tres citas por profesional y día laborable, de lunes a viernes, en el CIAM
- * y en el CSS Entrevías. Se dan con `CitacionService::citarDirecto()` desde la ventanilla del
- * centro, como en `AgendaCentroPruebaSeeder`, así que quedan sus solicitudes y sus eventos.
- *
- * Escena 4 del guion: recepción da en directo una cita a Carmen con Lucía Benítez. Por eso solo se
- * ocupan tres de los huecos libres de cada día (quedan una docena) y nunca los de urgencias. Hoy
- * solo se citan huecos que aún no han empezado: una cita pasada sin cerrar no es realista.
- *
- * Las citas son de personas ficticias propias de este seeder, sin Historia Social, y no de las
- * del guion: Carmen y las demás tienen que llegar a la demo con las citas que da por hechas.
- *
- * Las fechas salen de la semana en curso: después de restaurar `demo-ciam` se puede relanzar, y
- * otra semana crea las citas de esa semana. Por `DemoRegistrador`, relanzarlo en la misma semana
- * no crea nada. Con CIAM_DEMO_DRY_RUN=1 lo hace todo y lo deshace.
- *
- * php artisan db:seed --class="Database\Seeders\Demo\Ciam\DemoCiamAgendaSemanaSeeder"
+ * Tres citas por profesional y día laborable de la semana de referencia del mundo.
+ * Conserva huecos libres, excluye urgencias y utiliza los servicios de cuadrantes y citación.
  */
 class DemoCiamAgendaSemanaSeeder extends EscenasCiam
 {
@@ -85,8 +80,61 @@ class DemoCiamAgendaSemanaSeeder extends EscenasCiam
         $this->tipo = TipoCita::activos()->where('codigo', 'cita')->firstOrFail();
         $lunes = $this->ahora->startOfWeek();
 
+        $this->prepararCuadrantes($this->ciam, 'ciam', $this->usuario('dir.ciam@vida.local'));
+        $this->prepararCuadrantes($this->css, 'css', $this->usuario('dir.css@vida.local'));
         $this->centro($this->ciam, 'ciam', $this->usuario('adm1.ciam@vida.local'), $this->personas('ciam', self::PERSONAS_CIAM), $lunes);
         $this->centro($this->css, 'css', $this->usuario('adm1.css@vida.local'), $this->personas('css', self::PERSONAS_CSS), $lunes);
+    }
+
+    private function prepararCuadrantes(Centro $centro, string $claveCentro, User $supervision): void
+    {
+        $profesionales = $this->profesionales($centro);
+        foreach ($profesionales as $profesional) {
+            $this->registrador->obtenerOCrear("ciam_demo.agenda.{$profesional->email}.perfil", PerfilHorarioProfesional::class, function () use ($profesional, $centro): PerfilHorarioProfesional {
+                $perfil = PerfilHorarioProfesional::activos()->delCentro($centro->id)->where('usuario_id', $profesional->id)->first()
+                    ?? app(PerfilHorarioPorDefectoService::class)->asignar($profesional, $centro, today());
+                if ($perfil === null) {
+                    throw new RuntimeException("Falta el perfil horario de {$profesional->email}.");
+                }
+                $perfil->update(['pendiente_verificar' => false]);
+
+                return $perfil;
+            });
+        }
+
+        $fechas = collect([today(), today()->addWeekdays(3)])->unique(fn (Carbon $fecha) => $fecha->format('Y-m'));
+        foreach ($fechas as $fecha) {
+            $clave = "ciam_demo.agenda.{$claveCentro}.{$fecha->format('Y-m')}";
+            $this->registrador->obtenerOCrear($clave, CuadranteMes::class, function () use ($centro, $supervision, $profesionales, $fecha): CuadranteMes {
+                if (CuadranteMes::where('centro_id', $centro->id)->where('anyo', $fecha->year)->where('mes', $fecha->month)->exists()) {
+                    throw new RuntimeException("Ya existe un cuadrante ajeno al mundo en {$centro->nombre} para ese mes.");
+                }
+                $cuadrante = CuadranteMes::create([
+                    'centro_id' => $centro->id, 'anyo' => $fecha->year, 'mes' => $fecha->month,
+                    'estado' => EstadoCuadrante::Borrador, 'generado_con_ia' => false, 'generado_automaticamente' => false,
+                ]);
+                Gate::forUser($supervision)->authorize('ajustar', $cuadrante);
+                // Las líneas y los huecos materializados son parte del cuadrante propio del mundo.
+                foreach ($profesionales as $profesional) {
+                    app(CuadranteGeneratorService::class)->generarBorrador($cuadrante, today(), $profesional->id);
+                }
+                $aviso = app(CuadrantePublicadorService::class)->publicar($cuadrante, $supervision->id);
+                if ($aviso !== null) {
+                    throw new RuntimeException($aviso);
+                }
+
+                return $cuadrante;
+            });
+        }
+    }
+
+    /** @return Collection<int, User> */
+    private function profesionales(Centro $centro): Collection
+    {
+        return User::whereIn('id', app(ProfesionalesConCita::class)->ids($centro))
+            ->whereHas('adscripcionesVigentes', fn ($consulta) => $consulta->where('unidad_organizativa_id', $centro->unidad_organizativa_id))
+            ->with('profesional.cargo')->orderBy('email')->get()
+            ->filter(fn (User $usuario) => $this->registrador->esDelMundo($usuario));
     }
 
     /**
@@ -94,8 +142,7 @@ class DemoCiamAgendaSemanaSeeder extends EscenasCiam
      */
     private function centro(Centro $centro, string $prefijo, User $ventanilla, array $personas, CarbonImmutable $lunes): void
     {
-        $profesionales = User::whereIn('id', app(ProfesionalesConCita::class)->ids($centro))
-            ->with('profesional.cargo')->orderBy('email')->get();
+        $profesionales = $this->profesionales($centro);
         $turno = 0;
 
         for ($dia = $lunes; $dia->lte($lunes->addDays(4)); $dia = $dia->addDay()) {

@@ -3,7 +3,6 @@
 namespace Modules\Consentimientos\Tests\Feature;
 
 use App\Models\Ciudadano;
-use Database\Seeders\Demo\ConsentimientosPruebaSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\File;
@@ -21,6 +20,7 @@ use Modules\Requisitos\Models\RequisitoAccion;
 use Modules\Requisitos\Tests\Concerns\RequisitosTestSetup;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Concerns\ConDatosMunicipioMadrid;
+use Tests\Fixtures\ConsentimientosPruebaSeeder;
 use Tests\TestCase;
 
 /**

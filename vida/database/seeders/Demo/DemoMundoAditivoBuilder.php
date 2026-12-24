@@ -7,6 +7,7 @@ use App\Models\DemoWorldRegistro;
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
 use App\Models\UsuarioUo;
+use Database\Seeders\Demo\Ciam\CargarGuionCiam;
 use Database\Seeders\Demo\Scenarios\CiamInformacion;
 use Database\Seeders\Demo\Scenarios\CiamParticipanteActividad;
 use Database\Seeders\Demo\Scenarios\CiamPiaActiva;
@@ -86,6 +87,10 @@ class DemoMundoAditivoBuilder
         $this->line('Resolviendo referencias a entidades existentes...');
         $refs = (new DemoReferenciaResolver($this->registrador, $worldConfig['municipio']))->resolver($worldConfig['existentes']);
 
+        if (in_array('ciam_guion', $worldConfig['extensiones'] ?? [], true)) {
+            CargarGuionCiam::comprobarConfiguracion($refs);
+        }
+
         $this->line('Creando profesionales...');
         $profesionales = $this->buildProfesionales($worldConfig['profesionales'], $refs);
 
@@ -116,6 +121,10 @@ class DemoMundoAditivoBuilder
             } else {
                 $this->line('Intervención comunitaria omitida: el centro no tiene el módulo activo.');
             }
+        }
+
+        if (in_array('ciam_guion', $worldConfig['extensiones'] ?? [], true)) {
+            (new CargarGuionCiam)->ejecutar($this->registrador, $refs);
         }
 
         // Devolver el generador global a un estado no determinista tras sembrarlo por ciudadana.
@@ -152,6 +161,7 @@ class DemoMundoAditivoBuilder
 
         foreach ($config as $prof) {
             $login = $prof['login'];
+            $fechaInicio = $prof['fecha_inicio'] ?? today();
             /** @var Centro $centro */
             $centro = $refs['centros'][$prof['centro']];
             /** @var Cargo $cargo */
@@ -175,7 +185,7 @@ class DemoMundoAditivoBuilder
                 'cargo_id' => $cargo->id,
                 'tipo_relacion_id' => $tipoRelacionId,
                 'email_profesional' => $login,
-                'fecha_inicio' => today(),
+                'fecha_inicio' => $fechaInicio,
                 'activo' => true,
                 'unidad_organizativa_id' => $uo->id,
             ]));
@@ -204,7 +214,7 @@ class DemoMundoAditivoBuilder
                 'usuario_id' => $user->id,
                 'unidad_organizativa_id' => $uo->id,
                 'tipo_vinculo' => 'interno',
-                'fecha_inicio' => today(),
+                'fecha_inicio' => $fechaInicio,
             ]));
 
             foreach ($prof['roles'] as $nombreRol) {
@@ -213,7 +223,7 @@ class DemoMundoAditivoBuilder
                 $this->registrador->obtenerOCrear("{$login}.rol.{$nombreRol}", UsuarioRol::class, fn () => UsuarioRol::create([
                     'usuario_id' => $user->id,
                     'rol_id' => $rol->id,
-                    'fecha_inicio' => today(),
+                    'fecha_inicio' => $fechaInicio,
                     'estado' => 'activo',
                 ]));
 

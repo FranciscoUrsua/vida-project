@@ -31,6 +31,8 @@ class DemoWorldLoader
     /** Modo aditivo: el mundo se añade a los datos existentes con demo:load. */
     public const MODO_ADITIVO = 'aditivo';
 
+    public const EXTENSIONES = ['ciam_guion'];
+
     /** Secciones admitidas en 'existentes', en orden de resolución. */
     public const SECCIONES_EXISTENTES = ['centros', 'tipos_plan', 'cargos', 'salas', 'tipos_actividad'];
 
@@ -82,7 +84,8 @@ class DemoWorldLoader
      *   modo: string,
      *   municipio: string,
      *   requiere: list<string>,
-     *   etiqueta: string|null,
+     *   extensiones: list<string>,
+     *   etiqueta: string,
      *   existentes: array<string, list<array<string, mixed>>>,
      *   tipo_plan: string|null,
      *   centros: list<array{id: string, nombre: string, tipo: string, tipo_centro: string, distrito: string, salas?: list<array{id: string, nombre: string, capacidad?: int, accesible?: bool}>}>,
@@ -130,6 +133,19 @@ class DemoWorldLoader
 
         $this->validateAditivo($raw, $worldName);
 
+        $extensiones = $raw['extensiones'] ?? [];
+        if (! is_array($extensiones) || ! array_is_list($extensiones)) {
+            throw new \InvalidArgumentException("[{$worldName}] Las extensiones deben ser una lista.");
+        }
+        foreach ($extensiones as $extension) {
+            if (! in_array($extension, self::EXTENSIONES, true)) {
+                throw new \InvalidArgumentException("[{$worldName}] Extensión desconocida.");
+            }
+        }
+        if (count(array_unique($extensiones)) !== count($extensiones)) {
+            throw new \InvalidArgumentException("[{$worldName}] Extensiones duplicadas.");
+        }
+
         return [
             'meta' => [
                 'nombre' => $raw['meta']['nombre'],
@@ -141,6 +157,7 @@ class DemoWorldLoader
             'modo' => $modo,
             'municipio' => $raw['municipio'],
             'requiere' => array_values($raw['requiere']),
+            'extensiones' => $extensiones,
             'etiqueta' => $raw['etiqueta'] ?? null,
             'existentes' => $raw['existentes'] ?? [],
             'tipo_plan' => $raw['tipo_plan'] ?? null,
@@ -318,6 +335,13 @@ class DemoWorldLoader
             }
 
             $login = $prof['login'];
+
+            if (isset($prof['fecha_inicio'])) {
+                $fecha = is_string($prof['fecha_inicio']) ? \DateTimeImmutable::createFromFormat('!Y-m-d', $prof['fecha_inicio']) : false;
+                if ($fecha === false || $fecha->format('Y-m-d') !== $prof['fecha_inicio']) {
+                    throw new \InvalidArgumentException("[{$worldName}] Fecha de inicio inválida del profesional {$login}.");
+                }
+            }
 
             if (isset($rolesPorLogin[$login])) {
                 throw new \InvalidArgumentException(

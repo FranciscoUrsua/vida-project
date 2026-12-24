@@ -1189,7 +1189,7 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Pregunta (literal):** ¿Autorizas incorporar al paquete de Madrid, mediante una configuración declarativa acotada y su cargador idempotente, el requisito salvable de autorización de actividades para menores de 18 años en CIAM Puente de Vallecas y el requisito bloqueante de consentimiento psicológico para `pia_psicologica_infantil`, con referencias estables y sin sobrescribir requisitos existentes? Así la demo los referenciará como configuración municipal, y sus seeders dejarán de crearlos o modificarlos.
 - **Contexto:** `ConsentimientosPruebaSeeder::cargar()` crea ambos requisitos para centros/tipos de plan ajenos al mundo. `DemoCiamSeeder::repuntarRequisitoPlanInfantil()` corrige el destinatario. El paquete contiene los tipos de consentimiento y el PIA infantil, pero no el mecanismo de carga de estos requisitos (`CargadorPaquete::ORDEN`). DS-2026-12-13-03 aprobó el tipo PIA infantil y su requisito bloqueante; falta decidir su traslado expreso a la configuración municipal. Los objetivos del paquete ya están sin numeración; retirar su retoque global en fase 3.
 - **Respuesta (literal):** «OK a DS--03.»
-- **Estado:** aprobada, pendiente de implementación.
+- **Estado:** aplicada y verificada en fase 3, módulo municipal `requisitos`.
 
 
 ## DS-2026-12-23-04
@@ -1208,4 +1208,23 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Pregunta (literal):** ¿Autorizas añadir al paquete Madrid una configuración de agenda común por tipo de centro para CIAM y CSS general (lunes a viernes de 09:00 a 19:00, cita ordinaria de 30 minutos, 20 % de huecos de urgencia, modo estándar), con tipos de cita y slot compatibles, sin sobrescribir configuración existente? El mundo crearía los perfiles y cuadrantes de sus profesionales ficticios y las citas del guion. Si prefieres otros horarios o reservar la configuración de agenda al administrador, indica cuáles deben ser las condiciones.
 - **Contexto:** las capas base y Madrid actuales carecen de horarios de tipo, tipos de slot y tipos de cita. La escena de recepción exige huecos libres, y DS-2026-12-21-01 exige citas ficticias. Los valores propuestos de duración, urgencia y modo son los valores por defecto de `TipoCentro`; el horario requiere decisión del responsable. La fase 3 exige una carga única desde base y paquete compatible y prohíbe subsanar la configuración municipal desde el mundo.
 - **Respuesta (literal):** «La configuración de agenda la prepara el administrador antes de cargar el mundo».
-- **Estado:** aprobada la preparación administrativa previa de la agenda. El mundo comprobará este requisito y creará sus perfiles, cuadrantes y citas ficticias con la configuración disponible; no se amplía el paquete municipal con horarios o tipos de cita/slot de ejemplo.
+- **Estado:** aplicada y verificada en fase 3; preparación administrativa previa de la agenda, comprobación del requisito y perfiles, cuadrantes y citas ficticias del mundo.
+- **Precisión posterior (verificación en `vida_testing`):** la instalación migrada sí dispone del tipo de cita genérico `cita`. Sigue faltando la configuración efectiva de horarios y rejillas de los centros; la decisión aprobada se mantiene.
+
+## DS-2026-12-23-06
+
+- **Fecha y hora:** 2026-12-23 17:50 (Europe/Madrid)
+- **Tarea:** fase 3; encuesta del taller de Inés del guion CIAM.
+- **Pregunta (literal):** El guion CIAM requiere grabar una encuesta de satisfacción anónima del taller de Inés. El paquete Madrid aún no activa las encuestas para el tipo de centro CIAM. ¿Autorizas declararlo para todos los centros de tipo CIAM en el paquete Madrid, respetando la configuración existente, o prefieres que el administrador lo habilite antes de cargar el mundo, igual que la agenda?
+- **Contexto:** `TipoCentro.usa_encuestas_satisfaccion` tiene valor por defecto falso; la prueba antigua `DemoCiamTest` lo activaba directamente en el tipo. El guion vigente incluye la encuesta en la escena 7; la carga de mundo no puede modificar la configuración de los centros municipales.
+- **Respuesta (literal):** «El administrador las habilita antes de cargar el mundo».
+- **Estado:** aplicada y verificada en fase 3; habilitación administrativa previa, sin modificarla al cargar el mundo.
+
+## DS-2026-12-23-07
+
+- **Fecha y hora:** 2026-12-23 18:02 (Europe/Madrid)
+- **Tarea:** fases 4 y 5; ejecución duradera de operaciones y exclusión de escrituras ordinarias.
+- **Pregunta (literal):** ¿Autorizas un registro de solicitudes y resultados en ficheros de control fuera de las carpetas restauradas, procesado por un comando específico de mundos mediante el planificador existente de VIDA? Las operaciones permitidas estarían cerradas a la lista de mundos e instantáneas y se comprobaría la autorización al solicitarlas y ejecutarlas. Para restaurar o reemplazar, propongo exigir un destino desechable habilitado expresamente, modo mantenimiento compartido por los procesos y exclusión de las peticiones y trabajos activos de VIDA; si no se puede garantizar esa exclusión, se rechaza la operación. El administrador debe garantizar que no hay otros escritores ajenos a VIDA en ese destino. No se instalaría infraestructura ni se habilitaría ningún entorno ahora.
+- **Contexto:** la cola por defecto y su caché pueden vivir en la BD restaurada. El planificador existente ejecuta cada minuto, pero no hay registro de operaciones que sobreviva a restauraciones ni una barrera que espere a las peticiones o jobs ya iniciados. RN-MDO-15 exige ejecución autónoma que sobreviva a desconexión del navegador. La fase 4 exige mantener la exclusión incluso durante la restauración y no reabrir un estado parcial.
+- **Respuesta (literal):** «Sí, autorizo la solución propuesta».
+- **Estado:** aprobada la ejecución duradera por el planificador y la barrera de operaciones ordinarias, con las condiciones anteriores.

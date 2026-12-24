@@ -2,13 +2,19 @@
 
 namespace Tests\Feature\Sistema;
 
+use App\Models\User;
 use App\Services\Instantaneas\GestorInstantaneas;
+use App\Services\Mundos\DestinoMundos;
+use App\Services\Mundos\ExclusionOperaciones;
+use App\Services\Mundos\SolicitudesMundos;
+use Database\Seeders\DatosInicialesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\ConDatosMunicipioMadrid;
 use Tests\TestCase;
 
 /**
@@ -22,6 +28,7 @@ use Tests\TestCase;
  */
 class InstantaneaTest extends TestCase
 {
+    use ConDatosMunicipioMadrid;
     use RefreshDatabase;
 
     /** @var array<int, string> */
@@ -38,6 +45,10 @@ class InstantaneaTest extends TestCase
     {
         parent::setUp();
 
+        $efectiva = DB::selectOne('SELECT current_database() AS base, current_user AS usuario');
+        $this->assertMatchesRegularExpression('/^vida_testing(?:_test_[0-9]+)?$/', $efectiva->base);
+        $this->assertSame(DB::connection()->getConfig('username'), $efectiva->usuario);
+
         $raiz = $this->carpetaTemporalDeTest('instantaneas');
         File::deleteDirectory($raiz);
         $this->storage = $raiz.'/storage/app';
@@ -49,9 +60,11 @@ class InstantaneaTest extends TestCase
             'vida.instantaneas.carpetas' => ['storage' => $this->storage],
             'vida.instantaneas.mantenimiento' => false,
             'vida.instantaneas.tras_restaurar' => [],
-            // Solo la de TF-INST-06: las de las demos reales fallarían sobre la base de tests
-            'vida.instantaneas.comprobaciones' => '/^demo:prueba:comprobar$/',
+            'vida.mundos.control' => $raiz.'/control',
+            'vida.mundos.destructivos' => true,
+            'filesystems.disks.documentos.root' => $this->storage.'/documentos',
         ]);
+        config(['vida.mundos.destino' => app(DestinoMundos::class)->huella()]);
 
         Schema::dropIfExists(self::POSTERIOR);
         Schema::dropIfExists(self::TABLA);
@@ -83,7 +96,8 @@ class InstantaneaTest extends TestCase
     #[Test]
     public function tf_inst_01_restaurar_devuelve_la_base_y_los_ficheros_al_momento_de_la_instantanea(): void
     {
-        $this->artisan('vida:instantanea:crear', ['nombre' => 'prueba'])->assertSuccessful();
+        $codigo = Artisan::call('vida:instantanea:crear', ['nombre' => 'prueba']);
+        $this->assertSame(0, $codigo, Artisan::output());
 
         $manifiesto = app(GestorInstantaneas::class)->manifiesto('prueba');
         $this->assertSame(DB::connection()->getDatabaseName(), $manifiesto['base']);
@@ -148,6 +162,7 @@ class InstantaneaTest extends TestCase
         File::put($carpeta.'/storage.tar.gz', substr($tar, 0, intdiv(strlen($tar), 2)));
         $manifiesto = json_decode(File::get($carpeta.'/manifiesto.json'), true);
         $manifiesto['ficheros']['storage.tar.gz']['sha256'] = hash_file('sha256', $carpeta.'/storage.tar.gz');
+        $manifiesto['ficheros']['storage.tar.gz']['bytes'] = File::size($carpeta.'/storage.tar.gz');
         File::put($carpeta.'/manifiesto.json', (string) json_encode($manifiesto));
         $this->cambiarDatos();
 
@@ -194,6 +209,7 @@ class InstantaneaTest extends TestCase
         File::put($carpeta.'/base.dump', substr($volcado, 0, intdiv(strlen($volcado), 2)));
         $manifiesto = json_decode(File::get($carpeta.'/manifiesto.json'), true);
         $manifiesto['ficheros']['base.dump']['sha256'] = hash_file('sha256', $carpeta.'/base.dump');
+        $manifiesto['ficheros']['base.dump']['bytes'] = File::size($carpeta.'/base.dump');
         File::put($carpeta.'/manifiesto.json', (string) json_encode($manifiesto));
         $this->cambiarDatos();
 
@@ -204,18 +220,23 @@ class InstantaneaTest extends TestCase
     }
 
     #[Test]
-    public function tf_inst_06_al_terminar_lanza_las_comprobaciones_de_demo_y_falla_si_alguna_falla(): void
+    public function tf_mdo_06_fallo_posterior_recupera_el_estado_previo(): void
     {
-        Artisan::command('demo:prueba:comprobar', function (): int {
-            $this->comment('comprobación lanzada');
-
-            return 1;
+        $veces = 0;
+        Artisan::command('demo:prueba:comprobar', function () use (&$veces): int {
+            return ++$veces === 1 ? 1 : 0;
         });
         $this->artisan('vida:instantanea:crear', ['nombre' => 'prueba'])->assertSuccessful();
+        $this->cambiarDatos();
+        config(['vida.instantaneas.tras_restaurar' => ['demo:prueba:comprobar' => []]]);
 
         $this->artisan('vida:instantanea:restaurar', ['nombre' => 'prueba', '--confirmar' => true])
-            ->expectsOutputToContain('comprobación lanzada')
+            ->expectsOutputToContain('Se recuperó el estado previo')
             ->assertFailed();
+        $this->assertSame('cambiado', $this->valor());
+        $this->assertSame('cambiado', File::get($this->storage.'/documentos/hoja.txt'));
+        $this->assertFileExists($this->storage.'/documentos/nueva.txt');
+        $this->assertCount(2, app(GestorInstantaneas::class)->listar());
     }
 
     #[Test]
@@ -237,5 +258,56 @@ class InstantaneaTest extends TestCase
 
         $this->artisan('vida:instantanea:crear', ['nombre' => 'prueba', '--sobrescribir' => true])->assertSuccessful();
         $this->artisan('vida:instantanea:crear', ['nombre' => '../fuera'])->assertFailed();
+    }
+
+    #[Test]
+    public function tf_mdo_07_sin_habilitacion_confirmacion_o_exclusion_no_hay_restauracion(): void
+    {
+        $this->artisan('vida:instantanea:crear', ['nombre' => 'prueba'])->assertSuccessful();
+        $this->cambiarDatos();
+        config(['vida.mundos.destructivos' => false]);
+        $this->artisan('vida:instantanea:restaurar', ['nombre' => 'prueba', '--confirmar' => true])->assertFailed();
+        config(['vida.mundos.destructivos' => true]);
+        $this->artisan('vida:instantanea:restaurar', ['nombre' => 'prueba', '--no-interaction' => true])->assertFailed();
+        $salir = app(ExclusionOperaciones::class)->adquirirCompartido(app(DestinoMundos::class)->recursos());
+        try {
+            $this->artisan('vida:instantanea:restaurar', ['nombre' => 'prueba', '--confirmar' => true])->assertFailed();
+        } finally {
+            $salir();
+        }
+        $this->assertSame('cambiado', $this->valor());
+    }
+
+    #[Test]
+    public function tf_mdo_05_reemplaza_desde_limpio_y_restaura_trabajo(): void
+    {
+        $gestor = app(GestorInstantaneas::class);
+        $gestor->crear('base-antes');
+        try {
+            $this->seed(DatosInicialesSeeder::class);
+            $this->cargarMunicipioMadrid();
+            $admin = User::factory()->create();
+            $admin->assignRole('adm_sistema');
+            $this->artisan('vida:instantanea:crear', ['nombre' => 'limpio', '--limpia' => true, '--certificar' => true])->assertSuccessful();
+            $this->artisan('demo:load', ['--world' => 'prueba_atencion'])->assertSuccessful();
+            $this->assertSame(2, DB::table('ciudadanos')->count());
+            $centros = DB::table('centros')->count();
+            $this->cambiarDatos();
+            $gestor->crear('trabajo');
+            DB::table(self::TABLA)->update(['valor' => 'posterior']);
+            $solicitudes = app(SolicitudesMundos::class);
+            $solicitud = $solicitudes->solicitar($admin, 'restaurar', punto: 'trabajo', confirmacion: 'trabajo');
+            $this->artisan('vida:mundos:procesar')->assertSuccessful();
+            $this->assertSame('completada', collect($solicitudes->listar())->firstWhere('id', $solicitud)['estado']);
+            $this->assertSame('cambiado', $this->valor());
+            $this->artisan('demo:reset', ['--world' => 'prueba_atencion', '--punto-limpio' => 'trabajo', '--confirmar' => true])->assertFailed();
+            $this->artisan('demo:reset', ['--world' => 'prueba_atencion', '--punto-limpio' => 'limpio', '--confirmar' => true])->assertSuccessful();
+            $this->assertSame('original', $this->valor());
+            $this->assertSame(2, DB::table('ciudadanos')->count());
+            $this->assertSame($centros, DB::table('centros')->count());
+            $this->assertFileDoesNotExist($this->storage.'/documentos/nueva.txt');
+        } finally {
+            $gestor->restaurar('base-antes', 'base-antes');
+        }
     }
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureTieneRol;
+use App\Http\Middleware\ExcluirOperacionesMundos;
 use App\Http\Middleware\ExigirCambioContrasena;
 use App\Http\Middleware\PrimerAcceso;
 use App\Support\Errores\IdentificadorError;
@@ -23,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
     // Comandos de los adaptadores de cada municipio (separación del municipio de Madrid, tarea 3.2)
     ->withCommands([__DIR__.'/../app/Municipios/Madrid/Console'])
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prepend(ExcluirOperacionesMundos::class);
         $middleware->trustProxies(at: '*');
 
         // tus alias existentes...

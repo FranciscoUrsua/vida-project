@@ -18,6 +18,10 @@ use Modules\Consentimientos\Services\HojaConsentimientoPdf;
 use Modules\Intervencion\Enums\ContenidoEscalasDocumento;
 use Modules\Intervencion\Enums\PeriodicidadSeguimiento;
 use Modules\Prestaciones\Enums\ViaAcceso;
+use Modules\Requisitos\Enums\AccionRequisito;
+use Modules\Requisitos\Enums\AmbitoRequisito;
+use Modules\Requisitos\Enums\NivelRequisito;
+use Modules\Requisitos\Support\Condicion;
 use RuntimeException;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Yaml\Exception\ParseException;
@@ -35,7 +39,7 @@ use Throwable;
  */
 class ValidadorPaquete
 {
-    public const MODULOS = ['configuracion', 'organizacion', 'territorio', 'tipos_centro', 'tipos_plan', 'prestaciones', 'centros', 'consentimientos', 'servicios'];
+    public const MODULOS = ['configuracion', 'organizacion', 'territorio', 'tipos_centro', 'tipos_plan', 'prestaciones', 'centros', 'consentimientos', 'servicios', 'requisitos'];
 
     private const UO = 'organizacion/uo.yaml';
 
@@ -48,6 +52,8 @@ class ValidadorPaquete
     private const TIPOS_PLAN = 'intervencion/tipos_plan.yaml';
 
     private const CONSENTIMIENTOS = 'consentimientos/tipos.yaml';
+
+    private const REQUISITOS = 'consentimientos/requisitos.yaml';
 
     private const DISTRITOS = 'territorio/distritos.csv';
 
@@ -89,6 +95,7 @@ class ValidadorPaquete
         self::PRESTACIONES => 'prestaciones',
         self::CENTROS => 'centros',
         self::CONSENTIMIENTOS => 'consentimientos',
+        self::REQUISITOS => 'requisitos',
     ];
 
     private ResultadoValidacion $resultado;
@@ -137,6 +144,7 @@ class ValidadorPaquete
         $this->centros($paquete);
         $this->consentimientos($paquete);
         $this->servicios($paquete);
+        $this->requisitos($paquete);
 
         return $this->resultado;
     }
@@ -447,6 +455,37 @@ class ValidadorPaquete
             foreach (array_unique($etiquetas[1]) as $etiqueta) {
                 if (! in_array($etiqueta, HojaConsentimientoPdf::ETIQUETAS, true)) {
                     $this->resultado->error($fichero, '', "merge tag desconocido {{{$etiqueta}}} (se conocen: ".implode(', ', HojaConsentimientoPdf::ETIQUETAS).')');
+                }
+            }
+        }
+    }
+
+    private function requisitos(PaqueteMunicipal $paquete): void
+    {
+        $codigos = [];
+        foreach ($this->lista($this->leerYaml($paquete, self::REQUISITOS), 'requisitos', self::REQUISITOS) as $i => $datos) {
+            $donde = $this->donde('requisitos', $i, $datos['codigo'] ?? null);
+            $this->reglas(self::REQUISITOS, $donde, $datos, [
+                'codigo' => ['required', 'string'],
+                'centro' => ['required', 'string'],
+                'consentimiento' => ['required', 'string'],
+                'accion' => ['required', 'in:'.$this->valores(AccionRequisito::class)],
+                'ambito' => ['required', 'in:centro,tipo_plan'],
+                'tipo_plan' => ['required_if:ambito,tipo_plan', 'string'],
+                'nivel' => ['required', 'in:'.$this->valores(NivelRequisito::class)],
+                'condicion' => ['nullable', 'array'],
+            ]);
+            $this->repetido(self::REQUISITOS, $donde, $codigos, (string) ($datos['codigo'] ?? ''));
+            $accion = AccionRequisito::tryFrom((string) ($datos['accion'] ?? ''));
+            $ambito = AmbitoRequisito::tryFrom((string) ($datos['ambito'] ?? ''));
+            if ($accion !== null && $ambito !== null && ! $accion->admiteAmbito($ambito)) {
+                $this->resultado->error(self::REQUISITOS, $donde, 'la acción no admite el ámbito');
+            }
+            if (is_array($datos['condicion'] ?? null)) {
+                try {
+                    Condicion::desdeArray($datos['condicion']);
+                } catch (\DomainException $e) {
+                    $this->resultado->error(self::REQUISITOS, $donde, $e->getMessage());
                 }
             }
         }

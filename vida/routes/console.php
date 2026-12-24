@@ -52,3 +52,7 @@ Schedule::command('consentimientos:mantenimiento')->dailyAt('00:20')->withoutOve
 // Latido del planificador: sistema:vigilar (cron.d, cada hora y fuera del planificador) avisa
 // a adm_sistema si deja de llegar (bloqueantes de la 1.0, fase 7).
 Schedule::call(fn (LatidoPlanificador $latido) => $latido->registrar())->everyMinute()->name('sistema:latido');
+
+if (! app()->isProduction()) {
+    Schedule::command('vida:mundos:procesar')->everyMinute()->evenInMaintenanceMode()->name('mundos:procesar');
+}

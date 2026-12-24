@@ -12,6 +12,8 @@ use App\Services\AmbitoUsuario;
 use App\Services\Auditoria\AuditarAutenticacion;
 use App\Services\Auth\LimiteIntentosAcceso;
 use App\Services\Geocodificacion\ParserDireccion;
+use App\Services\Mundos\BarreraEscrituras;
+use App\Services\Mundos\ExclusionOperaciones;
 use App\Services\Sistema\Comprobaciones\ComprobacionAntivirus;
 use App\Services\Sistema\Comprobaciones\ComprobacionCallejero;
 use App\Services\Sistema\Comprobaciones\ComprobacionColaFallidos;
@@ -45,6 +47,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->singleton(ExclusionOperaciones::class);
+        $this->app->singleton(BarreraEscrituras::class);
         $this->app->scoped(AmbitoUsuario::class);
         $this->app->scoped(CentroDeUsuario::class);
 
@@ -65,6 +69,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->app->make(BarreraEscrituras::class)->registrar();
         // El ámbito se cachea por petición: cualquier cambio de adscripciones, organigrama,
         // centros o UO funcional de un tipo lo invalida para que no quede desfasado (RN-13)
         // (CentroDeUsuario olvida lo suyo a la vez que AmbitoUsuario)

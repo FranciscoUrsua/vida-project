@@ -25,6 +25,7 @@ class BackofficePolicy
         'verLogAlertas' => 'verLogAlertas',
         'gestionarTiposSlot' => 'gestionarTiposSlot',
         'verEstadoSistema' => 'verEstadoSistema',
+        'gestionarMundos' => 'gestionarMundos',
     ];
 
     /** Listados de documentos e informes del backoffice (`DocumentoResource`, `InformeResource`). */
@@ -70,5 +71,10 @@ class BackofficePolicy
     public function verEstadoSistema(User $usuario): bool
     {
         return $usuario->can('backoffice.estado_ver');
+    }
+
+    public function gestionarMundos(User $usuario): bool
+    {
+        return ! app()->isProduction() && $usuario->desactivado_en === null && $usuario->can('configuracion.acceder');
     }
 }

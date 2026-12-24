@@ -31,6 +31,10 @@ final class CredencialesDemo
     /** @var array<string, string> */
     private array $nuevas = [];
 
+    private ?string $contenidoAnterior = null;
+
+    private bool $escrito = false;
+
     public function __construct(?string $ruta = null)
     {
         $this->ruta = $ruta ?? database_path(self::FICHERO);
@@ -63,26 +67,49 @@ final class CredencialesDemo
             return;
         }
 
+        if (is_file($this->ruta)) {
+            $anterior = file_get_contents($this->ruta);
+            if ($anterior === false) {
+                throw new RuntimeException('No se pudo conservar el fichero de credenciales anterior.');
+            }
+            $this->contenidoAnterior = $anterior;
+        }
+        $json = json_encode($this->contrasenas, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n";
+        $this->escribir($json);
+        $this->escrito = true;
+    }
+
+    public function compensar(): void
+    {
+        if (! $this->escrito) {
+            return;
+        }
+        if ($this->contenidoAnterior !== null) {
+            $this->escribir($this->contenidoAnterior);
+        } elseif (is_file($this->ruta) && ! unlink($this->ruta)) {
+            throw new RuntimeException('No se pudo retirar el fichero nuevo de credenciales.');
+        }
+        $this->escrito = false;
+    }
+
+    private function escribir(string $json): void
+    {
         if (! is_dir(dirname($this->ruta)) && ! mkdir(dirname($this->ruta), 0700, true) && ! is_dir(dirname($this->ruta))) {
             throw new RuntimeException("No se puede escribir el fichero de credenciales en {$this->ruta}.");
         }
 
-        $json = json_encode($this->contrasenas, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n";
         $temporal = tempnam(dirname($this->ruta), '.credenciales-');
 
         if ($temporal === false) {
             throw new RuntimeException("No se puede escribir el fichero de credenciales en {$this->ruta}.");
         }
 
-        chmod($temporal, 0600);
-
-        if (file_put_contents($temporal, $json) === false || ! rename($temporal, $this->ruta)) {
+        if (! chmod($temporal, 0600) || file_put_contents($temporal, $json) !== strlen($json) || ! rename($temporal, $this->ruta)) {
             @unlink($temporal);
 
             throw new RuntimeException("No se puede escribir el fichero de credenciales en {$this->ruta}.");
         }
 
-        chmod($this->ruta, 0600);
     }
 
     /**

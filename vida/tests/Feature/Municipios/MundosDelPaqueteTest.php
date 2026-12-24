@@ -2,19 +2,27 @@
 
 namespace Tests\Feature\Municipios;
 
+use App\Filament\Pages\DemoWorldsPage;
 use App\Models\Ciudadano;
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
+use App\Services\Mundos\CargaMundo;
 use App\Services\Mundos\ExclusionOperaciones;
+use App\Services\Mundos\SolicitudesMundos;
 use App\Services\Municipios\Carga\CodigosPaquete;
 use Database\Seeders\DatosInicialesSeeder;
+use Database\Seeders\Demo\CredencialesDemo;
 use Database\Seeders\Demo\DemoWorldLoader;
 use Database\Seeders\Demo\PaqueteDelMundo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Livewire\Livewire;
 use Modules\Centro\Models\Centro;
+use Modules\Documentos\Contracts\AlmacenDocumentos;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Yaml\Yaml;
 use Tests\Concerns\ConDatosMunicipioMadrid;
@@ -46,7 +54,7 @@ class MundosDelPaqueteTest extends TestCase
             ->expectsOutputToContain('vida:municipio:cargar madrid')
             ->assertExitCode(1);
         $this->artisan('demo:reset', ['--world' => 'demo_formacion', '--no-interaction' => true])
-            ->expectsOutputToContain('temporalmente deshabilitado')
+            ->expectsOutputToContain('reset antiguo permanece deshabilitado')
             ->assertExitCode(1);
 
         // Y no han creado ni borrado nada
@@ -85,7 +93,7 @@ class MundosDelPaqueteTest extends TestCase
         });
 
         $this->artisan('demo:reset', ['--world' => 'prueba_atencion', '--no-interaction' => true])
-            ->expectsOutputToContain('temporalmente deshabilitado')
+            ->expectsOutputToContain('reset antiguo permanece deshabilitado')
             ->assertExitCode(1);
 
         $this->assertEmpty(array_filter($sentencias, fn (string $sql) => stripos($sql, 'truncate') !== false));
@@ -130,16 +138,11 @@ class MundosDelPaqueteTest extends TestCase
         $this->assertSame($fechaOriginal, DB::table('demo_mundos')->where('identidad', 'prueba_atencion')->value('fecha_referencia'));
         $this->travelBack();
         $this->app->forgetInstance(DemoWorldLoader::class);
-        $this->assertSame(0, Artisan::call('demo:load', ['--world' => 'demo_ciam']), Artisan::output());
-        $this->assertGreaterThan(2, DB::table('ciudadanos')->count());
-        $this->assertSame(2, DB::table('ciudadanos')->whereIn('id', $ids)->count());
-        $this->assertEquals($antes, DB::table('centros')->orderBy('id')->get()->toArray());
         $registros = DB::table('demo_world_registros')->count();
-        $resultado = Artisan::call('demo:load', ['--world' => 'demo_ciam']);
-        $salida = Artisan::output();
-        $this->assertSame(0, $resultado, $salida);
+        $this->artisan('demo:load', ['--world' => 'demo_ciam'])
+            ->expectsOutputToContain('Habilita las encuestas de satisfacción')->assertFailed();
         $this->assertSame($registros, DB::table('demo_world_registros')->count());
-        $this->assertStringContainsString('0 registros creados', $salida);
+        $this->assertEquals($antes, DB::table('centros')->orderBy('id')->get()->toArray());
     }
 
     /** TF-MDO-07 — Otra conexión no puede cargar mientras se mantiene el bloqueo de la base. */
@@ -154,5 +157,80 @@ class MundosDelPaqueteTest extends TestCase
                 ->assertExitCode(1);
         });
         $this->artisan('vida:municipio:cargar', ['slug' => 'madrid', '--solo' => 'tipos_centro', '--dry-run' => true])->assertSuccessful();
+    }
+
+    #[Test]
+    public function tf_mdo_04_fallo_y_simulacion_compensan_custodia(): void
+    {
+        $this->seed(DatosInicialesSeeder::class);
+        $this->cargarMunicipioMadrid();
+        Storage::fake('documentos');
+        $anterior = (string) Str::uuid();
+        $nuevo = (string) Str::uuid();
+        $almacen = app(AlmacenDocumentos::class);
+        $almacen->guardar($anterior, 'objeto previo cifrado');
+
+        foreach ([false, true] as $simular) {
+            try {
+                app(CargaMundo::class)->cargar('prueba_atencion', $simular, function (string $mensaje) use ($nuevo, $simular): void {
+                    if (str_starts_with($mensaje, 'Invariantes verificadas')) {
+                        app(AlmacenDocumentos::class)->guardar($nuevo, 'objeto de la carga');
+                        if (! $simular) {
+                            throw new \RuntimeException('Fallo de prueba tras la escritura.');
+                        }
+                    }
+                });
+                $this->assertTrue($simular);
+            } catch (\RuntimeException $e) {
+                $this->assertFalse($simular);
+                $this->assertSame('Fallo de prueba tras la escritura.', $e->getMessage());
+            }
+            $this->assertTrue($almacen->existe($anterior));
+            $this->assertFalse($almacen->existe($nuevo));
+            $this->assertSame(0, DB::table('demo_world_registros')->count());
+            $this->assertFileDoesNotExist(app(CredencialesDemo::class)->ruta());
+        }
+    }
+
+    #[Test]
+    public function tf_mdo_08_las_solicitudes_sobreviven_a_la_peticion_y_revalidan_acceso(): void
+    {
+        $this->seed(DatosInicialesSeeder::class);
+        $this->cargarMunicipioMadrid();
+        $admin = User::factory()->create();
+        $admin->assignRole('adm_sistema');
+        $servicio = app(SolicitudesMundos::class);
+        $this->actingAs($admin);
+        Livewire::test(DemoWorldsPage::class)->callAction('simular_prueba_atencion')->assertNotified('Solicitud registrada');
+        $simulacion = $servicio->listar()[0]['id'];
+        $this->assertSame(0, DB::table('ciudadanos')->count());
+        try {
+            $servicio->solicitar($admin, 'cargar', 'prueba_atencion');
+            $this->fail('Se aceptaron dos operaciones incompatibles.');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('pendiente', $e->getMessage());
+        }
+
+        $this->artisan('vida:mundos:procesar')->assertSuccessful();
+        $resultado = collect(app(SolicitudesMundos::class)->listar())->firstWhere('id', $simulacion);
+        $this->assertSame('completada', $resultado['estado']);
+        $this->assertGreaterThan(0, array_sum($resultado['resultado']['creados']));
+        $this->assertSame(0, DB::table('ciudadanos')->count());
+
+        $solicitud = $servicio->solicitar($admin, 'cargar', 'prueba_atencion');
+        $admin->syncRoles([]);
+        $this->artisan('vida:mundos:procesar')->assertSuccessful();
+        $resultado = collect($servicio->listar())->firstWhere('id', $solicitud);
+        $this->assertSame('fallida', $resultado['estado']);
+        $this->assertStringContainsString('autorización', $resultado['resultado']['mensaje']);
+        $this->assertSame(0, DB::table('ciudadanos')->count());
+
+        $admin->assignRole('adm_sistema');
+        $solicitud = $servicio->solicitar($admin, 'cargar', 'prueba_atencion');
+        $this->artisan('vida:mundos:procesar')->assertSuccessful();
+        $resultado = collect(app(SolicitudesMundos::class)->listar())->firstWhere('id', $solicitud);
+        $this->assertSame('completada', $resultado['estado']);
+        $this->assertSame(2, DB::table('ciudadanos')->count());
+        $this->assertArrayNotHasKey('credenciales', $resultado['resultado']);
     }
 }

@@ -3,7 +3,6 @@
 namespace App\Console\Commands;
 
 use App\Services\Instantaneas\GestorInstantaneas;
-use App\Services\Instantaneas\InstantaneaException;
 use Illuminate\Console\Command;
 
 class InstantaneaCrearCommand extends Command
@@ -11,7 +10,9 @@ class InstantaneaCrearCommand extends Command
     /** @var string */
     protected $signature = 'vida:instantanea:crear
         {nombre : Nombre de la instantánea (minúsculas, cifras, punto, guion y guion bajo)}
-        {--sobrescribir : Sustituye la instantánea si ya existe, sin preguntar}';
+        {--sobrescribir : Sustituye la instantánea si ya existe, sin preguntar}
+        {--limpia : Punto de partida sin datos simulados}
+        {--certificar : Certifica expresamente que el punto limpio está preparado}';
 
     /** @var string */
     protected $description = 'Guarda la base de datos y los ficheros de storage/app y de los documentos como punto de restauración.';
@@ -32,8 +33,13 @@ class InstantaneaCrearCommand extends Command
             }
 
             $inicio = microtime(true);
-            $manifiesto = $gestor->crear($nombre, $sobrescribir);
-        } catch (InstantaneaException $e) {
+            $limpia = (bool) $this->option('limpia');
+            $certificada = (bool) $this->option('certificar');
+            if ($limpia && ! $certificada && $this->input->isInteractive()) {
+                $certificada = $this->confirm('¿Certificas que el punto contiene la configuración de partida sin datos simulados ni actividad de prueba?');
+            }
+            $manifiesto = $gestor->crear($nombre, $sobrescribir, $limpia ? 'limpia' : 'trabajo', $certificada);
+        } catch (\Throwable $e) {
             $this->error($e->getMessage());
 
             return self::FAILURE;
