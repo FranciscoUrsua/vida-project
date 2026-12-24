@@ -2,6 +2,14 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-23 — Mundos, fase 2: motor incremental común
+
+DS-2026-12-23-01, 02 y 04. Se retiran los cinco YAML de reset y sus generadores sin consumidores vigentes; permanecen `demo_ciam` y el nuevo `prueba_atencion`, con referencias por código municipal. El paquete ofrece `asp_general` a todos los CSS generales y los planes de mayores y familia e infancia a todos los CSS especializados. `CargaMundo` centraliza la transacción, simulación, reloj de referencia, actor, procedencia y exclusión del destino real (conexión PostgreSQL dedicada y bloqueos de almacenamiento). El registro distingue bajas lógicas, desapariciones físicas y colisiones con otras procedencias. Las asignaciones retiradas y los cambios de uso se conservan en la recarga; los contactos comunitarios nuevos quedan registrados.
+
+**Validación:** PostgreSQL `vida_testing`, custodia de tests aislada. 44 pruebas y 389 aserciones en siete ficheros de regresión; comprobación adicional de identidad única de etiquetas y recarga de CIAM y `prueba_atencion` sobre el paquete completo, con cero altas al repetir CIAM. Las pruebas previas de oferta de planes e inicialización (4 pruebas, 96 aserciones) pasaron. Pint y PHPStan acotados, sin nueva deuda de baseline, y `git diff --check` en verde. Nightly anterior 51283279530 verde.
+
+**Documentación viva:** actualizado README; PD-2026-12-23-01 adapta la especificación, seeders y manual de administración a DS-2026-12-23-04. PD-2026-12-22-01, 02 y 03 siguen pendientes. Los recorridos profesionales no cambian. Faltan la integración de escenas y compensación de custodia y credenciales (fase 3, DS-2026-12-23-03 y 05), instantáneas y reemplazo (fase 4, DS-2026-12-23-01), y actualización de Filament (fase 5). Sin operaciones de datos en staging.
+
 ## 2026-12-22 — Seguridad de dependencias PHP
 
 La revisión previa al commit de mundos bloqueó el aviso PKSA-pfdn-kcbw-n4m7. Actualización selectiva de `league/commonmark` de 2.10.11 a 2.11.1; solo cambia esa dependencia en el lockfile. Auditorías Composer y npm sin avisos de vulnerabilidades, conversión Markdown con tabla verificada. Commit independiente de la fase de mundos.

@@ -4,14 +4,15 @@ namespace Database\Seeders\Demo;
 
 use App\Models\DemoWorldRegistro;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
+use RuntimeException;
 
 /**
  * Punto único de creación de entidades en mundos demo aditivos.
  *
  * Garantiza la idempotencia de `demo:load`: antes de crear una entidad busca en
  * demo_world_registros la terna (etiqueta, clave, tipo). Si existe y la entidad
- * apuntada sigue existiendo (no borrada), la reutiliza; si no, la crea y la registra.
+ * apuntada sigue existiendo, incluso en baja lógica, la reutiliza. Una referencia
+ * propia desaparecida físicamente es un conflicto.
  *
  * Lleva además la contabilidad que se muestra en el resumen de la carga:
  * entidades creadas, ya existentes y referenciadas, por tipo.
@@ -49,6 +50,7 @@ class DemoRegistrador
      */
     public function obtenerOCrear(string $clave, string $modelClass, callable $crear): Model
     {
+        FueraDeProduccion::exigir(self::class);
         $existente = $this->buscar($clave, $modelClass);
 
         if ($existente !== null) {
@@ -82,11 +84,13 @@ class DemoRegistrador
             return null;
         }
 
-        // Sin global scopes (p. ej. AmbitoUoScope): la carga no tiene usuario autenticado.
-        // Los soft-deleted cuentan como no existentes: se volverá a crear la entidad.
-        return $modelClass::query()->withoutGlobalScopes()
-            ->when(in_array(SoftDeletes::class, class_uses_recursive($modelClass), true), fn ($q) => $q->whereNull('deleted_at'))
-            ->find($registro->registrable_id);
+        // La baja lógica se conserva y no equivale a una clave nueva.
+        $modelo = $modelClass::query()->withoutGlobalScopes()->find($registro->registrable_id);
+        if ($modelo === null) {
+            throw new RuntimeException("Conflicto en {$this->etiqueta}: la entidad registrada «{$clave}» ha desaparecido físicamente.");
+        }
+
+        return $modelo;
     }
 
     /**
@@ -152,25 +156,23 @@ class DemoRegistrador
         return $this->etiqueta;
     }
 
-    /**
-     * Crea o actualiza la fila de registro que apunta a la entidad.
-     *
-     * Si la clave ya estaba registrada pero la entidad apuntada fue borrada, se
-     * reutiliza la fila (índice único etiqueta+clave+tipo) apuntándola a la nueva.
-     *
-     * @param string $clave Clave lógica dentro del mundo
-     * @param Model $modelo Entidad recién creada
-     */
+    /** Registra exclusivamente una entidad que todavía no tiene propietario. */
     private function registrar(string $clave, Model $modelo): void
     {
-        DemoWorldRegistro::updateOrCreate(
-            [
-                'etiqueta' => $this->etiqueta,
-                'clave' => $clave,
-                'registrable_type' => $modelo->getMorphClass(),
-            ],
-            ['registrable_id' => $modelo->getKey()]
-        );
+        $propietario = DemoWorldRegistro::query()
+            ->where('registrable_type', $modelo->getMorphClass())
+            ->where('registrable_id', $modelo->getKey())
+            ->first();
+        if ($propietario !== null) {
+            throw new RuntimeException("Conflicto en {$this->etiqueta}: «{$clave}» ya está registrada con la etiqueta {$propietario->etiqueta} y clave {$propietario->clave}.");
+        }
+
+        DemoWorldRegistro::create([
+            'etiqueta' => $this->etiqueta,
+            'clave' => $clave,
+            'registrable_type' => $modelo->getMorphClass(),
+            'registrable_id' => $modelo->getKey(),
+        ]);
     }
 
     /**

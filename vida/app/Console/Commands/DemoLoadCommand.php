@@ -2,14 +2,10 @@
 
 namespace App\Console\Commands;
 
-use Database\Seeders\Demo\CredencialesDemo;
-use Database\Seeders\Demo\DemoInvariantChecker;
-use Database\Seeders\Demo\DemoMundoAditivoBuilder;
+use App\Services\Mundos\CargaMundo;
 use Database\Seeders\Demo\DemoRegistrador;
 use Database\Seeders\Demo\DemoWorldLoader;
-use Database\Seeders\Demo\PaqueteDelMundo;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Comando de carga aditiva de mundos demo.
@@ -25,7 +21,7 @@ use Illuminate\Support\Facades\DB;
  * - --dry-run ejecuta la carga completa y hace rollback, mostrando el resumen.
  * - Se niega a ejecutarse en producción.
  *
- * @see DemoMundoAditivoBuilder
+ * @see CargaMundo
  * @see DemoResetCommand
  */
 class DemoLoadCommand extends Command
@@ -38,13 +34,8 @@ class DemoLoadCommand extends Command
     /** @var string */
     protected $description = 'Carga un mundo demo aditivo sobre los datos existentes, sin borrar nada (idempotente).';
 
-    /**
-     * Excepción interna para forzar el rollback del dry-run tras calcular el resumen.
-     */
-    private const DRY_RUN = 'dry-run: rollback';
-
     /** @return int Código de salida (0 = éxito, 1 = error) */
-    public function handle(): int
+    public function handle(CargaMundo $carga, DemoWorldLoader $loader): int
     {
         set_time_limit(0);
 
@@ -63,33 +54,14 @@ class DemoLoadCommand extends Command
         }
 
         try {
-            $config = (new DemoWorldLoader(null, fn (string $msg) => $this->warn($msg)))->load($worldName);
+            $config = $loader->load($worldName);
         } catch (\InvalidArgumentException $e) {
             $this->error('Error de validación: '.$e->getMessage());
 
             return self::FAILURE;
         }
 
-        if ($config['modo'] !== DemoWorldLoader::MODO_ADITIVO) {
-            $this->error(
-                "El mundo '{$worldName}' es de modo 'reset' y demo:load solo carga mundos aditivos. ".
-                'Su carga está temporalmente deshabilitada hasta la migración al motor aditivo.'
-            );
-
-            return self::FAILURE;
-        }
-
-        try {
-            PaqueteDelMundo::exigir($config);
-        } catch (\RuntimeException $e) {
-            $this->error($e->getMessage());
-
-            return self::FAILURE;
-        }
-
         $dryRun = (bool) $this->option('dry-run');
-        $registrador = new DemoRegistrador($config['etiqueta']);
-        $credenciales = app(CredencialesDemo::class);
 
         $this->newLine();
         $this->line("Mundo: <comment>{$config['meta']['nombre']}</comment> (aditivo, etiqueta <comment>{$config['etiqueta']}</comment>)");
@@ -97,38 +69,9 @@ class DemoLoadCommand extends Command
         $this->newLine();
 
         try {
-            DB::transaction(function () use ($config, $registrador, $dryRun, $credenciales) {
-                $planIds = (new DemoMundoAditivoBuilder($registrador, fn (string $msg) => $this->line($msg), $credenciales))
-                    ->build($config);
-
-                $this->info('Verificando invariantes de dominio sobre las entidades del mundo...');
-                $violaciones = (new DemoInvariantChecker)->check($planIds);
-
-                if ($violaciones !== []) {
-                    foreach ($violaciones as $violacion) {
-                        $this->error('  '.$violacion);
-                    }
-
-                    throw new \RuntimeException('El mundo generado viola invariantes de dominio.');
-                }
-
-                $this->info('Invariantes verificadas: sin violaciones.');
-
-                if ($dryRun) {
-                    throw new \RuntimeException(self::DRY_RUN);
-                }
-
-                $credenciales->guardar();
-            });
-        } catch (\RuntimeException $e) {
-            if ($e->getMessage() !== self::DRY_RUN) {
-                $this->error('Carga fallida (rollback, no se ha guardado nada): '.$e->getMessage());
-
-                return self::FAILURE;
-            }
+            ['registrador' => $registrador, 'credenciales' => $credenciales] = $carga->cargar($worldName, $dryRun, fn (string $mensaje) => $this->line($mensaje));
         } catch (\Throwable $e) {
-            $this->error('Error inesperado (rollback, no se ha guardado nada): '.$e->getMessage());
-            $this->line($e->getTraceAsString());
+            $this->error('Carga fallida: '.$e->getMessage());
 
             return self::FAILURE;
         }

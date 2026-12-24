@@ -9,8 +9,13 @@ use App\Models\MunicipioPaquete;
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
 use App\Models\UsuarioUo;
+use App\Services\Municipios\Carga\CodigosPaquete;
+use Database\Seeders\CargosSeeder;
 use Database\Seeders\Demo\CredencialesDemo;
+use Database\Seeders\Demo\DemoRegistrador;
 use Database\Seeders\Demo\DemoWorldLoader;
+use Database\Seeders\PermisosSeeder;
+use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -67,7 +72,7 @@ class DemoAditivoTest extends TestCase
     /**
      * Prepara el entorno que el mundo demo_ciam referencia (lo que en staging ya existe).
      *
-     * Sala Polivalente y el tipo 'taller-empoderamiento' se dejan sin crear a propósito
+     * La Sala Polivalente se deja sin crear a propósito
      * para ejercitar crear_si_no_existe.
      */
     protected function setUp(): void
@@ -88,6 +93,8 @@ class DemoAditivoTest extends TestCase
             'fecha_alta' => '2026-06-26',
         ]);
 
+        app(CodigosPaquete::class)->registrar('madrid', 'centro', 'MAD-C-CIAM-PUENTE-VALLECAS', $this->centroCiam->id);
+
         Sala::create(['centro_id' => $this->centroCiam->id, 'nombre' => 'Sala Girasol', 'capacidad' => 20, 'accesible' => true, 'activa' => true]);
 
         TipoPlan::create([
@@ -95,13 +102,7 @@ class DemoAditivoTest extends TestCase
             'admite_entrada_directa' => true, 'activo' => true, 'eliminable' => true,
         ]);
 
-        foreach (['Coordinador/a de Centro', 'Trabajador/a Social', 'Psicólogo/a', 'Abogado/a', 'Administrativo/a', 'Auxiliar de Servicios Sociales'] as $cargo) {
-            Cargo::create(['nombre' => $cargo, 'activo' => true]);
-        }
-
-        // Como en staging: el rol consulta_basica existe, y User::booted() lo auto-asigna a
-        // usuarios con profesional_id creados sin roles. El mundo no debe heredarlo.
-        Role::create(['name' => 'consulta_basica', 'guard_name' => 'web']);
+        $this->seed([PermisosSeeder::class, RolesSeeder::class, CargosSeeder::class]);
 
         TipoRelacionProfesional::create(['nombre' => 'Funcionario/a de carrera', 'slug' => 'funcionario', 'activo' => true]);
 
@@ -196,7 +197,7 @@ YAML;
         $exitCode = Artisan::call('demo:load', ['--world' => 'ci_minimo']);
 
         $this->assertSame(1, $exitCode);
-        $this->assertStringContainsString('temporalmente deshabilitada', Artisan::output());
+        $this->assertStringContainsString('No existe el fichero', Artisan::output());
         $this->assertSame($antes, $this->recuentos());
     }
 
@@ -249,6 +250,35 @@ YAML;
         $this->assertSame(0, $exitCode, $output);
         $this->assertStringContainsString('0 registros creados', $output);
         $this->assertSame($trasPrimera, $this->recuentos());
+    }
+
+    /** TF-MDO-03 — Una baja y una desaparición física nunca provocan recreaciones. */
+    #[Test]
+    public function tf_mdo_03_identidad_de_registros_y_bajas(): void
+    {
+        $registro = new DemoRegistrador('TEST_IDENTIDAD');
+        $persona = $registro->obtenerOCrear('persona', Ciudadano::class, fn () => Ciudadano::factory()->create());
+        DB::table('ciudadanos')->where('id', $persona->id)->update(['deleted_at' => now()]);
+
+        $reutilizada = $registro->obtenerOCrear('persona', Ciudadano::class, fn () => Ciudadano::factory()->create());
+        $this->assertSame($persona->id, $reutilizada->id);
+        $this->assertNotNull($reutilizada->deleted_at);
+
+        DemoWorldRegistro::create(['etiqueta' => 'TEST_IDENTIDAD', 'clave' => 'desaparecida', 'registrable_type' => $persona->getMorphClass(), 'registrable_id' => 999999999]);
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('ha desaparecido físicamente');
+        $registro->obtenerOCrear('desaparecida', Ciudadano::class, fn () => Ciudadano::factory()->create());
+    }
+
+    /** TF-MDO-03 — Un mundo no puede registrar una entidad de otro mundo como propia. */
+    #[Test]
+    public function tf_mdo_03_no_adopta_entidades_de_otro_mundo(): void
+    {
+        $persona = (new DemoRegistrador('TEST_ORIGEN'))->obtenerOCrear('persona', Ciudadano::class, fn () => Ciudadano::factory()->create());
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('ya está registrada');
+        (new DemoRegistrador('TEST_AJENO'))->obtenerOCrear('persona', Ciudadano::class, fn () => $persona);
     }
 
     /**
@@ -407,7 +437,7 @@ YAML;
 
         // Creados mediante crear_si_no_existe: registrados.
         $this->assertSame(1, $registrados(Sala::class), 'Solo Sala Polivalente se crea.');
-        $this->assertSame(1, $registrados(TipoActividad::class), 'Solo taller-empoderamiento se crea.');
+        $this->assertSame(0, $registrados(TipoActividad::class), 'Los tipos de actividad pertenecen al catálogo base.');
 
         // Referenciados: nunca registrados.
         $this->assertSame(0, $registrados(Centro::class));

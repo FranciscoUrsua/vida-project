@@ -177,7 +177,7 @@ php artisan demo:load --world=demo_ciam
 
 La primera orden simula la carga; revisar el resultado antes de ejecutar la segunda. El mundo no reproduce por sí solo todos los datos adicionales del guion del CIAM; consultar [seeders](docs/seeders.md) y el [guion fechado de la demo](docs/guion-demo-ciam-2026-12-21.md) si se necesita reproducir esa demostración específica. Las credenciales de los mundos se leen de un fichero local ignorado por Git; no se versionan.
 
-**El comando `demo:reset` está temporalmente deshabilitado.** Los mundos históricos de modo reset tampoco se pueden cargar hasta su migración al motor aditivo. El reemplazo global mediante una instantánea limpia se implementará en una fase posterior.
+También está disponible `prueba_atencion`, un mundo pequeño de atención informativa en un centro del paquete Madrid. Se carga con `demo:load --world=prueba_atencion` y admite simulación y recarga incremental. Las definiciones históricas de reset se han retirado. **El comando `demo:reset` está temporalmente deshabilitado.** El reemplazo global mediante una instantánea limpia se implementará en una fase posterior.
 
 ### 7. Iniciar el servidor de desarrollo
 

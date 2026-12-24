@@ -119,6 +119,11 @@ class EquivalenciaPaqueteTest extends TestCase
             $foto[$tabla] = [];
         }
 
+        // DS-2026-12-23-02: el catálogo de planes de cada tipo de centro se completa desde el paquete.
+        foreach ([['css_general', 'asp_general'], ['css_especializado', 'esp_mayores'], ['css_especializado', 'esp_familia_infancia']] as [$centro, $plan]) {
+            $foto['tipo_centro_tipo_plan'] = $this->sinFila($foto['tipo_centro_tipo_plan'], fn (array $f) => $f['tipo_centro_id'] === "tipos_centro:{$centro}" && $f['tipo_plan_id'] === "tipos_plan:{$plan}");
+        }
+
         // Y lo demás, fila a fila, como antes
         foreach ($esperada as $tabla => $filas) {
             usort($filas, fn (array $a, array $b) => strcmp((string) json_encode($a), (string) json_encode($b)));

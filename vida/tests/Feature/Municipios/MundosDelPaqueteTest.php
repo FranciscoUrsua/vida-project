@@ -5,22 +5,18 @@ namespace Tests\Feature\Municipios;
 use App\Models\Ciudadano;
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
-use Database\Seeders\CargosSeeder;
+use App\Services\Mundos\ExclusionOperaciones;
+use App\Services\Municipios\Carga\CodigosPaquete;
 use Database\Seeders\DatosInicialesSeeder;
-use Database\Seeders\Demo\DemoWorldBuilder;
 use Database\Seeders\Demo\DemoWorldLoader;
 use Database\Seeders\Demo\PaqueteDelMundo;
-use Database\Seeders\PermisosSeeder;
-use Database\Seeders\RolesSeeder;
-use Database\Seeders\TiposRelacionProfesionalSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
-use Modules\Centro\Models\AmbitoTerritorial;
 use Modules\Centro\Models\Centro;
-use Modules\Organizacion\Models\Distrito;
-use Modules\Prestaciones\Database\Seeders\CatalogosSistemaSeeder;
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\Yaml\Yaml;
 use Tests\Concerns\ConDatosMunicipioMadrid;
 use Tests\TestCase;
 
@@ -65,8 +61,8 @@ class MundosDelPaqueteTest extends TestCase
         $this->cargarTiposCentroMadrid();
 
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('los módulos territorio, que no están cargados');
-        PaqueteDelMundo::exigir((new DemoWorldLoader)->load('ci_minimo'));
+        $this->expectExceptionMessage('los módulos centros, que no están cargados');
+        PaqueteDelMundo::exigir((new DemoWorldLoader)->load('prueba_atencion'));
     }
 
     /** TF-MDO-07 — El reset de un mundo histórico tampoco altera un paquete compatible. */
@@ -88,7 +84,7 @@ class MundosDelPaqueteTest extends TestCase
             $sentencias[] = $consulta->sql;
         });
 
-        $this->artisan('demo:reset', ['--world' => 'ci_minimo', '--no-interaction' => true])
+        $this->artisan('demo:reset', ['--world' => 'prueba_atencion', '--no-interaction' => true])
             ->expectsOutputToContain('temporalmente deshabilitado')
             ->assertExitCode(1);
 
@@ -97,50 +93,66 @@ class MundosDelPaqueteTest extends TestCase
         $this->assertDatabaseHas('ciudadanos', ['id' => $ciudadano->id]);
     }
 
-    /**
-     * TF-MUN-15 — El distrito de un centro del mundo va por código: «Retiro» no valida y «03» deja
-     * el centro con el ámbito del distrito 03. Un mundo sin `municipio` no valida.
-     */
+    /** TF-MUN-15 y TF-MDO-03 — Dos mundos modernos se cargan sobre centros del paquete sin modificarlos. */
     #[Test]
-    public function tf_mun_15_el_distrito_va_por_codigo(): void
+    public function tf_mdo_03_un_mundo_usa_el_codigo_del_centro_municipal(): void
     {
-        $carpeta = $this->carpetaTemporalDeTest('mundos_paquete');
+        $this->seed(DatosInicialesSeeder::class);
+        $this->cargarMunicipioMadrid();
+        $centroId = app(CodigosPaquete::class)->id('madrid', 'centro', 'MAD-C-11957');
+        $centro = Centro::findOrFail($centroId);
+        $centro->update(['nombre' => 'Centro renombrado para la prueba']);
+        $antes = DB::table('centros')->orderBy('id')->get()->toArray();
+
+        $this->assertSame(0, Artisan::call('demo:load', ['--world' => 'prueba_atencion']), Artisan::output());
+        $this->assertEquals($antes, DB::table('centros')->orderBy('id')->get()->toArray());
+        $this->assertSame(2, DB::table('ciudadanos')->count());
+        $this->assertSame(0, Artisan::call('demo:load', ['--world' => 'prueba_atencion']), Artisan::output());
+        $this->assertSame(2, DB::table('ciudadanos')->count());
+        $ids = DB::table('ciudadanos')->orderBy('id')->pluck('id');
+        $fechaOriginal = DB::table('demo_mundos')->where('identidad', 'prueba_atencion')->value('fecha_referencia');
+        $persona = Ciudadano::withoutGlobalScopes()->findOrFail($ids[0]);
+        $persona->update(['nombre' => 'Nombre modificado durante el ejercicio']);
+        DB::table('ciudadanos')->where('id', $ids[1])->update(['deleted_at' => now()]);
+
+        $carpeta = $this->carpetaTemporalDeTest('completar_mundo');
         File::ensureDirectoryExists($carpeta);
-        $mundo = <<<'YAML'
-meta: { nombre: "Distrito por código", descripcion: "TF-MUN-15" }
-%s
-centros:
-  - { id: c1, nombre: CSS del Retiro, tipo: asp, tipo_centro: css_general, distrito: %s }
-profesionales:
-  - { login: tsr.retiro@demo.es, nombre: Ana Retiro, rol: intervencion, centro: c1 }
-YAML;
-        $paquete = "municipio: madrid\nrequiere: [organizacion, territorio, tipos_centro]";
-        file_put_contents("{$carpeta}/por_nombre.yaml", sprintf($mundo, $paquete, 'Retiro'));
-        file_put_contents("{$carpeta}/sin_municipio.yaml", sprintf($mundo, '', '"03"'));
-        file_put_contents("{$carpeta}/por_codigo.yaml", sprintf($mundo, $paquete, '"03"'));
-        $loader = new DemoWorldLoader($carpeta);
+        $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($carpeta));
+        $definicion = Yaml::parseFile(database_path('seeders/worlds/prueba_atencion.yaml'));
+        $definicion['escenarios'][0]['ciudadanos'][0]['cantidad'] = 3;
+        File::put($carpeta.'/prueba_atencion.yaml', Yaml::dump($definicion, 8));
+        $this->app->instance(DemoWorldLoader::class, new DemoWorldLoader($carpeta));
+        $this->travel(2)->days();
+        $this->assertSame(0, Artisan::call('demo:load', ['--world' => 'prueba_atencion']), Artisan::output());
+        $this->assertSame(3, DB::table('ciudadanos')->count());
+        $this->assertSame('Nombre modificado durante el ejercicio', $persona->fresh()->nombre);
+        $this->assertNotNull(DB::table('ciudadanos')->where('id', $ids[1])->value('deleted_at'));
+        $this->assertSame($fechaOriginal, DB::table('demo_mundos')->where('identidad', 'prueba_atencion')->value('fecha_referencia'));
+        $this->travelBack();
+        $this->app->forgetInstance(DemoWorldLoader::class);
+        $this->assertSame(0, Artisan::call('demo:load', ['--world' => 'demo_ciam']), Artisan::output());
+        $this->assertGreaterThan(2, DB::table('ciudadanos')->count());
+        $this->assertSame(2, DB::table('ciudadanos')->whereIn('id', $ids)->count());
+        $this->assertEquals($antes, DB::table('centros')->orderBy('id')->get()->toArray());
+        $registros = DB::table('demo_world_registros')->count();
+        $resultado = Artisan::call('demo:load', ['--world' => 'demo_ciam']);
+        $salida = Artisan::output();
+        $this->assertSame(0, $resultado, $salida);
+        $this->assertSame($registros, DB::table('demo_world_registros')->count());
+        $this->assertStringContainsString('0 registros creados', $salida);
+    }
 
-        try {
-            foreach (['por_nombre' => 'el distrito va por su código', 'sin_municipio' => "La clave 'municipio' es obligatoria"] as $nombre => $mensaje) {
-                try {
-                    $loader->load($nombre);
-                    $this->fail("El mundo «{$nombre}» no debe validar.");
-                } catch (\InvalidArgumentException $e) {
-                    $this->assertStringContainsString($mensaje, $e->getMessage());
-                }
-            }
-
-            // Con el código, el centro queda con el ámbito de su distrito
-            $this->seed([PermisosSeeder::class, RolesSeeder::class, CargosSeeder::class, TiposRelacionProfesionalSeeder::class, CatalogosSistemaSeeder::class]);
-            $this->cargarPaqueteMadrid(['organizacion', 'territorio', 'tipos_centro']);
-            $centros = (new DemoWorldBuilder)->build($loader->load('por_codigo'))['centros'];
-
-            $centro = $centros['c1'];
-            $this->assertSame('css_general', $centro->tipoCentro->codigo);
-            $this->assertSame('centro', $centro->unidadOrganizativa->tipo);
-            $this->assertSame(Distrito::where('codigo', '03')->value('id'), AmbitoTerritorial::where('centro_id', $centro->id)->sole()->referencia_id);
-        } finally {
-            File::deleteDirectory($carpeta);
-        }
+    /** TF-MDO-07 — Otra conexión no puede cargar mientras se mantiene el bloqueo de la base. */
+    #[Test]
+    public function tf_mdo_07_carga_excluida_por_otra_conexion(): void
+    {
+        $this->seed(DatosInicialesSeeder::class);
+        $this->cargarTiposCentroMadrid();
+        app(ExclusionOperaciones::class)->ejecutar([], function (): void {
+            $this->artisan('vida:municipio:cargar', ['slug' => 'madrid', '--dry-run' => true])
+                ->expectsOutputToContain('otra operación incompatible')
+                ->assertExitCode(1);
+        });
+        $this->artisan('vida:municipio:cargar', ['slug' => 'madrid', '--solo' => 'tipos_centro', '--dry-run' => true])->assertSuccessful();
     }
 }

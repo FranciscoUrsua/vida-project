@@ -2,6 +2,8 @@
 
 namespace Database\Seeders\Demo;
 
+use App\Services\Municipios\Carga\CodigosPaquete;
+use App\Services\Municipios\Carga\Modulos\CargaCentros;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\Sala;
@@ -46,7 +48,7 @@ class DemoReferenciaResolver
     /**
      * @param DemoRegistrador $registrador Registro de lo creado por el mundo
      */
-    public function __construct(private readonly DemoRegistrador $registrador) {}
+    public function __construct(private readonly DemoRegistrador $registrador, private readonly ?string $municipio = null) {}
 
     /**
      * Resuelve todas las entradas de 'existentes'.
@@ -59,6 +61,7 @@ class DemoReferenciaResolver
      */
     public function resolver(array $existentes): array
     {
+        FueraDeProduccion::exigir(self::class);
         $resueltos = array_fill_keys(array_keys(self::MODELOS), []);
 
         // El orden importa: las salas se buscan dentro de un centro ya resuelto.
@@ -84,7 +87,23 @@ class DemoReferenciaResolver
     {
         $modelClass = self::MODELOS[$seccion];
         $criterios = $entrada['buscar_por'];
+        $clave = "existentes.{$seccion}.{$entrada['id']}";
+        $propio = $this->registrador->buscar($clave, $modelClass);
+        if ($propio !== null) {
+            $this->registrador->anotarExistente($modelClass);
+
+            return $propio;
+        }
         $ref = "existentes.{$seccion} '{$entrada['id']}' (buscar_por: ".json_encode($criterios, JSON_UNESCAPED_UNICODE).')';
+
+        if ($seccion === 'centros' && isset($criterios['codigo_paquete'])) {
+            $id = $this->municipio === null ? null : app(CodigosPaquete::class)->id($this->municipio, CargaCentros::ENTIDAD, (string) $criterios['codigo_paquete']);
+            if ($id === null) {
+                throw new \RuntimeException("{$ref}: no existe el código en el paquete municipal cargado.");
+            }
+            unset($criterios['codigo_paquete']);
+            $criterios['id'] = $id;
+        }
 
         if ($seccion === 'salas') {
             $criterios['centro_id'] = $resueltos['centros'][$entrada['centro']]->getKey();
@@ -128,7 +147,7 @@ class DemoReferenciaResolver
         );
 
         return $this->registrador->obtenerOCrear(
-            "existentes.{$seccion}.{$entrada['id']}",
+            $clave,
             $modelClass,
             fn () => $modelClass::create($atributos)
         );

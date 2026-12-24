@@ -1,0 +1,32 @@
+meta:
+  nombre: Prueba de atención inicial
+  descripcion: Dos atenciones informativas ficticias con un profesional de consulta básica.
+  finalidad: prueba
+etiqueta: TEST_ATENCION
+municipio: madrid
+requiere: [organizacion, tipos_centro, centros]
+
+existentes:
+  centros:
+    - { id: css, buscar_por: { codigo_paquete: MAD-C-11957 } }
+  cargos:
+    - { id: auxiliar, buscar_por: { slug: auxss } }
+
+profesionales:
+  - login: auxiliar.prueba.atencion@vida.local
+    nombre: Julia
+    apellido1: Prueba
+    sexo: F
+    centro: css
+    cargo: auxiliar
+    roles: [consulta_basica]
+
+domicilios:
+  municipio: Madrid
+  calles:
+    - { tipo_via: Calle, nombre_via: Yuste, codigo_postal: "28053" }
+
+escenarios:
+  - profesional: auxiliar.prueba.atencion@vida.local
+    ciudadanos:
+      - { escenario: informacion, cantidad: 2, clave: persona }

@@ -50,6 +50,7 @@ class DemoMundoAditivoBuilder
         'ciam_pia_cerrada' => CiamPiaCerrada::class,
         'ciam_participante_actividad' => CiamParticipanteActividad::class,
         'ciam_informacion' => CiamInformacion::class,
+        'informacion' => CiamInformacion::class,
     ];
 
     /** @var callable|null Función para mensajes de progreso */
@@ -83,7 +84,7 @@ class DemoMundoAditivoBuilder
         PaqueteDelMundo::exigir($worldConfig);
 
         $this->line('Resolviendo referencias a entidades existentes...');
-        $refs = (new DemoReferenciaResolver($this->registrador))->resolver($worldConfig['existentes']);
+        $refs = (new DemoReferenciaResolver($this->registrador, $worldConfig['municipio']))->resolver($worldConfig['existentes']);
 
         $this->line('Creando profesionales...');
         $profesionales = $this->buildProfesionales($worldConfig['profesionales'], $refs);
@@ -144,7 +145,7 @@ class DemoMundoAditivoBuilder
      */
     private function buildProfesionales(array $config, array $refs): array
     {
-        $tipoRelacionId = TipoRelacionProfesional::where('nombre', 'like', '%Funcionario%')->value('id')
+        $tipoRelacionId = TipoRelacionProfesional::where('slug', 'funcionario')->value('id')
             ?? TipoRelacionProfesional::activos()->value('id');
 
         $usuarios = [];
@@ -183,7 +184,7 @@ class DemoMundoAditivoBuilder
                 // Sin profesional_id al crear: User::booted() auto-asigna consulta_basica a los
                 // usuarios con profesional creados sin roles, y el mundo solo debe tener los roles
                 // declarados en el YAML. Se vincula el profesional justo después (mismo patrón
-                // que DemoWorldBuilder). booted() también fuerza name = email al crear.
+                // que usa el flujo de alta). booted() también fuerza name = email al crear.
                 $user = User::create([
                     'email' => $login,
                     'password' => $this->credenciales->para($login),
@@ -207,22 +208,15 @@ class DemoMundoAditivoBuilder
             ]));
 
             foreach ($prof['roles'] as $nombreRol) {
-                $rol = Role::firstOrCreate(['name' => $nombreRol, 'guard_name' => 'web']);
+                $rol = Role::findByName($nombreRol, 'web');
 
-                $asignacion = $this->registrador->obtenerOCrear("{$login}.rol.{$nombreRol}", UsuarioRol::class, fn () => UsuarioRol::create([
+                $this->registrador->obtenerOCrear("{$login}.rol.{$nombreRol}", UsuarioRol::class, fn () => UsuarioRol::create([
                     'usuario_id' => $user->id,
                     'rol_id' => $rol->id,
                     'fecha_inicio' => today(),
                     'estado' => 'activo',
                 ]));
 
-                // Red de seguridad por si el observer no sincronizó. El observer asigna el rol
-                // sobre otra instancia de User: se recarga la relación para no leerla obsoleta.
-                // Solo con la asignación activa: un rol retirado después de la primera carga no
-                // vuelve al recargar el mundo (DS-2026-12-01-20).
-                if ($asignacion->estado === 'activo' && ! $user->load('roles')->hasRole($nombreRol)) {
-                    $user->assignRole($nombreRol);
-                }
             }
 
             $usuarios[$login] = $user;
@@ -256,7 +250,9 @@ class DemoMundoAditivoBuilder
             /** @var TipoActividad $tipo */
             $tipo = $refs['tipos_actividad'][$act['tipo']];
 
-            $actividad = $this->registrador->obtenerOCrear("actividad.{$act['id']}", Actividad::class, fn () => Actividad::create([
+            $claveActividad = "actividad.{$act['id']}";
+            $nuevaActividad = $this->registrador->buscar($claveActividad, Actividad::class) === null;
+            $actividad = $this->registrador->obtenerOCrear($claveActividad, Actividad::class, fn () => Actividad::create([
                 'centro_id' => $centro->id,
                 'tipo_actividad_id' => $tipo->id,
                 'nombre' => $act['nombre'],
@@ -269,17 +265,23 @@ class DemoMundoAditivoBuilder
                 'fecha_alta' => today(),
             ]));
 
-            $actividad->profesionales()->syncWithoutDetaching($this->idsProfesional($act['profesionales'] ?? [], $profesionales));
-
             $sesionesPorActividad[$act['id']] = [];
+            if ($actividad->trashed()) {
+                continue;
+            }
+            if ($nuevaActividad) {
+                $actividad->profesionales()->syncWithoutDetaching($this->idsProfesional($act['profesionales'] ?? [], $profesionales));
+            }
 
             foreach ($act['sesiones'] ?? [] as $n => $ses) {
                 $fecha = today()->addDays((int) rtrim($ses['fecha'], 'd'));
                 /** @var Sala|null $sala */
                 $sala = isset($ses['sala']) ? $refs['salas'][$ses['sala']] : null;
 
+                $claveSesion = "{$claveActividad}.".($ses['id'] ?? 'sesion_'.($n + 1));
+                $nuevaSesion = $this->registrador->buscar($claveSesion, SesionActividad::class) === null;
                 $sesion = $this->registrador->obtenerOCrear(
-                    "actividad.{$act['id']}.sesion_".($n + 1),
+                    $claveSesion,
                     SesionActividad::class,
                     fn () => SesionActividad::create([
                         'actividad_id' => $actividad->id,
@@ -291,9 +293,11 @@ class DemoMundoAditivoBuilder
                     ])
                 );
 
-                $sesion->profesionales()->syncWithoutDetaching(
-                    $this->idsProfesional($ses['profesionales'] ?? $act['profesionales'] ?? [], $profesionales)
-                );
+                if ($nuevaSesion) {
+                    $sesion->profesionales()->syncWithoutDetaching(
+                        $this->idsProfesional($ses['profesionales'] ?? $act['profesionales'] ?? [], $profesionales)
+                    );
+                }
 
                 $sesionesPorActividad[$act['id']][] = $sesion;
             }
@@ -310,7 +314,7 @@ class DemoMundoAditivoBuilder
      * Cada ciudadana recibe una clave estable "usuaria_NNN" según su orden en el YAML;
      * esa clave es la base de la idempotencia y de la semilla del azar.
      *
-     * @param list<array{profesional: string, ciudadanos: list<array{escenario: string, cantidad: int}>}> $config Escenarios del YAML
+     * @param list<array{profesional: string, ciudadanos: list<array{escenario: string, cantidad: int, clave?: string, desde?: int}>}> $config Escenarios del YAML
      * @param array<string, User> $profesionales Usuarios por login
      * @param DemoContextoAditivo $ctx Contexto del mundo aditivo
      * @param array{municipio?: string, calles?: list<array{tipo_via: string, nombre_via: string, codigo_postal: string}>} $domicilios Municipio y calles del YAML
@@ -326,11 +330,16 @@ class DemoMundoAditivoBuilder
                 $escenario = new (self::ESCENARIOS[$grupo['escenario']]);
 
                 for ($i = 0; $i < $grupo['cantidad']; $i++) {
-                    $clave = sprintf('usuaria_%03d', ++$n);
+                    $n++;
+                    $clave = isset($grupo['clave'])
+                        ? sprintf('%s_%03d', $grupo['clave'], ($grupo['desde'] ?? 1) + $i)
+                        : sprintf('usuaria_%03d', $n);
                     $ctx->sembrar($clave);
 
                     $ciudadana = $this->registrador->obtenerOCrear($clave, Ciudadano::class, fn () => $this->crearCiudadana($ctx, $domicilios));
-                    $escenario->construir($clave, $ciudadana, $responsable, $ctx);
+                    if (! $ciudadana->trashed()) {
+                        $escenario->construir($clave, $ciudadana, $responsable, $ctx);
+                    }
                 }
 
                 $this->line("  {$grupo['cantidad']}x {$grupo['escenario']} → {$entrada['profesional']}");

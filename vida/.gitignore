@@ -31,3 +31,6 @@ storage/test-results/
 
 # Contraseñas locales de los usuarios de los mundos de demo (plantilla: credenciales-demo.example.json)
 /database/seeders/worlds/credenciales-demo.json
+
+# Bloqueos locales de operaciones de mundos y almacenamiento
+.vida-operaciones-*.lock

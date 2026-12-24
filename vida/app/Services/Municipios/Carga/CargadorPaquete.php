@@ -3,6 +3,7 @@
 namespace App\Services\Municipios\Carga;
 
 use App\Models\MunicipioPaquete;
+use App\Services\Mundos\ExclusionOperaciones;
 use App\Services\Municipios\Carga\Modulos\CargaCentros;
 use App\Services\Municipios\Carga\Modulos\CargaConfiguracion;
 use App\Services\Municipios\Carga\Modulos\CargaConsentimientos;
@@ -57,6 +58,16 @@ class CargadorPaquete
      * @throws InvalidArgumentException si `$solo` nombra un módulo que no existe
      */
     public function cargar(PaqueteMunicipal $paquete, ?array $solo = null, bool $simular = false, ?string $usuario = null, ?int $userId = null): array
+    {
+        return app(ExclusionOperaciones::class)->ejecutar([], fn () => $this->cargarConExclusion($paquete, $solo, $simular, $usuario, $userId));
+    }
+
+    /**
+     * @param list<string>|null $solo
+     *
+     * @return array{validacion: ResultadoValidacion, informe: InformeCarga|null}
+     */
+    private function cargarConExclusion(PaqueteMunicipal $paquete, ?array $solo, bool $simular, ?string $usuario, ?int $userId): array
     {
         $desconocidos = array_diff($solo ?? [], array_keys(self::ORDEN));
         if ($desconocidos !== []) {

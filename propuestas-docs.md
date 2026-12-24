@@ -88,3 +88,14 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 En un entorno no productivo autorizado, la página Sistema › Entornos Demo permite consultar los mundos YAML y cargar los que admiten la carga aditiva. El reset antiguo está deshabilitado y los mundos históricos muestran un aviso de indisponibilidad hasta completar su migración. La sustitución desde un punto limpio se documentará cuando esté implementada y verificada. Consulte el [README del proyecto](../../README.md#6-datos-de-demo-opcional) para la preparación de un entorno aislado.»
 - **Motivo:** reflejar las acciones disponibles para la administración, sin ofrecer el reset antiguo ni dar por implementadas las fases siguientes. El manual de usuario y la ayuda contextual de la operación profesional no requieren cambios.
 - **Estado:** pendiente
+
+
+## PD-2026-12-23-01
+
+- **Fecha y hora:** 2026-12-23 00:34 (Europe/Madrid)
+- **Tarea:** fase 2 de mundos; DS-2026-12-23-04.
+- **Fichero y sección:** `docs/mundos.md` §§4.1 y 10; `docs/seeders.md` «Seeders de prueba»; manual de administración funcional (en relación con las PD-2026-12-22-01 y 03).
+- **Texto actual (literal):** «En la 1.0 deben funcionar los mundos existentes que declaran un paquete municipal.» y «El diseño objetivo reutiliza los mundos YAML aditivos y su registro de procedencia, incorpora los casos especializados de CIAM y demás seeders de prueba que correspondan y sustituye el reset que hoy puede borrar configuración municipal.»
+- **Texto propuesto:** «En la 1.0 deben funcionar los mundos vigentes basados en la configuración general y el paquete municipal. Por DS-2026-12-23-04 se retiran los cinco mundos de formato reset y las trayectorias obsoletas; se conserva `demo_ciam` y se incorpora `prueba_atencion`, un ejemplo pequeño de atención informativa. Los fixtures automatizados útiles se adaptan al modelo vigente. Cargar y completar usa el motor incremental común; la identidad y etiqueta se conservan junto a su fecha de referencia. El reemplazo desde punto limpio se documentará tras verificar la fase correspondiente.» En PD-2026-12-22-01 y 03, sustituir la promesa de migrar los cinco mundos por esta retirada aprobada.
+- **Motivo:** el responsable ha decidido retirar datos de prueba históricos de baja calidad; conservar el carácter normativo de la especificación y documentar el alcance aprobado actual. Las instrucciones históricas permanecen en su versión de origen.
+- **Estado:** pendiente

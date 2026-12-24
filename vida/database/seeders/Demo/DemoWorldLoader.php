@@ -3,6 +3,7 @@
 namespace Database\Seeders\Demo;
 
 use App\Services\Municipios\Carga\CargadorPaquete;
+use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -12,11 +13,7 @@ use Symfony\Component\Yaml\Yaml;
  * desde `database/seeders/worlds/` y validar su estructura antes
  * de pasarlos al constructor.
  *
- * Un mundo tiene uno de dos modos (clave raíz `modo`):
- * - reset (por defecto): formato histórico, cuya carga está deshabilitada hasta su migración.
- * - aditivo: se carga con `demo:load` sobre datos existentes, sin borrar nada. Requiere
- *   `etiqueta` y referencia centros, salas, cargos, tipos de plan y tipos de actividad
- *   existentes en la sección `existentes` en lugar de crearlos.
+ * Los mundos se cargan de forma incremental y referencian la configuración municipal.
  *
  * Todo mundo declara su municipio (`municipio`, el slug de su paquete) y los módulos del paquete que
  * usa (`requiere`); que estén cargados se comprueba al construirlo (`PaqueteDelMundo`).
@@ -24,12 +21,11 @@ use Symfony\Component\Yaml\Yaml;
  * La resolución de `existentes` contra la BD se hace en tiempo de ejecución
  * (DemoReferenciaResolver); aquí solo se valida la estructura.
  *
- * @see DemoWorldBuilder
  * @see DemoMundoAditivoBuilder
  */
 class DemoWorldLoader
 {
-    /** Modo histórico de reset, admitido para validar el YAML durante la transición. */
+    /** Modo retirado; se conserva como identificador de configuraciones no admitidas. */
     public const MODO_RESET = 'reset';
 
     /** Modo aditivo: el mundo se añade a los datos existentes con demo:load. */
@@ -44,6 +40,7 @@ class DemoWorldLoader
         'ciam_pia_cerrada',
         'ciam_participante_actividad',
         'ciam_informacion',
+        'informacion',
     ];
 
     /**
@@ -53,6 +50,7 @@ class DemoWorldLoader
      */
     public const ESCENARIOS_DE_ATENCION = [
         'ciam_informacion',
+        'informacion',
     ];
 
     /** Roles asignables a profesionales de mundos aditivos (adm_sistema excluido a propósito). */
@@ -68,26 +66,19 @@ class DemoWorldLoader
     /** @var string Directorio base de los mundos YAML */
     private string $worldsDir;
 
-    /** @var callable|null Función para avisos no fatales */
-    private mixed $output;
-
-    /**
-     * @param string|null $worldsDir Ruta al directorio de mundos (null = default)
-     * @param callable|null $output Callable para avisos no fatales (p.ej. $this->warn(...))
-     */
-    public function __construct(?string $worldsDir = null, ?callable $output = null)
+    public function __construct(?string $worldsDir = null)
     {
         $this->worldsDir = $worldsDir ?? database_path('seeders/worlds');
-        $this->output = $output;
     }
 
     /**
      * Carga y valida un mundo YAML por nombre.
      *
-     * @param string $worldName Nombre del mundo sin extensión (p.ej. 'ci_minimo')
+     * @param string $worldName Nombre del mundo sin extensión (p. ej. 'prueba_atencion')
      *
      * @return array{
-     *   meta: array{nombre: string, descripcion: string, reset_cada: string},
+     *   meta: array{nombre: string, descripcion: string, reset_cada: string, finalidad: string},
+     *   id: string,
      *   modo: string,
      *   municipio: string,
      *   requiere: list<string>,
@@ -96,7 +87,7 @@ class DemoWorldLoader
      *   tipo_plan: string|null,
      *   centros: list<array{id: string, nombre: string, tipo: string, tipo_centro: string, distrito: string, salas?: list<array{id: string, nombre: string, capacidad?: int, accesible?: bool}>}>,
      *   profesionales: list<array{login: string, nombre: string, rol: string, centro: string}>,
-     *   escenarios: list<array{profesional: string, ciudadanos: list<array{escenario: string, cantidad: int}>}>,
+     *   escenarios: list<array{profesional: string, ciudadanos: list<array{escenario: string, cantidad: int, clave?: string, desde?: int}>}>,
      *   actividades: list<array{centro: string, tipo: string, nombre: string, modo_acceso: string, profesionales?: list<string>, sesiones?: list<array{fecha: string, hora_inicio: string, estado: string, sala?: string, profesionales?: list<string>}>}>
      * }
      *
@@ -104,6 +95,9 @@ class DemoWorldLoader
      */
     public function load(string $worldName): array
     {
+        if (! preg_match('/^[a-z0-9_-]+$/', $worldName)) {
+            throw new \InvalidArgumentException('Identificador de mundo no válido.');
+        }
         $path = "{$this->worldsDir}/{$worldName}.yaml";
 
         if (! file_exists($path)) {
@@ -112,23 +106,38 @@ class DemoWorldLoader
             );
         }
 
-        $raw = Yaml::parseFile($path);
+        try {
+            $raw = Yaml::parseFile($path);
+        } catch (ParseException $e) {
+            throw new \InvalidArgumentException("[{$worldName}] YAML no válido: {$e->getMessage()}", 0, $e);
+        }
 
         $modo = $this->validarModo($raw, $worldName);
         $this->validarMunicipio($raw, $worldName);
-
-        if ($modo === self::MODO_ADITIVO) {
-            $this->validateAditivo($raw, $worldName);
-        } else {
-            $this->validate($raw, $worldName);
+        foreach ($this->listWorlds() as $otro) {
+            if ($otro === $worldName) {
+                continue;
+            }
+            try {
+                $definicion = Yaml::parseFile("{$this->worldsDir}/{$otro}.yaml");
+            } catch (ParseException) {
+                continue;
+            }
+            if (is_array($definicion) && ($definicion['etiqueta'] ?? null) === $raw['etiqueta']) {
+                throw new \InvalidArgumentException("[{$worldName}] La etiqueta también está declarada en el mundo '{$otro}'.");
+            }
         }
+
+        $this->validateAditivo($raw, $worldName);
 
         return [
             'meta' => [
                 'nombre' => $raw['meta']['nombre'],
                 'descripcion' => $raw['meta']['descripcion'],
+                'finalidad' => $raw['meta']['finalidad'] ?? 'prueba',
                 'reset_cada' => $raw['meta']['reset_cada'] ?? 'por demanda',
             ],
+            'id' => $worldName,
             'modo' => $modo,
             'municipio' => $raw['municipio'],
             'requiere' => array_values($raw['requiere']),
@@ -169,332 +178,6 @@ class DemoWorldLoader
         );
     }
 
-    /**
-     * Valida la estructura del array YAML cargado.
-     *
-     * Valida meta, centros (con salas opcionales), profesionales,
-     * escenarios (opcional) y actividades (opcional).
-     *
-     * @param mixed $raw Datos parseados del YAML
-     * @param string $worldName Nombre del mundo (para mensajes de error)
-     *
-     * @throws \InvalidArgumentException Si alguna validación falla
-     */
-    private function validate(mixed $raw, string $worldName): void
-    {
-        if (! is_array($raw)) {
-            throw new \InvalidArgumentException(
-                "El fichero '{$worldName}.yaml' no es un YAML válido."
-            );
-        }
-
-        // --- meta ---
-        if (empty($raw['meta']['nombre'])) {
-            throw new \InvalidArgumentException(
-                "[{$worldName}] El campo 'meta.nombre' es obligatorio."
-            );
-        }
-
-        if (empty($raw['meta']['descripcion'])) {
-            throw new \InvalidArgumentException(
-                "[{$worldName}] El campo 'meta.descripcion' es obligatorio."
-            );
-        }
-
-        // --- centros ---
-        if (empty($raw['centros']) || ! is_array($raw['centros'])) {
-            throw new \InvalidArgumentException(
-                "[{$worldName}] La sección 'centros' es obligatoria y debe ser una lista."
-            );
-        }
-
-        $centroIds = [];
-        $tipoDeCentro = [];
-        $salaIds = [];
-
-        foreach ($raw['centros'] as $idx => $centro) {
-            $pos = $idx + 1;
-
-            foreach (['id', 'nombre', 'tipo', 'tipo_centro', 'distrito'] as $campo) {
-                if (empty($centro[$campo])) {
-                    throw new \InvalidArgumentException(
-                        "[{$worldName}] Centro #{$pos}: campo '{$campo}' obligatorio."
-                    );
-                }
-            }
-
-            if (! in_array($centro['tipo'], ['asp', 'especializada'], true)) {
-                throw new \InvalidArgumentException(
-                    "[{$worldName}] Centro #{$pos} (id={$centro['id']}): ".
-                    "tipo '{$centro['tipo']}' no permitido. Valores válidos: 'asp', 'especializada'."
-                );
-            }
-
-            // Por código y no por nombre (TER-15): el nombre de un distrito no identifica el municipio
-            if (! is_string($centro['distrito']) || preg_match('/^\d{2}$/', $centro['distrito']) !== 1) {
-                $distrito = is_scalar($centro['distrito']) ? (string) $centro['distrito'] : '?';
-                throw new \InvalidArgumentException(
-                    "[{$worldName}] Centro #{$pos} (id={$centro['id']}): el distrito va por su código de dos cifras ".
-                    "y entre comillas (p. ej. distrito: \"13\"), no '{$distrito}'."
-                );
-            }
-
-            $centroIds[] = $centro['id'];
-            $tipoDeCentro[$centro['id']] = $centro['tipo'];
-
-            // --- salas del centro (opcional) ---
-            foreach ($centro['salas'] ?? [] as $sidx => $sala) {
-                $spos = $sidx + 1;
-
-                foreach (['id', 'nombre'] as $campo) {
-                    if (empty($sala[$campo])) {
-                        throw new \InvalidArgumentException(
-                            "[{$worldName}] Centro #{$pos} (id={$centro['id']}), sala #{$spos}: campo '{$campo}' obligatorio."
-                        );
-                    }
-                }
-
-                if (isset($sala['capacidad']) && (! is_int($sala['capacidad']) || $sala['capacidad'] < 1)) {
-                    throw new \InvalidArgumentException(
-                        "[{$worldName}] Centro #{$pos} (id={$centro['id']}), sala #{$spos} (id={$sala['id']}): ".
-                        "'capacidad' debe ser un entero >= 1."
-                    );
-                }
-
-                $salaIds[] = $sala['id'];
-            }
-        }
-
-        // --- profesionales ---
-        if (empty($raw['profesionales']) || ! is_array($raw['profesionales'])) {
-            throw new \InvalidArgumentException(
-                "[{$worldName}] La sección 'profesionales' es obligatoria y debe ser una lista."
-            );
-        }
-
-        $rolesValidos = ['supervision', 'intervencion', 'consulta_basica'];
-        $profesionalesLogins = [];
-
-        foreach ($raw['profesionales'] as $idx => $prof) {
-            $pos = $idx + 1;
-
-            foreach (['login', 'nombre', 'rol', 'centro'] as $campo) {
-                if (empty($prof[$campo])) {
-                    throw new \InvalidArgumentException(
-                        "[{$worldName}] Profesional #{$pos}: campo '{$campo}' obligatorio."
-                    );
-                }
-            }
-
-            if (! in_array($prof['rol'], $rolesValidos, true)) {
-                throw new \InvalidArgumentException(
-                    "[{$worldName}] Profesional #{$pos} (login={$prof['login']}): ".
-                    "rol '{$prof['rol']}' no permitido. Válidos: ".implode(', ', $rolesValidos).'.'
-                );
-            }
-
-            if (! in_array($prof['centro'], $centroIds, true)) {
-                throw new \InvalidArgumentException(
-                    "[{$worldName}] Profesional #{$pos} (login={$prof['login']}): ".
-                    "centro '{$prof['centro']}' no existe en la sección 'centros'."
-                );
-            }
-
-            $this->rechazarPassword($prof, $worldName, $pos, $prof['login']);
-
-            $profesionalesLogins[] = $prof['login'];
-        }
-
-        // --- escenarios (opcional) ---
-        if (isset($raw['escenarios'])) {
-            if (! is_array($raw['escenarios'])) {
-                throw new \InvalidArgumentException(
-                    "[{$worldName}] La sección 'escenarios' debe ser una lista."
-                );
-            }
-
-            $loginARol = [];
-            $loginACentro = [];
-
-            foreach ($raw['profesionales'] as $prof) {
-                $loginARol[$prof['login']] = $prof['rol'];
-                $loginACentro[$prof['login']] = $prof['centro'];
-            }
-
-            $escenariosValidos = ['activa', 'cerrada', 'nueva', 'urgente', 'compleja'];
-
-            foreach ($raw['escenarios'] as $idx => $escenario) {
-                $pos = $idx + 1;
-
-                if (empty($escenario['profesional'])) {
-                    throw new \InvalidArgumentException(
-                        "[{$worldName}] Escenario #{$pos}: campo 'profesional' obligatorio."
-                    );
-                }
-
-                $login = $escenario['profesional'];
-
-                if (! in_array($login, $profesionalesLogins, true)) {
-                    throw new \InvalidArgumentException(
-                        "[{$worldName}] Escenario #{$pos}: profesional '{$login}' ".
-                        "no está declarado en la sección 'profesionales'."
-                    );
-                }
-
-                $rolDelProfesional = $loginARol[$login] ?? null;
-
-                if ($rolDelProfesional !== 'intervencion') {
-                    throw new \InvalidArgumentException(
-                        "[{$worldName}] Escenario #{$pos}: profesional '{$login}' ".
-                        "tiene rol '{$rolDelProfesional}'. Solo profesionales con rol 'intervencion' ".
-                        'pueden tener escenarios de ciudadanos.'
-                    );
-                }
-
-                if (empty($escenario['ciudadanos']) || ! is_array($escenario['ciudadanos'])) {
-                    $this->warn("[{$worldName}] Escenario #{$pos} ({$login}): no tiene ciudadanos definidos.");
-
-                    continue;
-                }
-
-                foreach ($escenario['ciudadanos'] as $cidx => $ciudadanoEntry) {
-                    $cpos = $cidx + 1;
-
-                    if (empty($ciudadanoEntry['escenario'])) {
-                        throw new \InvalidArgumentException(
-                            "[{$worldName}] Escenario #{$pos} ({$login}), ciudadano #{$cpos}: ".
-                            "campo 'escenario' obligatorio."
-                        );
-                    }
-
-                    if (! in_array($ciudadanoEntry['escenario'], $escenariosValidos, true)) {
-                        throw new \InvalidArgumentException(
-                            "[{$worldName}] Escenario #{$pos} ({$login}), ciudadano #{$cpos}: ".
-                            "escenario '{$ciudadanoEntry['escenario']}' no válido. ".
-                            'Válidos: '.implode(', ', $escenariosValidos).'.'
-                        );
-                    }
-
-                    // La trayectoria compleja abre un plan especializado: solo en un centro especializado
-                    if ($ciudadanoEntry['escenario'] === 'compleja' && $tipoDeCentro[$loginACentro[$login]] !== 'especializada') {
-                        throw new \InvalidArgumentException(
-                            "[{$worldName}] Escenario #{$pos} ({$login}), ciudadano #{$cpos}: ".
-                            "el escenario 'compleja' solo vale en un centro de tipo 'especializada'."
-                        );
-                    }
-
-                    $cantidad = $ciudadanoEntry['cantidad'] ?? 0;
-
-                    if (! is_int($cantidad) || $cantidad < 1) {
-                        throw new \InvalidArgumentException(
-                            "[{$worldName}] Escenario #{$pos} ({$login}), ciudadano #{$cpos}: ".
-                            "'cantidad' debe ser un entero >= 1."
-                        );
-                    }
-                }
-            }
-        }
-
-        // --- actividades (opcional) ---
-        if (! isset($raw['actividades'])) {
-            return;
-        }
-
-        if (! is_array($raw['actividades'])) {
-            throw new \InvalidArgumentException(
-                "[{$worldName}] La sección 'actividades' debe ser una lista."
-            );
-        }
-
-        $modosAccesoValidos = ['libre', 'prescripcion', 'mixta'];
-        $estadosSesionValidos = ['programada', 'celebrada', 'cancelada'];
-
-        foreach ($raw['actividades'] as $idx => $actividad) {
-            $pos = $idx + 1;
-
-            foreach (['centro', 'tipo', 'nombre', 'modo_acceso'] as $campo) {
-                if (empty($actividad[$campo])) {
-                    throw new \InvalidArgumentException(
-                        "[{$worldName}] Actividad #{$pos}: campo '{$campo}' obligatorio."
-                    );
-                }
-            }
-
-            if (! in_array($actividad['centro'], $centroIds, true)) {
-                throw new \InvalidArgumentException(
-                    "[{$worldName}] Actividad #{$pos}: centro '{$actividad['centro']}' no existe en 'centros'."
-                );
-            }
-
-            if (! in_array($actividad['modo_acceso'], $modosAccesoValidos, true)) {
-                throw new \InvalidArgumentException(
-                    "[{$worldName}] Actividad #{$pos}: modo_acceso '{$actividad['modo_acceso']}' no válido. ".
-                    'Válidos: '.implode(', ', $modosAccesoValidos).'.'
-                );
-            }
-
-            foreach ($actividad['profesionales'] ?? [] as $login) {
-                if (! in_array($login, $profesionalesLogins, true)) {
-                    throw new \InvalidArgumentException(
-                        "[{$worldName}] Actividad #{$pos}: profesional '{$login}' no declarado en 'profesionales'."
-                    );
-                }
-            }
-
-            foreach ($actividad['sesiones'] ?? [] as $sidx => $sesion) {
-                $spos = $sidx + 1;
-
-                foreach (['fecha', 'hora_inicio', 'estado'] as $campo) {
-                    if (empty($sesion[$campo])) {
-                        throw new \InvalidArgumentException(
-                            "[{$worldName}] Actividad #{$pos}, sesión #{$spos}: campo '{$campo}' obligatorio."
-                        );
-                    }
-                }
-
-                if (! preg_match('/^[+-]?\d+d$/', $sesion['fecha'])) {
-                    throw new \InvalidArgumentException(
-                        "[{$worldName}] Actividad #{$pos}, sesión #{$spos}: ".
-                        "fecha '{$sesion['fecha']}' inválida. Formato esperado: '-7d', '0d', '+3d'."
-                    );
-                }
-
-                if (! in_array($sesion['estado'], $estadosSesionValidos, true)) {
-                    throw new \InvalidArgumentException(
-                        "[{$worldName}] Actividad #{$pos}, sesión #{$spos}: ".
-                        "estado '{$sesion['estado']}' no válido. Válidos: ".implode(', ', $estadosSesionValidos).'.'
-                    );
-                }
-
-                if (isset($sesion['sala']) && ! in_array($sesion['sala'], $salaIds, true)) {
-                    throw new \InvalidArgumentException(
-                        "[{$worldName}] Actividad #{$pos}, sesión #{$spos}: ".
-                        "sala '{$sesion['sala']}' no declarada en ningún centro."
-                    );
-                }
-
-                foreach ($sesion['profesionales'] ?? [] as $login) {
-                    if (! in_array($login, $profesionalesLogins, true)) {
-                        throw new \InvalidArgumentException(
-                            "[{$worldName}] Actividad #{$pos}, sesión #{$spos}: ".
-                            "profesional '{$login}' no declarado en 'profesionales'."
-                        );
-                    }
-                }
-            }
-        }
-    }
-
-    /**
-     * Valida la clave raíz 'modo' y, en modo aditivo, la 'etiqueta'.
-     *
-     * @param mixed $raw Datos parseados del YAML
-     * @param string $worldName Nombre del mundo (para mensajes de error)
-     *
-     * @return string Modo del mundo (reset | aditivo)
-     *
-     * @throws \InvalidArgumentException Si el modo o la etiqueta no son válidos
-     */
     /** @param array<string, mixed> $raw */
     private function validarMunicipio(array $raw, string $worldName): void
     {
@@ -528,29 +211,27 @@ class DemoWorldLoader
             );
         }
 
-        $modo = $raw['modo'] ?? self::MODO_RESET;
+        $modo = $raw['modo'] ?? self::MODO_ADITIVO;
 
-        if (! in_array($modo, [self::MODO_RESET, self::MODO_ADITIVO], true)) {
+        if ($modo !== self::MODO_ADITIVO) {
             throw new \InvalidArgumentException(
-                "[{$worldName}] modo '{$modo}' no permitido. Valores válidos: 'reset', 'aditivo'."
+                "[{$worldName}] Modo no permitido. Solo se admite carga incremental (aditivo)."
             );
         }
 
-        if ($modo === self::MODO_ADITIVO) {
-            $etiqueta = $raw['etiqueta'] ?? null;
+        $etiqueta = $raw['etiqueta'] ?? null;
 
-            if (empty($etiqueta)) {
-                throw new \InvalidArgumentException(
-                    "[{$worldName}] La clave 'etiqueta' es obligatoria en un mundo con modo 'aditivo'."
-                );
-            }
+        if (empty($etiqueta)) {
+            throw new \InvalidArgumentException(
+                "[{$worldName}] La clave 'etiqueta' es obligatoria en un mundo con modo 'aditivo'."
+            );
+        }
 
-            if (! is_string($etiqueta) || ! preg_match('/^[A-Z0-9_]+$/', $etiqueta)) {
-                throw new \InvalidArgumentException(
-                    "[{$worldName}] etiqueta '".(is_scalar($etiqueta) ? $etiqueta : '?')."' no válida. ".
-                    'Formato: [A-Z0-9_]+ (p. ej. TEST_CIAM).'
-                );
-            }
+        if (! is_string($etiqueta) || ! preg_match('/^[A-Z0-9_]{1,60}$/', $etiqueta)) {
+            throw new \InvalidArgumentException(
+                "[{$worldName}] etiqueta '".(is_scalar($etiqueta) ? $etiqueta : '?')."' no válida. ".
+                'Formato: [A-Z0-9_]+ (p. ej. TEST_CIAM).'
+            );
         }
 
         return $modo;
@@ -595,7 +276,9 @@ class DemoWorldLoader
      */
     private function validateAditivo(array $raw, string $worldName): void
     {
-        if (empty($raw['meta']['nombre']) || empty($raw['meta']['descripcion'])) {
+        if (! is_array($raw['meta'] ?? null) || ! is_string($raw['meta']['nombre'] ?? null)
+            || trim($raw['meta']['nombre']) === '' || ! is_string($raw['meta']['descripcion'] ?? null)
+            || trim($raw['meta']['descripcion']) === '') {
             throw new \InvalidArgumentException(
                 "[{$worldName}] Los campos 'meta.nombre' y 'meta.descripcion' son obligatorios."
             );
@@ -606,6 +289,10 @@ class DemoWorldLoader
                 "[{$worldName}] Un mundo aditivo no puede declarar centros a crear en 'centros'. ".
                 "Los centros se referencian en 'existentes.centros'."
             );
+        }
+
+        if (isset($raw['meta']['finalidad']) && ! in_array($raw['meta']['finalidad'], ['prueba', 'demo', 'formacion'], true)) {
+            throw new \InvalidArgumentException("[{$worldName}] Finalidad no válida: prueba, demo o formacion.");
         }
 
         $ids = $this->validarExistentes($raw['existentes'] ?? null, $worldName);
@@ -682,6 +369,9 @@ class DemoWorldLoader
         }
 
         // --- escenarios ---
+        $necesitaPlan = false;
+        $clavesEscenario = [];
+        $totalPersonas = 0;
         foreach ($raw['escenarios'] ?? [] as $idx => $escenario) {
             $pos = $idx + 1;
             $login = $escenario['profesional'] ?? null;
@@ -713,21 +403,33 @@ class DemoWorldLoader
                     );
                 }
 
+                $necesitaPlan = $necesitaPlan || in_array($nombre, ['ciam_pia_activa', 'ciam_pia_cerrada'], true);
                 $cantidad = $entrada['cantidad'] ?? 0;
-
                 if (! is_int($cantidad) || $cantidad < 1) {
                     throw new \InvalidArgumentException(
-                        "[{$worldName}] Escenario #{$pos} ({$login}), ciudadano #{$cpos}: ".
-                        "'cantidad' debe ser un entero >= 1."
+                        "[{$worldName}] Escenario #{$pos} ({$login}), ciudadano #{$cpos}: 'cantidad' debe ser un entero >= 1."
                     );
+                }
+                $prefijo = $entrada['clave'] ?? null;
+                $desde = $entrada['desde'] ?? 1;
+                if ($prefijo !== null && (! is_string($prefijo) || ! preg_match('/^[a-zA-Z0-9_.-]+$/', $prefijo) || ! is_int($desde) || $desde < 1)) {
+                    throw new \InvalidArgumentException("[{$worldName}] Clave de escenario inválida.");
+                }
+                for ($i = 0; $i < $cantidad; $i++) {
+                    $totalPersonas++;
+                    $clave = $prefijo === null ? sprintf('usuaria_%03d', $totalPersonas) : sprintf('%s_%03d', $prefijo, $desde + $i);
+                    if (isset($clavesEscenario[$clave])) {
+                        throw new \InvalidArgumentException("[{$worldName}] Clave de escenario '{$clave}' duplicada.");
+                    }
+                    $clavesEscenario[$clave] = true;
                 }
             }
         }
 
         // --- tipo de plan de los escenarios con plan ---
-        if (! empty($raw['escenarios']) && empty($raw['tipo_plan'])) {
+        if ($necesitaPlan && empty($raw['tipo_plan'])) {
             throw new \InvalidArgumentException(
-                "[{$worldName}] La clave 'tipo_plan' (id de 'existentes.tipos_plan') es obligatoria si hay escenarios."
+                "[{$worldName}] La clave 'tipo_plan' (id de 'existentes.tipos_plan') es obligatoria si hay escenarios con plan."
             );
         }
 
@@ -796,8 +498,14 @@ class DemoWorldLoader
                 }
             }
 
+            $idsSesion = [];
             foreach ($actividad['sesiones'] ?? [] as $sidx => $sesion) {
                 $spos = $sidx + 1;
+                $idSesion = $sesion['id'] ?? 'sesion_'.$spos;
+                if (! is_string($idSesion) || ! preg_match('/^[a-zA-Z0-9_-]+$/', $idSesion) || isset($idsSesion[$idSesion])) {
+                    throw new \InvalidArgumentException("[{$worldName}] Actividad #{$pos}: id de sesión inválido o duplicado.");
+                }
+                $idsSesion[$idSesion] = true;
 
                 foreach (['fecha', 'hora_inicio'] as $campo) {
                     if (empty($sesion[$campo])) {
@@ -963,11 +671,6 @@ class DemoWorldLoader
     }
 
     /**
-     * Emite un aviso no fatal si hay un callable de output configurado.
-     *
-     * @param string $message Mensaje del aviso
-     */
-    /**
      * El repositorio es público: ninguna contraseña en los mundos; salen del fichero local
      * (`CredencialesDemo`).
      *
@@ -980,13 +683,6 @@ class DemoWorldLoader
                 "[{$worldName}] Profesional #{$pos} ({$login}): 'password' no se admite en un mundo. ".
                 'Las contraseñas van en el fichero local '.CredencialesDemo::FICHERO.' (ignorado por git).'
             );
-        }
-    }
-
-    private function warn(string $message): void
-    {
-        if ($this->output !== null) {
-            ($this->output)($message);
         }
     }
 }

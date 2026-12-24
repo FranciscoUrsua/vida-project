@@ -16,7 +16,7 @@
 meta:
   nombre: "Prueba CIAM"
   descripcion: "CIAM Puente de Vallecas: 10 profesionales, 100 usuarias (50 con PIA de entrada directa) y 4 actividades grupales. Aditivo: no borra datos."
-  reset_cada: "no aplica (aditivo)"
+  finalidad: demo
 
 modo: aditivo
 etiqueta: TEST_CIAM
@@ -52,7 +52,7 @@ domicilios:
 existentes:
   centros:
     - id: ciam_pv
-      buscar_por: { nombre: "CIAM Puente de Vallecas" }
+      buscar_por: { codigo_paquete: MAD-C-CIAM-PUENTE-VALLECAS }
 
   tipos_plan:
     - id: pia
@@ -60,17 +60,17 @@ existentes:
 
   cargos:
     - id: direccion
-      buscar_por: { nombre: "Coordinador/a de Centro" }
+      buscar_por: { slug: coordinador }
     - id: trabajo_social
-      buscar_por: { nombre: "Trabajador/a Social" }
+      buscar_por: { slug: ts }
     - id: psicologia
-      buscar_por: { nombre: "Psicólogo/a" }
+      buscar_por: { slug: psicologo }
     - id: abogacia
-      buscar_por: { nombre: "Abogado/a" }
+      buscar_por: { slug: abogado }
     - id: administracion
-      buscar_por: { nombre: "Administrativo/a" }
+      buscar_por: { slug: administrativo }
     - id: auxiliar_ss
-      buscar_por: { nombre: "Auxiliar de Servicios Sociales" }
+      buscar_por: { slug: auxss }
 
   salas:
     - id: girasol
@@ -84,15 +84,14 @@ existentes:
 
   tipos_actividad:
     - id: empoderamiento
-      buscar_por: { slug: taller-empoderamiento }
-      crear_si_no_existe: { nombre: "Taller de empoderamiento" }
+      buscar_por: { slug: formacion }
     - id: formacion
       buscar_por: { slug: formacion }
     - id: taller_empleo
       buscar_por: { slug: taller-empleo }
-    # Equivalente existente de «sesión informativa».
+    # La sesión informativa utiliza el tipo formativo del catálogo base.
     - id: sesion_informativa
-      buscar_por: { slug: charla }
+      buscar_por: { slug: formacion }
 
 # Personal: 10 mujeres adscritas a la UO del CIAM.
 # Contraseñas: fichero local credenciales-demo.json (ignorado por git). Sin onboarding (primer_acceso = false).
@@ -176,42 +175,42 @@ profesionales:
 escenarios:
   - profesional: ts1.ciam@vida.local
     ciudadanos:
-      - { escenario: ciam_pia_activa, cantidad: 6 }
-      - { escenario: ciam_pia_cerrada, cantidad: 4 }
+      - { escenario: ciam_pia_activa, cantidad: 6, clave: usuaria, desde: 1 }
+      - { escenario: ciam_pia_cerrada, cantidad: 4, clave: usuaria, desde: 7 }
   - profesional: ts2.ciam@vida.local
     ciudadanos:
-      - { escenario: ciam_pia_activa, cantidad: 6 }
-      - { escenario: ciam_pia_cerrada, cantidad: 4 }
-      - { escenario: ciam_participante_actividad, cantidad: 8 }
+      - { escenario: ciam_pia_activa, cantidad: 6, clave: usuaria, desde: 11 }
+      - { escenario: ciam_pia_cerrada, cantidad: 4, clave: usuaria, desde: 17 }
+      - { escenario: ciam_participante_actividad, cantidad: 8, clave: usuaria, desde: 21 }
   - profesional: ts3.ciam@vida.local
     ciudadanos:
-      - { escenario: ciam_pia_activa, cantidad: 6 }
-      - { escenario: ciam_pia_cerrada, cantidad: 4 }
+      - { escenario: ciam_pia_activa, cantidad: 6, clave: usuaria, desde: 29 }
+      - { escenario: ciam_pia_cerrada, cantidad: 4, clave: usuaria, desde: 35 }
   - profesional: psicologa.ciam@vida.local
     ciudadanos:
-      - { escenario: ciam_pia_activa, cantidad: 4 }
-      - { escenario: ciam_pia_cerrada, cantidad: 3 }
-      - { escenario: ciam_participante_actividad, cantidad: 10 }
+      - { escenario: ciam_pia_activa, cantidad: 4, clave: usuaria, desde: 39 }
+      - { escenario: ciam_pia_cerrada, cantidad: 3, clave: usuaria, desde: 43 }
+      - { escenario: ciam_participante_actividad, cantidad: 10, clave: usuaria, desde: 46 }
   - profesional: abogada.ciam@vida.local
     ciudadanos:
-      - { escenario: ciam_pia_activa, cantidad: 4 }
-      - { escenario: ciam_pia_cerrada, cantidad: 3 }
-      - { escenario: ciam_participante_actividad, cantidad: 7 }
+      - { escenario: ciam_pia_activa, cantidad: 4, clave: usuaria, desde: 56 }
+      - { escenario: ciam_pia_cerrada, cantidad: 3, clave: usuaria, desde: 60 }
+      - { escenario: ciam_participante_actividad, cantidad: 7, clave: usuaria, desde: 63 }
   - profesional: dir.ciam@vida.local
     ciudadanos:
-      - { escenario: ciam_pia_activa, cantidad: 4 }
-      - { escenario: ciam_pia_cerrada, cantidad: 2 }
+      - { escenario: ciam_pia_activa, cantidad: 4, clave: usuaria, desde: 70 }
+      - { escenario: ciam_pia_cerrada, cantidad: 2, clave: usuaria, desde: 74 }
   # Las prescripciones a actividades son intervención: las hace una trabajadora social, no la
   # auxiliar (consulta_basica). Se conserva el orden de las claves usuaria_NNN.
   - profesional: ts3.ciam@vida.local
     ciudadanos:
-      - { escenario: ciam_participante_actividad, cantidad: 10 }
+      - { escenario: ciam_participante_actividad, cantidad: 10, clave: usuaria, desde: 76 }
   - profesional: aux1.ciam@vida.local
     ciudadanos:
-      - { escenario: ciam_informacion, cantidad: 8 }
+      - { escenario: ciam_informacion, cantidad: 8, clave: usuaria, desde: 86 }
   - profesional: aux2.ciam@vida.local
     ciudadanos:
-      - { escenario: ciam_informacion, cantidad: 7 }
+      - { escenario: ciam_informacion, cantidad: 7, clave: usuaria, desde: 94 }
 
 # Actividades grupales (sustituyen a las del demo_ciam anterior).
 # El estado de cada sesión se deduce de la fecha: pasada → celebrada; hoy o futura → programada.
@@ -224,10 +223,10 @@ actividades:
     aforo_total: 25
     profesionales: [psicologa.ciam@vida.local, ts1.ciam@vida.local]
     sesiones:
-      - { fecha: "-21d", hora_inicio: "10:00", hora_fin: "12:00", sala: girasol }
-      - { fecha: "-14d", hora_inicio: "10:00", hora_fin: "12:00", sala: girasol }
-      - { fecha: "-7d", hora_inicio: "10:00", hora_fin: "12:00", sala: girasol }
-      - { fecha: "+7d", hora_inicio: "10:00", hora_fin: "12:00", sala: girasol }
+      - { id: sesion_1, fecha: "-21d", hora_inicio: "10:00", hora_fin: "12:00", sala: girasol }
+      - { id: sesion_2, fecha: "-14d", hora_inicio: "10:00", hora_fin: "12:00", sala: girasol }
+      - { id: sesion_3, fecha: "-7d", hora_inicio: "10:00", hora_fin: "12:00", sala: girasol }
+      - { id: sesion_4, fecha: "+7d", hora_inicio: "10:00", hora_fin: "12:00", sala: girasol }
 
   - id: competencias_digitales
     centro: ciam_pv
@@ -237,10 +236,10 @@ actividades:
     aforo_total: 25
     profesionales: [aux1.ciam@vida.local]
     sesiones:
-      - { fecha: "-14d", hora_inicio: "16:00", hora_fin: "18:00", sala: polivalente }
-      - { fecha: "-7d", hora_inicio: "16:00", hora_fin: "18:00", sala: polivalente }
-      - { fecha: "0d", hora_inicio: "16:00", hora_fin: "18:00", sala: polivalente }
-      - { fecha: "+7d", hora_inicio: "16:00", hora_fin: "18:00", sala: polivalente }
+      - { id: sesion_1, fecha: "-14d", hora_inicio: "16:00", hora_fin: "18:00", sala: polivalente }
+      - { id: sesion_2, fecha: "-7d", hora_inicio: "16:00", hora_fin: "18:00", sala: polivalente }
+      - { id: sesion_3, fecha: "0d", hora_inicio: "16:00", hora_fin: "18:00", sala: polivalente }
+      - { id: sesion_4, fecha: "+7d", hora_inicio: "16:00", hora_fin: "18:00", sala: polivalente }
 
   - id: busqueda_empleo
     centro: ciam_pv
@@ -250,9 +249,9 @@ actividades:
     aforo_total: 25
     profesionales: [ts2.ciam@vida.local, aux2.ciam@vida.local]
     sesiones:
-      - { fecha: "-10d", hora_inicio: "10:00", hora_fin: "12:00", sala: polivalente }
-      - { fecha: "-3d", hora_inicio: "10:00", hora_fin: "12:00", sala: polivalente }
-      - { fecha: "+4d", hora_inicio: "10:00", hora_fin: "12:00", sala: polivalente }
+      - { id: sesion_1, fecha: "-10d", hora_inicio: "10:00", hora_fin: "12:00", sala: polivalente }
+      - { id: sesion_2, fecha: "-3d", hora_inicio: "10:00", hora_fin: "12:00", sala: polivalente }
+      - { id: sesion_3, fecha: "+4d", hora_inicio: "10:00", hora_fin: "12:00", sala: polivalente }
 
   - id: derechos
     centro: ciam_pv
@@ -262,8 +261,8 @@ actividades:
     aforo_total: 25
     profesionales: [abogada.ciam@vida.local]
     sesiones:
-      - { fecha: "-5d", hora_inicio: "12:00", hora_fin: "13:30", sala: polivalente }
-      - { fecha: "+9d", hora_inicio: "12:00", hora_fin: "13:30", sala: polivalente }
+      - { id: sesion_1, fecha: "-5d", hora_inicio: "12:00", hora_fin: "13:30", sala: polivalente }
+      - { id: sesion_2, fecha: "+9d", hora_inicio: "12:00", hora_fin: "13:30", sala: polivalente }
 
 # Intervención comunitaria (paso 7 de sus instrucciones): directorio, vínculos del CIAM y agenda
 # dinamizadora. Las fechas son relativas al día de la carga, en días laborables. Todo pasa por los

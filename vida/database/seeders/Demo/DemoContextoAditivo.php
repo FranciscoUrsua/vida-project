@@ -113,6 +113,9 @@ class DemoContextoAditivo
 
         foreach ($elegidas as $idActividad) {
             foreach ($this->sesionesPorActividad[$idActividad] as $n => $sesion) {
+                if ($sesion->trashed()) {
+                    continue;
+                }
                 $fecha = Carbon::parse($sesion->fecha);
                 $pasada = $fecha->lt(today());
 

@@ -82,13 +82,48 @@ class DemoComunitariaBuilder
      */
     private function crearElemento(EspacioComunitario|EntidadComunitaria $elemento, array $datos): EspacioComunitario|EntidadComunitaria
     {
-        $elemento->fill(array_merge(array_diff_key($datos, array_flip(['id', 'contactos', 'vinculo'])), ['activo' => true]))->save();
+        $elemento->fill([
+            'nombre' => $datos['nombre'],
+            'direccion' => $datos['direccion'] ?? null,
+            'descripcion' => $datos['descripcion'] ?? null,
+            'activo' => true,
+        ]);
+        if ($elemento instanceof EspacioComunitario) {
+            $elemento->fill([
+                'tipo_espacio' => $datos['tipo_espacio'],
+                'periodicidad_texto' => $datos['periodicidad_texto'] ?? null,
+                'convoca_texto' => $datos['convoca_texto'] ?? null,
+            ]);
+        } else {
+            $elemento->fill([
+                'tipo_entidad' => $datos['tipo_entidad'],
+                'sector' => $datos['sector'],
+                'nif' => $datos['nif'] ?? null,
+                'telefono' => $datos['telefono'] ?? null,
+                'email' => $datos['email'] ?? null,
+                'web' => $datos['web'] ?? null,
+            ]);
+        }
+        $elemento->save();
 
         foreach ($datos['contactos'] as $i => $contacto) {
-            $nuevo = new ContactoComunitario;
-            $nuevo->fill(array_merge($contacto, ['es_referencia' => $i === 0, 'activo' => true]));
-            $nuevo->contactable()->associate($elemento);
-            $nuevo->save();
+            $this->registrador->obtenerOCrear("comunitaria.{$datos['id']}.contacto{$i}", ContactoComunitario::class, function () use ($elemento, $contacto, $i): ContactoComunitario {
+                $nuevo = new ContactoComunitario;
+                $nuevo->fill([
+                    'nombre' => $contacto['nombre'],
+                    'apellidos' => $contacto['apellidos'] ?? null,
+                    'cargo' => $contacto['cargo'] ?? null,
+                    'telefono' => $contacto['telefono'] ?? null,
+                    'email' => $contacto['email'] ?? null,
+                    'observaciones' => $contacto['observaciones'] ?? null,
+                    'es_referencia' => $i === 0,
+                    'activo' => true,
+                ]);
+                $nuevo->contactable()->associate($elemento);
+                $nuevo->save();
+
+                return $nuevo;
+            });
         }
 
         return $elemento;
@@ -125,14 +160,16 @@ class DemoComunitariaBuilder
      */
     private function reunion(VinculoComunitario $vinculo, array $datos, array $convocadas, User $supervisora): void
     {
-        $reunion = $this->registrador->obtenerOCrear("comunitaria.reunion.{$datos['id']}", ReunionComunitaria::class, function () use ($vinculo, $datos, $convocadas, $supervisora): ReunionComunitaria {
+        $clave = "comunitaria.reunion.{$datos['id']}";
+        $nueva = $this->registrador->buscar($clave, ReunionComunitaria::class) === null;
+        $reunion = $this->registrador->obtenerOCrear($clave, ReunionComunitaria::class, function () use ($vinculo, $datos, $convocadas, $supervisora): ReunionComunitaria {
             $resultado = app(ReunionComunitariaService::class)->programar($vinculo, $this->datosEvento($datos, $convocadas), $supervisora);
             $this->registrador->obtenerOCrear("comunitaria.reunion.{$datos['id']}.evento", EventoAgenda::class, fn () => $resultado->evento);
 
             return $resultado->registro;
         });
 
-        if (isset($datos['acuerdos']) && $reunion->cerrada_en === null) {
+        if ($nueva && isset($datos['acuerdos']) && $reunion->cerrada_en === null) {
             app(ReunionComunitariaService::class)->cerrar($reunion, $datos['notas'] ?? null, $datos['acuerdos'], [], $supervisora);
         }
     }
@@ -157,14 +194,16 @@ class DemoComunitariaBuilder
         ], $supervisora));
 
         foreach ($datos['sesiones'] as $i => $sesion) {
-            $registro = $this->registrador->obtenerOCrear("comunitaria.actividad.{$datos['id']}.sesion{$i}", SesionActividadComunitaria::class, function () use ($servicio, $actividad, $sesion, $convocadas, $supervisora, $datos, $i): SesionActividadComunitaria {
+            $clave = "comunitaria.actividad.{$datos['id']}.sesion{$i}";
+            $nueva = $this->registrador->buscar($clave, SesionActividadComunitaria::class) === null;
+            $registro = $this->registrador->obtenerOCrear($clave, SesionActividadComunitaria::class, function () use ($servicio, $actividad, $sesion, $convocadas, $supervisora, $datos, $i): SesionActividadComunitaria {
                 $resultado = $servicio->anadirSesion($actividad, $this->datosEvento($sesion, $convocadas), $supervisora);
                 $this->registrador->obtenerOCrear("comunitaria.actividad.{$datos['id']}.sesion{$i}.evento", EventoAgenda::class, fn () => $resultado->evento);
 
                 return $resultado->registro;
             });
 
-            if (isset($sesion['recuento']) && $registro->cerrada_en === null) {
+            if ($nueva && isset($sesion['recuento']) && $registro->cerrada_en === null) {
                 [$h, $m, $o] = $sesion['recuento'];
                 $servicio->cerrarSesion($registro, $h, $m, $o, $supervisora);
             }

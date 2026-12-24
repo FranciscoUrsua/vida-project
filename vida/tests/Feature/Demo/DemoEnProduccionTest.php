@@ -10,12 +10,9 @@ use Database\Seeders\Demo\Ciam\DemoCiamConsentimientosSeeder;
 use Database\Seeders\Demo\Ciam\DemoCiamSeeder;
 use Database\Seeders\Demo\ConsentimientosPruebaSeeder;
 use Database\Seeders\Demo\CredencialesDemo;
-use Database\Seeders\Demo\DemoActividadBuilder;
 use Database\Seeders\Demo\DemoComunitariaBuilder;
 use Database\Seeders\Demo\DemoMundoAditivoBuilder;
 use Database\Seeders\Demo\DemoRegistrador;
-use Database\Seeders\Demo\DemoScenarioBuilder;
-use Database\Seeders\Demo\DemoWorldBuilder;
 use Database\Seeders\Demo\DemoWorldLoader;
 use Database\Seeders\Demo\EncuestasPruebaSeeder;
 use Database\Seeders\PermisosSeeder;
@@ -50,19 +47,15 @@ class DemoEnProduccionTest extends TestCase
     #[Test]
     public function tf_aut_23_los_mundos_de_demo_se_niegan_en_produccion(): void
     {
-        $mundoReset = (new DemoWorldLoader)->load('ci_minimo');
         $mundoAditivo = (new DemoWorldLoader)->load('demo_ciam');
         $this->app->detectEnvironment(fn () => 'production');
         $antes = $this->recuentos();
 
         $this->assertSame(1, Artisan::call('demo:load', ['--world' => 'demo_ciam']));
-        $this->assertSame(1, Artisan::call('demo:reset', ['--world' => 'ci_minimo', '--no-interaction' => true]));
+        $this->assertSame(1, Artisan::call('demo:reset', ['--world' => 'prueba_atencion', '--no-interaction' => true]));
 
         $servicios = [
-            'DemoWorldBuilder' => fn () => (new DemoWorldBuilder)->build($mundoReset),
             'DemoMundoAditivoBuilder' => fn () => (new DemoMundoAditivoBuilder(new DemoRegistrador('TEST_PROD')))->build($mundoAditivo),
-            'DemoScenarioBuilder' => fn () => (new DemoScenarioBuilder)->buildScenarios($mundoReset['escenarios'], [], []),
-            'DemoActividadBuilder' => fn () => (new DemoActividadBuilder)->buildActividades([['centro' => 'x', 'tipo' => 'x', 'nombre' => 'x', 'modo_acceso' => 'libre']], [], [], []),
             'DemoComunitariaBuilder' => fn () => (new DemoComunitariaBuilder(new DemoRegistrador('TEST_PROD')))->build([], new Centro, []),
             'CredencialesDemo' => fn () => app(CredencialesDemo::class)->para('alguien@demo.es'),
             'DemoCiamSeeder::run' => fn () => (new DemoCiamSeeder)->run(),
@@ -116,10 +109,10 @@ class DemoEnProduccionTest extends TestCase
         $antes = $this->recuentos();
 
         Livewire::test(DemoWorldsPage::class)
-            ->assertSee('Carga temporalmente deshabilitada')
+            ->assertSee('Prueba de atención inicial')
             ->assertActionExists('cargar_demo_ciam')
-            ->assertActionDoesNotExist('reset_ci_minimo')
-            ->mountAction('reset_ci_minimo')
+            ->assertActionDoesNotExist('reset_prueba_atencion')
+            ->mountAction('reset_prueba_atencion')
             ->assertActionNotMounted()
             ->mountAction('cargar_demo_ciam')
             ->assertActionMounted('cargar_demo_ciam');

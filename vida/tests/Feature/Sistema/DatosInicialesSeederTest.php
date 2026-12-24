@@ -75,8 +75,12 @@ class DatosInicialesSeederTest extends TestCase
         $this->assertSame(7, TipoPlan::count());
         $this->assertSame('asp_general', TipoPlan::principal()?->slug);
         $this->assertEqualsCanonicalizing(
-            ['asp_psicologico', 'asp_socioeducativo'],
+            ['asp_general', 'asp_psicologico', 'asp_socioeducativo'],
             TipoCentro::where('codigo', 'css_general')->sole()->tiposPlan()->pluck('slug')->all(),
+        );
+        $this->assertEqualsCanonicalizing(
+            ['esp_mayores', 'esp_familia_infancia'],
+            TipoCentro::where('codigo', 'css_especializado')->sole()->tiposPlan()->pluck('slug')->all(),
         );
 
         $this->assertSame(8, TipoDocumental::whereIn('codigo', [...array_column(TiposDocumentalesSeeder::APORTADOS, 0), 'informe_profesional'])->count());

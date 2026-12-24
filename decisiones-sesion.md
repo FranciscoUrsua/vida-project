@@ -1159,3 +1159,53 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «Sí, escribe ese seeder y crea unas pocas citas para cada profesional (3 cada día de la semana), de manera que su agenda no aparezca vacía pero en la escena 4 se pueda dar una cita nueva sin problemas. Así después de regenerar demo-ciam puede correrse el seeder y ofrecemos una visión más realista.»
 - **Estado:** aplicada.
 - **Dónde se aplicó:** `vida/database/seeders/Demo/Ciam/DemoCiamAgendaSemanaSeeder.php`, lanzado el 21 dic en la base compartida (local = staging); TF-AUT-23 lo incluye. La instantánea `demo-ciam` no se ha recreado: la restauración borra estas citas hasta que se relance el seeder.
+
+
+## DS-2026-12-23-01
+
+- **Fecha y hora:** 2026-12-23 00:06 (Europe/Madrid)
+- **Tarea:** fases 2 y 4 de unificación de mundos; exclusión de operaciones RN-MDO-15.
+- **Pregunta (literal):** ¿Autorizas un servicio común de exclusión que combine un bloqueo advisory de sesión PostgreSQL en una conexión dedicada al destino real (conservada durante la restauración) y bloqueos de ficheros sobre un directorio de control estable, externo a las carpetas restauradas y compartido si se comparte almacenamiento? Así se coordinan CLI, Filament, cargas municipales y operaciones de mundos e instantáneas; la operación se niega si no puede garantizar los bloqueos y su recuperación. No se habilitaría ningún entorno existente ni se instalaría infraestructura.
+- **Contexto:** los `pg_advisory_xact_lock` existentes en `InscripcionActividadService` se liberan al finalizar la transacción; `GestorInstantaneas::cortarConexiones()` termina las demás conexiones de la BD y `restaurarBase()` purga/reconecta la ordinaria. La caché y la cola por defecto son de BD, afectadas al restaurar. No hay un mecanismo existente de exclusión de BD + custodia/credenciales entre instalaciones. La fase 2 punto 6 exige presentar solución antes de implementarla.
+- **Respuesta (literal):** «OK a las DS--01.»
+- **Estado:** aplicada en fase 2 para cargas municipales y de mundos; pendiente integrar instantáneas y reemplazo en fase 4.
+
+## DS-2026-12-23-02
+
+- **Fecha y hora:** 2026-12-23 00:06 (Europe/Madrid)
+- **Tarea:** fase 2; adaptación de los mundos históricos a los tipos de plan actuales y RN-MDO-01/02/14.
+- **Pregunta (literal):** ¿Autorizas corregir el paquete de Madrid para que el PISO (`asp_general`) se ofrezca en `css_general`, y los planes `esp_mayores` y `esp_familia_infancia` en `css_especializado`, y adaptar las trayectorias históricas especializadas a generar el PISO en el centro ASP del mundo con su profesional responsable y el plan derivado en el centro especializado (Hortaleza: mayores; Moncloa y CI mínimo: familia e infancia)? Conservar los centros ficticios, cantidades y finalidad de los mundos, vinculando sus UO a la UO funcional del tipo de centro, sin modificar datos municipales ya cargados.
+- **Contexto:** `TrayectoriaActiva`, `Cerrada`, `Urgente` y `Compleja` crean planes sin `tipo_plan_id`, que hoy el modelo rechaza; la compleja y otros escenarios de centros especializados crean el PISO bajo el mismo profesional/UO especializada. `PlanDeIntervencionService` exige que el centro ofrezca el tipo y que el principal se abra en su centro; el especializado nace por derivación. En `database/municipios/madrid/intervencion/tipos_plan.yaml` los tres tipos citados existen pero carecen de `ofrecido_en`. Los mundos históricos no declaran todavía un tipo de plan especializado. La modificación propuesta es municipal y requiere autorización, sin relajar las reglas ni alterar instalaciones existentes por una carga de mundo.
+- **Respuesta (literal):** «Pero DS--02 no la entiendo bien. ?Por qué haces referencia a Hortaleza: mayores; Moncloa y CI mínimo: familia e infancia? En el paquete de Madrid todos los centros del mismo tipo deben funcionar igual.»
+- **Aclaración:** los nombres corresponden a centros ficticios históricos de `demo_comercial.yaml` y `ci_minimo.yaml`. No se propone distinguir la configuración de los centros por su nombre. Todos los `css_especializado` ofrecerían los mismos tipos de plan; cada caso ficticio declararía el tipo de su plan como dato explícito del YAML y el motor sería genérico.
+- **Pregunta reformulada (literal):** ¿Confirmas que el paquete ofrezca `asp_general` en todos los centros de tipo `css_general`, y `esp_mayores` y `esp_familia_infancia` en todos los de tipo `css_especializado`, y que cada trayectoria especializada de los mundos declare el tipo de plan elegido en el YAML, con PISO previo en ASP y un plan derivado en el centro especializado? La lógica no distinguirá nombres de centros.
+- **Confirmación (literal):** «OK, Sí, confirmo la reformulación. Pero en general, debemos olvidarnos de los mundos históricos y de datos históricos que no sean parte del paquete base y del paquete Madrid. Son datos de prueba, sin calidad, y que en muchos casos no corresponden al estado de desarrollo actual de VIDA.»
+- **Estado:** aplicada en fase 2 la configuración uniforme; el alcance de migración histórica se revisó en DS-2026-12-23-04.
+
+## DS-2026-12-23-03
+
+- **Fecha y hora:** 2026-12-23 00:06 (Europe/Madrid)
+- **Tarea:** fase 3; requisitos de acción de CIAM y separación de capas.
+- **Pregunta (literal):** ¿Autorizas incorporar al paquete de Madrid, mediante una configuración declarativa acotada y su cargador idempotente, el requisito salvable de autorización de actividades para menores de 18 años en CIAM Puente de Vallecas y el requisito bloqueante de consentimiento psicológico para `pia_psicologica_infantil`, con referencias estables y sin sobrescribir requisitos existentes? Así la demo los referenciará como configuración municipal, y sus seeders dejarán de crearlos o modificarlos.
+- **Contexto:** `ConsentimientosPruebaSeeder::cargar()` crea ambos requisitos para centros/tipos de plan ajenos al mundo. `DemoCiamSeeder::repuntarRequisitoPlanInfantil()` corrige el destinatario. El paquete contiene los tipos de consentimiento y el PIA infantil, pero no el mecanismo de carga de estos requisitos (`CargadorPaquete::ORDEN`). DS-2026-12-13-03 aprobó el tipo PIA infantil y su requisito bloqueante; falta decidir su traslado expreso a la configuración municipal. Los objetivos del paquete ya están sin numeración; retirar su retoque global en fase 3.
+- **Respuesta (literal):** «OK a DS--03.»
+- **Estado:** aprobada, pendiente de implementación.
+
+
+## DS-2026-12-23-04
+
+- **Fecha y hora:** 2026-12-23 00:13 (Europe/Madrid)
+- **Tarea:** fase 2; alcance actualizado de los mundos históricos.
+- **Indicación del responsable (literal):** «Pero en general, debemos olvidarnos de los mundos históricos y de datos históricos que no sean parte del paquete base y del paquete Madrid. Son datos de prueba, sin calidad, y que en muchos casos no corresponden al estado de desarrollo actual de VIDA.»
+- **Pregunta (literal):** ¿Confirmas que retiremos los cinco YAML históricos y sus generadores obsoletos, conservando el CIAM del guion validado como mundo vigente y creando un mundo pequeño nuevo, conforme al dominio actual, para comprobar coexistencia y recarga incremental? Los fixtures de tests que sigan siendo útiles se actualizarán al comportamiento actual. No se modificarán registros existentes en staging ni se migrarán datos históricos.
+- **Respuesta (literal):** «Sí, retirar los históricos y mantener CIAM más un mundo moderno pequeño».
+- **Estado:** aplicada en fase 2; prevalece sobre la migración de seis mundos de `mundos.md` §4.1 e instrucciones CLI fase 2.
+
+## DS-2026-12-23-05
+
+- **Fecha y hora:** 2026-12-23 17:40 (Europe/Madrid)
+- **Tarea:** fase 3; configuración de agenda necesaria para el guion CIAM.
+- **Pregunta (literal):** ¿Autorizas añadir al paquete Madrid una configuración de agenda común por tipo de centro para CIAM y CSS general (lunes a viernes de 09:00 a 19:00, cita ordinaria de 30 minutos, 20 % de huecos de urgencia, modo estándar), con tipos de cita y slot compatibles, sin sobrescribir configuración existente? El mundo crearía los perfiles y cuadrantes de sus profesionales ficticios y las citas del guion. Si prefieres otros horarios o reservar la configuración de agenda al administrador, indica cuáles deben ser las condiciones.
+- **Contexto:** las capas base y Madrid actuales carecen de horarios de tipo, tipos de slot y tipos de cita. La escena de recepción exige huecos libres, y DS-2026-12-21-01 exige citas ficticias. Los valores propuestos de duración, urgencia y modo son los valores por defecto de `TipoCentro`; el horario requiere decisión del responsable. La fase 3 exige una carga única desde base y paquete compatible y prohíbe subsanar la configuración municipal desde el mundo.
+- **Respuesta (literal):** «La configuración de agenda la prepara el administrador antes de cargar el mundo».
+- **Estado:** aprobada la preparación administrativa previa de la agenda. El mundo comprobará este requisito y creará sus perfiles, cuadrantes y citas ficticias con la configuración disponible; no se amplía el paquete municipal con horarios o tipos de cita/slot de ejemplo.

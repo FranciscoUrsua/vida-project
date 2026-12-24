@@ -16,9 +16,6 @@ use Illuminate\Support\Facades\DB;
  *
  * En modo aditivo (`demo:load`) la comprobación se limita a los planes creados
  * por el mundo, para no bloquear la carga por datos preexistentes ajenos.
- *
- * @see DemoWorldBuilder
- * @see DemoScenarioBuilder
  */
 class DemoInvariantChecker
 {

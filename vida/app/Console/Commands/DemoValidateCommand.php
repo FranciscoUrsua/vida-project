@@ -24,7 +24,7 @@ class DemoValidateCommand extends Command
     /** @return int Código de salida (0 = válido, 1 = inválido) */
     public function handle(): int
     {
-        $loader = new DemoWorldLoader(null, fn (string $msg) => $this->warn($msg));
+        $loader = new DemoWorldLoader;
 
         $worldName = $this->argument('world');
 

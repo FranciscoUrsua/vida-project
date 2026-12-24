@@ -6,6 +6,7 @@ tipos_plan:
     ambito: asp
     descripcion: Plan de intervención integral gestionado por el TSR de Atención Social Primaria.
     principal: true
+    ofrecido_en: [css_general]
   - slug: asp_psicologico
     nombre: Plan de intervención psicológica
     ambito: asp
@@ -20,6 +21,7 @@ tipos_plan:
     nombre: Plan de Atención a Familia e Infancia
     ambito: especializado
     descripcion: Plan especializado para intervención con familias y menores.
+    ofrecido_en: [css_especializado]
   - slug: esp_violencia_genero
     nombre: Plan de Atención a Víctimas de Violencia de Género
     ambito: especializado
@@ -28,6 +30,7 @@ tipos_plan:
     nombre: Plan de Atención a Personas Mayores
     ambito: especializado
     descripcion: Plan especializado para atención a personas mayores en situación de vulnerabilidad.
+    ofrecido_en: [css_especializado]
   - slug: esp_inclusion
     nombre: Plan de Inclusión Social
     ambito: especializado
