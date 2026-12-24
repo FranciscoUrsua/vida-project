@@ -2,7 +2,7 @@
 
 Instrucciones permanentes para Codex en VIDA 360. Se aplican a todo el repositorio. Los `AGENTS.md` de subdirectorios pueden concretarlas dentro de su ámbito. El responsable del proyecto decide; ChatGPT analiza y redacta especificaciones; Codex implementa código y tests; GitHub Actions valida y despliega; Grok realiza la auditoría independiente.
 
-**Última actualización:** 2026-12-22
+**Última actualización:** 2026-12-24
 
 ## Reglas críticas (nunca violar)
 
@@ -62,7 +62,7 @@ El responsable del proyecto autoriza de forma permanente a Codex a realizar de p
 
 - Cambios de infraestructura o del sistema anfitrión: privilegios elevados (`sudo`), instalación o actualización de paquetes del sistema, configuración de nginx/PHP-FPM/PostgreSQL/Redis u otros servicios compartidos, reinicios o paradas de servicios, permisos o propietarios globales, firewall, acceso SSH para intervenir en servidores, despliegues manuales u operaciones sobre otros proyectos. La lectura no invasiva que resulte necesaria para diagnosticar el encargo está permitida sin exponer datos o secretos.
 - Migraciones, seeders, cargas de paquetes o mundos, resets, restauraciones, comandos de mantenimiento que escriban datos o manipulación de claves, credenciales, documentos o ficheros operativos en staging, producción o la base compartida con staging. Las pruebas ordinarias podrán crear y modificar datos exclusivamente en sus recursos aislados; `migrate:fresh` sigue prohibido salvo petición explícita (§5). No confiar solo en `APP_ENV` o en que un comando se lance desde local: comprobar la base, conexión, usuario y rutas reales antes de cualquier operación con efectos sobre datos.
-- Operaciones Git destructivas o no ordinarias: `git push --force` (también con lease), `git reset --hard`, `git clean` destructivo, reescribir historial publicado, borrar ramas o cambios ajenos, omitir hooks o controles de seguridad. Si el remoto ha avanzado, preservar e integrar cambios sin sobrescribirlos; consultar si existe un conflicto que impida hacerlo con seguridad.
+- Operaciones Git destructivas o no ordinarias: `git push --force` (también con lease), `git reset --hard`, `git clean` destructivo, reescribir historial publicado, borrar ramas o cambios ajenos, omitir hooks o controles de seguridad sobre el código propio. Los avisos o vulnerabilidades preexistentes en dependencias de terceros (`composer audit`, `npm audit`) ajenos al código del encargo no bloquean el commit ni el push (§5). Si el remoto ha avanzado, preservar e integrar cambios sin sobrescribirlos; consultar si existe un conflicto que impida hacerlo con seguridad.
 - Ampliar el alcance, decidir reglas funcionales o arquitectónicas, modificar permisos de aplicación o fuentes protegidas, incumplir una congelación o tratar datos reales fuera de las condiciones aprobadas. Aplicar §1.1 para DS y PD; en particular, **Codex no escribe en `docs/` ni modifica AGENTS o CLAUDE, ni siquiera para reflejar cómo quedó el código.**
 - Cualquier acción de riesgo significativo o destino incierto, que pueda afectar al servidor, a datos reales, a terceros o a la seguridad y disponibilidad del servicio. Si existe una alternativa segura, utilizarla antes de interrumpir el trabajo.
 
@@ -122,6 +122,12 @@ Restricciones que requieren decisión explícita y documentada para cualquier mo
 - Nunca ejecutar dos suites locales simultáneas (comparten la base de datos).
 - Nunca ejecutar `php artisan migrate:fresh` salvo petición explícita.
 - La suite completa corre cada noche en GitHub Actions (`nightly-tests.yml`).
+
+### Auditoría de dependencias de terceros
+
+- Los controles de calidad y seguridad sobre el código propio (Pint, PHPStan, `ui:auditar`, tests y hooks locales) nunca se omiten.
+- Una vulnerabilidad preexistente en una dependencia de terceros detectada por `composer audit` o `npm audit` que no guarda relación con el código modificado en el encargo no debe bloquear el commit ni el push ordinario.
+- En ese caso, Codex realiza igualmente el commit y el push de su tarea, informa al responsable del aviso en el cierre y lo registra en `BACKLOG.md` si todavía no consta, sin actualizar dependencias por su cuenta salvo encargo expreso.
 
 ## 6. Documentación y cierre
 
