@@ -7,6 +7,7 @@ use App\Models\Ciudadano;
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
 use App\Services\Mundos\CargaMundo;
+use App\Services\Mundos\DestinoMundos;
 use App\Services\Mundos\ExclusionOperaciones;
 use App\Services\Mundos\SolicitudesMundos;
 use App\Services\Municipios\Carga\CodigosPaquete;
@@ -14,16 +15,27 @@ use Database\Seeders\DatosInicialesSeeder;
 use Database\Seeders\Demo\CredencialesDemo;
 use Database\Seeders\Demo\DemoWorldLoader;
 use Database\Seeders\Demo\PaqueteDelMundo;
+use Filament\Notifications\Notification;
+use Illuminate\Console\Events\CommandStarting;
+use Illuminate\Console\Events\ScheduledTaskStarting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schedule;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Modules\Centro\Models\Centro;
 use Modules\Documentos\Contracts\AlmacenDocumentos;
 use PHPUnit\Framework\Attributes\Test;
+use ReflectionMethod;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\NullOutput;
 use Symfony\Component\Yaml\Yaml;
 use Tests\Concerns\ConDatosMunicipioMadrid;
 use Tests\TestCase;
@@ -232,5 +244,281 @@ class MundosDelPaqueteTest extends TestCase
         $this->assertSame('completada', $resultado['estado']);
         $this->assertSame(2, DB::table('ciudadanos')->count());
         $this->assertArrayNotHasKey('credenciales', $resultado['resultado']);
+    }
+
+    /** TF-MDO-10 — Un fallo inesperado queda registrado sin copiar su causa al JSON visible. */
+    #[Test]
+    public function tf_mdo_10_registra_fallos_inesperados_del_procesamiento_sin_exponerlos_en_el_resultado(): void
+    {
+        $this->seed(DatosInicialesSeeder::class);
+        $this->cargarMunicipioMadrid();
+        $admin = User::factory()->create();
+        $admin->assignRole('adm_sistema');
+        $id = app(SolicitudesMundos::class)->solicitar($admin, 'cargar', 'prueba_atencion');
+        Schema::drop('demo_world_registros');
+        Log::spy();
+
+        $this->artisan('vida:mundos:procesar')->assertSuccessful();
+
+        $registro = collect(app(SolicitudesMundos::class)->listar())->firstWhere('id', $id);
+        $this->assertSame('fallida', $registro['estado']);
+        $this->assertStringContainsString('No se completó la operación', $registro['resultado']['mensaje']);
+        $this->assertStringNotContainsString('demo_world_registros', $registro['resultado']['mensaje']);
+        Log::shouldHaveReceived('error')->once()->withArgs(fn (string $mensaje, array $contexto): bool => str_contains($mensaje, 'Fallo inesperado')
+            && ($contexto['solicitud_id'] ?? null) === $id
+            && ($contexto['accion'] ?? null) === 'cargar'
+            && ($contexto['exception'] ?? null) instanceof \Throwable
+        );
+    }
+
+    /** TF-MDO-11 — Los rechazos previstos se muestran y un fallo inesperado se registra y oculta. [negativo] */
+    #[Test]
+    public function tf_mdo_11_la_pagina_muestra_rechazos_seguros_y_registra_fallos_inesperados(): void
+    {
+        $this->seed(DatosInicialesSeeder::class);
+        $raiz = $this->carpetaTemporalDeTest('mundos-pagina');
+        File::deleteDirectory($raiz);
+        $almacenamiento = $raiz.'/storage/app';
+        File::ensureDirectoryExists($almacenamiento.'/documentos');
+        config([
+            'vida.instantaneas.ruta' => $raiz.'/instantaneas',
+            'vida.instantaneas.carpetas' => ['storage' => $almacenamiento],
+            'vida.instantaneas.mantenimiento' => false,
+            'vida.instantaneas.tras_restaurar' => [],
+            'vida.mundos.control' => $raiz.'/control',
+            'vida.mundos.destructivos' => true,
+            'filesystems.disks.documentos.root' => $almacenamiento.'/documentos',
+        ]);
+        config(['vida.mundos.destino' => app(DestinoMundos::class)->huella()]);
+        $admin = User::factory()->create();
+        $admin->assignRole('adm_sistema');
+        $this->actingAs($admin);
+
+        $pagina = Livewire::test(DemoWorldsPage::class);
+        $solicitar = new ReflectionMethod(DemoWorldsPage::class, 'solicitar');
+        $solicitar->invoke($pagina->instance(), 'crear', null, 'punto-prueba', '', true, false);
+        $pagina->assertNotified(Notification::make()
+            ->title('No se pudo registrar la solicitud')
+            ->body('Certifica expresamente que el punto limpio está preparado.')
+            ->danger());
+        $this->assertSame([], app(SolicitudesMundos::class)->listar());
+
+        Log::spy();
+        app()->bind(SolicitudesMundos::class, fn () => throw new \LogicException('Fallo interno en /ruta/privada'));
+        $solicitar->invoke($pagina->instance(), 'crear', null, 'punto-prueba', '', false, false);
+        $pagina->assertNotified(Notification::make()
+            ->title('No se pudo registrar la solicitud')
+            ->body('Comprueba la selección, la confirmación y si hay otra operación en curso.')
+            ->danger());
+        Log::shouldHaveReceived('error')->once();
+    }
+
+    /** TF-MDO-12 — La barrera bloquea las rutas ordinarias, pero deja pasar el health check exacto. */
+    #[Test]
+    public function tf_mdo_12_el_middleware_bloquea_peticion_ordinaria_y_deja_pasarel_health_check(): void
+    {
+        $this->prepararDestinoMundos('mundos-middleware');
+        $efectiva = DB::selectOne('SELECT current_database() AS base');
+        $this->assertMatchesRegularExpression('/^vida_testing(?:_test_[0-9]+)?$/', $efectiva->base);
+        $recursos = app(DestinoMundos::class)->recursos();
+
+        (new ExclusionOperaciones)->ejecutar($recursos, function (): void {
+            $this->get('/')->assertStatus(503);
+            $this->get('/up')->assertOk();
+        }, global: true);
+
+        $this->assertNotSame(503, $this->get('/')->getStatusCode());
+    }
+
+    /** TF-MDO-13 — La lista se limita a 50, pero una solicitud pendiente antigua sigue ocupando la página. */
+    #[Test]
+    public function tf_mdo_13_la_pagina_limita_la_lista_sin_ignorar_una_solicitud_pendiente_antigua(): void
+    {
+        $this->seed(DatosInicialesSeeder::class);
+        $control = $this->carpetaTemporalDeTest('mundos-retencion').'/control';
+        File::deleteDirectory(dirname($control));
+        File::ensureDirectoryExists($control.'/solicitudes');
+        config(['vida.mundos.control' => $control]);
+
+        $pendiente = (string) Str::uuid();
+        File::put($control.'/solicitudes/'.$pendiente.'.json', json_encode([
+            'id' => $pendiente, 'fecha' => '2020-01-01T00:00:00+00:00', 'accion' => 'cargar',
+            'mundo' => 'pendiente-antigua', 'estado' => 'pendiente', 'resultado' => [],
+        ], JSON_THROW_ON_ERROR));
+        for ($i = 1; $i <= 51; $i++) {
+            $id = (string) Str::uuid();
+            File::put($control.'/solicitudes/'.$id.'.json', json_encode([
+                'id' => $id, 'fecha' => now()->subSeconds(51 - $i)->toIso8601String(), 'accion' => 'validar',
+                'mundo' => 'mundo-reciente-'.$i, 'estado' => 'completada', 'resultado' => [],
+            ], JSON_THROW_ON_ERROR));
+        }
+        $admin = User::factory()->create();
+        $admin->assignRole('adm_sistema');
+        $this->actingAs($admin);
+
+        $pagina = Livewire::test(DemoWorldsPage::class);
+        $estado = $pagina->instance()->getViewData();
+        $this->assertCount(50, $estado['solicitudes']);
+        $this->assertSame('mundo-reciente-51', $estado['solicitudes'][0]['mundo']);
+        $this->assertSame('mundo-reciente-2', $estado['solicitudes'][49]['mundo']);
+        $this->assertTrue($estado['ocupada']);
+        $pagina->assertSee('mundo-reciente-51')->assertSee('Operación pendiente o en curso');
+    }
+
+    /** TF-MDO-14 — Comandos y tareas ordinarios no escriben durante una exclusión global. */
+    #[Test]
+    public function tf_mdo_14_comandos_y_tareas_ordinarios_respetan_la_exclusion_global(): void
+    {
+        $this->prepararDestinoMundos('mundos-barrera');
+        $recursos = app(DestinoMundos::class)->recursos();
+        $escrituras = 0;
+        $tarea = Schedule::call(function () use (&$escrituras): void {
+            $escrituras++;
+        })->everyMinute()->name('prueba:escritora-mundos');
+
+        (new ExclusionOperaciones)->ejecutar($recursos, function () use (&$escrituras, $tarea): void {
+            $falloComando = null;
+            try {
+                Event::dispatch(new CommandStarting('prueba:escritora-mundos', new ArrayInput([]), new NullOutput));
+            } catch (\RuntimeException $e) {
+                $falloComando = $e;
+            }
+            $this->assertNotNull($falloComando, 'El comando ordinario no fue bloqueado.');
+            $this->assertSame(0, $escrituras);
+
+            $falloTarea = null;
+            try {
+                Event::dispatch(new ScheduledTaskStarting($tarea));
+            } catch (\RuntimeException $e) {
+                $falloTarea = $e;
+            }
+            $this->assertNotNull($falloTarea, 'La tarea ordinaria no fue bloqueada.');
+            $this->assertSame(0, $escrituras);
+
+            Event::dispatch(new CommandStarting('vida:mundos:procesar', new ArrayInput([]), new NullOutput));
+            $tareaMundos = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())
+                ->first(fn ($evento): bool => $evento->description === 'mundos:procesar');
+            $this->assertNotNull($tareaMundos);
+            Event::dispatch(new ScheduledTaskStarting($tareaMundos));
+            $this->assertSame(0, $escrituras);
+        }, global: true);
+    }
+
+    /** TF-MDO-15 — Solo el proceso local terminado se marca interrumpido; un ejecutor remoto sigue activo. */
+    #[Test]
+    public function tf_mdo_15_interrumpe_solo_la_solicitud_del_ejecutor_local_terminado(): void
+    {
+        $this->seed(DatosInicialesSeeder::class);
+        $control = $this->carpetaTemporalDeTest('mundos-interrumpidos').'/control';
+        File::deleteDirectory(dirname($control));
+        config(['vida.mundos.control' => $control]);
+        $admin = User::factory()->create();
+        $admin->assignRole('adm_sistema');
+        $servicio = app(SolicitudesMundos::class);
+        $local = $servicio->solicitar($admin, 'cargar', 'prueba_atencion');
+        $rutaLocal = $control.'/solicitudes/'.$local.'.json';
+        $registroLocal = json_decode(File::get($rutaLocal), true, flags: JSON_THROW_ON_ERROR);
+        $registroLocal['estado'] = 'en_curso';
+        $registroLocal['ejecutor'] = hash('sha256', (string) gethostname());
+        $registroLocal['pid'] = 99999999;
+        File::put($rutaLocal, json_encode($registroLocal, JSON_THROW_ON_ERROR));
+
+        $remota = (string) Str::uuid();
+        File::put($control.'/solicitudes/'.$remota.'.json', json_encode([
+            'id' => $remota, 'fecha' => now()->subSecond()->toIso8601String(), 'solicitante' => $admin->id,
+            'identidad_solicitante' => hash('sha256', $admin->email), 'destino' => 'no-se-ejecuta',
+            'accion' => 'cargar', 'mundo' => 'prueba_atencion', 'estado' => 'en_curso',
+            'ejecutor' => hash('sha256', 'otra-maquina'), 'pid' => 99999999, 'resultado' => [],
+        ], JSON_THROW_ON_ERROR));
+        $pendiente = (string) Str::uuid();
+        File::put($control.'/solicitudes/'.$pendiente.'.json', json_encode([
+            'id' => $pendiente, 'fecha' => now()->toIso8601String(), 'solicitante' => $admin->id,
+            'identidad_solicitante' => hash('sha256', $admin->email), 'destino' => 'no-se-ejecuta',
+            'accion' => 'validar', 'mundo' => 'prueba_atencion', 'estado' => 'pendiente', 'resultado' => [],
+        ], JSON_THROW_ON_ERROR));
+
+        $this->assertFalse($servicio->procesar());
+        $resultadoLocal = collect($servicio->listar())->firstWhere('id', $local);
+        $this->assertSame('interrumpida', $resultadoLocal['estado']);
+        $this->assertNotEmpty($resultadoLocal['fin']);
+        $this->assertStringContainsString('El ejecutor terminó', $resultadoLocal['resultado']['mensaje']);
+        $this->assertSame('en_curso', collect($servicio->listar())->firstWhere('id', $remota)['estado']);
+        $this->assertSame('pendiente', collect($servicio->listar())->firstWhere('id', $pendiente)['estado']);
+
+        $this->assertFalse($servicio->procesar());
+        $this->assertSame('en_curso', collect($servicio->listar())->firstWhere('id', $remota)['estado']);
+        $this->assertSame('pendiente', collect($servicio->listar())->firstWhere('id', $pendiente)['estado']);
+    }
+
+    /** TF-MDO-16 — La policy solo autoriza a administración activa fuera de producción. [negativo] */
+    #[Test]
+    public function tf_mdo_16_gestionar_mundos_exige_administracion_activa_y_entorno_no_productivo(): void
+    {
+        $this->seed(DatosInicialesSeeder::class);
+        $admin = User::factory()->create();
+        $admin->assignRole('adm_sistema');
+        $consulta = User::factory()->create();
+        $consulta->assignRole('consulta_basica');
+        $desactivado = User::factory()->create(['desactivado_en' => now()]);
+        $desactivado->assignRole('adm_sistema');
+
+        $this->assertTrue(Gate::forUser($admin)->allows('gestionarMundos'));
+        $this->assertFalse(Gate::forUser($consulta)->allows('gestionarMundos'));
+        $this->assertFalse(Gate::forUser($desactivado)->allows('gestionarMundos'));
+
+        $this->app->detectEnvironment(fn (): string => 'production');
+        $this->assertFalse(Gate::forUser($admin)->allows('gestionarMundos'));
+    }
+
+    /** TF-MDO-17 — Las acciones visibles rechazan datos destructivos incompatibles antes de crear solicitudes. [negativo] */
+    #[Test]
+    public function tf_mdo_17_las_acciones_destructivas_visibles_rechazan_puntos_no_aptos(): void
+    {
+        $this->seed(DatosInicialesSeeder::class);
+        $raiz = $this->prepararDestinoMundos('mundos-acciones');
+        $nombre = 'punto-trabajo';
+        File::ensureDirectoryExists($raiz.'/instantaneas/'.$nombre);
+        File::put($raiz.'/instantaneas/'.$nombre.'/manifiesto.json', json_encode([
+            'formato' => 1, 'nombre' => $nombre, 'tipo' => 'trabajo', 'certificada' => false,
+            'fecha' => now()->toIso8601String(), 'huella_destino' => app(DestinoMundos::class)->huella(),
+        ], JSON_THROW_ON_ERROR));
+        $admin = User::factory()->create();
+        $admin->assignRole('adm_sistema');
+        $this->actingAs($admin);
+
+        $pagina = Livewire::test(DemoWorldsPage::class)
+            ->assertActionExists('crear_punto')
+            ->assertActionExists('restaurar_punto')
+            ->assertActionExists('reemplazar_mundo');
+        $solicitar = new ReflectionMethod(DemoWorldsPage::class, 'solicitar');
+
+        $solicitar->invoke($pagina->instance(), 'crear', null, 'punto-limpio', '', true, false);
+        $pagina->assertNotified('No se pudo registrar la solicitud');
+        $solicitar->invoke($pagina->instance(), 'restaurar', null, 'punto-trabajo', 'confirmacion-incorrecta');
+        $pagina->assertNotified('No se pudo registrar la solicitud');
+        $solicitar->invoke($pagina->instance(), 'reemplazar', 'prueba_atencion', 'punto-trabajo', 'punto-trabajo');
+        $pagina->assertNotified('No se pudo registrar la solicitud');
+        $this->assertSame([], app(SolicitudesMundos::class)->listar());
+    }
+
+    /** @return string Raíz temporal aislada para el destino habilitado en las pruebas. */
+    private function prepararDestinoMundos(string $nombre): string
+    {
+        $raiz = $this->carpetaTemporalDeTest($nombre);
+        File::deleteDirectory($raiz);
+        $almacenamiento = $raiz.'/storage/app';
+        File::ensureDirectoryExists($almacenamiento.'/documentos');
+        config([
+            'vida.instantaneas.ruta' => $raiz.'/instantaneas',
+            'vida.instantaneas.carpetas' => ['storage' => $almacenamiento],
+            'vida.instantaneas.mantenimiento' => false,
+            'vida.instantaneas.tras_restaurar' => [],
+            'vida.mundos.control' => $raiz.'/control',
+            'vida.mundos.destructivos' => true,
+            'filesystems.disks.documentos.root' => $almacenamiento.'/documentos',
+        ]);
+        config(['vida.mundos.destino' => app(DestinoMundos::class)->huella()]);
+
+        return $raiz;
     }
 }

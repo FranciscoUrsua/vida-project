@@ -4,12 +4,14 @@ namespace App\Services\Mundos;
 
 use App\Models\User;
 use App\Services\Instantaneas\GestorInstantaneas;
+use App\Services\Instantaneas\InstantaneaException;
 use Database\Seeders\Demo\DemoWorldLoader;
 use Database\Seeders\Demo\FueraDeProduccion;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -22,6 +24,7 @@ final class SolicitudesMundos
         private readonly DemoWorldLoader $loader,
         private readonly CargaMundo $carga,
         private readonly GestorInstantaneas $instantaneas,
+        private readonly EscrituraAtomicaJson $escrituraJson,
     ) {}
 
     /** @return list<array<string, mixed>> */
@@ -148,8 +151,21 @@ final class SolicitudesMundos
             $registro['resultado'] = ['mensaje' => match (true) {
                 $e instanceof AuthorizationException => 'La autorización de la solicitud ya no es válida.',
                 $e instanceof \InvalidArgumentException => 'La definición del mundo no es válida.',
+                $e instanceof InstantaneaException => 'No se pudo completar la operación de instantáneas. Comprueba el destino y el punto elegido.',
+                $e instanceof RuntimeException && $this->esRechazoPrevisible($e) => $this->mensajeSeguro($e->getMessage()),
                 default => 'No se completó la operación. Comprueba los requisitos del destino y el estado de recuperación.',
             }];
+            $registrarFallo = ! ($e instanceof AuthorizationException || $e instanceof \InvalidArgumentException || $e instanceof InstantaneaException);
+            if ($e instanceof RuntimeException) {
+                $registrarFallo = ! $this->esRechazoPrevisible($e) && ! ($e instanceof InstantaneaException);
+            }
+            if ($registrarFallo) {
+                Log::error('Fallo inesperado al procesar una solicitud de mundos.', [
+                    'solicitud_id' => $registro['id'],
+                    'accion' => $registro['accion'],
+                    'exception' => $e,
+                ]);
+            }
             $recuperacion = $this->instantaneas->resultado($registro['id']);
             if ($recuperacion !== null) {
                 $registro['resultado']['recuperacion'] = $recuperacion;
@@ -203,13 +219,73 @@ final class SolicitudesMundos
         return $this->destino->control().'/solicitudes';
     }
 
+    private function esRechazoPrevisible(RuntimeException $excepcion): bool
+    {
+        $mensaje = $excepcion->getMessage();
+        foreach ([
+            'Operación no admitida.',
+            'El destino ha cambiado.',
+            'Falta la confirmación de la restauración.',
+            'El mundo viola invariantes de dominio:',
+            'No se pudo verificar la confirmación de la base.',
+            'No se pudo verificar la compensación de la carga.',
+            'La definición cambia la identidad, etiqueta o municipio de un mundo ya cargado.',
+            'La etiqueta ya pertenece a otro mundo.',
+            'La carga del mundo intentó sobrescribir un objeto de custodia existente.',
+            'La carga del mundo intentó eliminar un objeto de custodia ajeno.',
+            'No se pudo compensar una escritura en custodia.',
+            'El destino de mundos debe usar PostgreSQL.',
+            'Las instantáneas de mundos no se restauran en producción.',
+            'El destino real no está habilitado y certificado para las operaciones globales de mundos.',
+            'Nombre de carpeta de instantánea no válido.',
+            'La custodia efectiva debe estar incluida en las carpetas locales certificadas.',
+            'Las credenciales del destino deben ser un fichero local directamente gestionado.',
+            'Los registros de control, instantáneas y credenciales deben estar fuera de las carpetas restauradas.',
+            'El control de operaciones y los puntos de restauración requieren rutas independientes.',
+            'El mantenimiento de un destino restaurable debe persistir fuera de la base.',
+            'No se puede verificar el aislamiento de las sesiones locales.',
+            'El destino necesita mantenimiento para operaciones globales.',
+            'No se puede verificar el aislamiento de la cola, caché y sesiones del destino.',
+            'La cola, caché y sesiones deben usar los recursos del destino certificado.',
+            'El destino contiene una ruta no válida.',
+            'La operación necesita una exclusión válida de todo el destino.',
+            'Se ha perdido la exclusión del destino real.',
+            'Las operaciones de mundos necesitan PostgreSQL.',
+            'No se puede garantizar la exclusión sobre la base de destino.',
+            'Hay una operación pendiente de verificar sobre el almacenamiento.',
+            'Hay otra operación incompatible en curso sobre esta base.',
+            'No se ha podido abrir el bloqueo del almacenamiento.',
+            'Hay otra operación en curso sobre el almacenamiento.',
+            'Hay una operación pendiente o en curso.',
+            'Certifica expresamente que el punto limpio está preparado.',
+            'Escribe el nombre del punto para confirmar la pérdida global de datos.',
+            'El punto elegido no es compatible con esta operación.',
+            'No se pudo guardar el estado de la operación.',
+            'No se pudo abrir el registro de solicitudes.',
+            'No se pudo verificar el registro de solicitudes.',
+        ] as $prefijo) {
+            if (str_starts_with($mensaje, $prefijo)) {
+                return true;
+            }
+        }
+
+        return preg_match('/ crea datos de demo o de prueba y no se ejecuta en producción\.$/', $mensaje) === 1;
+    }
+
+    private function mensajeSeguro(string $mensaje): string
+    {
+        if (preg_match('~(?:^|[\s("\'])/(?:[^\s"\']+)~', $mensaje) === 1 || preg_match('~\b[A-Za-z]:[\\\\/]~', $mensaje) === 1) {
+            return 'No se pudo completar la operación. Comprueba los requisitos del destino y el estado de recuperación.';
+        }
+
+        return $mensaje;
+    }
+
     /** @param array<string, mixed> $registro */
     private function escribir(array $registro): void
     {
         $ruta = $this->carpeta().'/'.$registro['id'].'.json';
-        $temporal = $ruta.'.tmp';
-        $json = json_encode($registro, JSON_THROW_ON_ERROR);
-        if (File::put($temporal, $json) !== strlen($json) || ! chmod($temporal, 0600) || ! rename($temporal, $ruta)) {
+        if (! $this->escrituraJson->escribir($ruta, $registro)) {
             throw new RuntimeException('No se pudo guardar el estado de la operación.');
         }
     }

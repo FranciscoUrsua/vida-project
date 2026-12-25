@@ -10,7 +10,10 @@ use RuntimeException;
 /** Contabilidad de operaciones de mundos conservada fuera de la base y los ficheros restaurados. */
 final class RegistroOperaciones
 {
-    public function __construct(private readonly DestinoMundos $destino) {}
+    public function __construct(
+        private readonly DestinoMundos $destino,
+        private readonly EscrituraAtomicaJson $escrituraJson,
+    ) {}
 
     /** @param array<string, mixed> $registro */
     public function guardar(array $registro): void
@@ -18,9 +21,7 @@ final class RegistroOperaciones
         FueraDeProduccion::exigir(self::class);
         $ruta = $this->ruta($registro['id']);
         File::ensureDirectoryExists(dirname($ruta), 0700);
-        $temporal = $ruta.'.tmp';
-        $json = json_encode($registro, JSON_THROW_ON_ERROR);
-        if (File::put($temporal, $json) !== strlen($json) || ! chmod($temporal, 0600) || ! rename($temporal, $ruta)) {
+        if (! $this->escrituraJson->escribir($ruta, $registro)) {
             throw new RuntimeException('No se pudo conservar el resultado de la operación.');
         }
     }

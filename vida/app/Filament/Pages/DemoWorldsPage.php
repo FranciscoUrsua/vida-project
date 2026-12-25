@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\Instantaneas\GestorInstantaneas;
 use App\Services\Mundos\CargaMundo;
 use App\Services\Mundos\DestinoMundos;
+use App\Services\Mundos\ExclusionOperaciones;
 use App\Services\Mundos\SolicitudesMundos;
 use Database\Seeders\Demo\DemoWorldLoader;
 use Filament\Actions\Action;
@@ -16,12 +17,18 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class DemoWorldsPage extends Page implements HasActions
 {
     use InteractsWithActions;
+
+    private const LIMITE_SOLICITUDES = 50;
+
+    /** @var array{solicitudes: list<array<string, mixed>>, ocupada: bool, habilitada: bool}|null */
+    private ?array $estadoOperaciones = null;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-globe-alt';
 
@@ -76,18 +83,12 @@ class DemoWorldsPage extends Page implements HasActions
         } catch (\Throwable) {
             // No se ofrecen operaciones globales cuando el destino no es verificable.
         }
-        $ocupada = $this->ocupada();
-        try {
-            $solicitudes = app(SolicitudesMundos::class)->listar();
-        } catch (\Throwable) {
-            $solicitudes = [];
-            $ocupada = true;
-        }
+        $estado = $this->estadoOperaciones();
 
         return [
             'mundos' => $mundos, 'puntos' => $this->puntos(), 'destino' => $destino,
-            'habilitada' => $this->habilitada(), 'ocupada' => $ocupada,
-            'solicitudes' => $solicitudes,
+            'habilitada' => $estado['habilitada'], 'ocupada' => $estado['ocupada'],
+            'solicitudes' => array_slice($estado['solicitudes'], 0, self::LIMITE_SOLICITUDES),
         ];
     }
 
@@ -106,7 +107,7 @@ class DemoWorldsPage extends Page implements HasActions
             $this->cacheAction($this->accionMundo($id, 'simular', 'Simular'));
             $this->cacheAction($this->accionMundo($id, 'cargar', 'Añadir o completar'));
         }
-        if ($this->habilitada()) {
+        if ($this->estadoOperaciones()['habilitada']) {
             $this->cacheAction($this->accionCrearPunto());
             $this->cacheAction($this->accionRestaurar(false));
             $this->cacheAction($this->accionRestaurar(true));
@@ -169,29 +170,60 @@ class DemoWorldsPage extends Page implements HasActions
         try {
             app(SolicitudesMundos::class)->solicitar($actor, $accion, $mundo, $punto, $confirmacion, $limpia, $certificada);
             Notification::make()->title('Solicitud registrada')->body('El resultado estará disponible en esta página.')->success()->send();
-        } catch (\Throwable) {
+        } catch (AuthorizationException) {
+            Notification::make()->title('No se pudo registrar la solicitud')->body('No tienes autorización para esta operación.')->danger()->send();
+        } catch (\RuntimeException|\InvalidArgumentException $e) {
+            $mensaje = $this->mensajeSeguro($e->getMessage());
+            Notification::make()->title('No se pudo registrar la solicitud')->body($mensaje)->danger()->send();
+        } catch (\Throwable $e) {
+            report($e);
             Notification::make()->title('No se pudo registrar la solicitud')->body('Comprueba la selección, la confirmación y si hay otra operación en curso.')->danger()->send();
         }
     }
 
-    private function habilitada(): bool
+    private function mensajeSeguro(string $mensaje): string
     {
-        try {
-            app(DestinoMundos::class)->exigirHabilitado();
-
-            return true;
-        } catch (\Throwable) {
-            return false;
+        if (preg_match('~(?:^|[\s("\'])/(?:[^\s"\']+)~', $mensaje) === 1 || preg_match('~\b[A-Za-z]:[\\\\/]~', $mensaje) === 1) {
+            return 'Comprueba la selección, la confirmación y si hay otra operación en curso.';
         }
+
+        return $mensaje;
     }
 
     private function ocupada(): bool
     {
-        try {
-            return app(SolicitudesMundos::class)->ocupada();
-        } catch (\Throwable) {
-            return true;
+        return $this->estadoOperaciones()['ocupada'];
+    }
+
+    /** @return array{solicitudes: list<array<string, mixed>>, ocupada: bool, habilitada: bool} */
+    private function estadoOperaciones(): array
+    {
+        if ($this->estadoOperaciones !== null) {
+            return $this->estadoOperaciones;
         }
+
+        $solicitudes = [];
+        $ocupada = false;
+        try {
+            $solicitudes = app(SolicitudesMundos::class)->listar();
+            $ocupada = collect($solicitudes)->contains(fn (array $solicitud): bool => in_array($solicitud['estado'] ?? null, ['pendiente', 'en_curso'], true));
+            $ocupada = $ocupada || app(ExclusionOperaciones::class)->hayPendiente(app(DestinoMundos::class)->recursos());
+        } catch (\Throwable) {
+            $ocupada = true;
+        }
+
+        try {
+            app(DestinoMundos::class)->exigirHabilitado();
+            $habilitada = true;
+        } catch (\Throwable) {
+            $habilitada = false;
+        }
+
+        return $this->estadoOperaciones = [
+            'solicitudes' => $solicitudes,
+            'ocupada' => $ocupada,
+            'habilitada' => $habilitada,
+        ];
     }
 
     /** @return list<array<string, mixed>> */
