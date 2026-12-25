@@ -188,7 +188,7 @@ YAML;
         $exitCode = Artisan::call('demo:reset', ['--world' => 'demo_ciam', '--no-interaction' => true]);
 
         $this->assertSame(1, $exitCode);
-        $this->assertStringContainsString('demo:load', Artisan::output());
+        $this->assertStringContainsString('El reset antiguo permanece deshabilitado', Artisan::output());
         $this->assertEmpty(array_filter($sentencias, fn (string $sql) => stripos($sql, 'truncate') !== false));
         $this->assertDatabaseHas('centros', ['id' => $this->centroCiam->id, 'deleted_at' => null]);
     }

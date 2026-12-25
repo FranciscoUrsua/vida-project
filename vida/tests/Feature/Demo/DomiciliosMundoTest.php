@@ -42,7 +42,7 @@ meta: { nombre: "Aditivo", descripcion: "Test" }
 modo: aditivo
 municipio: madrid
 requiere: [organizacion, tipos_centro, centros]
-etiqueta: TEST_X
+etiqueta: TEST_%s
 tipo_plan: p1
 existentes:
   centros:
@@ -57,9 +57,9 @@ escenarios:
   - { profesional: a@test.es, ciudadanos: [{ escenario: ciam_pia_activa, cantidad: 1 }] }
 %s
 YAML;
-        file_put_contents("{$dir}/sin_domicilios.yaml", sprintf($base, ''));
-        file_put_contents("{$dir}/sin_calles.yaml", sprintf($base, 'domicilios: { municipio: Villaejemplo, calles: [] }'));
-        file_put_contents("{$dir}/con_domicilios.yaml", sprintf($base, "domicilios:\n  municipio: Villaejemplo\n  calles:\n    - { tipo_via: Calle, nombre_via: Mayor, codigo_postal: '99001' }"));
+        file_put_contents("{$dir}/sin_domicilios.yaml", sprintf($base, 'SIN_DOMICILIOS', ''));
+        file_put_contents("{$dir}/sin_calles.yaml", sprintf($base, 'SIN_CALLES', 'domicilios: { municipio: Villaejemplo, calles: [] }'));
+        file_put_contents("{$dir}/con_domicilios.yaml", sprintf($base, 'CON_DOMICILIOS', "domicilios:\n  municipio: Villaejemplo\n  calles:\n    - { tipo_via: Calle, nombre_via: Mayor, codigo_postal: '99001' }"));
         $loader = new DemoWorldLoader($dir);
 
         foreach (['sin_domicilios', 'sin_calles'] as $mundo) {

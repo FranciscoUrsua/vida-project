@@ -8,6 +8,7 @@ use App\Services\Mundos\DestinoMundos;
 use App\Services\Mundos\ExclusionOperaciones;
 use App\Services\Mundos\RegistroOperaciones;
 use Database\Seeders\Demo\CredencialesDemo;
+use Database\Seeders\Demo\DemoMundoAditivoBuilder;
 use Database\Seeders\Demo\DemoWorldLoader;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Carbon;
@@ -332,9 +333,7 @@ class GestorInstantaneas
                 if ($mundo !== null) {
                     Auth::forgetUser();
                     app(CargaMundo::class)->cargarDentroDeOperacion($mundo, $conexion, $informar);
-                    if (in_array('ciam_guion', $config['extensiones'] ?? [], true)) {
-                        $this->comando('demo:ciam:comprobar');
-                    }
+                    DemoMundoAditivoBuilder::comprobarResultado($config);
                 }
                 $exclusion->verificar($conexion, $recursos);
                 $this->invalidarSesiones();

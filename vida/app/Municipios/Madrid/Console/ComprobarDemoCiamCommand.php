@@ -158,7 +158,7 @@ class ComprobarDemoCiamCommand extends Command
 
         $tsCss = User::where('email', 'ts1.css@vida.local')->value('id');
         $piso = PlanDeIntervencion::withoutGlobalScopes()->whereIn('historia_id', $historias)
-            ->whereHas('tipoPlan', fn ($q) => $q->where('slug', 'asp_general'))->where('estado', 'activo')->first();
+            ->whereHas('tipoPlan', fn ($q) => $q->where('es_principal', true))->where('estado', 'activo')->first();
         $referencia = DB::table('asignaciones_profesional')->whereIn('historia_id', $historias)->where('profesional_id', $tsCss)->whereNull('fecha_fin')->exists();
         $this->anotar('1, 3', 'Carmen con PISO activo de ts1.css, su referencia', $piso !== null && $piso->profesional_responsable_id === $tsCss && $referencia,
             $piso === null ? 'sin PISO activo' : ($referencia ? 'el PISO es de otra profesional' : 'ts1.css no es su referencia'));

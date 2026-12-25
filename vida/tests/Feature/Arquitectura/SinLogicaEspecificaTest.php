@@ -109,7 +109,7 @@ class SinLogicaEspecificaTest extends TestCase
         // los tipos de plan de Madrid, que sin él fallan (separación de Madrid, tarea 1.4), y no es de la instalación
         $tiposCentro = TipoCentro::withoutGlobalScopes()->pluck('codigo');
         $this->tipoCentroId('css_general');
-        $this->cargarPaqueteMadrid(['tipos_plan']);
+        $this->cargarPaqueteMadrid(['organizacion', 'tipos_centro', 'tipos_plan']);
         $this->seed([EscalaSeeder::class, FichaSociodemograficaSeeder::class]);
 
         return collect()

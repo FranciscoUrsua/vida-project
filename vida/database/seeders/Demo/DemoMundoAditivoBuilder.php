@@ -15,6 +15,7 @@ use Database\Seeders\Demo\Scenarios\CiamPiaCerrada;
 use Database\Seeders\Demo\Scenarios\EscenarioCiam;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Artisan;
 use Modules\Centro\Models\Actividad;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\Sala;
@@ -26,6 +27,7 @@ use Modules\Usuarios\Models\Cargo;
 use Modules\Usuarios\Models\Profesional;
 use Modules\Usuarios\Models\TipoRelacionProfesional;
 use Modules\Usuarios\Models\UsuarioRol;
+use RuntimeException;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -60,6 +62,25 @@ class DemoMundoAditivoBuilder
     private readonly CredencialesDemo $credenciales;
 
     /**
+     * @param array<string, mixed> $configuracion
+     * @param array<string, array<string, Model>> $referencias
+     */
+    public static function comprobarConfiguracion(array $configuracion, array $referencias): void
+    {
+        if (in_array('ciam_guion', $configuracion['extensiones'] ?? [], true)) {
+            CargarGuionCiam::comprobarConfiguracion($referencias);
+        }
+    }
+
+    /** @param array<string, mixed> $configuracion */
+    public static function comprobarResultado(array $configuracion): void
+    {
+        if (in_array('ciam_guion', $configuracion['extensiones'] ?? [], true) && Artisan::call('demo:ciam:comprobar') !== 0) {
+            throw new RuntimeException('El resultado del guion CIAM no supera su comprobación. '.trim(Artisan::output()));
+        }
+    }
+
+    /**
      * @param DemoRegistrador $registrador Registro de lo creado por el mundo
      * @param callable|null $output Callable para mensajes de progreso
      * @param CredencialesDemo|null $credenciales Quien carga el mundo la pasa para guardar y mostrar las contraseñas nuevas
@@ -77,7 +98,7 @@ class DemoMundoAditivoBuilder
      *
      * @return list<int> Ids de los planes del mundo (para el verificador de invariantes)
      *
-     * @throws \RuntimeException Si una referencia falla o un correo ya pertenece a otro usuario
+     * @throws RuntimeException Si una referencia falla o un correo ya pertenece a otro usuario
      */
     public function build(array $worldConfig): array
     {
@@ -87,9 +108,7 @@ class DemoMundoAditivoBuilder
         $this->line('Resolviendo referencias a entidades existentes...');
         $refs = (new DemoReferenciaResolver($this->registrador, $worldConfig['municipio']))->resolver($worldConfig['existentes']);
 
-        if (in_array('ciam_guion', $worldConfig['extensiones'] ?? [], true)) {
-            CargarGuionCiam::comprobarConfiguracion($refs);
-        }
+        self::comprobarConfiguracion($worldConfig, $refs);
 
         $this->line('Creando profesionales...');
         $profesionales = $this->buildProfesionales($worldConfig['profesionales'], $refs);
@@ -150,7 +169,7 @@ class DemoMundoAditivoBuilder
      *
      * @return array<string, User> Usuarios por login
      *
-     * @throws \RuntimeException Si un correo ya pertenece a un usuario ajeno al mundo
+     * @throws RuntimeException Si un correo ya pertenece a un usuario ajeno al mundo
      */
     private function buildProfesionales(array $config, array $refs): array
     {
@@ -171,7 +190,7 @@ class DemoMundoAditivoBuilder
             // Nunca se sobrescribe un usuario que no ha creado este mundo.
             if ($this->registrador->buscar("{$login}.usuario", User::class) === null
                 && User::where('email', $login)->exists()) {
-                throw new \RuntimeException(
+                throw new RuntimeException(
                     "Ya existe un usuario con el correo '{$login}' que no pertenece a ".
                     "{$this->registrador->etiqueta()}. No se sobrescribe."
                 );
@@ -423,12 +442,12 @@ class DemoMundoAditivoBuilder
      *
      * @param Centro $centro Centro referenciado
      *
-     * @throws \RuntimeException Si el centro no tiene UO
+     * @throws RuntimeException Si el centro no tiene UO
      */
     private function uoDeCentro(Centro $centro): UnidadOrganizativa
     {
         return UnidadOrganizativa::find($centro->unidad_organizativa_id)
-            ?? throw new \RuntimeException("El centro '{$centro->nombre}' no tiene Unidad Organizativa.");
+            ?? throw new RuntimeException("El centro '{$centro->nombre}' no tiene Unidad Organizativa.");
     }
 
     /**

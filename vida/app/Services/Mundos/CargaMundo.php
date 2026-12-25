@@ -4,7 +4,6 @@ namespace App\Services\Mundos;
 
 use App\Services\AmbitoUsuario;
 use Carbon\CarbonImmutable;
-use Database\Seeders\Demo\Ciam\CargarGuionCiam;
 use Database\Seeders\Demo\CredencialesDemo;
 use Database\Seeders\Demo\DemoInvariantChecker;
 use Database\Seeders\Demo\DemoMundoAditivoBuilder;
@@ -34,9 +33,7 @@ final class CargaMundo
         PaqueteDelMundo::exigir($config);
         $registrador = new DemoRegistrador($config['etiqueta']);
         $referencias = (new DemoReferenciaResolver($registrador, $config['municipio']))->resolver($config['existentes'], soloValidar: true);
-        if (in_array('ciam_guion', $config['extensiones'], true)) {
-            CargarGuionCiam::comprobarConfiguracion($referencias);
-        }
+        DemoMundoAditivoBuilder::comprobarConfiguracion($config, $referencias);
     }
 
     /**

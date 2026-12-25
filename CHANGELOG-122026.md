@@ -2,6 +2,12 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-25 — Correcciones a la nocturna tras publicar mundos
+
+La nocturna 51754981861 detectó cinco regresiones en cuatro ficheros: dos tests cargaban planes sin preparar sus tipos de centro; dos referencias del núcleo nombraban la extensión CIAM; un fixture repetía la etiqueta que ahora debe ser única; y un test esperaba el mensaje antiguo de `demo:reset`. El test de la demo también fijaba el slug `asp_general`; ahora busca el tipo de plan principal por su propiedad de dominio. El núcleo delega la comprobación de configuración en el constructor genérico de mundos; la verificación posterior de una sustitución CIAM permanece en ese constructor, fuera del núcleo.
+
+**Validación:** los cuatro ficheros afectados más `DemoCiamTest`: 28 pruebas y 325 aserciones en verde sobre PostgreSQL `vida_testing`. PHPStan acotado y Pint limpios; `git diff --check` limpio. Las ejecuciones de los commits `7bcb0c2b` y `fa95b5ab` tienen Calidad y CI/CD en verde. Seguridad falla en `composer audit` por PKSA-fzw3-cjhk-3239 de OpenSpout. `eloquent-power-joins` tiene además PKSA-tkkk-wfhx-zrgy, publicado tras ese workflow; no se modificaron dependencias. La nocturna de seguimiento queda pendiente del siguiente push.
+
 ## 2026-12-24 — Mundos, fases 4 y 5: instantáneas y operación desde Filament
 
 DS-2026-12-23-01 y 07. Se implementan instantáneas de trabajo y puntos limpios certificados, con comprobación del destino PostgreSQL desechable y sustitución completa bajo mantenimiento y exclusión compartida de escrituras. La carga, simulación, restauración y reemplazo registran solicitudes y resultados duraderos fuera de las carpetas restauradas; el planificador procesa las operaciones solicitadas y revalida la autorización. La nueva página Sistema › Mundos de prueba, demo y formación limita las operaciones a mundos y puntos conocidos. README actualizado. PD-2026-12-23-03 registra las actualizaciones requeridas en las fuentes protegidas.
