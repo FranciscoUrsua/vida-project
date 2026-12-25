@@ -33,9 +33,21 @@ class GestorInstantaneas
 
     public const CREDENCIALES = 'credenciales.json';
 
+    public function __construct(
+        private readonly RutasInstantaneas $rutas,
+        private readonly DestinoMundos $destino,
+        private readonly RegistroOperaciones $registro,
+        private readonly ExclusionOperaciones $exclusion,
+        private readonly CredencialesDemo $credenciales,
+        private readonly CargaMundo $carga,
+        private readonly DemoWorldLoader $cargador,
+        private readonly VolcadoPostgres $volcado,
+        private readonly AlmacenCarpetasInstantanea $almacen,
+    ) {}
+
     public function ruta(): string
     {
-        return rtrim((string) config('vida.instantaneas.ruta'), '/');
+        return $this->rutas->ruta();
     }
 
     public function carpeta(string $nombre): string
@@ -58,26 +70,7 @@ class GestorInstantaneas
      */
     public function carpetasDeFicheros(): array
     {
-        /** @var array<string, string>|null $configuradas */
-        $configuradas = config('vida.instantaneas.carpetas');
-        $carpetas = $configuradas ?? [
-            'storage' => storage_path('app'),
-            'documentos' => (string) config('filesystems.disks.documentos.root'),
-        ];
-
-        $resultado = [];
-        foreach ($carpetas as $clave => $ruta) {
-            $ruta = rtrim($ruta, '/');
-            $ruta = realpath($ruta) ?: $ruta;
-            foreach ($resultado as $incluida) {
-                if ($ruta === $incluida || str_starts_with($ruta.'/', $incluida.'/')) {
-                    continue 2;
-                }
-            }
-            $resultado[$clave] = $ruta;
-        }
-
-        return $resultado;
+        return $this->rutas->carpetasDeFicheros();
     }
 
     /**
@@ -85,7 +78,7 @@ class GestorInstantaneas
      */
     public function crear(string $nombre, bool $sobrescribir = false, string $tipo = 'trabajo', bool $certificar = false, ?string $idOperacion = null): array
     {
-        $destino = app(DestinoMundos::class);
+        $destino = $this->destino;
         $destino->exigirHabilitado();
         if (! in_array($tipo, ['limpia', 'trabajo'], true) || ($tipo === 'limpia' && ! $certificar)) {
             throw new InstantaneaException('Un punto limpio exige certificación explícita de su preparación.');
@@ -93,9 +86,9 @@ class GestorInstantaneas
 
         $registro = ['id' => $idOperacion ?? (string) Str::uuid(), 'solicitante' => Auth::id() ?? 'consola', 'fecha' => now()->toIso8601String(),
             'destino' => $destino->huella(), 'accion' => 'crear', 'punto' => $nombre, 'estado' => 'en_curso'];
-        app(RegistroOperaciones::class)->guardar($registro);
+        $this->registro->guardar($registro);
         try {
-            $resultado = app(ExclusionOperaciones::class)->ejecutar($this->recursos(), function () use ($nombre, $sobrescribir, $tipo): array {
+            $resultado = $this->exclusion->ejecutar($this->recursos(), function () use ($nombre, $sobrescribir, $tipo): array {
                 $this->exigirColaVacia();
                 if ($tipo === 'limpia' && (DB::table('demo_world_registros')->exists() || DB::table('demo_mundos')->exists() || DB::table('ciudadanos')->exists())) {
                     throw new InstantaneaException('El entorno contiene mundos o actividad de prueba; no se puede certificar como limpio.');
@@ -105,11 +98,11 @@ class GestorInstantaneas
             }, esperar: true, global: true);
         } catch (\Throwable $e) {
             $registro['estado'] = 'fallida';
-            app(RegistroOperaciones::class)->guardar($registro);
+            $this->registro->guardar($registro);
             throw $e;
         }
         $registro['estado'] = 'completada';
-        app(RegistroOperaciones::class)->guardar($registro);
+        $this->registro->guardar($registro);
 
         return $resultado;
     }
@@ -117,7 +110,7 @@ class GestorInstantaneas
     /** @return list<string> */
     private function recursos(): array
     {
-        return [...app(DestinoMundos::class)->recursos(), $this->ruta()];
+        return [...$this->destino->recursos(), $this->ruta()];
     }
 
     /** @return array<string, mixed> */
@@ -146,7 +139,7 @@ class GestorInstantaneas
 
             $ficheros = [];
             $nombres = array_merge([self::VOLCADO], array_map(fn (string $c) => "{$c}.tar.gz", array_keys($carpetas)));
-            $rutaCredenciales = app(CredencialesDemo::class)->ruta();
+            $rutaCredenciales = $this->credenciales->ruta();
             $hayCredenciales = is_file($rutaCredenciales);
             if ($hayCredenciales) {
                 if (! File::copy($rutaCredenciales, $temporal.'/'.self::CREDENCIALES) || ! chmod($temporal.'/'.self::CREDENCIALES, 0600)) {
@@ -168,8 +161,8 @@ class GestorInstantaneas
                 'certificada' => $tipo === 'limpia',
                 'certificada_por' => $tipo === 'limpia' ? (Auth::id() ?? 'consola') : null,
                 'capturada_por' => Auth::id() ?? 'consola',
-                'destino' => app(DestinoMundos::class)->identidad(),
-                'huella_destino' => app(DestinoMundos::class)->huella(),
+                'destino' => $this->destino->identidad(),
+                'huella_destino' => $this->destino->huella(),
                 'paquetes' => $this->paquetes(),
                 'mundos' => DB::table('demo_mundos')->orderBy('identidad')->pluck('identidad')->all(),
                 'credenciales' => $hayCredenciales,
@@ -236,14 +229,14 @@ class GestorInstantaneas
             throw new InstantaneaException('Las instantáneas no se restauran en producción.');
         }
 
-        app(DestinoMundos::class)->exigirHabilitado();
+        $this->destino->exigirHabilitado();
         $manifiesto = $this->manifiesto($nombre);
         if (($manifiesto['base'] ?? null) !== $this->nombreBase()) {
             throw new InstantaneaException("La instantánea es de la base «{$manifiesto['base']}» y la conexión actual usa «{$this->nombreBase()}».");
         }
         if (($manifiesto['formato'] ?? null) !== 1 || ($manifiesto['nombre'] ?? null) !== $nombre || ! in_array($manifiesto['tipo'] ?? null, ['limpia', 'trabajo', 'recuperacion'], true)
-            || ($manifiesto['destino'] ?? null) !== app(DestinoMundos::class)->identidad()
-            || ($manifiesto['huella_destino'] ?? null) !== app(DestinoMundos::class)->huella()
+            || ($manifiesto['destino'] ?? null) !== $this->destino->identidad()
+            || ($manifiesto['huella_destino'] ?? null) !== $this->destino->huella()
             || ($manifiesto['carpetas'] ?? null) !== $this->carpetasDeFicheros()) {
             throw new InstantaneaException('El punto es antiguo o no corresponde al destino real certificado.');
         }
@@ -283,7 +276,7 @@ class GestorInstantaneas
         if ($confirmacion !== $nombre) {
             throw new InstantaneaException('La restauración exige confirmar el nombre del punto y la pérdida de toda actividad posterior.');
         }
-        $exclusion = app(ExclusionOperaciones::class);
+        $exclusion = $this->exclusion;
         $recursos = $this->recursos();
         $exclusion->ejecutar($recursos, function (Connection $conexion) use ($nombre, $mundo, $informar, $exclusion, $recursos, $idOperacion): void {
             $manifiesto = $this->comprobarRestaurable($nombre);
@@ -296,7 +289,7 @@ class GestorInstantaneas
             }
             $registro = [
                 'id' => $id, 'solicitante' => Auth::id() ?? 'consola', 'fecha' => now()->toIso8601String(),
-                'destino' => app(DestinoMundos::class)->huella(), 'punto' => $nombre, 'mundo' => $mundo,
+                'destino' => $this->destino->huella(), 'punto' => $nombre, 'mundo' => $mundo,
                 'recuperacion' => $recuperacion, 'estado' => 'preparando',
             ];
             $this->guardarResultado($registro);
@@ -332,7 +325,7 @@ class GestorInstantaneas
                 $this->trasRestaurar();
                 if ($mundo !== null) {
                     Auth::forgetUser();
-                    app(CargaMundo::class)->cargarDentroDeOperacion($mundo, $conexion, $informar);
+                    $this->carga->cargarDentroDeOperacion($mundo, $conexion, $informar);
                     DemoMundoAditivoBuilder::comprobarResultado($config);
                 }
                 $exclusion->verificar($conexion, $recursos);
@@ -387,7 +380,7 @@ class GestorInstantaneas
         if ($manifiesto['tipo'] !== 'limpia' || ($manifiesto['certificada'] ?? false) !== true || ($manifiesto['mundos'] ?? null) !== []) {
             throw new InstantaneaException('El reemplazo requiere un punto limpio certificado.');
         }
-        $config = app(DemoWorldLoader::class)->load($mundo);
+        $config = $this->cargador->load($mundo);
         $modulos = $manifiesto['paquetes'][$config['municipio']]['modulos'] ?? [];
         if (array_diff($config['requiere'], $modulos) !== []) {
             throw new InstantaneaException('El punto limpio no contiene el paquete y módulos requeridos por el mundo.');
@@ -420,7 +413,7 @@ class GestorInstantaneas
     /** @param array<string, mixed> $registro */
     private function guardarResultado(array $registro): void
     {
-        app(RegistroOperaciones::class)->guardar($registro);
+        $this->registro->guardar($registro);
     }
 
     /** @return array{estado: string, recuperacion: string}|null */
@@ -432,7 +425,7 @@ class GestorInstantaneas
         if (! Str::isUuid($id)) {
             return null;
         }
-        $registro = app(RegistroOperaciones::class)->obtener($id);
+        $registro = $this->registro->obtener($id);
         if ($registro === null || ! isset($registro['recuperacion'])) {
             return null;
         }
@@ -495,6 +488,7 @@ class GestorInstantaneas
             $this->cortarConexiones($conexion);
             $this->restaurarBase($sql);
             $this->intercambiarCarpetas($preparadas);
+            $preparadas = [];
             $this->restaurarCredenciales($nombre, $manifiesto);
             $this->verificarEstado($manifiesto);
             $this->exigirColaVacia();
@@ -510,20 +504,12 @@ class GestorInstantaneas
     /** @param array<string, mixed> $manifiesto */
     private function restaurarCredenciales(string $nombre, array $manifiesto): void
     {
-        $ruta = app(CredencialesDemo::class)->ruta();
-        if (! $manifiesto['credenciales']) {
-            if (is_file($ruta) && ! unlink($ruta)) {
-                throw new InstantaneaException('No se pudo retirar el fichero posterior de credenciales.');
-            }
-
-            return;
-        }
-        $temporal = $ruta.'.restaurando-'.Str::uuid();
-        if (! File::copy($this->carpeta($nombre).'/'.self::CREDENCIALES, $temporal) || ! chmod($temporal, 0600) || ! rename($temporal, $ruta)
-            || hash_file('sha256', $ruta) !== $manifiesto['ficheros'][self::CREDENCIALES]['sha256']) {
-            File::delete($temporal);
-            throw new InstantaneaException('No se pudo recuperar el fichero de credenciales.');
-        }
+        $this->almacen->restaurarCredenciales(
+            $this->credenciales->ruta(),
+            $this->carpeta($nombre),
+            $manifiesto,
+            self::CREDENCIALES,
+        );
     }
 
     /**
@@ -536,49 +522,7 @@ class GestorInstantaneas
      */
     private function prepararCarpetas(string $nombre, array $manifiesto): array
     {
-        $preparadas = [];
-        try {
-            /** @var array<string, string> $carpetas */
-            $carpetas = $manifiesto['carpetas'];
-            foreach ($carpetas as $clave => $ruta) {
-                $temporal = $ruta.'.restaurando-'.Str::uuid();
-                File::ensureDirectoryExists($temporal, 0700);
-                $preparadas[$ruta] = $temporal;
-
-                $archivo = $this->carpeta($nombre)."/{$clave}.tar.gz";
-                $lista = Process::timeout(1800)->run([$this->binario('tar'), '-tzf', $archivo]);
-                $tipos = Process::timeout(1800)->run([$this->binario('tar'), '-tvzf', $archivo]);
-                if ($lista->failed() || $tipos->failed()) {
-                    throw new InstantaneaException("No se ha podido desempaquetar {$clave}.tar.gz.");
-                }
-                foreach (explode("\n", trim($lista->output())) as $entrada) {
-                    if (! str_starts_with($entrada, basename($ruta).'/') || in_array('..', explode('/', $entrada), true)) {
-                        throw new InstantaneaException('El archivo contiene rutas fuera de la carpeta esperada.');
-                    }
-                }
-                foreach (explode("\n", trim($tipos->output())) as $entrada) {
-                    if (! str_starts_with($entrada, '-') && ! str_starts_with($entrada, 'd')) {
-                        throw new InstantaneaException('El archivo contiene enlaces o entradas especiales no admitidas.');
-                    }
-                }
-
-                $resultado = Process::timeout(1800)->run([
-                    $this->binario('tar'), '-xzf', $this->carpeta($nombre)."/{$clave}.tar.gz", '-C', $temporal,
-                ]);
-                if ($resultado->failed()) {
-                    throw new InstantaneaException("No se ha podido desempaquetar {$clave}.tar.gz: ".trim($resultado->errorOutput()));
-                }
-                if (! File::isDirectory($temporal.'/'.basename($ruta))) {
-                    throw new InstantaneaException("{$clave}.tar.gz no contiene la carpeta ".basename($ruta).'.');
-                }
-            }
-        } catch (\Throwable $e) {
-            $this->descartar($preparadas);
-
-            throw $e;
-        }
-
-        return $preparadas;
+        return $this->almacen->prepararCarpetas($this->carpeta($nombre), $manifiesto);
     }
 
     /**
@@ -586,26 +530,13 @@ class GestorInstantaneas
      */
     private function descartar(array $preparadas): void
     {
-        foreach ($preparadas as $temporal) {
-            File::deleteDirectory($temporal);
-        }
+        $this->almacen->descartar($preparadas);
     }
 
     /** Corta las demás conexiones a la base, para que pg_restore pueda borrar y crear. */
     private function cortarConexiones(Connection $exclusion): void
     {
-        $pid = $exclusion->selectOne('SELECT pg_backend_pid() AS pid', [], false)->pid;
-        $conexiones = DB::select("SELECT pid, usename, state FROM pg_stat_activity WHERE datname=current_database() AND backend_type='client backend' AND pid NOT IN (pg_backend_pid(), ?)", [$pid]);
-        foreach ($conexiones as $conexion) {
-            if ($conexion->state !== 'idle' || $conexion->usename !== $this->conexion()['username']) {
-                throw new InstantaneaException('Hay conexiones activas o ajenas al destino certificado; no se puede restaurar.');
-            }
-        }
-        foreach ($conexiones as $conexion) {
-            if (! DB::selectOne('SELECT pg_terminate_backend(?) AS terminada', [$conexion->pid])->terminada) {
-                throw new InstantaneaException('No se pudo cerrar una conexión inactiva del destino.');
-            }
-        }
+        $this->volcado->cortarConexiones($exclusion);
     }
 
     /**
@@ -613,37 +544,6 @@ class GestorInstantaneas
      * secuencias, funciones y tipos. En cascada, para que lo creado después de la instantánea
      * (claves foráneas incluidas) no bloquee nada.
      */
-    private const VACIAR_PUBLIC = <<<'SQL'
-        DO $$
-        DECLARE
-            r record;
-        BEGIN
-            FOR r IN SELECT extname FROM pg_extension
-                     WHERE extowner = current_user::regrole AND extnamespace = 'public'::regnamespace LOOP
-                EXECUTE format('DROP EXTENSION IF EXISTS %I CASCADE', r.extname);
-            END LOOP;
-            FOR r IN SELECT c.relname, c.relkind FROM pg_class c
-                     WHERE c.relnamespace = 'public'::regnamespace AND c.relowner = current_user::regrole
-                       AND c.relkind IN ('r', 'p', 'v', 'm', 'S', 'f') LOOP
-                EXECUTE format('DROP %s IF EXISTS public.%I CASCADE', CASE r.relkind
-                    WHEN 'v' THEN 'VIEW' WHEN 'm' THEN 'MATERIALIZED VIEW' WHEN 'S' THEN 'SEQUENCE'
-                    WHEN 'f' THEN 'FOREIGN TABLE' ELSE 'TABLE' END, r.relname);
-            END LOOP;
-            FOR r IN SELECT p.oid::regprocedure AS firma FROM pg_proc p
-                     WHERE p.pronamespace = 'public'::regnamespace AND p.proowner = current_user::regrole
-                       AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e') LOOP
-                EXECUTE format('DROP ROUTINE IF EXISTS %s CASCADE', r.firma);
-            END LOOP;
-            FOR r IN SELECT t.typname FROM pg_type t
-                     WHERE t.typnamespace = 'public'::regnamespace AND t.typowner = current_user::regrole
-                       AND t.typtype IN ('e', 'd', 'r', 'm') LOOP
-                EXECUTE format('DROP TYPE IF EXISTS public.%I CASCADE', r.typname);
-            END LOOP;
-        END
-        $$;
-
-        SQL;
-
     /**
      * Vuelve la base al volcado, en una sola transacción: o queda entera como en la instantánea o
      * no cambia nada. No se usa `pg_restore --clean`: solo borra lo que el volcado conoce, y una
@@ -654,44 +554,16 @@ class GestorInstantaneas
      */
     private function prepararSql(string $nombre): string
     {
-        $carpeta = app(DestinoMundos::class)->control();
-        File::ensureDirectoryExists($carpeta, 0700);
-        $sql = $carpeta.'/volcado-'.Str::uuid().'.sql';
-        try {
-            $volcado = Process::timeout(1800)->run([
-                $this->binario('pg_restore'), '--no-owner', '--no-privileges', '-f', $sql,
-                $this->carpeta($nombre).'/'.self::VOLCADO,
-            ]);
-            if ($volcado->failed() || ! chmod($sql, 0600)) {
-                throw new InstantaneaException('No se pudo preparar íntegramente el volcado.');
-            }
-        } catch (\Throwable $e) {
-            File::delete($sql);
-            throw $e;
-        }
-
-        return $sql;
+        return $this->volcado->prepararSql(
+            $this->carpeta($nombre),
+            $this->destino->control(),
+            self::VOLCADO,
+        );
     }
 
     private function restaurarBase(string $sql): void
     {
-        $conexion = $this->conexion();
-        $vaciar = app(DestinoMundos::class)->control().'/vaciando-'.Str::uuid().'.sql';
-        try {
-            File::put($vaciar, self::VACIAR_PUBLIC);
-            $carga = Process::timeout(1800)->env($this->entornoPostgres())->run([
-                $this->binario('psql'), '--no-psqlrc', '--quiet', '--single-transaction', '-v', 'ON_ERROR_STOP=1',
-                '-h', (string) $conexion['host'], '-p', (string) $conexion['port'], '-U', (string) $conexion['username'],
-                '-d', (string) $conexion['database'], '-f', $vaciar, '-f', $sql,
-            ]);
-            if ($carga->failed()) {
-                throw new InstantaneaException('La carga transaccional del volcado ha fallado.');
-            }
-        } finally {
-            File::delete($vaciar);
-        }
-        DB::purge();
-        DB::reconnect();
+        $this->volcado->restaurarBase($sql, $this->destino->control());
     }
 
     /**
@@ -702,23 +574,7 @@ class GestorInstantaneas
      */
     private function intercambiarCarpetas(array $preparadas): void
     {
-        foreach ($preparadas as $ruta => $temporal) {
-            $apartada = $ruta.'.anterior-'.getmypid();
-            File::deleteDirectory($apartada);
-            if (File::isDirectory($ruta) && ! rename($ruta, $apartada)) {
-                throw new InstantaneaException("No se ha podido apartar {$ruta}.");
-            }
-            if (! rename($temporal.'/'.basename($ruta), $ruta)) {
-                // Se devuelve la actual a su sitio antes de fallar
-                if (File::isDirectory($apartada)) {
-                    rename($apartada, $ruta);
-                }
-
-                throw new InstantaneaException("No se ha podido poner en su sitio {$ruta}.");
-            }
-            File::deleteDirectory($temporal);
-            File::deleteDirectory($apartada);
-        }
+        $this->almacen->intercambiarCarpetas($preparadas);
     }
 
     /**
@@ -750,30 +606,17 @@ class GestorInstantaneas
 
     public function nombreBase(): string
     {
-        return (string) $this->conexion()['database'];
+        return $this->volcado->nombreBase();
     }
 
     private function volcarBase(string $fichero): void
     {
-        $conexion = $this->conexion();
-        $resultado = Process::timeout(1800)->env($this->entornoPostgres())->run([
-            $this->binario('pg_dump'), '-Fc', '--no-owner', '--no-privileges',
-            '-h', (string) $conexion['host'], '-p', (string) $conexion['port'], '-U', (string) $conexion['username'],
-            '-f', $fichero, (string) $conexion['database'],
-        ]);
-        if ($resultado->failed()) {
-            throw new InstantaneaException('pg_dump ha fallado: '.trim($resultado->errorOutput()));
-        }
+        $this->volcado->volcarBase($fichero);
     }
 
     private function empaquetar(string $ruta, string $fichero): void
     {
-        $resultado = Process::timeout(1800)->run([
-            $this->binario('tar'), '-czf', $fichero, '-C', dirname($ruta), basename($ruta),
-        ]);
-        if ($resultado->failed()) {
-            throw new InstantaneaException("No se ha podido empaquetar {$ruta}: ".trim($resultado->errorOutput()));
-        }
+        $this->almacen->empaquetar($ruta, $fichero);
     }
 
     private function commit(): ?string
@@ -782,40 +625,6 @@ class GestorInstantaneas
         $resultado = Process::path(base_path())->run(['git', '-c', 'safe.directory=*', 'rev-parse', 'HEAD']);
 
         return $resultado->successful() ? trim($resultado->output()) : null;
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function conexion(): array
-    {
-        /** @var array<string, mixed> $conexion */
-        $conexion = DB::connection()->getConfig();
-        if (($conexion['driver'] ?? null) !== 'pgsql') {
-            throw new InstantaneaException('Las instantáneas solo funcionan con PostgreSQL.');
-        }
-
-        $real = DB::connection()->selectOne('SELECT current_database() AS base, host(inet_server_addr()) AS servidor, inet_server_port() AS puerto, current_user AS usuario', [], false);
-        if ($real->base !== $conexion['database'] || $real->usuario !== $conexion['username'] || $real->servidor === null || $real->puerto === null) {
-            throw new InstantaneaException('No se puede identificar de forma inequívoca la conexión PostgreSQL del volcado.');
-        }
-        $conexion['host'] = $real->servidor;
-        $conexion['port'] = $real->puerto;
-
-        return $conexion;
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    private function entornoPostgres(): array
-    {
-        return ['PGPASSWORD' => (string) ($this->conexion()['password'] ?? '')];
-    }
-
-    private function binario(string $nombre): string
-    {
-        return (string) config("vida.instantaneas.binarios.{$nombre}", $nombre);
     }
 
     private function validarNombre(string $nombre): void

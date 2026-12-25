@@ -2,14 +2,17 @@
 
 namespace App\Services\Mundos;
 
-use App\Services\Instantaneas\GestorInstantaneas;
+use App\Services\Instantaneas\RutasInstantaneas;
 use Database\Seeders\Demo\CredencialesDemo;
+use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /** Identifica el destino real; habilitar las operaciones globales exige certificarlo. */
 final class DestinoMundos
 {
+    public function __construct(private readonly RutasInstantaneas $rutas) {}
+
     /** @return array{entorno: string, base: array<string, mixed>, carpetas: array<string, string>, credenciales: string, control: string, instantaneas: string, mantenimiento: string, sesiones: string, cache: string, cola: string} */
     public function identidad(): array
     {
@@ -17,15 +20,15 @@ final class DestinoMundos
         if ($conexion->getDriverName() !== 'pgsql') {
             throw new RuntimeException('El destino de mundos debe usar PostgreSQL.');
         }
-        $base = (array) $conexion->selectOne('SELECT current_database() AS base, host(inet_server_addr()) AS servidor, inet_server_port() AS puerto, current_user AS usuario, oid FROM pg_database WHERE datname=current_database()', [], false);
+        $base = self::identidadBase($conexion);
 
         return [
             'entorno' => app()->environment(),
             'base' => $base,
-            'carpetas' => array_map($this->rutaReal(...), app(GestorInstantaneas::class)->carpetasDeFicheros()),
+            'carpetas' => array_map($this->rutaReal(...), $this->rutas->carpetasDeFicheros()),
             'credenciales' => $this->rutaReal(app(CredencialesDemo::class)->ruta()),
             'control' => $this->rutaReal($this->control()),
-            'instantaneas' => $this->rutaReal(app(GestorInstantaneas::class)->ruta()),
+            'instantaneas' => $this->rutaReal($this->rutas->ruta()),
             'mantenimiento' => $this->rutaReal(storage_path('framework/down')),
             'sesiones' => config('session.driver') === 'file' ? $this->rutaReal((string) config('session.files')) : (string) config('session.driver'),
             'cache' => (string) config('cache.default'),
@@ -43,10 +46,16 @@ final class DestinoMundos
         return rtrim((string) config('vida.mundos.control'), '/');
     }
 
+    /** @return array<string, mixed> */
+    public static function identidadBase(Connection $conexion): array
+    {
+        return (array) $conexion->selectOne('SELECT current_database() AS base, host(inet_server_addr()) AS servidor, inet_server_port() AS puerto, current_user AS usuario, oid FROM pg_database WHERE datname=current_database()', [], false);
+    }
+
     /** @return list<string> */
     public function recursos(): array
     {
-        return [...array_values(app(GestorInstantaneas::class)->carpetasDeFicheros()), app(CredencialesDemo::class)->ruta(), $this->control()];
+        return [...array_values($this->rutas->carpetasDeFicheros()), app(CredencialesDemo::class)->ruta(), $this->control()];
     }
 
     public function exigirHabilitado(): void

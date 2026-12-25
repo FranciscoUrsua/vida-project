@@ -40,6 +40,8 @@ final class ExclusionOperaciones
 
     /**
      * Las peticiones y jobs del entorno habilitado mantienen un bloqueo compartido hasta terminar.
+     * Cada entrada abre una conexión dedicada, compara la identidad de ambas conexiones y toma los
+     * bloqueos advisory y de fichero; cuando el destino está habilitado, ese coste se paga por petición.
      *
      * @param list<string> $recursos
      *
@@ -193,7 +195,7 @@ final class ExclusionOperaciones
     /** @return array<string, mixed> */
     private function destino(Connection $conexion): array
     {
-        return (array) $conexion->selectOne('SELECT current_database() AS base, host(inet_server_addr()) AS servidor, inet_server_port() AS puerto, current_user AS usuario, oid FROM pg_database WHERE datname=current_database()', [], false);
+        return DestinoMundos::identidadBase($conexion);
     }
 
     private function rutaBloqueo(string $recurso): string
