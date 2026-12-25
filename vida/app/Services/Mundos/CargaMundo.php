@@ -22,6 +22,10 @@ use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Documentos\Contracts\AlmacenDocumentos;
 use RuntimeException;
 
+/**
+ * Aplica mundos aditivos sobre el paquete vigente y compensa los objetos de custodia si la
+ * transacción de base de datos no confirma la carga.
+ */
 final class CargaMundo
 {
     public function __construct(private readonly ExclusionOperaciones $exclusion, private readonly DemoWorldLoader $loader) {}

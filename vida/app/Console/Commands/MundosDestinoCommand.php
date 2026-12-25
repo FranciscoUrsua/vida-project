@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Services\Mundos\DestinoMundos;
 use Illuminate\Console\Command;
 
+/** Muestra la identidad y huella que el administrador usa para habilitar un destino no productivo. */
 class MundosDestinoCommand extends Command
 {
     protected $signature = 'vida:mundos:destino';

@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Services\Mundos\SolicitudesMundos;
 use Illuminate\Console\Command;
 
+/** Procesa solicitudes duraderas; el planificador lo ejecuta cada minuto fuera de producción. */
 class MundosProcesarCommand extends Command
 {
     protected $signature = 'vida:mundos:procesar';

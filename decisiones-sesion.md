@@ -1228,3 +1228,12 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Contexto:** la cola por defecto y su caché pueden vivir en la BD restaurada. El planificador existente ejecuta cada minuto, pero no hay registro de operaciones que sobreviva a restauraciones ni una barrera que espere a las peticiones o jobs ya iniciados. RN-MDO-15 exige ejecución autónoma que sobreviva a desconexión del navegador. La fase 4 exige mantener la exclusión incluso durante la restauración y no reabrir un estado parcial.
 - **Respuesta (literal):** «Sí, autorizo la solución propuesta».
 - **Estado:** aprobada la ejecución duradera por el planificador y la barrera de operaciones ordinarias, con las condiciones anteriores.
+
+## DS-2026-12-25-01
+
+- **Fecha y hora:** 2026-12-25 22:22 (Europe/Madrid)
+- **Tarea:** correcciones del informe de calidad del 25 de diciembre, retención de solicitudes y resultados de mundos.
+- **Pregunta (literal):** ¿Qué criterio de retención autorizas para los ficheros de `control/solicitudes/` y `control/resultados/`? Propongo conservar los resultados completados o fallidos durante 90 días y las solicitudes completadas o fallidas durante 30 días; no purgar nunca solicitudes `pendiente` o `en_curso`, ni ningún punto de recuperación. La purga sería una tarea separada y explícita, no se implementará hasta tu respuesta.
+- **Contexto:** la instrucción de correcciones limita la vista a 50 solicitudes recientes, pero prohíbe purgar estos ficheros sin decisión del responsable. La interfaz seguirá examinando todas las solicitudes para detectar operaciones pendientes o en curso. No se modificarán instantáneas ni puntos de recuperación.
+- **Respuesta (literal):** «Aprobar la propuesta: resultados 90 días, solicitudes 30 días».
+- **Estado:** aprobada como criterio para una tarea posterior de retención; la instrucción vigente excluye la purga de esta tarea.

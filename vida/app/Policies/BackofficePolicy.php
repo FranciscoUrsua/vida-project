@@ -73,6 +73,7 @@ class BackofficePolicy
         return $usuario->can('backoffice.estado_ver');
     }
 
+    /** Solo administración activa y fuera de producción puede gestionar mundos e instantáneas. */
     public function gestionarMundos(User $usuario): bool
     {
         return ! app()->isProduction() && $usuario->desactivado_en === null && $usuario->can('configuracion.acceder');
