@@ -2,6 +2,14 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-25 — Correcciones al informe de calidad de mundos e instantáneas
+
+Se atienden los cinco apartados de `docs/instrucciones-cli/grok/2026-12-correcciones-informe-25-dic.md`. `SolicitudesMundos` y `DemoWorldsPage` registran fallos inesperados con contexto útil y muestran respuestas genéricas cuando el mensaje contiene rutas o detalles internos. `/up` atraviesa la barrera de mantenimiento; el estado de la página se calcula una vez por renderizado y solo se muestran las 50 solicitudes recientes, conservando el examen de todas para detectar operaciones activas. `GestorInstantaneas` delega PostgreSQL y el almacenamiento de carpetas en colaboradores inyectados; se comparte la escritura atómica de JSON, la consulta de identidad de conexión y se limpia `$preparadas` al completar el intercambio.
+
+Se añadieron TF-MDO-10 a TF-MDO-17 para fallos registrados, notificaciones de UI, middleware, límite de lista y operación pendiente antigua, exclusión de comandos y planificador, solicitudes interrumpidas, policy y acciones de instantáneas. No se implementa purga: DS-2026-12-25-01 aprueba 90 días para resultados terminales y 30 días para solicitudes terminales, como tarea posterior. PD-2026-12-23-03 sigue registrando la revisión de documentación protegida sobre mundos.
+
+**Validación:** `MundosDelPaqueteTest` (15/120), `InstantaneaTest` (10/89), `DemoEnProduccionTest` (4/42), `DemoAditivoTest` (18/260) y `DemoCiamTest` (1/27) pasaron sobre PostgreSQL `vida_testing`; Pint y PHPStan acotado, limpios. Los commits `0f80bba2` y `8f998f4b` pasaron el hook completo. Push realizado; Calidad (51862518802) y CI/CD, incluidos tests y despliegue automatizado (51862518692), en verde. Seguridad (51862518806) falla solo en `composer audit` por PKSA-fzw3-cjhk-3239 y PKSA-tkkk-wfhx-zrgy, avisos de dependencias ajenas al encargo; los demás jobs pasan. Sin operaciones directas en staging.
+
 ## 2026-12-25 — Correcciones a la nocturna tras publicar mundos
 
 La nocturna 51754981861 detectó cinco regresiones en cuatro ficheros: dos tests cargaban planes sin preparar sus tipos de centro; dos referencias del núcleo nombraban la extensión CIAM; un fixture repetía la etiqueta que ahora debe ser única; y un test esperaba el mensaje antiguo de `demo:reset`. El test de la demo también fijaba el slug `asp_general`; ahora busca el tipo de plan principal por su propiedad de dominio. El núcleo delega la comprobación de configuración en el constructor genérico de mundos; la verificación posterior de una sustitución CIAM permanece en ese constructor, fuera del núcleo.
