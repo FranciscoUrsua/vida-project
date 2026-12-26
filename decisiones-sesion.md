@@ -1247,3 +1247,11 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «Sí, autoriza investigar y acutalizar las dependencias necesarias».
 - **Estado:** aprobada la investigación y actualización acotada para resolver los dos advisories y habilitar el hook; sin omitir controles ni ignorar advisories.
 - **Aplicación:** `composer.lock` actualiza OpenSpout a 4.33.1 y `eloquent-power-joins` a 4.4.1, compatibles con los rangos instalados. En la ejecución del hook aparecieron además dos advisories nuevos de Carbon; se actualizó a 3.17.0. Se conservaron `symfony/clock` y `symfony/translation` en 7.4. `composer audit` queda limpio y los commits `92068c8e`, `ea328812`, `74a3f272` están publicados con CI en verde. El mensaje de push mostró dos alertas agregadas de GitHub (moderada y baja), cuya lista no estuvo disponible por la conexión usada.
+
+## DS-2026-12-26-02
+
+- **Fecha y hora:** 2026-12-26 19:15 (Europe/Madrid)
+- **Tarea:** LHF-04; búsquedas genéricas de documentos sin tipo seleccionado.
+- **Pregunta (literal):** ¿Confirmas mantener la búsqueda genérica exacta sin bloquearla y mostrar un aviso no bloqueante cuando la entrada tenga aspecto de DNI/NIE español pero su formato o letra de control no sea válido? El aviso no revelaría ni alteraría resultados protegidos. No se añadiría selector de tipo.
+- **Contexto:** `BuscarCiudadanoPage` permite buscar por cualquier identificador almacenado mediante hash y no elige tipo; también deduce búsquedas documentales a partir de cifras. La validación nueva puede aplicarse de forma independiente en altas y formularios que sí eligen explícitamente `nif` o `nie`. No se debe imponer el formato español a pasaportes, documentos históricos u otros identificadores.
+- **Estado:** pendiente de respuesta. No implementar el aviso ni cambiar la búsqueda genérica hasta recibir decisión.

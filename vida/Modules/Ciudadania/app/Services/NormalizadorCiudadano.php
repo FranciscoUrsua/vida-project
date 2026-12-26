@@ -2,6 +2,8 @@
 
 namespace Modules\Ciudadania\Services;
 
+use App\Support\IdentificadorFiscalEspanol;
+
 /**
  * Servicio de normalización de datos de ciudadano.
  *
@@ -49,7 +51,7 @@ class NormalizadorCiudadano
      */
     public static function documentoCanonico(string $valor): string
     {
-        return mb_strtoupper((string) preg_replace('/[\s\-\.\/]+/u', '', $valor));
+        return IdentificadorFiscalEspanol::canonico($valor);
     }
 
     /**

@@ -2,10 +2,10 @@
 
 namespace Modules\Usuarios\Rules;
 
+use App\Support\IdentificadorFiscalEspanol;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Translation\PotentiallyTranslatedString;
-use Modules\Ciudadania\Services\NormalizadorCiudadano;
 
 /**
  * DNI o NIE español con su letra de control.
@@ -16,8 +16,6 @@ use Modules\Ciudadania\Services\NormalizadorCiudadano;
  */
 class DniNie implements ValidationRule
 {
-    private const LETRAS = 'TRWAGMYFPDXBNJZSQVHLCKE';
-
     /**
      * @param Closure(string, ?string=): PotentiallyTranslatedString $fail
      */
@@ -33,14 +31,6 @@ class DniNie implements ValidationRule
      */
     public static function esValido(string $valor): bool
     {
-        $canonico = NormalizadorCiudadano::documentoCanonico($valor);
-
-        if (! preg_match('/^([XYZ]\d{7}|\d{8})([A-Z])$/', $canonico, $partes)) {
-            return false;
-        }
-
-        $numero = (int) strtr($partes[1], ['X' => '0', 'Y' => '1', 'Z' => '2']);
-
-        return self::LETRAS[$numero % 23] === $partes[2];
+        return IdentificadorFiscalEspanol::esValido($valor);
     }
 }

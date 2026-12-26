@@ -7,6 +7,7 @@ use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Models\Scopes\AmbitoUoScope;
 use App\Models\User;
+use App\Rules\DocumentoFiscalEspanol;
 use App\Services\Geocodificacion\Callejero\SeleccionDomicilio;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -199,6 +200,13 @@ class AltaCiudadano extends Component
             return;
         }
 
+        if ($this->busquedaValorDoc !== '') {
+            $this->validate([
+                'busquedaTipoDoc' => ['required', Rule::in(['nif', 'nie', 'pasaporte'])],
+                'busquedaValorDoc' => ['string', 'max:20', new DocumentoFiscalEspanol($this->busquedaTipoDoc)],
+            ]);
+        }
+
         $datos = NormalizadorCiudadano::normalizar([
             'tipo_documento' => $this->busquedaTipoDoc,
             'valor_documento' => $this->busquedaValorDoc,
@@ -268,6 +276,11 @@ class AltaCiudadano extends Component
         if ($this->excepcionPadron === 'vvg') {
             return;
         }
+
+        // Se puede llegar aquí sin documento (búsqueda por nombre y fecha): solo se comprueba si lo hay
+        $this->validate([
+            'valorDocumento' => ['nullable', 'string', 'max:20', new DocumentoFiscalEspanol($this->tipoDocumento)],
+        ]);
 
         $resultado = app(PadronService::class)->consultar(['contexto_alta' => $this->excepcionPadron], $this->tipoDocumento, $this->valorDocumento);
         $titular = $resultado->titular;
@@ -559,7 +572,7 @@ class AltaCiudadano extends Component
             'sexo' => ['required', Rule::in(array_keys($this->opcionesSexo))],
             'alias' => $esPsh ? 'required|string|max:200' : 'nullable|string|max:200',
             'tipoDocumento' => 'nullable|string|in:nif,nie,pasaporte',
-            'valorDocumento' => 'nullable|string|max:20',
+            'valorDocumento' => ['nullable', 'string', 'max:20', new DocumentoFiscalEspanol($this->tipoDocumento)],
             'domicilio.texto' => 'nullable|string|max:500',
             'domicilio.portal' => 'nullable|string|max:20',
             'domicilio.escalera' => 'nullable|string|max:20',

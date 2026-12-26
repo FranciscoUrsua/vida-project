@@ -282,7 +282,7 @@ class FichaCiudadanoPageTest extends TestCase
         CiudadanoIdentificador::create([
             'ciudadano_id' => $this->ciudadano->id,
             'tipo' => 'nif',
-            'valor' => '12345678A',
+            'valor' => '12345678Z',
             'fecha_inicio' => today()->subYear()->toDateString(),
             'verificado' => false,
             'fuente' => 'manual',
@@ -311,6 +311,31 @@ class FichaCiudadanoPageTest extends TestCase
             'tipo' => 'nif',
             'fecha_fin' => null,
         ]);
+    }
+
+    /** TF-LH1-06 — Un DNI guardado como NIE se rechaza y el documento anterior sigue vigente. [negativo] */
+    #[Test]
+    public function guardar_documento_rechaza_tipo_incongruente_sin_cerrar_el_anterior(): void
+    {
+        $anterior = CiudadanoIdentificador::create([
+            'ciudadano_id' => $this->ciudadano->id,
+            'tipo' => 'nif',
+            'valor' => '12345678Z',
+            'fecha_inicio' => today()->subYear()->toDateString(),
+            'verificado' => false,
+            'fuente' => 'manual',
+        ]);
+
+        Livewire::actingAs($this->usuario)
+            ->test(FichaCiudadanoPage::class, ['ciudadano' => $this->ciudadano->id])
+            ->call('abrirModalDocumento')
+            ->set('nuevoTipoDocumento', 'nie')
+            ->set('nuevoValorDocumento', '12345678Z')
+            ->call('guardarDocumento')
+            ->assertHasErrors('nuevoValorDocumento');
+
+        $this->assertNull($anterior->fresh()->fecha_fin);
+        $this->assertSame(1, CiudadanoIdentificador::where('ciudadano_id', $this->ciudadano->id)->count());
     }
 
     /**

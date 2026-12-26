@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-26 — Letra de control del DNI y del NIE de las personas (LHF-04)
+
+Ciudadanía y Usuarios. El algoritmo y la forma canónica pasan a `App\Support\IdentificadorFiscalEspanol` (antes en `DniNie` y `NormalizadorCiudadano::documentoCanonico()`, que ahora delegan; Usuarios deja de depender de Ciudadanía). Nueva regla `App\Rules\DocumentoFiscalEspanol`, que comprueba el documento según el tipo elegido: `nif` (8 cifras y letra), `nie` (X/Y/Z, 7 cifras y letra) y el tipo incongruente; el pasaporte no se comprueba y el valor vacío lo deciden `nullable`/`required`. Se aplica en `AltaCiudadano` (búsqueda tipada, consulta al padrón si hay documento y formulario) y en el nuevo documento de `FichaCiudadanoPage`; no hay más entradas manuales con tipo (inventario de Livewire y Filament). No se tocan los documentos guardados, su hash ni su cifrado, ni las cargas e importaciones. La regla de profesionales (`DniNie`) se mantiene.
+
+**Decisiones de implementación:** la consulta al padrón no exige documento, porque se llega a ella también buscando por nombre y fecha. Los ids TF-LHF-* ya estaban usados por la instrucción de noviembre: los tests de este encargo son TF-LH1-*.
+
+**Pendiente:** DS-2026-12-26-02 (búsquedas genéricas sin tipo); BACKLOG §1.3.
+
+**Tests:** TF-LH1-04 a 08 (alta con DNI/NIE válidos e inválidos, pasaporte y vacío; búsqueda tipada; tipo incongruente en la ficha sin cerrar el documento vigente; regla compartida con ceros y X/Y/Z; padrón sin documento) y fixtures de `AltaCiudadanoTest`/`FichaCiudadanoPageTest` corregidos a DNI válidos. Comprobado en negativo: sin la regla fallan TF-LH1-04 a 06. Regresión: `AltaCiudadanoTest`, `FichaCiudadanoPageTest`, `DniProfesionalTest` y `DocumentoCanonicoTest` (TF-LHF-15 a 17), en verde con PostgreSQL `vida_testing`. Pint y PHPStan acotado en verde. **Documentación:** sin cambio de manual (mensaje de validación del formulario).
+
 ## 2026-12-26 — Recursos prescritos en la página del plan (LHF-03)
 
 Intervención. Nuevo componente `Plan\PrescripcionesPlan` (`intervencion.plan.prescripciones`), montado en `PlanPage` tras los objetivos: bloque de solo lectura con los recursos prescritos desde ese plan (`prescripciones.plan_intervencion_id`), nombre del recurso y estado, incluidos los finalizados y cancelados. Reutiliza `Prescripcion::nombreRecurso()` y `etiquetaEstado()`, como la banda de la Historia Social, pero con su propia consulta por plan: la de `PrescripcionesHistoria` es por persona y solo en curso. Autoriza con `SeccionDePlan`, como el resto de secciones (plan de la página o, sin ella, `AccesoExpediente` + policy `view`), y se refresca con `prescripcion-creada`. Sin acciones: prescribir y cancelar siguen en la Historia Social.

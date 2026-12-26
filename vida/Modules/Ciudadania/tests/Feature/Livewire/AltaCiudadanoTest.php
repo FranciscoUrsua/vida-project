@@ -144,12 +144,12 @@ class AltaCiudadanoTest extends TestCase
     #[Test]
     public function buscar_por_documento_normaliza_y_encuentra_por_hash(): void
     {
-        $this->crearCiudadanoConDocumento('nif', '12345678A');
+        $this->crearCiudadanoConDocumento('nif', '12345678Z');
 
         Livewire::actingAs($this->usuario)
             ->test(AltaCiudadano::class)
             ->set('busquedaTipoDoc', 'nif')
-            ->set('busquedaValorDoc', '12345678a') // minúsculas — debe normalizar
+            ->set('busquedaValorDoc', '12345678z') // minúsculas — debe normalizar
             ->call('buscar')
             ->assertSet('busquedaRealizada', true)
             ->assertSet('fase', 'busqueda');
@@ -157,7 +157,7 @@ class AltaCiudadanoTest extends TestCase
         $component = Livewire::actingAs($this->usuario)
             ->test(AltaCiudadano::class)
             ->set('busquedaTipoDoc', 'nif')
-            ->set('busquedaValorDoc', '12345678a')
+            ->set('busquedaValorDoc', '12345678z')
             ->call('buscar');
 
         $this->assertNotEmpty($component->get('resultadosBusqueda'));
@@ -212,12 +212,12 @@ class AltaCiudadanoTest extends TestCase
     #[Test]
     public function coincidencia_exacta_por_documento_bloquea(): void
     {
-        $this->crearCiudadanoConDocumento('nif', '87654321Z');
+        $this->crearCiudadanoConDocumento('nif', '87654321X');
 
         $component = Livewire::actingAs($this->usuario)
             ->test(AltaCiudadano::class)
             ->set('busquedaTipoDoc', 'nif')
-            ->set('busquedaValorDoc', '87654321Z')
+            ->set('busquedaValorDoc', '87654321X')
             ->call('buscar');
 
         $resultados = $component->get('resultadosBusqueda');
@@ -251,13 +251,13 @@ class AltaCiudadanoTest extends TestCase
     public function padron_encontrado_precarga_campos_con_fuente_padron(): void
     {
         $this->conectorPadronFalso(ResultadoPadron::encontrado(
-            new HabitantePadron(null, 'nif', '11111111A', 'Laura', 'Martínez', 'Sanz', '1992-07-10', 'F', 'Calle Mayor 1'),
+            new HabitantePadron(null, 'nif', '11111111H', 'Laura', 'Martínez', 'Sanz', '1992-07-10', 'F', 'Calle Mayor 1'),
         ));
 
         $component = Livewire::actingAs($this->usuario)
             ->test(AltaCiudadano::class)
             ->set('busquedaTipoDoc', 'nif')
-            ->set('busquedaValorDoc', '11111111A')
+            ->set('busquedaValorDoc', '11111111H')
             ->call('buscar')
             ->call('continuarConNuevoAlta')
             ->call('consultarPadron');
@@ -282,13 +282,30 @@ class AltaCiudadanoTest extends TestCase
         Livewire::actingAs($this->usuario)
             ->test(AltaCiudadano::class)
             ->set('busquedaTipoDoc', 'nif')
-            ->set('busquedaValorDoc', '22222222B')
+            ->set('busquedaValorDoc', '22222222J')
             ->call('buscar')
             ->call('continuarConNuevoAlta')
             ->call('consultarPadron')
             ->assertSet('padronEncontrado', false)
             ->assertSet('padronConsultado', true)
             ->assertSet('fase', 'padron');
+    }
+
+    /** TF-LH1-08 — Buscando por nombre y fecha se llega al padrón sin documento: la comprobación del DNI no lo exige. */
+    #[Test]
+    public function padron_sin_documento_se_consulta_sin_error_de_validacion(): void
+    {
+        $this->conectorPadronFalso(ResultadoPadron::noEncontrado());
+
+        Livewire::actingAs($this->usuario)
+            ->test(AltaCiudadano::class)
+            ->set('busquedaNombre', 'Laura')
+            ->set('busquedaFechaNacimiento', '1992-07-10')
+            ->call('buscar')
+            ->call('continuarConNuevoAlta')
+            ->call('consultarPadron')
+            ->assertHasNoErrors()
+            ->assertSet('padronConsultado', true);
     }
 
     // -------------------------------------------------------------------------
@@ -385,12 +402,75 @@ class AltaCiudadanoTest extends TestCase
             ->set('apellido1', 'Pérez')
             ->set('sexo', 'M')
             ->set('tipoDocumento', 'nif')
-            ->set('valorDocumento', '33333333C')
+            ->set('valorDocumento', '33333333P')
             ->call('guardar')
             ->assertSet('fase', 'confirmacion');
 
         $this->assertDatabaseCount('ciudadanos', 1);
         $this->assertDatabaseCount('ciudadano_identificadores', 1);
+    }
+
+    /** TF-LH1-04 — El alta comprueba la letra del DNI y del NIE; el pasaporte y el documento vacío pasan. [negativo] */
+    #[Test]
+    public function alta_valida_tipo_y_letra_de_dni_nie_y_deja_pasaporte_y_documento_vacio(): void
+    {
+        Livewire::actingAs($this->usuario)
+            ->test(AltaCiudadano::class)
+            ->set('fase', 'formulario')
+            ->set('nombre', 'Caso')
+            ->set('apellido1', 'Dni inválido')
+            ->set('sexo', 'F')
+            ->set('tipoDocumento', 'nif')
+            ->set('valorDocumento', '12345678A')
+            ->call('guardar')
+            ->assertHasErrors('valorDocumento');
+
+        $nie = Livewire::actingAs($this->usuario)
+            ->test(AltaCiudadano::class)
+            ->set('fase', 'formulario')
+            ->set('nombre', 'Caso')
+            ->set('apellido1', 'NIE válido')
+            ->set('sexo', 'F')
+            ->set('tipoDocumento', 'nie')
+            ->set('valorDocumento', 'x-1234567-l')
+            ->call('guardar')
+            ->assertHasNoErrors();
+        $this->assertSame('X1234567L', $nie->get('valorDocumento'));
+
+        Livewire::actingAs($this->usuario)
+            ->test(AltaCiudadano::class)
+            ->set('fase', 'formulario')
+            ->set('nombre', 'Caso')
+            ->set('apellido1', 'Pasaporte')
+            ->set('sexo', 'F')
+            ->set('tipoDocumento', 'pasaporte')
+            ->set('valorDocumento', 'AB-1234')
+            ->call('guardar')
+            ->assertHasNoErrors();
+
+        Livewire::actingAs($this->usuario)
+            ->test(AltaCiudadano::class)
+            ->set('fase', 'formulario')
+            ->set('nombre', 'Caso')
+            ->set('apellido1', 'Sin documento')
+            ->set('sexo', 'F')
+            ->set('tipoDocumento', 'nif')
+            ->set('valorDocumento', '')
+            ->call('guardar')
+            ->assertHasNoErrors();
+    }
+
+    /** TF-LH1-05 — La búsqueda que elige DNI rechaza una letra de control incorrecta. [negativo] */
+    #[Test]
+    public function busqueda_tipada_rechaza_dni_con_control_incorrecto(): void
+    {
+        Livewire::actingAs($this->usuario)
+            ->test(AltaCiudadano::class)
+            ->set('busquedaTipoDoc', 'nif')
+            ->set('busquedaValorDoc', '12345678A')
+            ->call('buscar')
+            ->assertHasErrors('busquedaValorDoc')
+            ->assertSet('busquedaRealizada', false);
     }
 
     // -------------------------------------------------------------------------
@@ -408,7 +488,7 @@ class AltaCiudadanoTest extends TestCase
             ->set('apellido1', 'Torres')
             ->set('sexo', 'M')
             ->set('tipoDocumento', 'nif')
-            ->set('valorDocumento', '44444444D')
+            ->set('valorDocumento', '44444444A')
             ->call('guardar');
 
         $id1 = $comp1->get('ciudadanoIdCreado');
@@ -507,7 +587,7 @@ class AltaCiudadanoTest extends TestCase
     {
         // Escenario: el profesional buscó por nombre (no encontró nada), luego en el
         // formulario introduce un documento que SÍ existe → la segunda pasada lo detecta.
-        $docExistente = '55555555E';
+        $docExistente = '55555555K';
         $this->crearCiudadanoConDocumento('nif', $docExistente);
 
         // Primera pasada: búsqueda por nombre → sin resultados (ciudadanoIdCreado=null)

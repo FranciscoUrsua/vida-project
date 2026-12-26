@@ -2,6 +2,7 @@
 
 namespace Modules\Usuarios\Tests\Feature\Bloqueantes;
 
+use App\Support\IdentificadorFiscalEspanol;
 use Database\Seeders\PermisosSeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -89,6 +90,20 @@ class DniProfesionalTest extends TestCase
         }
 
         $this->assertTrue(Validator::make(['dni' => '12345678A'], ['dni' => [new DniNie]])->fails());
+    }
+
+    /** TF-LH1-07 — La comprobación compartida conserva los ceros, admite X/Y/Z y exige el tipo indicado. */
+    #[Test]
+    public function la_regla_compartida_conserva_ceros_y_valida_tipos_explicitos(): void
+    {
+        $this->assertTrue(IdentificadorFiscalEspanol::esValido('00.000.000-t', 'nif'));
+        $this->assertTrue(IdentificadorFiscalEspanol::esValido('x-1234567-l', 'nie'));
+        $this->assertTrue(IdentificadorFiscalEspanol::esValido('y1234567x', 'nie'));
+        $this->assertTrue(IdentificadorFiscalEspanol::esValido('z1234567r', 'nie'));
+        $this->assertFalse(IdentificadorFiscalEspanol::esValido('X1234567L', 'nif'));
+        $this->assertFalse(IdentificadorFiscalEspanol::esValido('12345678T', 'nie'));
+        $this->assertFalse(IdentificadorFiscalEspanol::esValido('Y1234567A', 'nie'));
+        $this->assertSame('00000000T', IdentificadorFiscalEspanol::canonico('00.000.000-t'));
     }
 
     #[Test]

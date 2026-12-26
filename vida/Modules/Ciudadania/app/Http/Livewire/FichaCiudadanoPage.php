@@ -6,6 +6,7 @@ use App\Models\CatalogoSistema;
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Models\User;
+use App\Rules\DocumentoFiscalEspanol;
 use App\Services\AccesoExpediente;
 use App\Services\EnlacePersona;
 use App\Services\Geocodificacion\Callejero\SeleccionDomicilio;
@@ -577,7 +578,7 @@ class FichaCiudadanoPage extends Component
 
         $this->validate([
             'nuevoTipoDocumento' => 'required|in:nif,nie,pasaporte',
-            'nuevoValorDocumento' => 'required|string|max:20',
+            'nuevoValorDocumento' => ['required', 'string', 'max:20', new DocumentoFiscalEspanol($this->nuevoTipoDocumento)],
         ]);
 
         DB::transaction(function (): void {
