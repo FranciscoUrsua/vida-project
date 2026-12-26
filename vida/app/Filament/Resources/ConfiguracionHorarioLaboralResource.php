@@ -44,7 +44,7 @@ class ConfiguracionHorarioLaboralResource extends Resource
     {
         return $schema->components([
             Section::make('Horario laboral por defecto')
-                ->description('Este horario se usa para calcular vencimientos de alertas hasta que el módulo de Agenda esté disponible.')
+                ->description('Este horario se utiliza para calcular los plazos expresados en horas laborales.')
                 ->schema([
                     Placeholder::make('aviso')
                         ->label('')
