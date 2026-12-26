@@ -1264,3 +1264,27 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Pregunta (literal):** La purga `vida:mundos:purgar-control` está hecha según DS-2026-12-25-01, explícita y fuera del planificador. Quedan dos puntos: (1) ¿quieres que se programe (por ejemplo, semanal con `--aplicar` fuera de producción) o que siga siendo manual? (2) Los resultados guardados antes de hoy no tienen fecha de fin y la purga los conserva siempre; ¿los dejo así, o autorizas tomar su fecha de inicio (`fecha`) más 90 días como criterio para esos registros antiguos?
 - **Contexto:** desde hoy `RegistroOperaciones` anota `fin` en los estados finales. La fecha de inicio no acredita cuándo terminó la operación, por eso hoy no se usa. Mientras no respondas, la purga es manual y los resultados antiguos se conservan.
 - **Estado:** pendiente de respuesta.
+
+## DS-2026-12-26-04
+
+- **Fecha y hora:** 2026-12-26 21:15 (Europe/Madrid)
+- **Tarea:** LHF-05 y LHF-06; retirada de `horario_centro_tipo_slot` y de `horarios_centro.modo_agenda`.
+- **Pregunta (literal):** El código ya no lee ni escribe ninguna de las dos (inventario en BACKLOG §1.3). Para publicar las dos migraciones nuevas que las borran (con `down()` que recrea la estructura, sin recuperar los datos), ¿confirmas que (1) staging lleva tiempo desplegado sin usarlas, (2) la copia de los tipos de slot al tipo de centro (`2026_12_03_500001`, 3 dic) y del modo de agenda al tipo (`2026_12_09_100001`) están consolidadas allí, y (3) hay un punto recuperable antes del despliegue, según el runbook?
+- **Contexto:** borran datos en el despliegue automático a staging. Sin la confirmación no se publica nada; el análisis local no la acredita. Con ella, cada retirada va en su commit: migración, relaciones o cast, factory, seeder y fixtures.
+- **Estado:** pendiente de respuesta.
+
+## DS-2026-12-26-05
+
+- **Fecha y hora:** 2026-12-26 21:15 (Europe/Madrid)
+- **Tarea:** LHF-07; reaplicar el ajuste del cuadrante al liberar la última cita que lo impedía.
+- **Pregunta (literal):** No hay arreglo pequeño. `citas.slot_id` es único y con `cascadeOnDelete`; al cancelar o reprogramar, la cita conserva el vínculo con su hueco, y `AjusteCuadranteService::aplicarDia()` no toca un hueco con cita, porque borrarlo borraría la cita histórica. ¿Cuál de estas vías autorizas? (a) **Hueco sustituido** (recomendada): el hueco con cita histórica no se borra; se marca con un estado nuevo de «sustituido por ajuste» que la disponibilidad, la citación y los solapes ignoran, y se insertan los huecos del ajuste en su intervalo; se reaplica desde `Cita::cancelar()` y `CitacionService::reprogramar()` en la misma transacción, solo para ese profesional y día y solo si es futuro. (b) **Cita sin hueco**: `citas.slot_id` nullable con `nullOnDelete`, guardando en la cita la fecha, hora y profesional, y entonces sí se borra el hueco; cambia el esquema y las consultas que leen la hora por el hueco. (c) **Dejarlo como está**: el ajuste no se aplica ese día y la supervisión lo resuelve a mano; documentarlo en el manual.
+- **Contexto:** con (a) o (b) hay que fijar además si «futuro» incluye el mismo día. Cualquiera de las dos necesita su propio encargo con tests de concurrencia, idempotencia y preservación de citas y eventos.
+- **Estado:** pendiente de respuesta.
+
+## DS-2026-12-26-06
+
+- **Fecha y hora:** 2026-12-26 21:15 (Europe/Madrid)
+- **Tarea:** LHF-09; asignación de centro por domicilio en el mundo de demo.
+- **Pregunta (literal):** Para que el mundo asigne a Lucía y al resto por domicilio, en vez de a mano, hacen falta ámbitos territoriales de los centros. Propongo: (1) la capa municipal declara, en el paquete Madrid, los ámbitos de los CSS (barrios o secciones censales) desde una fuente oficial del Ayuntamiento que tú indiques; no se deducen del barrio de la dirección del centro ni se inventan; (2) `vida:municipio:validar` exige que no se solapen y `vida:municipio:cargar` los carga de forma idempotente; (3) el mundo geocodifica sus domicilios con el callejero del paquete y deja actuar a `AsignacionCentroService`; sin cobertura o con ambigüedad, la persona queda en la bandeja de asignaciones pendientes, como en la aplicación, y el mundo no falla; (4) una recarga no reasigna a nadie que ya tenga centro, tampoco si lo cambió un profesional; (5) mientras tanto, se mantiene `DemoCiamGuionSeeder::luciaAsignadaAlCss()`. ¿Cuál es la fuente de datos válida de los ámbitos de los CSS, y apruebas el comportamiento de (3) y (4)?
+- **Contexto:** el paquete trae territorio (distritos, barrios, secciones) y centros con el barrio y distrito de su dirección, pero ningún `AmbitoTerritorial`; sin ellos `ResolucionCentroService` devuelve «sin cobertura». Es más que una configuración: sería un encargo aparte (datos, validador, cargador y mundo).
+- **Estado:** pendiente de respuesta.

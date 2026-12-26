@@ -2,6 +2,14 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-26 — Diagnósticos y puertas de decisión (LHF-05, 06, 07, 09 y 13)
+
+Sin cambio de código.
+- **LHF-05 y LHF-06:** inventario de `horario_centro_tipo_slot` y `horarios_centro.modo_agenda` (BACKLOG §1.3): nadie los lee ni los escribe; los datos se copiaron al tipo de centro el 3 y el 9 dic. La migración que los borra espera la confirmación de DS-2026-12-26-04.
+- **LHF-07:** `citas.slot_id` es único con `cascadeOnDelete` y la cita liberada conserva su hueco, así que reaplicar el ajuste borrando el hueco borraría la historia. Alternativas en DS-2026-12-26-05; aplazada.
+- **LHF-09:** el paquete Madrid no trae ámbitos territoriales de los centros; sin ellos no hay asignación por domicilio. Propuesta en DS-2026-12-26-06; Lucía se sigue asignando a mano.
+- **LHF-13:** medido con `VIDA_INFORME_CONSULTAS=1`: Historia Social 48 consultas y plan 66 (techos 60/90 sin tocar). La repetición principal (`colectivo_extra_protegido`, 7× y 11×) está en la ruta de autorización; quitarla necesita un diseño aparte. Sin optimización.
+
 ## 2026-12-26 — PHPStan: inventario del baseline y una pasada pequeña (LHF-11 y LHF-12)
 
 **LHF-11:** PD-2026-12-26-04 para `AGENTS.md` §5: en esta máquina, análisis por rutas; el completo y el trinquete, en «Calidad de código», con rama y pull request cuando se retire código con entradas en el baseline. No se ha lanzado el análisis completo en local.

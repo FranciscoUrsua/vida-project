@@ -1,6 +1,8 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-26 (correcciones Grok y dependencias publicadas; CI en verde)
+**Última actualización:** 2026-12-26 (low hanging fruit 1.0 ejecutado; lo condicionado espera decisión)
+
+**Estado del encargo `docs/instrucciones-cli/2026-12-low-hanging-fruit-1.0.md`:** hechas LHF-00 a 04, 08, 10, 11 (PD), 12 y 15; LHF-14 cerrada sin cambios; LHF-13 medida sin cambios (48/66). Esperan al responsable: DS-2026-12-26-02 (DNI en búsquedas sin tipo), 03 (programar la purga y resultados antiguos), 04 (migraciones de LHF-05 y 06), 05 (LHF-07) y 06 (LHF-09); D-01 a D-05 del encargo siguen sin decidir. PD abiertas de hoy: PD-2026-12-26-01 a 04. **Siguiente paso:** con la respuesta a DS-2026-12-26-04, publicar las dos migraciones de retirada (una por commit); revisar la nocturna del 27 dic.
 
 **26 dic — Low hanging fruit 1.0, LHF-00–02:** tras pull a `15f316fc`, se leyó la instrucción y se verificó la última nocturna: TF-QC-32 falló en `29e37e72` y quedó corregido/validado después en `74a3f272`. BACKLOG se depuró para conservar decisiones abiertas, pendientes reales y tareas operativas no verificadas. LHF-01 corrigió el texto del horario laboral. LHF-02 corrigió el modal de objetivos específicos sin generales; TF-PFE-08 pasa (1/10) con PostgreSQL `vida_testing`. Build, auditoría UI, Pint y PHPStan acotado pasan. PD-2026-12-26-01 pendiente para el manual de usuario. Sin operaciones sobre staging.
 
@@ -15,6 +17,8 @@
 **26 dic — LHF-10:** `vida:mundos:purgar-control` (manual, previsualiza y `--aplicar`), TF-LH1-09 a 15; DS-2026-12-26-03 y PD-2026-12-26-03 abiertas.
 
 **26 dic — LHF-11 y LHF-12:** PD-2026-12-26-04 (PHPStan completo solo en CI); baseline de 335/396 a 333/394 (generics de `Apunte`).
+
+**26 dic — LHF-05, 06, 07, 09 y 13:** diagnósticos en BACKLOG y CHANGELOG; DS-2026-12-26-04 a 06.
 
 **26 dic — Informe de calidad de mundos e instantáneas:** ejecutadas las cuatro tareas de `docs/instrucciones-cli/grok/2026-12-correcciones-informe-26-dic.md`. Excepciones tipadas, causas encadenadas, registro de fallos inesperados, saneo central, invalidez de caché y eliminación de nueve pasamanos. TF-MDO-18–21 añadidos; regresión de cinco ficheros: 52/595; TF-QC-32 pasa. PHPStan, Pint y composer validate limpios; `composer audit` sin advisories. Los negativos se verificaron suprimiendo temporalmente el logging, clasificando mal la causa técnica y retirando el saneo; TF-MDO-20 falló antes del cambio de caché. DS-2026-12-26-01 aplicada: `composer.lock` actualiza OpenSpout 4.33.0 → 4.33.1, `eloquent-power-joins` 4.3.6 → 4.4.1 y Carbon 3.15.2 → 3.17.0. Symfony permanece en 7.4; no se cambiaron `composer.json` ni la configuración de seguridad. Publicado en `92068c8e`, `ea328812` y `74a3f272`; Seguridad 51946094363, Calidad 51946094368 y CI/CD 51946094329 pasaron. GitHub mostró al hacer push un aviso agregado de 2 vulnerabilidades (1 moderada, 1 baja); el endpoint público de alertas no permitió inspeccionarlo y no se atribuye a Composer, cuyo audit queda limpio. Sin cambios en staging.
 
