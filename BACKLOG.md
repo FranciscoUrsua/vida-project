@@ -5,7 +5,7 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 **Reorganizado el 2026-11-27** en cuatro bloques; las entradas que trataban lo mismo se han fundido. La fecha entre paréntesis es la de la entrada más antigua fundida.
 
 1. **Low hanging fruit** — impacto relevante con poco desarrollo (o sin desarrollo).
-2. **Bloqueantes de la 1.0** — decisiones aplazadas y preparación de producción.
+2. **Bloqueantes de la 1.0** — desarrollo y documentación del producto pendientes para el cierre.
 3. **Versión 1.x / 2.0** — evolución y funcionalidades nuevas.
 4. **Menores** — ni urgentes ni importantes.
 
@@ -16,17 +16,11 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 ## 1.1 Seguridad y privacidad: cambios pequeños
 
 
-## 1.2 Operación sin código (servidor y staging)
+## 1.2 Diagnóstico de posibles incidencias (servidor y staging)
 
-- **Ámbitos territoriales de staging** (2026-11-25): CSS Arganzuela y CSS Entrevías tienen adscripción por domicilio sin ámbito, y `ambitos_territoriales` está vacía. Configurarlos en `CentroResource` y reevaluar a las 74 personas con domicilio normalizado. Sin esto no se puede probar la asignación por domicilio.
-- **Casos de `abogada.ciam`** (2026-11-25): la supervisión del CIAM Puente de Vallecas reparte HS 941–944 desde Supervisión → Asignaciones (si la abogada debe seguir, el TSR que los reciba le hace un encargo).
-- **Activar el correo en staging** (2026-12-09) · Comunicaciones: rellenar `MAIL_*` con un SMTP de pruebas y `COMUNICACIONES_CORREO_ACTIVO=true` en el `.env` de staging, y comprobarlo con `php artisan comunicaciones:probar correo <dirección>`. Hasta entonces, la recuperación de contraseña sigue avisando a la supervisión y los avisos de correo quedan como `sin_canal`.
-- **DNI de los profesionales de staging** (2026-12-03) · Documentos: rellenar el DNI de los 18 profesionales (Profesionales en el backoffice, o «Mi equipo»). Sin él, nadie puede subir un informe firmado (`DS-2026-12-03-04`).
-- **Clave de documentos en fichero en staging** (2026-12-03) · Documentos: crear `/etc/vida/clave-documentos` (necesita `sudo`).
-- **Guion y resultados de staging al repositorio** (2026-12-09): subir `docs/guion-pruebas-staging-2026-11.md` y `docs/resultados-staging-ronda1-2026-11-23.md` para completar la lista de la ronda 2 (2.3).
-- **Segundo `adm_sistema`** (2026-12-09) · Usuarios: nombrarlo, para que alguien resuelva las asignaciones del primero (caso #41) y la vigilancia no dependa de una sola persona.
+Las tareas puramente operativas de preparación y datos de staging se trasladan al [guion de aceptación, ronda 2](docs/pruebas/guion-pruebas-staging-ronda2.md); las de producción de Madrid, al [plan de implantación](docs/referencia/municipios/Madrid/puesta-en-produccion-madrid.md). Aquí solo quedan diagnósticos de posibles defectos del producto.
+
 - **Confirmar en los logs la pantalla en negro del 10 dic** (2026-12-10) · CI/CD: mirar `storage/logs/laravel-2026-12-10.log` y el log de errores de nginx entre las 12:49 y las 12:50 (hora de Madrid). Si confirman que fue el despliegue de `9a18535f`, ya está resuelto (despliegue con mantenimiento y sin despliegue para cambios de documentación). Si es otra cosa, se abre como fallo de la inscripción en actividades.
-- **Prestación de derivación al PIA** (2026-11-18): `DER-PIA` no existe en staging (confirmado el 28 nov: no hay ninguna prestación de derivación, ni retirada); configurar una en Filament para probar la derivación.
 
 
 ## 1.3 Funcionalidad pequeña con mucho uso
@@ -47,7 +41,7 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 **Pendientes pequeños de diciembre:** la configuración automática de escalas de informe permanece bajo D-03. PD-2026-12-26-01 propone aclarar en el manual de usuario el uso independiente de objetivos generales y específicos.
 
-**Informes de calidad del 9 al 26 de diciembre:** las correcciones de seguridad, comentarios, módulos, permisos, Madrid, protección y mundos constan cerradas en CHANGELOG. La nocturna 51918818382 falló TF-QC-32 en `29e37e72`; el PHPDoc fue corregido después y TF-QC-32 pasó en `74a3f272`. Se mantienen la cautela sobre credenciales históricas y las comprobaciones operativas de §1.2 sin afirmar que se hayan ejecutado.
+**Informes de calidad del 9 al 26 de diciembre:** las correcciones de seguridad, comentarios, módulos, permisos, Madrid, protección y mundos constan cerradas en CHANGELOG. La nocturna 51918818382 falló TF-QC-32 en `29e37e72`; el PHPDoc fue corregido después y TF-QC-32 pasó en `74a3f272`. Se mantiene la cautela sobre credenciales históricas; los preparativos de staging se consultan en el guion de aceptación (§2.3), sin afirmar que se hayan ejecutado.
 
 **Decisiones abiertas conservadas:** DS-2026-12-14-03, 07, 08; DS-2026-12-17-01; DS-2026-12-14-09 a 12; y D-03. Las PD de la separación municipal y de mundos continúan pendientes según sus registros.
 
@@ -77,81 +71,48 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 # 2. 🚧 BLOQUEANTES DE LA 1.0
 
-## 2.1 Decisiones aplazadas
+**Reorganizado el 2026-12-26.** Objetivo de cierre del producto: 31 de enero de 2027. Este bloque contiene únicamente trabajos de desarrollo y documentación del producto pendientes. Las decisiones funcionales A, B y C han sido aprobadas por el responsable; antes de implementar, incorporar las reglas a las especificaciones afectadas y preparar las instrucciones CLI. No se consideran implementadas por figurar aquí.
 
-Reordenado el 2026-12-09 (cierre de la 1.0, fase 5): aquí solo queda lo que impide de verdad cerrar la 1.0. Lo hecho está en el CHANGELOG; el resto, en su bloque.
+## 2.1 Funcionalidad pendiente (decisiones aprobadas)
 
-**A. Correo electrónico y contraseñas** (2026-11-27) · Autenticación / Comunicaciones
-- Sustituido por el módulo `Comunicaciones` (cierre de la 1.0, fase 4): recuperación de contraseña por enlace, aviso de contraseña cambiada y correo de la vigilancia. Queda solo lo manual:
-  - credenciales SMTP de IAM y activación (`COMUNICACIONES_CORREO_ACTIVO=true`; en staging, ver 1.2);
-  - confirmar la política de contraseñas con el Ayuntamiento (hoy provisional: 12 caracteres con letras y números). Es tarea del Delegado Digital.
+**A. Política de contraseñas** (2026-11-27; decisión 2026-12-26) · Autenticación / Comunicaciones
+- Centralizar una única política de contraseñas configurable desde Filament (longitud mínima y requisitos de complejidad); conservar como valores iniciales los vigentes (12 caracteres con letras y números). Aplicarla en todos los circuitos de alta, asignación, cambio propio, recuperación y alta inicial; preservar el resto de garantías de autenticación. No introducir caducidad periódica ni historial de contraseñas en este encargo.
+- El módulo de Comunicaciones ya es neutral: mantener configuración de SMTP y activación de canales mediante `.env`. No incorporar dependencias de IAM ni de ninguna organización a la aplicación. La confirmación de las necesidades de Madrid y las credenciales se gestionan en el plan de implantación.
+- Especificaciones afectadas: [Usuarios y permisos, §2.10](docs/modulo-usuarios-permisos.md) y [Comunicaciones](docs/modulo-comunicaciones.md).
 
-**C. Vía del art. 156 y protección especial** (2026-12-12) · Consentimientos / Ciudadanía
-- La vía del art. 156 CC supone violencia contra el otro progenitor o los hijos, pero registrar un consentimiento por esa vía no marca a nadie como protegido: lo reservado es el consentimiento, no la persona (RN-13). Decidir si al usarla VIDA debe proponer (o exigir) la protección especial de la madre y del menor. En las pruebas del 12 dic, Diego y Sara se marcaron a mano.
+**B. Aprobación de roles** (2026-10-02; decisión 2026-12-26) · Usuarios
+- Para los roles que requieren aprobación previa según su configuración, separar asignación y aprobación. Nadie puede aprobar ni denegar una asignación hecha por él mismo ni aquella de la que sea destinatario. En la regla ordinaria, el aprobador tiene `supervision` y `adm_usuarios`, competencia sobre el destinatario y adscripción a una UO orgánicamente superior a aquella desde la que se realiza la asignación; no exigir cargos ni niveles administrativos concretos.
+- Adscripciones múltiples: identificar la UO desde la que se asigna y los N centros afectados. Como regla general, aprueba un supervisor competente (con ambos roles) de la UO superior común a todos los centros. Si no hay UO superior común competente, cada supervisor competente de centro (con ambos roles) aprueba la asignación a su centro. La resolución es siempre independiente del asignador y del destinatario.
+- Respaldo: si no existe el aprobador ordinario correspondiente (incluido el caso de la raíz), resuelve `adm_sistema`, nunca sobre lo que asignó ni sobre su propia solicitud. No utilizar el respaldo para eludir supervisores de centro competentes.
+- Mantener la naturaleza global de los roles y la separación con el ámbito por UO: no conceder permisos en centros no aprobados. Concretar en la especificación la activación del rol/adscripciones si hay aprobaciones parciales, denegaciones, reasignaciones o cambios de adscripción, sin introducir roles por UO ni reducir garantías por iniciativa del implementador. Unificar la autorización, los listados y las acciones en la aplicación y Filament, con auditoría y pruebas positivas y negativas. Conservar la alerta supervisada de los roles que no requieren aprobación previa.
+- Especificación afectada: [Usuarios y permisos, §§1.2–1.4 y 2.8](docs/modulo-usuarios-permisos.md).
 
-**B. Aprobación de roles** (2026-10-02) · Usuarios
-- Un supervisor que es `adm_usuarios` puede aprobar lo que asignó él (solo `adm_sistema` tiene esa restricción). Decidir si se extiende la restricción o se cambia el reparto. (Con un solo `adm_sistema`, nadie resuelve sus asignaciones, caso #41: nombrar un segundo, 1.2.)
+**C. Vía del art. 156 y protección especial** (2026-12-12; decisión 2026-12-26) · Consentimientos / Ciudadanía
+- Al revisar un consentimiento registrado por dicha vía, proponer valorar la protección especial del menor y de la mujer involucrada, cuando estén identificados y no estén ya protegidos. Permitir confirmar individualmente la protección con motivo obligatorio y permisos vigentes de Ciudadanía §6.3, utilizando su circuito de marcado y auditoría.
+- No marcar automáticamente, no revelar información reservada a perfiles no autorizados y no condicionar el registro o revisión del consentimiento a aceptar la propuesta. Mantener el carácter reservado del consentimiento (RN-13) independientemente de la protección de la persona.
+- Especificaciones afectadas: [Consentimientos, §§2, 4.3, 6 y 8](docs/modulo-consentimientos.md) y [Ciudadanía, §6.3](docs/modulo-ciudadania.md).
 
-## 2.2 Preparación de producción
+## 2.2 Cierre de capas, mundos y documentación del producto
 
-- **Capas y mundos:** fases 0–5 y correcciones de diciembre publicadas; falta aceptación operativa en un destino desechable autorizado por su administrador. `ParametroInformeSeeder`, `AgendaSeeder`, `DocumentosSeeder` e `IntervencionSeeder` contienen ejemplos de configuración; revisar su destino según `mundos.md` §2. Los cuatro parámetros de informe de Madrid no aparecen en el paquete actual: conservar el seeder de ejemplo y consultar si se requieren en la capa municipal antes de modificarla. PD-2026-12-22-01, 02 y 03 y PD-2026-12-23-01, 02 y 03 siguen abiertas.
+- **Capas y mundos:** fases 0–5 y correcciones de diciembre publicadas. Revisar el destino de los ejemplos de configuración de `ParametroInformeSeeder`, `AgendaSeeder`, `DocumentosSeeder` e `IntervencionSeeder` según [mundos.md](docs/mundos.md) §2. Conservar los ejemplos hasta determinar su capa; los cuatro parámetros de informe de Madrid no aparecen en el paquete actual y su necesidad se valida en el plan de implantación. Revisar y resolver PD-2026-12-22-01, 02 y 03 y PD-2026-12-23-01, 02 y 03.
+- **Completar los manuales de la 1.0 y el procedimiento de instalación** (2026-12-22): desarrollar y mantener [manual de usuario](docs/manual-usuario/README.md), [manual de administración](docs/manual-administracion/README.md), guías de configuración, entornos/datos y autoría de paquetes municipales. Completar la separación del [runbook genérico](docs/puesta-en-produccion.md) y los detalles propios de Madrid; actualizar las referencias documentales. Mantenerlo coherente con README y la separación de capas. La ayuda contextual y enlaces de portada se analizarán aparte (§3.2).
+- Los defectos de producto o de documentación que se detecten en la aceptación de instalación, mundos e instantáneas y demás recorridos deberán registrarse aquí si bloquean la 1.0. La ejecución manual de aceptación no es deuda de desarrollo.
 
-- **Decisiones de mundos aplicadas:** DS-2026-12-23-01, 02, 03, 04, 05, 06 y 07 aplicadas en fases 2–5.
-- **Ejecución de mundos e instantáneas:** fases 4 y 5 implementadas y corregidas conforme al informe del 25 dic. Validar en el entorno desechable que habilite su administrador. No habilitar ni operar staging.
+## 2.3 Referencias de implantación y aceptación (fuera del BACKLOG)
 
-- **Completar y validar el manual de la 1.0 y el procedimiento de instalación** (2026-12-22): primer borrador en [manual de usuario](docs/manual-usuario/README.md) y [manual de administración](docs/manual-administracion/README.md). Revisar recorridos con perfiles y centros representativos, usando datos ficticios; actualizar al modificar funcionalidad. Completar la guía de configuración, y verificar una instalación nueva aislada siguiendo README y runbook sin conocimientos previos; no usar la BD compartida. Las guías de entornos/datos y de autoría de paquetes municipales se desarrollarán con la separación de capas. La ayuda contextual y los enlaces de portada se analizarán aparte (ver «Página de documentación técnica» en §3.2).
+Las tareas operativas, configuración municipal, comprobaciones de infraestructura y pruebas manuales de aceptación se gestionan exclusivamente en estos documentos independientes:
+- [Puesta en producción en Madrid](docs/referencia/municipios/Madrid/puesta-en-produccion-madrid.md).
+- [Guion de pruebas de aceptación en staging, ronda 2](docs/pruebas/guion-pruebas-staging-ronda2.md), incluida la aceptación operativa en destino desechable autorizado de la instalación y de mundos e instantáneas.
 
-Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, `sistema:vigilar` y el runbook en `docs/puesta-en-produccion.md` (`PD-2026-12-07-01` y `02` aplicadas). Lo que queda son tareas del montaje del servidor, recogidas en la checklist del runbook:
-
-- **Revisar el runbook con el Delegado Digital** (criterio de finalización 4).
-- **Validación jurídica y DPD de los textos de consentimiento** (2026-12-12, Consentimientos, paso 9) · **no bloqueante** (D9): los cuatro tipos del CIAM Puente de Vallecas están publicados en versión 1 sin validar y sus PDF llevan la marca BORRADOR. Cuando Jurídica y el DPD validen los textos, se publica una versión validada desde la administración. El DPD decide además si el tratamiento de datos se queda como información recibida (§2 del diseño).
-- **Staging:** añadir `sistema:vigilar` al crontab de `jupiter` (`17 * * * * cd /var/www/vida-project/vida && php artisan sistema:vigilar >> /dev/null 2>&1`). Decidir si staging pasa también a cron.d y systemd, o sigue con crontab y PM2 hasta producción.
-- **UO funcional de los tipos de centro en producción** (2026-12-07; actualizado 20 dic) · Centro: los antiguos `TiposCentroSeeder` y `MigracionTipoCentro` se retiraron. El paquete configura los tipos; el de Madrid documenta que si no encuentra la UO funcional prevista deja el tipo en la UO raíz y avisa. Tras crear la estructura real, `adm_sistema` tiene que asignar la UO funcional a cada tipo (checklist del runbook, §11 «Datos»).
-- **Callejero:** primera importación en producción y luego `geocoder.proveedor = callejero` (la migración `2026_11_25_100004` solo lo activa si ya está cargado).
-- **Servidor:** `StreamMaxLength` de clamd mayor que el tamaño máximo de subida; reglas AppArmor de qpdf y gs en `/etc/apparmor.d/local/` (comprobarlas tras cada `apt upgrade` o cambio de versión; detalle en `modulo-documentos.md` §3); `APP_DEBUG=false`.
-- **Catálogos y configuración real:** revisar a mano las vías de acceso y los tipos de centro de las 113 prestaciones; unidades tramitadoras reales de las prestaciones de expediente externo (hoy «centro de solicitud»), con formularios y documentos exigidos; centros reales con tipo, ámbito y modo (todos los del mismo tipo con igual modo, ventana y segmentos, o el paso 3 de tipo-centro aborta).
-- **ENS** (2025-05-13) · transversal: aplazado mientras VIDA esté en desarrollo (B21, 3 dic). Antes de producción: determinar con IAM la categoría del sistema (RD 311/2022) y revisar las medidas; sirven de base la auditoría de autenticación, la clave maestra y las auditorías en claro. La ENI puede esperar a que haya adopción por otros ayuntamientos.
-- **Entornos** (2026-09-24) · Infraestructura: local y staging siguen compartiendo la BD `vida` por decisión (B22, 3 dic). Se mantienen las precauciones: nada de `demo:reset`, `migrate:fresh` ni `db:seed` desde local, y las migraciones de datos registran las filas que tocan.
-- **Configuración documental en producción** (2026-12-20, cuestiones abiertas del análisis de septiembre): acordar con archivo municipal y DPD los calendarios de conservación por tipo documental; revisar los límites definitivos de tamaño y páginas de cada tipo. No activar destrucción sin los acuerdos correspondientes; no se fijan nuevos plazos ni límites en esta revisión.
-- **Proveedor de la clave maestra en producción** (KMS o HSM): en la 1.x (B20); hasta entonces, el fichero (`DOCUMENTOS_CLAVE_MAESTRA_FICHERO`).
-- **Padrón Madrid: confirmar con IAM** (2026-12-10) · Ciudadanía: el conector `epob_conecta` está construido con el manual «ePob - Conecta WS v5.1» y probado solo con respuestas grabadas. Falta confirmar:
-  - endpoint, usuario de Buroweb y `OIDPARINS` de VIDA360 en preproducción y producción (`PADRON_EPOB_*`);
-  - los códigos `TIPODOC` de NIE y pasaporte (operación `getTipoDocumento`). Hasta entonces, la consulta por NIE o pasaporte responde «el Padrón todavía no admite consultas por este tipo de documento»;
-  - el formato de `IDNUMBER` para el NIE (hoy, sin la letra de control) y si el DNI va siempre a 9 cifras;
-  - si `getFamiliaHabitanteByDNI` incluye siempre al titular en `DATOSFAMILIARES` (se descarta por NIA);
-  - los permisos del usuario para ver `HABPROTEGIDO`;
-  - cómo se distingue una sesión SSO caducada (hoy, cualquier fallo de integración se reintenta una vez con un login nuevo) y en qué espacio de nombres llega `ERROR`;
-  - la conectividad del servidor de VIDA360 con la red del servicio (el WSDL de ejemplo apunta a una IP interna).
-- **Retirar las herramientas de prueba del área jurídica** (`HerramientasPruebaAreaJuridicaSeeder`: ficha, escala `prueba_riesgo_vivienda` y plantilla) o sustituirlas por las reales.
-
-## 2.3 Pruebas en staging, ronda 2
-
-**Propuesta de la fase 7 de los bloqueantes (2026-12-07), pendiente de confirmación.** No se ha añadido nada al guion: el guion de 90 casos (`docs/guion-pruebas-staging-2026-11.md`) y los resultados de la ronda 1 no están en el repositorio, así que la lista de casos que se repiten sale de lo que consta aquí y en `2026-11-correcciones-staging-ronda1.md`. Hay que completarla con el guion a mano.
-- **Repetir:** INF-01, INF-08, EST-02 a EST-09, EST-12, VEN-01 a VEN-05, CBA-01 y CBA-21, y los de abajo de la ronda 1 (preferencia de inicio, fases 4 a 6).
-- **Probar en staging: Padrón mock y convivientes** (2026-12-10) · Ciudadanía: los tres recorridos de PD-2026-12-10-03 (alta con convivientes `11111111H`, no empadronado `44444444A`, panel con el Padrón caído `66666666Q`), con `intervencion` y con `consulta_basica` (alta, ficha, «Gestionar UC», verificar residencia), y «Añadir conviviente que no figura en el Padrón» en el alta. El primer recorrido lo hizo el desarrollador el 10 dic con una TS del CIAM y fue bien (la pantalla en negro al inscribir en una actividad, en 1.2).
-- **Probar en staging: consentimientos** (2026-12-12) · Consentimientos: con `psicologa.ciam`, la tarjeta «Consentimientos» de Lucía (autorización otorgada, «Borrador»), de Mateo (requisito de actividades sin cumplir, con su atajo) y de Diego (art. 156; `aux1.ciam` no lo ve); generar e imprimir una hoja para Mateo, subirla firmada y revisarla; inscribir a Mateo en una actividad (salvable: pide justificación) y crear un «Plan Psicológico» a Diego y a otro menor sin consentimiento (bloqueante); «Consentimientos pendientes» en el menú. Datos cargados el 12 dic (`Demo\ConsentimientosPruebaSeeder`, como `www-data` desde la copia de staging).
-- **Casos nuevos propuestos, por fase de los bloqueantes:**
-  - *Contraseñas (fase 1, B2):* contraseña asignada por `adm.usuarios` → al entrar solo se abre «Cambiar contraseña»; 5 contraseñas erróneas seguidas → «Demasiados intentos fallidos…», también en `/admin`. Con el correo activo en staging (1.2): «¿Olvidaste tu contraseña?» → llega el enlace, se cambia la contraseña y llega «Tu contraseña se ha cambiado»; con un correo que no existe, el mismo mensaje y nada enviado. `adm.sistema` ve en «Bandeja de pruebas de avisos» los SMS simulados de `comunicaciones:probar sms`.
-  - *Permisos (fase 2):* `coo.ciam` solo ve «Prestaciones activas», sin «Historial de atenciones», y en `/admin` no tiene Documentos, Informes ni Tipos de slot; `dir.ciam` tiene «Alta de ciudadano/a» y la ficha completa.
-  - *Protegidas (fase 3):* `ts1.ciam` marca la protección especial con motivo; `dir.ciam` la retira; `aux1.ciam` ve en la bandeja de citación a una protegida de otro centro sin nombre, documento ni teléfono; el nombre en la agenda sigue `nombreEnAgenda()`; un documento compartido por dos personas sigue a la más restrictiva.
-  - *Búsqueda (fase 4):* «garc» y «garc lop» encuentran por el principio de las palabras; con menos de 3 letras, aviso; la fecha de nacimiento filtra.
-  - *Agenda (fase 5):* la duración de la cita sale del tipo de centro; un ajuste del cuadrante («Descanso», martes 10:15, 15 min) cambia la agenda desde el día siguiente y, con una cita en esa hora, el aviso la lista; al verificar el perfil horario, el profesional entra en el cuadrante publicado.
-  - *Documentos y firma (fase 6):* «DNI o NIE» en Profesionales; firmar sin DNI → «Para firmar informes hace falta tu DNI o NIE…»; un PDF firmado con el certificado de otra persona se rechaza; «Cerrar historia» con prescripciones en curso avisa, retiene los documentos y «Reabrir historia» levanta la retención.
-  - *Vigilancia (fase 7):* tras añadir la línea al crontab de staging, `php artisan sistema:vigilar` da «Todo en orden.»; con el planificador parado más de una hora, `adm_sistema` recibe un solo aviso «Vigilancia del sistema: el planificador no se ejecuta».
-
-- **De la ronda 1, además:**
-- Preferencia de página de inicio con `dir.ciam` y `dir.css`; `coo.ciam` ve la ficha en lectura sin documentos ni enlace a la HS.
-- Fase 4: `consulta_basica` y `tramitacion` adscritos a un centro (buscador, ficha, alta, relaciones, citación, retirada de documento).
-- Fase 5: informe desde la HS (vista previa, PDF, firma con AutoFirma de escritorio, subida, anulación); PISO firmado desde el plan principal.
-- Fase 6: vincular prestación a actividad, inscritos, cancelar sesión, baja de actividad; «Inscribir en actividad»; «Prescribir recurso» → sesión.
-- **Probar en staging: intervención comunitaria** (2026-12-01) · Comunitaria. Circuito completo en el CIAM Puente de Vallecas (datos `TEST_CIAM` cargados) con `dir.ciam`, `psicologa.ciam`, `abogada.ciam` y `aux1.ciam`.
-- **Probar en staging: agenda del centro, perfil ventanilla** (2026-12-02) · Agenda. Con `aux1.ciam` (`consulta_basica`), menú Citación → «Agenda del centro» (`/citacion/agenda`), semana del 7 y del 14 de diciembre en el CIAM Puente de Vallecas (datos `TEST_CIAM` del paso 4): el evento del 10 sale como «Reunión de equipo», sin título; la cita de «Lucía Prueba Protegida» del 11 con nombre (su centro, F4-1); «No disponible hasta 16/12» para `ts2.ciam` del 14 al 16; `aux1.ciam` (solo `consulta_basica`) no sale en la rejilla ni tiene huecos, porque no tiene cita (`DS-2026-12-02-12`). Dar cita en un hueco libre (canal teléfono), reprogramar en modo mover con motivo, cancelar con «Abrir solicitud nueva», buscar la cita de una persona y «Ver en la agenda»; reserva de urgencias solo con «Urgente». Con la supervisión del CSS Entrevías (`dir.css`), la cita de «Elena Prueba Protegida» del 15 con nombre, y el CIAM por URL (`?centro=13`) da 403. Con `dir.ciam` (supervisión), lo mismo y elegir la agenda como página de inicio. Con `ts1.ciam` solo (`intervencion`), la entrada no aparece. **Semana resumida** (2026-12-03): en la semana del centro, cada celda con «N libres», la barra de ocupación, «N citas» y «Primer hueco»; en el modo mover, «N propuestos»; sin leyenda ni interruptores. **Ventana del día** (2026-12-03): clic en una celda → ventana con el día de ese profesional; una cita abre su detalle y un hueco libre, dar cita; Esc o la X la cierran. **Día del centro** (2026-12-03): sin columna de horas; el hueco libre solo con hora e icono, la cita con hora y nombre; el título de un bloque sin partes repetidas; la reserva de urgencias en rojo suave sin rayas. Cabeceras de columna en azul con texto blanco. **Roles con cita** (2026-12-02): en Filament, Tipos de centro → CIAM → «Citas», quitar `intervencion` y comprobar que la agenda del CIAM se queda sin profesionales y que la bandeja no ofrece huecos; volver a marcarlo.
+La fecha de cierre de la versión 1.0 no fija por sí sola la fecha de puesta en producción de Madrid.
 
 ---
 
 # 3. 🚀 VERSIÓN 1.x / 2.0
 
 ## 3.1 Versión 1.x — evolución de lo que ya existe
+
+- **Proveedor de la clave maestra de documentos (KMS o HSM)** (B20, 3 dic): evolución de la 1.x; hasta entonces, el fichero (`DOCUMENTOS_CLAVE_MAESTRA_FICHERO`).
 
 **Planes, fichas y escalas configurables** (2026-12-13, Intervención / Escalas, fuera de alcance del diseño §2, «después de la demo»). Las instrucciones piden la referencia B del análisis del CIAM de cada punto, pero `docs/analisis-documentos-ciam-2026-12.md` no está en el repositorio (origen histórico PD-2026-12-13-02, ya consolidada): se añaden cuando esté.
 - **Lógica condicional en las fichas** (ya estaba aplazada: ficha sociodemográfica): campos que aparecen según la respuesta de otro.
@@ -352,7 +313,6 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
 **Lógica de borde**
 - Bajas: la adscripción cerrada hoy sigue vigente hasta el final del día; las citas que bloquean la salida se cuentan desde hoy sin mirar la hora; «Repartir casos» puede llevar a otro centro si el supervisor tiene varios.
 - Desactivar no deja entrada en `audits` (solo `desactivado_en`/`desactivado_por_id`); reactivar sí (`reactivacion`, 29 nov). Igualarlo si la auditoría de usuarios lo pide.
-- Aprobar roles desde Filament (29 nov): `UsuarioResource` solo se abre a `adm_sistema` y `adm_usuarios`, así que la supervisión sola sigue en Supervisión → Aprobaciones. Abrirle la ficha en lectura si lo piden.
 - Alerta a «supervisión de la UO» sin destinatarios si la persona con plaza no tiene historia.
 - Vías con cifras («Cañada Real Sector 6») mal analizadas en texto libre (con el autocompletado van bien).
 - Haversine en PHP en `PrescribirRecursoModal::opcionesDestino()`: PostGIS si hay más de 100 colecciones.
@@ -365,13 +325,6 @@ Hecho el 2026-12-07 (fase 7 de los bloqueantes): cron.d y systemd en `deploy/`, 
 **Documentos: vigilar**
 - Coste de `inkcov` (6–14 s por PDF grande en 1 CPU): medir con uso real; opciones `-r36` o parar en la primera página con tinta.
 - TF-DOC-ING-01 (fichero de 0 bytes): no se reproduce; anotar navegador si vuelve.
-
-**Limpieza de datos de staging**
-- Ficha 14 huérfana (valoración de `tec.ciam` sin apunte); `adm1.css` con `consulta_basica` en Spatie pero no en `usuario_rol`; ciudadano con `sexo = 'H'` (corregirlo desde la ficha, no con `UPDATE`).
-- Campos añadidos después a la ficha #2 «Situación de vivienda», a mano en Filament.
-- 96 direcciones de texto libre sin normalizar (58 sin número, 38 fuera del callejero).
-- Tras la limpieza de @demo.es: borrar `~/backups/vida-20261117-1111-antes-limpieza-demo-es.dump` cuando se confirme; 2 profesionales sin usuario; 58 historias sin los planes de los @demo.es.
-- `[Demo]` `historias_sociales` sin `fecha_apertura`, `fecha_cierre` ni `sia_contacto_id`: actualizar los escenarios si se añaden.
 
 **Documentación**
 - **Fuentes protegidas y límites de tests: automatización para Codex** (2026-12-20) · metodología. Las reglas de protección documental, DS/PD, staging selectivo de Git y tests acotados ya están incorporadas en `AGENTS.md` (fase 1 de la revisión documental). Pendiente evaluar cómo reforzarlas en Codex; los hooks `.claude/hooks/` no se presuponen efectivos allí. No alterar hooks ni workflows durante la congelación de código.
