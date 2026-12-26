@@ -2,6 +2,12 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-26 — Cierre inicial low hanging fruit 1.0
+
+Aplicadas LHF-00, LHF-01 y LHF-02 de `docs/instrucciones-cli/2026-12-low-hanging-fruit-1.0.md`. Se saneó BACKLOG retirando narraciones cerradas y conservando decisiones y pendientes operativos; la última nocturna falló TF-QC-32 en `29e37e72`, y el arreglo posterior pasó ese test en `74a3f272`. Se corrigió el texto del horario laboral para describir su uso vigente en plazos expresados en horas laborales. El modal de objetivos ya muestra objetivos específicos aunque el tipo de plan no tenga objetivos generales; cada grupo se representa solo si tiene elementos.
+
+**Validación:** TF-PFE-08 pasó en PostgreSQL `vida_testing` (1 test, 10 aserciones; custodia de tests aislada). `npm run build`, `php artisan ui:auditar`, Pint y PHPStan acotado pasaron. Manual de usuario: queda PD-2026-12-26-01 para describir la independencia de ambos grupos de objetivos. No se hicieron operaciones sobre staging.
+
 ## 2026-12-26 — Correcciones al informe de calidad de mundos e instantáneas
 
 Se ejecutan las cuatro tareas de `docs/instrucciones-cli/grok/2026-12-correcciones-informe-26-dic.md`. Los rechazos previsibles ahora usan `RechazoOperacionMundosException`; `FalloTecnicoInstantaneaException` distingue fallos técnicos, incluso cuando aparecen como causa encadenada. `SolicitudesMundos` clasifica por tipo, registra fallos inesperados durante la preparación, ejecución y confirmación de solicitudes, y conserva mensajes genéricos en los resultados. El saneo de rutas queda centralizado en `SolicitudesMundos::mensajeSeguro()` y mantiene los textos sustitutos propios de cada interfaz. `DemoWorldsPage` invalida su estado en `finally`; `GestorInstantaneas` llama directamente a sus colaboradores y los PHPDoc útiles viven junto a las operaciones correspondientes.
