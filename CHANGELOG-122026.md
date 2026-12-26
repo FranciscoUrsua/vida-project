@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-26 — Correcciones al informe de calidad de mundos e instantáneas
+
+Se ejecutan las cuatro tareas de `docs/instrucciones-cli/grok/2026-12-correcciones-informe-26-dic.md`. Los rechazos previsibles ahora usan `RechazoOperacionMundosException`; `FalloTecnicoInstantaneaException` distingue fallos técnicos, incluso cuando aparecen como causa encadenada. `SolicitudesMundos` clasifica por tipo, registra fallos inesperados durante la preparación, ejecución y confirmación de solicitudes, y conserva mensajes genéricos en los resultados. El saneo de rutas queda centralizado en `SolicitudesMundos::mensajeSeguro()` y mantiene los textos sustitutos propios de cada interfaz. `DemoWorldsPage` invalida su estado en `finally`; `GestorInstantaneas` llama directamente a sus colaboradores y los PHPDoc útiles viven junto a las operaciones correspondientes.
+
+TF-MDO-18 a 21 cubren fallos que antes se excluían por prefijo, causas técnicas y rechazos de instantáneas, la acción real de Filament y ambos formatos de ruta. Comprobaciones negativas: TF-MDO-18 falla al suprimir el registro operativo; TF-MDO-19 al clasificar la causa técnica como rechazo; TF-MDO-20 fallaba antes de invalidar la caché; TF-MDO-21 falla al desactivar el saneo. La nocturna anterior falló TF-QC-32 por PHPDoc apilado en `GestorInstantaneas`; TF-QC-32 pasa tras trasladar la explicación a `VolcadoPostgres`.
+
+**Dependencias (DS-2026-12-26-01):** `composer.lock` actualiza OpenSpout 4.33.0 → 4.33.1, `eloquent-power-joins` 4.3.6 → 4.4.1 y Carbon 3.15.2 → 3.17.0, sin cambiar `composer.json` ni Filament. Se mantienen `symfony/clock` y `symfony/translation` en 7.4, sin adelantar el trabajo de Symfony 8. `composer audit` queda limpio.
+
+**Validación:** regresión de cinco ficheros, 52 tests y 595 aserciones; TF-QC-32, 1 test. PostgreSQL `vida_testing`, almacenamiento de tests aislado. PHPStan acotado y Pint limpios. `composer validate --no-check-publish` válido y `composer audit` sin advisories. Commits `92068c8e`, `ea328812` y `74a3f272` publicados en `master`; Seguridad 51946094363, Calidad 51946094368 y CI/CD 51946094329 pasaron. GitHub imprimió en el push un aviso agregado de 2 vulnerabilidades (1 moderada, 1 baja); no se pudo consultar la lista de alertas con la conexión disponible. No se equipara ese aviso con Composer: `composer audit` queda limpio. No se actualizan guías: el cambio es interno. PD-2026-12-23-03 continúa abierta. No se hicieron operaciones sobre staging.
+
 ## 2026-12-25 — Correcciones al informe de calidad de mundos e instantáneas
 
 Se atienden los cinco apartados de `docs/instrucciones-cli/grok/2026-12-correcciones-informe-25-dic.md`. `SolicitudesMundos` y `DemoWorldsPage` registran fallos inesperados con contexto útil y muestran respuestas genéricas cuando el mensaje contiene rutas o detalles internos. `/up` atraviesa la barrera de mantenimiento; el estado de la página se calcula una vez por renderizado y solo se muestran las 50 solicitudes recientes, conservando el examen de todas para detectar operaciones activas. `GestorInstantaneas` delega PostgreSQL y el almacenamiento de carpetas en colaboradores inyectados; se comparte la escritura atómica de JSON, la consulta de identidad de conexión y se limpia `$preparadas` al completar el intercambio.

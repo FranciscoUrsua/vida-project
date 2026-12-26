@@ -1237,3 +1237,13 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Contexto:** la instrucción de correcciones limita la vista a 50 solicitudes recientes, pero prohíbe purgar estos ficheros sin decisión del responsable. La interfaz seguirá examinando todas las solicitudes para detectar operaciones pendientes o en curso. No se modificarán instantáneas ni puntos de recuperación.
 - **Respuesta (literal):** «Aprobar la propuesta: resultados 90 días, solicitudes 30 días».
 - **Estado:** aprobada como criterio para una tarea posterior de retención; la instrucción vigente excluye la purga de esta tarea.
+
+## DS-2026-12-26-01
+
+- **Fecha y hora:** 2026-12-26 12:48 (Europe/Madrid)
+- **Tarea:** correcciones del informe de calidad del 26 de diciembre; desbloqueo del commit y push ordinarios.
+- **Pregunta (literal):** ¿Autorizas una tarea acotada de actualización de dependencias para resolver los dos advisories que bloquean el hook local, incluyendo actualizar `eloquent-power-joins` dentro de su rango compatible y buscar una versión de Filament que permita usar un OpenSpout corregido? `filament/actions` requiere actualmente `openspout/openspout ^4.23`, cuyo máximo disponible compatible es 4.33.0 y está afectado; `filament/support` requiere `eloquent-power-joins ^4.0`, instalado en 4.3.6 y afectado. La actualización de Filament podría ampliar el alcance y requerir regresión completa. Sin esa autorización, los cambios de esta tarea quedan probados pero sin commit ni push; no se omitirán el hook ni sus controles.
+- **Contexto:** la instrucción de mundos no incluye actualizar dependencias. El commit local ejecutó el hook completo; composer audit dio error por PKSA-tkkk-wfhx-zrgy y PKSA-fzw3-cjhk-3239. La configuración temporal existente ignora ambos advisories, por lo que usarla no sería una resolución del hallazgo. La consulta local de Composer confirmó las restricciones de los paquetes y versiones instalados.
+- **Respuesta (literal):** «Sí, autoriza investigar y acutalizar las dependencias necesarias».
+- **Estado:** aprobada la investigación y actualización acotada para resolver los dos advisories y habilitar el hook; sin omitir controles ni ignorar advisories.
+- **Aplicación:** `composer.lock` actualiza OpenSpout a 4.33.1 y `eloquent-power-joins` a 4.4.1, compatibles con los rangos instalados. En la ejecución del hook aparecieron además dos advisories nuevos de Carbon; se actualizó a 3.17.0. Se conservaron `symfony/clock` y `symfony/translation` en 7.4. `composer audit` queda limpio y los commits `92068c8e`, `ea328812`, `74a3f272` están publicados con CI en verde. El mensaje de push mostró dos alertas agregadas de GitHub (moderada y baja), cuya lista no estuvo disponible por la conexión usada.
