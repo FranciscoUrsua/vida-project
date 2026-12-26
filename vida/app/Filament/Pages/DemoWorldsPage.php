@@ -181,6 +181,8 @@ class DemoWorldsPage extends Page implements HasActions
         } catch (\Throwable $e) {
             report($e);
             Notification::make()->title('No se pudo registrar la solicitud')->body('Comprueba la selección, la confirmación y si hay otra operación en curso.')->danger()->send();
+        } finally {
+            $this->estadoOperaciones = null;
         }
     }
 

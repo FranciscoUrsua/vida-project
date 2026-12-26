@@ -407,6 +407,31 @@ class MundosDelPaqueteTest extends TestCase
         $this->assertInstanceOf(FalloTecnicoInstantaneaException::class, $registroLog->getRecords()[0]['context']['exception']->getPrevious());
     }
 
+    /** TF-MDO-20 — La acción real deja su solicitud visible y marca ocupada la respuesta del mismo componente. [negativo] */
+    #[Test]
+    public function tf_mdo_20_la_accion_filament_refresca_el_estado_de_operaciones_en_la_misma_respuesta(): void
+    {
+        $this->seed(DatosInicialesSeeder::class);
+        $this->prepararDestinoMundos('mundos-accion-cache');
+        $efectiva = DB::selectOne('SELECT current_database() AS base');
+        $this->assertMatchesRegularExpression('/^vida_testing(?:_test_[0-9]+)?$/', $efectiva->base);
+        $admin = User::factory()->create();
+        $admin->assignRole('adm_sistema');
+        $this->actingAs($admin);
+
+        $pagina = Livewire::test(DemoWorldsPage::class)
+            ->callAction('validar_prueba_atencion')
+            ->assertNotified('Solicitud registrada');
+        $instancia = $pagina->instance();
+        $this->assertInstanceOf(DemoWorldsPage::class, $instancia);
+        $estado = $instancia->getViewData();
+
+        $this->assertTrue($estado['ocupada']);
+        $this->assertSame('pendiente', $estado['solicitudes'][0]['estado']);
+        $this->assertSame('validar', $estado['solicitudes'][0]['accion']);
+        $pagina->assertSee('Operación pendiente o en curso');
+    }
+
     /** TF-MDO-11 — Los rechazos previstos se muestran y un fallo inesperado se registra y oculta. [negativo] */
     #[Test]
     public function tf_mdo_11_la_pagina_muestra_rechazos_seguros_y_registra_fallos_inesperados(): void
