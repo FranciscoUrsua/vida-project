@@ -37,18 +37,6 @@ parameters:
 			path: '../Modules/Intervencion/app/Models/Apunte.php'
 
 		-
-			message: '#^Class Modules\\Intervencion\\Models\\Apunte uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
-			identifier: missingType.generics
-			count: 1
-			path: '../Modules/Intervencion/app/Models/Apunte.php'
-
-		-
-			message: '#^Method Modules\\Intervencion\\Models\\Apunte\:\:apuntable\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\MorphTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: '../Modules/Intervencion/app/Models/Apunte.php'
-
-		-
 			message: '#^Expression on left side of \?\? is not nullable\.$#'
 			identifier: nullCoalesce.expr
 			count: 1

@@ -53,6 +53,8 @@ use Modules\Intervencion\Enums\VisibilidadApunte;
 class Apunte extends Model
 {
     use Auditable;
+
+    /** @use HasFactory<ApunteFactory> */
     use HasFactory;
 
     /** Factoría del modelo (vive en el módulo, no en database/factories). */
@@ -218,6 +220,8 @@ class Apunte extends Model
 
     /**
      * Entidad concreta vinculada (polimórfica).
+     *
+     * @return MorphTo<Model, $this>
      */
     public function apuntable(): MorphTo
     {
