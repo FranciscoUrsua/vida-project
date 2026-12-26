@@ -54,6 +54,16 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Motivo:** el comando nuevo y la política aprobada no constan en la especificación de mundos.
 - **Estado:** pendiente
 
+## PD-2026-12-26-04
+
+- **Fecha y hora:** 2026-12-26 21:05 (Europe/Madrid)
+- **Tarea:** LHF-11, PHPStan global y límites del VPS.
+- **Fichero y sección:** `AGENTS.md` §5 «Pint y PHPStan», tercera viñeta.
+- **Texto actual (literal):** «Analizar por módulo en local. Tras eliminar código con entradas en el baseline, ejecutar el análisis completo y retirar las entradas sobrantes.»
+- **Texto propuesto:** «Analizar en local por módulo o por rutas (`vendor/bin/phpstan analyse --memory-limit=750M --no-progress <rutas>`). No ejecutar el análisis completo en el VPS de staging (1 CPU, 2 GB de RAM: llena el swap). El análisis completo y el trinquete del baseline (`reportUnmatchedIgnoredErrors`) los hace el CI «Calidad de código» (`composer analyse-ci`). Tras eliminar o mover código con entradas en el baseline: retirar en local las entradas de los ficheros tocados que se sepa que sobran; publicar en una rama con pull request a `master`, que lanza «Calidad de código» sin desplegar; retirar las entradas que señale como "was not matched in reported errors" y fusionar. Si no se usa la rama, corregirlas en el commit siguiente al push. Una tarea no se cierra con «Calidad de código» en rojo. Solo se analiza todo en local en una máquina aislada con memoria suficiente.»
+- **Motivo:** la regla vigente exige un análisis completo que en esta máquina deja sin memoria a staging (BACKLOG, 2026-12-01), y el análisis por rutas no informa de las entradas sobrantes. El CI ya hace el análisis completo, también en los pull requests a `master` (`quality.yml`), sin desplegar.
+- **Estado:** pendiente
+
 ## PD-2026-12-10-03
 
 - **Fecha y hora:** 2026-12-10 12:32 (Europe/Madrid)
