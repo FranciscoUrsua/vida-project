@@ -2,6 +2,10 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-26 — Clave `configuracion.nombre_plan_asp` (LHF-14)
+
+Sin cambio de código. Inventario de la clave en el repositorio entero (código, configuración, formularios, seeders, migraciones, catálogos, paquetes municipales, mundos, importaciones y tests, y accesos dinámicos a `CatalogoSistema::valor`): ya no la define ni la lee nadie; solo aparece en una instrucción histórica de interfaz y en el CHANGELOG de noviembre. «Mis casos» y las demás pantallas nombran el plan por su tipo desde el 27 nov. Se cierra la entrada del BACKLOG. No se ha consultado la BD: si alguna instalación conserva la fila en `catalogos_sistema`, es un dato inerte, y retirarlo sería una limpieza de datos que necesita autorización; no se propone migración.
+
 ## 2026-12-26 — Retirada de `RegistroAtencion::crearDesdeOrigen()` (LHF-08)
 
 Atención. Búsqueda global (llamadas directas y por nombre en `app`, `Modules`, `database`, `routes`, `config` y `tests`, YAML, JSON y baselines): fuera de su test no lo llamaba nadie (DS-2026-12-09-05). Se retiran el método, el test TF-AT-05 y el import `DateTimeInterface`, que solo usaba él. Sin entradas del baseline afectadas. No se tocan las columnas de origen, las relaciones ni las otras vías de registro; una atención sigue sin abrir Historia Social.

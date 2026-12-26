@@ -70,7 +70,7 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 **Rendimiento: consultas repetidas en la Historia Social y el plan** (2026-11-29) · Intervención
 - Los arreglos rápidos están hechos (fase 6 de low hanging fruit); con el escenario de los tests, la Historia Social hace 48 consultas y un plan 75 (`ConsultasExpedienteTest` fija el techo en 60 y 90). Las que más se repiten vienen de las policies y del ámbito, no de las vistas: en el plan, 10× `ciudadanos.colectivo_extra_protegido`, 7× los centros del usuario, 6× la historia por id y 4× el tipo de plan; en la Historia, 5× los centros del usuario y 4× `colectivo_extra_protegido`. Memorizar por petición en `AmbitoUsuario`/`CentroDeUsuario` y pasar los modelos ya cargados a las policies bajaría bastante. Se mide con `VIDA_INFORME_CONSULTAS=1`.
 
-**Código muerto** — clave `configuracion.nombre_plan_asp` de `catalogos_sistema` (desde el 27 nov «Mis casos» nombra los planes por su tipo de plan y ya nadie la lee). El modelo heredado `App\Models\Apunte` (columnas que no existen; su policy se retiró el 28 nov) sigue referenciado en `AmbitoUoScope`.
+**Código muerto** — el modelo heredado `App\Models\Apunte` (columnas que no existen; su policy se retiró el 28 nov) sigue referenciado en `AmbitoUoScope`.
 - **Contador de citas por reasignar tras una ausencia** (2026-11-28) · Agenda: lo calculaba el sidebar `agenda.supervisor.sidebar`, retirado porque ninguna vista lo pintaba. Si se quiere en el menú de Supervisión, va a `SupervisionSidebarDataService`.
 
 ---
