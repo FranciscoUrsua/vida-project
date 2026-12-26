@@ -39,8 +39,6 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 - **Proteger al abrir un PIA de violencia de género** (2026-12-13) · Intervención/Ciudadanía: abrir un PIA del CIAM no marca a la persona como protegida; hay que hacerlo a mano desde la ficha. Decidir si un tipo de plan debe poder «proteger al abrir» (sería código y una decisión de producto).
 
-- **Recursos prescritos desde el plan, en la página del plan** (2026-12-17, Intervención): `PlanPage` no muestra lo prescrito desde ese plan (`prescripciones.plan_intervencion_id`); solo se ve en la banda «Recursos prescritos» de la Historia Social y, las sesiones, en el bloque «Actividades» de la ficha. En el ensayo de la demo del CIAM no se encontraba el grupo de Inés desde su PIA. Un bloque de solo lectura con lo prescrito y su estado, reutilizando el resumen de `PrescripcionesHistoria`.
-
 - **Encabezados de página** (2026-12-17, superficie operativa): unos 30 `h1` llevan la clase de otro encabezado (`h1 class="h4"`, `"h5"`…); en la ficha se cambió a `fs-4` con «Volver a la persona». Decidir el tamaño del título de página (¿`$h1-font-size` en `_bootstrap-overrides.scss`?) y aplicarlo a todos. La Historia Social y el plan no tienen `h1`: el nombre de la persona va en un `div` del resumen compartido.
 
 - **Entorno de demo, segunda versión** (2026-12-17, datos de demo): partir de los seeders comunes y los de Madrid, con la asignación de centro de las personas por ámbito geográfico (domicilio, sección censal) y no a mano como en «Prueba CIAM» (Lucía Moreno al CSS Entrevías), porque los datos territoriales de staging no sirven.

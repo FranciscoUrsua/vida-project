@@ -254,6 +254,7 @@
     {{-- SECCIÓN 2: Objetivos (componente propio desde la fase 6 de páginas grandes) --}}
     @if($this->plan)
     <livewire:intervencion.plan.objetivos :plan="$this->plan" :plan-id="$this->plan->id" :estado-plan="$this->plan->estado->value" :editable="$editable" :key="'plan-objetivos-'.$this->plan->id" />
+    <livewire:intervencion.plan.prescripciones :plan="$this->plan" :plan-id="$this->plan->id" :estado-plan="$this->plan->estado->value" :editable="$editable" :key="'plan-prescripciones-'.$this->plan->id" />
     @endif
 
     {{-- Prescripción de plaza desde «Solicitar prestación» en un objetivo (fase 3 bis) --}}

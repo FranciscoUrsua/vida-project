@@ -13,6 +13,7 @@ use Modules\Centro\Models\Plaza;
 use Modules\Centro\Models\Prescripcion;
 use Modules\Centro\Models\TipoEspacio;
 use Modules\Centro\Tests\Concerns\ActividadesTestSetup;
+use Modules\Intervencion\Http\Livewire\Plan\PrescripcionesPlan;
 use Modules\Intervencion\Http\Livewire\PrescribirRecursoModal;
 use Modules\Prestaciones\Models\PrestacionPersona;
 use PHPUnit\Framework\Attributes\Test;
@@ -20,7 +21,8 @@ use Tests\TestCase;
 
 /**
  * TF-LHF-10 a 12 — Quién prescribe y con qué plan (L3 y L3 bis de
- * docs/instrucciones-cli/2026-11-low-hanging-fruit.md).
+ * docs/instrucciones-cli/2026-11-low-hanging-fruit.md) y TF-LH1-01 a 03 — recursos prescritos en
+ * la página del plan (LHF-03 de docs/instrucciones-cli/2026-12-low-hanging-fruit-1.0.md).
  */
 class PrescripcionPlanTest extends TestCase
 {
@@ -170,6 +172,59 @@ class PrescripcionPlanTest extends TestCase
 
         $modal->set('planId', $segundo->id)->call('confirmar')->assertHasNoErrors();
         $this->assertSame($segundo->id, Prescripcion::sole()->plan_intervencion_id);
+    }
+
+    /** TF-LH1-01 — El bloque del plan lista prescripciones terminales y se refresca tras una nueva. */
+    #[Test]
+    public function prescripciones_del_plan_muestran_estado_y_se_refrescan(): void
+    {
+        $prescripcion = $this->prescribir($this->sesion23, $this->ana);
+        $prescripcion->update([
+            'plan_intervencion_id' => $this->pisoAna->id,
+            'estado' => 'finalizada',
+        ]);
+
+        $componente = Livewire::actingAs($this->tsNorte)->test(PrescripcionesPlan::class, [
+            'plan' => $this->pisoAna,
+            'planId' => $this->pisoAna->id,
+            'editable' => false,
+        ])
+            ->assertSee('Taller de autonomía · Finalizada')
+            ->assertDontSee('aún no tiene recursos prescritos');
+
+        $nueva = $this->prescribir($this->sesion9, $this->ana);
+        $nueva->update(['plan_intervencion_id' => $this->pisoAna->id]);
+
+        $componente->dispatch('prescripcion-creada')
+            ->assertSee('Taller de autonomía · Finalizada')
+            ->assertSee('Taller de autonomía · Activa');
+    }
+
+    /** TF-LH1-02 — El bloque no incluye prescripciones enlazadas a otro plan de la misma persona. */
+    #[Test]
+    public function prescripciones_de_otro_plan_no_aparecen(): void
+    {
+        $otroPlan = $this->planActivo($this->historiaAna, $this->planPsicologico, $this->cssNorte, $this->tsNorte);
+        $prescripcion = $this->prescribir($this->sesion23, $this->ana);
+        $prescripcion->update(['plan_intervencion_id' => $otroPlan->id]);
+
+        Livewire::actingAs($this->tsNorte)->test(PrescripcionesPlan::class, [
+            'plan' => $this->pisoAna,
+            'planId' => $this->pisoAna->id,
+            'editable' => false,
+        ])
+            ->assertSee('Este plan aún no tiene recursos prescritos.')
+            ->assertDontSee('Taller de autonomía');
+    }
+
+    /** TF-LH1-03 — Conocer el id del plan no permite consultar el bloque sin policy de lectura. [negativo] */
+    #[Test]
+    public function prescripciones_del_plan_requieren_acceso_al_plan(): void
+    {
+        // Sin la página delante, la sección autoriza el plan ella misma (SeccionDePlan)
+        Livewire::actingAs(User::factory()->create())->test(PrescripcionesPlan::class, [
+            'planId' => $this->pisoAna->id,
+        ])->assertForbidden();
     }
 
     /**

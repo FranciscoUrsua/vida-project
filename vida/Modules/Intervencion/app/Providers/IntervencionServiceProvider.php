@@ -35,6 +35,7 @@ use Modules\Intervencion\Http\Livewire\Plan\CompromisosPersonaPlan;
 use Modules\Intervencion\Http\Livewire\Plan\InstrumentosPlan;
 use Modules\Intervencion\Http\Livewire\Plan\ObjetivosPlan;
 use Modules\Intervencion\Http\Livewire\Plan\ParticipantesPlan;
+use Modules\Intervencion\Http\Livewire\Plan\PrescripcionesPlan;
 use Modules\Intervencion\Http\Livewire\PrescribirRecursoModal;
 use Modules\Intervencion\Http\Livewire\PrescripcionesHistoria;
 use Modules\Intervencion\Http\Livewire\RecursosPage;
@@ -137,6 +138,7 @@ class IntervencionServiceProvider extends ServiceProvider
         Livewire::component('intervencion.plan.actuaciones-ayuntamiento', ActuacionesAyuntamientoPlan::class);
         Livewire::component('intervencion.plan.compromisos-persona', CompromisosPersonaPlan::class);
         Livewire::component('intervencion.plan.participantes', ParticipantesPlan::class);
+        Livewire::component('intervencion.plan.prescripciones', PrescripcionesPlan::class);
         Livewire::component('intervencion.registrar-valoracion-page', RegistrarValoracionPage::class);
         Livewire::component('intervencion.fichas-persona', FichasPersona::class);
         Livewire::component('intervencion.registrar-escala-page', RegistrarEscalaPage::class);

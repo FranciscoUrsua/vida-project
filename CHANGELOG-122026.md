@@ -2,6 +2,14 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-26 — Recursos prescritos en la página del plan (LHF-03)
+
+Intervención. Nuevo componente `Plan\PrescripcionesPlan` (`intervencion.plan.prescripciones`), montado en `PlanPage` tras los objetivos: bloque de solo lectura con los recursos prescritos desde ese plan (`prescripciones.plan_intervencion_id`), nombre del recurso y estado, incluidos los finalizados y cancelados. Reutiliza `Prescripcion::nombreRecurso()` y `etiquetaEstado()`, como la banda de la Historia Social, pero con su propia consulta por plan: la de `PrescripcionesHistoria` es por persona y solo en curso. Autoriza con `SeccionDePlan`, como el resto de secciones (plan de la página o, sin ella, `AccesoExpediente` + policy `view`), y se refresca con `prescripcion-creada`. Sin acciones: prescribir y cancelar siguen en la Historia Social.
+
+**Decisión de implementación:** el bloque enseña todos los estados conservados del plan, también con el plan cerrado; no se añade regla de visibilidad distinta de la del plan.
+
+**Tests:** TF-LH1-01 a 03 en `PrescripcionPlanTest` (estado y refresco, exclusión de otro plan de la misma persona, 403 sin acceso). Regresión: `PrescripcionPlanTest`, `PlanPageTest`, `PrescripcionesHistoriaTest`, `ConsultasExpedienteTest` (techos 60/90 sin cambiar) y `DocumentoPlanTest`, en verde con PostgreSQL `vida_testing`. Pint, PHPStan acotado, `npm run build` y `ui:auditar` en verde. **Documentación:** PD-2026-12-26-02 para el manual de usuario.
+
 ## 2026-12-26 — Cierre inicial low hanging fruit 1.0
 
 Aplicadas LHF-00, LHF-01 y LHF-02 de `docs/instrucciones-cli/2026-12-low-hanging-fruit-1.0.md`. Se saneó BACKLOG retirando narraciones cerradas y conservando decisiones y pendientes operativos; la última nocturna falló TF-QC-32 en `29e37e72`, y el arreglo posterior pasó ese test en `74a3f272`. Se corrigió el texto del horario laboral para describir su uso vigente en plazos expresados en horas laborales. El modal de objetivos ya muestra objetivos específicos aunque el tipo de plan no tenga objetivos generales; cada grupo se representa solo si tiene elementos.

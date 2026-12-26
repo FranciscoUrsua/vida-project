@@ -34,6 +34,16 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Motivo:** la corrección hace visible una opción del catálogo que el manual no describe todavía. El manual está marcado como borrador pendiente de validación en pantalla.
 - **Estado:** pendiente
 
+## PD-2026-12-26-02
+
+- **Fecha y hora:** 2026-12-26 20:35 (Europe/Madrid)
+- **Tarea:** LHF-03, recursos prescritos en la página del plan.
+- **Fichero y sección:** `docs/manual-usuario/intervencion.md`, sección «Abrir un plan de intervención».
+- **Texto actual (literal):** «5. Defina los objetivos, actuaciones, compromisos y participantes que correspondan al tipo de plan. Revise el plan con la persona según el proceso del servicio.»
+- **Texto propuesto:** añadir tras el paso 5: «El bloque "Recursos prescritos desde este plan" muestra, en lectura, los recursos que se prescribieron desde el plan y su estado, también los finalizados o cancelados. Para prescribir o cancelar un recurso, use la Historia Social.»
+- **Motivo:** el plan muestra un bloque nuevo que el manual no describe.
+- **Estado:** pendiente
+
 ## PD-2026-12-10-03
 
 - **Fecha y hora:** 2026-12-10 12:32 (Europe/Madrid)
