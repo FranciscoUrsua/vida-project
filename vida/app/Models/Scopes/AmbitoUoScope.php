@@ -3,7 +3,6 @@
 namespace App\Models\Scopes;
 
 use App\Models\AccesoProtegido;
-use App\Models\Apunte;
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Services\AmbitoUsuario;
@@ -18,7 +17,7 @@ use Modules\Intervencion\Models\PlanDeIntervencion;
  * Global Scope de ámbito de Unidad Organizativa para modelos sensibles.
  *
  * Restringe automáticamente todas las consultas sobre modelos sensibles
- * (HistoriaSocial, Ciudadano, Apunte, PlanDeIntervencion) para devolver
+ * (HistoriaSocial, Ciudadano, PlanDeIntervencion) para devolver
  * únicamente los registros accesibles para el usuario autenticado.
  *
  * Comportamiento por caso:
@@ -36,12 +35,10 @@ use Modules\Intervencion\Models\PlanDeIntervencion;
  * Cada modelo que lo aplica debe declarar la FK adecuada:
  *   - HistoriaSocial → unidad_organizativa_id (directo)
  *   - Ciudadano → vía Historia Social (consulta subquery)
- *   - Apunte → historia_social_id → HistoriaSocial.unidad_organizativa_id
  *   - PlanDeIntervencion → historia_id → HistoriaSocial.unidad_organizativa_id
  *
  * @see HistoriaSocial
  * @see Ciudadano
- * @see Apunte
  * @see PlanDeIntervencion
  */
 class AmbitoUoScope implements Scope
