@@ -4,7 +4,6 @@ namespace Modules\Atencion\Models;
 
 use App\Models\Ciudadano;
 use App\Models\User;
-use DateTimeInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -198,34 +197,5 @@ class RegistroAtencion extends Model
         $nombre = $modelo->getAttribute('nombre');
 
         return is_string($nombre) && $nombre !== '' ? $nombre : null;
-    }
-
-    // -------------------------------------------------------------------------
-    // Métodos de fábrica
-    // -------------------------------------------------------------------------
-
-    /**
-     * Crea un RegistroAtencion desde la inscripción en una actividad.
-     * No requiere profesional.
-     *
-     * @param int $ciudadanoId ID del ciudadano.
-     * @param string $origenTipo Clase del modelo origen.
-     * @param int $origenId ID del modelo origen.
-     * @param DateTimeInterface $fecha Fecha de la actividad.
-     */
-    public static function crearDesdeOrigen(
-        int $ciudadanoId,
-        string $origenTipo,
-        int $origenId,
-        DateTimeInterface $fecha
-    ): self {
-        return static::create([
-            'ciudadano_id' => $ciudadanoId,
-            'tipo' => 'actividad',
-            'fecha' => $fecha->format('Y-m-d'),
-            'origen' => 'sistema',
-            'origen_tipo' => $origenTipo,
-            'origen_id' => $origenId,
-        ]);
     }
 }

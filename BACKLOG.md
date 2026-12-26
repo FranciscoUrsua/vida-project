@@ -45,7 +45,7 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 ## 1.4 Calidad de código, tests y rendimiento
 
-**Pendientes pequeños de diciembre:** posible código muerto `RegistroAtencion::crearDesdeOrigen()` (LHF-08). La configuración automática de escalas de informe permanece bajo D-03. PD-2026-12-26-01 propone aclarar en el manual de usuario el uso independiente de objetivos generales y específicos.
+**Pendientes pequeños de diciembre:** la configuración automática de escalas de informe permanece bajo D-03. PD-2026-12-26-01 propone aclarar en el manual de usuario el uso independiente de objetivos generales y específicos.
 
 **Informes de calidad del 9 al 26 de diciembre:** las correcciones de seguridad, comentarios, módulos, permisos, Madrid, protección y mundos constan cerradas en CHANGELOG. La nocturna 51918818382 falló TF-QC-32 en `29e37e72`; el PHPDoc fue corregido después y TF-QC-32 pasó en `74a3f272`. Se mantienen la cautela sobre credenciales históricas y las comprobaciones operativas de §1.2 sin afirmar que se hayan ejecutado.
 

@@ -2,6 +2,12 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-26 — Retirada de `RegistroAtencion::crearDesdeOrigen()` (LHF-08)
+
+Atención. Búsqueda global (llamadas directas y por nombre en `app`, `Modules`, `database`, `routes`, `config` y `tests`, YAML, JSON y baselines): fuera de su test no lo llamaba nadie (DS-2026-12-09-05). Se retiran el método, el test TF-AT-05 y el import `DateTimeInterface`, que solo usaba él. Sin entradas del baseline afectadas. No se tocan las columnas de origen, las relaciones ni las otras vías de registro; una atención sigue sin abrir Historia Social.
+
+**Tests:** `RegistroAtencionTest` restante (7 tests, incluida la creación de tipo actividad con origen), en verde con PostgreSQL `vida_testing`. Pint y PHPStan de `Modules/Atencion` en verde. **Documentación:** sin impacto.
+
 ## 2026-12-26 — Letra de control del DNI y del NIE de las personas (LHF-04)
 
 Ciudadanía y Usuarios. El algoritmo y la forma canónica pasan a `App\Support\IdentificadorFiscalEspanol` (antes en `DniNie` y `NormalizadorCiudadano::documentoCanonico()`, que ahora delegan; Usuarios deja de depender de Ciudadanía). Nueva regla `App\Rules\DocumentoFiscalEspanol`, que comprueba el documento según el tipo elegido: `nif` (8 cifras y letra), `nie` (X/Y/Z, 7 cifras y letra) y el tipo incongruente; el pasaporte no se comprueba y el valor vacío lo deciden `nullable`/`required`. Se aplica en `AltaCiudadano` (búsqueda tipada, consulta al padrón si hay documento y formulario) y en el nuevo documento de `FichaCiudadanoPage`; no hay más entradas manuales con tipo (inventario de Livewire y Filament). No se tocan los documentos guardados, su hash ni su cifrado, ni las cargas e importaciones. La regla de profesionales (`DniNie`) se mantiene.

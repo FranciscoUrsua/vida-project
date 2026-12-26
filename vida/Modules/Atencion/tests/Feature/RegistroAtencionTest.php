@@ -89,23 +89,6 @@ class RegistroAtencionTest extends TestCase
         $this->assertNull($registro->profesional_id);
     }
 
-    // TF-AT-05: crearDesdeOrigen crea el registro correctamente
-    public function test_crear_desde_origen(): void
-    {
-        $ciudadano = Ciudadano::factory()->create();
-
-        $registro = RegistroAtencion::crearDesdeOrigen(
-            $ciudadano->id,
-            'Modules\\Centro\\Models\\Inscripcion',
-            99,
-            now()
-        );
-
-        $this->assertEquals('actividad', $registro->tipo);
-        $this->assertEquals('sistema', $registro->origen);
-        $this->assertEquals(99, $registro->origen_id);
-    }
-
     // TF-AT-06: resumenHistorial trunca la demanda a 80 caracteres
     public function test_resumen_historial_truncado(): void
     {

@@ -639,6 +639,7 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «OK a todas» (10 dic 2026)
 - **Estado:** `aplicada` (14 dic 2026); decidida el 10 dic 2026: opción (a), corregir ahora el comentario para quitar la referencia a Centro. Retirar `RegistroAtencion::crearDesdeOrigen()` y su test, si se confirma que es código muerto, queda como tarea aparte en el BACKLOG y fuera de la instrucción `docs/instrucciones-cli/grok/2026-12-comentarios-ds-08-09.md`.
 - **Dónde se aplicó:** `af972e88` (`RegistroAtencion::crearDesdeOrigen()`; el método y TF-AT-05 siguen en el BACKLOG).
+- **Nota (2026-12-26):** confirmado que no tiene consumidores (búsqueda de llamadas directas y dinámicas en código, rutas, seeders, migraciones y tests); el método y TF-AT-05 se retiran en LHF-08.
 
 ## DS-2026-12-09-06
 
