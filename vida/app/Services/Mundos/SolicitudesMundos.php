@@ -282,13 +282,15 @@ final class SolicitudesMundos
     }
 
     /**
+     * Ejecuta bajo el candado del registro de solicitudes, el mismo que toman solicitar y procesar.
+     *
      * @template T
      *
      * @param callable(): T $operacion
      *
      * @return T
      */
-    private function conCandado(callable $operacion): mixed
+    public function conCandado(callable $operacion): mixed
     {
         File::ensureDirectoryExists($this->carpeta(), 0700);
         $fichero = fopen($this->carpeta().'/solicitudes.lock', 'c');

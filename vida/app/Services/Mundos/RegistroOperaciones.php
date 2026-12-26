@@ -10,6 +10,9 @@ use RuntimeException;
 /** Contabilidad de operaciones de mundos conservada fuera de la base y los ficheros restaurados. */
 final class RegistroOperaciones
 {
+    /** Estados finales: al guardarlos se anota `fin`, la fecha de la que cuenta la retención (LHF-10). */
+    public const ESTADOS_FINALES = ['completada', 'fallida', 'recuperada', 'rechazada'];
+
     public function __construct(
         private readonly DestinoMundos $destino,
         private readonly EscrituraAtomicaJson $escrituraJson,
@@ -19,6 +22,9 @@ final class RegistroOperaciones
     public function guardar(array $registro): void
     {
         FueraDeProduccion::exigir(self::class);
+        if (in_array($registro['estado'] ?? null, self::ESTADOS_FINALES, true)) {
+            $registro['fin'] ??= now()->toIso8601String();
+        }
         $ruta = $this->ruta($registro['id']);
         File::ensureDirectoryExists(dirname($ruta), 0700);
         if (! $this->escrituraJson->escribir($ruta, $registro)) {

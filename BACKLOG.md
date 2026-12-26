@@ -51,7 +51,7 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 **Decisiones abiertas conservadas:** DS-2026-12-14-03, 07, 08; DS-2026-12-17-01; DS-2026-12-14-09 a 12; y D-03. Las PD de la separación municipal y de mundos continúan pendientes según sus registros.
 
-**Mundos, 22–26 dic:** fases 0–5 y las correcciones Grok están publicadas; ver CHANGELOG. La purga de control sigue en LHF-10 según DS-2026-12-25-01. `composer audit` y `npm audit` de producción están limpios; el aviso agregado que GitHub imprimió al hacer push (1 moderada, 1 baja) sigue sin detalle accesible.
+**Mundos, 22–26 dic:** fases 0–5 y las correcciones Grok están publicadas; ver CHANGELOG. La purga del control está hecha (LHF-10, `vida:mundos:purgar-control`, manual); pendientes su programación y el criterio para los resultados antiguos sin fecha de fin (DS-2026-12-26-03) y PD-2026-12-26-03. `composer audit` y `npm audit` de producción están limpios; el aviso agregado que GitHub imprimió al hacer push (1 moderada, 1 baja) sigue sin detalle accesible.
 
 **PHPStan completo en local tumba staging** (2026-12-01) · transversal. El VPS de staging es la máquina de desarrollo (1 CPU, 2 GB RAM): PHPStan sin rutas (`--memory-limit=2G`) llena el swap. Proponer en `CLAUDE.md` (otra `PD-…`) que en esta máquina manda el CI; `PD-2026-12-01-01` y la instrucción del baseline piden lo contrario. (Los otros dos puntos de la entrada original, `concurrency` del despliegue y `flock` del cron, se hicieron el 2026-12-02.)
 

@@ -1256,3 +1256,11 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Pregunta (literal):** ¿Confirmas mantener la búsqueda genérica exacta sin bloquearla y mostrar un aviso no bloqueante cuando la entrada tenga aspecto de DNI/NIE español pero su formato o letra de control no sea válido? El aviso no revelaría ni alteraría resultados protegidos. No se añadiría selector de tipo.
 - **Contexto:** `BuscarCiudadanoPage` permite buscar por cualquier identificador almacenado mediante hash y no elige tipo; también deduce búsquedas documentales a partir de cifras. La validación nueva puede aplicarse de forma independiente en altas y formularios que sí eligen explícitamente `nif` o `nie`. No se debe imponer el formato español a pasaportes, documentos históricos u otros identificadores.
 - **Estado:** pendiente de respuesta. No implementar el aviso ni cambiar la búsqueda genérica hasta recibir decisión.
+
+## DS-2026-12-26-03
+
+- **Fecha y hora:** 2026-12-26 20:52 (Europe/Madrid)
+- **Tarea:** LHF-10; retención del control de mundos.
+- **Pregunta (literal):** La purga `vida:mundos:purgar-control` está hecha según DS-2026-12-25-01, explícita y fuera del planificador. Quedan dos puntos: (1) ¿quieres que se programe (por ejemplo, semanal con `--aplicar` fuera de producción) o que siga siendo manual? (2) Los resultados guardados antes de hoy no tienen fecha de fin y la purga los conserva siempre; ¿los dejo así, o autorizas tomar su fecha de inicio (`fecha`) más 90 días como criterio para esos registros antiguos?
+- **Contexto:** desde hoy `RegistroOperaciones` anota `fin` en los estados finales. La fecha de inicio no acredita cuándo terminó la operación, por eso hoy no se usa. Mientras no respondas, la purga es manual y los resultados antiguos se conservan.
+- **Estado:** pendiente de respuesta.

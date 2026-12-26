@@ -183,6 +183,8 @@ Para crear un punto de restauración de trabajo: `php artisan vida:instantanea:c
 
 El reemplazo CLI exige declarar el punto y el mundo y confirmar el nombre del punto: `php artisan demo:reset --punto-limpio=nombre --world=demo_ciam`. Desde Sistema › Mundos de prueba, demo y formación, el administrador puede simular/cargar, crear puntos y solicitar restauraciones o reemplazos. Las solicitudes se procesan con el planificador de VIDA y revalidan el permiso del solicitante al ejecutarse. Restaurar o reemplazar detiene nuevas escrituras ordinarias y espera a las solicitudes y trabajos activos; se rechaza si no puede garantizarse la exclusión. Son operaciones globales: la restauración vuelve toda la base y los ficheros respaldados al punto, y el reemplazo carga el mundo seleccionado después. El registro y el resultado quedan fuera de las carpetas restauradas. El destino debe ser desechable y no tener escritores externos a VIDA.
 
+El registro de control no se purga solo. `php artisan vida:mundos:purgar-control` muestra cuántas solicitudes terminadas hace más de 30 días y cuántos resultados terminados hace más de 90 se retirarían; con `--aplicar` los borra. Conserva lo pendiente, en curso o interrumpido, las restauraciones sin verificar, los registros ilegibles y los resultados sin fecha de fin, y no toca las instantáneas ni los puntos de recuperación. Se niega en producción y mientras haya una operación en curso o pendiente de verificar.
+
 ### 7. Iniciar el servidor de desarrollo
 
 Ejecutar en terminales separadas, siempre desde `vida/` y después de comprobar el entorno aislado:

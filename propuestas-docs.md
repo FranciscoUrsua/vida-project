@@ -44,6 +44,16 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Motivo:** el plan muestra un bloque nuevo que el manual no describe.
 - **Estado:** pendiente
 
+## PD-2026-12-26-03
+
+- **Fecha y hora:** 2026-12-26 20:52 (Europe/Madrid)
+- **Tarea:** LHF-10, retención del control de mundos.
+- **Fichero y sección:** `docs/mundos.md`, apartado de solicitudes, resultados y registro de control (y, si procede, `docs/manual-administracion/` donde se describa Sistema › Mundos).
+- **Texto actual (literal):** no describe la retención del registro de control.
+- **Texto propuesto:** «Las solicitudes completadas o fallidas se conservan 30 días y los resultados completados o fallidos, 90, contados desde su fecha de fin (DS-2026-12-25-01). La purga es explícita: `php artisan vida:mundos:purgar-control` previsualiza y `--aplicar` borra. Conserva lo pendiente, en curso o interrumpido, las restauraciones en preparación, en curso, recuperadas, rechazadas o pendientes de recuperación, los estados desconocidos, los registros ilegibles y los resultados sin fecha de fin. No toca instantáneas ni puntos de recuperación, y se niega en producción y con una operación en curso o pendiente de verificar.»
+- **Motivo:** el comando nuevo y la política aprobada no constan en la especificación de mundos.
+- **Estado:** pendiente
+
 ## PD-2026-12-10-03
 
 - **Fecha y hora:** 2026-12-10 12:32 (Europe/Madrid)

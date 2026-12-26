@@ -2,6 +2,14 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-26 — Retención del control de mundos (LHF-10)
+
+Mundos. Nuevo comando `vida:mundos:purgar-control` (previsualiza; `--aplicar` borra) y servicio `RetencionControlMundos`, según DS-2026-12-25-01: solicitudes `completada`/`fallida` con `fin` de hace más de 30 días y resultados `completada`/`fallida` con `fin` de hace más de 90. Se conservan siempre lo pendiente, en curso o interrumpido, `preparando`, `restaurando`, `recuperacion_pendiente`, `recuperada`, `rechazada`, estados desconocidos, registros sin `fin` o con fecha inválida, ilegibles, con otra identidad o enlaces, y el resultado de una solicitud sin terminar o ilegible. Trabaja con `ExclusionOperaciones::ejecutar()` sobre los recursos del destino y con el candado de solicitudes (`SolicitudesMundos::conCandado()`, ahora público), así que no se cruza con el procesador, la carga, la creación ni la restauración, y la barrera de operación pendiente la detiene sin tocarla. Solo borra ficheros `<uuid>.json` regulares de `control/solicitudes` y `control/resultados`, sin seguir enlaces y negándose si las carpetas no son rutas locales directas. Se niega en producción. No está en el planificador. `RegistroOperaciones::guardar()` anota `fin` en los estados finales; los resultados anteriores no tienen esa fecha y se conservan.
+
+**Pendiente:** DS-2026-12-26-03 (programación y resultados antiguos sin `fin`); PD-2026-12-26-03 para `docs/mundos.md`.
+
+**Tests:** TF-LH1-09 a 15 en `RetencionControlMundosTest` (plazos con reloj fijo, no terminales antiguos, resultado de solicitud en curso o ilegible, registros dudosos, enlaces y ficheros ajenos e instantáneas intactos, previsualización e idempotencia, barrera pendiente y producción, `fin` y planificador), en carpetas temporales y PostgreSQL `vida_testing`. Comprobado en negativo: sin la protección de las solicitudes sin terminar falla TF-LH1-11, y sin el filtro de estados falla TF-LH1-10. Regresión: `InstantaneaTest`, `MundosDelPaqueteTest` y `DemoEnProduccionTest` (40 tests con el nuevo). Pint y PHPStan acotado en verde. **Documentación:** README (párrafo del comando); PD-2026-12-26-03. No se ha lanzado el comando contra ficheros operativos.
+
 ## 2026-12-26 — Retirada del modelo heredado `App\Models\Apunte` (LHF-15)
 
 Transversal. El stub de marzo no tenía consumidores: ni llamadas, relaciones, factory, policy (retirada el 28 nov), morph map, baseline ni tests; el modelo vigente es `Modules\Intervencion\Models\Apunte` (`plan_apuntes`), que no usa `AmbitoUoScope`. Se borra `app/Models/Apunte.php` y, en `AmbitoUoScope`, el import y las menciones del docblock; la lógica de filtrado no cambia. Ningún código escribía el modelo, así que no puede haber tipos `App\Models\Apunte` guardados por la aplicación. La tabla `apuntes` y su migración se conservan (BACKLOG: retirarla requiere autorización).
