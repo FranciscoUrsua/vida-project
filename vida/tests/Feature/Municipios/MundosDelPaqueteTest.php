@@ -6,6 +6,9 @@ use App\Filament\Pages\DemoWorldsPage;
 use App\Models\Ciudadano;
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
+use App\Services\Instantaneas\FalloTecnicoInstantaneaException;
+use App\Services\Instantaneas\GestorInstantaneas;
+use App\Services\Instantaneas\InstantaneaException;
 use App\Services\Mundos\CargaMundo;
 use App\Services\Mundos\DestinoMundos;
 use App\Services\Mundos\ExclusionOperaciones;
@@ -32,6 +35,9 @@ use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Modules\Centro\Models\Centro;
 use Modules\Documentos\Contracts\AlmacenDocumentos;
+use Monolog\Handler\TestHandler;
+use Monolog\Logger as LoggerMonolog;
+use Monolog\LogRecord;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionMethod;
 use Symfony\Component\Console\Input\ArrayInput;
@@ -256,7 +262,8 @@ class MundosDelPaqueteTest extends TestCase
         $admin->assignRole('adm_sistema');
         $id = app(SolicitudesMundos::class)->solicitar($admin, 'cargar', 'prueba_atencion');
         Schema::drop('demo_world_registros');
-        Log::spy();
+        $registroLog = new TestHandler;
+        Log::swap(new LoggerMonolog('prueba', [$registroLog]));
 
         $this->artisan('vida:mundos:procesar')->assertSuccessful();
 
@@ -264,11 +271,140 @@ class MundosDelPaqueteTest extends TestCase
         $this->assertSame('fallida', $registro['estado']);
         $this->assertStringContainsString('No se completó la operación', $registro['resultado']['mensaje']);
         $this->assertStringNotContainsString('demo_world_registros', $registro['resultado']['mensaje']);
-        Log::shouldHaveReceived('error')->once()->withArgs(fn (string $mensaje, array $contexto): bool => str_contains($mensaje, 'Fallo inesperado')
-            && ($contexto['solicitud_id'] ?? null) === $id
-            && ($contexto['accion'] ?? null) === 'cargar'
-            && ($contexto['exception'] ?? null) instanceof \Throwable
-        );
+        $this->assertCount(1, $registroLog->getRecords());
+        $this->assertSame($id, $registroLog->getRecords()[0]['context']['solicitud_id']);
+        $this->assertSame('cargar', $registroLog->getRecords()[0]['context']['accion']);
+        $this->assertInstanceOf(\Throwable::class, $registroLog->getRecords()[0]['context']['exception']);
+    }
+
+    /** TF-MDO-18 — Los fallos operativos con mensajes antes excluidos se registran y no llegan al JSON. [negativo] */
+    #[Test]
+    public function tf_mdo_18_registra_fallos_operativos_aunque_sus_mensajes_coincidan_con_rechazos_antiguos(): void
+    {
+        $this->seed(DatosInicialesSeeder::class);
+        $admin = User::factory()->create();
+        $admin->assignRole('adm_sistema');
+        $servicio = app(SolicitudesMundos::class);
+        $estadoFallo = new class
+        {
+            private bool $activo = false;
+
+            public string $mensaje = '';
+
+            public function activar(string $mensaje): void
+            {
+                $this->mensaje = $mensaje;
+                $this->activo = true;
+            }
+
+            public function consumir(): bool
+            {
+                $activo = $this->activo;
+                $this->activo = false;
+
+                return $activo;
+            }
+        };
+        DB::listen(function () use ($estadoFallo): void {
+            if ($estadoFallo->consumir()) {
+                throw new \RuntimeException($estadoFallo->mensaje.' /var/www/vida/dato-interno');
+            }
+        });
+        $registroLog = new TestHandler;
+        Log::swap(new LoggerMonolog('prueba', [$registroLog]));
+
+        foreach ([
+            'No se pudo verificar la compensación de la carga.',
+            'Se ha perdido la exclusión del destino real.',
+            'No se pudo guardar el estado de la operación.',
+        ] as $indice => $mensaje) {
+            $id = $servicio->solicitar($admin, 'cargar', 'prueba_atencion');
+            $estadoFallo->activar($mensaje);
+
+            $this->assertTrue($servicio->procesar());
+
+            $registro = collect($servicio->listar())->firstWhere('id', $id);
+            $this->assertSame('fallida', $registro['estado']);
+            $this->assertSame('No se completó la operación. Comprueba los requisitos del destino y el estado de recuperación.', $registro['resultado']['mensaje']);
+            $this->assertStringNotContainsString('/var/www/vida/dato-interno', $registro['resultado']['mensaje']);
+            $registrosLog = $registroLog->getRecords();
+            $this->assertCount($indice + 1, $registrosLog);
+            $this->assertSame($id, $registrosLog[array_key_last($registrosLog)]['context']['solicitud_id']);
+            $this->assertCount(count($registrosLog), array_filter($registrosLog, fn (LogRecord $registro): bool => $registro->level->value === LoggerMonolog::ERROR));
+        }
+    }
+
+    /** TF-MDO-19 — Se registra el fallo técnico encadenado, pero no un rechazo de instantánea. [negativo] */
+    #[Test]
+    public function tf_mdo_19_distingue_fallo_tecnico_de_rechazo_previsible_de_instantanea(): void
+    {
+        $this->seed(DatosInicialesSeeder::class);
+        $this->prepararDestinoMundos('mundos-fallo-instantanea');
+        $admin = User::factory()->create();
+        $admin->assignRole('adm_sistema');
+        $destino = app(DestinoMundos::class);
+        $fallos = [
+            new InstantaneaException(
+                'La recuperación no pudo verificarse. El entorno queda bloqueado; punto recuperacion-prueba.',
+                0,
+                new FalloTecnicoInstantaneaException('pg_dump ha fallado: /srv/vida/privado/base.dump'),
+            ),
+            new InstantaneaException('No existe la instantánea «punto-ausente» en /srv/vida/instantaneas.'),
+        ];
+        $gestor = new class($destino->huella(), $fallos) extends GestorInstantaneas
+        {
+            /** @param list<InstantaneaException> $fallos */
+            public function __construct(private readonly string $huella, private array $fallos) {}
+
+            public function carpeta(string $nombre): string
+            {
+                return '/srv/vida/instantaneas/'.$nombre;
+            }
+
+            public function manifiesto(string $nombre): array
+            {
+                return ['huella_destino' => $this->huella, 'tipo' => 'trabajo'];
+            }
+
+            public function restaurar(string $nombre, string $confirmacion, ?string $mundo = null, ?callable $informar = null, ?string $idOperacion = null): void
+            {
+                $fallo = array_shift($this->fallos);
+                if (! $fallo instanceof InstantaneaException) {
+                    throw new \RuntimeException('Falta el fallo preparado para la prueba.');
+                }
+
+                throw $fallo;
+            }
+
+            public function resultado(string $id): ?array
+            {
+                return null;
+            }
+        };
+        $this->app->instance(GestorInstantaneas::class, $gestor);
+        $servicio = app(SolicitudesMundos::class);
+        $registroLog = new TestHandler;
+        Log::swap(new LoggerMonolog('prueba', [$registroLog]));
+
+        $idTecnico = $servicio->solicitar($admin, 'restaurar', punto: 'punto-prueba', confirmacion: 'punto-prueba');
+        $this->assertTrue($servicio->procesar());
+        $idRechazo = $servicio->solicitar($admin, 'restaurar', punto: 'punto-prueba', confirmacion: 'punto-prueba');
+        $this->assertTrue($servicio->procesar());
+
+        $registros = $servicio->listar();
+        $tecnico = collect($registros)->firstWhere('id', $idTecnico);
+        $rechazo = collect($registros)->firstWhere('id', $idRechazo);
+        $mensajeGenerico = 'No se pudo completar la operación de instantáneas. Comprueba el destino y el punto elegido.';
+        $this->assertSame('fallida', $tecnico['estado']);
+        $this->assertSame($mensajeGenerico, $tecnico['resultado']['mensaje']);
+        $this->assertStringNotContainsString('/srv/vida', $tecnico['resultado']['mensaje']);
+        $this->assertSame('fallida', $rechazo['estado']);
+        $this->assertSame($mensajeGenerico, $rechazo['resultado']['mensaje']);
+        $this->assertStringNotContainsString('/srv/vida', $rechazo['resultado']['mensaje']);
+        $this->assertCount(1, $registroLog->getRecords());
+        $this->assertSame($idTecnico, $registroLog->getRecords()[0]['context']['solicitud_id']);
+        $this->assertSame('restaurar', $registroLog->getRecords()[0]['context']['accion']);
+        $this->assertInstanceOf(FalloTecnicoInstantaneaException::class, $registroLog->getRecords()[0]['context']['exception']->getPrevious());
     }
 
     /** TF-MDO-11 — Los rechazos previstos se muestran y un fallo inesperado se registra y oculta. [negativo] */
@@ -294,6 +430,8 @@ class MundosDelPaqueteTest extends TestCase
         $admin->assignRole('adm_sistema');
         $this->actingAs($admin);
 
+        $registroLog = new TestHandler;
+        Log::swap(new LoggerMonolog('prueba', [$registroLog]));
         $pagina = Livewire::test(DemoWorldsPage::class);
         $solicitar = new ReflectionMethod(DemoWorldsPage::class, 'solicitar');
         $solicitar->invoke($pagina->instance(), 'crear', null, 'punto-prueba', '', true, false);
@@ -302,15 +440,15 @@ class MundosDelPaqueteTest extends TestCase
             ->body('Certifica expresamente que el punto limpio está preparado.')
             ->danger());
         $this->assertSame([], app(SolicitudesMundos::class)->listar());
+        $this->assertSame([], $registroLog->getRecords());
 
-        Log::spy();
         app()->bind(SolicitudesMundos::class, fn () => throw new \LogicException('Fallo interno en /ruta/privada'));
         $solicitar->invoke($pagina->instance(), 'crear', null, 'punto-prueba', '', false, false);
         $pagina->assertNotified(Notification::make()
             ->title('No se pudo registrar la solicitud')
             ->body('Comprueba la selección, la confirmación y si hay otra operación en curso.')
             ->danger());
-        Log::shouldHaveReceived('error')->once();
+        $this->assertCount(1, $registroLog->getRecords());
     }
 
     /** TF-MDO-12 — La barrera bloquea las rutas ordinarias, pero deja pasar el health check exacto. */
@@ -357,7 +495,9 @@ class MundosDelPaqueteTest extends TestCase
         $this->actingAs($admin);
 
         $pagina = Livewire::test(DemoWorldsPage::class);
-        $estado = $pagina->instance()->getViewData();
+        $instancia = $pagina->instance();
+        $this->assertInstanceOf(DemoWorldsPage::class, $instancia);
+        $estado = $instancia->getViewData();
         $this->assertCount(50, $estado['solicitudes']);
         $this->assertSame('mundo-reciente-51', $estado['solicitudes'][0]['mundo']);
         $this->assertSame('mundo-reciente-2', $estado['solicitudes'][49]['mundo']);
@@ -485,6 +625,8 @@ class MundosDelPaqueteTest extends TestCase
         $admin = User::factory()->create();
         $admin->assignRole('adm_sistema');
         $this->actingAs($admin);
+        $registroLog = new TestHandler;
+        Log::swap(new LoggerMonolog('prueba', [$registroLog]));
 
         $pagina = Livewire::test(DemoWorldsPage::class)
             ->assertActionExists('crear_punto')
@@ -499,6 +641,29 @@ class MundosDelPaqueteTest extends TestCase
         $solicitar->invoke($pagina->instance(), 'reemplazar', 'prueba_atencion', 'punto-trabajo', 'punto-trabajo');
         $pagina->assertNotified('No se pudo registrar la solicitud');
         $this->assertSame([], app(SolicitudesMundos::class)->listar());
+        $this->assertSame([], $registroLog->getRecords());
+    }
+
+    /** TF-MDO-21 — El saneo compartido conserva mensajes sin ruta y sustituye los dos formatos de ruta. [negativo] */
+    #[Test]
+    public function tf_mdo_21_sanea_rutas_con_el_texto_de_sustitucion_de_cada_interfaz(): void
+    {
+        $servicio = app(SolicitudesMundos::class);
+        $sustitutos = [
+            'No se pudo completar la operación. Comprueba los requisitos del destino y el estado de recuperación.',
+            'Comprueba la selección, la confirmación y si hay otra operación en curso.',
+        ];
+        $mensajesConRuta = [
+            'No se pudo guardar /var/www/vida/storage/registro.json.',
+            'No se pudo guardar C:\\vida\\storage\\registro.json.',
+        ];
+
+        foreach ($sustitutos as $sustituto) {
+            $this->assertSame('El punto elegido no es compatible.', $servicio->mensajeSeguro('El punto elegido no es compatible.', $sustituto));
+            foreach ($mensajesConRuta as $mensaje) {
+                $this->assertSame($sustituto, $servicio->mensajeSeguro($mensaje, $sustituto));
+            }
+        }
     }
 
     /** @return string Raíz temporal aislada para el destino habilitado en las pruebas. */

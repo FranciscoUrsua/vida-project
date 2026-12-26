@@ -126,14 +126,14 @@ class GestorInstantaneas
         File::ensureDirectoryExists($temporal, 0700);
 
         try {
-            $this->volcarBase($temporal.'/'.self::VOLCADO);
+            $this->volcado->volcarBase($temporal.'/'.self::VOLCADO);
 
             $carpetas = [];
             foreach ($this->carpetasDeFicheros() as $clave => $ruta) {
                 if (! File::isDirectory($ruta)) {
-                    throw new InstantaneaException("No existe una carpeta configurada del destino ({$clave}).");
+                    throw new FalloTecnicoInstantaneaException("No existe una carpeta configurada del destino ({$clave}).");
                 }
-                $this->empaquetar($ruta, "{$temporal}/{$clave}.tar.gz");
+                $this->almacen->empaquetar($ruta, "{$temporal}/{$clave}.tar.gz");
                 $carpetas[$clave] = $ruta;
             }
 
@@ -143,7 +143,7 @@ class GestorInstantaneas
             $hayCredenciales = is_file($rutaCredenciales);
             if ($hayCredenciales) {
                 if (! File::copy($rutaCredenciales, $temporal.'/'.self::CREDENCIALES) || ! chmod($temporal.'/'.self::CREDENCIALES, 0600)) {
-                    throw new InstantaneaException('No se pudieron custodiar las credenciales del punto.');
+                    throw new FalloTecnicoInstantaneaException('No se pudieron custodiar las credenciales del punto.');
                 }
                 $nombres[] = self::CREDENCIALES;
             }
@@ -177,18 +177,18 @@ class GestorInstantaneas
             ];
             $json = json_encode($manifiesto, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
             if (File::put($temporal.'/'.self::MANIFIESTO, $json) !== strlen($json)) {
-                throw new InstantaneaException('No se pudo guardar el manifiesto del punto.');
+                throw new FalloTecnicoInstantaneaException('No se pudo guardar el manifiesto del punto.');
             }
 
             $anterior = $destino.'.anterior-'.Str::uuid();
             if (File::isDirectory($destino) && ! rename($destino, $anterior)) {
-                throw new InstantaneaException('No se pudo apartar el punto anterior.');
+                throw new FalloTecnicoInstantaneaException('No se pudo apartar el punto anterior.');
             }
             if (! rename($temporal, $destino)) {
                 if (File::isDirectory($anterior)) {
                     rename($anterior, $destino);
                 }
-                throw new InstantaneaException('No se pudo confirmar el punto nuevo.');
+                throw new FalloTecnicoInstantaneaException('No se pudo confirmar el punto nuevo.');
             }
             File::deleteDirectory($anterior);
         } catch (\Throwable $e) {
@@ -301,8 +301,8 @@ class GestorInstantaneas
             $activadoAqui = false;
             try {
                 // La lectura completa de los archivos se verifica antes de escribir en el destino.
-                $preparadas = $this->prepararCarpetas($nombre, $manifiesto);
-                $sql = $this->prepararSql($nombre);
+                $preparadas = $this->almacen->prepararCarpetas($this->carpeta($nombre), $manifiesto);
+                $sql = $this->volcado->prepararSql($this->carpeta($nombre), $this->destino->control(), self::VOLCADO);
                 $this->crearBloqueado($recuperacion, false, 'recuperacion');
                 $anterior = $this->comprobarRestaurable($recuperacion);
                 $registro['estado'] = 'restaurando';
@@ -314,12 +314,12 @@ class GestorInstantaneas
                     $activadoAqui = true;
                 }
                 $exclusion->verificar($conexion, $recursos);
-                $this->cortarConexiones($conexion);
+                $this->volcado->cortarConexiones($conexion);
                 $alterada = true;
-                $this->restaurarBase($sql);
-                $this->intercambiarCarpetas($preparadas);
+                $this->volcado->restaurarBase($sql, $this->destino->control());
+                $this->almacen->intercambiarCarpetas($preparadas);
                 $preparadas = [];
-                $this->restaurarCredenciales($nombre, $manifiesto);
+                $this->almacen->restaurarCredenciales($this->credenciales->ruta(), $this->carpeta($nombre), $manifiesto, self::CREDENCIALES);
                 $this->verificarEstado($manifiesto);
                 $this->exigirColaVacia();
                 $this->trasRestaurar();
@@ -357,12 +357,12 @@ class GestorInstantaneas
                     $registro['estado'] = 'recuperacion_pendiente';
                     $this->guardarResultado($registro);
 
-                    throw new InstantaneaException("La recuperación no pudo verificarse. El entorno queda bloqueado; punto {$recuperacion}.", 0, $fallo);
+                    throw new FalloTecnicoInstantaneaException("La recuperación no pudo verificarse. El entorno queda bloqueado; punto {$recuperacion}.", 0, $fallo);
                 }
 
                 throw new InstantaneaException(($alterada ? 'Se recuperó el estado previo. ' : '').$e->getMessage(), 0, $e);
             } finally {
-                $this->descartar($preparadas);
+                $this->almacen->descartar($preparadas);
                 if ($sql !== null) {
                     File::delete($sql);
                 }
@@ -438,11 +438,11 @@ class GestorInstantaneas
     {
         if ($this->paquetes() !== $manifiesto['paquetes'] || DB::table('demo_mundos')->orderBy('identidad')->pluck('identidad')->all() !== $manifiesto['mundos']
             || DB::table('migrations')->orderByDesc('id')->value('migration') !== $manifiesto['ultima_migracion']) {
-            throw new InstantaneaException('La base recuperada no corresponde al manifiesto.');
+            throw new FalloTecnicoInstantaneaException('La base recuperada no corresponde al manifiesto.');
         }
         foreach ($this->carpetasDeFicheros() as $ruta) {
             if (! File::isDirectory($ruta)) {
-                throw new InstantaneaException('Falta una carpeta tras la restauración.');
+                throw new FalloTecnicoInstantaneaException('Falta una carpeta tras la restauración.');
             }
         }
     }
@@ -465,7 +465,7 @@ class GestorInstantaneas
         } elseif (config('session.driver') === 'file') {
             $ruta = (string) config('session.files');
             if (File::isDirectory($ruta) && ! File::cleanDirectory($ruta)) {
-                throw new InstantaneaException('No se pudieron invalidar las sesiones anteriores del destino.');
+                throw new FalloTecnicoInstantaneaException('No se pudieron invalidar las sesiones anteriores del destino.');
             }
         }
     }
@@ -474,107 +474,31 @@ class GestorInstantaneas
     private function comando(string $comando, array $argumentos = []): void
     {
         if (Artisan::call($comando, $argumentos) !== 0) {
-            throw new InstantaneaException("Falló el comando de comprobación o preparación {$comando}.");
+            throw new FalloTecnicoInstantaneaException("Falló el comando de comprobación o preparación {$comando}.");
         }
     }
 
     /** @param array<string, mixed> $manifiesto */
     private function recuperar(string $nombre, array $manifiesto, Connection $conexion): void
     {
-        $preparadas = $this->prepararCarpetas($nombre, $manifiesto);
+        $preparadas = $this->almacen->prepararCarpetas($this->carpeta($nombre), $manifiesto);
         $sql = null;
         try {
-            $sql = $this->prepararSql($nombre);
-            $this->cortarConexiones($conexion);
-            $this->restaurarBase($sql);
-            $this->intercambiarCarpetas($preparadas);
+            $sql = $this->volcado->prepararSql($this->carpeta($nombre), $this->destino->control(), self::VOLCADO);
+            $this->volcado->cortarConexiones($conexion);
+            $this->volcado->restaurarBase($sql, $this->destino->control());
+            $this->almacen->intercambiarCarpetas($preparadas);
             $preparadas = [];
-            $this->restaurarCredenciales($nombre, $manifiesto);
+            $this->almacen->restaurarCredenciales($this->credenciales->ruta(), $this->carpeta($nombre), $manifiesto, self::CREDENCIALES);
             $this->verificarEstado($manifiesto);
             $this->exigirColaVacia();
             $this->trasRestaurar(recuperacion: true);
         } finally {
-            $this->descartar($preparadas);
+            $this->almacen->descartar($preparadas);
             if ($sql !== null) {
                 File::delete($sql);
             }
         }
-    }
-
-    /** @param array<string, mixed> $manifiesto */
-    private function restaurarCredenciales(string $nombre, array $manifiesto): void
-    {
-        $this->almacen->restaurarCredenciales(
-            $this->credenciales->ruta(),
-            $this->carpeta($nombre),
-            $manifiesto,
-            self::CREDENCIALES,
-        );
-    }
-
-    /**
-     * Desempaqueta las carpetas al lado de las actuales, sin tocarlas todavía. Si falla, borra lo
-     * desempaquetado y las actuales quedan como estaban.
-     *
-     * @param array<string, mixed> $manifiesto
-     *
-     * @return array<string, string> Carpeta desempaquetada por carpeta de destino.
-     */
-    private function prepararCarpetas(string $nombre, array $manifiesto): array
-    {
-        return $this->almacen->prepararCarpetas($this->carpeta($nombre), $manifiesto);
-    }
-
-    /**
-     * @param array<string, string> $preparadas
-     */
-    private function descartar(array $preparadas): void
-    {
-        $this->almacen->descartar($preparadas);
-    }
-
-    /** Corta las demás conexiones a la base, para que pg_restore pueda borrar y crear. */
-    private function cortarConexiones(Connection $exclusion): void
-    {
-        $this->volcado->cortarConexiones($exclusion);
-    }
-
-    /**
-     * Borra lo que el usuario de la aplicación tiene en `public`: extensiones, tablas, vistas,
-     * secuencias, funciones y tipos. En cascada, para que lo creado después de la instantánea
-     * (claves foráneas incluidas) no bloquee nada.
-     */
-    /**
-     * Vuelve la base al volcado, en una sola transacción: o queda entera como en la instantánea o
-     * no cambia nada. No se usa `pg_restore --clean`: solo borra lo que el volcado conoce, y una
-     * migración posterior con clave foránea a una tabla del volcado impedía borrar su clave
-     * primaria (ensayo de una demo, 17 dic 2026). Se borra en cascada todo lo del usuario en `public`
-     * (VACIAR_PUBLIC) y se carga el volcado convertido antes a SQL, para que un volcado ilegible no
-     * llegue a tocar la base. No se borra el esquema: en staging es del propietario de la base.
-     */
-    private function prepararSql(string $nombre): string
-    {
-        return $this->volcado->prepararSql(
-            $this->carpeta($nombre),
-            $this->destino->control(),
-            self::VOLCADO,
-        );
-    }
-
-    private function restaurarBase(string $sql): void
-    {
-        $this->volcado->restaurarBase($sql, $this->destino->control());
-    }
-
-    /**
-     * Cambia cada carpeta por la desempaquetada. La actual se aparta antes y solo se borra cuando
-     * la nueva ya está en su sitio.
-     *
-     * @param array<string, string> $preparadas
-     */
-    private function intercambiarCarpetas(array $preparadas): void
-    {
-        $this->almacen->intercambiarCarpetas($preparadas);
     }
 
     /**
@@ -607,16 +531,6 @@ class GestorInstantaneas
     public function nombreBase(): string
     {
         return $this->volcado->nombreBase();
-    }
-
-    private function volcarBase(string $fichero): void
-    {
-        $this->volcado->volcarBase($fichero);
-    }
-
-    private function empaquetar(string $ruta, string $fichero): void
-    {
-        $this->almacen->empaquetar($ruta, $fichero);
     }
 
     private function commit(): ?string

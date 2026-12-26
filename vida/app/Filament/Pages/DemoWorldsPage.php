@@ -173,21 +173,15 @@ class DemoWorldsPage extends Page implements HasActions
         } catch (AuthorizationException) {
             Notification::make()->title('No se pudo registrar la solicitud')->body('No tienes autorización para esta operación.')->danger()->send();
         } catch (\RuntimeException|\InvalidArgumentException $e) {
-            $mensaje = $this->mensajeSeguro($e->getMessage());
+            $mensaje = app(SolicitudesMundos::class)->mensajeSeguro(
+                $e->getMessage(),
+                'Comprueba la selección, la confirmación y si hay otra operación en curso.',
+            );
             Notification::make()->title('No se pudo registrar la solicitud')->body($mensaje)->danger()->send();
         } catch (\Throwable $e) {
             report($e);
             Notification::make()->title('No se pudo registrar la solicitud')->body('Comprueba la selección, la confirmación y si hay otra operación en curso.')->danger()->send();
         }
-    }
-
-    private function mensajeSeguro(string $mensaje): string
-    {
-        if (preg_match('~(?:^|[\s("\'])/(?:[^\s"\']+)~', $mensaje) === 1 || preg_match('~\b[A-Za-z]:[\\\\/]~', $mensaje) === 1) {
-            return 'Comprueba la selección, la confirmación y si hay otra operación en curso.';
-        }
-
-        return $mensaje;
     }
 
     private function ocupada(): bool

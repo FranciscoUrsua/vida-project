@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 /** Opera el volcado y la restauración transaccional del destino PostgreSQL. */
 final class VolcadoPostgres
 {
+    /** Borra lo que la aplicación tiene en public para cargar el volcado, incluidas dependencias en cascada. */
     private const VACIAR_PUBLIC = <<<'SQL'
         DO $$
         DECLARE
@@ -51,7 +52,7 @@ final class VolcadoPostgres
             '-f', $fichero, (string) $conexion['database'],
         ]);
         if ($resultado->failed()) {
-            throw new InstantaneaException('pg_dump ha fallado: '.trim($resultado->errorOutput()));
+            throw new FalloTecnicoInstantaneaException('pg_dump ha fallado: '.trim($resultado->errorOutput()));
         }
     }
 
@@ -64,7 +65,7 @@ final class VolcadoPostgres
                 $this->binario('pg_restore'), '--no-owner', '--no-privileges', '-f', $sql, $carpetaPunto.'/'.$volcado,
             ]);
             if ($resultado->failed() || ! chmod($sql, 0600)) {
-                throw new InstantaneaException('No se pudo preparar íntegramente el volcado.');
+                throw new FalloTecnicoInstantaneaException('No se pudo preparar íntegramente el volcado.');
             }
         } catch (\Throwable $e) {
             File::delete($sql);
@@ -75,6 +76,14 @@ final class VolcadoPostgres
         return $sql;
     }
 
+    /**
+     * Vuelve la base al volcado, en una sola transacción: o queda entera como en la instantánea o
+     * no cambia nada. No se usa `pg_restore --clean`: solo borra lo que el volcado conoce, y una
+     * migración posterior con clave foránea a una tabla del volcado impedía borrar su clave
+     * primaria (ensayo de una demo, 17 dic 2026). Se borra en cascada todo lo del usuario en `public`
+     * (`VACIAR_PUBLIC`) y se carga el volcado convertido antes a SQL, para que un volcado ilegible no
+     * llegue a tocar la base. No se borra el esquema: en staging es del propietario de la base.
+     */
     public function restaurarBase(string $sql, string $control): void
     {
         $conexion = $this->conexion();
@@ -87,7 +96,7 @@ final class VolcadoPostgres
                 '-d', (string) $conexion['database'], '-f', $vaciar, '-f', $sql,
             ]);
             if ($carga->failed()) {
-                throw new InstantaneaException('La carga transaccional del volcado ha fallado.');
+                throw new FalloTecnicoInstantaneaException('La carga transaccional del volcado ha fallado.');
             }
         } finally {
             File::delete($vaciar);
@@ -96,6 +105,7 @@ final class VolcadoPostgres
         DB::reconnect();
     }
 
+    /** Corta las demás conexiones a la base, para que pg_restore pueda borrar y crear. */
     public function cortarConexiones(Connection $exclusion): void
     {
         $pid = $exclusion->selectOne('SELECT pg_backend_pid() AS pid', [], false)->pid;
@@ -107,7 +117,7 @@ final class VolcadoPostgres
         }
         foreach ($conexiones as $conexion) {
             if (! DB::selectOne('SELECT pg_terminate_backend(?) AS terminada', [$conexion->pid])->terminada) {
-                throw new InstantaneaException('No se pudo cerrar una conexión inactiva del destino.');
+                throw new FalloTecnicoInstantaneaException('No se pudo cerrar una conexión inactiva del destino.');
             }
         }
     }
@@ -127,7 +137,7 @@ final class VolcadoPostgres
         }
         $real = DB::connection()->selectOne('SELECT current_database() AS base, host(inet_server_addr()) AS servidor, inet_server_port() AS puerto, current_user AS usuario', [], false);
         if ($real->base !== $conexion['database'] || $real->usuario !== $conexion['username'] || $real->servidor === null || $real->puerto === null) {
-            throw new InstantaneaException('No se puede identificar de forma inequívoca la conexión PostgreSQL del volcado.');
+            throw new FalloTecnicoInstantaneaException('No se puede identificar de forma inequívoca la conexión PostgreSQL del volcado.');
         }
         $conexion['host'] = $real->servidor;
         $conexion['port'] = $real->puerto;

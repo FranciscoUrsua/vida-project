@@ -117,7 +117,7 @@ final class CargaMundo
                 $planes = (new DemoMundoAditivoBuilder($registrador, $informar, $credenciales))->build($config);
                 $violaciones = (new DemoInvariantChecker)->check($planes);
                 if ($violaciones !== []) {
-                    throw new RuntimeException('El mundo viola invariantes de dominio: '.implode(' ', $violaciones));
+                    throw new RechazoOperacionMundosException('El mundo viola invariantes de dominio: '.implode(' ', $violaciones));
                 }
                 if ($informar !== null) {
                     $informar('Invariantes verificadas: sin violaciones.');
@@ -174,13 +174,13 @@ final class CargaMundo
         $mundo = DB::table('demo_mundos')->where('identidad', $identidad)->first();
         if ($mundo !== null) {
             if ($mundo->etiqueta !== $etiqueta || $mundo->municipio !== $municipio) {
-                throw new RuntimeException('La definición cambia la identidad, etiqueta o municipio de un mundo ya cargado.');
+                throw new RechazoOperacionMundosException('La definición cambia la identidad, etiqueta o municipio de un mundo ya cargado.');
             }
 
             return Carbon::parse($mundo->fecha_referencia);
         }
         if (DB::table('demo_mundos')->where('etiqueta', $etiqueta)->exists()) {
-            throw new RuntimeException('La etiqueta ya pertenece a otro mundo.');
+            throw new RechazoOperacionMundosException('La etiqueta ya pertenece a otro mundo.');
         }
         $fecha = now()->startOfSecond();
         DB::table('demo_mundos')->insert([

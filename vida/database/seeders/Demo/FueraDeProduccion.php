@@ -2,7 +2,7 @@
 
 namespace Database\Seeders\Demo;
 
-use RuntimeException;
+use App\Services\Mundos\RechazoOperacionMundosException;
 
 /**
  * Los constructores de mundos crean usuarios y datos de prueba: en producción se niegan en el
@@ -14,7 +14,7 @@ final class FueraDeProduccion
     public static function exigir(string $quien): void
     {
         if (app()->isProduction()) {
-            throw new RuntimeException("{$quien} crea datos de demo o de prueba y no se ejecuta en producción.");
+            throw new RechazoOperacionMundosException("{$quien} crea datos de demo o de prueba y no se ejecuta en producción.");
         }
     }
 }

@@ -76,7 +76,7 @@ final class ExclusionOperaciones
     {
         $rutas = $this->exclusivos[$conexion->getName()] ?? null;
         if ($rutas === null || array_diff(array_map($this->rutaBloqueo(...), $recursos), $rutas) !== []) {
-            throw new RuntimeException('La operación necesita una exclusión válida de todo el destino.');
+            throw new RechazoOperacionMundosException('La operación necesita una exclusión válida de todo el destino.');
         }
         $bloqueado = $conexion->selectOne("SELECT EXISTS (SELECT 1 FROM pg_locks WHERE locktype='advisory' AND pid=pg_backend_pid() AND classid=0 AND objid=? AND objsubid=1 AND mode='ExclusiveLock' AND granted) AS adquirido", [self::CLAVE], false);
         if (! $bloqueado->adquirido || $this->destino(DB::connection()) !== $this->destino($conexion)) {
@@ -120,7 +120,7 @@ final class ExclusionOperaciones
                     $ficheros[] = $this->bloquearFichero($ruta.'.actividad', $exclusivo ? LOCK_EX : LOCK_SH);
                 }
                 if (is_file($ruta.'.pendiente')) {
-                    throw new RuntimeException('Hay una operación pendiente de verificar sobre el almacenamiento. Debe resolverla el administrador.');
+                    throw new RechazoOperacionMundosException('Hay una operación pendiente de verificar sobre el almacenamiento. Debe resolverla el administrador.');
                 }
             }
 
@@ -143,7 +143,7 @@ final class ExclusionOperaciones
         }
         $sql = $exclusivo ? 'SELECT pg_try_advisory_lock(?) AS adquirido' : 'SELECT pg_try_advisory_lock_shared(?) AS adquirido';
         if (! $conexion->selectOne($sql, [$clave], false)->adquirido) {
-            throw new RuntimeException('Hay otra operación incompatible en curso sobre esta base.');
+            throw new RechazoOperacionMundosException('Hay otra operación incompatible en curso sobre esta base.');
         }
     }
 
@@ -156,7 +156,7 @@ final class ExclusionOperaciones
         }
         if (! flock($fichero, $modo | LOCK_NB)) {
             fclose($fichero);
-            throw new RuntimeException('Hay otra operación en curso sobre el almacenamiento.');
+            throw new RechazoOperacionMundosException('Hay otra operación en curso sobre el almacenamiento.');
         }
 
         return $fichero;

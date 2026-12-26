@@ -21,7 +21,7 @@ final class AlmacenDocumentosMundo implements AlmacenDocumentos
     public function guardar(string $clave, string $contenidoCifrado): void
     {
         if ($this->almacen->existe($clave)) {
-            throw new RuntimeException('La carga del mundo intentó sobrescribir un objeto de custodia existente.');
+            throw new RechazoOperacionMundosException('La carga del mundo intentó sobrescribir un objeto de custodia existente.');
         }
         $this->nuevos[$clave] = $this->disco();
         $this->almacen->guardar($clave, $contenidoCifrado);
@@ -40,7 +40,7 @@ final class AlmacenDocumentosMundo implements AlmacenDocumentos
     public function eliminar(string $clave, ?string $disco = null): void
     {
         if (($this->nuevos[$clave] ?? null) !== ($disco ?? $this->disco())) {
-            throw new RuntimeException('La carga del mundo intentó eliminar un objeto de custodia ajeno.');
+            throw new RechazoOperacionMundosException('La carga del mundo intentó eliminar un objeto de custodia ajeno.');
         }
         $this->almacen->eliminar($clave, $disco);
     }

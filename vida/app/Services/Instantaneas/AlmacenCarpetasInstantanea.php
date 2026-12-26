@@ -15,14 +15,16 @@ final class AlmacenCarpetasInstantanea
             $this->binario('tar'), '-czf', $fichero, '-C', dirname($ruta), basename($ruta),
         ]);
         if ($resultado->failed()) {
-            throw new InstantaneaException("No se ha podido empaquetar {$ruta}: ".trim($resultado->errorOutput()));
+            throw new FalloTecnicoInstantaneaException("No se ha podido empaquetar {$ruta}: ".trim($resultado->errorOutput()));
         }
     }
 
     /**
+     * Desempaqueta las carpetas junto a las actuales sin tocarlas; si falla, descarta lo preparado.
+     *
      * @param array<string, mixed> $manifiesto
      *
-     * @return array<string, string>
+     * @return array<string, string> Carpeta desempaquetada por carpeta de destino.
      */
     public function prepararCarpetas(string $carpetaPunto, array $manifiesto): array
     {
@@ -38,7 +40,7 @@ final class AlmacenCarpetasInstantanea
                 $lista = Process::timeout(1800)->run([$this->binario('tar'), '-tzf', $archivo]);
                 $tipos = Process::timeout(1800)->run([$this->binario('tar'), '-tvzf', $archivo]);
                 if ($lista->failed() || $tipos->failed()) {
-                    throw new InstantaneaException("No se ha podido desempaquetar {$clave}.tar.gz.");
+                    throw new FalloTecnicoInstantaneaException("No se ha podido desempaquetar {$clave}.tar.gz.");
                 }
                 foreach (explode("\n", trim($lista->output())) as $entrada) {
                     if (! str_starts_with($entrada, basename($ruta).'/') || in_array('..', explode('/', $entrada), true)) {
@@ -54,10 +56,10 @@ final class AlmacenCarpetasInstantanea
                     $this->binario('tar'), '-xzf', $archivo, '-C', $temporal,
                 ]);
                 if ($resultado->failed()) {
-                    throw new InstantaneaException("No se ha podido desempaquetar {$clave}.tar.gz: ".trim($resultado->errorOutput()));
+                    throw new FalloTecnicoInstantaneaException("No se ha podido desempaquetar {$clave}.tar.gz: ".trim($resultado->errorOutput()));
                 }
                 if (! File::isDirectory($temporal.'/'.basename($ruta))) {
-                    throw new InstantaneaException("{$clave}.tar.gz no contiene la carpeta ".basename($ruta).'.');
+                    throw new FalloTecnicoInstantaneaException("{$clave}.tar.gz no contiene la carpeta ".basename($ruta).'.');
                 }
             }
         } catch (\Throwable $e) {
@@ -69,7 +71,11 @@ final class AlmacenCarpetasInstantanea
         return $preparadas;
     }
 
-    /** @param array<string, string> $preparadas */
+    /**
+     * Cambia cada carpeta por la desempaquetada; aparta la actual hasta que la nueva está en su sitio.
+     *
+     * @param array<string, string> $preparadas
+     */
     public function descartar(array $preparadas): void
     {
         foreach ($preparadas as $temporal) {
@@ -84,14 +90,14 @@ final class AlmacenCarpetasInstantanea
             $apartada = $ruta.'.anterior-'.getmypid();
             File::deleteDirectory($apartada);
             if (File::isDirectory($ruta) && ! rename($ruta, $apartada)) {
-                throw new InstantaneaException("No se ha podido apartar {$ruta}.");
+                throw new FalloTecnicoInstantaneaException("No se ha podido apartar {$ruta}.");
             }
             if (! rename($temporal.'/'.basename($ruta), $ruta)) {
                 if (File::isDirectory($apartada)) {
                     rename($apartada, $ruta);
                 }
 
-                throw new InstantaneaException("No se ha podido poner en su sitio {$ruta}.");
+                throw new FalloTecnicoInstantaneaException("No se ha podido poner en su sitio {$ruta}.");
             }
             File::deleteDirectory($temporal);
             File::deleteDirectory($apartada);
@@ -105,7 +111,7 @@ final class AlmacenCarpetasInstantanea
     {
         if (! $manifiesto['credenciales']) {
             if (is_file($ruta) && ! unlink($ruta)) {
-                throw new InstantaneaException('No se pudo retirar el fichero posterior de credenciales.');
+                throw new FalloTecnicoInstantaneaException('No se pudo retirar el fichero posterior de credenciales.');
             }
 
             return;
@@ -115,7 +121,7 @@ final class AlmacenCarpetasInstantanea
         if (! File::copy($fichero, $temporal) || ! chmod($temporal, 0600) || ! rename($temporal, $ruta)
             || hash_file('sha256', $ruta) !== $manifiesto['ficheros'][$ficheroCredenciales]['sha256']) {
             File::delete($temporal);
-            throw new InstantaneaException('No se pudo recuperar el fichero de credenciales.');
+            throw new FalloTecnicoInstantaneaException('No se pudo recuperar el fichero de credenciales.');
         }
     }
 

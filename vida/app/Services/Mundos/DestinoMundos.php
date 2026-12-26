@@ -6,7 +6,6 @@ use App\Services\Instantaneas\RutasInstantaneas;
 use Database\Seeders\Demo\CredencialesDemo;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
-use RuntimeException;
 
 /** Identifica el destino real; habilitar las operaciones globales exige certificarlo. */
 final class DestinoMundos
@@ -18,7 +17,7 @@ final class DestinoMundos
     {
         $conexion = DB::connection();
         if ($conexion->getDriverName() !== 'pgsql') {
-            throw new RuntimeException('El destino de mundos debe usar PostgreSQL.');
+            throw new RechazoOperacionMundosException('El destino de mundos debe usar PostgreSQL.');
         }
         $base = self::identidadBase($conexion);
 
@@ -61,54 +60,54 @@ final class DestinoMundos
     public function exigirHabilitado(): void
     {
         if (app()->isProduction()) {
-            throw new RuntimeException('Las instantáneas de mundos no se restauran en producción.');
+            throw new RechazoOperacionMundosException('Las instantáneas de mundos no se restauran en producción.');
         }
         if (! config('vida.mundos.destructivos') || ! hash_equals($this->huella(), (string) config('vida.mundos.destino'))) {
-            throw new RuntimeException('El destino real no está habilitado y certificado para las operaciones globales de mundos.');
+            throw new RechazoOperacionMundosException('El destino real no está habilitado y certificado para las operaciones globales de mundos.');
         }
         $identidad = $this->identidad();
         foreach (array_keys($identidad['carpetas']) as $clave) {
             if (! preg_match('/^[a-z0-9_-]+$/', $clave)) {
-                throw new RuntimeException('Nombre de carpeta de instantánea no válido.');
+                throw new RechazoOperacionMundosException('Nombre de carpeta de instantánea no válido.');
             }
         }
         $custodia = (string) config('documentos.disco');
         $rutaCustodia = $this->rutaReal((string) config("filesystems.disks.{$custodia}.root"));
         if (config("filesystems.disks.{$custodia}.driver") !== 'local' || ! collect($identidad['carpetas'])->contains(fn (string $ruta) => $rutaCustodia === $ruta || str_starts_with($rutaCustodia.'/', $ruta.'/'))) {
-            throw new RuntimeException('La custodia efectiva debe estar incluida en las carpetas locales certificadas.');
+            throw new RechazoOperacionMundosException('La custodia efectiva debe estar incluida en las carpetas locales certificadas.');
         }
         if (is_link(app(CredencialesDemo::class)->ruta())) {
-            throw new RuntimeException('Las credenciales del destino deben ser un fichero local directamente gestionado.');
+            throw new RechazoOperacionMundosException('Las credenciales del destino deben ser un fichero local directamente gestionado.');
         }
         foreach ($identidad['carpetas'] as $carpeta) {
             foreach ([$identidad['control'], $identidad['instantaneas'], $identidad['credenciales'], $identidad['mantenimiento']] as $externa) {
                 if ($externa === $carpeta || str_starts_with($externa.'/', $carpeta.'/')) {
-                    throw new RuntimeException('Los registros de control, instantáneas y credenciales deben estar fuera de las carpetas restauradas.');
+                    throw new RechazoOperacionMundosException('Los registros de control, instantáneas y credenciales deben estar fuera de las carpetas restauradas.');
                 }
             }
         }
         if (str_starts_with($identidad['control'].'/', $identidad['instantaneas'].'/') || str_starts_with($identidad['instantaneas'].'/', $identidad['control'].'/')) {
-            throw new RuntimeException('El control de operaciones y los puntos de restauración requieren rutas independientes.');
+            throw new RechazoOperacionMundosException('El control de operaciones y los puntos de restauración requieren rutas independientes.');
         }
         if (config('app.maintenance.driver') !== 'file') {
-            throw new RuntimeException('El mantenimiento de un destino restaurable debe persistir fuera de la base.');
+            throw new RechazoOperacionMundosException('El mantenimiento de un destino restaurable debe persistir fuera de la base.');
         }
         if (config('session.driver') === 'file' && ! str_starts_with($identidad['sesiones'].'/', $this->rutaReal(storage_path('framework')).'/')) {
-            throw new RuntimeException('No se puede verificar el aislamiento de las sesiones locales.');
+            throw new RechazoOperacionMundosException('No se puede verificar el aislamiento de las sesiones locales.');
         }
         if (! config('vida.instantaneas.mantenimiento') && ! (app()->environment('testing') && preg_match('/^vida_testing(?:_test_[0-9]+)?$/', $identidad['base']['base']))) {
-            throw new RuntimeException('El destino necesita mantenimiento para operaciones globales.');
+            throw new RechazoOperacionMundosException('El destino necesita mantenimiento para operaciones globales.');
         }
         $cola = config('queue.default');
         $cache = config('cache.default');
         if (! in_array(config("queue.connections.{$cola}.driver"), ['database', 'sync'], true)
             || ! in_array(config("cache.stores.{$cache}.driver"), ['database', 'file', 'array'], true)
             || ! in_array(config('session.driver'), ['database', 'file', 'array'], true)) {
-            throw new RuntimeException('No se puede verificar el aislamiento de la cola, caché y sesiones del destino.');
+            throw new RechazoOperacionMundosException('No se puede verificar el aislamiento de la cola, caché y sesiones del destino.');
         }
         foreach ([config("queue.connections.{$cola}.connection"), config("cache.stores.{$cache}.connection"), config("cache.stores.{$cache}.lock_connection"), config('session.connection')] as $conexion) {
             if ($conexion !== null && $conexion !== config('database.default')) {
-                throw new RuntimeException('La cola, caché y sesiones deben usar los recursos del destino certificado.');
+                throw new RechazoOperacionMundosException('La cola, caché y sesiones deben usar los recursos del destino certificado.');
             }
         }
     }
@@ -116,7 +115,7 @@ final class DestinoMundos
     private function rutaReal(string $ruta): string
     {
         if (! str_starts_with($ruta, '/') || str_contains($ruta, '/..') || $ruta === '/') {
-            throw new RuntimeException('El destino contiene una ruta no válida.');
+            throw new RechazoOperacionMundosException('El destino contiene una ruta no válida.');
         }
         $real = realpath($ruta);
         if ($real !== false) {
