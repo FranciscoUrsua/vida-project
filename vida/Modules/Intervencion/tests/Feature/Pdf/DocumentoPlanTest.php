@@ -129,19 +129,11 @@ class DocumentoPlanTest extends TestCase
         }
     }
 
-    /** TF-PFE-08 — Con `ninguno`, la ficha sigue en el diagnóstico y propone sus objetivos específicos. */
+    /** TF-PFE-08 — Con `ninguno`, el diagnóstico propone objetivos específicos aunque el catálogo no tenga generales. */
     #[Test]
     public function tf_pfe_08_diagnostico_desacoplado_del_documento(): void
     {
         $this->tipoPlanMayores->update(['valoraciones_en_documento' => 'ninguno']);
-        // Sin objetivos generales en el catálogo, el modal no enseña los específicos (BACKLOG)
-        ObjetivoCatalogo::create([
-            'tipo_plan_id' => $this->tipoPlanMayores->id,
-            'nivel' => 'general',
-            'texto' => 'Favorecer la permanencia en el domicilio',
-            'orden' => 1,
-            'activo' => true,
-        ]);
         $especifico = ObjetivoCatalogo::create([
             'tipo_plan_id' => $this->tipoPlanMayores->id,
             'nivel' => 'especifico',
@@ -154,9 +146,27 @@ class DocumentoPlanTest extends TestCase
         $this->assertSame(1, $this->planRosa->fichasDiagnostico()->count());
         $this->assertStringNotContainsString('valoración de autonomía', $this->textoPdf($this->planRosa->fresh()));
 
-        Livewire::test(ObjetivosPlan::class, ['planId' => $this->planRosa->id, 'plan' => $this->planRosa->fresh(), 'editable' => true])
+        $componente = Livewire::test(ObjetivosPlan::class, ['planId' => $this->planRosa->id, 'plan' => $this->planRosa->fresh(), 'editable' => true])
             ->assertDontSee($especifico->texto)
             ->call('abrirModalObjetivo')
+            ->assertSee($especifico->texto)
+            ->assertDontSee('Objetivos generales')
+            ->set('objetivosCatalogoSeleccionados', [$especifico->id])
+            ->call('guardarObjetivosDesdeCatalogo');
+
+        $this->assertSame(1, $this->planRosa->objetivos()->where('objetivo_catalogo_id', $especifico->id)->count());
+
+        $general = ObjetivoCatalogo::create([
+            'tipo_plan_id' => $this->tipoPlanMayores->id,
+            'nivel' => 'general',
+            'texto' => 'Favorecer la permanencia en el domicilio',
+            'orden' => 1,
+            'activo' => true,
+        ]);
+        $componente->call('abrirModalObjetivo')
+            ->assertSee('Objetivos generales')
+            ->assertSee($general->texto)
+            ->assertSee('Objetivos específicos')
             ->assertSee($especifico->texto);
     }
 

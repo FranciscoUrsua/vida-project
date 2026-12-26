@@ -24,6 +24,16 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 
 <!-- Las propuestas nuevas se añaden debajo, de la más antigua a la más reciente. Las resueltas se borran (el historial está en git). -->
 
+## PD-2026-12-26-01
+
+- **Fecha y hora:** 2026-12-26 19:00 (Europe/Madrid)
+- **Tarea:** LHF-02, corrección del catálogo de objetivos específicos sin objetivos generales.
+- **Fichero y sección:** `docs/manual-usuario/intervencion.md`, sección `#abrir-plan`.
+- **Texto actual (literal):** «5. Defina los objetivos, actuaciones, compromisos y participantes que correspondan al tipo de plan. Revise el plan con la persona según el proceso del servicio.»
+- **Texto propuesto:** ampliar el paso 5 para indicar que los objetivos generales del catálogo y los específicos derivados de las fichas del diagnóstico son independientes; pueden aparecer unos u otros, y un catálogo con solo específicos sigue ofreciendo esos objetivos. Conservar la acción de redactar un objetivo libre. Validar nombres y secuencia en la pantalla vigente antes de incorporar la redacción.
+- **Motivo:** la corrección hace visible una opción del catálogo que el manual no describe todavía. El manual está marcado como borrador pendiente de validación en pantalla.
+- **Estado:** pendiente
+
 ## PD-2026-12-10-03
 
 - **Fecha y hora:** 2026-12-10 12:32 (Europe/Madrid)

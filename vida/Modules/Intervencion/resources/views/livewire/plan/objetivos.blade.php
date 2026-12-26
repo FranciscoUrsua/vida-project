@@ -217,7 +217,7 @@
                         </button>
                         @endif
                     </div>
-                @elseif($this->objetivosCatalogo->isEmpty())
+                @elseif($this->objetivosCatalogo->isEmpty() && $this->objetivosEspecificosCatalogo->isEmpty())
                     <p class="text-body-secondary fst-italic mb-0">
                         No hay objetivos activos configurados en el catálogo para este tipo de plan.
                         Usa "Objetivo libre" para redactar uno manualmente, o configura los objetivos del catálogo en Configuración.
@@ -227,6 +227,7 @@
                     @php $yaEnPlan = array_flip($this->catalogoIdsEnPlan); @endphp
 
                     {{-- Objetivos generales --}}
+                    @if($this->objetivosCatalogo->isNotEmpty())
                     <p class="text-body-secondary small mb-2 fw-semibold">Objetivos generales</p>
                     <div class="d-flex flex-column gap-2 mb-4">
                         @foreach($this->objetivosCatalogo as $oc)
@@ -249,6 +250,7 @@
                         </div>
                         @endforeach
                     </div>
+                    @endif
 
                     {{-- Objetivos específicos (solo si hay fichas con área temática coincidente) --}}
                     @if($this->objetivosEspecificosCatalogo->isNotEmpty())
