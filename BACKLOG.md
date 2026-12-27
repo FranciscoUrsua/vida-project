@@ -42,15 +42,13 @@ Las tareas puramente operativas de preparación y datos de staging se trasladan 
 
 **Correcciones del informe de calidad del 27 de diciembre** (2026-12-27) · transversal. **Hecho el 27 dic:** `8b93d6e9`, `d50f491c` y `51df8646`; ver CHANGELOG.
 
-**Pendientes pequeños de diciembre:** la configuración automática de escalas de informe permanece bajo D-03. PD-2026-12-26-01 propone aclarar en el manual de usuario el uso independiente de objetivos generales y específicos.
+**Pendientes pequeños de diciembre:** la configuración automática de escalas de informe permanece bajo D-03.
 
 **Informes de calidad del 9 al 26 de diciembre:** las correcciones de seguridad, comentarios, módulos, permisos, Madrid, protección y mundos constan cerradas en CHANGELOG. La nocturna 51918818382 falló TF-QC-32 en `29e37e72`; el PHPDoc fue corregido después y TF-QC-32 pasó en `74a3f272`. Se mantiene la cautela sobre credenciales históricas; los preparativos de staging se consultan en el guion de aceptación (§2.3), sin afirmar que se hayan ejecutado.
 
-**Decisiones abiertas conservadas:** DS-2026-12-14-03 (aplicada, a confirmar) y D-03. Las PD de la separación municipal y de mundos continúan pendientes según sus registros.
+**Decisiones abiertas conservadas:** DS-2026-12-14-03 (aplicada, a confirmar) y D-03.
 
-**Mundos, 22–26 dic:** fases 0–5 y las correcciones Grok están publicadas; ver CHANGELOG. La purga del control está hecha y programada los martes a las 4:00 fuera de producción (LHF-10, DS-2026-12-26-03); queda PD-2026-12-26-03. `composer audit` y `npm audit` de producción están limpios; el aviso agregado que GitHub imprimió al hacer push (1 moderada, 1 baja) sigue sin detalle accesible.
-
-**PHPStan completo en local tumba staging** (2026-12-01) · transversal. El VPS de staging es la máquina de desarrollo (1 CPU, 2 GB RAM): PHPStan sin rutas (`--memory-limit=2G`) llena el swap. Propuesta para `AGENTS.md` §5 en PD-2026-12-26-04 (LHF-11): en esta máquina, análisis por rutas; el completo y el trinquete, en el CI, con una rama y pull request cuando se retire código con entradas en el baseline. (Los otros dos puntos de la entrada original, `concurrency` del despliegue y `flock` del cron, se hicieron el 2026-12-02.)
+**Mundos, 22–26 dic:** fases 0–5 y las correcciones Grok están publicadas; ver CHANGELOG. La purga del control está hecha y programada los martes a las 4:00 fuera de producción (LHF-10, DS-2026-12-26-03). `composer audit` y `npm audit` de producción están limpios; el aviso agregado que GitHub imprimió al hacer push (1 moderada, 1 baja) sigue sin detalle accesible.
 
 **Symfony 8 (actualización mayor)** (2026-12-03) · Dependencias PHP. `composer update laravel/framework --with-dependencies` subía los componentes de Symfony de 7.4 a 8.2; se descartó al corregir los avisos de Laravel y solo se subió el framework (12.75.0). Hacerlo aparte, con la suite nocturna a mano.
 
@@ -97,7 +95,7 @@ Las tareas puramente operativas de preparación y datos de staging se trasladan 
 
 ## 2.2 Cierre de capas, mundos y documentación del producto
 
-- **Capas y mundos:** fases 0–5 y correcciones de diciembre publicadas. Revisar el destino de los ejemplos de configuración de `ParametroInformeSeeder`, `AgendaSeeder`, `DocumentosSeeder` e `IntervencionSeeder` según [mundos.md](docs/mundos.md) §2. Conservar los ejemplos hasta determinar su capa; los cuatro parámetros de informe de Madrid no aparecen en el paquete actual y su necesidad se valida en el plan de implantación. Revisar y resolver PD-2026-12-22-01, 02 y 03 y PD-2026-12-23-01, 02 y 03.
+- **Capas y mundos:** fases 0–5 y correcciones de diciembre publicadas. Revisar el destino de los ejemplos de configuración de `ParametroInformeSeeder`, `AgendaSeeder`, `DocumentosSeeder` e `IntervencionSeeder` según [mundos.md](docs/mundos.md) §2. Conservar los ejemplos hasta determinar su capa; los cuatro parámetros de informe de Madrid no aparecen en el paquete actual y su necesidad se valida en el plan de implantación.
 - **Completar los manuales de la 1.0 y el procedimiento de instalación** (2026-12-22): desarrollar y mantener [manual de usuario](docs/manual-usuario/README.md), [manual de administración](docs/manual-administracion/README.md), guías de configuración, entornos/datos y autoría de paquetes municipales. Completar la separación del [runbook genérico](docs/puesta-en-produccion.md) y los detalles propios de Madrid; actualizar las referencias documentales. Mantenerlo coherente con README y la separación de capas. La ayuda contextual y enlaces de portada se analizarán aparte (§3.2).
 - Los defectos de producto o de documentación que se detecten en la aceptación de instalación, mundos e instantáneas y demás recorridos deberán registrarse aquí si bloquean la 1.0. La ejecución manual de aceptación no es deuda de desarrollo.
 
@@ -336,10 +334,6 @@ La fecha de cierre de la versión 1.0 no fija por sí sola la fecha de puesta en
 ## 2026-12-14 — Municipios: `tipo_numeracion` de los centros del paquete de Madrid
 
 El dataset de centros (`docs/referencia/madrid/centros/centros.yaml`) trae en `tipo_numeracion` los códigos del callejero del Ayuntamiento (`V` en 274 centros, `NUM` en 10, `T` en 3), y el enum `TipoNumeracion` solo admite `numero`, `sin_numero` y `km`. El cargador los deja fuera y los lista (tarea 2.3: no se traduce un valor del dataset). Está por decidir si se traducen en la conversión a columnas del proyecto (tarea 3.2) o si el enum gana esos valores.
-
-## 2026-12-14 — Demo: reemplazo global de mundos pendiente
-
-Fase 1 (22 dic): eliminado el truncado de `demo:reset` y retirada la acción en Filament. Los cinco mundos de formato histórico no se pueden cargar hasta la fase 2. Falta el reemplazo mediante una instantánea limpia conforme a [mundos.md](docs/mundos.md) §5.3 (fase 4) y la integración del backoffice (fase 5). Ver encargo de §2.2. Las UO propias de los mundos deberán quedar bajo la organización municipal según sus requisitos, sin crear raíces competidoras.
 
 ## 2026-12-15 — Demo: seeders de prueba del CIAM atados a Madrid
 
