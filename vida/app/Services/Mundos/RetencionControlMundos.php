@@ -9,11 +9,12 @@ use Illuminate\Support\Str;
 /**
  * Retención del registro de control de mundos (DS-2026-12-25-01, LHF-10): las solicitudes
  * completadas o fallidas se conservan 30 días y los resultados completados o fallidos, 90,
- * contados desde su fecha de fin. Todo lo demás se conserva: solicitudes pendientes, en curso o
+ * contados desde su fecha de fin. Los resultados anteriores a LHF-10 no la tienen: cuentan desde su
+ * `fecha` (DS-2026-12-26-03). Todo lo demás se conserva: solicitudes pendientes, en curso o
  * interrumpidas, resultados en preparación, en restauración o con la recuperación pendiente,
- * estados desconocidos, registros sin fecha de fin fiable (los resultados anteriores a LHF-10 no
- * la tienen), ilegibles y el resultado de una solicitud que no ha terminado. No toca instantáneas,
- * puntos de recuperación ni la barrera de operación pendiente.
+ * estados desconocidos, solicitudes sin fecha de fin, fechas que no se pueden leer, registros
+ * ilegibles y el resultado de una solicitud que no ha terminado. No toca instantáneas, puntos de
+ * recuperación ni la barrera de operación pendiente.
  *
  * Trabaja con la exclusión del destino y el candado de las solicitudes, para no cruzarse con el
  * procesador, la carga, la creación ni la restauración; si hay una operación pendiente de
@@ -61,6 +62,9 @@ final class RetencionControlMundos
             }
         }
         $resultados = $this->leer($control, 'resultados');
+        foreach ($resultados['registros'] as $id => $registro) {
+            $resultados['registros'][$id]['fin'] = $registro['fin'] ?? $registro['fecha'] ?? null;
+        }
 
         return [
             'solicitudes' => $this->aplicar($solicitudes, $ahora->subDays(self::DIAS_SOLICITUDES), [], $aplicar),

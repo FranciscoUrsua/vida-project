@@ -55,4 +55,6 @@ Schedule::call(fn (LatidoPlanificador $latido) => $latido->registrar())->everyMi
 
 if (! app()->isProduction()) {
     Schedule::command('vida:mundos:procesar')->everyMinute()->evenInMaintenanceMode()->name('mundos:procesar');
+    // Registro de control de mundos: solicitudes de más de 30 días y resultados de más de 90 (DS-2026-12-26-03)
+    Schedule::command('vida:mundos:purgar-control --aplicar')->weeklyOn(2, '04:00')->withoutOverlapping()->name('mundos:purgar-control');
 }

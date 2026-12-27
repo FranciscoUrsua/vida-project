@@ -12,13 +12,14 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schedule as ScheduleFacade;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * TF-LH1-09 a 15 — Retención del control de mundos (`vida:mundos:purgar-control`,
- * DS-2026-12-25-01; LHF-10 de docs/instrucciones-cli/2026-12-low-hanging-fruit-1.0.md).
+ * TF-LH1-09 a 15, 18 y 19 — Retención del control de mundos (`vida:mundos:purgar-control`,
+ * DS-2026-12-25-01 y DS-2026-12-26-03; LHF-10 de docs/instrucciones-cli/2026-12-low-hanging-fruit-1.0.md).
  *
  * Todo en una carpeta temporal del proceso: control, carpetas restaurables, instantáneas y
  * credenciales. El reloj está fijado; las fechas de fin se escriben a mano.
@@ -75,7 +76,7 @@ class RetencionControlMundosTest extends TestCase
         $this->assertFileExists($resultadoDeSolicitudVieja);
     }
 
-    /** TF-LH1-10 — Lo que no ha terminado, los estados de recuperación, los desconocidos y los resultados sin fin se conservan aunque sean de 2020. [negativo] */
+    /** TF-LH1-10 — Lo que no ha terminado, los estados de recuperación, los desconocidos y las solicitudes sin fin se conservan aunque sean de 2020. [negativo] */
     #[Test]
     public function conserva_lo_no_terminado_aunque_sea_antiguo(): void
     {
@@ -86,7 +87,7 @@ class RetencionControlMundosTest extends TestCase
         foreach (['en_curso', 'preparando', 'restaurando', 'recuperacion_pendiente', 'recuperada', 'rechazada', 'otro'] as $estado) {
             $conservados[] = $this->resultado($estado, 2000);
         }
-        $conservados[] = $this->resultado('completada', null);
+        $conservados[] = $this->solicitud('completada', null);
         $conservados[] = $this->resultado('completada', 'no es una fecha');
 
         $this->artisan('vida:mundos:purgar-control', ['--aplicar' => true])->assertSuccessful();
@@ -181,9 +182,9 @@ class RetencionControlMundosTest extends TestCase
         $this->assertFileExists($vieja);
     }
 
-    /** TF-LH1-15 — Los resultados finales guardan su fecha de fin; los intermedios, no. El planificador no lanza la purga. */
+    /** TF-LH1-15 — Los resultados finales guardan su fecha de fin; los intermedios, no. */
     #[Test]
-    public function los_resultados_finales_anotan_fin_y_la_purga_no_se_programa(): void
+    public function los_resultados_finales_anotan_fin(): void
     {
         $registro = app(RegistroOperaciones::class);
         $id = (string) Str::uuid();
@@ -192,9 +193,54 @@ class RetencionControlMundosTest extends TestCase
 
         $registro->guardar(['id' => $id, 'fecha' => now()->toIso8601String(), 'estado' => 'completada']);
         $this->assertSame(now()->toIso8601String(), $registro->obtener($id)['fin']);
+    }
 
-        $programados = collect(app(Schedule::class)->events())->map(fn ($evento) => (string) $evento->command);
-        $this->assertFalse($programados->contains(fn (string $comando) => str_contains($comando, 'purgar-control')));
+    /** TF-LH1-18 — Un resultado antiguo sin fin cuenta 90 días desde su `fecha`; sin fecha legible se conserva. [negativo] */
+    #[Test]
+    public function un_resultado_sin_fin_cuenta_desde_su_fecha(): void
+    {
+        $viejo = $this->resultado('completada', null, fecha: now()->subDays(91)->toIso8601String());
+        $viejoFallido = $this->resultado('fallida', null, fecha: now()->subDays(91)->toIso8601String());
+        $conservados = [
+            $this->resultado('completada', null, fecha: now()->subDays(89)->toIso8601String()),
+            $this->resultado('completada', null, fecha: 'no es una fecha'),
+            $this->resultado('completada', null, fecha: null),
+            $this->resultado('recuperada', null, fecha: now()->subDays(2000)->toIso8601String()),
+        ];
+
+        $this->artisan('vida:mundos:purgar-control', ['--aplicar' => true])->assertSuccessful();
+
+        $this->assertFileDoesNotExist($viejo);
+        $this->assertFileDoesNotExist($viejoFallido);
+        foreach ($conservados as $ruta) {
+            $this->assertFileExists($ruta);
+        }
+    }
+
+    /** TF-LH1-19 — La purga se programa cada semana con `--aplicar` fuera de producción; en producción, no. [negativo] */
+    #[Test]
+    public function la_purga_se_programa_solo_fuera_de_produccion(): void
+    {
+        $purgas = fn () => collect($this->planificador()->events())->filter(fn ($evento) => str_contains((string) $evento->command, 'purgar-control'))->values();
+
+        $fuera = $purgas();
+        $this->assertCount(1, $fuera);
+        $this->assertStringContainsString('--aplicar', (string) $fuera[0]->command);
+        $this->assertSame('0 4 * * 2', $fuera[0]->expression);
+        $this->assertTrue($fuera[0]->withoutOverlapping);
+
+        $this->app['env'] = 'production';
+        $this->assertCount(0, $purgas());
+    }
+
+    /** Planificador con las tareas de `routes/console.php` leídas de nuevo, en el entorno actual. */
+    private function planificador(): Schedule
+    {
+        $this->app->instance(Schedule::class, new Schedule);
+        ScheduleFacade::clearResolvedInstances();
+        require base_path('routes/console.php');
+
+        return $this->app->make(Schedule::class);
     }
 
     /** Solicitud con su estado y, si se indica, terminada hace esos días. */
@@ -203,15 +249,15 @@ class RetencionControlMundosTest extends TestCase
         return $this->registro('solicitudes', $estado, $diasDesdeFin, $id);
     }
 
-    private function resultado(string $estado, int|string|null $diasDesdeFin, ?string $id = null): string
+    private function resultado(string $estado, int|string|null $diasDesdeFin, ?string $id = null, ?string $fecha = '2020-01-01T00:00:00+00:00'): string
     {
-        return $this->registro('resultados', $estado, $diasDesdeFin, $id);
+        return $this->registro('resultados', $estado, $diasDesdeFin, $id, $fecha);
     }
 
-    private function registro(string $carpeta, string $estado, int|string|null $diasDesdeFin, ?string $id): string
+    private function registro(string $carpeta, string $estado, int|string|null $diasDesdeFin, ?string $id, ?string $fecha = '2020-01-01T00:00:00+00:00'): string
     {
         $id ??= (string) Str::uuid();
-        $datos = ['id' => $id, 'fecha' => '2020-01-01T00:00:00+00:00', 'accion' => 'cargar', 'estado' => $estado];
+        $datos = ['id' => $id, 'fecha' => $fecha, 'accion' => 'cargar', 'estado' => $estado];
         if ($diasDesdeFin !== null) {
             $datos['fin'] = is_int($diasDesdeFin) ? now()->subDays($diasDesdeFin)->toIso8601String() : $diasDesdeFin;
         }

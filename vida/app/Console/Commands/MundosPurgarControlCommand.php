@@ -7,8 +7,9 @@ use App\Services\Mundos\RetencionControlMundos;
 use Illuminate\Console\Command;
 
 /**
- * Purga explícita del registro de control de mundos (DS-2026-12-25-01, LHF-10). Sin `--aplicar`
- * solo cuenta lo que borraría. No está en el planificador: programarla es una decisión aparte.
+ * Purga del registro de control de mundos (DS-2026-12-25-01, LHF-10). Sin `--aplicar`
+ * solo cuenta lo que borraría. Fuera de producción el planificador la lanza cada semana con
+ * `--aplicar` (DS-2026-12-26-03).
  */
 class MundosPurgarControlCommand extends Command
 {
