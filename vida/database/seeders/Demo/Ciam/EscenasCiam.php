@@ -2,11 +2,13 @@
 
 namespace Database\Seeders\Demo\Ciam;
 
+use App\Enums\OrigenDireccion;
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Database\Seeders\Concerns\SoloFueraDeProduccion;
+use Database\Seeders\Demo\CentroPorDomicilio;
 use Database\Seeders\Demo\DemoRegistrador;
 use Database\Seeders\Demo\FueraDeProduccion;
 use Illuminate\Database\Eloquent\Model;
@@ -106,14 +108,21 @@ abstract class EscenasCiam extends Seeder
      */
     protected function persona(string $clave, array $datos): Ciudadano
     {
-        return $this->registrador->obtenerOCrear($clave, Ciudadano::class, fn () => Ciudadano::withoutGlobalScopes()->create($datos + [
-            'municipio' => 'Madrid',
-            'nivel_identificacion' => 'identificado',
-            'activo' => true,
-            'es_vvg' => false,
-            'es_psh' => false,
-            'colectivo_extra_protegido' => false,
-        ]));
+        return $this->registrador->obtenerOCrear($clave, Ciudadano::class, function () use ($datos): Ciudadano {
+            $persona = Ciudadano::withoutGlobalScopes()->create($datos + [
+                'municipio' => 'Madrid',
+                // Como si la escribiera un profesional: se geocodifica con el callejero, si lo hay
+                'origen_direccion' => OrigenDireccion::Profesional,
+                'nivel_identificacion' => 'identificado',
+                'activo' => true,
+                'es_vvg' => false,
+                'es_psh' => false,
+                'colectivo_extra_protegido' => false,
+            ]);
+            CentroPorDomicilio::asignar($persona);
+
+            return $persona;
+        });
     }
 
     /** Historia Social abierta en la UO del centro, con la profesional de referencia desde hoy. */

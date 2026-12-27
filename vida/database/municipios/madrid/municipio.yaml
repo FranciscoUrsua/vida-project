@@ -26,6 +26,7 @@ modulos:
   - tipos_plan
   - prestaciones
   - centros
+  - ambitos
   - consentimientos
   - servicios
   - requisitos
@@ -56,3 +57,8 @@ fuentes:
   - nombre: Organigrama del Ayuntamiento de Madrid y centros de servicios sociales (datos.madrid.es, consultados el 14 dic 2026)
     url: https://datos.madrid.es
     licencia: CC BY 4.0
+  # Criterio provisional por barrios aprobado por Francisco el 27 dic 2026 (DS-2026-12-26-06), no una
+  # fuente oficial de zonas de influencia: en producción real se trabaja por secciones censales.
+  - nombre: Ámbitos de los CSS por barrios (criterio provisional del proyecto, no oficial; DS-2026-12-26-06)
+    url: null
+    licencia: null

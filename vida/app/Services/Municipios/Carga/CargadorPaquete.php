@@ -6,6 +6,7 @@ use App\Models\MunicipioPaquete;
 use App\Services\Instantaneas\GestorInstantaneas;
 use App\Services\Mundos\DestinoMundos;
 use App\Services\Mundos\ExclusionOperaciones;
+use App\Services\Municipios\Carga\Modulos\CargaAmbitos;
 use App\Services\Municipios\Carga\Modulos\CargaCentros;
 use App\Services\Municipios\Carga\Modulos\CargaConfiguracion;
 use App\Services\Municipios\Carga\Modulos\CargaConsentimientos;
@@ -41,6 +42,8 @@ class CargadorPaquete
         CargaTiposPlan::MODULO => CargaTiposPlan::class,
         CargaPrestaciones::MODULO => CargaPrestaciones::class,
         CargaCentros::MODULO => CargaCentros::class,
+        // Después del territorio y de los centros: un ámbito une los dos
+        CargaAmbitos::MODULO => CargaAmbitos::class,
         CargaConsentimientos::MODULO => CargaConsentimientos::class,
         // Después de los centros: una prestación de un servicio puede tramitarla la UO de un centro
         CargaServicios::MODULO => CargaServicios::class,

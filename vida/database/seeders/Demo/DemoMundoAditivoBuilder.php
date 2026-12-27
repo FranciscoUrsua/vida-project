@@ -2,6 +2,7 @@
 
 namespace Database\Seeders\Demo;
 
+use App\Enums\OrigenDireccion;
 use App\Models\Ciudadano;
 use App\Models\DemoWorldRegistro;
 use App\Models\UnidadOrganizativa;
@@ -399,7 +400,7 @@ class DemoMundoAditivoBuilder
         $puerta = $f->randomElement(['A', 'B', 'C', 'D', 'Izda.', 'Dcha.']);
         $telefono = '6'.$f->numerify('########');
 
-        return Ciudadano::withoutGlobalScopes()->create([
+        $ciudadana = Ciudadano::withoutGlobalScopes()->create([
             'nombre' => $f->firstNameFemale(),
             'apellido1' => $f->lastName(),
             'apellido2' => $f->lastName(),
@@ -407,6 +408,8 @@ class DemoMundoAditivoBuilder
             // Catálogo de sexo: M = masculino, F = femenino, D = no especificado.
             'sexo' => 'F',
             'direccion_texto' => "{$tipoVia} {$nombreVia}, {$numero}, {$piso} {$puerta}, {$cp} {$municipio}",
+            // Como si la escribiera un profesional: se geocodifica con el callejero, si lo hay
+            'origen_direccion' => OrigenDireccion::Profesional,
             'tipo_via' => $tipoVia,
             'nombre_via' => $nombreVia,
             'tipo_numeracion' => 'numero',
@@ -423,6 +426,9 @@ class DemoMundoAditivoBuilder
             'es_psh' => false,
             'colectivo_extra_protegido' => false,
         ]);
+        CentroPorDomicilio::asignar($ciudadana);
+
+        return $ciudadana;
     }
 
     /**

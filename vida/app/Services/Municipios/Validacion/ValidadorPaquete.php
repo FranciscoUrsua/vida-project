@@ -39,7 +39,7 @@ use Throwable;
  */
 class ValidadorPaquete
 {
-    public const MODULOS = ['configuracion', 'organizacion', 'territorio', 'tipos_centro', 'tipos_plan', 'prestaciones', 'centros', 'consentimientos', 'servicios', 'requisitos'];
+    public const MODULOS = ['configuracion', 'organizacion', 'territorio', 'tipos_centro', 'tipos_plan', 'prestaciones', 'centros', 'ambitos', 'consentimientos', 'servicios', 'requisitos'];
 
     private const UO = 'organizacion/uo.yaml';
 
@@ -48,6 +48,11 @@ class ValidadorPaquete
     private const TIPOS_CENTRO = 'centros/tipos_centro.yaml';
 
     private const CENTROS = 'centros/centros.yaml';
+
+    private const AMBITOS = 'centros/ambitos.yaml';
+
+    /** Tipo de centro al que se le declaran ámbitos: los centros de servicios sociales (DS-2026-12-26-06). */
+    private const TIPO_CON_AMBITO = 'css_general';
 
     private const TIPOS_PLAN = 'intervencion/tipos_plan.yaml';
 
@@ -90,6 +95,7 @@ class ValidadorPaquete
         self::BARRIOS => 'territorio',
         self::SECCIONES => 'territorio',
         self::TIPOS_CENTRO => 'tipos_centro',
+        self::AMBITOS => 'ambitos',
         self::TIPOS_PLAN => 'tipos_plan',
         self::CATEGORIAS => 'prestaciones',
         self::PRESTACIONES => 'prestaciones',
@@ -118,13 +124,16 @@ class ValidadorPaquete
     /** @var array<string, bool> */
     private array $distritos = [];
 
+    /** @var array<string, string> Código de centro → código de su tipo. */
+    private array $tipoDeCentro = [];
+
     /** @var array<string, string> Código de barrio → código de distrito. */
     private array $barrios = [];
 
     public function validar(PaqueteMunicipal $paquete): ResultadoValidacion
     {
         $this->resultado = new ResultadoValidacion;
-        $this->tiposCentro = $this->uo = $this->nombresUo = $this->centros = $this->distritos = $this->barrios = [];
+        $this->tiposCentro = $this->uo = $this->nombresUo = $this->centros = $this->tipoDeCentro = $this->distritos = $this->barrios = [];
 
         $manifiesto = $this->leerYaml($paquete, 'municipio.yaml', obligatorio: true);
         if ($manifiesto === null) {
@@ -142,6 +151,7 @@ class ValidadorPaquete
         $this->tiposPlan($paquete);
         $this->prestaciones($paquete);
         $this->centros($paquete);
+        $this->ambitos($paquete);
         $this->consentimientos($paquete);
         $this->servicios($paquete);
         $this->requisitos($paquete);
@@ -404,6 +414,9 @@ class ValidadorPaquete
             $this->repetido(self::CENTROS, $donde, $nombresCentro, (string) ($centro['nombre'] ?? ''));
 
             $tipo = $centro['tipo_centro'] ?? null;
+            if (is_string($tipo)) {
+                $this->tipoDeCentro[(string) ($centro['codigo'] ?? '')] = $tipo;
+            }
             if (is_string($tipo) && ! isset($this->tiposCentro[$tipo])) {
                 $this->resultado->error(self::CENTROS, $donde, "el tipo de centro «{$tipo}» no está en ".self::TIPOS_CENTRO);
             }
@@ -418,6 +431,43 @@ class ValidadorPaquete
             $barrio = $centro['barrio_codigo'] ?? null;
             if (is_string($barrio) && $this->barrios !== [] && ($this->barrios[$barrio] ?? null) !== $distrito) {
                 $this->resultado->error(self::CENTROS, $donde, "el barrio {$barrio} no es del distrito {$distrito} en ".self::BARRIOS);
+            }
+        }
+    }
+
+    /** Ámbitos por barrios: de un CSS, con barrios del paquete y sin que un barrio esté en dos centros. */
+    private function ambitos(PaqueteMunicipal $paquete): void
+    {
+        $vistos = [];
+        /** @var array<string, string> $centroDe código de barrio => centro que lo declara */
+        $centroDe = [];
+        foreach ($this->lista($this->leerYaml($paquete, self::AMBITOS), 'ambitos', self::AMBITOS) as $i => $ambito) {
+            $centro = $ambito['centro'] ?? null;
+            $donde = $this->donde('ambitos', $i, $centro);
+            $this->reglas(self::AMBITOS, $donde, $ambito, [
+                'centro' => ['required', 'string'],
+                'tipo' => ['required', 'in:barrios'],
+                'barrios' => ['required', 'array', 'min:1'],
+                'barrios.*' => ['string', 'regex:/^\d{3}$/'],
+            ]);
+            $this->clavesConocidas(self::AMBITOS, $donde, $ambito, ['centro', 'tipo', 'barrios']);
+            if (! is_string($centro)) {
+                continue;
+            }
+            $this->repetido(self::AMBITOS, $donde, $vistos, $centro);
+            if (! isset($this->tipoDeCentro[$centro])) {
+                $this->resultado->aviso(self::AMBITOS, $donde, "el centro {$centro} no está en el paquete: su ámbito solo se carga si ya se cargó antes");
+            } elseif ($this->tipoDeCentro[$centro] !== self::TIPO_CON_AMBITO) {
+                $this->resultado->error(self::AMBITOS, $donde, "el centro {$centro} es de tipo «{$this->tipoDeCentro[$centro]}»: solo se declaran ámbitos de ".self::TIPO_CON_AMBITO);
+            }
+            foreach (array_filter((array) ($ambito['barrios'] ?? []), 'is_string') as $barrio) {
+                if ($this->barrios !== [] && ! isset($this->barrios[$barrio])) {
+                    $this->resultado->error(self::AMBITOS, $donde, "el barrio {$barrio} no está en ".self::BARRIOS);
+                }
+                if (isset($centroDe[$barrio])) {
+                    $this->resultado->error(self::AMBITOS, $donde, "el barrio {$barrio} ya está en el ámbito de {$centroDe[$barrio]}");
+                }
+                $centroDe[$barrio] = $centro;
             }
         }
     }

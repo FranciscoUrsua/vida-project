@@ -1,0 +1,173 @@
+# Ámbitos territoriales de los centros de servicios sociales (CSS) de Madrid, por barrios.
+#
+# CRITERIO PROVISIONAL POR BARRIOS aprobado por Francisco el 27 dic 2026 (DS-2026-12-26-06).
+# No procede de una fuente oficial de zonas de influencia: en producción real se trabaja por
+# secciones censales, con un reparto más granular.
+#
+# - Distrito con un solo CSS: todos sus barrios.
+# - Distrito con varios CSS: sus barrios, por orden alfabético, en tramos seguidos entre los CSS,
+#   también por orden alfabético; los primeros tramos llevan un barrio más si no salen iguales.
+#
+# Generado con `php artisan madrid:ambitos:generar` desde centros/centros.yaml y
+# territorio/barrios.csv. No editar a mano.
+ambitos:
+# Distrito 01 · Centro de Servicios Sociales Maravillas
+- centro: MAD-C-174917
+  tipo: barrios
+  barrios: ['013', '012', '014']
+# Distrito 01 · Centro de Servicios Sociales Puerta de Toledo
+- centro: MAD-C-11965
+  tipo: barrios
+  barrios: ['011', '016', '015']
+# Distrito 02 · Centro de Servicios Sociales José Villarreal
+- centro: MAD-C-11970
+  tipo: barrios
+  barrios: ['022', '027', '023', '025', '021', '024', '026']
+# Distrito 03 · Centro de Servicios Sociales Retiro
+- centro: MAD-C-11971
+  tipo: barrios
+  barrios: ['032', '033', '034', '035', '036', '031']
+# Distrito 04 · Centro de Servicios Sociales Guindalera
+- centro: MAD-C-11966
+  tipo: barrios
+  barrios: ['046', '043', '042', '044', '045', '041']
+# Distrito 05 · Centro de Servicios Sociales Santa Hortensia
+- centro: MAD-C-11967
+  tipo: barrios
+  barrios: ['056', '053', '051', '054', '055', '052']
+# Distrito 06 · Centro de Servicios Sociales María Zayas
+- centro: MAD-C-55076
+  tipo: barrios
+  barrios: ['064', '061', '066']
+# Distrito 06 · Centro de Servicios Sociales Vicente Ferrer
+- centro: MAD-C-5711384
+  tipo: barrios
+  barrios: ['063', '062', '065']
+# Distrito 07 · Centro de Servicios Sociales Marta Esquivias Tallada
+- centro: MAD-C-11963
+  tipo: barrios
+  barrios: ['074', '072', '071', '075', '073', '076']
+# Distrito 08 · Centro de Servicios Sociales Badalona
+- centro: MAD-C-11962
+  tipo: barrios
+  barrios: ['088', '081', '082', '085']
+# Distrito 08 · Centro de Servicios Sociales San Vicente de Paul
+- centro: MAD-C-5865468
+  tipo: barrios
+  barrios: ['087', '083', '084', '086']
+# Distrito 09 · Centro de Servicios Sociales Aravaca
+- centro: MAD-C-11785492
+  tipo: barrios
+  barrios: ['097', '092', '091']
+# Distrito 09 · Centro de Servicios Sociales Dehesa de la Villa.
+- centro: MAD-C-11961
+  tipo: barrios
+  barrios: ['093', '096']
+# Distrito 09 · Centro de Servicios Sociales Infante Don Juan
+- centro: MAD-C-7667734
+  tipo: barrios
+  barrios: ['095', '094']
+# Distrito 10 · Centro de Servicios Sociales Fuerte de Navidad
+- centro: MAD-C-6255479
+  tipo: barrios
+  barrios: ['107', '104', '105']
+# Distrito 10 · Centro de Servicios Sociales Gallur
+- centro: MAD-C-11981
+  tipo: barrios
+  barrios: ['106', '101']
+# Distrito 10 · Centro de Servicios Sociales Yébenes
+- centro: MAD-C-11960
+  tipo: barrios
+  barrios: ['103', '102']
+# Distrito 11 · Centro de Servicios Sociales Plaza Elíptica
+- centro: MAD-C-165907
+  tipo: barrios
+  barrios: ['117', '116', '111']
+# Distrito 11 · Centro de Servicios Sociales Vista Alegre
+- centro: MAD-C-11749537
+  tipo: barrios
+  barrios: ['112', '115']
+# Distrito 11 · Centro de Servicios Sociales Zaida
+- centro: MAD-C-5211603
+  tipo: barrios
+  barrios: ['113', '114']
+# Distrito 12 · Centro de Servicios Sociales Loyola de Palacio
+- centro: MAD-C-4821180
+  tipo: barrios
+  barrios: ['124', '125', '121', '122']
+# Distrito 12 · Centro de Servicios Sociales San Filiberto
+- centro: MAD-C-11958
+  tipo: barrios
+  barrios: ['127', '123', '126']
+# Distrito 13 · Centro de Servicios Sociales Entrevías
+- centro: MAD-C-11957
+  tipo: barrios
+  barrios: ['131', '136']
+# Distrito 13 · Centro de Servicios Sociales Pablo Neruda
+- centro: MAD-C-11972
+  tipo: barrios
+  barrios: ['133', '134']
+# Distrito 13 · Centro de Servicios Sociales Ramón Pérez de Ayala
+- centro: MAD-C-11973
+  tipo: barrios
+  barrios: ['135']
+# Distrito 13 · Centro de Servicios Sociales San Diego
+- centro: MAD-C-49836
+  tipo: barrios
+  barrios: ['132']
+# Distrito 14 · Centro de Servicios Sociales Fuente Carrantona
+- centro: MAD-C-11979
+  tipo: barrios
+  barrios: ['145', '142', '143', '144', '141', '146']
+# Distrito 15 · Centro de Servicios Sociales Canal de Panamá
+- centro: MAD-C-6552184
+  tipo: barrios
+  barrios: ['158', '157', '159', '154', '152']
+# Distrito 15 · Centro de Servicios Sociales Luis Vives
+- centro: MAD-C-11955
+  tipo: barrios
+  barrios: ['153', '156', '155', '151']
+# Distrito 16 · Centro de Servicios Sociales Concepción Arenal
+- centro: MAD-C-11978
+  tipo: barrios
+  barrios: ['165', '163', '161']
+# Distrito 16 · Centro de Servicios Sociales El Querol
+- centro: MAD-C-7829427
+  tipo: barrios
+  barrios: ['164', '162', '166']
+# Distrito 17 · Centro de Servicios Sociales Eduardo Minguito
+- centro: MAD-C-11954
+  tipo: barrios
+  barrios: ['175', '173', '174']
+# Distrito 17 · Centro de Servicios Sociales Huerta de Villaverde
+- centro: MAD-C-5886896
+  tipo: barrios
+  barrios: ['172', '171']
+# Distrito 18 · Centro de Servicios Sociales María de Echarri y Martínez
+- centro: MAD-C-11925904
+  tipo: barrios
+  barrios: ['181', '183']
+# Distrito 18 · Centro de Servicios Sociales Villa de Vallecas
+- centro: MAD-C-11968
+  tipo: barrios
+  barrios: ['182']
+# Distrito 19 · Centro de Servicios Sociales Avenida Real
+- centro: MAD-C-11977
+  tipo: barrios
+  barrios: ['191', '194']
+# Distrito 19 · Centro de Servicios Sociales Valdebernardo
+- centro: MAD-C-5169789
+  tipo: barrios
+  barrios: ['192', '193']
+# Distrito 20 · Centro de Servicios Sociales Luz Casanova
+- centro: MAD-C-5211604
+  tipo: barrios
+  barrios: ['203', '204', '207', '208']
+# Distrito 20 · Centro de Servicios Sociales Torre Arias
+- centro: MAD-C-11974
+  tipo: barrios
+  barrios: ['202', '206', '205', '201']
+# Distrito 21 · Centro de Servicios Sociales Teresa de Calcuta
+- centro: MAD-C-36367
+  tipo: barrios
+  barrios: ['212', '211', '213', '215', '214']
