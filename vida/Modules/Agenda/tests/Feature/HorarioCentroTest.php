@@ -250,7 +250,7 @@ class HorarioCentroTest extends TestCase
     }
 
     // =========================================================================
-    // Tipos de slot del centro (catálogo global, pivote horario_centro_tipo_slot)
+    // Tipos de slot del centro (catálogo global; los elige el tipo de centro)
     // =========================================================================
 
     /**

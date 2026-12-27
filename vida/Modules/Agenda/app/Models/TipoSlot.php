@@ -5,7 +5,6 @@ namespace Modules\Agenda\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\Agenda\Database\Factories\TipoSlotFactory;
 use Modules\Agenda\Enums\OrigenPermitidoSlot;
@@ -14,7 +13,7 @@ use Modules\Agenda\Enums\OrigenPermitidoSlot;
  * Tipo de atención que puede reservarse como cita en un centro.
  *
  * Define la duración, reglas de uso y el porcentaje de slots reservados
- * para urgencias. Pertenece a un HorarioCentro concreto.
+ * para urgencias. Es un catálogo global: cada tipo de centro elige los suyos.
  *
  * @property int $id
  * @property string $nombre
@@ -48,16 +47,6 @@ class TipoSlot extends Model
         'bloquea_todos_convocados' => 'boolean',
         'activo' => 'boolean',
     ];
-
-    /**
-     * Horarios de centro que ofrecen este tipo de slot.
-     *
-     * @return BelongsToMany<HorarioCentro, $this>
-     */
-    public function horariosCentro(): BelongsToMany
-    {
-        return $this->belongsToMany(HorarioCentro::class, 'horario_centro_tipo_slot')->withTimestamps();
-    }
 
     /**
      * Slots creados para este tipo de atención.

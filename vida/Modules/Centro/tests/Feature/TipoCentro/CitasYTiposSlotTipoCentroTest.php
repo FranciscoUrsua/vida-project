@@ -43,9 +43,16 @@ class CitasYTiposSlotTipoCentroTest extends TestCase
     #[Test]
     public function tf_blq_47_tipos_de_slot_en_uso(): void
     {
-        HorarioCentro::factory()->create(['centro_id' => $this->cssNorte->id])->tiposSlot()->sync([$this->entrevista->id, $this->descanso->id]);
-        HorarioCentro::factory()->create(['centro_id' => $this->cssSur->id])->tiposSlot()->sync([$this->descanso->id, $this->trabajoPropio->id]);
-        HorarioCentro::factory()->create(['centro_id' => $this->ciamVallecas->id])->tiposSlot()->sync([$this->entrevista->id]);
+        // La tabla de origen se retiró después (DS-2026-12-26-04): se recrea para probar la copia
+        (require module_path('Agenda', 'database/migrations/2026_12_27_200001_drop_horario_centro_tipo_slot_table.php'))->down();
+        foreach ([
+            [$this->cssNorte, [$this->entrevista, $this->descanso]],
+            [$this->cssSur, [$this->descanso, $this->trabajoPropio]],
+            [$this->ciamVallecas, [$this->entrevista]],
+        ] as [$centro, $tipos]) {
+            $horario = HorarioCentro::factory()->create(['centro_id' => $centro->id]);
+            DB::table('horario_centro_tipo_slot')->insert(array_map(fn (TipoSlot $t) => ['horario_centro_id' => $horario->id, 'tipo_slot_id' => $t->id], $tipos));
+        }
 
         $this->assertSame(4, app(TiposSlotEnUso::class)->asignar());
 

@@ -6,7 +6,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * B8: da a cada tipo de centro los tipos de slot que usan hoy los horarios de sus centros, sin
- * quitar ninguno que ya tenga. Lo usa la migración que lleva los tipos de slot al tipo de centro.
+ * quitar ninguno que ya tenga. Solo lo usa la migración que los lleva al tipo de centro: la tabla de
+ * origen se retiró después (DS-2026-12-26-04).
  */
 class TiposSlotEnUso
 {
