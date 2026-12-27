@@ -2,7 +2,7 @@
 
 **Origen:** repaso de las decisiones de sesión pendientes. Francisco respondió el 27 dic 2026 (18:08–18:14, hora de Madrid) las 13 DS pendientes de `decisiones-sesion.md` y pidió «cuando tengamos todas preparas un doc de instrucciones para Claude».
 **Fecha:** 2026-12-27. Escrito sobre `master` en `1edc4a9f`. Las líneas y los nombres de abajo son de ese commit; si algo se ha movido o el código no dice lo que aquí se afirma, **para y abre una `DS-…`**.
-**Estado:** listo para aplicar, salvo los puntos que cada bloque marca como parada.
+**Estado:** listo para aplicar. Las paradas de la primera versión (PISO, marcador con varios centros y fuente de los ámbitos) quedaron resueltas con las aclaraciones de Francisco del 27 dic 2026, 18:40.
 **Destinatario:** Claude CLI. Si lo aplica Codex, rigen `AGENTS.md` y no `CLAUDE.md` (`AGENTS.md` §7).
 **Quién aplica qué:** el CLI toca el código de aplicación (`vida/app`, `vida/Modules`, vistas, seeders, migraciones, `vida/database/municipios/`, `vida/routes/console.php`, `vida/config/`, `vida/.env.example`), los tests y los ficheros de la raíz que le corresponden: `CHANGELOG-122026.md`, `SESSION.md`, `BACKLOG.md`, `propuestas-docs.md` y `decisiones-sesion.md`. **No** toca `AGENTS.md`, `CLAUDE.md` ni `docs/`: el cambio de documentación va como `PD-…` en `propuestas-docs.md`, y las dudas como `DS-…` en `decisiones-sesion.md`.
 **Orden:** de menor riesgo y más rápido a mayor entidad. Bloques 1 a 9; los bloques 8 (hueco sustituido) y 9 (ámbitos de los CSS) son encargos aparte y pueden quedar para después de los demás. Un commit por bloque, salvo el bloque 6 (un commit por decisión) y el bloque 7 (uno por retirada).
@@ -29,7 +29,7 @@ gh run list --workflow quality.yml --limit 1
 gh run list --workflow nightly-tests.yml --limit 1
 ```
 
-Comprueba que el código sigue como se describe en cada bloque. Numeración de tests propuesta, libre en `1edc4a9f`: `TF-LH1-16` a `TF-LH1-23` (el último usado es `TF-LH1-15`), `TF-PAD-35` (último `TF-PAD-34`), `TF-BLQ-73` y `TF-BLQ-74` (último `TF-BLQ-72`), `TF-MUN-28` a `TF-MUN-30` (último `TF-MUN-27`) y `TF-ASG-35` (último `TF-ASG-34`). Compruébalo con `git grep -nE 'TF-(LH1-(1[6-9]|2[0-3])|PAD-35|BLQ-7[34]|MUN-(28|29|30)|ASG-35)'`; si alguno está ocupado, toma el siguiente libre y dilo en el CHANGELOG.
+Comprueba que el código sigue como se describe en cada bloque. Numeración de tests propuesta, libre en `1edc4a9f`: `TF-LH1-16` a `TF-LH1-23` (el último usado es `TF-LH1-15`), `TF-PAD-35` (último `TF-PAD-34`), `TF-BLQ-73` a `TF-BLQ-75` (último `TF-BLQ-72`), `TF-MUN-28` a `TF-MUN-31` (último `TF-MUN-27`) y `TF-ASG-35` (último `TF-ASG-34`). Compruébalo con `git grep -nE 'TF-(LH1-(1[6-9]|2[0-3])|PAD-35|BLQ-7[345]|MUN-(28|29|30|31)|ASG-35)'`; si alguno está ocupado, toma el siguiente libre y dilo en el CHANGELOG.
 
 ## Bloque 1 — Idioma por defecto `es` (DS-2026-12-15-03)
 
@@ -113,11 +113,17 @@ Comprueba que el código sigue como se describe en cada bloque. Numeración de t
 2. **Caso (b), opción 2.** En `actuaEnElUltimoPlanDelCentro()`, un plan con `centro_id` nulo cuenta como del centro de su historia (el mismo criterio con que `2026_11_14_100003` rellenó `centro_id` desde la historia). No escribas `centro_id` en los planes: solo cambia la comparación. Sigue contando solo el plan más reciente.
 3. No cambies la vía de quien marcó fuera de estos casos, ni el historial de marcas.
 
-**Aviso (parada posible).** «Centro activo de quien la marcó» no está guardado en la marca. `CentroDeUsuario::centroActivo()` depende de la sesión y del horario de hoy de **quien pregunta**, así que no sirve para saber el centro de otra persona. `CentroDeUsuario::centros($marcador)` da los centros activos con adscripción vigente del marcador. Si quien marcó tiene exactamente un centro ahí, es ese. Si tiene varios o ninguno, no elijas por tu cuenta: implementa solo el caso de un único centro, deja el resto como está y abre una `DS-…` preguntando qué centro cuenta. Si quien marcó ya no existe (`usuario_id` nulo), nadie nuevo la retira por esta vía.
+**Aclaración de Francisco (27 dic 2026, 18:40):** «Respecto a la DS-2026-12-17-01, si hay un profesional marcador con varios centros vamos a utilizar como criterio el último centro activo. Si el profesional marcador no está adscrito a ningún centro, no debería poder marcar como protegido a un ciudadano.»
+
+**Cómo se determina «el último centro activo».** `CentroDeUsuario::centroActivo()` no sirve: depende de la sesión y del horario de hoy de **quien pregunta**, no del marcador. Las adscripciones están en `usuario_uo` (`App\Models\UsuarioUo`: `usuario_id`, `unidad_organizativa_id`, `tipo_vinculo`, `fecha_inicio` (date), `fecha_fin` (date, nulo = vigente), `created_at`, `id`). Una adscripción es vigente si `fecha_fin` es nula o `>= hoy` (`scopeVigentes()`). `CentroDeUsuario::centros($usuario)` da los centros **activos** cuya UO está entre las adscripciones vigentes del usuario.
+
+4. **Último centro activo del marcador:** entre las adscripciones vigentes del marcador a la UO de un centro activo, la de `fecha_inicio` más reciente; a igual `fecha_inicio`, la de `id` más alto (la creada después). Su centro es «el último centro activo». Si el marcador ya no existe (`usuario_id` nulo) o no tiene ningún centro activo, nadie nuevo la retira por esta vía.
+5. **Marcar sin centro.** `CiudadanoPolicy::marcarProtegida()` (líneas 110–124) no mira hoy las adscripciones de quien marca. Añade que quien marca tenga al menos un centro activo (`CentroDeUsuario::centros($usuario)` no vacía), tanto por la vía de intervención como por la de dirección. `ProteccionCiudadanoService::marcar()` autoriza con esa policy, así que queda cubierto. **No** cambies `marcarPorAltaVvg()`, que marca sin policy porque lo decide la excepción de padrón ya autorizada; si crees que también debe exigirlo, dilo en el cierre sin cambiarlo.
 
 **Tests** (`Modules/Ciudadania/tests/Feature/Bloqueantes/ProteccionPersonaTest.php`):
 
-- `TF-BLQ-73`: marca sin centro de persona sin historia (o con historia sin centro); la supervisión adscrita al único centro activo de quien marcó la retira; otra supervisión no. [negativo]
+- `TF-BLQ-73`: marca sin centro de persona sin historia (o con historia sin centro); con un marcador con varios centros activos, la retira la supervisión adscrita al último centro activo del marcador (el de `fecha_inicio` más reciente; a igual fecha, `id` mayor), y no la supervisión de otro de sus centros ni una adscripción cerrada. [negativo]
+- `TF-BLQ-75`: un profesional sin adscripción vigente a ningún centro activo no puede marcar como protegido a un ciudadano, aunque cumpla el resto de `marcarProtegida()`; con una adscripción vigente, sí. [negativo]
 - `TF-BLQ-74`: plan antiguo sin `centro_id` cuyo centro de historia es el de la marca cuenta como plan más reciente de ese centro para quien marcó; si hay un plan posterior en ese centro, manda el posterior.
 
 ## Bloque 6 — Separación de Madrid: fichas generales, objetivos de la Guía y etiquetas configurables (DS-2026-12-14-11, DS-2026-12-15-01, DS-2026-12-15-02)
@@ -173,9 +179,23 @@ Tres commits, uno por decisión.
 2. No renombres tablas, modelos, columnas, códigos documentales ni claves internas (`plan_actuaciones_ayuntamiento`, `PlanActuacionAyuntamiento`, `piso_firmados`, `piso_firmado`).
 3. Los comentarios de código que dicen «PISO» o «Ayuntamiento» no son etiquetas visibles: no los cambies en este bloque.
 
-**Aviso (contradicción: parar la parte de «PISO»).** La respuesta dice que en Madrid el plan principal «sigue siendo PISO», pero en el paquete de Madrid el tipo principal (`asp_general`) se llama «Plan de Intervención Social (ASP)» (`database/municipios/madrid/intervencion/tipos_plan.yaml`), y `tipos_plan` no tiene nombre corto ni sigla. Con «{nombre del tipo de plan} firmado» Madrid mostraría «Plan de Intervención Social (ASP) firmado», no «PISO firmado». **No cambies los textos de «PISO firmado»** y abre una `DS-…` con este dato para que Francisco diga qué nombre usar. Haz la parte de «Ayuntamiento».
+**Aclaración de Francisco (27 dic 2026, 18:40):** «Aclaramos lo del "PISO": creamos un campo sigla o nombre corto para todos los tipos de plan.» Con ella queda desbloqueada la parte de «PISO firmado».
 
-**Test.** `TF-MUN-30`: con `nombre_organizacion` = «Ayuntamiento de Madrid», la sección dice «Compromisos del Ayuntamiento de Madrid»; con otro valor, ese valor; vacío, el texto neutro.
+4. **Campo nuevo `sigla`** en `tipos_plan` (sigla o nombre corto), opcional, para todos los tipos de plan:
+   - migración nueva que añade `sigla` (`string`, nullable, por ejemplo 30 caracteres) a `tipos_plan`, con `down()` que la quita;
+   - `Modules\Intervencion\app\Models\TipoPlan`: añádelo a `$fillable` y un método, por ejemplo `nombreCorto()`, que devuelve `sigla` si no está vacía y `nombre` si lo está;
+   - `app/Filament/Resources/TipoPlanResource.php`: `TextInput::make('sigla')` con la etiqueta «Sigla o nombre corto», opcional y con el mismo límite de longitud; si la tabla o el detalle listan campos, puedes mostrarlo;
+   - validación del paquete: `app/Services/Municipios/Validacion/ValidadorPaquete.php`, reglas de `intervencion/tipos_plan.yaml` (líneas 320–330), admite `sigla` opcional con el mismo límite;
+   - carga: `app/Services/Municipios/Carga/Modulos/CargaTiposPlan.php` incluye `sigla` en `$datos` al crear y al comparar;
+   - paquete de Madrid: `database/municipios/madrid/intervencion/tipos_plan.yaml`, `sigla: PISO` solo en `asp_general` (el principal). Los demás tipos no llevan sigla salvo que Francisco lo diga.
+5. **«PISO firmado»** pasa a «{nombre corto del tipo de plan del plan} firmado», con `nombreCorto()` del tipo de plan del plan (que en el plan principal es el principal). En Madrid, con `sigla: PISO`, sigue diciendo «PISO firmado». Aplícalo a las pantallas de `piso-firmado-upload.blade.php`, los mensajes de `PisoFirmadoUpload`, el título del documento en `PisoFirmadoService` (línea 89) y el texto de auditoría de `lang/es/auditoria.php` (línea 107). En el aviso de vigilancia (`ComprobacionTiposPlan`, «Ningún tipo de plan activo es el principal (el PISO)»), usa el nombre corto del tipo principal si lo hay; si no hay tipo principal, no hay sigla que leer: deja «el plan principal».
+6. No renombres `piso_firmados`, el código documental `piso_firmado` ni el nombre guardado del tipo documental «PISO firmado» (`2026_11_16_100001`); si ese nombre se muestra al usuario en alguna pantalla, anótalo en el cierre sin cambiarlo.
+7. **Instalaciones existentes:** el cargador solo crea, así que un `asp_general` ya cargado (staging) no recibe la sigla y mostrará su `nombre` hasta que se ponga en el backoffice o se haga la recarga limpia. No escribas una migración de datos que la rellene; dilo en el cierre.
+
+**Tests.**
+
+- `TF-MUN-30`: con `nombre_organizacion` = «Ayuntamiento de Madrid», la sección dice «Compromisos del Ayuntamiento de Madrid»; con otro valor, ese valor; vacío, el texto neutro.
+- `TF-MUN-31`: tras `vida:municipio:cargar madrid`, `asp_general` tiene `sigla` = «PISO» y el plan principal muestra «PISO firmado» en la subida y en el título del documento; con la sigla vacía, muestra «{nombre} firmado»; con otra sigla, «{sigla} firmado». Ajusta `PisoFirmadoTest` si sus datos no tienen sigla.
 
 ## Bloque 7 — Publicar las migraciones que retiran `horario_centro_tipo_slot` y `horarios_centro.modo_agenda` (DS-2026-12-26-04)
 
@@ -220,18 +240,32 @@ Tres commits, uno por decisión.
 
 **Hoy.** `ambitos_territoriales` (`2026_05_13_100002`) admite `ciudad_completa`, `demarcacion_oficial`, `barrios`, `secciones_censales` y `poligono_gis`. El paquete `database/municipios/madrid/` trae `territorio/distritos.csv`, `barrios.csv` y `secciones_censales.csv`, y centros con el barrio y distrito de su dirección, pero ningún ámbito. Ni `ValidadorPaquete` ni los módulos de carga tratan ámbitos. `AsignacionCentroService::asignarPorDireccion()` ya devuelve la asignación vigente si la persona tiene centro. `DemoCiamGuionSeeder::luciaAsignadaAlCss()` asigna a Lucía a mano.
 
-**Qué hacer, en este orden.**
+**Aclaración de Francisco (27 dic 2026, 18:40):** «Respecto a los ámbitos, aunque no es correcto porque se trabaja con secciones censales, vamos a adoptar este criterio:
+- Si el CSS está en un distrito con un solos CSS, se le asigna toda la población de ese distrito (todos sus barrios).
+- Si el CSS está en un distrito con dos o más CSS, se reparten los barrios entre los N CSS del distrito, simplemente repasando los barrios por orden alfabético.
+Esto nos vale para la asignación automática de un CSS según la dirección postal del ciudadano, y aunque en la vida real el criterio es más granular para que el reparto de la carga de trabajo sea más equitativa, de momento nos sirve.»
 
-1. **Antes de generar ningún dato**, comprueba si existe una fuente oficial que asigne barrios o secciones censales a cada CSS: en `docs/referencia/madrid/` (fuentes, centros, README) o en `datos.madrid.es` / Ayuntamiento de Madrid. En `1edc4a9f`, `docs/referencia/madrid/fuentes/209094-0-centros-servicios-sociales.csv` trae el barrio y el distrito de la **dirección** de cada CSS, que no es su zona de influencia; los «ámbitos de actuación» que aparecen en `centros.yaml` son de los centros ASPA, no de los CSS. Una búsqueda del 27 dic 2026 no encontró en `datos.madrid.es` un conjunto que relacione barrios o secciones con cada CSS.
-2. **Si no hay una fuente oficial verificable, para este bloque**: no generes ámbitos, no los deduzcas del barrio de la dirección del centro ni del distrito, y abre una `DS-…` que diga dónde has buscado. Se mantiene `luciaAsignadaAlCss()` (criterio 5).
-3. Si hay fuente oficial verificable, aplica los criterios aprobados, guardando la fuente (nombre, URL, fecha de consulta y licencia) junto a los datos:
-   - (1) el paquete de Madrid declara los ámbitos de los CSS desde esa fuente;
-   - (2) `vida:municipio:validar` exige que no se solapen y `vida:municipio:cargar` los carga de forma idempotente y solo creando;
+Con ella el bloque queda desbloqueado: los ámbitos salen de este criterio provisional, no de una fuente de zonas de influencia. Ya no hay que buscar esa fuente ni parar por no encontrarla.
+
+**Datos del paquete (`62a3e31b`).** `territorio/distritos.csv` (`codigo;nombre;latitud;longitud`, 21 distritos), `territorio/barrios.csv` (`codigo;codigo_distrito;codigo_en_distrito;nombre`, 131 barrios) y `centros/centros.yaml`, con 40 centros `css_general`, cada uno con `distrito_codigo` y `barrio_codigo` de su dirección. Todos los distritos tienen al menos un CSS: 7 con uno (02, 03, 04, 05, 07, 14, 21), 10 con dos (01, 06, 08, 12, 15, 16, 17, 18, 19, 20), 3 con tres (09, 10, 11) y 1 con cuatro (13). `ambitos_territoriales` guarda una fila por unidad, con `referencia_id` y `referencia_tipo`.
+
+**Qué hacer.**
+
+1. **Criterio, distrito a distrito**, usando solo los centros `css_general` del paquete y el `distrito_codigo` de cada CSS:
+   - un solo CSS en el distrito: ese CSS recibe todos los barrios del distrito;
+   - N ≥ 2 CSS: se ordenan los barrios del distrito alfabéticamente por `nombre` y los CSS del distrito por `nombre` alfabético (desempate por `codigo`). Se reparten en N tramos seguidos: los primeros `B mod N` tramos tienen `B div N + 1` barrios y el resto `B div N`, con B = número de barrios. El tramo i va al CSS i. Así cada barrio queda en un solo CSS y el reparto es determinista.
+   - Orden alfabético: sin distinguir mayúsculas ni acentos (por ejemplo, «Á» como «A»), y a igual nombre, por `codigo`.
+   - Si algún CSS no tiene `distrito_codigo`, o algún distrito con barrios no tiene CSS, no lo resuelvas por tu cuenta: para y abre una `DS-…`.
+2. **Datos.** Declara los ámbitos en el paquete de Madrid como ámbitos de tipo `barrios`, uno por barrio y CSS, por ejemplo en `database/municipios/madrid/centros/ambitos.yaml`, generados con un script reproducible que aplique el criterio (puedes dejar el script junto a los datos del paquete). Cada CSS, distrito, barrio y código sale del propio paquete; no añadas centros ni barrios.
+3. **Carácter provisional.** Anota en el fichero de ámbitos (cabecera) y en `municipio.yaml` (por ejemplo, en `fuentes`) que es un **criterio provisional por barrios aprobado por Francisco el 27 dic 2026 (DS-2026-12-26-06)**, que en producción real se trabaja por secciones censales y que no procede de una fuente oficial de zonas de influencia.
+4. **Criterios aprobados:**
+   - (1) el paquete declara los ámbitos de los CSS con este criterio;
+   - (2) `vida:municipio:validar` comprueba que los barrios existen, que ningún barrio está en dos CSS y que los ámbitos son de CSS; `vida:municipio:cargar` los carga de forma idempotente y solo creando;
    - (3) el mundo geocodifica sus domicilios con el callejero del paquete y deja actuar a `AsignacionCentroService`; sin cobertura o con ambigüedad, la persona queda en la bandeja de asignaciones pendientes y el mundo no falla;
-   - (4) una recarga no reasigna a nadie que ya tenga centro, tampoco si lo cambió un profesional;
+   - (4) una recarga no reasigna a nadie que ya tenga centro, tampoco si lo cambió un profesional (`asignarPorDireccion()` ya respeta la asignación vigente; compruébalo);
    - (5) `luciaAsignadaAlCss()` solo se retira cuando la asignación por domicilio funcione con los ámbitos cargados.
 
-**Tests** (solo si hay fuente): `TF-ASG-35` y siguientes: validación de solapes, carga idempotente, mundo sin cobertura que no falla y recarga que no reasigna.
+**Tests:** `TF-ASG-35` y siguientes: el reparto de un distrito con un CSS y de uno con varios (tramos y orden), validación de solapes, carga idempotente, mundo sin cobertura que no falla y recarga que no reasigna.
 
 ## Reglas
 
@@ -256,10 +290,10 @@ Tres commits, uno por decisión.
 - **No** cambiar nada por DS-2026-12-14-07 ni DS-2026-12-14-10.
 - **No** bloquear la búsqueda por documento ni añadir selector de tipo de documento.
 - **No** tocar `'timezone' => 'UTC'`.
-- **No** cambiar los textos de «PISO firmado» hasta que se resuelva la DS del aviso del bloque 6.3.
+- **No** renombrar `piso_firmados` ni el código documental `piso_firmado`; los textos visibles de «PISO firmado» usan la sigla del tipo de plan (bloque 6.3).
 - **No** sustituir con una migración las etiquetas antiguas de `prestacion.objetivo_general` en instalaciones existentes.
 - **No** cambiar el esquema de `citas` ni borrar huecos con citas históricas.
-- **No** generar ámbitos de los CSS sin fuente oficial verificable.
+- **No** generar ámbitos de los CSS con otro criterio que el provisional aprobado en DS-2026-12-26-06, ni presentarlos como zonas de influencia oficiales.
 - **No tocar** `AGENTS.md`, `CLAUDE.md` ni `docs/`.
 - **No** `git add -A`, `.`, `-u` ni `commit -a`. `git add` fichero a fichero. No añadir `.claude/hooks/__pycache__/`.
 
@@ -268,5 +302,5 @@ Tres commits, uno por decisión.
 - Pint `--test` y PHPStan nivel 6 en verde, sin entradas nuevas en el baseline.
 - Los tests nuevos y la regresión de cada bloque en verde. El run de «Calidad de código» del último commit, en verde.
 - Cada DS aplicada, marcada `aplicada` en `decisiones-sesion.md` con su commit.
-- Las paradas (PISO, centro activo del marcador con varios centros, fuente de los ámbitos), si se dan, con su `DS-…` abierta y listada en el cierre.
+- Las `DS-…` abiertas, si las hay (por ejemplo, un CSS sin distrito en el bloque 9), listadas en el cierre.
 - `CHANGELOG-122026.md`, `SESSION.md` y `BACKLOG.md` al día.
