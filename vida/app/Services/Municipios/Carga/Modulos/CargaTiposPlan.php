@@ -29,7 +29,7 @@ class CargaTiposPlan implements ModuloPaquete
         }
 
         foreach ($paquete->yaml('intervencion/tipos_plan.yaml')['tipos_plan'] ?? [] as $plan) {
-            $datos = ['nombre' => $plan['nombre'], 'ambito' => $plan['ambito'], 'descripcion' => $plan['descripcion'] ?? null];
+            $datos = ['nombre' => $plan['nombre'], 'sigla' => $plan['sigla'] ?? null, 'ambito' => $plan['ambito'], 'descripcion' => $plan['descripcion'] ?? null];
             $existente = TipoPlan::where('slug', $plan['slug'])->first();
             if ($existente !== null) {
                 $informe->existente(self::MODULO);

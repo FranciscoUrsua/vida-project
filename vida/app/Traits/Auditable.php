@@ -6,6 +6,7 @@ use App\Enums\AccionAuditEnum;
 use App\Models\Audit;
 use App\Observers\AuditObserver;
 use App\Services\AuditService;
+use App\Support\Auditoria\NombreModeloAuditoria;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 /**
@@ -70,7 +71,7 @@ trait Auditable
      */
     public function resumenAuditoria(AccionAuditEnum $accion, array $antes, array $despues): ?string
     {
-        $modelo = __('auditoria.modelos')[static::class] ?? 'un registro';
+        $modelo = NombreModeloAuditoria::de(static::class);
 
         return match ($accion) {
             AccionAuditEnum::Crear => "Registró {$modelo}",

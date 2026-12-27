@@ -3,6 +3,7 @@
 namespace Modules\Intervencion\Tests\Feature\Livewire;
 
 use App\Models\User;
+use App\Support\Auditoria\NombreModeloAuditoria;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Events\QueryExecuted;
@@ -10,6 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Livewire\Livewire;
+use LogicException;
 use Modules\Intervencion\Enums\EstadoPlan;
 use Modules\Intervencion\Http\Livewire\DerivacionesPlan;
 use Modules\Intervencion\Http\Livewire\EncargosProfesionales;
@@ -20,6 +22,7 @@ use Modules\Intervencion\Http\Livewire\Plan\ParticipantesPlan;
 use Modules\Intervencion\Http\Livewire\PlanPage;
 use Modules\Intervencion\Models\Ficha;
 use Modules\Intervencion\Models\ObjetivoCatalogo;
+use Modules\Intervencion\Models\PlanActuacionAyuntamiento;
 use Modules\Intervencion\Models\PlanCambio;
 use Modules\Intervencion\Models\PlanParticipante;
 use Modules\Intervencion\Services\PlanDeIntervencionService;
@@ -28,6 +31,7 @@ use Modules\Intervencion\Services\Planes\FirmasPlanService;
 use Modules\Intervencion\Services\Planes\ParticipantesPlanService;
 use Modules\Intervencion\Services\PlanPdfService;
 use Modules\Intervencion\Tests\Concerns\CircuitoTestSetup;
+use Modules\Organizacion\Services\ConfiguracionService;
 use Modules\Prestaciones\Models\Prestacion;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
@@ -215,6 +219,37 @@ class SeccionesPlanTest extends TestCase
         Livewire::test(ActuacionesAyuntamientoPlan::class, ['planId' => $this->pisoAna->id])
             ->set('nuevaActuacionPrestacionId', $prestacion->id)->call('guardarActuacionAyto')->assertForbidden();
         $this->assertSame(1, $this->pisoAna->actuacionesCiudadano()->count());
+    }
+
+    /** TF-MUN-30 — La sección, el índice y el error nombran a la entidad configurada; sin ella, un texto neutro (DS-2026-12-15-02). */
+    #[Test]
+    public function tf_mun_30_los_compromisos_nombran_a_la_entidad(): void
+    {
+        $this->actingAs($this->tsNorte);
+        $casos = [
+            'Ayuntamiento de Madrid' => ['del Ayuntamiento de Madrid', 'Ayuntamiento de Madrid'],
+            'Diputación de Ejemplo' => ['de la Diputación de Ejemplo', 'Diputación de Ejemplo'],
+            'Bienestar Social de Ejemplo' => ['de Bienestar Social de Ejemplo', 'Bienestar Social de Ejemplo'],
+            '' => ['de la entidad', 'Entidad'],
+        ];
+
+        foreach ($casos as $entidad => [$deLaEntidad, $enElIndice]) {
+            app(ConfiguracionService::class)->set('nombre_organizacion', $entidad);
+
+            Livewire::test(ActuacionesAyuntamientoPlan::class, ['planId' => $this->pisoAna->id])
+                ->assertSee("Compromisos {$deLaEntidad}")
+                ->call('abrirModalActuacionAyto')
+                ->assertSee("Nueva actuación {$deLaEntidad}");
+            Livewire::test(PlanPage::class, ['plan' => $this->pisoAna])
+                ->assertSeeInOrder(['Objetivos', $enElIndice, 'Ciudadano', 'Participantes']);
+            $this->assertSame("un compromiso {$deLaEntidad} en el plan", NombreModeloAuditoria::de(PlanActuacionAyuntamiento::class));
+            try {
+                PlanActuacionAyuntamiento::create(['plan_id' => $this->pisoAna->id]);
+                $this->fail('Sin prestación no se guarda');
+            } catch (LogicException $e) {
+                $this->assertStringContainsString("Las actuaciones {$deLaEntidad} deben", $e->getMessage());
+            }
+        }
     }
 
     /** TF-PG-53 — Alta de participante autorizada; quien no edita el plan, no. [positivo + negativo] */

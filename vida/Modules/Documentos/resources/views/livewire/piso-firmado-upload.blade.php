@@ -5,12 +5,12 @@
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
             <h2 class="h6 fw-semibold d-flex align-items-center gap-2 mb-0">
                 <x-heroicon-o-document-check class="icon-16" aria-hidden="true"/>
-                PISO firmado
+                {{ $this->nombrePlan }} firmado
             </h2>
             @if($this->puedeSubir)
                 <button type="button" wire:click="abrir" class="btn btn-outline-primary btn-sm">
                     <x-heroicon-o-arrow-up-tray class="icon-14" aria-hidden="true"/>
-                    {{ $this->activo ? 'Sustituir PISO firmado' : 'Subir PISO firmado' }}
+                    {{ $this->activo ? 'Sustituir' : 'Subir' }} {{ $this->nombrePlan }} firmado
                 </button>
             @endif
         </div>
@@ -22,7 +22,7 @@
         @if($this->activo)
             @php $url = $this->urlDocumento(); @endphp
             <p class="small mb-0 mt-2">
-                PISO firmado el {{ $this->activo->created_at->format('d/m/Y') }},
+                {{ $this->nombrePlan }} firmado el {{ $this->activo->created_at->format('d/m/Y') }},
                 subido por {{ $this->activo->subidoPor?->nombreVisible() }}.
                 @if($url)
                     <a href="{{ $url }}" target="_blank" rel="noopener">Ver documento</a>
@@ -32,7 +32,7 @@
                 <p class="small text-body-secondary mb-0">{{ $this->activo->observaciones }}</p>
             @endif
         @else
-            <p class="small text-body-secondary mb-0 mt-2">Aún no se ha subido el PISO firmado por el profesional y la persona.</p>
+            <p class="small text-body-secondary mb-0 mt-2">Aún no se ha subido el {{ $this->nombrePlan }} firmado por el profesional y la persona.</p>
         @endif
     </div>
 
@@ -48,7 +48,7 @@
             <div class="modal-dialog modal-dialog-centered">
                 <form class="modal-content border-0 shadow" wire:submit="subir">
                     <div class="modal-header">
-                        <h2 id="modal-piso-titulo" class="modal-title fs-6">{{ $this->activo ? 'Sustituir PISO firmado' : 'Subir PISO firmado' }}</h2>
+                        <h2 id="modal-piso-titulo" class="modal-title fs-6">{{ $this->activo ? 'Sustituir' : 'Subir' }} {{ $this->nombrePlan }} firmado</h2>
                         <button type="button" wire:click="cerrar" aria-label="Cerrar" class="btn-close"></button>
                     </div>
                     <div class="modal-body d-flex flex-column gap-3">
@@ -56,7 +56,7 @@
                             <div class="alert alert-danger py-2 mb-0" role="alert">{{ $errorSubida }}</div>
                         @endif
                         <p class="small text-body-secondary mb-0">
-                            Escaneo del PISO impreso con la firma manuscrita del profesional y de la persona.
+                            Escaneo del {{ $this->nombrePlan }} impreso con la firma manuscrita del profesional y de la persona.
                             @if($this->activo) El anterior se conserva en la carpeta como versión anterior. @endif
                         </p>
                         <div>

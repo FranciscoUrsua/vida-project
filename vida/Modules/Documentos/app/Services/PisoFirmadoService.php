@@ -86,7 +86,7 @@ class PisoFirmadoService
                     canal: CanalCaptura::Escaneo,
                     vinculos: [$this->ciudadanoDe($plan), $plan],
                     nombreOriginal: $fichero->getClientOriginalName(),
-                    titulo: 'PISO firmado',
+                    titulo: ($plan->tipoPlan?->nombreCorto() ?? 'Plan').' firmado',
                 ))->id;
             }
 

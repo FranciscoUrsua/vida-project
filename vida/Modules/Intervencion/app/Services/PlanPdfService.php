@@ -13,6 +13,7 @@ use Modules\Intervencion\Enums\ContenidoValoracionesDocumento;
 use Modules\Intervencion\Models\PlanDeIntervencion;
 use Modules\Intervencion\Models\TipoPlan;
 use Modules\Intervencion\Services\Planes\InstrumentosPlanService;
+use Modules\Organizacion\Services\IdentidadMunicipio;
 
 /**
  * Servicio de generación del PDF del Plan de Intervención Social (PISO).
@@ -81,6 +82,7 @@ class PlanPdfService
             'rotuloDiagnostico' => $tipo?->rotuloDiagnostico() ?? TipoPlan::ROTULO_DIAGNOSTICO_DEFECTO,
             'valoraciones' => $tipo->valoraciones_en_documento ?? ContenidoValoracionesDocumento::Referencia,
             'escalas' => $this->escalas($plan, $tipo),
+            'deLaEntidad' => app(IdentidadMunicipio::class)->deLaEntidad(),
         ])->render();
 
         $pdf = Pdf::loadHTML($html)

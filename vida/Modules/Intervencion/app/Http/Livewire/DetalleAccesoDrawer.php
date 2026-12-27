@@ -9,6 +9,7 @@ use App\Models\UnidadOrganizativa;
 use App\Queries\AccesosExpedienteQuery;
 use App\Support\Auditoria\CambiosAuditoria;
 use App\Support\Auditoria\ClasificacionAcceso;
+use App\Support\Auditoria\NombreModeloAuditoria;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
@@ -215,7 +216,7 @@ class DetalleAccesoDrawer extends Component
     /** Nombre del registro afectado («Registro» en el detalle). */
     public function nombreRegistro(Audit $acceso): string
     {
-        $modelo = ((array) __('auditoria.modelos'))[$acceso->auditable_type] ?? 'un registro';
+        $modelo = NombreModeloAuditoria::de($acceso->auditable_type);
 
         return mb_strtoupper(mb_substr($modelo, 0, 1)).mb_substr($modelo, 1);
     }

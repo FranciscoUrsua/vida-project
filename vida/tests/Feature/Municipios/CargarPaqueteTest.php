@@ -51,6 +51,9 @@ class CargarPaqueteTest extends TestCase
         $this->assertSame('atencion_psicologica_menores', TipoConsentimiento::findOrFail($plan->parametros['tipo_id'])->codigo);
         $this->assertSame(2, RequisitoAccion::count());
 
+        // TF-MUN-31 (DS-2026-12-15-02): solo el tipo principal lleva sigla
+        $this->assertSame(['asp_general' => 'PISO'], TipoPlan::whereNotNull('sigla')->pluck('sigla', 'slug')->all());
+
         // El administrador cambia tres cosas en el backoffice
         TipoCentro::where('codigo', 'css_general')->firstOrFail()->update(['siglas' => 'CSSG']);
         Prestacion::where('codigo', '010100')->firstOrFail()->update(['nombre' => 'Información y orientación (renombrada)']);

@@ -6,7 +6,7 @@
     <div class="card-header bg-transparent d-flex align-items-center justify-content-between">
         <div class="d-flex align-items-center gap-2 fw-semibold">
             <x-heroicon-o-building-office class="icon-16"/>
-            Compromisos del Ayuntamiento
+            Compromisos {{ $deLaEntidad }}
         </div>
         @if($this->editable)
         <button wire:click="abrirModalActuacionAyto" class="btn btn-outline-secondary btn-sm">
@@ -63,7 +63,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
             <div class="modal-header">
-                <h5 class="modal-title">Nueva actuación del Ayuntamiento</h5>
+                <h5 class="modal-title">Nueva actuación {{ $deLaEntidad }}</h5>
                 <button type="button" class="btn-close" wire:click="$set('modalActuacionAytoAbierto', false)"></button>
             </div>
             <div class="modal-body d-flex flex-column gap-3">
@@ -111,7 +111,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
             <div class="modal-header">
-                <h5 class="modal-title">Editar actuación del Ayuntamiento</h5>
+                <h5 class="modal-title">Editar actuación {{ $deLaEntidad }}</h5>
                 <button type="button" class="btn-close"
                         wire:click="$set('modalEditarActuacionAytoAbierto', false)"
                         aria-label="Cerrar"></button>

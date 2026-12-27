@@ -322,6 +322,7 @@ class ValidadorPaquete
             $this->reglas(self::TIPOS_PLAN, $donde, $plan, [
                 'slug' => ['required', 'string', 'regex:/^[a-z0-9_]+$/'],
                 'nombre' => ['required', 'string', 'max:255'],
+                'sigla' => ['nullable', 'string', 'max:30'],
                 'ambito' => ['required', 'in:asp,especializado'],
                 'descripcion' => ['nullable', 'string'],
                 'principal' => ['boolean'],

@@ -11,6 +11,7 @@ use Modules\Intervencion\Http\Livewire\Concerns\SeccionDePlan;
 use Modules\Intervencion\Models\PlanActuacionAyuntamiento;
 use Modules\Intervencion\Models\PlanDeIntervencion;
 use Modules\Intervencion\Services\Planes\CompromisosPlanService;
+use Modules\Organizacion\Services\IdentidadMunicipio;
 use Modules\Prestaciones\Models\Prestacion;
 
 /**
@@ -143,7 +144,7 @@ class ActuacionesAyuntamientoPlan extends Component
 
     public function render(): View
     {
-        return view('intervencion::livewire.plan.actuaciones-ayuntamiento');
+        return view('intervencion::livewire.plan.actuaciones-ayuntamiento', ['deLaEntidad' => app(IdentidadMunicipio::class)->deLaEntidad()]);
     }
 
     /** Cierra el modal de edición y vuelve a leer las actuaciones. */

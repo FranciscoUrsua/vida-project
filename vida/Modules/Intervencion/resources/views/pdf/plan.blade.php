@@ -298,7 +298,7 @@ body {
                                 text-transform: uppercase; letter-spacing: 0.3px;
                                 margin-bottom: 4px; border-bottom: 1px solid #C7BFB5;
                                 padding-bottom: 2px;">
-                        Del Ayuntamiento
+                        {{ ucfirst($deLaEntidad) }}
                     </div>
                     @if($plan->actuacionesAyuntamiento->isNotEmpty())
                         <table class="piso-tabla">

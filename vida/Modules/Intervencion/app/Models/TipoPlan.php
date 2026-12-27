@@ -33,6 +33,7 @@ use Modules\Intervencion\Enums\PeriodicidadSeguimiento;
  * @property int $id
  * @property string $slug Identificador estable no editable
  * @property string $nombre
+ * @property string|null $sigla Sigla o nombre corto
  * @property string $ambito 'asp' | 'especializado'
  * @property bool $es_principal Tipo del plan principal (el PISO)
  * @property bool $admite_entrada_directa Admite planes especializados sin plan ASP previo
@@ -58,7 +59,7 @@ class TipoPlan extends Model
     protected $table = 'tipos_plan';
 
     protected $fillable = [
-        'slug', 'nombre', 'ambito', 'es_principal', 'admite_entrada_directa', 'descripcion', 'activo', 'eliminable',
+        'slug', 'nombre', 'sigla', 'ambito', 'es_principal', 'admite_entrada_directa', 'descripcion', 'activo', 'eliminable',
         'titulo_documento', 'rotulo_diagnostico', 'valoraciones_en_documento', 'escalas_en_documento', 'periodicidad_defecto',
     ];
 
@@ -177,6 +178,12 @@ class TipoPlan extends Model
     public function recomendacionesEscala(): HasMany
     {
         return $this->hasMany(TipoPlanEscalaRecomendada::class)->orderBy('orden');
+    }
+
+    /** Con el que lo nombran las pantallas («PISO firmado»): la sigla o, sin ella, el nombre. */
+    public function nombreCorto(): string
+    {
+        return filled($this->sigla) ? $this->sigla : $this->nombre;
     }
 
     public function tituloDocumento(): string

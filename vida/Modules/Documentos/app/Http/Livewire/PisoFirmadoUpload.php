@@ -20,7 +20,7 @@ use Modules\Intervencion\Models\PlanDeIntervencion;
 /**
  * PISO firmado del plan (fase 5, paso 4, F5-4), en `PlanPage`.
  *
- * Muestra «PISO firmado el [fecha], subido por [usuario]» con enlace al documento y,
+ * Muestra «[sigla del tipo de plan] firmado el [fecha], subido por [usuario]» con enlace al documento y,
  * para el responsable del plan o la supervisión de su centro en un PISO activo, la
  * subida del escaneo con las dos firmas manuscritas (que sustituye al anterior si lo
  * hay). Solo se pinta en el plan principal (PISO). Todo se autoriza en el servidor.
@@ -28,6 +28,7 @@ use Modules\Intervencion\Models\PlanDeIntervencion;
  * @property-read PlanDeIntervencion|null $plan
  * @property-read PisoFirmado|null $activo
  * @property-read bool $puedeSubir
+ * @property-read string $nombrePlan
  */
 class PisoFirmadoUpload extends Component
 {
@@ -50,6 +51,13 @@ class PisoFirmadoUpload extends Component
     public function plan(): ?PlanDeIntervencion
     {
         return PlanDeIntervencion::withoutGlobalScopes()->find($this->planId);
+    }
+
+    /** Sigla o nombre del tipo de plan, para «PISO firmado» (DS-2026-12-15-02). */
+    #[Computed]
+    public function nombrePlan(): string
+    {
+        return $this->plan?->tipoPlan?->nombreCorto() ?? 'Plan';
     }
 
     #[Computed]
@@ -98,7 +106,7 @@ class PisoFirmadoUpload extends Component
                 'fichero' => ['required', 'file', 'max:'.config('documentos.max_subida_kb')],
                 'observaciones' => ['nullable', 'string', 'max:2000'],
             ],
-            ['fichero.required' => 'Elige el escaneo del PISO firmado.', 'fichero.max' => 'El fichero supera el tamaño máximo de subida.'],
+            ['fichero.required' => "Elige el escaneo del {$this->nombrePlan} firmado.", 'fichero.max' => 'El fichero supera el tamaño máximo de subida.'],
         );
 
         $this->errorSubida = null;
@@ -118,7 +126,7 @@ class PisoFirmadoUpload extends Component
         $this->modalAbierto = false;
         $this->reset(['fichero', 'observaciones']);
         unset($this->activo);
-        session()->flash('piso-ok', 'PISO firmado guardado.');
+        session()->flash('piso-ok', "{$this->nombrePlan} firmado guardado.");
     }
 
     /** Renderiza el bloque (vacío si el plan no es el principal). */

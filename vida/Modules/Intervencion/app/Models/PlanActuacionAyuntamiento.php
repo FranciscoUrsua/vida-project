@@ -8,6 +8,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\Intervencion\Models\Concerns\CiudadanoDelPlan;
+use Modules\Organizacion\Services\IdentidadMunicipio;
 use Modules\Prestaciones\Models\Prestacion;
 
 /**
@@ -56,7 +57,7 @@ class PlanActuacionAyuntamiento extends Model
         static::saving(function (self $actuacion): void {
             if (empty($actuacion->prestacion_id)) {
                 throw new \LogicException(
-                    'Las actuaciones del Ayuntamiento deben estar vinculadas a una prestación del catálogo.'
+                    'Las actuaciones '.app(IdentidadMunicipio::class)->deLaEntidad().' deben estar vinculadas a una prestación del catálogo.'
                 );
             }
         });

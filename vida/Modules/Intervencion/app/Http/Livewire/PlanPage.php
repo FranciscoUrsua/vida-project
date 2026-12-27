@@ -30,6 +30,7 @@ use Modules\Intervencion\Services\Planes\EdicionPlan;
 use Modules\Intervencion\Services\Planes\FirmasPlanService;
 use Modules\Intervencion\Services\Planes\TiposPlanAbribles;
 use Modules\Intervencion\Services\PlanPdfService;
+use Modules\Organizacion\Services\IdentidadMunicipio;
 use Modules\Requisitos\Enums\AccionRequisito;
 use Modules\Requisitos\Livewire\Concerns\VerificaRequisitos;
 use Modules\Requisitos\Support\ContextoAccion;
@@ -848,7 +849,7 @@ class PlanPage extends Component
      */
     public function render(): View
     {
-        return view('intervencion::livewire.plan-page')
+        return view('intervencion::livewire.plan-page', ['entidad' => app(IdentidadMunicipio::class)->entidad() ?: 'Entidad'])
             ->layout('layouts.operativo');
     }
 }

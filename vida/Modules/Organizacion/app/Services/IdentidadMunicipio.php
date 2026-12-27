@@ -16,6 +16,19 @@ class IdentidadMunicipio
         return $this->valor('nombre_organizacion');
     }
 
+    /** «del Ayuntamiento de…», «de la Diputación de…»; sin nombre configurado, «de la entidad». */
+    public function deLaEntidad(): string
+    {
+        $entidad = $this->entidad();
+
+        return match (true) {
+            $entidad === '' => 'de la entidad',
+            preg_match('/^(ayuntamiento|cabildo|concello|concejo|consejo|consell|consorcio|instituto|municipio|servicio)\b/iu', $entidad) === 1 => "del {$entidad}",
+            preg_match('/^(agencia|ciudad|comarca|comunidad|consejería|diputación|fundación|junta|mancomunidad)\b/iu', $entidad) === 1 => "de la {$entidad}",
+            default => "de {$entidad}",
+        };
+    }
+
     public function municipio(): string
     {
         return $this->valor('municipio');

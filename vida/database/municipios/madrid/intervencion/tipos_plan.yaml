@@ -3,6 +3,7 @@
 tipos_plan:
   - slug: asp_general
     nombre: Plan de Intervención Social (ASP)
+    sigla: PISO
     ambito: asp
     descripcion: Plan de intervención integral gestionado por el TSR de Atención Social Primaria.
     principal: true

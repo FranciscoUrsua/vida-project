@@ -71,6 +71,11 @@ class TipoPlanResource extends Resource
                         ->required()
                         ->maxLength(120),
 
+                    TextInput::make('sigla')
+                        ->label('Sigla o nombre corto')
+                        ->maxLength(30)
+                        ->helperText('Con el que lo nombran las pantallas. Vacío: el nombre del plan.'),
+
                     Select::make('ambito')
                         ->label('Ámbito')
                         ->options([
@@ -210,6 +215,10 @@ class TipoPlanResource extends Resource
                 TextColumn::make('nombre')
                     ->label('Nombre')
                     ->searchable(),
+
+                TextColumn::make('sigla')
+                    ->label('Sigla')
+                    ->placeholder('—'),
 
                 TextColumn::make('ambito')
                     ->label('Ámbito')

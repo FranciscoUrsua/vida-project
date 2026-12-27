@@ -3,6 +3,7 @@
 namespace Modules\Documentos\Tests\Feature\Informes;
 
 use App\Models\User;
+use App\Support\Auditoria\NombreModeloAuditoria;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Livewire\Features\SupportTesting\Testable;
@@ -122,6 +123,29 @@ class PisoFirmadoTest extends TestCase
             ->assertForbidden();
 
         $this->assertSame(0, PisoFirmado::count());
+    }
+
+    /** TF-MUN-31 — «{sigla o nombre del tipo de plan} firmado» en la subida, el documento y la auditoría (DS-2026-12-15-02). */
+    #[Test]
+    public function tf_mun_31_el_plan_firmado_lleva_la_sigla_del_tipo(): void
+    {
+        foreach ([['PISO', 'PISO'], [null, 'Plan de Intervención Social (ASP)'], ['', 'Plan de Intervención Social (ASP)'], ['PIF', 'PIF']] as [$sigla, $esperado]) {
+            $this->pisoAna->tipoPlan->update(['nombre' => 'Plan de Intervención Social (ASP)', 'sigla' => $sigla]);
+            PisoFirmado::query()->delete();
+
+            Livewire::actingAs($this->tsNorte)
+                ->test(PisoFirmadoUpload::class, ['planId' => $this->pisoAna->id])
+                ->assertSee("Subir {$esperado} firmado")
+                ->call('abrir')->call('subir')
+                ->assertSee("Elige el escaneo del {$esperado} firmado.");
+            $this->subirComo($this->tsNorte, $this->pisoAna)
+                ->assertHasNoErrors()
+                ->assertSee("{$esperado} firmado guardado.")
+                ->assertSee("Sustituir {$esperado} firmado");
+
+            $this->assertSame("{$esperado} firmado", PisoFirmado::activos()->sole()->documento->titulo);
+            $this->assertSame("el {$esperado} firmado", NombreModeloAuditoria::de(PisoFirmado::class));
+        }
     }
 
     /**

@@ -24,10 +24,13 @@ final class ComprobacionTiposPlan implements ComprobacionVigilancia
             return null;
         }
 
+        $principal = TipoPlan::principal();
+        $nombre = 'el plan principal'.($principal === null ? '' : " ({$principal->nombreCorto()})");
+
         return new FalloVigilancia(
             'tipos_plan',
             'no hay ningún tipo de plan principal activo',
-            'Ningún tipo de plan activo es el principal (el PISO): la Historia Social no ofrece «+ Abrir plan». '
+            "Ningún tipo de plan activo es {$nombre}: la Historia Social no ofrece «+ Abrir plan». "
                 .'Marcar el principal en el backoffice (Tipos de plan).',
             'sin_principal',
         );
