@@ -43,6 +43,11 @@
                 Introduce el número completo: solo se encuentran coincidencias exactas.
             </p>
         @endif
+        @if($avisoDocumento)
+            <div class="alert alert-warning small py-2 mt-2 mb-0" role="status">
+                Revisa el número: si es un DNI o NIE, el formato o la letra de control no son válidos. La búsqueda se ha hecho igualmente.
+            </div>
+        @endif
     </div>
 
     {{-- Resultados --}}

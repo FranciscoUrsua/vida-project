@@ -10,6 +10,7 @@ use App\Services\AmbitoUsuario;
 use App\Services\Busqueda\IndiceBusquedaCiudadanos;
 use App\Services\PresentacionPersona;
 use App\Services\ResolucionAccesoProtegido;
+use App\Support\IdentificadorFiscalEspanol;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -51,6 +52,9 @@ class BuscarCiudadanoPage extends Component
     /** La búsqueda por nombre no tenía ninguna palabra de 3 letras o más (B15) */
     public bool $terminoCorto = false;
 
+    /** El término tiene forma de DNI o NIE y no es válido (DS-2026-12-26-02). Depende solo del texto, no de los resultados */
+    public bool $avisoDocumento = false;
+
     /** @var array<int, array<string, mixed>> Resultados de la búsqueda */
     public array $resultados = [];
 
@@ -80,6 +84,9 @@ class BuscarCiudadanoPage extends Component
         $this->buscado = true;
         $this->resultados = [];
         $this->terminoCorto = false;
+        $this->avisoDocumento = $this->campoBusqueda === 'doc'
+            && IdentificadorFiscalEspanol::parece($this->query)
+            && ! IdentificadorFiscalEspanol::esValido($this->query);
 
         if ($this->campoBusqueda === 'nombre' && ! app(IndiceBusquedaCiudadanos::class)->buscable($this->query, $this->fechaNacimiento)) {
             $this->terminoCorto = trim($this->query) !== '';

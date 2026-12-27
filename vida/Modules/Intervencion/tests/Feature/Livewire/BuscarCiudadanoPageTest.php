@@ -14,6 +14,7 @@ use Database\Seeders\PermisosSeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
+use Modules\Ciudadania\Models\CiudadanoIdentificador;
 use Modules\Intervencion\Http\Livewire\BuscarCiudadanoPage;
 use Modules\Intervencion\Http\Livewire\CiudadanoPage;
 use Modules\Mensajes\Models\Alerta;
@@ -23,7 +24,7 @@ use Tests\TestCase;
 /**
  * Tests funcionales del componente Livewire BuscarCiudadanoPage.
  *
- * TF-LW-BUS-01 a TF-LW-BUS-10
+ * TF-LW-BUS-01 a TF-LW-BUS-10, TF-LH1-16 y 17
  *
  * @see docs/instrucciones-cli/ui-intervencion-entrega2.md §6
  */
@@ -410,6 +411,53 @@ class BuscarCiudadanoPageTest extends TestCase
             ->set('query', 'inexistente-xyz')
             ->call('buscar')
             ->assertSee('Dar de alta nuevo ciudadano');
+    }
+
+    /**
+     * TF-LH1-16 — Un DNI o NIE mal escrito avisa sin bloquear: la búsqueda se hace igual, haya o no coincidencia.
+     */
+    #[Test]
+    public function un_dni_o_nie_mal_escrito_avisa_y_busca_igual(): void
+    {
+        $persona = $this->crearCiudadano();
+        $this->identificar($persona, 'nif', '12345678A');
+
+        $componente = Livewire::actingAs($this->usuario)->test(BuscarCiudadanoPage::class)->set('campoBusqueda', 'doc');
+        foreach (['12345678A' => 1, '12.345.678-a' => 1, '12345678' => 0, 'X1234567' => 0, 'X1234567A' => 0] as $termino => $coincidencias) {
+            $componente->set('query', (string) $termino)->call('buscar')
+                ->assertSet('buscado', true)
+                ->assertCount('resultados', $coincidencias)
+                ->assertSee('La búsqueda se ha hecho igualmente.');
+        }
+    }
+
+    /**
+     * TF-LH1-17 — Sin aviso con documentos válidos, pasaportes u otro campo; con una persona protegida, el aviso no cambia lo que se ve. [negativo]
+     */
+    #[Test]
+    public function un_documento_valido_o_un_pasaporte_no_avisan_y_la_persona_protegida_sigue_oculta(): void
+    {
+        $componente = Livewire::actingAs($this->usuario)->test(BuscarCiudadanoPage::class)->set('campoBusqueda', 'doc');
+        foreach (['12345678Z', 'X1234567L', 'PAA123456', 'AB1234567'] as $termino) {
+            $componente->set('query', $termino)->call('buscar')->assertDontSee('La búsqueda se ha hecho igualmente.');
+        }
+        $componente->set('campoBusqueda', 'hsu')->set('query', '12345678A')->call('buscar')->assertDontSee('La búsqueda se ha hecho igualmente.');
+
+        $protegida = $this->crearCiudadano(['nombre' => 'Remedios', 'apellido1' => 'Oculta', 'colectivo_extra_protegido' => true]);
+        $this->identificar($protegida, 'nif', '87654321A');
+        $this->identificar($protegida, 'pasaporte', 'PAB654321');
+
+        $sinAviso = $componente->set('campoBusqueda', 'doc')->set('query', 'PAB654321')->call('buscar')->get('resultados');
+        $componente->set('query', '87654321A')->call('buscar')
+            ->assertSee('La búsqueda se ha hecho igualmente.')
+            ->assertDontSee('Remedios')
+            ->assertSet('resultados', $sinAviso);
+        $this->assertSame(3, $sinAviso[0]['nivel']);
+    }
+
+    private function identificar(Ciudadano $persona, string $tipo, string $valor): void
+    {
+        CiudadanoIdentificador::create(['ciudadano_id' => $persona->id, 'tipo' => $tipo, 'valor' => $valor, 'fecha_inicio' => '2020-01-01', 'verificado' => false, 'fuente' => 'manual']);
     }
 
     /**

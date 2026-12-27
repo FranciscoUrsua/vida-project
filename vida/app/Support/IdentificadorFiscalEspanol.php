@@ -13,6 +13,12 @@ final class IdentificadorFiscalEspanol
         return mb_strtoupper((string) preg_replace('/[\s\-\.\/]+/u', '', $valor));
     }
 
+    /** Tiene forma de DNI o NIE, con o sin letra final, sea o no correcta. Un pasaporte no la tiene. */
+    public static function parece(string $valor): bool
+    {
+        return preg_match('/^(\d{8}|[XYZ]\d{7})[A-Z]?$/', self::canonico($valor)) === 1;
+    }
+
     /** Comprueba el control de DNI/NIF o NIE y, si se indica, su tipo seleccionado. */
     public static function esValido(string $valor, ?string $tipo = null): bool
     {
