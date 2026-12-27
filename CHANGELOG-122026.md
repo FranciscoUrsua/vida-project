@@ -2,6 +2,26 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-27 — Decisiones de sesión respondidas el 27 de diciembre (nueve bloques)
+
+Aplicación de `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`, un commit por decisión. Nada se ha ejecutado contra staging. DS-2026-12-14-07 y DS-2026-12-14-10 ya se cumplían: sin cambios.
+
+- **Bloque 1, idioma por defecto (DS-2026-12-15-03, `d84f3c9f`):** `APP_LOCALE` y `APP_FALLBACK_LOCALE` son `es` si no se configuran. Se añaden `lang/es/auth.php` y `lang/es/passwords.php`: sin ellos, el acceso habría mostrado la clave `auth.failed`. TF-AUTH-06 ampliado.
+- **Bloque 2, convivientes del Padrón (DS-2026-12-14-08, `9c8497b1`):** umbral propio `matching.umbral_conviviente_padron`, 0.85. TF-PAD-35.
+- **Bloque 3, búsqueda por documento (DS-2026-12-26-02, `38fd9644`):** aviso no bloqueante si lo escrito parece un DNI o un NIE con la letra mal; la búsqueda sigue siendo exacta. TF-LH1-16 y 17.
+- **Bloque 4, control de mundos (DS-2026-12-26-03, `3d0a2ac2`):** `vida:mundos:purgar-control --aplicar` se programa los martes a las 4:00, fuera de producción. Un resultado antiguo sin `fin` se borra a los 90 días de su `fecha`. TF-LH1-18 y 19; ajustados TF-LH1-10 y 15.
+- **Bloque 5, protección especial (DS-2026-12-17-01, `abec6a18`):** una marca sin centro, de una persona sin centro de historia, la retira la supervisión adscrita al último centro activo de quien marcó; un plan antiguo sin centro cuenta como del centro de su historia; para marcar hay que estar adscrito a un centro activo. `marcarPorAltaVvg()` no cambia. TF-BLQ-73 a 75.
+- **Bloque 6.1, fichas generales (DS-2026-12-14-11, `916e8eeb`):** `DatosInicialesSeeder` crea las tres fichas de las áreas del encargo si faltan. TF-MUN-28.
+- **Bloque 6.2, objetivos generales (DS-2026-12-15-01, `f8c3817f`):** las 8 etiquetas de la Guía pasan al paquete de Madrid; el seeder general ya no crea el grupo. TF-MUN-29.
+- **Bloque 6.3, etiquetas (DS-2026-12-15-02, `4107bfc6`):** «Compromisos de…» usa `nombre_organizacion` («del Ayuntamiento de Madrid»); vacío, «Compromisos de la entidad» y «Entidad» en el índice. Campo nuevo `tipos_plan.sigla`, opcional, y «{sigla o nombre} firmado»; `PISO` en `asp_general` del paquete. TF-MUN-30 y 31.
+- **Bloque 7, retiradas (DS-2026-12-26-04):** migraciones que borran `horario_centro_tipo_slot` (`b36f1411`) y `horarios_centro.modo_agenda` (`f3658e0f`), con `down()` que recrea la estructura sin datos. `TiposSlotEnUso`, que no estaba en el inventario, se conserva: lo usa la migración original `2026_12_03_500001`. TF-LH1-20.
+- **Bloque 8, hueco sustituido (DS-2026-12-26-05, `6d17cdf3`):** al cancelar o reprogramar la última cita que impedía un ajuste del cuadrante, el ajuste se aplica ese día, si es posterior a hoy. El hueco de la cita anulada pasa a `sustituido_ajuste`: conserva la cita, no se ofrece, no se puede citar y no ocupa la rejilla. La línea del profesional ese día se bloquea para ordenar liberaciones simultáneas. TF-LH1-21 a 23; la concurrencia se prueba con las liberaciones en serie y comprobando el bloqueo, no con dos procesos a la vez.
+- **Bloque 9, ámbitos de los CSS (DS-2026-12-26-06, `d505535f`):** `centros/ambitos.yaml` del paquete de Madrid, 40 CSS y 131 barrios, generado con `php artisan madrid:ambitos:generar`. **Criterio provisional por barrios, no una fuente oficial.** Módulo `ambitos` en `vida:municipio:validar` y `vida:municipio:cargar`: solo crea, y un ámbito definido a mano no se toca. Los mundos geocodifican los domicilios y asignan centro con `AsignacionCentroService`; sin cobertura, la persona queda en la bandeja. Se retira `luciaAsignadaAlCss()`. TF-ASG-35 a 40.
+
+**Decisiones de implementación:** los mundos evalúan el centro solo al crear a la persona, así que una recarga no asigna ni reasigna a nadie; el módulo `ambitos` no se exige en `requiere`, para no rechazar los puntos limpios anteriores. Fuera de `reaplicarTrasLiberar()`, un ajuste nuevo sigue sin aplicarse sobre un hueco con una cita anulada, como hasta ahora.
+
+**Comprobaciones:** tests por bloque con PostgreSQL `vida_testing`; Pint y PHPStan por rutas en verde, sin entradas nuevas en el baseline; `npm run build` y `ui:auditar` sin infracciones. **Documentación:** PD-2026-12-27-01 a 06 y PD-2026-12-26-03 actualizada.
+
 ## 2026-12-26 — Diagnósticos y puertas de decisión (LHF-05, 06, 07, 09 y 13)
 
 Sin cambio de código.

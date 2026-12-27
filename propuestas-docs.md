@@ -50,7 +50,7 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Tarea:** LHF-10, retención del control de mundos.
 - **Fichero y sección:** `docs/mundos.md`, apartado de solicitudes, resultados y registro de control (y, si procede, `docs/manual-administracion/` donde se describa Sistema › Mundos).
 - **Texto actual (literal):** no describe la retención del registro de control.
-- **Texto propuesto:** «Las solicitudes completadas o fallidas se conservan 30 días y los resultados completados o fallidos, 90, contados desde su fecha de fin (DS-2026-12-25-01). La purga es explícita: `php artisan vida:mundos:purgar-control` previsualiza y `--aplicar` borra. Conserva lo pendiente, en curso o interrumpido, las restauraciones en preparación, en curso, recuperadas, rechazadas o pendientes de recuperación, los estados desconocidos, los registros ilegibles y los resultados sin fecha de fin. No toca instantáneas ni puntos de recuperación, y se niega en producción y con una operación en curso o pendiente de verificar.»
+- **Texto propuesto:** «Las solicitudes completadas o fallidas se conservan 30 días y los resultados completados o fallidos, 90, contados desde su fecha de fin (DS-2026-12-25-01). Un resultado antiguo sin fecha de fin cuenta desde su `fecha` (DS-2026-12-26-03). La purga se ejecuta sola los martes a las 4:00, fuera de producción; a mano, `php artisan vida:mundos:purgar-control` previsualiza y `--aplicar` borra. Conserva lo pendiente, en curso o interrumpido, las restauraciones en preparación, en curso, recuperadas, rechazadas o pendientes de recuperación, los estados desconocidos, los registros ilegibles y las solicitudes sin fecha de fin. No toca instantáneas ni puntos de recuperación, y se niega en producción y con una operación en curso o pendiente de verificar.»
 - **Motivo:** el comando nuevo y la política aprobada no constan en la especificación de mundos.
 - **Estado:** pendiente
 
@@ -156,4 +156,64 @@ En un entorno no productivo autorizado, la página Sistema › Entornos Demo per
 - **Texto actual (literal):** las fuentes describen instantáneas y reemplazo como tareas futuras, y no especifican el destino desechable opt-in, el registro de solicitudes fuera de las carpetas restauradas, la revalidación de autorización ni la barrera común para solicitudes web y trabajos.
 - **Texto propuesto:** documentar `vida:mundos:destino`, la huella y habilitación explícita del destino PostgreSQL desechable, los comandos de creación/restauración/reemplazo y sus confirmaciones, la conservación de registros fuera de las carpetas restauradas, el procesamiento por el planificador y la revalidación del permiso al solicitar y ejecutar. Explicar en el manual de administración que restaurar o reemplazar afecta toda la base y los ficheros respaldados, exige excluir escritores externos y se rechaza si VIDA no puede drenar las peticiones y trabajos activos. Actualizar el manual de usuario solo para el acceso y acciones visibles de la página Sistema › Mundos de prueba, demo y formación, sin presentar la restauración como operación profesional ordinaria.
 - **Motivo:** reflejar las decisiones de preparación administrativa y el recorrido verificado del guion sin mezclar capas. No se modifican las instrucciones históricas; el manual de usuario profesional no cambia.
+- **Estado:** pendiente
+
+## PD-2026-12-27-01
+
+- **Fecha y hora:** 2026-12-27 19:35 (Europe/Madrid)
+- **Tarea:** DS-2026-12-14-07 y 08, DS-2026-12-17-01.
+- **Fichero y sección:** `docs/modulo-ciudadania.md`, consulta de convivientes en el padrón (línea 410) y protección especial.
+- **Texto actual (literal):** «se conserva esa conducta hasta resolver DS-2026-12-14-07. El umbral de matching de convivientes sin documento sigue pendiente (DS-2026-12-14-08).»
+- **Texto propuesto:** «esa conducta es la aprobada (DS-2026-12-14-07). El umbral de matching de convivientes sin documento es `matching.umbral_conviviente_padron`, 0.85 por defecto (DS-2026-12-14-08).» En la protección especial: «Para marcar hay que estar adscrito a un centro activo. Una marca sin centro, de una persona sin centro de historia, la retira la supervisión adscrita al último centro activo de quien marcó. Un plan antiguo sin centro cuenta como del centro de su historia (DS-2026-12-17-01).»
+- **Motivo:** cita como pendientes dos decisiones respondidas y no recoge los casos límite de la protección.
+- **Estado:** pendiente
+
+## PD-2026-12-27-02
+
+- **Fecha y hora:** 2026-12-27 19:35 (Europe/Madrid)
+- **Tarea:** DS-2026-12-26-04 y 05.
+- **Fichero y sección:** `docs/modulo-agenda.md`, relaciones de `HorarioCentro` (línea 111), estados del slot (302 a 312) y citas (333); `docs/modulo-tipo-centro.md` (171).
+- **Texto actual (literal):** «| `tiposSlot()` | `BelongsToMany<TipoSlot>` | Heredada (pivote `horario_centro_tipo_slot`)…», la lista de estados sin `sustituido_ajuste` y «la columna `horarios_centro.modo_agenda` ya no se lee (su retirada, en el BACKLOG)».
+- **Texto propuesto:** quitar la fila de `tiposSlot()`; añadir el estado «`sustituido_ajuste`: hueco con una cita anulada cuyo tiempo ocupa ahora un ajuste del cuadrante; conserva la cita, no se ofrece ni cuenta como ocupado»; en citas, «si la cita impedía un ajuste del cuadrante en un día posterior a hoy, al cancelarla o reprogramarla el ajuste se aplica»; en tipo de centro, «la columna `horarios_centro.modo_agenda` se retiró el 27 dic 2026».
+- **Motivo:** la tabla y la columna ya no existen y hay un estado de hueco nuevo.
+- **Estado:** pendiente
+
+## PD-2026-12-27-03
+
+- **Fecha y hora:** 2026-12-27 19:35 (Europe/Madrid)
+- **Tarea:** DS-2026-12-15-01.
+- **Fichero y sección:** `docs/modulo-prestaciones.md`, catálogo `prestacion.objetivo_general` (línea 140) y prueba de `CatalogosSistemaSeeder` (394 a 397).
+- **Texto actual (literal):** «Requisito: § 8 — `CatalogosSistemaSeeder` carga el grupo `prestacion.objetivo_general`.»
+- **Texto propuesto:** «Requisito: § 8 — el paquete municipal carga el grupo `prestacion.objetivo_general` (`prestaciones/objetivos_generales.csv`); en Madrid, con las etiquetas de la Guía. El seeder general no lo crea.»
+- **Motivo:** los objetivos generales son de cada municipio.
+- **Estado:** pendiente
+
+## PD-2026-12-27-04
+
+- **Fecha y hora:** 2026-12-27 19:35 (Europe/Madrid)
+- **Tarea:** DS-2026-12-15-02.
+- **Fichero y sección:** `docs/modulo-intervencion.md`, tipos de plan, y manuales de usuario y de administración donde se citen «Compromisos del Ayuntamiento» o «PISO firmado».
+- **Texto actual (literal):** no describe el campo `sigla` ni el origen de las etiquetas.
+- **Texto propuesto:** «Cada tipo de plan puede tener una sigla o nombre corto (`sigla`, opcional). Las pantallas y documentos dicen «{sigla} firmado» o, sin sigla, «{nombre} firmado». «Compromisos de…» usa el nombre de la organización.»
+- **Motivo:** campo y etiquetas nuevos, visibles para profesionales y administración.
+- **Estado:** pendiente
+
+## PD-2026-12-27-05
+
+- **Fecha y hora:** 2026-12-27 19:35 (Europe/Madrid)
+- **Tarea:** DS-2026-12-26-06.
+- **Fichero y sección:** `docs/modulo-asignacion.md` §3.1, `docs/mundos.md` (mundo CIAM) y `docs/puesta-en-produccion.md` §7.2 (carga del paquete).
+- **Texto actual (literal):** no describe los ámbitos que trae el paquete municipal ni la asignación por domicilio en los mundos.
+- **Texto propuesto:** «El paquete puede traer los ámbitos de sus CSS por barrios (`centros/ambitos.yaml`, módulo `ambitos`). El cargador solo crea: respeta el ámbito definido a mano y no asigna ni reasigna a nadie. Los de Madrid siguen un criterio provisional por barrios, no una fuente oficial de zonas de influencia; antes de producción hay que sustituirlos por los reales, por secciones censales. Los mundos geocodifican los domicilios y asignan centro al crear a cada persona; sin cobertura, queda en la bandeja de pendientes.»
+- **Motivo:** módulo nuevo del paquete y un criterio que no debe llegar a producción como definitivo.
+- **Estado:** pendiente
+
+## PD-2026-12-27-06
+
+- **Fecha y hora:** 2026-12-27 19:35 (Europe/Madrid)
+- **Tarea:** DS-2026-12-26-02 y DS-2026-12-14-11.
+- **Fichero y sección:** `docs/manual-usuario/`, búsqueda de personas, y `docs/seeders.md`, `DatosInicialesSeeder`.
+- **Texto actual (literal):** no describe el aviso de la búsqueda ni las fichas generales.
+- **Texto propuesto:** en el manual: «Si lo escrito parece un DNI o un NIE y la letra no corresponde, VIDA avisa y busca igualmente.» En seeders: «`DatosInicialesSeeder` crea, si faltan, las fichas «Situación de vivienda», «Situación económica» y «Valoración social libre», que enlazan las áreas del encargo.»
+- **Motivo:** conducta visible y datos generales nuevos.
 - **Estado:** pendiente

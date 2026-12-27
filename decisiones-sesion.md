@@ -905,8 +905,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - (b) Una clave propia, `matching.umbral_conviviente_padron`, con 0.85 por defecto.
 - **Opción implementada:** ninguna todavía, como pide la instrucción. El valor sigue en 0.85, como constante con nombre (`ConvivientesPadronService::UMBRAL_CONVIVIENTE_PADRON`), sin cambio de conducta.
 - **Respuesta (literal):** «Opción (b) Crear clave propia matching.umbral_conviviente_padron en configuración del sistema con 0.85 por defecto.» (Francisco, 27 dic 2026, 18:14)
-- **Estado:** `respondida`, pendiente de aplicar por el CLI según `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
-- **Dónde se aplicó:** pendiente; `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** commit `9c8497b1`: `matching.umbral_conviviente_padron` (0.85) en `ConvivientesPadronService`; TF-PAD-35.
 
 ## DS-2026-12-14-09
 
@@ -956,8 +956,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - (b) Municipales: las trae el paquete del municipio, y las áreas las enlazan al cargarlo.
 - **Opción implementada:** ninguna, como pide la instrucción. Solo el aviso, y las áreas enlazan a las mismas fichas.
 - **Respuesta (literal):** «Opción (a) Generales: DatosInicialesSeeder crea las tres fichas.» (Francisco, 27 dic 2026, 18:11)
-- **Estado:** `respondida`, pendiente de aplicar por el CLI según `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
-- **Dónde se aplicó:** pendiente; `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** commit `916e8eeb`: `FichasGeneralesSeeder` en `DatosInicialesSeeder`; TF-MUN-28.
 
 ## DS-2026-12-14-12
 
@@ -1055,8 +1055,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - (C) Las dos: las del seeder como clasificación general y las de la Guía en otro grupo del paquete (p. ej. `prestacion.objetivo_guia`).
 - **Opción implementada:** ninguna; no se cambia nada hasta la respuesta.
 - **Respuesta (literal):** «Opción (A) Las de la Guía, al paquete de Madrid: el paquete carga sus etiquetas y el seeder general no crea el grupo (o lo deja para cada municipio).» (Francisco, 27 dic 2026, 18:11)
-- **Estado:** `respondida`, pendiente de aplicar por el CLI según `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
-- **Dónde se aplicó:** pendiente; `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** commit `f8c3817f`: `prestaciones/objetivos_generales.csv` en el paquete de Madrid; TF-MUN-29.
 
 ## DS-2026-12-15-02
 
@@ -1073,8 +1073,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Opción implementada:** ninguna; no se cambia nada hasta la respuesta.
 - **Respuesta (literal):** «Opción (B) Desde la configuración: «Compromisos de {entidad}» con nombre_organizacion y «{tipo de plan} firmado» con el nombre del plan principal (en Madrid sigue siendo PISO).» (Francisco, 27 dic 2026, 18:12)
 - **Aclaración (literal):** «Aclaramos lo del "PISO": creamos un campo sigla o nombre corto para todos los tipos de plan.» (Francisco, 27 dic 2026, 18:40). El tipo principal de Madrid (`asp_general`) se llama «Plan de Intervención Social (ASP)»; con la sigla «PISO» en ese campo, «{sigla} firmado» sigue siendo «PISO firmado» en Madrid, y si la sigla está vacía se usa `nombre`.
-- **Estado:** `respondida`, pendiente de aplicar por el CLI según `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
-- **Dónde se aplicó:** pendiente; `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** commit `4107bfc6`: etiquetas de la entidad y `tipos_plan.sigla`; TF-MUN-30 y 31.
 
 ## DS-2026-12-15-03
 
@@ -1090,8 +1090,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - (C) Además, la zona horaria pasa a `Europe/Madrid` por configuración (`APP_TIMEZONE`) o al manifiesto del municipio (`Atlantic/Canary` en Canarias). Antes hay que migrar o reinterpretar las fechas guardadas en UTC.
 - **Opción implementada:** ninguna; no se cambia nada hasta la respuesta.
 - **Respuesta (literal):** «Opción (B) Cambiar idioma por defecto a es (sin riesgo para los datos) y mantener la zona horaria en UTC.» (Francisco, 27 dic 2026, 18:12)
-- **Estado:** `respondida`, pendiente de aplicar por el CLI según `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
-- **Dónde se aplicó:** pendiente; `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** commit `d84f3c9f`: `config/app.php` y `.env.example` en `es`, con `lang/es/auth.php` y `passwords.php`; `timezone` sigue en UTC.
 
 ## DS-2026-12-16-01
 
@@ -1122,8 +1122,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «Caso (a) opción 2 (supervisión adscrita al centro activo de quien la marcó); caso (b) opción 2 (tomar como centro del plan antiguo el de la historia).» (Francisco, 27 dic 2026, 18:10)
 - **Aclaración (literal):** «Respecto a la DS-2026-12-17-01, si hay un profesional marcador con varios centros vamos a utilizar como criterio el último centro activo. Si el profesional marcador no está adscrito a ningún centro, no debería poder marcar como protegido a un ciudadano.» (Francisco, 27 dic 2026, 18:40)
 - **Cómo se ha aplicado mientras tanto:** en los dos casos, quien la marcó no la retira por su vía; queda la de la supervisión (que en (a) no existe, porque no hay centro).
-- **Estado:** `respondida`, pendiente de aplicar por el CLI según `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
-- **Dónde se aplicó:** pendiente; `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** commit `abec6a18`: `CiudadanoPolicy` y `CentroDeUsuario::ultimoCentro()`; TF-BLQ-73 a 75.
 
 ## DS-2026-12-20-01
 
@@ -1265,8 +1265,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Pregunta (literal):** ¿Confirmas mantener la búsqueda genérica exacta sin bloquearla y mostrar un aviso no bloqueante cuando la entrada tenga aspecto de DNI/NIE español pero su formato o letra de control no sea válido? El aviso no revelaría ni alteraría resultados protegidos. No se añadiría selector de tipo.
 - **Contexto:** `BuscarCiudadanoPage` permite buscar por cualquier identificador almacenado mediante hash y no elige tipo; también deduce búsquedas documentales a partir de cifras. La validación nueva puede aplicarse de forma independiente en altas y formularios que sí eligen explícitamente `nif` o `nie`. No se debe imponer el formato español a pasaportes, documentos históricos u otros identificadores.
 - **Respuesta (literal):** «Sí, confirmo mantener la búsqueda genérica exacta sin bloquearla y mostrar el aviso no bloqueante si parece DNI/NIE inválido, sin selector de tipo ni revelar protegidas.» (Francisco, 27 dic 2026, 18:08)
-- **Estado:** `respondida`, pendiente de aplicar por el CLI según `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
-- **Dónde se aplicó:** pendiente; `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** commit `38fd9644`: búsqueda exacta y aviso no bloqueante en `BuscarCiudadanoPage`; TF-LH1-16 y 17.
 
 ## DS-2026-12-26-03
 
@@ -1275,8 +1275,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Pregunta (literal):** La purga `vida:mundos:purgar-control` está hecha según DS-2026-12-25-01, explícita y fuera del planificador. Quedan dos puntos: (1) ¿quieres que se programe (por ejemplo, semanal con `--aplicar` fuera de producción) o que siga siendo manual? (2) Los resultados guardados antes de hoy no tienen fecha de fin y la purga los conserva siempre; ¿los dejo así, o autorizas tomar su fecha de inicio (`fecha`) más 90 días como criterio para esos registros antiguos?
 - **Contexto:** desde hoy `RegistroOperaciones` anota `fin` en los estados finales. La fecha de inicio no acredita cuándo terminó la operación, por eso hoy no se usa. Mientras no respondas, la purga es manual y los resultados antiguos se conservan.
 - **Respuesta (literal):** «(1) Programada semanal con --aplicar fuera de producción; (2) usar fecha + 90 días para los resultados antiguos sin fin.» (Francisco, 27 dic 2026, 18:08)
-- **Estado:** `respondida`, pendiente de aplicar por el CLI según `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
-- **Dónde se aplicó:** pendiente; `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** commit `3d0a2ac2`: purga los martes a las 4:00 fuera de producción y `fecha` + 90 días para los resultados sin `fin`; TF-LH1-18 y 19.
 
 ## DS-2026-12-26-04
 
@@ -1285,8 +1285,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Pregunta (literal):** El código ya no lee ni escribe ninguna de las dos (inventario en BACKLOG §1.3). Para publicar las dos migraciones nuevas que las borran (con `down()` que recrea la estructura, sin recuperar los datos), ¿confirmas que (1) staging lleva tiempo desplegado sin usarlas, (2) la copia de los tipos de slot al tipo de centro (`2026_12_03_500001`, 3 dic) y del modo de agenda al tipo (`2026_12_09_100001`) están consolidadas allí, y (3) hay un punto recuperable antes del despliegue, según el runbook?
 - **Contexto:** borran datos en el despliegue automático a staging. Sin la confirmación no se publica nada; el análisis local no la acredita. Con ella, cada retirada va en su commit: migración, relaciones o cast, factory, seeder y fixtures.
 - **Respuesta (literal):** «Sí, confirmo los tres puntos (staging sin usarlas, copias del 3 y 9 dic consolidadas y punto recuperable) y autorizo publicar las dos migraciones de retirada.» (Francisco, 27 dic 2026, 18:08)
-- **Estado:** `respondida`, pendiente de aplicar por el CLI según `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
-- **Dónde se aplicó:** pendiente; `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** commit `b36f1411` y `f3658e0f`: migraciones `2026_12_27_200001` y `2026_12_27_200002`; TF-LH1-20.
 
 ## DS-2026-12-26-05
 
@@ -1295,8 +1295,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Pregunta (literal):** No hay arreglo pequeño. `citas.slot_id` es único y con `cascadeOnDelete`; al cancelar o reprogramar, la cita conserva el vínculo con su hueco, y `AjusteCuadranteService::aplicarDia()` no toca un hueco con cita, porque borrarlo borraría la cita histórica. ¿Cuál de estas vías autorizas? (a) **Hueco sustituido** (recomendada): el hueco con cita histórica no se borra; se marca con un estado nuevo de «sustituido por ajuste» que la disponibilidad, la citación y los solapes ignoran, y se insertan los huecos del ajuste en su intervalo; se reaplica desde `Cita::cancelar()` y `CitacionService::reprogramar()` en la misma transacción, solo para ese profesional y día y solo si es futuro. (b) **Cita sin hueco**: `citas.slot_id` nullable con `nullOnDelete`, guardando en la cita la fecha, hora y profesional, y entonces sí se borra el hueco; cambia el esquema y las consultas que leen la hora por el hueco. (c) **Dejarlo como está**: el ajuste no se aplica ese día y la supervisión lo resuelve a mano; documentarlo en el manual.
 - **Contexto:** con (a) o (b) hay que fijar además si «futuro» incluye el mismo día. Cualquiera de las dos necesita su propio encargo con tests de concurrencia, idempotencia y preservación de citas y eventos.
 - **Respuesta (literal):** «Opción (a) Hueco sustituido, solo para días posteriores a hoy (excluyendo el día en curso).» (Francisco, 27 dic 2026, 18:10)
-- **Estado:** `respondida`, pendiente de aplicar por el CLI según `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
-- **Dónde se aplicó:** pendiente; `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** commit `6d17cdf3`: estado `sustituido_ajuste` y `AjusteCuadranteService::reaplicarTrasLiberar()`; TF-LH1-21 a 23.
 
 ## DS-2026-12-26-06
 
@@ -1309,5 +1309,5 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - Si el CSS está en un distrito con un solos CSS, se le asigna toda la población de ese distrito (todos sus barrios).
   - Si el CSS está en un distrito con dos o más CSS, se reparten los barrios entre los N CSS del distrito, simplemente repasando los barrios por orden alfabético.
   Esto nos vale para la asignación automática de un CSS según la dirección postal del ciudadano, y aunque en la vida real el criterio es más granular para que el reparto de la carga de trabajo sea más equitativa, de momento nos sirve.» (Francisco, 27 dic 2026, 18:40). Criterio provisional por barrios, en lugar de una fuente oficial de zonas de influencia.
-- **Estado:** `respondida`, pendiente de aplicar por el CLI según `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
-- **Dónde se aplicó:** pendiente; `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** commit `d505535f`: `centros/ambitos.yaml`, módulo `ambitos` del paquete y asignación por domicilio en los mundos; TF-ASG-35 a 40.
