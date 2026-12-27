@@ -40,7 +40,7 @@ Las tareas puramente operativas de preparación y datos de staging se trasladan 
 
 **Ajustes del cuadrante y cancelaciones por ausencia** (2026-12-27) · Agenda. `GestionAusenciaService::procesarAusencia()` y `ExcepcionProfesionalObserver` cancelan citas sin pasar por `Cita::cancelar()`, así que no reaplican el ajuste que impedían (fuera del alcance de DS-2026-12-26-05). Con el profesional ausente ese día no suele importar; revisarlo si la ausencia se anula después.
 
-**Correcciones del informe de calidad del 27 de diciembre** (2026-12-27) · transversal. Instrucciones para Claude CLI en `docs/instrucciones-cli/grok/2026-12-correcciones-informe-27-dic.md`, para aplicar después de «Aplicación de las decisiones de sesión respondidas el 27 de diciembre» (como mínimo, después de su bloque 4, DS-2026-12-26-03). Tres hallazgos menores: reglas de validación del documento repetidas en `AltaCiudadano` y `FichaCiudadanoPage` (enum `TipoDocumento` y helpers en `DocumentoFiscalEspanol`, sin cambiar las reglas de cada formulario); dos listas de estados en la purga del control de mundos (`ESTADOS_PURGABLES` se mantiene en `completada` y `fallida`, documentada como subconjunto de `RegistroOperaciones::ESTADOS_FINALES`, días de la descripción del comando desde las constantes y una sola guarda de producción); `@return` duplicado en `PrescripcionesPlan::prescripciones()`.
+**Correcciones del informe de calidad del 27 de diciembre** (2026-12-27) · transversal. **Hecho el 27 dic:** `8b93d6e9`, `d50f491c` y `51df8646`; ver CHANGELOG.
 
 **Pendientes pequeños de diciembre:** la configuración automática de escalas de informe permanece bajo D-03. PD-2026-12-26-01 propone aclarar en el manual de usuario el uso independiente de objetivos generales y específicos.
 

@@ -1,6 +1,8 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-27 (aplicadas las decisiones de sesión respondidas el 27 de diciembre)
+**Última actualización:** 2026-12-27 (aplicadas las decisiones de sesión y las correcciones del informe de calidad del 27 de diciembre)
+
+**Estado del encargo `docs/instrucciones-cli/grok/2026-12-correcciones-informe-27-dic.md`:** hechas las tres tareas (`8b93d6e9`, `d50f491c`, `51df8646`); TF-LH1-24 a 27. Sin DS ni PD nuevas.
 
 **Estado del encargo `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`:** hechos los nueve bloques, de `d84f3c9f` a `d505535f`, un commit por decisión (detalle y tests en el CHANGELOG del 27 dic). Ninguna DS nueva abierta. PD-2026-12-27-01 a 06 pendientes de revisión. Nada ejecutado contra staging, salvo lo que haga el despliegue automático: aplica tres migraciones (`tipos_plan.sigla` y las dos retiradas de DS-2026-12-26-04). **Siguiente paso:** decidir los pasos sobre los datos de staging (BACKLOG §1.4, «Pasos en staging») y revisar la nocturna del 28 dic.
 

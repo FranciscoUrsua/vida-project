@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-27 — Correcciones del informe de calidad del 27 de diciembre
+
+Aplicación de `docs/instrucciones-cli/grok/2026-12-correcciones-informe-27-dic.md`, un commit por tarea.
+
+- **Reglas del documento (Ciudadanía, `8b93d6e9`):** enum `App\Enums\TipoDocumento` y helpers `reglas()` y `reglasTipo()` en `DocumentoFiscalEspanol`, que usan los cuatro sitios de `AltaCiudadano` y `FichaCiudadanoPage`. Cada uno conserva sus reglas y sus mensajes. TF-LH1-24 y 25. Negativos: con un tipo `otro` añadido al enum fallan TF-LH1-24 (alta, búsqueda y ficha) y las reglas del tipo de TF-LH1-25; con `nullable` añadido cuando no se pide presencia fallan sus reglas del valor.
+- **Purga del control de mundos (`d50f491c`):** `ESTADOS_PURGABLES` pasa a ser pública y se documenta como subconjunto intencionado de `RegistroOperaciones::ESTADOS_FINALES`; la descripción del comando sale de las constantes de días; queda una sola guarda de producción, la del servicio. No cambia qué se borra. **Cambia el texto del error en producción:** de «El control de mundos no existe en producción.» al de `FueraDeProduccion::exigir()`; el comando sigue fallando sin borrar nada. TF-LH1-26 y 27. Negativos: con `rechazada` entre los purgables falla TF-LH1-26; sin la guarda del servicio falla TF-LH1-27.
+- **PHPDoc (Intervención, `51df8646`):** retirado el `@return` repetido de `PrescripcionesPlan::prescripciones()`.
+
+**Tests:** ocho ficheros, 74 tests en verde con PostgreSQL `vida_testing`. Pint y PHPStan por rutas en verde, sin entradas nuevas en el baseline. **Documentación:** sin impacto.
+
 ## 2026-12-27 — Decisiones de sesión respondidas el 27 de diciembre (nueve bloques)
 
 Aplicación de `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`, un commit por decisión. Nada se ha ejecutado contra staging. DS-2026-12-14-07 y DS-2026-12-14-10 ya se cumplían: sin cambios.
