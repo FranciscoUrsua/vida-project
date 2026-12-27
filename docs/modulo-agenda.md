@@ -394,6 +394,8 @@ La cita se vincula a un slot, que cambia a estado `reservado` al crearse. Si la 
 
 La reasignación siempre la realiza un supervisor. El sistema asiste al supervisor mostrando los slots de urgencia disponibles en el centro para esa franja horaria; la selección final es siempre humana (Principio 3.9).
 
+**Indicador de pendientes (DS-2026-12-27-07; pendiente de implementación):** contador visible en Supervisión de las citas pendientes de reasignar por ausencia en el ámbito supervisado, con enlace a su bandeja existente si la hay. No incluye citas resueltas o canceladas, no cambia las reglas de reasignación ni amplía el acceso.
+
 | Campo | Tipo | Descripción |
 |---|---|---|
 | `id` | int PK | |

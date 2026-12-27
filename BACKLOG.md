@@ -13,6 +13,8 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 # 1. 🍒 LOW HANGING FRUIT
 
+Encargo de cierre acotado: [flecos y menores](docs/instrucciones-cli/2026-12-27-low-hanging-fruit-y-menores.md).
+
 ## 1.1 Seguridad y privacidad: cambios pequeños
 
 Sin entradas específicas vigentes; las decisiones de protección y las alertas de dependencias figuran en §§1.3 y 1.4.
@@ -25,9 +27,9 @@ Las tareas puramente operativas de preparación y datos de staging se trasladan 
 
 ## 1.3 Funcionalidad pequeña con mucho uso
 
-- **Proteger al abrir un PIA de violencia de género** (2026-12-13, D-01) · Intervención/Ciudadanía: abrir un PIA del CIAM no marca a la persona como protegida; hay que hacerlo a mano desde la ficha. Decidir si un tipo de plan debe poder «proteger al abrir» (sería código y una decisión de producto).
+- **Proteger al abrir un PIA de violencia de género** (2026-12-13, D-01) · Intervención/Ciudadanía: abrir un PIA del CIAM no marca a la persona como protegida; hay que hacerlo a mano desde la ficha. Aprobado (DS-2026-12-27-06): capacidad configurable por tipo, desactivada por defecto, con confirmación individual, permisos y motivo; sin marcado/desmarcado automático. Pendiente implementar.
 
-- **Encabezados de página** (2026-12-17, superficie operativa, D-02): unos 30 `h1` llevan la clase de otro encabezado (`h1 class="h4"`, `"h5"`…); en la ficha se cambió a `fs-4` con «Volver a la persona». Decidir el tamaño del título de página (¿`$h1-font-size` en `_bootstrap-overrides.scss`?) y aplicarlo a todos. La Historia Social y el plan no tienen `h1`: el nombre de la persona va en un `div` del resumen compartido.
+- **Encabezados de página** (2026-12-17, superficie operativa, D-02): unos 30 `h1` llevan la clase de otro encabezado (`h1 class="h4"`, `"h5"`…); en la ficha se cambió a `fs-4` con «Volver a la persona». Aprobado (DS-2026-12-27-03): 1,5 rem y un `h1` semántico por página operativa; aplicar en el encargo de flecos. La Historia Social y el plan no tienen `h1`: el nombre de la persona va en un `div` del resumen compartido.
 
 - **Ámbitos de los CSS por secciones censales** (2026-12-27, Municipios/Centro): los del paquete de Madrid son un criterio provisional por barrios (DS-2026-12-26-06). Para producción real, sustituirlos por las zonas de influencia oficiales, que van por secciones censales; el validador y el cargador solo admiten hoy ámbitos por barrios.
 
@@ -36,8 +38,6 @@ Las tareas puramente operativas de preparación y datos de staging se trasladan 
 **Ajustes del cuadrante y cancelaciones por ausencia** (2026-12-27) · Agenda. `GestionAusenciaService::procesarAusencia()` y `ExcepcionProfesionalObserver` cancelan citas sin pasar por `Cita::cancelar()`, así que no reaplican el ajuste que impedían (fuera del alcance de DS-2026-12-26-05). Con el profesional ausente ese día no suele importar; revisarlo si la ausencia se anula después.
 
 **Escalas automáticas en informes — decisión D-03:** definir la configuración por plantilla, preservando los tags y fuentes existentes. Requiere diseño propio; el trabajo de evolución se recoge en §3.1 (fuentes genéricas de plantillas de informe).
-
-**Vigilancia de configuración de centros: confirmar criterio temporal** (DS-2026-12-14-03, aplicada a confirmar). Hoy `sistema:vigilar` usa la fecha actual y el cuadrante usa el primer día del mes (TF-BLQ-64). Falta confirmar esta decisión.
 
 **Revisar el aviso agregado de dependencias de GitHub** (2026-12-26): en el push se notificaron 1 alerta moderada y 1 baja, sin detalle accesible. Verificar si siguen abiertas y su alcance; los `composer audit` y `npm audit` de producción registrados ese día estaban limpios.
 
@@ -57,18 +57,18 @@ Las tareas puramente operativas de preparación y datos de staging se trasladan 
 - Última medición registrada, 26 dic (LHF-13): Historia Social 48 consultas y plan 66 (con el bloque de prescripciones de LHF-03); `ConsultasExpedienteTest` fija los techos en 60 y 90. Se mide con `VIDA_INFORME_CONSULTAS=1`. La repetición más clara es `colectivo_extra_protegido` (7× y 11×), desde `CiudadanoPolicy`, `AmbitoUsuario` y `HistoriaSocial`, además de consultas de policies y ámbito. Una eventual memoización por petición en la ruta de autorización precisa diseño y pruebas propios (validez, cambios de protección y adscripción, workers).
 
 **Tabla heredada `apuntes`** (2026-12-26, transversal): el modelo `App\Models\Apunte` se retiró en LHF-15, pero la migración `2026_03_11_153336_create_apuntes_table` sigue creando la tabla del stub de marzo; los apuntes reales están en `plan_apuntes`. Retirarla es una migración que borra una tabla: necesita autorización y comprobar antes que está vacía en las instalaciones existentes.
-- **Contador de citas por reasignar tras una ausencia** (2026-11-28, D-05) · Agenda: lo calculaba el sidebar `agenda.supervisor.sidebar`, retirado porque ninguna vista lo pintaba. Si se quiere en el menú de Supervisión, va a `SupervisionSidebarDataService`.
+- **Contador de citas por reasignar tras una ausencia** (2026-11-28, D-05) · Agenda: lo calculaba el sidebar `agenda.supervisor.sidebar`, retirado porque ninguna vista lo pintaba. Aprobado (DS-2026-12-27-07): contador visible en Supervisión limitado al ámbito supervisado, con enlace a la bandeja existente si la hay; reutilizar `SupervisionSidebarDataService`. Pendiente implementar.
 
 ---
 
 # 2. 🚧 BLOQUEANTES DE LA 1.0
 
-**Reorganizado el 2026-12-26.** Objetivo de cierre del producto: 31 de enero de 2027. Este bloque contiene únicamente trabajos de desarrollo y documentación del producto pendientes. Las decisiones funcionales A, B y C han sido aprobadas por el responsable; antes de implementar, incorporar las reglas a las especificaciones afectadas y preparar las instrucciones CLI. No se consideran implementadas por figurar aquí.
+**Reorganizado el 2026-12-26.** Objetivo de cierre del producto: 31 de enero de 2027. Este bloque contiene únicamente trabajos de desarrollo y documentación del producto pendientes. Las decisiones funcionales A, B y C han sido aprobadas por el responsable; con las reglas incorporadas a las especificaciones y el [encargo de cierre funcional](docs/instrucciones-cli/2026-12-27-cierre-bloqueantes-1-0.md). Las precisiones adicionales están aprobadas (DS-2026-12-27-01/02/04/05); no se consideran implementadas por figurar aquí.
 
 ## 2.1 Funcionalidad pendiente (decisiones aprobadas)
 
 **A. Política de contraseñas** (2026-11-27; decisión 2026-12-26) · Autenticación / Comunicaciones
-- Centralizar una única política de contraseñas configurable desde Filament (longitud mínima y requisitos de complejidad); conservar como valores iniciales los vigentes (12 caracteres con letras y números). Aplicarla en todos los circuitos de alta, asignación, cambio propio, recuperación y alta inicial; preservar el resto de garantías de autenticación. No introducir caducidad periódica ni historial de contraseñas en este encargo.
+- Centralizar una única política de contraseñas configurable desde Filament (longitud mínima y requisitos de complejidad); conservar como valores iniciales los vigentes (12 caracteres con letras y números). Aplicarla en todos los circuitos de alta, asignación, cambio propio, recuperación y alta inicial; preservar el resto de garantías de autenticación. No introducir caducidad periódica ni historial de contraseñas en este encargo. Suelo de longitud configurable: 12 caracteres (DS-2026-12-27-05).
 - El módulo de Comunicaciones ya es neutral: mantener configuración de SMTP y activación de canales mediante `.env`. No incorporar dependencias de IAM ni de ninguna organización a la aplicación. La confirmación de las necesidades de Madrid y las credenciales se gestionan en el plan de implantación.
 - Especificaciones afectadas: [Usuarios y permisos, §2.10](docs/modulo-usuarios-permisos.md) y [Comunicaciones](docs/modulo-comunicaciones.md).
 
@@ -76,7 +76,7 @@ Las tareas puramente operativas de preparación y datos de staging se trasladan 
 - Para los roles que requieren aprobación previa según su configuración, separar asignación y aprobación. Nadie puede aprobar ni denegar una asignación hecha por él mismo ni aquella de la que sea destinatario. En la regla ordinaria, el aprobador tiene `supervision` y `adm_usuarios`, competencia sobre el destinatario y adscripción a una UO orgánicamente superior a aquella desde la que se realiza la asignación; no exigir cargos ni niveles administrativos concretos.
 - Adscripciones múltiples: identificar la UO desde la que se asigna y los N centros afectados. Como regla general, aprueba un supervisor competente (con ambos roles) de la UO superior común a todos los centros. Si no hay UO superior común competente, cada supervisor competente de centro (con ambos roles) aprueba la asignación a su centro. La resolución es siempre independiente del asignador y del destinatario.
 - Respaldo: si no existe el aprobador ordinario correspondiente (incluido el caso de la raíz), resuelve `adm_sistema`, nunca sobre lo que asignó ni sobre su propia solicitud. No utilizar el respaldo para eludir supervisores de centro competentes.
-- Mantener la naturaleza global de los roles y la separación con el ámbito por UO: no conceder permisos en centros no aprobados. Concretar en la especificación la activación del rol/adscripciones si hay aprobaciones parciales, denegaciones, reasignaciones o cambios de adscripción, sin introducir roles por UO ni reducir garantías por iniciativa del implementador. Unificar la autorización, los listados y las acciones en la aplicación y Filament, con auditoría y pruebas positivas y negativas. Conservar la alerta supervisada de los roles que no requieren aprobación previa.
+- Mantener la naturaleza global de los roles y la separación con el ámbito por UO: no conceder permisos en centros no aprobados. DS-2026-12-27-01/02: no activar hasta aprobación completa; denegación deja solicitud abierta para reformular y ampliación de adscripciones de un usuario con rol aprobado queda pendiente sin modificar sus roles/adscripciones previos. DS-2026-12-27-04: nueva revisión y nuevas aprobaciones al reformular, sin cerrar adscripciones vigentes automáticamente. Unificar la autorización, los listados y las acciones en la aplicación y Filament, con auditoría y pruebas positivas y negativas. Conservar la alerta supervisada de los roles que no requieren aprobación previa.
 - Especificación afectada: [Usuarios y permisos, §§1.2–1.4 y 2.8](docs/modulo-usuarios-permisos.md).
 
 **C. Vía del art. 156 y protección especial** (2026-12-12; decisión 2026-12-26) · Consentimientos / Ciudadanía
@@ -86,7 +86,7 @@ Las tareas puramente operativas de preparación y datos de staging se trasladan 
 
 ## 2.2 Cierre de capas, mundos y documentación del producto
 
-- **Capas y mundos:** fases 0–5 y correcciones de diciembre publicadas. Revisar el destino de los ejemplos de configuración de `ParametroInformeSeeder`, `AgendaSeeder`, `DocumentosSeeder` e `IntervencionSeeder` según [mundos.md](docs/mundos.md) §2. Conservar los ejemplos hasta determinar su capa; los cuatro parámetros de informe de Madrid no aparecen en el paquete actual y su necesidad se valida en el plan de implantación.
+- **Capas y mundos:** fases 0–5 y correcciones de diciembre publicadas. Revisar el destino de los ejemplos de configuración de `ParametroInformeSeeder`, `AgendaSeeder`, `DocumentosSeeder` e `IntervencionSeeder` según [mundos.md](docs/mundos.md) §2. Conservar los ejemplos hasta determinar su capa; los cuatro parámetros de informe de Madrid no aparecen en el paquete actual y su necesidad se valida en el plan de implantación. [Encargo de cierre de capas](docs/instrucciones-cli/2026-12-27-cierre-capas-mundos.md).
 - **Completar los manuales de la 1.0 y el procedimiento de instalación** (2026-12-22): desarrollar y mantener [manual de usuario](docs/manual-usuario/README.md), [manual de administración](docs/manual-administracion/README.md), guías de configuración, entornos/datos y autoría de paquetes municipales. Completar la separación del [runbook genérico](docs/puesta-en-produccion.md) y los detalles propios de Madrid; actualizar las referencias documentales. Mantenerlo coherente con README y la separación de capas. La ayuda contextual y enlaces de portada se analizarán aparte (§3.2).
 - Los defectos de producto o de documentación que se detecten en la aceptación de instalación, mundos e instantáneas y demás recorridos deberán registrarse aquí si bloquean la 1.0. La ejecución manual de aceptación no es deuda de desarrollo.
 
@@ -286,6 +286,8 @@ La fecha de cierre de la versión 1.0 no fija por sí sola la fecha de puesta en
 ---
 
 # 4. 🧹 MENORES
+
+Ver [encargo de flecos y menores](docs/instrucciones-cli/2026-12-27-low-hanging-fruit-y-menores.md).
 
 **Interfaz y textos**
 - Fecha abreviada «14 mar. 2026» frente a «14 abr 2026» del design system: helper común o actualizar el design system.

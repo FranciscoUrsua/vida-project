@@ -2,7 +2,7 @@
 
 **Módulos afectados:** `Requisitos` (nuevo, transversal), `Consentimientos` (nuevo), `Ciudadania` (representación legal), `Documentos` (custodia del escaneo, generación del PDF), `Centro` (centros y servicios propietarios; actividades), `Intervencion`, `Agenda` y `Atencion` (puntos de verificación), `Usuarios` (permisos), `Auditoria`.
 **Estado:** implementado el 2026-12-12. El motor de requisitos se especifica en `modulo-requisitos.md`. Se incorporan las decisiones DS-2026-12-11-02, DS-2026-12-12-01/02 y DS-2026-12-14-05; la discrepancia pendiente sobre anulación por el autor está en BACKLOG.
-**Última revisión:** 20 de diciembre de 2026 (consolidación documental; sin cambios de código)
+**Última revisión:** 27 de diciembre de 2026 (protección especial al revisar la vía del art. 156, aprobada; pendiente de implementación)
 
 Los cuatro tipos iniciales de consentimiento del CIAM (`tratamiento_datos`, `autorizacion_actividades_menores`, `atencion_psicologica_menores`, `uso_imagen`) son configuración del paquete municipal, no siete tipos independientes (DS-2026-12-12-02). Las vías, soportes y firmas adicionales se configuran dentro de esos tipos; no hay lógica específica de CIAM en el núcleo.
 
@@ -89,7 +89,7 @@ La publicación de una versión que exige renovar es una decisión expresa del a
 
 **RN-12 — Permisos y requisitos son cosas distintas.** Los permisos dicen *quién* puede hacer una acción; los requisitos, *cuándo* se puede. Un requisito nunca da acceso a nada.
 
-**RN-13 — Tipos reservados.** Un tipo puede marcarse como *reservado* cuando su mera existencia revela información sensible. La vía del art. 156 CC (§4.3) marca como reservado el consentimiento aunque el tipo no lo sea. Los consentimientos reservados solo los ve quien puede ver la Historia Social de la persona. A estos efectos se elige la historia vigente y, si no existe, la última cerrada; si no hay historia se exige `historia.leer` y poder ver a la persona (DS-2026-12-11-02 D3 y DS-2026-12-14-05). Es una condición adicional, no sustituye las reglas de ámbito y titularidad de §8. En los mensajes de verificación que ven otros roles, el requisito reservado aparece como «Requisito pendiente: consulte con el profesional de referencia», sin nombrar el tipo.
+**RN-13 — Tipos reservados.** Un tipo puede marcarse como *reservado* cuando su mera existencia revela información sensible. La vía del art. 156 CC (§4.3) marca como reservado el consentimiento aunque el tipo no lo sea. La propuesta de valorar protección especial al revisar la vía del art. 156 (§6.2) no modifica por sí misma el estado de protección ni la reserva del consentimiento. Los consentimientos reservados solo los ve quien puede ver la Historia Social de la persona. A estos efectos se elige la historia vigente y, si no existe, la última cerrada; si no hay historia se exige `historia.leer` y poder ver a la persona (DS-2026-12-11-02 D3 y DS-2026-12-14-05). Es una condición adicional, no sustituye las reglas de ámbito y titularidad de §8. En los mensajes de verificación que ven otros roles, el requisito reservado aparece como «Requisito pendiente: consulte con el profesional de referencia», sin nombrar el tipo.
 
 **RN-14 — Bloqueante es bloqueante.** Nadie, ni adm_sistema, puede saltarse un requisito *bloqueante*. Las urgencias se cubren configurando el requisito como *salvable con justificación*.
 
@@ -223,7 +223,8 @@ El PDF lleva: **nombre del centro o servicio propietario en la cabecera** (RN-17
 
 1. «Subir firmado»: se introduce el código (o se elige el pendiente de la lista) y se sube el escaneo. Va a la custodia con el tipo documental del tipo, vinculado a todos los titulares de la hoja.
 2. Se registra lo que figura en la hoja: resultado por apartado, quién firmó, fecha de firma y, si hay vía alternativa, su documento de soporte.
-3. Un profesional con `intervencion` marca **revisado**. El registro pasa a *otorgado* o *denegado*.
+3. Un profesional autorizado marca **revisado**. El registro pasa a *otorgado* o *denegado*.
+4. **Vía del art. 156 y protección especial (decisión del 26 dic 2026; pendiente de implementación):** al revisar un consentimiento registrado por esta vía, se propone valorar la protección especial del menor titular y de la mujer involucrada, cuando estén identificados en el consentimiento y no estén ya protegidos. En hojas de varios titulares se consideran las personas correspondientes sin duplicarlas. No se presume la identidad de nadie ni se deduce una condición de víctima de relaciones o sexo por sí solos. Cada protección se confirma individualmente, exige motivo y aplica los permisos y el circuito de marcado de [Ciudadanía §6.3](modulo-ciudadania.md). No se marca automáticamente. Si no se acepta la propuesta, no hay permisos o no se dispone de identidad inequívoca, el registro y la revisión siguen su curso normal. La reserva RN-13 no depende de la protección de la persona; la propuesta no revela información a quien no está autorizado.
 
 ### 6.3 Firmados fuera de VIDA
 
@@ -285,6 +286,8 @@ Los requisitos se suman (RN-15). El centro que cuenta es el de la acción (el de
 | Editar representación legal | Según `editarRelaciones` | Según `editarRelaciones` | Según `editarRelaciones` | Según `editarRelaciones` | Según `editarRelaciones` |
 
 Los permisos específicos son `consentimientos.generar` (adm_sistema, intervencion, consulta_basica), `consentimientos.revisar` (adm_sistema, intervencion) y `consentimientos.anular` (adm_sistema, supervision), DS-2026-12-12-01. Para ver, revisar o revocar hace falta poder ver a la persona y que esté en el ámbito de gestión de su Historia Social vigente (o se lea por equipo de plan en curso), o que el tipo sea de un centro o servicio del ámbito del usuario. La consulta libre desde fuera del ámbito no basta. La historia cerrada no amplía el ámbito (DS-2026-12-14-05); los reservados exigen además RN-13. Generar exige el tipo de su centro o servicio y poder ver a la persona, además de RN-13 si es reservado.
+
+**Propuesta de protección (§6.2).** La autorización de revisión del consentimiento no concede permiso de marcado de la persona; la confirmación verifica el acceso y la autorización de Ciudadanía de forma independiente para cada candidato. No se muestran personas, estado de protección ni datos reservados fuera del acceso permitido.
 
 **Anulación por error.** El permiso de anulación permite actuar sobre un tipo de su centro o servicio con acceso al consentimiento. El autor puede anular el mismo día sin permiso adicional de revisión (DS-2026-12-12-01, confirmada por DS-2026-12-20-02). La implementación actual exige además poder revisar para esta vía; la discrepancia está en BACKLOG y se corregirá solo tras autorización posterior a la demo. Se mantienen los requisitos de acceso al consentimiento y la auditoría.
 

@@ -2,6 +2,13 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-27 — Preparación documental de los encargos de cierre de la 1.0
+
+- Tres instrucciones separadas para Claude CLI: `docs/instrucciones-cli/2026-12-27-cierre-bloqueantes-1-0.md`, `docs/instrucciones-cli/2026-12-27-cierre-capas-mundos.md` y `docs/instrucciones-cli/2026-12-27-low-hanging-fruit-y-menores.md`. Protocolo común de fuentes protegidas, pruebas acotadas y ejecución sin operaciones de datos de staging.
+- Decisiones DS-2026-12-27-01 a 07: aprobación completa de roles, reformulación con nueva revisión y nuevas aprobaciones, ampliación de adscripciones pendiente/no efectiva, confirmación de vigilancia a fecha de hoy y normalización de títulos a 1,5 rem, suelo de contraseña de 12 caracteres, propuesta configurable de protección al abrir un plan y contador de citas pendientes de reasignar.
+- Especificaciones de usuarios/permisos, consentimientos, ciudadanía, intervención, agenda y design system actualizadas para reflejar reglas aprobadas pendientes de implementación; BACKLOG enlaza los encargos. No se modifican las instrucciones históricas.
+- Validación: contraste documental y estático del HEAD `3f2ccaa`; no se ejecutan tests, no se modifica código ni configuración ni se opera sobre staging/producción.
+
 ## 2026-12-27 — Correcciones del informe de calidad del 27 de diciembre
 
 Aplicación de `docs/instrucciones-cli/grok/2026-12-correcciones-informe-27-dic.md`, un commit por tarea.

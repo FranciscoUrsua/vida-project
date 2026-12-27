@@ -841,7 +841,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - Además, (a) es la conducta de antes: nada cambia al desplegar.
   - Lo fija TF-BLQ-64.
 - **Respuesta (literal):** pendiente de que Francisco la confirme (la instrucción pide implementar una opción y anotarla).
-- **Estado:** `aplicada` (a confirmar)
+- **Confirmación (27 dic 2026, literal):** «Sí, ambas decisiones» (DS-2026-12-27-03: fecha de hoy y criterio de títulos D-02).
+- **Estado:** `aplicada` (confirmada el 27 dic 2026)
 - **Dónde se aplicó:** `VigilanciaSistema::configuracionCentros()` → `MotivoCuadranteVacio::todosEn($centro, today())`; test `tf_blq_64` en `tests/Feature/Sistema/VigilanciaConfiguracionCentrosTest.php`.
 
 ## DS-2026-12-14-04
@@ -1311,3 +1312,81 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   Esto nos vale para la asignación automática de un CSS según la dirección postal del ciudadano, y aunque en la vida real el criterio es más granular para que el reparto de la carga de trabajo sea más equitativa, de momento nos sirve.» (Francisco, 27 dic 2026, 18:40). Criterio provisional por barrios, en lugar de una fuente oficial de zonas de influencia.
 - **Estado:** `aplicada`
 - **Dónde se aplicó:** commit `d505535f`: `centros/ambitos.yaml`, módulo `ambitos` del paquete y asignación por domicilio en los mundos; TF-ASG-35 a 40.
+
+---
+
+## DS-2026-12-27-01
+
+- **Fecha y hora:** 2026-12-27 23:33 (Europe/Madrid; hora de registro)
+- **Tarea:** Encargos de cierre 1.0, B — aprobación multicentro.
+- **Pregunta (literal):** «Aprobación de roles (B): cuando se necesiten varios aprobadores, ¿qué hacemos si solo algunos centros han aprobado o uno deniega? Con roles globales no podemos activar una parte del rol sin ampliar permisos.»
+- **Respuesta (literal):** «Mantener la solicitud abierta tras una denegación, para que se reformule su alcance»
+- **Estado:** pendiente (decidida, pendiente de implementación)
+- **Dónde se aplicó:** §2.8 Usuarios y permisos; encargo de bloqueantes B.
+
+---
+
+## DS-2026-12-27-02
+
+- **Fecha y hora:** 2026-12-27 23:33 (Europe/Madrid; hora de registro)
+- **Tarea:** Encargos de cierre 1.0, B — ampliación de adscripciones.
+- **Pregunta (literal):** «Si alguien ya tiene un rol sujeto a aprobación previa y se le asigna a un centro nuevo, ¿cómo impedimos que ese rol se extienda automáticamente sin supervisión?»
+- **Respuesta (literal):** «Dejar pendiente la nueva adscripción hasta aprobar esa ampliación; conservar sus roles y adscripciones anteriores (recomendado)»
+- **Estado:** pendiente (decidida, pendiente de implementación)
+- **Dónde se aplicó:** §§1.4 y 2.8 Usuarios y permisos; encargo de bloqueantes B.
+
+---
+
+## DS-2026-12-27-03
+
+- **Fecha y hora:** 2026-12-27 23:33 (Europe/Madrid; hora de registro)
+- **Tarea:** Encargos de cierre 1.0, LF — vigilancia y títulos.
+- **Pregunta (literal):** «Low Hanging Fruit: ¿confirmamos que vigilancia de configuración de centros se mide a fecha de hoy (DS-2026-12-14-03, ya implementado), y que los títulos de página operativa se homogeneizan a 1,5 rem con un h1 semántico (D-02)?»
+- **Respuesta (literal):** «Sí, ambas decisiones»
+- **Estado:** pendiente (vigilancia aplicada; títulos pendientes de implementación)
+- **Dónde se aplicó:** Confirma DS-2026-12-14-03 y TF-BLQ-64; regla de tamaño en design system; encargo LF-01.
+
+---
+
+## DS-2026-12-27-04
+
+- **Fecha y hora:** 2026-12-27 23:35 (Europe/Madrid; hora de registro)
+- **Tarea:** Encargos de cierre 1.0, B — reformulación tras denegación.
+- **Pregunta (literal):** «B: cuando se reformula una solicitud denegada, propongo conservar su historial, emitir una nueva revisión y volver a obtener las aprobaciones necesarias sobre el conjunto real de centros. Un centro rechazado NO se elimina de una adscripción vigente automáticamente; si sigue vigente, debe quedar incluido. ¿De acuerdo?»
+- **Respuesta (literal):** «Sí, nueva revisión y nuevas aprobaciones, sin cerrar adscripciones automáticamente»
+- **Estado:** pendiente (decidida, pendiente de implementación)
+- **Dónde se aplicó:** §2.8 Usuarios y permisos; encargo de bloqueantes B.
+
+---
+
+## DS-2026-12-27-05
+
+- **Fecha y hora:** 2026-12-27 23:35 (Europe/Madrid; hora de registro)
+- **Tarea:** Encargos de cierre 1.0, A — suelo de seguridad de longitud.
+- **Pregunta (literal):** «A: para la política de contraseñas, ¿la longitud mínima de 12 es solo el valor inicial o también el mínimo de seguridad permitido al configurarla?»
+- **Respuesta (literal):** «Valor inicial 12 y suelo de seguridad 12 (recomendado)»
+- **Estado:** pendiente (decidida, pendiente de implementación)
+- **Dónde se aplicó:** §2.10 Usuarios y permisos; encargo de bloqueantes A.
+
+---
+
+## DS-2026-12-27-06
+
+- **Fecha y hora:** 2026-12-27 23:35 (Europe/Madrid; hora de registro)
+- **Tarea:** Encargos de cierre 1.0, D-01 — protección al abrir un plan.
+- **Pregunta (literal):** «D-01 de Low Hanging Fruit: ¿aprobamos que un tipo de plan pueda ofrecer marcar protección al abrirlo, desactivado por defecto y con confirmación profesional explícita, motivo obligatorio y permisos de Ciudadanía? No marcar ni desmarcar automáticamente.»
+- **Respuesta (literal):** «Sí, capacidad configurable y confirmación explícita»
+- **Estado:** pendiente (decidida, pendiente de implementación)
+- **Dónde se aplicó:** §5.1 Intervención y §6.3 Ciudadanía; encargo LF-01.
+
+---
+
+## DS-2026-12-27-07
+
+- **Fecha y hora:** 2026-12-27 23:35 (Europe/Madrid; hora de registro)
+- **Tarea:** Encargos de cierre 1.0, D-05 — contador de citas por reasignar.
+- **Pregunta (literal):** «D-05: ¿quieres recuperar un contador visible de citas pendientes de reasignar por ausencia en Supervisión?»
+- **Respuesta (literal):** «Sí, contador de las citas pendientes en el ámbito supervisado, con enlace a su bandeja existente si la hay»
+- **Estado:** pendiente (decidida, pendiente de implementación)
+- **Dónde se aplicó:** §2.9 Agenda; encargo LF-01.
+

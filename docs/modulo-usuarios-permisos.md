@@ -73,7 +73,7 @@ La jerarquía determina el ámbito de supervisión: un responsable adscrito a un
 
 La adscripción de un usuario a una UO es responsabilidad del **Administrador de Usuarios** de esa UO, no del administrador del sistema. Al adscribir un usuario a una UO, el usuario puede ejercer en esa UO los roles que tenga asignados globalmente. El administrador de usuarios gestiona personas y su pertenencia territorial, no permisos.
 
-Un usuario puede estar adscrito a más de una UO. La adscripción tiene fechas de vigencia para mantener el historial completo.
+Un usuario puede estar adscrito a más de una UO. La adscripción tiene fechas de vigencia para mantener el historial completo. Una ampliación de adscripciones de un usuario que ya dispone de roles sujetos a aprobación previa queda pendiente y no efectiva hasta la aprobación correspondiente (§2.8; DS-2026-12-27-02, pendiente de implementación).
 
 **Ámbito por UO (Tipo de Centro, 12 y 13 nov 2026; `docs/modulo-tipo-centro.md` RN-13 a RN-23):**
 
@@ -299,21 +299,26 @@ Decidida por el Delegado Digital el 23 nov 2026 e implementada el 24 nov (`docs/
 
 La asignación de roles por parte de `adm_usuarios` está sujeta a supervisión para prevenir el uso indebido de privilegios. Se definen dos niveles según la criticidad del rol:
 
-**Aprobación previa** (`adm_sistema`, `supervision`): la asignación no es efectiva hasta que la aprueba explícitamente la supervisión de la misma UO o de una UO superior (la dirección aprueba al coordinador de su centro, B9, 3 dic 2026). El rol no se activa en el sistema hasta recibir aprobación. Si se deniega, el usuario no obtiene el rol y el solicitante recibe notificación con la justificación. Este flujo es idéntico al de acceso a colectivos protegidos.
+**Aprobación previa** (según la configuración de cada rol; inicialmente `adm_sistema` y `supervision`). Se separan asignación y resolución. El rol es global y pendiente hasta que se obtengan todas las aprobaciones exigidas sobre el ámbito real del destinatario. Este circuito es distinto de la aprobación de acceso a personas protegidas (§3).
 
-**Alerta supervisada** (resto de roles): la asignación es efectiva inmediatamente. Se genera una alerta que el supervisor de la UO superior debe reconocer explícitamente como leída. El módulo de alertas gestiona el escalado si la alerta no se reconoce en el plazo configurado.
+Reglas aprobadas los días 26 y 27 de diciembre de 2026 (DS-2026-12-27-01, 02 y 04), pendientes de implementación en el cierre de la 1.0:
 
-El nivel de supervisión requerido por cada rol es un atributo configurable desde el backoffice, no un valor hardcodeado. Se almacena en la tabla de configuración de roles (ver sección 4.2). Se configura en Filament → Usuarios y Profesionales → «Roles y permisos», la misma pantalla que los permisos del rol, solo para `adm_sistema` (2026-10-02).
+- Se registra quién asignó, destinatario, rol, UO desde la que se realiza la asignación y conjunto de centros/UO afectados. Nadie puede aprobar **ni denegar** una asignación que haya hecho él mismo ni aquella de la que sea destinatario, incluido `adm_sistema`.
+- Regla ordinaria: resuelve quien posee simultáneamente `supervision` y `adm_usuarios`, permiso aplicable, competencia sobre el destinatario y adscripción a una UO orgánicamente superior a la UO desde la que se realizó la asignación. No se exige cargo o nivel administrativo concreto, ni basta la mera intersección del ámbito funcional.
+- Adscripciones múltiples: si hay una UO orgánica superior común a todos los centros con un aprobador ordinario competente, la resolución de ese aprobador cubre el conjunto. Si no la hay, cada supervisor competente de centro (con ambos roles) resuelve sobre su centro, con las mismas exclusiones de identidad. Las aprobaciones parciales no activan el rol.
+- Si falta un aprobador ordinario competente para un ámbito (incluida la raíz), resuelve `adm_sistema` como respaldo, sin sustituir a un supervisor competente que sí existe y sin actuar sobre lo asignado por él ni sobre su propia solicitud.
+- La denegación requiere motivo y se registra. La solicitud queda abierta para reformular su alcance, sin activar el rol. Al reformular se conserva el historial, se emite nueva revisión y se obtienen nuevamente todas las aprobaciones necesarias sobre el ámbito real (DS-2026-12-27-04); no se reutilizan aprobaciones de la revisión anterior. No se cierra una adscripción vigente automáticamente para eludir una denegación: un centro rechazado que siga en ese ámbito debe quedar incluido.
+- Si una nueva adscripción ampliaría el alcance efectivo de un rol ya activo sujeto a aprobación previa, la adscripción queda pendiente y no efectiva hasta la aprobación de esa ampliación. Se conservan las adscripciones y roles vigentes ya autorizados; no se revocan por denegar la ampliación. La activación de una solicitud exige comprobar de nuevo que su ámbito real está totalmente aprobado, sin crear roles por UO. No se activan administrativamente adscripciones, cambios o solicitudes que eludan dicha supervisión. Se preserva el historial previo.
+- Listados, contadores y acciones de Supervisión → Aprobaciones, Filament (resolución y widget de respaldo), y peticiones directas aplican la misma regla de autorización; el servicio y la policy de resolución constituyen el circuito común. Mostrar los pendientes únicamente a sus resolutores competentes y el estado del trámite a quienes tengan acceso, registrar cada decisión con actor, fecha, ámbito y motivo cuando corresponda, y comunicar el resultado.
 
-Reglas añadidas el 2026-09-25:
+**Alerta supervisada** (los roles cuyo nivel configurado no exige aprobación previa): la asignación es efectiva inmediatamente. Se genera una alerta que el supervisor de la UO superior debe reconocer explícitamente como leída. El módulo de alertas gestiona el escalado si la alerta no se reconoce en el plazo configurado.
 
-- Los roles solo se asignan desde el formulario de usuarios (`AsignacionRolesService`). El «Historial de roles» (`/admin/usuario-roles`) es de solo lectura: no permite crear, editar ni borrar asignaciones, porque sería un camino para activar roles sin supervisión (incluso sobre uno mismo) y para reescribir el historial (principio 4.2).
-- **Sin supervisor competente** (2026-11-17): si ningún usuario con `supervision` tiene la UO del usuario en su ámbito (por ejemplo, el primer supervisor de una rama), la solicitud la resuelve `adm_sistema` desde el escritorio de Filament («Roles pendientes de aprobación», que muestra a quién le toca cada una). `adm_sistema` no resuelve una asignación que haya hecho él. Todo pasa por `ResolucionRolesService`.
-- Nadie resuelve su propia solicitud de rol: Supervisión → Aprobaciones no la muestra al interesado ni la cuenta en sus contadores, y aprobarla o denegarla directamente devuelve 403.
-- **Desde Filament** (29 nov 2026): la acción «Resolver solicitud de rol» (aprobar, o denegar con motivo) aparece en la fila y en la ficha del usuario con alguna solicitud pendiente que quien mira pueda resolver según `ResolucionRolesService::puedeResolver` (las reglas no cambian). Como `UsuarioResource` solo se abre a `adm_sistema` y `adm_usuarios`, la usan quien tiene `supervision` y además `adm_usuarios` y, sin supervisor competente, `adm_sistema` (nunca sobre lo que asignó él). La supervisión sola sigue resolviendo desde Supervisión → Aprobaciones (decisión del desarrollador del 29 nov).
+El nivel de supervisión requerido por cada rol es un atributo configurable desde el backoffice, no un valor hardcodeado. Se almacena en la tabla de configuración de roles (ver §4.2). Se configura en Filament → Usuarios y Profesionales → «Roles y permisos», la misma pantalla que los permisos del rol, solo para `adm_sistema` (2026-10-02).
+
+- Los roles solo se asignan desde los circuitos de gestión de usuarios (`AsignacionRolesService`). El «Historial de roles» (`/admin/usuario-roles`) es de solo lectura: no permite crear, editar ni borrar asignaciones, porque permitiría activar roles sin supervisión y reescribir el historial (principio 4.2).
 - Todos los roles tienen el nivel configurado explícitamente en `configuracion_roles` (seeder `ConfiguracionRolesSeeder`, que no sobrescribe niveles ya configurados).
 
-Todo movimiento de roles queda registrado en el log de auditoría con: usuario que realizó la asignación, rol asignado, usuario destinatario, timestamp, y resultado de la supervisión.
+Todo movimiento de roles y sus resoluciones queda registrado en el log de auditoría con asignador, destinatario, rol, fecha y resultado de la supervisión. El cambio no altera las reglas de aprobación de acceso a personas protegidas. La autorización de la aprobación ordinaria en la misma UO del régimen anterior (B9, 3 dic 2026) queda sustituida; la excepción multicentro es la descrita arriba. La implementación actual anterior a este encargo no satisface todavía todas estas condiciones.
 
 ### 2.9 Roles sugeridos por cargo
 
@@ -347,7 +352,7 @@ Sugerencias iniciales (seeder `RolesSugeridosCargoSeeder`, alineado el 2026-09-2
 
 ### 2.10 Contraseñas y acceso (B2, 3 dic 2026)
 
-**Política (provisional, B2).** Al menos 12 caracteres, con letras y números, y distinta de la actual. Sin caducidad periódica. La confirmación con el Ayuntamiento la lleva el Delegado Digital.
+**Política (B2; decisión del 26–27 dic 2026, pendiente de implementación).** Una única política de contraseñas, configurable por `adm_sistema` desde Filament (longitud mínima y requisitos de complejidad). Valores iniciales: al menos 12 caracteres, con letras y números. El mínimo configurable no puede ser menor de 12 caracteres (DS-2026-12-27-05); los requisitos de complejidad son configurables. Aplicable a todos los circuitos de alta, asignación, cambio propio, recuperación y alta inicial (incluida generación automática). Mantener contraseña distinta de la actual donde corresponda, cambio obligatorio y garantías vigentes de acceso. Sin caducidad periódica ni historial de contraseñas. La modificación de la política no origina un cambio obligatorio masivo de credenciales. La configuración de comunicaciones y las condiciones particulares de Madrid se mantienen separadas del núcleo; ver `modulo-comunicaciones.md`.
 
 **Cambio obligatorio.** La contraseña que pone `adm_usuarios` en el backoffice, al dar de alta un usuario o al cambiársela, marca `users.debe_cambiar_contrasena`. Mientras esté marcada, el usuario solo puede abrir «Cambiar contraseña» y cerrar la sesión, tanto en la aplicación como en `/admin` (middleware `ExigirCambioContrasena`). Al cambiarla sigue el acceso normal: la bienvenida si es su primer acceso, o su página de inicio. El administrador inicial creado con `vida:crear-admin` queda marcado; las cuentas de desarrollo y demo proceden de mundos, no de un seeder de usuarios con credenciales escritas en el repositorio. Ver `seeders.md`. Recuperar la contraseña por el atajo sin correo (`AvisoContrasenaOlvidada`) termina en una contraseña asignada, así que también obliga a cambiarla.
 
@@ -460,7 +465,9 @@ La sincronización se mantiene mediante un **Observer** en el modelo `UsuarioRol
 
 - Al crear una adscripción con `estado = activo` y fecha vigente → `assignRole()` en Spatie.
 - Al establecer `fecha_fin` o cambiar `estado` a `inactivo` → `removeRole()` en Spatie.
-- Al aprobar una asignación pendiente (`estado: pendiente_aprobacion → activo`) → `assignRole()` en Spatie.
+- Solo cuando una solicitud pendiente reúne todas las aprobaciones exigidas (§2.8) y puede pasar a `activo` → `assignRole()` en Spatie. Las resoluciones parciales o denegaciones no activan el rol.
+
+La representación de las solicitudes, revisiones y resoluciones por ámbito, así como las ampliaciones de adscripción pendientes, se concretará en el modelo técnico del encargo de cierre de la 1.0; el esquema histórico de §4.2 no autoriza activaciones parciales.
 
 Un comando Artisan de reconciliación (`usuarios:reconciliar-roles`) sincroniza `model_has_roles` con el estado actual de `usuario_rol`. Debe ejecutarse al arrancar el sistema por primera vez y tras migraciones.
 
@@ -537,7 +544,7 @@ asignacion_centro.resolver           # bandeja de asignación de centro: supervi
 derivacion.supervisar                # resolver y anular derivaciones (adscripción directa): supervision
 mensajes.aviso_uo                    # avisos de supervisor a su UO: supervision
 usuario.desactivar_equipo            # desactivar y reactivar a su equipo (ámbito): supervision
-rol.aprobar                          # resolver asignaciones de rol (ámbito): supervision
+rol.aprobar                          # resolver asignaciones de rol: reglas de §2.8
 solicitud.anular_supervision         # anular solicitudes de prestación que ve: supervision
 ciudadano.alta_sin_padron_protegida  # alta sin padrón de PSH y VVG: intervencion, supervision
 documento.resolver_destruccion       # propuestas de destrucción de documentos: adm_sistema
@@ -909,10 +916,10 @@ Estos tests verifican el mecanismo de control de privilegios en la asignación d
 
 ---
 
-**TF-USU-33 — Aprobar una solicitud pendiente activa el rol en Spatie**
+**TF-USU-33 — Completar todas las aprobaciones de una solicitud pendiente activa el rol en Spatie**
 
 - **Dado** un registro en `usuario_rol` con `estado = pendiente_aprobacion` para el rol `supervision`.
-- **Cuando** el supervisor aprueba la solicitud actualizando `estado = activo`.
+- **Cuando** se reúnen todas las aprobaciones competentes, independientes y vigentes del ámbito requerido (§2.8). No basta una aprobación parcial.
 - **Entonces** `$profesional->fresh()->hasRole('supervision')` devuelve `true`.
 
 ---
@@ -920,9 +927,9 @@ Estos tests verifican el mecanismo de control de privilegios en la asignación d
 **TF-USU-34 — Denegar una solicitud pendiente no activa el rol**
 
 - **Dado** un registro en `usuario_rol` con `estado = pendiente_aprobacion` para el rol `supervision`.
-- **Cuando** el supervisor deniega la solicitud actualizando `estado = denegado`.
+- **Cuando** un resolutor competente deniega motivadamente la solicitud.
 - **Entonces** `$profesional->fresh()->hasRole('supervision')` devuelve `false`.
-  El registro en `usuario_rol` permanece con `estado = denegado` para trazabilidad.
+  La denegación queda registrada para trazabilidad y la solicitud no activa el rol, permanece abierta para reformular su alcance.
 
 ---
 
@@ -1028,8 +1035,8 @@ Estos tests verifican que el trait `Versionable` genera snapshots correctos.
 | TF-USU-30 | Adscripción mantiene historial con fechas de vigencia | ✅ |
 | TF-USU-31 | adm_usuarios no puede adscribir fuera de su ámbito | _(pendiente)_ No existe Policy/Service para autorización de adscripción. |
 | TF-USU-32 | Rol con aprobación requerida crea solicitud pendiente | ✅ |
-| TF-USU-33 | Aprobar solicitud pendiente activa rol en Spatie | ✅ |
-| TF-USU-34 | Denegar solicitud no activa el rol | ✅ |
+| TF-USU-33 | Aprobar todo el alcance requerido activa rol en Spatie | Pendiente de adaptar a §2.8 |
+| TF-USU-34 | Denegar solicitud no activa el rol; permite reformular | Pendiente de adaptar a §2.8 |
 | TF-USU-35 | Rol con alerta supervisada se activa inmediatamente | ✅ |
 | TF-USU-36 | Profesional puede existir sin usuario | ✅ |
 | TF-USU-37 | Usuario puede existir sin profesional | ✅ |

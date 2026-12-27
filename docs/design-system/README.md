@@ -105,6 +105,8 @@ All three are loaded from Google Fonts via `stylesheets/colors_and_type.css` —
 ### Scale
 A modest type scale. Body is `16px` minimum. Smallest UI label is `12px` (metadata only). Line-heights are generous: `1.5` for body, `1.35` for titles. Never use letter-spacing on body; `-0.01em` on display sizes only.
 
+**Títulos principales de la superficie operativa (DS-2026-12-27-03; pendiente de aplicar):** tamaño uniforme de `1.5rem` (24 px con raíz de 16 px), mediante un único token/estilo común y un `h1` semántico por página. Respetar jerarquía de encabezados; no reducir el `h1` simulando otro nivel con clases dispersas. No se aplica esta regla a la portada pública, PDF ni Filament.
+
 ### Spacing
 4-point scale (`4, 8, 12, 16, 24, 32, 48, 64, 96`). Expressed as `--space-1` … `--space-9`.
 
