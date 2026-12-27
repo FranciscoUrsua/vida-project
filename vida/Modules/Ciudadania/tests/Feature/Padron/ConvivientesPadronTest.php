@@ -26,11 +26,12 @@ use Modules\Ciudadania\Services\NormalizadorCiudadano;
 use Modules\Ciudadania\Services\Padron\ConvivientesPadronService;
 use Modules\Ciudadania\Services\Padron\Datos\HabitantePadron;
 use Modules\Ciudadania\Services\UnidadConvivenciaService;
+use Modules\Organizacion\Models\Configuracion;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * TF-PAD-24 a 28: lista de convivientes propuestos por el Padrón.
+ * TF-PAD-24 a 28, 34 y 35: lista de convivientes propuestos por el Padrón.
  *
  * @see docs/instrucciones-cli/2026-12-padron-conectores.md (grupo E)
  */
@@ -183,6 +184,28 @@ class ConvivientesPadronTest extends TestCase
             $persona = Ciudadano::withoutGlobalScope(AmbitoUoScope::class)->find($anadidas[$i]['id']);
             $this->assertSame($nivel, $persona?->nivel_identificacion, "Alta del Padrón, {$caso}.");
         }
+    }
+
+    // TF-PAD-35 [negativo] (DS-2026-12-14-08): el corte sin documento es `matching.umbral_conviviente_padron`
+    #[Test]
+    public function el_corte_de_un_conviviente_sin_documento_se_configura(): void
+    {
+        // Puntuaciones del matching con la misma fecha: 0,85 con el mismo apellido y 0,70 con uno parecido
+        $sara = $this->persona('Sara', 'Molina', ['fecha_nacimiento' => '2018-07-09']);
+        $nora = $this->persona('Nora', 'Molinero', ['fecha_nacimiento' => '2016-02-03']);
+        $propuestos = [
+            $this->habitante('Sara', 'Molina', '2018-07-09', null),
+            $this->habitante('Nora', 'Molina', '2016-02-03', null),
+        ];
+        $enlazados = fn (): array => collect(app(ConvivientesPadronService::class)->filas($this->tsr, $this->titular, $propuestos))->pluck('ciudadanoId')->all();
+
+        $this->assertSame([$sara->id, null], $enlazados());
+
+        $clave = Configuracion::create(['clave' => 'matching.umbral_conviviente_padron', 'valor' => '0.70', 'tipo' => 'numero']);
+        $this->assertSame([$sara->id, $nora->id], $enlazados());
+
+        $clave->update(['valor' => '0.86']);
+        $this->assertSame([null, null], $enlazados());
     }
 
     // TF-PAD-28 [negativo]

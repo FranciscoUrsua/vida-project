@@ -34,14 +34,6 @@ class ConvivientesPadronService
 {
     public const SIN_PARENTESCO = 'sin_parentesco';
 
-    /**
-     * Puntuación mínima del matching para tomar a un conviviente del Padrón sin documento por una
-     * persona que ya está en VIDA (además del mismo nombre). Es el valor de siempre; si pasa a ser
-     * `matching.umbral_bloqueo` o una clave propia de la configuración está pendiente
-     * (DS-2026-12-14-08).
-     */
-    private const UMBRAL_CONVIVIENTE_PADRON = 0.85;
-
     /** Atributos del domicilio del titular que se copian al conviviente nuevo (TieneDireccion). */
     private const DOMICILIO = [
         'direccion_texto', 'direccion_normalizada', 'origen_direccion', 'tipo_via', 'nombre_via', 'tipo_numeracion',
@@ -193,7 +185,8 @@ class ConvivientesPadronService
     /**
      * La persona de VIDA que es este conviviente: por documento o, sin él, por nombre,
      * apellidos y fecha de nacimiento con coincidencia alta. Se exige además el mismo nombre,
-     * para no tomar a un hermano gemelo por el conviviente.
+     * para no tomar a un hermano gemelo por el conviviente. La puntuación mínima tiene clave propia
+     * de configuración, distinta de `matching.umbral_bloqueo` (DS-2026-12-14-08).
      */
     private function existente(HabitantePadron $conviviente): ?Ciudadano
     {
@@ -214,9 +207,10 @@ class ConvivientesPadronService
             'fecha_nacimiento' => $conviviente->fechaNacimiento,
         ]);
         $nombre = mb_strtolower((string) ($datos['nombre'] ?? ''));
+        $umbral = (float) configuracion_sistema('matching.umbral_conviviente_padron', 0.85);
 
         foreach (app(MotorMatching::class)->buscar($datos) as $resultado) {
-            if ($resultado->score < self::UMBRAL_CONVIVIENTE_PADRON) {
+            if ($resultado->score < $umbral) {
                 continue;
             }
             $candidato = Ciudadano::withoutGlobalScope(AmbitoUoScope::class)->find($resultado->ciudadanoId);
