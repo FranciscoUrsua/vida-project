@@ -577,8 +577,8 @@ class FichaCiudadanoPage extends Component
         }
 
         $this->validate([
-            'nuevoTipoDocumento' => 'required|in:nif,nie,pasaporte',
-            'nuevoValorDocumento' => ['required', 'string', 'max:20', new DocumentoFiscalEspanol($this->nuevoTipoDocumento)],
+            'nuevoTipoDocumento' => DocumentoFiscalEspanol::reglasTipo(requerido: true),
+            'nuevoValorDocumento' => DocumentoFiscalEspanol::reglas($this->nuevoTipoDocumento, 'required'),
         ]);
 
         DB::transaction(function (): void {

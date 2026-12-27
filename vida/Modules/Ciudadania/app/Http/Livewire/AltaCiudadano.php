@@ -202,8 +202,8 @@ class AltaCiudadano extends Component
 
         if ($this->busquedaValorDoc !== '') {
             $this->validate([
-                'busquedaTipoDoc' => ['required', Rule::in(['nif', 'nie', 'pasaporte'])],
-                'busquedaValorDoc' => ['string', 'max:20', new DocumentoFiscalEspanol($this->busquedaTipoDoc)],
+                'busquedaTipoDoc' => DocumentoFiscalEspanol::reglasTipo(requerido: true),
+                'busquedaValorDoc' => DocumentoFiscalEspanol::reglas($this->busquedaTipoDoc),
             ]);
         }
 
@@ -279,7 +279,7 @@ class AltaCiudadano extends Component
 
         // Se puede llegar aquí sin documento (búsqueda por nombre y fecha): solo se comprueba si lo hay
         $this->validate([
-            'valorDocumento' => ['nullable', 'string', 'max:20', new DocumentoFiscalEspanol($this->tipoDocumento)],
+            'valorDocumento' => DocumentoFiscalEspanol::reglas($this->tipoDocumento, 'nullable'),
         ]);
 
         $resultado = app(PadronService::class)->consultar(['contexto_alta' => $this->excepcionPadron], $this->tipoDocumento, $this->valorDocumento);
@@ -571,8 +571,8 @@ class AltaCiudadano extends Component
             'fechaNacimiento' => 'nullable|date|before:today',
             'sexo' => ['required', Rule::in(array_keys($this->opcionesSexo))],
             'alias' => $esPsh ? 'required|string|max:200' : 'nullable|string|max:200',
-            'tipoDocumento' => 'nullable|string|in:nif,nie,pasaporte',
-            'valorDocumento' => ['nullable', 'string', 'max:20', new DocumentoFiscalEspanol($this->tipoDocumento)],
+            'tipoDocumento' => DocumentoFiscalEspanol::reglasTipo(requerido: false, conString: true),
+            'valorDocumento' => DocumentoFiscalEspanol::reglas($this->tipoDocumento, 'nullable'),
             'domicilio.texto' => 'nullable|string|max:500',
             'domicilio.portal' => 'nullable|string|max:20',
             'domicilio.escalera' => 'nullable|string|max:20',

@@ -338,6 +338,22 @@ class FichaCiudadanoPageTest extends TestCase
         $this->assertSame(1, CiudadanoIdentificador::where('ciudadano_id', $this->ciudadano->id)->count());
     }
 
+    /** TF-LH1-24 — Un tipo de documento no admitido se rechaza y no crea documento. [negativo] */
+    #[Test]
+    public function guardar_documento_rechaza_un_tipo_no_admitido(): void
+    {
+        Livewire::actingAs($this->usuario)
+            ->test(FichaCiudadanoPage::class, ['ciudadano' => $this->ciudadano->id])
+            ->call('abrirModalDocumento')
+            ->set('nuevoTipoDocumento', 'otro')
+            ->set('nuevoValorDocumento', 'ABC123')
+            ->call('guardarDocumento')
+            ->assertHasErrors(['nuevoTipoDocumento' => 'in'])
+            ->assertHasNoErrors('nuevoValorDocumento');
+
+        $this->assertSame(0, CiudadanoIdentificador::where('ciudadano_id', $this->ciudadano->id)->count());
+    }
+
     /**
      * TF-LW-FIC-10 — guardarDocumento() con rol supervision no crea documento.
      */

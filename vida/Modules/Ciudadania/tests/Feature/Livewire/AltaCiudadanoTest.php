@@ -473,6 +473,32 @@ class AltaCiudadanoTest extends TestCase
             ->assertSet('busquedaRealizada', false);
     }
 
+    /** TF-LH1-24 — Un tipo de documento no admitido se rechaza en la búsqueda y al guardar el alta. [negativo] */
+    #[Test]
+    public function alta_y_busqueda_rechazan_un_tipo_de_documento_no_admitido(): void
+    {
+        Livewire::actingAs($this->usuario)
+            ->test(AltaCiudadano::class)
+            ->set('busquedaTipoDoc', 'otro')
+            ->set('busquedaValorDoc', 'ABC123')
+            ->call('buscar')
+            ->assertHasErrors(['busquedaTipoDoc' => 'in'])
+            ->assertHasNoErrors('busquedaValorDoc')
+            ->assertSet('busquedaRealizada', false);
+
+        Livewire::actingAs($this->usuario)
+            ->test(AltaCiudadano::class)
+            ->set('fase', 'formulario')
+            ->set('nombre', 'Caso')
+            ->set('apellido1', 'Tipo no admitido')
+            ->set('sexo', 'F')
+            ->set('tipoDocumento', 'otro')
+            ->set('valorDocumento', 'ABC123')
+            ->call('guardar')
+            ->assertHasErrors(['tipoDocumento' => 'in'])
+            ->assertHasNoErrors('valorDocumento');
+    }
+
     // -------------------------------------------------------------------------
     // TF-LW-ALT-15: nivel_identificacion correcto según datos
     // -------------------------------------------------------------------------
