@@ -1390,3 +1390,14 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Estado:** pendiente (decidida, pendiente de implementación)
 - **Dónde se aplicó:** §2.9 Agenda; encargo LF-01.
 
+
+---
+
+## DS-2026-12-28-01
+
+- **Fecha y hora:** 2026-12-28 (Europe/Madrid)
+- **Tarea:** Encargo de cierre de capas y mundos — tipos de valoración.
+- **Pregunta (literal):** «Los tipos de valoración (por ejemplo, «Valoración ASP inicial», que agrupa tres fichas en orden) existen en la base de datos, pero ninguna pantalla los usa ni permite crearlos, aunque el runbook dice que se configuran en el backoffice. ¿Se dejan fuera de la 1.0, o hay que añadir su configuración y su uso en la valoración?»
+- **Respuesta (literal):** 
+- **Estado:** pendiente de respuesta. No bloquea la separación de capas; mientras tanto no cambia nada.
+- **Dónde se aplicó:** —

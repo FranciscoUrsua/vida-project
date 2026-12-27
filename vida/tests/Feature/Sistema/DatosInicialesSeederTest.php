@@ -23,6 +23,7 @@ use Modules\Escalas\Models\TipoEscala;
 use Modules\Intervencion\Models\AreaEncargo;
 use Modules\Intervencion\Models\TipoFicha;
 use Modules\Intervencion\Models\TipoPlan;
+use Modules\Intervencion\Models\TipoValoracion;
 use Modules\Organizacion\Models\ColectivoProtegido;
 use Modules\Organizacion\Models\Configuracion;
 use Modules\Prestaciones\Models\Prestacion;
@@ -101,6 +102,7 @@ class DatosInicialesSeederTest extends TestCase
         $this->assertSame(0, HorarioCentro::count());
         $this->assertSame(0, PlantillaInforme::count());
         $this->assertSame(0, ParametroInforme::count());
+        $this->assertSame(0, TipoValoracion::count());
         $this->assertSame(0, DB::table('demo_world_registros')->count());
         $this->assertEqualsCanonicalizing(
             [...self::FICHAS_GENERALES, TipoFicha::where('codigo', 'sociodemografica')->sole()->nombre],

@@ -17,6 +17,23 @@ Aplicación de `docs/instrucciones-cli/2026-12-27-cierre-bloqueantes-1-0.md`, bl
 
 **Tests:** `ResolucionRolesTest` (TF-APR-01 a 11), `AprobacionMulticentroTest` (TF-APR-20 a 26) y `AmpliacionAdscripcionTest` (TF-APR-30 a 34); adaptados `ResolverRolFilamentTest`, `AprobacionMismaUoTest` (TF-BLQ-20) y `SupervisionTest`. Regresión de roles y adscripciones en verde con `vida_testing`. Negativo: sin la exclusión del asignador fallan TF-APR-03, 05 y 24; sin comparar el ámbito, TF-APR-25; sin la guarda del modelo, TF-APR-32. Pint, PHPStan por rutas, build y `ui:auditar` limpios; el baseline baja 4 entradas. **Documentación:** DS-2026-12-27-01, 02 y 04 aplicadas; PD-2026-12-27-09 y 10 abiertas.
 
+## 2026-12-28 — Cierre de la separación de capas: seeders históricos (encargo 2)
+
+Aplicación de `docs/instrucciones-cli/2026-12-27-cierre-capas-mundos.md`. Los cuatro seeders de ejemplo no los llamaba ningún flujo; solo TF-INT-G02 usaba uno.
+
+| Seeder retirado | Capa y destino de su contenido |
+|---|---|
+| `AgendaSeeder` | Horario, rejilla y tipos de slot: capa 2, en el backoffice. Ejemplo en `Tests\Fixtures\EjemploAgenda`, con el centro como parámetro. El tipo de evento `reunion_equipo` no está en el catálogo base y no se añade. |
+| `DocumentosSeeder` | Tipos documentales: capa 1, ya en `DatosInicialesSeeder`. Plantilla inactiva de informe social: capa 2, en el backoffice; ejemplo en `Tests\Fixtures\EjemplosInforme`, con UO y autor como parámetros. |
+| `ParametroInformeSeeder` (Madrid) | Capa 2, en el backoffice («Parámetros de informe»). Los cuatro valores, sin aprobar, en `EjemplosInforme::PARAMETROS`. |
+| `IntervencionSeeder` | Fichas generales: capa 1, ya en `FichasGeneralesSeeder`. «Valoración ASP inicial»: ejemplo en `Tests\Fixtures\EjemploValoracionAsp`. |
+
+- **`IntervencionFichaSeeder`** se integra en `FichasGeneralesSeeder`: desaparece la entrada que sobrescribía las fichas y queda solo la que crea las que faltan.
+- **Interfaz histórica:** `db:seed --class=` con cualquiera de las cinco clases deja de funcionar. Escribían sobre el primer centro, la primera UO o el primer usuario de la base.
+- Sin cambios en el paquete de Madrid, el motor de mundos ni las instantáneas. Sin migraciones.
+
+**Tests:** TF-ECF-01 a 03 (`EjemploAgendaTest`, `EjemplosInformeTest`), TF-INT-G02 adaptado y TF-RBK-01 ampliado (la base no trae tipos de valoración). Regresión del encargo en verde con `vida_testing`: `DatosInicialesSeederTest`, `CentroMinimoFuncionalTest`, `SinDatosMunicipalesEnNucleoTest`, `FallosSeedersMunicipalesTest`, `CargarPaqueteTest`, `MundosDelPaqueteTest`, `DemoAditivoTest` y `DemoCiamTest`. Pint y PHPStan por rutas limpios. **Documentación:** DS-2026-12-28-01, PD-2026-12-28-01 y 02 abiertas.
+
 ## 2026-12-28 — Propuesta de protección especial en la vía del art. 156 (bloqueantes 1.0, C)
 
 Aplicación de `docs/instrucciones-cli/2026-12-27-cierre-bloqueantes-1-0.md`, bloque C.
