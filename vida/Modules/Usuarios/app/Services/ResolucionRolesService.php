@@ -2,160 +2,139 @@
 
 namespace Modules\Usuarios\Services;
 
+use App\Enums\AccionAuditEnum;
 use App\Models\User;
-use App\Support\Ambito\AmbitoGestionUsuarios;
+use App\Services\AuditService;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Modules\Mensajes\Enums\DestinatarioType;
 use Modules\Mensajes\Enums\TipoAlerta;
 use Modules\Mensajes\Services\AlertaService;
-use Modules\Usuarios\Models\UsuarioRol;
+use Modules\Usuarios\Contracts\SolicitudAprobable;
 
 /**
- * Único punto donde se aprueban o deniegan las solicitudes de rol con aprobación previa
- * (docs/modulo-usuarios-permisos.md §2.8).
- *
- * Resuelve la supervisión con la UO del usuario en su ámbito. Si no hay ningún supervisor
- * competente (el primero de una rama no podría aprobarse nunca), la resuelve `adm_sistema`
- * (decisión del desarrollador del 17 nov 2026). Nadie resuelve su propia solicitud y
- * `adm_sistema` tampoco una que haya asignado él: eso anularía la aprobación previa.
+ * Único punto donde se aprueban o deniegan los roles y las ampliaciones de adscripción con
+ * aprobación previa (§2.8). Quién puede lo decide `SolicitudAprobablePolicy::resolver()`.
  */
 class ResolucionRolesService
 {
-    /** Arranca con el servicio de alertas, para avisar al usuario del resultado. */
-    public function __construct(private readonly AlertaService $alertas) {}
+    public function __construct(
+        private readonly AlertaService $alertas,
+        private readonly RequisitosAprobacion $requisitos,
+        private readonly SolicitudesAprobacion $solicitudes,
+        private readonly AuditService $auditoria,
+    ) {}
 
     /**
-     * Supervisores (permiso `rol.aprobar`) que tienen alguna UO de adscripción del usuario en
-     * su ámbito, sin contar al propio usuario.
+     * Da todas las aprobaciones que le tocan al actor. La solicitud solo se activa con la última:
+     * los roles son globales y no se pueden activar por centros (DS-2026-12-27-01).
      *
-     * @return Collection<int, User>
-     */
-    public function supervisoresCompetentes(UsuarioRol $solicitud): Collection
-    {
-        $uos = $this->uosDelUsuario($solicitud);
-
-        if ($uos === []) {
-            return collect();
-        }
-
-        return User::permission('rol.aprobar')
-            ->whereKeyNot($solicitud->usuario_id)
-            ->get()
-            ->filter(fn (User $supervisor) => array_intersect($supervisor->uoSubtreeIds(), $uos) !== [])
-            ->values();
-    }
-
-    /** Si el usuario puede aprobar o denegar la solicitud. */
-    public function puedeResolver(User $actor, UsuarioRol $solicitud): bool
-    {
-        // La regla vive en UsuarioRolPolicy::resolver (autorización solo en policies)
-        return Gate::forUser($actor)->allows('resolver', $solicitud);
-    }
-
-    /**
-     * Solicitudes pendientes que resuelve `adm_sistema` porque nadie más puede.
-     *
-     * @return Collection<int, UsuarioRol>
-     */
-    public function resolublesPorAdmSistema(User $actor): Collection
-    {
-        if (! app(AmbitoGestionUsuarios::class)->esGlobal($actor)) {
-            return collect();
-        }
-
-        return UsuarioRol::pendientes()->with(['usuario', 'rol'])->orderBy('created_at')->get()
-            ->filter(fn (UsuarioRol $solicitud) => $this->puedeResolver($actor, $solicitud))
-            ->values();
-    }
-
-    /**
-     * Aprueba la solicitud: el rol pasa a efectivo (el observer sincroniza Spatie) y se
-     * avisa al usuario.
+     * @return bool Si con esta aprobación ha quedado activada.
      *
      * @throws AuthorizationException
      */
-    public function aprobar(UsuarioRol $solicitud, User $actor): void
+    public function aprobar(SolicitudAprobable $solicitud, User $actor): bool
     {
-        $this->exigir($actor, $solicitud);
+        return $this->solicitudes->bloqueada($solicitud, function (SolicitudAprobable $solicitud) use ($actor): bool {
+            $this->registrar($solicitud, $actor, true, null);
 
-        DB::transaction(function () use ($solicitud): void {
-            $solicitud->update(['estado' => 'activo']);
-            $this->avisar($solicitud, 'Tu solicitud de rol «'.$solicitud->rol?->name.'» ha sido aprobada.');
+            if ($this->requisitos->revisionResoluble($solicitud) === null || $this->requisitos->pendientes($solicitud) !== []) {
+                return false;
+            }
+
+            $solicitud->activar();
+            $this->avisar($solicitud, [$solicitud->destinatario()?->id, $solicitud->solicitanteId()], 'aprobada');
+
+            return true;
         });
     }
 
     /**
-     * Deniega la solicitud con motivo: el usuario no obtiene el rol y se le avisa.
+     * Deniega con motivo. No activa nada y deja la solicitud abierta para reformularla.
      *
      * @throws AuthorizationException|DomainException
      */
-    public function denegar(UsuarioRol $solicitud, string $motivo, User $actor): void
+    public function denegar(SolicitudAprobable $solicitud, string $motivo, User $actor): void
     {
-        $this->exigir($actor, $solicitud);
+        $this->solicitudes->bloqueada($solicitud, function (SolicitudAprobable $solicitud) use ($actor, $motivo): void {
+            $this->exigir($actor, $solicitud);
 
-        if (trim($motivo) === '') {
-            throw new DomainException('El motivo es obligatorio para denegar una solicitud.');
-        }
-
-        DB::transaction(function () use ($solicitud, $motivo): void {
-            $solicitud->update(['estado' => 'denegado']);
-
-            // Revocar el rol Spatie para que el acceso quede efectivamente bloqueado
-            if ($solicitud->rol !== null) {
-                $solicitud->usuario?->removeRole($solicitud->rol->name);
+            if (trim($motivo) === '') {
+                throw new DomainException('El motivo es obligatorio para denegar una solicitud.');
             }
 
-            $this->avisar($solicitud, 'Tu solicitud de rol «'.$solicitud->rol?->name.'» ha sido denegada. Motivo: '.trim($motivo));
+            $autorRevision = $this->requisitos->ultimaRevision($solicitud)?->autor_id;
+            $this->registrar($solicitud, $actor, false, trim($motivo));
+            $this->avisar($solicitud, [$solicitud->destinatario()?->id, $solicitud->solicitanteId(), $autorRevision], 'denegada', trim($motivo));
         });
     }
 
-    /**
-     * Rechaza a quien no puede resolver la solicitud, con el motivo concreto.
-     *
-     * @throws AuthorizationException
-     */
-    private function exigir(User $actor, UsuarioRol $solicitud): void
+    private function registrar(SolicitudAprobable $solicitud, User $actor, bool $aprobada, ?string $motivo): void
     {
-        if ($this->puedeResolver($actor, $solicitud)) {
+        $this->exigir($actor, $solicitud);
+        $revision = $this->requisitos->revisionResoluble($solicitud);
+
+        foreach ($this->requisitos->resolublesPor($solicitud, $actor) as $requisito) {
+            foreach ($requisito->uoIds === [] ? [null] : $requisito->uoIds as $uoId) {
+                $revision?->resoluciones()->create([
+                    'unidad_organizativa_id' => $uoId,
+                    'resolutor_id' => $actor->id,
+                    'base' => $requisito->base,
+                    'aprobada' => $aprobada,
+                    'motivo' => $motivo,
+                ]);
+            }
+
+            $this->auditoria->registrarEvento(AccionAuditEnum::ResolucionAprobacionRol, $actor, $solicitud->modelo(), [
+                'destinatario_id' => $solicitud->destinatario()?->id,
+                'solicitud' => $solicitud->descripcion(),
+                'revision' => $revision?->numero,
+                'base' => $requisito->base,
+                'uo_ids' => $requisito->uoIds,
+                'resultado' => $aprobada ? 'aprobada' : 'denegada',
+                'motivo' => $motivo,
+            ]);
+        }
+    }
+
+    /**
+     * @throws AuthorizationException Con el motivo concreto del rechazo.
+     */
+    private function exigir(User $actor, SolicitudAprobable $solicitud): void
+    {
+        if (Gate::forUser($actor)->allows('resolver', $solicitud)) {
             return;
         }
 
-        $esGlobal = app(AmbitoGestionUsuarios::class)->esGlobal($actor);
-
         throw new AuthorizationException(match (true) {
-            $solicitud->usuario_id === $actor->id => 'No puedes resolver tus propias solicitudes de rol.',
-            $solicitud->estado !== 'pendiente_aprobacion' => 'La solicitud ya está resuelta.',
-            $esGlobal && $solicitud->asignado_por === $actor->id => 'No puedes aprobar una asignación que has hecho tú.',
-            $esGlobal => 'Hay supervisores competentes para esta solicitud: la resuelven ellos.',
-            default => 'La solicitud está fuera del ámbito de supervisión.',
+            $solicitud->destinatario()?->is($actor) => 'No puedes resolver tus propias solicitudes.',
+            ! $solicitud->estaPendiente() => 'La solicitud ya está resuelta.',
+            in_array($actor->id, $this->requisitos->excluidos($solicitud), true) => 'No puedes resolver una asignación que has hecho tú.',
+            $this->requisitos->hayQueReformular($solicitud) => 'Hay que reformular la solicitud antes de resolverla.',
+            default => 'No te corresponde resolver esta solicitud.',
         });
     }
 
-    /**
-     * UO de adscripción vigente del usuario de la solicitud.
-     *
-     * @return list<int>
-     */
-    public function uosDelUsuario(UsuarioRol $solicitud): array
+    /** @param list<int|null> $destinatarios */
+    private function avisar(SolicitudAprobable $solicitud, array $destinatarios, string $resultado, ?string $motivo = null): void
     {
-        return $solicitud->usuario?->adscripcionesVigentes()->pluck('unidad_organizativa_id')->map(fn ($id) => (int) $id)->all() ?? [];
-    }
+        $persona = $solicitud->destinatario()->email ?? '—';
 
-    /** Aviso al usuario con el resultado de su solicitud. */
-    private function avisar(UsuarioRol $solicitud, string $titulo): void
-    {
-        $this->alertas->crear([
-            'tipo' => TipoAlerta::Aviso,
-            'origen_type' => UsuarioRol::class,
-            'origen_id' => $solicitud->id,
-            'titulo' => $titulo,
-            'cuerpo' => $titulo,
-            'destinatario_type' => DestinatarioType::Usuario,
-            'destinatario_usuario_id' => $solicitud->usuario_id,
-        ]);
+        foreach (array_unique(array_filter($destinatarios)) as $usuarioId) {
+            $titulo = $usuarioId === $solicitud->destinatario()?->id
+                ? "Tu solicitud de {$solicitud->descripcion()} ha sido {$resultado}."
+                : "La solicitud de {$solicitud->descripcion()} para {$persona} ha sido {$resultado}.";
+
+            $this->alertas->crear([
+                'tipo' => TipoAlerta::Aviso,
+                'origen_type' => $solicitud::class,
+                'origen_id' => $solicitud->getKey(),
+                'titulo' => $titulo,
+                'cuerpo' => $motivo === null ? $titulo : "{$titulo} Motivo: {$motivo}",
+                'destinatario_type' => DestinatarioType::Usuario,
+                'destinatario_usuario_id' => $usuarioId,
+            ]);
+        }
     }
 }

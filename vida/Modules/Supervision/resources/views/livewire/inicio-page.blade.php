@@ -122,7 +122,7 @@
             <li class="list-group-item d-flex justify-content-between align-items-center py-2">
                 <div>
                     <span class="fw-medium">{{ $solicitud->usuario?->profesional?->nombre_completo ?? $solicitud->usuario?->email }}</span>
-                    <span class="text-body-secondary ms-2 small">— {{ $solicitud->rol?->name }}</span>
+                    <span class="text-body-secondary ms-2 small">— {{ $solicitud->descripcion() }}</span>
                 </div>
                 <span class="text-body-secondary small">{{ $solicitud->created_at?->diffForHumans() }}</span>
             </li>

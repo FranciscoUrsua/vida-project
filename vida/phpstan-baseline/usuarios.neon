@@ -73,24 +73,6 @@ parameters:
 			path: '../Modules/Usuarios/app/Models/Titulacion.php'
 
 		-
-			message: '#^Method Modules\\Usuarios\\Models\\UsuarioRol\:\:asignadoPor\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, Modules\\Usuarios\\Models\\UsuarioRol\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, \$this\(Modules\\Usuarios\\Models\\UsuarioRol\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: '../Modules/Usuarios/app/Models/UsuarioRol.php'
-
-		-
-			message: '#^Method Modules\\Usuarios\\Models\\UsuarioRol\:\:rol\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Spatie\\Permission\\Models\\Role, Modules\\Usuarios\\Models\\UsuarioRol\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Spatie\\Permission\\Models\\Role, \$this\(Modules\\Usuarios\\Models\\UsuarioRol\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: '../Modules/Usuarios/app/Models/UsuarioRol.php'
-
-		-
-			message: '#^Method Modules\\Usuarios\\Models\\UsuarioRol\:\:usuario\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, Modules\\Usuarios\\Models\\UsuarioRol\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, \$this\(Modules\\Usuarios\\Models\\UsuarioRol\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: '../Modules/Usuarios/app/Models/UsuarioRol.php'
-
-		-
 			message: '#^Strict comparison using \=\=\= between int and null will always evaluate to false\.$#'
 			identifier: identical.alwaysFalse
 			count: 2

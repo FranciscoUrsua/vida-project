@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Acciones\CampoUoOrigen;
 use App\Filament\Acciones\DesactivarAction;
 use App\Filament\Acciones\ReactivarAction;
 use App\Filament\Acciones\ResolverRolAction;
@@ -17,6 +18,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Resources\Pages\Page;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\Section;
@@ -27,8 +29,10 @@ use Filament\Tables\Table;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rules\Unique;
+use Modules\Usuarios\Contracts\SolicitudAprobable;
 use Modules\Usuarios\Models\Profesional;
 use Modules\Usuarios\Services\RolesSugeridosService;
+use Modules\Usuarios\Services\SolicitudesAprobacion;
 use Spatie\Permission\Models\Role;
 
 /**
@@ -74,6 +78,12 @@ class UsuarioResource extends Resource
                 ->visible(fn (?User $record, string $operation): bool => $operation === 'edit'
                     && $record !== null
                     && app(RolesSugeridosService::class)->avisoCambioCargo($record) !== null)
+                ->columnSpanFull(),
+
+            Callout::make('Solicitudes pendientes de aprobación')
+                ->description(fn (?User $record): string => self::textoSolicitudes($record))
+                ->warning()
+                ->visible(fn (?User $record): bool => self::textoSolicitudes($record) !== '')
                 ->columnSpanFull(),
 
             Section::make('Perfil profesional')
@@ -138,6 +148,10 @@ class UsuarioResource extends Resource
                         ->hint(fn (string $operation) => $operation === 'edit' ? 'Deja en blanco para no cambiarla' : ''),
                 ]),
 
+            Section::make('Unidad de la asignación')
+                ->visible(fn (): bool => CampoUoOrigen::hayQueElegir())
+                ->schema([CampoUoOrigen::make()]),
+
             Section::make('Roles globales')
                 ->description('Los roles globales se aplican sin restricción de UO. Para ámbitos concretos, usa la sección de adscripciones.')
                 ->schema([
@@ -160,10 +174,14 @@ class UsuarioResource extends Resource
                 ]),
 
             Section::make('Adscripciones a Unidades Organizativas')
-                ->description('Cada adscripción vincula al usuario con una UO y un tipo de vínculo laboral. Los roles del usuario aplican globalmente; la UO define dónde tiene acceso completo.')
+                ->description('Cada adscripción vincula al usuario con una UO y un tipo de vínculo laboral. Los roles del usuario aplican globalmente; la UO define dónde tiene acceso completo. Si el usuario ya tiene un rol con aprobación previa, una adscripción nueva queda pendiente hasta que se apruebe.')
                 ->schema([
                     Repeater::make('adscripciones')
                         ->relationship('adscripciones')
+                        // DS-2026-12-27-02: la que amplía un rol con aprobación previa no se crea, se solicita
+                        ->mutateRelationshipDataBeforeCreateUsing(fn (array $data, Page $livewire): ?array => $livewire instanceof Pages\EditUsuario
+                            ? $livewire->adscripcionOSolicitud($data)
+                            : $data)
                         ->label('')
                         ->schema([
                             Select::make('unidad_organizativa_id')
@@ -199,6 +217,19 @@ class UsuarioResource extends Resource
                         ->defaultItems(0),
                 ]),
         ]);
+    }
+
+    /** Estado de las solicitudes abiertas del usuario, una por frase. */
+    private static function textoSolicitudes(?User $record): string
+    {
+        if ($record === null) {
+            return '';
+        }
+        $servicio = app(SolicitudesAprobacion::class);
+
+        return $servicio->abiertas($record)
+            ->map(fn (SolicitudAprobable $s): string => ucfirst($s->descripcion()).': '.$servicio->situacion($s))
+            ->implode(' ');
     }
 
     /** Texto del aviso de cambio de cargo con los roles sugeridos del nuevo cargo. */

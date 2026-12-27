@@ -29,6 +29,7 @@ use Modules\Usuarios\Models\Cargo;
 use Modules\Usuarios\Models\Profesional;
 use Modules\Usuarios\Models\TipoRelacionProfesional;
 use Modules\Usuarios\Models\UsuarioRol;
+use Modules\Usuarios\Services\AsignacionRolesService;
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -173,20 +174,30 @@ class SupervisionTest extends TestCase
     }
 
     /**
-     * Crea una solicitud de rol pendiente para un usuario en la UO indicada.
-     *
-     * @param string $rol Nombre del rol a solicitar
+     * Solicitud de rol pendiente, pedida desde el centro del usuario por su administración de usuarios.
+     * El supervisor de estos tests es aprobador ordinario solo tras `hacerAprobador()` (§2.8).
      */
-    private function crearSolicitudPendiente(User $user, string $rol = 'intervencion'): UsuarioRol
+    private function crearSolicitudPendiente(User $user, string $rol = 'supervision'): UsuarioRol
     {
-        $rolModelo = Role::where('name', $rol)->firstOrFail();
+        $uo = UnidadOrganizativa::findOrFail($user->adscripcionesVigentes()->value('unidad_organizativa_id'));
+        $asignador = User::where('email', "adm.{$uo->id}@vida360.test")->first() ?? $this->crearUsuarioEnUo($uo, "adm.{$uo->id}@vida360.test");
+        $asignador->syncRoles(['adm_usuarios']);
 
-        return UsuarioRol::create([
-            'usuario_id' => $user->id,
-            'rol_id' => $rolModelo->id,
-            'fecha_inicio' => today()->toDateString(),
-            'estado' => 'pendiente_aprobacion',
-        ]);
+        return app(AsignacionRolesService::class)->asignar($user, Role::where('name', $rol)->firstOrFail(), $asignador);
+    }
+
+    private function uoDeOtraRama(): UnidadOrganizativa
+    {
+        $raiz = UnidadOrganizativa::create(['nombre' => 'Otra rama Test', 'tipo' => 'organizacion', 'activa' => true]);
+
+        return UnidadOrganizativa::create(['nombre' => 'CSS Otra rama Test', 'tipo' => 'centro', 'parent_id' => $raiz->id, 'activa' => true]);
+    }
+
+    /** El supervisor pasa a tener ambos roles en la UO superior a la de los usuarios (la raíz). */
+    private function hacerAprobador(): void
+    {
+        $this->supervisor->syncRoles(['supervision', 'adm_usuarios']);
+        $this->supervisor->adscripciones()->sole()->update(['unidad_organizativa_id' => $this->uoRaiz->id]);
     }
 
     /**
@@ -307,12 +318,13 @@ class SupervisionTest extends TestCase
     #[Test]
     public function contador_aprobaciones_cuenta_las_solicitudes_del_ambito(): void
     {
+        $this->hacerAprobador();
         // 3 usuarios en el ámbito del supervisor con solicitudes pendientes
         foreach (['u1', 'u2', 'u3'] as $nombre) {
             $this->crearSolicitudPendiente($this->crearUsuarioEnUo($this->uoHija, "{$nombre}@vida360.test"));
         }
         // 1 fuera del ámbito
-        $this->crearSolicitudPendiente($this->crearUsuarioEnUo($this->uoParalela, 'fuera@vida360.test'));
+        $this->crearSolicitudPendiente($this->crearUsuarioEnUo($this->uoDeOtraRama(), 'fuera@vida360.test'));
 
         $this->assertSame(3, app(SupervisionSidebarDataService::class)->aprobacionesPendientes($this->supervisor->id));
     }
@@ -420,6 +432,7 @@ class SupervisionTest extends TestCase
     #[Test]
     public function zona_aprobaciones_muestra_hasta_5_items(): void
     {
+        $this->hacerAprobador();
         // 8 solicitudes pendientes
         for ($i = 0; $i < 8; $i++) {
             $u = $this->crearUsuarioEnUo($this->uoHija, "aprov{$i}@vida360.test");
@@ -660,6 +673,7 @@ class SupervisionTest extends TestCase
     #[Test]
     public function aprobaciones_lista_solicitudes_del_ambito(): void
     {
+        $this->hacerAprobador();
         // 2 en ámbito
         $u1 = $this->crearUsuarioEnUo($this->uoHija, 'aprob1@vida360.test');
         $u2 = $this->crearUsuarioEnUo($this->uoHija, 'aprob2@vida360.test');
@@ -667,7 +681,7 @@ class SupervisionTest extends TestCase
         $this->crearSolicitudPendiente($u2);
 
         // 1 fuera del ámbito
-        $uFuera = $this->crearUsuarioEnUo($this->uoParalela, 'aprobfuera@vida360.test');
+        $uFuera = $this->crearUsuarioEnUo($this->uoDeOtraRama(), 'aprobfuera@vida360.test');
         $this->crearSolicitudPendiente($uFuera);
 
         $component = $this->montarComponente(AprobacionesPage::class);
@@ -681,11 +695,12 @@ class SupervisionTest extends TestCase
     #[Test]
     public function aprobar_solicitud_activa_el_registro(): void
     {
+        $this->hacerAprobador();
         $u = $this->crearUsuarioEnUo($this->uoHija, 'aprobe02@vida360.test');
         $solicitud = $this->crearSolicitudPendiente($u);
 
         $this->montarComponente(AprobacionesPage::class)
-            ->call('aprobarSolicitud', $solicitud->id);
+            ->call('aprobarSolicitud', $solicitud->clave());
 
         $this->assertDatabaseHas('usuario_rol', [
             'id' => $solicitud->id,
@@ -699,11 +714,12 @@ class SupervisionTest extends TestCase
     #[Test]
     public function aprobar_solicitud_avisa_al_usuario_con_origen_en_la_solicitud(): void
     {
+        $this->hacerAprobador();
         $u = $this->crearUsuarioEnUo($this->uoHija, 'aprobe02b@vida360.test');
         $solicitud = $this->crearSolicitudPendiente($u);
 
         $this->montarComponente(AprobacionesPage::class)
-            ->call('aprobarSolicitud', $solicitud->id);
+            ->call('aprobarSolicitud', $solicitud->clave());
 
         $this->assertDatabaseHas('alertas', [
             'destinatario_usuario_id' => $u->id,
@@ -714,23 +730,24 @@ class SupervisionTest extends TestCase
     }
 
     /**
-     * TF-SUP-E03 — Denegar solicitud con motivo cambia estado a denegado.
+     * TF-SUP-E03 — Denegar con motivo no da el rol y deja la solicitud abierta (DS-2026-12-27-01).
      */
     #[Test]
-    public function denegar_solicitud_con_motivo_deja_estado_denegado(): void
+    public function denegar_solicitud_con_motivo_la_deja_abierta_para_reformular(): void
     {
+        $this->hacerAprobador();
         $u = $this->crearUsuarioEnUo($this->uoHija, 'aprobe03@vida360.test');
         $solicitud = $this->crearSolicitudPendiente($u);
 
         $this->montarComponente(AprobacionesPage::class)
-            ->call('denegarSolicitud', $solicitud->id, 'No cumple los requisitos');
+            ->call('denegarSolicitud', $solicitud->clave(), 'No cumple los requisitos');
 
         $this->assertDatabaseHas('usuario_rol', [
             'id' => $solicitud->id,
-            'estado' => 'denegado',
+            'estado' => 'pendiente_aprobacion',
         ]);
-
-        $this->assertFalse($u->fresh()->hasRole('intervencion'));
+        $this->assertSame('No cumple los requisitos', $solicitud->revisiones()->sole()->denegacion()?->motivo);
+        $this->assertFalse($u->fresh()->hasRole('supervision'));
     }
 
     /**
@@ -739,11 +756,12 @@ class SupervisionTest extends TestCase
     #[Test]
     public function denegar_sin_motivo_lanza_error_de_validacion(): void
     {
+        $this->hacerAprobador();
         $u = $this->crearUsuarioEnUo($this->uoHija, 'aprobe04@vida360.test');
         $solicitud = $this->crearSolicitudPendiente($u);
 
         $this->montarComponente(AprobacionesPage::class)
-            ->call('denegarSolicitud', $solicitud->id, '')
+            ->call('denegarSolicitud', $solicitud->clave(), '')
             ->assertHasErrors(['motivoDenegacion']);
 
         // El estado no debe haber cambiado
@@ -775,7 +793,7 @@ class SupervisionTest extends TestCase
 
         // Livewire captura las HttpException y las convierte en respuesta con el código HTTP correcto
         $this->montarComponente(AprobacionesPage::class)
-            ->call('aprobarSolicitud', $solicitud->id)
+            ->call('aprobarSolicitud', $solicitud->clave())
             ->assertForbidden();
 
         // El estado no debe haber cambiado
@@ -791,6 +809,7 @@ class SupervisionTest extends TestCase
     #[Test]
     public function supervisor_no_puede_resolver_su_propia_solicitud_de_rol(): void
     {
+        $this->hacerAprobador();
         // Dada una solicitud pendiente del propio supervisor (adscrito a su UO) y otra de un compañero
         $propia = $this->crearSolicitudPendiente($this->supervisor, 'adm_sistema');
         $ajena = $this->crearSolicitudPendiente($this->crearUsuarioEnUo($this->uoHija, 'aprobe07@vida360.test'));
@@ -801,9 +820,9 @@ class SupervisionTest extends TestCase
         $this->assertSame(1, app(SupervisionSidebarDataService::class)->aprobacionesPendientes($this->supervisor->id));
 
         // Y aunque la llame directamente, no puede aprobarla ni denegarla
-        $component->call('aprobarSolicitud', $propia->id)->assertForbidden();
+        $component->call('aprobarSolicitud', $propia->clave())->assertForbidden();
         $this->montarComponente(AprobacionesPage::class)
-            ->call('denegarSolicitud', $propia->id, 'Motivo')
+            ->call('denegarSolicitud', $propia->clave(), 'Motivo')
             ->assertForbidden();
 
         $this->assertDatabaseHas('usuario_rol', ['id' => $propia->id, 'estado' => 'pendiente_aprobacion']);

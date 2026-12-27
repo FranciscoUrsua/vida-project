@@ -12,8 +12,10 @@ use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
+use Modules\Usuarios\Models\AmpliacionAdscripcion;
 use Modules\Usuarios\Models\UsuarioRol;
 use Modules\Usuarios\Services\ResolucionRolesService;
+use Modules\Usuarios\Services\SolicitudesAprobacion;
 
 /**
  * Acción «Resolver solicitud de rol» del backoffice (fase 4 de low hanging fruit): aprueba o
@@ -21,28 +23,27 @@ use Modules\Usuarios\Services\ResolucionRolesService;
  * aprobación, con ResolucionRolesService, igual que el escritorio de Supervisión.
  *
  * Solo aparece si el usuario tiene alguna solicitud que el actor puede resolver según las
- * reglas de siempre (UsuarioRolPolicy::resolver): la supervisión con la UO del
- * usuario en su ámbito o, si no hay ninguna competente, `adm_sistema`, nunca sobre una
- * asignación hecha por él ni sobre las propias. El servicio lo vuelve a comprobar al resolver.
+ * reglas de §2.8 (SolicitudAprobablePolicy::resolver). También las ampliaciones de adscripción.
+ * El servicio lo vuelve a comprobar al resolver.
  */
 final class ResolverRolAction
 {
     public static function make(): Action
     {
         return Action::make('resolverRol')
-            ->label('Resolver solicitud de rol')
+            ->label('Resolver solicitud')
             ->icon('heroicon-o-shield-check')
             ->color('warning')
-            ->modalHeading('Resolver solicitud de rol')
+            ->modalHeading('Resolver solicitud de rol o adscripción')
             ->modalSubmitActionLabel('Resolver')
             ->visible(fn (User $record): bool => self::resolubles($record)->isNotEmpty())
             ->form(fn (User $record): array => [
                 Select::make('solicitud_id')
                     ->label('Solicitud')
-                    ->options(self::resolubles($record)->mapWithKeys(fn (UsuarioRol $s) => [
-                        $s->id => ($s->rol->name ?? '—').' · solicitada el '.$s->created_at->format('d/m/Y'),
+                    ->options(self::resolubles($record)->mapWithKeys(fn (UsuarioRol|AmpliacionAdscripcion $s) => [
+                        $s->clave() => ucfirst($s->descripcion()).' · solicitada el '.$s->created_at->format('d/m/Y'),
                     ]))
-                    ->default(self::resolubles($record)->first()?->id)
+                    ->default(self::resolubles($record)->first()?->clave())
                     ->required(),
                 Radio::make('decision')
                     ->label('Decisión')
@@ -61,7 +62,7 @@ final class ResolverRolAction
     /**
      * Solicitudes pendientes del usuario que el actor puede resolver.
      *
-     * @return Collection<int, UsuarioRol>
+     * @return Collection<int, UsuarioRol|AmpliacionAdscripcion>
      */
     public static function resolubles(User $usuario): Collection
     {
@@ -71,25 +72,20 @@ final class ResolverRolAction
             return collect();
         }
 
-        return UsuarioRol::pendientes()
-            ->where('usuario_id', $usuario->id)
-            ->with(['usuario', 'rol'])
-            ->orderBy('created_at')
-            ->get()
-            ->filter(fn (UsuarioRol $solicitud) => $actor->can('resolver', $solicitud))
-            ->values();
+        return app(SolicitudesAprobacion::class)->resolublesPor($actor, $usuario);
     }
 
     /**
      * Aprueba o deniega la solicitud elegida y notifica el resultado o el motivo del rechazo.
      *
-     * @param array{solicitud_id: int|string, decision: string, motivo?: string|null} $data
+     * @param array{solicitud_id: string, decision: string, motivo?: string|null} $data
      */
     private static function resolver(User $usuario, array $data): void
     {
         /** @var User $actor */
         $actor = auth()->user();
-        $solicitud = UsuarioRol::where('usuario_id', $usuario->id)->findOrFail((int) $data['solicitud_id']);
+        $solicitud = app(SolicitudesAprobacion::class)->porClave($data['solicitud_id']);
+        abort_unless($solicitud->usuario_id === $usuario->id, 404);
         $servicio = app(ResolucionRolesService::class);
 
         try {
@@ -100,8 +96,8 @@ final class ResolverRolAction
                 return;
             }
 
-            $servicio->aprobar($solicitud, $actor);
-            Notification::make()->success()->title('Solicitud aprobada')->send();
+            $activada = $servicio->aprobar($solicitud, $actor);
+            Notification::make()->success()->title($activada ? 'Solicitud aprobada' : 'Aprobación registrada: faltan otras')->send();
         } catch (AuthorizationException|DomainException $e) {
             Notification::make()->danger()->title($e->getMessage())->send();
         }

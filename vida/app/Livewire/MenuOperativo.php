@@ -19,7 +19,7 @@ use Modules\Mensajes\Services\ContadoresBandejaService;
 use Modules\Prestaciones\Enums\EstadoSolicitudPrestacion;
 use Modules\Prestaciones\Models\SolicitudPrestacion;
 use Modules\Supervision\Services\SupervisionSidebarDataService;
-use Modules\Usuarios\Models\UsuarioRol;
+use Modules\Usuarios\Services\SolicitudesAprobacion;
 
 /**
  * Menú lateral único de la superficie operativa (R4.1 y R4.2): el mismo en todas las pantallas,
@@ -100,7 +100,7 @@ class MenuOperativo extends Component
                 : 0],
             // Lo mismo que lista Aprobaciones: accesos a protegidas y solicitudes de rol que resuelve
             'aprobaciones' => ['aprobaciones' => app(ResolucionAccesoProtegido::class)->pendientesPara($usuario)->count()
-                + UsuarioRol::resolublesPor($usuario)->count()],
+                + app(SolicitudesAprobacion::class)->resolublesPor($usuario)->count()],
             default => [$clave => 0],
         };
     }

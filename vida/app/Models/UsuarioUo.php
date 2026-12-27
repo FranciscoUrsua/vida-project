@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use DomainException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,6 +12,7 @@ use Illuminate\Support\Carbon;
 use LogicException;
 use Modules\Intervencion\Services\Asignacion\SalidaCentroBloqueada;
 use Modules\Intervencion\Services\Asignacion\SalidaCentroService;
+use Modules\Usuarios\Services\AmpliacionAdscripcionService;
 
 /**
  * @use HasFactory<Factory<self>>
@@ -64,10 +66,13 @@ class UsuarioUo extends Model
      * Restricciones del ciclo de vida: sin borrado y salida de centro con RN-21.
      *
      * @throws SalidaCentroBloqueada Al cerrar con casos o citas pendientes en el centro.
+     * @throws DomainException Si amplía sin aprobar el alcance de un rol con aprobación previa.
      * @throws LogicException Al borrar.
      */
     protected static function booted(): void
     {
+        static::saving(fn (UsuarioUo $adscripcion) => app(AmpliacionAdscripcionService::class)->exigirAutorizada($adscripcion));
+
         static::updating(function (UsuarioUo $adscripcion): void {
             if ($adscripcion->seCierra()) {
                 app(SalidaCentroService::class)->exigirSalidaLibre($adscripcion);

@@ -13,28 +13,31 @@ use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Modules\Organizacion\Services\ConfiguracionService;
+use Modules\Usuarios\Models\AmpliacionAdscripcion;
 use Modules\Usuarios\Models\UsuarioRol;
 use Modules\Usuarios\Services\ResolucionRolesService;
+use Modules\Usuarios\Services\SolicitudesAprobacion;
 
 /**
  * Pantalla de aprobaciones para el módulo de Supervisión.
  *
  * Bandeja unificada de solicitudes pendientes de acción del supervisor:
- * asignaciones de rol con estado=pendiente_aprobacion (en ámbito de la UO)
+ * roles y ampliaciones de adscripción con aprobación previa que el usuario puede resolver (§2.8)
  * y solicitudes de acceso a personas protegidas que el usuario resuelve
  * (RN-18: director del centro o, sin director, su supervisión). La comprobación
  * de quién resuelve está en ResolucionAccesoProtegido, en el servidor.
  *
  * @property string $tabActiva
  * @property string $motivoDenegacion
- * @property-read Collection<int, UsuarioRol> $solicitudesRol
- * @property int|null $solicitudActivaId
+ * @property-read SupportCollection<int, UsuarioRol|AmpliacionAdscripcion> $solicitudesRol
+ * @property string|null $solicitudActiva
  * @property-read Collection<int, AccesoProtegido> $accesosPendientes
  */
 #[Layout('layouts.supervision')]
@@ -46,8 +49,8 @@ class AprobacionesPage extends Component
     /** Motivo de denegación al denegar una solicitud */
     public string $motivoDenegacion = '';
 
-    /** ID de la solicitud de rol expandida/activa */
-    public ?int $solicitudActivaId = null;
+    /** Clave de la solicitud que se está denegando («rol-12»). */
+    public ?string $solicitudActiva = null;
 
     /** Solicitud de acceso abierta para resolver. */
     public ?int $accesoActivoId = null;
@@ -147,48 +150,49 @@ class AprobacionesPage extends Component
     }
 
     /**
-     * Solicitudes de rol pendientes en el ámbito del supervisor.
+     * Solicitudes que puede resolver quien mira, con la misma regla que las acciones.
      *
-     * @return Collection<int, UsuarioRol>
+     * @return SupportCollection<int, UsuarioRol|AmpliacionAdscripcion>
      */
     #[Computed]
-    public function solicitudesRol(): Collection
+    public function solicitudesRol(): SupportCollection
     {
-        $uoIds = auth()->user()?->uoSubtreeIds() ?? [];
+        $usuario = auth()->user();
 
-        if (empty($uoIds)) {
-            return collect();
-        }
+        return $usuario instanceof User ? app(SolicitudesAprobacion::class)->resolublesPor($usuario) : collect();
+    }
 
-        return UsuarioRol::resolublesPor(auth()->user())
-            ->with(['usuario', 'rol'])
-            ->orderBy('created_at')
-            ->get();
+    /** Qué aprobación falta, para la lista. */
+    public function situacionDe(UsuarioRol|AmpliacionAdscripcion $solicitud): string
+    {
+        return app(SolicitudesAprobacion::class)->situacion($solicitud);
     }
 
     /**
-     * Aprueba una solicitud de asignación de rol (ResolucionRolesService: ámbito y no la propia).
+     * Da la aprobación que le toca a quien mira (`ResolucionRolesService`).
      *
-     * @param int $solicitudId ID del registro UsuarioRol
+     * @param string $clave Clave de la solicitud («rol-12», «ampliacion-3»).
      */
-    public function aprobarSolicitud(int $solicitudId): void
+    public function aprobarSolicitud(string $clave): void
     {
         try {
-            app(ResolucionRolesService::class)->aprobar(UsuarioRol::findOrFail($solicitudId), auth()->user());
+            app(ResolucionRolesService::class)->aprobar(app(SolicitudesAprobacion::class)->porClave($clave), auth()->user());
         } catch (AuthorizationException $e) {
             abort(403, $e->getMessage());
         }
+
+        unset($this->solicitudesRol);
     }
 
     /**
-     * Deniega una solicitud de asignación de rol con motivo obligatorio.
+     * Deniega una solicitud con motivo obligatorio; queda abierta para reformularla.
      *
-     * @param int $solicitudId ID del registro UsuarioRol
+     * @param string $clave Clave de la solicitud.
      * @param string $motivo Motivo de la denegación (requerido)
      *
      * @throws ValidationException si el motivo es vacío
      */
-    public function denegarSolicitud(int $solicitudId, string $motivo): void
+    public function denegarSolicitud(string $clave, string $motivo): void
     {
         if (trim($motivo) === '') {
             throw ValidationException::withMessages([
@@ -197,12 +201,13 @@ class AprobacionesPage extends Component
         }
 
         try {
-            app(ResolucionRolesService::class)->denegar(UsuarioRol::findOrFail($solicitudId), $motivo, auth()->user());
+            app(ResolucionRolesService::class)->denegar(app(SolicitudesAprobacion::class)->porClave($clave), $motivo, auth()->user());
         } catch (AuthorizationException $e) {
             abort(403, $e->getMessage());
         }
 
-        $this->solicitudActivaId = null;
+        unset($this->solicitudesRol);
+        $this->solicitudActiva = null;
         $this->motivoDenegacion = '';
     }
 

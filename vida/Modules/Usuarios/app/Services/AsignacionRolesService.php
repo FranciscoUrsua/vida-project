@@ -20,7 +20,7 @@ use Spatie\Permission\Models\Role;
  *
  * Es el único camino por el que el backoffice cambia los roles de un usuario:
  * - Aprobación previa: se crea la solicitud en estado pendiente_aprobacion y el
- *   rol no es efectivo hasta que un supervisor la aprueba.
+ *   rol no es efectivo hasta que reúne todas las aprobaciones (ResolucionRolesService).
  * - Alerta supervisada: el rol es efectivo al momento y se genera una alerta
  *   para los supervisores de la UO del usuario.
  * El UsuarioRolObserver mantiene model_has_roles de Spatie sincronizado.
@@ -29,7 +29,10 @@ use Spatie\Permission\Models\Role;
  */
 class AsignacionRolesService
 {
-    public function __construct(private readonly AlertaService $alertas) {}
+    public function __construct(
+        private readonly AlertaService $alertas,
+        private readonly SolicitudesAprobacion $solicitudes,
+    ) {}
 
     /**
      * Ids de los roles que el usuario tiene efectivos o solicitados (pendientes de aprobación).
@@ -50,10 +53,11 @@ class AsignacionRolesService
      * Deja al usuario con exactamente los roles indicados, asignando y retirando por el flujo supervisado.
      *
      * @param list<int> $rolIds Roles que deben quedar efectivos o solicitados.
+     * @param int|null $uoOrigenId UO desde la que asigna; obligatoria si el autor tiene varias.
      *
      * @return bool true si ha habido algún cambio.
      */
-    public function sincronizar(User $usuario, array $rolIds, ?User $asignadoPor): bool
+    public function sincronizar(User $usuario, array $rolIds, ?User $asignadoPor, ?int $uoOrigenId = null): bool
     {
         $deseados = array_values(array_unique(array_map('intval', $rolIds)));
         $actuales = $this->rolesSeleccionados($usuario);
@@ -65,13 +69,13 @@ class AsignacionRolesService
             return false;
         }
 
-        DB::transaction(function () use ($usuario, $aAsignar, $aRetirar, $asignadoPor): void {
+        DB::transaction(function () use ($usuario, $aAsignar, $aRetirar, $asignadoPor, $uoOrigenId): void {
             foreach (Role::whereIn('id', $aRetirar)->get() as $rol) {
                 $this->retirar($usuario, $rol);
             }
 
             foreach (Role::whereIn('id', $aAsignar)->get() as $rol) {
-                $this->asignar($usuario, $rol, $asignadoPor);
+                $this->asignar($usuario, $rol, $asignadoPor, $uoOrigenId);
             }
         });
 
@@ -79,24 +83,28 @@ class AsignacionRolesService
     }
 
     /** Registra la asignación de un rol con el nivel de supervisión que le corresponde. */
-    public function asignar(User $usuario, Role $rol, ?User $asignadoPor): UsuarioRol
+    public function asignar(User $usuario, Role $rol, ?User $asignadoPor, ?int $uoOrigenId = null): UsuarioRol
     {
         $requiereAprobacion = ConfiguracionRol::nivelPara($rol) === ConfiguracionRol::APROBACION_PREVIA;
 
-        $asignacion = UsuarioRol::create([
-            'usuario_id' => $usuario->id,
-            'rol_id' => $rol->id,
-            'fecha_inicio' => today(),
-            'fecha_fin' => null,
-            'asignado_por' => $asignadoPor?->id,
-            'estado' => $requiereAprobacion ? 'pendiente_aprobacion' : 'activo',
-        ]);
+        return DB::transaction(function () use ($usuario, $rol, $asignadoPor, $uoOrigenId, $requiereAprobacion): UsuarioRol {
+            $asignacion = UsuarioRol::create([
+                'usuario_id' => $usuario->id,
+                'rol_id' => $rol->id,
+                'fecha_inicio' => today(),
+                'fecha_fin' => null,
+                'asignado_por' => $asignadoPor?->id,
+                'estado' => $requiereAprobacion ? 'pendiente_aprobacion' : 'activo',
+            ]);
 
-        if (! $requiereAprobacion) {
-            $this->alertarSupervision($usuario, $rol, $asignadoPor, $asignacion);
-        }
+            if ($requiereAprobacion) {
+                $this->solicitudes->emitirRevision($asignacion, $asignadoPor, $uoOrigenId);
+            } else {
+                $this->alertarSupervision($usuario, $rol, $asignadoPor, $asignacion);
+            }
 
-        return $asignacion;
+            return $asignacion;
+        });
     }
 
     /**

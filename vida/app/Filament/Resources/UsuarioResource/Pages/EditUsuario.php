@@ -2,8 +2,10 @@
 
 namespace App\Filament\Resources\UsuarioResource\Pages;
 
+use App\Filament\Acciones\CampoUoOrigen;
 use App\Filament\Acciones\DesactivarAction;
 use App\Filament\Acciones\ReactivarAction;
+use App\Filament\Acciones\ReformularSolicitudAction;
 use App\Filament\Acciones\ResolverRolAction;
 use App\Filament\Concerns\AvisaDireccionDelCentro;
 use App\Filament\Resources\UsuarioResource;
@@ -11,9 +13,11 @@ use App\Models\User;
 use App\Models\UsuarioUo;
 use App\Services\Auth\AvisoContrasenaCambiada;
 use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Modules\Intervencion\Services\Asignacion\SalidaCentroBloqueada;
 use Modules\Intervencion\Services\Asignacion\SalidaCentroService;
+use Modules\Usuarios\Services\AmpliacionAdscripcionService;
 use Modules\Usuarios\Services\AsignacionRolesService;
 use Modules\Usuarios\Services\RolesSugeridosService;
 use Spatie\Permission\Models\Role;
@@ -44,6 +48,11 @@ class EditUsuario extends EditRecord
 
     private bool $contrasenaAsignada = false;
 
+    private bool $hayAmpliaciones = false;
+
+    /** Un cambio de adscripciones y una aprobación de rol a la vez no se cruzan: bloquean al usuario. */
+    protected ?bool $hasDatabaseTransactions = true;
+
     /**
      * Acciones de cabecera: descartar el aviso de cambio de cargo, desactivar (RN-20), reactivar (L9)
      * y resolver sus solicitudes de rol pendientes.
@@ -62,6 +71,7 @@ class EditUsuario extends EditRecord
             DesactivarAction::usuario(),
             ReactivarAction::usuario(),
             ResolverRolAction::make(),
+            ReformularSolicitudAction::make(),
         ];
     }
 
@@ -89,7 +99,7 @@ class EditUsuario extends EditRecord
     protected function mutateFormDataBeforeSave(array $data): array
     {
         $this->rolesMarcados = array_map('intval', $data['roles'] ?? []);
-        unset($data['roles']);
+        unset($data['roles'], $data['uo_origen_id']);
 
         // B2: la contraseña asignada se cambia en el siguiente acceso (nadie edita aquí su propio
         // usuario: UsuarioResource::canEdit)
@@ -137,6 +147,15 @@ class EditUsuario extends EditRecord
             }
 
             $adscripcion->fecha_fin = $fila['fecha_fin'] ?? null;
+            $adscripcion->unidad_organizativa_id = (int) ($fila['unidad_organizativa_id'] ?? $adscripcion->unidad_organizativa_id);
+
+            if ($adscripcion->isDirty() && app(AmpliacionAdscripcionService::class)->amplia($adscripcion)) {
+                Notification::make()->danger()
+                    ->title('Esta adscripción no se puede ampliar')
+                    ->body('El usuario tiene un rol con aprobación previa. Para llevarlo a otra unidad o alargar la fecha de fin, añade una adscripción nueva: quedará pendiente de aprobación.')
+                    ->send();
+                $this->halt();
+            }
 
             if (! $adscripcion->seCierra()) {
                 continue;
@@ -160,16 +179,55 @@ class EditUsuario extends EditRecord
         /** @var User|null $autor */
         $autor = auth()->user();
 
-        $cambiado = app(AsignacionRolesService::class)->sincronizar($this->usuario(), $this->rolesMarcados, $autor);
+        $cambiado = app(AsignacionRolesService::class)->sincronizar($this->usuario(), $this->rolesMarcados, $autor, $this->uoOrigen());
 
         if ($cambiado) {
             app(RolesSugeridosService::class)->marcarRevisado($this->usuario());
+        }
+
+        if ($this->hayAmpliaciones) {
+            Notification::make()->warning()
+                ->title('Adscripción pendiente de aprobación')
+                ->body('El usuario tiene un rol con aprobación previa: la adscripción nueva no será efectiva hasta que se apruebe. Lo demás ya está guardado.')
+                ->persistent()
+                ->send();
+            $this->hayAmpliaciones = false;
+            $this->fillForm();
         }
 
         if ($this->contrasenaAsignada) {
             app(AvisoContrasenaCambiada::class)->avisar($this->usuario());
             $this->contrasenaAsignada = false;
         }
+    }
+
+    /**
+     * Datos de una adscripción nueva si se puede crear ya; null si amplía un rol con aprobación
+     * previa, y entonces queda solicitada (DS-2026-12-27-02).
+     *
+     * @param array<string, mixed> $datos
+     *
+     * @return array<string, mixed>|null
+     */
+    public function adscripcionOSolicitud(array $datos): ?array
+    {
+        $servicio = app(AmpliacionAdscripcionService::class);
+
+        if (! $servicio->amplia(new UsuarioUo(['usuario_id' => $this->usuario()->id] + $datos))) {
+            return $datos;
+        }
+
+        /** @var User $autor */
+        $autor = auth()->user();
+        $servicio->solicitar($this->usuario(), $datos, $autor, $this->uoOrigen());
+        $this->hayAmpliaciones = true;
+
+        return null;
+    }
+
+    private function uoOrigen(): ?int
+    {
+        return CampoUoOrigen::valor($this->data ?? []);
     }
 
     /**
