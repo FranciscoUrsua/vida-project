@@ -14,9 +14,9 @@ use RuntimeException;
 /**
  * Catálogo de prestaciones de la Guía de Prestaciones 2026 del Ayuntamiento de Madrid (B23).
  *
- * Carga las 113 fichas de la guía (`prestaciones/` del paquete de Madrid) y las categorías
- * de la guía (`prestacion.categoria`). **Solo crea lo que falta**, por código: no toca las
- * prestaciones ni las categorías que ya existen, porque en staging hay revisiones hechas a
+ * Carga las 113 fichas de la guía (`prestaciones/` del paquete de Madrid) y sus catálogos
+ * (`prestacion.objetivo_general` y `prestacion.categoria`). **Solo crea lo que falta**, por código: no toca las
+ * prestaciones ni los valores que ya existen, porque en staging hay revisiones hechas a
  * mano. Sin datos de prueba: los tests crean sus prestaciones con la factoría.
  */
 class PrestacionesSeeder extends Seeder
@@ -31,18 +31,19 @@ class PrestacionesSeeder extends Seeder
      * Los enlaces con tipos de centro de las prestaciones que ya existen no se completan: quitar un
      * enlace en el backoffice lo borra, y no se distingue de uno que nunca se creó (DS-2026-12-14-10).
      *
-     * @param array{categorias: array<string, string>, prestaciones: list<array<string, mixed>>} $guia
+     * @param array{objetivos: array<string, string>, categorias: array<string, string>, prestaciones: list<array<string, mixed>>} $guia
      *
      * @throws RuntimeException si una prestación que hay que crear pide un tipo de centro que no existe
      */
     private function cargar(array $guia): void
     {
-
-        foreach ($guia['categorias'] as $clave => $etiqueta) {
-            CatalogoSistema::firstOrCreate(
-                ['grupo' => 'prestacion.categoria', 'clave' => (string) $clave],
-                ['etiqueta' => $etiqueta, 'orden' => (int) $clave, 'activo' => true],
-            );
+        foreach (['prestacion.objetivo_general' => $guia['objetivos'], 'prestacion.categoria' => $guia['categorias']] as $grupo => $valores) {
+            foreach ($valores as $clave => $etiqueta) {
+                CatalogoSistema::firstOrCreate(
+                    ['grupo' => $grupo, 'clave' => (string) $clave],
+                    ['etiqueta' => $etiqueta, 'orden' => (int) $clave, 'activo' => true],
+                );
+            }
         }
 
         $existentes = Prestacion::withTrashed()->pluck('codigo')->all();

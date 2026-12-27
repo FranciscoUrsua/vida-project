@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Municipios;
 
+use App\Models\CatalogoSistema;
 use App\Models\MunicipioPaquete;
 use App\Services\Municipios\Carga\CargadorPaquete;
 use App\Services\Municipios\Carga\InformeCarga;
@@ -77,6 +78,28 @@ class CargarPaqueteTest extends TestCase
         $this->cargar();
         $this->assertFalse($plan->fresh()->activo);
         $this->assertSame(2, RequisitoAccion::count());
+    }
+
+    /**
+     * TF-MUN-29 — Los objetivos generales de las prestaciones son los de la Guía, y salen del paquete; uno
+     * que ya exista con otra etiqueta no se cambia y se lista (DS-2026-12-15-01).
+     */
+    #[Test]
+    public function tf_mun_29_los_objetivos_generales_son_los_de_la_guia(): void
+    {
+        $guia = json_decode((string) file_get_contents(base_path('../docs/referencia/prestaciones-guia-2026.json')), true, flags: JSON_THROW_ON_ERROR)['objetivos'];
+        $etiquetas = fn (): array => CatalogoSistema::where('grupo', 'prestacion.objetivo_general')->orderBy('orden')->pluck('etiqueta', 'clave')->all();
+
+        $this->seed(DatosInicialesSeeder::class);
+        $this->assertSame([], $etiquetas());
+        $this->artisan('vida:municipio:cargar', ['slug' => 'madrid'])->assertExitCode(0);
+        $this->assertCount(8, $guia);
+        $this->assertSame($guia, $etiquetas());
+
+        CatalogoSistema::where(['grupo' => 'prestacion.objetivo_general', 'clave' => '02'])->sole()->update(['etiqueta' => 'Inclusión social y empleo']);
+        $informe = $this->cargar();
+        $this->assertSame(['objetivo general 02 (etiqueta)'], $informe->modulos()['prestaciones']['distintos']);
+        $this->assertDatabaseHas('catalogos_sistema', ['grupo' => 'prestacion.objetivo_general', 'clave' => '02', 'etiqueta' => 'Inclusión social y empleo']);
     }
 
     /** TF-MUN-09 — `--dry-run` no escribe nada y su informe es el de la carga real. */

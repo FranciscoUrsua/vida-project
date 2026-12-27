@@ -32,17 +32,14 @@ class PrestacionSeederTest extends TestCase
     // CatalogosSistemaSeeder
     // -------------------------------------------------------------------------
 
+    /** Los objetivos generales son de la guía de cada municipio (DS-2026-12-15-01). [negativo] */
     #[Test]
-    public function el_seeder_de_catalogos_carga_los_ocho_objetivos_generales(): void
+    public function el_seeder_de_catalogos_no_crea_los_objetivos_generales(): void
     {
         (new CatalogosSistemaSeeder)->run();
 
-        $objetivos = CatalogoSistema::where('grupo', 'prestacion.objetivo_general')->get();
-
-        $this->assertCount(8, $objetivos);
-
-        $claves = $objetivos->pluck('clave')->sort()->values()->toArray();
-        $this->assertEquals(['01', '02', '03', '04', '05', '06', '07', '08'], $claves);
+        $this->assertFalse(CatalogoSistema::where('grupo', 'prestacion.objetivo_general')->exists());
+        $this->assertTrue(CatalogoSistema::where('grupo', 'prestacion.nivel_atencion')->exists());
     }
 
     #[Test]

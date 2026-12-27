@@ -6,7 +6,7 @@ use App\Models\CatalogoSistema;
 use Illuminate\Database\Seeder;
 
 /**
- * Valores iniciales de todos los grupos de catalogos_sistema
+ * Valores iniciales de los grupos generales de catalogos_sistema
  * necesarios para el módulo Prestaciones.
  *
  * Solo crea lo que falta (RB1, DS-2026-12-07-01): no sobrescribe lo cambiado en el backoffice.
@@ -16,18 +16,8 @@ class CatalogosSistemaSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->cargarGrupo('prestacion.objetivo_general', [
-            ['clave' => '01', 'etiqueta' => 'Acceso, información y valoración',          'orden' => 1],
-            ['clave' => '02', 'etiqueta' => 'Inclusión social y empleo',                  'orden' => 2],
-            ['clave' => '03', 'etiqueta' => 'Familia, infancia y adolescencia',           'orden' => 3],
-            ['clave' => '04', 'etiqueta' => 'Autonomía personal y vida independiente',    'orden' => 4],
-            ['clave' => '05', 'etiqueta' => 'Atención a la dependencia',                  'orden' => 5],
-            ['clave' => '06', 'etiqueta' => 'Urgencia social, emergencia y violencia de género', 'orden' => 6],
-            ['clave' => '07', 'etiqueta' => 'Desarrollo comunitario',                     'orden' => 7],
-            ['clave' => '08', 'etiqueta' => 'Participación social, cultura y ocio',       'orden' => 8],
-        ]);
-
-        // `prestacion.categoria` sale de la Guía 2026: lo carga PrestacionesSeeder (B23).
+        // `prestacion.objetivo_general` y `prestacion.categoria` son de la guía de cada municipio: los
+        // carga su paquete (B23, DS-2026-12-15-01).
 
         $this->cargarGrupo('prestacion.nivel_atencion', [
             ['clave' => 'asp',          'etiqueta' => 'Atención Social Primaria',      'orden' => 1],

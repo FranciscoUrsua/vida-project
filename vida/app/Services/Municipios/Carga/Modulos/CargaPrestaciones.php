@@ -11,11 +11,11 @@ use Modules\Prestaciones\Models\Prestacion;
 use RuntimeException;
 
 /**
- * Categorías y prestaciones de la guía. Una prestación dada de baja cuenta como existente (no se
+ * Objetivos generales, categorías y prestaciones de la guía. Una prestación dada de baja cuenta como existente (no se
  * reactiva), y los tipos de centro solo se enlazan al crearla (DS-2026-12-14-10).
  *
  * Si una prestación que hay que crear pide un tipo de centro que no existe, falla y la transacción
- * del módulo deshace categorías y prestaciones (TF-MUN-04).
+ * del módulo deshace los catálogos y las prestaciones (TF-MUN-04).
  */
 class CargaPrestaciones implements ModuloPaquete
 {
@@ -30,19 +30,8 @@ class CargaPrestaciones implements ModuloPaquete
         }
         $guia = GuiaPrestaciones::leer($paquete);
 
-        foreach ($guia['categorias'] as $clave => $etiqueta) {
-            $existente = CatalogoSistema::where(['grupo' => 'prestacion.categoria', 'clave' => (string) $clave])->first();
-            if ($existente === null) {
-                CatalogoSistema::create(['grupo' => 'prestacion.categoria', 'clave' => (string) $clave, 'etiqueta' => $etiqueta, 'orden' => (int) $clave, 'activo' => true]);
-                $informe->creado(self::MODULO, "categoría {$clave}");
-
-                continue;
-            }
-            $informe->existente(self::MODULO);
-            if ($this->diferencias(['etiqueta' => $etiqueta], ['etiqueta' => $existente->etiqueta]) !== []) {
-                $informe->distinto(self::MODULO, "categoría {$clave}", ['etiqueta']);
-            }
-        }
+        $this->catalogo('prestacion.objetivo_general', 'objetivo general', $guia['objetivos'], $informe);
+        $this->catalogo('prestacion.categoria', 'categoría', $guia['categorias'], $informe);
 
         $tiposCentro = TipoCentro::pluck('id', 'codigo');
         foreach ($guia['prestaciones'] as $datos) {
@@ -69,6 +58,24 @@ class CargaPrestaciones implements ModuloPaquete
                 $prestacion->tiposCentro()->create(['tipo_centro_id' => $tiposCentro[$codigo]]);
             }
             $informe->creado(self::MODULO, "prestación {$datos['codigo']}");
+        }
+    }
+
+    /** @param array<string, string> $valores Etiqueta por clave. */
+    private function catalogo(string $grupo, string $nombre, array $valores, InformeCarga $informe): void
+    {
+        foreach ($valores as $clave => $etiqueta) {
+            $existente = CatalogoSistema::where(['grupo' => $grupo, 'clave' => (string) $clave])->first();
+            if ($existente === null) {
+                CatalogoSistema::create(['grupo' => $grupo, 'clave' => (string) $clave, 'etiqueta' => $etiqueta, 'orden' => (int) $clave, 'activo' => true]);
+                $informe->creado(self::MODULO, "{$nombre} {$clave}");
+
+                continue;
+            }
+            $informe->existente(self::MODULO);
+            if ($this->diferencias(['etiqueta' => $etiqueta], ['etiqueta' => $existente->etiqueta]) !== []) {
+                $informe->distinto(self::MODULO, "{$nombre} {$clave}", ['etiqueta']);
+            }
         }
     }
 }

@@ -64,6 +64,11 @@ class EquivalenciaPaqueteTest extends TestCase
         $esperada['catalogos_sistema'] = array_map(fn (array $f) => $f['grupo'] === 'centro.tipo' && $f['clave'] === 'ciam' ? [...$f, 'activo' => true] : $f, $esperada['catalogos_sistema']);
         $foto['catalogos_sistema'] = $this->sinFila($foto['catalogos_sistema'], fn (array $f) => $f['grupo'] === 'centro.tipo' && $f['clave'] === 'centro_mayores');
 
+        // Los objetivos generales de las prestaciones llevan las etiquetas de la Guía, del paquete; antes
+        // los creaba el seeder general con otras (DS-2026-12-15-01)
+        $objetivos = array_column($paquete->csv('prestaciones/objetivos_generales.csv'), 'etiqueta', 'clave');
+        $esperada['catalogos_sistema'] = array_map(fn (array $f) => $f['grupo'] === 'prestacion.objetivo_general' ? [...$f, 'etiqueta' => $objetivos[$f['clave']]] : $f, $esperada['catalogos_sistema']);
+
         // 2 bis. Tipos de UO `coordinacion` y `servicio`, nuevos en el seeder general: niveles de la RPT
         // del Área sin tipo hasta ahora (tarea 2.11, D5)
         foreach (['coordinacion', 'servicio'] as $tipoUo) {

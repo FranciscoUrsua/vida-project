@@ -3,12 +3,14 @@
 namespace App\Services\Municipios;
 
 /**
- * Las prestaciones de un paquete municipal (`prestaciones/categorias.csv` y `prestaciones.csv`),
- * en la misma forma que tenía la guía en JSON. Una celda vacía es `null` (o una lista vacía en
+ * Las prestaciones de un paquete municipal (`prestaciones/categorias.csv`, `prestaciones.csv` y,
+ * si lo trae, `objetivos_generales.csv`), en la misma forma que tenía la guía en JSON. Una celda vacía es `null` (o una lista vacía en
  * las columnas de lista); las listas separan sus valores con `|`.
  */
 class GuiaPrestaciones
 {
+    public const OBJETIVOS = 'prestaciones/objetivos_generales.csv';
+
     /** Columnas que son listas. */
     public const LISTAS = ['poblacion_destinataria', 'modalidades', 'tipos_centro'];
 
@@ -18,10 +20,11 @@ class GuiaPrestaciones
     public const SEPARADOR_LISTA = '|';
 
     /**
-     * @return array{categorias: array<string, string>, prestaciones: list<array<string, mixed>>}
+     * @return array{objetivos: array<string, string>, categorias: array<string, string>, prestaciones: list<array<string, mixed>>}
      */
     public static function leer(PaqueteMunicipal $paquete): array
     {
+        $objetivos = $paquete->existe(self::OBJETIVOS) ? array_column($paquete->csv(self::OBJETIVOS), 'etiqueta', 'clave') : [];
         $categorias = [];
         foreach ($paquete->csv('prestaciones/categorias.csv') as $fila) {
             $categorias[$fila['clave']] = $fila['etiqueta'];
@@ -29,7 +32,7 @@ class GuiaPrestaciones
 
         $prestaciones = array_map(fn (array $fila) => self::prestacion($fila), $paquete->csv('prestaciones/prestaciones.csv'));
 
-        return ['categorias' => $categorias, 'prestaciones' => $prestaciones];
+        return ['objetivos' => $objetivos, 'categorias' => $categorias, 'prestaciones' => $prestaciones];
     }
 
     /**

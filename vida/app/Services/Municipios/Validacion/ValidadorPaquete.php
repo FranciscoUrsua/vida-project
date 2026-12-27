@@ -344,6 +344,13 @@ class ValidadorPaquete
             $this->repetido(self::CATEGORIAS, 'fila '.$n, $categorias, $fila['clave'] ?? '');
         }
 
+        // Optativo: sin él, las prestaciones quedan con la clave de su objetivo sin etiqueta
+        $objetivos = [];
+        foreach ($paquete->existe(GuiaPrestaciones::OBJETIVOS) ? $this->leerCsv($paquete, GuiaPrestaciones::OBJETIVOS) : [] as $n => $fila) {
+            $this->reglas(GuiaPrestaciones::OBJETIVOS, 'fila '.$n, $fila, ['clave' => ['required'], 'etiqueta' => ['required']]);
+            $this->repetido(GuiaPrestaciones::OBJETIVOS, 'fila '.$n, $objetivos, $fila['clave'] ?? '');
+        }
+
         $codigos = [];
         foreach ($this->leerCsv($paquete, self::PRESTACIONES) as $n => $fila) {
             $donde = 'fila '.$n.(isset($fila['codigo']) ? " ({$fila['codigo']})" : '');
@@ -353,6 +360,9 @@ class ValidadorPaquete
             $this->repetido(self::PRESTACIONES, $donde, $codigos, $fila['codigo'] ?? '');
             if (($fila['categoria_especifica'] ?? '') !== '' && $categorias !== [] && ! isset($categorias[$fila['categoria_especifica']])) {
                 $this->resultado->error(self::PRESTACIONES, $donde, "la categoría «{$fila['categoria_especifica']}» no está en ".self::CATEGORIAS);
+            }
+            if (($fila['objetivo_general'] ?? '') !== '' && $objetivos !== [] && ! isset($objetivos[$fila['objetivo_general']])) {
+                $this->resultado->error(self::PRESTACIONES, $donde, "el objetivo general «{$fila['objetivo_general']}» no está en ".GuiaPrestaciones::OBJETIVOS);
             }
             $tipos = ($fila['tipos_centro'] ?? '') === '' ? [] : explode(GuiaPrestaciones::SEPARADOR_LISTA, $fila['tipos_centro']);
             foreach ($tipos as $tipoCentro) {
