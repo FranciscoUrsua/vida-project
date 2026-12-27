@@ -34,6 +34,9 @@ use Modules\Centro\Services\ConfiguracionEfectivaCentro;
  * evento o una ausencia en el intervalo también dejan el día sin aplicar.
  *
  * Solo se aplica desde mañana, en cuadrantes publicados; al publicar se aplican todos.
+ *
+ * Al anular o mover la última cita que lo impedía, el ajuste se aplica ese día (DS-2026-12-26-05):
+ * el hueco de la cita anulada no se borra, pasa a «sustituido por un ajuste».
  */
 class AjusteCuadranteService
 {
@@ -160,6 +163,39 @@ class AjusteCuadranteService
     }
 
     /**
+     * Aplica los ajustes que impedía una cita que acaba de dejar libre su hueco. Va en la transacción
+     * de quien la anula o la mueve. Bloquea la línea del profesional ese día: dos citas liberadas a
+     * la vez se resuelven una detrás de otra, y la segunda ve lo que hizo la primera.
+     */
+    public function reaplicarTrasLiberar(Cita $cita): void
+    {
+        $hueco = Slot::with('lineaCuadrante.cuadranteMes')->find($cita->slot_id);
+        $linea = $hueco?->lineaCuadrante;
+        if ($hueco === null || $linea === null || $linea->anulada
+            || $hueco->fecha->lt(Carbon::tomorrow())
+            || $linea->cuadranteMes->estado !== EstadoCuadrante::Publicado) {
+            return;
+        }
+
+        $ajustes = AjusteCuadrante::where('cuadrante_mes_id', $linea->cuadrante_mes_id)
+            ->where('usuario_id', $linea->usuario_id)
+            ->orderBy('id')
+            ->get()
+            ->filter(fn (AjusteCuadrante $a) => $a->aplicaA($hueco->fecha)
+                && $a->inicioMin() < $this->minutos($hueco->hora_fin) && $this->minutos($hueco->hora_inicio) < $a->finMin()
+                && $this->dentroDeLaJornada($a, $linea));
+        if ($ajustes->isEmpty()) {
+            return;
+        }
+
+        LineaCuadrante::whereKey($linea->id)->lockForUpdate()->first();
+        $tipoResto = $this->config->tipoSlotResto(Centro::findOrFail($linea->centro_id));
+        foreach ($ajustes as $ajuste) {
+            $this->aplicarDia($ajuste, $linea, $tipoResto, sustituir: true);
+        }
+    }
+
+    /**
      * @return Collection<int, Cita> Citas confirmadas que impiden aplicarlo algún día
      */
     private function aplicar(AjusteCuadrante $ajuste, Carbon $desde): Collection
@@ -186,20 +222,25 @@ class AjusteCuadranteService
     }
 
     /**
+     * @param bool $sustituir Los huecos libres que guardan una cita anulada se sustituyen en vez de impedir el ajuste
+     *
      * @return Collection<int, Cita>
      */
-    private function aplicarDia(AjusteCuadrante $ajuste, LineaCuadrante $linea, ?TipoSlot $tipoResto): Collection
+    private function aplicarDia(AjusteCuadrante $ajuste, LineaCuadrante $linea, ?TipoSlot $tipoResto, bool $sustituir = false): Collection
     {
         $inicio = $ajuste->inicioMin();
         $fin = $ajuste->finMin();
 
         $solapados = Slot::query()
+            ->sinSustituidos()
             ->with('cita')
             ->where('usuario_id', $linea->usuario_id)
             ->where('centro_id', $linea->centro_id)
             ->whereDate('fecha', $linea->fecha->toDateString())
             ->where('hora_inicio', '<', AjusteCuadrante::hora($fin))
             ->where('hora_fin', '>', AjusteCuadrante::hora($inicio))
+            ->orderBy('id')
+            ->lockForUpdate()
             ->get();
 
         // Ya aplicado ese día: aplicar otra vez no cambia nada
@@ -208,7 +249,8 @@ class AjusteCuadranteService
         }
 
         $citas = $solapados->map->cita->filter(fn (?Cita $c) => $c !== null && $c->estado === EstadoCita::Confirmada)->values();
-        $intocables = $solapados->filter(fn (Slot $s) => $s->cita !== null || ! in_array($s->estado, [EstadoSlot::Disponible, EstadoSlot::BloqueadoUrgencia], true));
+        $intocables = $solapados->filter(fn (Slot $s) => ($s->cita !== null && ! ($sustituir && in_array($s->cita->estado, [EstadoCita::Cancelada, EstadoCita::Reprogramada], true)))
+            || ! in_array($s->estado, [EstadoSlot::Disponible, EstadoSlot::BloqueadoUrgencia], true));
         if ($intocables->isNotEmpty()) {
             return $citas;
         }
@@ -223,7 +265,11 @@ class AjusteCuadranteService
                     $nuevos[] = $this->fila($linea, $ajuste, $tipoResto->id, $rInicio, $rFin);
                 }
             }
-            $slot->delete();
+            if ($slot->cita !== null) {
+                $slot->update(['estado' => EstadoSlot::SustituidoAjuste]);
+            } else {
+                $slot->delete();
+            }
         }
         $nuevos[] = $this->fila($linea, $ajuste, $ajuste->tipo_slot_id, $inicio, $fin);
         Slot::insert($nuevos);

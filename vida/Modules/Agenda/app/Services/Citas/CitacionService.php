@@ -26,6 +26,7 @@ use Modules\Agenda\Models\Cita;
 use Modules\Agenda\Models\Slot;
 use Modules\Agenda\Models\SolicitudCita;
 use Modules\Agenda\Models\TipoCita;
+use Modules\Agenda\Services\AjusteCuadranteService;
 use Modules\Agenda\Services\Citas\CitaPrevia\AdaptadorCitaPrevia;
 use Modules\Agenda\Services\Citas\CitaPrevia\CitaExternaRecibida;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
@@ -230,6 +231,9 @@ class CitacionService
                 'modalidad' => $cita->modalidad,
                 'creado_por_id' => $usuario->id,
             ]);
+
+            // Con la cita nueva ya creada: si cae en la hora del mismo ajuste, lo sigue impidiendo
+            app(AjusteCuadranteService::class)->reaplicarTrasLiberar($cita);
 
             $datos = ['origen' => RegistroEventosCita::datosSlot($cita), 'destino' => RegistroEventosCita::datosSlot($nueva)];
 

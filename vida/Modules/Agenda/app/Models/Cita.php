@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use LogicException;
 use Modules\Agenda\Database\Factories\CitaFactory;
 use Modules\Agenda\Enums\EstadoCita;
@@ -22,6 +23,7 @@ use Modules\Agenda\Enums\ModalidadCita;
 use Modules\Agenda\Enums\ModoAsignacionCita;
 use Modules\Agenda\Enums\OrigenCita;
 use Modules\Agenda\Enums\PedidoPor;
+use Modules\Agenda\Services\AjusteCuadranteService;
 use Modules\Atencion\Models\RegistroAtencion;
 use Modules\Centro\Models\Centro;
 use Modules\Intervencion\Models\Apunte;
@@ -304,7 +306,8 @@ class Cita extends Model
      * Cancela la cita y ajusta el estado del slot según si la franja ha pasado.
      *
      * Si la hora de inicio del slot ya ha transcurrido, el slot queda en
-     * 'no_ocupado'; si aún no ha llegado, vuelve a 'disponible'.
+     * 'no_ocupado'; si aún no ha llegado, vuelve a 'disponible', o lo sustituye el ajuste del
+     * cuadrante que la cita impedía aplicar (DS-2026-12-26-05).
      *
      * @param User $canceladoPor Usuario que ejecuta la cancelación
      * @param string $motivo Motivo de la cancelación
@@ -313,21 +316,25 @@ class Cita extends Model
      */
     public function cancelar(User $canceladoPor, string $motivo): void
     {
-        $slot = Slot::findOrFail($this->slot_id);
-        $horarioSlot = Carbon::parse($slot->fecha->toDateString().' '.$slot->hora_inicio);
-        $slotPasado = now()->isAfter($horarioSlot);
+        DB::transaction(function () use ($canceladoPor, $motivo): void {
+            $slot = Slot::findOrFail($this->slot_id);
+            $horarioSlot = Carbon::parse($slot->fecha->toDateString().' '.$slot->hora_inicio);
+            $slotPasado = now()->isAfter($horarioSlot);
 
-        $slot->update([
-            'estado' => $slotPasado
-                ? EstadoSlot::NoOcupado->value
-                : EstadoSlot::Disponible->value,
-        ]);
+            $slot->update([
+                'estado' => $slotPasado
+                    ? EstadoSlot::NoOcupado->value
+                    : EstadoSlot::Disponible->value,
+            ]);
 
-        $this->update([
-            'estado' => EstadoCita::Cancelada->value,
-            'cancelado_por_id' => $canceladoPor->id,
-            'motivo_cancelacion' => $motivo,
-        ]);
+            $this->update([
+                'estado' => EstadoCita::Cancelada->value,
+                'cancelado_por_id' => $canceladoPor->id,
+                'motivo_cancelacion' => $motivo,
+            ]);
+
+            app(AjusteCuadranteService::class)->reaplicarTrasLiberar($this);
+        });
     }
 
     // =========================================================================

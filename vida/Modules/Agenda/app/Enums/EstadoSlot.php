@@ -16,6 +16,12 @@ enum EstadoSlot: string
     case NoOcupado = 'no_ocupado';
 
     /**
+     * Hueco con una cita anulada cuyo tiempo ocupa ahora un ajuste del cuadrante. Se conserva para
+     * que la cita guarde su hueco; no se ofrece ni cuenta como ocupado (DS-2026-12-26-05).
+     */
+    case SustituidoAjuste = 'sustituido_ajuste';
+
+    /**
      * Etiqueta legible para mostrar el estado del slot.
      */
     public function label(): string
@@ -28,6 +34,7 @@ enum EstadoSlot: string
             self::Anulado => 'Anulado',
             self::Expirado => 'Expirado',
             self::NoOcupado => 'No ocupado',
+            self::SustituidoAjuste => 'Sustituido por un ajuste',
         };
     }
 }

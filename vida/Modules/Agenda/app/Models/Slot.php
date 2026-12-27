@@ -136,6 +136,18 @@ class Slot extends Model
     }
 
     /**
+     * Quita los huecos sustituidos por un ajuste del cuadrante: su tiempo ya es de otros huecos.
+     *
+     * @param Builder<Slot> $query
+     *
+     * @return Builder<Slot>
+     */
+    public function scopeSinSustituidos(Builder $query): Builder
+    {
+        return $query->where('estado', '!=', EstadoSlot::SustituidoAjuste->value);
+    }
+
+    /**
      * @param Builder<Slot> $query
      *
      * @return Builder<Slot>

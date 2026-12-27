@@ -118,13 +118,15 @@ class SlotMaterializadorService
 
     /**
      * Intervalos [inicio, fin) en minutos de los slots que el profesional ya tiene ese día en el
-     * centro, en cualquier estado: un hueco anulado tampoco se vuelve a ofrecer.
+     * centro, en cualquier estado: un hueco anulado tampoco se vuelve a ofrecer. Los sustituidos por
+     * un ajuste no cuentan: su tiempo es del ajuste o, si se retira, de la rejilla.
      *
      * @return list<array{0: int, 1: int}>
      */
     private function ocupados(LineaCuadrante $linea): array
     {
         return Slot::query()
+            ->sinSustituidos()
             ->where('usuario_id', $linea->usuario_id)
             ->where('centro_id', $linea->centro_id)
             ->whereDate('fecha', $linea->fecha->toDateString())

@@ -73,7 +73,8 @@ class InicioPage extends Component
             return collect();
         }
 
-        $slots = Slot::where('centro_id', $centro->id)
+        $slots = Slot::sinSustituidos()
+            ->where('centro_id', $centro->id)
             ->where('fecha', today()->toDateString())
             ->with(['usuario.profesional'])
             ->orderBy('hora_inicio')
