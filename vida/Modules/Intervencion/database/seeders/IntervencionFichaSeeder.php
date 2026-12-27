@@ -11,14 +11,31 @@ use Modules\Intervencion\Models\TipoFicha;
  * Crea o actualiza las tres fichas base del sistema en formato de schema
  * canónico (clave raíz 'campos' con id, tipo, etiqueta, obligatorio, orden).
  * El seeder es idempotente: puede ejecutarse múltiples veces sin duplicados.
+ *
+ * `run()` sobrescribe las fichas; los datos iniciales usan `crearLasQueFalten()`, que respeta lo
+ * cambiado en el backoffice (DS-2026-12-14-11).
  */
 class IntervencionFichaSeeder extends Seeder
 {
     public function run(): void
     {
-        TipoFicha::updateOrCreate(
-            ['nombre' => 'Situación económica'],
-            [
+        foreach (self::fichas() as $nombre => $datos) {
+            TipoFicha::updateOrCreate(['nombre' => $nombre], $datos);
+        }
+    }
+
+    public static function crearLasQueFalten(): void
+    {
+        foreach (self::fichas() as $nombre => $datos) {
+            TipoFicha::firstOrCreate(['nombre' => $nombre], $datos);
+        }
+    }
+
+    /** @return array<string, array{descripcion: string, schema: array<string, mixed>, activo: bool}> */
+    private static function fichas(): array
+    {
+        return [
+            'Situación económica' => [
                 'descripcion' => 'Ingresos, gastos y deudas del hogar.',
                 'schema' => [
                     'campos' => [
@@ -67,12 +84,8 @@ class IntervencionFichaSeeder extends Seeder
                     ],
                 ],
                 'activo' => true,
-            ]
-        );
-
-        TipoFicha::updateOrCreate(
-            ['nombre' => 'Situación de vivienda'],
-            [
+            ],
+            'Situación de vivienda' => [
                 'descripcion' => 'Condiciones del domicilio y régimen de tenencia.',
                 'schema' => [
                     'campos' => [
@@ -130,12 +143,8 @@ class IntervencionFichaSeeder extends Seeder
                     ],
                 ],
                 'activo' => true,
-            ]
-        );
-
-        TipoFicha::updateOrCreate(
-            ['nombre' => 'Valoración social libre'],
-            [
+            ],
+            'Valoración social libre' => [
                 'descripcion' => 'Ficha de uso general para registrar una valoración narrativa sin estructura preestablecida.',
                 'schema' => [
                     'campos' => [
@@ -150,7 +159,7 @@ class IntervencionFichaSeeder extends Seeder
                     ],
                 ],
                 'activo' => true,
-            ]
-        );
+            ],
+        ];
     }
 }

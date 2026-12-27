@@ -10,6 +10,7 @@ use Modules\Documentos\Database\Seeders\TiposDocumentalesSeeder;
 use Modules\Encuestas\Database\Seeders\EncuestaVersionInicialSeeder;
 use Modules\Escalas\Database\Seeders\EscalaSeeder;
 use Modules\Intervencion\Database\Seeders\AreasEncargoSeeder;
+use Modules\Intervencion\Database\Seeders\FichasGeneralesSeeder;
 use Modules\Intervencion\Database\Seeders\FichaSociodemograficaSeeder;
 use Modules\Organizacion\Database\Seeders\OrganizacionSeeder;
 use Modules\Prestaciones\Database\Seeders\CatalogosSistemaSeeder;
@@ -20,8 +21,8 @@ use Modules\Prestaciones\Database\Seeders\CatalogosSistemaSeeder;
  *
  * Cada seeder llamado solo crea lo que falta y no sobrescribe, así que se puede volver a lanzar
  * tras una actualización. Nada de datos de ejemplo ni de prueba: la configuración de cada
- * organización (centros, tipos de slot, tipos de cita, horarios, plantillas, fichas de valoración,
- * parámetros de informe) se incorpora mediante el paquete municipal o el backoffice.
+ * organización (centros, tipos de slot, tipos de cita, horarios, plantillas, sus fichas de
+ * valoración, parámetros de informe) se incorpora mediante el paquete municipal o el backoffice.
  *
  * Nada de un municipio concreto (separación del municipio, tarea 1.3): sin UO, tipos de
  * centro, tipos de plan ni prestaciones no se pueden crear centros ni abrir planes hasta cargar el
@@ -49,7 +50,9 @@ class DatosInicialesSeeder extends Seeder
             CatalogosCentroSeeder::class,
             TiposDocumentalesSeeder::class,
             EscalaSeeder::class,
-            // Enlaza las escalas; las fichas de valoración son de cada organización (DS-2026-12-07-01)
+            // Las tres fichas generales y las áreas, que las enlazan con las escalas (DS-2026-12-14-11);
+            // las demás fichas de valoración son de cada organización (DS-2026-12-07-01)
+            FichasGeneralesSeeder::class,
             AreasEncargoSeeder::class,
             FichaSociodemograficaSeeder::class,
             PerfilesAnonimizacionSeeder::class,

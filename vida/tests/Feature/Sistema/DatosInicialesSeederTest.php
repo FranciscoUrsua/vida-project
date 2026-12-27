@@ -46,6 +46,8 @@ class DatosInicialesSeederTest extends TestCase
     use ConDatosMunicipioMadrid;
     use RefreshDatabase;
 
+    private const FICHAS_GENERALES = ['Situación económica', 'Situación de vivienda', 'Valoración social libre'];
+
     /** Lo del paquete de Madrid que necesitan estos tests: todo menos el territorio, los centros y los consentimientos. */
     private const MODULOS_MADRID = ['configuracion', 'organizacion', 'tipos_centro', 'tipos_plan', 'prestaciones'];
 
@@ -100,7 +102,10 @@ class DatosInicialesSeederTest extends TestCase
         $this->assertSame(0, PlantillaInforme::count());
         $this->assertSame(0, ParametroInforme::count());
         $this->assertSame(0, DB::table('demo_world_registros')->count());
-        $this->assertSame(['sociodemografica'], TipoFicha::withoutGlobalScopes()->pluck('codigo')->all());
+        $this->assertEqualsCanonicalizing(
+            [...self::FICHAS_GENERALES, TipoFicha::where('codigo', 'sociodemografica')->sole()->nombre],
+            TipoFicha::withoutGlobalScopes()->pluck('nombre')->all(),
+        );
         $this->assertFalse(TipoEscala::where('codigo', 'prueba_riesgo_vivienda')->exists());
     }
 
@@ -132,6 +137,30 @@ class DatosInicialesSeederTest extends TestCase
         $this->assertSame('TS (revisado)', Cargo::where('slug', 'ts')->sole()->nombre);
         $this->assertFalse(CatalogoSistema::where('grupo', 'centro.tipo')->where('clave', 'albergue')->sole()->activo);
         $this->assertSame('Certificado (revisado)', TipoDocumental::where('codigo', 'certificado')->sole()->nombre);
+    }
+
+    /** TF-MUN-28 — Las tres fichas generales existen, enlazadas a sus áreas; relanzar no duplica ni pisa cambios. */
+    #[Test]
+    public function tf_mun_28_las_fichas_de_las_areas_del_encargo_son_generales(): void
+    {
+        $fichasDe = fn (string $area): array => AreaEncargo::where('codigo', $area)->sole()->tiposFicha()->pluck('nombre')->all();
+
+        $this->seed(DatosInicialesSeeder::class);
+
+        $this->assertSame(3, TipoFicha::whereIn('nombre', self::FICHAS_GENERALES)->count());
+        $this->assertEqualsCanonicalizing(['Situación de vivienda', 'Situación económica'], $fichasDe('juridica'));
+        $this->assertSame(['Valoración social libre'], $fichasDe('formativa'));
+
+        TipoFicha::where('nombre', 'Situación económica')->sole()->update(['descripcion' => 'Revisada a mano', 'activo' => false]);
+        // Una instalación migrada antes de que existieran las fichas: el área está, sin ellas
+        AreaEncargo::where('codigo', 'formativa')->sole()->tiposFicha()->detach();
+        $this->seed(DatosInicialesSeeder::class);
+
+        $this->assertSame(3, TipoFicha::whereIn('nombre', self::FICHAS_GENERALES)->count());
+        $economica = TipoFicha::withoutGlobalScopes()->where('nombre', 'Situación económica')->sole();
+        $this->assertSame('Revisada a mano', $economica->descripcion);
+        $this->assertFalse($economica->activo);
+        $this->assertSame(['Valoración social libre'], $fichasDe('formativa'));
     }
 
     #[Test]

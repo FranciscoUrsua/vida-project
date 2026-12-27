@@ -18,8 +18,8 @@ use Modules\Intervencion\Models\TipoFicha;
  * se siembran después de migrar). No asocia plantillas de informe: las de ejemplo leen la
  * Historia Social y un área no las admite (EA-9).
  *
- * Las fichas son de cada organización: si una no existe, el área se crea sin ella y se avisa
- * (separación del municipio, tarea 1.4; si son generales o municipales, DS-2026-12-14-11).
+ * Las fichas son generales y las crea antes `FichasGeneralesSeeder` (DS-2026-12-14-11); si una no
+ * existe, el área se crea sin ella y se avisa. Relanzar `DatosInicialesSeeder` la enlaza.
  */
 class AreasEncargoSeeder extends Seeder
 {
