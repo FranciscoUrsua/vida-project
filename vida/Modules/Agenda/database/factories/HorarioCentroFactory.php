@@ -3,7 +3,6 @@
 namespace Modules\Agenda\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\Agenda\Enums\ModoAgenda;
 use Modules\Agenda\Models\HorarioCentro;
 use Modules\Centro\Database\Factories\TipoCentroFactory;
 use Modules\Centro\Models\Centro;
@@ -32,19 +31,8 @@ class HorarioCentroFactory extends Factory
             'buffer_fin_minutos' => 0,
             'vigente_desde' => now()->toDateString(),
             'vigente_hasta' => null,
-            'modo_agenda' => ModoAgenda::Estandar->value,
             'activo' => true,
         ];
-    }
-
-    public function basico(): static
-    {
-        return $this->state(['modo_agenda' => ModoAgenda::Basico->value]);
-    }
-
-    public function avanzado(): static
-    {
-        return $this->state(['modo_agenda' => ModoAgenda::Avanzado->value]);
     }
 
     public function conBuffer(int $minutos): static

@@ -39,7 +39,6 @@ use Modules\Centro\Services\ConfiguracionEfectivaCentro;
  * @property int $buffer_fin_minutos
  * @property Carbon $vigente_desde
  * @property Carbon|null $vigente_hasta
- * @property ModoAgenda $modo_agenda Sin uso desde P1 del cierre de la 1.0: manda el del tipo (`modoAgenda()`).
  * @property bool $activo
  * @property string|null $notas
  * @property array|null $semana_tipo
@@ -70,7 +69,6 @@ class HorarioCentro extends Model
         'plazos_urgencia' => 'array',
         'vigente_desde' => 'date',
         'vigente_hasta' => 'date',
-        'modo_agenda' => ModoAgenda::class,
         'semana_tipo' => 'array',
         'activo' => 'boolean',
         'buffer_inicio_minutos' => 'integer',
@@ -225,7 +223,7 @@ class HorarioCentro extends Model
             ->first();
     }
 
-    /** El modo lo manda el tipo de centro (P1 del cierre de la 1.0): la columna `modo_agenda` ya no se lee. */
+    /** El modo lo manda el tipo de centro (P1 del cierre de la 1.0). */
     public function modoAgenda(): ModoAgenda
     {
         return $this->centro !== null ? app(ConfiguracionEfectivaCentro::class)->modoAgenda($this->centro) : ModoAgenda::Estandar;

@@ -61,7 +61,6 @@ class CuadranteMesTest extends TestCase
             'buffer_fin_minutos' => 0,
             'vigente_desde' => '2026-01-01',
             'vigente_hasta' => null,
-            'modo_agenda' => $modo,
             'activo' => true,
         ]);
     }
@@ -139,7 +138,6 @@ class CuadranteMesTest extends TestCase
             'buffer_fin_minutos' => 0,
             'vigente_desde' => '2026-01-01',
             'vigente_hasta' => null,
-            'modo_agenda' => 'estandar',
             'activo' => true,
         ]);
 

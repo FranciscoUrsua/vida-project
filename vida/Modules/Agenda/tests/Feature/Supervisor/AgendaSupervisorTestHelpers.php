@@ -69,7 +69,6 @@ trait AgendaSupervisorTestHelpers
             'buffer_fin_minutos' => 15,
             'vigente_desde' => '2026-01-01',
             'vigente_hasta' => null,
-            'modo_agenda' => 'estandar',
             'activo' => true,
         ]);
 

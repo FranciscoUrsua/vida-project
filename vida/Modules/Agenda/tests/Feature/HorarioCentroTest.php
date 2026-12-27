@@ -52,7 +52,6 @@ class HorarioCentroTest extends TestCase
             'buffer_fin_minutos' => 0,
             'vigente_desde' => '2026-01-01',
             'vigente_hasta' => null,
-            'modo_agenda' => 'estandar',
             'activo' => true,
         ]);
 
@@ -123,7 +122,6 @@ class HorarioCentroTest extends TestCase
             'buffer_fin_minutos' => 0,
             'vigente_desde' => '2026-01-01',
             'vigente_hasta' => '2026-08-31',
-            'modo_agenda' => 'estandar',
             'activo' => true,
         ]);
 
@@ -140,7 +138,6 @@ class HorarioCentroTest extends TestCase
             'buffer_fin_minutos' => 0,
             'vigente_desde' => '2026-09-01',
             'vigente_hasta' => null,
-            'modo_agenda' => 'estandar',
             'activo' => true,
         ]);
 
@@ -175,7 +172,6 @@ class HorarioCentroTest extends TestCase
             'buffer_fin_minutos' => 0,
             'vigente_desde' => '2020-01-01',
             'vigente_hasta' => null,
-            'modo_agenda' => 'estandar',
             'activo' => true,
         ]);
 
@@ -209,7 +205,6 @@ class HorarioCentroTest extends TestCase
             'buffer_fin_minutos' => 0,
             'vigente_desde' => '2026-01-01',
             'vigente_hasta' => null,
-            'modo_agenda' => 'estandar',
             'activo' => true,
         ]);
 
@@ -271,7 +266,6 @@ class HorarioCentroTest extends TestCase
             'buffer_fin_minutos' => 0,
             'vigente_desde' => '2026-01-01',
             'dias_laborables' => [1, 2, 3, 4, 5],
-            'modo_agenda' => 'estandar',
         ]);
 
         $elegido = TipoSlot::factory()->create(['nombre' => 'Entrevista', 'duracion_minutos' => 60]);

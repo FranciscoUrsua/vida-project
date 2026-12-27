@@ -2,7 +2,6 @@
 
 namespace Modules\Agenda\Tests\Feature;
 
-use Illuminate\Database\Migrations\Migration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
@@ -19,7 +18,7 @@ class RetiradaEsquemaHorarioTest extends TestCase
     {
         $this->assertFalse(Schema::hasTable('horario_centro_tipo_slot'));
 
-        $migracion = $this->migracion('2026_12_27_200001_drop_horario_centro_tipo_slot_table');
+        $migracion = require module_path('Agenda', 'database/migrations/2026_12_27_200001_drop_horario_centro_tipo_slot_table.php');
         $migracion->down();
         $this->assertEqualsCanonicalizing(
             ['id', 'horario_centro_id', 'tipo_slot_id', 'created_at', 'updated_at'],
@@ -30,9 +29,17 @@ class RetiradaEsquemaHorarioTest extends TestCase
         $this->assertFalse(Schema::hasTable('horario_centro_tipo_slot'));
     }
 
-    /** @return Migration&object{up: callable, down: callable} */
-    private function migracion(string $nombre): Migration
+    /** TF-LH1-20 — Tras migrar no existe `horarios_centro.modo_agenda`; `down()` la recrea y `up()` la vuelve a quitar. */
+    #[Test]
+    public function tf_lh1_20_modo_de_agenda_del_horario(): void
     {
-        return require module_path('Agenda', "database/migrations/{$nombre}.php");
+        $this->assertFalse(Schema::hasColumn('horarios_centro', 'modo_agenda'));
+
+        $migracion = require module_path('Agenda', 'database/migrations/2026_12_27_200002_drop_modo_agenda_from_horarios_centro.php');
+        $migracion->down();
+        $this->assertTrue(Schema::hasColumn('horarios_centro', 'modo_agenda'));
+
+        $migracion->up();
+        $this->assertFalse(Schema::hasColumn('horarios_centro', 'modo_agenda'));
     }
 }

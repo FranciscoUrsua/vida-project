@@ -6,7 +6,6 @@ use Database\Seeders\Concerns\SoloFueraDeProduccion;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Modules\Agenda\Enums\ModoAgenda;
 use Modules\Agenda\Enums\OrigenPermitidoSlot;
 use Modules\Agenda\Models\HorarioCentro;
 use Modules\Agenda\Models\TipoSlot;
@@ -48,7 +47,6 @@ class AgendaSeeder extends Seeder
                 'buffer_fin_minutos' => 0,
                 'vigente_desde' => now()->toDateString(),
                 'vigente_hasta' => null,
-                'modo_agenda' => ModoAgenda::Estandar->value,
                 'activo' => true,
                 'notas' => null,
             ]

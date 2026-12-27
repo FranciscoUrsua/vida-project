@@ -165,7 +165,6 @@ class VigilanciaConfiguracionCentrosTest extends TestCase
             'buffer_inicio_minutos' => 0,
             'buffer_fin_minutos' => 0,
             'vigente_desde' => today()->subMonth()->toDateString(),
-            'modo_agenda' => 'estandar',
             'activo' => true,
         ]);
     }

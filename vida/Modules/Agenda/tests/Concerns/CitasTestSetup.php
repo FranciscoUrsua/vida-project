@@ -108,7 +108,6 @@ trait CitasTestSetup
             'buffer_inicio_minutos' => 0,
             'buffer_fin_minutos' => 0,
             'vigente_desde' => '2026-01-01',
-            'modo_agenda' => 'estandar',
             'activo' => true,
             'dias_ausencia_prolongada' => 15,
             'plazos_urgencia' => ['ordinaria' => 20, 'preferente' => 7, 'urgente' => 2],
