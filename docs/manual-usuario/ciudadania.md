@@ -5,7 +5,7 @@
 <a id="buscar-persona"></a>
 ## Buscar antes de registrar
 
-Desde **Personas → Buscar ciudadano/a**, busque por documento de identidad o datos personales. Revise las coincidencias con la información que conoce antes de seleccionar una. Si la persona ya está registrada, abra su cabecera; no cree una segunda ficha porque venga de otro centro o tenga una nueva demanda.
+Desde **Personas → Buscar ciudadano/a**, busque por documento de identidad o datos personales. Revise las coincidencias con la información que conoce antes de seleccionar una. Si la persona ya está registrada, abra su cabecera; no cree una segunda ficha porque venga de otro centro o tenga una nueva demanda. Si lo escrito parece un DNI o un NIE y la letra no corresponde, VIDA avisa y busca igualmente.
 
 <a id="alta-persona"></a>
 ## Dar de alta una persona

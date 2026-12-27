@@ -134,7 +134,7 @@ sudo -u www-data php artisan migrate --force
 sudo -u www-data php artisan storage:link --force
 ```
 
-**No se ejecuta `php artisan db:seed` sin `--class`, `migrate:fresh`, ni ningún comando de demo o restauración de instantáneas de staging en producción.** `DatabaseSeeder` mezcla datos generales y de ejemplo; no crea usuarios. Los mundos demo y sus constructores se niegan en producción; la página «Entornos Demo» no se ofrece en Filament.
+**No se ejecuta `php artisan db:seed` sin `--class`, `migrate:fresh`, ni ningún comando de demo o restauración de instantáneas de staging en producción.** `DatabaseSeeder` delega en los datos generales y conserva la restricción de uso fuera de producción. En producción se utiliza explícitamente `DatosInicialesSeeder`. Los datos ficticios requieren una preparación aparte. No crea usuarios. Los mundos demo y sus constructores se niegan en producción; la página Sistema › Mundos de prueba, demo y formación no se ofrece en Filament.
 
 Desde el 9 dic 2026 (cierre de la 1.0, fase 3) los seeders de desarrollo o de prueba se niegan con `APP_ENV=production` antes de crear nada, con un mensaje que remite a `DatosInicialesSeeder` (trait `Database\Seeders\Concerns\SoloFueraDeProduccion`): `DatabaseSeeder`, los seeders de datos de ejemplo y los de demo. `UsuariosSeeder` fue retirado; los usuarios se crean explícitamente. Un seeder nuevo de tipo (c) usa el trait.
 
@@ -181,10 +181,10 @@ Criterio (RB1): **(a)** datos institucionales comunes a cualquier organización 
 | Profesionales, usuarios y perfiles horarios | b | Backoffice, «Usuarios y Profesionales»; el perfil horario lo crea la adscripción y lo verifica la supervisión | `adm_usuarios`, supervisión | Sin perfil horario el profesional no está en el cuadrante |
 | Plantillas de informe, fichas y tipos de valoración, parámetros de informe | b | Backoffice | `adm_sistema` | El asistente de informes y las valoraciones no ofrecen nada; pie de informe sin datos |
 | Usuarios de desarrollo y demo | c | Mundos, fichero local de credenciales | nunca | No hay cuentas de demo en producción |
-| Estructura de UO, centros, red, horario y tipos de slot de ejemplo | c | `UoSeeder`, `CentroSeeder`, `AgendaSeeder` | nunca | — |
-| Plantilla, parámetros, fichas y valoración de ejemplo | c | `DocumentosSeeder`, `ParametroInformeSeeder`, `IntervencionSeeder` | nunca | — |
+| Estructura de UO, centros, red, horario y tipos de slot de ejemplo | c | `UoSeeder`, `CentroSeeder`, `AgendaSeeder` | nunca | Seeders históricos conservados para revisión y fixtures, fuera del flujo ordinario de datos generales. |
+| Plantilla, parámetros, fichas y valoración de ejemplo | c | `DocumentosSeeder`, `ParametroInformeSeeder`, `IntervencionSeeder` | nunca | Seeders históricos conservados para revisión y fixtures, fuera del flujo ordinario de datos generales. |
 | Herramientas y agenda de prueba | c | `HerramientasPruebaAreaJuridicaSeeder`, `Demo\AgendaCentroPruebaSeeder` | nunca | — |
-| Mundos demo | c | `demo:load`, `demo:reset`, página de Filament | nunca: se niegan con `APP_ENV=production` | — |
+| Mundos demo | c | `demo:load` (carga incremental de `demo_ciam` o `prueba_atencion`), `demo:reset` (reemplazo desde un punto limpio certificado), `vida:instantanea:crear`, `vida:instantanea:restaurar` y `vida:instantanea:listar`, y la página Sistema › Mundos de prueba, demo y formación | nunca: se niegan con `APP_ENV=production`; el reemplazo y la restauración exigen además un destino desechable habilitado | — |
 
 ### 7.2 Paquete del municipio
 
@@ -196,6 +196,8 @@ La configuración municipal reside en `vida/database/municipios/<slug>/`; el man
 4. `sudo -u www-data php artisan vida:municipio:estado`: comprobar paquete cargado y lo que falta.
 
 En instalaciones existentes se siguen los mismos pasos, revisando detenidamente el informe en seco; no presupone que los datos anteriores coincidan con el paquete ni los reactiva. Los cambios de una versión del paquete sobre registros existentes se revisan manualmente a partir de las diferencias (DS-2026-12-14-15).
+
+El paquete puede traer los ámbitos de sus CSS por barrios (`centros/ambitos.yaml`, módulo `ambitos`). El cargador solo crea: respeta el ámbito definido a mano y no asigna ni reasigna a nadie. Los de Madrid siguen un criterio provisional por barrios, no una fuente oficial de zonas de influencia; antes de producción hay que sustituirlos por los reales, por secciones censales.
 
 **Fuentes y formato.** En Madrid, el material de procedencia de UO y centros se conserva en [docs/referencia/madrid/](referencia/madrid/README.md), no se carga desde ahí. La configuración operativa está en el [paquete de Madrid](../vida/database/municipios/madrid/). Su manifiesto declara la estructura parcial y el orden de módulos; los CSV de prestaciones usan coma con listas separadas por `|`, mientras que los territoriales usan punto y coma. No copiar a ciegas los documentos históricos ni reemplazar registros existentes mediante una nueva carga.
 

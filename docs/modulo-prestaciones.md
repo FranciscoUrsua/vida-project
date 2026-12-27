@@ -391,9 +391,9 @@ Valida que los seeders cargan los datos correctamente y pueden ejecutarse múlti
 
 
 **T-PRE-26 — El seeder de catálogos carga los ocho objetivos generales**
-Requisito: § 8 — `CatalogosSistemaSeeder` carga el grupo `prestacion.objetivo_general`.
+Requisito: § 8 — el paquete municipal carga el grupo `prestacion.objetivo_general` (`prestaciones/objetivos_generales.csv`); en Madrid, con las etiquetas de la Guía. El seeder general no lo crea.
 Dado: la tabla `catalogos_sistema` vacía.
-Cuando: se ejecuta `CatalogosSistemaSeeder`.
+Cuando: se carga el paquete municipal.
 Entonces: existen exactamente 8 entradas en el grupo `'prestacion.objetivo_general'` con claves del `'01'` al `'08'`.
 
 **T-PRE-27 — El seeder de catálogos es idempotente**

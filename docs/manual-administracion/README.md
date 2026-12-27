@@ -16,6 +16,14 @@ Partimos de una instalación con datos generales y administrador inicial, y, si 
 
 Para el orden completo, las responsabilidades, las rutas de configuración y las comprobaciones, seguir el [runbook §8 bis](../puesta-en-produccion.md#8-bis-configuración-mínima-para-que-un-centro-funcione). Este recorrido no sustituye las verificaciones técnicas ni autoriza a cambiar datos de un centro en producción como ejercicio.
 
+## Entornos de prueba, demostración y formación
+
+Solo en un entorno no productivo autorizado. La página Sistema › Mundos de prueba, demo y formación permite consultar los mundos disponibles, validarlos, simular su carga y añadirlos o completarlos. Los mundos vigentes son «Prueba CIAM» (`demo_ciam`) y `prueba_atencion`, un ejemplo pequeño de atención informativa; los cinco mundos históricos de formato reset se retiraron. Ambos se cargan con el motor incremental común, que no borra otros mundos.
+
+Para cargar `demo_ciam`, la instalación debe tener los datos generales y el paquete de Madrid. Prepare los horarios vigentes de CIAM Puente de Vallecas y CSS Entrevías, habilite una rejilla de citas compatible con el tipo genérico «Cita» y active las encuestas de satisfacción del tipo CIAM. Después de la carga, compruebe el resultado con `demo:ciam:comprobar`.
+
+Si el entorno está habilitado como destino desechable, la misma página permite guardar un punto de restauración («Guardar punto», marcando «Punto limpio» y certificándolo cuando sea la configuración de partida), «Restaurar punto» y «Reemplazar todos los mundos». Restaurar o reemplazar afecta a toda la base de datos y a los ficheros respaldados: se pierde la actividad y la configuración posteriores al punto. Exige excluir a cualquier proceso que escriba fuera de VIDA y se rechaza si VIDA no puede detener las nuevas escrituras y esperar a las peticiones y trabajos activos. Escriba el nombre del punto para confirmar. Las solicitudes se procesan en segundo plano y vuelven a comprobar su permiso al ejecutarse; el resultado queda en la página. Consulte el [README del proyecto](../../README.md#6-datos-de-demo-opcional) y [mundos.md](../mundos.md) para la preparación técnica de un entorno aislado.
+
 ## Esquema de capítulos por desarrollar
 
 - **Organización y centros:** unidades organizativas, ámbitos territoriales, redes, tipos de centro y capacidades.
@@ -27,4 +35,4 @@ Para el orden completo, las responsabilidades, las rutas de configuración y las
 - **Comunitaria, comunicaciones y encuestas:** opciones por centro, canales y recogida.
 - **Verificación funcional:** casos de prueba de configuración y procedimientos de revisión.
 
-El detalle se desarrollará con el cierre de la 1.0, sin duplicar las especificaciones. La autoría y actualización del paquete municipal, y la gestión de datos de demo o formación, requieren sus propias guías técnicas una vez completada la separación de capas. La política de mantenimiento es la del [manual de usuario](../manual-usuario/README.md#mantenimiento-del-manual).
+El detalle se desarrollará con el cierre de la 1.0, sin duplicar las especificaciones. La autoría y actualización del paquete municipal requiere su propia guía técnica. La gestión de datos de demo o formación se resume arriba y se detalla en [mundos.md](../mundos.md). La política de mantenimiento es la del [manual de usuario](../manual-usuario/README.md#mantenimiento-del-manual).

@@ -108,7 +108,6 @@ Un centro puede tener varios registros de horario a lo largo del tiempo (p. ej.,
 | Método | Tipo | Descripción |
 |---|---|---|
 | `centro()` | `BelongsTo<Centro>` | Centro al que pertenece |
-| `tiposSlot()` | `BelongsToMany<TipoSlot>` | Heredada (pivote `horario_centro_tipo_slot`): desde el 3 dic 2026 el horario del centro ya no tiene tipos de slot ni se leen al materializar; los fija el tipo de centro (`modulo-tipo-centro.md` §2.1) |
 
 **Filament:** `HorarioCentroResource` (grupo *Agenda — Configuración*), sin el antiguo selector «Tipos de slot que ofrece el centro» (retirado el 3 dic 2026, DS-2026-12-03-11).
 
@@ -299,7 +298,7 @@ Los slots **no se versionan** (Principio 3.5 adaptado): no necesitamos saber que
 | `fecha` | date | Día del slot |
 | `hora_inicio` | time | Hora de inicio |
 | `hora_fin` | time | Hora de fin |
-| `estado` | enum | `disponible` / `reservado` / `bloqueado_urgencia` / `bloqueado_evento` / `anulado` / `expirado` / `no_ocupado` |
+| `estado` | enum | `disponible` / `reservado` / `bloqueado_urgencia` / `bloqueado_evento` / `anulado` / `expirado` / `no_ocupado` / `sustituido_ajuste` |
 | `espacio_id` | int FK nullable | Espacio físico reservado (si aplica) |
 
 **Notas sobre estados:**
@@ -310,6 +309,7 @@ Los slots **no se versionan** (Principio 3.5 adaptado): no necesitamos saber que
 - `anulado`: invalidado por una `ExcepcionProfesional` registrada después de la publicación del cuadrante. Distinto de `expirado`: el slot fue activamente invalidado, no simplemente no utilizado.
 - `expirado`: la hora de inicio ha pasado sin que se asignara (aplica a `bloqueado_urgencia` no consumido).
 - `no_ocupado`: la hora ha pasado y el slot `disponible` no fue reservado, o el slot `reservado` cuya cita se marcó como `no_show_ciudadano` ha expirado.
+- `sustituido_ajuste`: hueco con una cita anulada cuyo tiempo ocupa ahora un ajuste del cuadrante; conserva la cita, no se ofrece ni cuenta como ocupado.
 
 **Relaciones:**
 
@@ -330,7 +330,7 @@ Los slots **no se versionan** (Principio 3.5 adaptado): no necesitamos saber que
 **Tabla:** `citas`  
 **Descripción:** Reserva de un slot con un ciudadano concreto. Una cita tiene un origen (quién la creó), un motivo y un ciclo de vida. Las citas pueden llegar desde el sistema interno o desde un canal externo vía API (Atención a la Ciudadanía u otros).
 
-La cita se vincula a un slot, que cambia a estado `reservado` al crearse. Si la cita se cancela, el slot vuelve a `disponible` si aún no ha pasado la hora, o queda en `no_ocupado` si ya expiró.
+La cita se vincula a un slot, que cambia a estado `reservado` al crearse. Si la cita se cancela, el slot vuelve a `disponible` si aún no ha pasado la hora, o queda en `no_ocupado` si ya expiró. Si la cita impedía un ajuste del cuadrante en un día posterior a hoy, al cancelarla o reprogramarla el ajuste se aplica.
 
 | Campo | Tipo | Descripción |
 |---|---|---|

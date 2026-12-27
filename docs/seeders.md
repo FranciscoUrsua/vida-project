@@ -9,16 +9,16 @@ el orden de ejecución y el estado de integración en el flujo principal.
 
 Hay dos seeders que orquestan a los demás, con distinto fin:
 
-- **`DatabaseSeeder`** (`database/seeders/DatabaseSeeder.php`) es el de **desarrollo**. Mezcla datos generales con datos de ejemplo y aún invoca algunos seeders de Madrid redundantes respecto al paquete. No crea usuarios. Se ejecuta con `php artisan db:seed` desde `vida/`, solo en una base de desarrollo aislada. **No se ejecuta en producción ni desde local sobre la base compartida con staging.**
+- **`DatabaseSeeder`** (`database/seeders/DatabaseSeeder.php`) es la entrada ordinaria en **desarrollo aislado**. Delega exclusivamente en `DatosInicialesSeeder`, fuente única de datos generales, con los eventos de los modelos habilitados. Conserva la negativa en producción. La instalación no requiere paquete municipal ni crea datos ficticios. El paquete se carga explícitamente después de los datos generales cuando proceda. No crea usuarios. Se ejecuta con `php artisan db:seed` desde `vida/`, solo en una base de desarrollo aislada. **No se ejecuta en producción ni desde local sobre la base compartida con staging.**
 - **`DatosInicialesSeeder`** (`database/seeders/DatosInicialesSeeder.php`) es el general, también para **producción**: carga solo datos institucionales comunes (tipo a), nunca UO, tipos de centro, planes ni prestaciones de un municipio. Se ejecuta con `php artisan db:seed --class='Database\Seeders\DatosInicialesSeeder' --force`. Procedimiento: `docs/puesta-en-produccion.md` §7.
 
 Criterio RB1 (`docs/instrucciones-cli/2026-12-runbook-datos-iniciales.md`): **(a)** datos institucionales comunes a cualquier organización → seeder idempotente (los de tipo a solo crean lo que falta, salvo las cargas desde fuentes oficiales), también en producción; **(b)** configuración de cada organización → paquete municipal explícito o backoffice; **(c)** datos de prueba o demo → nunca en producción (`DS-2026-12-07-01` y `DS-2026-12-07-02`).
 
 ### `DatabaseSeeder` (desarrollo)
 
-Orden actual, según su implementación: permisos, roles, configuración de roles, UO de ejemplo; Organización; las cuatro piezas municipales `ConfiguracionMadridSeeder`, `ServiciosEmergenciaSeeder`, `DistritosSeeder`, `UnidadesTerritorialesSeeder`; relaciones; cargos, sugerencias de roles, titulaciones y tipos de relación profesional; catálogos de sistema y oficiales; `CentroSeeder` (requiere tipos del paquete), `PrestacionesSeeder`, `AgendaSeeder`, `DocumentosSeeder`, `ParametroInformeSeeder`, `IntervencionSeeder`, `EscalaSeeder`, `AreasEncargoSeeder`, `FichaSociodemograficaSeeder`, perfiles de anonimización.
+Invoca únicamente `DatosInicialesSeeder`, en el orden que se indica a continuación. Los seeders municipales, `CentroSeeder`, `AgendaSeeder`, `DocumentosSeeder`, `ParametroInformeSeeder`, `IntervencionSeeder` y `PrestacionesSeeder` son piezas históricas conservadas para fixtures de tests o revisión de su migración a las capas correspondientes. No forman parte del seeding ordinario.
 
-No crea usuarios ni llama al cargador de paquetes. En una instalación de desarrollo nueva se ejecutan migraciones, `DatosInicialesSeeder`, se carga el paquete de Madrid y solo después `DatabaseSeeder`. El diseño aprobado exige retirar la duplicación de los seeders municipales (DS-2026-12-14-16, pendiente de implementación); no se presupone que ya esté hecha. No ejecutar `migrate:fresh` sin autorización explícita.
+No crea usuarios ni llama al cargador de paquetes, y no carga mundos de prueba. En una instalación de desarrollo nueva se ejecutan las migraciones y `DatabaseSeeder` (o `DatosInicialesSeeder`); después, si procede, se carga el paquete municipal y se cargan los mundos autorizados. La duplicación de los seeders municipales en el seeding ordinario quedó retirada (DS-2026-12-14-16). No ejecutar `migrate:fresh` sin autorización explícita.
 
 ### `DatosInicialesSeeder` (producción)
 
@@ -41,11 +41,14 @@ CatalogosComunitariaSeeder
 CatalogosCentroSeeder
 TiposDocumentalesSeeder
 EscalaSeeder
+FichasGeneralesSeeder
 AreasEncargoSeeder
 FichaSociodemograficaSeeder
 PerfilesAnonimizacionSeeder
 EncuestaVersionInicialSeeder
 ```
+
+`DatosInicialesSeeder` crea, si faltan, las fichas «Situación de vivienda», «Situación económica» y «Valoración social libre», que enlazan las áreas del encargo.
 
 Después se crea el administrador inicial y se carga explícitamente el paquete del municipio si existe, o se configura la organización en el backoffice. Ver `puesta-en-produccion.md` §§7–8.
 
@@ -179,7 +182,7 @@ Los tipos del seeder tienen `eliminable = false`. Tipo (a).
 ## Módulo Agenda (`Modules/Agenda/`)
 
 ### `AgendaSeeder`
-Datos de ejemplo (tipo c, solo `DatabaseSeeder`). Crea sobre el primer centro disponible:
+Datos de ejemplo (tipo c). Pieza histórica conservada para fixtures de tests o revisión de su migración a las capas correspondientes; no forma parte del seeding ordinario. Crea sobre el primer centro disponible:
 - 1 `HorarioCentro` de ejemplo ("Horario general", modo `estandar`, apertura y atención L-V 9:00-19:00).
 - 3 `TipoSlot`: Entrevista TSR (45 min) · Primera atención SIA (30 min) · Reunión de coordinación (60 min).
   Los enlaza al **tipo de centro** del primer centro y, si ese tipo aún no tiene tipo de slot de citas,
@@ -192,13 +195,13 @@ Datos de ejemplo (tipo c, solo `DatabaseSeeder`). Crea sobre el primer centro di
 
 ## Módulo Prestaciones (`Modules/Prestaciones/`)
 
-`CatalogosSistemaSeeder` entra en ambos seeders principales y crea los catálogos generales; `centro.tipo`, las prestaciones y sus categorías municipales proceden del paquete. `PrestacionesSeeder` permanece en el flujo de desarrollo y usa la guía del paquete de Madrid (`GuiaPrestaciones`); crea lo que falta por código y no sobrescribe prestaciones existentes. No es parte de `DatosInicialesSeeder`. La revisión de la duplicación entre desarrollo y paquete sigue en BACKLOG.
+`CatalogosSistemaSeeder` entra en ambos seeders principales y crea los catálogos generales; `centro.tipo`, las prestaciones y sus categorías municipales proceden del paquete. `PrestacionesSeeder` es una pieza histórica conservada para fixtures de tests o revisión de su migración a las capas correspondientes; no forma parte del seeding ordinario. Usa la guía del paquete de Madrid (`GuiaPrestaciones`); crea lo que falta por código y no sobrescribe prestaciones existentes. No es parte de `DatosInicialesSeeder`. La revisión de la duplicación entre desarrollo y paquete sigue en BACKLOG.
 
 ---
 
 ## Módulo Documentos (`Modules/Documentos/`)
 
-`TiposDocumentalesSeeder` está en `DatosInicialesSeeder`; `DocumentosSeeder`, solo en `DatabaseSeeder`.
+`TiposDocumentalesSeeder` está en `DatosInicialesSeeder`. `DocumentosSeeder` es una pieza histórica conservada para fixtures de tests o revisión de su migración a las capas correspondientes; no forma parte del seeding ordinario.
 
 ### `TiposDocumentalesSeeder`
 Tipos documentales de la custodia v2 (tabla `tipos_documentales`): informe médico · certificado ·
@@ -208,7 +211,7 @@ se retiró el 28 nov 2026. El tipo del PISO firmado lo crea una migración. Solo
 código: no cambia ni el nombre de un tipo existente. Tipo (a): entra en `DatosInicialesSeeder`.
 
 ### `DocumentosSeeder`
-Solo en `DatabaseSeeder` (desarrollo). Llama a `TiposDocumentalesSeeder` y crea una **plantilla de informe social de ejemplo**
+Pieza histórica de desarrollo. Llama a `TiposDocumentalesSeeder` y crea una **plantilla de informe social de ejemplo**
 en la UO raíz, inactiva.
 
 ---
@@ -220,7 +223,7 @@ Catálogos base: tipos de espacio, tipos de actividad y segmentos de población.
 (`DS-2026-12-07-01`). Solo crea lo que falta, por `slug`. Tipo (a): entra en `DatosInicialesSeeder`.
 
 ### Tipos de centro y `CentroSeeder`
-El antiguo `TiposCentroSeeder` y `MigracionTipoCentro` se retiraron. El paquete municipal o el administrador crean los tipos de centro. `CentroSeeder` (datos de ejemplo, solo desarrollo) exige esos tipos, crea centros de ejemplo y una red; se ejecuta antes de `AgendaSeeder`. No crea tipos ni sustituye la carga del paquete.
+El antiguo `TiposCentroSeeder` y `MigracionTipoCentro` se retiraron. El paquete municipal o el administrador crean los tipos de centro. `CentroSeeder` (datos de ejemplo) es una pieza histórica conservada para fixtures de tests o revisión de su migración a las capas correspondientes; no forma parte del seeding ordinario. Exige esos tipos, crea centros de ejemplo y una red. No crea tipos ni sustituye la carga del paquete.
 
 ---
 
@@ -251,7 +254,7 @@ La ficha inicial de la persona «Datos sociodemográficos» (`codigo = sociodemo
 existe, aunque esté desactivado, no lo toca. Tipo (a).
 
 ### `IntervencionSeeder`
-Datos de ejemplo (tipo c, solo `DatabaseSeeder`). Llama a `IntervencionFichaSeeder`, que crea **o actualiza**
+Datos de ejemplo (tipo c). Pieza histórica conservada para fixtures de tests o revisión de su migración a las capas correspondientes; no forma parte del seeding ordinario. Llama a `IntervencionFichaSeeder`, que crea **o actualiza**
 (`updateOrCreate`) las tres fichas base («Situación económica», «Situación de vivienda», «Valoración
 social libre»), y crea el tipo de valoración «Valoración ASP inicial» con esas tres fichas.
 
@@ -285,14 +288,13 @@ Los cuatro perfiles de anonimización del sistema (`supervision_interna`, `anali
 `vida:crear-admin` crea el administrador inicial después de los datos generales: pide correo y contraseña o la genera con `--generar`, asigna `adm_sistema` y exige cambio de contraseña; se niega si el correo existe. Los usuarios de demo/desarrollo salen de los mundos, con credenciales en el fichero local ignorado por Git `database/seeders/worlds/credenciales-demo.json`. No se incluyen contraseñas en el repositorio.
 
 ### Seeders de prueba (tipo c, a mano, nunca en producción)
-- `HerramientasPruebaAreaJuridicaSeeder`: ficha, escala `prueba_riesgo_vivienda` y plantilla de prueba del área jurídica.
-- `Database\Seeders\Demo\AgendaCentroPruebaSeeder`: datos de prueba de la agenda del centro en staging (etiqueta `TEST_CIAM`).
-- Mundos demo: `demo:load` y `demo:reset` se niegan con `APP_ENV=production`. Cada mundo declara su modo y paquete. `demo_ciam` tiene `modo: aditivo`: usar `demo:load --world=demo_ciam --dry-run` para simular y `demo:load --world=demo_ciam` para cargar exclusivamente donde se autorice. `demo:reset` rechaza ese mundo y puede truncar ciudadanos y centros de otros mundos; no utilizarlo en la base compartida.
-- `Database\Seeders\Demo\Ciam\DemoCiamSeeder`: escenas y datos ficticios de la demo, etiqueta `TEST_CIAM`; requiere paquete de Madrid (módulo `servicios`) y mundo «Prueba CIAM». Idempotente, admite `CIAM_DEMO_DRY_RUN=1`; la contraseña se obtiene de la configuración local del entorno.
-- `Database\Seeders\Demo\Ciam\DemoCiamConsentimientosSeeder`: datos de Alba y hoja firmada en la custodia; después del anterior, desde staging como `www-data`.
-- `Database\Seeders\Demo\Ciam\DemoCiamGuionSeeder`: completa escenas, roles, objetivos, actividades y accesos de la demo, incluidas las sesiones programadas de Inés y la asignación de Lucía. Idempotente, admite `CIAM_DEMO_DRY_RUN=1`; Alba sigue en el seeder de consentimientos.
+- `HerramientasPruebaAreaJuridicaSeeder` y `ConsentimientosPruebaSeeder` (`vida/tests/Fixtures/`): fixtures automatizados de prueba; no forman parte del seeding ordinario.
+- Mundos vigentes, en `database/seeders/worlds/`: `demo_ciam` («Prueba CIAM») y `prueba_atencion` (un ejemplo pequeño de atención informativa). Los cinco mundos de formato reset y sus trayectorias obsoletas se retiraron (DS-2026-12-23-04). `demo:load` y `demo:reset` se niegan con `APP_ENV=production`.
+- Carga incremental: `demo:load --world=demo_ciam --dry-run` (o `--world=prueba_atencion`) simula; `demo:load --world=…` añade o completa el mundo, sin borrar nada, exclusivamente donde se autorice.
+- Para cargar `demo_ciam`, instalar las capas general y municipal de Madrid. El administrador prepara los horarios vigentes de CIAM Puente de Vallecas y CSS Entrevías, habilita una rejilla de citas compatible con el tipo genérico `cita` y activa las encuestas de satisfacción del tipo CIAM. La carga ejecuta la población, escenas, agenda y custodia mediante la extensión registrada `ciam_guion`. Los hechos históricos del guion conservan las fechas explícitas de 2026; sus sesiones futuras y citas se calculan desde la fecha de referencia conservada del mundo. Después, verificar con `demo:ciam:comprobar`.
+- Reemplazo e instantáneas: en un destino PostgreSQL desechable habilitado (`vida:mundos:destino`, `VIDA_MUNDOS_DESTRUCTIVOS`, `VIDA_MUNDOS_DESTINO` y `VIDA_MUNDOS_CONTROL`), `vida:instantanea:crear nombre --limpia --certificar` guarda el punto limpio y `demo:reset --punto-limpio=nombre --world=demo_ciam` reemplaza todos los mundos restaurando ese punto y cargando el mundo elegido, con confirmación del nombre del punto. `vida:instantanea:restaurar nombre` restaura un punto. Nunca sobre producción ni sobre la base compartida con staging. Detalle: [mundos.md](mundos.md) §5.
 
-**Comprobación y restauración en staging.** `demo:ciam:comprobar` comprueba el guion sin escribir, con salida no cero si falla una comprobación (también contrasta las credenciales locales sin mostrarlas). Los comandos `vida:instantanea:crear {nombre}`, `vida:instantanea:restaurar {nombre}` y `vida:instantanea:listar` gestionan puntos de restauración de base de datos y ficheros de custodia. Consultar el procedimiento y el estado de la instantánea vigente exclusivamente en `SESSION.md` y `guion-demo-ciam-2026-12-21.md`; restaurar es una operación destructiva y se realiza solo por el responsable en staging, nunca producción. No lanzar seeders entre sesiones.
+**Comprobación.** `demo:ciam:comprobar` comprueba el guion sin escribir, con salida no cero si falla una comprobación (también contrasta las credenciales locales sin mostrarlas). Los comandos `vida:instantanea:crear {nombre}`, `vida:instantanea:restaurar {nombre}` y `vida:instantanea:listar` gestionan puntos de restauración de base de datos y ficheros de custodia. El estado de la instantánea vigente se consulta en `SESSION.md` y `guion-demo-ciam-2026-12-21.md`; restaurar es una operación destructiva, reservada al responsable y solo en un destino desechable habilitado, nunca en producción ni en la base compartida con staging.
 
 ---
 
@@ -301,7 +303,7 @@ Los cuatro perfiles de anonimización del sistema (`supervision_interna`, `anali
 ```bash
 # Desde vida/
 
-# Solo desarrollo aislado, después de datos iniciales y paquete de Madrid; nunca sobre staging
+# Solo desarrollo aislado: carga general, sin requerir paquete ni mundo; nunca sobre staging
 php artisan db:seed
 
 # Instalación general: solo datos comunes (tipo a)

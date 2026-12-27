@@ -24,7 +24,9 @@ Seleccione el instrumento de valoración disponible para el contexto. Complete l
 2. Seleccione el tipo de plan apropiado entre los disponibles en su centro.
 3. Si se muestran requisitos pendientes (por ejemplo, un consentimiento), atienda su indicación. Un requisito bloqueante debe resolverse; si una acción admite justificación, deje constancia de la razón profesional.
 4. Complete el diagnóstico con las valoraciones e instrumentos pertinentes.
-5. Defina los objetivos, actuaciones, compromisos y participantes que correspondan al tipo de plan. Revise el plan con la persona según el proceso del servicio.
+5. Defina los objetivos, actuaciones, compromisos y participantes que correspondan al tipo de plan. Para añadir un objetivo, pulse «Añadir objetivo»: en «Del catálogo» se ofrecen los objetivos generales del catálogo y los objetivos específicos derivados de las fichas incluidas en el diagnóstico. Ambos grupos son independientes y pueden aparecer uno, otro o los dos; si el catálogo del tipo de plan solo tiene objetivos específicos, se ofrecen esos. Con «Objetivo libre» puede redactar un objetivo manualmente. Revise el plan con la persona según el proceso del servicio.
+
+El bloque «Recursos prescritos desde este plan» muestra, en lectura, los recursos que se prescribieron desde el plan y su estado, también los finalizados o cancelados. Para prescribir o cancelar un recurso, use la Historia Social.
 
 La misma Historia Social puede reunir varios planes de distintos profesionales o centros. No abra otra historia por iniciar un plan nuevo.
 

@@ -1,6 +1,6 @@
 # VIDA360 — Mundos de prueba, demostración y formación
 
-**Estado:** especificación funcional aprobada por el responsable; implementación pendiente.  
+**Estado:** especificación funcional aprobada por el responsable; operaciones implementadas (carga incremental, reemplazo desde punto limpio e instantáneas).  
 **Fecha:** 22 de diciembre de 2026.  
 **Ámbito:** capacidad transversal de administración de entornos no productivos. No constituye un módulo funcional de atención social ni presupone un nuevo módulo de código.
 
@@ -16,7 +16,7 @@ El responsable ha aprobado el 22 de diciembre de 2026 tres decisiones de partida
 2. Carga incremental por defecto y reemplazo global mediante una instantánea limpia. La desinstalación selectiva de mundos se aplaza.
 3. Administración desde Filament, sin editor gráfico de YAML en la versión 1.0.
 
-La especificación define el comportamiento objetivo, no afirma que todas sus operaciones estén implementadas.
+La especificación define el comportamiento aprobado. La carga incremental, el reemplazo desde un punto limpio y las instantáneas están implementados.
 
 ## 2. Separación de capas
 
@@ -53,7 +53,7 @@ La definición se mantiene como YAML, legible y versionable, en la ubicación de
 
 **RN-MDO-03 — Identidad y referencias.** Cada mundo tiene una identidad estable, independiente de su nombre visible, una descripción y una etiqueta única de procedencia. Declara sus requisitos de configuración municipal y los módulos del paquete que necesita. Los mundos se diseñan para ser independientes: no hay declaración formal, resolución automática ni ordenación de dependencias entre ellos. Si excepcionalmente un escenario necesita datos generados por otro mundo, quien prepara el escenario es responsable de garantizar la coherencia y de que esos datos existan antes de la carga. VIDA comprueba las referencias concretas igual que cualquier otra referencia preexistente. Las entidades se identifican mediante claves lógicas y referencias estables, sin depender de identificadores internos de una base de datos concreta.
 
-En la 1.0 deben funcionar los mundos existentes que declaran un paquete municipal. La admisión de mundos sin paquete o sobre un municipio configurado íntegramente a mano queda pendiente de concretar; no es requisito para cerrar la unificación.
+En la 1.0 deben funcionar los mundos vigentes basados en la configuración general y el paquete municipal. Por DS-2026-12-23-04 se retiraron los cinco mundos de formato reset y las trayectorias obsoletas; se conserva `demo_ciam` y se incorpora `prueba_atencion`, un ejemplo pequeño de atención informativa. Los fixtures automatizados útiles se adaptan al modelo vigente. Cargar y completar usa el motor incremental común; la identidad y etiqueta se conservan junto a su fecha de referencia. El reemplazo desde un punto limpio y las instantáneas están implementados (§5.3 y §5.4). La admisión de mundos sin paquete o sobre un municipio configurado íntegramente a mano queda pendiente de concretar; no es requisito para cerrar la unificación.
 
 **RN-MDO-04 — Contenido declarativo y extensiones.** Una definición puede combinar:
 
@@ -62,6 +62,8 @@ En la 1.0 deben funcionar los mundos existentes que declaran un paquete municipa
 - Escenarios que generan conjuntos de personas y trayectorias (por ejemplo, personas sin historia, casos activos, cerrados o urgentes).
 - Datos operacionales concretos, como citas, grupos, actividades y sesiones, cuando el motor admita su definición declarativa.
 - Casos individuales y escenas complejas, utilizando constructores especializados previamente registrados en el código de VIDA cuando la expresión declarativa no resulte suficiente.
+
+**Mundo «Prueba CIAM» (`demo_ciam`).** Para cargarlo se instalan las capas general y municipal de Madrid. El administrador prepara los horarios vigentes de CIAM Puente de Vallecas y CSS Entrevías, habilita una rejilla de citas compatible con el tipo genérico `cita` y activa las encuestas de satisfacción del tipo CIAM. El paquete `requisitos` incluye autorización de actividades para menores de 18 y consentimiento bloqueante del PIA infantil. `demo:load --world=demo_ciam [--dry-run]` ejecuta la población, escenas, agenda y custodia mediante la extensión registrada `ciam_guion`. Los hechos históricos del guion conservan las fechas explícitas de 2026; sus sesiones futuras y citas se calculan desde la fecha de referencia conservada del mundo. Después de preparar el mundo, se verifica con `demo:ciam:comprobar`. Los mundos geocodifican los domicilios y asignan centro al crear a cada persona; sin cobertura, queda en la bandeja de pendientes. Los seeders de agenda y encuestas de prueba anteriores se retiraron; los de consentimientos y herramientas jurídicas que permanecen son fixtures automatizados.
 
 Las extensiones deben utilizar el mismo ciclo de validación, carga, identificación de entidades y control de efectos que los escenarios declarativos. No se admiten código ejecutable, SQL, nombres arbitrarios de clases, comandos o rutas libres en un YAML. No se pretende construir un lenguaje general capaz de expresar todas las operaciones de VIDA.
 
@@ -109,6 +111,14 @@ La operación requiere:
 
 Si no hay una instantánea limpia válida, no se ofrece el reemplazo mediante un borrado genérico alternativo. Restaurar solo una instantánea limpia permite también volver a un entorno sin mundos.
 
+**Destino desechable y comandos.** Las operaciones globales solo se admiten en un destino PostgreSQL desechable habilitado expresamente. `php artisan vida:mundos:destino` muestra la identidad real del destino (entorno, base de datos, carpetas de ficheros y registro de control) y su huella. El administrador revisa esa identidad y configura `VIDA_MUNDOS_DESTRUCTIVOS=true`, `VIDA_MUNDOS_DESTINO` con la huella mostrada y `VIDA_MUNDOS_CONTROL` en una ruta persistente fuera de las carpetas que se restauran. Nunca se habilitan así producción ni la base compartida con staging.
+
+- Punto de trabajo: `php artisan vida:instantanea:crear nombre`. Punto limpio: `php artisan vida:instantanea:crear nombre --limpia --certificar`, que exige la certificación expresa de que el punto contiene solo la configuración de partida. `vida:instantanea:listar` muestra los puntos guardados.
+- Restauración: `php artisan vida:instantanea:restaurar nombre`. En modo interactivo pide escribir el nombre del punto; fuera de él, exige `--confirmar`.
+- Reemplazo: `php artisan demo:reset --punto-limpio=nombre --world=mundo`, con la misma confirmación (escribir el nombre del punto o `--confirmar`).
+
+Las solicitudes, los resultados y el estado de la operación se guardan en el registro de control, fuera de las carpetas restauradas, de modo que la evidencia no se pierde al restaurar la base. Desde Filament, las restauraciones y los reemplazos se registran como solicitudes que procesa el planificador (`vida:mundos:procesar`, cada minuto y fuera de producción). El permiso del solicitante se comprueba al solicitar y se vuelve a comprobar al ejecutar. Restaurar o reemplazar detiene las nuevas escrituras ordinarias y espera a que terminen las peticiones y los trabajos activos de VIDA; si no puede garantizar esa exclusión, la operación se rechaza. El destino no debe tener escritores externos a VIDA.
+
 ### 5.4. Crear y restaurar instantáneas
 
 **RN-MDO-11.** El administrador puede guardar un punto de restauración de un entorno preparado y posteriormente devolverlo al estado capturado. Sirve, por ejemplo, para empezar cada sesión de formación o demostración con los mismos datos y situaciones de partida, aunque durante sesiones anteriores se hayan creado nuevos registros.
@@ -154,6 +164,8 @@ Las operaciones destructivas requieren además una habilitación explícita del 
 
 Los borrados por restauración se limitan a entornos no productivos habilitados. No constituyen una excepción a las reglas de conservación, bajas y pasado inmutable de los entornos de operación real.
 
+**Retención del registro de control.** Las solicitudes completadas o fallidas se conservan 30 días y los resultados completados o fallidos, 90, contados desde su fecha de fin (DS-2026-12-25-01). Un resultado antiguo sin fecha de fin cuenta desde su `fecha` (DS-2026-12-26-03). La purga se ejecuta sola los martes a las 4:00, fuera de producción; a mano, `php artisan vida:mundos:purgar-control` previsualiza y `--aplicar` borra. Conserva lo pendiente, en curso o interrumpido, las restauraciones en preparación, en curso, recuperadas, rechazadas o pendientes de recuperación, los estados desconocidos, los registros ilegibles y las solicitudes sin fecha de fin. No toca instantáneas ni puntos de recuperación, y se niega en producción y con una operación en curso o pendiente de verificar.
+
 ## 8. Criterios de aceptación para la 1.0
 
 Estos criterios expresan resultados funcionales. La selección de tests y su implementación se detallarán en el encargo a Codex, reutilizando la cobertura existente.
@@ -187,8 +199,8 @@ El contrato detallado del formato YAML se concretará en la implementación, con
 
 ## 10. Relación con la documentación y la transición
 
-[Seeders](seeders.md) describe los mecanismos actuales de inicialización y generación. No es una especificación alternativa de mundos. El [README](../README.md) y [puesta en producción](puesta-en-produccion.md) documentan el procedimiento de instalación y despliegue. El [manual de administración funcional](manual-administracion/README.md) documentará las operaciones de uso una vez estén implementadas y verificadas; no se adelanta ese contenido como disponible.
+[Seeders](seeders.md) describe los mecanismos actuales de inicialización y generación. No es una especificación alternativa de mundos. El [README](../README.md) y [puesta en producción](puesta-en-produccion.md) documentan el procedimiento de instalación y despliegue. El [manual de administración funcional](manual-administracion/README.md) resume las operaciones de uso de Sistema › Mundos de prueba, demo y formación.
 
-El diseño objetivo reutiliza los mundos YAML aditivos y su registro de procedencia, incorpora los casos especializados de CIAM y demás seeders de prueba que correspondan y sustituye el reset que hoy puede borrar configuración municipal. La recuperación de una configuración limpia se apoya en el sistema de instantáneas existente, revisado para cumplir las garantías de esta especificación. La limpieza pendiente de `DatabaseSeeder` completa la separación de las tres capas aprobada en decisiones técnicas §20.
+El diseño aplicado reutiliza los mundos YAML aditivos y su registro de procedencia, incorpora la demo CIAM mediante la extensión `ciam_guion` y sustituye el antiguo reset, que podía borrar configuración municipal, por el reemplazo desde una instantánea limpia. La recuperación de una configuración limpia se apoya en el sistema de instantáneas, revisado para cumplir las garantías de esta especificación. `DatabaseSeeder` delega ya solo en `DatosInicialesSeeder`, lo que completa la separación de las tres capas aprobada en decisiones técnicas §20.
 
 Este documento se incorpora al [mapa de documentación](documentacion-proyecto.md) como especificación transversal. Las modificaciones normativas o de procedimiento de otros documentos se harán en sus propias fuentes, sin duplicarlas. Los cambios de documentación viva durante la implementación siguen AGENTS §6.1; el BACKLOG conserva los pendientes operativos y las instrucciones CLI se redactarán por separado.

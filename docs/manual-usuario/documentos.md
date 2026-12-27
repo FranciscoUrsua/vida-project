@@ -10,7 +10,7 @@ Desde el apartado de documentos autorizado de la ficha o historia, identifique e
 <a id="generar-documentos"></a>
 ## Generar informes y documentos de un plan
 
-Utilice la herramienta de informes de la Historia Social o la opción documental del plan. Seleccione la plantilla o documento adecuado y revise el contenido generado antes de utilizarlo o entregarlo. La configuración determina qué información aparece; compruebe que las notas y datos reservados no se incorporan a un documento que vaya a salir del centro. Si existe un circuito de firma, siga las acciones habilitadas; la vista previa o generación no sustituye a la firma. El PISO firmado dispone de un circuito de custodia específico.
+Utilice la herramienta de informes de la Historia Social o la opción documental del plan. Seleccione la plantilla o documento adecuado y revise el contenido generado antes de utilizarlo o entregarlo. La configuración determina qué información aparece; compruebe que las notas y datos reservados no se incorporan a un documento que vaya a salir del centro. Si existe un circuito de firma, siga las acciones habilitadas; la vista previa o generación no sustituye a la firma. El PISO firmado dispone de un circuito de custodia específico. Las pantallas nombran el documento firmado del plan con la sigla o nombre corto de su tipo de plan («{sigla} firmado») o, si no tiene, con su nombre («{nombre} firmado»); en Madrid, el plan principal se sigue llamando PISO.
 
 <a id="consentimientos"></a>
 ## Gestionar consentimientos

@@ -168,7 +168,7 @@ En la ficha del centro, cada propiedad sobrescribible se muestra como Heredado d
 
 - El tipo tiene un horario por defecto: días laborables, apertura y cierre, y horario de atención, con vigencia (`vigente_desde`, `vigente_hasta`). Un horario de invierno y otro de verano son dos horarios con vigencias distintas.
 - El horario de atención al público y el de citas son el mismo. No se distinguen.
-- El centro sigue teniendo su `HorarioCentro` (`modulo-agenda.md` §2.1), porque ahí viven también los parámetros de agenda (márgenes, umbral de ausencia prolongada, plazos de urgencia…). Lo que cambia es que su horario puede ser heredado del tipo o propio. El modo de agenda es del tipo desde el 9 dic 2026 (P1): la columna `horarios_centro.modo_agenda` ya no se lee (su retirada, en el BACKLOG). El centro guarda además los umbrales del panel de supervisión (`umbral_ratio_carga`, `umbral_espera_dias`; null = el valor global), que edita la supervisión adscrita con la regla de D-1.
+- El centro sigue teniendo su `HorarioCentro` (`modulo-agenda.md` §2.1), porque ahí viven también los parámetros de agenda (márgenes, umbral de ausencia prolongada, plazos de urgencia…). Lo que cambia es que su horario puede ser heredado del tipo o propio. El modo de agenda es del tipo desde el 9 dic 2026 (P1): la columna `horarios_centro.modo_agenda` se retiró el 27 dic 2026. El centro guarda además los umbrales del panel de supervisión (`umbral_ratio_carga`, `umbral_espera_dias`; null = el valor global), que edita la supervisión adscrita con la regla de D-1.
 - Nunca puede haber dos horarios vigentes a la vez para el mismo tipo, ni para el mismo centro.
 
 ### 5.2 Cierres de calendario

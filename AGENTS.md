@@ -112,7 +112,7 @@ Restricciones que requieren decisión explícita y documentada para cualquier mo
 
 - El CI exige Pint `--test` y PHPStan nivel 6 en verde.
 - La deuda de los baselines solo puede disminuir. No añadir entradas por código nuevo.
-- Analizar por módulo en local. Tras eliminar código con entradas en el baseline, ejecutar el análisis completo y retirar las entradas sobrantes.
+- Analizar en local por módulo o por rutas (`vendor/bin/phpstan analyse --memory-limit=750M --no-progress <rutas>`). No ejecutar el análisis completo en el VPS de staging (1 CPU, 2 GB de RAM: llena el swap). El análisis completo y el trinquete del baseline (`reportUnmatchedIgnoredErrors`) los hace el CI «Calidad de código» (`composer analyse-ci`). Tras eliminar o mover código con entradas en el baseline: retirar en local las entradas de los ficheros tocados que se sepa que sobran; publicar en una rama con pull request a `master`, que lanza «Calidad de código» sin desplegar; retirar las entradas que señale como "was not matched in reported errors" y fusionar. Si no se usa la rama, corregirlas en el commit siguiente al push. Una tarea no se cierra con «Calidad de código» en rojo. Solo se analiza todo en local en una máquina aislada con memoria suficiente.
 
 ### Tests
 
