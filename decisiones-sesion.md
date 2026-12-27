@@ -888,8 +888,9 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - (a) Sí, como hoy: el botón exige las dos reglas.
   - (b) No: en la Historia Social basta `update` también para el Padrón, que entonces daría altas con `update` y sin `ciudadano.crear` ni `editar_relaciones`.
 - **Opción implementada:** (a), sin cambios de conducta. Las dos reglas viven en `CiudadanoPolicy::gestionarUnidadConvivencia`, con las superficies `historia` y `padron`.
-- **Respuesta (literal):** pendiente de Francisco.
-- **Estado:** `abierta`
+- **Respuesta (literal):** «Opción (a) Sí, como hoy: el botón del Padrón en Historia Social exige las dos reglas (update + create y gestionarConvivencia).» (Francisco, 27 dic 2026, 18:14)
+- **Estado:** `aplicada` (27 dic 2026): la opción (a) ya estaba implementada, sin cambios de código.
+- **Dónde se aplicó:** ya aplicada antes de la respuesta, en la tarea 11.1 de las correcciones 11-14: `CiudadanoPolicy::gestionarUnidadConvivencia()` (superficie `padron`: `create` y `gestionarConvivencia`); `UnidadConvivenciaPanel::puedeConsultarPadron()` exige `puedeGestionar` (la regla de la superficie: en la Historia Social, `update`) y `ConvivientesPadronService::puedeGestionar()` (la regla `padron`), y `consultarConvivientesPadron()` lo vuelve a comprobar; TF-PAD-33.
 
 ## DS-2026-12-14-08
 
@@ -903,8 +904,9 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - (a) `matching.umbral_bloqueo`.
   - (b) Una clave propia, `matching.umbral_conviviente_padron`, con 0.85 por defecto.
 - **Opción implementada:** ninguna todavía, como pide la instrucción. El valor sigue en 0.85, como constante con nombre (`ConvivientesPadronService::UMBRAL_CONVIVIENTE_PADRON`), sin cambio de conducta.
-- **Respuesta (literal):** pendiente de Francisco.
-- **Estado:** `abierta`
+- **Respuesta (literal):** «Opción (b) Crear clave propia matching.umbral_conviviente_padron en configuración del sistema con 0.85 por defecto.» (Francisco, 27 dic 2026, 18:14)
+- **Estado:** `respondida`, pendiente de aplicar por el CLI según `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
+- **Dónde se aplicó:** pendiente; `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
 
 ## DS-2026-12-14-09
 
@@ -936,8 +938,9 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - (b) Completar los que falten y aceptar que vuelvan los quitados a mano.
   - (c) Llevar registro de lo quitado (borrado lógico o una marca) y completar solo lo que nunca se creó. Encaja con la tarea 2.3.
 - **Opción implementada:** (a), como pide la instrucción: no se completa nada.
-- **Respuesta (literal):** pendiente de Francisco.
-- **Estado:** `abierta`
+- **Respuesta (literal):** «Opción (a) No completar nunca; quien lo necesite, a mano en el backoffice.» (Francisco, 27 dic 2026, 18:11)
+- **Estado:** `aplicada` (27 dic 2026): la opción (a) ya estaba implementada, sin cambios de código.
+- **Dónde se aplicó:** ya aplicada antes de la respuesta, en la tarea 1.4 de la separación del municipio: `PrestacionesSeeder::cargar()` y `CargaPrestaciones` saltan las prestaciones que ya existen y solo enlazan tipos de centro al crearlas.
 
 ## DS-2026-12-14-11
 
@@ -952,8 +955,9 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - (a) Generales: `DatosInicialesSeeder` las crea.
   - (b) Municipales: las trae el paquete del municipio, y las áreas las enlazan al cargarlo.
 - **Opción implementada:** ninguna, como pide la instrucción. Solo el aviso, y las áreas enlazan a las mismas fichas.
-- **Respuesta (literal):** pendiente de Francisco.
-- **Estado:** `abierta`
+- **Respuesta (literal):** «Opción (a) Generales: DatosInicialesSeeder crea las tres fichas.» (Francisco, 27 dic 2026, 18:11)
+- **Estado:** `respondida`, pendiente de aplicar por el CLI según `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
+- **Dónde se aplicó:** pendiente; `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
 
 ## DS-2026-12-14-12
 
@@ -1050,8 +1054,9 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - (B) Las del seeder, generales: se quedan como están y la Guía solo aporta las claves.
   - (C) Las dos: las del seeder como clasificación general y las de la Guía en otro grupo del paquete (p. ej. `prestacion.objetivo_guia`).
 - **Opción implementada:** ninguna; no se cambia nada hasta la respuesta.
-- **Respuesta (literal):** pendiente de Francisco.
-- **Estado:** `abierta`
+- **Respuesta (literal):** «Opción (A) Las de la Guía, al paquete de Madrid: el paquete carga sus etiquetas y el seeder general no crea el grupo (o lo deja para cada municipio).» (Francisco, 27 dic 2026, 18:11)
+- **Estado:** `respondida`, pendiente de aplicar por el CLI según `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
+- **Dónde se aplicó:** pendiente; `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
 
 ## DS-2026-12-15-02
 
@@ -1066,8 +1071,9 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - (B) Desde la configuración: «Compromisos de {entidad}» con la clave `nombre_organizacion` (que da el paquete) y, para el plan principal, el nombre de su tipo de plan («{tipo de plan} firmado»), que en Madrid sigue siendo el PISO.
   - (C) Se quedan como están.
 - **Opción implementada:** ninguna; no se cambia nada hasta la respuesta.
-- **Respuesta (literal):** pendiente de Francisco.
-- **Estado:** `abierta`
+- **Respuesta (literal):** «Opción (B) Desde la configuración: «Compromisos de {entidad}» con nombre_organizacion y «{tipo de plan} firmado» con el nombre del plan principal (en Madrid sigue siendo PISO).» (Francisco, 27 dic 2026, 18:12)
+- **Estado:** `respondida`, pendiente de aplicar por el CLI según `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
+- **Dónde se aplicó:** pendiente; `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
 
 ## DS-2026-12-15-03
 
@@ -1082,8 +1088,9 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
   - (B) `es` como idioma por defecto (cambio sin riesgo para los datos) y la zona horaria sigue en UTC.
   - (C) Además, la zona horaria pasa a `Europe/Madrid` por configuración (`APP_TIMEZONE`) o al manifiesto del municipio (`Atlantic/Canary` en Canarias). Antes hay que migrar o reinterpretar las fechas guardadas en UTC.
 - **Opción implementada:** ninguna; no se cambia nada hasta la respuesta.
-- **Respuesta (literal):** pendiente de Francisco.
-- **Estado:** `abierta`
+- **Respuesta (literal):** «Opción (B) Cambiar idioma por defecto a es (sin riesgo para los datos) y mantener la zona horaria en UTC.» (Francisco, 27 dic 2026, 18:12)
+- **Estado:** `respondida`, pendiente de aplicar por el CLI según `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
+- **Dónde se aplicó:** pendiente; `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
 
 ## DS-2026-12-16-01
 
@@ -1111,10 +1118,10 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Fecha y hora:** 2026-12-17 09:55 (Europe/Madrid)
 - **Tarea:** retirada de la protección especial por quien la marcó (precisión de DS-2026-12-16-02, 17 dic 2026).
 - **Pregunta (literal):** hay dos casos sin centro o sin plan que comparar, que las instrucciones dejan abiertos. (a) Una marca sin centro (anterior al 16 dic o protegida sin registro) de una persona sin historia, o cuya historia no tiene centro: no hay plan que mirar, así que quien la marcó no la retira; y como la dirección es la del centro de la historia, **nadie** puede retirarla. (b) Un plan antiguo sin `centro_id`: no coincide con ningún centro, así que no cuenta como «el plan más reciente» del centro de la marca. ¿Cómo se resuelven? Opciones para (a): 1) dejarlo así (solo se desbloquea a mano, desde administración); 2) que la retire la supervisión adscrita al centro activo de quien la marcó; 3) que la retire quien la marcó si sigue con `historia.acceder`, sin condición de centro ni plan. Opciones para (b): 1) dejarlo así (cuenta solo la supervisión); 2) tomar como centro del plan antiguo el de la historia.
-- **Respuesta (literal):**
+- **Respuesta (literal):** «Caso (a) opción 2 (supervisión adscrita al centro activo de quien la marcó); caso (b) opción 2 (tomar como centro del plan antiguo el de la historia).» (Francisco, 27 dic 2026, 18:10)
 - **Cómo se ha aplicado mientras tanto:** en los dos casos, quien la marcó no la retira por su vía; queda la de la supervisión (que en (a) no existe, porque no hay centro).
-- **Estado:** pendiente
-- **Dónde se aplicó:**
+- **Estado:** `respondida`, pendiente de aplicar por el CLI según `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
+- **Dónde se aplicó:** pendiente; `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
 
 ## DS-2026-12-20-01
 
@@ -1255,7 +1262,9 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** LHF-04; búsquedas genéricas de documentos sin tipo seleccionado.
 - **Pregunta (literal):** ¿Confirmas mantener la búsqueda genérica exacta sin bloquearla y mostrar un aviso no bloqueante cuando la entrada tenga aspecto de DNI/NIE español pero su formato o letra de control no sea válido? El aviso no revelaría ni alteraría resultados protegidos. No se añadiría selector de tipo.
 - **Contexto:** `BuscarCiudadanoPage` permite buscar por cualquier identificador almacenado mediante hash y no elige tipo; también deduce búsquedas documentales a partir de cifras. La validación nueva puede aplicarse de forma independiente en altas y formularios que sí eligen explícitamente `nif` o `nie`. No se debe imponer el formato español a pasaportes, documentos históricos u otros identificadores.
-- **Estado:** pendiente de respuesta. No implementar el aviso ni cambiar la búsqueda genérica hasta recibir decisión.
+- **Respuesta (literal):** «Sí, confirmo mantener la búsqueda genérica exacta sin bloquearla y mostrar el aviso no bloqueante si parece DNI/NIE inválido, sin selector de tipo ni revelar protegidas.» (Francisco, 27 dic 2026, 18:08)
+- **Estado:** `respondida`, pendiente de aplicar por el CLI según `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
+- **Dónde se aplicó:** pendiente; `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
 
 ## DS-2026-12-26-03
 
@@ -1263,7 +1272,9 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** LHF-10; retención del control de mundos.
 - **Pregunta (literal):** La purga `vida:mundos:purgar-control` está hecha según DS-2026-12-25-01, explícita y fuera del planificador. Quedan dos puntos: (1) ¿quieres que se programe (por ejemplo, semanal con `--aplicar` fuera de producción) o que siga siendo manual? (2) Los resultados guardados antes de hoy no tienen fecha de fin y la purga los conserva siempre; ¿los dejo así, o autorizas tomar su fecha de inicio (`fecha`) más 90 días como criterio para esos registros antiguos?
 - **Contexto:** desde hoy `RegistroOperaciones` anota `fin` en los estados finales. La fecha de inicio no acredita cuándo terminó la operación, por eso hoy no se usa. Mientras no respondas, la purga es manual y los resultados antiguos se conservan.
-- **Estado:** pendiente de respuesta.
+- **Respuesta (literal):** «(1) Programada semanal con --aplicar fuera de producción; (2) usar fecha + 90 días para los resultados antiguos sin fin.» (Francisco, 27 dic 2026, 18:08)
+- **Estado:** `respondida`, pendiente de aplicar por el CLI según `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
+- **Dónde se aplicó:** pendiente; `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
 
 ## DS-2026-12-26-04
 
@@ -1271,7 +1282,9 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** LHF-05 y LHF-06; retirada de `horario_centro_tipo_slot` y de `horarios_centro.modo_agenda`.
 - **Pregunta (literal):** El código ya no lee ni escribe ninguna de las dos (inventario en BACKLOG §1.3). Para publicar las dos migraciones nuevas que las borran (con `down()` que recrea la estructura, sin recuperar los datos), ¿confirmas que (1) staging lleva tiempo desplegado sin usarlas, (2) la copia de los tipos de slot al tipo de centro (`2026_12_03_500001`, 3 dic) y del modo de agenda al tipo (`2026_12_09_100001`) están consolidadas allí, y (3) hay un punto recuperable antes del despliegue, según el runbook?
 - **Contexto:** borran datos en el despliegue automático a staging. Sin la confirmación no se publica nada; el análisis local no la acredita. Con ella, cada retirada va en su commit: migración, relaciones o cast, factory, seeder y fixtures.
-- **Estado:** pendiente de respuesta.
+- **Respuesta (literal):** «Sí, confirmo los tres puntos (staging sin usarlas, copias del 3 y 9 dic consolidadas y punto recuperable) y autorizo publicar las dos migraciones de retirada.» (Francisco, 27 dic 2026, 18:08)
+- **Estado:** `respondida`, pendiente de aplicar por el CLI según `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
+- **Dónde se aplicó:** pendiente; `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
 
 ## DS-2026-12-26-05
 
@@ -1279,7 +1292,9 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** LHF-07; reaplicar el ajuste del cuadrante al liberar la última cita que lo impedía.
 - **Pregunta (literal):** No hay arreglo pequeño. `citas.slot_id` es único y con `cascadeOnDelete`; al cancelar o reprogramar, la cita conserva el vínculo con su hueco, y `AjusteCuadranteService::aplicarDia()` no toca un hueco con cita, porque borrarlo borraría la cita histórica. ¿Cuál de estas vías autorizas? (a) **Hueco sustituido** (recomendada): el hueco con cita histórica no se borra; se marca con un estado nuevo de «sustituido por ajuste» que la disponibilidad, la citación y los solapes ignoran, y se insertan los huecos del ajuste en su intervalo; se reaplica desde `Cita::cancelar()` y `CitacionService::reprogramar()` en la misma transacción, solo para ese profesional y día y solo si es futuro. (b) **Cita sin hueco**: `citas.slot_id` nullable con `nullOnDelete`, guardando en la cita la fecha, hora y profesional, y entonces sí se borra el hueco; cambia el esquema y las consultas que leen la hora por el hueco. (c) **Dejarlo como está**: el ajuste no se aplica ese día y la supervisión lo resuelve a mano; documentarlo en el manual.
 - **Contexto:** con (a) o (b) hay que fijar además si «futuro» incluye el mismo día. Cualquiera de las dos necesita su propio encargo con tests de concurrencia, idempotencia y preservación de citas y eventos.
-- **Estado:** pendiente de respuesta.
+- **Respuesta (literal):** «Opción (a) Hueco sustituido, solo para días posteriores a hoy (excluyendo el día en curso).» (Francisco, 27 dic 2026, 18:10)
+- **Estado:** `respondida`, pendiente de aplicar por el CLI según `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
+- **Dónde se aplicó:** pendiente; `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
 
 ## DS-2026-12-26-06
 
@@ -1287,4 +1302,6 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** LHF-09; asignación de centro por domicilio en el mundo de demo.
 - **Pregunta (literal):** Para que el mundo asigne a Lucía y al resto por domicilio, en vez de a mano, hacen falta ámbitos territoriales de los centros. Propongo: (1) la capa municipal declara, en el paquete Madrid, los ámbitos de los CSS (barrios o secciones censales) desde una fuente oficial del Ayuntamiento que tú indiques; no se deducen del barrio de la dirección del centro ni se inventan; (2) `vida:municipio:validar` exige que no se solapen y `vida:municipio:cargar` los carga de forma idempotente; (3) el mundo geocodifica sus domicilios con el callejero del paquete y deja actuar a `AsignacionCentroService`; sin cobertura o con ambigüedad, la persona queda en la bandeja de asignaciones pendientes, como en la aplicación, y el mundo no falla; (4) una recarga no reasigna a nadie que ya tenga centro, tampoco si lo cambió un profesional; (5) mientras tanto, se mantiene `DemoCiamGuionSeeder::luciaAsignadaAlCss()`. ¿Cuál es la fuente de datos válida de los ámbitos de los CSS, y apruebas el comportamiento de (3) y (4)?
 - **Contexto:** el paquete trae territorio (distritos, barrios, secciones) y centros con el barrio y distrito de su dirección, pero ningún `AmbitoTerritorial`; sin ellos `ResolucionCentroService` devuelve «sin cobertura». Es más que una configuración: sería un encargo aparte (datos, validador, cargador y mundo).
-- **Estado:** pendiente de respuesta.
+- **Respuesta (literal):** «Apruebo los criterios (1)-(5), incluidos (3) y (4); buscar la fuente oficial de zonas de influencia de los CSS en datos.madrid.es / Ayuntamiento de Madrid.» (Francisco, 27 dic 2026, 18:10)
+- **Estado:** `respondida`, pendiente de aplicar por el CLI según `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
+- **Dónde se aplicó:** pendiente; `docs/instrucciones-cli/grok/2026-12-aplicacion-ds-pendientes.md`.
