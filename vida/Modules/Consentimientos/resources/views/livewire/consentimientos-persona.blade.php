@@ -16,6 +16,22 @@
     @endif
     @error('accion') <div class="alert alert-danger py-2 small" role="alert">{{ $message }}</div> @enderror
 
+    @if($this->candidatosProteccion->isNotEmpty())
+        <section class="border rounded p-3 mb-3" aria-labelledby="propuesta-proteccion-titulo">
+            <h3 id="propuesta-proteccion-titulo" class="fs-6 fw-semibold">Valore la protección especial</h3>
+            <p class="small text-body-secondary">El consentimiento ya está revisado. Se registró por la vía del art. 156: valore si estas personas necesitan protección especial. Con ella, solo quien gestiona a la persona en su centro la verá con sus datos.</p>
+            @foreach($this->candidatosProteccion as $candidato)
+                <form wire:key="proteger-{{ $candidato->id }}" wire:submit="proteger({{ $candidato->id }})" class="mb-3">
+                    <label for="proteger-motivo-{{ $candidato->id }}" class="form-label">Motivo para proteger a {{ $this->nombre($candidato) }}</label>
+                    <textarea id="proteger-motivo-{{ $candidato->id }}" wire:model="motivosProteccion.{{ $candidato->id }}" rows="2" class="form-control form-control-sm @error('motivosProteccion.'.$candidato->id) is-invalid @enderror"></textarea>
+                    @error('motivosProteccion.'.$candidato->id) <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    <button type="submit" class="btn btn-outline-danger btn-sm mt-2" wire:loading.attr="disabled">Marcar protección especial</button>
+                </form>
+            @endforeach
+            <button type="button" wire:click="cerrarPropuesta" class="btn btn-outline-secondary btn-sm">Continuar sin marcar</button>
+        </section>
+    @endif
+
     @if($this->consentimientos->isEmpty())
         <x-op.empty icono="document-check">No hay consentimientos registrados de esta persona.</x-op.empty>
     @else

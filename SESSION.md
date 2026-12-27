@@ -1,8 +1,8 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-27 (bloqueantes 1.0: A hecho, B en curso; estados anteriores conservados debajo)
+**Última actualización:** 2026-12-27 (bloqueantes 1.0: A y C hechos, B en PR; estados anteriores conservados debajo)
 
-**Bloqueantes 1.0, `docs/instrucciones-cli/2026-12-27-cierre-bloqueantes-1-0.md`:** A (política de contraseñas) hecho, TF-PCO-01 a 06; PD-2026-12-27-07 y 08 abiertas. **Siguiente paso:** B (aprobación independiente de roles), en rama con PR.
+**Bloqueantes 1.0, `docs/instrucciones-cli/2026-12-27-cierre-bloqueantes-1-0.md`:** A (política de contraseñas) hecho, TF-PCO-01 a 06; PD-2026-12-27-07 y 08 abiertas. C (art. 156 y protección especial) hecho, TF-CPE-01 a 06; PD-2026-12-27-11 abierta. B (aprobación independiente de roles) implementado en `feat/aprobacion-independiente-roles`, PR 3 sin integrar. **Siguiente paso:** integrar el PR de B.
 
 **Encargos de cierre de la 1.0 (27 dic, preparación documental):** publicados los tres encargos separados para Claude CLI: [bloqueantes A/B/C](docs/instrucciones-cli/2026-12-27-cierre-bloqueantes-1-0.md), [capas y mundos](docs/instrucciones-cli/2026-12-27-cierre-capas-mundos.md) y [Low Hanging Fruit y menores](docs/instrucciones-cli/2026-12-27-low-hanging-fruit-y-menores.md). Ejecutarlos en ese orden, no en paralelo; no se ha implementado código de estos trabajos. Las reglas de `AGENTS.md` se aplican también a Claude CLI en estos encargos. Confirmadas DS-2026-12-27-01 a 07; la vigilancia a fecha de hoy ya está aplicada, las demás reglas están pendientes de implementación. Las especificaciones de Usuarios, Consentimientos, Ciudadanía, Intervención, Agenda y títulos del design system recogen decisiones aprobadas, no estado de implementación. Mantener la separación respecto a aceptación en staging y puesta en producción; no operar sobre sus datos. La depuración del BACKLOG (`3f2ccaa`) confirma los pendientes del cierre.
 

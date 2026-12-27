@@ -76,10 +76,7 @@ Las tareas puramente operativas de preparación y datos de staging se trasladan 
 - Mantener la naturaleza global de los roles y la separación con el ámbito por UO: no conceder permisos en centros no aprobados. DS-2026-12-27-01/02: no activar hasta aprobación completa; denegación deja solicitud abierta para reformular y ampliación de adscripciones de un usuario con rol aprobado queda pendiente sin modificar sus roles/adscripciones previos. DS-2026-12-27-04: nueva revisión y nuevas aprobaciones al reformular, sin cerrar adscripciones vigentes automáticamente. Unificar la autorización, los listados y las acciones en la aplicación y Filament, con auditoría y pruebas positivas y negativas. Conservar la alerta supervisada de los roles que no requieren aprobación previa.
 - Especificación afectada: [Usuarios y permisos, §§1.2–1.4 y 2.8](docs/modulo-usuarios-permisos.md).
 
-**C. Vía del art. 156 y protección especial** (2026-12-12; decisión 2026-12-26) · Consentimientos / Ciudadanía
-- Al revisar un consentimiento registrado por dicha vía, proponer valorar la protección especial del menor y de la mujer involucrada, cuando estén identificados y no estén ya protegidos. Permitir confirmar individualmente la protección con motivo obligatorio y permisos vigentes de Ciudadanía §6.3, utilizando su circuito de marcado y auditoría.
-- No marcar automáticamente, no revelar información reservada a perfiles no autorizados y no condicionar el registro o revisión del consentimiento a aceptar la propuesta. Mantener el carácter reservado del consentimiento (RN-13) independientemente de la protección de la persona.
-- Especificaciones afectadas: [Consentimientos, §§2, 4.3, 6 y 8](docs/modulo-consentimientos.md) y [Ciudadanía, §6.3](docs/modulo-ciudadania.md).
+**C. Vía del art. 156 y protección especial** · Consentimientos / Ciudadanía. Implementada el 28 dic 2026. Queda incorporar PD-2026-12-27-11 a la documentación.
 
 ## 2.2 Cierre de capas, mundos y documentación del producto
 
