@@ -80,7 +80,7 @@ Las tareas puramente operativas de preparación y datos de staging se trasladan 
 
 ## 2.2 Cierre de capas, mundos y documentación del producto
 
-- **Capas y mundos:** fases 0–5 y correcciones de diciembre publicadas. Revisar el destino de los ejemplos de configuración de `ParametroInformeSeeder`, `AgendaSeeder`, `DocumentosSeeder` e `IntervencionSeeder` según [mundos.md](docs/mundos.md) §2. Conservar los ejemplos hasta determinar su capa; los cuatro parámetros de informe de Madrid no aparecen en el paquete actual y su necesidad se valida en el plan de implantación. [Encargo de cierre de capas](docs/instrucciones-cli/2026-12-27-cierre-capas-mundos.md).
+- **Tipos de valoración sin uso** (2026-12-28, Intervención): `TipoValoracion` no tiene pantalla de configuración ni lo usa ninguna pantalla. Pendiente de DS-2026-12-28-01. La separación de capas quedó cerrada el 28 dic 2026; falta incorporar PD-2026-12-28-01 y 02.
 - **Completar los manuales de la 1.0 y el procedimiento de instalación** (2026-12-22): desarrollar y mantener [manual de usuario](docs/manual-usuario/README.md), [manual de administración](docs/manual-administracion/README.md), guías de configuración, entornos/datos y autoría de paquetes municipales. Completar la separación del [runbook genérico](docs/puesta-en-produccion.md) y los detalles propios de Madrid; actualizar las referencias documentales. Mantenerlo coherente con README y la separación de capas. La ayuda contextual y enlaces de portada se analizarán aparte (§3.2).
 - Los defectos de producto o de documentación que se detecten en la aceptación de instalación, mundos e instantáneas y demás recorridos deberán registrarse aquí si bloquean la 1.0. La ejecución manual de aceptación no es deuda de desarrollo.
 

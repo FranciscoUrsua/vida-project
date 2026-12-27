@@ -64,3 +64,36 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Estado:** pendiente
 
 ---
+
+## PD-2026-12-28-01
+
+- **Fecha y hora:** 2026-12-28 (Europe/Madrid)
+- **Tarea:** Cierre de capas y mundos — seeders históricos retirados.
+- **Fichero y sección:** `docs/seeders.md` («`DatabaseSeeder` (desarrollo)», `AgendaSeeder`, Módulo Documentos, `DocumentosSeeder`, `IntervencionSeeder`); `docs/puesta-en-produccion.md` §7, tabla de datos; `docs/modulo-intervencion.md`, TF-INT-G02.
+- **Texto actual (literal):** «Los seeders municipales, `CentroSeeder`, `AgendaSeeder`, `DocumentosSeeder`, `ParametroInformeSeeder`, `IntervencionSeeder` y `PrestacionesSeeder` son piezas históricas conservadas para fixtures de tests o revisión de su migración a las capas correspondientes.»; en la puesta en producción, las filas «Estructura de UO, centros, red, horario y tipos de slot de ejemplo» y «Plantilla, parámetros, fichas y valoración de ejemplo»; en Intervención, «Acción: ejecutar `IntervencionSeeder`».
+- **Texto propuesto:**
+  - `seeders.md`: quitar `AgendaSeeder`, `DocumentosSeeder`, `ParametroInformeSeeder` e `IntervencionSeeder` de esa frase, borrar sus apartados y añadir: «Los ejemplos de agenda, plantilla y parámetros de informe y valoración ASP están en `vida/tests/Fixtures/Ejemplo*.php`, solo para tests. `FichasGeneralesSeeder` contiene las tres fichas generales y solo crea las que faltan.»
+  - `puesta-en-produccion.md`: en la primera fila, dejar `UoSeeder` y `CentroSeeder` y quitar «horario y tipos de slot»; borrar la segunda. En «Plantillas de informe, fichas y tipos de valoración, parámetros de informe», quitar «y tipos de valoración»: no hay pantalla para ellos (DS-2026-12-28-01).
+  - `modulo-intervencion.md`, TF-INT-G02: «La valoración de ejemplo usa las fichas generales. Acción: `FichasGeneralesSeeder` y `EjemploValoracionAsp`. Resultado: 3 fichas de valoración, sin cambiar las existentes, enlazadas en orden, con la primera obligatoria.»
+- **Motivo:** reflejar lo implementado.
+- **Estado:** pendiente
+
+---
+
+## PD-2026-12-28-02
+
+- **Fecha y hora:** 2026-12-28 (Europe/Madrid)
+- **Tarea:** Cierre de capas y mundos — ejemplos de configuración.
+- **Fichero y sección:** `docs/manual-administracion/README.md` (apartado nuevo, «Ejemplos de configuración inicial»); plan de implantación de Madrid.
+- **Texto actual (literal):** no existe.
+- **Texto propuesto:**
+  - Manual: «Estos valores son ejemplos: sustitúyalos por los que apruebe su organización.
+    - **Horario de centro:** lunes a viernes, apertura y atención de 9:00 a 19:00.
+    - **Tipos de slot:** Entrevista TSR (45 min, 20 % para urgencias, cualquier origen); Primera atención SIA (30 min, 30 %, cualquier origen); Reunión de coordinación (60 min, 0 %, solo interno, requiere espacio). Elija en el tipo de centro cuál se usa para las citas.
+    - **Plantilla de informe social:** una sección automática con los datos básicos del ciudadano y otra de texto libre obligatoria, «Valoración». Créela inactiva y actívela cuando el texto esté aprobado.
+    - **Parámetros de informe:** `ciudad`, `nombre_sistema`, `web_municipal` y `telefono_atencion`, para usarlos como variables en las plantillas.»
+  - Plan de implantación: «Confirmar con el Ayuntamiento si se usan los parámetros de informe `ciudad` (Madrid), `nombre_sistema` (Servicios Sociales Municipales), `web_municipal` (www.madrid.es) y `telefono_atencion` (010), y con qué valor. Se introducen en el backoffice, «Parámetros de informe»; el paquete no los incluye.»
+- **Motivo:** conservar la información útil de los seeders retirados donde la usará quien configure una instalación.
+- **Estado:** pendiente
+
+---

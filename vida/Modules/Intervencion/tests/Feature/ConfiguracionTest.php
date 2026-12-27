@@ -3,11 +3,12 @@
 namespace Modules\Intervencion\Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\Intervencion\Database\Seeders\IntervencionSeeder;
+use Modules\Intervencion\Database\Seeders\FichasGeneralesSeeder;
 use Modules\Intervencion\Models\TipoFicha;
 use Modules\Intervencion\Models\TipoValoracion;
 use Modules\Intervencion\Models\TipoValoracionFicha;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Fixtures\EjemploValoracionAsp;
 use Tests\TestCase;
 
 /**
@@ -39,26 +40,25 @@ class ConfiguracionTest extends TestCase
     }
 
     /**
-     * TF-INT-G02: El seeder produce exactamente los registros esperados.
+     * TF-INT-G02: las fichas generales son tres y la valoración de ejemplo las enlaza en orden, sin cambiarlas.
      */
     #[Test]
-    public function seeder_produce_exactamente_los_registros_esperados(): void
+    public function la_valoracion_de_ejemplo_usa_las_fichas_generales(): void
     {
+        $this->seed(FichasGeneralesSeeder::class);
+        TipoFicha::where('nombre', 'Situación económica')->sole()->update(['descripcion' => 'Revisada a mano']);
+        $this->assertSame(0, TipoValoracion::count(), 'Las fichas generales no traen tipos de valoración');
+
+        $valoracion = EjemploValoracionAsp::crear();
+
         // La migración ya siembra la ficha inicial de la persona: se cuentan solo las de valoración
-        $this->seed(IntervencionSeeder::class);
-
-        $countFichas = TipoFicha::deValoracion()->count();
-        $countValoraciones = TipoValoracion::count();
-        $countPivot = TipoValoracionFicha::count();
-
-        $this->assertEquals(3, $countFichas, 'El seeder debe crear exactamente 3 tipo_fichas');
-        $this->assertEquals(1, $countValoraciones, 'El seeder debe crear exactamente 1 tipo_valoracion');
-        $this->assertEquals(3, $countPivot, 'El seeder debe crear exactamente 3 registros en tipo_valoracion_fichas');
-
-        // Verificar que todos los schemas son arrays válidos con al menos un campo
-        TipoFicha::all()->each(function (TipoFicha $ficha) {
-            $this->assertNotEmpty($ficha->schema, "El schema de '{$ficha->nombre}' no puede estar vacío");
-        });
+        $this->assertSame(3, TipoFicha::deValoracion()->count());
+        $this->assertSame('Revisada a mano', TipoFicha::where('nombre', 'Situación económica')->sole()->descripcion);
+        $this->assertSame(
+            [['Situación económica', true], ['Situación de vivienda', false], ['Valoración social libre', false]],
+            $valoracion->tipoValoracionFichas()->orderBy('orden')->get()->map(fn (TipoValoracionFicha $f) => [$f->tipoFicha->nombre, $f->obligatoria])->all(),
+        );
+        TipoFicha::all()->each(fn (TipoFicha $ficha) => $this->assertNotEmpty($ficha->schema, "El schema de '{$ficha->nombre}' no puede estar vacío"));
     }
 
     /**
