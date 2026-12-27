@@ -150,6 +150,8 @@ class AutenticacionTest extends TestCase
         $respuesta->assertRedirect();
         $this->assertFalse(Auth::check());
         $respuesta->assertSessionHasErrors('email');
+        // Con `es` de idioma de respaldo, sin texto propio saldría la clave (DS-2026-12-15-03)
+        $this->assertSame('El correo o la contraseña no son correctos.', session('errors')->first('email'));
     }
 
     #[Test]
