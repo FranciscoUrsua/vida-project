@@ -4,10 +4,10 @@ namespace App\Livewire;
 
 use App\Models\User;
 use App\Services\Auth\AvisoContrasenaCambiada;
+use App\Services\Auth\PoliticaContrasenas;
 use App\Support\Superficie\DestinoInicial;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -15,8 +15,7 @@ use Livewire\Component;
 /**
  * Cambio de la propia contraseña desde el desplegable del usuario (27 nov 2026).
  *
- * Política (decisión de implementación, no había ninguna definida): hay que dar la contraseña
- * actual; la nueva tiene al menos 12 caracteres con letras y números, no puede ser la actual y
+ * Hay que dar la contraseña actual; la nueva cumple `PoliticaContrasenas`, no puede ser la actual y
  * se escribe dos veces. Al cambiarla se cierran las demás sesiones abiertas del usuario (tabla
  * `sessions`) y se renueva la actual. No se consulta ningún servicio externo de contraseñas
  * filtradas (CLAUDE.md: ningún dato del usuario sale a terceros).
@@ -44,7 +43,7 @@ class CambiarContrasena extends Component
 
         $this->validate([
             'actual' => ['required', 'current_password'],
-            'nueva' => ['required', 'same:nuevaConfirmacion', Password::min(12)->letters()->numbers()],
+            'nueva' => ['required', 'same:nuevaConfirmacion', app(PoliticaContrasenas::class)->regla()],
         ], [
             'actual.required' => 'Escribe tu contraseña actual.',
             'actual.current_password' => 'La contraseña actual no es correcta.',
@@ -84,6 +83,6 @@ class CambiarContrasena extends Component
 
     public function render(): View
     {
-        return view('livewire.cambiar-contrasena');
+        return view('livewire.cambiar-contrasena', ['requisitos' => app(PoliticaContrasenas::class)->descripcion()]);
     }
 }

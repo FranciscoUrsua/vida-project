@@ -26,6 +26,7 @@ class BackofficePolicy
         'gestionarTiposSlot' => 'gestionarTiposSlot',
         'verEstadoSistema' => 'verEstadoSistema',
         'gestionarMundos' => 'gestionarMundos',
+        'gestionarPoliticaContrasenas' => 'gestionarPoliticaContrasenas',
     ];
 
     /** Listados de documentos e informes del backoffice (`DocumentoResource`, `InformeResource`). */
@@ -71,6 +72,12 @@ class BackofficePolicy
     public function verEstadoSistema(User $usuario): bool
     {
         return $usuario->can('backoffice.estado_ver');
+    }
+
+    /** Política de contraseñas: solo la administración del sistema (Usuarios y permisos §2.10). */
+    public function gestionarPoliticaContrasenas(User $usuario): bool
+    {
+        return $usuario->can('configuracion.acceder');
     }
 
     /** Solo administración activa y fuera de producción puede gestionar mundos e instantáneas. */

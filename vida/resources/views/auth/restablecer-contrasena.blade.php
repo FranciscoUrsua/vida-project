@@ -9,7 +9,7 @@
                 <div class="card-body p-4 p-md-5">
                     <h1 class="h4 fw-bold mb-2">Restablecer la contraseña</h1>
                     <p class="small text-body-secondary mb-4">
-                        Al menos 12 caracteres, con letras y números.
+                        Requisitos: {{ $requisitos }}.
                     </p>
 
                     <form method="POST" action="{{ route('password.update') }}">

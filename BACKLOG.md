@@ -67,10 +67,7 @@ Las tareas puramente operativas de preparación y datos de staging se trasladan 
 
 ## 2.1 Funcionalidad pendiente (decisiones aprobadas)
 
-**A. Política de contraseñas** (2026-11-27; decisión 2026-12-26) · Autenticación / Comunicaciones
-- Centralizar una única política de contraseñas configurable desde Filament (longitud mínima y requisitos de complejidad); conservar como valores iniciales los vigentes (12 caracteres con letras y números). Aplicarla en todos los circuitos de alta, asignación, cambio propio, recuperación y alta inicial; preservar el resto de garantías de autenticación. No introducir caducidad periódica ni historial de contraseñas en este encargo. Suelo de longitud configurable: 12 caracteres (DS-2026-12-27-05).
-- El módulo de Comunicaciones ya es neutral: mantener configuración de SMTP y activación de canales mediante `.env`. No incorporar dependencias de IAM ni de ninguna organización a la aplicación. La confirmación de las necesidades de Madrid y las credenciales se gestionan en el plan de implantación.
-- Especificaciones afectadas: [Usuarios y permisos, §2.10](docs/modulo-usuarios-permisos.md) y [Comunicaciones](docs/modulo-comunicaciones.md).
+**A. Política de contraseñas** · Autenticación. Implementada el 27 dic 2026 (DS-2026-12-27-05). Queda incorporar PD-2026-12-27-07 y 08 a la documentación y confirmar los valores con el Ayuntamiento (plan de implantación).
 
 **B. Aprobación de roles** (2026-10-02; decisión 2026-12-26) · Usuarios
 - Para los roles que requieren aprobación previa según su configuración, separar asignación y aprobación. Nadie puede aprobar ni denegar una asignación hecha por él mismo ni aquella de la que sea destinatario. En la regla ordinaria, el aprobador tiene `supervision` y `adm_usuarios`, competencia sobre el destinatario y adscripción a una UO orgánicamente superior a aquella desde la que se realiza la asignación; no exigir cargos ni niveles administrativos concretos.

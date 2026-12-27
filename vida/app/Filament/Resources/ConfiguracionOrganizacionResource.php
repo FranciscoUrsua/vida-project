@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Concerns\AutorizaGestion;
 use App\Filament\Resources\ConfiguracionOrganizacionResource\Pages;
+use App\Services\Auth\PoliticaContrasenas;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
@@ -14,6 +15,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Modules\Organizacion\Models\Configuracion;
 
 /**
@@ -25,7 +27,10 @@ use Modules\Organizacion\Models\Configuracion;
  */
 class ConfiguracionOrganizacionResource extends Resource
 {
-    use AutorizaGestion;
+    use AutorizaGestion {
+        canEdit as private puedeEditar;
+        canDelete as private puedeBorrar;
+    }
 
     protected static ?string $model = Configuracion::class;
 
@@ -43,6 +48,22 @@ class ConfiguracionOrganizacionResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
+    /** La política de contraseñas se cambia solo con su acción, que la valida y la audita. */
+    public static function canEdit(Model $record): bool
+    {
+        return ! self::esPoliticaContrasenas($record) && self::puedeEditar($record);
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return ! self::esPoliticaContrasenas($record) && self::puedeBorrar($record);
+    }
+
+    private static function esPoliticaContrasenas(Model $registro): bool
+    {
+        return $registro->getAttribute('clave') === PoliticaContrasenas::CLAVE;
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -52,7 +73,8 @@ class ConfiguracionOrganizacionResource extends Resource
                         ->label('Clave')
                         ->required()
                         ->maxLength(100)
-                        ->unique(ignoreRecord: true),
+                        ->unique(ignoreRecord: true)
+                        ->notIn([PoliticaContrasenas::CLAVE]),
 
                     Select::make('tipo')
                         ->label('Tipo de dato')
@@ -118,7 +140,7 @@ class ConfiguracionOrganizacionResource extends Resource
             ])
             ->actions([
                 EditAction::make(),
-                DeleteAction::make(),
+                DeleteAction::make()->hidden(fn (Configuracion $record): bool => self::esPoliticaContrasenas($record)),
             ])
             ->defaultSort('clave');
     }

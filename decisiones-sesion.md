@@ -1365,8 +1365,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** Encargos de cierre 1.0, A — suelo de seguridad de longitud.
 - **Pregunta (literal):** «A: para la política de contraseñas, ¿la longitud mínima de 12 es solo el valor inicial o también el mínimo de seguridad permitido al configurarla?»
 - **Respuesta (literal):** «Valor inicial 12 y suelo de seguridad 12 (recomendado)»
-- **Estado:** pendiente (decidida, pendiente de implementación)
-- **Dónde se aplicó:** §2.10 Usuarios y permisos; encargo de bloqueantes A.
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** §2.10 Usuarios y permisos; encargo de bloqueantes A; `App\Services\Auth\PoliticaContrasenas` (TF-PCO-01 a 06).
 
 ---
 

@@ -3,11 +3,10 @@
 namespace App\Console\Commands;
 
 use App\Models\User;
+use App\Services\Auth\PoliticaContrasenas;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rules\Password;
 use Modules\Usuarios\Models\UsuarioRol;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -56,7 +55,7 @@ class CrearAdminCommand extends Command
             return self::FAILURE;
         }
 
-        $contrasena = $generar ? Str::password(16, symbols: false) : $this->pedirContrasena();
+        $contrasena = $generar ? app(PoliticaContrasenas::class)->generar() : $this->pedirContrasena();
         if ($contrasena === null) {
             return self::FAILURE;
         }
@@ -88,7 +87,6 @@ class CrearAdminCommand extends Command
         return self::SUCCESS;
     }
 
-    /** La misma regla que el cambio de contraseña (`CambiarContrasena`). */
     private function pedirContrasena(): ?string
     {
         if (! $this->input->isInteractive()) {
@@ -97,12 +95,13 @@ class CrearAdminCommand extends Command
             return null;
         }
 
-        $contrasena = (string) $this->secret('Contraseña (mínimo 12 caracteres, con letras y números)');
+        $politica = app(PoliticaContrasenas::class);
+        $contrasena = (string) $this->secret("Contraseña ({$politica->descripcion()})");
         $confirmacion = (string) $this->secret('Repite la contraseña');
 
         $validacion = Validator::make(
             ['password' => $contrasena, 'password_confirmation' => $confirmacion],
-            ['password' => ['required', 'confirmed', Password::min(12)->letters()->numbers()]],
+            ['password' => ['required', 'confirmed', $politica->regla()]],
         );
         if ($validacion->fails()) {
             $this->error(implode(' ', $validacion->errors()->all()));

@@ -8,6 +8,7 @@ use App\Filament\Acciones\ResolverRolAction;
 use App\Filament\Resources\UsuarioResource\Pages;
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
+use App\Services\Auth\PoliticaContrasenas;
 use App\Support\Ambito\AmbitoGestionUsuarios;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -129,6 +130,8 @@ class UsuarioResource extends Resource
                         ->label('Contraseña')
                         ->password()
                         ->revealable()
+                        ->rule(fn () => app(PoliticaContrasenas::class)->regla())
+                        ->helperText(fn (): string => 'Requisitos: '.app(PoliticaContrasenas::class)->descripcion().'.')
                         ->dehydrateStateUsing(fn ($state) => filled($state) ? $state : null)
                         ->dehydrated(fn ($state) => filled($state))
                         ->required(fn (string $operation) => $operation === 'create')

@@ -5,22 +5,24 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\Auth\AvisoContrasenaCambiada;
+use App\Services\Auth\PoliticaContrasenas;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rules\Password as ReglaContrasena;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /** El enlace de recuperación (P9d del cierre de la 1.0): contraseña nueva con el token del broker de Laravel. */
 class RestablecerContrasenaController extends Controller
 {
+    public function __construct(private readonly PoliticaContrasenas $politica) {}
+
     public function mostrar(Request $request, string $token): View
     {
-        return view('auth.restablecer-contrasena', ['token' => $token, 'email' => (string) $request->query('email', '')]);
+        return view('auth.restablecer-contrasena', ['token' => $token, 'email' => (string) $request->query('email', ''), 'requisitos' => $this->politica->descripcion()]);
     }
 
     /**
@@ -31,8 +33,7 @@ class RestablecerContrasenaController extends Controller
         $datos = $request->validate([
             'token' => ['required', 'string'],
             'email' => ['required', 'email', 'max:255'],
-            // Las mismas reglas que «Cambiar contraseña»
-            'password' => ['required', 'confirmed', ReglaContrasena::min(12)->letters()->numbers()],
+            'password' => ['required', 'confirmed', $this->politica->regla()],
         ], [
             'email.required' => 'Escribe tu correo electrónico.',
             'password.required' => 'Escribe la contraseña nueva.',

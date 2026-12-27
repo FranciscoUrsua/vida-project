@@ -4,9 +4,15 @@ namespace App\Filament\Resources\ConfiguracionOrganizacionResource\Pages;
 
 use App\Filament\Resources\ConfiguracionOrganizacionResource;
 use App\Filament\Resources\Pages\ListRecords;
+use App\Models\User;
+use App\Services\Auth\PoliticaContrasenas;
 use Filament\Actions;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Utilities\Get;
+use Illuminate\Support\Facades\Gate;
 use Modules\Organizacion\Services\ConfiguracionService;
 
 class ListConfiguracion extends ListRecords
@@ -17,6 +23,36 @@ class ListConfiguracion extends ListRecords
     {
         return [
             Actions\CreateAction::make(),
+
+            Actions\Action::make('politica_contrasenas')
+                ->label('Política de contraseñas')
+                ->icon('heroicon-o-key')
+                ->visible(fn (): bool => Gate::allows('gestionarPoliticaContrasenas'))
+                ->modalDescription(fn (PoliticaContrasenas $politica): string => "Política vigente: {$politica->descripcion()}. Los cambios se aplican a las contraseñas que se establezcan a partir de ahora; nadie tiene que cambiar la que ya usa.")
+                ->form([
+                    TextInput::make('longitud_minima')
+                        ->label('Longitud mínima')
+                        ->integer()
+                        ->required()
+                        ->minValue(PoliticaContrasenas::LONGITUD_SUELO)
+                        ->maxValue(PoliticaContrasenas::LONGITUD_TECHO)
+                        ->helperText('Entre '.PoliticaContrasenas::LONGITUD_SUELO.' y '.PoliticaContrasenas::LONGITUD_TECHO.' caracteres.'),
+                    Toggle::make('letras')->label('Exigir letras')->live(),
+                    Toggle::make('mayusculas_minusculas')
+                        ->label('Exigir mayúsculas y minúsculas')
+                        ->disabled(fn (Get $get): bool => ! $get('letras'))
+                        ->dehydrateStateUsing(fn (?bool $state, Get $get): bool => $state === true && $get('letras') === true)
+                        ->dehydrated(),
+                    Toggle::make('numeros')->label('Exigir números'),
+                    Toggle::make('simbolos')->label('Exigir símbolos'),
+                ])
+                ->fillForm(fn (PoliticaContrasenas $politica): array => $politica->parametros())
+                ->action(function (array $data, PoliticaContrasenas $politica): void {
+                    /** @var User $actor */
+                    $actor = auth()->user();
+                    $politica->guardar($actor, $data);
+                    Notification::make()->success()->title('Política de contraseñas guardada')->send();
+                }),
 
             Actions\Action::make('identidad_visual')
                 ->label('Identidad visual')

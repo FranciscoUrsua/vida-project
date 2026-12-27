@@ -2,6 +2,19 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-27 — Política de contraseñas única y configurable (bloqueantes 1.0, A)
+
+Aplicación de `docs/instrucciones-cli/2026-12-27-cierre-bloqueantes-1-0.md`, bloque A.
+
+- **`App\Services\Auth\PoliticaContrasenas`:** único origen de la regla, su descripción y la generación automática. La usan el alta y la asignación en Filament, el cambio propio, la recuperación con enlace y `vida:crear-admin` (preguntada o generada). El alta y la asignación en Filament no comprobaban hasta ahora ninguna política.
+- **Configuración:** Filament → Configuración → «Política de contraseñas», solo `adm_sistema` (habilidad `gestionarPoliticaContrasenas`, con el permiso existente `configuracion.acceder`). Longitud de 12 a 64 y requisitos de letras, números, mayúsculas y minúsculas, y símbolos. Se guarda en la clave `politica_contrasenas`; el modelo `Configuracion` rechaza valores inválidos por cualquier vía y el formulario genérico no la crea, edita ni borra.
+- **Actualización:** sin migración. Sin la clave rigen 12 caracteres con letras y números; una clave ya guardada no se toca.
+- **Auditoría:** `cambio_politica_contrasenas`, con los requisitos antes y después. Cambiarla no obliga a nadie a cambiar su contraseña.
+- **Decisión de implementación:** máximo configurable de 64 caracteres, porque bcrypt solo tiene en cuenta 72 bytes.
+- **Sin cambios:** las credenciales de los mundos siguen en su fichero local y la configuración de Comunicaciones no se toca.
+
+**Tests:** `PoliticaContrasenasTest` (TF-PCO-01 a 06) y regresión de cinco ficheros de `tests/Feature/Auth`, en verde con `vida_testing`. Pint, PHPStan por rutas, build y `ui:auditar` limpios. **Documentación:** DS-2026-12-27-05 aplicada; PD-2026-12-27-07 y 08 abiertas. README sin cambios: `vida:crear-admin` se usa igual.
+
 ## 2026-12-27 — Preparación documental de los encargos de cierre de la 1.0
 
 - Tres instrucciones separadas para Claude CLI: `docs/instrucciones-cli/2026-12-27-cierre-bloqueantes-1-0.md`, `docs/instrucciones-cli/2026-12-27-cierre-capas-mundos.md` y `docs/instrucciones-cli/2026-12-27-low-hanging-fruit-y-menores.md`. Protocolo común de fuentes protegidas, pruebas acotadas y ejecución sin operaciones de datos de staging.

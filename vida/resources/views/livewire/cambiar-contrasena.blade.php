@@ -5,7 +5,7 @@
 
     <h1 class="h5 fw-bold mb-1">Cambiar contraseña</h1>
     <p class="small text-body-secondary mb-3">
-        Al menos 12 caracteres, con letras y números. Al cambiarla se cierran las sesiones que tengas abiertas en otros equipos.
+        Requisitos: {{ $requisitos }}. Al cambiarla se cierran las sesiones que tengas abiertas en otros equipos.
     </p>
 
     @if(auth()->user()->debe_cambiar_contrasena)

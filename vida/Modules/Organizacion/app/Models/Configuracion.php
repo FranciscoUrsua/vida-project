@@ -2,6 +2,7 @@
 
 namespace Modules\Organizacion\Models;
 
+use App\Services\Auth\PoliticaContrasenas;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -40,10 +41,17 @@ class Configuracion extends Model
 
     /**
      * Invalida la caché de `ConfiguracionService` al guardar o borrar una clave, también
-     * desde el CRUD del backoffice, que no pasa por el servicio.
+     * desde el CRUD del backoffice, que no pasa por el servicio. La política de contraseñas no se
+     * guarda si no es válida, la escriba quien la escriba (DS-2026-12-27-05).
      */
     protected static function booted(): void
     {
+        static::saving(function (Configuracion $configuracion): void {
+            if ($configuracion->clave === PoliticaContrasenas::CLAVE) {
+                $configuracion->tipo = 'json';
+                $configuracion->valor = (string) json_encode(PoliticaContrasenas::normalizar(json_decode((string) $configuracion->valor, true)));
+            }
+        });
         static::saved(fn () => app(ConfiguracionService::class)->limpiarCache());
         static::deleted(fn () => app(ConfiguracionService::class)->limpiarCache());
     }
