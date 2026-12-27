@@ -15,15 +15,18 @@ class MundosPurgarControlCommand extends Command
 {
     protected $signature = 'vida:mundos:purgar-control {--aplicar : Borra los registros vencidos; sin esta opción solo se previsualiza}';
 
-    protected $description = 'Retira las solicitudes (30 días) y resultados (90 días) de mundos ya terminados.';
+    public function __construct()
+    {
+        parent::__construct();
+        $this->setDescription(sprintf(
+            'Retira las solicitudes (%d días) y resultados (%d días) de mundos ya terminados.',
+            RetencionControlMundos::DIAS_SOLICITUDES,
+            RetencionControlMundos::DIAS_RESULTADOS,
+        ));
+    }
 
     public function handle(RetencionControlMundos $retencion): int
     {
-        if (app()->isProduction()) {
-            $this->error('El control de mundos no existe en producción.');
-
-            return self::FAILURE;
-        }
         $aplicar = (bool) $this->option('aplicar');
         try {
             $informe = $retencion->purgar($aplicar);

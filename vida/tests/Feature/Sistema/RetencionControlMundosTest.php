@@ -5,6 +5,7 @@ namespace Tests\Feature\Sistema;
 use App\Services\Mundos\DestinoMundos;
 use App\Services\Mundos\ExclusionOperaciones;
 use App\Services\Mundos\RegistroOperaciones;
+use App\Services\Mundos\RetencionControlMundos;
 use Carbon\CarbonImmutable;
 use Database\Seeders\Demo\CredencialesDemo;
 use Illuminate\Console\Scheduling\Schedule;
@@ -18,7 +19,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * TF-LH1-09 a 15, 18 y 19 — Retención del control de mundos (`vida:mundos:purgar-control`,
+ * TF-LH1-09 a 15, 18, 19, 26 y 27 — Retención del control de mundos (`vida:mundos:purgar-control`,
  * DS-2026-12-25-01 y DS-2026-12-26-03; LHF-10 de docs/instrucciones-cli/2026-12-low-hanging-fruit-1.0.md).
  *
  * Todo en una carpeta temporal del proceso: control, carpetas restaurables, instantáneas y
@@ -231,6 +232,34 @@ class RetencionControlMundosTest extends TestCase
 
         $this->app['env'] = 'production';
         $this->assertCount(0, $purgas());
+    }
+
+    /** TF-LH1-26 — Lo purgable es siempre un estado final; `recuperada` y `rechazada` son finales y no se purgan. [negativo] */
+    #[Test]
+    public function los_estados_purgables_son_finales_y_excluyen_la_recuperacion(): void
+    {
+        $this->assertSame([], array_diff(RetencionControlMundos::ESTADOS_PURGABLES, RegistroOperaciones::ESTADOS_FINALES));
+        foreach (['recuperada', 'rechazada'] as $estado) {
+            $this->assertContains($estado, RegistroOperaciones::ESTADOS_FINALES);
+            $this->assertNotContains($estado, RetencionControlMundos::ESTADOS_PURGABLES);
+        }
+    }
+
+    /** TF-LH1-27 — La descripción dice los plazos vigentes y en producción responde la guarda del servicio, sin borrar. [negativo] */
+    #[Test]
+    public function la_descripcion_y_la_guarda_de_produccion_salen_del_servicio(): void
+    {
+        $this->assertSame(
+            'Retira las solicitudes ('.RetencionControlMundos::DIAS_SOLICITUDES.' días) y resultados ('.RetencionControlMundos::DIAS_RESULTADOS.' días) de mundos ya terminados.',
+            Artisan::all()['vida:mundos:purgar-control']->getDescription(),
+        );
+
+        $vieja = $this->solicitud('completada', 31);
+        $this->app['env'] = 'production';
+        $this->artisan('vida:mundos:purgar-control', ['--aplicar' => true])
+            ->expectsOutputToContain('no se ejecuta en producción')
+            ->assertFailed();
+        $this->assertFileExists($vieja);
     }
 
     /** Planificador con las tareas de `routes/console.php` leídas de nuevo, en el entorno actual. */

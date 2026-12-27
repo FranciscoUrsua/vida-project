@@ -27,7 +27,11 @@ final class RetencionControlMundos
 
     public const DIAS_RESULTADOS = 90;
 
-    private const ESTADOS_PURGABLES = ['completada', 'fallida'];
+    /**
+     * Subconjunto intencionado de `RegistroOperaciones::ESTADOS_FINALES`: `recuperada` y `rechazada`
+     * también son finales, pero se conservan (DS-2026-12-26-03).
+     */
+    public const ESTADOS_PURGABLES = ['completada', 'fallida'];
 
     public function __construct(
         private readonly DestinoMundos $destino,
