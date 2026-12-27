@@ -81,3 +81,17 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Estado:** pendiente
 
 ---
+
+## PD-2026-12-27-11
+
+- **Fecha y hora:** 2026-12-28 01:15 (Europe/Madrid)
+- **Tarea:** Bloqueantes 1.0, C (art. 156 y protección especial).
+- **Fichero y sección:** `docs/modulo-consentimientos.md`, «Última revisión» y §6.2, punto 4; `docs/modulo-ciudadania.md` §6.3, «Propuesta tras revisar un consentimiento por la vía del art. 156»; `docs/manual-usuario/documentos.md`, «Gestionar consentimientos».
+- **Texto actual (literal):** «pendiente de implementación» en los tres primeros; el manual no lo menciona.
+- **Texto propuesto:**
+  - Consentimientos y Ciudadanía: «implementada el 28 dic 2026» en lugar de «pendiente de implementación». En §6.2, añadir: «La mujer involucrada es quien firmó por esta vía y consta como mujer en su ficha (`Modules\Consentimientos\Services\PropuestaProteccion`).»
+  - Manual: «Al revisar un consentimiento firmado por la vía del art. 156, VIDA360 puede proponerle valorar la protección especial del menor y de su madre. Marque a cada persona por separado, con su motivo, o continúe sin marcar: el consentimiento ya está revisado.»
+- **Motivo:** reflejar lo implementado.
+- **Estado:** pendiente
+
+---

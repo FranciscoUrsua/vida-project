@@ -2,10 +2,12 @@
 
 namespace Modules\Consentimientos\Livewire;
 
+use App\Models\Ciudadano;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
@@ -17,6 +19,7 @@ use Modules\Consentimientos\Enums\EstadoConsentimiento;
 use Modules\Consentimientos\Enums\RolDocumentoConsentimiento;
 use Modules\Consentimientos\Livewire\Concerns\PersonaDeLaTarjeta;
 use Modules\Consentimientos\Models\Consentimiento;
+use Modules\Consentimientos\Services\PropuestaProteccion;
 use Modules\Consentimientos\Services\RegistroFirmaService;
 use Modules\Documentos\Models\Documento;
 use Modules\Documentos\Services\LecturaDocumentoService;
@@ -33,6 +36,7 @@ use Modules\Documentos\Services\LecturaDocumentoService;
  *
  * @property-read Collection<int, Consentimiento> $consentimientos
  * @property-read Collection<string, Collection<int, Consentimiento>> $hojasPendientes
+ * @property-read Collection<int, Ciudadano> $candidatosProteccion
  */
 class ConsentimientosPersona extends Component
 {
@@ -54,6 +58,16 @@ class ConsentimientosPersona extends Component
     public string $motivo = '';
 
     public ?string $aviso = null;
+
+    /** Consentimiento revisado cuya hoja propone proteger a alguien (art. 156, §6.2). */
+    #[Locked]
+    public ?int $propuestaId = null;
+
+    /** @var array<int, string> Motivo de cada protección, por persona. */
+    public array $motivosProteccion = [];
+
+    #[Locked]
+    public bool $personaMarcada = false;
 
     public function mount(int $ciudadanoId): void
     {
@@ -109,7 +123,61 @@ class ConsentimientosPersona extends Component
             return;
         }
 
+        $this->propuestaId = $id;
+        $this->motivosProteccion = [];
         $this->terminar('Revisado.');
+    }
+
+    /**
+     * A quién se propone proteger tras la revisión; vacío si no procede o el usuario no puede.
+     *
+     * @return Collection<int, Ciudadano>
+     */
+    #[Computed]
+    public function candidatosProteccion(): Collection
+    {
+        $revisado = $this->propuestaId === null
+            ? null
+            : Consentimiento::where('titular_id', $this->ciudadanoId)->find($this->propuestaId);
+
+        return $revisado === null ? collect() : app(PropuestaProteccion::class)->candidatos($revisado, $this->usuario());
+    }
+
+    public function proteger(int $personaId): void
+    {
+        $this->resetErrorBag();
+
+        try {
+            app(PropuestaProteccion::class)->proteger($this->deLaPersona((int) $this->propuestaId), $personaId, $this->usuario(), $this->motivosProteccion[$personaId] ?? '');
+        } catch (ValidationException $e) {
+            $this->addError("motivosProteccion.{$personaId}", $e->getMessage());
+
+            return;
+        } catch (AuthorizationException $e) {
+            unset($this->candidatosProteccion);
+            $this->addError('accion', $e->getMessage());
+
+            return;
+        }
+
+        $this->personaMarcada = $this->personaMarcada || $personaId === $this->ciudadanoId;
+        $this->aviso = 'Protección especial marcada.';
+        unset($this->motivosProteccion[$personaId], $this->candidatosProteccion, $this->consentimientos, $this->hojasPendientes);
+
+        if ($this->candidatosProteccion->isEmpty()) {
+            $this->cerrarPropuesta();
+        }
+    }
+
+    public function cerrarPropuesta(): void
+    {
+        $this->reset(['propuestaId', 'motivosProteccion']);
+        unset($this->candidatosProteccion);
+
+        if ($this->personaMarcada) {
+            // La ficha y la cabecera se repintan con la nueva regla de acceso, como en ProteccionPersona
+            $this->redirectRoute('ciudadania.ciudadano.ficha', $this->ciudadanoId, navigate: true);
+        }
     }
 
     public function abrirRevocar(int $id): void

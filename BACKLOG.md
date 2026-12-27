@@ -73,10 +73,7 @@ Las tareas puramente operativas de preparación y datos de staging se trasladan 
 - **Cambios del organigrama** (2026-12-27): mover una UO bajo otra puede extender el ámbito de quien tiene un rol con aprobación previa sin pasar por una ampliación. La decisión solo trata las adscripciones; decidir si se controla.
 - **Solicitudes anteriores al cambio:** las que estén pendientes al desplegar hay que reformularlas desde la edición del usuario.
 
-**C. Vía del art. 156 y protección especial** (2026-12-12; decisión 2026-12-26) · Consentimientos / Ciudadanía
-- Al revisar un consentimiento registrado por dicha vía, proponer valorar la protección especial del menor y de la mujer involucrada, cuando estén identificados y no estén ya protegidos. Permitir confirmar individualmente la protección con motivo obligatorio y permisos vigentes de Ciudadanía §6.3, utilizando su circuito de marcado y auditoría.
-- No marcar automáticamente, no revelar información reservada a perfiles no autorizados y no condicionar el registro o revisión del consentimiento a aceptar la propuesta. Mantener el carácter reservado del consentimiento (RN-13) independientemente de la protección de la persona.
-- Especificaciones afectadas: [Consentimientos, §§2, 4.3, 6 y 8](docs/modulo-consentimientos.md) y [Ciudadanía, §6.3](docs/modulo-ciudadania.md).
+**C. Vía del art. 156 y protección especial** · Consentimientos / Ciudadanía. Implementada el 28 dic 2026. Queda incorporar PD-2026-12-27-11 a la documentación.
 
 ## 2.2 Cierre de capas, mundos y documentación del producto
 

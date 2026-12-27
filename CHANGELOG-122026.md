@@ -17,6 +17,17 @@ Aplicación de `docs/instrucciones-cli/2026-12-27-cierre-bloqueantes-1-0.md`, bl
 
 **Tests:** `ResolucionRolesTest` (TF-APR-01 a 11), `AprobacionMulticentroTest` (TF-APR-20 a 26) y `AmpliacionAdscripcionTest` (TF-APR-30 a 34); adaptados `ResolverRolFilamentTest`, `AprobacionMismaUoTest` (TF-BLQ-20) y `SupervisionTest`. Regresión de roles y adscripciones en verde con `vida_testing`. Negativo: sin la exclusión del asignador fallan TF-APR-03, 05 y 24; sin comparar el ámbito, TF-APR-25; sin la guarda del modelo, TF-APR-32. Pint, PHPStan por rutas, build y `ui:auditar` limpios; el baseline baja 4 entradas. **Documentación:** DS-2026-12-27-01, 02 y 04 aplicadas; PD-2026-12-27-09 y 10 abiertas.
 
+## 2026-12-28 — Propuesta de protección especial en la vía del art. 156 (bloqueantes 1.0, C)
+
+Aplicación de `docs/instrucciones-cli/2026-12-27-cierre-bloqueantes-1-0.md`, bloque C.
+
+- **`PropuestaProteccion` (Consentimientos):** tras revisar una hoja de la vía del art. 156, propone al menor titular y a la mujer que firmó por esa vía, sin repetir en hojas de hermanos. Solo salen quienes el usuario puede ver y marcar (`CiudadanoPolicy::marcarProtegida`) y no están ya protegidos. No se buscan personas entre las relaciones.
+- **Tarjeta «Consentimientos» de la ficha**, única superficie que revisa: cada persona se marca por separado, con motivo obligatorio y por `ProteccionCiudadanoService::marcar`, o se continúa sin marcar. Al confirmar se comprueba todo de nuevo en el servidor, con la persona bloqueada para no marcarla dos veces.
+- La revisión termina antes de la propuesta y no depende de ella; la reserva RN-13 no cambia.
+- **Decisión de implementación:** «mujer involucrada» es quien consta como firmante por esta vía y, además, como mujer en su ficha. Si falta uno de los dos datos, se propone solo al menor.
+
+**Tests:** `PropuestaProteccionTest` (TF-CPE-01 a 06) y regresión de siete ficheros de Consentimientos y Ciudadanía en verde con `vida_testing`. Negativo: sin las comprobaciones de permiso, vía y datos fallan TF-CPE-03, 05 y 06. Pint, PHPStan por rutas, build y `ui:auditar` limpios. **Documentación:** PD-2026-12-27-11 abierta. Sin migraciones.
+
 **Corrección de A:** `RolesSugeridosCargoTest` daba de alta con una contraseña de 10 caracteres y fallaba desde `f8251c76`; un literal de `PoliticaContrasenasTest` hizo fallar el escaneo de secretos de ese commit (falso positivo: era una contraseña de prueba).
 
 ## 2026-12-27 — Política de contraseñas única y configurable (bloqueantes 1.0, A)
