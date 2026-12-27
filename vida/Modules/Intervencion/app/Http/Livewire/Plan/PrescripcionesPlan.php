@@ -36,7 +36,6 @@ class PrescripcionesPlan extends Component
 
     /**
      * @return Collection<int, Prescripcion>
-     * @return Collection<int, Prescripcion>
      */
     #[Computed]
     public function prescripciones(): Collection
