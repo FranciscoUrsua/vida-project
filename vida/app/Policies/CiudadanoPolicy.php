@@ -105,11 +105,12 @@ class CiudadanoPolicy
      * la persona (`historia.acceder` y `update`: su ámbito y RN-17; la consulta libre no basta) o
      * que trabaja con ella desde un plan en curso de su centro, aunque la historia sea de otro
      * (DS-2026-12-16-01: una víctima puede llegar a un centro especializado antes que a su CSS), o
-     * la dirección del centro de su historia.
+     * la dirección del centro de su historia. Quien no está adscrito a ningún centro no marca
+     * (DS-2026-12-17-01).
      */
     public function marcarProtegida(User $usuario, Ciudadano $ciudadano): bool
     {
-        if ($ciudadano->colectivo_extra_protegido) {
+        if ($ciudadano->colectivo_extra_protegido || app(CentroDeUsuario::class)->sinCentro($usuario)) {
             return false;
         }
 
@@ -129,6 +130,8 @@ class CiudadanoPolicy
      * activa del plan más reciente de la persona en él, abierto o cerrado (se retira a menudo
      * al cerrar el episodio). Si la marca no tiene centro (anterior a la decisión, o protegida
      * sin registro), las mismas reglas con el centro de su historia y la dirección de ese centro.
+     * Si tampoco lo hay, la supervisión adscrita al último centro activo de quien la marcó
+     * (DS-2026-12-17-01).
      */
     public function desmarcarProtegida(User $usuario, Ciudadano $ciudadano): bool
     {
@@ -142,35 +145,36 @@ class CiudadanoPolicy
             ->first();
 
         $centro = $marca->centro ?? $this->obtenerHistoriaPrincipal($ciudadano)?->centro;
+        $centros = app(CentroDeUsuario::class);
+        $marcador = $marca?->usuario;
+        $centroQueDirige = $centro ?? ($marcador === null ? null : $centros->ultimoCentro($marcador));
 
-        if ($marca?->centro === null) {
-            $dirige = $this->dirigeElCentroDe($usuario, $ciudadano);
-        } else {
-            $centros = app(CentroDeUsuario::class);
-            $dirige = $centros->supervisa($usuario, $marca->centro) && $centros->adscritoA($usuario, $marca->centro);
-        }
-
-        return $dirige
+        return ($centroQueDirige !== null && $this->dirige($usuario, $centroQueDirige))
             || ($marca !== null
                 && $marca->usuario_id === $usuario->id
                 && $centro !== null
                 && $usuario->can('historia.acceder')
-                && app(CentroDeUsuario::class)->adscritoA($usuario, $centro)
+                && $centros->adscritoA($usuario, $centro)
                 && $this->actuaEnElUltimoPlanDelCentro($usuario, $ciudadano, $centro));
     }
 
     /**
      * Sin AmbitoUoScope: la autorización no depende de lo que ve quien pregunta. Orden de
      * creación, no `fecha_inicio`, que se puede poner hacia atrás. Solo cuenta la fila más
-     * reciente, aunque sea una versión nueva sin los participantes de la anterior.
+     * reciente, aunque sea una versión nueva sin los participantes de la anterior. Un plan antiguo
+     * sin centro cuenta como del centro de su historia (DS-2026-12-17-01).
      */
     private function actuaEnElUltimoPlanDelCentro(User $usuario, Ciudadano $ciudadano, Centro $centro): bool
     {
+        $historias = HistoriaSocial::withoutGlobalScope(AmbitoUoScope::class)->where('ciudadano_id', $ciudadano->id);
         $plan = PlanDeIntervencion::withoutGlobalScope(AmbitoUoScope::class)
-            ->where('centro_id', $centro->id)
-            ->whereIn('historia_id', HistoriaSocial::withoutGlobalScope(AmbitoUoScope::class)
-                ->select('id')
-                ->where('ciudadano_id', $ciudadano->id))
+            ->whereIn('historia_id', (clone $historias)->select('id'))
+            ->where(fn ($q) => $q
+                ->where('centro_id', $centro->id)
+                ->orWhere(fn ($q) => $q
+                    ->whereNull('centro_id')
+                    ->whereIn('historia_id', (clone $historias)->select('id')
+                        ->where('unidad_organizativa_id', $centro->unidad_organizativa_id))))
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->first();
@@ -381,8 +385,14 @@ class CiudadanoPolicy
     private function dirigeElCentroDe(User $usuario, Ciudadano $ciudadano): bool
     {
         $centro = $this->obtenerHistoriaPrincipal($ciudadano)?->centro;
+
+        return $centro !== null && $this->dirige($usuario, $centro);
+    }
+
+    private function dirige(User $usuario, Centro $centro): bool
+    {
         $centros = app(CentroDeUsuario::class);
 
-        return $centro !== null && $centros->supervisa($usuario, $centro) && $centros->adscritoA($usuario, $centro);
+        return $centros->supervisa($usuario, $centro) && $centros->adscritoA($usuario, $centro);
     }
 }

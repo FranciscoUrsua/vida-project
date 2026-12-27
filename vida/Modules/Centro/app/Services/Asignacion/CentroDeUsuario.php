@@ -237,6 +237,22 @@ class CentroDeUsuario
     }
 
     /**
+     * Último centro activo de un usuario, sin depender de la sesión ni de su horario de hoy: el de su
+     * adscripción vigente de inicio más reciente y, a igual fecha, la creada después (DS-2026-12-17-01).
+     */
+    public function ultimoCentro(User $usuario): ?Centro
+    {
+        $centros = $this->centros($usuario)->keyBy('unidad_organizativa_id');
+        $ultima = $usuario->adscripcionesVigentes()
+            ->whereIn('unidad_organizativa_id', $centros->keys())
+            ->orderByDesc('fecha_inicio')
+            ->orderByDesc('id')
+            ->first();
+
+        return $ultima === null ? null : $centros->get($ultima->unidad_organizativa_id);
+    }
+
+    /**
      * Rechaza una operación de atención individual si el usuario no está adscrito
      * al centro en que se hace (RN-15). Ocultar el botón no basta.
      *

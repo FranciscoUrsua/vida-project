@@ -5,6 +5,7 @@ namespace Modules\Ciudadania\Tests\Feature\Bloqueantes;
 use App\Models\Audit;
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
+use App\Models\UnidadOrganizativa;
 use App\Models\User;
 use App\Models\UsuarioUo;
 use App\Services\AmbitoUsuario;
@@ -359,6 +360,100 @@ class ProteccionPersonaTest extends TestCase
 
         $participacion->forceFill(['fecha_fin' => null])->saveQuietly();
         $this->assertTrue(Gate::forUser($this->psicologaVallecas)->allows('desmarcarProtegida', $this->ana->fresh()));
+    }
+
+    /**
+     * TF-BLQ-73 — Marca sin centro de una persona sin historia, o con historia sin centro: la retira la
+     * supervisión adscrita al último centro activo de quien la marcó, no la de otro de sus centros
+     * ni la de una adscripción cerrada (DS-2026-12-17-01). [negativo]
+     */
+    #[Test]
+    public function tf_blq_73_sin_ningun_centro_la_retira_la_direccion_de_quien_marco(): void
+    {
+        $sinHistoria = Ciudadano::factory()->create();
+        $this->marcaDirecta($sinHistoria, $this->tsNorte, null);
+        $uoSinCentro = UnidadOrganizativa::create(['nombre' => 'Unidad sin centro', 'tipo' => 'departamento', 'parent_id' => null, 'activa' => true]);
+        $historiaSinCentro = Ciudadano::factory()->create();
+        HistoriaSocial::create(['ciudadano_id' => $historiaSinCentro->id, 'unidad_organizativa_id' => $uoSinCentro->id, 'ciudadano_protegido' => true, 'estado' => 'abierta']);
+        $this->marcaDirecta($historiaSinCentro, $this->tsNorte, null);
+        $retiran = function (Ciudadano $persona): array {
+            app(AmbitoUsuario::class)->olvidar();
+
+            return [
+                Gate::forUser($this->directoraNorte->fresh())->allows('desmarcarProtegida', $persona),
+                Gate::forUser($this->directoraVallecas->fresh())->allows('desmarcarProtegida', $persona),
+            ];
+        };
+
+        UsuarioUo::where('usuario_id', $this->tsNorte->id)->update(['fecha_inicio' => '2026-01-01']);
+        $adscripcionVallecas = UsuarioUo::create(['usuario_id' => $this->tsNorte->id, 'unidad_organizativa_id' => $this->ciamVallecas->unidad_organizativa_id, 'tipo_vinculo' => 'interno', 'fecha_inicio' => '2026-03-01']);
+
+        foreach ([$sinHistoria, $historiaSinCentro] as $persona) {
+            $fechar = fn (array $cambios) => UsuarioUo::whereKey($adscripcionVallecas->id)->update($cambios);
+
+            $this->assertSame([false, true], $retiran($persona), 'La adscripción más reciente');
+            $this->assertFalse(Gate::forUser($this->tsNorte->fresh())->allows('desmarcarProtegida', $persona), 'Quien marcó no gana una vía nueva');
+            $fechar(['fecha_inicio' => '2026-01-01']);
+            $this->assertSame([false, true], $retiran($persona), 'A igual fecha, la creada después');
+            $fechar(['fecha_inicio' => '2025-06-01']);
+            $this->assertSame([true, false], $retiran($persona), 'La otra es más antigua');
+            $fechar(['fecha_inicio' => '2026-03-01', 'fecha_fin' => now()->subDay()->toDateString()]);
+            $this->assertSame([true, false], $retiran($persona), 'Una adscripción cerrada no cuenta');
+            $fechar(['fecha_fin' => null]);
+        }
+
+        UsuarioUo::where('usuario_id', $this->tsNorte->id)->update(['fecha_fin' => now()->subDay()->toDateString()]);
+        $this->assertSame([false, false], $retiran($sinHistoria), 'Quien marcó ya no tiene centro');
+    }
+
+    /**
+     * TF-BLQ-74 — Un plan antiguo sin centro cuenta como del centro de su historia para quien marcó;
+     * si hay uno posterior en ese centro, manda el posterior (DS-2026-12-17-01).
+     */
+    #[Test]
+    public function tf_blq_74_plan_antiguo_sin_centro(): void
+    {
+        $this->participante($this->pisoMarta, $this->psicologoNorte);
+        $this->pisoMarta->forceFill(['centro_id' => null])->saveQuietly();
+        $this->marcaDirecta($this->marta, $this->psicologoNorte, $this->cssNorte->id);
+        app(AmbitoUsuario::class)->olvidar();
+        $this->assertTrue(Gate::forUser($this->psicologoNorte)->allows('desmarcarProtegida', $this->marta));
+
+        // [negativo] El mismo plan no es del centro de otra marca, aunque quien marcó trabaje también en él
+        $this->adscribir($this->psicologoNorte, $this->ciamVallecas->unidadOrganizativa);
+        $this->marcaDirecta($this->marta, $this->psicologoNorte, $this->ciamVallecas->id);
+        app(AmbitoUsuario::class)->olvidar();
+        $this->assertFalse(Gate::forUser($this->psicologoNorte->fresh())->allows('desmarcarProtegida', $this->marta));
+
+        $this->marcaDirecta($this->marta, $this->psicologoNorte, $this->cssNorte->id);
+        $this->planActivo($this->historiaMarta, $this->planPsicologico, $this->cssNorte, $this->tsNorte);
+        $this->assertFalse(Gate::forUser($this->psicologoNorte->fresh())->allows('desmarcarProtegida', $this->marta), 'Manda el posterior');
+    }
+
+    /** TF-BLQ-75 — Sin adscripción vigente a un centro activo no se marca, por ninguna vía; con ella, sí (DS-2026-12-17-01). [negativo] */
+    #[Test]
+    public function tf_blq_75_sin_centro_no_se_marca(): void
+    {
+        $sinHistoria = Ciudadano::factory()->create();
+        $this->assertTrue(Gate::forUser($this->tsNorte)->allows('marcarProtegida', $sinHistoria));
+
+        UsuarioUo::where('usuario_id', $this->tsNorte->id)->update(['fecha_fin' => now()->subDay()->toDateString()]);
+        app(AmbitoUsuario::class)->olvidar();
+        $ts = $this->tsNorte->fresh();
+        $this->assertTrue($ts->can('update', $sinHistoria), 'Cumple el resto de la regla');
+        $this->assertFalse(Gate::forUser($ts)->allows('marcarProtegida', $sinHistoria));
+        try {
+            app(ProteccionCiudadanoService::class)->marcar($sinHistoria, $ts, 'Riesgo');
+            $this->fail('Sin centro no se marca');
+        } catch (AuthorizationException) {
+        }
+        $this->assertFalse($sinHistoria->fresh()->colectivo_extra_protegido);
+
+        // Adscrita solo a una unidad sin centro: tampoco
+        $uoSinCentro = UnidadOrganizativa::create(['nombre' => 'Unidad sin centro', 'tipo' => 'departamento', 'parent_id' => null, 'activa' => true]);
+        $this->adscribir($ts, $uoSinCentro);
+        app(AmbitoUsuario::class)->olvidar();
+        $this->assertFalse(Gate::forUser($ts->fresh())->allows('marcarProtegida', $sinHistoria));
     }
 
     /** TF-BLQ-28 — Tras marcar, una coordinación de otra UO ve a la persona enmascarada en el buscador. [negativo] */
