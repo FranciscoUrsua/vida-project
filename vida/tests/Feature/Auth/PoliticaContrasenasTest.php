@@ -40,6 +40,8 @@ class PoliticaContrasenasTest extends TestCase
     /** Cumple la política inicial, no la exigente. */
     private const SENCILLA = 'ClaveDePrueba2026';
 
+    private const ANTERIOR = 'la-de-siempre-2025';
+
     private const FUERTE = 'Clave-De-Prueba-Larga-2026';
 
     private User $admSistema;
@@ -55,7 +57,7 @@ class PoliticaContrasenasTest extends TestCase
         $this->admSistema = $this->usuario('adm.sistema.politica', 'adm_sistema', $this->uoArea);
         $this->admUsuarios = $this->usuario('adm.usuarios.politica', 'adm_usuarios', $this->uoArea);
         $this->ts = $this->usuario('ts.politica', 'intervencion', $this->uoArea);
-        $this->ts->forceFill(['password' => 'ClaveAnterior2025'])->save();
+        $this->ts->forceFill(['password' => self::ANTERIOR])->save();
     }
 
     private function politica(): PoliticaContrasenas

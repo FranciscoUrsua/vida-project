@@ -152,7 +152,7 @@ class RolesSugeridosCargoTest extends TestCase
             ->fillForm(['profesional_id' => $profesional->id])
             ->fillForm([
                 'email' => 'directora@vida360.test',
-                'password' => 'secreto123',
+                'password' => 'una-clave-larga-2026',
                 'roles' => $this->idsRoles(['intervencion']),
             ])
             ->call('create')
@@ -202,7 +202,7 @@ class RolesSugeridosCargoTest extends TestCase
             ->fillForm(['profesional_id' => $profesional->id])
             ->fillForm([
                 'email' => 'directora@vida360.test',
-                'password' => 'secreto123',
+                'password' => 'una-clave-larga-2026',
                 'adscripciones' => [[
                     'unidad_organizativa_id' => $ciam->id,
                     'tipo_vinculo' => 'interno',
@@ -244,7 +244,7 @@ class RolesSugeridosCargoTest extends TestCase
         Livewire::actingAs($this->admin)
             ->test(CreateUsuario::class)
             ->fillForm(['profesional_id' => $profesional->id])
-            ->fillForm(['email' => 'directora@vida360.test', 'password' => 'secreto123'])
+            ->fillForm(['email' => 'directora@vida360.test', 'password' => 'una-clave-larga-2026'])
             ->call('create')
             ->assertHasNoFormErrors();
 
@@ -269,7 +269,7 @@ class RolesSugeridosCargoTest extends TestCase
         Livewire::actingAs($this->admin)
             ->test(CreateUsuario::class)
             ->fillForm(['profesional_id' => $profesional->id])
-            ->fillForm(['email' => 'ts@vida360.test', 'password' => 'secreto123'])
+            ->fillForm(['email' => 'ts@vida360.test', 'password' => 'una-clave-larga-2026'])
             ->call('create')
             ->assertHasNoFormErrors();
         $usuario = User::where('email', 'ts@vida360.test')->firstOrFail();
@@ -309,7 +309,7 @@ class RolesSugeridosCargoTest extends TestCase
         Livewire::actingAs($this->admin)
             ->test(CreateUsuario::class)
             ->fillForm(['profesional_id' => $profesional->id])
-            ->fillForm(['email' => 'ts@vida360.test', 'password' => 'secreto123'])
+            ->fillForm(['email' => 'ts@vida360.test', 'password' => 'una-clave-larga-2026'])
             ->call('create');
         $usuario = User::where('email', 'ts@vida360.test')->firstOrFail();
         $profesional->update(['cargo_id' => $this->direccion->id]);
@@ -347,7 +347,7 @@ class RolesSugeridosCargoTest extends TestCase
         Livewire::actingAs($this->admin)
             ->test(CreateUsuario::class)
             ->fillForm(['profesional_id' => $profesional->id])
-            ->fillForm(['email' => 'ts@vida360.test', 'password' => 'secreto123'])
+            ->fillForm(['email' => 'ts@vida360.test', 'password' => 'una-clave-larga-2026'])
             ->call('create');
         $usuario = User::where('email', 'ts@vida360.test')->firstOrFail();
         $historialAntes = UsuarioRol::where('usuario_id', $usuario->id)->count();
