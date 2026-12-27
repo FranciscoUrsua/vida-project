@@ -79,13 +79,13 @@ class FichaCiudadanoPageTest extends TestCase
             'email_verified_at' => now(),
             'primer_acceso' => false,
         ]);
-        $user->assignRole($rol);
         UsuarioUo::create([
             'usuario_id' => $user->id,
             'unidad_organizativa_id' => $this->uo->id,
             'tipo_vinculo' => 'interno',
             'fecha_inicio' => today()->toDateString(),
         ]);
+        $user->assignRole($rol);
 
         return $user;
     }

@@ -6,7 +6,9 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
+use Modules\Usuarios\Contracts\SolicitudAprobable;
 use Modules\Usuarios\Observers\UsuarioRolObserver;
 use Spatie\Permission\Models\Role;
 
@@ -18,7 +20,9 @@ use Spatie\Permission\Models\Role;
  * para la evaluación rápida de can() en cada request.
  *
  * El campo `estado` gestiona el flujo de aprobación previa:
- * - pendiente_aprobacion: asignación solicitada, aún no activa en Spatie.
+ * - pendiente_aprobacion: solicitada, aún no activa en Spatie. Sigue así tras una denegación, hasta
+ *   que se reformula o se retira (DS-2026-12-27-01).
+ * - denegado: solo en solicitudes anteriores al 28 de diciembre de 2026.
  * - activo: vigente, sincronizado en model_has_roles.
  * - inactivo: revocado, eliminado de model_has_roles.
  *
@@ -38,7 +42,7 @@ use Spatie\Permission\Models\Role;
  * @see UsuarioRolObserver
  * @see docs/modulo-usuarios-permisos.md secciones 4.2 y 4.3
  */
-class UsuarioRol extends Model
+class UsuarioRol extends Model implements SolicitudAprobable
 {
     /** @var string */
     protected $table = 'usuario_rol';
@@ -72,19 +76,24 @@ class UsuarioRol extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /** @return BelongsTo<User, UsuarioRol> */
+    public function modelo(): Model
+    {
+        return $this;
+    }
+
+    /** @return BelongsTo<User, $this> */
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class, 'usuario_id');
     }
 
-    /** @return BelongsTo<Role, UsuarioRol> */
+    /** @return BelongsTo<Role, $this> */
     public function rol(): BelongsTo
     {
         return $this->belongsTo(Role::class, 'rol_id');
     }
 
-    /** @return BelongsTo<User, UsuarioRol> */
+    /** @return BelongsTo<User, $this> */
     public function asignadoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'asignado_por');
@@ -121,27 +130,59 @@ class UsuarioRol extends Model
         return $consulta->where('estado', 'pendiente_aprobacion');
     }
 
-    /**
-     * Solicitudes pendientes que puede resolver un supervisor.
-     *
-     * Son las de usuarios adscritos a una UO de su subárbol, excluidas las suyas:
-     * nadie aprueba ni deniega su propia solicitud de rol (2.8).
-     *
-     * @param Builder<UsuarioRol> $consulta
-     *
-     * @return Builder<UsuarioRol>
-     */
-    public function scopeResolublesPor(Builder $consulta, User $supervisor): Builder
-    {
-        $uoIds = $supervisor->uoSubtreeIds();
+    // -------------------------------------------------------------------------
+    // Aprobación previa (§2.8)
+    // -------------------------------------------------------------------------
 
-        return $consulta
-            ->pendientes()
-            ->where('usuario_id', '!=', $supervisor->id)
-            ->whereHas('usuario', function (Builder $q) use ($uoIds) {
-                $q->whereHas('adscripcionesVigentes', function (Builder $q2) use ($uoIds) {
-                    $q2->whereIn('unidad_organizativa_id', $uoIds);
-                });
-            });
+    /** @return MorphMany<AprobacionRevision, $this> */
+    public function revisiones(): MorphMany
+    {
+        return $this->morphMany(AprobacionRevision::class, 'solicitud')->orderBy('numero');
+    }
+
+    public function destinatario(): ?User
+    {
+        return $this->usuario;
+    }
+
+    public function estaPendiente(): bool
+    {
+        return $this->estado === 'pendiente_aprobacion';
+    }
+
+    public function solicitanteId(): ?int
+    {
+        return $this->asignado_por;
+    }
+
+    public function ambitoReal(): array
+    {
+        return $this->usuario?->adscripcionesVigentes()->pluck('unidad_organizativa_id')
+            ->map(fn ($id) => (int) $id)->unique()->sort()->values()->all() ?? [];
+    }
+
+    public function uosPorAprobar(): array
+    {
+        return $this->ambitoReal();
+    }
+
+    public function ambitoVigente(AprobacionRevision $revision): bool
+    {
+        return $revision->ambito === $this->ambitoReal();
+    }
+
+    public function descripcion(): string
+    {
+        return "rol «{$this->rol?->name}»";
+    }
+
+    public function activar(): void
+    {
+        $this->update(['estado' => 'activo']);
+    }
+
+    public function clave(): string
+    {
+        return "rol-{$this->id}";
     }
 }

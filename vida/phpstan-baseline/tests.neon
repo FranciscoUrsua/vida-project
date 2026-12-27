@@ -728,12 +728,6 @@ parameters:
 			path: '../Modules/Usuarios/tests/Feature/ProfesionalTest.php'
 
 		-
-			message: '#^Parameter \#2 \$rol of method Modules\\Usuarios\\Services\\AsignacionRolesService\:\:asignar\(\) expects Spatie\\Permission\\Models\\Role, Spatie\\Permission\\Contracts\\Role given\.$#'
-			identifier: argument.type
-			count: 3
-			path: '../Modules/Usuarios/tests/Feature/ResolucionRolesTest.php'
-
-		-
 			message: '#^Parameter \#1 \$rol of static method Modules\\Usuarios\\Models\\ConfiguracionRol\:\:nivelPara\(\) expects Spatie\\Permission\\Models\\Role, Spatie\\Permission\\Contracts\\Role given\.$#'
 			identifier: argument.type
 			count: 1

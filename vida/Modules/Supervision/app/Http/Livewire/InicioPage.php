@@ -2,8 +2,8 @@
 
 namespace Modules\Supervision\Http\Livewire;
 
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Collection as SupportCollection;
+use App\Models\User;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -16,7 +16,9 @@ use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 use Modules\Organizacion\Services\ConfiguracionService;
 use Modules\Supervision\Services\IndicadoresCentroService;
 use Modules\Supervision\Services\SupervisionSidebarDataService;
+use Modules\Usuarios\Models\AmpliacionAdscripcion;
 use Modules\Usuarios\Models\UsuarioRol;
+use Modules\Usuarios\Services\SolicitudesAprobacion;
 
 /**
  * Pantalla de inicio (dashboard) del módulo de Supervisión.
@@ -26,9 +28,9 @@ use Modules\Usuarios\Models\UsuarioRol;
  * pendientes más recientes. No es analítica histórica.
  *
  * @property-read float $ratioCarga
- * @property-read Collection<int, UsuarioRol> $aprobacionesPendientes
+ * @property-read Collection<int, UsuarioRol|AmpliacionAdscripcion> $aprobacionesPendientes
  * @property-read float $umbralRatio
- * @property-read SupportCollection<int, array{nombre: string, inicio: string, fin: string, total: int, disponibles: int, reservados: int}> $cuadranteDeHoy
+ * @property-read Collection<int, array{nombre: string, inicio: string, fin: string, total: int, disponibles: int, reservados: int}> $cuadranteDeHoy
  */
 #[Layout('layouts.supervision')]
 class InicioPage extends Component
@@ -62,10 +64,10 @@ class InicioPage extends Component
     /**
      * Resumen compacto del cuadrante de hoy: una fila por profesional con slots activos.
      *
-     * @return SupportCollection<int, array{nombre: string, inicio: string, fin: string, total: int, disponibles: int, reservados: int}>
+     * @return Collection<int, array{nombre: string, inicio: string, fin: string, total: int, disponibles: int, reservados: int}>
      */
     #[Computed]
-    public function cuadranteDeHoy(): SupportCollection
+    public function cuadranteDeHoy(): Collection
     {
         $centro = app(CentroDeUsuario::class)->centroSupervisado(auth()->user());
 
@@ -99,23 +101,17 @@ class InicioPage extends Component
     }
 
     /**
-     * Solicitudes pendientes de aprobación en el ámbito del supervisor (máximo 5).
+     * Solicitudes de rol y adscripción que puede resolver (máximo 5).
      *
-     * @return Collection<int, UsuarioRol>
+     * @return Collection<int, UsuarioRol|AmpliacionAdscripcion>
      */
     #[Computed]
     public function aprobacionesPendientes(): Collection
     {
-        $uoIds = auth()->user()->uoSubtreeIds();
+        /** @var User $usuario */
+        $usuario = auth()->user();
 
-        if (empty($uoIds)) {
-            return collect();
-        }
-
-        return UsuarioRol::resolublesPor(auth()->user())
-            ->orderBy('created_at')
-            ->limit(5)
-            ->get();
+        return app(SolicitudesAprobacion::class)->resolublesPor($usuario)->take(5);
     }
 
     /**

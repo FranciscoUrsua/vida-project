@@ -6,7 +6,7 @@ use App\Models\AccesoProtegido;
 use App\Models\User;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Intervencion\Models\Derivacion;
-use Modules\Usuarios\Models\UsuarioRol;
+use Modules\Usuarios\Services\SolicitudesAprobacion;
 
 /**
  * Servicio de datos para el sidebar del interfaz operativo de Supervisión.
@@ -42,8 +42,7 @@ class SupervisionSidebarDataService
             return 0;
         }
 
-        $totalRoles = UsuarioRol::resolublesPor($supervisor)
-            ->count();
+        $totalRoles = app(SolicitudesAprobacion::class)->resolublesPor($supervisor)->count();
 
         $totalAccesosProtegidos = AccesoProtegido::where('estado', 'pendiente')
             ->count();

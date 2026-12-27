@@ -2,6 +2,21 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-27 — Aprobación independiente de roles (bloqueantes 1.0, B)
+
+Aplicación de `docs/instrucciones-cli/2026-12-27-cierre-bloqueantes-1-0.md`, bloque B. Rama `feat/aprobacion-independiente-roles`, con PR.
+
+- **Quién aprueba (`RequisitosAprobacion`, único cálculo):** quien tiene `supervision` y `adm_usuarios` en una UO orgánicamente superior a la de origen y a todas las del destinatario resuelve el conjunto; si no lo hay y el destinatario está en varios centros, el supervisor competente de cada uno; `adm_sistema`, solo para lo que no cubre nadie de los anteriores. Nunca el destinatario, quien asignó ni quien formuló alguna revisión. La policy, los listados, los contadores, los avisos y las acciones de Supervisión y de Filament usan este cálculo. Desaparece la aprobación desde la misma UO (B9) en el caso de un solo centro.
+- **Revisiones:** cada solicitud guarda UO de origen, ámbito y autor por revisión, y una resolución por UO; ninguna se modifica después. El rol se activa cuando están todas. Denegar deja la solicitud abierta (`pendiente_aprobacion`) hasta reformularla, con otra revisión y todas las aprobaciones de nuevo. Si cambian las adscripciones a mitad, también hay que reformular.
+- **Ampliación de adscripciones:** una adscripción nueva de quien tiene un rol con aprobación previa va a `ampliaciones_adscripcion` y no da ámbito ni horario hasta aprobarse. `UsuarioUo` rechaza guardarla por otra vía a cualquier usuario autenticado.
+- **Interfaz:** UO de origen en el alta y la edición de usuarios cuando quien asigna tiene varias; acción «Reformular o retirar»; estado de cada solicitud en Aprobaciones y en el escritorio.
+- **Auditoría:** `solicitud_aprobacion_rol` y `resolucion_aprobacion_rol`.
+- **Migración (solo añade):** `ampliaciones_adscripcion`, `aprobacion_revisiones` y `aprobacion_resoluciones`.
+- **Decisiones de implementación:** (1) alargar la fecha de fin de una adscripción o cambiarle la UO cuenta como ampliación y se rechaza en el formulario: se añade una adscripción nueva; (2) en una ampliación solo se aprueba la UO nueva, con la misma regla de competencia; (3) una aprobación parcial deja de contar si quien la dio ya no es competente; (4) las solicitudes anteriores, sin origen ni ámbito registrados, se reformulan antes de resolverse; (5) las cargas sin usuario autenticado (consola, mundos) no pasan por la ampliación; (6) mover una UO dentro del organigrama no genera ampliaciones (BACKLOG).
+- **Retirado:** `UsuarioRolPolicy`, sustituida por `SolicitudAprobablePolicy`, y el scope `UsuarioRol::resolublesPor()`.
+
+**Tests:** `ResolucionRolesTest` (TF-APR-01 a 11), `AprobacionMulticentroTest` (TF-APR-20 a 26) y `AmpliacionAdscripcionTest` (TF-APR-30 a 34); adaptados `ResolverRolFilamentTest`, `AprobacionMismaUoTest` (TF-BLQ-20) y `SupervisionTest`. Regresión de roles y adscripciones en verde con `vida_testing`. Negativo: sin la exclusión del asignador fallan TF-APR-03, 05 y 24; sin comparar el ámbito, TF-APR-25; sin la guarda del modelo, TF-APR-32. Pint, PHPStan por rutas, build y `ui:auditar` limpios; el baseline baja 4 entradas. **Documentación:** DS-2026-12-27-01, 02 y 04 aplicadas; PD-2026-12-27-09 y 10 abiertas.
+
 ## 2026-12-28 — Cierre de la separación de capas: seeders históricos (encargo 2)
 
 Aplicación de `docs/instrucciones-cli/2026-12-27-cierre-capas-mundos.md`. Los cuatro seeders de ejemplo no los llamaba ningún flujo; solo TF-INT-G02 usaba uno.

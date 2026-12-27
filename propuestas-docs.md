@@ -51,6 +51,37 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 
 ---
 
+## PD-2026-12-27-09
+
+- **Fecha y hora:** 2026-12-28 00:25 (Europe/Madrid)
+- **Tarea:** Bloqueantes 1.0, B (aprobación independiente de roles).
+- **Fichero y sección:** `docs/modulo-usuarios-permisos.md` §§1.4, 2.8, 4.2, 4.3, índice de implementación y tabla de tests.
+- **Texto actual (literal):** §1.4: «(§2.8; DS-2026-12-27-02, pendiente de implementación)»; §4.3: «La representación de las solicitudes, revisiones y resoluciones por ámbito, así como las ampliaciones de adscripción pendientes, se concretará en el modelo técnico del encargo de cierre de la 1.0; el esquema histórico de §4.2 no autoriza activaciones parciales.»; índice: «solicitudes que puede resolver un supervisor: scope `UsuarioRol::resolublesPor()`»; tabla: «Pendiente de adaptar a §2.8» (TF-USU-33 y 34).
+- **Texto propuesto:**
+  - §1.4: «(§2.8; DS-2026-12-27-02). Alargar la fecha de fin de una adscripción o cambiarle la UO también es ampliar: se rechaza y se añade una adscripción nueva.»
+  - §2.8, al final: «Una solicitud pendiente se reformula si se deniega, si cambian las adscripciones del destinatario o si es anterior a este circuito. Una aprobación parcial solo cuenta mientras quien la dio siga siendo competente. En una ampliación de adscripción se aprueba solo la UO nueva.»
+  - §§4.2 y 4.3: «`ampliaciones_adscripcion` guarda las adscripciones pendientes; al aprobarse crean la fila de `usuario_uo`. `aprobacion_revisiones` (número, autor, UO de origen, ámbito y motivo) y `aprobacion_resoluciones` (una por UO, con su base: `conjunto`, `centro` o `respaldo`) son inmutables y sirven a los roles y a las ampliaciones. Denegar no cambia el estado de `usuario_rol`, que sigue en `pendiente_aprobacion`; `denegado` solo queda en registros antiguos.»
+  - Índice: «quién resuelve cada solicitud: `RequisitosAprobacion` y `SolicitudAprobablePolicy`; listados: `SolicitudesAprobacion::resolublesPor()`»
+  - Tabla de tests: ✅ en TF-USU-33 y 34, y añadir TF-APR-01 a 11, 20 a 26 y 30 a 34.
+- **Motivo:** reflejar lo implementado.
+- **Estado:** pendiente
+
+---
+
+## PD-2026-12-27-10
+
+- **Fecha y hora:** 2026-12-28 00:25 (Europe/Madrid)
+- **Tarea:** Bloqueantes 1.0, B (aprobación independiente de roles).
+- **Fichero y sección:** `docs/manual-usuario/supervision.md`, «Resolver aprobaciones»; `docs/manual-administracion/README.md` (apartado nuevo).
+- **Texto actual (literal):** «Revise su motivo y ámbito, y apruebe o rechace conforme al procedimiento autorizado.»
+- **Texto propuesto:**
+  - Supervisión, añadir: «Las solicitudes de rol y de adscripción a otro centro las resuelve quien tiene los roles de supervisión y de administración de usuarios en una unidad superior. Si la persona trabaja en varios centros sin unidad superior común, aprueba cada centro y el rol no se activa hasta que lo hacen todos. No puede resolver lo que ha asignado usted ni lo que le afecta. Rechazar exige un motivo.»
+  - Manual de administración, «Roles que necesitan aprobación»: «Al asignar uno, la persona conserva lo que tenía hasta que se apruebe. Si usted está en varias unidades, elija desde cuál lo asigna. Añadir otro centro a quien ya tiene uno de estos roles también queda pendiente. Si se rechaza, use «Reformular o retirar» en la ficha del usuario: explique el motivo y se pedirán de nuevo todas las aprobaciones.»
+- **Motivo:** cambia quién aprueba y qué ocurre al rechazar.
+- **Estado:** pendiente
+
+---
+
 ## PD-2026-12-27-11
 
 - **Fecha y hora:** 2026-12-28 01:15 (Europe/Madrid)

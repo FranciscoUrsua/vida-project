@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\UsuarioResource\Pages;
 
+use App\Filament\Acciones\CampoUoOrigen;
 use App\Filament\Resources\UsuarioResource;
 use App\Models\User;
 use Filament\Resources\Pages\CreateRecord;
@@ -24,6 +25,11 @@ class CreateUsuario extends CreateRecord
      */
     protected array $rolesMarcados = [];
 
+    private ?int $uoOrigenId = null;
+
+    /** El usuario, sus adscripciones y sus solicitudes de rol se guardan juntos o no se guardan. */
+    protected ?bool $hasDatabaseTransactions = true;
+
     /**
      * Separa los roles del resto de datos: no son un atributo de User.
      *
@@ -34,7 +40,8 @@ class CreateUsuario extends CreateRecord
     protected function mutateFormDataBeforeCreate(array $data): array
     {
         $this->rolesMarcados = array_map('intval', $data['roles'] ?? []);
-        unset($data['roles']);
+        $this->uoOrigenId = CampoUoOrigen::valor($data);
+        unset($data['roles'], $data['uo_origen_id']);
 
         // B2: la contraseña del alta la conoce quien la asigna; se cambia en el primer acceso
         $data['debe_cambiar_contrasena'] = true;
@@ -55,7 +62,7 @@ class CreateUsuario extends CreateRecord
         /** @var User|null $autor */
         $autor = auth()->user();
 
-        app(AsignacionRolesService::class)->sincronizar($usuario, $this->rolesMarcados, $autor);
+        app(AsignacionRolesService::class)->sincronizar($usuario, $this->rolesMarcados, $autor, $this->uoOrigenId);
         app(RolesSugeridosService::class)->marcarRevisado($usuario);
     }
 }

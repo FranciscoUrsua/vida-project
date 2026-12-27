@@ -22,8 +22,8 @@ use Tests\TestCase;
  *
  * La acción sale en la fila y en la ficha del usuario a quien llega a ellas (adm_sistema y
  * adm_usuarios) y puede resolver la solicitud con las reglas de siempre
- * (ResolucionRolesService): en la práctica, la supervisión competente que además administra
- * usuarios y `adm_sistema` cuando no hay supervisor competente (decisión del 29 nov 2026).
+ * (ResolucionRolesService): la supervisión superior que además administra usuarios y
+ * `adm_sistema` cuando no la hay.
  */
 class ResolverRolFilamentTest extends TestCase
 {
@@ -34,8 +34,10 @@ class ResolverRolFilamentTest extends TestCase
 
     private User $coordCss;
 
+    private User $superior;
+
     /**
-     * Escenario de Tipo de Centro; la directora del CSS Norte también administra usuarios.
+     * Escenario de Tipo de Centro; con un aprobador ordinario en la Junta Norte (§2.8).
      *
      * @return void
      */
@@ -45,9 +47,10 @@ class ResolverRolFilamentTest extends TestCase
         $this->montarTipoCentro();
         $this->seed(ConfiguracionRolesSeeder::class);
 
-        $this->admUsuarios = $this->usuario('adm.usuarios', 'adm_usuarios', $this->uoArea);
+        $this->admUsuarios = $this->usuario('adm.usuarios', 'adm_usuarios', $this->uoCssNorte);
         $this->coordCss = $this->usuario('coord.css', 'intervencion', $this->uoCssNorte);
-        $this->directoraNorte->syncRoles(['supervision', 'adm_usuarios']);
+        $this->superior = $this->usuario('sup.junta', 'supervision', $this->uoJuntaNorte);
+        $this->superior->syncRoles(['supervision', 'adm_usuarios']);
     }
 
     /**
@@ -72,10 +75,10 @@ class ResolverRolFilamentTest extends TestCase
     {
         $solicitud = $this->solicitudDe($this->coordCss, $this->admUsuarios);
 
-        Livewire::actingAs($this->directoraNorte)
+        Livewire::actingAs($this->superior)
             ->test(EditUsuario::class, ['record' => $this->coordCss->getRouteKey()])
             ->assertActionVisible('resolverRol')
-            ->callAction('resolverRol', data: ['solicitud_id' => $solicitud->id, 'decision' => 'aprobar'])
+            ->callAction('resolverRol', data: ['solicitud_id' => $solicitud->clave(), 'decision' => 'aprobar'])
             ->assertHasNoActionErrors();
 
         // Lo mismo que desde el escritorio: rol efectivo y aviso al usuario
@@ -88,18 +91,21 @@ class ResolverRolFilamentTest extends TestCase
         $otro = $this->usuario('ts.css', 'intervencion', $this->uoCssNorte);
         $otraSolicitud = $this->solicitudDe($otro, $this->admUsuarios);
 
-        Livewire::actingAs($this->directoraNorte)->test(ListUsuarios::class)
+        Livewire::actingAs($this->superior)->test(ListUsuarios::class)
             ->assertTableActionVisible('resolverRol', $otro)
             ->assertTableActionHidden('resolverRol', $this->coordCss)
-            ->callTableAction('resolverRol', $otro, data: ['solicitud_id' => $otraSolicitud->id, 'decision' => 'denegar'])
+            ->callTableAction('resolverRol', $otro, data: ['solicitud_id' => $otraSolicitud->clave(), 'decision' => 'denegar'])
             ->assertHasTableActionErrors(['motivo']);
         $this->assertSame('pendiente_aprobacion', $otraSolicitud->fresh()->estado);
 
-        Livewire::actingAs($this->directoraNorte)->test(ListUsuarios::class)
-            ->callTableAction('resolverRol', $otro, data: ['solicitud_id' => $otraSolicitud->id, 'decision' => 'denegar', 'motivo' => 'No le corresponde'])
+        Livewire::actingAs($this->superior)->test(ListUsuarios::class)
+            ->callTableAction('resolverRol', $otro, data: ['solicitud_id' => $otraSolicitud->clave(), 'decision' => 'denegar', 'motivo' => 'No le corresponde'])
             ->assertHasNoTableActionErrors();
 
-        $this->assertSame('denegado', $otraSolicitud->fresh()->estado);
+        // Sigue abierta para reformularla (DS-2026-12-27-01), pero ya no se puede resolver
+        $this->assertDatabaseHas('usuario_rol', ['id' => $otraSolicitud->id, 'estado' => 'pendiente_aprobacion']);
+        $this->assertSame('No le corresponde', $otraSolicitud->revisiones()->sole()->denegacion()?->motivo);
+        Livewire::actingAs($this->superior)->test(ListUsuarios::class)->assertTableActionHidden('resolverRol', $otro);
         $this->assertFalse($otro->fresh()->hasRole('supervision'));
     }
 
@@ -108,8 +114,7 @@ class ResolverRolFilamentTest extends TestCase
     public function tf_lhf_33_aprobar_lo_propio(): void
     {
         // Sin supervisores competentes, la resuelve adm_sistema… salvo la que asignó él
-        $this->coordPrimaria->syncRoles([]);
-        $this->directoraNorte->syncRoles([]);
+        $this->superior->syncRoles([]);
 
         $propia = $this->solicitudDe($this->coordCss, $this->admin);
         $otro = $this->usuario('ts.css', 'intervencion', $this->uoCssNorte);

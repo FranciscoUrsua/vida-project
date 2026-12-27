@@ -10,6 +10,7 @@ use Modules\Intervencion\Models\Ficha;
 use Modules\Intervencion\Models\PlanDeIntervencion;
 use Modules\Mensajes\Enums\TipoContextoMensaje;
 use Modules\Mensajes\Models\Alerta;
+use Modules\Usuarios\Models\AmpliacionAdscripcion;
 use Modules\Usuarios\Models\UsuarioRol;
 
 /**
@@ -44,7 +45,7 @@ class EnlaceOrigenAlerta
         }
 
         // Aprobaciones está en la superficie de Supervisión: el mismo permiso que su ruta
-        if (in_array($alerta->origen_type, [UsuarioRol::class, AccesoProtegido::class], true) && $usuario->can('supervision.panel')) {
+        if (in_array($alerta->origen_type, [UsuarioRol::class, AmpliacionAdscripcion::class, AccesoProtegido::class], true) && $usuario->can('supervision.panel')) {
             return route('supervision.aprobaciones');
         }
 

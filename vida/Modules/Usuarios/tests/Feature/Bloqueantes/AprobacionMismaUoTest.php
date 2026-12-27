@@ -5,15 +5,14 @@ namespace Modules\Usuarios\Tests\Feature\Bloqueantes;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Modules\Centro\Tests\Concerns\TipoCentroTestSetup;
-use Modules\Usuarios\Models\UsuarioRol;
+use Modules\Usuarios\Services\AsignacionRolesService;
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 /**
- * TF-BLQ-20 — La supervisión de la misma UO aprueba roles (B9 de los bloqueantes de la 1.0): la
- * dirección de un centro aprueba el rol del coordinador de su centro. Sin cambios de código: el
- * ámbito (`uoSubtreeIds()`) ya incluye la propia UO; el test lo deja fijado.
+ * TF-BLQ-20 — La aprobación en la misma UO del régimen anterior (B9) ya no vale: aprueba una UO
+ * orgánicamente superior (§2.8, DS-2026-12-27-01). La excepción multicentro, en `AprobacionMulticentroTest`.
  */
 class AprobacionMismaUoTest extends TestCase
 {
@@ -26,20 +25,19 @@ class AprobacionMismaUoTest extends TestCase
         $this->montarTipoCentro();
     }
 
-    /** TF-BLQ-20 — La dirección aprueba al coordinador de su centro; la de otro centro, no. [negativo] */
+    /** TF-BLQ-20 — [negativo] Ni la dirección del mismo centro ni la de otro, aunque administren usuarios. */
     #[Test]
-    public function tf_blq_20_aprobacion_en_la_misma_uo(): void
+    public function tf_blq_20_en_la_misma_uo_no_se_aprueba(): void
     {
         $coordinador = $this->usuario('coord.css.norte', 'intervencion', $this->uoCssNorte);
-        $solicitud = UsuarioRol::create([
-            'usuario_id' => $coordinador->id,
-            'rol_id' => Role::findByName('supervision')->id,
-            'fecha_inicio' => today(),
-            'asignado_por' => $this->admin->id,
-            'estado' => 'pendiente_aprobacion',
-        ]);
+        $asignador = $this->usuario('adm.css.norte', 'adm_usuarios', $this->uoCssNorte);
+        $this->directoraNorte->syncRoles(['supervision', 'adm_usuarios']);
+        $this->directoraSur->syncRoles(['supervision', 'adm_usuarios']);
+        $solicitud = app(AsignacionRolesService::class)->asignar($coordinador, Role::where('name', 'supervision')->firstOrFail(), $asignador);
 
-        $this->assertTrue(Gate::forUser($this->directoraNorte)->allows('resolver', $solicitud), 'La dirección del mismo centro aprueba');
-        $this->assertFalse(Gate::forUser($this->directoraSur)->allows('resolver', $solicitud), 'La de otro centro, no');
+        $this->assertSame('pendiente_aprobacion', $solicitud->estado);
+        $this->assertFalse(Gate::forUser($this->directoraNorte)->allows('resolver', $solicitud), 'La dirección del mismo centro');
+        $this->assertFalse(Gate::forUser($this->directoraSur)->allows('resolver', $solicitud), 'La de otro centro');
+        $this->assertTrue(Gate::forUser($this->admin)->allows('resolver', $solicitud), 'Sin superior competente, el respaldo');
     }
 }

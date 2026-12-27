@@ -1,8 +1,8 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-27 (bloqueantes 1.0: A y C hechos, B en PR; estados anteriores conservados debajo)
+**Última actualización:** 2026-12-27 (bloqueantes 1.0: A, B y C hechos; estados anteriores conservados debajo)
 
-**Bloqueantes 1.0, `docs/instrucciones-cli/2026-12-27-cierre-bloqueantes-1-0.md`:** A (política de contraseñas) hecho, TF-PCO-01 a 06; PD-2026-12-27-07 y 08 abiertas. C (art. 156 y protección especial) hecho, TF-CPE-01 a 06; PD-2026-12-27-11 abierta. B (aprobación independiente de roles) implementado en `feat/aprobacion-independiente-roles`, PR 3 sin integrar. **Siguiente paso:** integrar el PR de B (CI y suite completa de la rama en verde).
+**Bloqueantes 1.0, `docs/instrucciones-cli/2026-12-27-cierre-bloqueantes-1-0.md`:** A (política de contraseñas) hecho, TF-PCO-01 a 06; PD-2026-12-27-07 y 08 abiertas. C (art. 156 y protección especial) hecho, TF-CPE-01 a 06; PD-2026-12-27-11 abierta. B (aprobación independiente de roles) hecho (PR 3), TF-APR-01 a 34; PD-2026-12-27-09 y 10 abiertas. Al desplegar B, las solicitudes de rol pendientes hay que reformularlas.
 
 **Encargo 2, `docs/instrucciones-cli/2026-12-27-cierre-capas-mundos.md`:** hecho. Retirados los cuatro seeders de ejemplo; su contenido está en `vida/tests/Fixtures/Ejemplo*.php`. DS-2026-12-28-01 sin responder; PD-2026-12-28-01 y 02 abiertas. **Después:** encargo 3, `docs/instrucciones-cli/2026-12-27-low-hanging-fruit-y-menores.md`.
 

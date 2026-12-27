@@ -316,14 +316,13 @@ class PersonasRelacionadasProtegidasTest extends TestCase
             'email_verified_at' => now(),
             'primer_acceso' => false,
         ]);
-        $usuario->assignRole($rol);
-
         UsuarioUo::create([
             'usuario_id' => $usuario->id,
             'unidad_organizativa_id' => $uo->id,
             'tipo_vinculo' => 'interno',
             'fecha_inicio' => today()->toDateString(),
         ]);
+        $usuario->assignRole($rol);
 
         return $usuario;
     }

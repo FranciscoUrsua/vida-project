@@ -69,12 +69,9 @@ Las tareas puramente operativas de preparación y datos de staging se trasladan 
 
 **A. Política de contraseñas** · Autenticación. Implementada el 27 dic 2026 (DS-2026-12-27-05). Queda incorporar PD-2026-12-27-07 y 08 a la documentación y confirmar los valores con el Ayuntamiento (plan de implantación).
 
-**B. Aprobación de roles** (2026-10-02; decisión 2026-12-26) · Usuarios
-- Para los roles que requieren aprobación previa según su configuración, separar asignación y aprobación. Nadie puede aprobar ni denegar una asignación hecha por él mismo ni aquella de la que sea destinatario. En la regla ordinaria, el aprobador tiene `supervision` y `adm_usuarios`, competencia sobre el destinatario y adscripción a una UO orgánicamente superior a aquella desde la que se realiza la asignación; no exigir cargos ni niveles administrativos concretos.
-- Adscripciones múltiples: identificar la UO desde la que se asigna y los N centros afectados. Como regla general, aprueba un supervisor competente (con ambos roles) de la UO superior común a todos los centros. Si no hay UO superior común competente, cada supervisor competente de centro (con ambos roles) aprueba la asignación a su centro. La resolución es siempre independiente del asignador y del destinatario.
-- Respaldo: si no existe el aprobador ordinario correspondiente (incluido el caso de la raíz), resuelve `adm_sistema`, nunca sobre lo que asignó ni sobre su propia solicitud. No utilizar el respaldo para eludir supervisores de centro competentes.
-- Mantener la naturaleza global de los roles y la separación con el ámbito por UO: no conceder permisos en centros no aprobados. DS-2026-12-27-01/02: no activar hasta aprobación completa; denegación deja solicitud abierta para reformular y ampliación de adscripciones de un usuario con rol aprobado queda pendiente sin modificar sus roles/adscripciones previos. DS-2026-12-27-04: nueva revisión y nuevas aprobaciones al reformular, sin cerrar adscripciones vigentes automáticamente. Unificar la autorización, los listados y las acciones en la aplicación y Filament, con auditoría y pruebas positivas y negativas. Conservar la alerta supervisada de los roles que no requieren aprobación previa.
-- Especificación afectada: [Usuarios y permisos, §§1.2–1.4 y 2.8](docs/modulo-usuarios-permisos.md).
+**B. Aprobación de roles** · Usuarios. Implementada el 27 dic 2026 (DS-2026-12-27-01, 02 y 04). Queda incorporar PD-2026-12-27-09 y 10 a la documentación.
+- **Cambios del organigrama** (2026-12-27): mover una UO bajo otra puede extender el ámbito de quien tiene un rol con aprobación previa sin pasar por una ampliación. La decisión solo trata las adscripciones; decidir si se controla.
+- **Solicitudes anteriores al cambio:** las que estén pendientes al desplegar hay que reformularlas desde la edición del usuario.
 
 **C. Vía del art. 156 y protección especial** · Consentimientos / Ciudadanía. Implementada el 28 dic 2026. Queda incorporar PD-2026-12-27-11 a la documentación.
 

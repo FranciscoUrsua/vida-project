@@ -28,6 +28,9 @@ enum AccionAuditEnum: string
     case PermisosRol = 'permisos_rol';
     // Usuarios y permisos §2.10: sin contraseñas, solo los requisitos antes y después
     case CambioPoliticaContrasenas = 'cambio_politica_contrasenas';
+    // Roles y adscripciones con aprobación previa (Usuarios y permisos §2.8)
+    case SolicitudAprobacionRol = 'solicitud_aprobacion_rol';
+    case ResolucionAprobacionRol = 'resolucion_aprobacion_rol';
     // Reactivación de un usuario o profesional desactivado (L9, 29 nov 2026)
     case Reactivacion = 'reactivacion';
     // Verificación de un requisito de acción que no da «cumple» (requisitos, RN-09)
@@ -55,6 +58,8 @@ enum AccionAuditEnum: string
             self::ContrasenaAsignada => 'Asignó una contraseña a otro usuario',
             self::PermisosRol => 'Cambió los permisos de un rol',
             self::CambioPoliticaContrasenas => 'Cambió la política de contraseñas',
+            self::SolicitudAprobacionRol => 'Solicitó la aprobación de un rol o una adscripción',
+            self::ResolucionAprobacionRol => 'Resolvió la solicitud de un rol o una adscripción',
             self::Reactivacion => 'Reactivó a un usuario',
             self::VerificacionRequisito => 'Comprobó un requisito que no se cumplía',
         };
@@ -76,7 +81,7 @@ enum AccionAuditEnum: string
             self::AccesoRestringido => 'danger',
             self::InicioSesion, self::CierreSesion => 'gray',
             self::InicioSesionFallido, self::AccesoBloqueado => 'danger',
-            self::CambioContrasena, self::ContrasenaAsignada, self::PermisosRol, self::CambioPoliticaContrasenas, self::Reactivacion, self::VerificacionRequisito => 'warning',
+            self::CambioContrasena, self::ContrasenaAsignada, self::PermisosRol, self::CambioPoliticaContrasenas, self::SolicitudAprobacionRol, self::ResolucionAprobacionRol, self::Reactivacion, self::VerificacionRequisito => 'warning',
         };
     }
 }

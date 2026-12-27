@@ -1321,8 +1321,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** Encargos de cierre 1.0, B — aprobación multicentro.
 - **Pregunta (literal):** «Aprobación de roles (B): cuando se necesiten varios aprobadores, ¿qué hacemos si solo algunos centros han aprobado o uno deniega? Con roles globales no podemos activar una parte del rol sin ampliar permisos.»
 - **Respuesta (literal):** «Mantener la solicitud abierta tras una denegación, para que se reformule su alcance»
-- **Estado:** pendiente (decidida, pendiente de implementación)
-- **Dónde se aplicó:** §2.8 Usuarios y permisos; encargo de bloqueantes B.
+- **Estado:** aplicada
+- **Dónde se aplicó:** §2.8 Usuarios y permisos; encargo de bloqueantes B. Implementada el 27 dic 2026: `RequisitosAprobacion`, `SolicitudesAprobacion`.
 
 ---
 
@@ -1332,8 +1332,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** Encargos de cierre 1.0, B — ampliación de adscripciones.
 - **Pregunta (literal):** «Si alguien ya tiene un rol sujeto a aprobación previa y se le asigna a un centro nuevo, ¿cómo impedimos que ese rol se extienda automáticamente sin supervisión?»
 - **Respuesta (literal):** «Dejar pendiente la nueva adscripción hasta aprobar esa ampliación; conservar sus roles y adscripciones anteriores (recomendado)»
-- **Estado:** pendiente (decidida, pendiente de implementación)
-- **Dónde se aplicó:** §§1.4 y 2.8 Usuarios y permisos; encargo de bloqueantes B.
+- **Estado:** aplicada
+- **Dónde se aplicó:** §§1.4 y 2.8 Usuarios y permisos; encargo de bloqueantes B. Implementada el 27 dic 2026: `RequisitosAprobacion`, `SolicitudesAprobacion`, `AmpliacionAdscripcionService`.
 
 ---
 
@@ -1354,8 +1354,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** Encargos de cierre 1.0, B — reformulación tras denegación.
 - **Pregunta (literal):** «B: cuando se reformula una solicitud denegada, propongo conservar su historial, emitir una nueva revisión y volver a obtener las aprobaciones necesarias sobre el conjunto real de centros. Un centro rechazado NO se elimina de una adscripción vigente automáticamente; si sigue vigente, debe quedar incluido. ¿De acuerdo?»
 - **Respuesta (literal):** «Sí, nueva revisión y nuevas aprobaciones, sin cerrar adscripciones automáticamente»
-- **Estado:** pendiente (decidida, pendiente de implementación)
-- **Dónde se aplicó:** §2.8 Usuarios y permisos; encargo de bloqueantes B.
+- **Estado:** aplicada
+- **Dónde se aplicó:** §2.8 Usuarios y permisos; encargo de bloqueantes B. Implementada el 27 dic 2026: `RequisitosAprobacion`, `SolicitudesAprobacion`.
 
 ---
 

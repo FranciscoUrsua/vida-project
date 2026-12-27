@@ -259,8 +259,8 @@ trait TipoCentroTestSetup
             'primer_acceso' => false,
             'profesional_id' => $profesional?->id,
         ]);
-        $usuario->syncRoles([$rol]);
         $this->adscribir($usuario, $uo);
+        $usuario->syncRoles([$rol]);
 
         return $usuario;
     }
