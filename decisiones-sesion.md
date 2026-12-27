@@ -1398,6 +1398,6 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Fecha y hora:** 2026-12-28 (Europe/Madrid)
 - **Tarea:** Encargo de cierre de capas y mundos — tipos de valoración.
 - **Pregunta (literal):** «Los tipos de valoración (por ejemplo, «Valoración ASP inicial», que agrupa tres fichas en orden) existen en la base de datos, pero ninguna pantalla los usa ni permite crearlos, aunque el runbook dice que se configuran en el backoffice. ¿Se dejan fuera de la 1.0, o hay que añadir su configuración y su uso en la valoración?»
-- **Respuesta (literal):** 
-- **Estado:** pendiente de respuesta. No bloquea la separación de capas; mientras tanto no cambia nada.
-- **Dónde se aplicó:** —
+- **Respuesta (literal):** «deja fuera los tipos de valoración»
+- **Estado:** aplicada (sin cambios de código)
+- **Dónde se aplicó:** BACKLOG §3.1; PD-2026-12-28-01 corrige el runbook.

@@ -32,7 +32,7 @@ Aplicación de `docs/instrucciones-cli/2026-12-27-cierre-capas-mundos.md`. Los c
 - **Interfaz histórica:** `db:seed --class=` con cualquiera de las cinco clases deja de funcionar. Escribían sobre el primer centro, la primera UO o el primer usuario de la base.
 - Sin cambios en el paquete de Madrid, el motor de mundos ni las instantáneas. Sin migraciones.
 
-**Tests:** TF-ECF-01 a 03 (`EjemploAgendaTest`, `EjemplosInformeTest`), TF-INT-G02 adaptado y TF-RBK-01 ampliado (la base no trae tipos de valoración). Regresión del encargo en verde con `vida_testing`: `DatosInicialesSeederTest`, `CentroMinimoFuncionalTest`, `SinDatosMunicipalesEnNucleoTest`, `FallosSeedersMunicipalesTest`, `CargarPaqueteTest`, `MundosDelPaqueteTest`, `DemoAditivoTest` y `DemoCiamTest`. Pint y PHPStan por rutas limpios. **Documentación:** DS-2026-12-28-01, PD-2026-12-28-01 y 02 abiertas.
+**Tests:** TF-ECF-01 a 03 (`EjemploAgendaTest`, `EjemplosInformeTest`), TF-INT-G02 adaptado y TF-RBK-01 ampliado (la base no trae tipos de valoración). Regresión del encargo en verde con `vida_testing`: `DatosInicialesSeederTest`, `CentroMinimoFuncionalTest`, `SinDatosMunicipalesEnNucleoTest`, `FallosSeedersMunicipalesTest`, `CargarPaqueteTest`, `MundosDelPaqueteTest`, `DemoAditivoTest` y `DemoCiamTest`. Pint y PHPStan por rutas limpios. **Documentación:** DS-2026-12-28-01 aplicada (tipos de valoración, fuera de la 1.0); PD-2026-12-28-01 y 02 abiertas.
 
 ## 2026-12-28 — Propuesta de protección especial en la vía del art. 156 (bloqueantes 1.0, C)
 

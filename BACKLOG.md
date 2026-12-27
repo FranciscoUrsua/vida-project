@@ -77,7 +77,7 @@ Las tareas puramente operativas de preparación y datos de staging se trasladan 
 
 ## 2.2 Cierre de capas, mundos y documentación del producto
 
-- **Tipos de valoración sin uso** (2026-12-28, Intervención): `TipoValoracion` no tiene pantalla de configuración ni lo usa ninguna pantalla. Pendiente de DS-2026-12-28-01. La separación de capas quedó cerrada el 28 dic 2026; falta incorporar PD-2026-12-28-01 y 02.
+- **Separación de capas:** cerrada el 28 dic 2026; falta incorporar PD-2026-12-28-01 y 02 a la documentación.
 - **Completar los manuales de la 1.0 y el procedimiento de instalación** (2026-12-22): desarrollar y mantener [manual de usuario](docs/manual-usuario/README.md), [manual de administración](docs/manual-administracion/README.md), guías de configuración, entornos/datos y autoría de paquetes municipales. Completar la separación del [runbook genérico](docs/puesta-en-produccion.md) y los detalles propios de Madrid; actualizar las referencias documentales. Mantenerlo coherente con README y la separación de capas. La ayuda contextual y enlaces de portada se analizarán aparte (§3.2).
 - Los defectos de producto o de documentación que se detecten en la aceptación de instalación, mundos e instantáneas y demás recorridos deberán registrarse aquí si bloquean la 1.0. La ejecución manual de aceptación no es deuda de desarrollo.
 
@@ -96,6 +96,8 @@ La fecha de cierre de la versión 1.0 no fija por sí sola la fecha de puesta en
 # 3. 🚀 VERSIÓN 1.x / 2.0
 
 ## 3.1 Versión 1.x — evolución de lo que ya existe
+
+**Tipos de valoración** (2026-12-28, Intervención; fuera de la 1.0 por DS-2026-12-28-01): `TipoValoracion` agrupa fichas en orden, pero no tiene pantalla de configuración ni la usa ninguna pantalla. Añadir ambas cosas. Ejemplo de partida: `vida/tests/Fixtures/EjemploValoracionAsp.php`.
 
 - **Proveedor de la clave maestra de documentos (KMS o HSM)** (B20, 3 dic): evolución de la 1.x; hasta entonces, el fichero (`DOCUMENTOS_CLAVE_MAESTRA_FICHERO`).
 
