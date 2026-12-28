@@ -4,6 +4,7 @@ namespace Modules\Intervencion\Services;
 
 use App\Models\HistoriaSocial;
 use App\Models\User;
+use Illuminate\Support\Facades\Log;
 use Modules\Centro\Models\ListaEspera;
 use Modules\Centro\Models\Prescripcion;
 use Modules\Intervencion\Services\Asignacion\AsignacionReferenciaService;
@@ -17,7 +18,8 @@ use Modules\Mensajes\Services\AlertaService;
  * Resuelve el TSR de una persona por `AsignacionReferenciaService::vigente()` sobre su
  * historia y avisa por `AlertaService`; ninguna alerta de plazas queda solo en el log.
  * Sin referencia vigente, el aviso de asignación va a la supervisión del centro de la
- * historia. Las alertas no nombran a la persona (pueden leerlas usuarios que no la ven).
+ * historia y, sin historia con centro, a quien hizo la prescripción (DS-2026-12-28-03).
+ * Las alertas no nombran a la persona (pueden leerlas usuarios que no la ven).
  */
 class AvisoPlazasService
 {
@@ -45,8 +47,8 @@ class AvisoPlazasService
     }
 
     /**
-     * Avisa de que se ha asignado plaza a una prescripción: al TSR vigente o, sin él, a la
-     * supervisión del centro de la historia.
+     * Avisa de que se ha asignado plaza a una prescripción: al TSR vigente; sin él, a la
+     * supervisión del centro de la historia; sin historia con centro, a quien la prescribió.
      */
     public function avisarAsignacion(Prescripcion $prescripcion): void
     {
@@ -67,6 +69,24 @@ class AvisoPlazasService
         }
 
         $uoId = $this->historiaDe($prescripcion->ciudadano_id)?->unidad_organizativa_id;
+        $prescriptor = $uoId === null ? User::where('profesional_id', $prescripcion->profesional_id)->first() : null;
+
+        if ($prescriptor !== null) {
+            $this->alertas->crear([
+                'cuerpo' => 'Se ha asignado plaza a una prescripción que hiciste a una persona sin Historia Social. Revísala.',
+                'destinatario_type' => DestinatarioType::Usuario,
+                'destinatario_usuario_id' => $prescriptor->id,
+            ] + $datos);
+
+            return;
+        }
+
+        // `alertas` exige una UO para la supervisión
+        if ($uoId === null) {
+            Log::warning('Plaza asignada sin nadie a quien avisar', ['prescripcion_id' => $prescripcion->id]);
+
+            return;
+        }
 
         $this->alertas->crear([
             'cuerpo' => 'Se ha asignado plaza a una prescripción de una persona sin profesional de referencia. Asígnale referencia y revisa la prescripción.',

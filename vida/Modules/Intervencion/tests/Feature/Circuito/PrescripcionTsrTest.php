@@ -2,8 +2,10 @@
 
 namespace Modules\Intervencion\Tests\Feature\Circuito;
 
+use App\Models\Ciudadano;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Log;
 use Livewire\Livewire;
 use Modules\Agenda\Models\PerfilHorarioProfesional;
@@ -17,6 +19,7 @@ use Modules\Centro\Services\PrescripcionService;
 use Modules\Intervencion\Http\Livewire\AsignarPlazaModal;
 use Modules\Intervencion\Models\AsignacionProfesional;
 use Modules\Intervencion\Services\Asignacion\AsignacionReferenciaService;
+use Modules\Intervencion\Services\AvisoPlazasService;
 use Modules\Intervencion\Tests\Concerns\CircuitoTestSetup;
 use Modules\Mensajes\Models\Alerta;
 use PHPUnit\Framework\Attributes\Test;
@@ -26,7 +29,7 @@ use Tests\TestCase;
  * Grupo E — Plazas y profesional de referencia (TF-CIR-34 y 35; fase 3, F3-8).
  *
  * Ninguna alerta de plazas queda solo en el log: va al TSR vigente o, sin él, a la
- * supervisión del centro de la historia.
+ * supervisión del centro de la historia; sin historia, a quien prescribió (DS-2026-12-28-03).
  */
 class PrescripcionTsrTest extends TestCase
 {
@@ -74,6 +77,38 @@ class PrescripcionTsrTest extends TestCase
         $this->assertTrue(Alerta::pendientesPara($this->supNorte)->where('origen_type', Prescripcion::class)->where('origen_id', $otra->id)->exists());
 
         Log::shouldNotHaveReceived('info');
+    }
+
+    /** TF-CIR-44 — Sin Historia Social ni referencia, avisa a quien prescribió, no a la supervisión, y sin nombrar a la persona. */
+    #[Test]
+    public function tf_cir_44_sin_historia_avisa_a_quien_prescribio(): void
+    {
+        $sinHistoria = Ciudadano::factory()->create(['nombre' => 'Remedios', 'apellido1' => 'Sinhistoria']);
+        $prescripcion = $this->prescripcionEnEspera($sinHistoria->id);
+
+        app(AvisoPlazasService::class)->avisarAsignacion($prescripcion);
+
+        $alerta = Alerta::where('origen_type', Prescripcion::class)->where('origen_id', $prescripcion->id)->sole();
+        $this->assertSame([$this->tsNorte->id], $alerta->destinatarios()->pluck('usuario_id')->all());
+        $this->assertStringNotContainsString('Remedios', $alerta->titulo.$alerta->cuerpo);
+        $this->assertStringNotContainsString('Sinhistoria', $alerta->titulo.$alerta->cuerpo);
+    }
+
+    /** TF-CIR-45 — Si quien prescribió ya no tiene cuenta, queda constancia en el log. [negativo] */
+    #[Test]
+    public function tf_cir_45_sin_prescriptor_queda_en_el_log(): void
+    {
+        $prescripcion = $this->prescripcionEnEspera(Ciudadano::factory()->create()->id);
+        $this->tsNorte->forceFill(['profesional_id' => null])->saveQuietly();
+        $niveles = [];
+        Log::listen(function (MessageLogged $mensaje) use (&$niveles): void {
+            $niveles[] = $mensaje->level;
+        });
+
+        app(AvisoPlazasService::class)->avisarAsignacion($prescripcion);
+
+        $this->assertSame(['warning'], $niveles);
+        $this->assertSame(0, Alerta::count());
     }
 
     /** TF-CIR-35 — La lista de espera usa el TSR vigente al liberarse una plaza. */
