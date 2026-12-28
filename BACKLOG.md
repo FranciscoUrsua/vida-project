@@ -19,6 +19,8 @@ Decisiones del 28 dic 2026 (17:35 CET): [encargo del 28 dic](docs/instrucciones-
 
 ## 1.4 Calidad de código, tests y rendimiento
 
+**Correcciones del informe de calidad del 28 de diciembre** (2026-12-28) · transversal. Cuatro hallazgos de gravedad media o baja: la clave `css_general` en el validador genérico de paquetes, la confirmación de «proponer protección especial» duplicada (una en un componente Livewire), las decisiones de adscripciones en `EditUsuario` y `AuditorUi` (1.132 líneas). Encargado a Claude CLI: [correcciones del informe del 28 dic](docs/instrucciones-cli/grok/2026-12-correcciones-informe-28-dic.md).
+
 **Retirar una ausencia registrada** (2026-12-28) · Agenda. Borrarla no devuelve la agenda del día: la línea del cuadrante sigue anulada y sus huecos y ajustes no vuelven. Respondida el 28 dic 2026 (DS-2026-12-28-02): al borrarla, devolver la línea del cuadrante, los huecos libres y los ajustes de hoy en adelante, sin recuperar las citas canceladas. Encargado a Claude CLI: [encargo del 28 dic](docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md). El resto del pendiente del 27 dic queda cerrado: con la línea anulada, no reaplicar los ajustes es lo correcto.
 
 **Symfony 8 (actualización mayor)** (2026-12-03, D-04) · Dependencias PHP. `composer update laravel/framework --with-dependencies` subía los componentes de Symfony de 7.4 a 8.2; se descartó al corregir los avisos de Laravel y solo se subió el framework (12.75.0). Aplazado a Laravel 13 (Francisco, 28 dic 2026), coherente con la entrada de deuda técnica «Symfony fijado a `^7.4`» de §3.1.
