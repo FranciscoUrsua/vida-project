@@ -83,6 +83,15 @@ class ConfiguracionEfectivaTest extends TestCase
         $this->assertSame($todas, $this->config()->tiposFicha($this->cssNorte)->pluck('id')->sort()->values()->all());
     }
 
+    /** TF-LFM-15 — Desactivar la única ficha elegida deja el tipo sin fichas; no equivale a no haber elegido ninguna. */
+    #[Test]
+    public function tf_lfm_15_una_ficha_elegida_y_desactivada_no_abre_todas(): void
+    {
+        $this->fichaVG->update(['activo' => false]);
+
+        $this->assertSame([], $this->config()->tiposFicha($this->ciamVallecas)->pluck('id')->all());
+    }
+
     /** TF-TCE-27 — El público destinatario es del tipo. */
     #[Test]
     public function tf_tce_27_segmentos_solo_en_el_tipo(): void
