@@ -5,9 +5,11 @@ namespace Modules\Usuarios\Services;
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
 use App\Models\UsuarioUo;
+use App\Services\AmbitoUsuario;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Modules\Usuarios\Contracts\SolicitudAprobable;
+use Modules\Usuarios\Models\AmpliacionOrganigrama;
 use Modules\Usuarios\Models\AprobacionResolucion;
 use Modules\Usuarios\Models\AprobacionRevision;
 use Modules\Usuarios\Models\UsuarioRol;
@@ -28,6 +30,8 @@ use Modules\Usuarios\Support\RequisitoAprobacion;
  */
 class RequisitosAprobacion
 {
+    public function __construct(private readonly AmbitoUsuario $ambito) {}
+
     /** Revisión que se puede resolver, o null si hay que reformular (o la solicitud no está abierta). */
     public function revisionResoluble(SolicitudAprobable $solicitud): ?AprobacionRevision
     {
@@ -79,9 +83,13 @@ class RequisitosAprobacion
         }
 
         $superiores = $this->superiores();
+        $afectados = AmpliacionOrganigrama::pendientes()->pluck('usuario_id');
+        // Quien espera su propia ampliación por un cambio del organigrama aún no es competente ahí
+        $alcanza = fn (User $u, array $uoIds): bool => ! $afectados->contains($u->id) || array_diff($uoIds, $this->ambito->uoIds($u)) === [];
         $candidatos = $this->aprobadoresOrdinarios($excluidos);
         $comunes = $revision->uo_origen_id === null ? collect() : $candidatos->filter(
             fn (User $u) => $this->esSuperiorATodas($u, [...$ambito, $revision->uo_origen_id], $superiores)
+                && $alcanza($u, [...$ambito, $revision->uo_origen_id])
         )->values();
         $respaldo = null;
         $porResolver = [];
@@ -89,6 +97,7 @@ class RequisitosAprobacion
         foreach ($solicitud->uosPorAprobar() as $uoId) {
             $delCentro = count($ambito) === 1 ? collect() : $candidatos->filter(
                 fn (User $u) => array_intersect($this->uosDe($u), [$uoId, ...($superiores[$uoId] ?? [])]) !== []
+                    && $alcanza($u, [$uoId])
             )->values();
             $ordinarios = $comunes->isNotEmpty() || $delCentro->isNotEmpty();
             $dadas = $aprobadas->where('unidad_organizativa_id', $uoId);

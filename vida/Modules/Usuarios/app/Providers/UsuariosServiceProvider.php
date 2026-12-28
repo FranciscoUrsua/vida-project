@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Modules\Usuarios\Console\Commands\ReconciliarRoles;
 use Modules\Usuarios\Models\AmpliacionAdscripcion;
+use Modules\Usuarios\Models\AmpliacionOrganigrama;
 use Modules\Usuarios\Models\Profesional;
 use Modules\Usuarios\Models\UsuarioRol;
 use Modules\Usuarios\Policies\HistoriaSocialPolicy;
@@ -51,5 +52,6 @@ class UsuariosServiceProvider extends ServiceProvider
         Gate::policy(Profesional::class, ProfesionalPolicy::class);
         Gate::policy(UsuarioRol::class, SolicitudAprobablePolicy::class);
         Gate::policy(AmpliacionAdscripcion::class, SolicitudAprobablePolicy::class);
+        Gate::policy(AmpliacionOrganigrama::class, SolicitudAprobablePolicy::class);
     }
 }

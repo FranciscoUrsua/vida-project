@@ -11,6 +11,8 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
 use Modules\Centro\Models\Centro;
 use Modules\Intervencion\Enums\EstadoPlan;
+use Modules\Usuarios\Models\AmpliacionOrganigrama;
+use Modules\Usuarios\Services\AmpliacionAdscripcionService;
 
 /**
  * Único punto de cálculo del ámbito de un usuario (RN-13 de docs/modulo-tipo-centro.md).
@@ -245,38 +247,93 @@ class AmbitoUsuario
     }
 
     /**
-     * Calcula el ámbito con una CTE recursiva (orgánica) unida a los centros por la funcional.
+     * Ámbito que daría el organigrama sin descontar las ampliaciones pendientes de aprobar. No es el
+     * del usuario: solo para saber si una ampliación sigue teniendo sentido (§2.8).
+     *
+     * @return list<int>
+     */
+    public function uoIdsSegunOrganigrama(User $usuario): array
+    {
+        return $this->consultar($usuario)['uoIds'];
+    }
+
+    /**
+     * El ámbito del organigrama sin lo que han metido en él movimientos de UO aún sin aprobar, si
+     * el usuario tiene un rol con aprobación previa (Usuarios y permisos §2.8).
      *
      * @return list<int>
      */
     private function calcular(User $usuario): array
     {
+        ['uoIds' => $uoIds, 'conPendientes' => $conPendientes] = $this->consultar($usuario);
+
+        if (! $conPendientes || ! app(AmpliacionAdscripcionService::class)->tieneRolConAprobacionPrevia($usuario->id)) {
+            return $uoIds;
+        }
+
+        $pendientes = AmpliacionOrganigrama::pendientes()->where('usuario_id', $usuario->id)->get();
+        $efectivo = $this->consultar(
+            $usuario,
+            $pendientes->pluck('unidad_organizativa_id')->all(),
+            $pendientes->pluck('uo_conservadas')->flatten()->all(),
+        )['uoIds'];
+
+        return array_values(array_intersect($efectivo, $uoIds));
+    }
+
+    /**
+     * Calcula el ámbito con una CTE recursiva (orgánica) unida a los centros por la funcional.
+     *
+     * @param array<int> $cortadas UO por las que no se baja desde su padre
+     * @param array<int> $conservadas UO que se añaden como punto de partida
+     *
+     * @return array{uoIds: list<int>, conPendientes: bool}
+     */
+    private function consultar(User $usuario, array $cortadas = [], array $conservadas = []): array
+    {
         $filas = DB::select(<<<'SQL'
             WITH RECURSIVE organicas AS (
                 SELECT uo.id
                 FROM unidades_organizativas uo
-                JOIN usuario_uo a ON a.unidad_organizativa_id = uo.id
-                WHERE a.usuario_id = :usuario
-                  AND (a.fecha_fin IS NULL OR a.fecha_fin >= CURRENT_DATE)
-                  AND uo.activa = true
-                  AND uo.deleted_at IS NULL
+                WHERE uo.deleted_at IS NULL
+                  AND (uo.id = ANY(CAST(:conservadas AS bigint[]))
+                    OR (uo.activa = true AND EXISTS (
+                        SELECT 1 FROM usuario_uo a
+                        WHERE a.unidad_organizativa_id = uo.id
+                          AND a.usuario_id = :usuario
+                          AND (a.fecha_fin IS NULL OR a.fecha_fin >= CURRENT_DATE)
+                    )))
                 UNION
                 SELECT hija.id
                 FROM unidades_organizativas hija
                 JOIN organicas o ON hija.parent_id = o.id
                 WHERE hija.deleted_at IS NULL
+                  AND hija.id <> ALL(CAST(:cortadas AS bigint[]))
+            ), ambito AS (
+                SELECT id FROM organicas
+                UNION
+                SELECT c.unidad_organizativa_id
+                FROM centros c
+                JOIN tipos_centro t ON t.id = c.tipo_centro_id
+                WHERE c.activo = true
+                  AND c.deleted_at IS NULL
+                  AND c.unidad_organizativa_id IS NOT NULL
+                  AND t.unidad_organizativa_id IN (SELECT id FROM organicas)
             )
-            SELECT id FROM organicas
-            UNION
-            SELECT c.unidad_organizativa_id
-            FROM centros c
-            JOIN tipos_centro t ON t.id = c.tipo_centro_id
-            WHERE c.activo = true
-              AND c.deleted_at IS NULL
-              AND c.unidad_organizativa_id IS NOT NULL
-              AND t.unidad_organizativa_id IN (SELECT id FROM organicas)
-            SQL, ['usuario' => $usuario->id]);
+            SELECT id, EXISTS (
+                SELECT 1 FROM ampliaciones_organigrama p WHERE p.usuario_id = :afectado AND p.estado = 'pendiente'
+            ) AS con_pendientes
+            FROM ambito
+            SQL, [
+            'conservadas' => '{'.implode(',', array_map('intval', $conservadas)).'}',
+            'usuario' => $usuario->id,
+            'cortadas' => '{'.implode(',', array_map('intval', $cortadas)).'}',
+            'afectado' => $usuario->id,
+        ]);
 
-        return array_values(array_map(fn ($fila) => (int) $fila->id, $filas));
+        return [
+            'uoIds' => array_values(array_map(fn ($fila) => (int) $fila->id, $filas)),
+            'conPendientes' => $filas !== [] && (bool) $filas[0]->con_pendientes,
+        ];
     }
 }

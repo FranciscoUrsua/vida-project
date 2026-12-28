@@ -8,6 +8,7 @@ use Modules\Centro\Models\Centro;
 use Modules\Centro\Models\Red;
 use Modules\Prestaciones\Models\Prestacion;
 use Modules\Usuarios\Models\AmpliacionAdscripcion;
+use Modules\Usuarios\Models\AmpliacionOrganigrama;
 use Modules\Usuarios\Models\Profesional;
 use Modules\Usuarios\Models\UsuarioRol;
 
@@ -40,7 +41,7 @@ class EstadoSistemaWidget extends BaseWidget
             Stat::make('Profesionales activos', Profesional::activos()->count())
                 ->icon('heroicon-o-users'),
 
-            Stat::make('Roles pendientes', UsuarioRol::pendientes()->count() + AmpliacionAdscripcion::pendientes()->count())
+            Stat::make('Roles pendientes', UsuarioRol::pendientes()->count() + AmpliacionAdscripcion::pendientes()->count() + AmpliacionOrganigrama::pendientes()->count())
                 ->description('requieren aprobación')
                 ->icon('heroicon-o-shield-exclamation')
                 ->color('warning'),

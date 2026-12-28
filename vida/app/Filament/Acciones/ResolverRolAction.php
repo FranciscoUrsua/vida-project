@@ -13,6 +13,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
 use Modules\Usuarios\Models\AmpliacionAdscripcion;
+use Modules\Usuarios\Models\AmpliacionOrganigrama;
 use Modules\Usuarios\Models\UsuarioRol;
 use Modules\Usuarios\Services\ResolucionRolesService;
 use Modules\Usuarios\Services\SolicitudesAprobacion;
@@ -40,7 +41,7 @@ final class ResolverRolAction
             ->form(fn (User $record): array => [
                 Select::make('solicitud_id')
                     ->label('Solicitud')
-                    ->options(self::resolubles($record)->mapWithKeys(fn (UsuarioRol|AmpliacionAdscripcion $s) => [
+                    ->options(self::resolubles($record)->mapWithKeys(fn (UsuarioRol|AmpliacionAdscripcion|AmpliacionOrganigrama $s) => [
                         $s->clave() => ucfirst($s->descripcion()).' · solicitada el '.$s->created_at->format('d/m/Y'),
                     ]))
                     ->default(self::resolubles($record)->first()?->clave())
@@ -62,7 +63,7 @@ final class ResolverRolAction
     /**
      * Solicitudes pendientes del usuario que el actor puede resolver.
      *
-     * @return Collection<int, UsuarioRol|AmpliacionAdscripcion>
+     * @return Collection<int, UsuarioRol|AmpliacionAdscripcion|AmpliacionOrganigrama>
      */
     public static function resolubles(User $usuario): Collection
     {

@@ -15,6 +15,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Modules\Usuarios\Contracts\SolicitudAprobable;
 use Modules\Usuarios\Models\AmpliacionAdscripcion;
+use Modules\Usuarios\Models\AmpliacionOrganigrama;
 use Modules\Usuarios\Models\UsuarioRol;
 use Modules\Usuarios\Services\RequisitosAprobacion;
 use Modules\Usuarios\Services\SolicitudesAprobacion;
@@ -36,7 +37,7 @@ final class ReformularSolicitudAction
             ->form(fn (User $record): array => [
                 Select::make('solicitud_id')
                     ->label('Solicitud')
-                    ->options(self::gestionables($record)->mapWithKeys(fn (UsuarioRol|AmpliacionAdscripcion $s) => [$s->clave() => ucfirst($s->descripcion())]))
+                    ->options(self::gestionables($record)->mapWithKeys(fn (UsuarioRol|AmpliacionAdscripcion|AmpliacionOrganigrama $s) => [$s->clave() => ucfirst($s->descripcion())]))
                     ->default(self::gestionables($record)->first()?->clave())
                     ->live()
                     ->required(),
@@ -61,7 +62,7 @@ final class ReformularSolicitudAction
     /**
      * Las que hay que reformular y las ampliaciones pendientes, que se pueden retirar siempre.
      *
-     * @return Collection<int, UsuarioRol|AmpliacionAdscripcion>
+     * @return Collection<int, UsuarioRol|AmpliacionAdscripcion|AmpliacionOrganigrama>
      */
     private static function gestionables(User $usuario): Collection
     {

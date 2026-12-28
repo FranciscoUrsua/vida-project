@@ -21,6 +21,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Modules\Organizacion\Services\ConfiguracionService;
 use Modules\Usuarios\Models\AmpliacionAdscripcion;
+use Modules\Usuarios\Models\AmpliacionOrganigrama;
 use Modules\Usuarios\Models\UsuarioRol;
 use Modules\Usuarios\Services\ResolucionRolesService;
 use Modules\Usuarios\Services\SolicitudesAprobacion;
@@ -36,7 +37,7 @@ use Modules\Usuarios\Services\SolicitudesAprobacion;
  *
  * @property string $tabActiva
  * @property string $motivoDenegacion
- * @property-read SupportCollection<int, UsuarioRol|AmpliacionAdscripcion> $solicitudesRol
+ * @property-read SupportCollection<int, UsuarioRol|AmpliacionAdscripcion|AmpliacionOrganigrama> $solicitudesRol
  * @property string|null $solicitudActiva
  * @property-read Collection<int, AccesoProtegido> $accesosPendientes
  */
@@ -152,7 +153,7 @@ class AprobacionesPage extends Component
     /**
      * Solicitudes que puede resolver quien mira, con la misma regla que las acciones.
      *
-     * @return SupportCollection<int, UsuarioRol|AmpliacionAdscripcion>
+     * @return SupportCollection<int, UsuarioRol|AmpliacionAdscripcion|AmpliacionOrganigrama>
      */
     #[Computed]
     public function solicitudesRol(): SupportCollection
@@ -163,7 +164,7 @@ class AprobacionesPage extends Component
     }
 
     /** Qué aprobación falta, para la lista. */
-    public function situacionDe(UsuarioRol|AmpliacionAdscripcion $solicitud): string
+    public function situacionDe(UsuarioRol|AmpliacionAdscripcion|AmpliacionOrganigrama $solicitud): string
     {
         return app(SolicitudesAprobacion::class)->situacion($solicitud);
     }

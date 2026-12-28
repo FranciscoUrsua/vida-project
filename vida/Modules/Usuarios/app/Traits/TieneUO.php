@@ -75,7 +75,8 @@ trait TieneUO
         foreach ($idsUoUsuario as $idUoUsuario) {
             /** @var UnidadOrganizativa|null $uoUsuario */
             $uoUsuario = UnidadOrganizativa::find($idUoUsuario);
-            if ($uoUsuario && $uo->isDescendantOf($uoUsuario)) {
+            // Una UO pendiente de aprobar por un cambio del organigrama aún no cuenta (§2.8)
+            if ($uoUsuario && $uo->isDescendantOf($uoUsuario) && in_array($uo->id, $this->uoSubtreeIds(), true)) {
                 return true;
             }
         }

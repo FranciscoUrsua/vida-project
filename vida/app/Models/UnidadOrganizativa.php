@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Modules\Centro\Models\Centro;
+use Modules\Usuarios\Services\AmpliacionOrganigramaService;
 use Staudenmeir\LaravelAdjacencyList\Eloquent\HasRecursiveRelationships;
 
 /**
@@ -84,6 +85,21 @@ class UnidadOrganizativa extends Model
                 throw new DomainException('La UO de un centro no puede tener UO hijas (RN-14).');
             }
         });
+    }
+
+    /**
+     * Moverla puede ampliar el ámbito de usuarios con roles de aprobación previa: esa ampliación
+     * queda pendiente en la misma transacción (Usuarios y permisos §2.8).
+     *
+     * @param array<string, mixed> $options
+     */
+    public function save(array $options = []): bool
+    {
+        $guardar = fn (): bool => parent::save($options);
+
+        return $this->exists && $this->isDirty('parent_id')
+            ? app(AmpliacionOrganigramaService::class)->mover($this, $guardar)
+            : $guardar();
     }
 
     /**

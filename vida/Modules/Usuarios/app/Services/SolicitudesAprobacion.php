@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Modules\Usuarios\Contracts\SolicitudAprobable;
 use Modules\Usuarios\Models\AmpliacionAdscripcion;
+use Modules\Usuarios\Models\AmpliacionOrganigrama;
 use Modules\Usuarios\Models\AprobacionResolucion;
 use Modules\Usuarios\Models\AprobacionRevision;
 use Modules\Usuarios\Models\UsuarioRol;
@@ -41,15 +42,17 @@ class SolicitudesAprobacion
     /**
      * Deja la solicitud con una revisión nueva sobre el ámbito real. Llamar dentro de una transacción.
      *
+     * @param bool $exigirOrigen Al mover una UO no se elige origen: con varias adscripciones queda sin él
+     *
      * @throws DomainException Si el origen no es del autor o tiene varios y no elige.
      */
-    public function emitirRevision(SolicitudAprobable $solicitud, ?User $autor, ?int $uoOrigenId = null, ?string $motivo = null): AprobacionRevision
+    public function emitirRevision(SolicitudAprobable $solicitud, ?User $autor, ?int $uoOrigenId = null, ?string $motivo = null, bool $exigirOrigen = true): AprobacionRevision
     {
         /** @var AprobacionRevision $revision */
         $revision = $solicitud->revisiones()->create([
             'numero' => 1 + (int) $solicitud->revisiones()->max('numero'),
             'autor_id' => $autor?->id,
-            'uo_origen_id' => $this->origen($autor, $uoOrigenId),
+            'uo_origen_id' => $this->origen($autor, $uoOrigenId, $exigirOrigen),
             'ambito' => $solicitud->ambitoReal(),
             'motivo' => $motivo,
         ]);
@@ -137,7 +140,7 @@ class SolicitudesAprobacion
     /**
      * Todas las que siguen abiertas, de las más antiguas a las más recientes.
      *
-     * @return Collection<int, UsuarioRol|AmpliacionAdscripcion>
+     * @return Collection<int, UsuarioRol|AmpliacionAdscripcion|AmpliacionOrganigrama>
      */
     public function abiertas(?User $destinatario = null): Collection
     {
@@ -146,13 +149,16 @@ class SolicitudesAprobacion
         $ampliaciones = AmpliacionAdscripcion::pendientes()->with(['usuario.profesional', 'unidadOrganizativa'])
             ->when($destinatario !== null, fn ($q) => $q->where('usuario_id', $destinatario?->id))->get();
 
-        return collect([...$roles->all(), ...$ampliaciones->all()])->sortBy('created_at')->values();
+        $organigrama = AmpliacionOrganigrama::pendientes()->with(['usuario.profesional', 'unidadOrganizativa'])
+            ->when($destinatario !== null, fn ($q) => $q->where('usuario_id', $destinatario?->id))->get();
+
+        return collect([...$roles->all(), ...$ampliaciones->all(), ...$organigrama->all()])->sortBy('created_at')->values();
     }
 
     /**
      * Las que este usuario puede resolver, con la misma regla que las acciones.
      *
-     * @return Collection<int, UsuarioRol|AmpliacionAdscripcion>
+     * @return Collection<int, UsuarioRol|AmpliacionAdscripcion|AmpliacionOrganigrama>
      */
     public function resolublesPor(User $actor, ?User $destinatario = null): Collection
     {
@@ -164,11 +170,15 @@ class SolicitudesAprobacion
     }
 
     /** Solicitud por su clave de formulario («rol-12»). */
-    public function porClave(string $clave): UsuarioRol|AmpliacionAdscripcion
+    public function porClave(string $clave): UsuarioRol|AmpliacionAdscripcion|AmpliacionOrganigrama
     {
         [$tipo, $id] = array_pad(explode('-', $clave, 2), 2, '');
 
-        return $tipo === 'ampliacion' ? AmpliacionAdscripcion::findOrFail((int) $id) : UsuarioRol::findOrFail((int) $id);
+        return match ($tipo) {
+            'ampliacion' => AmpliacionAdscripcion::findOrFail((int) $id),
+            'organigrama' => AmpliacionOrganigrama::findOrFail((int) $id),
+            default => UsuarioRol::findOrFail((int) $id),
+        };
     }
 
     /** En qué punto está, para quien la pidió o la resuelve. */
@@ -200,7 +210,7 @@ class SolicitudesAprobacion
     /**
      * @throws DomainException
      */
-    private function origen(?User $autor, ?int $uoOrigenId): ?int
+    private function origen(?User $autor, ?int $uoOrigenId, bool $exigir): ?int
     {
         // Sin adscripciones no hay origen y, por tanto, tampoco superior ordinario
         $origenes = $autor === null ? [] : array_keys($this->origenesDe($autor));
@@ -211,8 +221,8 @@ class SolicitudesAprobacion
                 : throw new DomainException('La unidad desde la que asignas tiene que ser una de tus adscripciones.');
         }
 
-        return count($origenes) <= 1
-            ? ($origenes[0] ?? null)
+        return count($origenes) <= 1 || ! $exigir
+            ? (count($origenes) === 1 ? $origenes[0] : null)
             : throw new DomainException('Elige la unidad desde la que haces la asignación.');
     }
 }

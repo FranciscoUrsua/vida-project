@@ -112,7 +112,7 @@ class AmpliacionAdscripcionService
         });
     }
 
-    private function tieneRolConAprobacionPrevia(int $usuarioId): bool
+    public function tieneRolConAprobacionPrevia(int $usuarioId): bool
     {
         return User::withTrashed()->find($usuarioId)?->roles()->get()
             ->contains(fn (Model $rol) => $rol instanceof Role && ConfiguracionRol::nivelPara($rol) === ConfiguracionRol::APROBACION_PREVIA) ?? false;

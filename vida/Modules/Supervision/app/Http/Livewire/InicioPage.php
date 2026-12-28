@@ -17,6 +17,7 @@ use Modules\Organizacion\Services\ConfiguracionService;
 use Modules\Supervision\Services\IndicadoresCentroService;
 use Modules\Supervision\Services\SupervisionSidebarDataService;
 use Modules\Usuarios\Models\AmpliacionAdscripcion;
+use Modules\Usuarios\Models\AmpliacionOrganigrama;
 use Modules\Usuarios\Models\UsuarioRol;
 use Modules\Usuarios\Services\SolicitudesAprobacion;
 
@@ -28,7 +29,7 @@ use Modules\Usuarios\Services\SolicitudesAprobacion;
  * pendientes más recientes. No es analítica histórica.
  *
  * @property-read float $ratioCarga
- * @property-read Collection<int, UsuarioRol|AmpliacionAdscripcion> $aprobacionesPendientes
+ * @property-read Collection<int, UsuarioRol|AmpliacionAdscripcion|AmpliacionOrganigrama> $aprobacionesPendientes
  * @property-read float $umbralRatio
  * @property-read Collection<int, array{nombre: string, inicio: string, fin: string, total: int, disponibles: int, reservados: int}> $cuadranteDeHoy
  */
@@ -103,7 +104,7 @@ class InicioPage extends Component
     /**
      * Solicitudes de rol y adscripción que puede resolver (máximo 5).
      *
-     * @return Collection<int, UsuarioRol|AmpliacionAdscripcion>
+     * @return Collection<int, UsuarioRol|AmpliacionAdscripcion|AmpliacionOrganigrama>
      */
     #[Computed]
     public function aprobacionesPendientes(): Collection
