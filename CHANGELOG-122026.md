@@ -17,6 +17,17 @@ Aplicación de `docs/instrucciones-cli/2026-12-27-cierre-bloqueantes-1-0.md`, bl
 
 **Tests:** `ResolucionRolesTest` (TF-APR-01 a 11), `AprobacionMulticentroTest` (TF-APR-20 a 26) y `AmpliacionAdscripcionTest` (TF-APR-30 a 34); adaptados `ResolverRolFilamentTest`, `AprobacionMismaUoTest` (TF-BLQ-20) y `SupervisionTest`. Regresión de roles y adscripciones en verde con `vida_testing`. Negativo: sin la exclusión del asignador fallan TF-APR-03, 05 y 24; sin comparar el ámbito, TF-APR-25; sin la guarda del modelo, TF-APR-32. Pint, PHPStan por rutas, build y `ui:auditar` limpios; el baseline baja 4 entradas. **Documentación:** DS-2026-12-27-01, 02 y 04 aplicadas; PD-2026-12-27-09 y 10 abiertas.
 
+## 2026-12-28 — Flecos de la 1.0: decisiones aprobadas (encargo 3, LF-01)
+
+Aplicación de `docs/instrucciones-cli/2026-12-27-low-hanging-fruit-y-menores.md` §2.
+
+- **Protección al abrir un plan (D-01, DS-2026-12-27-06):** opción «Proponer la protección especial al abrir un plan» en cada tipo de plan, desactivada en todos. Con ella, el borrador del plan muestra la propuesta a quien puede marcar a la persona, con motivo obligatorio y «Continuar sin marcar». Va en el borrador porque quien no lleva la historia solo puede marcar cuando el plan de su centro ya existe. Usa `ProteccionCiudadanoService::marcar` y vuelve a comprobar todo al confirmar. Migración aditiva: `tipos_plan.propone_proteccion`.
+- **Citas por reasignar (D-05, DS-2026-12-27-07):** el contador estaba en la entrada «Ausencias» del menú, pero ni él ni la bandeja veían las citas canceladas al registrar una ausencia, porque llevan otro motivo («Excepción del profesional»). Ahora cuentan y se listan, también si la ausencia se retira después. Esas cancelaciones dejan además su evento en el historial de la cita. Reasignar y descartar solo aceptan citas de la bandeja del centro supervisado: antes el panel cargaba cualquier cita por su identificador.
+- **Encabezados (D-02, DS-2026-12-27-03):** un solo `h1` por pantalla operativa, a 1,5 rem (`$vida-titulo-pagina`). Es el título de la pantalla o, si no lo tiene (Historia Social, plan), el de la barra superior, que hasta ahora se sumaba al de la pantalla.
+- **DS-2026-12-14-03:** la vigilancia de configuración sigue usando «hoy» (TF-BLQ-64). Sin cambios.
+
+**Tests:** TF-LFM-01 a 07; adaptados TF-PFE-01 y `EquivalenciaPaqueteTest` (columna nueva). Regresión: `AusenciasSupervisorTest`, `NoShowProfesionalTest`, `AjustesCuadranteTest`, `VigilanciaConfiguracionCentrosTest` y `ConsultasExpedienteTest`. `ui:auditar`, Pint y PHPStan por rutas, limpios. **Documentación:** PD-2026-12-28-03.
+
 ## 2026-12-28 — Cierre de la separación de capas: seeders históricos (encargo 2)
 
 Aplicación de `docs/instrucciones-cli/2026-12-27-cierre-capas-mundos.md`. Los cuatro seeders de ejemplo no los llamaba ningún flujo; solo TF-INT-G02 usaba uno.

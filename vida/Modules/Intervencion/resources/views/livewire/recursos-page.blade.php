@@ -4,7 +4,7 @@
 
 <div class="op-page p-3 p-lg-4">
 
-    <h1 class="h5 fw-bold mb-3">Recursos y plazas</h1>
+    <h1 class="mb-3">Recursos y plazas</h1>
 
     {{-- Previsión de liberaciones (solo en pestaña pendientes) --}}
     @if($pestana === 'pendientes' && $this->previsionLiberaciones->isNotEmpty())

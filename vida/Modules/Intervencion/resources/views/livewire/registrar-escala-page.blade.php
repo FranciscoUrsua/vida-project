@@ -8,7 +8,7 @@
         <x-heroicon-o-arrow-left class="icon-14" aria-hidden="true"/> {{ $this->volverTexto() }}
     </a>
 
-    <h1 class="h5 fw-bold mb-3">Aplicar escala</h1>
+    <h1 class="mb-3">Aplicar escala</h1>
 
     {{-- Selector: solo desde un encargo, con las escalas de su área (EA-2) --}}
     @if(($escalas = $this->escalasDisponibles()) !== null)

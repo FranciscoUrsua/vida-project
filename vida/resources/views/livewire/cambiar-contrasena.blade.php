@@ -3,7 +3,7 @@
 <div class="row justify-content-center g-0 p-3 p-lg-4">
 <div class="col-12 col-md-8 col-lg-6 col-xl-5">
 
-    <h1 class="h5 fw-bold mb-1">Cambiar contraseña</h1>
+    <h1 class="mb-1">Cambiar contraseña</h1>
     <p class="small text-body-secondary mb-3">
         Requisitos: {{ $requisitos }}. Al cambiarla se cierran las sesiones que tengas abiertas en otros equipos.
     </p>

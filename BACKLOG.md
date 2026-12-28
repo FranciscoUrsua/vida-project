@@ -27,10 +27,6 @@ Las tareas puramente operativas de preparación y datos de staging se trasladan 
 
 ## 1.3 Funcionalidad pequeña con mucho uso
 
-- **Proteger al abrir un PIA de violencia de género** (2026-12-13, D-01) · Intervención/Ciudadanía: abrir un PIA del CIAM no marca a la persona como protegida; hay que hacerlo a mano desde la ficha. Aprobado (DS-2026-12-27-06): capacidad configurable por tipo, desactivada por defecto, con confirmación individual, permisos y motivo; sin marcado/desmarcado automático. Pendiente implementar.
-
-- **Encabezados de página** (2026-12-17, superficie operativa, D-02): unos 30 `h1` llevan la clase de otro encabezado (`h1 class="h4"`, `"h5"`…); en la ficha se cambió a `fs-4` con «Volver a la persona». Aprobado (DS-2026-12-27-03): 1,5 rem y un `h1` semántico por página operativa; aplicar en el encargo de flecos. La Historia Social y el plan no tienen `h1`: el nombre de la persona va en un `div` del resumen compartido.
-
 - **Ámbitos de los CSS por secciones censales** (2026-12-27, Municipios/Centro): los del paquete de Madrid son un criterio provisional por barrios (DS-2026-12-26-06). Para producción real, sustituirlos por las zonas de influencia oficiales, que van por secciones censales; el validador y el cargador solo admiten hoy ámbitos por barrios.
 
 ## 1.4 Calidad de código, tests y rendimiento
@@ -57,7 +53,6 @@ Las tareas puramente operativas de preparación y datos de staging se trasladan 
 - Última medición registrada, 26 dic (LHF-13): Historia Social 48 consultas y plan 66 (con el bloque de prescripciones de LHF-03); `ConsultasExpedienteTest` fija los techos en 60 y 90. Se mide con `VIDA_INFORME_CONSULTAS=1`. La repetición más clara es `colectivo_extra_protegido` (7× y 11×), desde `CiudadanoPolicy`, `AmbitoUsuario` y `HistoriaSocial`, además de consultas de policies y ámbito. Una eventual memoización por petición en la ruta de autorización precisa diseño y pruebas propios (validez, cambios de protección y adscripción, workers).
 
 **Tabla heredada `apuntes`** (2026-12-26, transversal): el modelo `App\Models\Apunte` se retiró en LHF-15, pero la migración `2026_03_11_153336_create_apuntes_table` sigue creando la tabla del stub de marzo; los apuntes reales están en `plan_apuntes`. Retirarla es una migración que borra una tabla: necesita autorización y comprobar antes que está vacía en las instalaciones existentes.
-- **Contador de citas por reasignar tras una ausencia** (2026-11-28, D-05) · Agenda: lo calculaba el sidebar `agenda.supervisor.sidebar`, retirado porque ninguna vista lo pintaba. Aprobado (DS-2026-12-27-07): contador visible en Supervisión limitado al ámbito supervisado, con enlace a la bandeja existente si la hay; reutilizar `SupervisionSidebarDataService`. Pendiente implementar.
 
 ---
 

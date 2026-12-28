@@ -1,7 +1,7 @@
 {{-- Pendientes de firma y de revisión de los centros y servicios del usuario (paso 7.4 de consentimientos). --}}
 <div class="op-page">
     <section class="p-3">
-        <h1 class="h5 fw-semibold mb-3">Consentimientos pendientes</h1>
+        <h1 class="mb-3">Consentimientos pendientes</h1>
 
         <div class="row g-2 mb-3">
             <div class="col-sm-6 col-lg-4">

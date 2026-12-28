@@ -1343,7 +1343,7 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** Encargos de cierre 1.0, LF — vigilancia y títulos.
 - **Pregunta (literal):** «Low Hanging Fruit: ¿confirmamos que vigilancia de configuración de centros se mide a fecha de hoy (DS-2026-12-14-03, ya implementado), y que los títulos de página operativa se homogeneizan a 1,5 rem con un h1 semántico (D-02)?»
 - **Respuesta (literal):** «Sí, ambas decisiones»
-- **Estado:** pendiente (vigilancia aplicada; títulos pendientes de implementación)
+- **Estado:** aplicada el 2026-12-28 (título único por pantalla, encargo LF-01)
 - **Dónde se aplicó:** Confirma DS-2026-12-14-03 y TF-BLQ-64; regla de tamaño en design system; encargo LF-01.
 
 ---
@@ -1376,7 +1376,7 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** Encargos de cierre 1.0, D-01 — protección al abrir un plan.
 - **Pregunta (literal):** «D-01 de Low Hanging Fruit: ¿aprobamos que un tipo de plan pueda ofrecer marcar protección al abrirlo, desactivado por defecto y con confirmación profesional explícita, motivo obligatorio y permisos de Ciudadanía? No marcar ni desmarcar automáticamente.»
 - **Respuesta (literal):** «Sí, capacidad configurable y confirmación explícita»
-- **Estado:** pendiente (decidida, pendiente de implementación)
+- **Estado:** aplicada el 2026-12-28 (`PropuestaProteccionPlan`, encargo LF-01)
 - **Dónde se aplicó:** §5.1 Intervención y §6.3 Ciudadanía; encargo LF-01.
 
 ---
@@ -1387,7 +1387,7 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** Encargos de cierre 1.0, D-05 — contador de citas por reasignar.
 - **Pregunta (literal):** «D-05: ¿quieres recuperar un contador visible de citas pendientes de reasignar por ausencia en Supervisión?»
 - **Respuesta (literal):** «Sí, contador de las citas pendientes en el ámbito supervisado, con enlace a su bandeja existente si la hay»
-- **Estado:** pendiente (decidida, pendiente de implementación)
+- **Estado:** aplicada el 2026-12-28 (`SupervisionSidebarDataService::citasPorReasignar`, encargo LF-01)
 - **Dónde se aplicó:** §2.9 Agenda; encargo LF-01.
 
 

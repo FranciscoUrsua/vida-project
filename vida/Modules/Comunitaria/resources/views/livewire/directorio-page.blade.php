@@ -5,7 +5,7 @@
 @endphp
 <div class="op-page">
     <header class="d-flex flex-wrap align-items-center gap-2 p-3 border-bottom">
-        <h1 class="h5 fw-semibold mb-0">Directorio comunitario</h1>
+        <h1 class="mb-0">Directorio comunitario</h1>
         @if($this->puedeCrear)
             <div class="ms-auto d-flex gap-2">
                 <button type="button" class="btn btn-outline-primary btn-sm" wire:click="abrirAlta('espacio')">

@@ -15,7 +15,7 @@
                    class="link-secondary small text-decoration-none d-inline-flex align-items-center gap-1">
                     <x-heroicon-o-arrow-left class="icon-12" aria-hidden="true"/> {{ $this->volverTexto() }}
                 </a>
-                <h1 class="h5 fw-bold mb-0 mt-1">
+                <h1 class="mb-0 mt-1">
                     {{ $informe ? $informe->plantilla->nombre : 'Nuevo informe' }}
                     <span class="fw-normal text-body-secondary">· {{ $nombrePersona }}</span>
                 </h1>

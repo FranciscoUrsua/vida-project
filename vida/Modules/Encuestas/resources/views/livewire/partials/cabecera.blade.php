@@ -1,7 +1,7 @@
 {{-- Cabecera de las pantallas de encuestas: título, centro y pestañas que el usuario puede usar --}}
 <header class="p-3 pb-0 border-bottom">
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-        <h1 class="h5 fw-semibold mb-0">Encuestas de satisfacción</h1>
+        <h1 class="mb-0">Encuestas de satisfacción</h1>
         @isset($centro)
             <span class="badge text-bg-light border ms-auto">{{ $centro }}</span>
         @endisset

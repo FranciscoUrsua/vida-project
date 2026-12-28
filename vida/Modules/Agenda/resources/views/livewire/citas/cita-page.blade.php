@@ -14,7 +14,7 @@
     <header class="d-flex flex-wrap align-items-start justify-content-between gap-3">
         <div>
             <p class="small text-uppercase fw-semibold text-body-secondary mb-0">Cita</p>
-            <h1 class="h4 fw-bold mb-1">
+            <h1 class="mb-1">
                 {{ $cita->fecha->locale('es')->isoFormat('dddd D [de] MMMM [de] YYYY') }} · {{ substr((string) $cita->hora_inicio, 0, 5) }}
             </h1>
             <div class="d-flex flex-wrap align-items-center gap-2">

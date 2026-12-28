@@ -26,7 +26,7 @@
     <div>
         <div class="mb-2"><x-op.volver-a-persona :ciudadano-id="$ciudadanoId"/></div>
         <div class="d-flex flex-wrap align-items-center gap-2">
-            <h1 class="fs-4 fw-bold mb-0">
+            <h1 class="mb-0">
                 {{ $ciudadano->nombre_completo ?: '—' }}
             </h1>
             <span class="badge {{ Tonos::nivelIdentificacion($ciudadano->nivel_identificacion)->clasesFuerte() }}">{{ $nivelEtiqueta }}</span>

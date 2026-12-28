@@ -8,7 +8,7 @@
     {{-- ===== Vista enmascarada (C8) ===== --}}
     <div class="px-3 py-4">
         <div class="card card-body">
-            <h1 class="h5 fw-semibold d-flex align-items-center gap-2 mb-2">
+            <h1 class="d-flex align-items-center gap-2 mb-2">
                 <x-heroicon-o-shield-exclamation class="icon-20 text-protected-emphasis" aria-hidden="true"/>
                 Persona con protección especial
                 @if($iniciales !== '')
@@ -65,7 +65,7 @@
         <div class="d-flex align-items-center gap-3">
             <x-avatar :nombre="$d->nombre" />
             <div>
-                <h1 class="h4 fw-bold mb-0">{{ $d->nombre }}</h1>
+                <h1 class="mb-0">{{ $d->nombre }}</h1>
                 @if(! $d->esMenor)
                     <div class="small text-body-secondary">
                         @if($d->fechaNacimiento)

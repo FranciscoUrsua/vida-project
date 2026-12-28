@@ -3,7 +3,7 @@
     <header class="d-flex flex-wrap align-items-end justify-content-between gap-3">
         <div>
             <p class="small text-uppercase fw-semibold text-body-secondary mb-0">Citación</p>
-            <h1 class="h4 fw-bold mb-0">Nueva cita</h1>
+            <h1 class="mb-0">Nueva cita</h1>
         </div>
         <a href="{{ route('agenda.citas.bandeja') }}" wire:navigate class="btn btn-outline-secondary btn-sm">Volver a la bandeja</a>
     </header>

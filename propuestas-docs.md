@@ -128,3 +128,20 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Estado:** pendiente
 
 ---
+
+## PD-2026-12-28-03
+
+- **Fecha y hora:** 2026-12-28 (Europe/Madrid)
+- **Tarea:** Encargo 3, LF-01 — decisiones D-01, D-02 y D-05.
+- **Fichero y sección:** `docs/design-system/README.md` («Títulos principales de la superficie operativa»); `docs/modulo-agenda.md` §2.9 («Indicador de pendientes»); `docs/modulo-intervencion.md` (tipos de plan); `docs/manual-usuario/` (planes y agenda); `docs/manual-administracion/README.md` (tipos de plan).
+- **Texto actual (literal):** en el design system, «(DS-2026-12-27-03; pendiente de aplicar)»; en Agenda, «(DS-2026-12-27-07; pendiente de implementación)»; en el resto no existe.
+- **Texto propuesto:**
+  - Design system: quitar «pendiente de aplicar» y añadir: «El tamaño es `$vida-titulo-pagina`. El `h1` lo pone la pantalla, sin clases de tamaño; si no lo pone, lo es el título de la barra superior.»
+  - Agenda: quitar «pendiente de implementación» y añadir: «Es el número de la entrada «Ausencias» del menú: citas de hoy canceladas por una ausencia, sin reasignar ni descartar, del centro supervisado.»
+  - Intervención: «`propone_proteccion` (desactivado por defecto): mientras el plan es un borrador, propone a quien puede marcar a la persona que valore la protección especial, con motivo. No marca sola ni condiciona el plan (DS-2026-12-27-06).»
+  - Manual de usuario: «Al abrir algunos planes, VIDA360 pregunta si la persona necesita protección especial. Escriba el motivo y pulse «Marcar protección especial», o «Continuar sin marcar». Puede marcarla después desde su ficha.»
+  - Manual de administración: «Tipos de plan → «Proponer la protección especial al abrir un plan»: actívelo en los planes en los que conviene valorarla siempre, por ejemplo los de violencia de género.»
+- **Motivo:** reflejar lo implementado.
+- **Estado:** pendiente
+
+---

@@ -14,6 +14,11 @@
     min-height: 100vh;
 }
 
+.op-layout h1 {
+    font-size: $vida-titulo-pagina;
+    font-weight: 600;
+}
+
 .op-sidebar {
     width: 196px;
     flex-shrink: 0;

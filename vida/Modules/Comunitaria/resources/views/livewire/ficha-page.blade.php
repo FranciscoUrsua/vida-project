@@ -12,7 +12,7 @@
         <a href="{{ route('comunitaria.directorio') }}" wire:navigate class="btn btn-link btn-sm px-0">
             <x-heroicon-o-arrow-left class="icon-16 me-1" aria-hidden="true"/>Directorio
         </a>
-        <h1 class="h5 fw-semibold mb-0">{{ $elemento->nombre }}</h1>
+        <h1 class="mb-0">{{ $elemento->nombre }}</h1>
         <span class="badge text-bg-light border">{{ $esEspacio ? 'Espacio comunitario' : 'Entidad' }}</span>
         @unless($elemento->activo)
             <span class="badge text-bg-secondary">De baja</span>

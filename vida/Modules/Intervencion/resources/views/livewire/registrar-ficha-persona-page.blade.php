@@ -19,7 +19,7 @@
                 Registrar datos
             @endif
         </p>
-        <h1 class="h5 fw-bold mb-1">{{ $this->tipoFicha->nombre }}</h1>
+        <h1 class="mb-1">{{ $this->tipoFicha->nombre }}</h1>
         <p class="small text-body-secondary mb-0">{{ $this->ciudadano->nombre_completo }}</p>
     </header>
 

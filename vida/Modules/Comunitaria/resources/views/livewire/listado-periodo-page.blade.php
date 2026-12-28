@@ -1,7 +1,7 @@
 {{-- Listado de reuniones y sesiones comunitarias por periodo (paso 6.7) --}}
 <div class="op-page">
     <header class="d-flex flex-wrap align-items-center gap-2 p-3 border-bottom">
-        <h1 class="h5 fw-semibold mb-0">Reuniones y sesiones por periodo</h1>
+        <h1 class="mb-0">Reuniones y sesiones por periodo</h1>
     </header>
 
     <section class="p-3 border-bottom" aria-label="Filtros">

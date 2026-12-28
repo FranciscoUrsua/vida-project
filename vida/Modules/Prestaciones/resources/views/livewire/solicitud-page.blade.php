@@ -9,7 +9,7 @@
 <div class="row g-3 mx-0 p-3 p-lg-4">
 
     <div class="col-12 d-flex flex-wrap align-items-center gap-2">
-        <h1 class="h5 mb-0">{{ $s->prestacion->nombre }}</h1>
+        <h1 class="mb-0">{{ $s->prestacion->nombre }}</h1>
         <span class="badge rounded-pill {{ $s->estado->tono()->clasesSuave() }}">{{ $s->estado->label() }}</span>
         <span class="badge text-bg-light border">{{ $s->via->label() }}</span>
         @if($p['verHistoria'])

@@ -10,7 +10,7 @@
         {{ $this->volverTexto() }}
     </a>
 
-    <h1 class="h5 fw-bold mb-3">Registrar valoración</h1>
+    <h1 class="mb-3">Registrar valoración</h1>
 
     {{-- Selector de ficha --}}
     <div class="mb-4">

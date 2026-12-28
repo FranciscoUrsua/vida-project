@@ -1,7 +1,7 @@
 <div>
     <div class="op-page">
         <div class="d-flex align-items-center gap-2 px-3 py-2 border-bottom">
-            <h1 class="h5 fw-semibold mb-0">
+            <h1 class="mb-0">
                 {{ $centro->nombre }} &middot; {{ \Carbon\Carbon::create($anyo, $mes)->translatedFormat('F Y') }}
             </h1>
             @if ($cuadrante)

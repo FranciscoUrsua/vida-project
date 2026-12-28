@@ -16,7 +16,7 @@
     <header class="d-flex flex-wrap align-items-end justify-content-between gap-3">
         <div>
             <p class="small text-uppercase fw-semibold text-body-secondary mb-0">Citación</p>
-            <h1 class="h4 fw-bold mb-0">{{ $this->centro->nombre }}</h1>
+            <h1 class="mb-0">{{ $this->centro->nombre }}</h1>
         </div>
         <a href="{{ route('agenda.citas.nueva') }}" wire:navigate class="btn btn-primary btn-sm">
             <x-heroicon-o-plus class="icon-16 me-1" aria-hidden="true"/>

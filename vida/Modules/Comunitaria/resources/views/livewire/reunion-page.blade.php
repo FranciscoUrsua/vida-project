@@ -11,7 +11,7 @@
         <a href="{{ EnlaceComunitario::deElemento($vinculo->vinculable) }}" wire:navigate class="btn btn-link btn-sm px-0">
             <x-heroicon-o-arrow-left class="icon-16 me-1" aria-hidden="true"/>{{ $vinculo->vinculable->nombre }}
         </a>
-        <h1 class="h5 fw-semibold mb-0">{{ $reunion ? 'Reunión comunitaria' : 'Nueva reunión comunitaria' }}</h1>
+        <h1 class="mb-0">{{ $reunion ? 'Reunión comunitaria' : 'Nueva reunión comunitaria' }}</h1>
         @if($evento)
             <span class="badge text-bg-light border">{{ match ($evento->estado) { 'celebrado' => 'Celebrada', 'cancelado' => 'Cancelada', default => 'Programada' } }}</span>
             @if(! $editando && $evento->estado === 'programado')

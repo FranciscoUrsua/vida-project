@@ -27,7 +27,7 @@
     <header class="d-flex flex-wrap align-items-end justify-content-between gap-3">
         <div>
             <p class="small text-uppercase fw-semibold text-body-secondary mb-0">Agenda del centro</p>
-            <h1 class="h4 fw-bold mb-0">{{ $this->centro->nombre }}</h1>
+            <h1 class="mb-0">{{ $this->centro->nombre }}</h1>
         </div>
 
         <div class="d-flex flex-wrap align-items-end gap-2">

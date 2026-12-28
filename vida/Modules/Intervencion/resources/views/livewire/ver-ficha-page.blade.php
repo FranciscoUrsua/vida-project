@@ -18,7 +18,7 @@
     {{-- Cabecera --}}
     <header class="mb-4">
         <p class="small text-uppercase fw-semibold text-body-secondary mb-1">{{ $this->rotuloFicha() }}</p>
-        <h1 class="h5 fw-bold mb-1">
+        <h1 class="mb-1">
             {{ $this->nombreFicha() }}
             @unless($ficha->completada)
                 <span class="badge bg-warning-subtle text-warning-emphasis align-middle ms-1">Borrador</span>

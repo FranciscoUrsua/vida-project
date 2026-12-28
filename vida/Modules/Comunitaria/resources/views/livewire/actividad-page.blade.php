@@ -9,7 +9,7 @@
         <a href="{{ route('comunitaria.inicio') }}" wire:navigate class="btn btn-link btn-sm px-0">
             <x-heroicon-o-arrow-left class="icon-16 me-1" aria-hidden="true"/>Comunitaria
         </a>
-        <h1 class="h5 fw-semibold mb-0">{{ $actividad?->titulo ?? 'Nueva actividad comunitaria' }}</h1>
+        <h1 class="mb-0">{{ $actividad?->titulo ?? 'Nueva actividad comunitaria' }}</h1>
         @if($actividad)
             <span class="badge text-bg-light border">{{ $actividad->estado->label() }}</span>
             @if($gestiona && $abierta && ! $editando)

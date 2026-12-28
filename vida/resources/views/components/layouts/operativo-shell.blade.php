@@ -39,14 +39,16 @@
             @endif
         </a>
 
+        {{-- Un solo h1 por página (DS-2026-12-27-03): el de la pantalla o, si no trae, este --}}
+        @php $titulo = str_contains((string) $slot, '<h1') ? 'div' : 'h1'; @endphp
         <div class="flex-grow-1 d-flex align-items-center justify-content-center px-3 overflow-hidden" aria-label="Sección actual">
-            <h1 class="d-inline-flex align-items-center gap-2 mw-100 overflow-hidden text-nowrap h5 mb-0 fw-semibold text-body">
+            <{{ $titulo }} class="d-inline-flex align-items-center gap-2 mw-100 overflow-hidden text-nowrap mb-0 fw-semibold text-body">
                 <span>{{ $area }}</span>
                 @if($section)
                     <span class="flex-shrink-0 text-body-secondary" aria-hidden="true">-</span>
                     <span>{{ $section }}</span>
                 @endif
-            </h1>
+            </{{ $titulo }}>
         </div>
 
         @auth
