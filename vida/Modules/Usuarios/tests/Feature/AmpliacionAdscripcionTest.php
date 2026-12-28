@@ -15,6 +15,7 @@ use Modules\Agenda\Models\HorarioCentro;
 use Modules\Agenda\Models\PerfilHorarioProfesional;
 use Modules\Supervision\Http\Livewire\AprobacionesPage;
 use Modules\Usuarios\Models\AmpliacionAdscripcion;
+use Modules\Usuarios\Services\AmpliacionAdscripcionService;
 use Modules\Usuarios\Services\SolicitudesAprobacion;
 use Modules\Usuarios\Tests\Concerns\AprobacionRolesTestSetup;
 use PHPUnit\Framework\Attributes\Test;
@@ -166,5 +167,51 @@ class AmpliacionAdscripcionTest extends TestCase
         $this->coordinador->forceFill(['desactivado_en' => now()])->save();
 
         $this->assertFalse(Gate::forUser($this->supSur)->allows('resolver', AmpliacionAdscripcion::sole()));
+    }
+
+    /** TF-APR-35 — [negativo] Tampoco asignando los campos y guardando el modelo: la adscripción queda como estaba. */
+    #[Test]
+    public function tf_apr_35_guardar_tras_asignar(): void
+    {
+        $adscripcion = $this->coordinador->adscripcionesVigentes()->sole();
+        $adscripcion->update(['fecha_fin' => today()->addMonth()]);
+        $antes = $adscripcion->fresh()->getAttributes();
+        $this->actingAs($this->admJunta);
+
+        foreach ([['unidad_organizativa_id' => $this->uoCssSur->id], ['fecha_fin' => today()->addYear()]] as $cambio) {
+            $copia = $adscripcion->fresh();
+            foreach ($cambio as $campo => $valor) {
+                $copia->{$campo} = $valor;
+            }
+            $this->assertThrows(fn () => $copia->save(), DomainException::class);
+            $this->assertSame($antes, $adscripcion->fresh()->getAttributes());
+        }
+    }
+
+    /** TF-APR-36 — Una adscripción nueva se crea ya o queda solicitada, y el formulario avisa solo de lo segundo. */
+    #[Test]
+    public function tf_apr_36_crear_o_solicitar(): void
+    {
+        $servicio = app(AmpliacionAdscripcionService::class);
+        $datos = fn (int $uoId): array => ['unidad_organizativa_id' => $uoId, 'tipo_vinculo' => 'interno', 'fecha_inicio' => today()->toDateString()];
+        $tecnica = $this->usuario('ts.css.norte', 'intervencion', $this->uoCssNorte);
+
+        // Una UO que ya tiene, o un usuario sin roles con aprobación previa
+        foreach ([[$this->coordinador, $this->uoCssNorte->id], [$tecnica, $this->uoCssSur->id]] as [$usuario, $uoId]) {
+            $resultado = $servicio->crearOSolicitar($usuario, $datos($uoId), $this->admJunta);
+            $this->assertSame($datos($uoId), $resultado->datos);
+            $this->assertNull($resultado->solicitud);
+        }
+        $this->assertSame(0, AmpliacionAdscripcion::count());
+
+        $resultado = $servicio->crearOSolicitar($this->coordinador, $datos($this->uoCssSur->id), $this->admJunta);
+        $this->assertNull($resultado->datos);
+        $this->assertSame(AmpliacionAdscripcion::PENDIENTE, $resultado->solicitud?->estado);
+        $this->assertTrue($resultado->solicitud->is(AmpliacionAdscripcion::sole()));
+        $this->assertSoloCssNorte();
+
+        $aviso = 'Adscripción pendiente de aprobación';
+        $this->anadirDesdeFilament($tecnica, $this->uoCssSur->id)->assertNotNotified($aviso);
+        $this->anadirDesdeFilament($this->coordinador, $this->uoCssSur->id)->assertNotified($aviso);
     }
 }

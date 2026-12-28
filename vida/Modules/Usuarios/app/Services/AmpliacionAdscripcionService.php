@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Modules\Usuarios\Models\AmpliacionAdscripcion;
 use Modules\Usuarios\Models\ConfiguracionRol;
+use Modules\Usuarios\Support\ResultadoAdscripcion;
 use Spatie\Permission\Models\Role;
 
 /**
@@ -77,6 +78,19 @@ class AmpliacionAdscripcionService
         } finally {
             self::$autorizada = false;
         }
+    }
+
+    /**
+     * Adscripción nueva desde un formulario: si no amplía nada, los datos para crearla; si amplía,
+     * queda solicitada y no hay que crearla.
+     *
+     * @param array<string, mixed> $datos
+     */
+    public function crearOSolicitar(User $usuario, array $datos, User $autor, ?int $uoOrigenId = null): ResultadoAdscripcion
+    {
+        return $this->amplia(new UsuarioUo(['usuario_id' => $usuario->id] + $datos))
+            ? ResultadoAdscripcion::solicitada($this->solicitar($usuario, $datos, $autor, $uoOrigenId))
+            : ResultadoAdscripcion::creada($datos);
     }
 
     /**

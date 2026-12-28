@@ -12,6 +12,7 @@ use App\Filament\Resources\UsuarioResource;
 use App\Models\User;
 use App\Models\UsuarioUo;
 use App\Services\Auth\AvisoContrasenaCambiada;
+use DomainException;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
@@ -149,7 +150,11 @@ class EditUsuario extends EditRecord
             $adscripcion->fecha_fin = $fila['fecha_fin'] ?? null;
             $adscripcion->unidad_organizativa_id = (int) ($fila['unidad_organizativa_id'] ?? $adscripcion->unidad_organizativa_id);
 
-            if ($adscripcion->isDirty() && app(AmpliacionAdscripcionService::class)->amplia($adscripcion)) {
+            try {
+                if ($adscripcion->isDirty()) {
+                    app(AmpliacionAdscripcionService::class)->exigirAutorizada($adscripcion);
+                }
+            } catch (DomainException) {
                 Notification::make()->danger()
                     ->title('Esta adscripción no se puede ampliar')
                     ->body('El usuario tiene un rol con aprobación previa. Para llevarlo a otra unidad o alargar la fecha de fin, añade una adscripción nueva: quedará pendiente de aprobación.')
@@ -211,18 +216,12 @@ class EditUsuario extends EditRecord
      */
     public function adscripcionOSolicitud(array $datos): ?array
     {
-        $servicio = app(AmpliacionAdscripcionService::class);
-
-        if (! $servicio->amplia(new UsuarioUo(['usuario_id' => $this->usuario()->id] + $datos))) {
-            return $datos;
-        }
-
         /** @var User $autor */
         $autor = auth()->user();
-        $servicio->solicitar($this->usuario(), $datos, $autor, $this->uoOrigen());
-        $this->hayAmpliaciones = true;
+        $resultado = app(AmpliacionAdscripcionService::class)->crearOSolicitar($this->usuario(), $datos, $autor, $this->uoOrigen());
+        $this->hayAmpliaciones = $this->hayAmpliaciones || $resultado->solicitud !== null;
 
-        return null;
+        return $resultado->datos;
     }
 
     private function uoOrigen(): ?int
