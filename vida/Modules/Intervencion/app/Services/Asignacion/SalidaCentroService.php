@@ -50,7 +50,9 @@ class SalidaCentroService
             Cita::confirmadas()
                 ->where('profesional_id', $profesional->id)
                 ->where('centro_id', $centro->id)
-                ->whereDate('fecha', '>=', today())
+                // RN-21 habla de citas futuras: la de esta mañana ya no se puede reasignar
+                ->where(fn ($q) => $q->whereDate('fecha', '>', today())
+                    ->orWhere(fn ($hoy) => $hoy->whereDate('fecha', today())->where('hora_inicio', '>=', now()->format('H:i:s'))))
                 ->count(),
         );
     }
@@ -160,6 +162,8 @@ class SalidaCentroService
                 'desactivado_por_id' => $actor->id,
             ])->save();
 
+            app(AuditService::class)->registrarEvento(AccionAuditEnum::Desactivacion, $actor, $usuario);
+
             return $usuario;
         });
     }
@@ -230,6 +234,8 @@ class SalidaCentroService
         return DB::transaction(function () use ($profesional, $usuario, $actor) {
             if ($usuario !== null) {
                 $this->desactivarUsuario($usuario, $actor);
+            } elseif ($profesional->activo) {
+                app(AuditService::class)->registrarEvento(AccionAuditEnum::Desactivacion, $actor, $profesional);
             }
 
             $profesional->update([

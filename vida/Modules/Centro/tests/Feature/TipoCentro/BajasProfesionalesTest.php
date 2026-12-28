@@ -21,6 +21,7 @@ use Modules\Agenda\Enums\EstadoCita;
 use Modules\Agenda\Models\Cita;
 use Modules\Agenda\Models\PerfilHorarioProfesional;
 use Modules\Centro\Models\Centro;
+use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Centro\Tests\Concerns\TipoCentroTestSetup;
 use Modules\Intervencion\Models\AsignacionProfesional;
 use Modules\Intervencion\Services\Asignacion\ActividadCasosService;
@@ -312,6 +313,56 @@ class BajasProfesionalesTest extends TestCase
 
         $this->assertNotNull($this->adscripcionDeLaPsicologa($this->uoCiamVallecas->id)->fecha_fin);
         $this->assertSame(EstadoCita::Confirmada, Cita::find($cita->id)->estado);
+    }
+
+    /** TF-LFM-13 — Bloquea la cita de esta tarde; la de esta mañana ya no es futura (RN-21) [negativo]. */
+    #[Test]
+    public function tf_lfm_13_las_citas_pendientes_de_hoy_miran_la_hora(): void
+    {
+        $citaA = function (string $hora): void {
+            $slot = SlotFactory::new()->reservado()->create([
+                'usuario_id' => $this->psicologa->id, 'centro_id' => $this->ciamVallecas->id, 'fecha' => '2026-11-02', 'hora_inicio' => $hora,
+            ]);
+            CitaFactory::new()->create([
+                'slot_id' => $slot->id, 'profesional_id' => $this->psicologa->id, 'tipo_slot_id' => $slot->tipo_slot_id,
+                'centro_id' => $this->ciamVallecas->id, 'fecha' => '2026-11-02', 'hora_inicio' => $hora,
+            ]);
+        };
+        $salida = app(SalidaCentroService::class);
+
+        $citaA('09:00');
+        $this->assertTrue($salida->pendientes($this->psicologa, $this->ciamVallecas)->libre());
+
+        $citaA('16:00');
+        $this->assertSame(1, $salida->pendientes($this->psicologa, $this->ciamVallecas)->citas);
+    }
+
+    /** TF-LFM-14 — Con varios centros, cada enlace abre el suyo; el de un centro ajeno da 404 [positivo + negativo]. */
+    #[Test]
+    public function tf_lfm_14_los_enlaces_abren_el_centro_con_los_casos(): void
+    {
+        $this->casoDe($this->ciamVallecas, $this->psicologa);
+        $this->casoDe($this->ciamUsera, $this->psicologa);
+
+        try {
+            app(SalidaCentroService::class)->desactivarUsuario($this->psicologa, $this->admin);
+            $this->fail('La desactivación con casos pendientes debe rechazarse.');
+        } catch (SalidaCentroBloqueada $e) {
+            $enlaces = $e->enlaces($this->coordIgualdad);
+        }
+        $this->assertSame(['Repartir casos (CIAM Puente de Vallecas)', 'Repartir casos (CIAM Usera)'], array_keys($enlaces));
+
+        foreach ([$this->ciamVallecas, $this->ciamUsera] as $centro) {
+            $url = $enlaces["Repartir casos ({$centro->nombre})"];
+            $this->actingAs($this->coordIgualdad)->get($url)->assertOk();
+            $this->assertSame($centro->id, app(CentroDeUsuario::class)->centroSupervisado($this->coordIgualdad)?->id);
+        }
+
+        // Fuera de su ámbito no se abre ni cambia el centro elegido
+        foreach (['supervision.asignaciones', 'agenda.supervisor.ausencias'] as $ruta) {
+            $this->actingAs($this->coordIgualdad)->get(route($ruta, ['centro' => $this->cssNorte->id]))->assertNotFound();
+        }
+        $this->assertSame($this->ciamUsera->id, app(CentroDeUsuario::class)->centroSupervisado($this->coordIgualdad)?->id);
     }
 
     /** TF-TCE-58 bis — Desactivar exige lo mismo en todos sus centros (RN-22). */

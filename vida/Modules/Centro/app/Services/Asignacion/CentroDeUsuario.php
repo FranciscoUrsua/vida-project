@@ -224,6 +224,22 @@ class CentroDeUsuario
         Session::put(self::CLAVE_SESION_SUPERVISION, $centro->id);
     }
 
+    /**
+     * Elige como supervisado el centro que pide un enlace (`?centro=`). Sin él, sigue el que hubiera;
+     * si no lo supervisa, 404, como el resto de pantallas de un centro ajeno.
+     */
+    public function abrirSupervisado(User $usuario, int|string|null $centroId): void
+    {
+        if ($centroId === null || $centroId === '') {
+            return;
+        }
+
+        $centro = Centro::find((int) $centroId);
+        abort_unless($centro !== null && $this->supervisa($usuario, $centro), 404);
+
+        $this->elegirSupervisado($usuario, $centro);
+    }
+
     /** Si el usuario supervisa el centro: `centro.supervisar` y el centro en su ámbito (D1.8). */
     public function supervisa(User $usuario, Centro $centro): bool
     {

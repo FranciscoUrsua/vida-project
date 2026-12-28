@@ -2,7 +2,9 @@
 
 namespace Modules\Usuarios\Tests\Feature\Autorizacion;
 
+use App\Enums\AccionAuditEnum;
 use App\Filament\Resources\UsuarioResource\Pages\ListUsuarios;
+use App\Models\Audit;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -56,6 +58,15 @@ class DesactivarReactivarTest extends TestCase
         $desactivada = $this->profesionalDelNorte('desactivada');
         app(SalidaCentroService::class)->desactivarProfesional($desactivada->profesional, $this->directoraNorte);
         $desactivada->refresh();
+
+        // TF-LFM-16 — Queda auditada con quien la hace, como la reactivación, una sola vez y sin datos de casos
+        $bajas = Audit::where('accion', AccionAuditEnum::Desactivacion->value)->get();
+        $this->assertCount(1, $bajas);
+        $this->assertSame([User::class, $desactivada->id, $this->directoraNorte->id, null], [
+            $bajas[0]->auditable_type, $bajas[0]->auditable_id, $bajas[0]->user_id, $bajas[0]->ciudadano_id,
+        ]);
+        app(SalidaCentroService::class)->desactivarUsuario($desactivada, $this->directoraNorte);
+        $this->assertSame(1, Audit::where('accion', AccionAuditEnum::Desactivacion->value)->count());
 
         foreach ([[$this->directoraNorte, true], [$admUsuariosNorte, true], [$this->admin, true],
             [$this->directoraSur, false], [$admUsuariosSur, false], [$desactivada, false]] as [$actor, $puede]) {

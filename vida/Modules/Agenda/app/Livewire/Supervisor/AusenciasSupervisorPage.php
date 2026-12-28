@@ -40,6 +40,12 @@ class AusenciasSupervisorPage extends Component
     /** Indica si el panel lateral de reasignación está visible */
     public bool $panelAbierto = false;
 
+    /** Abre el centro que trae el enlace, si lo trae y lo supervisa. */
+    public function mount(): void
+    {
+        app(CentroDeUsuario::class)->abrirSupervisado(auth()->user(), request()->query('centro'));
+    }
+
     // -------------------------------------------------------------------------
     // Computed
     // -------------------------------------------------------------------------

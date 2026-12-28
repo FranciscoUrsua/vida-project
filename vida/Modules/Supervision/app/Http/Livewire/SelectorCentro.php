@@ -38,7 +38,8 @@ class SelectorCentro extends Component
     {
         $this->volverA = request()->routeIs('agenda.cuadrante')
             ? route('supervision.cuadrante')
-            : request()->fullUrl();
+            // Sin el centro que trajera el enlace: volvería a elegirlo
+            : request()->fullUrlWithoutQuery('centro');
     }
 
     /**

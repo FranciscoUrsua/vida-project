@@ -98,9 +98,10 @@ class AsignacionesPage extends Component
     /** Profesional cuyos casos están desplegados («Casos», con «Cambiar referencia» en cada uno). */
     public ?int $casosDeUsuarioId = null;
 
-    /** Fija la pestaña de la ruta. */
+    /** Fija la pestaña de la ruta y, si el enlace lo trae, el centro. */
     public function mount(?string $pestana = null): void
     {
+        app(CentroDeUsuario::class)->abrirSupervisado(auth()->user(), request()->query('centro'));
         $this->pestana = $pestana ?? 'pendientes';
     }
 

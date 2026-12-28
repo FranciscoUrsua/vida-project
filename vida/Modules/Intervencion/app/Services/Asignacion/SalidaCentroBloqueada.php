@@ -40,6 +40,8 @@ class SalidaCentroBloqueada extends DomainException
      * salida (pestaña de actividad de Asignaciones) si hay casos y la gestión de ausencias si
      * hay citas, cada uno solo si supervisa alguno de los centros afectados, que es lo que
      * exigen esas páginas (`role:supervision` y `RepartoCasosService::exigirSupervision()`).
+     * Cada enlace lleva el centro afectado: quien supervisa varios abriría si no el que tenga
+     * elegido. Con varios centros pendientes hay un enlace por centro, con su nombre.
      *
      * @param User $usuario Quien ve el rechazo.
      *
@@ -48,17 +50,19 @@ class SalidaCentroBloqueada extends DomainException
     public function enlaces(User $usuario): array
     {
         $centros = app(CentroDeUsuario::class);
-        $supervisaAlguno = fn (string $campo): bool => collect($this->pendientes)
-            ->contains(fn (PendientesSalida $p) => $p->{$campo} > 0 && $centros->supervisa($usuario, $p->centro));
-
         $enlaces = [];
 
-        if ($supervisaAlguno('casos')) {
-            $enlaces['Repartir casos'] = route('supervision.asignaciones', ['pestana' => 'actividad']);
-        }
+        foreach (['casos' => 'Repartir casos', 'citas' => 'Reasignar citas'] as $campo => $etiqueta) {
+            $suyos = array_filter(
+                $this->pendientes,
+                fn (PendientesSalida $p) => $p->{$campo} > 0 && $centros->supervisa($usuario, $p->centro),
+            );
 
-        if ($supervisaAlguno('citas')) {
-            $enlaces['Reasignar citas'] = route('agenda.supervisor.ausencias');
+            foreach ($suyos as $p) {
+                $enlaces[count($suyos) > 1 ? "{$etiqueta} ({$p->centro->nombre})" : $etiqueta] = $campo === 'casos'
+                    ? route('supervision.asignaciones', ['pestana' => 'actividad', 'centro' => $p->centro->id])
+                    : route('agenda.supervisor.ausencias', ['centro' => $p->centro->id]);
+            }
         }
 
         return $enlaces;
