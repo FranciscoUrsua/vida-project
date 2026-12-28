@@ -34,7 +34,7 @@ Aplicación de `docs/instrucciones-cli/2026-12-27-low-hanging-fruit-y-menores.md
 - **Auditoría:** desactivar un usuario o profesional deja su entrada (`desactivacion`), como reactivar. Lo anterior no se reconstruye.
 - **Direcciones:** «Cañada Real Sector 6» y «26 de Abril» no toman la cifra del nombre como número de portal; un código postal, tampoco.
 - **Roles sugeridos por cargo:** el seeder busca por slug. A un cargo sin slug no le añade sugerencia, y lo avisa.
-- **Baseline de PHPStan:** 12 entradas menos (genéricos de las relaciones de Usuarios): de 329 a 317.
+- **Baseline de PHPStan:** 13 entradas menos (12, genéricos de las relaciones de Usuarios): de 329 a 316.
 - **Diagnósticos sin código:** la pantalla en negro del 10 dic (12:49–12:50) coincide con el paso de despliegue de `9a18535f` (12:47:55–12:50:17), ya corregido; los logs del servidor de esa hora no se conservan. Techos de consultas de la Historia Social y el plan, sin cambios.
 
 **Tests:** TF-LFM-08 a 16. Regresión de 22 ficheros en verde con `vida_testing`; `ui:auditar`, Pint y PHPStan por rutas, limpios. **Abiertas:** DS-2026-12-28-02 a 06 y PD-2026-12-28-04 y 05.

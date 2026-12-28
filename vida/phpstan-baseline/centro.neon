@@ -235,12 +235,6 @@ parameters:
 			path: '../Modules/Centro/app/Services/Asignacion/CentroDeUsuario.php'
 
 		-
-			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Intervencion\\Models\\TipoFicha\>\:\:where\(\) expects array\<int\|model property of Modules\\Intervencion\\Models\\TipoFicha, mixed\>\|\(Closure\(Illuminate\\Database\\Query\\Builder\)\: mixed\)\|Illuminate\\Contracts\\Database\\Query\\Expression\|model property of Modules\\Intervencion\\Models\\TipoFicha, ''tipo_fichas\.activo'' given\.$#'
-			identifier: argument.type
-			count: 1
-			path: '../Modules/Centro/app/Services/ConfiguracionEfectivaCentro.php'
-
-		-
 			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Builder\<Modules\\Intervencion\\Models\\TipoFicha\>\:\:where\(\) expects array\<int\|model property of Modules\\Intervencion\\Models\\TipoFicha, mixed\>\|\(Closure\(Illuminate\\Database\\Query\\Builder\)\: mixed\)\|Illuminate\\Contracts\\Database\\Query\\Expression\|model property of Modules\\Intervencion\\Models\\TipoFicha, ''tipo_fichas\.uso'' given\.$#'
 			identifier: argument.type
 			count: 1
