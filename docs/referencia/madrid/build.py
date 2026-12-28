@@ -330,7 +330,7 @@ EXC = [dict(codigo=e['codigo'], nombre=e['nombre'], tipo=e['tipo'], parent_en_rp
             **({'nota': 'Está en la SG de Servicios Sociales y Emergencia Social, donde Francisco dijo que todos los Departamentos cuelgan de la SG salvo la Coordinación Jurídico Administrativa. Por el nombre es de apoyo. Confirmado como Departamento de apoyo a la gestión por Francisco el 15/12/2026.'} if e['codigo'] == '10225832' else {}),
             fuente=src_rpt_area(e['pagina'])) for e in UO_EXCLUIDAS]
 dump(os.path.join(BASE, 'organizacion', 'uo_excluidas.yaml'), {'uo_excluidas': EXC}, CAB + '# Unidades de la RPT del Área que cumplen el nivel (Servicio o Departamento) pero NO entran en VIDA, con el motivo. Nada se descarta en silencio.\n')
-dump(os.path.join(BASE, 'centros', 'centros.yaml'), {'parcial': True, 'centros': incl}, CAB)
+dump(os.path.join(BASE, 'centros', 'centros.yaml'), {'parcial': True, 'tipos_numeracion': {'V': 'numero', 'NUM': 'numero', 'S/N': 'sin_numero', 'KM': 'km'}, 'centros': incl}, CAB)
 dump(os.path.join(BASE, 'centros', 'tipos_centro_nuevos.yaml'), {'tipos_centro_nuevos': TIPOS_NUEVOS}, CAB + '# Tipos de centro que NO existen todavía en el repo (catálogo centro.tipo). Los centros de estos tipos llevan tipo_nuevo: true.\n')
 dump(os.path.join(BASE, 'centros', 'no_encajan.yaml'), {'centros_sin_tipo_vida': noenc}, CAB + '# Centros municipales que NO encajan en los 13 tipos VIDA. No se cargan; decisión pendiente.\n')
 dump(os.path.join(BASE, 'centros', 'excluidos.yaml'), {'excluidos': excl}, CAB + '# Registros de las fuentes descartados (no municipales o fuera de alcance), con motivo.\n')

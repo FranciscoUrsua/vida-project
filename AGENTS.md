@@ -45,7 +45,7 @@ La aplicación Laravel está en `vida/`. Ejecutar allí los comandos Artisan, Co
 - Citar los identificadores `DS-…` en código o comentarios cuando aporten contexto, en el CHANGELOG y en SESSION; citar allí también las `PD-…` abiertas. Solo el responsable puede aceptar o rechazar una propuesta y autorizar su incorporación. Las plantillas están en los dos registros.
 - `BACKLOG.md` es el registro operativo único de trabajos y decisiones pendientes. DS conserva las decisiones y PD las propuestas de modificación documental; no duplicar sus textos en BACKLOG, sino enlazar los identificadores pertinentes. Las instrucciones históricas no son especificaciones vigentes ni se actualizan para reflejar cómo se terminó implementando.
 - Estas reglas sustituyen a las instrucciones de colaboración de `CLAUDE.md`. Los hooks bajo `.claude/` son propios del entorno anterior; Codex debe respetar las restricciones aunque no exista un mecanismo equivalente de bloqueo.
-- La protección vale para cualquier agente, no solo para Claude. Está aprobado (PD-2026-12-28-05) llevarla a un hook `pre-commit` del repositorio y a un paso de CI que rechacen cambios en `AGENTS.md`, `CLAUDE.md` y `docs/` salvo que el mensaje del commit cite la PD o DS que los autoriza, y corregir `.claude/hooks/proteger-fuentes.py`. Hasta que ese encargo esté hecho (`docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md`), siguen vigentes los hooks de Claude y esta regla para todos.
+- La protección vale para cualquier agente, no solo para Claude. El hook `commit-msg` de `.githooks/` y el flujo «Calidad de código» rechazan los commits que cambian `AGENTS.md`, `CLAUDE.md` o `docs/` sin citar en el mensaje la PD o DS que los autoriza. Los hooks se activan una vez por copia con `git config core.hooksPath .githooks` (README, «Hooks de git»).
 
 ### 1.2 Autorización permanente de ejecución y publicación
 
@@ -121,7 +121,7 @@ Restricciones que requieren decisión explícita y documentada para cualquier mo
 - Escribir tests antes o en paralelo a la implementación. Comprobar comportamiento observable; incluir casos negativos pertinentes. Para reglas críticas de seguridad o dominio, comprobar que el test falla si se elimina la restricción que protege.
 - Durante el día: ejecutar solo los ficheros nuevos o directamente relacionados con el cambio (máximo 15 ficheros por ejecución). La lista de regresión del encargo es el máximo, no el mínimo. No lanzar directorios, módulos ni la suite completa en local. Tras un fallo, relanzar solo los ficheros que fallaron o los del código recién modificado; si se necesita la suite completa, solicitar el lanzamiento de la nocturna en GitHub Actions.
 - Nunca ejecutar dos suites locales simultáneas (comparten la base de datos).
-- Está aprobado (PD-2026-12-28-05) un script `composer test-acotado` que aplique estas mismas reglas (ficheros explícitos, 15 como máximo, sin dos ejecuciones a la vez). Cuando exista, será la única forma de lanzar tests en local; hasta entonces (encargo en `docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md`), se aplican las reglas de arriba directamente.
+- En local, los tests se lanzan solo con `composer test-acotado -- <ficheros> [--filter=…]`, que aplica estas reglas: ficheros explícitos, 15 como máximo, PostgreSQL `vida_testing` y sin dos ejecuciones a la vez.
 - Nunca ejecutar `php artisan migrate:fresh` salvo petición explícita.
 - La suite completa corre cada noche en GitHub Actions (`nightly-tests.yml`).
 
