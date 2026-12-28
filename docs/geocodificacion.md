@@ -192,7 +192,7 @@ Rda. | Ronda              → Ronda
 (sin prefijo reconocido)  → Calle  (valor por defecto)
 ```
 
-**Paso 2 — Número:** busca el primer número aislado después del nombre de la vía. Admite "s/n" y "sin número" como `tipo_numeracion = sin_numero`.
+**Paso 2 — Número:** busca el primer número aislado después del nombre de la vía. Admite "s/n" y "sin número" como `tipo_numeracion = sin_numero`. La cifra tras «sector» y la que abre el nombre seguida de «de» («26 de Abril») son del nombre de la vía. Un código postal nunca es el número.
 
 **Paso 3 — Nombre de vía:** el texto entre el tipo de vía y el número.
 

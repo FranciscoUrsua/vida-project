@@ -30,6 +30,8 @@ El bloque «Recursos prescritos desde este plan» muestra, en lectura, los recur
 
 La misma Historia Social puede reunir varios planes de distintos profesionales o centros. No abra otra historia por iniciar un plan nuevo.
 
+Al abrir algunos planes, VIDA360 pregunta si la persona necesita protección especial. Escriba el motivo y pulse «Marcar protección especial», o «Continuar sin marcar». Puede marcarla después desde su ficha.
+
 <a id="derivaciones"></a>
 ## Colaborar mediante encargos profesionales
 

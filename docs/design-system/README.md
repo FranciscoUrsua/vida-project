@@ -105,7 +105,7 @@ All three are loaded from Google Fonts via `stylesheets/colors_and_type.css` —
 ### Scale
 A modest type scale. Body is `16px` minimum. Smallest UI label is `12px` (metadata only). Line-heights are generous: `1.5` for body, `1.35` for titles. Never use letter-spacing on body; `-0.01em` on display sizes only.
 
-**Títulos principales de la superficie operativa (DS-2026-12-27-03; pendiente de aplicar):** tamaño uniforme de `1.5rem` (24 px con raíz de 16 px), mediante un único token/estilo común y un `h1` semántico por página. Respetar jerarquía de encabezados; no reducir el `h1` simulando otro nivel con clases dispersas. No se aplica esta regla a la portada pública, PDF ni Filament.
+**Títulos principales de la superficie operativa (DS-2026-12-27-03):** El tamaño es `$vida-titulo-pagina`. El `h1` lo pone la pantalla, sin clases de tamaño; si no lo pone, lo es el título de la barra superior. tamaño uniforme de `1.5rem` (24 px con raíz de 16 px), mediante un único token/estilo común y un `h1` semántico por página. Respetar jerarquía de encabezados; no reducir el `h1` simulando otro nivel con clases dispersas. No se aplica esta regla a la portada pública, PDF ni Filament.
 
 ### Spacing
 4-point scale (`4, 8, 12, 16, 24, 32, 48, 64, 96`). Expressed as `--space-1` … `--space-9`.
@@ -189,6 +189,8 @@ Do not degrade desktop workflows in order to make every operational screen fully
 ### Status chips
 Pill (`--radius-pill`), `12px` text, `600` weight, uppercase-off. Background is the semantic colour at 12% alpha, text is the semantic colour at full strength. Examples:
 `Activo` (success), `Pendiente` (warning), `Vencida` (danger), `Escalada` (info), `Aprobación previa` (protected).
+
+Las fechas abreviadas salen de `App\Support\FechaCorta` («14 abr 2026»). El color de un badge que depende de un valor sale de `Tono`; `ui:auditar` rechaza elegirlo en la vista.
 
 ---
 

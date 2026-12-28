@@ -475,7 +475,7 @@ Una Historia Social puede tener varios planes activos simultáneamente, cada uno
 
 **Documento, seguimiento e instrumentos recomendados (diciembre 2026).** El tipo de plan configura `titulo_documento`, `rotulo_diagnostico`, `valoraciones_en_documento` (`completo`/`referencia`/`ninguno`, por defecto `referencia`), `escalas_en_documento` (`no`/`resultado`) y `periodicidad_defecto`. Las notas de las fichas y la valoración profesional del pase de escala nunca se imprimen. Las fichas de valoración y escalas activas recomendadas se ordenan y auditan mediante `tipo_plan_fichas_recomendadas` y `tipo_plan_escalas_recomendadas`: orientan, no obligan. `InstrumentosPlanService` resuelve los instrumentos visibles junto al diagnóstico y las escalas recomendadas en el seguimiento de entrevista, con los permisos de la Historia Social. La ficha se referencia por su fecha de valoración, o de registro si no consta. Ver `evolucion-planes-fichas-escalas.md` §§3–7 y `modulo-escala.md`.
 
-**Propuesta de protección especial al abrir el plan (DS-2026-12-27-06; pendiente de implementación).** Capacidad configurable por tipo de plan, desactivada por defecto también para tipos existentes. Al abrir un plan de un tipo que la tenga activa, se ofrece al profesional autorizado valorar y marcar la protección de la persona si aún no está protegida. El marcado es una confirmación profesional expresa, individual y con motivo obligatorio, utilizando el circuito y permisos de [Ciudadanía §6.3](modulo-ciudadania.md). No se exige aceptar la propuesta para abrir el plan. No se protege por el mero tipo de plan ni se desprotege al cerrarlo. La capacidad no presupone un municipio, servicio o tipo de plan concreto.
+**Propuesta de protección especial al abrir el plan (DS-2026-12-27-06; implementada el 28 dic 2026).** `propone_proteccion` (desactivado por defecto): mientras el plan es un borrador, propone a quien puede marcar a la persona que valore la protección especial, con motivo. No marca sola ni condiciona el plan (DS-2026-12-27-06). Capacidad configurable por tipo de plan, desactivada por defecto también para tipos existentes. Al abrir un plan de un tipo que la tenga activa, se ofrece al profesional autorizado valorar y marcar la protección de la persona si aún no está protegida. El marcado es una confirmación profesional expresa, individual y con motivo obligatorio, utilizando el circuito y permisos de [Ciudadanía §6.3](modulo-ciudadania.md). No se exige aceptar la propuesta para abrir el plan. No se protege por el mero tipo de plan ni se desprotege al cerrarlo. La capacidad no presupone un municipio, servicio o tipo de plan concreto.
 
 ### 5.2 Atributos
 
@@ -1114,8 +1114,9 @@ Estos tests verifican la regla más crítica del módulo: la privacidad estricta
 
 **TF-INT-G02 ✅ — El seeder produce exactamente los registros esperados**
 - Precondición: BD limpia
-- Acción: ejecutar `IntervencionSeeder`
-- Resultado: existen 3 registros en `tipo_fichas`, 1 en `tipo_valoraciones`, 3 en `tipo_valoracion_fichas`; el schema de cada ficha es un array válido con al menos un campo
+- La valoración de ejemplo usa las fichas generales.
+- Acción: `FichasGeneralesSeeder` y `EjemploValoracionAsp`
+- Resultado: 3 fichas de valoración, sin cambiar las existentes, enlazadas en orden, con la primera obligatoria.
 
 **TF-INT-G03 ✅ — TipoFicha inactivo no aparece en scopes de fichas activas**
 - Precondición: dos tipos de ficha, uno con `activo = false`

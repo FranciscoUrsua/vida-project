@@ -16,7 +16,7 @@ Criterio RB1 (`docs/instrucciones-cli/2026-12-runbook-datos-iniciales.md`): **(a
 
 ### `DatabaseSeeder` (desarrollo)
 
-Invoca únicamente `DatosInicialesSeeder`, en el orden que se indica a continuación. Los seeders municipales, `CentroSeeder`, `AgendaSeeder`, `DocumentosSeeder`, `ParametroInformeSeeder`, `IntervencionSeeder` y `PrestacionesSeeder` son piezas históricas conservadas para fixtures de tests o revisión de su migración a las capas correspondientes. No forman parte del seeding ordinario.
+Invoca únicamente `DatosInicialesSeeder`, en el orden que se indica a continuación. Los seeders municipales, `CentroSeeder` y `PrestacionesSeeder` son piezas históricas conservadas para fixtures de tests o revisión de su migración a las capas correspondientes. No forman parte del seeding ordinario. Los ejemplos de agenda, plantilla y parámetros de informe y valoración ASP están en `vida/tests/Fixtures/Ejemplo*.php`, solo para tests. `FichasGeneralesSeeder` contiene las tres fichas generales y solo crea las que faltan.
 
 No crea usuarios ni llama al cargador de paquetes, y no carga mundos de prueba. En una instalación de desarrollo nueva se ejecutan las migraciones y `DatabaseSeeder` (o `DatosInicialesSeeder`); después, si procede, se carga el paquete municipal y se cargan los mundos autorizados. La duplicación de los seeders municipales en el seeding ordinario quedó retirada (DS-2026-12-14-16). No ejecutar `migrate:fresh` sin autorización explícita.
 
@@ -98,7 +98,7 @@ Tipo (a).
 
 ### `RolesSugeridosCargoSeeder`
 Sugerencias iniciales de roles por cargo. Un cargo que ya tiene alguna sugerencia no se toca; no crea
-cargos ni roles. Tipo (a).
+cargos ni roles. Tipo (a). `RolesSugeridosCargoSeeder` busca los cargos por slug; un cargo sin slug no recibe sugerencia.
 
 ---
 
@@ -152,10 +152,10 @@ Son dos: menores y víctimas de violencia de género, con
 `requiere_aprobacion_previa` según su nivel de protección.
 Idempotente: `firstOrCreate` por nombre.
 
-### `ServiciosEmergenciaSeeder` (Madrid; desarrollo transitorio)
-Crea la entrada de SAMUR Social. El paquete municipal incorpora estos datos; la decisión de retirar el seeder redundante está pendiente (DS-2026-12-14-16). Su existencia no acredita un permiso de acceso especial; véase `modulo-usuarios-permisos.md` §3.
+### `ServiciosEmergenciaSeeder` (Madrid; solo fixture de tests)
+Crea la entrada de SAMUR Social. El paquete municipal incorpora estos datos. La duplicación en el seeding ordinario quedó retirada (DS-2026-12-14-16); este seeder y los demás seeders de Madrid de `database/seeders/Municipios/Madrid/` se conservan solo como fixtures de tests (confirmado por Francisco el 28 dic 2026). Su existencia no acredita un permiso de acceso especial; véase `modulo-usuarios-permisos.md` §3.
 
-### `DistritosSeeder` (Madrid; desarrollo transitorio)
+### `DistritosSeeder` (Madrid; solo fixture de tests)
 Crea los **21 distritos municipales de Madrid** con su código oficial y coordenadas geográficas centradas.
 Idempotente: `firstOrCreate` por código.
 
@@ -164,7 +164,7 @@ Fuencarral-El Pardo · Moncloa-Aravaca · Latina · Carabanchel · Usera ·
 Puente de Vallecas · Moratalaz · Ciudad Lineal · Hortaleza · Villaverde ·
 Villa de Vallecas · Vicálvaro · San Blas-Canillejas · Barajas.
 
-### `UnidadesTerritorialesSeeder` (Madrid; desarrollo transitorio)
+### `UnidadesTerritorialesSeeder` (Madrid; solo fixture de tests)
 Barrios y secciones censales de Madrid, desde el paquete; la carga municipal ordinaria se rige por `puesta-en-produccion.md` §7.2. Delega en
 `CargaUnidadesTerritoriales`, que **actualiza** por código (carga desde fuente oficial, `DS-2026-12-07-01`).
 Necesita los distritos ya sembrados.
@@ -179,20 +179,6 @@ Los tipos del seeder tienen `eliminable = false`. Tipo (a).
 
 ---
 
-## Módulo Agenda (`Modules/Agenda/`)
-
-### `AgendaSeeder`
-Datos de ejemplo (tipo c). Pieza histórica conservada para fixtures de tests o revisión de su migración a las capas correspondientes; no forma parte del seeding ordinario. Crea sobre el primer centro disponible:
-- 1 `HorarioCentro` de ejemplo ("Horario general", modo `estandar`, apertura y atención L-V 9:00-19:00).
-- 3 `TipoSlot`: Entrevista TSR (45 min) · Primera atención SIA (30 min) · Reunión de coordinación (60 min).
-  Los enlaza al **tipo de centro** del primer centro y, si ese tipo aún no tiene tipo de slot de citas,
-  le pone el primero con su duración y su reserva de urgencias.
-- Si el grupo `tipo_evento_agenda` no existe en `catalogos_sistema`, la clave `reunion_equipo`.
-
-⚠️ Si no existe ningún centro, el seeder no genera datos (no lanza error).
-
----
-
 ## Módulo Prestaciones (`Modules/Prestaciones/`)
 
 `CatalogosSistemaSeeder` entra en ambos seeders principales y crea los catálogos generales; `centro.tipo`, las prestaciones y sus categorías municipales proceden del paquete. `PrestacionesSeeder` es una pieza histórica conservada para fixtures de tests o revisión de su migración a las capas correspondientes; no forma parte del seeding ordinario. Usa la guía del paquete de Madrid (`GuiaPrestaciones`); crea lo que falta por código y no sobrescribe prestaciones existentes. No es parte de `DatosInicialesSeeder`. La revisión de la duplicación entre desarrollo y paquete sigue en BACKLOG.
@@ -201,7 +187,7 @@ Datos de ejemplo (tipo c). Pieza histórica conservada para fixtures de tests o 
 
 ## Módulo Documentos (`Modules/Documentos/`)
 
-`TiposDocumentalesSeeder` está en `DatosInicialesSeeder`. `DocumentosSeeder` es una pieza histórica conservada para fixtures de tests o revisión de su migración a las capas correspondientes; no forma parte del seeding ordinario.
+`TiposDocumentalesSeeder` está en `DatosInicialesSeeder`.
 
 ### `TiposDocumentalesSeeder`
 Tipos documentales de la custodia v2 (tabla `tipos_documentales`): informe médico · certificado ·
@@ -209,10 +195,6 @@ documento de identidad · resolución administrativa · informe externo · infor
 (nace inactivo) · otro · informe profesional. El antiguo grupo `documento.tipo` de `catalogos_sistema`
 se retiró el 28 nov 2026. El tipo del PISO firmado lo crea una migración. Solo crea lo que falta, por
 código: no cambia ni el nombre de un tipo existente. Tipo (a): entra en `DatosInicialesSeeder`.
-
-### `DocumentosSeeder`
-Pieza histórica de desarrollo. Llama a `TiposDocumentalesSeeder` y crea una **plantilla de informe social de ejemplo**
-en la UO raíz, inactiva.
 
 ---
 
@@ -252,11 +234,6 @@ lanzarlo lo repone. Las fichas de valoración son configuración de cada organiz
 ### `FichaSociodemograficaSeeder`
 La ficha inicial de la persona «Datos sociodemográficos» (`codigo = sociodemografica`). Si el tipo ya
 existe, aunque esté desactivado, no lo toca. Tipo (a).
-
-### `IntervencionSeeder`
-Datos de ejemplo (tipo c). Pieza histórica conservada para fixtures de tests o revisión de su migración a las capas correspondientes; no forma parte del seeding ordinario. Llama a `IntervencionFichaSeeder`, que crea **o actualiza**
-(`updateOrCreate`) las tres fichas base («Situación económica», «Situación de vivienda», «Valoración
-social libre»), y crea el tipo de valoración «Valoración ASP inicial» con esas tres fichas.
 
 ---
 

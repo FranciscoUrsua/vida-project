@@ -24,6 +24,8 @@ Abra el apartado **Consentimientos** de la persona cuando esté autorizado. Comp
 
 Si tiene acceso a «Consentimientos pendientes», revise las firmas o revisiones pendientes que le correspondan. Si un consentimiento falta, ha caducado o no es válido para esa acción, atienda lo que indique el sistema. No sustituya un requisito bloqueante por una anotación o un documento no relacionado. Utilice las acciones autorizadas para revisar, corregir o dejar sin efecto un consentimiento, conservando el histórico.
 
+Al revisar un consentimiento firmado por la vía del art. 156, VIDA360 puede proponerle valorar la protección especial del menor y de su madre. Marque a cada persona por separado, con su motivo, o continúe sin marcar: el consentimiento ya está revisado.
+
 ---
 
 **Referencias para revisión editorial:** [documentos](../modulo-documentos.md), [consentimientos](../modulo-consentimientos.md) y [requisitos](../modulo-requisitos.md).

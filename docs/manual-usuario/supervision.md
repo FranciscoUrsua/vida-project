@@ -9,6 +9,8 @@ El menú de Supervisión permite coordinar el centro. Sus acciones dependen del 
 
 Abra **Mi equipo** para revisar a los profesionales del centro y la información disponible. En **Asignaciones** y **Derivaciones**, consulte las situaciones que requieren actuación y gestione las que correspondan a su responsabilidad, conforme al procedimiento del centro. No utilice cambios de adscripción o rol para evitar restricciones de acceso.
 
+Si no puede dar de baja a alguien porque tiene casos o citas en varios centros, verá un enlace por centro. Cada uno abre el centro correspondiente.
+
 <a id="cuadrantes"></a>
 ## Cuadrantes y agenda
 
@@ -22,7 +24,7 @@ Desde las acciones de supervisión para actividades, consulte y organice las que
 <a id="aprobaciones"></a>
 ## Resolver aprobaciones
 
-Consulte **Aprobaciones** para revisar las solicitudes que le corresponden, por ejemplo las de acceso a personas con protección especial o las de roles. Revise su motivo y ámbito, y apruebe o rechace conforme al procedimiento autorizado. Una aprobación no establece un acceso general e indefinido a todas las personas.
+Consulte **Aprobaciones** para revisar las solicitudes que le corresponden, por ejemplo las de acceso a personas con protección especial o las de roles. Revise su motivo y ámbito, y apruebe o rechace conforme al procedimiento autorizado. Las solicitudes de rol y de adscripción a otro centro las resuelve quien tiene los roles de supervisión y de administración de usuarios en una unidad superior. Si la persona trabaja en varios centros sin unidad superior común, aprueba cada centro y el rol no se activa hasta que lo hacen todos. No puede resolver lo que ha asignado usted ni lo que le afecta. Rechazar exige un motivo. Una aprobación no establece un acceso general e indefinido a todas las personas.
 
 <a id="auditoria"></a>
 ## Revisar accesos

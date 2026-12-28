@@ -179,10 +179,9 @@ Criterio (RB1): **(a)** datos institucionales comunes a cualquier organización 
 | Horario de cada centro | b | Backoffice, «Agenda — Configuración › Horarios de centro» (propio, o heredando el del tipo) | `adm_sistema` o quien configura el centro | Sin huecos de agenda; sin perfil horario al adscribir profesionales |
 | UO, centros, unidades tramitadoras | b | Backoffice (§8) | `adm_sistema` | — |
 | Profesionales, usuarios y perfiles horarios | b | Backoffice, «Usuarios y Profesionales»; el perfil horario lo crea la adscripción y lo verifica la supervisión | `adm_usuarios`, supervisión | Sin perfil horario el profesional no está en el cuadrante |
-| Plantillas de informe, fichas y tipos de valoración, parámetros de informe | b | Backoffice | `adm_sistema` | El asistente de informes y las valoraciones no ofrecen nada; pie de informe sin datos |
+| Plantillas de informe, fichas y parámetros de informe | b | Backoffice | `adm_sistema` | El asistente de informes y las valoraciones no ofrecen nada; pie de informe sin datos |
 | Usuarios de desarrollo y demo | c | Mundos, fichero local de credenciales | nunca | No hay cuentas de demo en producción |
-| Estructura de UO, centros, red, horario y tipos de slot de ejemplo | c | `UoSeeder`, `CentroSeeder`, `AgendaSeeder` | nunca | Seeders históricos conservados para revisión y fixtures, fuera del flujo ordinario de datos generales. |
-| Plantilla, parámetros, fichas y valoración de ejemplo | c | `DocumentosSeeder`, `ParametroInformeSeeder`, `IntervencionSeeder` | nunca | Seeders históricos conservados para revisión y fixtures, fuera del flujo ordinario de datos generales. |
+| Estructura de UO, centros y red de ejemplo | c | `UoSeeder`, `CentroSeeder` | nunca | Seeders históricos conservados para revisión y fixtures, fuera del flujo ordinario de datos generales. |
 | Herramientas y agenda de prueba | c | `HerramientasPruebaAreaJuridicaSeeder`, `Demo\AgendaCentroPruebaSeeder` | nunca | — |
 | Mundos demo | c | `demo:load` (carga incremental de `demo_ciam` o `prueba_atencion`), `demo:reset` (reemplazo desde un punto limpio certificado), `vida:instantanea:crear`, `vida:instantanea:restaurar` y `vida:instantanea:listar`, y la página Sistema › Mundos de prueba, demo y formación | nunca: se niegan con `APP_ENV=production`; el reemplazo y la restauración exigen además un destino desechable habilitado | — |
 
@@ -283,7 +282,7 @@ Y a mano, con un usuario de prueba autorizado: entrar, buscar una persona, subir
 
 **Tareas manuales fuera del CLI** (encargo de los bloqueantes)
 - [ ] Credenciales SMTP de la organización en `MAIL_*`, `COMUNICACIONES_CORREO_ACTIVO=true` y `php artisan comunicaciones:probar correo <dirección>` con el envío en `enviado`.
-- [ ] Política de contraseñas confirmada con el Ayuntamiento (B2).
+- [ ] Política de contraseñas confirmada con el Ayuntamiento y configurada en Sistema → Configuración → «Política de contraseñas» (inicial: 12 caracteres, con letras y números).
 - [ ] DPD informada del índice de búsqueda (B15).
 - [ ] Ronda 2 de pruebas en staging hecha por personas del Área, con la lista preparada al cerrar la fase 7.
 

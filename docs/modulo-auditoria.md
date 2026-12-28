@@ -138,6 +138,8 @@ Se guardan en `audits` sin `ciudadano_id`, así que no aparecen en la auditoría
 | `contrasena_asignada` | Otro usuario guarda la contraseña de alguien (backoffice de `adm_usuarios`, alta incluida) | quien la asigna / a quién | `alta` en un alta |
 | `permisos_rol` | Se crea un rol o cambian sus permisos desde `RolResource` | quien lo hace / el rol | `rol`, `anadidos`, `quitados` |
 
+Desactivar y reactivar un usuario o profesional se registran (`desactivacion`, `reactivacion`), con quien lo hace.
+
 Los eventos de autenticación los escucha `App\Services\Auditoria\AuditarAutenticacion` (suscrito en `AppServiceProvider`); las contraseñas, `User` al guardarse (`created` / `updated` con `password` cambiada, solo con usuario autenticado). Los permisos, `EditRol::afterSave()` y `CreateRol::afterCreate()`.
 
 **Comparación con el código:** `php artisan permisos:comparar-seeder` (solo lectura, `ComparadorPermisosSeeder`) lista por rol los permisos de más y de menos en la BD respecto a `RolesSeeder`. La ficha del rol en `RolResource` muestra el aviso cuando ese rol tiene diferencias.

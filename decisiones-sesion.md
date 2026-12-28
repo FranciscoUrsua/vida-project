@@ -80,6 +80,7 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «Vamos a parar esto de momento, porque algunas de tus preguntas han "destapado" problemas fundamentales que tenemos que abordar antes.»
 - **Corrección (2026-12-01):** retomada tras D-1 como `DS-2026-12-01-15` (respuesta «OK»).
 - **Estado:** en BACKLOG (sin decisión: la implementación de intervención comunitaria queda parada tras el paso 0)
+- **Actualización de estado (28 dic 2026):** `cerrada`; superada por `DS-2026-12-01-15` (aplicada).
 - **Dónde se aplicó:** sin aplicar.
 
 ## DS-2026-12-01-07
@@ -90,6 +91,7 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «Vamos a parar esto de momento, porque algunas de tus preguntas han "destapado" problemas fundamentales que tenemos que abordar antes.»
 - **Corrección (2026-12-01):** retomada tras D-1 como `DS-2026-12-01-15` (respuesta «OK»).
 - **Estado:** en BACKLOG (sin decisión: la implementación de intervención comunitaria queda parada tras el paso 0)
+- **Actualización de estado (28 dic 2026):** `cerrada`; superada por `DS-2026-12-01-15` (aplicada).
 - **Dónde se aplicó:** sin aplicar.
 
 ## DS-2026-12-01-08
@@ -100,6 +102,7 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «Vamos a parar esto de momento, porque algunas de tus preguntas han "destapado" problemas fundamentales que tenemos que abordar antes.»
 - **Corrección (2026-12-01):** retomada como `DS-2026-12-01-16` (respuesta «se solapa solo para comunitaria»).
 - **Estado:** en BACKLOG (sin decisión: la implementación de intervención comunitaria queda parada tras el paso 0)
+- **Actualización de estado (28 dic 2026):** `cerrada`; superada por `DS-2026-12-01-16` (aplicada).
 - **Dónde se aplicó:** sin aplicar.
 
 ## DS-2026-12-01-09
@@ -1030,6 +1033,7 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «(b) Retirar los cinco seeders; Madrid solo por el paquete» (Francisco, 15 dic 2026, 16:46).
 - **Actualización (tarea 2.8):** `MigracionTipoCentro` desaparece de la aplicación. `CentroSeeder` ya no crea los tipos de centro: los exige y, si faltan, se niega diciendo que hay que cargar el paquete. Un entorno de desarrollo nuevo pasa a ser `migrate:fresh`, `db:seed --class=DatosInicialesSeeder`, `vida:municipio:cargar madrid` y, después, `db:seed` (`DatabaseSeeder` sigue sin llamar al cargador). `CatalogoTiposCentroSeeder` sale de `DatabaseSeeder`; las otras cinco piezas de Madrid se quedan, y como solo crean lo que falta, no estorban después de la carga. Si Francisco elige (b), se retiran.
 - **Estado:** `respondida`, pendiente de aplicar por Claude CLI
+- **Actualización de estado (28 dic 2026):** `aplicada`. `DatabaseSeeder` solo llama a `DatosInicialesSeeder`; Francisco confirmó el 28 dic 2026 que los seeders de Madrid de `database/seeders/Municipios/Madrid/` se quedan solo como fixtures de tests.
 - **Qué hay que hacer:** sacar de `DatabaseSeeder` y retirar los seeders de Madrid que duplican el paquete (`ConfiguracionMadridSeeder`, `ServiciosEmergenciaSeeder`, `DistritosSeeder`, `UnidadesTerritorialesSeeder` y `ParametroInformeSeeder` de `database/seeders/Municipios/`, salvo lo que el paquete no traiga: si algo de ellos no está en el paquete, se para y se pregunta). Madrid llega a desarrollo solo por `vida:municipio:cargar madrid`. El orden de un entorno nuevo sigue siendo `migrate:fresh`, `db:seed --class=DatosInicialesSeeder`, `vida:municipio:cargar madrid` y `db:seed`; `docs/seeders.md` lo recoge con una PD.
 
 ## DS-2026-12-15-01
@@ -1180,6 +1184,7 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Contexto:** los `pg_advisory_xact_lock` existentes en `InscripcionActividadService` se liberan al finalizar la transacción; `GestorInstantaneas::cortarConexiones()` termina las demás conexiones de la BD y `restaurarBase()` purga/reconecta la ordinaria. La caché y la cola por defecto son de BD, afectadas al restaurar. No hay un mecanismo existente de exclusión de BD + custodia/credenciales entre instalaciones. La fase 2 punto 6 exige presentar solución antes de implementarla.
 - **Respuesta (literal):** «OK a las DS--01.»
 - **Estado:** aplicada en fase 2 para cargas municipales y de mundos; pendiente integrar instantáneas y reemplazo en fase 4.
+- **Actualización de estado (28 dic 2026):** `aplicada`; `GestorInstantaneas` ya usa `ExclusionOperaciones`.
 
 ## DS-2026-12-23-02
 
@@ -1239,6 +1244,7 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Contexto:** la cola por defecto y su caché pueden vivir en la BD restaurada. El planificador existente ejecuta cada minuto, pero no hay registro de operaciones que sobreviva a restauraciones ni una barrera que espere a las peticiones o jobs ya iniciados. RN-MDO-15 exige ejecución autónoma que sobreviva a desconexión del navegador. La fase 4 exige mantener la exclusión incluso durante la restauración y no reabrir un estado parcial.
 - **Respuesta (literal):** «Sí, autorizo la solución propuesta».
 - **Estado:** aprobada la ejecución duradera por el planificador y la barrera de operaciones ordinarias, con las condiciones anteriores.
+- **Actualización de estado (28 dic 2026):** `aplicada`; `vida:mundos:procesar` corre cada minuto fuera de producción.
 
 ## DS-2026-12-25-01
 
@@ -1248,6 +1254,7 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Contexto:** la instrucción de correcciones limita la vista a 50 solicitudes recientes, pero prohíbe purgar estos ficheros sin decisión del responsable. La interfaz seguirá examinando todas las solicitudes para detectar operaciones pendientes o en curso. No se modificarán instantáneas ni puntos de recuperación.
 - **Respuesta (literal):** «Aprobar la propuesta: resultados 90 días, solicitudes 30 días».
 - **Estado:** aprobada como criterio para una tarea posterior de retención; la instrucción vigente excluye la purga de esta tarea.
+- **Actualización de estado (28 dic 2026):** `aplicada`; purga de solicitudes a los 30 días y resultados a los 90, los martes a las 4:00 (DS-2026-12-26-03).
 
 ## DS-2026-12-26-01
 
@@ -1257,6 +1264,7 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Contexto:** la instrucción de mundos no incluye actualizar dependencias. El commit local ejecutó el hook completo; composer audit dio error por PKSA-tkkk-wfhx-zrgy y PKSA-fzw3-cjhk-3239. La configuración temporal existente ignora ambos advisories, por lo que usarla no sería una resolución del hallazgo. La consulta local de Composer confirmó las restricciones de los paquetes y versiones instalados.
 - **Respuesta (literal):** «Sí, autoriza investigar y acutalizar las dependencias necesarias».
 - **Estado:** aprobada la investigación y actualización acotada para resolver los dos advisories y habilitar el hook; sin omitir controles ni ignorar advisories.
+- **Actualización de estado (28 dic 2026):** `aplicada`; ya consta en el campo «Aplicación».
 - **Aplicación:** `composer.lock` actualiza OpenSpout a 4.33.1 y `eloquent-power-joins` a 4.4.1, compatibles con los rangos instalados. En la ejecución del hook aparecieron además dos advisories nuevos de Carbon; se actualizó a 3.17.0. Se conservaron `symfony/clock` y `symfony/translation` en 7.4. `composer audit` queda limpio y los commits `92068c8e`, `ea328812`, `74a3f272` están publicados con CI en verde. El mensaje de push mostró dos alertas agregadas de GitHub (moderada y baja), cuya lista no estuvo disponible por la conexión usada.
 
 ## DS-2026-12-26-02
@@ -1411,8 +1419,9 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Pregunta (literal):** «Cuando se borra una ausencia ya registrada, ¿debe volver la agenda de esos días (línea del cuadrante, huecos y ajustes) o se deja como está y se rehace a mano?»
 - **Por qué se pregunta:** al registrarla, la línea se anula y las citas se cancelan; al borrarla no se deshace nada. Propuesta: devolver la línea, los huecos libres y los ajustes solo de hoy en adelante, sin recuperar las citas canceladas, que pueden estar ya reasignadas.
 - **Respuesta (literal):** pendiente
-- **Estado:** pendiente (sin código)
-- **Dónde se aplicó:** BACKLOG §1.4
+- **Respuesta (2026-12-28 17:35 CET):** «Opción (a) — devolver línea del cuadrante, huecos libres y ajustes de hoy en adelante, sin recuperar citas canceladas.»
+- **Estado:** `respondida` (encargo en `docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md`)
+- **Dónde se aplicó:** BACKLOG §1.4; encargo en `docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md`
 
 ---
 
@@ -1423,8 +1432,9 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Pregunta (literal):** «Si se asigna plaza a una persona sin Historia Social ni profesional de referencia, ¿a quién se avisa?»
 - **Por qué se pregunta:** hoy el aviso va a la supervisión del centro de la historia; sin historia no hay centro y no llega a nadie. Propuesta: a quien hizo la prescripción.
 - **Respuesta (literal):** pendiente
-- **Estado:** pendiente (sin código)
-- **Dónde se aplicó:** BACKLOG §4
+- **Respuesta (2026-12-28 17:35 CET):** «Opción (a) — avisar a quien hizo la prescripción.»
+- **Estado:** `respondida` (encargo en `docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md`)
+- **Dónde se aplicó:** BACKLOG §4; encargo en `docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md`
 
 ---
 
@@ -1435,8 +1445,9 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Pregunta (literal):** «¿Los cambios de la unidad de convivencia deben salir en «Últimos accesos» de cada miembro?»
 - **Por qué se pregunta:** la fila de auditoría es de la unidad, sin persona. Mostrarla en cada miembro enseña a quien ve a uno que hubo cambios que afectan a otros, quizá protegidos. Propuesta: dejarlo solo en el visor de supervisión en la 1.0.
 - **Respuesta (literal):** pendiente
-- **Estado:** pendiente (sin código)
-- **Dónde se aplicó:** BACKLOG §4
+- **Respuesta (2026-12-28 17:35 CET):** «Opción (a) — dejarlo solo en el visor de supervisión en la 1.0.»
+- **Estado:** `cerrada`
+- **Dónde se aplicó:** sin cambios de código; entrada retirada de BACKLOG §4.
 
 ---
 
@@ -1447,8 +1458,9 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Pregunta (literal):** «¿Quieres que la barra superior cambie de color según el tipo de centro? Si es así, ¿quién fija el color de cada tipo?»
 - **Por qué se pregunta:** ni el modelo ni el design system tienen un color por tipo de centro. Propuesta: no hacerlo en la 1.0; el tipo y el nombre del centro ya se leen en la barra.
 - **Respuesta (literal):** pendiente
-- **Estado:** pendiente (sin código)
-- **Dónde se aplicó:** BACKLOG §4
+- **Respuesta (2026-12-28 17:35 CET):** «Opción (a) — no hacerlo en la 1.0.»
+- **Estado:** `cerrada`
+- **Dónde se aplicó:** sin cambios de código; entrada retirada de BACKLOG §4.
 
 ---
 
@@ -1459,5 +1471,6 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Pregunta (literal):** «En los datos de centros del Ayuntamiento, ¿qué significan los valores «V» y «T» del tipo de numeración, y a cuál de los nuestros corresponden (número, sin número o kilómetro)?»
 - **Por qué se pregunta:** 274 centros llevan «V» y 3 «T»; el repositorio no tiene el diccionario del dataset. Hasta saberlo se cargan sin tipo de numeración.
 - **Respuesta (literal):** pendiente
-- **Estado:** pendiente (sin código)
-- **Dónde se aplicó:** BACKLOG §4
+- **Respuesta (2026-12-28 17:35 CET):** «Opción (b) — encargar a Claude que busque la fuente oficial en datos.madrid.es y, mientras tanto, dejarlo así para la 1.0.»
+- **Estado:** `respondida` (encargo en `docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md`)
+- **Dónde se aplicó:** BACKLOG §4; encargo en `docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md`

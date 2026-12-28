@@ -76,7 +76,7 @@ Este diseño convierte el tipo de centro en una entidad propia. Cuatro ideas lo 
 
 **RN-20 — Sin borrado.** `User` y `Profesional` no se eliminan, ni siquiera con borrado lógico, desde ninguna pantalla ni servicio. La baja de un usuario es su desactivación: no puede iniciar sesión, conserva su historial y sus registros siguen apuntando a él.
 
-**RN-21 — Salida de un centro.** Cerrar la adscripción de un profesional a la UO de un centro exige que no tenga asignaciones de referencia vigentes en ese centro ni citas confirmadas futuras en sus slots de ese centro. Si las tiene, la acción ofrece «Repartir casos» (reparto por salida) y «Reasignar citas» (flujo de ausencia existente), y solo cierra la adscripción cuando las dos cosas están resueltas.
+**RN-21 — Salida de un centro.** Cerrar la adscripción de un profesional a la UO de un centro exige que no tenga asignaciones de referencia vigentes en ese centro ni citas confirmadas futuras en sus slots de ese centro. Una cita de hoy cuya hora ya pasó no cuenta. Si las tiene, la acción ofrece «Repartir casos» (reparto por salida) y «Reasignar citas» (flujo de ausencia existente), y solo cierra la adscripción cuando las dos cosas están resueltas.
 
 **RN-22 — Desactivación.** Desactivar un usuario exige lo mismo de RN-21 en todos sus centros. Y retirarle el rol `intervencion` exige no tener asignaciones de referencia vigentes en ningún centro (RN-03 bis de `modulo-asignacion.md`, 25 nov 2026).
 
@@ -94,7 +94,7 @@ Este diseño convierte el tipo de centro en una entidad propia. Cuatro ideas lo 
 | Público destinatario | Segmentos de población a los que se dirige | Sí |
 | Catálogo de prestaciones | Prestaciones que ofrecen sus centros (`prestacion_tipo_centro`, §6.1) | Sí |
 | Tipos de plan de intervención | Planes que se pueden abrir en sus centros (PISO, PIA…) | Sí |
-| Fichas de valoración | Tipos de ficha disponibles en sus centros | No (vacío = todas) |
+| Fichas de valoración | Tipos de ficha disponibles en sus centros | No (vacío = todas: no marcar ninguna equivale a ofrecerlas todas. Si se eligen unas concretas y después todas ellas se desactivan, el tipo se queda sin fichas; no pasa a tenerlas todas) |
 | Horario por defecto | Horario semanal con vigencia (§5) | Sí |
 | Cierres de calendario comunes | Festivos y cierres de todos sus centros (§5.2) | No |
 | Protocolo base | Texto con quién hace qué en los centros del tipo | No |

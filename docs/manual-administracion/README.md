@@ -24,6 +24,29 @@ Para cargar `demo_ciam`, la instalación debe tener los datos generales y el paq
 
 Si el entorno está habilitado como destino desechable, la misma página permite guardar un punto de restauración («Guardar punto», marcando «Punto limpio» y certificándolo cuando sea la configuración de partida), «Restaurar punto» y «Reemplazar todos los mundos». Restaurar o reemplazar afecta a toda la base de datos y a los ficheros respaldados: se pierde la actividad y la configuración posteriores al punto. Exige excluir a cualquier proceso que escriba fuera de VIDA y se rechaza si VIDA no puede detener las nuevas escrituras y esperar a las peticiones y trabajos activos. Escriba el nombre del punto para confirmar. Las solicitudes se procesan en segundo plano y vuelven a comprobar su permiso al ejecutarse; el resultado queda en la página. Consulte el [README del proyecto](../../README.md#6-datos-de-demo-opcional) y [mundos.md](../mundos.md) para la preparación técnica de un entorno aislado.
 
+## Política de contraseñas
+
+La administración del sistema la configura en Sistema → Configuración → «Política de contraseñas». Puede fijar la longitud mínima (nunca menos de 12 caracteres) y exigir letras, números, mayúsculas y minúsculas, y símbolos. Se aplica a las contraseñas que se establezcan desde ese momento, también a las que asigna la administración de usuarios; nadie tiene que cambiar la que ya usa.
+
+## Roles que necesitan aprobación
+
+Al asignar uno, la persona conserva lo que tenía hasta que se apruebe. Si usted está en varias unidades, elija desde cuál lo asigna. Añadir otro centro a quien ya tiene uno de estos roles también queda pendiente. Si se rechaza, use «Reformular o retirar solicitud» en la ficha del usuario: explique el motivo y se pedirán de nuevo todas las aprobaciones.
+
+## Tipos de plan y tipos de centro
+
+Tipos de plan → «Proponer la protección especial al abrir un plan»: actívelo en los planes en los que conviene valorarla siempre, por ejemplo los de violencia de género.
+
+En las fichas de valoración de un tipo de centro, no marcar ninguna equivale a ofrecerlas todas. Si se eligen unas concretas y después todas ellas se desactivan, el tipo se queda sin fichas: no pasa a ofrecerlas todas.
+
+## Ejemplos de configuración inicial
+
+Estos valores son ejemplos: sustitúyalos por los que apruebe su organización.
+
+- **Horario de centro:** lunes a viernes, apertura y atención de 9:00 a 19:00.
+- **Tipos de slot:** Entrevista TSR (45 min, 20 % para urgencias, cualquier origen); Primera atención SIA (30 min, 30 %, cualquier origen); Reunión de coordinación (60 min, 0 %, solo interno, requiere espacio). Elija en el tipo de centro cuál se usa para las citas.
+- **Plantilla de informe social:** una sección automática con los datos básicos del ciudadano y otra de texto libre obligatoria, «Valoración». Créela inactiva y actívela cuando el texto esté aprobado.
+- **Parámetros de informe:** `ciudad`, `nombre_sistema`, `web_municipal` y `telefono_atencion`, para usarlos como variables en las plantillas.
+
 ## Esquema de capítulos por desarrollar
 
 - **Organización y centros:** unidades organizativas, ámbitos territoriales, redes, tipos de centro y capacidades.

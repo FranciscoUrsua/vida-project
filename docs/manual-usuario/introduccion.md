@@ -9,7 +9,7 @@ VIDA360 permite trabajar con una persona a lo largo del tiempo, aunque interveng
 
 1. Abra la dirección de VIDA360 que le ha facilitado su organización.
 2. Introduzca su correo de usuario y contraseña.
-3. Si es su primer acceso y se le pide cambiar la contraseña, hágalo antes de continuar. Complete la bienvenida cuando aparezca.
+3. Si es su primer acceso y se le pide cambiar la contraseña, hágalo antes de continuar. La pantalla indica los requisitos que ha fijado su organización. Complete la bienvenida cuando aparezca.
 4. Si ha olvidado la contraseña, utilice la recuperación desde la pantalla de acceso. El procedimiento depende del canal de correo configurado por su organización; si no recibe el mensaje, contacte con la persona responsable de usuarios de su centro.
 
 Utilice siempre su propia cuenta. No comparta contraseñas ni trabaje con la sesión de otro profesional.
