@@ -80,6 +80,10 @@
     </div>
     @endif
 
+    @if($editable && $this->plan?->estado === \Modules\Intervencion\Enums\EstadoPlan::Borrador && $this->plan->tipoPlan?->propone_proteccion)
+    <livewire:intervencion.plan.propuesta-proteccion :plan="$this->plan" :plan-id="$this->plan->id" :estado-plan="$this->plan->estado->value" :editable="$editable" :key="'plan-proteccion-'.$this->plan->id" />
+    @endif
+
     {{-- SECCIÓN 0: Datos de la persona --}}
     <div class="card" id="ps-datos"         x-on:focusin="seccionActiva = 'datos'"         x-on:click="seccionActiva = 'datos'">
         <div class="card-header bg-transparent d-flex align-items-center justify-content-between">

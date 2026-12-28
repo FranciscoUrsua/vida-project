@@ -124,8 +124,9 @@ class EquivalenciaPaqueteTest extends TestCase
             $foto[$tabla] = [];
         }
 
-        // DS-2026-12-15-02: columna `sigla`, nueva; en el paquete solo la lleva el tipo principal
-        $esperada['tipos_plan'] = array_map(fn (array $f) => [...$f, 'sigla' => $f['slug'] === 'asp_general' ? 'PISO' : null], $esperada['tipos_plan']);
+        // Columnas nuevas: `sigla` (DS-2026-12-15-02), que en el paquete solo lleva el tipo principal, y
+        // `propone_proteccion` (DS-2026-12-27-06), que el paquete no activa en ninguno
+        $esperada['tipos_plan'] = array_map(fn (array $f) => [...$f, 'sigla' => $f['slug'] === 'asp_general' ? 'PISO' : null, 'propone_proteccion' => false], $esperada['tipos_plan']);
 
         // DS-2026-12-23-02: el catálogo de planes de cada tipo de centro se completa desde el paquete.
         foreach ([['css_general', 'asp_general'], ['css_especializado', 'esp_mayores'], ['css_especializado', 'esp_familia_infancia']] as [$centro, $plan]) {

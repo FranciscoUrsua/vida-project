@@ -93,6 +93,11 @@ class TipoPlanResource extends Resource
                         ->helperText('Los planes especializados de este tipo pueden crearse sin derivación desde un plan ASP: son una puerta de entrada al sistema.')
                         ->default(false),
 
+                    Toggle::make('propone_proteccion')
+                        ->label('Proponer la protección especial al abrir un plan')
+                        ->helperText('Al profesional que puede marcarla se le propone hacerlo, con motivo. No la marca sola ni condiciona el plan.')
+                        ->default(false),
+
                     Textarea::make('descripcion')
                         ->label('Descripción')
                         ->rows(2)

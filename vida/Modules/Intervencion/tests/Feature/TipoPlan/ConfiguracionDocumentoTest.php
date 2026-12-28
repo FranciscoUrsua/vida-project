@@ -64,6 +64,7 @@ class ConfiguracionDocumentoTest extends TestCase
                 'valoraciones_en_documento' => 'completo',
                 'escalas_en_documento' => 'resultado',
                 'periodicidad_defecto' => 'semestral',
+                'propone_proteccion' => true,
             ])
             ->call('save')
             ->assertHasNoFormErrors();
@@ -74,6 +75,7 @@ class ConfiguracionDocumentoTest extends TestCase
         $this->assertSame(ContenidoValoracionesDocumento::Completo, $tipo->valoraciones_en_documento);
         $this->assertSame(ContenidoEscalasDocumento::Resultado, $tipo->escalas_en_documento);
         $this->assertSame(PeriodicidadSeguimiento::Semestral, $tipo->periodicidad_defecto);
+        $this->assertTrue($tipo->propone_proteccion);
     }
 
     /**
