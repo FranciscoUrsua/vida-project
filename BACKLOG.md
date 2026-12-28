@@ -17,7 +17,7 @@ Encargo de cierre acotado: [flecos y menores](docs/instrucciones-cli/2026-12-27-
 
 ## 1.4 Calidad de código, tests y rendimiento
 
-**Correcciones del informe de calidad del 28 de diciembre** (2026-12-28) · transversal. Cuatro hallazgos de gravedad media o baja: la clave `css_general` en el validador genérico de paquetes, la confirmación de «proponer protección especial» duplicada (una en un componente Livewire), las decisiones de adscripciones en `EditUsuario` y `AuditorUi` (1.132 líneas). Encargado a Claude CLI: [correcciones del informe del 28 dic](docs/instrucciones-cli/grok/2026-12-correcciones-informe-28-dic.md).
+**Correcciones del informe de calidad del 28 de diciembre** (2026-12-28) · transversal. Hecho el 28 dic 2026: `8999976f`, `e2597202`, `c6fd69ca` y `1e31b17f`.
 
 **Symfony 8 (actualización mayor)** (2026-12-03, D-04) · Dependencias PHP. `composer update laravel/framework --with-dependencies` subía los componentes de Symfony de 7.4 a 8.2; se descartó al corregir los avisos de Laravel y solo se subió el framework (12.75.0). Aplazado a Laravel 13 (Francisco, 28 dic 2026), coherente con la entrada de deuda técnica «Symfony fijado a `^7.4`» de §3.1.
 
@@ -260,6 +260,3 @@ La fecha de cierre de la versión 1.0 no fija por sí sola la fecha de puesta en
 **Documentos: vigilar**
 - Coste de `inkcov` (6–14 s por PDF grande en 1 CPU): medir con uso real; opciones `-r36` o parar en la primera página con tinta.
 - TF-DOC-ING-01 (fichero de 0 bytes): no se reproduce; anotar navegador si vuelve.
-
-**Documentación**
-- **Hooks de git del repositorio** (2026-12-28) · metodología. Falta activarlos en cada copia con `git config core.hooksPath .githooks` (README, «Hooks de git»). Hasta entonces, el control de fuentes protegidas solo actúa en CI.

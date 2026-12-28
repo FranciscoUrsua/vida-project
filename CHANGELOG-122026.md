@@ -2,6 +2,18 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-28 — Correcciones del informe de calidad del 28 de diciembre
+
+Aplicación de `docs/instrucciones-cli/grok/2026-12-correcciones-informe-28-dic.md`. Sin cambio de conducta, salvo lo indicado en la primera.
+
+- **Ámbitos del paquete municipal (`8999976f`):** `ValidadorPaquete` ya no nombra `css_general`; cada tipo de centro del paquete declara `admite_ambito`. Cambia el texto del error. Un paquete con ámbitos y centros pero sin `tipos_centro.yaml` pasa a dar error: no dice qué tipos los admiten.
+- **Propuesta de protección (`e2597202`):** la transacción, el bloqueo y la nueva comprobación están solo en `ProteccionCiudadanoService::marcarSiPropuesta()`; Consentimientos y el plan aportan su criterio. La persona del plan la resuelve `PersonaPropuestaAProteger`.
+- **Adscripciones (`c6fd69ca`):** `EditUsuario` ya no decide si una adscripción amplía. Usa `exigirAutorizada()` para las existentes y `crearOSolicitar()`, con `ResultadoAdscripcion`, para las nuevas.
+- **`AuditorUi` (`1e31b17f`):** de 1.132 a 269 líneas; prepara el contexto y recorre las reglas de `app/Support/Ui/Reglas/`. R1 a R3 de las vistas siguen en una clase, porque la salida se ordena por vista.
+- **Hook `pre-commit` (`ac0b0a29`, fuera del encargo):** fallaba al activar `.githooks`, porque `security-check.sh` no es ejecutable en git.
+
+**Tests:** TF-ASG-41 y 42, TF-CPE-07 a 09, TF-APR-35 (`save()` tras asignar; `update()` ya lo cubría TF-APR-32) y 36; en TF-ASG-37 cambia solo el texto del error. Regresión del encargo en verde; `UiAuditarTest`, sin tocar. **Negativos:** con `css_general` fijo en el validador fallan TF-ASG-37, 41 y 42; sin usar el criterio de quien propone, TF-CPE-07, 08 y 09 (el 09 del plan sigue pasando: lo para también la policy de `marcar()`); sin la guarda del modelo, TF-APR-32 y 35; si nunca se solicita, TF-APR-36. TF-CPE-09 es una secuencia de dos confirmaciones, no concurrencia real. **`ui:auditar`:** misma salida antes y después; además, el auditor anterior y el nuevo dan los mismos hallazgos, en el mismo orden, en 11 comparaciones con distintos catálogos y configuraciones (hasta 437 hallazgos). Pint y PHPStan por rutas, limpios. **Documentación:** PD-2026-12-28-09.
+
 ## 2026-12-28 — Tipo de numeración de los centros de Madrid
 
 DS-2026-12-28-07. `centros.yaml` declara en `tipos_numeracion` a qué valor de VIDA corresponde cada código de la fuente (`V` y `NUM`, número; `S/N`, sin número; `KM`, kilómetro) y `CargaCentros` lo aplica; los datos de los centros no cambian. Los 284 centros con `V` o `NUM` se cargan como «número»; los 3 con `T`, sin tipo y listados, como antes. `ValidadorPaquete` rechaza una equivalencia a un valor que no existe. La carga no modifica los centros que ya existen: en una instalación ya cargada solo avisa de la diferencia.
