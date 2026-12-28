@@ -135,7 +135,7 @@
                                 <td>{{ $prescripcion->fecha_asignacion ? Carbon::parse($prescripcion->fecha_asignacion)->format('d/m/Y') : '—' }}</td>
                                 <td>{{ $prescripcion->fecha_fin ? Carbon::parse($prescripcion->fecha_fin)->format('d/m/Y') : '—' }}</td>
                                 <td>
-                                    <span class="badge {{ $prescripcion->estado === 'activa' ? 'bg-success' : 'bg-warning text-dark' }}">
+                                    <span class="badge {{ \Modules\Intervencion\Support\Ui\Tonos::estadoPrescripcion($prescripcion->estado)->clasesSuave() }}">
                                         {{ ucfirst($prescripcion->estado) }}
                                     </span>
                                 </td>

@@ -81,7 +81,7 @@
                                         @endif
                                     </td>
                                     <td>
-                                        <span class="badge {{ $linea->con_actividad ? 'bg-success-subtle text-success-emphasis' : 'bg-secondary-subtle text-secondary-emphasis' }}">
+                                        <span class="badge {{ \Modules\Supervision\Support\Ui\Tonos::actividadCaso($linea->con_actividad)->clasesSuave() }}">
                                             {{ $linea->con_actividad ? 'Con actividad' : 'Dormido' }}
                                         </span>
                                         @if($linea->modificada_por_supervisor)

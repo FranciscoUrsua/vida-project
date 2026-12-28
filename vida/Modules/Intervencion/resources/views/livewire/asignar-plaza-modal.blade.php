@@ -59,7 +59,7 @@
                                         <td>{{ $plaza->nombre }}</td>
                                         <td class="text-body-secondary small">{{ $plaza->espacio?->nombre ?? '—' }}</td>
                                         <td>
-                                            <span class="badge {{ $esLibre ? 'bg-success' : ($plaza->estado === 'mantenimiento' ? 'bg-danger' : 'bg-warning text-dark') }}">
+                                            <span class="badge {{ \Modules\Intervencion\Support\Ui\Tonos::estadoPlaza($plaza->estado)->clasesSuave() }}">
                                                 {{ ucfirst($plaza->estado) }}
                                             </span>
                                         </td>

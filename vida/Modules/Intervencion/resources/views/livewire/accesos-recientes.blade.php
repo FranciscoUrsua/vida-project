@@ -25,7 +25,7 @@
                         <span class="d-flex align-items-center gap-2">
                             <span class="fw-semibold">{{ $acceso->user?->nombreVisible() ?? '—' }}</span>
                             @if($claseAcceso->esOtraUo)
-                                <span @class(['badge', 'bg-danger-subtle text-danger-emphasis' => $claseAcceso->esAnomalo(), 'bg-warning-subtle text-warning-emphasis' => ! $claseAcceso->esAnomalo()]) title="Profesional de otra UO">Otra UO</span>
+                                <span class="badge {{ \Modules\Intervencion\Support\Ui\Tonos::accesoOtraUo($claseAcceso->esAnomalo())->clasesSuave() }}" title="Profesional de otra UO">Otra UO</span>
                             @endif
                         </span>
                         <span class="d-flex align-items-center gap-2">

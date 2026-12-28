@@ -395,6 +395,28 @@ class UiAuditarTest extends TestCase
         $this->assertSame(0, $codigo, $salida);
     }
 
+    /** TF-LFM-08 — Que una vista o un componente se llame como la clase no es usarla [negativo]. */
+    #[Test]
+    public function r5_el_nombre_de_una_vista_no_cuenta_como_uso(): void
+    {
+        $this->escribir('resources/views/usos.blade.php', <<<'BLADE'
+            <div class="op-demo op-demo--activo"></div>
+            @include('agenda.op-demo__titulo')
+            <x-agenda::op-demo__titulo />
+            BLADE);
+        $this->escribir('app/Demo.php', "<?php\nreturn view('agenda::livewire.op-demo__titulo');\n");
+
+        [$codigo, $salida] = $this->auditar();
+
+        $this->assertSame(1, $codigo);
+        $this->assertStringContainsString('op-demo__titulo no se usa', $salida);
+
+        // [positivo] Un selector en JS sí la usa
+        $this->escribir('resources/js/demo.js', "document.querySelector('div.op-demo__titulo');\n");
+        [$codigo, $salida] = $this->auditar();
+        $this->assertSame(0, $codigo, $salida);
+    }
+
     // -------------------------------------------------------------------------
     // TF-UI-19: R6, Tailwind en una entrada del ámbito
     // -------------------------------------------------------------------------
@@ -448,6 +470,30 @@ class UiAuditarTest extends TestCase
         [$codigo, $salida] = $this->auditar();
 
         $this->assertSame(0, $codigo, $salida);
+    }
+
+    /** TF-LFM-09 — El color de un badge que depende de un valor sale de Tono; el fijo y otros ternarios se aceptan. */
+    #[Test]
+    public function r1_color_de_badge_decidido_en_la_vista_falla(): void
+    {
+        $this->compilar('.badge{color:red}.bg-success{color:red}.text-bg-danger{color:red}.bg-info-subtle{color:red}');
+        $this->escribir('resources/views/tonos.blade.php', <<<'BLADE'
+            <span class="badge {{ $a ? 'bg-success' : 'text-bg-danger' }}">x</span>
+            <span @class(['badge', 'bg-info-subtle' => $a])>x</span>
+            <span class="badge bg-success {{ $a ? 'btn-sm' : '' }}">x</span>
+            <span @class(['badge bg-success', 'btn-sm' => $a])>x</span>
+            <span class="badge {{ $tono->clasesSuave() }}">x</span>
+            <span class="btn {{ $a ? 'bg-success' : '' }}">x</span>
+            BLADE);
+
+        [$codigo, $salida] = $this->auditar();
+
+        $this->assertSame(1, $codigo);
+        $this->assertStringContainsString('tonos.blade.php:1', $salida);
+        $this->assertStringContainsString('tonos.blade.php:2', $salida);
+        foreach ([3, 4, 5, 6] as $linea) {
+            $this->assertStringNotContainsString("tonos.blade.php:{$linea}", $salida);
+        }
     }
 
     #[Test]

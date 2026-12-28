@@ -24,4 +24,10 @@ final class Tonos
             default => Tono::Neutro,
         };
     }
+
+    /** Badge de un caso en el reparto por salida: con actividad o dormido. */
+    public static function actividadCaso(bool $conActividad): Tono
+    {
+        return $conActividad ? Tono::Exito : Tono::Neutro;
+    }
 }

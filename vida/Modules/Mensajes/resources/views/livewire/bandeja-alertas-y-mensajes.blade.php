@@ -9,7 +9,7 @@
                    @if($pestana === $clave) aria-current="page" @endif>
                     {{ $etiqueta }}
                     @if($this->contadores[$clave] > 0)
-                        <span class="badge rounded-pill {{ $clave === 'alertas' ? 'text-bg-danger' : 'text-bg-secondary' }}">
+                        <span class="badge rounded-pill {{ $this->tonoPestana($clave)->clasesFuerte() }}">
                             {{ $this->contadores[$clave] }}
                         </span>
                     @endif

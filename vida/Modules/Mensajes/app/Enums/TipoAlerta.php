@@ -2,6 +2,8 @@
 
 namespace Modules\Mensajes\Enums;
 
+use App\Support\Ui\Tono;
+
 /**
  * Nivel de gravedad de una alerta del sistema.
  *
@@ -14,4 +16,13 @@ enum TipoAlerta: string
 {
     case Aviso = 'aviso';
     case Alerta = 'alerta';
+
+    /** Tono del badge: solo la alerta, que hay que reconocer, llama la atención. */
+    public function tono(): Tono
+    {
+        return match ($this) {
+            self::Alerta => Tono::Peligro,
+            self::Aviso => Tono::Neutro,
+        };
+    }
 }

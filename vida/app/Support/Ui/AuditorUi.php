@@ -261,6 +261,11 @@ final class AuditorUi
             }
         }
 
+        // R1: el color de un badge que depende de un valor sale de Tono, no de un ternario en la vista
+        foreach ($this->badgesConColorEnLaVista($contenido) as [$clases, $offset]) {
+            $this->anotar('R1', $ruta, $this->linea($contenido, $offset), "color de badge decidido en la vista ({$clases}): usa un Tono", $modulo);
+        }
+
         // R2 y R3 en atributos style
         foreach ($this->atributos($contenido, 'style') as [$valor, $offset]) {
             $linea = $this->linea($contenido, $offset);
@@ -366,6 +371,44 @@ final class AuditorUi
             $clases,
             fn (array $c) => $c[0] !== '' && ($c[2] !== 'clase' || preg_match(self::PATRON_TOKEN_CLASE, $c[0]) === 1),
         ));
+    }
+
+    /**
+     * Badges cuyo color se elige en la propia vista: un literal de tono dentro de `{{ }}` o con
+     * condición en `@class`. Un badge de color fijo no lo es.
+     *
+     * @return list<array{0: string, 1: int}> [clases de tono, offset]
+     */
+    private function badgesConColorEnLaVista(string $contenido): array
+    {
+        $candidatos = [];
+
+        if (preg_match_all('/(?<![\w:.-])class\s*=\s*"([^"]*)"/', $contenido, $m, PREG_OFFSET_CAPTURE)) {
+            foreach ($m[1] as [$valor, $offset]) {
+                if (preg_match('/(?<![\w-])badge(?![\w-])/', $valor) === 1 && preg_match_all('/\{\{(.*?)\}\}/s', $valor, $expresiones)) {
+                    $candidatos[] = [implode(' ', array_merge(...array_map($this->literalesDeExpresion(...), $expresiones[1]))), $offset];
+                }
+            }
+        }
+
+        if (preg_match_all('/@class\s*\(/', $contenido, $m, PREG_OFFSET_CAPTURE)) {
+            foreach ($m[0] as [$inicio, $offset]) {
+                $argumentos = $this->entreParentesis($contenido, $offset + strlen($inicio) - 1);
+                if (preg_match('/(?<![\w-])badge(?![\w-])/', $argumentos) === 1 && preg_match_all('/[\'"]([^\'"]*)[\'"]\s*=>/', $argumentos, $condicionales)) {
+                    $candidatos[] = [implode(' ', $condicionales[1]), $offset];
+                }
+            }
+        }
+
+        $tonos = implode('|', array_column(Tono::cases(), 'value'));
+        $encontrados = [];
+        foreach ($candidatos as [$literales, $offset]) {
+            if (preg_match_all("/(?<![\\w-])(?:text-)?bg-(?:{$tonos})(?:-subtle)?(?![\\w-])/", $literales, $clases)) {
+                $encontrados[] = [implode(', ', array_unique($clases[0])), $offset];
+            }
+        }
+
+        return $encontrados;
     }
 
     /**
@@ -793,7 +836,7 @@ final class AuditorUi
                 if ($this->encaja($relativa, $this->config['excluir_uso'] ?? [])) {
                     continue;
                 }
-                if (preg_match_all('/[\w-]+/', $fichero->getContents(), $m)) {
+                if (preg_match_all('/[\w-]+/', $this->sinNombresDeVistas($fichero->getContents(), $relativa), $m)) {
                     foreach ($m[0] as $token) {
                         $tokens[$token] = true;
                     }
@@ -806,6 +849,23 @@ final class AuditorUi
                 $this->anotar('R5', 'config/ui-catalogo.php', 0, "{$clase} no se usa en ninguna vista, clase PHP ni JS", 'catalogo');
             }
         }
+    }
+
+    /**
+     * Quita del PHP los nombres con puntos, barras o `::` (vistas, rutas, componentes): una clase no
+     * se usa porque una vista se llame igual. En JS no, donde `div.op-demo` es un selector.
+     */
+    private function sinNombresDeVistas(string $contenido, string $ruta): string
+    {
+        if (! str_ends_with($ruta, '.php')) {
+            return $contenido;
+        }
+
+        return preg_replace(
+            ['/([\'"])[\w-]+(?:(?:\.|\/|::)[\w-]+)+\1/', '/<\/?(?:x-|livewire:)[\w.:-]+/'],
+            ' ',
+            $contenido,
+        ) ?? $contenido;
     }
 
     /** R6: ninguna hoja del ámbito carga Tailwind. */

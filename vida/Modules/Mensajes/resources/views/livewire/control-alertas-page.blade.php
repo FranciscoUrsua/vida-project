@@ -98,7 +98,7 @@
                                     @php $total = $alerta->destinatarios->count(); @endphp
                                     <tr wire:key="equipo-{{ $alerta->id }}">
                                         <td>
-                                            <span class="badge rounded-pill {{ $alerta->tipo->value === 'alerta' ? 'text-bg-danger' : 'text-bg-secondary' }} me-1">
+                                            <span class="badge rounded-pill {{ $alerta->tipo->tono()->clasesFuerte() }} me-1">
                                                 {{ $alerta->tipo->value === 'alerta' ? 'Alerta' : 'Aviso' }}
                                             </span>
                                             {{ $alerta->titulo }}

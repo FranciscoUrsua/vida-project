@@ -2,11 +2,13 @@
 
 namespace Modules\Mensajes\Http\Livewire;
 
+use App\Support\Ui\Tono;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Modules\Mensajes\Enums\TipoAlerta;
 use Modules\Mensajes\Services\ContadoresBandejaService;
 
 /**
@@ -56,6 +58,12 @@ class BandejaAlertasYMensajes extends Component
     public function contadores(): array
     {
         return app(ContadoresBandejaService::class)->para(Auth::user());
+    }
+
+    /** Tono del contador de una pestaña: el de las alertas para «Alertas»; neutro en las demás. */
+    public function tonoPestana(string $clave): Tono
+    {
+        return $clave === 'alertas' ? TipoAlerta::Alerta->tono() : Tono::Neutro;
     }
 
     /** Renderiza la bandeja con el layout del interfaz desde el que se abre. */

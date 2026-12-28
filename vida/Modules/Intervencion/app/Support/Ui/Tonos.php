@@ -88,4 +88,34 @@ final class Tonos
             default => Tono::Neutro,
         };
     }
+
+    /** Badge «Otra UO» de «Últimos accesos»: una modificación desde otra UO pesa más que una lectura. */
+    public static function accesoOtraUo(bool $anomalo): Tono
+    {
+        return $anomalo ? Tono::Peligro : Tono::Aviso;
+    }
+
+    /**
+     * Badge de estado de una prescripción con plaza.
+     *
+     * @param string $estado asignada|activa…
+     */
+    public static function estadoPrescripcion(string $estado): Tono
+    {
+        return $estado === 'activa' ? Tono::Exito : Tono::Aviso;
+    }
+
+    /**
+     * Badge de estado de una plaza al asignarla.
+     *
+     * @param string $estado libre|mantenimiento|ocupada…
+     */
+    public static function estadoPlaza(string $estado): Tono
+    {
+        return match ($estado) {
+            'libre' => Tono::Exito,
+            'mantenimiento' => Tono::Peligro,
+            default => Tono::Aviso,
+        };
+    }
 }

@@ -30,7 +30,7 @@
                                 <span class="d-flex align-items-center gap-2">
                                     <span class="fw-semibold">{{ $fila->user?->nombreVisible() ?? '—' }}</span>
                                     @if($clase->esOtraUo)
-                                        <span @class(['badge', 'bg-danger-subtle text-danger-emphasis' => $clase->esAnomalo(), 'bg-warning-subtle text-warning-emphasis' => ! $clase->esAnomalo()])>Otra UO</span>
+                                        <span class="badge {{ \Modules\Intervencion\Support\Ui\Tonos::accesoOtraUo($clase->esAnomalo())->clasesSuave() }}">Otra UO</span>
                                     @endif
                                     <span class="text-body-secondary ms-auto">{{ $fila->created_at->format('d/m/Y H:i') }}</span>
                                 </span>
