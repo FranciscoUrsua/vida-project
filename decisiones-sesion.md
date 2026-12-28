@@ -1496,9 +1496,9 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Fecha y hora:** 2026-12-28 22:15 (Europe/Madrid)
 - **Tarea:** Revisión del flujo Security en rojo.
 - **Pregunta (literal):** «¿Añadimos un `.gitleaksignore` con las huellas de estos seis avisos, que son falsos positivos?»
-- **Por qué se pregunta:** Gitleaks falla en `master` desde el 28 dic por la tarde y revisa todo el historial, así que cambiar los ficheros no lo arregla. Silenciar avisos de un control de seguridad no estaba en el encargo.
+- **Por qué se pregunta:** Gitleaks falla en la ejecución semanal del flujo Security, al menos desde el 30 nov, porque ahí revisa todo el historial; cambiar los ficheros no lo arregla. En cada push solo revisa los commits nuevos y pasa. Silenciar avisos de un control de seguridad no estaba en el encargo.
 - **Avisos:** contraseñas de prueba en `PoliticaContrasenasTest` (1) y `CrearAdminCommandTest` (2); token de `EpobConectaPadronConectorTest`, que el test atribuye al manual de ePob; token ficticio de `BandejaPruebasTest`; clave de idempotencia de ejemplo en `docs/api.md`.
-- **Opciones:** (a) ignorar solo esas seis huellas (recomendada; cualquier otro aviso sigue fallando); (b) dejarlo en rojo.
+- **Opciones:** (a) ignorar solo esas seis huellas (recomendada; cualquier otro aviso sigue fallando); (b) dejar en rojo la ejecución semanal.
 - **Respuesta (literal):** pendiente
 - **Estado:** `pendiente`
 - **Dónde se aplicó:** —

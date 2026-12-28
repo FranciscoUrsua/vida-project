@@ -263,7 +263,7 @@ La fecha de cierre de la versión 1.0 no fija por sí sola la fecha de puesta en
 
 **Documentación**
 - **Hooks de git del repositorio** (2026-12-28) · metodología. Falta activarlos en cada copia con `git config core.hooksPath .githooks` (README, «Hooks de git»). Hasta entonces, el control de fuentes protegidas solo actúa en CI.
-- **Gitleaks en rojo** (2026-12-28) · seguridad. Seis falsos positivos en tests y en un ejemplo de `docs/api.md`: DS-2026-12-28-08.
+- **Gitleaks en rojo en la ejecución semanal** (2026-12-28) · seguridad. Seis falsos positivos en tests y en un ejemplo de `docs/api.md`: DS-2026-12-28-08.
 
 **Municipios: `tipo_numeracion` de los centros del paquete de Madrid** (2026-12-14)
 
