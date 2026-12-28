@@ -2,11 +2,14 @@
 
 namespace Modules\Consentimientos\Tests\Feature;
 
+use App\Models\User;
+use App\Services\AmbitoUsuario;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Modules\Consentimientos\Enums\EstadoConsentimiento;
+use Modules\Consentimientos\Enums\ViaAlternativa;
 use Modules\Consentimientos\Models\Consentimiento;
 use Modules\Consentimientos\Policies\ConsentimientoPolicy;
 use Modules\Consentimientos\Services\GeneracionConsentimientoService;
@@ -60,7 +63,7 @@ class PermisosTest extends TestCase
         $this->assertCount(0, $servicio->tiposDisponibles($sinPermiso, $this->lucas), 'Sin el permiso, la lista se vacía.');
     }
 
-    /** consulta_basica genera, sube y registra existentes; no revisa, no revoca, no anula. [negativo] */
+    /** consulta_basica genera, sube y registra existentes; no revisa, no revoca ni anula lo de otros. [negativo] */
     #[Test]
     public function tf_con_42_consulta_basica(): void
     {
@@ -68,17 +71,60 @@ class PermisosTest extends TestCase
 
         $hoja = $this->generarHoja($this->tipoImagen, $this->lucas, [0 => $this->ana->id], usuario: $this->auxVallecas);
         $subido = $this->subirHoja($hoja, [$this->ana], usuario: $this->auxVallecas)->sole();
-        $existente = $registro->registrarExistente($this->tipoImagen, [$this->sara], $this->escaneo(), new DatosFirma(
+        $ajeno = $registro->registrarExistente($this->tipoImagen, [$this->sara], $this->escaneo(), new DatosFirma(
             Carbon::parse('2026-12-01'), $this->todoOtorgado($this->tipoImagen), [$this->ana->id, $this->sara->id],
-        ), null, $this->auxVallecas)->sole();
+        ), null, $this->psicologaVallecas)->sole();
         $this->assertTrue(Gate::forUser($this->auxVallecas)->allows('view', $subido));
 
         $this->assertThrows(fn () => $registro->revisar($subido, $this->auxVallecas), AuthorizationException::class);
-        $this->assertThrows(fn () => $registro->anular($existente, $this->auxVallecas, 'Error al registrar'), AuthorizationException::class);
+        $this->assertThrows(fn () => $registro->anular($ajeno, $this->auxVallecas, 'Error al registrar'), AuthorizationException::class);
 
         $registro->revisar($subido, $this->psicologaVallecas);
         $this->assertThrows(fn () => $registro->revocar($subido->fresh(), $this->auxVallecas, 'Lo revoca la madre'), AuthorizationException::class);
         $this->assertSame(EstadoConsentimiento::Otorgado, $subido->fresh()->estado);
+    }
+
+    /** TF-CON-60 — El autor anula lo suyo el mismo día sin poder revisar (DS-2026-12-20-02); al día siguiente, no. [negativo] */
+    #[Test]
+    public function tf_con_60_el_autor_anula_el_mismo_dia(): void
+    {
+        $registro = app(RegistroFirmaService::class);
+        $suyo = $this->generarHoja($this->tipoImagen, $this->lucas, [0 => $this->ana->id], usuario: $this->auxVallecas)->consentimientos->sole();
+        $this->assertFalse($this->auxVallecas->can(ConsentimientoPolicy::PERMISO_REVISAR));
+        $this->assertFalse($this->auxVallecas->can(ConsentimientoPolicy::PERMISO_ANULAR));
+
+        $registro->anular($suyo, $this->auxVallecas, 'Hoja generada por error');
+        $this->assertSame(EstadoConsentimiento::Anulado, $suyo->fresh()->estado);
+
+        $otro = $this->generarHoja($this->tipoImagen, $this->lucas, [0 => $this->ana->id], usuario: $this->auxVallecas)->consentimientos->sole();
+        Carbon::setTestNow(now()->addDay());
+        $this->assertThrows(fn () => $registro->anular($otro->fresh(), $this->auxVallecas, 'Hoja generada por error'), AuthorizationException::class);
+        $this->assertSame(EstadoConsentimiento::PendienteFirma, $otro->fresh()->estado);
+    }
+
+    /** TF-CON-61 — Ser el autor no basta fuera del ámbito, con la persona protegida o si es reservado sin ver la Historia Social. [negativo] */
+    #[Test]
+    public function tf_con_61_el_autor_tiene_que_alcanzarlo(): void
+    {
+        $deAutor = function (User $autor, Consentimiento $consentimiento): Consentimiento {
+            $consentimiento->forceFill(['creado_por' => $autor->id])->saveQuietly();
+
+            return $consentimiento->fresh();
+        };
+        $puede = fn (User $autor, Consentimiento $c): bool => Gate::forUser($autor->fresh())->allows('anular', $c);
+
+        $hoja = $this->generarHoja($this->tipoImagen, $this->ana)->consentimientos->sole();
+        $this->assertTrue($puede($this->auxVallecas, $deAutor($this->auxVallecas, $hoja)));
+        $this->assertFalse($puede($this->tsNorte, $deAutor($this->tsNorte, $hoja)), 'Persona y tipo de otro centro');
+
+        $this->ana->forceFill(['colectivo_extra_protegido' => true])->saveQuietly();
+        app(AmbitoUsuario::class)->olvidar();
+        $this->assertFalse($puede($this->tsNorte, $hoja->fresh()), 'Protegida y sin acceso');
+
+        $reservado = $this->subirHoja($this->generarHoja($this->tipoPsico, $this->hugo, [0 => $this->marta->id], ViaAlternativa::Art156), [$this->marta],
+            soporte: $this->escaneo(), informado: ['fecha' => '2026-12-10', 'medio' => 'Burofax'])->sole();
+        $this->assertTrue($reservado->reservado);
+        $this->assertFalse($puede($this->auxVallecas, $deAutor($this->auxVallecas, $reservado)), 'Reservado sin ver la Historia Social');
     }
 
     /** Intervención hace todo en su ámbito; el autor anula el mismo día, no al siguiente. [negativo] */

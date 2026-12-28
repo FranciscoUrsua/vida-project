@@ -81,12 +81,12 @@ class ConsentimientoPolicy
     }
 
     /**
-     * Supervisión del centro o servicio propietario, o quien lo creó, el mismo día, si es de quienes
-     * revisan (consulta_basica genera, pero no anula: §8).
+     * Supervisión del centro o servicio propietario, o quien lo creó, el mismo día y mientras lo
+     * alcance, sin permiso aparte (§8, DS-2026-12-20-02).
      */
     public function anular(User $usuario, Consentimiento $consentimiento): bool
     {
-        if ($consentimiento->creado_por === $usuario->id && $consentimiento->created_at->isToday() && $this->revisar($usuario, $consentimiento)) {
+        if ($consentimiento->creado_por === $usuario->id && $consentimiento->created_at->isToday() && $this->alcanza($usuario, $consentimiento)) {
             return true;
         }
 
