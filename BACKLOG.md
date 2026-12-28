@@ -263,7 +263,3 @@ La fecha de cierre de la versión 1.0 no fija por sí sola la fecha de puesta en
 
 **Documentación**
 - **Hooks de git del repositorio** (2026-12-28) · metodología. Falta activarlos en cada copia con `git config core.hooksPath .githooks` (README, «Hooks de git»). Hasta entonces, el control de fuentes protegidas solo actúa en CI.
-
-**Municipios: `tipo_numeracion` de los centros del paquete de Madrid** (2026-12-14)
-
-El dataset vigente (`vida/database/municipios/madrid/centros/centros.yaml`) trae `V` (274 centros), `NUM` (10), `T` (3) y dos vacíos. `V` y `T` se dejan fuera y se listan, porque el repositorio no documenta qué significan. La documentación oficial encontrada no lo aclara (DS-2026-12-28-07, pendiente). Se deja así para la 1.0.

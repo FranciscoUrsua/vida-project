@@ -57,10 +57,36 @@ class CentrosMayoresTest extends TestCase
             $this->assertStringStartsWith('Departamento de Servicios Sociales del Distrito de ', $departamento);
         }
 
+        // TF-MUN-32 — El tipo de numeración, según la equivalencia del paquete (DS-2026-12-28-07); «T» se queda sin él
+        $numeraciones = DB::table('centros')->selectRaw('tipo_numeracion, count(*) as total')->groupBy('tipo_numeracion')->pluck('total', 'tipo_numeracion');
+        $this->assertSame(['numero'], $numeraciones->keys()->filter()->values()->all());
+        $this->assertSame(284, $numeraciones['numero']);
+        $this->assertNull(Centro::where('nombre', "Centro de Día Municipal 'Santa Engracia'")->sole()->tipo_numeracion);
+
         // Una segunda carga no cambia nada
         $antes = $this->huella();
         $this->artisan('vida:municipio:cargar', ['slug' => 'madrid'])->assertExitCode(0);
         $this->assertSame($antes, $this->huella());
+    }
+
+    /** TF-MUN-33 — Una equivalencia a un tipo de numeración que no existe no valida. [negativo] */
+    #[Test]
+    public function tf_mun_33_equivalencia_de_numeracion_desconocida(): void
+    {
+        $copia = $this->carpetaTemporalDeTest('paquete_numeracion');
+        File::deleteDirectory($copia);
+        File::copyDirectory(database_path('municipios/madrid'), $copia);
+        $ruta = "{$copia}/centros/centros.yaml";
+        File::put($ruta, str_replace('  V: numero', '  V: portal', File::get($ruta)));
+
+        try {
+            $errores = app(ValidadorPaquete::class)->validar(PaqueteMunicipal::desde($copia, 'madrid'))->errores;
+
+            $this->assertCount(1, $errores);
+            $this->assertStringContainsString('tipos_numeracion.V', (string) $errores[0]);
+        } finally {
+            File::deleteDirectory($copia);
+        }
     }
 
     /**

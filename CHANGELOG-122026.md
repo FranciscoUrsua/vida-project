@@ -2,6 +2,12 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-28 — Tipo de numeración de los centros de Madrid
+
+DS-2026-12-28-07. `centros.yaml` declara en `tipos_numeracion` a qué valor de VIDA corresponde cada código de la fuente (`V` y `NUM`, número; `S/N`, sin número; `KM`, kilómetro) y `CargaCentros` lo aplica; los datos de los centros no cambian. Los 284 centros con `V` o `NUM` se cargan como «número»; los 3 con `T`, sin tipo y listados, como antes. `ValidadorPaquete` rechaza una equivalencia a un valor que no existe. La carga no modifica los centros que ya existen: en una instalación ya cargada solo avisa de la diferencia.
+
+**Tests:** TF-MUN-32 (dentro de TF-MUN-26) y 33; regresión de cuatro ficheros de Municipios en verde. **Documentación:** PD-2026-12-28-08.
+
 ## 2026-12-28 — Gitleaks: seis falsos positivos del historial
 
 `.gitleaksignore` con las huellas de seis valores de prueba o de ejemplo que hacían fallar la ejecución semanal de Security (DS-2026-12-28-08). Cada huella ignora un solo aviso. Comprobado en local con Gitleaks 8.24.3, la versión del CI, sobre todo el historial: sin avisos.

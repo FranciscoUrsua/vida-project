@@ -2,7 +2,7 @@
 
 **Última actualización:** 2026-12-28 (encargo de decisiones del BACKLOG del 28 dic, hecho; estados anteriores conservados debajo)
 
-**Decisiones del BACKLOG del 28 dic, `docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md`:** hechos los seis bloques (detalle y tests en el CHANGELOG). El despliegue aplica una migración aditiva (`ampliaciones_organigrama`). Abiertas: DS-2026-12-28-07 (numeración de Madrid) y PD-2026-12-28-06 y 07. Cada copia del repositorio tiene que activar los hooks: `git config core.hooksPath .githooks`. Los tests locales se lanzan con `composer test-acotado`. **Siguiente paso:** `docs/instrucciones-cli/grok/2026-12-correcciones-informe-28-dic.md` (cuatro tareas, sin empezar) y revisar la nocturna.
+**Decisiones del BACKLOG del 28 dic, `docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md`:** hechos los seis bloques (detalle y tests en el CHANGELOG). El despliegue aplica una migración aditiva (`ampliaciones_organigrama`). Abiertas: PD-2026-12-28-06 a 08. Cada copia del repositorio tiene que activar los hooks: `git config core.hooksPath .githooks`. Los tests locales se lanzan con `composer test-acotado`. **Siguiente paso:** `docs/instrucciones-cli/grok/2026-12-correcciones-informe-28-dic.md` (cuatro tareas, sin empezar) y revisar la nocturna.
 
 **Bloqueantes 1.0, `docs/instrucciones-cli/2026-12-27-cierre-bloqueantes-1-0.md`:** A (política de contraseñas) hecho, TF-PCO-01 a 06; PD-2026-12-27-07 y 08 abiertas. C (art. 156 y protección especial) hecho, TF-CPE-01 a 06; PD-2026-12-27-11 abierta. B (aprobación independiente de roles) hecho e integrado (PR 3), TF-APR-01 a 34; PD-2026-12-27-09 y 10 abiertas. Al desplegar B, las solicitudes de rol pendientes hay que reformularlas.
 

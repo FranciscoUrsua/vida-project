@@ -53,7 +53,14 @@ class CargaCentros implements ModuloPaquete
         /** @var array<string, list<string>> $valoresFuera motivo => códigos de los centros cuyo valor no se carga */
         $valoresFuera = [];
 
-        foreach ($paquete->yaml('centros/centros.yaml')['centros'] ?? [] as $centro) {
+        $contenido = $paquete->yaml('centros/centros.yaml');
+        $tiposNumeracion = $contenido['tipos_numeracion'] ?? [];
+
+        foreach ($contenido['centros'] ?? [] as $centro) {
+            // Los códigos de la fuente municipal, según la equivalencia que declara el propio paquete
+            if (isset($centro['tipo_numeracion'])) {
+                $centro['tipo_numeracion'] = $tiposNumeracion[$centro['tipo_numeracion']] ?? $centro['tipo_numeracion'];
+            }
             $codigo = (string) $centro['codigo'];
             $nombre = "centro {$codigo} «{$centro['nombre']}»";
             if (! empty($centro['pendiente_verificar'])) {

@@ -1486,8 +1486,10 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Indicio en nuestros datos, que no es una definición:** de los 274 centros con «V», 272 traen número y los otros 2 lo llevan dentro del nombre de la vía. Los 3 con «T» no traen número; uno lo lleva en el nombre de la vía («SANTA ENGRACIA, 118»), así que «T» no equivale a «sin número».
 - **Opciones:** (a) consultar al Ayuntamiento y no cambiar nada mientras tanto (recomendada); (b) «V» con número → número, y «T» sin tipo; (c) dejarlo así de forma definitiva.
 - **Respuesta (literal):** pendiente
-- **Estado:** `pendiente`
-- **Dónde se aplicó:** —
+- **Respuesta (2026-12-28 22:46):** «OK, "V" corresponde a número de Vía. Es el número normal. "S/N" es sin número y "KM" el kilómetro (se usa cuando se trata de una carretera y no una calle). "T", por el caso de Santa Engracia, parece indicar que no hay número. Mi conclusión: vamos con la opción (b). Asumimos además la tabla tal como viene, porque cabe la posibilidad de revisar todo por si aparecen errores como el de Santa Engracia, pero creo que no corresponde a VIDA360 hacer esta verificación»
+- **Aplicación:** `V` → número (los 274: «la tabla tal como viene»), `S/N` → sin número, `KM` → kilómetro; `T`, sin tipo, como dice la opción (b). Se añade `NUM` → número (10 centros), que la pregunta no recogía: es el código de número del callejero oficial y VIDA ya lo importa así.
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** `tipos_numeracion` en `vida/database/municipios/madrid/centros/centros.yaml`, `CargaCentros` y `ValidadorPaquete`
 
 ---
 

@@ -1,6 +1,12 @@
 # Paquete municipal Madrid - generado por build.py el 2026-12-14 a partir de fuentes oficiales (ver README.md).
 # BORRADOR para revisión de Francisco. No cargar sin revisar.
 parcial: true
+# Códigos de TIPO-NUM del Ayuntamiento (DS-2026-12-28-07). «T» no tiene equivalencia: se carga sin tipo de numeración.
+tipos_numeracion:
+  V: numero
+  NUM: numero
+  'S/N': sin_numero
+  KM: km
 centros:
 - codigo: MAD-C-11785492
   nombre: Centro de Servicios Sociales Aravaca

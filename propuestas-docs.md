@@ -47,3 +47,15 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto propuesto:** «Implementado el 28 dic 2026 (`ampliaciones_organigrama`). La solicitud aparece en Aprobaciones y en la edición del usuario. Si la UO sale del ámbito antes de resolverse, queda sin efecto. Lo que la persona ya tenía y se mueve dentro de una UO pendiente sigue siendo suyo. Los movimientos anteriores no se revisan.»
 - **Motivo:** ya está implementado y hubo que concretar esos casos.
 - **Estado:** pendiente
+
+---
+
+## PD-2026-12-28-08
+
+- **Fecha y hora:** 2026-12-28 22:46 (Europe/Madrid)
+- **Tarea:** DS-2026-12-28-07, tipo de numeración de los centros de Madrid.
+- **Fichero y sección:** `docs/referencia/madrid/build.py`, escritura de `centros/centros.yaml`.
+- **Texto actual (literal):** el script no escribe la clave `tipos_numeracion`.
+- **Texto propuesto:** que escriba, antes de `centros`, `tipos_numeracion: {V: numero, NUM: numero, 'S/N': sin_numero, KM: km}`.
+- **Motivo:** la clave se ha añadido a mano al fichero generado; si se regenera el paquete, se perdería.
+- **Estado:** pendiente

@@ -2,12 +2,14 @@
 
 namespace App\Services\Municipios\Validacion;
 
+use App\Enums\TipoNumeracion;
 use App\Services\Geocodificacion\Callejero\ImportadoresCallejero;
 use App\Services\Municipios\GuiaPrestaciones;
 use App\Services\Municipios\PaqueteMunicipal;
 use BackedEnum;
 use Database\Seeders\TiposUnidadOrganizativaSeeder;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Modules\Ciudadania\Enums\AmbitoRepresentacion;
 use Modules\Ciudadania\Services\Padron\PadronService;
 use Modules\Consentimientos\Enums\EfectoCambioOtorgante;
@@ -390,6 +392,13 @@ class ValidadorPaquete
         $centros = $this->lista($datos, 'centros', self::CENTROS);
         if ($centros === [] && $datos !== null) {
             $this->resultado->aviso(self::CENTROS, '', 'el paquete no trae ningún centro');
+        }
+
+        if ($datos !== null) {
+            $this->reglas(self::CENTROS, '', $datos, [
+                'tipos_numeracion' => ['nullable', 'array'],
+                'tipos_numeracion.*' => [Rule::enum(TipoNumeracion::class)],
+            ]);
         }
 
         $nombresCentro = [];
