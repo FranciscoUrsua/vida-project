@@ -5,6 +5,7 @@ namespace Tests\Unit;
 use App\Enums\TipoNumeracion;
 use App\Services\Geocodificacion\Adaptadores\MockGeocodificador;
 use App\Services\Geocodificacion\ParserDireccion;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -162,6 +163,36 @@ class MockGeocodificadorParserTest extends TestCase
         $resultado = $this->geocodificador->normalizar('Calle Mayor 3, 08001 Barcelona');
 
         $this->assertNull($resultado->codigoPostal);
+    }
+
+    // -------------------------------------------------------------------------
+    // TF-LFM-11: cifras que son parte del nombre de la vía
+    // -------------------------------------------------------------------------
+
+    #[Test]
+    #[DataProvider('nombresConCifras')]
+    public function las_cifras_del_nombre_no_son_el_numero(string $texto, string $nombre, ?string $numero): void
+    {
+        $direccion = (new ParserDireccion('28'))->analizar($texto);
+
+        $this->assertSame($nombre, $direccion->nombreVia);
+        $this->assertSame($numero, $direccion->numero);
+        $this->assertSame($numero === null ? null : TipoNumeracion::Numero, $direccion->tipoNumeracion);
+    }
+
+    /** @return array<string, array{string, string, string|null}> */
+    public static function nombresConCifras(): array
+    {
+        return [
+            'sector sin portal: no se inventa' => ['Cañada Real Sector 6', 'Real Sector 6', null],
+            'sector con portal' => ['Cañada Real Sector 6, 15', 'Real Sector 6', '15'],
+            'fecha sin portal' => ['C/ 26 de Abril', '26 de Abril', null],
+            'fecha con portal' => ['Avda. 2 de Mayo, 5, 28001 Madrid', '2 de Mayo', '5'],
+            'el código postal no es el número' => ['Calle Mayor, 28005 Madrid', 'Mayor', null],
+            // [negativo] Las cifras de después del portal no cambian nada
+            'sector tras el portal' => ['Calle Mayor 3, sector 2', 'Mayor', '3'],
+            'portal seguido de «de»' => ['Calle Oslo 12 de la colonia', 'Oslo', '12'],
+        ];
     }
 
     // -------------------------------------------------------------------------

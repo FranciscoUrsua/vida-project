@@ -12,9 +12,10 @@ use App\Enums\TipoNumeracion;
  * adaptador del callejero, que contrasta el resultado con el callejero oficial, y el
  * simulador de los tests. Antes vivía dentro del simulador (extraído el 24 nov 2026).
  *
- * Limitación conocida: el primer número del texto se toma como número de la vía, así que
- * un nombre con cifras («Cañada Real Sector 6», «26 de Abril») no se analiza bien. Esas
- * direcciones se eligen en el autocompletado del domicilio.
+ * El primer número del texto se toma como número de la vía, salvo que sea claramente parte del
+ * nombre: tras «sector» («Cañada Real Sector 6») o al principio y seguido de «de» («26 de Abril»).
+ * Limitación conocida: otros nombres con cifras no se distinguen; esas direcciones se eligen en
+ * el autocompletado del domicilio.
  *
  * Ver docs/geocodificacion.md § 5.1.
  */
@@ -142,13 +143,21 @@ class ParserDireccion
             return [TipoNumeracion::Km, $m[1][0], null, trim(substr($texto, $pos + strlen($m[0][0]))), $pos];
         }
 
-        // Número con «bis»/«duplicado», o con una letra pegada que no sea un ordinal de piso
-        if (preg_match('/\b(\d+)(?:\s*(bis|dup(?:licado)?)\b|([a-zñ])(?![\p{L}ºª°]))?/iu', $texto, $m, PREG_OFFSET_CAPTURE)) {
+        // Número con «bis»/«duplicado», o con una letra pegada que no sea un ordinal de piso; ni el del
+        // nombre de la vía («Sector 6», «26 de Abril») ni un código postal son el número
+        if (preg_match('/\b(?<!\bsector\s)(?!^\d+\s+de\s+\p{L})(?!\d{5}\b)(\d+)(?:\s*(bis|dup(?:licado)?)\b|([a-zñ])(?![\p{L}ºª°]))?/iu', $texto, $m, PREG_OFFSET_CAPTURE)) {
             $pos = $m[0][1];
             $numero = $m[1][0].(! empty($m[2][0] ?? '') ? ' '.mb_strtolower($m[2][0]) : '');
             $calificador = ! empty($m[3][0] ?? '') ? mb_strtoupper($m[3][0]) : null;
 
             return [TipoNumeracion::Numero, $numero, $calificador, trim(substr($texto, $pos + strlen($m[0][0]))), $pos];
+        }
+
+        // Sin número: el código postal cierra el nombre de la vía
+        if (preg_match('/\b\d{5}\b/', $texto, $m, PREG_OFFSET_CAPTURE)) {
+            $pos = $m[0][1];
+
+            return [null, null, null, trim(substr($texto, $pos + strlen($m[0][0]))), $pos];
         }
 
         return [null, null, null, $texto, null];
