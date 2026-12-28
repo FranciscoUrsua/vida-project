@@ -2,6 +2,10 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-28 — Gitleaks: seis falsos positivos del historial
+
+`.gitleaksignore` con las huellas de seis valores de prueba o de ejemplo que hacían fallar la ejecución semanal de Security (DS-2026-12-28-08). Cada huella ignora un solo aviso. Comprobado en local con Gitleaks 8.24.3, la versión del CI, sobre todo el historial: sin avisos.
+
 ## 2026-12-28 — Decisiones del BACKLOG del 28 de diciembre
 
 Aplicación de `docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md`. Un commit por bloque.

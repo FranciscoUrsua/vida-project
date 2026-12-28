@@ -1500,5 +1500,6 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Avisos:** contraseñas de prueba en `PoliticaContrasenasTest` (1) y `CrearAdminCommandTest` (2); token de `EpobConectaPadronConectorTest`, que el test atribuye al manual de ePob; token ficticio de `BandejaPruebasTest`; clave de idempotencia de ejemplo en `docs/api.md`.
 - **Opciones:** (a) ignorar solo esas seis huellas (recomendada; cualquier otro aviso sigue fallando); (b) dejar en rojo la ejecución semanal.
 - **Respuesta (literal):** pendiente
-- **Estado:** `pendiente`
-- **Dónde se aplicó:** —
+- **Respuesta (2026-12-28 22:30):** «Sí, añade el .gitleaksignore y súbelo» (opción a)
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** `.gitleaksignore`

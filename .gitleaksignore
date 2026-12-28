@@ -1,0 +1,8 @@
+# Falsos positivos del historial: valores de prueba y un ejemplo de docs/api.md (DS-2026-12-28-08).
+# Cada línea ignora un solo aviso (commit:fichero:regla:línea).
+f8251c76e1d667e62faccf548b099142aa72ee57:vida/tests/Feature/Auth/PoliticaContrasenasTest.php:generic-api-key:58
+d92407f9bcabfcf8e06d3e801a59ea9588ab277c:vida/tests/Feature/Auth/CrearAdminCommandTest.php:generic-api-key:66
+d92407f9bcabfcf8e06d3e801a59ea9588ab277c:vida/tests/Feature/Auth/CrearAdminCommandTest.php:generic-api-key:67
+c7a6432f877a3ba52c19dd2df8cc58c9f6d996b9:vida/Modules/Ciudadania/tests/Unit/Padron/EpobConectaPadronConectorTest.php:generic-api-key:26
+ac3a5f7ea704ad084cbc52940407cbceaefb31f9:vida/Modules/Comunicaciones/tests/Feature/BandejaPruebasTest.php:generic-api-key:26
+212ae88b5e74d7d123459cb320762d65e7bf62b5:docs/api.md:generic-api-key:243
