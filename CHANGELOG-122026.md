@@ -17,6 +17,10 @@ Aplicación de `docs/instrucciones-cli/2026-12-27-cierre-bloqueantes-1-0.md`, bl
 
 **Tests:** `ResolucionRolesTest` (TF-APR-01 a 11), `AprobacionMulticentroTest` (TF-APR-20 a 26) y `AmpliacionAdscripcionTest` (TF-APR-30 a 34); adaptados `ResolverRolFilamentTest`, `AprobacionMismaUoTest` (TF-BLQ-20) y `SupervisionTest`. Regresión de roles y adscripciones en verde con `vida_testing`. Negativo: sin la exclusión del asignador fallan TF-APR-03, 05 y 24; sin comparar el ámbito, TF-APR-25; sin la guarda del modelo, TF-APR-32. Pint, PHPStan por rutas, build y `ui:auditar` limpios; el baseline baja 4 entradas. **Documentación:** DS-2026-12-27-01, 02 y 04 aplicadas; PD-2026-12-27-09 y 10 abiertas.
 
+## 2026-12-28 — Dependencias de desarrollo: axios y minimatch
+
+`axios` 1.21.1 → 1.23.0 y `minimatch` 11.0.9 → 11.0.28, con las dependencias que arrastran, por los dos avisos de Dependabot (moderado y bajo). Solo cambia `package-lock.json`. `npm audit` sin avisos; build y `ui:auditar` limpios.
+
 ## 2026-12-28 — Flecos y menores (encargo 3: LF-02, LF-03 y MN-01 a 04)
 
 Aplicación de `docs/instrucciones-cli/2026-12-27-low-hanging-fruit-y-menores.md` §§3 a 8. Un commit por tema, sin migraciones.

@@ -35,8 +35,6 @@ Sin diagnósticos abiertos.
 
 **Escalas automáticas en informes — decisión D-03:** definir la configuración por plantilla, preservando los tags y fuentes existentes. Requiere diseño propio; el trabajo de evolución se recoge en §3.1 (fuentes genéricas de plantillas de informe).
 
-**Dos avisos de dependencias de desarrollo** (2026-12-28, Dependabot): `axios` (moderado, corregido en 1.22.0; entra en el bundle por `resources/js/bootstrap.js`) y `minimatch` (bajo, corregido en 11.0.10). `composer audit` está limpio. Propuesta: actualizar los dos en un commit propio de dependencias, con build y `ui:auditar`; pendiente de autorización.
-
 **Symfony 8 (actualización mayor)** (2026-12-03, D-04) · Dependencias PHP. `composer update laravel/framework --with-dependencies` subía los componentes de Symfony de 7.4 a 8.2; se descartó al corregir los avisos de Laravel y solo se subió el framework (12.75.0). Decidir un encargo separado, fuera de los flecos de 1.0, comprobando compatibilidad y suite nocturna.
 
 **Reducir el baseline de PHPStan** (2026-11-29) · transversal
