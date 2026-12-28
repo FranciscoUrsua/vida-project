@@ -2,6 +2,10 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-28 — Dependencias PHP con avisos de seguridad
+
+`egulias/email-validator` 4.0.5 → 4.0.7, `league/commonmark` 2.11.1 → 2.12.0, `masterminds/html5` 2.13.0 → 2.15.1, `nette/php-generator` 4.2.5 → 4.2.6 y `nette/utils` 4.1.6 → 4.1.7, por ocho avisos publicados el 28 dic que bloqueaban el hook de seguridad y el flujo Security. Solo cambia `composer.lock`. `composer audit` sin avisos.
+
 ## 2026-12-27 — Aprobación independiente de roles (bloqueantes 1.0, B)
 
 Aplicación de `docs/instrucciones-cli/2026-12-27-cierre-bloqueantes-1-0.md`, bloque B. Rama `feat/aprobacion-independiente-roles`, con PR.
