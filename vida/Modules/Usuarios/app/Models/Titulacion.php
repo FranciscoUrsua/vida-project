@@ -43,7 +43,7 @@ class Titulacion extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /** @return HasMany<Profesional> */
+    /** @return HasMany<Profesional, $this> */
     public function profesionales(): HasMany
     {
         return $this->hasMany(Profesional::class, 'titulacion_id');

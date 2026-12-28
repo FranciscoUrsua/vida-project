@@ -110,13 +110,13 @@ class Profesional extends Model
         return $this->belongsTo(UnidadOrganizativa::class, 'unidad_organizativa_id');
     }
 
-    /** @return BelongsTo<Cargo, Profesional> */
+    /** @return BelongsTo<Cargo, $this> */
     public function cargo(): BelongsTo
     {
         return $this->belongsTo(Cargo::class, 'cargo_id');
     }
 
-    /** @return BelongsTo<Titulacion, Profesional> */
+    /** @return BelongsTo<Titulacion, $this> */
     public function titulacion(): BelongsTo
     {
         return $this->belongsTo(Titulacion::class, 'titulacion_id');
@@ -125,7 +125,7 @@ class Profesional extends Model
     /**
      * Tipo de relación contractual con la organización.
      *
-     * @return BelongsTo<TipoRelacionProfesional, Profesional>
+     * @return BelongsTo<TipoRelacionProfesional, $this>
      */
     public function tipoRelacion(): BelongsTo
     {
@@ -135,7 +135,7 @@ class Profesional extends Model
     /**
      * Cuenta de acceso al sistema vinculada a este profesional, si existe.
      *
-     * @return HasOne<User>
+     * @return HasOne<User, $this>
      */
     public function usuario(): HasOne
     {

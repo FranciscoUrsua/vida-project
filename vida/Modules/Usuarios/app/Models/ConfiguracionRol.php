@@ -69,7 +69,7 @@ class ConfiguracionRol extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /** @return BelongsTo<Role, ConfiguracionRol> */
+    /** @return BelongsTo<Role, $this> */
     public function rol(): BelongsTo
     {
         return $this->belongsTo(Role::class, 'rol_id');
