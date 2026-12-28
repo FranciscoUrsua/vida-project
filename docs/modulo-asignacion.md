@@ -109,7 +109,7 @@ Se configura en Filament, en la pantalla del centro (pestaña «Ámbito territor
 
 El tipo "polígono GIS" no se usa para asignar en la v1.
 
-El paquete municipal puede traer los ámbitos de sus CSS por barrios (`centros/ambitos.yaml`, módulo `ambitos`). El cargador solo crea: respeta el ámbito definido a mano y no asigna ni reasigna a nadie. Los de Madrid siguen un criterio provisional por barrios, no una fuente oficial de zonas de influencia; antes de producción hay que sustituirlos por los reales, por secciones censales.
+El paquete municipal puede traer los ámbitos de sus CSS por barrios (`centros/ambitos.yaml`, módulo `ambitos`). Solo se admiten en los tipos de centro que declaran `admite_ambito: true` en `centros/tipos_centro.yaml`. El cargador solo crea: respeta el ámbito definido a mano y no asigna ni reasigna a nadie. Los de Madrid siguen un criterio provisional por barrios, no una fuente oficial de zonas de influencia; antes de producción hay que sustituirlos por los reales, por secciones censales.
 
 ### 3.2 Resolución por dirección
 

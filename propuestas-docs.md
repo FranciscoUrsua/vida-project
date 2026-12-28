@@ -23,13 +23,3 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 ---
 
 <!-- Las propuestas nuevas se añaden debajo, de la más antigua a la más reciente. Las resueltas se borran (el historial está en git). -->
-
-## PD-2026-12-28-09
-
-- **Fecha y hora:** 2026-12-28 23:40 (Europe/Madrid)
-- **Tarea:** correcciones del informe de calidad del 28 dic, tarea 1.
-- **Fichero y sección:** `docs/puesta-en-produccion.md`, párrafo «El paquete puede traer los ámbitos de sus CSS por barrios», y `docs/modulo-asignacion.md`, párrafo «El paquete municipal puede traer los ámbitos de sus CSS por barrios».
-- **Texto actual (literal), en los dos:** «(`centros/ambitos.yaml`, módulo `ambitos`).»
-- **Texto propuesto, en los dos:** «(`centros/ambitos.yaml`, módulo `ambitos`). Solo se admiten en los tipos de centro que declaran `admite_ambito: true` en `centros/tipos_centro.yaml`.»
-- **Motivo:** el validador ya no lleva escrito qué tipo de centro admite ámbitos: lo dice cada paquete, y quien prepare uno tiene que saberlo.
-- **Estado:** pendiente
