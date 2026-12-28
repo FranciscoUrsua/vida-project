@@ -23,24 +23,24 @@ Sin entradas específicas vigentes; las decisiones de protección y las alertas 
 
 Las tareas puramente operativas de preparación y datos de staging se trasladan al [guion de aceptación, ronda 2](docs/pruebas/guion-pruebas-staging-ronda2.md); las de producción de Madrid, al [plan de implantación](docs/referencia/municipios/Madrid/puesta-en-produccion-madrid.md). Aquí solo quedan diagnósticos de posibles defectos del producto.
 
-- **Confirmar en los logs la pantalla en negro del 10 dic** (2026-12-10) · CI/CD: mirar `storage/logs/laravel-2026-12-10.log` y el log de errores de nginx entre las 12:49 y las 12:50 (hora de Madrid). Si confirman que fue el despliegue de `9a18535f`, ya está resuelto (despliegue con mantenimiento y sin despliegue para cambios de documentación). Si es otra cosa, se abre como fallo de la inscripción en actividades.
+Sin diagnósticos abiertos.
 
 ## 1.3 Funcionalidad pequeña con mucho uso
 
-- **Ámbitos de los CSS por secciones censales** (2026-12-27, Municipios/Centro): los del paquete de Madrid son un criterio provisional por barrios (DS-2026-12-26-06). Para producción real, sustituirlos por las zonas de influencia oficiales, que van por secciones censales; el validador y el cargador solo admiten hoy ámbitos por barrios.
+- **Ámbitos de los CSS por secciones censales** (2026-12-27, Municipios/Centro): los del paquete de Madrid son un criterio provisional por barrios (DS-2026-12-26-06). Falta la fuente: un fichero municipal con la zona de influencia de cada CSS por sección censal (código INE). El modelo ya admite ese nivel; el validador y el cargador del paquete, solo barrios, y se amplían con el formato del fichero delante.
 
 ## 1.4 Calidad de código, tests y rendimiento
 
-**Ajustes del cuadrante y cancelaciones por ausencia** (2026-12-27) · Agenda. `GestionAusenciaService::procesarAusencia()` y `ExcepcionProfesionalObserver` cancelan citas sin pasar por `Cita::cancelar()`, así que no reaplican el ajuste que impedían (fuera del alcance de DS-2026-12-26-05). Con el profesional ausente ese día no suele importar; revisarlo si la ausencia se anula después.
+**Retirar una ausencia registrada** (2026-12-28) · Agenda. Borrarla no devuelve la agenda del día: la línea del cuadrante sigue anulada y sus huecos y ajustes no vuelven. Pendiente de DS-2026-12-28-02. El resto del pendiente del 27 dic queda cerrado: con la línea anulada, no reaplicar los ajustes es lo correcto.
 
 **Escalas automáticas en informes — decisión D-03:** definir la configuración por plantilla, preservando los tags y fuentes existentes. Requiere diseño propio; el trabajo de evolución se recoge en §3.1 (fuentes genéricas de plantillas de informe).
 
-**Revisar el aviso agregado de dependencias de GitHub** (2026-12-26): en el push se notificaron 1 alerta moderada y 1 baja, sin detalle accesible. Verificar si siguen abiertas y su alcance; los `composer audit` y `npm audit` de producción registrados ese día estaban limpios.
+**Dos avisos de dependencias de desarrollo** (2026-12-28, Dependabot): `axios` (moderado, corregido en 1.22.0; entra en el bundle por `resources/js/bootstrap.js`) y `minimatch` (bajo, corregido en 11.0.10). `composer audit` está limpio. Propuesta: actualizar los dos en un commit propio de dependencias, con build y `ui:auditar`; pendiente de autorización.
 
 **Symfony 8 (actualización mayor)** (2026-12-03, D-04) · Dependencias PHP. `composer update laravel/framework --with-dependencies` subía los componentes de Symfony de 7.4 a 8.2; se descartó al corregir los avisos de Laravel y solo se subió el framework (12.75.0). Decidir un encargo separado, fuera de los flecos de 1.0, comprobando compatibilidad y suite nocturna.
 
 **Reducir el baseline de PHPStan** (2026-11-29) · transversal
-- Baseline por módulo y trinquete (`reportUnmatchedIgnoredErrors: true`), conforme a `AGENTS.md` §5. A 27 dic, los 13 ficheros contienen **333 entradas (394 ocurrencias según `count`)**: 208 entradas en código (220 ocurrencias) y 125 en tests (174). Por ocurrencias en código: Centro 57, Intervención 33, Mensajes 31, Agenda 19, `app` 19, Usuarios 17, Prestaciones 16, Documentos 14, Supervisión 11, Ciudadanía 2, Organización 1, Escalas 0. Se retiran según se corrigen; nunca se añaden.
+- Baseline por módulo y trinquete (`reportUnmatchedIgnoredErrors: true`), conforme a `AGENTS.md` §5. A 28 dic, los 13 ficheros contienen **317 entradas (376 ocurrencias según `count`)**; el 27 dic eran 333 (394). Por ocurrencias en código el 27 dic: Centro 57, Intervención 33, Mensajes 31, Agenda 19, `app` 19, Usuarios 17 (12 menos desde el 28), Prestaciones 16, Documentos 14, Supervisión 11, Ciudadanía 2, Organización 1, Escalas 0. Se retiran según se corrigen; nunca se añaden.
 - Lo que más pesa: tipos de colecciones en `return.type`/`argument.type` (shapes de `map()`), firmas de Filament con `Model` genérico (`getEloquentQuery()`, `$record->centro`), relaciones sin genéricos y las factories (`method.childReturnType`).
 - `nullsafe.neverNull` y `nullCoalesce.*` (unos 25): no se tocan sin revisar cada relación; varias pueden venir nulas en ejecución (clave ajena nullable o registros con baja lógica) aunque PHPStan las tipe como no nulas.
 - Guardas de nulo que PHPStan da por imposibles sobre columnas NOT NULL pero con el modelo todavía sin guardar (`HorarioCentro::esLaborable()`, `Centro::exigirTipoActivo()`, `AsignacionProfesional` en `creating`, `ConfiguracionEfectivaCentro::tipo()`) y guardas en policies (`InscripcionSesionPolicy`): se mantienen a propósito; en el baseline.
@@ -278,41 +278,29 @@ La fecha de cierre de la versión 1.0 no fija por sí sola la fecha de puesta en
 Ver [encargo de flecos y menores](docs/instrucciones-cli/2026-12-27-low-hanging-fruit-y-menores.md).
 
 **Interfaz y textos**
-- Fecha abreviada «14 mar. 2026» frente a «14 abr 2026» del design system: helper común o actualizar el design system.
-- `ui:auditar` no detecta ternarios en `class="{{ }}"`; queda uno en `recursos-page.blade.php` (pasarlo a `Tono`).
-- `abort(403, 'mensaje')` en informes, documentos, configuración de UO y equipo: pasar a `ActuacionNoPermitida` si alguno debe enseñar su motivo.
-- Fichas de valoración del tipo: el formulario no distingue «todas» de «ninguna elegida».
-- Colores por tipo de centro en la barra superior.
-- Toasts en el backoffice Filament.
+- Colores por tipo de centro en la barra superior: no hay criterio aprobado (DS-2026-12-28-05).
 
 **Auditoría («Últimos accesos», usabilidad del 27 nov)**
-- Una escritura puede dar varias filas (una valoración crea `Valoracion` y `Ficha`; cancelar una prescripción de sesión da de baja también la inscripción): el widget no las agrupa, igual que las consultas repetidas.
-- En el detalle, los identificadores (plaza, plan, prestación…) no se traducen a nombres (`campos_ocultos`); resolverlos en `CambiosAuditoria` si hace falta.
-- La unidad de convivencia se audita sin `ciudadano_id` (es de varias personas): sus cambios no salen en «Últimos accesos» de ningún miembro, solo en el visor de supervisión. Las citas y las asignaciones de referencia no pasan por `audits` (tienen historial propio); las cancelaciones anteriores al 27 nov no se reconstruyen.
+- Una escritura puede dar varias filas (una valoración crea `Valoracion` y `Ficha`; cancelar una prescripción de sesión da de baja también la inscripción). Agruparlas necesita un identificador de operación en `audits`, que no existe: diseño propio (columna nueva, escrita desde `AuditService` y el observer; sin tocar lo anterior).
+- En el detalle, los identificadores (plaza, plan, prestación…) siguen ocultos: su nombre puede revelar un centro o recurso que quien mira no ve, y el nombre de hoy puede no ser el del momento. Traducirlos exige una regla de visibilidad por campo; trabajo no pequeño.
+- La unidad de convivencia se audita sin `ciudadano_id` (es de varias personas): sus cambios no salen en «Últimos accesos» de ningún miembro, solo en el visor de supervisión. Pendiente de DS-2026-12-28-04.
 
 **Lógica de borde**
-- Bajas: la adscripción cerrada hoy sigue vigente hasta el final del día; las citas que bloquean la salida se cuentan desde hoy sin mirar la hora; «Repartir casos» puede llevar a otro centro si el supervisor tiene varios.
-- Desactivar no deja entrada en `audits` (solo `desactivado_en`/`desactivado_por_id`); reactivar sí (`reactivacion`, 29 nov). Igualarlo si la auditoría de usuarios lo pide.
-- Alerta a «supervisión de la UO» sin destinatarios si la persona con plaza no tiene historia.
-- Vías con cifras («Cañada Real Sector 6») mal analizadas en texto libre (con el autocompletado van bien).
-- Haversine en PHP en `PrescribirRecursoModal::opcionesDestino()`: PostGIS si hay más de 100 colecciones.
-- R5 de bootstrap da por usada una clase que coincide con un nombre de vista o ruta.
+- Bajas: la adscripción cerrada hoy sigue vigente hasta el final del día. Es coherente con que la fecha de fin sea inclusiva; no se cambia salvo que se pida.
+- Plaza asignada a una persona sin Historia Social ni profesional de referencia: el aviso no llega a nadie (queda en el log). Pendiente de DS-2026-12-28-03.
+- Haversine en PHP en `PrescribirRecursoModal::opcionesDestino()`: PostGIS solo si una instalación pasa de 100 colecciones de plazas; ningún mundo ni paquete del repositorio declara colecciones.
 
 **Catálogos a la espera de ficheros**
-- `comun.pais` sin `equivalencias.ine` (con el fichero de IDA-Padrón entra Taiwán) y sin claves especiales OACI (`XXA`, `XXB`, `XXC`, `XXX`, `XKX`; falta el PDF del Doc 9303).
-- `comun.idioma` sin lenguas de signos (`ssp` solo tiene código ISO 639-3).
+- `comun.pais`: faltan el fichero oficial de equivalencias de países con el INE (IDA-Padrón; con él entra Taiwán) y el PDF del Doc 9303 de la OACI para las claves especiales (`XXA`, `XXB`, `XXC`, `XXX`, `XKX`).
+- `comun.idioma` sin lenguas de signos (`ssp` solo tiene código ISO 639-3): falta el fichero oficial de ISO 639-3 y decidir si el catálogo admite ese nivel.
 
 **Documentos: vigilar**
 - Coste de `inkcov` (6–14 s por PDF grande en 1 CPU): medir con uso real; opciones `-r36` o parar en la primera página con tinta.
 - TF-DOC-ING-01 (fichero de 0 bytes): no se reproduce; anotar navegador si vuelve.
 
 **Documentación**
-- **Fuentes protegidas y límites de tests: automatización para Codex** (2026-12-20) · metodología. Las reglas de protección documental, DS/PD, staging selectivo de Git y tests acotados ya están incorporadas en `AGENTS.md` (fase 1 de la revisión documental). Pendiente evaluar cómo reforzarlas en Codex; los hooks `.claude/hooks/` no se presuponen efectivos allí. No alterar hooks ni workflows durante la congelación de código.
+- **Fuentes protegidas y límites de tests: automatización para Codex** (2026-12-20) · metodología. Propuesta en PD-2026-12-28-05; pendiente de decidir.
 
 ## 2026-12-14 — Municipios: `tipo_numeracion` de los centros del paquete de Madrid
 
-El dataset vigente (`vida/database/municipios/madrid/centros/centros.yaml`) trae en `tipo_numeracion` los códigos del callejero del Ayuntamiento (`V`, `NUM`, `T`), y el enum `TipoNumeracion` solo admite `numero`, `sin_numero` y `km`. El cargador los deja fuera y los lista. Está por decidir si se traducen en la conversión al formato del proyecto o si el enum gana esos valores.
-
-## 2026-12-15 — Organización: cargos casados por nombre
-
-`RolesSugeridosCargoSeeder` sigue buscando cargos por nombre (`Cargo::where('nombre', …)`); si se usan otras denominaciones se pierden sugerencias de rol. Valorar casar por `slug`, que los cargos ya tienen. El antiguo `DemoWorldBuilder` se retiró: los cargos de los mundos aditivos se resuelven por referencias declaradas en YAML (en `demo_ciam.yaml`, por `slug`), por lo que esa parte del pendiente ya no aplica.
+El dataset vigente (`vida/database/municipios/madrid/centros/centros.yaml`) trae `V` (274 centros), `NUM` (10), `T` (3) y dos vacíos. `V` y `T` se dejan fuera y se listan, porque el repositorio no documenta qué significan. Pendiente de DS-2026-12-28-06.

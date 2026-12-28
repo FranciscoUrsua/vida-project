@@ -17,6 +17,24 @@ Aplicación de `docs/instrucciones-cli/2026-12-27-cierre-bloqueantes-1-0.md`, bl
 
 **Tests:** `ResolucionRolesTest` (TF-APR-01 a 11), `AprobacionMulticentroTest` (TF-APR-20 a 26) y `AmpliacionAdscripcionTest` (TF-APR-30 a 34); adaptados `ResolverRolFilamentTest`, `AprobacionMismaUoTest` (TF-BLQ-20) y `SupervisionTest`. Regresión de roles y adscripciones en verde con `vida_testing`. Negativo: sin la exclusión del asignador fallan TF-APR-03, 05 y 24; sin comparar el ámbito, TF-APR-25; sin la guarda del modelo, TF-APR-32. Pint, PHPStan por rutas, build y `ui:auditar` limpios; el baseline baja 4 entradas. **Documentación:** DS-2026-12-27-01, 02 y 04 aplicadas; PD-2026-12-27-09 y 10 abiertas.
 
+## 2026-12-28 — Flecos y menores (encargo 3: LF-02, LF-03 y MN-01 a 04)
+
+Aplicación de `docs/instrucciones-cli/2026-12-27-low-hanging-fruit-y-menores.md` §§3 a 8. Un commit por tema, sin migraciones.
+
+- **Fechas abreviadas:** `App\Support\FechaCorta` da «14 abr 2026», sin puntos, en citas, agenda, encargos, encuestas y fichas. Los PDF y las fechas largas no cambian.
+- **`ui:auditar`:** R1 rechaza el color de un badge elegido en la vista (ternario o `@class`); siete vistas pasan a `Tono`. R5 ya no cuenta como uso que una vista, ruta o componente se llame como la clase.
+- **403 con motivo:** «Esta plantilla no está disponible», «AutoFirma integrada no está activa» y «No hay un centro que configurar». Los de documentos, borradores y equipo siguen genéricos: su motivo revelaría existencia o ámbito.
+- **Avisos en el backoffice:** desactivar una escala y activar o desactivar un requisito confirman el resultado; eran las acciones propias que faltaban.
+- **Fichas de valoración del tipo de centro:** «sin ninguna marcada, todas» ya estaba especificado. Se corrige que, al desactivar la única ficha elegida, el centro pasara a ofrecer todas.
+- **Bajas:** una cita de hoy cuya hora ya pasó no bloquea la salida (RN-21 habla de citas futuras). «Repartir casos» y «Reasignar citas» abren el centro afectado, con un enlace por centro si hay varios; pedir un centro fuera del ámbito da 404.
+- **Auditoría:** desactivar un usuario o profesional deja su entrada (`desactivacion`), como reactivar. Lo anterior no se reconstruye.
+- **Direcciones:** «Cañada Real Sector 6» y «26 de Abril» no toman la cifra del nombre como número de portal; un código postal, tampoco.
+- **Roles sugeridos por cargo:** el seeder busca por slug. A un cargo sin slug no le añade sugerencia, y lo avisa.
+- **Baseline de PHPStan:** 12 entradas menos (genéricos de las relaciones de Usuarios): de 329 a 317.
+- **Diagnósticos sin código:** la pantalla en negro del 10 dic (12:49–12:50) coincide con el paso de despliegue de `9a18535f` (12:47:55–12:50:17), ya corregido; los logs del servidor de esa hora no se conservan. Techos de consultas de la Historia Social y el plan, sin cambios.
+
+**Tests:** TF-LFM-08 a 16. Regresión de 22 ficheros en verde con `vida_testing`; `ui:auditar`, Pint y PHPStan por rutas, limpios. **Abiertas:** DS-2026-12-28-02 a 06 y PD-2026-12-28-04 y 05.
+
 ## 2026-12-28 — Flecos de la 1.0: decisiones aprobadas (encargo 3, LF-01)
 
 Aplicación de `docs/instrucciones-cli/2026-12-27-low-hanging-fruit-y-menores.md` §2.

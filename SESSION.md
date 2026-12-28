@@ -1,10 +1,12 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-27 (bloqueantes 1.0: A, B y C hechos; estados anteriores conservados debajo)
+**Última actualización:** 2026-12-28 (los tres encargos de cierre de la 1.0, hechos; estados anteriores conservados debajo)
 
 **Bloqueantes 1.0, `docs/instrucciones-cli/2026-12-27-cierre-bloqueantes-1-0.md`:** A (política de contraseñas) hecho, TF-PCO-01 a 06; PD-2026-12-27-07 y 08 abiertas. C (art. 156 y protección especial) hecho, TF-CPE-01 a 06; PD-2026-12-27-11 abierta. B (aprobación independiente de roles) hecho e integrado (PR 3), TF-APR-01 a 34; PD-2026-12-27-09 y 10 abiertas. Al desplegar B, las solicitudes de rol pendientes hay que reformularlas.
 
-**Encargo 2, `docs/instrucciones-cli/2026-12-27-cierre-capas-mundos.md`:** hecho. Retirados los cuatro seeders de ejemplo; su contenido está en `vida/tests/Fixtures/Ejemplo*.php`. DS-2026-12-28-01: los tipos de valoración quedan fuera de la 1.0; PD-2026-12-28-01 y 02 abiertas. **Encargo 3 en curso:** LF-01 hecho (PD-2026-12-28-03); siguen LF-02, LF-03 y los menores. **Siguiente paso:** terminar el encargo 3, `docs/instrucciones-cli/2026-12-27-low-hanging-fruit-y-menores.md`.
+**Encargo 2, `docs/instrucciones-cli/2026-12-27-cierre-capas-mundos.md`:** hecho. Retirados los cuatro seeders de ejemplo; su contenido está en `vida/tests/Fixtures/Ejemplo*.php`. DS-2026-12-28-01: los tipos de valoración quedan fuera de la 1.0; PD-2026-12-28-01 y 02 abiertas. 
+
+**Encargo 3, `docs/instrucciones-cli/2026-12-27-low-hanging-fruit-y-menores.md`:** hecho lo que no necesitaba decisión ni fuente externa; TF-LFM-01 a 16. Lo que queda en BACKLOG §§1 y 4 espera una respuesta (DS-2026-12-28-02 a 06), un fichero oficial o un encargo propio. **Siguiente paso:** responder esas cinco DS, incorporar las PD abiertas (2026-12-27-07 a 11 y 2026-12-28-01 a 05) y revisar la nocturna.
 
 **Encargos de cierre de la 1.0 (27 dic, preparación documental):** publicados los tres encargos separados para Claude CLI: [bloqueantes A/B/C](docs/instrucciones-cli/2026-12-27-cierre-bloqueantes-1-0.md), [capas y mundos](docs/instrucciones-cli/2026-12-27-cierre-capas-mundos.md) y [Low Hanging Fruit y menores](docs/instrucciones-cli/2026-12-27-low-hanging-fruit-y-menores.md). Ejecutarlos en ese orden, no en paralelo; no se ha implementado código de estos trabajos. Las reglas de `AGENTS.md` se aplican también a Claude CLI en estos encargos. Confirmadas DS-2026-12-27-01 a 07; la vigilancia a fecha de hoy ya está aplicada, las demás reglas están pendientes de implementación. Las especificaciones de Usuarios, Consentimientos, Ciudadanía, Intervención, Agenda y títulos del design system recogen decisiones aprobadas, no estado de implementación. Mantener la separación respecto a aceptación en staging y puesta en producción; no operar sobre sus datos. La depuración del BACKLOG (`3f2ccaa`) confirma los pendientes del cierre.
 

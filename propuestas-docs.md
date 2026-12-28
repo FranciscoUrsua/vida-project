@@ -145,3 +145,35 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Estado:** pendiente
 
 ---
+
+## PD-2026-12-28-04
+
+- **Fecha y hora:** 2026-12-28 (Europe/Madrid)
+- **Tarea:** Encargo 3, menores.
+- **Fichero y sección:** `docs/design-system/README.md` (fechas y badges); `docs/modulo-tipo-centro.md` §3 (fichas de valoración) y RN-21; `docs/modulo-auditoria.md` §2; `docs/geocodificacion.md` §5.1; `docs/seeders.md` (roles sugeridos); `docs/manual-usuario/` y `docs/manual-administracion/README.md`.
+- **Texto actual (literal):** en Tipo de Centro, «No (vacío = todas)» y «ni citas confirmadas futuras en sus slots de ese centro»; en el resto no existe lo que se propone.
+- **Texto propuesto:**
+  - Design system: «Las fechas abreviadas salen de `App\Support\FechaCorta` («14 abr 2026»). El color de un badge que depende de un valor sale de `Tono`; `ui:auditar` rechaza elegirlo en la vista.»
+  - Tipo de Centro, fichas: «Vacío = todas. Si las elegidas se desactivan, el tipo se queda sin fichas; no pasa a tenerlas todas.» RN-21: añadir «Una cita de hoy cuya hora ya pasó no cuenta.»
+  - Auditoría: «Desactivar y reactivar un usuario o profesional se registran (`desactivacion`, `reactivacion`), con quien lo hace.»
+  - Geocodificación: «La cifra tras «sector» y la que abre el nombre seguida de «de» («26 de Abril») son del nombre de la vía. Un código postal nunca es el número.»
+  - Seeders: «`RolesSugeridosCargoSeeder` busca los cargos por slug; un cargo sin slug no recibe sugerencia.»
+  - Manual de usuario (supervisión): «Si no puede dar de baja a alguien porque tiene casos o citas en varios centros, verá un enlace por centro. Cada uno abre el centro correspondiente.»
+  - Manual de administración: «En las fichas de valoración de un tipo de centro, no marcar ninguna equivale a ofrecerlas todas.»
+- **Motivo:** reflejar lo implementado.
+- **Estado:** pendiente
+
+---
+
+## PD-2026-12-28-05
+
+- **Fecha y hora:** 2026-12-28 (Europe/Madrid)
+- **Tarea:** Encargo 3, MN-04 — cumplimiento de `AGENTS.md` por Codex.
+- **Fichero y sección:** `AGENTS.md` (controles), `.claude/hooks/` y `.github/workflows/quality.yml`.
+- **Texto actual (literal):** no hay controles para Codex: `limitar-tests.py` y `proteger-fuentes.py` son hooks de Claude.
+- **Texto propuesto (cambio de configuración, a decidir):**
+  1. Llevar la protección de fuentes a donde valga para cualquier agente: un hook `pre-commit` del repositorio y un paso de CI que rechacen cambios en `AGENTS.md`, `CLAUDE.md` y `docs/` salvo que el mensaje del commit cite la PD o DS que los autoriza.
+  2. Límite de tests: un script `composer test-acotado` que aplique las mismas reglas (ficheros explícitos, 15 como máximo, sin dos ejecuciones a la vez) y que `AGENTS.md` lo señale como única forma de lanzar tests en local.
+  3. Corregir `proteger-fuentes.py`: toma `git add ../fichero` por `git add .`, y salta cuando el texto de un registro permitido cita una ruta de `docs/`.
+- **Motivo:** las reglas valen para todos los agentes, pero solo se comprueban en uno.
+- **Estado:** pendiente

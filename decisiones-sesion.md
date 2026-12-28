@@ -1401,3 +1401,63 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «deja fuera los tipos de valoración»
 - **Estado:** aplicada (sin cambios de código)
 - **Dónde se aplicó:** BACKLOG §3.1; PD-2026-12-28-01 corrige el runbook.
+
+---
+
+## DS-2026-12-28-02
+
+- **Fecha y hora:** 2026-12-28 (Europe/Madrid)
+- **Tarea:** Encargo 3, LF-02 — retirar una ausencia.
+- **Pregunta (literal):** «Cuando se borra una ausencia ya registrada, ¿debe volver la agenda de esos días (línea del cuadrante, huecos y ajustes) o se deja como está y se rehace a mano?»
+- **Por qué se pregunta:** al registrarla, la línea se anula y las citas se cancelan; al borrarla no se deshace nada. Propuesta: devolver la línea, los huecos libres y los ajustes solo de hoy en adelante, sin recuperar las citas canceladas, que pueden estar ya reasignadas.
+- **Respuesta (literal):** pendiente
+- **Estado:** pendiente (sin código)
+- **Dónde se aplicó:** BACKLOG §1.4
+
+---
+
+## DS-2026-12-28-03
+
+- **Fecha y hora:** 2026-12-28 (Europe/Madrid)
+- **Tarea:** Encargo 3, MN-03 — aviso de plaza sin Historia Social.
+- **Pregunta (literal):** «Si se asigna plaza a una persona sin Historia Social ni profesional de referencia, ¿a quién se avisa?»
+- **Por qué se pregunta:** hoy el aviso va a la supervisión del centro de la historia; sin historia no hay centro y no llega a nadie. Propuesta: a quien hizo la prescripción.
+- **Respuesta (literal):** pendiente
+- **Estado:** pendiente (sin código)
+- **Dónde se aplicó:** BACKLOG §4
+
+---
+
+## DS-2026-12-28-04
+
+- **Fecha y hora:** 2026-12-28 (Europe/Madrid)
+- **Tarea:** Encargo 3, MN-02 — auditoría de la unidad de convivencia.
+- **Pregunta (literal):** «¿Los cambios de la unidad de convivencia deben salir en «Últimos accesos» de cada miembro?»
+- **Por qué se pregunta:** la fila de auditoría es de la unidad, sin persona. Mostrarla en cada miembro enseña a quien ve a uno que hubo cambios que afectan a otros, quizá protegidos. Propuesta: dejarlo solo en el visor de supervisión en la 1.0.
+- **Respuesta (literal):** pendiente
+- **Estado:** pendiente (sin código)
+- **Dónde se aplicó:** BACKLOG §4
+
+---
+
+## DS-2026-12-28-05
+
+- **Fecha y hora:** 2026-12-28 (Europe/Madrid)
+- **Tarea:** Encargo 3, MN-01 — color de la barra superior.
+- **Pregunta (literal):** «¿Quieres que la barra superior cambie de color según el tipo de centro? Si es así, ¿quién fija el color de cada tipo?»
+- **Por qué se pregunta:** ni el modelo ni el design system tienen un color por tipo de centro. Propuesta: no hacerlo en la 1.0; el tipo y el nombre del centro ya se leen en la barra.
+- **Respuesta (literal):** pendiente
+- **Estado:** pendiente (sin código)
+- **Dónde se aplicó:** BACKLOG §4
+
+---
+
+## DS-2026-12-28-06
+
+- **Fecha y hora:** 2026-12-28 (Europe/Madrid)
+- **Tarea:** Encargo 3, MN-04 — numeración de los centros de Madrid.
+- **Pregunta (literal):** «En los datos de centros del Ayuntamiento, ¿qué significan los valores «V» y «T» del tipo de numeración, y a cuál de los nuestros corresponden (número, sin número o kilómetro)?»
+- **Por qué se pregunta:** 274 centros llevan «V» y 3 «T»; el repositorio no tiene el diccionario del dataset. Hasta saberlo se cargan sin tipo de numeración.
+- **Respuesta (literal):** pendiente
+- **Estado:** pendiente (sin código)
+- **Dónde se aplicó:** BACKLOG §4
