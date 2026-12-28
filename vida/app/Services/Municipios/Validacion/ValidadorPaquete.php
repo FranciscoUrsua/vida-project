@@ -53,9 +53,6 @@ class ValidadorPaquete
 
     private const AMBITOS = 'centros/ambitos.yaml';
 
-    /** Tipo de centro al que se le declaran ámbitos: los centros de servicios sociales (DS-2026-12-26-06). */
-    private const TIPO_CON_AMBITO = 'css_general';
-
     private const TIPOS_PLAN = 'intervencion/tipos_plan.yaml';
 
     private const CONSENTIMIENTOS = 'consentimientos/tipos.yaml';
@@ -114,6 +111,9 @@ class ValidadorPaquete
     /** @var array<string, bool> Códigos de tipo de centro del paquete. */
     private array $tiposCentro = [];
 
+    /** @var array<string, bool> Los que el paquete declara con `admite_ambito` (DS-2026-12-26-06). */
+    private array $tiposConAmbito = [];
+
     /** @var array<string, bool> Códigos de UO del paquete. */
     private array $uo = [];
 
@@ -135,7 +135,7 @@ class ValidadorPaquete
     public function validar(PaqueteMunicipal $paquete): ResultadoValidacion
     {
         $this->resultado = new ResultadoValidacion;
-        $this->tiposCentro = $this->uo = $this->nombresUo = $this->centros = $this->tipoDeCentro = $this->distritos = $this->barrios = [];
+        $this->tiposCentro = $this->tiposConAmbito = $this->uo = $this->nombresUo = $this->centros = $this->tipoDeCentro = $this->distritos = $this->barrios = [];
 
         $manifiesto = $this->leerYaml($paquete, 'municipio.yaml', obligatorio: true);
         if ($manifiesto === null) {
@@ -312,8 +312,12 @@ class ValidadorPaquete
                 'orden' => ['nullable', 'integer'],
                 'uo_funcional' => ['nullable', 'string'],
                 'configuracion' => ['array'],
+                'admite_ambito' => ['nullable', 'boolean'],
             ]);
             $this->repetido(self::TIPOS_CENTRO, $donde, $this->tiposCentro, (string) ($tipo['codigo'] ?? ''));
+            if (($tipo['admite_ambito'] ?? null) === true) {
+                $this->tiposConAmbito[(string) ($tipo['codigo'] ?? '')] = true;
+            }
             foreach (array_keys((array) ($tipo['configuracion'] ?? [])) as $clave) {
                 if (! in_array($clave, self::CONFIGURACION_TIPO_CENTRO, true)) {
                     $this->resultado->error(self::TIPOS_CENTRO, $donde, "configuración desconocida «{$clave}»");
@@ -444,7 +448,7 @@ class ValidadorPaquete
         }
     }
 
-    /** Ámbitos por barrios: de un CSS, con barrios del paquete y sin que un barrio esté en dos centros. */
+    /** Ámbitos por barrios: de un centro cuyo tipo los admite, con barrios del paquete y sin que un barrio esté en dos centros. */
     private function ambitos(PaqueteMunicipal $paquete): void
     {
         $vistos = [];
@@ -466,8 +470,8 @@ class ValidadorPaquete
             $this->repetido(self::AMBITOS, $donde, $vistos, $centro);
             if (! isset($this->tipoDeCentro[$centro])) {
                 $this->resultado->aviso(self::AMBITOS, $donde, "el centro {$centro} no está en el paquete: su ámbito solo se carga si ya se cargó antes");
-            } elseif ($this->tipoDeCentro[$centro] !== self::TIPO_CON_AMBITO) {
-                $this->resultado->error(self::AMBITOS, $donde, "el centro {$centro} es de tipo «{$this->tipoDeCentro[$centro]}»: solo se declaran ámbitos de ".self::TIPO_CON_AMBITO);
+            } elseif (! isset($this->tiposConAmbito[$this->tipoDeCentro[$centro]])) {
+                $this->resultado->error(self::AMBITOS, $donde, "el centro {$centro} es de tipo «{$this->tipoDeCentro[$centro]}», que no admite ámbito (admite_ambito: true en ".self::TIPOS_CENTRO.')');
             }
             foreach (array_filter((array) ($ambito['barrios'] ?? []), 'is_string') as $barrio) {
                 if ($this->barrios !== [] && ! isset($this->barrios[$barrio])) {

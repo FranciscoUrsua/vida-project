@@ -1,13 +1,15 @@
 # Tipos de centro de Madrid. `uo_funcional` es el nombre de la UO prevista: si no existe al cargar,
 # el tipo cuelga de la UO raíz y el informe lo dice. La configuración que no se declara es la común
 # de cualquier tipo (inscripción no libre, referencia «quien abre», ventana de 12 meses, 6 de
-# inactividad, sin restricción en el centro).
+# inactividad, sin restricción en el centro). `admite_ambito: true` permite declarar en ambitos.yaml
+# los ámbitos territoriales de sus centros; sin él, no se admiten.
 tipos_centro:
   - codigo: css_general
     nombre: Centro de Servicios Sociales General
     siglas: CSS
     orden: 1
     uo_funcional: Departamento de Atención Primaria
+    admite_ambito: true
   - codigo: css_especializado
     nombre: Centro de Servicios Sociales Especializado
     siglas: CSSE

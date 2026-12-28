@@ -104,7 +104,7 @@ class AmbitosCssTest extends TestCase
         $this->assertCount(4, $errores, implode("\n", $errores));
         $this->assertStringContainsString("el barrio {$ambitos[0]['barrios'][0]} ya está en el ámbito de {$ambitos[0]['centro']}", $errores[0]);
         $this->assertStringContainsString('el barrio 999 no está en territorio/barrios.csv', $errores[1]);
-        $this->assertStringContainsString('solo se declaran ámbitos de css_general', $errores[2]);
+        $this->assertStringContainsString('que no admite ámbito (admite_ambito: true en centros/tipos_centro.yaml)', $errores[2]);
         $this->assertStringContainsString('el barrio 998 no está en territorio/barrios.csv', $errores[3]);
     }
 
@@ -137,6 +137,50 @@ class AmbitosCssTest extends TestCase
         $this->assertSame([], $repetida['creados']);
         $this->assertSame(40, $repetida['existentes']);
         $this->assertEquals($antes, DB::table('ambitos_territoriales')->orderBy('id')->get()->toArray());
+    }
+
+    /** TF-ASG-41 — Qué tipos admiten ámbito lo dice el paquete: vale con cualquier código de tipo de centro. */
+    #[Test]
+    public function tf_asg_41_el_paquete_dice_que_tipos_admiten_ambito(): void
+    {
+        $this->assertSame([], $this->erroresConTipoPropio(['admite_ambito' => true]));
+    }
+
+    /** TF-ASG-42 — Sin `admite_ambito`, el ámbito se rechaza; y si no es booleano, también el tipo [negativo]. */
+    #[Test]
+    public function tf_asg_42_un_tipo_sin_admite_ambito(): void
+    {
+        $sinAtributo = $this->erroresConTipoPropio([]);
+        $this->assertCount(1, $sinAtributo, implode("\n", $sinAtributo));
+        $this->assertStringContainsString('es de tipo «servicios_sociales», que no admite ámbito', $sinAtributo[0]);
+
+        $noBooleano = $this->erroresConTipoPropio(['admite_ambito' => 'si']);
+        $this->assertCount(2, $noBooleano, implode("\n", $noBooleano));
+        $this->assertStringContainsString('centros/tipos_centro.yaml', $noBooleano[0]);
+        $this->assertStringContainsString('admite_ambito', $noBooleano[0]);
+    }
+
+    /**
+     * Errores en `centros/` de un paquete con un solo centro, de un tipo `servicios_sociales`, y su ámbito.
+     *
+     * @param array<string, mixed> $atributos Del tipo de centro
+     *
+     * @return list<string>
+     */
+    private function erroresConTipoPropio(array $atributos): array
+    {
+        $paquete = $this->copia(function (string $ruta) use ($atributos): void {
+            $escribir = fn (string $fichero, array $datos) => File::put("{$ruta}/centros/{$fichero}.yaml", Yaml::dump($datos, 4));
+            $escribir('tipos_centro', ['tipos_centro' => [['codigo' => 'servicios_sociales', 'nombre' => 'Servicios sociales', 'siglas' => 'SS', ...$atributos]]]);
+            $escribir('centros', ['centros' => [['codigo' => 'C1', 'nombre' => 'Centro Uno', 'tipo_centro' => 'servicios_sociales']]]);
+            $escribir('ambitos', ['ambitos' => [['centro' => 'C1', 'tipo' => 'barrios', 'barrios' => ['011']]]]);
+        });
+
+        // El resto del paquete de Madrid sí nombra los tipos de centro que aquí se han quitado
+        return array_values(array_filter(
+            array_map('strval', app(ValidadorPaquete::class)->validar($paquete)->errores),
+            fn (string $error) => str_starts_with($error, 'centros/'),
+        ));
     }
 
     /** @param callable(string): void $cambiar Recibe la carpeta de la copia del paquete de Madrid */
