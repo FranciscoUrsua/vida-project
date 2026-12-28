@@ -3,6 +3,7 @@
 namespace Modules\Agenda\Livewire\Citas;
 
 use App\Services\AccesoExpediente;
+use App\Support\FechaCorta;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -171,7 +172,7 @@ class CitaPage extends Component
             ->paraReprogramar($this->cita, $this->formReprogramar['alcance'] === 'mismo', $hasta)
             ->map(fn (PropuestaHueco $p) => [
                 'slot_id' => $p->slot->id,
-                'fecha' => $p->slot->fecha->locale('es')->isoFormat('ddd D MMM YYYY'),
+                'fecha' => FechaCorta::de($p->slot->fecha, 'ddd D MMM YYYY'),
                 'hora' => substr((string) $p->slot->hora_inicio, 0, 5),
                 'profesional' => $p->profesional->nombre_completo,
                 'modo' => $p->modo->label(),

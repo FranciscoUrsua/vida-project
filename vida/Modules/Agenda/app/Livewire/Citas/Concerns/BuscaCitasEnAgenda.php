@@ -4,6 +4,7 @@ namespace Modules\Agenda\Livewire\Citas\Concerns;
 
 use App\Models\Ciudadano;
 use App\Models\Scopes\AmbitoUoScope;
+use App\Support\FechaCorta;
 use Illuminate\Support\Facades\Auth;
 use Modules\Agenda\Enums\EstadoCita;
 use Modules\Agenda\Models\Cita;
@@ -64,7 +65,7 @@ trait BuscaCitasEnAgenda
                 'restringido' => false,
                 'citas' => $citas->get($c->id, collect())->map(fn (Cita $cita) => [
                     'id' => $cita->id,
-                    'fecha' => $cita->fecha->locale('es')->isoFormat('ddd D MMM YYYY'),
+                    'fecha' => FechaCorta::de($cita->fecha, 'ddd D MMM YYYY'),
                     'hora' => substr((string) $cita->hora_inicio, 0, 5),
                     'profesional' => $cita->profesional?->nombreVisible(),
                     'etiqueta' => $cita->tipoCita->etiqueta_publica,

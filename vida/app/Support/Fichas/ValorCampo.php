@@ -3,6 +3,7 @@
 namespace App\Support\Fichas;
 
 use App\Models\CatalogoSistema;
+use App\Support\FechaCorta;
 use Illuminate\Support\Carbon;
 use Throwable;
 
@@ -21,9 +22,9 @@ final class ValorCampo
      *
      * @param array<string, mixed> $campo Definición del campo (del `schema_snapshot`).
      * @param mixed $valor Valor guardado en `datos`.
-     * @param string $formatoFecha Formato de Carbon para las fechas (el PDF usa `d/m/Y`).
+     * @param string|null $formatoFecha Formato de Carbon para las fechas (el PDF usa `d/m/Y`); sin él, el de pantalla.
      */
-    public static function mostrar(array $campo, mixed $valor, string $formatoFecha = 'j M Y'): string
+    public static function mostrar(array $campo, mixed $valor, ?string $formatoFecha = null): string
     {
         if (! self::tieneValor($valor)) {
             return '';
@@ -56,12 +57,14 @@ final class ValorCampo
      * Fecha formateada; si no se puede interpretar, el texto tal cual.
      *
      * @param mixed $valor Fecha guardada.
-     * @param string $formato Formato de Carbon.
+     * @param string|null $formato Formato de Carbon; sin él, {@see FechaCorta}.
      */
-    private static function fecha(mixed $valor, string $formato): string
+    private static function fecha(mixed $valor, ?string $formato): string
     {
         try {
-            return Carbon::parse((string) $valor)->translatedFormat($formato);
+            $fecha = Carbon::parse((string) $valor);
+
+            return $formato === null ? FechaCorta::de($fecha) : $fecha->translatedFormat($formato);
         } catch (Throwable) {
             return (string) $valor;
         }

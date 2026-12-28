@@ -4,6 +4,7 @@ namespace Modules\Agenda\Livewire\Citas\Concerns;
 
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
+use App\Support\FechaCorta;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
@@ -311,7 +312,7 @@ trait DaCitasEnAgenda
             $this->propuestas = app(BusquedaHuecosService::class)->buscar($borrador)
                 ->map(fn (PropuestaHueco $p) => [
                     'slot_id' => $p->slot->id,
-                    'fecha' => $p->slot->fecha->locale('es')->isoFormat('ddd D MMM'),
+                    'fecha' => FechaCorta::de($p->slot->fecha, 'ddd D MMM'),
                     'fecha_iso' => $p->slot->fecha->toDateString(),
                     'hora' => substr((string) $p->slot->hora_inicio, 0, 5),
                     'profesional' => $p->profesional->nombreVisible(),

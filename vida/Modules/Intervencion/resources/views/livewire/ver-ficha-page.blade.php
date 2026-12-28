@@ -25,7 +25,7 @@
             @endunless
         </h1>
         <p class="small text-body-secondary mb-0">
-            Guardada el {{ $ficha->created_at->translatedFormat('j M Y') }}
+            Guardada el {{ \App\Support\FechaCorta::de($ficha->created_at) }}
             @if($ficha->profesional_id)
                 · {{ $ficha->profesional?->nombreVisible() ?? '—' }}
             @endif

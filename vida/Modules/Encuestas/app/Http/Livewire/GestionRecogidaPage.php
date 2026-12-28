@@ -3,6 +3,7 @@
 namespace Modules\Encuestas\Http\Livewire;
 
 use App\Models\User;
+use App\Support\FechaCorta;
 use Carbon\CarbonImmutable;
 use DomainException;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -161,7 +162,7 @@ class GestionRecogidaPage extends Component
     /** «dic 2026»: abreviatura sin punto, como en el resto de la aplicación (design system). */
     public function etiquetaMes(string $periodo): string
     {
-        return str_replace('.', '', CarbonImmutable::parse($periodo)->locale('es')->isoFormat('MMM YYYY'));
+        return FechaCorta::de(CarbonImmutable::parse($periodo), 'MMM YYYY');
     }
 
     /** @return array<string, string> Los últimos 12 meses (Y-m => etiqueta), el actual primero. */

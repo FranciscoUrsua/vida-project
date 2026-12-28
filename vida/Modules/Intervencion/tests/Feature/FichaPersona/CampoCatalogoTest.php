@@ -8,7 +8,6 @@ use App\Models\CatalogoSistema;
 use App\Models\User;
 use App\Support\Fichas\ValorCampo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
@@ -190,9 +189,7 @@ class CampoCatalogoTest extends TestCase
         $this->assertSame('Sí', ValorCampo::mostrar(['tipo' => 'booleano'], '1'));
         $this->assertSame('No', ValorCampo::mostrar(['tipo' => 'booleano'], '0'));
         $this->assertSame('No', ValorCampo::mostrar(['tipo' => 'booleano'], false));
-        // Mismo formato que tenían las vistas (`translatedFormat('j M Y')`)
-        $fechaPantalla = Carbon::parse('2026-03-05')->translatedFormat('j M Y');
-        $this->assertSame($fechaPantalla, ValorCampo::mostrar(['tipo' => 'fecha'], '2026-03-05'));
+        $this->assertSame('5 mar 2026', ValorCampo::mostrar(['tipo' => 'fecha'], '2026-03-05'));
         $this->assertSame('05/03/2026', ValorCampo::mostrar(['tipo' => 'fecha'], '2026-03-05', 'd/m/Y'));
         $this->assertSame('7', ValorCampo::mostrar(['tipo' => 'escala'], '7'));
 
@@ -208,7 +205,7 @@ class CampoCatalogoTest extends TestCase
 
         $this->actingAs($this->tsNorte);
         Livewire::test(VerFichaPage::class, ['historia' => $this->historiaAna, 'ficha' => $ficha])
-            ->assertSeeInOrder(['Metros', '60', 'm²', 'Ascensor', 'No', 'Alta', $fechaPantalla, 'Observaciones', 'Sin respuesta', 'País', 'Marruecos'])
+            ->assertSeeInOrder(['Metros', '60', 'm²', 'Ascensor', 'No', 'Alta', '5 mar 2026', 'Observaciones', 'Sin respuesta', 'País', 'Marruecos'])
             ->assertDontSee('>MAR<', false);
     }
 

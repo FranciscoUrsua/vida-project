@@ -7,6 +7,7 @@ use App\Models\Audit;
 use App\Models\CatalogoSistema;
 use App\Models\Ciudadano;
 use App\Models\User;
+use App\Support\FechaCorta;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Modules\Ciudadania\Http\Livewire\FichaCiudadanoPage;
@@ -161,7 +162,7 @@ class FichaPersonaInterfazTest extends TestCase
             ->assertDontSee('MAR</dd>', false)
             ->assertSee('640')
             ->assertSee('No desea contestar')
-            ->assertSee(now()->setDate(2026, 3, 14)->translatedFormat('j M Y'))
+            ->assertSee(FechaCorta::de(now()->setDate(2026, 3, 14)))
             ->assertSee($this->tsNorte->nombreVisible());
 
         // Mostrarla es leerla: queda en la auditoría
@@ -251,9 +252,9 @@ class FichaPersonaInterfazTest extends TestCase
         $this->actingAs($this->supNorte);
         Livewire::test(FichasPersona::class, ['ciudadanoId' => $this->sinHistoria->id])
             ->assertSee('Historial (1)')
-            ->assertDontSee(now()->setDate(2026, 1, 10)->translatedFormat('j M Y'))
+            ->assertDontSee(FechaCorta::de(now()->setDate(2026, 1, 10)))
             ->call('alternarHistorial', $this->tipo->id)
-            ->assertSee(now()->setDate(2026, 1, 10)->translatedFormat('j M Y'))
+            ->assertSee(FechaCorta::de(now()->setDate(2026, 1, 10)))
             ->assertSee(route('intervencion.fichas-persona.ver', ['ciudadano' => $this->sinHistoria->id, 'ficha' => $antigua->id]), false);
 
         $this->get(route('intervencion.fichas-persona.ver', ['ciudadano' => $this->sinHistoria->id, 'ficha' => $antigua->id]))

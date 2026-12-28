@@ -2,6 +2,7 @@
 
 namespace Modules\Agenda\Livewire\Citas\Concerns;
 
+use App\Support\FechaCorta;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -120,7 +121,7 @@ trait MueveCitasEnAgenda
             return null;
         }
 
-        $texto = fn ($fecha, string $hora, ?string $quien) => $fecha->locale('es')->isoFormat('ddd D MMM').' a las '.substr($hora, 0, 5).' · '.$quien;
+        $texto = fn ($fecha, string $hora, ?string $quien) => FechaCorta::de($fecha, 'ddd D MMM').' a las '.substr($hora, 0, 5).' · '.$quien;
 
         return [
             'antes' => $texto($cita->fecha, (string) $cita->hora_inicio, $cita->profesional?->nombreVisible()),

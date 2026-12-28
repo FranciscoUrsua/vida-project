@@ -3,6 +3,7 @@
 namespace Modules\Intervencion\Http\Livewire;
 
 use App\Models\User;
+use App\Support\FechaCorta;
 use DomainException;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\UploadedFile;
@@ -335,7 +336,7 @@ class EncargoPage extends Component
         $this->huecos = $propuestas
             ->map(fn (PropuestaHueco $p) => [
                 'slot_id' => $p->slot->id,
-                'fecha' => $p->slot->fecha->locale('es')->isoFormat('ddd D MMM YYYY'),
+                'fecha' => FechaCorta::de($p->slot->fecha, 'ddd D MMM YYYY'),
                 'hora' => substr((string) $p->slot->hora_inicio, 0, 5),
             ])
             ->all();

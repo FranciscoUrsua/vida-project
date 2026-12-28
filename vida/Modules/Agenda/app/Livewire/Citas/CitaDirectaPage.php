@@ -4,6 +4,7 @@ namespace Modules\Agenda\Livewire\Citas;
 
 use App\Exceptions\ActuacionNoPermitida;
 use App\Models\Ciudadano;
+use App\Support\FechaCorta;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -140,7 +141,7 @@ class CitaDirectaPage extends Component
         $this->propuestas = app(BusquedaHuecosService::class)->buscar($borrador)
             ->map(fn (PropuestaHueco $p) => [
                 'slot_id' => $p->slot->id,
-                'fecha' => $p->slot->fecha->locale('es')->isoFormat('ddd D MMM YYYY'),
+                'fecha' => FechaCorta::de($p->slot->fecha, 'ddd D MMM YYYY'),
                 'hora' => substr((string) $p->slot->hora_inicio, 0, 5),
                 'profesional' => $p->profesional->nombre_completo,
                 'modo' => $p->modo->label(),

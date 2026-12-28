@@ -4,6 +4,7 @@ namespace Modules\Intervencion\Http\Livewire;
 
 use App\Models\CatalogoSistema;
 use App\Services\PresentacionPersona;
+use App\Support\FechaCorta;
 use Carbon\Carbon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
@@ -157,7 +158,7 @@ class AgendaPage extends Component
 
         return match ($this->vista) {
             'dia' => $fecha->isoFormat('dddd, D [de] MMMM [de] YYYY'),
-            'semana' => $fecha->startOfWeek()->isoFormat('D MMM').' – '.$fecha->endOfWeek()->isoFormat('D MMM YYYY'),
+            'semana' => FechaCorta::de($fecha->startOfWeek(), 'D MMM').' – '.FechaCorta::de($fecha->endOfWeek()),
             'mes' => $fecha->isoFormat('MMMM [de] YYYY'),
             default => '',
         };
