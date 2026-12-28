@@ -156,6 +156,10 @@
             "@php artisan config:clear --ansi",
             "@php artisan test"
         ],
+        "test-acotado": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php scripts/test-acotado.php"
+        ],
         "analyse": "vendor/bin/phpstan analyse --memory-limit=512M",
         "analyse-ci": "vendor/bin/phpstan analyse --memory-limit=2G --no-progress --error-format=github",
         "format": "vendor/bin/pint",

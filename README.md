@@ -225,11 +225,26 @@ El proyecto usa exclusivamente PostgreSQL para los tests (`vida_testing`), nunca
 Ejemplos de ejecución individual desde `vida/`:
 
 ```bash
-php artisan test tests/Feature/Municipios/InstalacionGeneralTest.php
-php artisan test tests/Feature/Sistema/CentroMinimoFuncionalTest.php
+composer test-acotado -- tests/Feature/Municipios/InstalacionGeneralTest.php
+composer test-acotado -- tests/Feature/Sistema/CentroMinimoFuncionalTest.php --filter=nombre
 ```
 
+`composer test-acotado` rechaza directorios, más de 15 ficheros, otra base de datos y una segunda ejecución a la vez.
+
 Respetar [AGENTS.md](AGENTS.md): máximo 15 ficheros pertinentes por ejecución local, nunca directorios, módulos completos, suites simultáneas ni la suite completa en local (tampoco `composer test`). La suite completa se ejecuta en GitHub Actions.
+
+---
+
+## Hooks de git
+
+Se instalan una vez por copia del repositorio, desde la raíz:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+- `pre-commit`: la revisión de seguridad completa (`vida/security-check.sh`). Sustituye a la copia manual en `.git/hooks`, que git deja de leer al cambiar `core.hooksPath`; si hay otros hooks propios ahí, hay que llevarlos a `.githooks/`.
+- `commit-msg`: rechaza los commits que cambian `AGENTS.md`, `CLAUDE.md` o `docs/` sin citar en el mensaje la `PD-AAAA-MM-DD-NN` o `DS-AAAA-MM-DD-NN` que lo autoriza. El flujo «Calidad de código» comprueba lo mismo en cada push.
 
 ---
 

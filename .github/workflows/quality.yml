@@ -9,6 +9,20 @@ permissions:
   contents: read
 
 jobs:
+  fuentes-protegidas:
+    runs-on: ubuntu-latest
+    name: Fuentes protegidas
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Cambios en fuentes protegidas con su PD o DS
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          FIN: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: .githooks/fuentes-protegidas.sh rango "$BASE" "$FIN"
+
   quality:
     runs-on: ubuntu-latest
     name: PHPStan + Pint

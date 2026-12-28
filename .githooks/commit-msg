@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Va en commit-msg y no en pre-commit: git aún no tiene el mensaje al ejecutar pre-commit.
+exec "$(git rev-parse --show-toplevel)/.githooks/fuentes-protegidas.sh" mensaje "$1"
