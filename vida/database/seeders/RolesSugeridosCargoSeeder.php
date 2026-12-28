@@ -14,31 +14,28 @@ use Spatie\Permission\Models\Role;
  * y se informa por consola.
  *
  * Las sugerencias reflejan las configuradas en la BD compartida el 2026-09-25.
- * Los cargos se buscan por nombre, que es lo que se ha mantenido estable entre
- * instalaciones (los slugs estuvieron vacíos hasta esa fecha). Los nombres del
- * catálogo difieren de los del diseño: «Directora de centro» es «Coordinador/a
- * de Centro» (el mismo que usan los mundos de demo para la dirección) y
- * «Administrativa» es «Administrativo/a».
+ * Los cargos se buscan por el slug de {@see CargosSeeder}: cada municipio puede cambiarles
+ * el nombre sin perder su sugerencia.
  *
  * @see docs/instrucciones-cli/2026-09-roles-sugeridos-cargo.md Fase 3
  */
 class RolesSugeridosCargoSeeder extends Seeder
 {
     /**
-     * Roles sugeridos por nombre de cargo del catálogo.
+     * Roles sugeridos por slug de cargo del catálogo.
      *
      * @var array<string, list<string>>
      */
     private const SUGERENCIAS = [
-        'Trabajador/a Social' => ['intervencion'],
-        'Psicólogo/a' => ['intervencion', 'consulta_profesional'],
-        'Educador/a Social' => ['intervencion', 'consulta_profesional'],
-        'Terapeuta Ocupacional' => ['consulta_profesional'],
-        'Auxiliar de Servicios Sociales' => ['intervencion', 'consulta_basica'],
-        'Abogado/a' => ['consulta_profesional', 'intervencion'],
-        'Coordinador/a de Centro' => ['supervision', 'intervencion'],
-        'Administrativo/a' => ['tramitacion'],
-        'Auxiliar Administrativo/a' => ['consulta_basica', 'tramitacion'],
+        'ts' => ['intervencion'],
+        'psicologo' => ['intervencion', 'consulta_profesional'],
+        'educadorsocial' => ['intervencion', 'consulta_profesional'],
+        'terapeutaocupacional' => ['consulta_profesional'],
+        'auxss' => ['intervencion', 'consulta_basica'],
+        'abogado' => ['consulta_profesional', 'intervencion'],
+        'coordinador' => ['supervision', 'intervencion'],
+        'administrativo' => ['tramitacion'],
+        'auxadmin' => ['consulta_basica', 'tramitacion'],
     ];
 
     /**
@@ -48,17 +45,17 @@ class RolesSugeridosCargoSeeder extends Seeder
      */
     public function run(): void
     {
-        foreach (self::SUGERENCIAS as $nombreCargo => $roles) {
-            $cargo = Cargo::where('nombre', $nombreCargo)->first();
+        foreach (self::SUGERENCIAS as $slug => $roles) {
+            $cargo = Cargo::where('slug', $slug)->first();
 
             if ($cargo === null) {
-                $this->command->warn("Cargo «{$nombreCargo}» no existe: se omite su sugerencia.");
+                $this->command->warn("El cargo con slug «{$slug}» no existe: se omite su sugerencia.");
 
                 continue;
             }
 
             if ($cargo->rolesSugeridos()->exists()) {
-                $this->command->line("Cargo «{$nombreCargo}» ya tiene sugerencias: no se modifica.");
+                $this->command->line("Cargo «{$cargo->nombre}» ya tiene sugerencias: no se modifica.");
 
                 continue;
             }
@@ -66,7 +63,7 @@ class RolesSugeridosCargoSeeder extends Seeder
             $existentes = Role::whereIn('name', $roles)->pluck('name')->all();
 
             foreach (array_diff($roles, $existentes) as $rolAusente) {
-                $this->command->warn("Rol «{$rolAusente}» no existe: se omite para «{$nombreCargo}».");
+                $this->command->warn("Rol «{$rolAusente}» no existe: se omite para «{$cargo->nombre}».");
             }
 
             $cargo->sincronizarRolesSugeridos($existentes);

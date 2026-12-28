@@ -412,7 +412,7 @@ class RolesSugeridosCargoTest extends TestCase
     {
         // Dado un cargo ya configurado a mano y otro sin sugerencias
         $this->direccion->sincronizarRolesSugeridos(['adm_usuarios']);
-        $administrativo = Cargo::create(['nombre' => 'Administrativo/a', 'activo' => true]);
+        $administrativo = Cargo::create(['nombre' => 'Administrativo/a', 'slug' => 'administrativo', 'activo' => true]);
         $cargosAntes = Cargo::count();
 
         // Cuando el seeder se ejecuta dos veces

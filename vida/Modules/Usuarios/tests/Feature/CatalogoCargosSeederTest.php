@@ -75,4 +75,18 @@ class CatalogoCargosSeederTest extends TestCase
         $this->assertSame(1, Cargo::where('nombre', 'Trabajador/a Social')->count());
         $this->assertSame('Antigua', Cargo::where('slug', 'ts')->value('descripcion'));
     }
+
+    /** TF-LFM-10 — Las sugerencias se casan por slug: valen con otro nombre y no con el nombre solo [negativo]. */
+    #[Test]
+    public function las_sugerencias_siguen_al_slug_y_no_al_nombre(): void
+    {
+        $renombrado = Cargo::create(['nombre' => 'Dirección de centro', 'slug' => 'coordinador', 'activo' => true]);
+        $sinSlug = Cargo::create(['nombre' => 'Abogado/a', 'activo' => true]);
+
+        $this->seed(RolesSugeridosCargoSeeder::class);
+
+        $this->assertEqualsCanonicalizing(['supervision', 'intervencion'], $renombrado->rolesSugeridos()->pluck('rol')->all());
+        $this->assertFalse($sinSlug->rolesSugeridos()->exists());
+        $this->assertSame(2, Cargo::count(), 'No crea cargos');
+    }
 }
