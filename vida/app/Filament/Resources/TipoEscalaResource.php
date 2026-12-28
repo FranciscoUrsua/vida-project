@@ -15,6 +15,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Section;
@@ -95,7 +96,10 @@ class TipoEscalaResource extends Resource
                     ->icon('heroicon-o-eye-slash')
                     ->color('warning')
                     ->visible(fn (TipoEscala $record) => $record->activa)
-                    ->action(fn (TipoEscala $record) => $record->update(['activa' => false])),
+                    ->action(function (TipoEscala $record): void {
+                        $record->update(['activa' => false]);
+                        Notification::make()->success()->title('Escala desactivada')->send();
+                    }),
             ]);
     }
 

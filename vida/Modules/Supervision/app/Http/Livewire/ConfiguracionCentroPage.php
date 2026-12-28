@@ -2,6 +2,7 @@
 
 namespace Modules\Supervision\Http\Livewire;
 
+use App\Exceptions\ActuacionNoPermitida;
 use DomainException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Gate;
@@ -431,7 +432,7 @@ class ConfiguracionCentroPage extends Component
     private function centroAConfigurar(): Centro
     {
         $centro = $this->centroDelSupervisor();
-        abort_if($centro === null, 403, 'No hay un centro que configurar.');
+        throw_if($centro === null, ActuacionNoPermitida::class, 'No hay un centro que configurar.');
         Gate::authorize('update', $centro);
 
         return $centro;

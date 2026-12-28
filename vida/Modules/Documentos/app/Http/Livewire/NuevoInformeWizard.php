@@ -2,6 +2,7 @@
 
 namespace Modules\Documentos\Http\Livewire;
 
+use App\Exceptions\ActuacionNoPermitida;
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Models\Scopes\AmbitoUoScope;
@@ -277,7 +278,7 @@ class NuevoInformeWizard extends Component
     public function elegirPlantilla(int $plantillaId): void
     {
         $plantilla = $this->plantillas->firstWhere('id', $plantillaId);
-        abort_if($plantilla === null, 403, 'Esta plantilla no está disponible.');
+        throw_if($plantilla === null, ActuacionNoPermitida::class, 'Esta plantilla no está disponible.');
 
         if ($this->encargo !== null) {
             $informe = app(InformeService::class)->crearDesdeEncargo($plantilla, $this->encargo, $this->usuario());
@@ -351,7 +352,7 @@ class NuevoInformeWizard extends Component
      */
     public function firmarConAutoFirma(string $pdfBase64): void
     {
-        abort_unless($this->autofirmaActiva, 403, 'AutoFirma integrada no está activa.');
+        throw_unless($this->autofirmaActiva, ActuacionNoPermitida::class, 'AutoFirma integrada no está activa.');
 
         $servicio = app(ServicioFirmaInforme::class);
         $metodo = MetodoFirma::AutofirmaCertificadoEmpleadoPublico;

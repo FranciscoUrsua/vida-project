@@ -75,7 +75,7 @@ class RequisitoAccionResourceTest extends TestCase
         $this->assertSame(AmbitoRequisito::TipoPlan, $requisito->ambito_tipo);
         $this->assertSame(['n' => 14, 'tipo' => 'edad_menor_que'], collect($requisito->condicion)->sortKeys()->all());
 
-        Livewire::test(ListRequisitosAccion::class)->callTableAction('activar', $requisito);
+        Livewire::test(ListRequisitosAccion::class)->callTableAction('activar', $requisito)->assertNotified('Requisito desactivado');
         $this->assertFalse($requisito->fresh()->activo);
 
         Livewire::test(EditRequisitoAccion::class, ['record' => $requisito->getRouteKey()])->assertOk();

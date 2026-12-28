@@ -9,6 +9,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Group;
@@ -162,7 +163,10 @@ class RequisitoAccionResource extends Resource
                     ->icon(fn (RequisitoAccion $record) => $record->activo ? 'heroicon-o-pause' : 'heroicon-o-play')
                     ->requiresConfirmation()
                     ->visible(fn (RequisitoAccion $record) => static::canEdit($record))
-                    ->action(fn (RequisitoAccion $record) => $record->update(['activo' => ! $record->activo])),
+                    ->action(function (RequisitoAccion $record): void {
+                        $record->update(['activo' => ! $record->activo]);
+                        Notification::make()->success()->title($record->activo ? 'Requisito activado' : 'Requisito desactivado')->send();
+                    }),
             ])
             ->defaultSort('id', 'desc');
     }
