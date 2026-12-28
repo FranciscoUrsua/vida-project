@@ -1474,3 +1474,31 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (2026-12-28 17:35 CET):** «Opción (b) — encargar a Claude que busque la fuente oficial en datos.madrid.es y, mientras tanto, dejarlo así para la 1.0.»
 - **Estado:** `respondida` (encargo en `docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md`)
 - **Dónde se aplicó:** BACKLOG §4; encargo en `docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md`
+
+---
+
+## DS-2026-12-28-07
+
+- **Fecha y hora:** 2026-12-28 22:15 (Europe/Madrid)
+- **Tarea:** Decisiones del BACKLOG del 28 dic, bloque 6 — numeración de los centros de Madrid (sigue a DS-2026-12-28-06).
+- **Pregunta (literal):** «La documentación oficial no define «V» ni «T». ¿Preguntamos al Ayuntamiento por el formulario del conjunto de datos y lo dejamos como está, o cargamos «V» como número cuando el centro lo trae?»
+- **Por qué se pregunta:** el PDF oficial «Estructura para conjuntos de datos provenientes de www.madrid.es» (mayo de 2019, https://patrimonioypaisaje.madrid.es/FWProjects/egob/Catalogo/XComun/Ficheros/Estructura_DS_ConjuntoDatos.pdf) solo dice «TIPO-NUM: V, S/N, KM» y «NUM: número del equipamiento en el vial». No explica «V» ni menciona «T» ni «NUM». La documentación del callejero oficial usa otros campos (CLASE_APP, TIPO_NDP).
+- **Indicio en nuestros datos, que no es una definición:** de los 274 centros con «V», 272 traen número y los otros 2 lo llevan dentro del nombre de la vía. Los 3 con «T» no traen número; uno lo lleva en el nombre de la vía («SANTA ENGRACIA, 118»), así que «T» no equivale a «sin número».
+- **Opciones:** (a) consultar al Ayuntamiento y no cambiar nada mientras tanto (recomendada); (b) «V» con número → número, y «T» sin tipo; (c) dejarlo así de forma definitiva.
+- **Respuesta (literal):** pendiente
+- **Estado:** `pendiente`
+- **Dónde se aplicó:** —
+
+---
+
+## DS-2026-12-28-08
+
+- **Fecha y hora:** 2026-12-28 22:15 (Europe/Madrid)
+- **Tarea:** Revisión del flujo Security en rojo.
+- **Pregunta (literal):** «¿Añadimos un `.gitleaksignore` con las huellas de estos seis avisos, que son falsos positivos?»
+- **Por qué se pregunta:** Gitleaks falla en `master` desde el 28 dic por la tarde y revisa todo el historial, así que cambiar los ficheros no lo arregla. Silenciar avisos de un control de seguridad no estaba en el encargo.
+- **Avisos:** contraseñas de prueba en `PoliticaContrasenasTest` (1) y `CrearAdminCommandTest` (2); token de `EpobConectaPadronConectorTest`, que el test atribuye al manual de ePob; token ficticio de `BandejaPruebasTest`; clave de idempotencia de ejemplo en `docs/api.md`.
+- **Opciones:** (a) ignorar solo esas seis huellas (recomendada; cualquier otro aviso sigue fallando); (b) dejarlo en rojo.
+- **Respuesta (literal):** pendiente
+- **Estado:** `pendiente`
+- **Dónde se aplicó:** —

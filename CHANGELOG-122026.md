@@ -2,6 +2,20 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-28 — Decisiones del BACKLOG del 28 de diciembre
+
+Aplicación de `docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md`. Un commit por bloque.
+
+- **Retirar una ausencia (DS-2026-12-28-02):** al borrarla vuelven, de hoy en adelante, la línea del cuadrante, los huecos libres y los ajustes (`RetiradaAusenciaService`), desde la supervisión y desde la vista del profesional. No cambian los días pasados ni las citas canceladas. Un día cubierto por otra ausencia pasa a depender de ella.
+- **Aviso de plaza (DS-2026-12-28-03):** sin profesional de referencia ni Historia Social con centro, avisa a quien prescribió. Si ya no tiene cuenta, queda en el log.
+- **Cambios del organigrama (Usuarios y permisos §2.8):** mover una UO que amplía el ámbito de alguien con un rol de aprobación previa deja una ampliación pendiente por persona (`AmpliacionOrganigrama`), por el circuito de aprobación independiente. Hasta aprobarse, `AmbitoUsuario` no baja por esa UO. Vale para cualquier guardado del modelo, también sin usuario autenticado. Migración aditiva: `ampliaciones_organigrama`.
+- **Consentimientos (DS-2026-12-12-01, DS-2026-12-20-02):** el autor anula lo suyo el mismo día sin `consentimientos.revisar`, dentro de su alcance.
+- **Fuentes protegidas y tests (PD-2026-12-28-05):** hooks `.githooks/` (`pre-commit` de seguridad y `commit-msg`), paso «Fuentes protegidas» en «Calidad de código», `composer test-acotado` y `proteger-fuentes.py` corregido, que ahora protege también `AGENTS.md`.
+- **`tipo_numeracion` de Madrid (DS-2026-12-28-06):** sin cambios. La documentación oficial encontrada no define «V» ni recoge «T»: DS-2026-12-28-07.
+- **Decisiones de implementación:** (1) el control de la cita va en `commit-msg` y no en `pre-commit`, porque git aún no tiene el mensaje en este último; (2) si la UO sale del ámbito antes de resolverse, la ampliación queda sin efecto; (3) lo que la persona ya tenía y se mueve dentro de una UO pendiente sigue siendo suyo; (4) quien espera su propia ampliación no es competente sobre esa UO; (5) los movimientos anteriores al despliegue no se revisan. La carga del paquete municipal no cambia el `parent_id` de una UO existente: solo avisa de la diferencia.
+
+**Tests:** TF-AGS-43 a 48, TF-CIR-44 y 45, TF-APR-37 a 43, TF-CON-60 y 61, TF-QC-34 a 36 y `.claude/hooks/test_proteger_fuentes.py`. Regresión de roles, ámbito y techos de consultas en verde con `vida_testing`. Negativo: sin descontar las pendientes en `AmbitoUsuario` fallan seis de los siete TF-APR nuevos. Los hooks de git se probaron en un clon desechable. Pint, PHPStan por rutas y `ui:auditar` limpios. **Abiertas:** DS-2026-12-28-07 y 08; PD-2026-12-28-06 y 07.
+
 ## 2026-12-28 — Dependencias PHP con avisos de seguridad
 
 `egulias/email-validator` 4.0.5 → 4.0.7, `league/commonmark` 2.11.1 → 2.12.0, `masterminds/html5` 2.13.0 → 2.15.1, `nette/php-generator` 4.2.5 → 4.2.6 y `nette/utils` 4.1.6 → 4.1.7, por ocho avisos publicados el 28 dic que bloqueaban el hook de seguridad y el flujo Security. Solo cambia `composer.lock`. `composer audit` sin avisos.

@@ -15,13 +15,9 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 Encargo de cierre acotado: [flecos y menores](docs/instrucciones-cli/2026-12-27-low-hanging-fruit-y-menores.md).
 
-Decisiones del 28 dic 2026 (17:35 CET): [encargo del 28 dic](docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md).
-
 ## 1.4 Calidad de código, tests y rendimiento
 
 **Correcciones del informe de calidad del 28 de diciembre** (2026-12-28) · transversal. Cuatro hallazgos de gravedad media o baja: la clave `css_general` en el validador genérico de paquetes, la confirmación de «proponer protección especial» duplicada (una en un componente Livewire), las decisiones de adscripciones en `EditUsuario` y `AuditorUi` (1.132 líneas). Encargado a Claude CLI: [correcciones del informe del 28 dic](docs/instrucciones-cli/grok/2026-12-correcciones-informe-28-dic.md).
-
-**Retirar una ausencia registrada** (2026-12-28) · Agenda. Borrarla no devuelve la agenda del día: la línea del cuadrante sigue anulada y sus huecos y ajustes no vuelven. Respondida el 28 dic 2026 (DS-2026-12-28-02): al borrarla, devolver la línea del cuadrante, los huecos libres y los ajustes de hoy en adelante, sin recuperar las citas canceladas. Encargado a Claude CLI: [encargo del 28 dic](docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md). El resto del pendiente del 27 dic queda cerrado: con la línea anulada, no reaplicar los ajustes es lo correcto.
 
 **Symfony 8 (actualización mayor)** (2026-12-03, D-04) · Dependencias PHP. `composer update laravel/framework --with-dependencies` subía los componentes de Symfony de 7.4 a 8.2; se descartó al corregir los avisos de Laravel y solo se subió el framework (12.75.0). Aplazado a Laravel 13 (Francisco, 28 dic 2026), coherente con la entrada de deuda técnica «Symfony fijado a `^7.4`» de §3.1.
 
@@ -49,7 +45,6 @@ Decisiones del 28 dic 2026 (17:35 CET): [encargo del 28 dic](docs/instrucciones-
 **A. Política de contraseñas** · Autenticación. Implementada el 27 dic 2026 (DS-2026-12-27-05). Documentación actualizada el 28 dic 2026. Queda confirmar los valores con el Ayuntamiento (plan de implantación).
 
 **B. Aprobación de roles** · Usuarios. Implementada el 27 dic 2026 (DS-2026-12-27-01, 02 y 04). Documentación actualizada el 28 dic 2026.
-- **Cambios del organigrama** (2026-12-27): mover una UO bajo otra puede extender el ámbito de quien tiene un rol con aprobación previa sin pasar por una ampliación. La decisión solo trata las adscripciones. Decidido el 28 dic 2026: se trata como ampliación pendiente de aprobar para los afectados, por el mismo circuito de aprobación independiente (`docs/modulo-usuarios-permisos.md` §2.8). Encargado a Claude CLI: [encargo del 28 dic](docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md).
 - **Solicitudes anteriores al cambio:** las que estén pendientes al desplegar hay que reformularlas desde la edición del usuario.
 
 **C. Vía del art. 156 y protección especial** · Consentimientos / Ciudadanía. Implementada el 28 dic 2026. Documentación actualizada el 28 dic 2026.
@@ -232,7 +227,6 @@ La fecha de cierre de la versión 1.0 no fija por sí sola la fecha de puesta en
 - **Asignación avanzada** (`modulo-asignacion.md` §11): PSH por coordenadas de pernocta y equipos de calle, zonas por profesional, cambio a petición y cupos, fórmulas mixtas, revisión de secciones censales y reasignación por NDP.
 - **Seguridad avanzada:** alertas por patrones anómalos de acceso; exportación a SIEM.
 - **Precisar alcance de protección especial y urgencias** (2026-12-20) · Ciudadanía / Autorización. La especificación inicial mencionaba menores y preautorización de servicios de urgencia; la política de consulta externa consultada (`CiudadanoPolicy::consultaExternaPermitida`) exige indicador de protección y aprobación vigente si procede. Revisar los criterios de marcado y el régimen de urgencias frente a RN-17 a RN-19, sin asumir que todos los menores se marcan automáticamente ni que exista un bypass por servicio; decisión explícita antes de cambiar permisos. Ver `docs/principios-vida360.md` §3.7 y `docs/modulo-usuarios-permisos.md` §3. No cambiar durante la congelación.
-- **Consentimientos: anulación por el autor el mismo día** (2026-12-20) · Autorización. DS-2026-12-12-01 y DS-2026-12-20-02 mantienen la regla de anulación por el autor el mismo día sin permiso adicional de revisión. La policy actual exige `revisar()`, por lo que consulta básica, que puede generar, no puede anular lo suyo. Autorizada la corrección el 28 dic 2026, encargada a Claude CLI: [encargo del 28 dic](docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md). Acotar la corrección a esa discrepancia, preservando ámbito, acceso y restricciones de reservados; verificar positivos y negativos (autor, mismo día, persona fuera de ámbito/protegida, consentimiento reservado, otros autores).
 - **Credenciales históricas de demo** (2026-12-20) · seguridad. Se retiró la columna de contraseñas de la copia vigente de la instrucción histórica. Esto no borra el historial Git ni invalida cuentas. El responsable debe comprobar la recarga limpia/rotación de cualquier credencial que siga vigente y decidir si requiere saneamiento del historial. No cambiar cuentas ni historial durante esta revisión.
 - **Cobertura de cifrado de datos personales** (2026-12-20) · Ciudadanía / seguridad. Contrastar el requisito de cifrado de `AGENTS.md` y principio 4.10 con los datos persistidos, incluidos atributos de dirección estructurada, coordenadas, alias, sexo e indicadores de protección y sus copias/índices. Identificar qué se cifra y qué no, justificar las necesidades funcionales de búsqueda y ámbito, y aprobar expresamente cualquier excepción o medida alternativa antes de implementar. La descripción de los casts actuales no acredita la cobertura completa. No cambiar durante la congelación.
 - **IA** (principio 3.10: asiste, nunca decide; principio 3.11: análisis de sesgo): asistente conversacional con los permisos del profesional y log de consultas; propuesta de cuadrantes a partir de la demanda histórica (A-07 del inventario retirado: cuando haya datos históricos suficientes; se contemplaba al menos un año de producción).
@@ -257,7 +251,6 @@ La fecha de cierre de la versión 1.0 no fija por sí sola la fecha de puesta en
 
 **Lógica de borde**
 - Bajas: la adscripción cerrada hoy sigue vigente hasta el final del día. Es coherente con que la fecha de fin sea inclusiva; no se cambia salvo que se pida.
-- Plaza asignada a una persona sin Historia Social ni profesional de referencia: el aviso no llega a nadie (queda en el log). Respondida el 28 dic 2026 (DS-2026-12-28-03): avisar a quien hizo la prescripción. Encargado a Claude CLI: [encargo del 28 dic](docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md).
 - Haversine en PHP en `PrescribirRecursoModal::opcionesDestino()`: PostGIS solo si una instalación pasa de 100 colecciones de plazas; ningún mundo ni paquete del repositorio declara colecciones.
 
 **Catálogos a la espera de ficheros**
@@ -269,8 +262,9 @@ La fecha de cierre de la versión 1.0 no fija por sí sola la fecha de puesta en
 - TF-DOC-ING-01 (fichero de 0 bytes): no se reproduce; anotar navegador si vuelve.
 
 **Documentación**
-- **Fuentes protegidas y límites de tests: automatización para Codex** (2026-12-20) · metodología. Aprobada el 28 dic 2026; la parte documental está en `AGENTS.md`. El hook `pre-commit`, el paso de CI, `composer test-acotado` y la corrección de `proteger-fuentes.py` están encargados a Claude CLI: [encargo del 28 dic](docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md).
+- **Hooks de git del repositorio** (2026-12-28) · metodología. Falta activarlos en cada copia con `git config core.hooksPath .githooks` (README, «Hooks de git»). Hasta entonces, el control de fuentes protegidas solo actúa en CI.
+- **Gitleaks en rojo** (2026-12-28) · seguridad. Seis falsos positivos en tests y en un ejemplo de `docs/api.md`: DS-2026-12-28-08.
 
 **Municipios: `tipo_numeracion` de los centros del paquete de Madrid** (2026-12-14)
 
-El dataset vigente (`vida/database/municipios/madrid/centros/centros.yaml`) trae `V` (274 centros), `NUM` (10), `T` (3) y dos vacíos. `V` y `T` se dejan fuera y se listan, porque el repositorio no documenta qué significan. Respondida el 28 dic 2026 (DS-2026-12-28-06): encargado a Claude CLI buscar la fuente oficial en datos.madrid.es; mientras tanto, se deja así para la 1.0. [encargo del 28 dic](docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md).
+El dataset vigente (`vida/database/municipios/madrid/centros/centros.yaml`) trae `V` (274 centros), `NUM` (10), `T` (3) y dos vacíos. `V` y `T` se dejan fuera y se listan, porque el repositorio no documenta qué significan. La documentación oficial encontrada no lo aclara (DS-2026-12-28-07, pendiente). Se deja así para la 1.0.
