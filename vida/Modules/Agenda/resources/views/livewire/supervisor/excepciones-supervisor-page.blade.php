@@ -110,7 +110,7 @@
                             <button type="button"
                                     class="btn btn-link btn-sm p-0 text-danger"
                                     wire:click="eliminar({{ $exc->id }})"
-                                    wire:confirm="¿Eliminar esta excepción? Los slots y cuadrante no se restaurarán automáticamente.">
+                                    wire:confirm="¿Eliminar esta excepción? La agenda vuelve de hoy en adelante; las citas canceladas no se recuperan.">
                                 Eliminar
                             </button>
                         </td>

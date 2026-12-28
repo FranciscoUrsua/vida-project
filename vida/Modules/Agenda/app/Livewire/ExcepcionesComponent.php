@@ -159,7 +159,8 @@ class ExcepcionesComponent extends Component
         ExcepcionProfesional::where('id', $id)
             ->where('usuario_id', $this->profesional->id)
             ->where('centro_id', $this->centro->id)
-            ->delete();
+            ->first()
+            ?->delete();
 
         unset($this->proximas, $this->historial);
     }

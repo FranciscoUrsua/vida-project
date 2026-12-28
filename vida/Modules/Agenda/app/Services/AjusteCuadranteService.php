@@ -196,6 +196,25 @@ class AjusteCuadranteService
     }
 
     /**
+     * Aplica los ajustes de un día que vuelve a la agenda al borrar una ausencia, también si es hoy
+     * (DS-2026-12-28-02).
+     */
+    public function aplicarEnLinea(LineaCuadrante $linea): void
+    {
+        $tipoResto = $this->config->tipoSlotResto(Centro::findOrFail($linea->centro_id));
+        $ajustes = AjusteCuadrante::where('cuadrante_mes_id', $linea->cuadrante_mes_id)
+            ->where('usuario_id', $linea->usuario_id)
+            ->orderBy('id')
+            ->get();
+
+        foreach ($ajustes as $ajuste) {
+            if ($ajuste->aplicaA($linea->fecha) && $this->dentroDeLaJornada($ajuste, $linea)) {
+                $this->aplicarDia($ajuste, $linea, $tipoResto);
+            }
+        }
+    }
+
+    /**
      * @return Collection<int, Cita> Citas confirmadas que impiden aplicarlo algún día
      */
     private function aplicar(AjusteCuadrante $ajuste, Carbon $desde): Collection

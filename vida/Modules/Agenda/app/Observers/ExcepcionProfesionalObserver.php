@@ -9,13 +9,14 @@ use Modules\Agenda\Models\ExcepcionProfesional;
 use Modules\Agenda\Models\LineaCuadrante;
 use Modules\Agenda\Models\Slot;
 use Modules\Agenda\Services\GestionAusenciaService;
+use Modules\Agenda\Services\RetiradaAusenciaService;
 
 /**
  * Observer del modelo ExcepcionProfesional.
  *
  * Cuando se registra una excepción posterior a la publicación del cuadrante
  * y afecta a la disponibilidad, propaga el efecto sobre las líneas, slots
- * y citas ya materializadas (PF-07.5).
+ * y citas ya materializadas (PF-07.5). Al borrarla, devuelve la agenda de hoy en adelante.
  */
 class ExcepcionProfesionalObserver
 {
@@ -72,6 +73,14 @@ class ExcepcionProfesionalObserver
 
         if ($slotIdsAnulables->isNotEmpty()) {
             Slot::whereIn('id', $slotIdsAnulables)->update(['estado' => EstadoSlot::Anulado->value]);
+        }
+    }
+
+    /** Antes de borrarla: después, las líneas ya no dicen qué ausencia las anuló. */
+    public function deleting(ExcepcionProfesional $excepcion): void
+    {
+        if ($excepcion->afecta_disponibilidad) {
+            app(RetiradaAusenciaService::class)->devolverAgenda($excepcion);
         }
     }
 }

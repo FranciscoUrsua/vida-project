@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Modules\Agenda\Database\Factories\ExcepcionProfesionalFactory;
 use Modules\Agenda\Enums\OrigenExcepcion;
 use Modules\Agenda\Enums\TipoExcepcion;
@@ -54,6 +55,12 @@ class ExcepcionProfesional extends Model
         'franja_afectada' => 'array',
         'origen' => OrigenExcepcion::class,
     ];
+
+    /** En una transacción: el observer devuelve la agenda antes de borrar (DS-2026-12-28-02). */
+    public function delete(): ?bool
+    {
+        return DB::transaction(fn (): ?bool => parent::delete());
+    }
 
     /**
      * Profesional afectado por la excepción.
