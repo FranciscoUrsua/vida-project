@@ -15,19 +15,6 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 Encargo de cierre acotado: [flecos y menores](docs/instrucciones-cli/2026-12-27-low-hanging-fruit-y-menores.md).
 
-## 1.1 Seguridad y privacidad: cambios pequeños
-
-Sin entradas específicas vigentes; las decisiones de protección y las alertas de dependencias figuran en §§1.3 y 1.4.
-
-## 1.2 Diagnóstico de posibles incidencias (servidor y staging)
-
-Las tareas puramente operativas de preparación y datos de staging se trasladan al [guion de aceptación, ronda 2](docs/pruebas/guion-pruebas-staging-ronda2.md); las de producción de Madrid, al [plan de implantación](docs/referencia/municipios/Madrid/puesta-en-produccion-madrid.md). Aquí solo quedan diagnósticos de posibles defectos del producto.
-
-Sin diagnósticos abiertos.
-
-## 1.3 Funcionalidad pequeña con mucho uso
-
-- **Ámbitos de los CSS por secciones censales** (2026-12-27, Municipios/Centro): los del paquete de Madrid son un criterio provisional por barrios (DS-2026-12-26-06). Falta la fuente: un fichero municipal con la zona de influencia de cada CSS por sección censal (código INE). El modelo ya admite ese nivel; el validador y el cargador del paquete, solo barrios, y se amplían con el formato del fichero delante.
 
 ## 1.4 Calidad de código, tests y rendimiento
 
@@ -56,8 +43,6 @@ Sin diagnósticos abiertos.
 
 # 2. 🚧 BLOQUEANTES DE LA 1.0
 
-**Reorganizado el 2026-12-26.** Objetivo de cierre del producto: 31 de enero de 2027. Este bloque contiene únicamente trabajos de desarrollo y documentación del producto pendientes. Las decisiones funcionales A, B y C han sido aprobadas por el responsable; con las reglas incorporadas a las especificaciones y el [encargo de cierre funcional](docs/instrucciones-cli/2026-12-27-cierre-bloqueantes-1-0.md). Las precisiones adicionales están aprobadas (DS-2026-12-27-01/02/04/05); no se consideran implementadas por figurar aquí.
-
 ## 2.1 Funcionalidad pendiente (decisiones aprobadas)
 
 **A. Política de contraseñas** · Autenticación. Implementada el 27 dic 2026 (DS-2026-12-27-05). Queda incorporar PD-2026-12-27-07 y 08 a la documentación y confirmar los valores con el Ayuntamiento (plan de implantación).
@@ -74,14 +59,6 @@ Sin diagnósticos abiertos.
 - **Completar los manuales de la 1.0 y el procedimiento de instalación** (2026-12-22): desarrollar y mantener [manual de usuario](docs/manual-usuario/README.md), [manual de administración](docs/manual-administracion/README.md), guías de configuración, entornos/datos y autoría de paquetes municipales. Completar la separación del [runbook genérico](docs/puesta-en-produccion.md) y los detalles propios de Madrid; actualizar las referencias documentales. Mantenerlo coherente con README y la separación de capas. La ayuda contextual y enlaces de portada se analizarán aparte (§3.2).
 - Los defectos de producto o de documentación que se detecten en la aceptación de instalación, mundos e instantáneas y demás recorridos deberán registrarse aquí si bloquean la 1.0. La ejecución manual de aceptación no es deuda de desarrollo.
 
-## 2.3 Referencias de implantación y aceptación (fuera del BACKLOG)
-
-Las tareas operativas, configuración municipal, comprobaciones de infraestructura y pruebas manuales de aceptación se gestionan exclusivamente en estos documentos independientes:
-- [Puesta en producción en Madrid](docs/referencia/municipios/Madrid/puesta-en-produccion-madrid.md).
-- [Guion de pruebas de aceptación en staging, ronda 2](docs/pruebas/guion-pruebas-staging-ronda2.md), incluida la aceptación operativa en destino desechable autorizado de la instalación y de mundos e instantáneas.
-
-**Nota de contraste (27 dic 2026, solo aceptación; no deuda de producto):** no consta en los registros revisados la ejecución de la preparación posterior a los cambios publicados ese día: recreación del entorno demo con callejero y ámbitos CSS, fichas de áreas del encargo y sus enlaces (`DatosInicialesSeeder`), carga de ámbitos del paquete Madrid, sigla PISO y nuevas etiquetas de objetivos generales (el cargador no actualiza registros existentes), y comprobación de `APP_LOCALE`/`APP_FALLBACK_LOCALE`. Incluir también la comprobación de las prescripciones históricas de participantes atribuidas a `aux1.ciam` (DS-2026-12-01-20) en el entorno recreado; el YAML las atribuye a `ts3.ciam`. Contrastar todo en el guion y el entorno autorizado, sin considerar satisfechas estas comprobaciones por la publicación del código.
-
 La fecha de cierre de la versión 1.0 no fija por sí sola la fecha de puesta en producción de Madrid.
 
 ---
@@ -92,7 +69,7 @@ La fecha de cierre de la versión 1.0 no fija por sí sola la fecha de puesta en
 
 **Tipos de valoración** (2026-12-28, Intervención; fuera de la 1.0 por DS-2026-12-28-01): `TipoValoracion` agrupa fichas en orden, pero no tiene pantalla de configuración ni la usa ninguna pantalla. Añadir ambas cosas. Ejemplo de partida: `vida/tests/Fixtures/EjemploValoracionAsp.php`.
 
-- **Proveedor de la clave maestra de documentos (KMS o HSM)** (B20, 3 dic): evolución de la 1.x; hasta entonces, el fichero (`DOCUMENTOS_CLAVE_MAESTRA_FICHERO`).
+**Proveedor de la clave maestra de documentos (KMS o HSM)** (B20, 3 dic): evolución de la 1.x; hasta entonces, el fichero (`DOCUMENTOS_CLAVE_MAESTRA_FICHERO`).
 
 **Planes, fichas y escalas configurables** (2026-12-13, Intervención / Escalas, fuera de alcance del diseño §2, «después de la demo»). Las instrucciones piden la referencia B del análisis del CIAM de cada punto, pero `docs/analisis-documentos-ciam-2026-12.md` no está en el repositorio (origen histórico PD-2026-12-13-02, ya consolidada): se añaden cuando esté.
 - **Lógica condicional en las fichas** (ya estaba aplazada: ficha sociodemográfica): campos que aparecen según la respuesta de otro.
@@ -273,8 +250,6 @@ La fecha de cierre de la versión 1.0 no fija por sí sola la fecha de puesta en
 
 # 4. 🧹 MENORES
 
-Ver [encargo de flecos y menores](docs/instrucciones-cli/2026-12-27-low-hanging-fruit-y-menores.md).
-
 **Interfaz y textos**
 - Colores por tipo de centro en la barra superior: no hay criterio aprobado (DS-2026-12-28-05).
 
@@ -299,6 +274,5 @@ Ver [encargo de flecos y menores](docs/instrucciones-cli/2026-12-27-low-hanging-
 **Documentación**
 - **Fuentes protegidas y límites de tests: automatización para Codex** (2026-12-20) · metodología. Propuesta en PD-2026-12-28-05; pendiente de decidir.
 
-## 2026-12-14 — Municipios: `tipo_numeracion` de los centros del paquete de Madrid
 
-El dataset vigente (`vida/database/municipios/madrid/centros/centros.yaml`) trae `V` (274 centros), `NUM` (10), `T` (3) y dos vacíos. `V` y `T` se dejan fuera y se listan, porque el repositorio no documenta qué significan. Pendiente de DS-2026-12-28-06.
+l dataset vigente (`vida/database/municipios/madrid/centros/centros.yaml`) trae `V` (274 centros), `NUM` (10), `T` (3) y dos vacíos. `V` y `T` se dejan fuera y se listan, porque el repositorio no documenta qué significan. Pendiente de DS-2026-12-28-06.
