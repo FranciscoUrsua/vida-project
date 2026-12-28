@@ -4,15 +4,13 @@ namespace Modules\Intervencion\Http\Livewire\Plan;
 
 use App\Models\Ciudadano;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 use Modules\Ciudadania\Services\ProteccionCiudadanoService;
-use Modules\Intervencion\Enums\EstadoPlan;
 use Modules\Intervencion\Http\Livewire\Concerns\SeccionDePlan;
 use Modules\Intervencion\Models\PlanDeIntervencion;
+use Modules\Intervencion\Services\Planes\PersonaPropuestaAProteger;
 
 /**
  * Propuesta de marcar la protección especial de la persona al abrir un plan de un tipo que la tiene
@@ -39,27 +37,19 @@ class PropuestaProteccionPlan extends Component
     #[Computed]
     public function persona(): ?Ciudadano
     {
-        if (! $this->editable || $this->plan->estado !== EstadoPlan::Borrador || ! $this->plan->tipoPlan?->propone_proteccion) {
-            return null;
-        }
-
-        $persona = Ciudadano::sinAmbito()->find($this->plan->historia()->withoutGlobalScopes()->value('ciudadano_id'));
-
-        return $persona !== null && Gate::allows('marcarProtegida', $persona) ? $persona : null;
+        return $this->editable ? app(PersonaPropuestaAProteger::class)->de($this->plan, Auth::user()) : null;
     }
 
     public function proteger(): void
     {
         $this->validate(['motivo' => ['required', 'string', 'max:1000']], ['motivo.required' => 'Indica el motivo.']);
 
-        DB::transaction(function (): void {
-            // Dos confirmaciones a la vez dejan un solo registro
-            Ciudadano::sinAmbito()->whereKey($this->persona?->id)->lockForUpdate()->first();
+        $personaId = $this->persona->id ?? abort(403);
+        app(ProteccionCiudadanoService::class)->marcarSiPropuesta($personaId, Auth::user(), $this->motivo, function (): ?Ciudadano {
             unset($this->persona);
 
-            $persona = $this->persona ?? abort(403);
-            app(ProteccionCiudadanoService::class)->marcar($persona, Auth::user(), $this->motivo);
-        });
+            return $this->persona;
+        }) ?? abort(403);
 
         $this->motivo = '';
         unset($this->persona);

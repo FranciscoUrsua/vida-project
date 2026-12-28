@@ -5,6 +5,7 @@ namespace Modules\Consentimientos\Tests\Feature;
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Services\AmbitoUsuario;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
@@ -182,5 +183,19 @@ class PropuestaProteccionTest extends TestCase
             ->assertHasErrors('accion')
             ->assertDontSee(self::TITULO);
         $this->assertFalse($this->protegida($this->hugo));
+    }
+
+    /** TF-CPE-09 — Confirmar dos veces la misma propuesta deja un solo registro. [negativo] */
+    #[Test]
+    public function tf_cpe_09_segunda_confirmacion(): void
+    {
+        $consentimiento = $this->pendienteDeRevision();
+        $this->revisar($consentimiento);
+        $proteger = fn (string $motivo) => app(PropuestaProteccion::class)->proteger($consentimiento->fresh(), $this->hugo->id, $this->psicologaVallecas, $motivo);
+
+        $proteger('Primera');
+        $this->assertThrows(fn () => $proteger('Segunda'), AuthorizationException::class, 'o ya está marcada');
+
+        $this->assertSame('Primera', ProteccionCiudadano::sole()->motivo);
     }
 }

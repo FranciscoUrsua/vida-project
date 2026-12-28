@@ -114,4 +114,19 @@ class PropuestaProteccionPlanTest extends TestCase
             ->assertDontSee(self::TITULO)->set('motivo', 'Intento')->call('proteger')->assertForbidden();
         $this->assertFalse($this->ana->fresh()->colectivo_extra_protegido);
     }
+
+    /** TF-CPE-09 — Confirmar desde dos ventanas abiertas a la vez deja un solo registro. [negativo] */
+    #[Test]
+    public function tf_cpe_09_segunda_confirmacion(): void
+    {
+        $this->planPia->update(['propone_proteccion' => true]);
+        $plan = $this->abrirPia();
+        $abrir = fn () => Livewire::test(PropuestaProteccionPlan::class, $this->parametros($plan))->assertSee(self::TITULO);
+        [$primera, $segunda] = [$abrir(), $abrir()];
+
+        $primera->set('motivo', 'Primera')->call('proteger')->assertHasNoErrors();
+        $segunda->set('motivo', 'Segunda')->call('proteger')->assertForbidden();
+
+        $this->assertSame('Primera', ProteccionCiudadano::sole()->motivo);
+    }
 }

@@ -6,7 +6,6 @@ use App\Models\Ciudadano;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Modules\Ciudadania\Services\ProteccionCiudadanoService;
 use Modules\Ciudadania\Support\ColectivosCalculados;
@@ -67,14 +66,11 @@ class PropuestaProteccion
      */
     public function proteger(Consentimiento $revisado, int $personaId, User $usuario, string $motivo): void
     {
-        DB::transaction(function () use ($revisado, $personaId, $usuario, $motivo): void {
-            // Dos confirmaciones a la vez dejan un solo registro
-            Ciudadano::sinAmbito()->whereKey($personaId)->lockForUpdate()->first();
-
-            $persona = $this->candidatos($revisado, $usuario)->firstWhere('id', $personaId)
-                ?? throw new AuthorizationException('No puedes marcar la protección de esta persona desde aquí, o ya está marcada.');
-
-            $this->proteccion->marcar($persona, $usuario, $motivo);
-        });
+        $this->proteccion->marcarSiPropuesta(
+            $personaId,
+            $usuario,
+            $motivo,
+            fn (): ?Ciudadano => $this->candidatos($revisado, $usuario)->firstWhere('id', $personaId),
+        ) ?? throw new AuthorizationException('No puedes marcar la protección de esta persona desde aquí, o ya está marcada.');
     }
 }

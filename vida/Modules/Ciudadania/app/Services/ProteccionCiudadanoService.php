@@ -6,6 +6,7 @@ use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Models\User;
 use App\Services\AmbitoUsuario;
+use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -26,6 +27,29 @@ class ProteccionCiudadanoService
         Gate::forUser($actor)->authorize('marcarProtegida', $ciudadano);
 
         return $this->cambiar($ciudadano, $actor, $motivo, true);
+    }
+
+    /**
+     * Marca a una persona propuesta desde otro módulo, que aporta su criterio en `$candidata`. Se
+     * evalúa con la persona ya bloqueada: dos confirmaciones a la vez dejan un solo registro.
+     *
+     * @param Closure(): ?Ciudadano $candidata La persona, si se le sigue proponiendo a este usuario
+     *
+     * @return Ciudadano|null null si ya no se propone, y entonces no se marca nada
+     */
+    public function marcarSiPropuesta(int $personaId, User $usuario, string $motivo, Closure $candidata): ?Ciudadano
+    {
+        return DB::transaction(function () use ($personaId, $usuario, $motivo, $candidata): ?Ciudadano {
+            Ciudadano::sinAmbito()->whereKey($personaId)->lockForUpdate()->first();
+
+            $persona = $candidata();
+            if ($persona?->id !== $personaId) {
+                return null;
+            }
+            $this->marcar($persona, $usuario, $motivo);
+
+            return $persona;
+        });
     }
 
     public function desmarcar(Ciudadano $ciudadano, User $actor, string $motivo): ProteccionCiudadano
