@@ -3,19 +3,24 @@
 namespace Modules\Agenda\Tests\Feature\Supervisor;
 
 use App\Models\Ciudadano;
+use App\Models\UnidadOrganizativa;
 use Database\Seeders\PermisosSeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
+use Modules\Agenda\Enums\AccionCitaEvento;
 use Modules\Agenda\Enums\EstadoCita;
 use Modules\Agenda\Enums\EstadoSlot;
 use Modules\Agenda\Livewire\Supervisor\AusenciasSupervisorPage;
 use Modules\Agenda\Livewire\Supervisor\Partials\ReasignacionPanel;
 use Modules\Agenda\Models\Cita;
+use Modules\Agenda\Models\CitaEvento;
 use Modules\Agenda\Models\ExcepcionProfesional;
 use Modules\Agenda\Models\ReasignacionCita;
 use Modules\Agenda\Models\Slot;
 use Modules\Agenda\Models\TipoSlot;
+use Modules\Centro\Models\Centro;
+use Modules\Supervision\Services\SupervisionSidebarDataService;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -299,5 +304,58 @@ class AusenciasSupervisorTest extends TestCase
             ->test(AusenciasSupervisorPage::class);
 
         $this->assertCount(0, $component->get('citasPendientes'));
+    }
+
+    /**
+     * TF-LFM-01 — Registrar una ausencia con el cuadrante publicado cancela la cita, deja su evento, y
+     * el menú y la bandeja la cuentan hasta que se gestiona, aunque la ausencia se retire (D-05).
+     */
+    #[Test]
+    public function tf_lfm_01_el_contador_y_la_bandeja_coinciden(): void
+    {
+        $cita = $this->crearCitaCanceladaAusencia($this->crearCiudadano()->id);
+        $cita->slot->update(['estado' => EstadoSlot::Reservado]);
+        $cita->slot->lineaCuadrante->update(['fecha' => now()->toDateString()]);
+        $cita->update(['estado' => EstadoCita::Confirmada, 'motivo_cancelacion' => null]);
+        $contador = fn (): int => app(SupervisionSidebarDataService::class)->citasPorReasignar($this->supervisor);
+        $this->assertSame(0, $contador());
+
+        $excepcion = $this->crearExcepcionHoy();
+
+        $this->assertSame(EstadoCita::Cancelada, $cita->fresh()->estado);
+        $this->assertSame(1, CitaEvento::where('cita_id', $cita->id)->where('accion', AccionCitaEvento::CitaCancelada)->count());
+        $this->assertSame(1, $contador());
+        $pagina = Livewire::actingAs($this->supervisor)->test(AusenciasSupervisorPage::class);
+        $this->assertCount(1, $pagina->get('citasPendientes'));
+        $this->assertCount(0, $pagina->get('citasSinAusencia'));
+
+        $excepcion->delete();
+        $pagina = Livewire::actingAs($this->supervisor)->test(AusenciasSupervisorPage::class)
+            ->assertSee('Canceladas por una ausencia ya retirada');
+        $this->assertSame(1, $contador());
+
+        $pagina->call('descartar', $cita->id)->assertDontSee('Canceladas por una ausencia ya retirada');
+        $this->assertSame(0, $contador());
+    }
+
+    /** TF-LFM-02 — Ni las canceladas por otro motivo ni las de otro centro cuentan, se ven o se reasignan. [negativo] */
+    #[Test]
+    public function tf_lfm_02_solo_las_del_centro_y_por_ausencia(): void
+    {
+        $slot = $this->crearSlotUrgencia();
+        $otroMotivo = $this->crearCitaCanceladaAusencia($this->crearCiudadano()->id);
+        $otroMotivo->update(['motivo_cancelacion' => 'A solicitud del ciudadano']);
+        $otroCentro = Centro::create(['tipo_centro_id' => $this->tipoCentroId(), 'nombre' => 'Otro centro', 'tipo_gestion' => 'municipal_directo',
+            'unidad_organizativa_id' => UnidadOrganizativa::create(['nombre' => 'Otra UO', 'tipo' => 'centro', 'activa' => true])->id, 'fecha_alta' => now()->toDateString()]);
+        $ajena = $this->crearCitaCanceladaAusencia($this->crearCiudadano()->id);
+        $ajena->update(['centro_id' => $otroCentro->id]);
+
+        $this->assertSame(0, app(SupervisionSidebarDataService::class)->citasPorReasignar($this->supervisor));
+        foreach ([$otroMotivo, $ajena] as $cita) {
+            Livewire::actingAs($this->supervisor)->test(AusenciasSupervisorPage::class)->call('descartar', $cita->id);
+            Livewire::actingAs($this->supervisor)->test(ReasignacionPanel::class, ['citaId' => $cita->id])->call('confirmarReasignacion', $slot->id);
+            $this->assertSame([EstadoCita::Cancelada, $cita->motivo_cancelacion], [$cita->fresh()->estado, $cita->fresh()->motivo_cancelacion]);
+        }
+        $this->assertSame(0, ReasignacionCita::count());
     }
 }

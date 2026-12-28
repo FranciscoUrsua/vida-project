@@ -25,6 +25,9 @@ use Modules\Centro\Services\Asignacion\CentroDeUsuario;
  *
  * El panel lateral de reasignación se gestiona como offcanvas de Bootstrap.
  *
+ * @property-read Collection<int, ExcepcionProfesional> $ausenciasHoy
+ * @property-read Collection<int, Cita> $citasPendientes
+ * @property-read Collection<int, Cita> $citasSinAusencia
  * @property int $citaSeleccionadaId
  * @property bool $panelAbierto
  */
@@ -89,6 +92,18 @@ class AusenciasSupervisorPage extends Component
     }
 
     /**
+     * Las pendientes cuyo profesional ya no tiene una ausencia registrada hoy (se retiró después de
+     * cancelarlas): siguen por gestionar y cuentan en el menú.
+     *
+     * @return Collection<int, Cita>
+     */
+    #[Computed]
+    public function citasSinAusencia(): Collection
+    {
+        return $this->citasPendientes->whereNotIn('profesional_id', $this->ausenciasHoy->pluck('usuario_id')->all())->values();
+    }
+
+    /**
      * Citas en estado no-show ciudadano de hoy en el centro.
      *
      * @return Collection<int, Cita>
@@ -133,11 +148,7 @@ class AusenciasSupervisorPage extends Component
             return;
         }
 
-        $cita = Cita::where('id', $citaId)
-            ->where('centro_id', $centro->id)
-            ->where('fecha', now()->toDateString())
-            ->where('estado', EstadoCita::Cancelada->value)
-            ->first();
+        $cita = Cita::canceladasPorAusenciaSinGestionar($centro->id)->find($citaId);
 
         if ($cita === null) {
             return;
@@ -145,7 +156,7 @@ class AusenciasSupervisorPage extends Component
 
         app(GestionAusenciaService::class)->descartarReasignacion($cita);
 
-        unset($this->citasPendientes);
+        unset($this->citasPendientes, $this->citasSinAusencia);
     }
 
     /** Libera el slot de un no-show ciudadano, devolviéndolo a estado disponible. */
@@ -178,7 +189,7 @@ class AusenciasSupervisorPage extends Component
     {
         $this->panelAbierto = false;
         $this->citaSeleccionadaId = 0;
-        unset($this->citasPendientes);
+        unset($this->citasPendientes, $this->citasSinAusencia);
     }
 
     public function render(): View

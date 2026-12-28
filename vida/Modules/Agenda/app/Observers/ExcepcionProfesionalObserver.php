@@ -8,6 +8,7 @@ use Modules\Agenda\Models\Cita;
 use Modules\Agenda\Models\ExcepcionProfesional;
 use Modules\Agenda\Models\LineaCuadrante;
 use Modules\Agenda\Models\Slot;
+use Modules\Agenda\Services\GestionAusenciaService;
 
 /**
  * Observer del modelo ExcepcionProfesional.
@@ -60,10 +61,8 @@ class ExcepcionProfesionalObserver
         if ($todosLosSlotIds->isNotEmpty()) {
             Cita::whereIn('slot_id', $todosLosSlotIds)
                 ->where('estado', EstadoCita::Confirmada->value)
-                ->update([
-                    'estado' => EstadoCita::Cancelada->value,
-                    'motivo_cancelacion' => 'Excepción del profesional',
-                ]);
+                ->get()
+                ->each(fn (Cita $cita) => app(GestionAusenciaService::class)->cancelarPorAusencia($cita, Cita::MOTIVO_CANCELACION_EXCEPCION));
         }
 
         // Anular solo los slots disponibles y de urgencia; los reservados se dejan intactos

@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
-use Modules\Agenda\Models\Cita;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Intervencion\Services\Asignacion\BandejaAsignacionesService;
 use Modules\Intervencion\Services\IntervencionSidebarDataService;
@@ -95,9 +94,7 @@ class MenuOperativo extends Component
             // Derivaciones pendientes del centro supervisado, como la bandeja de Supervisión
             'derivaciones' => ['derivaciones' => app(SupervisionSidebarDataService::class)->derivacionesPendientes($usuario)],
             // Citas canceladas por ausencia pendientes de gestionar hoy en el centro supervisado
-            'ausencias' => ['ausencias' => ($centro = $centros->centroSupervisado($usuario)) !== null
-                ? Cita::canceladasPorAusenciaSinGestionar($centro->id)->count()
-                : 0],
+            'ausencias' => ['ausencias' => app(SupervisionSidebarDataService::class)->citasPorReasignar($usuario)],
             // Lo mismo que lista Aprobaciones: accesos a protegidas y solicitudes de rol que resuelve
             'aprobaciones' => ['aprobaciones' => app(ResolucionAccesoProtegido::class)->pendientesPara($usuario)->count()
                 + app(SolicitudesAprobacion::class)->resolublesPor($usuario)->count()],

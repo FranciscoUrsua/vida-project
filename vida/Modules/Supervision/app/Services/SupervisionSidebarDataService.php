@@ -4,6 +4,8 @@ namespace Modules\Supervision\Services;
 
 use App\Models\AccesoProtegido;
 use App\Models\User;
+use Modules\Agenda\Models\Cita;
+use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Intervencion\Models\Derivacion;
 use Modules\Usuarios\Services\SolicitudesAprobacion;
@@ -14,6 +16,7 @@ use Modules\Usuarios\Services\SolicitudesAprobacion;
  * Proporciona los contadores para los badges del sidebar:
  * - Total de solicitudes de rol pendientes de aprobación en el ámbito del supervisor
  * - Total de accesos a expedientes protegidos pendientes de revisión (si aplica)
+ * - Citas por reasignar tras una ausencia en el centro supervisado
  * - Derivaciones pendientes del centro supervisado (fase 4 de low hanging fruit)
  */
 class SupervisionSidebarDataService
@@ -51,6 +54,17 @@ class SupervisionSidebarDataService
     }
 
     /**
+     * Citas de hoy canceladas por ausencia del profesional y sin reasignar ni descartar en el centro
+     * supervisado: las mismas que lista «Ausencias» (DS-2026-12-27-07).
+     */
+    public function citasPorReasignar(User $usuario): int
+    {
+        $centro = $this->centroQueSupervisa($usuario);
+
+        return $centro === null ? 0 : Cita::canceladasPorAusenciaSinGestionar($centro->id)->count();
+    }
+
+    /**
      * Derivaciones pendientes del centro supervisado: las mismas que lista la bandeja de
      * derivaciones de Supervisión (centro elegido en el selector, si lo supervisa).
      *
@@ -58,13 +72,17 @@ class SupervisionSidebarDataService
      */
     public function derivacionesPendientes(User $usuario): int
     {
+        $centro = $this->centroQueSupervisa($usuario);
+
+        return $centro === null ? 0 : Derivacion::query()->pendientes()->where('centro_destino_id', $centro->id)->count();
+    }
+
+    /** El centro elegido en el selector, si de verdad lo supervisa. */
+    private function centroQueSupervisa(User $usuario): ?Centro
+    {
         $centros = app(CentroDeUsuario::class);
         $centro = $centros->centroSupervisado($usuario);
 
-        if ($centro === null || ! $centros->supervisa($usuario, $centro)) {
-            return 0;
-        }
-
-        return Derivacion::query()->pendientes()->where('centro_destino_id', $centro->id)->count();
+        return $centro !== null && $centros->supervisa($usuario, $centro) ? $centro : null;
     }
 }

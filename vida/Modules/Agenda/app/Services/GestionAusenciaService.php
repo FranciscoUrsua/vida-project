@@ -53,18 +53,7 @@ class GestionAusenciaService
             ->get();
 
         foreach ($citas as $cita) {
-            DB::transaction(function () use ($cita) {
-                $cita->update([
-                    'estado' => EstadoCita::Cancelada->value,
-                    'motivo_cancelacion' => Cita::MOTIVO_CANCELACION_AUSENCIA,
-                    'pedido_por_cancelacion' => PedidoPor::Centro,
-                    'pendiente_cierre' => false,
-                ]);
-
-                app(RegistroEventosCita::class)->registrar(AccionCitaEvento::CitaCancelada, cita: $cita, pedidoPor: PedidoPor::Centro,
-                    estadoAntes: EstadoCita::Confirmada->value, estadoDespues: EstadoCita::Cancelada->value,
-                    motivo: Cita::MOTIVO_CANCELACION_AUSENCIA, datos: RegistroEventosCita::datosSlot($cita));
-            });
+            $this->cancelarPorAusencia($cita, Cita::MOTIVO_CANCELACION_AUSENCIA);
         }
 
         // Determinar el modo del centro a partir del HorarioCentro vigente en la fecha
@@ -90,6 +79,26 @@ class GestionAusenciaService
             ->get();
 
         return compact('citas', 'candidatos');
+    }
+
+    /**
+     * Cancela una cita confirmada porque el profesional no estará, con su evento. El hueco no se libera
+     * ni se reaplican los ajustes del cuadrante: ese día el profesional no atiende.
+     */
+    public function cancelarPorAusencia(Cita $cita, string $motivo): void
+    {
+        DB::transaction(function () use ($cita, $motivo): void {
+            $cita->update([
+                'estado' => EstadoCita::Cancelada->value,
+                'motivo_cancelacion' => $motivo,
+                'pedido_por_cancelacion' => PedidoPor::Centro,
+                'pendiente_cierre' => false,
+            ]);
+
+            app(RegistroEventosCita::class)->registrar(AccionCitaEvento::CitaCancelada, cita: $cita, pedidoPor: PedidoPor::Centro,
+                estadoAntes: EstadoCita::Confirmada->value, estadoDespues: EstadoCita::Cancelada->value,
+                motivo: $motivo, datos: RegistroEventosCita::datosSlot($cita));
+        });
     }
 
     /**

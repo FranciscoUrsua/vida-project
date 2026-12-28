@@ -80,6 +80,9 @@ class Cita extends Model
     /** Motivo con el que GestionAusenciaService cancela las citas de un profesional ausente. */
     public const MOTIVO_CANCELACION_AUSENCIA = 'Ausencia del profesional';
 
+    /** Motivo de las que cancela una ausencia registrada con el cuadrante ya publicado (PF-07.5). */
+    public const MOTIVO_CANCELACION_EXCEPCION = 'Excepción del profesional';
+
     /** Motivo que deja el supervisor al descartar la reasignación de una de esas citas. */
     public const MOTIVO_AUSENCIA_DESCARTADA = 'Ausencia del profesional — descartada por supervisor';
 
@@ -256,7 +259,7 @@ class Cita extends Model
             ->where('fecha', now()->toDateString())
             ->where('estado', EstadoCita::Cancelada->value)
             // Igualdad exacta: el motivo de las descartadas empieza igual y no debe contar
-            ->where('motivo_cancelacion', self::MOTIVO_CANCELACION_AUSENCIA)
+            ->whereIn('motivo_cancelacion', [self::MOTIVO_CANCELACION_AUSENCIA, self::MOTIVO_CANCELACION_EXCEPCION])
             ->whereDoesntHave('reasignacion');
     }
 

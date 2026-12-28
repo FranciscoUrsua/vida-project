@@ -42,7 +42,11 @@ class ReasignacionPanel extends Component
             return null;
         }
 
-        return Cita::with(['profesional', 'profesional.profesional', 'ciudadano', 'tipoSlot'])
+        $centro = $this->centroDelSupervisor();
+
+        // Solo las de la bandeja: el identificador llega del navegador
+        return $centro === null ? null : Cita::canceladasPorAusenciaSinGestionar($centro->id)
+            ->with(['profesional', 'profesional.profesional', 'ciudadano', 'tipoSlot'])
             ->find($this->citaId);
     }
 
