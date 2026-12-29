@@ -2,7 +2,9 @@
 
 Registro operativo único de ideas, mejoras, decisiones pendientes y deuda técnica. Los detalles de las decisiones de sesión (`DS-…`) y las propuestas documentales (`PD-…`) siguen en sus registros correspondientes; enlazar desde aquí los trabajos o decisiones aún pendientes.
 Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se retira (queda en el CHANGELOG y en git).
-**Reorganizado el 2026-11-27** en cuatro bloques; las entradas que trataban lo mismo se han fundido. La fecha entre paréntesis es la de la entrada más antigua fundida. **Revisión de vigencia: 2026-12-27**, contrastada con los cambios publicados; se mantienen los pendientes no verificados.
+**Reorganizado el 2026-11-27** en cuatro bloques; las entradas que trataban lo mismo se han fundido. La fecha entre paréntesis es la de la entrada más antigua fundida. **Revisión de vigencia: 2026-12-29**, contrastada con el código, CHANGELOG, decisiones y PD de `master`; conservar los pendientes no verificados.
+
+La preparación de entornos, la aceptación manual y la configuración/implantación se gestionan fuera del BACKLOG: [guion de aceptación de staging](docs/pruebas/guion-pruebas-staging-ronda2.md) y [plan de implantación de Madrid](docs/referencia/municipios/Madrid/puesta-en-produccion-madrid.md). Si revelan un defecto o una capacidad genérica faltante, registrar aquí la tarea de producto.
 
 1. **Low hanging fruit** — impacto relevante con poco desarrollo (o sin desarrollo).
 2. **Bloqueantes de la 1.0** — desarrollo y documentación del producto pendientes para el cierre.
@@ -13,19 +15,14 @@ Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se ret
 
 # 1. 🍒 LOW HANGING FRUIT
 
-Encargo de cierre acotado: [flecos y menores](docs/instrucciones-cli/2026-12-27-low-hanging-fruit-y-menores.md).
-
-## 1.4 Calidad de código, tests y rendimiento
+## Calidad de código y rendimiento
 
 **Reducir el baseline de PHPStan** (2026-11-29) · transversal
-- Baseline por módulo y trinquete (`reportUnmatchedIgnoredErrors: true`), conforme a `AGENTS.md` §5. A 28 dic, los 13 ficheros contienen **316 entradas (375 ocurrencias según `count`)**; el 27 dic eran 333 (394). Por ocurrencias en código el 27 dic: Centro 57, Intervención 33, Mensajes 31, Agenda 19, `app` 19, Usuarios 17 (12 menos desde el 28), Prestaciones 16, Documentos 14, Supervisión 11, Ciudadanía 2, Organización 1, Escalas 0. Se retiran según se corrigen; nunca se añaden.
+- Baseline por módulo y trinquete (`reportUnmatchedIgnoredErrors: true`), conforme a `AGENTS.md` §5. A 29 dic, se comprueban **316 entradas (375 ocurrencias según `count`)** en los 13 ficheros: 192 entradas en código (204 ocurrencias) y 124 en tests (171); el 27 dic eran 333 (394). Por ocurrencias en código: Centro 56, Intervención 33, Mensajes 31, Agenda 19, `app` 19, Usuarios 2, Prestaciones 16, Documentos 14, Supervisión 11, Ciudadanía 2, Organización 1, Escalas 0. Se retiran según se corrigen; nunca se añaden.
 - Lo que más pesa: tipos de colecciones en `return.type`/`argument.type` (shapes de `map()`), firmas de Filament con `Model` genérico (`getEloquentQuery()`, `$record->centro`), relaciones sin genéricos y las factories (`method.childReturnType`).
 - `nullsafe.neverNull` y `nullCoalesce.*` (unos 25): no se tocan sin revisar cada relación; varias pueden venir nulas en ejecución (clave ajena nullable o registros con baja lógica) aunque PHPStan las tipe como no nulas.
 - Guardas de nulo que PHPStan da por imposibles sobre columnas NOT NULL pero con el modelo todavía sin guardar (`HorarioCentro::esLaborable()`, `Centro::exigirTipoActivo()`, `AsignacionProfesional` en `creating`, `ConfiguracionEfectivaCentro::tipo()`) y guardas en policies (`InscripcionSesionPolicy`): se mantienen a propósito; en el baseline.
-- Tests: valorar un `phpstan-tests.neon` a nivel más bajo si las 125 entradas (174 ocurrencias) actuales estorban (la mayoría, tipos de factories y propiedades dinámicas).
-
-**Tests locales** (2026-06-01)
-- Si reaparece el agotamiento de locks de PostgreSQL, diagnosticarlo en `vida_testing`. La propuesta histórica de subir `max_locks_per_transaction` requiere autorización de infraestructura; no lanzar suites paralelas locales para sortear los límites de `AGENTS.md` §5.
+- Tests: valorar un `phpstan-tests.neon` a nivel más bajo si las 124 entradas (171 ocurrencias) actuales estorban (la mayoría, tipos de factories y propiedades dinámicas).
 
 **Rendimiento: consultas repetidas en la Historia Social y el plan** (2026-11-29) · Intervención
 - Última medición registrada, 26 dic (LHF-13): Historia Social 48 consultas y plan 66 (con el bloque de prescripciones de LHF-03); `ConsultasExpedienteTest` fija los techos en 60 y 90. Se mide con `VIDA_INFORME_CONSULTAS=1`. La repetición más clara es `colectivo_extra_protegido` (7× y 11×), desde `CiudadanoPolicy`, `AmbitoUsuario` y `HistoriaSocial`, además de consultas de policies y ámbito. Una eventual memoización por petición en la ruta de autorización precisa diseño y pruebas propios (validez, cambios de protección y adscripción, workers).
@@ -36,22 +33,12 @@ Encargo de cierre acotado: [flecos y menores](docs/instrucciones-cli/2026-12-27-
 
 # 2. 🚧 BLOQUEANTES DE LA 1.0
 
-## 2.1 Funcionalidad pendiente (decisiones aprobadas)
+## Documentación del producto
 
-**A. Política de contraseñas** · Autenticación. Implementada el 27 dic 2026 (DS-2026-12-27-05). Documentación actualizada el 28 dic 2026. Queda confirmar los valores con el Ayuntamiento (plan de implantación).
-
-**B. Aprobación de roles** · Usuarios. Implementada el 27 dic 2026 (DS-2026-12-27-01, 02 y 04). Documentación actualizada el 28 dic 2026.
-- **Solicitudes anteriores al cambio:** las que estén pendientes al desplegar hay que reformularlas desde la edición del usuario.
-
-**C. Vía del art. 156 y protección especial** · Consentimientos / Ciudadanía. Implementada el 28 dic 2026. Documentación actualizada el 28 dic 2026.
-
-## 2.2 Cierre de capas, mundos y documentación del producto
-
-- **Separación de capas:** cerrada el 28 dic 2026; documentación actualizada el 28 dic 2026.
-- **Completar los manuales de la 1.0 y el procedimiento de instalación** (2026-12-22): desarrollar y mantener [manual de usuario](docs/manual-usuario/README.md), [manual de administración](docs/manual-administracion/README.md), guías de configuración, entornos/datos y autoría de paquetes municipales. Completar la separación del [runbook genérico](docs/puesta-en-produccion.md) y los detalles propios de Madrid; actualizar las referencias documentales. Mantenerlo coherente con README y la separación de capas. La ayuda contextual y enlaces de portada se analizarán aparte (§3.2).
+- **Completar los manuales de la 1.0 y el procedimiento de instalación** (2026-12-22): desarrollar y mantener [manual de usuario](docs/manual-usuario/README.md), [manual de administración](docs/manual-administracion/README.md), guías de configuración, entornos/datos y autoría de paquetes municipales. Contrastar la vigencia del README, del [runbook genérico](docs/puesta-en-produccion.md) y de sus referencias al plan municipal ya separado; completar lo que falte. La ayuda contextual y enlaces de portada se analizarán aparte (§3.2).
 - Los defectos de producto o de documentación que se detecten en la aceptación de instalación, mundos e instantáneas y demás recorridos deberán registrarse aquí si bloquean la 1.0. La ejecución manual de aceptación no es deuda de desarrollo.
 
-La fecha de cierre de la versión 1.0 no fija por sí sola la fecha de puesta en producción de Madrid.
+Objetivo de cierre del producto: 31 de enero de 2027. La fecha de cierre de la versión 1.0 no fija por sí sola la fecha de puesta en producción de Madrid.
 
 ---
 
@@ -63,7 +50,7 @@ La fecha de cierre de la versión 1.0 no fija por sí sola la fecha de puesta en
 
 **Proveedor de la clave maestra de documentos (KMS o HSM)** (B20, 3 dic): evolución de la 1.x; hasta entonces, el fichero (`DOCUMENTOS_CLAVE_MAESTRA_FICHERO`).
 
-**Planes, fichas y escalas configurables** (2026-12-13, Intervención / Escalas, fuera de alcance del diseño §2, «después de la demo»). Las instrucciones piden la referencia B del análisis del CIAM de cada punto, pero `docs/analisis-documentos-ciam-2026-12.md` no está en el repositorio: se añaden cuando esté.
+**Planes, fichas y escalas configurables** (2026-12-13, Intervención / Escalas, fuera de alcance del diseño §2, «después de la demo»).
 - **Lógica condicional en las fichas** (ya estaba aplazada: ficha sociodemográfica): campos que aparecen según la respuesta de otro.
 - **Encabezados de sección en las fichas**: agrupar campos bajo un título dentro de la ficha.
 - **Objetivos agrupados por bloque y con plazo** en el plan.
@@ -88,7 +75,7 @@ La fecha de cierre de la versión 1.0 no fija por sí sola la fecha de puesta en
 
 **Historia Social**
 - **Gestión de colectivos** (2026-11-30, Ciudadanía): catálogo de colectivos más allá de los calculados de la cabecera de la persona (C3: «Mujer», «Menor», «Mayor de 65»), con reglas de asignación y su uso en filtros, estadísticas y la cabecera. Cuidado con los que sean datos de salud (discapacidad, dependencia) o especialmente protegidos. Origen: cabecera de la persona, 30 nov 2026.
-- **Valores de `ciudadanos.sexo` fuera del catálogo** (2026-11-30, Ciudadanía): el catálogo `ciudadano.sexo` es `M` (Masculino), `F` (Femenino) y `D` (No especificado), pero en la BD compartida hay una fila con `H` y `CiudadanoFactory` genera `hombre`/`mujer`/`otro`. La cabecera solo trata `F` como «Mujer». Normalizar los datos y la factory.
+- **Factory de ciudadanía: valores de `sexo` fuera del catálogo** (2026-11-30, Ciudadanía): el catálogo `ciudadano.sexo` admite `M` (Masculino), `F` (Femenino) y `D` (No especificado); `CiudadanoFactory` aún genera `hombre`/`mujer`/`otro`. Normalizar la factory y comprobar las pruebas afectadas. El indicio de un dato histórico fuera del catálogo en staging está en el guion de aceptación (§2.2), no es una operación de desarrollo.
 
 **Supervisión**
 - Pantalla «Ciudadanos del centro» (EST-08): listado filtrable con cita pendiente, última atención, plan activo y colectivo; sin acceso a la HS salvo con `intervencion`.
@@ -169,7 +156,7 @@ La fecha de cierre de la versión 1.0 no fija por sí sola la fecha de puesta en
 
 **Deuda técnica**
 - Fusionar `App\Services\HistoriaSocialService` en `Modules\Intervencion\Services`.
-- Revisar, cuando haya una necesidad concreta, la ubicación de entidades y servicios de dominio que permanecen en `app/` (origen: `docs/plan-refactorizacion.md`). La tabla heredada `apuntes` queda en §1.4. No asumir que las fases del plan histórico siguen pendientes ni aprobar mudanzas globales de namespaces.
+- Revisar, cuando haya una necesidad concreta, la ubicación de entidades y servicios de dominio que permanecen en `app/` (origen: `docs/plan-refactorizacion.md`). La tabla heredada `apuntes` queda en §1. No asumir que las fases del plan histórico siguen pendientes ni aprobar mudanzas globales de namespaces.
 - `Ficha` con doble vínculo (`historia_id` y `valoracion_id`): dejar una sola fuente.
 - Centro obligatorio en el modelo de plan cuando factorías y demo lo den; `PlanPage::asignarTipoPlan()` al servicio.
 - Symfony fijado a `^7.4`: quitar las restricciones al migrar a Laravel 13.
@@ -179,21 +166,13 @@ La fecha de cierre de la versión 1.0 no fija por sí sola la fecha de puesta en
 - Las prescripciones de sesiones de los participantes en el mundo CIAM se crean directamente en `DemoContextoAditivo`, sin `InscripcionSesion` ni comprobación de aforo. Revisar su generación mediante `PrescripcionService::crear()` o un circuito de creación de datos históricos compatible con las reglas de dominio.
 - **Desinstalación selectiva de un mundo** (aplazada en [mundos.md](docs/mundos.md)): reconsiderar solo cuando haya necesidad, identificando también dependencias de datos creados después de la carga. El reemplazo vigente es global, mediante instantánea limpia; no reintroducir la purga por etiqueta `TEST_CIAM`.
 
-**Encuestas**
-- **Revisión del cuestionario tras el despliegue** (2026-12-11) · Encuestas. Con las primeras recogidas reales, revisar con los centros las preguntas y la escala de la versión 1, y publicar una versión 2 si hace falta (romper la serie se avisa al publicar).
-- **Comunicación clara: versión en lectura fácil** (2026-12-11) · Encuestas. Una hoja en lectura fácil de la misma versión, sin cambiar las preguntas para no romper la serie.
-
 **Otros**
-- **Pilotaje de la SSM (matriz de autosuficiencia)** (2026-12-20, I-02 del inventario retirado): decisión organizativa sobre adopción, pilotaje y formación; utilizar la configuración de fichas existente si se aprueba.
+
 - **Tareas guiadas y evolución de requisitos de acción:** diseñar las tareas guiadas (§2 de `docs/propuesta-requisitos-y-tareas-guiadas.md`, incluidos pasos, versionado y relación con el contexto); evaluar extensiones de requisitos de acción sobre la v1 ya implementada según `docs/modulo-requisitos.md`. No reabrir decisiones ya especificadas por la v1.
-- Licencias de las escalas Zarit ZBI y GDS de Yesavage (`modulo-escala.md` §8).
+- **Licencias de las escalas Zarit ZBI y GDS de Yesavage**: obtener las autorizaciones/aclaraciones de distribución necesarias para su eventual inclusión en los datos generales del producto (véase `docs/modulo-escala.md` §8); no confundir con configurar instrumentos ya autorizados en una organización.
 - Adaptador real de la BDC: decidir si hace falta ahora que el callejero da los códigos en Madrid.
 
-- **Configuración del CIAM, lo que queda** (2026-12-13) · CIAM:
-  - la CMGB-Interseccional está cargada **inactiva**: falta decidir sus módulos opcionales y activarla, y recomendarla en el PIA de malestares (el seeder la salta mientras esté inactiva);
-  - la RVD-BCN no se siembra (instrucción);
-  - faltan en el repositorio `docs/analisis-documentos-ciam-2026-12.md` y `docs/plan-demo-ciam-2026-12-21.md` (DS-2026-12-13-03, 4): el guion operativo ya existe (`docs/guion-demo-ciam-2026-12-21.md`), pero no se ha podido contrastar con el §4.2 del plan original;
-  - la aplicación no registra asistencia a las sesiones (F6-6): la demo la sustituye por la inscripción en sesiones celebradas.
+- **Asistencia a sesiones** (F6-6): desarrollar el registro de asistencia efectiva; la aplicación no registra la asistencia efectiva; la demo la sustituye por inscripciones en sesiones celebradas.
 
 - **Paquete municipal: actualizar lo ya cargado** (2026-12-15) · Municipios (DS-2026-12-14-15). Hoy `vida:municipio:cargar` solo crea lo que falta y lista como «distinto del paquete» lo que no coincide, sin tocarlo. Cuando haga falta llevar a una instalación los cambios de una versión nueva del paquete en registros existentes: guardar el hash de cada registro al cargarlo (en `municipio_paquete_codigos` o en una tabla parecida) y, en la carga siguiente, actualizar solo los registros cuyo hash no ha cambiado, es decir, los que el administrador no ha tocado; los tocados siguen saliendo como «distintos». Francisco decidió el 15 dic quedarse de momento con «solo crear»: lo que viene (los CIAM de abril) son altas.
 
@@ -223,7 +202,7 @@ La fecha de cierre de la versión 1.0 no fija por sí sola la fecha de puesta en
 - **Asignación avanzada** (`modulo-asignacion.md` §11): PSH por coordenadas de pernocta y equipos de calle, zonas por profesional, cambio a petición y cupos, fórmulas mixtas, revisión de secciones censales y reasignación por NDP.
 - **Seguridad avanzada:** alertas por patrones anómalos de acceso; exportación a SIEM.
 - **Precisar alcance de protección especial y urgencias** (2026-12-20) · Ciudadanía / Autorización. La especificación inicial mencionaba menores y preautorización de servicios de urgencia; la política de consulta externa consultada (`CiudadanoPolicy::consultaExternaPermitida`) exige indicador de protección y aprobación vigente si procede. Revisar los criterios de marcado y el régimen de urgencias frente a RN-17 a RN-19, sin asumir que todos los menores se marcan automáticamente ni que exista un bypass por servicio; decisión explícita antes de cambiar permisos. Ver `docs/principios-vida360.md` §3.7 y `docs/modulo-usuarios-permisos.md` §3. No cambiar durante la congelación.
-- **Credenciales históricas de demo** (2026-12-20) · seguridad. Se retiró la columna de contraseñas de la copia vigente de la instrucción histórica. Esto no borra el historial Git ni invalida cuentas. El responsable debe comprobar la recarga limpia/rotación de cualquier credencial que siga vigente y decidir si requiere saneamiento del historial. No cambiar cuentas ni historial durante esta revisión.
+
 - **Cobertura de cifrado de datos personales** (2026-12-20) · Ciudadanía / seguridad. Contrastar el requisito de cifrado de `AGENTS.md` y principio 4.10 con los datos persistidos, incluidos atributos de dirección estructurada, coordenadas, alias, sexo e indicadores de protección y sus copias/índices. Identificar qué se cifra y qué no, justificar las necesidades funcionales de búsqueda y ámbito, y aprobar expresamente cualquier excepción o medida alternativa antes de implementar. La descripción de los casts actuales no acredita la cobertura completa. No cambiar durante la congelación.
 - **IA** (principio 3.10: asiste, nunca decide; principio 3.11: análisis de sesgo): asistente conversacional con los permisos del profesional y log de consultas; propuesta de cuadrantes a partir de la demanda histórica (A-07 del inventario retirado: cuando haya datos históricos suficientes; se contemplaba al menos un año de producción).
   - **RAG para el SIA** (2026-12-20, T-04): evaluar la incorporación opcional del asistente de consulta al catálogo de prestaciones.
@@ -246,13 +225,10 @@ La fecha de cierre de la versión 1.0 no fija por sí sola la fecha de puesta en
 - En el detalle, los identificadores (plaza, plan, prestación…) siguen ocultos: su nombre puede revelar un centro o recurso que quien mira no ve, y el nombre de hoy puede no ser el del momento. Traducirlos exige una regla de visibilidad por campo; trabajo no pequeño.
 
 **Lógica de borde**
-- Bajas: la adscripción cerrada hoy sigue vigente hasta el final del día. Es coherente con que la fecha de fin sea inclusiva; no se cambia salvo que se pida.
+
 - Haversine en PHP en `PrescribirRecursoModal::opcionesDestino()`: PostGIS solo si una instalación pasa de 100 colecciones de plazas; ningún mundo ni paquete del repositorio declara colecciones.
 
 **Catálogos a la espera de ficheros**
 - `comun.pais`: faltan el fichero oficial de equivalencias de países con el INE (IDA-Padrón; con él entra Taiwán) y el PDF del Doc 9303 de la OACI para las claves especiales (`XXA`, `XXB`, `XXC`, `XXX`, `XKX`).
 - `comun.idioma` sin lenguas de signos (`ssp` solo tiene código ISO 639-3): falta el fichero oficial de ISO 639-3 y decidir si el catálogo admite ese nivel.
 
-**Documentos: vigilar**
-- Coste de `inkcov` (6–14 s por PDF grande en 1 CPU): medir con uso real; opciones `-r36` o parar en la primera página con tinta.
-- TF-DOC-ING-01 (fichero de 0 bytes): no se reproduce; anotar navegador si vuelve.

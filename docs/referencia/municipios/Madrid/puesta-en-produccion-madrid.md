@@ -1,7 +1,7 @@
 # VIDA360 — Puesta en producción en el Ayuntamiento de Madrid
 
 **Estado:** plan de implantación aprobado; ejecución y evidencias pendientes.  
-**Fecha:** 26 de diciembre de 2026.  
+**Fecha:** 26 de diciembre de 2026. **Revisión de pendientes operativos:** 29 de diciembre de 2026.  
 **Objetivo:** implantar la versión 1.0 de VIDA360 una vez aceptada, sin incorporar requisitos particulares de Madrid al núcleo del producto.
 
 ## 1. Alcance y referencias
@@ -35,8 +35,10 @@ Los responsables indicados a continuación son interlocutores de referencia, no 
 
 - [ ] Obtener de IAM el servicio de correo y remitente autorizados para VIDA360. Configurar las variables `MAIL_*` y la activación del canal de correo según el runbook y `docs/modulo-comunicaciones.md`, mediante los medios de gestión de secretos aprobados. No incluir valores reales en el código ni en el repositorio.
 - [ ] Verificar en un entorno controlado envío y recepción efectiva de correo de prueba, recuperación de contraseña, aviso de cambio y vigilancia, con la cola operativa.
-- [ ] Acordar la política organizativa de contraseñas y configurar las opciones disponibles en la versión aceptada. Si la política requiere capacidades genéricas no disponibles, registrarlas como requisito de desarrollo, no como excepción específica de Madrid.
+- [ ] Acordar la política organizativa de contraseñas y configurar las opciones disponibles en Filament («Política de contraseñas»: mínimo configurable de 12, requisitos de complejidad). Si la política requiere capacidades genéricas no disponibles, registrarlas como requisito de desarrollo, no como excepción específica de Madrid.
 - [ ] Identificar quiénes serán administradores iniciales del sistema y responsables de usuarios y supervisión; comprobar que las asignaciones con aprobación previa pueden resolverse por personas distintas del solicitante y del destinatario, conforme a la especificación vigente. Evitar depender de un único administrador; prever un segundo `adm_sistema` independiente (caso #41) para el respaldo aprobado.
+- [ ] Si se actualiza una instalación anterior al nuevo circuito de roles, identificar las solicitudes pendientes sin origen/alcance registrado y reformularlas desde la edición del usuario siguiendo la especificación vigente. No resolverlas con datos inferidos ni activar roles automáticamente. En una instalación nueva, no aplica.
+- [ ] Verificar que ninguna credencial histórica de demo sigue vigente en entornos que vayan a utilizarse: su retirada del fichero documental no la invalida ni borra el historial Git. Si se detectan credenciales aún activas, acordar su rotación o retirada con el responsable; la eventual actuación sobre el historial es una decisión separada, no autorizada por este plan. En staging, seguir las comprobaciones del guion de aceptación.
 - [ ] Determinar con IAM la categoría ENS aplicable y revisar las medidas y evidencias requeridas antes de producción. Revisar también con los responsables competentes las obligaciones aplicables de interoperabilidad y protección de datos, sin dar ninguna conformidad por supuesta.
 - [ ] Informar al DPD del índice de búsqueda de personas y documentar los acuerdos; revisar auditoría de autenticación y accesos, custodia y protección de colectivos especiales.
 
@@ -50,6 +52,7 @@ Los responsables indicados a continuación son interlocutores de referencia, no 
 - [ ] Validar el ámbito, modo de funcionamiento, duración, ventanas y segmentos de agenda por tipo de centro; comprobar la coherencia de los centros del mismo tipo. Configurar horarios, tipos de slot, tipos de cita y perfiles horarios de los profesionales; verificar que cada centro que dé citas ofrece huecos conforme al runbook §8 bis.
 - [ ] Cargar y revisar profesionales, usuarios y adscripciones reales; verificar roles, accesos por UO, circuitos de supervisión, protección especial y DNI/NIE de firmantes.
 - [ ] Validar los tipos de plan, fichas, escalas, herramientas y plantillas de informe aplicables a cada servicio. Confirmar con el Ayuntamiento si se usan los parámetros de informe `ciudad` (Madrid), `nombre_sistema` (Servicios Sociales Municipales), `web_municipal` (www.madrid.es) y `telefono_atencion` (010), y con qué valor. Se introducen en el backoffice, «Parámetros de informe»; el paquete no los incluye.
+- [ ] **Instrumentos del CIAM:** validar los módulos opcionales del CMGB-Interseccional y decidir su activación. En el paquete está declarado inactivo en `servicios/ciam/escalas.yaml`, y `pia_malestares` ya lo referencia en `tipos_plan.yaml`; comprobar que quede disponible como escala recomendada cuando se apruebe, sin modificar otros servicios ni abrir una tarea para duplicar esa referencia. Mantener la RVD-BCN fuera de la siembra hasta una decisión expresa de uso. Recuperar, si están disponibles y son pertinentes, los materiales históricos del análisis/plan del CIAM (`docs/analisis-documentos-ciam-2026-12.md`, `docs/plan-demo-ciam-2026-12-21.md`), que no constan en Git al 29 dic; el guion de demostración existe, no acredita esa validación institucional.
 - [ ] Confirmar que no hay usuarios, mundos, documentos o herramientas de prueba en producción. En especial, revisar la ficha, escala `prueba_riesgo_vivienda` y plantilla del antiguo ejemplo del área jurídica: excluirlas de una instalación limpia o sustituirlas por herramientas reales aprobadas si existiesen de una instalación anterior. No eliminar datos operativos sin autorización.
 
 ## 5. Territorio e integración con el Padrón
@@ -59,6 +62,7 @@ Los responsables indicados a continuación son interlocutores de referencia, no 
 ### 5.1 Callejero
 - [ ] Ejecutar la primera importación del callejero de Madrid de acuerdo con el runbook §9; verificar versión, recuentos y una muestra representativa de búsquedas.
 - [ ] Seleccionar `geocoder.proveedor = callejero` una vez disponible la fuente. Confirmar actualización periódica y vigilancia de antigüedad.
+- [ ] Validar las zonas de influencia oficiales de cada CSS por secciones censales (código INE). El paquete de Madrid trae ámbitos provisionales por barrios (DS-2026-12-26-06), no la fuente oficial. Obtener el fichero o confirmación de los responsables territoriales antes de configurar la asignación real; no inferir las zonas desde la dirección del centro. El dominio admite secciones, pero el formato/cargador de ámbitos del paquete actualmente admite barrios; al contar con la fuente, acordar cómo configurar o importar las secciones y registrar una tarea de desarrollo específica si hace falta ampliar el cargador. Comprobar cobertura y ausencia de solapes; no reasignar personas existentes automáticamente.
 
 ### 5.2 Padrón (ePob – Conecta)
 
@@ -88,5 +92,14 @@ Si las comprobaciones revelan un defecto del adaptador, abrir la incidencia de d
 - [ ] Confirmar formación, disponibilidad de los manuales, perfiles iniciales, soporte y comunicación a los usuarios.
 - [ ] Realizar comprobaciones postdespliegue del runbook con cuentas y datos de prueba autorizados, sin importar mundos en producción.
 - [ ] Autorizar expresamente la entrada en servicio por los responsables correspondientes. Registrar fecha, versión, alcance de centros/servicios activados, evidencias y pendientes admitidos.
+
+## 8. Seguimiento funcional y operativo posterior (no bloqueante del producto)
+
+Las actuaciones siguientes son de adopción, contenido o vigilancia. No condicionan por sí solas el cierre de la 1.0; acordar fechas y responsables con los centros o administradores cuando proceda.
+
+- [ ] Valorar con los responsables funcionales el pilotaje y la formación en la SSM (matriz de autosuficiencia); utilizar la configuración de fichas existente si se aprueba (I-02 del inventario de diciembre).
+- [ ] Con las primeras recogidas reales de encuestas de satisfacción, revisar con los centros las preguntas y la escala de la versión 1. Publicar una nueva versión solo si se acuerda, por el procedimiento existente y teniendo en cuenta la continuidad de la serie.
+- [ ] Valorar y preparar una hoja del cuestionario en lectura fácil de la misma versión sin cambiar las preguntas ni romper la serie. Es una tarea de contenido/validación funcional; si exige una nueva capacidad de software, abrir entonces la tarea de producto.
+- [ ] Vigilar el coste de `inkcov` con documentos representativos y carga real autorizada (medición histórica: 6–14 s por PDF grande en 1 CPU). Si se acredita un problema de rendimiento, registrar en BACKLOG la incidencia y evaluar alternativas técnicas sin reducir la calidad del control de custodia por iniciativa propia.
 
 El 31 de enero de 2027 es el objetivo de cierre de la versión 1.0 del producto; no se presupone que sea la fecha de puesta en producción de Madrid.

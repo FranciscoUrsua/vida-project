@@ -1147,6 +1147,7 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «Mantener la decisión original y registrar la discrepancia en BACKLOG».
 - **Estado:** en BACKLOG (especificación actualizada; discrepancia de implementación pendiente).
 - **Dónde se aplicó:** `docs/modulo-consentimientos.md` §8; BACKLOG. No se modificó la policy.
+- **Actualización de estado (2026-12-29):** `aplicada`: `752fb43a` (TF-CON-60 y 61), regla de anulación por el autor el mismo día sin exigir permiso adicional de revisión, manteniendo el control de ámbito. La discrepancia de implementación se retira de BACKLOG.
 
 ## DS-2026-12-20-03
 
@@ -1422,6 +1423,7 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (2026-12-28 17:35 CET):** «Opción (a) — devolver línea del cuadrante, huecos libres y ajustes de hoy en adelante, sin recuperar citas canceladas.»
 - **Estado:** `respondida` (encargo en `docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md`)
 - **Dónde se aplicó:** BACKLOG §1.4; encargo en `docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md`
+- **Actualización de estado (2026-12-29):** `aplicada`: `551188b2`, restauración de línea, huecos libres y ajustes de hoy en adelante al retirar la ausencia, sin recuperar citas canceladas. Se retira el pendiente de BACKLOG.
 
 ---
 
@@ -1435,6 +1437,7 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (2026-12-28 17:35 CET):** «Opción (a) — avisar a quien hizo la prescripción.»
 - **Estado:** `respondida` (encargo en `docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md`)
 - **Dónde se aplicó:** BACKLOG §4; encargo en `docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md`
+- **Actualización de estado (2026-12-29):** `aplicada`: `9e946172`, aviso a quien realizó la prescripción cuando no hay Historia Social ni profesional de referencia. Se retira el pendiente de BACKLOG.
 
 ---
 
@@ -1474,6 +1477,7 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (2026-12-28 17:35 CET):** «Opción (b) — encargar a Claude que busque la fuente oficial en datos.madrid.es y, mientras tanto, dejarlo así para la 1.0.»
 - **Estado:** `respondida` (encargo en `docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md`)
 - **Dónde se aplicó:** BACKLOG §4; encargo en `docs/instrucciones-cli/grok/2026-12-decisiones-backlog-28-dic.md`
+- **Actualización de estado (2026-12-29):** `cerrada` por la decisión posterior DS-2026-12-28-07 y su aplicación en `b80a7828`: no se mantiene una investigación de numeración como pendiente de desarrollo de la 1.0.
 
 ---
 

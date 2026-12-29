@@ -2,6 +2,13 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-29 — Depuración del BACKLOG y separación de pendientes de implantación
+
+- Revisión documental de vigencia contra el código, las decisiones, las PD y los commits de `master`: se retiran los bloqueantes A/B/C (política de contraseñas, aprobación independiente de roles, protección y art. 156) y la separación de capas y mundos, ya implementados; también los menores y decisiones ya resueltos (incluidas la restauración de agenda, el aviso de plaza y la numeración). La discrepancia de anulación de consentimientos se corrigió en `752fb43a`.
+- Las PD de los encargos del 27–28 dic ya están incorporadas (`8a0970fc`, `ccaaaaa9`, `c8d2d29f`); se actualizan SESSION y cuatro estados de decisiones de sesión, sin reescribir los estados históricos. En el BACKLOG queda como bloqueante documentado de la 1.0 completar los manuales y la documentación de instalación/configuración.
+- Los pendientes de entorno y aceptación se conservan en `docs/pruebas/guion-pruebas-staging-ronda2.md`; las tareas de configuración, fuentes territoriales, credenciales históricas, pilotajes y seguimiento de Madrid en `docs/referencia/municipios/Madrid/puesta-en-produccion-madrid.md`. El valor fuera de catálogo de una factory sí sigue siendo deuda de desarrollo. Se actualiza el recuento estático del baseline de PHPStan.
+- Revisión exclusivamente documental: no se modifican código ni configuración, no se ejecutan pruebas, y no se interviene en staging ni se da por aceptada la versión 1.0.
+
 ## 2026-12-28 — Correcciones del informe de calidad del 28 de diciembre
 
 Aplicación de `docs/instrucciones-cli/grok/2026-12-correcciones-informe-28-dic.md`. Sin cambio de conducta, salvo lo indicado en la primera.

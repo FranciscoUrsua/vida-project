@@ -1,6 +1,8 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-28 (correcciones del informe de calidad del 28 dic, hechas; estados anteriores conservados debajo)
+**Última actualización:** 2026-12-29 (revisión documental de pendientes; estados anteriores conservados debajo)
+
+**Revisión del BACKLOG (29 dic):** A, B y C, capas y mundos, y los bloques resueltos del encargo de menores y decisiones del 28 dic se han contrastado con el historial de implementación. Las propuestas PD-2026-12-27-07 a 11 y PD-2026-12-28-01 a 05 están incorporadas (`8a0970fc`), las PD-2026-12-28-06 a 08 también (`ccaaaaa9`) y la PD-2026-12-28-09 se incorporó en `c8d2d29f`. `propuestas-docs.md` no contiene PD abiertas. Se han actualizado los estados documentales inequívocamente resueltos en `decisiones-sesion.md`. El único bloqueante de producto expresamente listado que queda en BACKLOG §2 es completar los manuales y la documentación de instalación/configuración. La [aceptación manual en staging](docs/pruebas/guion-pruebas-staging-ronda2.md) y el [plan de implantación de Madrid](docs/referencia/municipios/Madrid/puesta-en-produccion-madrid.md) conservan los pendientes de sus respectivos ámbitos, sin darlos por ejecutados. No se han ejecutado tests ni operaciones en staging en esta revisión; queda por comprobar la próxima nocturna y la aceptación del producto.
 
 **Correcciones del informe del 28 dic, `docs/instrucciones-cli/grok/2026-12-correcciones-informe-28-dic.md`:** hechas las cuatro tareas, un commit por tarea (detalle en el CHANGELOG). Sin DS nuevas; PD-2026-12-28-09 abierta. Las PD-2026-12-28-06 a 08 están aplicadas (`ccaaaaa9`). **Siguiente paso:** revisar la próxima nocturna; los dos encargos del 28 dic están hechos.
 
