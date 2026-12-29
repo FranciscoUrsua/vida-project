@@ -17,10 +17,6 @@ Encargo de cierre acotado: [flecos y menores](docs/instrucciones-cli/2026-12-27-
 
 ## 1.4 Calidad de código, tests y rendimiento
 
-**Correcciones del informe de calidad del 28 de diciembre** (2026-12-28) · transversal. Hecho el 28 dic 2026: `8999976f`, `e2597202`, `c6fd69ca` y `1e31b17f`.
-
-**Symfony 8 (actualización mayor)** (2026-12-03, D-04) · Dependencias PHP. `composer update laravel/framework --with-dependencies` subía los componentes de Symfony de 7.4 a 8.2; se descartó al corregir los avisos de Laravel y solo se subió el framework (12.75.0). Aplazado a Laravel 13 (Francisco, 28 dic 2026), coherente con la entrada de deuda técnica «Symfony fijado a `^7.4`» de §3.1.
-
 **Reducir el baseline de PHPStan** (2026-11-29) · transversal
 - Baseline por módulo y trinquete (`reportUnmatchedIgnoredErrors: true`), conforme a `AGENTS.md` §5. A 28 dic, los 13 ficheros contienen **316 entradas (375 ocurrencias según `count`)**; el 27 dic eran 333 (394). Por ocurrencias en código el 27 dic: Centro 57, Intervención 33, Mensajes 31, Agenda 19, `app` 19, Usuarios 17 (12 menos desde el 28), Prestaciones 16, Documentos 14, Supervisión 11, Ciudadanía 2, Organización 1, Escalas 0. Se retiran según se corrigen; nunca se añaden.
 - Lo que más pesa: tipos de colecciones en `return.type`/`argument.type` (shapes de `map()`), firmas de Filament con `Model` genérico (`getEloquentQuery()`, `$record->centro`), relaciones sin genéricos y las factories (`method.childReturnType`).
