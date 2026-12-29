@@ -184,8 +184,81 @@ class CargaCatalogosOficialesTest extends TestCase
         // Idioma sin código de dos letras: clave ISO 639-2
         $this->assertSame('rom', CatalogoSistema::where('grupo', 'comun.idioma')->where('equivalencias->iso639_3', 'rom')->value('clave'));
 
-        // Las claves especiales de la OACI (XXA, XXX…) quedan fuera hasta tener el Doc 9303
-        // (decisión del desarrollador del 26 nov 2026, BACKLOG)
+        // Las claves especiales de la OACI quedan fuera hasta decidir cómo se tratan (DS-2026-12-29-03)
+        $this->assertSame(0, CatalogoSistema::where('grupo', 'comun.pais')->whereIn('clave', ['XXA', 'XXB', 'XXC', 'XXX'])->count());
+    }
+
+    #[Test]
+    public function los_idiomas_incluyen_las_lenguas_de_signos_vivas_y_ninguna_lengua_oral_nueva(): void
+    {
+        $idiomas = CatalogoSistema::where('grupo', 'comun.idioma')->get()->keyBy('clave');
+
+        $this->assertSame('Lengua de signos española', $idiomas['ssp']->etiqueta);
+        $this->assertSame('Lengua de signos catalana', $idiomas['csc']->etiqueta);
+        $this->assertSame(['iso639_3' => 'ssp'], $idiomas['ssp']->equivalencias);
+        $this->assertStringContainsString('IANA', $idiomas['ssp']->fuente);
+        // Se reconocen por la clasificación oficial y no por el nombre (Auslan, Vlaamse Gebarentaal)
+        $this->assertTrue($idiomas['asf']->atributos['lengua_signos']);
+        $this->assertFalse($idiomas['vgt']->atributos['nombre_es']);
+        $this->assertSame('Vlaamse Gebarentaal', $idiomas['vgt']->etiqueta);
+
+        $soloParte3 = $idiomas->filter(fn (CatalogoSistema $i): bool => ! isset($i->equivalencias['iso639_1']) && ! isset($i->equivalencias['iso639_2']));
+        $this->assertCount(161, $soloParte3);
+        $this->assertTrue($soloParte3->every(fn (CatalogoSistema $i): bool => $i->atributos['lengua_signos'] === true && $i->clave === $i->equivalencias['iso639_3']));
+        $this->assertArrayNotHasKey('aaa', $idiomas->all(), 'Ghotuo, lengua oral que solo tiene código 639-3.');
+        $this->assertArrayNotHasKey('okl', $idiomas->all(), 'Lengua de signos extinta.');
+
+        // Las 368 de antes siguen, con su clave y sin marca
+        $this->assertCount(368, $idiomas->diffKeys($soloParte3));
+        $this->assertSame('ca', $idiomas['ca']->clave);
+        $this->assertArrayNotHasKey('lengua_signos', $idiomas['ca']->atributos);
+    }
+
+    #[Test]
+    public function los_paises_llevan_el_codigo_del_ine_y_suman_taiwan_y_kosovo(): void
+    {
+        $paises = CatalogoSistema::where('grupo', 'comun.pais')->get()->keyBy('clave');
+
+        $this->assertCount(250, $paises);
+        $this->assertSame('108', $paises['ESP']->equivalencias['ine']);
+        // El fichero del INE trae mal su alfa-2: se cruza por alfa-3 y numérico
+        $this->assertSame('523', $paises['NIU']->equivalencias['ine']);
+        $this->assertSame('NU', $paises['NIU']->equivalencias['iso2']);
+        $this->assertNull($paises['ATA']->equivalencias['ine'], 'El INE no recoge la Antártida.');
+
+        $codigos = $paises->map(fn (CatalogoSistema $p): ?string => $p->equivalencias['ine'])->filter();
+        $this->assertCount(240, $codigos);
+        $this->assertSame($codigos->count(), $codigos->unique()->count(), 'Un código del INE no puede ir a dos países.');
+
+        $this->assertSame('Taiwán', $paises['TWN']->etiqueta);
+        $this->assertSame('438', $paises['TWN']->equivalencias['ine']);
+        $this->assertArrayNotHasKey('especial', $paises['TWN']->atributos);
+
+        $this->assertSame('Kosovo', $paises['XKX']->etiqueta);
+        $this->assertTrue($paises['XKX']->atributos['especial']);
+        $this->assertNull($paises['XKX']->equivalencias['ine']);
+        $this->assertNull($paises['XKX']->equivalencias['iso2']);
+    }
+
+    #[Test]
+    public function las_migraciones_de_ampliacion_no_duplican_ni_reactivan_lo_desactivado(): void
+    {
+        CatalogoSistema::where('grupo', 'comun.idioma')->where('clave', 'ssp')->delete();
+        CatalogoSistema::where('grupo', 'comun.idioma')->where('clave', 'ca')->update(['activo' => false]);
+        CatalogoSistema::where('grupo', 'comun.pais')->where('clave', 'TWN')->update(['activo' => false]);
+
+        foreach (['2026_12_29_100001_amplia_idiomas_con_lenguas_de_signos', '2026_12_29_100002_completa_paises_con_codigos_ine'] as $migracion) {
+            $instancia = require database_path("migrations/{$migracion}.php");
+            $instancia->up();
+            $instancia->up();
+        }
+
+        $this->assertSame(529, CatalogoSistema::where('grupo', 'comun.idioma')->count());
+        $this->assertSame(250, CatalogoSistema::where('grupo', 'comun.pais')->count());
+        $opciones = CatalogoSistema::opcionesParaSelect('comun.idioma');
+        $this->assertArrayHasKey('ssp', $opciones);
+        $this->assertArrayNotHasKey('ca', $opciones);
+        $this->assertArrayNotHasKey('TWN', CatalogoSistema::opcionesParaSelect('comun.pais'));
     }
 
     #[Test]

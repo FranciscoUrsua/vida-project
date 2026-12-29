@@ -8,6 +8,7 @@ use DOMDocument;
 use DOMElement;
 use DOMXPath;
 use RuntimeException;
+use ZipArchive;
 
 /**
  * Convierte los ficheros oficiales de `database/data/catalogos/fuentes/` en los CSV
@@ -40,7 +41,13 @@ class NormalizadorCatalogos
     }
 
     /**
-     * Países: tabla en español de M49 (clave ISO alfa-3) con la marca UE de Eurostat.
+     * Países: tabla en español de M49 (clave ISO alfa-3) con la marca UE de Eurostat y el
+     * código estándar del INE.
+     *
+     * Dos filas no salen de M49, que no las recoge: Taiwán, de la correspondencia del INE con
+     * ISO 3166-1, y Kosovo (`XKX`, `especial = true`), de la tabla de países de la Oficina de
+     * Publicaciones de la UE. Sus datos sin fuente (región, código M49, INE de Kosovo) quedan
+     * sin rellenar. Las claves `XXA`, `XXB`, `XXC` y `XXX` de la OACI no se cargan (DS-2026-12-29-03).
      *
      * @return list<array{clave: string, etiqueta: string, orden: int, atributos: array<string, mixed>, equivalencias: array<string, mixed>, fuente: string}>
      *
@@ -49,6 +56,7 @@ class NormalizadorCatalogos
     public function paises(): array
     {
         $ue = $this->estadosMiembrosUe();
+        $ine = $this->codigosIne();
         $filas = [];
 
         foreach ($this->tablaM49() as $pais) {
@@ -65,11 +73,19 @@ class NormalizadorCatalogos
                     'region_intermedia' => $pais['Intermediate Region Name'],
                     'region_intermedia_m49' => $pais['Intermediate Region Code'],
                 ], fn (string $v) => $v !== '') + ['ue' => in_array($iso2, $ue, true)],
-                // `ine` y `hsu` quedan vacías hasta tener sus fuentes (BACKLOG)
-                'equivalencias' => ['iso2' => $iso2, 'm49' => $pais['M49 Code'], 'ine' => null, 'hsu' => null],
+                // `hsu` queda vacía hasta tener su fuente (BACKLOG)
+                'equivalencias' => [
+                    'iso2' => $iso2,
+                    'm49' => $pais['M49 Code'],
+                    'ine' => $this->codigoIne($ine, $pais['ISO-alpha3 Code'], $pais['M49 Code']),
+                    'hsu' => null,
+                ],
                 'fuente' => $this->fuente('m49_overview.html'),
             ];
         }
+
+        $filas[] = $this->taiwan($ine);
+        $filas[] = $this->kosovo();
 
         $faltan = array_diff($ue, array_column(array_column($filas, 'equivalencias'), 'iso2'));
         if ($faltan !== []) {
@@ -157,12 +173,14 @@ class NormalizadorCatalogos
     }
 
     /**
-     * Idiomas vivos de ISO 639 con nombre en español de CLDR.
+     * Idiomas vivos de ISO 639 con nombre en español.
      *
      * Del fichero de SIL se toman las lenguas individuales y macrolenguas vivas que tienen
-     * código ISO 639-1 o 639-2. Clave: 639-1 si existe; si no, 639-2 (terminológico).
-     * Nombre: CLDR `es` (con mayúscula inicial); si CLDR no lo tiene, el nombre de referencia
-     * de SIL, en inglés, con `atributos.nombre_es = false`.
+     * código ISO 639-1 o 639-2, y además las lenguas de signos vivas que solo tienen código
+     * 639-3 (DS-2026-12-29-02). Clave: 639-1 si existe; si no, 639-2 (terminológico); si no, 639-3.
+     * Nombre: CLDR `es` (con mayúscula inicial); en las lenguas de signos, si CLDR no lo tiene,
+     * el de la tabla de idiomas de la UE; en último término, el nombre de referencia de SIL,
+     * en inglés, con `atributos.nombre_es = false`.
      *
      * @return list<array{clave: string, etiqueta: string, orden: int, atributos: array<string, mixed>, equivalencias: array<string, mixed>, fuente: string}>
      */
@@ -170,6 +188,8 @@ class NormalizadorCatalogos
     {
         $cldr = json_decode((string) file_get_contents($this->ruta('cldr_es_languages.json')), true);
         $nombres = $cldr['main']['es']['localeDisplayNames']['languages'] ?? [];
+        $signos = array_flip($this->lenguasDeSignos());
+        $nombresSignos = $this->nombresUeLenguasDeSignos();
 
         $lineas = preg_split('/\R/', trim((string) file_get_contents($this->ruta('iso-639-3.tab'))));
         $cabecera = explode("\t", array_shift($lineas));
@@ -178,26 +198,31 @@ class NormalizadorCatalogos
         foreach ($lineas as $linea) {
             $l = array_combine($cabecera, array_pad(explode("\t", $linea), count($cabecera), ''));
             $parte2 = $l['Part2t'] ?: $l['Part2b'];
+            $deSignos = isset($signos[$l['Id']]);
             // I = individual, M = macrolengua; L = viva
-            if (! in_array($l['Scope'], ['I', 'M'], true) || $l['Language_Type'] !== 'L' || ($l['Part1'] === '' && $parte2 === '')) {
+            if (! in_array($l['Scope'], ['I', 'M'], true) || $l['Language_Type'] !== 'L' || ($l['Part1'] === '' && $parte2 === '' && ! $deSignos)) {
                 continue;
             }
 
-            $clave = $l['Part1'] ?: $parte2;
-            $nombre = $nombres[$clave] ?? $nombres[$l['Id']] ?? null;
+            $clave = $l['Part1'] ?: $parte2 ?: $l['Id'];
+            $nombreUe = $deSignos ? ($nombresSignos[$l['Id']] ?? null) : null;
+            $nombre = $nombres[$clave] ?? $nombres[$l['Id']] ?? $nombreUe;
 
             $filas[] = [
                 'clave' => $clave,
                 'etiqueta' => $nombre !== null ? mb_strtoupper(mb_substr($nombre, 0, 1)).mb_substr($nombre, 1) : $l['Ref_Name'],
                 'orden' => 0,
-                'atributos' => ['macrolengua' => $l['Scope'] === 'M', 'nombre_es' => $nombre !== null],
+                'atributos' => ['macrolengua' => $l['Scope'] === 'M', 'nombre_es' => $nombre !== null]
+                    + ($deSignos ? ['lengua_signos' => true] : []),
                 'equivalencias' => array_filter([
                     'iso639_1' => $l['Part1'],
                     'iso639_2' => $parte2,
                     'iso639_2b' => $l['Part2b'] !== $parte2 ? $l['Part2b'] : '',
                     'iso639_3' => $l['Id'],
                 ], fn (string $v) => $v !== ''),
-                'fuente' => $this->fuente('iso-639-3.tab'),
+                'fuente' => $deSignos
+                    ? $this->fuente('iana_language_subtag_registry.txt').($nombreUe !== null ? ' + '.$this->fuente('eu_language_lenguas_signos.zip') : '')
+                    : $this->fuente('iso-639-3.tab'),
             ];
         }
 
@@ -222,6 +247,178 @@ class NormalizadorCatalogos
             ], ';', '"', '');
         }
         fclose($manejador);
+    }
+
+    /**
+     * Correspondencia del INE entre su código estándar de países y territorios e ISO 3166-1.
+     *
+     * @return array<string, array{nombre: string, ine: string, iso2: string, numerico: string}> Por código ISO alfa-3.
+     *
+     * @throws RuntimeException Si la hoja no tiene las columnas esperadas o repite un código.
+     */
+    private function codigosIne(): array
+    {
+        $fichero = 'Correspondencia_INEPyT_ISO3166-1.xlsx';
+        $hoja = (new LectorXlsx)->filas($this->ruta($fichero), 'Correspond_INEPyT_ISO3166-1');
+        $columnas = ['País o Territorio', 'Estándar_INE', 'ISO3166-1_alpha2', 'ISO3166-1_alpha3', 'ISO3166-1_num'];
+        if (array_map(trim(...), array_shift($hoja) ?? []) !== $columnas) {
+            throw new RuntimeException("{$fichero}: la cabecera no es la esperada.");
+        }
+
+        $codigos = [];
+        foreach ($hoja as $fila) {
+            [$nombre, $ine, $iso2, $iso3, $numerico] = array_map(trim(...), array_pad($fila, 5, ''));
+            // Antillas Neerlandesas conserva código del INE, pero ya no tiene código ISO
+            if ($iso3 === '') {
+                continue;
+            }
+            if (isset($codigos[$iso3])) {
+                throw new RuntimeException("{$fichero}: el código {$iso3} aparece dos veces.");
+            }
+            $codigos[$iso3] = ['nombre' => $nombre, 'ine' => $ine, 'iso2' => $iso2, 'numerico' => str_pad($numerico, 3, '0', STR_PAD_LEFT)];
+        }
+
+        return $codigos;
+    }
+
+    /**
+     * Código del INE de un país, solo si coinciden el alfa-3 y el numérico.
+     *
+     * No se exige el alfa-2 porque el fichero del INE lo trae mal en Niue (`UN` por `NU`).
+     *
+     * @param array<string, array{nombre: string, ine: string, iso2: string, numerico: string}> $ine
+     *
+     * @return string|null Nulo si el INE no recoge el territorio.
+     *
+     * @throws RuntimeException Si el alfa-3 coincide y el numérico no.
+     */
+    private function codigoIne(array $ine, string $iso3, string $numerico): ?string
+    {
+        if (! isset($ine[$iso3])) {
+            return null;
+        }
+        if ($ine[$iso3]['numerico'] !== $numerico) {
+            throw new RuntimeException("El INE y M49 no coinciden en el código numérico de {$iso3}.");
+        }
+
+        return $ine[$iso3]['ine'];
+    }
+
+    /**
+     * Taiwán, que M49 no publica, según la correspondencia del INE.
+     *
+     * @param array<string, array{nombre: string, ine: string, iso2: string, numerico: string}> $ine
+     *
+     * @return array{clave: string, etiqueta: string, orden: int, atributos: array<string, mixed>, equivalencias: array<string, mixed>, fuente: string}
+     *
+     * @throws RuntimeException Si el fichero del INE no lo recoge.
+     */
+    private function taiwan(array $ine): array
+    {
+        $fila = $ine['TWN'] ?? throw new RuntimeException('La correspondencia del INE no tiene TWN.');
+
+        return [
+            'clave' => 'TWN',
+            'etiqueta' => $fila['nombre'],
+            'orden' => 0,
+            'atributos' => ['ue' => false],
+            'equivalencias' => ['iso2' => $fila['iso2'], 'm49' => null, 'ine' => $fila['ine'], 'hsu' => null],
+            'fuente' => $this->fuente('Correspondencia_INEPyT_ISO3166-1.xlsx'),
+        ];
+    }
+
+    /**
+     * Kosovo, sin código ISO 3166-1, con la clave `XKX` de la Oficina de Publicaciones de la UE.
+     *
+     * El Doc 9303 de la OACI usa otra (`RKS`). La etiqueta es la alternativa en español de la
+     * tabla: la preferente («Kosovo*») lleva la llamada a una nota.
+     *
+     * @return array{clave: string, etiqueta: string, orden: int, atributos: array<string, mixed>, equivalencias: array<string, mixed>, fuente: string}
+     *
+     * @throws RuntimeException Si el fichero no tiene el código o la etiqueta en español.
+     */
+    private function kosovo(): array
+    {
+        $rdf = $this->rdf((string) file_get_contents($this->ruta('eu_country_XKX.xml')));
+        $clave = $rdf->evaluate('string(//dc:identifier)');
+        $etiqueta = $rdf->evaluate('string(//skos:altLabel[@xml:lang="es"])');
+        if ($clave !== 'XKX' || $etiqueta === '') {
+            throw new RuntimeException('eu_country_XKX.xml no tiene el código XKX con su nombre en español.');
+        }
+
+        return [
+            'clave' => $clave,
+            'etiqueta' => $etiqueta,
+            'orden' => 0,
+            'atributos' => ['especial' => true, 'ue' => false],
+            'equivalencias' => ['iso2' => null, 'm49' => null, 'ine' => null, 'hsu' => null],
+            'fuente' => $this->fuente('eu_country_XKX.xml'),
+        ];
+    }
+
+    /**
+     * Códigos ISO 639-3 que el registro de IANA clasifica como lengua de signos.
+     *
+     * RFC 5646 (§2.2.2) registra cada lengua de signos como `extlang` con el prefijo `sgn`:
+     * es la clasificación oficial, y no depende del nombre de la lengua (Auslan, Vlaamse Gebarentaal).
+     *
+     * @return non-empty-list<string>
+     *
+     * @throws RuntimeException Si el registro no tiene ninguna.
+     */
+    private function lenguasDeSignos(): array
+    {
+        $codigos = [];
+        foreach (explode('%%', (string) file_get_contents($this->ruta('iana_language_subtag_registry.txt'))) as $registro) {
+            if (preg_match('/^Type: extlang$/m', $registro) && preg_match('/^Prefix: sgn$/m', $registro)
+                && preg_match('/^Subtag: ([a-z]{3})$/m', $registro, $codigo)) {
+                $codigos[] = $codigo[1];
+            }
+        }
+
+        return $codigos !== [] ? $codigos : throw new RuntimeException('El registro de IANA no tiene lenguas de signos.');
+    }
+
+    /**
+     * Nombres en español de las lenguas de signos en la tabla de idiomas de la UE.
+     *
+     * @return array<string, string> Por código ISO 639-3; sin las que no tienen nombre en español.
+     *
+     * @throws RuntimeException Si el ZIP con las respuestas originales no se puede leer.
+     */
+    private function nombresUeLenguasDeSignos(): array
+    {
+        $zip = new ZipArchive;
+        if ($zip->open($this->ruta('eu_language_lenguas_signos.zip')) !== true) {
+            throw new RuntimeException('eu_language_lenguas_signos.zip no se puede leer.');
+        }
+
+        $nombres = [];
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $rdf = $this->rdf((string) $zip->getFromIndex($i));
+            $nombre = $rdf->evaluate('string(//skos:prefLabel[@xml:lang="es"])');
+            if ($nombre !== '') {
+                $nombres[strtolower($rdf->evaluate('string(//dc:identifier)'))] = $nombre;
+            }
+        }
+        $zip->close();
+
+        return $nombres;
+    }
+
+    /** @throws RuntimeException Si el contenido no es XML. */
+    private function rdf(string $contenido): DOMXPath
+    {
+        $dom = new DOMDocument;
+        if (! @$dom->loadXML($contenido)) {
+            throw new RuntimeException('Una tabla de autoridad de la UE no es XML válido.');
+        }
+
+        $xpath = new DOMXPath($dom);
+        $xpath->registerNamespace('dc', 'http://purl.org/dc/elements/1.1/');
+        $xpath->registerNamespace('skos', 'http://www.w3.org/2004/02/skos/core#');
+
+        return $xpath;
     }
 
     /**

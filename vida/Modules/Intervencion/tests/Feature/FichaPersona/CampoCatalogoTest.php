@@ -139,6 +139,24 @@ class CampoCatalogoTest extends TestCase
     }
 
     #[Test]
+    public function una_lengua_de_signos_se_elige_en_un_campo_de_idioma_y_se_guarda_su_clave(): void
+    {
+        $schema = $this->tipo->schema;
+        $schema['campos'][] = ['id' => 'idioma', 'tipo' => 'catalogo', 'etiqueta' => 'Idioma', 'obligatorio' => false, 'orden' => 3, 'catalogo' => 'comun.idioma'];
+        $this->tipo->update(['schema' => $schema]);
+        $this->actingAs($this->tsNorte);
+
+        Livewire::withQueryParams(['tipo_ficha' => $this->tipo->id])
+            ->test(RegistrarValoracionPage::class, ['historia' => $this->historiaAna])
+            ->set('datos.pais', 'ESP')
+            ->set('datos.idioma', 'ssp')
+            ->call('guardarDefinitivo')
+            ->assertHasNoErrors();
+
+        $this->assertSame('ssp', Ficha::where('tipo_ficha_id', $this->tipo->id)->sole()->datos['idioma']);
+    }
+
+    #[Test]
     public function tf_sde_13_una_clave_de_otro_grupo_inexistente_o_no_vigente_se_rechaza(): void
     {
         $this->grupoRegionDePrueba();

@@ -24,11 +24,27 @@ El comando de normalización **no** se ejecuta al desplegar.
 | `CORR_CNED14_CINE11_A.xls` | INE | `comun.nivel_estudios` → `equivalencias.cine2011` | Ídem |
 | `dr_EPA_2026.xlsx` | INE | `comun.situacion_laboral` (variables SIDAC y SIDI, situación autopercibida) | Ídem |
 | `iso-639-3.tab` | SIL International (autoridad de registro de ISO 639-3) | `comun.idioma` (códigos ISO 639-1, 639-2 y 639-3) | Condiciones de uso de las tablas de códigos de SIL (uso libre de las tablas) |
+| `iana_language_subtag_registry.txt` | IANA | `comun.idioma` → qué códigos ISO 639-3 son lenguas de signos (`extlang` con prefijo `sgn`, RFC 5646) | Registros de parámetros de protocolos de IANA, de uso libre |
+| `eu_language_lenguas_signos.zip` | Oficina de Publicaciones de la UE | `comun.idioma` (nombres en español de las lenguas de signos) | Reutilización autorizada citando la fuente (Decisión 2011/833/UE) |
+| `Correspondencia_INEPyT_ISO3166-1.xlsx` | INE | `comun.pais` → `equivalencias.ine`; fila de Taiwán | Reutilización citando la fuente (aviso legal del INE; Ley 37/2007) |
+| `eu_country_XKX.xml` | Oficina de Publicaciones de la UE | `comun.pais`, fila de Kosovo | Reutilización autorizada citando la fuente (Decisión 2011/833/UE) |
 | `cldr_es_languages.json` | Unicode Consortium (CLDR 49.0.0) | `comun.idioma` (nombres en español) | Unicode License v3 |
 
 Notas:
 
 - Los ficheros `.xls` del INE son en realidad libros `.xlsx` (OOXML): se conservan con su nombre original.
 - Eurostat usa `EL` para Grecia; en ISO 3166 es `GR`. La normalización lo traduce.
-- Pendiente (BACKLOG): la tabla de Países/Nacionalidades del INE (IDA-Padrón) para `equivalencias.ine`,
-  y el Doc 9303 parte 3 de la OACI para las claves especiales (`XXA`, `XXB`, `XXC`, `XXX`, `XKX`).
+- Lenguas de signos (DS-2026-12-29-02): entran las que IANA clasifica como tales y SIL da por vivas, con
+  clave ISO 639-3. IANA tiene cuatro códigos retirados de ISO 639-3 (`asw`, `lsg`, `rsi`, `yds`) y dos
+  lenguas extintas (`mre`, `okl`): no entran.
+- `eu_language_lenguas_signos.zip` reúne, sin modificar, la respuesta RDF de la tabla de autoridad para cada
+  lengua de signos del registro de IANA (`http://publications.europa.eu/resource/authority/language/SSP`, con
+  `Accept: application/rdf+xml`). No están `DYL`, `FJS` ni `ZHK`, que la tabla no recoge. Las que no tienen
+  nombre en español conservan el nombre de referencia de SIL (`nombre_es = false`).
+- El INE se cruza por alfa-3 y numérico: su alfa-2 de Niue (`UN`) es una errata. Nueve territorios de M49 no
+  tienen código del INE y quedan a nulo; Antillas Neerlandesas (392) no tiene código ISO y no entra.
+- M49 no recoge Taiwán ni Kosovo: van sin región ni código M49. `XKX` es la clave de la UE para Kosovo; el
+  Doc 9303 de la OACI usa `RKS`.
+- Claves de la OACI para personas sin nacionalidad definida (`XXA`, `XXB`, `XXC`, `XXX`): sin cargar
+  (DS-2026-12-29-03). El [Doc 9303, parte 3](https://www.icao.int/sites/default/files/publications/DocSeries/9303_p3_cons_es.pdf)
+  se puede consultar, pero no se versiona: reserva todos los derechos de reproducción.
