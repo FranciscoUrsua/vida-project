@@ -1509,3 +1509,23 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (2026-12-28 22:30):** «Sí, añade el .gitleaksignore y súbelo» (opción a)
 - **Estado:** `aplicada`
 - **Dónde se aplicó:** `.gitleaksignore`
+
+---
+
+## DS-2026-12-29-01
+
+- **Fecha y hora:** 2026-12-29 (Europe/Madrid; registro documental de la conversación).
+- **Tarea:** LHF-03, retirar la tabla heredada `apuntes`.
+- **Pregunta (literal):** «Tabla `apuntes`: ¿autorizas preparar y publicar una migración destructiva exclusivamente para esa tabla obsoleta, previa comprobación de que está vacía (incluidos registros con baja lógica) y sin dependencias, con guardas transaccionales que impidan borrarla si hay datos? La integración en master activa la migración automática en staging.»
+- **Respuesta (literal):** «Sí, autorizar únicamente si se cumplen todas las comprobaciones; si no, dejar PR sin integrar».
+- **Estado:** pendiente de implementación y comprobación (decisión aprobada).
+- **Dónde se aplicó:** encargo `docs/instrucciones-cli/2026-12-29-cierre-low-hanging-fruit-y-menores.md` §3; BACKLOG §1. La autorización se limita a esa tabla y no permite ejecutar migraciones directamente en staging.
+
+## DS-2026-12-29-02
+
+- **Fecha y hora:** 2026-12-29 (Europe/Madrid; registro documental de la conversación).
+- **Tarea:** MN-01, catálogo de idiomas.
+- **Pregunta (literal):** «Catálogo de idiomas: el fichero oficial ISO 639-3 sí existe. ¿Ampliamos el catálogo para incluir lenguas de signos vivas de ese nivel, conservando las claves actuales y sin añadir miles de lenguas orales nuevas?»
+- **Respuesta (literal):** «Sí, lenguas de signos vivas con fuente oficial verificable (recomendado)».
+- **Estado:** pendiente de implementación (decisión aprobada; especificación actualizada).
+- **Dónde se aplicó:** `docs/decisiones-tecnicas.md` §19.1, encargo `docs/instrucciones-cli/2026-12-29-cierre-low-hanging-fruit-y-menores.md` §4; BACKLOG §4.

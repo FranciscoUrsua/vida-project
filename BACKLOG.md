@@ -15,6 +15,8 @@ La preparación de entornos, la aceptación manual y la configuración/implantac
 
 # 1. 🍒 LOW HANGING FRUIT
 
+Encargo de cierre: [LHF restantes y menores definidos](docs/instrucciones-cli/2026-12-29-cierre-low-hanging-fruit-y-menores.md). No dar por cerrados los trabajos hasta verificar su ejecución.
+
 ## Calidad de código y rendimiento
 
 **Reducir el baseline de PHPStan** (2026-11-29) · transversal
@@ -22,12 +24,12 @@ La preparación de entornos, la aceptación manual y la configuración/implantac
 - Lo que más pesa: tipos de colecciones en `return.type`/`argument.type` (shapes de `map()`), firmas de Filament con `Model` genérico (`getEloquentQuery()`, `$record->centro`), relaciones sin genéricos y las factories (`method.childReturnType`).
 - `nullsafe.neverNull` y `nullCoalesce.*` (unos 25): no se tocan sin revisar cada relación; varias pueden venir nulas en ejecución (clave ajena nullable o registros con baja lógica) aunque PHPStan las tipe como no nulas.
 - Guardas de nulo que PHPStan da por imposibles sobre columnas NOT NULL pero con el modelo todavía sin guardar (`HorarioCentro::esLaborable()`, `Centro::exigirTipoActivo()`, `AsignacionProfesional` en `creating`, `ConfiguracionEfectivaCentro::tipo()`) y guardas en policies (`InscripcionSesionPolicy`): se mantienen a propósito; en el baseline.
-- Tests: valorar un `phpstan-tests.neon` a nivel más bajo si las 124 entradas (171 ocurrencias) actuales estorban (la mayoría, tipos de factories y propiedades dinámicas).
+- Tests: revisar las 124 entradas (171 ocurrencias), principalmente tipos de factories y propiedades dinámicas. El encargo de cierre no autoriza rebajar el nivel de análisis ni crear nuevas supresiones; conservar excepciones justificadas y concretar cualquier deuda de diseño residual.
 
 **Rendimiento: consultas repetidas en la Historia Social y el plan** (2026-11-29) · Intervención
 - Última medición registrada, 26 dic (LHF-13): Historia Social 48 consultas y plan 66 (con el bloque de prescripciones de LHF-03); `ConsultasExpedienteTest` fija los techos en 60 y 90. Se mide con `VIDA_INFORME_CONSULTAS=1`. La repetición más clara es `colectivo_extra_protegido` (7× y 11×), desde `CiudadanoPolicy`, `AmbitoUsuario` y `HistoriaSocial`, además de consultas de policies y ámbito. Una eventual memoización por petición en la ruta de autorización precisa diseño y pruebas propios (validez, cambios de protección y adscripción, workers).
 
-**Tabla heredada `apuntes`** (2026-12-26, transversal): el modelo `App\Models\Apunte` se retiró en LHF-15, pero la migración `2026_03_11_153336_create_apuntes_table` sigue creando la tabla del stub de marzo; los apuntes reales están en `plan_apuntes`. Retirarla es una migración que borra una tabla: necesita autorización y comprobar antes que está vacía en las instalaciones existentes.
+**Tabla heredada `apuntes`** (2026-12-26, transversal): el modelo `App\Models\Apunte` se retiró en LHF-15, pero la migración `2026_03_11_153336_create_apuntes_table` sigue creando la tabla del stub de marzo; los apuntes reales están en `plan_apuntes`. DS-2026-12-29-01 autoriza la migración exclusivamente si se acredita que está vacía en las instalaciones existentes, incluidas bajas lógicas y sin dependencias externas, y se incorpora una guarda transaccional. PR independiente sin integrar si falla una comprobación.
 
 ---
 
@@ -228,7 +230,7 @@ Objetivo de cierre del producto: 31 de enero de 2027. La fecha de cierre de la v
 
 - Haversine en PHP en `PrescribirRecursoModal::opcionesDestino()`: PostGIS solo si una instalación pasa de 100 colecciones de plazas; ningún mundo ni paquete del repositorio declara colecciones.
 
-**Catálogos a la espera de ficheros**
+**Catálogos (encargo del 29 dic)**
 - `comun.pais`: faltan el fichero oficial de equivalencias de países con el INE (IDA-Padrón; con él entra Taiwán) y el PDF del Doc 9303 de la OACI para las claves especiales (`XXA`, `XXB`, `XXC`, `XXX`, `XKX`).
-- `comun.idioma` sin lenguas de signos (`ssp` solo tiene código ISO 639-3): falta el fichero oficial de ISO 639-3 y decidir si el catálogo admite ese nivel.
+- `comun.idioma` sin lenguas de signos: DS-2026-12-29-02 aprueba incorporar lenguas de signos vivas acreditadas mediante fuente oficial, con clave ISO 639-3 cuando no tengan otra admitida, sin añadir todas las lenguas orales de ese nivel. El fichero oficial SIL `iso-639-3.tab` ya está versionado y contiene `ssp`/`csc`; falta adaptar el criterio de normalización y verificar la fuente que acredita la categoría de lenguas de signos. Encargo §4.
 
