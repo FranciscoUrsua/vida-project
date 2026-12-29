@@ -2,6 +2,10 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-29 — Dependencias PHP con avisos de seguridad (DS-2026-12-29-04)
+
+`livewire/livewire` 4.4.10 → 4.4.14 (**crítico**, GHSA-cj62-77f8-5j8p: ejecución remota de código en componentes con paginación), `nette/php-generator` 4.2.6 → 4.2.7 (alto) y `openspout/openspout` 4.33.1 → 4.33.2 (medio), por avisos publicados el 28 y 29 dic que bloqueaban el hook de seguridad. Solo cambia `composer.lock`. `composer audit` sin avisos; en verde siete ficheros de pantallas con paginación (78 tests).
+
 ## 2026-12-29 — Depuración del BACKLOG y separación de pendientes de implantación
 
 - Revisión documental de vigencia contra el código, las decisiones, las PD y los commits de `master`: se retiran los bloqueantes A/B/C (política de contraseñas, aprobación independiente de roles, protección y art. 156) y la separación de capas y mundos, ya implementados; también los menores y decisiones ya resueltos (incluidas la restauración de agenda, el aviso de plaza y la numeración). La discrepancia de anulación de consentimientos se corrigió en `752fb43a`.
