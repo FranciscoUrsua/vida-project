@@ -18,7 +18,7 @@ includes:
 
 parameters:
     # Esquema: Larastan solo lee database/migrations. Sin las de los módulos no conoce sus columnas y
-    # da por inexistentes las cualificadas («tabla.columna»). Un módulo nuevo con migraciones se añade aquí.
+    # da por inexistentes las cualificadas («tabla.columna»). TF-QC-37 falla si falta o sobra alguna.
     databaseMigrationsPath:
         - database/migrations
         - Modules/Agenda/database/migrations
