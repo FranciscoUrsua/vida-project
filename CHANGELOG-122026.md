@@ -8,7 +8,7 @@
 - **Campos:** solo las ofrecen los campos de catálogo con `admite_sin_nacionalidad`, que se activa en Tipos de ficha («Admite apátridas y refugiados»). Está apagado por defecto. La misma regla, `CatalogoSistema::scopeElegiblesEnCampo()`, sirve al selector, a la validación al guardar y al pre-relleno.
 - **Ficha sociodemográfica:** la admiten «Nacionalidad» y «Segunda nacionalidad», no «País de nacimiento». La migración `2026_12_30_100002` lo aplica a las instalaciones existentes sin tocar lo que hayan cambiado en la ficha.
 
-**Tests:** 6 ficheros de catálogos y fichas, 69 pasados (398 aserciones). `ui:auditar` sin infracciones.
+**Tests:** 6 ficheros de catálogos y fichas, 69 pasados (398 aserciones). `ui:auditar` sin infracciones. Suite completa en Actions sobre `67fb0f25` (run 52646628858), que incluye también LHF-01, LHF-02 y los catálogos: 2.986 tests, ningún fallo, 4 omitidos y 6 incompletos.
 
 ## 2026-12-30 — Baseline de PHPStan: de 316 entradas a 35 (LHF-01)
 
@@ -42,7 +42,7 @@
 - **Comprobación previa, en solo lectura:** en la base compartida de local y staging, 0 filas y ninguna dependencia. En las dos instantáneas conocidas (`antes-datos-demo-2026-12-15` y `demo-ciam`), 0 filas.
 - **Instantáneas:** restaurar una anterior con la tabla vacía la retira al migrar; si tuviera filas, la restauración falla, recupera el estado previo y conserva la instantánea.
 
-**Tests:** `RetiradaTablaApuntesTest` (6) y TF-INST-09 y 10. Sin las guardas, los de protección fallan. Visibilidad de apuntes: 3 ficheros, 13 pasados.
+**Tests:** `RetiradaTablaApuntesTest` (6) y TF-INST-09 y 10. Sin las guardas, los de protección fallan. Visibilidad de apuntes: 3 ficheros, 13 pasados. Desplegada en `2ff9dff5` (run 52647973655): la tabla ya no está en staging y `plan_apuntes` sigue. La suite completa con este cambio queda para la próxima nocturna.
 
 ## 2026-12-30 — Consultas de la Historia Social y del plan (LHF-02)
 
