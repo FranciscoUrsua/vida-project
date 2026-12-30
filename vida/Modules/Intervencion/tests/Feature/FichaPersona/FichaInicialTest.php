@@ -137,6 +137,21 @@ class FichaInicialTest extends TestCase
     }
 
     #[Test]
+    public function tf_sde_38_un_campo_sin_id_no_rompe_la_migracion_de_nacionalidad(): void
+    {
+        $campo = fn (array $cambios): array => $cambios + ['tipo' => 'catalogo', 'catalogo' => 'comun.pais'];
+        DB::table('tipo_fichas')->where('codigo', 'sociodemografica')->update(['schema' => json_encode(['campos' => [
+            $campo(['etiqueta' => 'Sin id']), $campo(['id' => 'pais_nacimiento']), $campo(['id' => 'nacionalidad']),
+        ]])]);
+
+        // [negativo] Sin `?? null`, el primer campo lanza un índice indefinido
+        (require module_path('Intervencion', 'database/migrations/2026_12_30_100002_admite_claves_sin_nacionalidad.php'))->up();
+
+        $campos = TipoFicha::where('codigo', 'sociodemografica')->firstOrFail()->schema['campos'];
+        $this->assertSame([false, false, true], array_map(fn (array $c): bool => $c['admite_sin_nacionalidad'] ?? false, $campos));
+    }
+
+    #[Test]
     public function tf_sde_33_volver_a_ejecutar_el_seeder_no_sobrescribe_un_schema_editado(): void
     {
         $tipo = TipoFicha::where('codigo', 'sociodemografica')->firstOrFail();
