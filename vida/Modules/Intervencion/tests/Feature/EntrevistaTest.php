@@ -70,7 +70,7 @@ class EntrevistaTest extends TestCase
             'estado' => 'realizada',
         ]);
 
-        $this->assertNotNull($entrevista->id, 'La entrevista sin cita_id debe guardarse sin errores');
+        $this->assertModelExists($entrevista);
         $this->assertNull($entrevista->cita_id);
     }
 
@@ -91,7 +91,7 @@ class EntrevistaTest extends TestCase
             'estado' => 'realizada',
         ]);
 
-        $this->assertNotNull($entrevista->id, 'La entrevista debe guardarse sin errores');
+        $this->assertModelExists($entrevista);
         $this->assertNull($entrevista->planDeIntervencion, '$entrevista->planDeIntervencion debe devolver null');
     }
 

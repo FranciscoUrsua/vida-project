@@ -41,7 +41,9 @@ class PoolReferenciaService
 
         return $perfiles
             ->reject(fn (PerfilHorarioProfesional $p) => in_array($p->usuario_id, $ausentes, true))
-            ->map(fn (PerfilHorarioProfesional $p) => ['usuario' => $p->usuario, 'peso' => (float) $p->jornada_semanal_horas])
+            ->flatMap(fn (PerfilHorarioProfesional $p): array => $p->usuario === null
+                ? []
+                : [['usuario' => $p->usuario, 'peso' => (float) $p->jornada_semanal_horas]])
             ->sortBy(fn (array $e) => $e['usuario']->id)
             ->values();
     }

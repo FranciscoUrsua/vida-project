@@ -2,6 +2,32 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-30 — Baseline de PHPStan: de 316 entradas a 35 (LHF-01)
+
+| Fichero | Entradas/errores antes | Después |
+|---|---|---|
+| agenda | 19/19 | 2/2 |
+| app | 17/19 | 1/1 |
+| centro | 52/56 | 4/7 |
+| ciudadania | 2/2 | 0 |
+| documentos | 10/14 | 3/5 |
+| intervencion | 32/33 | 8/8 |
+| mensajes | 31/31 | 0 |
+| organizacion | 1/1 | 0 |
+| prestaciones | 16/16 | 2/2 |
+| supervision | 11/11 | 7/7 |
+| usuarios | 1/2 | 1/2 |
+| tests | 124/171 | 7/8 |
+| **Total** | **316/375** | **35/42** |
+
+- **Causa común:** Larastan solo leía `database/migrations`, así que no conocía las tablas de los módulos. `phpstan.neon` declara ahora sus carpetas (`databaseMigrationsPath`). Mismo nivel, mismas exclusiones y mismo trinquete.
+- **Tipos:** relaciones, factories, colecciones y arrays de atributos con su tipo real, comprobado contra las migraciones.
+- **Código:** se retiran guardas que nunca se cumplían (columnas obligatorias, casos ya devueltos). `SolicitudPrestacion::documentosExigidos()` reúne una lectura repetida. **Un fallo corregido:** `Configuracion::valorCasteado()` rompía la página si un valor de tipo número no lo era; ahora da 0.
+- **Tests:** las aserciones que siempre se cumplían se cambian por otras que comprueban algo (`assertModelExists`, `assertSoftDeleted`, la modalidad esperada de la cita…).
+- **Lo que queda, con motivo:** 28 entradas son guardas legítimas: PHPStan da por presente una relación o un campo que puede faltar por una baja lógica, por el ámbito o porque el registro aún no se ha guardado. Las 7 de tests son límites de tipos de Livewire, Mockery y PHPUnit. Detalle en BACKLOG §3.1.
+
+**Tests:** los 72 ficheros tocados pasan en la suite de Actions sobre la rama (run al cierre).
+
 ## 2026-12-30 — Consultas de la Historia Social y del plan (LHF-02)
 
 - **Medida** (segunda carga HTTP como TS de referencia, `ConsultasExpedienteTest`): Historia Social 48 → 47; plan 66 → 62. Techos de 60 y 90 a 52 y 68.

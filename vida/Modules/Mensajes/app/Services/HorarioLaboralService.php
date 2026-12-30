@@ -35,6 +35,7 @@ class HorarioLaboralService
         'dias_semana' => [1, 2, 3, 4, 5],
     ];
 
+    /** @var array{inicio: string, fin: string, dias_semana: list<int>} */
     private array $horario;
 
     /** Carga el horario laboral por defecto al inicializar el servicio. */
@@ -91,6 +92,7 @@ class HorarioLaboralService
     // Métodos privados auxiliares
     // -------------------------------------------------------------------------
 
+    /** @return array{inicio: string, fin: string, dias_semana: list<int>} */
     private function cargarHorario(): array
     {
         $registro = CatalogoSistema::where('grupo', 'sistema.configuracion')

@@ -44,6 +44,11 @@ class PrestacionFilamentResourceTest extends TestCase
         return $admin;
     }
 
+    /**
+     * @param array<model-property<Prestacion>, mixed> $overrides
+     *
+     * @return array<model-property<Prestacion>, mixed>
+     */
     private function prestacionBase(array $overrides = []): array
     {
         return array_merge([

@@ -170,7 +170,7 @@ class BusquedaHuecosService
             ->get(['fecha_inicio', 'fecha_fin'])
             ->flatMap(function (ExcepcionProfesional $e) use ($desde, $hasta) {
                 $inicio = Carbon::parse($e->fecha_inicio)->max($desde);
-                $fin = $e->fecha_fin ? Carbon::parse($e->fecha_fin)->min($hasta) : $hasta->copy();
+                $fin = Carbon::parse($e->fecha_fin)->min($hasta);
 
                 return collect(range(0, max(0, (int) $inicio->diffInDays($fin))))->map(fn (int $i) => $inicio->copy()->addDays($i)->toDateString());
             })

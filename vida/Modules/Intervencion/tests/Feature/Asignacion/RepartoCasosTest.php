@@ -317,6 +317,6 @@ class RepartoCasosTest extends TestCase
         $reparto = $this->servicio()->proponer($this->cssNorte, User::withTrashed()->find($this->ts1->id), 'Baja definitiva', $this->supervisor);
 
         $this->assertCount(60, $reparto->lineas()->get());
-        $this->assertSame($this->ts1->id, $reparto->fresh()->profesionalOrigen?->id);
+        $this->assertSame($this->ts1->id, $reparto->fresh()->profesionalOrigen->id);
     }
 }

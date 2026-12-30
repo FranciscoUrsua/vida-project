@@ -23,6 +23,8 @@ use Illuminate\Database\Eloquent\Model;
  * Es un catálogo sin lógica de negocio: el código no decide con sus valores.
  * Solo adm_sistema. No se borran valores: se desactivan, para no dejar
  * acompañantes registrados sin etiqueta.
+ *
+ * @extends resource<CatalogoSistema>
  */
 class RelacionAcompananteResource extends Resource
 {

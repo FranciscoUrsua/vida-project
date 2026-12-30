@@ -118,7 +118,7 @@ class DocumentosPropiosTest extends TestCase
         $propio = $this->documentoDeVentanilla();
 
         $tarjeta = Livewire::actingAs($this->ventanillaNorte)->test(DocumentosCiudadano::class, ['ciudadanoId' => $this->ana->id]);
-        $this->assertSame([$propio->id], $tarjeta->instance()->documentos->pluck('id')->all());
+        $this->assertSame([$propio->id], $tarjeta->get('documentos')->pluck('id')->all());
 
         foreach ([$delTs, $deSur] as $ajeno) {
             Livewire::actingAs($this->ventanillaNorte)->test(DocumentosCiudadano::class, ['ciudadanoId' => $this->ana->id])
@@ -142,7 +142,7 @@ class DocumentosPropiosTest extends TestCase
         Carbon::setTestNow('2026-11-03 09:00:00');
 
         $tarjeta = Livewire::actingAs($this->ventanillaNorte)->test(DocumentosCiudadano::class, ['ciudadanoId' => $this->ana->id]);
-        $this->assertCount(0, $tarjeta->instance()->documentos);
+        $this->assertCount(0, $tarjeta->get('documentos'));
 
         foreach (['abrirNuevaVersion', 'abrirEdicion', 'abrirRetirada'] as $accion) {
             Livewire::actingAs($this->ventanillaNorte)->test(DocumentosCiudadano::class, ['ciudadanoId' => $this->ana->id])
@@ -235,9 +235,9 @@ class DocumentosPropiosTest extends TestCase
         ]);
 
         // No se lista para nadie ni se sirve
-        $this->assertCount(0, $tarjeta->instance()->documentos);
+        $this->assertCount(0, $tarjeta->get('documentos'));
         $tarjetaTs = Livewire::actingAs($this->profesional)->test(DocumentosCiudadano::class, ['ciudadanoId' => $this->ana->id]);
-        $this->assertCount(0, $tarjetaTs->instance()->documentos);
+        $this->assertCount(0, $tarjetaTs->get('documentos'));
         $url = app(LecturaDocumentoService::class)->urlTemporal($propio);
         $this->actingAs($this->profesional)->get($url)->assertForbidden();
         $this->actingAs($this->ventanillaNorte)->get($url)->assertForbidden();
@@ -259,6 +259,6 @@ class DocumentosPropiosTest extends TestCase
             ->assertSee('Desvincular')
             ->assertDontSee('Retirar');
 
-        $this->assertEqualsCanonicalizing([$delTs->id, $deSur->id], $tarjeta->instance()->documentos->pluck('id')->all());
+        $this->assertEqualsCanonicalizing([$delTs->id, $deSur->id], $tarjeta->get('documentos')->pluck('id')->all());
     }
 }

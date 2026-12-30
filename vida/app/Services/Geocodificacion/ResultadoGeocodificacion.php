@@ -109,7 +109,7 @@ final class ResultadoGeocodificacion
     /**
      * Atributos del modelo de dirección (trait TieneDireccion) de una normalización con éxito.
      *
-     * @return array<string, mixed>
+     * @return array{direccion_normalizada: true, tipo_via: string|null, nombre_via: string|null, tipo_numeracion: TipoNumeracion|null, numero: string|null, portal: string|null, escalera: string|null, piso: string|null, puerta: string|null, codigo_postal: string|null, municipio: string|null, coordenadas_lat: float|null, coordenadas_lng: float|null, geocoder_proveedor: string, codigo_ndp: string|null, distrito_codigo: string|null, barrio_codigo: string|null, seccion_censal_codigo: string|null}
      */
     public function atributosDireccion(): array
     {

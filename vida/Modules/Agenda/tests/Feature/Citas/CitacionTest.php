@@ -90,7 +90,7 @@ class CitacionTest extends TestCase
         $this->assertSame($solicitud->id, $cita->solicitud_cita_id);
         $this->assertSame($this->tipoSeguimiento->id, $cita->tipo_cita_id);
         $this->assertSame(ModoAsignacionCita::Referencia, $cita->modo_asignacion);
-        $this->assertNotNull($cita->modalidad);
+        $this->assertSame($this->tipoSeguimiento->modalidad_defecto, $cita->modalidad);
         $this->assertSame(EstadoSlot::Reservado, $slot->fresh()->estado);
         $this->assertSame(EstadoSolicitudCita::Citada, $solicitud->fresh()->estado);
         $this->assertNotNull($solicitud->fresh()->resuelta_en);
@@ -117,7 +117,7 @@ class CitacionTest extends TestCase
         } catch (LogicException) {
         }
 
-        $this->assertSame(1, SolicitudCita::count());
+        $this->assertCount(1, SolicitudCita::all());
         $this->assertSame(1, Cita::count());
     }
 

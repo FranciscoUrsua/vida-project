@@ -160,7 +160,7 @@ class ActualizacionTest extends TestCase
     #[Test]
     public function tf_sol_28_un_fallo_no_para_la_consulta(): void
     {
-        Log::spy();
+        $registro = Log::spy();
         $solicitudes = [$this->sadEnviada(), $this->sadEnviada(), $this->sadEnviada()];
         foreach ($solicitudes as $s) {
             $this->gestor->programar($s->numero_expediente, new ActualizacionExpediente('TRAMITE_02', 'En estudio', Carbon::parse('2026-11-04')));
@@ -170,7 +170,7 @@ class ActualizacionTest extends TestCase
         Artisan::call('expedientes:consultar');
 
         $this->assertSame(['TRAMITE_02', null, 'TRAMITE_02'], array_map(fn ($s) => $s->fresh()->estado_externo_codigo, $solicitudes));
-        Log::shouldHaveReceived('warning')->withArgs(fn (string $m) => str_contains($m, (string) $solicitudes[1]->numero_expediente));
+        $registro->shouldHaveReceived('warning', fn (string $m) => str_contains($m, (string) $solicitudes[1]->numero_expediente));
     }
 
     /**

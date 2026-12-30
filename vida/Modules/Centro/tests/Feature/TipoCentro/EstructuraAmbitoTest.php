@@ -219,7 +219,7 @@ class EstructuraAmbitoTest extends TestCase
 
         $this->assertSame($this->ciamVallecas->id, $centros->centroActivo($this->psicologa)?->id);
         Carbon::setTestNow('2026-11-04 10:00:00');
-        $this->assertSame($this->ciamUsera->id, $centros->centroActivo($this->psicologa)?->id);
+        $this->assertTrue($this->ciamUsera->is($centros->centroActivo($this->psicologa)));
     }
 
     /** TF-TCE-41 — Se elige uno de sus centros; uno ajeno, no. */
@@ -251,7 +251,7 @@ class EstructuraAmbitoTest extends TestCase
             'tipo' => TipoApunte::cases()[0], 'contenido' => 'Atendida', 'visibilidad' => VisibilidadApunte::Profesionales, 'cita_id' => $cita->id,
         ]);
 
-        $this->assertNotNull($apunte->id);
+        $this->assertModelExists($apunte);
         $this->assertSame($this->ciamVallecas->id, app(CentroDeUsuario::class)->centroActivo($this->psicologa)?->id);
     }
 

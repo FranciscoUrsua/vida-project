@@ -100,7 +100,7 @@ trait ActividadesTestSetup
      *
      * @param Actividad $actividad
      * @param string $fecha
-     * @param array<string, mixed> $extra
+     * @param array<model-property<SesionActividad>, mixed> $extra
      *
      * @return SesionActividad
      */

@@ -298,7 +298,7 @@ class DerivacionService
     /**
      * Cambia el estado, guarda los datos de la resolución y deja el evento.
      *
-     * @param array<string, mixed> $datos Campos de la resolución.
+     * @param array<model-property<Derivacion>, mixed> $datos Campos de la resolución.
      */
     private function cambiarEstado(Derivacion $derivacion, EstadoDerivacion $nuevo, User $actor, ?string $motivo, array $datos): void
     {

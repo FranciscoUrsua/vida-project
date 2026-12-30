@@ -55,7 +55,7 @@ class EnvioTest extends TestCase
 
         $this->servicio()->enviar($solicitud, $this->tramitadora1, 'La persona lo trae en la cita');
 
-        $evento = $solicitud->eventos()->get()->last();
+        $evento = $solicitud->eventos()->reorder('id', 'desc')->firstOrFail();
         $this->assertSame(AccionEventoSolicitud::Enviada, $evento->accion);
         $this->assertSame('La persona lo trae en la cita', $evento->detalle['justificacion']);
         $this->assertSame(['Documento de identidad'], $evento->detalle['documentos_pendientes']);
@@ -70,7 +70,7 @@ class EnvioTest extends TestCase
         $this->assertSame(EstadoSolicitudPrestacion::Enviada, $solicitud->estado);
         $this->assertSame('SIM-'.$solicitud->id, $solicitud->numero_expediente);
         $this->assertSame(today()->toDateString(), $solicitud->fecha_envio->toDateString());
-        $this->assertSame(OrigenActualizacion::Usuario, $solicitud->eventos()->get()->last()->origen);
+        $this->assertSame(OrigenActualizacion::Usuario, $solicitud->eventos()->reorder('id', 'desc')->firstOrFail()->origen);
         $this->assertSame([$solicitud->id], $this->gestor->iniciadas);
     }
 
@@ -139,7 +139,7 @@ class EnvioTest extends TestCase
     #[Test]
     public function tf_sol_20_fallo_del_gestor(): void
     {
-        Log::spy();
+        $registro = Log::spy();
         $this->gestor->fallarEn(AdaptadorGestorExpedientes::INICIAR);
         $solicitud = $this->sadEnPreparacion();
 
@@ -151,6 +151,6 @@ class EnvioTest extends TestCase
             ->assertSee('El gestor de expedientes no ha respondido');
 
         $this->assertSame(EstadoSolicitudPrestacion::EnPreparacion, $solicitud->fresh()->estado);
-        Log::shouldHaveReceived('warning')->withArgs(fn (string $m) => str_contains($m, 'fallo programado'));
+        $registro->shouldHaveReceived('warning', fn (string $m) => str_contains($m, 'fallo programado'));
     }
 }

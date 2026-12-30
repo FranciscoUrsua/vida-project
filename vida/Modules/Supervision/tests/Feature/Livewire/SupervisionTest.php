@@ -3,6 +3,7 @@
 namespace Modules\Supervision\Tests\Feature\Livewire;
 
 use App\Enums\AccionAuditEnum;
+use App\Livewire\MenuOperativo;
 use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Models\UnidadOrganizativa;
@@ -283,7 +284,7 @@ class SupervisionTest extends TestCase
     public function sidebar_sin_plazas_no_muestra_item_plazas(): void
     {
         // Sin configuración tiene_plazas → defecto false
-        $this->montarComponente('menu-operativo')
+        $this->montarComponente(MenuOperativo::class)
             ->assertDontSee('Plazas')
             ->assertSee('Inicio')
             ->assertSee('Cuadrante del centro')
@@ -305,7 +306,7 @@ class SupervisionTest extends TestCase
         // Limpiar singleton para que el Computed se re-evalúe
         app()->forgetInstance(ConfiguracionService::class);
 
-        $this->montarComponente('menu-operativo')
+        $this->montarComponente(MenuOperativo::class)
             ->assertSee('Plazas');
     }
 
@@ -1070,15 +1071,15 @@ class SupervisionTest extends TestCase
         $this->travelBack();
         $this->registrarAccesoDe($zoe, $this->crearHistoriaSocial($this->uoHija, 'Reciente'));
 
-        $componente = $this->montarComponente(AuditoriaPage::class)
-            ->assertSeeInOrder(['Ciudadano Reciente', 'Ciudadano Antiguo']);
+        $componente = $this->montarComponente(AuditoriaPage::class);
+        $componente->assertSeeInOrder(['Ciudadano Reciente', 'Ciudadano Antiguo']);
 
         $componente->call('ordenar', 'fecha')
             ->assertSeeInOrder(['Ciudadano Antiguo', 'Ciudadano Reciente']);
 
         $componente->call('ordenar', 'profesional')
-            ->assertSeeInOrder(['alba@vida360.test', 'zoe@vida360.test'])
-            ->call('ordenar', 'profesional')
+            ->assertSeeInOrder(['alba@vida360.test', 'zoe@vida360.test']);
+        $componente->call('ordenar', 'profesional')
             ->assertSeeInOrder(['zoe@vida360.test', 'alba@vida360.test']);
     }
 

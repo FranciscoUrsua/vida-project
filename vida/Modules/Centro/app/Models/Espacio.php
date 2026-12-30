@@ -52,19 +52,19 @@ class Espacio extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /** @return BelongsTo<ColeccionPlazas, self> */
+    /** @return BelongsTo<ColeccionPlazas, $this> */
     public function coleccionPlazas(): BelongsTo
     {
         return $this->belongsTo(ColeccionPlazas::class, 'coleccion_plazas_id');
     }
 
-    /** @return BelongsTo<TipoEspacio, self> */
+    /** @return BelongsTo<TipoEspacio, $this> */
     public function tipoEspacio(): BelongsTo
     {
         return $this->belongsTo(TipoEspacio::class, 'tipo_espacio_id');
     }
 
-    /** @return HasMany<Plaza, self> */
+    /** @return HasMany<Plaza, $this> */
     public function plazas(): HasMany
     {
         return $this->hasMany(Plaza::class, 'espacio_id');

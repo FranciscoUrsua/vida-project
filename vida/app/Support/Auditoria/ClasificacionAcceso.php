@@ -2,7 +2,6 @@
 
 namespace App\Support\Auditoria;
 
-use App\Enums\AccionAuditEnum;
 use App\Models\Audit;
 use App\Models\HistoriaSocial;
 use Illuminate\Support\Facades\Auth;
@@ -30,12 +29,11 @@ final class ClasificacionAcceso
     public static function de(Audit $acceso, ?HistoriaSocial $historia): self
     {
         $uo = $acceso->contexto['unidad_organizativa_id'] ?? $acceso->user?->profesional?->unidad_organizativa_id;
-        $accion = $acceso->accion instanceof AccionAuditEnum ? $acceso->accion->value : (string) $acceso->accion;
 
         return new self(
             esPropio: $acceso->user_id === Auth::id(),
             esOtraUo: $uo !== null && $historia !== null && $uo !== $historia->unidad_organizativa_id,
-            esCambio: in_array($accion, self::ACCIONES_CAMBIO, true),
+            esCambio: in_array($acceso->accion->value, self::ACCIONES_CAMBIO, true),
         );
     }
 
@@ -71,6 +69,6 @@ final class ClasificacionAcceso
             return $resumen;
         }
 
-        return $acceso->accion instanceof AccionAuditEnum ? $acceso->accion->etiqueta() : '—';
+        return $acceso->accion->etiqueta();
     }
 }

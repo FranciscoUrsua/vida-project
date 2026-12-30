@@ -16,7 +16,11 @@ class NoShowCiudadanoTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** Datos mínimos para crear una Cita sobre un slot dado. */
+    /**
+     * Datos mínimos para crear una Cita sobre un slot dado.
+     *
+     * @param array<model-property<Cita>, mixed> $override
+     */
     private function crearCita(Slot $slot, array $override = []): Cita
     {
         return Cita::create(array_merge([

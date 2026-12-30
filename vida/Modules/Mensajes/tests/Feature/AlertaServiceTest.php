@@ -50,6 +50,11 @@ class AlertaServiceTest extends TestCase
         Role::firstOrCreate(['name' => 'supervision', 'guard_name' => 'web']);
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     *
+     * @return array<string, mixed>
+     */
     private function datosAvisoBásico(array $overrides = []): array
     {
         $usuario = User::factory()->create();
@@ -271,6 +276,7 @@ class AlertaServiceTest extends TestCase
     public function t_als_07_escalar_sin_supervisor_registra_warning_en_log(): void
     {
         Log::spy();
+        Log::shouldReceive('warning')->once();
 
         $uo = UnidadOrganizativa::create(['nombre' => 'UO Sin Sup Log', 'tipo' => 'servicio', 'activa' => true]);
         $destinatario = User::factory()->create();
@@ -294,7 +300,6 @@ class AlertaServiceTest extends TestCase
 
         $this->servicio->escalar($alerta);
 
-        Log::shouldHaveReceived('warning')->once();
         $this->assertEquals(EstadoAlerta::Vencida, $alerta->fresh()->estado);
     }
 

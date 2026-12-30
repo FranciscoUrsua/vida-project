@@ -28,6 +28,9 @@ class PerfilHorarioTest extends TestCase
         ]);
     }
 
+    /**
+     * @param array<model-property<PerfilHorarioProfesional>, mixed> $override
+     */
     private function crearPerfil(User $usuario, Centro $centro, array $override = []): PerfilHorarioProfesional
     {
         return PerfilHorarioProfesional::create(array_merge([

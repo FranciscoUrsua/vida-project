@@ -34,6 +34,7 @@ use Modules\Intervencion\Enums\UrgenciaSia;
  */
 class SiaContacto extends Model
 {
+    /** @use HasFactory<SiaContactoFactory> */
     use HasFactory;
 
     protected static function newFactory(): SiaContactoFactory

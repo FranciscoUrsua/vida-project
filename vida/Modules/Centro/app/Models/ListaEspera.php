@@ -82,7 +82,7 @@ class ListaEspera extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /** @return BelongsTo<Prescripcion, self> */
+    /** @return BelongsTo<Prescripcion, $this> */
     public function prescripcion(): BelongsTo
     {
         return $this->belongsTo(Prescripcion::class, 'prescripcion_id');
@@ -91,7 +91,7 @@ class ListaEspera extends Model
     /**
      * Colección de plazas de ámbito local (mutuamente excluyente con red).
      *
-     * @return BelongsTo<ColeccionPlazas, self>
+     * @return BelongsTo<ColeccionPlazas, $this>
      */
     public function coleccionPlazas(): BelongsTo
     {
@@ -101,7 +101,7 @@ class ListaEspera extends Model
     /**
      * Red de centros de ámbito compartido (mutuamente excluyente con coleccionPlazas).
      *
-     * @return BelongsTo<Red, self>
+     * @return BelongsTo<Red, $this>
      */
     public function red(): BelongsTo
     {
@@ -111,7 +111,7 @@ class ListaEspera extends Model
     /**
      * Profesional al que se notificará cuando haya plaza disponible.
      *
-     * @return BelongsTo<Profesional, self>
+     * @return BelongsTo<Profesional, $this>
      */
     public function profesionalAlerta(): BelongsTo
     {

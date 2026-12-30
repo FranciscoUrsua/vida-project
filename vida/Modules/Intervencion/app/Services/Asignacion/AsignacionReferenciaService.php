@@ -275,7 +275,7 @@ class AsignacionReferenciaService
      * Crea la asignación con su origen; solo sorteo y elección cuentan en el reparto.
      *
      * @param Centro $centro Centro del caso (RN-23).
-     * @param array<string, mixed> $extra
+     * @param array<model-property<AsignacionProfesional>, mixed> $extra
      */
     private function crear(HistoriaSocial $historia, Centro $centro, int $profesionalId, OrigenAsignacionReferencia $origen, array $extra = []): AsignacionProfesional
     {

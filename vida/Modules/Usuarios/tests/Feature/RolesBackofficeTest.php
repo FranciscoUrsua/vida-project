@@ -68,7 +68,7 @@ class RolesBackofficeTest extends TestCase
     #[Test]
     public function guardar_el_rol_cambia_su_nivel_y_sus_permisos_en_la_misma_pantalla(): void
     {
-        $tramitacion = Role::findByName('tramitacion', 'web');
+        $tramitacion = Role::where('name', 'tramitacion')->sole();
         $permiso = Permission::where('name', 'historia.leer')->firstOrFail();
         $permisos = $tramitacion->permissions->pluck('id')->push($permiso->id)->map(fn ($id) => (string) $id)->all();
 

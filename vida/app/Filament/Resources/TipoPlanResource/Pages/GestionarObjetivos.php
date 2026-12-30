@@ -142,10 +142,8 @@ class GestionarObjetivos extends Page implements HasTable
                         unset($data['indicador_descripcion'], $data['indicador_tipo_valoracion']);
 
                         $objetivo = new ObjetivoCatalogo;
-                        $objetivo->forceFill(array_merge(
-                            $data,
-                            ['tipo_plan_id' => $tipoPlanId]
-                        ));
+                        $objetivo->forceFill($data);
+                        $objetivo->tipo_plan_id = $tipoPlanId;
                         $objetivo->save();
 
                         IndicadorCatalogo::create([

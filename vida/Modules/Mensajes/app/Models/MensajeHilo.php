@@ -35,7 +35,7 @@ class MensajeHilo extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /** @return HasMany<MensajeParticipante, self> */
+    /** @return HasMany<MensajeParticipante, $this> */
     public function participantes(): HasMany
     {
         return $this->hasMany(MensajeParticipante::class, 'hilo_id');
@@ -44,20 +44,20 @@ class MensajeHilo extends Model
     /**
      * Mensajes del hilo ordenados cronológicamente.
      *
-     * @return HasMany<Mensaje, self>
+     * @return HasMany<Mensaje, $this>
      */
     public function mensajes(): HasMany
     {
         return $this->hasMany(Mensaje::class, 'hilo_id')->orderBy('created_at');
     }
 
-    /** @return BelongsTo<User, self> */
+    /** @return BelongsTo<User, $this> */
     public function creadoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'creado_por_id');
     }
 
-    /** @return HasOne<Mensaje> */
+    /** @return HasOne<Mensaje, $this> */
     public function ultimoMensaje(): HasOne
     {
         return $this->hasOne(Mensaje::class, 'hilo_id')->latestOfMany();

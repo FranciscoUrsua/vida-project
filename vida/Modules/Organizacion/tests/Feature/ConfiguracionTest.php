@@ -71,4 +71,15 @@ class ConfiguracionTest extends TestCase
         Configuracion::where('clave', 'nombre_aplicacion')->sole()->delete();
         $this->assertNull(Configuracion::nombreAplicacion());
     }
+
+    /** Un valor de tipo número mal escrito en el backoffice se lee como 0, sin romper la página. */
+    #[Test]
+    public function el_valor_numerico_conserva_su_tipo_y_tolera_un_texto(): void
+    {
+        $valor = fn (string $texto): mixed => (new Configuracion(['tipo' => 'numero', 'valor' => $texto]))->valorCasteado();
+
+        $this->assertSame(15, $valor('15'));
+        $this->assertSame(1.5, $valor('1.5'));
+        $this->assertSame(0.0, $valor('quince'));
+    }
 }

@@ -35,13 +35,13 @@ class Mensaje extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /** @return BelongsTo<MensajeHilo, self> */
+    /** @return BelongsTo<MensajeHilo, $this> */
     public function hilo(): BelongsTo
     {
         return $this->belongsTo(MensajeHilo::class, 'hilo_id');
     }
 
-    /** @return BelongsTo<User, self> */
+    /** @return BelongsTo<User, $this> */
     public function remitente(): BelongsTo
     {
         return $this->belongsTo(User::class, 'remitente_id');
@@ -50,7 +50,7 @@ class Mensaje extends Model
     /**
      * Referencias a ciudadanos mencionados en el mensaje.
      *
-     * @return HasMany<MensajeReferenciaCiudadano, self>
+     * @return HasMany<MensajeReferenciaCiudadano, $this>
      */
     public function referenciasCiudadano(): HasMany
     {
@@ -60,7 +60,7 @@ class Mensaje extends Model
     /**
      * Registros del mensaje incorporados a Historias Sociales de ciudadanos.
      *
-     * @return HasMany<MensajeRegistroHistoria, self>
+     * @return HasMany<MensajeRegistroHistoria, $this>
      */
     public function registrosHistoria(): HasMany
     {

@@ -4,6 +4,7 @@ namespace Modules\Supervision\Http\Livewire;
 
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
@@ -26,7 +27,7 @@ use Modules\Intervencion\Services\Asignacion\RepartoCasosService;
  * reparto puede abrirlo: los de otro centro reciben 404.
  *
  * @property-read RepartoCasos $reparto
- * @property-read Collection<int, array{destino: User, lineas: Collection<int, RepartoCasosLinea>, con_actividad: int, dormidos: int}> $porDestino
+ * @property-read Collection<int, array{destino: User, lineas: EloquentCollection<int, RepartoCasosLinea>, con_actividad: int, dormidos: int}> $porDestino
  * @property-read Collection<int, User> $destinosPosibles
  * @property int $repartoId
  * @property string|null $aviso
@@ -63,7 +64,7 @@ class RepartoCasosPage extends Component
     /**
      * Casos agrupados por destino; primero los que tienen actividad.
      *
-     * @return Collection<int, array{destino: User, lineas: Collection<int, RepartoCasosLinea>, con_actividad: int, dormidos: int}>
+     * @return Collection<int, array{destino: User, lineas: EloquentCollection<int, RepartoCasosLinea>, con_actividad: int, dormidos: int}>
      */
     #[Computed]
     public function porDestino(): Collection

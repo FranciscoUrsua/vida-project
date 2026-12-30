@@ -81,7 +81,7 @@ class DirectorCentro extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /** @return BelongsTo<Centro, self> */
+    /** @return BelongsTo<Centro, $this> */
     public function centro(): BelongsTo
     {
         return $this->belongsTo(Centro::class, 'centro_id');
@@ -90,7 +90,7 @@ class DirectorCentro extends Model
     /**
      * Profesional interno vinculado como director (nullable para directores externos).
      *
-     * @return BelongsTo<Profesional, self>
+     * @return BelongsTo<Profesional, $this>
      */
     public function profesional(): BelongsTo
     {

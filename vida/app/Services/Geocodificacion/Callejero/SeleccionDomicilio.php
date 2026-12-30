@@ -175,7 +175,7 @@ class SeleccionDomicilio
      *
      * @param array<string, mixed> $estado Estado del campo (ver la descripción de la clase).
      *
-     * @return array<string, mixed>
+     * @return array<model-property<Ciudadano>, mixed>
      */
     public function atributos(array $estado): array
     {

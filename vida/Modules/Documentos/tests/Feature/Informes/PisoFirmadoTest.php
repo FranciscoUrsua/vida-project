@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Support\Auditoria\NombreModeloAuditoria;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Livewire\Component;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Modules\Documentos\Enums\EstadoVersion;
@@ -155,7 +156,7 @@ class PisoFirmadoTest extends TestCase
      * @param PlanDeIntervencion $plan
      * @param string $observaciones
      *
-     * @return Testable
+     * @return Testable<Component>
      */
     private function subirComo(User $usuario, PlanDeIntervencion $plan, string $observaciones = '')
     {

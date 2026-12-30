@@ -270,14 +270,14 @@ class RepartoCasosService
             ->orderBy('id')
             ->get(['ciudadano_id', 'unidad_convivencia_id'])
             ->unique('ciudadano_id')
-            ->pluck('unidad_convivencia_id', 'ciudadano_id');
+            ->mapWithKeys(fn (UnidadConvivenciaMiembro $m): array => [$m->ciudadano_id => $m->unidad_convivencia_id]);
 
         $activas = $this->actividad->historiasConActividad($centro, $historiaIds);
 
         return collect($historiaIds)
             ->groupBy(fn (int $id) => ($u = $unidadDe->get($ciudadanoDe[$id])) !== null ? "uc{$u}" : "h{$id}")
             ->map(fn (Collection $ids) => [
-                'historias' => $ids->values()->all(),
+                'historias' => array_values($ids->all()),
                 'unidad_convivencia_id' => $unidadDe->get($ciudadanoDe[$ids->first()]),
                 'con_actividad' => $ids->contains(fn (int $id) => isset($activas[$id])),
             ])

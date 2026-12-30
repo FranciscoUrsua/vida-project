@@ -152,7 +152,7 @@ class AccesoExpediente
             $contexto['motivo'] = 'denegado';
         }
 
-        if ($protegido && $ciudadano !== null) {
+        if ($protegido) {
             $accesoId = AccesoProtegido::vigentePara($user->id, $ciudadano->id)->latest('id')->value('id');
             if ($accesoId !== null) {
                 $contexto['acceso_protegido_id'] = $accesoId;

@@ -70,7 +70,7 @@ class ResponsableServicio extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /** @return BelongsTo<Servicio, self> */
+    /** @return BelongsTo<Servicio, $this> */
     public function servicio(): BelongsTo
     {
         return $this->belongsTo(Servicio::class, 'servicio_id');
@@ -79,7 +79,7 @@ class ResponsableServicio extends Model
     /**
      * Profesional que ejerce como responsable en este período.
      *
-     * @return BelongsTo<Profesional, self>
+     * @return BelongsTo<Profesional, $this>
      */
     public function profesional(): BelongsTo
     {

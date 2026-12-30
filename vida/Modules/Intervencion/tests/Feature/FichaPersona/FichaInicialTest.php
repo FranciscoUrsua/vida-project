@@ -94,7 +94,8 @@ class FichaInicialTest extends TestCase
         $this->assertNotContains($tipo->id, TipoFicha::activos()->deValoracion()->pluck('id')->all());
 
         $this->actingAs($this->tsNorte);
-        $selector = Livewire::test(RegistrarValoracionPage::class, ['historia' => $this->historiaAna])->instance()->fichasDisponibles();
-        $this->assertArrayNotHasKey($tipo->id, $selector);
+        $pagina = Livewire::test(RegistrarValoracionPage::class, ['historia' => $this->historiaAna])->instance();
+        $this->assertInstanceOf(RegistrarValoracionPage::class, $pagina);
+        $this->assertArrayNotHasKey($tipo->id, $pagina->fichasDisponibles());
     }
 }

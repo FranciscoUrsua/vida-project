@@ -50,7 +50,7 @@ class CentroService
         $alta = Carbon::parse($datos['fecha_alta'] ?? today());
 
         return DB::transaction(function () use ($datos, $tipo, $antecesor, $actor, $alta): Centro {
-            $centro = Centro::create(array_merge(
+            $centro = new Centro(array_merge(
                 Arr::except($datos, ['tipo_centro_id', 'centro_antecesor_id', 'activo', 'fecha_baja']),
                 [
                     'tipo_centro_id' => $tipo->id,
@@ -59,6 +59,7 @@ class CentroService
                     'fecha_alta' => $alta->toDateString(),
                 ],
             ));
+            $centro->save();
 
             $centro->denominaciones()->create([
                 'nombre' => $centro->nombre,

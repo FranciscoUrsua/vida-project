@@ -4,6 +4,7 @@ namespace Modules\Intervencion\Services;
 
 use App\Models\User;
 use DomainException;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\Agenda\Enums\DestinoCita;
@@ -67,6 +68,7 @@ class CitasEncargo
      * Da la cita en un hueco propio del centro del encargo.
      *
      * @throws DomainException Si el encargo no admite cita o el hueco no es del centro del encargo.
+     * @throws AuthorizationException Si el hueco no es de la agenda propia del usuario.
      */
     public function citar(Derivacion $encargo, int $tipoCitaId, Slot $slot, User $usuario, ?string $justificacionRequisitos = null): Cita
     {

@@ -39,7 +39,7 @@ class AlertasSistemaWidgetTest extends TestCase
         $this->seed(ConfiguracionRolesSeeder::class);
 
         $usuario = $this->usuario('adm1.norte', 'intervencion', $this->uoCssNorte);
-        $asignacion = app(AsignacionRolesService::class)->asignar($usuario, Role::findByName('tramitacion'), $this->admin);
+        $asignacion = app(AsignacionRolesService::class)->asignar($usuario, Role::where('name', 'tramitacion')->sole(), $this->admin);
         $this->alerta = Alerta::where('origen_type', UsuarioRol::class)->where('origen_id', $asignacion->id)->sole();
     }
 

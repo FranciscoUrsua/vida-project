@@ -122,7 +122,7 @@ class ValoracionFichasTest extends TestCase
             'completada' => false,
         ]);
 
-        $this->assertNotNull($ficha->id, 'La ficha debe guardarse sin errores');
+        $this->assertModelExists($ficha);
         $this->assertFalse($ficha->completada, 'Una ficha sin datos estructurados no está completada');
         $this->assertNull($ficha->datos);
     }
@@ -215,6 +215,6 @@ class ValoracionFichasTest extends TestCase
         ]);
 
         $this->assertNull($entrevista->valoracion, 'Una entrevista informativa sin valoración debe devolver null');
-        $this->assertNotNull($entrevista->id, 'La entrevista debe haberse guardado correctamente');
+        $this->assertModelExists($entrevista);
     }
 }

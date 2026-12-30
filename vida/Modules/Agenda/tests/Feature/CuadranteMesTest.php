@@ -31,6 +31,9 @@ class CuadranteMesTest extends TestCase
         ]);
     }
 
+    /**
+     * @param array<model-property<CuadranteMes>, mixed> $override
+     */
     private function crearCuadrante(Centro $centro, array $override = []): CuadranteMes
     {
         return CuadranteMes::create(array_merge([

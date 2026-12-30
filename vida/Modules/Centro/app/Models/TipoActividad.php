@@ -38,7 +38,7 @@ class TipoActividad extends Model
         return $query->where('activo', true);
     }
 
-    /** @return HasMany<Actividad, self> */
+    /** @return HasMany<Actividad, $this> */
     public function actividades(): HasMany
     {
         return $this->hasMany(Actividad::class, 'tipo_actividad_id');

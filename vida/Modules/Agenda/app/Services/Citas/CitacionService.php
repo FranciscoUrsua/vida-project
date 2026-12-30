@@ -386,7 +386,7 @@ class CitacionService
      * Crea la cita en el slot. El observer de Cita pasa el slot a reservado.
      *
      * @param Slot $slot Bloqueado.
-     * @param array<string, mixed> $datos
+     * @param array<model-property<Cita>, mixed> $datos
      */
     private function crearCita(Slot $slot, TipoCita $tipo, ModoAsignacionCita $modo, array $datos): Cita
     {

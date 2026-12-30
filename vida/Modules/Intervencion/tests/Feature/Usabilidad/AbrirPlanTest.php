@@ -124,6 +124,7 @@ class AbrirPlanTest extends TestCase
             'sin_planes' => [, $historia] = $this->personaEnCentro($this->cssNorte, referencia: $this->tsNorte),
             'especializado_sin_entrada_directa' => $this->tipoCss->tiposPlan()->attach($this->planPia->id),
             'historia_de_otro_centro' => [$historia, $centro] = $this->historiaDeOtroCentro(),
+            default => $this->fail("Caso sin escenario: {$caso}"),
         };
 
         $servicio = app(TiposPlanAbribles::class)->para($historia->fresh(), $centro)->pluck('nombre', 'id')->toArray();

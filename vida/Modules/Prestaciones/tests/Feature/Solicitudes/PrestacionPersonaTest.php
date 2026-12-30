@@ -121,7 +121,7 @@ class PrestacionPersonaTest extends TestCase
     public function tf_sol_37_bloque_prestaciones_de_la_ficha(): void
     {
         $servicio = app(PrestacionPersonaService::class);
-        $activa = $servicio->registrarDirecta($this->ana, $this->pDirecta, $this->tsNorte, $this->cssNorte);
+        $servicio->registrarDirecta($this->ana, $this->pDirecta, $this->tsNorte, $this->cssNorte);
         $this->concedida();
         $suspendida = $servicio->registrarDirecta($this->ana, $this->pDirecta, $this->tsNorte, $this->cssNorte);
         $servicio->suspender($suspendida, 'Ausencia temporal', $this->tsNorte);
@@ -135,7 +135,6 @@ class PrestacionPersonaTest extends TestCase
             ->assertSee('Solicitudes en curso');
         $this->assertSame(['activa', 'concedida', 'suspendida'], $bloque->get('prestaciones')->map(fn ($p) => $p->estado->value)->all());
         $this->assertSame([$enCurso->id], $bloque->get('solicitudes')->pluck('id')->all());
-        $this->assertNotNull($activa);
 
         // La suspendida no cuenta como activa (el resumen de la cabecera se retiró con U5, 27 nov 2026)
         $this->assertSame(1, PrestacionPersona::where('ciudadano_id', $this->ana->id)->enEstado(EstadoPrestacionPersona::Activa)->count());

@@ -22,7 +22,7 @@ trait TieneDenominaciones
     /**
      * Columnas del modelo que guardan el nombre y el nombre corto vigentes.
      *
-     * @return array{0: string, 1: string}
+     * @return array{0: model-property<static>, 1: model-property<static>}
      */
     abstract public function columnasCacheDenominacion(): array;
 

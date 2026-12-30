@@ -32,6 +32,8 @@ use Modules\Intervencion\Queries\MisCasosQuery;
  * (PISO, PIA, plan psicológico…), de cualquier centro. Filtros por seguimiento y por
  * tipo de plan.
  *
+ * @property-read LengthAwarePaginator<int, \stdClass> $casos
+ *
  * @see docs/instrucciones-cli/ui-intervencion-entrega2.md §3
  */
 #[Layout('layouts.operativo')]

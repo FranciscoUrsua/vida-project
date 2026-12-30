@@ -201,7 +201,7 @@ class PerfilHorarioPorDefectoTest extends TestCase
 
         $usuario->update(['profesional_id' => $profesionalId]);
 
-        $this->assertTrue($this->perfilDe($usuario)->pendiente_verificar);
+        $this->assertTrue($this->perfilDe($usuario->fresh())?->pendiente_verificar);
     }
 
     #[Test]
@@ -257,7 +257,7 @@ class PerfilHorarioPorDefectoTest extends TestCase
         $estados = Livewire::actingAs($this->supervisor)->test(EquipoPage::class)
             ->assertSee('Horario no personalizado')
             ->assertSee('Sin horario en el centro')
-            ->instance()->estadosHorario;
+            ->get('estadosHorario');
 
         $this->assertSame('no_personalizado', $estados[$usuario->id]);
         $this->assertSame('sin_horario', $estados[$sinHorario->id]);

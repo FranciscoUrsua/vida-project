@@ -154,9 +154,10 @@ class AnotacionesCitasEncargoTest extends TestCase
         $cita->update(['pendiente_cierre' => true, 'pendiente_cierre_desde' => now()]);
 
         $this->actingAs($this->abogadaVallecas);
-        Livewire::test(EncargoPage::class, ['encargo' => $this->encargo->id])
-            // El partial parte la etiqueta en dos líneas: la hora y la fecha, en orden
-            ->assertSeeInOrder(['Vincular a la cita de las 09:30', 'del '.$ayer->format('d/m/Y')])
+        $pagina = Livewire::test(EncargoPage::class, ['encargo' => $this->encargo->id]);
+        // El partial parte la etiqueta en dos líneas: la hora y la fecha, en orden
+        $pagina->assertSeeInOrder(['Vincular a la cita de las 09:30', 'del '.$ayer->format('d/m/Y')]);
+        $pagina
             ->set('formAnotacion.contenido', 'Registro posterior de la cita')
             ->call('guardarAnotacion')
             ->assertHasNoErrors();

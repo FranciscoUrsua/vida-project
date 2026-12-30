@@ -224,7 +224,7 @@ class PerfilHorarioComponent extends Component
     /**
      * Construye el array horario_habitual a partir del estado editable del componente.
      *
-     * @return array<string, array<int, array<string, string>>>
+     * @return array<int, list<array{inicio: string|null, fin: string|null}>> Franjas por día ISO.
      */
     private function construirHorarioHabitual(): array
     {
@@ -235,7 +235,7 @@ class PerfilHorarioComponent extends Component
             if (! empty($f['tIni']) && ! empty($f['tFin'])) {
                 $franjas[] = ['inicio' => $f['tIni'], 'fin' => $f['tFin']];
             }
-            $horario[(string) $dia] = $franjas;
+            $horario[$dia] = $franjas;
         }
 
         return $horario;

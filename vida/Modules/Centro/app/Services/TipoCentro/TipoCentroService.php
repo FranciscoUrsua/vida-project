@@ -49,10 +49,11 @@ class TipoCentroService
         $alta = Carbon::parse($datos['fecha_alta'] ?? today());
 
         return DB::transaction(function () use ($datos, $alta, $actor): TipoCentro {
-            $tipo = TipoCentro::create(array_merge(
+            $tipo = new TipoCentro(array_merge(
                 Arr::only($datos, (new TipoCentro)->getFillable()),
                 ['fecha_alta' => $alta->toDateString(), 'activo' => true, 'fecha_baja' => null],
             ));
+            $tipo->save();
 
             $tipo->denominaciones()->create([
                 'nombre' => $datos['nombre'],
@@ -62,11 +63,12 @@ class TipoCentroService
             ]);
 
             if (! empty($datos['horario'])) {
-                HorarioTipoCentro::create(array_merge(
+                $horario = new HorarioTipoCentro(array_merge(
                     ['nombre' => 'Horario general', 'vigente_desde' => $alta->toDateString()],
                     $datos['horario'],
                     ['tipo_centro_id' => $tipo->id],
                 ));
+                $horario->save();
             }
 
             return $tipo;

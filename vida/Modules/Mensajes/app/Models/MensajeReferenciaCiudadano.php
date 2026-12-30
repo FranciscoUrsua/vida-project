@@ -37,13 +37,13 @@ class MensajeReferenciaCiudadano extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /** @return BelongsTo<Mensaje, self> */
+    /** @return BelongsTo<Mensaje, $this> */
     public function mensaje(): BelongsTo
     {
         return $this->belongsTo(Mensaje::class, 'mensaje_id');
     }
 
-    /** @return BelongsTo<Ciudadano, self> */
+    /** @return BelongsTo<Ciudadano, $this> */
     public function ciudadano(): BelongsTo
     {
         return $this->belongsTo(Ciudadano::class, 'ciudadano_id');

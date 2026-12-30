@@ -215,7 +215,7 @@ class PrestacionPersonaService
     /**
      * Crea la prestación y su primer evento.
      *
-     * @param array<string, mixed> $datos
+     * @param array<model-property<PrestacionPersona>, mixed> $datos
      * @param int|null $registradaPorId Por defecto, el actor.
      */
     private function crear(int $ciudadanoId, int $prestacionId, EstadoPrestacionPersona $estado, ?User $actor, array $datos, ?int $registradaPorId = null): PrestacionPersona
@@ -242,7 +242,7 @@ class PrestacionPersonaService
     /**
      * Cambia el estado con sus datos y deja el evento.
      *
-     * @param array<string, mixed> $datos
+     * @param array<model-property<PrestacionPersona>, mixed> $datos
      */
     private function cambiar(PrestacionPersona $prestacion, EstadoPrestacionPersona $nuevo, User $actor, ?string $motivo, array $datos): void
     {

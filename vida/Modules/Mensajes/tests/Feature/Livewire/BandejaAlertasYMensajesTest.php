@@ -2,6 +2,7 @@
 
 namespace Modules\Mensajes\Tests\Feature\Livewire;
 
+use App\Livewire\MenuOperativo;
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
 use App\Models\UsuarioUo;
@@ -209,6 +210,7 @@ class BandejaAlertasYMensajesTest extends TestCase
             ->assertSee(route('intervencion.mensajes.index', 'mensajes'));
 
         $menu = $componente->instance();
+        $this->assertInstanceOf(MenuOperativo::class, $menu);
         $this->assertSame(1, $menu->contador('alertas'));
         $this->assertSame(2, $menu->contador('avisos'));
         $this->assertSame(0, $menu->contador('mensajes'));

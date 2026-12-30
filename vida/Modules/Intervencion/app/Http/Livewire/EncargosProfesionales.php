@@ -54,7 +54,7 @@ use Modules\Intervencion\Services\EncargoService;
  * @property-read Collection<int, PlanObjetivo> $objetivos
  * @property-read Collection<int, Documento> $documentosCarpeta
  * @property-read Collection<int, Derivacion> $encargos
- * @property-read Collection<int, Collection<int, Apunte>> $actuaciones
+ * @property-read Collection<int|string, Collection<int, Apunte>> $actuaciones
  */
 class EncargosProfesionales extends Component
 {
@@ -244,7 +244,7 @@ class EncargosProfesionales extends Component
      * Actuaciones registradas desde cada encargo, por id de encargo (EA-12): las que el
      * usuario puede ver, nunca las anotaciones privadas de otro (restricción de dominio).
      *
-     * @return Collection<int, Collection<int, Apunte>>
+     * @return Collection<int|string, Collection<int, Apunte>>
      */
     #[Computed]
     public function actuaciones(): Collection
@@ -262,6 +262,7 @@ class EncargosProfesionales extends Component
             ->latest('fecha')
             ->latest('id')
             ->get()
+            ->toBase()
             ->groupBy('derivacion_id');
     }
 

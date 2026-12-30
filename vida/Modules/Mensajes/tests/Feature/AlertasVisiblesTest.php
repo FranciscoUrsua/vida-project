@@ -130,7 +130,7 @@ class AlertasVisiblesTest extends TestCase
 
         $alertas = Livewire::actingAs($this->supervisor)
             ->test(BandejaAlertas::class, ['tipo' => 'alerta'])
-            ->instance()->alertas;
+            ->get('alertas');
 
         $this->assertTrue($alertas->contains('id', $propia->id));
         $this->assertFalse($alertas->contains('id', $ajena->id));
@@ -144,7 +144,7 @@ class AlertasVisiblesTest extends TestCase
 
         $avisos = Livewire::actingAs($this->supervisor)
             ->test(BandejaAlertas::class, ['tipo' => 'aviso'])
-            ->instance()->alertas;
+            ->get('alertas');
 
         $this->assertTrue($avisos->contains('id', $aviso->id));
     }

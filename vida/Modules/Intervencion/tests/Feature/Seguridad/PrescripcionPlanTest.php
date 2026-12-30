@@ -5,6 +5,7 @@ namespace Modules\Intervencion\Tests\Feature\Seguridad;
 use App\Models\HistoriaSocial;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Component;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Modules\Centro\Models\ColeccionPlazas;
@@ -234,7 +235,7 @@ class PrescripcionPlanTest extends TestCase
      * @param HistoriaSocial $historia
      * @param int|null $planContexto
      *
-     * @return Testable
+     * @return Testable<Component>
      */
     private function modal(User $usuario, HistoriaSocial $historia, ?int $planContexto = null): Testable
     {

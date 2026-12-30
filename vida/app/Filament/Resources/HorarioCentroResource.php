@@ -29,6 +29,7 @@ use Modules\Centro\Models\Centro;
 use Modules\Centro\Policies\CentroPolicy;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 
+/** @extends resource<HorarioCentro> */
 class HorarioCentroResource extends Resource
 {
     use AutorizaGestion;
@@ -258,7 +259,7 @@ class HorarioCentroResource extends Resource
     {
         $usuario = auth()->user();
 
-        return $usuario !== null && (self::esGestion($usuario) || ($record->centro !== null && $usuario->can('gestionarCalendario', $record->centro)));
+        return $usuario !== null && $record instanceof HorarioCentro && (self::esGestion($usuario) || ($record->centro !== null && $usuario->can('gestionarCalendario', $record->centro)));
     }
 
     /** Borrar un horario: lo mismo que editarlo. */

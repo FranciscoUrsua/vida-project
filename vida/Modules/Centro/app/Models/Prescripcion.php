@@ -89,13 +89,13 @@ class Prescripcion extends Model implements AuditableModel
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /** @return BelongsTo<Profesional, self> */
+    /** @return BelongsTo<Profesional, $this> */
     public function profesional(): BelongsTo
     {
         return $this->belongsTo(Profesional::class, 'profesional_id');
     }
 
-    /** @return BelongsTo<Ciudadano, self> */
+    /** @return BelongsTo<Ciudadano, $this> */
     public function ciudadano(): BelongsTo
     {
         return $this->belongsTo(Ciudadano::class, 'ciudadano_id');
@@ -104,7 +104,7 @@ class Prescripcion extends Model implements AuditableModel
     /**
      * Plaza concreta asignada (nullable hasta la asignación efectiva).
      *
-     * @return BelongsTo<Plaza, self>
+     * @return BelongsTo<Plaza, $this>
      */
     public function plaza(): BelongsTo
     {
@@ -122,7 +122,7 @@ class Prescripcion extends Model implements AuditableModel
         return $this->belongsTo(PlanActuacionAyuntamiento::class, 'compromiso_id');
     }
 
-    /** @return HasOne<ListaEspera, self> */
+    /** @return HasOne<ListaEspera, $this> */
     public function listaEspera(): HasOne
     {
         return $this->hasOne(ListaEspera::class, 'prescripcion_id');

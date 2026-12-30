@@ -832,7 +832,7 @@ class UIAgendaSupervisorTest extends TestCase
     /**
      * Devuelve los datos base para crear un CuadranteMes en borrador para julio 2026.
      *
-     * @return array<string, mixed>
+     * @return array<model-property<CuadranteMes>, mixed>
      */
     private function datosCuadranteJulio(): array
     {

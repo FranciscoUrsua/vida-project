@@ -24,7 +24,7 @@ use Modules\Centro\Models\Centro;
  * @property int $usuario_id
  * @property int $centro_id
  * @property Carbon $fecha
- * @property array $franjas
+ * @property array<array-key, mixed> $franjas
  * @property bool $anulada
  * @property int|null $excepcion_id
  */

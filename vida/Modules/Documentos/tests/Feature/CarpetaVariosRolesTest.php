@@ -65,7 +65,7 @@ class CarpetaVariosRolesTest extends TestCase
 
         $tarjeta = Livewire::actingAs($this->profesional)->test(DocumentosCiudadano::class, ['ciudadanoId' => $this->ana->id]);
 
-        $this->assertEqualsCanonicalizing([$antiguo->id, $propio->id], $tarjeta->instance()->documentos->pluck('id')->all());
+        $this->assertEqualsCanonicalizing([$antiguo->id, $propio->id], $tarjeta->get('documentos')->pluck('id')->all());
         $tarjeta->assertDontSee(self::SOLO_HOY);
     }
 
@@ -82,12 +82,12 @@ class CarpetaVariosRolesTest extends TestCase
         $deVentanilla = $this->alta([$this->ana], $this->tipoConConservacion, datos: ['usuario' => $ventanilla]);
 
         $tarjeta = Livewire::actingAs($mixta)->test(DocumentosCiudadano::class, ['ciudadanoId' => $this->ana->id]);
-        $this->assertEqualsCanonicalizing([$antiguo->id, $deVentanilla->id], $tarjeta->instance()->documentos->pluck('id')->all());
+        $this->assertEqualsCanonicalizing([$antiguo->id, $deVentanilla->id], $tarjeta->get('documentos')->pluck('id')->all());
         $tarjeta->assertDontSee(self::SOLO_HOY);
 
         // [negativo] Consulta básica sola: solo lo suyo de hoy, con el aviso
         $soloVentanilla = Livewire::actingAs($ventanilla)->test(DocumentosCiudadano::class, ['ciudadanoId' => $this->ana->id]);
-        $this->assertSame([$deVentanilla->id], $soloVentanilla->instance()->documentos->pluck('id')->all());
+        $this->assertSame([$deVentanilla->id], $soloVentanilla->get('documentos')->pluck('id')->all());
         $soloVentanilla->assertSee(self::SOLO_HOY);
     }
 }

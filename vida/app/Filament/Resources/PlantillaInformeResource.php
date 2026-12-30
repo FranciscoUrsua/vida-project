@@ -101,7 +101,7 @@ class PlantillaInformeResource extends Resource
                 ->schema([
                     Repeater::make('secciones')
                         ->label('Secciones')
-                        ->itemLabel(fn (array $state): ?string => filled($state['titulo'] ?? null)
+                        ->itemLabel(fn (array $state): string => filled($state['titulo'] ?? null)
                                 ? $state['titulo']
                                 : 'Nueva sección'
                         )

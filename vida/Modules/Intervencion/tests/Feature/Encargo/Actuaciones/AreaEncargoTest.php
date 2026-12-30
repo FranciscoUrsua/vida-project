@@ -147,7 +147,7 @@ class AreaEncargoTest extends TestCase
             ->fillForm(['plantillasInforme' => [$conResumen->id]])
             ->call('save')
             ->assertHasFormErrors(['plantillasInforme']);
-        $this->assertSame(0, $this->areaPsicologica->plantillasInforme()->count());
+        $this->assertCount(0, $this->areaPsicologica->plantillasInforme()->get());
 
         // Una plantilla que solo usa identificación, profesional y encargo, sí
         $admisible = $this->plantilla('Admisible', [

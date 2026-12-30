@@ -45,7 +45,7 @@ class ActividadCasosService
                 $conActividad = $suyos->filter(fn ($c) => isset($activas[$c->historia_id]))->count();
 
                 return [
-                    'profesional' => $profesionales[$profesionalId],
+                    'profesional' => $profesionales->firstOrFail('id', $profesionalId),
                     'asignados' => $suyos->count(),
                     'con_actividad' => $conActividad,
                     'dormidos' => $suyos->count() - $conActividad,
@@ -100,7 +100,7 @@ class ActividadCasosService
             ->distinct()
             ->pluck('historia_id');
 
-        return $conPlan->merge($conApuntes)->unique()->mapWithKeys(fn ($id) => [(int) $id => true])->all();
+        return array_fill_keys($conPlan->merge($conApuntes)->map(fn ($id): int => (int) $id)->all(), true);
     }
 
     /** Consulta de las referencias vigentes del centro (alias `ap`). */

@@ -274,7 +274,7 @@ class CampoCatalogoTest extends TestCase
         $selector = Livewire::test(SelectorCatalogo::class, ['grupo' => 'comun.pais']);
 
         // Catálogo largo: sin escribir no lista nada
-        $this->assertSame([], $selector->instance()->resultados);
+        $this->assertSame([], $selector->get('resultados'));
 
         $selector->set('busqueda', 'marru')->assertSee('Marruecos')->assertDontSee('Mauritania');
         // Sin acentos ni mayúsculas
@@ -286,7 +286,7 @@ class CampoCatalogoTest extends TestCase
 
         // Catálogo corto: se lista entero sin escribir
         $corto = Livewire::test(SelectorCatalogo::class, ['grupo' => 'comun.situacion_laboral']);
-        $this->assertCount(9, $corto->instance()->resultados);
+        $this->assertCount(9, $corto->get('resultados'));
     }
 
     /**

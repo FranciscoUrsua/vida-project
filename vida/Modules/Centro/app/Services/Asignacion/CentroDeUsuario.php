@@ -139,7 +139,7 @@ class CentroDeUsuario
         // Con varios (mañana en un centro, tarde en otro), el de la franja que contiene la hora
         // actual; sin franja a esta hora, el primero con franjas hoy (bloque F2 del encargo profesional)
         $ahora = now()->format('H:i');
-        $deHoy = $conFranjasHoy->first(fn (PerfilHorarioProfesional $perfil) => collect($perfil->horario_habitual[$hoy])
+        $deHoy = $conFranjasHoy->first(fn (PerfilHorarioProfesional $perfil) => collect((array) $perfil->horario_habitual[$hoy])
             ->contains(fn ($franja) => is_array($franja)
                 && isset($franja['inicio'], $franja['fin'])
                 && $franja['inicio'] <= $ahora && $ahora < $franja['fin']))

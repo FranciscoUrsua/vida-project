@@ -18,6 +18,9 @@ class HorarioLaboralServiceTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * @param list<int> $dias
+     */
     private function crearHorarioDefecto(
         string $inicio = '08:00',
         string $fin = '17:00',

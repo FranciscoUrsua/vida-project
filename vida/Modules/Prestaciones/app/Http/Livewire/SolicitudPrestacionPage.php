@@ -169,7 +169,7 @@ class SolicitudPrestacionPage extends Component
     {
         $aportados = $this->documentosVinculados->pluck('tipo_documental_id')->all();
 
-        return collect($this->solicitud->configuracion_snapshot['documentos'] ?? [])->map(fn (array $d) => [
+        return collect($this->solicitud->documentosExigidos())->map(fn (array $d) => [
             'nombre' => $d['nombre'],
             'obligatorio' => (bool) $d['obligatorio'],
             'aportado' => in_array($d['tipo_documental_id'], $aportados, true),
@@ -374,7 +374,7 @@ class SolicitudPrestacionPage extends Component
                 $this->fechaPresentacion ? Carbon::parse($this->fechaPresentacion) : null), 'Solicitud enviada.'),
             'anular' => $this->ejecutar(fn ($srv) => $srv->anular($s, $u, $this->nota), 'Solicitud anulada.'),
             'estado', 'incidencia', 'resolucion' => $this->ejecutar(fn ($srv) => $srv->registrarManual($s, $this->actualizacionManual(), $u), 'Registrado.'),
-            'atender' => $this->ejecutar(fn ($srv) => $srv->atenderIncidencia($s, (int) $this->incidenciaId, $u, array_values(array_map('intval', $this->documentosIncidencia))), 'Incidencia atendida.'),
+            'atender' => $this->ejecutar(fn ($srv) => $srv->atenderIncidencia($s, (int) $this->incidenciaId, $u, array_map('intval', $this->documentosIncidencia)), 'Incidencia atendida.'),
             default => false,
         };
 

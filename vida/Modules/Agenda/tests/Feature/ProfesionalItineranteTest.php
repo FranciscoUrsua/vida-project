@@ -25,6 +25,9 @@ class ProfesionalItineranteTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * @return array{0: Centro, 1: TipoSlot}
+     */
     private function crearCentroConHorario(string $nombre): array
     {
         $centro = Centro::create(['tipo_centro_id' => $this->tipoCentroId(),

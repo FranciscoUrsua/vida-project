@@ -5,6 +5,7 @@ namespace Modules\Documentos\Tests\Feature\Informes;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Process;
+use Livewire\Component;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Modules\Documentos\Enums\EstadoDocumento;
@@ -246,7 +247,7 @@ class FirmaInformeTest extends TestCase
      *
      * @param Informe $informe
      *
-     * @return Testable
+     * @return Testable<Component>
      */
     private function enPasoDeFirma(Informe $informe)
     {

@@ -428,15 +428,15 @@ class Cita extends Model
      */
     public function cadenaReprogramaciones(): Collection
     {
-        $cadena = collect([$this]);
+        $cadena = [$this];
         $actual = $this;
 
         while ($actual->cita_anterior_id !== null && ($anterior = self::withTrashed()->find($actual->cita_anterior_id)) !== null) {
-            $cadena->prepend($anterior);
+            array_unshift($cadena, $anterior);
             $actual = $anterior;
         }
 
-        return $cadena;
+        return new Collection($cadena);
     }
 
     /** Si es una cita externa aún sin persona identificada. */

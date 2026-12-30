@@ -121,11 +121,9 @@ class MensajesCentroEncargoTest extends TestCase
         $this->perfil($this->educadorMulti, $this->ciamVallecas, '15:00', '20:00');
         $this->perfil($this->educadorMulti, $this->cssNorte, '09:00', '14:00');
 
-        Carbon::setTestNow(today()->setTime(10, 0));
-        $this->assertSame($this->cssNorte->id, app(CentroDeUsuario::class)->centroActivo($this->educadorMulti)?->id);
+        $this->assertTrue($this->cssNorte->is($this->centroActivoDelEducadorA(10, 0)));
 
-        Carbon::setTestNow(today()->setTime(17, 0));
-        $this->assertSame($this->ciamVallecas->id, app(CentroDeUsuario::class)->centroActivo($this->educadorMulti)?->id);
+        $this->assertTrue($this->ciamVallecas->is($this->centroActivoDelEducadorA(17, 0)));
     }
 
     /** TF-ENC-40 — Sin franja a esa hora, el primer perfil con franjas hoy (comportamiento anterior). */
@@ -135,12 +133,10 @@ class MensajesCentroEncargoTest extends TestCase
         $this->perfil($this->educadorMulti, $this->ciamVallecas, '15:00', '20:00');
         $this->perfil($this->educadorMulti, $this->cssNorte, '09:00', '14:00');
 
-        Carbon::setTestNow(today()->setTime(21, 30));
-        $this->assertSame($this->ciamVallecas->id, app(CentroDeUsuario::class)->centroActivo($this->educadorMulti)?->id);
+        $this->assertTrue($this->ciamVallecas->is($this->centroActivoDelEducadorA(21, 30)));
 
         // A las 14:00 en punto termina la franja de mañana: tampoco hay franja
-        Carbon::setTestNow(today()->setTime(14, 0));
-        $this->assertSame($this->ciamVallecas->id, app(CentroDeUsuario::class)->centroActivo($this->educadorMulti)?->id);
+        $this->assertTrue($this->ciamVallecas->is($this->centroActivoDelEducadorA(14, 0)));
     }
 
     /**
@@ -163,5 +159,12 @@ class MensajesCentroEncargoTest extends TestCase
             'vigente_hasta' => null,
             'activo' => true,
         ]);
+    }
+
+    private function centroActivoDelEducadorA(int $hora, int $minuto): ?Centro
+    {
+        Carbon::setTestNow(today()->setTime($hora, $minuto));
+
+        return app(CentroDeUsuario::class)->centroActivo($this->educadorMulti);
     }
 }

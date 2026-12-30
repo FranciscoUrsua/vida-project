@@ -47,7 +47,7 @@ class Red extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /** @return BelongsToMany<Centro, self> */
+    /** @return BelongsToMany<Centro, $this> */
     public function centros(): BelongsToMany
     {
         return $this->belongsToMany(Centro::class, 'red_centro', 'red_id', 'centro_id');

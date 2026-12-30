@@ -90,7 +90,7 @@ class ApunteVisibilidadTest extends TestCase
      * @param HistoriaSocial $historia
      * @param User $autor
      * @param VisibilidadApunte $visibilidad
-     * @param array<string, mixed> $extra
+     * @param array<model-property<Apunte>, mixed> $extra
      *
      * @return Apunte
      */

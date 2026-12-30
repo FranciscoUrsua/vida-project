@@ -56,7 +56,7 @@ class PlanDeIntervencionService
      *
      * Los planes de unidad de convivencia quedan fuera de estas reglas (sin cambios en la fase 3).
      *
-     * @param array<string, mixed> $datos Datos del plan; el responsable por defecto es el actor.
+     * @param array<model-property<PlanDeIntervencion>, mixed> $datos Datos del plan; el responsable por defecto es el actor.
      * @param Centro|null $centro Centro en que se abre; null = centro activo del actor.
      * @param User|null $actor Quien abre el plan; null = usuario autenticado.
      * @param string|null $justificacionRequisitos Para los requisitos salvables sin cumplir (consentimientos, paso 6).

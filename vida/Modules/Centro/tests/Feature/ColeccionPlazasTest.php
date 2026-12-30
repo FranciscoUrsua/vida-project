@@ -20,6 +20,9 @@ class ColeccionPlazasTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * @param array<model-property<ColeccionPlazas>, mixed> $override
+     */
     private function crearColeccion(array $override = []): ColeccionPlazas
     {
         $centro = Centro::create(['tipo_centro_id' => $this->tipoCentroId(),

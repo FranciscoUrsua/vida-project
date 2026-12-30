@@ -23,7 +23,7 @@ class PrestacionTipoCentro extends Model
 
     protected $fillable = ['prestacion_id', 'tipo_centro_id'];
 
-    /** @return BelongsTo<Prestacion, self> */
+    /** @return BelongsTo<Prestacion, $this> */
     public function prestacion(): BelongsTo
     {
         return $this->belongsTo(Prestacion::class, 'prestacion_id');

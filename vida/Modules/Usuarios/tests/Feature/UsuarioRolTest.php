@@ -38,8 +38,8 @@ class UsuarioRolTest extends TestCase
         parent::setUp();
 
         $this->profesional = User::factory()->create();
-        $this->rolIntervencion = Role::create(['name' => 'intervencion', 'guard_name' => 'web']);
-        $this->rolSupervision = Role::create(['name' => 'supervision', 'guard_name' => 'web']);
+        $this->rolIntervencion = Role::query()->create(['name' => 'intervencion', 'guard_name' => 'web']);
+        $this->rolSupervision = Role::query()->create(['name' => 'supervision', 'guard_name' => 'web']);
     }
 
     // -------------------------------------------------------------------------

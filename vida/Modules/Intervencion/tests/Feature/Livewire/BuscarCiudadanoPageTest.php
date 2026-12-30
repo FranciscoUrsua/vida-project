@@ -71,7 +71,7 @@ class BuscarCiudadanoPageTest extends TestCase
     /**
      * Crea un ciudadano con alias y los campos cifrados mínimos.
      *
-     * @param array<string, mixed> $attrs
+     * @param array<model-property<Ciudadano>, mixed> $attrs
      */
     private function crearCiudadano(array $attrs = []): Ciudadano
     {

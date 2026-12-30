@@ -17,6 +17,26 @@ includes:
     - phpstan-baseline/tests.neon
 
 parameters:
+    # Esquema: Larastan solo lee database/migrations. Sin las de los módulos no conoce sus columnas y
+    # da por inexistentes las cualificadas («tabla.columna»). Un módulo nuevo con migraciones se añade aquí.
+    databaseMigrationsPath:
+        - database/migrations
+        - Modules/Agenda/database/migrations
+        - Modules/Atencion/database/migrations
+        - Modules/Ciudadania/database/migrations
+        - Modules/Comunicaciones/database/migrations
+        - Modules/Comunitaria/database/migrations
+        - Modules/Consentimientos/database/migrations
+        - Modules/Documentos/database/migrations
+        - Modules/Encuestas/database/migrations
+        - Modules/Escalas/database/migrations
+        - Modules/Intervencion/database/migrations
+        - Modules/Mensajes/database/migrations
+        - Modules/Organizacion/database/migrations
+        - Modules/Requisitos/database/migrations
+        - Modules/Supervision/database/migrations
+        - Modules/Usuarios/database/migrations
+
     paths:
         - app/
         - Modules/
