@@ -34,7 +34,7 @@
 - **Plan:** el índice lateral cargaba enteros los objetivos, compromisos y participantes solo para saber si había alguno; ahora es una consulta de existencia (`PlanPage::seccionesConContenido`, −3).
 - **Valores nulos:** Livewire no recuerda un `#[Computed]` nulo. Sin plan firmado, `PisoFirmadoUpload` repetía la consulta (−1); sin unidad de convivencia, `UnidadConvivenciaPanel` también (−1).
 - **Planes de la persona:** el próximo seguimiento se lee de una vez para todos los planes, no con una consulta por plan. No baja la medida, porque el escenario tiene uno.
-- **Sin tocar:** las 7 y 11 lecturas de `colectivo_extra_protegido` y las de la historia en las policies. Son comprobaciones de acceso independientes y el encargo no permite memorizarlas; el diseño posible está en DS-2026-12-29-05 (pendiente).
+- **Sin tocar:** las 7 y 11 lecturas de `colectivo_extra_protegido` y las de la historia en las policies. Son comprobaciones de acceso independientes y el encargo no permite memorizarlas; se quedan como están (DS-2026-12-29-05).
 
 **Tests:** `ConsultasExpedienteTest`, `VisibilidadProtegidasParidadTest`, `AccesoPlanTest` y `PisoFirmadoTest` en verde. `ui:auditar`, sin infracciones.
 

@@ -42,8 +42,6 @@ Objetivo de cierre del producto: 31 de enero de 2027. La fecha de cierre de la v
 - **28 entradas (34 errores) de guardas legítimas**, que no se quitan: PHPStan da por presente una relación o un campo que puede faltar, por baja lógica, por el ámbito o porque el registro aún no se ha guardado (`InscripcionSesionPolicy`, `HistoriaSocialPolicy`, `HorarioCentro::esLaborable()`, `Centro::exigirTipoActivo()`, `AsignacionProfesional`, `ConfiguracionEfectivaCentro::tipo()`, pantallas de Supervisión, `ResolverFuentesInforme`…). Para retirarlas habría que declarar esas relaciones como opcionales en los modelos, uno a uno.
 - **7 entradas (8 errores) de tests:** `assertSeeLivewire()` lo registra Livewire en ejecución y PHPStan no lo ve (5), el tipo de `shouldReceive()` en Mockery (1) y una comparación repetida tras cambiar el orden en `PlazasRecursosTest` (1).
 
-**Lecturas repetidas de la protección de la persona** (2026-12-30, Intervención; resto de LHF-02): 7 en la Historia Social y 11 en el plan, una por comprobación de acceso. Recordarlas durante la petición pide decisión: diseño y riesgos en DS-2026-12-29-05.
-
 **Tipos de valoración** (2026-12-28, Intervención; fuera de la 1.0 por DS-2026-12-28-01): `TipoValoracion` agrupa fichas en orden, pero no tiene pantalla de configuración ni la usa ninguna pantalla. Añadir ambas cosas. Ejemplo de partida: `vida/tests/Fixtures/EjemploValoracionAsp.php`.
 
 **Proveedor de la clave maestra de documentos (KMS o HSM)** (B20, 3 dic): evolución de la 1.x; hasta entonces, el fichero (`DOCUMENTOS_CLAVE_MAESTRA_FICHERO`).
