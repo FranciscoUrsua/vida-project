@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
+use stdClass;
 use Tests\TestCase;
 
 /**
@@ -71,7 +72,7 @@ class MigracionCircuitoTest extends TestCase
 
         Artisan::call('migrate', ['--force' => true]);
 
-        $fila = fn (int $id) => DB::table('planes_intervencion')->find($id);
+        $fila = fn (int $id): stdClass => DB::table('planes_intervencion')->where('id', $id)->sole();
 
         // TF-CIR-03
         $this->assertTrue((bool) DB::table('tipos_plan')->where('id', $piso)->value('es_principal'));

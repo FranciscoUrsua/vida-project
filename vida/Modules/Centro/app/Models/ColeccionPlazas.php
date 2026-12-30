@@ -62,32 +62,32 @@ class ColeccionPlazas extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /** @return BelongsTo<Centro, self> */
+    /** @return BelongsTo<Centro, $this> */
     public function centro(): BelongsTo
     {
         return $this->belongsTo(Centro::class, 'centro_id');
     }
 
-    /** @return HasMany<Espacio, self> */
+    /** @return HasMany<Espacio, $this> */
     public function espacios(): HasMany
     {
         return $this->hasMany(Espacio::class, 'coleccion_plazas_id');
     }
 
-    /** @return HasManyThrough<Plaza, Espacio, self> */
+    /** @return HasManyThrough<Plaza, Espacio, $this> */
     public function plazas(): HasManyThrough
     {
         return $this->hasManyThrough(Plaza::class, Espacio::class, 'coleccion_plazas_id', 'espacio_id');
     }
 
-    /** @return HasMany<Prescripcion, self> */
+    /** @return HasMany<Prescripcion, $this> */
     public function prescripciones(): HasMany
     {
         return $this->hasMany(Prescripcion::class, 'destino_id')
             ->where('tipo_destino', 'coleccion_plazas');
     }
 
-    /** @return HasOne<ListaEspera, self> */
+    /** @return HasOne<ListaEspera, $this> */
     public function listaEspera(): HasOne
     {
         return $this->hasOne(ListaEspera::class, 'coleccion_plazas_id');

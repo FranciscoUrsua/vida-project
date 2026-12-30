@@ -16,6 +16,7 @@ use Modules\Documentos\Models\Documento;
 use Modules\Documentos\Services\LecturaDocumentoService;
 use Modules\Documentos\Tests\Concerns\DocumentosTestSetup;
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
 /**
@@ -63,7 +64,7 @@ class AccesoDocumentoTest extends TestCase
      * @param Documento $documento Documento.
      * @param string $ruta documentos.ver o documentos.descargar.
      *
-     * @return TestResponse
+     * @return TestResponse<Response>
      */
     private function pedir(User $usuario, Documento $documento, string $ruta = 'documentos.descargar'): TestResponse
     {

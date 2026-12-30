@@ -134,14 +134,9 @@ class DocumentosCiudadanoTest extends TestCase
         // Livewire::test() sustituye el manejador de excepciones por uno que no registra
         // nada mientras atiende cada ->call(); se invoca guardar() directamente para que
         // report() llegue al registro real.
+        $this->assertInstanceOf(DocumentosCiudadano::class, $componente);
         Log::spy();
-        $componente->guardar();
-
-        $this->assertTrue($componente->modalAbierto);
-        $this->assertSame('No se ha podido procesar el PDF. Comprueba que no esté dañado.', $componente->errorIngesta);
-        $this->assertSame(0, Documento::count());
-
-        Log::shouldHaveReceived('error')->withArgs(function (string $mensaje, array $contexto) use ($binario): bool {
+        Log::shouldReceive('error')->once()->withArgs(function (string $mensaje, array $contexto) use ($binario): bool {
             $causa = $contexto['exception'] ?? null;
 
             return $causa instanceof FalloHerramientaExterna
@@ -149,7 +144,12 @@ class DocumentosCiudadanoTest extends TestCase
                 && $causa->comando[0] === basename($binario)
                 && in_array('--requires-password', $causa->comando, true)
                 && str_contains($causa->salidaError, 'Permission denied');
-        })->once();
+        });
+        $componente->guardar();
+
+        $this->assertTrue($componente->modalAbierto);
+        $this->assertSame('No se ha podido procesar el PDF. Comprueba que no esté dañado.', $componente->errorIngesta);
+        $this->assertSame(0, Documento::count());
     }
 
     #[Test]
@@ -168,14 +168,9 @@ class DocumentosCiudadanoTest extends TestCase
             ->instance();
 
         // Igual que en el test de qpdf: guardar() directo para que report() llegue al registro.
+        $this->assertInstanceOf(DocumentosCiudadano::class, $componente);
         Log::spy();
-        $componente->guardar();
-
-        // El profesional ve el mensaje de siempre, sin detalles técnicos.
-        $this->assertSame('No se ha podido procesar el PDF. Comprueba que no esté dañado.', $componente->errorIngesta);
-        $this->assertSame(0, Documento::count());
-
-        Log::shouldHaveReceived('error')->withArgs(function (string $mensaje, array $contexto) use ($binario): bool {
+        Log::shouldReceive('error')->once()->withArgs(function (string $mensaje, array $contexto) use ($binario): bool {
             $causa = $contexto['exception'] ?? null;
 
             return $causa instanceof FalloHerramientaExterna
@@ -183,7 +178,12 @@ class DocumentosCiudadanoTest extends TestCase
                 && $causa->comando[0] === basename($binario)
                 && in_array('-sDEVICE=pdfwrite', $causa->comando, true)
                 && str_contains($causa->salidaError, 'Unrecoverable error');
-        })->once();
+        });
+        $componente->guardar();
+
+        // El profesional ve el mensaje de siempre, sin detalles técnicos.
+        $this->assertSame('No se ha podido procesar el PDF. Comprueba que no esté dañado.', $componente->errorIngesta);
+        $this->assertSame(0, Documento::count());
     }
 
     #[Test]
@@ -195,11 +195,12 @@ class DocumentosCiudadanoTest extends TestCase
             ->set('fichero', $this->subida('comprimido.zip', 'papeles.zip'))
             ->instance();
 
-        Log::spy();
+        $this->assertInstanceOf(DocumentosCiudadano::class, $componente);
+        $registro = Log::spy();
         $componente->guardar();
 
         $this->assertStringStartsWith('Este tipo de fichero no se admite.', (string) $componente->errorIngesta);
-        Log::shouldNotHaveReceived('error');
+        $registro->shouldNotHaveReceived('error');
     }
 
     #[Test]

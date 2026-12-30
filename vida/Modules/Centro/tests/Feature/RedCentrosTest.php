@@ -30,6 +30,9 @@ class RedCentrosTest extends TestCase
         ]);
     }
 
+    /**
+     * @param array<model-property<Red>, mixed> $override
+     */
     private function crearRed(array $override = []): Red
     {
         return Red::create(array_merge([

@@ -206,7 +206,7 @@ class SolicitudCitaService
      *
      * @param array<string, mixed> $datos
      *
-     * @return array<string, mixed>
+     * @return array<model-property<SolicitudCita>, mixed>
      *
      * @throws ValidationException
      */
@@ -291,7 +291,7 @@ class SolicitudCitaService
      * Cambia el estado (el modelo valida la transición) y escribe el evento.
      *
      * @param SolicitudCita $solicitud Bloqueada.
-     * @param array<string, mixed> $extra
+     * @param array<model-property<SolicitudCita>, mixed> $extra
      *
      * @throws LogicException Si la transición no es válida.
      */

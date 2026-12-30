@@ -194,7 +194,7 @@ class ResolucionAccesoProtegido
     /**
      * Guarda la resolución, la audita y avisa al solicitante.
      *
-     * @param array<string, mixed> $cambios
+     * @param array<model-property<AccesoProtegido>, mixed> $cambios
      */
     private function resolver(AccesoProtegido $acceso, User $resolutor, array $cambios, string $aviso): AccesoProtegido
     {

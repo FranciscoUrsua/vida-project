@@ -135,7 +135,9 @@ class PermisosInformeTest extends TestCase
         $historial = Livewire::actingAs($this->tsNorte2)
             ->test(InformesHistorial::class, ['historiaId' => $this->historiaAna->id])
             ->assertSee('Ver PDF');
-        $url = $historial->instance()->urlPdf($firmado);
+        $informes = $historial->instance();
+        $this->assertInstanceOf(InformesHistorial::class, $informes);
+        $url = $informes->urlPdf($firmado);
         $this->assertNotNull($url);
 
         $respuesta = $this->actingAs($this->tsNorte2)->get($url);

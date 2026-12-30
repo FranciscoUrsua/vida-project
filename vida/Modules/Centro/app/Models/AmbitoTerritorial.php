@@ -32,7 +32,7 @@ use Modules\Organizacion\Models\SeccionCensal;
  * @property string $descripcion
  * @property int|null $referencia_id
  * @property string|null $referencia_tipo Clase del modelo referenciado.
- * @property array|null $geojson
+ * @property array<array-key, mixed>|null $geojson
  * @property-read Centro $centro
  * @property-read Distrito|Barrio|SeccionCensal|null $referencia
  */

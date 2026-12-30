@@ -3,6 +3,7 @@
 namespace Modules\Intervencion\Tests\Feature\Usabilidad;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Component;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Modules\Centro\Models\ColeccionPlazas;
@@ -55,7 +56,7 @@ class PrescripcionesHistoriaTest extends TestCase
     /**
      * Historia Social de Ana con la modal de la prescripción abierta.
      *
-     * @return Testable
+     * @return Testable<Component>
      */
     private function modalAbierta()
     {

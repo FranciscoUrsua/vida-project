@@ -156,7 +156,8 @@ class SeguimientoTest extends TestCase
         ]);
 
         // Stub — la lógica real se implementará con la integración del módulo Agenda
-        $this->assertNull($seguimiento->solicitarCitaSiguiente());
+        $seguimiento->solicitarCitaSiguiente();
+        $this->assertDatabaseEmpty('citas');
     }
 
     /**

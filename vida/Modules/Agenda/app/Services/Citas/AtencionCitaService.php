@@ -37,7 +37,7 @@ class AtencionCitaService
     /** Estados que solo supervisión, con motivo, puede corregir vinculando un apunte. */
     private const ESTADOS_CORREGIBLES = [EstadoCita::NoShowCiudadano, EstadoCita::Cancelada];
 
-    /** Autorización de corrección en curso: cita => [supervisor, motivo]. */
+    /** @var array<int, array{User, string}> Autorización de corrección en curso: cita => [supervisor, motivo]. */
     private array $correcciones = [];
 
     public function __construct(
@@ -197,7 +197,7 @@ class AtencionCitaService
         $relaciones = array_keys(CatalogoSistema::opcionesParaSelect('cita.relacion_acompanante'));
 
         foreach ($acompanantes as $a) {
-            if (! in_array($a['relacion'] ?? null, $relaciones, true)) {
+            if (! in_array($a['relacion'], $relaciones, true)) {
                 throw new InvalidArgumentException('Relación de acompañante no válida.');
             }
 

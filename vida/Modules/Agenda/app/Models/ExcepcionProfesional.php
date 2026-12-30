@@ -28,7 +28,7 @@ use Modules\Centro\Models\Centro;
  * @property Carbon $fecha_inicio
  * @property Carbon $fecha_fin
  * @property bool $afecta_disponibilidad
- * @property array|null $franja_afectada
+ * @property array<array-key, mixed>|null $franja_afectada
  * @property OrigenExcepcion $origen
  * @property int $creado_por_id
  * @property string|null $notas

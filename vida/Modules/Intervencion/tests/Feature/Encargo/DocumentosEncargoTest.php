@@ -76,14 +76,13 @@ class DocumentosEncargoTest extends TestCase
         // Con el encargo pendiente no hay acceso.
         [, $historiaEva] = $this->personaEnCentro($this->cssNorte, referencia: $this->tsNorte);
         $deEva = $this->documentoEnCarpeta(Ciudadano::find($historiaEva->ciudadano_id), 'De Eva');
-        $pendiente = $this->encargoPendiente($historiaEva, $this->ciamVallecas, [$deEva->id]);
+        $this->encargoPendiente($historiaEva, $this->ciamVallecas, [$deEva->id]);
         $this->assertFalse($abogada->allows('view', $deEva));
 
         $this->actingAs($this->abogadaVallecas);
         Livewire::test(EncargoPage::class, ['encargo' => $encargo->id])
             ->assertSee('Notificación del juzgado')
             ->assertDontSee('Informe médico');
-        $this->assertNotNull($pendiente);
     }
 
     /** TF-ENC-31 — Sube desde el encargo: carpeta de Ana y vínculo al encargo; el TSR lo ve; ella, también otro día. */

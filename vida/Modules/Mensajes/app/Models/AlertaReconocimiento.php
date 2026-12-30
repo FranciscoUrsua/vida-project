@@ -44,7 +44,7 @@ class AlertaReconocimiento extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /** @return BelongsTo<Alerta, self> */
+    /** @return BelongsTo<Alerta, $this> */
     public function alerta(): BelongsTo
     {
         return $this->belongsTo(Alerta::class, 'alerta_id');
@@ -63,7 +63,7 @@ class AlertaReconocimiento extends Model
     /**
      * Usuario que realizó el reconocimiento (o supervisor que recibe la escalada).
      *
-     * @return BelongsTo<User, self>
+     * @return BelongsTo<User, $this>
      */
     public function usuario(): BelongsTo
     {

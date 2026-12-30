@@ -47,15 +47,15 @@ class PanelRedaccion extends Component
 {
     public bool $abierto = false;
 
-    /** Elemento vinculado, resuelto en el servidor. @var array{tipo: string, id: int, etiqueta: string, url: string}|null */
+    /** @var array{tipo: string, id: int, etiqueta: string, url: string}|null Elemento vinculado, resuelto en el servidor. */
     #[Locked]
     public ?array $contexto = null;
 
-    /** Destinatario sugerido, pendiente de confirmar. @var array{id: int, nombre: string, cargo: string|null}|null */
+    /** @var array{id: int, nombre: string, cargo: string|null}|null Destinatario sugerido, pendiente de confirmar. */
     #[Locked]
     public ?array $destinatarioSugerido = null;
 
-    /** Destinatario definitivo. @var array{id: int, nombre: string, cargo: string|null}|null */
+    /** @var array{id: int, nombre: string, cargo: string|null}|null Destinatario definitivo. */
     #[Locked]
     public ?array $destinatarioConfirmado = null;
 
@@ -71,7 +71,7 @@ class PanelRedaccion extends Component
 
     public string $cuerpo = '';
 
-    /** Ciudadanos referenciados. @var list<int> */
+    /** @var list<int> Ciudadanos referenciados. */
     #[Locked]
     public array $ciudadanoIds = [];
 

@@ -146,7 +146,7 @@ class ProfesionalResource extends Resource
                             }
                             $tipo = TipoRelacionProfesional::find($tipoId);
 
-                            return $tipo?->es_externo ?? false;
+                            return $tipo->es_externo ?? false;
                         }),
                 ]),
 

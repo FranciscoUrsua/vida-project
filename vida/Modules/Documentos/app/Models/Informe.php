@@ -37,6 +37,7 @@ use Modules\Intervencion\Models\Derivacion;
  * @property array<string, mixed> $contenido
  * @property int|null $documento_id
  * @property int|null $derivacion_id Encargo profesional desde el que se redacta (EA-5).
+ * @property Carbon|null $created_at
  * @property Carbon|null $firmado_en
  * @property MetodoFirma|null $metodo_firma
  * @property string|null $firmante_certificado Titular del certificado de la firma (F5-2).

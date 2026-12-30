@@ -1527,5 +1527,44 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** MN-01, catálogo de idiomas.
 - **Pregunta (literal):** «Catálogo de idiomas: el fichero oficial ISO 639-3 sí existe. ¿Ampliamos el catálogo para incluir lenguas de signos vivas de ese nivel, conservando las claves actuales y sin añadir miles de lenguas orales nuevas?»
 - **Respuesta (literal):** «Sí, lenguas de signos vivas con fuente oficial verificable (recomendado)».
-- **Estado:** pendiente de implementación (decisión aprobada; especificación actualizada).
-- **Dónde se aplicó:** `docs/decisiones-tecnicas.md` §19.1, encargo `docs/instrucciones-cli/2026-12-29-cierre-low-hanging-fruit-y-menores.md` §4; BACKLOG §4.
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** `docs/decisiones-tecnicas.md` §19.1, encargo `docs/instrucciones-cli/2026-12-29-cierre-low-hanging-fruit-y-menores.md` §4; `57501191`: `NormalizadorCatalogos`, `idiomas.csv` y la migración `2026_12_29_100001`.
+
+## DS-2026-12-29-03
+
+- **Fecha y hora:** 2026-12-29 (Europe/Madrid)
+- **Tarea:** MN-02, claves especiales de la OACI en `comun.pais`.
+- **Pregunta (literal):** «¿Cómo tratamos en el catálogo de países las claves de la OACI para personas sin nacionalidad definida (`XXA`, `XXB`, `XXC`, `XXX`)?»
+- **Por qué se pregunta:** ya se ha podido consultar el Doc 9303, parte 3 (8.ª ed., 2021, parte E), y hay tres diferencias con lo aprobado en noviembre (ficha sociodemográfica, bloque A). (1) `XXX` no es «no consta»: es «persona de nacionalidad no especificada», cuando el Estado expedidor no ve necesario indicar otro código. (2) El Doc distingue `XXB` (refugiado según la Convención de 1951) de `XXC` (otro refugiado), que la tabla aprobada no recogía. (3) `comun.pais` se usa en «País de nacimiento», «Nacionalidad» y «Segunda nacionalidad»: al cargarlas, «Apátrida» o «Refugiado» se ofrecerían también como país de nacimiento.
+- **Opciones:** (a) cargarlas con el significado literal de la OACI y ofrecerlas solo en los campos de nacionalidad, lo que pide una opción nueva en el campo de catálogo (recomendada); (b) cargarlas en `comun.pais` y ofrecerlas en todos los campos de país; (c) no cargarlas y recoger la apatridia o el refugio en otro campo de la ficha.
+- **Además:** el Doc 9303 reserva todos los derechos de reproducción. No se versiona el PDF; con (a) o (b) habría que citar la fuente y transcribir solo los códigos y su denominación, o pedir autorización a la OACI.
+- **Respuesta (literal):** pendiente
+- **Estado:** `pendiente`
+- **Dónde se aplicó:** —
+
+---
+
+## DS-2026-12-29-04
+
+- **Fecha y hora:** 2026-12-29 (Europe/Madrid)
+- **Tarea:** cierre de LHF y menores; desbloqueo del hook de seguridad.
+- **Pregunta (literal):** «El hook de seguridad bloquea todos los commits por avisos publicados el 28 y 29 de diciembre: Livewire 4.4.10 (crítico: ejecución remota de código en componentes con paginación), nette/php-generator 4.2.6 (alto) y OpenSpout 4.33.1 (medio). Hay versión de parche para los tres. ¿Autorizas actualizarlos a Livewire 4.4.14, php-generator 4.2.7 y OpenSpout 4.33.2, en un commit aparte que solo cambia composer.lock?»
+- **Respuesta (literal):** «Sí, actualizar los tres (Recommended)»
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** `vida/composer.lock`
+
+---
+
+## DS-2026-12-29-05
+
+- **Fecha y hora:** 2026-12-30 (Europe/Madrid)
+- **Tarea:** LHF-02, consultas de la Historia Social y del plan.
+- **Pregunta (literal):** «¿Se puede recordar durante una misma petición si una persona está protegida, para no consultarlo en cada comprobación de acceso?»
+- **Por qué se pregunta:** hecho lo que no afecta a la seguridad, la repetición que queda es de comprobaciones de acceso: `AmbitoUsuario::historiaProtegida()` lee `colectivo_extra_protegido` 7 veces en la Historia Social y 11 en el plan, siempre de la misma persona, una por cada policy y componente que autoriza. El encargo prohíbe memorizar esa lectura sin decisión.
+- **Opciones:** (a) dejarlo como está: son lecturas por clave primaria, y cada comprobación ve el dato del momento (recomendada mientras no haya un problema de rendimiento medido). (b) Recordar la bandera por persona dentro de `AmbitoUsuario`, que ya vive lo que dura una petición o un trabajo de cola: ahorra unas 6 consultas en la Historia Social y 10 en el plan.
+- **Diseño si se elige (b):** clave por persona; nunca en caché compartida ni entre peticiones; se vacía al cambiar la protección (`ProteccionCiudadanoService` ya invalida el ámbito), al empezar cada trabajo de cola y al abrir una transacción que escriba. Las acciones que escriben la leen siempre de la base de datos. Riesgo: si otra petición protege a la persona a mitad de esta, el resto de esta petición no lo vería. Pruebas: proteger y desproteger en la misma petición, dos personas con distinto estado, dos trabajos seguidos en el mismo proceso, y rechazo al confirmar una acción tras protegerla.
+- **Respuesta (literal):** «déjalo como está»
+- **Estado:** `aplicada` (opción a, sin cambios en el código)
+- **Dónde se aplicó:** BACKLOG §3.1 (retirado el pendiente) y CHANGELOG
+
+---

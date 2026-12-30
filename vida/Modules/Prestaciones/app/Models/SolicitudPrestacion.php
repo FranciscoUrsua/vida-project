@@ -225,6 +225,16 @@ class SolicitudPrestacion extends Model
     }
 
     /**
+     * Documentos exigidos por la configuración con la que se creó la solicitud (RN-04).
+     *
+     * @return list<array{tipo_documental_id: int, nombre: string, obligatorio: bool}>
+     */
+    public function documentosExigidos(): array
+    {
+        return $this->configuracion_snapshot['documentos'] ?? [];
+    }
+
+    /**
      * Incidencias abiertas: eventos `incidencia` sin un `incidencia_atendida` que los referencie.
      *
      * @return Collection<int, SolicitudPrestacionEvento>

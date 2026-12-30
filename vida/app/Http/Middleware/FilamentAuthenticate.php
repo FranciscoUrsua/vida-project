@@ -28,8 +28,6 @@ class FilamentAuthenticate extends FilamentAuthenticateBase
 
         if (! $guard->check()) {
             $this->unauthenticated($request, $guards);
-
-            return;
         }
 
         $this->auth->shouldUse(Filament::getAuthGuard());

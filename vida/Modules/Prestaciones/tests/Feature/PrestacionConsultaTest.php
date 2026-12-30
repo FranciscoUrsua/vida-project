@@ -16,6 +16,11 @@ class PrestacionConsultaTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * @param array<model-property<Prestacion>, mixed> $overrides
+     *
+     * @return array<model-property<Prestacion>, mixed>
+     */
     private function prestacionBase(array $overrides = []): array
     {
         return array_merge([

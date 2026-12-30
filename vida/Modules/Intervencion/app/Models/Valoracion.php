@@ -14,8 +14,6 @@ use Modules\Intervencion\Database\Factories\ValoracionFactory;
 use Modules\Intervencion\Enums\EstadoValoracion;
 
 /**
- * @use HasFactory<ValoracionFactory>
- *
  * Valoración diagnóstica estructurada del ciudadano.
  *
  * Tiene ciclo de vida propio: puede completarse en varias sesiones,
@@ -34,6 +32,8 @@ use Modules\Intervencion\Enums\EstadoValoracion;
 class Valoracion extends Model
 {
     use Auditable;
+
+    /** @use HasFactory<ValoracionFactory> */
     use HasFactory;
 
     protected static function newFactory(): ValoracionFactory

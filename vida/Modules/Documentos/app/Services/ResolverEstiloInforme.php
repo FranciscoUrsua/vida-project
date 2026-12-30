@@ -28,7 +28,11 @@ class ResolverEstiloInforme
         'html_pie',
     ];
 
-    /** Resuelve el estilo efectivo para una UO, usando caché. */
+    /**
+     * Resuelve el estilo efectivo para una UO, usando caché.
+     *
+     * @return array<string, string|null> Valor de cada campo visual.
+     */
     public function resolver(int $uoId): array
     {
         return Cache::remember(
@@ -38,6 +42,7 @@ class ResolverEstiloInforme
         );
     }
 
+    /** @return array<string, string|null> Valor de cada campo visual. */
     public function resolverSinCache(int $uoId): array
     {
         $uo = UnidadOrganizativa::find($uoId);

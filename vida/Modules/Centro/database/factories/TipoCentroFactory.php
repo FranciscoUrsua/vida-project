@@ -19,7 +19,7 @@ class TipoCentroFactory extends Factory
     /**
      * Tipo activo con la configuración por defecto.
      *
-     * @return array<string, mixed>
+     * @return array<model-property<TipoCentro>, mixed>
      */
     public function definition(): array
     {

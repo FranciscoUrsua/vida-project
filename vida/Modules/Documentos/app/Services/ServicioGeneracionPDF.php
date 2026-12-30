@@ -6,6 +6,7 @@ use App\Models\Ciudadano;
 use App\Models\Scopes\AmbitoUoScope;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\DomPDF\PDF as PdfDocument;
+use Illuminate\Support\Carbon;
 use Modules\Documentos\Data\DatosIngesta;
 use Modules\Documentos\Enums\CanalCaptura;
 use Modules\Documentos\Models\Documento;
@@ -98,7 +99,7 @@ class ServicioGeneracionPDF
     public function textosLibres(Informe $informe): array
     {
         $saneador = app(SaneadorHtmlInforme::class);
-        $fecha = $informe->created_at ?? now();
+        $fecha = $informe->created_at ?? Carbon::now();
         $textos = [];
 
         foreach ($informe->plantilla->secciones ?? [] as $seccion) {
@@ -240,10 +241,10 @@ class ServicioGeneracionPDF
                 // Desde un encargo, también vinculado a él (EA-9): el profesional lo abre por AccesoDocumentosEncargo
                 // La persona sin el scope de ámbito: el informe ya está autorizado y el autor puede ser
                 // un profesional de encargo, sin ámbito sobre ella; si faltara, falla en vez de omitirla
-                vinculos: array_values(array_filter([
+                vinculos: array_filter([
                     Ciudadano::withoutGlobalScope(AmbitoUoScope::class)->findOrFail($informe->ciudadano_id),
                     $informe->derivacion,
-                ])),
+                ]),
                 nombreOriginal: "informe_{$informe->id}_firmado.pdf",
                 informeId: $informe->id,
                 plantillaInformeId: $informe->plantilla_id,

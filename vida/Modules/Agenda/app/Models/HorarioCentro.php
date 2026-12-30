@@ -30,7 +30,7 @@ use Modules\Centro\Services\ConfiguracionEfectivaCentro;
  * @property int $centro_id
  * @property string $nombre
  * @property bool $hereda_horario_tipo Si el horario semanal es el del tipo de centro.
- * @property array|null $dias_laborables Null si hereda.
+ * @property list<int|string>|null $dias_laborables Días ISO. Null si hereda.
  * @property string|null $hora_apertura Null si hereda.
  * @property string|null $hora_cierre Null si hereda.
  * @property string|null $hora_inicio_atencion Null si hereda.
@@ -41,7 +41,7 @@ use Modules\Centro\Services\ConfiguracionEfectivaCentro;
  * @property Carbon|null $vigente_hasta
  * @property bool $activo
  * @property string|null $notas
- * @property array|null $semana_tipo
+ * @property array<array-key, mixed>|null $semana_tipo
  * @property array<string, int>|null $plazos_urgencia Días laborables por urgencia.
  * @property int $dias_aviso_cierre_supervisor Días laborables pendientes de cierre antes de avisar al supervisor.
  * @property int $dias_ausencia_prolongada Umbral a partir del cual una ausencia saca al profesional del sorteo de referencias.

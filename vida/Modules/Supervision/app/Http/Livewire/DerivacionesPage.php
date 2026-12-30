@@ -142,9 +142,11 @@ class DerivacionesPage extends Component
     /**
      * Ordena las filas de la bandeja por la columna elegida.
      *
-     * @param Collection<int, array<string, mixed>> $filas
+     * @template TFila of array<string, mixed>
      *
-     * @return Collection<int, array<string, mixed>>
+     * @param Collection<int, TFila> $filas
+     *
+     * @return Collection<int, TFila>
      */
     private function ordenarFilas(Collection $filas): Collection
     {

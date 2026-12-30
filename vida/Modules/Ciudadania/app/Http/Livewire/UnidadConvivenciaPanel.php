@@ -49,6 +49,7 @@ use Modules\Ciudadania\Services\UnidadConvivenciaService;
  * no lo devuelve y el servicio rechaza cualquier escritura sobre él.
  *
  * @property-read Ciudadano $ciudadano
+ * @property-read Collection<int, UnidadConvivencia> $unidadMostrada
  * @property-read UnidadConvivencia|null $ucVigente
  * @property-read Collection<int, UnidadConvivenciaMiembro> $ucMiembrosActivos
  * @property-read Collection<int, string> $relacionesMiembrosUc
@@ -133,19 +134,29 @@ class UnidadConvivenciaPanel extends Component
     }
 
     /**
+     * La UC que se muestra, como colección de cero o una: Livewire no recuerda un `#[Computed]`
+     * nulo, y sin UC cada lectura de `ucVigente` repetía la consulta.
+     *
+     * @return Collection<int, UnidadConvivencia>
+     */
+    #[Computed]
+    public function unidadMostrada(): Collection
+    {
+        $consulta = $this->ucId !== null
+            ? UnidadConvivencia::whereKey($this->ucId)
+            : $this->ciudadano->unidadesConvivenciaActivas();
+
+        return $consulta->limit(1)->get()->toBase();
+    }
+
+    /**
      * UC que se muestra: la del plan si se indicó, o la vigente del titular.
      * Sin AmbitoUoScope: la UC no tiene ámbito propio.
      */
     #[Computed]
     public function ucVigente(): ?UnidadConvivencia
     {
-        $titular = $this->ciudadano;
-
-        if ($this->ucId !== null) {
-            return UnidadConvivencia::find($this->ucId);
-        }
-
-        return $titular->unidadesConvivenciaActivas()->first();
+        return $this->unidadMostrada->first();
     }
 
     /**
@@ -534,7 +545,7 @@ class UnidadConvivenciaPanel extends Component
     private function trasCambio(string $mensaje): void
     {
         $this->ucMensaje = $mensaje;
-        unset($this->ucVigente, $this->ucMiembrosActivos, $this->relacionesMiembrosUc, $this->personasUc, $this->ucResultadosBusqueda);
+        unset($this->unidadMostrada, $this->ucVigente, $this->ucMiembrosActivos, $this->relacionesMiembrosUc, $this->personasUc, $this->ucResultadosBusqueda);
         $this->dispatch('uc-cambiada', ciudadanoId: $this->ciudadanoId);
     }
 }

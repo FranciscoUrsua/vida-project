@@ -25,6 +25,8 @@ use Illuminate\Support\Facades\Auth;
  * (máximo 90 días por consulta).
  *
  * @see docs/modulo-auditoria.md §6
+ *
+ * @extends resource<Audit>
  */
 class AuditResource extends Resource
 {

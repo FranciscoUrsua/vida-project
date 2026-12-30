@@ -436,7 +436,7 @@ class InterfazCitasTest extends TestCase
     /**
      * Apunte de María escrito por el TSR.
      *
-     * @param array<string, mixed> $datos
+     * @param array<model-property<Apunte>, mixed> $datos
      *
      * @return Apunte
      */

@@ -55,8 +55,8 @@ use Modules\Prestaciones\Enums\ViaAcceso;
  * @property string|null $forma_gestion
  * @property string|null $financiacion
  * @property string|null $ambito_territorial
- * @property array|null $poblacion_destinataria
- * @property array|null $modalidades
+ * @property list<string>|null $poblacion_destinataria
+ * @property list<string>|null $modalidades
  * @property string|null $finalidad
  * @property string|null $descripcion
  * @property string|null $requisitos
@@ -236,7 +236,7 @@ class Prestacion extends Model
         return $this->belongsTo(TipoPlan::class, 'tipo_plan_derivacion_id');
     }
 
-    /** @return HasMany<PrestacionTipoCentro, self> */
+    /** @return HasMany<PrestacionTipoCentro, $this> */
     public function tiposCentro(): HasMany
     {
         return $this->hasMany(PrestacionTipoCentro::class, 'prestacion_id');

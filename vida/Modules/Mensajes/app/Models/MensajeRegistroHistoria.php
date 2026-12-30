@@ -51,7 +51,7 @@ class MensajeRegistroHistoria extends Model
     /**
      * Mensaje original cuyo contenido se incorporó al expediente.
      *
-     * @return BelongsTo<Mensaje, self>
+     * @return BelongsTo<Mensaje, $this>
      */
     public function mensaje(): BelongsTo
     {
@@ -61,7 +61,7 @@ class MensajeRegistroHistoria extends Model
     /**
      * Ciudadano cuyo expediente recibió el registro.
      *
-     * @return BelongsTo<Ciudadano, self>
+     * @return BelongsTo<Ciudadano, $this>
      */
     public function ciudadano(): BelongsTo
     {
@@ -71,7 +71,7 @@ class MensajeRegistroHistoria extends Model
     /**
      * Profesional que incorporó el mensaje al expediente.
      *
-     * @return BelongsTo<User, self>
+     * @return BelongsTo<User, $this>
      */
     public function registradoPor(): BelongsTo
     {

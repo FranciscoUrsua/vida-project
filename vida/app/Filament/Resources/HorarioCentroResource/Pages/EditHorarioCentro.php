@@ -7,8 +7,10 @@ use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
+use Modules\Agenda\Models\HorarioCentro;
 use Modules\Centro\Models\Centro;
 
+/** @extends EditRecord<HorarioCentro> */
 class EditHorarioCentro extends EditRecord
 {
     protected static string $resource = HorarioCentroResource::class;
@@ -23,6 +25,7 @@ class EditHorarioCentro extends EditRecord
      * Guarda si el usuario gestiona el calendario del centro del horario y del
      * centro al que lo mueve (§9), aunque la petición traiga otro centro.
      *
+     * @param HorarioCentro $record
      * @param array<string, mixed> $data
      */
     protected function handleRecordUpdate(Model $record, array $data): Model

@@ -46,7 +46,7 @@ class Plaza extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /** @return BelongsTo<Espacio, self> */
+    /** @return BelongsTo<Espacio, $this> */
     public function espacio(): BelongsTo
     {
         return $this->belongsTo(Espacio::class, 'espacio_id');
@@ -55,7 +55,7 @@ class Plaza extends Model
     /**
      * Prescripción activa en esta plaza.
      *
-     * @return HasOne<Prescripcion, self>
+     * @return HasOne<Prescripcion, $this>
      */
     public function prescripcion(): HasOne
     {

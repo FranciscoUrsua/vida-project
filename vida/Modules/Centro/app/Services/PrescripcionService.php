@@ -32,7 +32,7 @@ class PrescripcionService
      * Función para resolver el TSR activo de un ciudadano.
      * Se usa al liberar plazas para actualizar profesional_alerta_id.
      *
-     * @var callable(int): int|null
+     * @var callable(int): (int|null)
      */
     private $tsrResolver;
 
@@ -85,7 +85,7 @@ class PrescripcionService
      * La configura IntervencionServiceProvider con el profesional de referencia vigente
      * (AvisoPlazasService, fase 3, D1); los tests pueden sustituirla.
      *
-     * @param callable(int): int|null $resolver Devuelve el id de la ficha de profesional.
+     * @param callable(int): (int|null) $resolver Devuelve el id de la ficha de profesional.
      */
     public function setTsrResolver(callable $resolver): void
     {
@@ -99,7 +99,7 @@ class PrescripcionService
      * disponibilidad, crea el registro de lista de espera.
      * Sesión: ver crearEnSesion().
      *
-     * @param array<string, mixed> $datos Atributos de la Prescripcion (sin estado, plaza_id, fecha_asignacion)
+     * @param array<model-property<Prescripcion>, mixed> $datos Atributos (sin estado, plaza_id, fecha_asignacion)
      * @param User|null $actor Quien prescribe; obligatorio para las sesiones.
      * @param bool $inscribirEnCentro Consentimiento para inscribir a la persona en el centro de la actividad (F6-4).
      * @param string|null $justificacionRequisitos Para los requisitos salvables de la inscripción en una sesión.
@@ -160,7 +160,7 @@ class PrescripcionService
      * prescripción, en la misma transacción. Si no queda plaza de prescripción, no se crea
      * nada (F6-3).
      *
-     * @param array<string, mixed> $datos
+     * @param array<model-property<Prescripcion>, mixed> $datos
      *
      * @throws InscripcionCentroRequerida|DomainException
      */

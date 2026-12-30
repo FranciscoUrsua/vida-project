@@ -517,7 +517,11 @@ class EscalaTest extends TestCase
     // Helpers
     // =========================================================================
 
-    /** Schema mínimo válido con 1 sección, 2 ítems, 2 opciones cada uno. */
+    /**
+     * Schema mínimo válido con 1 sección, 2 ítems, 2 opciones cada uno.
+     *
+     * @return array{secciones: list<array<string, mixed>>}
+     */
     private function schemaMinimo(): array
     {
         return [

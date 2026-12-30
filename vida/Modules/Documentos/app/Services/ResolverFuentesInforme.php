@@ -244,15 +244,15 @@ class ResolverFuentesInforme
             // Valoración — Barthel
             'fecha_valoracion' => $ultimoBarthel?->fecha->format('d/m/Y') ?? '—',
             'score_barthel' => $ultimoBarthel !== null ? (string) $ultimoBarthel->score_total : '—',
-            'interpretacion_barthel' => $ultimoBarthel?->interpretacion_codigo ?? '—',
+            'interpretacion_barthel' => $ultimoBarthel->interpretacion_codigo ?? '—',
 
             // Valoración — Pfeiffer
             'score_pfeiffer' => $ultimoPfeiffer !== null ? (string) $ultimoPfeiffer->score_total : '—',
-            'interpretacion_pfeiffer' => $ultimoPfeiffer?->interpretacion_codigo ?? '—',
+            'interpretacion_pfeiffer' => $ultimoPfeiffer->interpretacion_codigo ?? '—',
 
             // Valoración — Lawton-Brody
             'score_lawton' => $ultimoLawton !== null ? (string) $ultimoLawton->score_total : '—',
-            'interpretacion_lawton' => $ultimoLawton?->interpretacion_codigo ?? '—',
+            'interpretacion_lawton' => $ultimoLawton->interpretacion_codigo ?? '—',
 
             // Plan de intervención — pendiente (BACKLOG)
             'lista_prestaciones' => '—',

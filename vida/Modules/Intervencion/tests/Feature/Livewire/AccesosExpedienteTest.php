@@ -137,7 +137,7 @@ class AccesosExpedienteTest extends TestCase
     /**
      * Crea un registro de auditoría directamente (sin efectos secundarios del observer).
      *
-     * @param array<string, mixed> $overrides
+     * @param array<model-property<Audit>, mixed> $overrides
      */
     private function crearAcceso(User $user, array $overrides = []): Audit
     {

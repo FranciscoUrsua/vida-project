@@ -36,6 +36,8 @@ class SeguimientoPlan extends Model
         // El ciudadano sale del plan; la versión vacía de Auditable no aplica
         CiudadanoDelPlan::getCiudadanoId insteadof Auditable;
     }
+
+    /** @use HasFactory<SeguimientoPlanFactory> */
     use HasFactory;
 
     protected static function newFactory(): SeguimientoPlanFactory

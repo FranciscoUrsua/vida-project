@@ -135,7 +135,7 @@ class SorteoReferenciaService
     /**
      * Elige un candidato con probabilidad proporcional a su peso.
      *
-     * @param Collection<int, array{usuario_id: int, peso: float}> $candidatos
+     * @param Collection<int, array{usuario_id: int, peso: float, esperado: float, recibido: int, candidato: bool}> $candidatos
      *
      * @return int Id del usuario elegido.
      */

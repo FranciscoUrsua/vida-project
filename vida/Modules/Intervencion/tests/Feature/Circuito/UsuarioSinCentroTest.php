@@ -155,6 +155,7 @@ class UsuarioSinCentroTest extends TestCase
             'atencion' => Livewire::test(AtencionesPersona::class, ['ciudadanoId' => $this->vecina->id])
                 ->call('abrirModalAtencion')
                 ->assertSet('modalAtencionAbierto', false),
+            default => $this->fail("Actuación sin escenario: {$actuacion}"),
         };
 
         $prueba->assertDispatched('toast', message: self::RN15, type: 'danger');
@@ -191,6 +192,7 @@ class UsuarioSinCentroTest extends TestCase
             'escala' => route('intervencion.escala.nueva', $this->historiaVecina->id),
             'plan' => route('intervencion.plan.crear', ['historia' => $this->historiaVecina->id]),
             'informe' => route('intervencion.informes.nuevo', $this->historiaVecina->id),
+            default => $this->fail("Pantalla sin ruta: {$pantalla}"),
         };
 
         $this->actingAs($this->tecnicaIgualdad)->get($url)

@@ -27,6 +27,9 @@ class CentroUoTest extends TestCase
         ]);
     }
 
+    /**
+     * @param array<model-property<Centro>, mixed> $override
+     */
     private function crearCentro(array $override = []): Centro
     {
         return Centro::create(array_merge(['tipo_centro_id' => $this->tipoCentroId(),

@@ -23,3 +23,15 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 ---
 
 <!-- Las propuestas nuevas se añaden debajo, de la más antigua a la más reciente. Las resueltas se borran (el historial está en git). -->
+
+## PD-2026-12-30-01
+
+- **Fecha y hora:** 2026-12-30 01:20 (Europe/Madrid)
+- **Tarea:** MN-01 y MN-02, catálogos de idiomas y países.
+- **Fichero y sección:** `docs/decisiones-tecnicas.md` §19.1, párrafo «Ampliación aprobada».
+- **Texto actual (literal):** «**Ampliación aprobada (2026-12-29, DS-2026-12-29-02; pendiente de implementación):**»
+- **Texto propuesto:** «**Ampliación (2026-12-29, DS-2026-12-29-02; implementada el 2026-12-30):**», y al final del párrafo: «La categoría la acreditan el registro de subetiquetas de IANA y el tipo de SIL; los nombres españoles, CLDR y el vocabulario de lenguas de la Oficina de Publicaciones de la UE. `comun.pais` lleva la equivalencia `ine` de la tabla de correspondencia del INE, e incluye Taiwán y Kosovo.»
+- **Motivo:** el texto dice que falta por implementar y ya está hecho. Los manuales y el README no nombran estos catálogos, así que no cambian.
+- **Estado:** pendiente
+
+---

@@ -31,7 +31,7 @@ class ProfesionalTest extends TestCase
      *
      * @param array<string, mixed> $overrides
      *
-     * @return array{cargo: Cargo, tipo_relacion: TipoRelacionProfesional, datos: array<string, mixed>}
+     * @return array{cargo: Cargo, tipoRelacion: TipoRelacionProfesional, datos: array<string, mixed>}
      */
     private function catalogosBase(array $overrides = []): array
     {
@@ -67,7 +67,7 @@ class ProfesionalTest extends TestCase
 
         $profesional = Profesional::create($datos);
 
-        $this->assertNotNull($profesional->id);
+        $this->assertModelExists($profesional);
         $this->assertNull($profesional->usuario);
     }
 
@@ -76,7 +76,7 @@ class ProfesionalTest extends TestCase
     {
         $usuario = User::factory()->create(['profesional_id' => null]);
 
-        $this->assertNotNull($usuario->id);
+        $this->assertModelExists($usuario);
         $this->assertNull($usuario->profesional);
     }
 

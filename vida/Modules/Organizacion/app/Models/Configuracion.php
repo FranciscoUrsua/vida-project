@@ -62,7 +62,7 @@ class Configuracion extends Model
     public function valorCasteado(): mixed
     {
         return match ($this->tipo) {
-            'numero' => is_int($this->valor + 0) ? (int) $this->valor : (float) $this->valor,
+            'numero' => is_numeric($this->valor) ? $this->valor + 0 : (float) $this->valor,
             'booleano' => in_array(strtolower($this->valor), ['true', '1', 'yes', 'si'], true),
             'json' => json_decode($this->valor, true),
             default => $this->valor,

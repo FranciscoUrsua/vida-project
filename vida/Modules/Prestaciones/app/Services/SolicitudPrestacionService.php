@@ -586,7 +586,7 @@ class SolicitudPrestacionService
     {
         $aportados = Documento::disponibles()->whereIn('id', $solicitud->vinculosDocumentos()->pluck('documento_id'))->pluck('tipo_documental_id')->all();
 
-        return collect($solicitud->configuracion_snapshot['documentos'] ?? [])
+        return collect($solicitud->documentosExigidos())
             ->filter(fn (array $d) => $d['obligatorio'] && ! in_array($d['tipo_documental_id'], $aportados, true))
             ->pluck('nombre')->values()->all();
     }
@@ -688,7 +688,7 @@ class SolicitudPrestacionService
     /**
      * Cambia el estado con sus datos y deja el evento.
      *
-     * @param array<string, mixed> $datos
+     * @param array<model-property<SolicitudPrestacion>, mixed> $datos
      * @param array<string, mixed> $detalle
      */
     private function cambiar(SolicitudPrestacion $solicitud, EstadoSolicitudPrestacion $nuevo, AccionEventoSolicitud $accion, ?User $actor, array $datos = [], array $detalle = [], ?string $nota = null, OrigenActualizacion $origen = OrigenActualizacion::Usuario): void

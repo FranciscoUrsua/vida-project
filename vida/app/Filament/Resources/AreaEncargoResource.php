@@ -49,6 +49,16 @@ class AreaEncargoResource extends Resource
 
     protected static ?int $navigationSort = 12;
 
+    /**
+     * @param Builder<TipoFicha> $query
+     *
+     * @return Builder<TipoFicha>
+     */
+    private static function soloFichasDeValoracion(Builder $query): Builder
+    {
+        return $query->activos()->deValoracion();
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -85,7 +95,7 @@ class AreaEncargoResource extends Resource
                 ->schema([
                     CheckboxList::make('tiposFicha')
                         ->label('Fichas de valoración')
-                        ->relationship('tiposFicha', 'nombre', /** @param Builder<TipoFicha> $query */ fn (Builder $query) => $query->activos()->deValoracion())
+                        ->relationship('tiposFicha', 'nombre', self::soloFichasDeValoracion(...))
                         ->columns(2),
 
                     CheckboxList::make('tiposEscala')

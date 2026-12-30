@@ -31,7 +31,7 @@ class ComprobarCoberturaCommand extends Command
         $this->warn("{$huecos->count()} secciones censales sin centro:");
         $this->table(['Sección', 'Distrito', 'Barrio'], $huecos->load(['distrito', 'barrio'])->map(fn ($s) => [
             $s->codigo_ine,
-            $s->distrito?->nombre,
+            $s->distrito->nombre,
             $s->barrio?->nombre,
         ])->all());
 

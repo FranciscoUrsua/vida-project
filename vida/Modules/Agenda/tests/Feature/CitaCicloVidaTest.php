@@ -12,7 +12,6 @@ use Modules\Agenda\Enums\EstadoSlot;
 use Modules\Agenda\Enums\OrigenCita;
 use Modules\Agenda\Models\Cita;
 use Modules\Agenda\Models\Slot;
-use Modules\Centro\Models\Centro;
 use Modules\Intervencion\Models\Apunte;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -21,16 +20,13 @@ class CitaCicloVidaTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function crearCentro(string $nombre = 'Centro de Prueba'): Centro
-    {
-        return Centro::create(['tipo_centro_id' => $this->tipoCentroId(),
-            'nombre' => $nombre,
-            'tipo_gestion' => 'municipal_directo',
-            'fecha_alta' => now()->toDateString(),
-        ]);
-    }
-
-    /** Datos mínimos para crear una Cita sobre un slot dado. */
+    /**
+     * Datos mínimos para crear una Cita sobre un slot dado.
+     *
+     * @param array<model-property<Cita>, mixed> $override
+     *
+     * @return array<model-property<Cita>, mixed>
+     */
     private function datosCita(Slot $slot, array $override = []): array
     {
         return array_merge([

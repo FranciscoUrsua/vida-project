@@ -175,21 +175,21 @@ class PerfilHorarioPorDefectoService
     /**
      * Franjas del perfil: una por día laborable del horario efectivo, de apertura a cierre.
      *
-     * @return array<string, list<array{inicio: string, fin: string}>>
+     * @return array<int, list<array{inicio: string, fin: string}>>
      */
     private function horarioHabitual(HorarioEfectivo $horario): array
     {
         $franja = ['inicio' => $horario->apertura, 'fin' => $horario->cierre];
 
         return collect($horario->diasLaborables)
-            ->mapWithKeys(fn ($dia) => [(string) $dia => [$franja]])
+            ->mapWithKeys(fn ($dia) => [(int) $dia => [$franja]])
             ->all();
     }
 
     /**
      * Horas semanales de las franjas.
      *
-     * @param array<string, list<array{inicio: string, fin: string}>> $franjas
+     * @param array<int, list<array{inicio: string, fin: string}>> $franjas
      */
     private function jornada(array $franjas): float
     {

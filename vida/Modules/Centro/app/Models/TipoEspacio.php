@@ -25,7 +25,7 @@ class TipoEspacio extends Model
 
     protected $casts = ['activo' => 'boolean'];
 
-    /** @return HasMany<Espacio, self> */
+    /** @return HasMany<Espacio, $this> */
     public function espacios(): HasMany
     {
         return $this->hasMany(Espacio::class, 'tipo_espacio_id');

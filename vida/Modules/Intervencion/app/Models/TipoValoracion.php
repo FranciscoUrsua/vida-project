@@ -22,6 +22,7 @@ use Modules\Intervencion\Database\Factories\TipoValoracionFactory;
  */
 class TipoValoracion extends Model
 {
+    /** @use HasFactory<TipoValoracionFactory> */
     use HasFactory;
 
     protected static function newFactory(): TipoValoracionFactory

@@ -37,6 +37,9 @@ class IntegridadCasosLimiteTest extends TestCase
         ]);
     }
 
+    /**
+     * @param array<model-property<CuadranteMes>, mixed> $override
+     */
     private function crearCuadrante(Centro $centro, int $anyo = 2026, int $mes = 1, array $override = []): CuadranteMes
     {
         return CuadranteMes::create(array_merge([
@@ -227,7 +230,7 @@ class IntegridadCasosLimiteTest extends TestCase
         // La cita es recuperable con withTrashed
         $citaRecuperada = Cita::withTrashed()->find($cita->id);
         $this->assertNotNull($citaRecuperada, 'La cita debe ser recuperable con withTrashed()');
-        $this->assertNotNull($citaRecuperada->deleted_at, 'La cita debe tener deleted_at tras el soft delete');
+        $this->assertSoftDeleted($cita);
     }
 
     // =========================================================================

@@ -88,7 +88,7 @@ class Servicio extends Model
      * Unidad organizativa a la que pertenece el servicio.
      * La dirección de referencia se obtiene de esta UO.
      *
-     * @return BelongsTo<UnidadOrganizativa, self>
+     * @return BelongsTo<UnidadOrganizativa, $this>
      */
     public function unidadOrganizativa(): BelongsTo
     {
@@ -98,7 +98,7 @@ class Servicio extends Model
     /**
      * Historial de responsables del servicio.
      *
-     * @return HasMany<ResponsableServicio, self>
+     * @return HasMany<ResponsableServicio, $this>
      */
     public function responsables(): HasMany
     {
@@ -108,7 +108,7 @@ class Servicio extends Model
     /**
      * Profesionales actualmente asignados al servicio (sin fecha de baja).
      *
-     * @return BelongsToMany<Profesional, self>
+     * @return BelongsToMany<Profesional, $this>
      */
     public function profesionales(): BelongsToMany
     {
@@ -121,7 +121,7 @@ class Servicio extends Model
             ->whereNull('profesional_servicio.fecha_baja');
     }
 
-    /** @return BelongsToMany<Prestacion, self> */
+    /** @return BelongsToMany<Prestacion, $this> */
     public function prestaciones(): BelongsToMany
     {
         return $this->belongsToMany(

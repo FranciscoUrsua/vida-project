@@ -26,6 +26,9 @@ class BandejaAlertasTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * @param array<string, mixed> $overrides
+     */
     private function crearAlertaDirecta(User $usuario, array $overrides = []): Alerta
     {
         return app(AlertaService::class)->crear(array_merge([

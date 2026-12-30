@@ -184,7 +184,7 @@ class AlertaDestinatariosTest extends TestCase
             'tipo' => TipoReconocimiento::Descartada->value,
         ]);
 
-        $avisosTs2 = Livewire::actingAs($this->ts2)->test(BandejaAlertas::class, ['tipo' => 'aviso'])->instance()->alertas;
+        $avisosTs2 = Livewire::actingAs($this->ts2)->test(BandejaAlertas::class, ['tipo' => 'aviso'])->get('alertas');
         $this->assertTrue($avisosTs2->contains('id', $aviso->id));
     }
 
@@ -277,12 +277,12 @@ class AlertaDestinatariosTest extends TestCase
     public function colectivo_vacio_queda_vencida(): void
     {
         Log::spy();
+        Log::shouldReceive('warning')->once();
 
         $alerta = $this->crearParaColectivo(TipoAlerta::Alerta, 'adm_sistema');
 
         $this->assertSame(0, $alerta->destinatarios()->count());
         $this->assertSame(EstadoAlerta::Vencida, $alerta->fresh()->estado);
-        Log::shouldHaveReceived('warning')->once();
     }
 
     /** TF-MSG-DEST-13 — La migración crea los destinatarios de las alertas anteriores a este modelo. */

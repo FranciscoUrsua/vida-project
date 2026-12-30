@@ -84,10 +84,10 @@ class CentroTrabajoInterfazTest extends TestCase
         $centros = app(CentroDeUsuario::class);
 
         Livewire::test(CentroTrabajo::class)->call('elegir', $this->ciamUsera->id)->assertRedirect();
-        $this->assertSame($this->ciamUsera->id, $centros->centroActivo($this->psicologa)?->id);
+        $this->assertTrue($this->ciamUsera->is($centros->centroActivo($this->psicologa)));
 
         Livewire::test(CentroTrabajo::class)->call('elegir', $this->cssNorte->id)->assertNoRedirect();
-        $this->assertSame($this->ciamUsera->id, $centros->centroActivo($this->psicologa)?->id);
+        $this->assertTrue($this->ciamUsera->is($centros->centroActivo($this->psicologa)));
     }
 
     /** TF-TCE-44 — Mi equipo con el centro activo; quien está en los dos centros aparece en ambos. */
@@ -126,17 +126,17 @@ class CentroTrabajoInterfazTest extends TestCase
         $centros = app(CentroDeUsuario::class);
 
         // Sin centros propios: por defecto el primero de su ámbito (por nombre)
-        $this->assertSame($this->ciamVallecas->id, $centros->centroSupervisado($this->coordIgualdad)?->id);
+        $this->assertTrue($this->ciamVallecas->is($centros->centroSupervisado($this->coordIgualdad)));
         Livewire::test(SelectorCentro::class)
             ->assertSee('Puente de Vallecas')
             ->assertSee('Usera')
             ->assertDontSee('Norte')
             ->call('elegir', $this->ciamUsera->id)
             ->assertRedirect();
-        $this->assertSame($this->ciamUsera->id, $centros->centroSupervisado($this->coordIgualdad)?->id);
+        $this->assertTrue($this->ciamUsera->is($centros->centroSupervisado($this->coordIgualdad)));
 
         Livewire::test(SelectorCentro::class)->call('elegir', $this->cssNorte->id)->assertNoRedirect();
-        $this->assertSame($this->ciamUsera->id, $centros->centroSupervisado($this->coordIgualdad)?->id);
+        $this->assertTrue($this->ciamUsera->is($centros->centroSupervisado($this->coordIgualdad)));
 
         $this->get(route('agenda.cuadrante', ['centro' => $this->ciamUsera->id, 'anyo' => 2026, 'mes' => 11]))->assertOk();
         $this->get(route('agenda.cuadrante', ['centro' => $this->cssNorte->id, 'anyo' => 2026, 'mes' => 11]))->assertForbidden();

@@ -69,6 +69,9 @@ class EquivalenciaPaqueteTest extends TestCase
         $objetivos = array_column($paquete->csv('prestaciones/objetivos_generales.csv'), 'etiqueta', 'clave');
         $esperada['catalogos_sistema'] = array_map(fn (array $f) => $f['grupo'] === 'prestacion.objetivo_general' ? [...$f, 'etiqueta' => $objetivos[$f['clave']]] : $f, $esperada['catalogos_sistema']);
 
+        // Idiomas y países ampliados desde sus fuentes oficiales (DS-2026-12-29-02 y encargo del 29 dic)
+        [$esperada['catalogos_sistema'], $foto['catalogos_sistema']] = $this->declararCatalogosAmpliados($esperada['catalogos_sistema'], $foto['catalogos_sistema']);
+
         // 2 bis. Tipos de UO `coordinacion` y `servicio`, nuevos en el seeder general: niveles de la RPT
         // del Área sin tipo hasta ahora (tarea 2.11, D5)
         foreach (['coordinacion', 'servicio'] as $tipoUo) {
@@ -138,6 +141,51 @@ class EquivalenciaPaqueteTest extends TestCase
             usort($filas, fn (array $a, array $b) => strcmp((string) json_encode($a), (string) json_encode($b)));
             $this->assertEquals($filas, $foto[$tabla], "La tabla {$tabla} tiene una diferencia no declarada.");
         }
+    }
+
+    /**
+     * Declara la ampliación de `comun.idioma` y `comun.pais`: las filas nuevas son solo lenguas de
+     * signos, Taiwán y Kosovo; en las que ya estaban solo cambian el orden y el código del INE.
+     *
+     * @param list<array<string, mixed>> $esperada
+     * @param list<array<string, mixed>> $foto
+     *
+     * @return array{list<array<string, mixed>>, list<array<string, mixed>>} Las dos listas, listas para comparar.
+     */
+    private function declararCatalogosAmpliados(array $esperada, array $foto): array
+    {
+        $id = fn (array $f): string => "{$f['grupo']}|{$f['clave']}";
+        $ampliado = fn (array $f): bool => in_array($f['grupo'], ['comun.idioma', 'comun.pais'], true);
+        $antes = array_flip(array_map($id, $esperada));
+        $ahora = array_combine(array_map($id, $foto), $foto);
+
+        $nuevas = array_filter($ahora, fn (array $f): bool => $ampliado($f) && ! isset($antes[$id($f)]));
+        $signos = array_filter($nuevas, fn (array $f): bool => $f['grupo'] === 'comun.idioma');
+        $this->assertCount(161, $signos);
+        foreach ($signos as $fila) {
+            $this->assertTrue(json_decode((string) $fila['atributos'], true)['lengua_signos'] ?? false, "{$fila['clave']} es lengua de signos");
+        }
+        $this->assertEqualsCanonicalizing(['comun.pais|TWN', 'comun.pais|XKX'], array_keys(array_diff_key($nuevas, $signos)));
+
+        foreach ($esperada as $i => $fila) {
+            if (! $ampliado($fila)) {
+                continue;
+            }
+            $actual = $ahora[$id($fila)] ?? null;
+            $this->assertNotNull($actual, "{$id($fila)} sigue en el catálogo");
+            $esperada[$i]['orden'] = $actual['orden'];
+
+            if ($fila['grupo'] === 'comun.pais') {
+                $this->assertEquals(
+                    [...json_decode((string) $fila['equivalencias'], true), 'ine' => null],
+                    [...json_decode((string) $actual['equivalencias'], true), 'ine' => null],
+                    "En {$fila['clave']} solo cambia el código del INE",
+                );
+                $esperada[$i]['equivalencias'] = $actual['equivalencias'];
+            }
+        }
+
+        return [$esperada, array_values(array_filter($foto, fn (array $f): bool => ! isset($nuevas[$id($f)])))];
     }
 
     /**

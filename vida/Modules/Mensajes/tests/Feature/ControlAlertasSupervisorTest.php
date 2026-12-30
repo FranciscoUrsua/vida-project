@@ -349,7 +349,7 @@ class ControlAlertasSupervisorTest extends TestCase
         $this->alertaEscalada($this->ts2);
 
         $pagina = Livewire::actingAs($this->supervisor)->test(ControlAlertasPage::class);
-        $equipo = $pagina->instance()->alertasEquipo;
+        $equipo = $pagina->get('alertasEquipo');
 
         $this->assertTrue($equipo->contains('titulo', 'Aviso del equipo'));
         $this->assertFalse($equipo->contains('titulo', 'Alerta de otra UO'));

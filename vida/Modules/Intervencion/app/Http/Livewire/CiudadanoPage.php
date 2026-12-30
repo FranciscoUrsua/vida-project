@@ -6,6 +6,7 @@ use App\Models\Ciudadano;
 use App\Models\HistoriaSocial;
 use App\Services\AccesoExpediente;
 use DomainException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -48,7 +49,7 @@ use Modules\Intervencion\Services\Planes\TiposPlanAbribles;
  * @property-read list<string> $centrosDeLaPersona
  * @property-read PlanDeIntervencion|null $planPrincipalActivo
  * @property-read PlanDeIntervencion|null $planActivo
- * @property-read Collection<int, array{plan: PlanDeIntervencion, principal: bool, tipo: string, centro: string, responsable: string, estado: string, proximo_seguimiento: string|null, url: string|null}> $planesDeLaPersona
+ * @property-read Collection<int, array{plan: PlanDeIntervencion, principal: bool, tipo: string, centro: string, responsable: string, estado: string, proximo_seguimiento: Carbon|null, url: string|null}> $planesDeLaPersona
  * @property-read bool $puedeSolicitarCita
  * @property-read bool $modoLectura
  * @property-read bool $puedeAbrirPlan
@@ -196,7 +197,7 @@ class CiudadanoPage extends Component
      * Uno por tipo de plan (la versión vigente; la sustituida en revisión solo si no hay
      * otra), el principal primero. El enlace solo se da a quien puede ver el plan.
      *
-     * @return Collection<int, array{plan: PlanDeIntervencion, principal: bool, tipo: string, centro: string, responsable: string, estado: string, proximo_seguimiento: string|null, url: string|null}>
+     * @return Collection<int, array{plan: PlanDeIntervencion, principal: bool, tipo: string, centro: string, responsable: string, estado: string, proximo_seguimiento: Carbon|null, url: string|null}>
      */
     #[Computed]
     public function planesDeLaPersona(): Collection
@@ -204,7 +205,7 @@ class CiudadanoPage extends Component
         $usuario = Auth::user();
 
         return PlanDeIntervencion::withoutGlobalScopes()
-            ->with(['tipoPlan', 'centro', 'profesionalResponsable.profesional'])
+            ->with(['tipoPlan', 'centro', 'profesionalResponsable.profesional', 'seguimientos' => fn ($q) => $q->latest()])
             ->where('historia_id', $this->historia->id)
             ->whereIn('estado', ['borrador', 'activo', 'en_revision'])
             ->orderByRaw("CASE estado WHEN 'activo' THEN 0 WHEN 'borrador' THEN 1 ELSE 2 END")
@@ -219,7 +220,7 @@ class CiudadanoPage extends Component
                 'centro' => $plan->centro->nombre_corto ?? $plan->centro->nombre ?? '—',
                 'responsable' => $plan->profesionalResponsable?->nombreVisible() ?? '—',
                 'estado' => $plan->estado->label(),
-                'proximo_seguimiento' => $plan->seguimientos()->latest()->value('fecha_siguiente_seguimiento'),
+                'proximo_seguimiento' => $plan->seguimientos->first()?->fecha_siguiente_seguimiento,
                 'url' => $usuario->can('view', $plan) ? route('intervencion.plan.show', $plan) : null,
             ])
             ->values();

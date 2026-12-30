@@ -19,7 +19,7 @@ class TipoSlotFactory extends Factory
     /**
      * Tipo de slot genérico de atención, activo.
      *
-     * @return array<string, mixed>
+     * @return array<model-property<TipoSlot>, mixed>
      */
     public function definition(): array
     {

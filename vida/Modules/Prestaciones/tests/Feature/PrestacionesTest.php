@@ -26,6 +26,11 @@ class PrestacionesTest extends TestCase
     // Helpers
     // -------------------------------------------------------------------------
 
+    /**
+     * @param array<model-property<Prestacion>, mixed> $overrides
+     *
+     * @return array<model-property<Prestacion>, mixed>
+     */
     private function prestacionBase(array $overrides = []): array
     {
         return array_merge([
@@ -189,8 +194,7 @@ class PrestacionesTest extends TestCase
     {
         $opciones = CatalogoSistema::opcionesParaSelect('grupo.que.no.existe');
 
-        $this->assertIsArray($opciones);
-        $this->assertEmpty($opciones);
+        $this->assertSame([], $opciones);
     }
 
     #[Test]

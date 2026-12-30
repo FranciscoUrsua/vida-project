@@ -43,7 +43,7 @@ class ContactoSiaTest extends TestCase
             'urgencia' => null,
         ]);
 
-        $this->assertNotNull($contacto->id, 'El registro SIA debe guardarse sin errores');
+        $this->assertModelExists($contacto);
         $this->assertNull($contacto->urgencia, 'La urgencia debe ser null para competencia de otra administración');
     }
 

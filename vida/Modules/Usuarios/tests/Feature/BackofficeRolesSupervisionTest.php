@@ -122,7 +122,7 @@ class BackofficeRolesSupervisionTest extends TestCase
     {
         $asignacion = UsuarioRol::create([
             'usuario_id' => $this->admin->id,
-            'rol_id' => Role::findByName('intervencion')->id,
+            'rol_id' => Role::where('name', 'intervencion')->sole()->id,
             'fecha_inicio' => today(),
             'estado' => 'activo',
         ]);
@@ -166,7 +166,7 @@ class BackofficeRolesSupervisionTest extends TestCase
     {
         // Dado un rol configurado a mano con un nivel distinto del de por defecto
         ConfiguracionRol::create([
-            'rol_id' => Role::findByName('intervencion')->id,
+            'rol_id' => Role::where('name', 'intervencion')->sole()->id,
             'nivel_supervision' => ConfiguracionRol::APROBACION_PREVIA,
         ]);
 
@@ -176,7 +176,7 @@ class BackofficeRolesSupervisionTest extends TestCase
         $this->assertSame(Role::count(), ConfiguracionRol::count());
         $this->assertSame(
             ConfiguracionRol::APROBACION_PREVIA,
-            ConfiguracionRol::nivelPara(Role::findByName('intervencion'))
+            ConfiguracionRol::nivelPara(Role::where('name', 'intervencion')->sole())
         );
     }
 }

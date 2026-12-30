@@ -45,7 +45,7 @@ class DocumentosTramitacionTest extends TestCase
 
         // En la ficha, la tarjeta de documentos solo muestra los suyos del día: ninguno
         $tarjeta = Livewire::actingAs($this->tramitadora1)->test(DocumentosCiudadano::class, ['ciudadanoId' => $this->ana->id]);
-        $this->assertCount(0, $tarjeta->instance()->documentos);
+        $this->assertCount(0, $tarjeta->get('documentos'));
 
         $lectura = app(LecturaDocumentoService::class);
 

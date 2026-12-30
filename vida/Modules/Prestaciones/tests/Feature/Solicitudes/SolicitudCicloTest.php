@@ -105,7 +105,7 @@ class SolicitudCicloTest extends TestCase
         $this->assertSame($this->uoTramitacionSad->id, $solicitud->unidad_tramitadora_id);
         $this->assertSame(['horas' => 10, 'observaciones' => 'Mañanas'], $solicitud->ficha->datos);
         $this->assertSame([$dni->id], $solicitud->vinculosDocumentos()->pluck('documento_id')->all());
-        $this->assertSame(AccionEventoSolicitud::ABandeja, $solicitud->eventos()->get()->last()->accion);
+        $this->assertSame(AccionEventoSolicitud::ABandeja, $solicitud->eventos()->reorder('id', 'desc')->firstOrFail()->accion);
         $this->assertSame([], $this->servicio()->documentosObligatoriosPendientes($solicitud));
     }
 
@@ -176,7 +176,7 @@ class SolicitudCicloTest extends TestCase
         $this->assertSame([EstadoSolicitudPrestacion::EnBandeja, null], [$solicitud->estado, $solicitud->responsable_id]);
         $acciones = $solicitud->eventos()->pluck('accion')->map(fn ($a) => $a->value)->all();
         $this->assertSame(['creada', 'a_bandeja', 'tomada', 'soltada'], $acciones);
-        $this->assertSame('Me voy de vacaciones', $solicitud->eventos()->get()->last()->nota);
+        $this->assertSame('Me voy de vacaciones', $solicitud->eventos()->reorder('id', 'desc')->firstOrFail()->nota);
     }
 
     /** TF-SOL-12 — No se toma ni se envía una ya tomada por otra. [negativo] */

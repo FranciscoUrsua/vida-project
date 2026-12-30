@@ -454,7 +454,7 @@ class RelacionesCiudadanoTest extends TestCase
             ->assertHasNoErrors();
 
         // Sigue habiendo exactamente 2 registros
-        $this->assertSame(2, CiudadanoRelacion::count());
+        $this->assertCount(2, CiudadanoRelacion::all());
         $this->assertDatabaseHas('ciudadano_relaciones', [
             'id' => $relacion->id,
             'observaciones' => 'Matrimonio civil 2015',

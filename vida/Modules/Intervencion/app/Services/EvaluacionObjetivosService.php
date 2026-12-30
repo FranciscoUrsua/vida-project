@@ -43,7 +43,7 @@ class EvaluacionObjetivosService
      * Registra un seguimiento del plan con la evaluación de sus objetivos.
      *
      * @param PlanDeIntervencion $plan Plan que el actor puede editar.
-     * @param array<string, mixed> $datosSeguimiento Campos de SeguimientoPlan (sin plan ni profesional).
+     * @param array<model-property<SeguimientoPlan>, mixed> $datosSeguimiento Campos (sin plan ni profesional).
      * @param array<int|string, string|null> $valoraciones Valor por id de indicador; vacío = sin valorar.
      * @param array<int|string, string|null> $estados Estado confirmado por id de objetivo; vacío = sin cambio.
      *

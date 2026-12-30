@@ -355,7 +355,7 @@ class PanelRedaccionTest extends TestCase
             ->test(PanelRedaccion::class)
             ->set('busquedaCiudadano', 'Mart');
 
-        $ids = $panel->instance()->resultadosCiudadano->pluck('id');
+        $ids = $panel->get('resultadosCiudadano')->pluck('id');
         $this->assertTrue($ids->contains($this->ciudadano->id));
         $this->assertFalse($ids->contains($protegida->id));
     }

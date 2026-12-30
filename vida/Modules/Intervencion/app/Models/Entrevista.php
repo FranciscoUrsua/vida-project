@@ -34,6 +34,8 @@ use Modules\Intervencion\Enums\TipoEntrevista;
 class Entrevista extends Model
 {
     use Auditable;
+
+    /** @use HasFactory<EntrevistaFactory> */
     use HasFactory;
 
     protected static function newFactory(): EntrevistaFactory

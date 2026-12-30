@@ -28,7 +28,7 @@ class PlanDeIntervencionFactory extends Factory
     /**
      * Atributos por defecto: plan principal en borrador de una historia nueva.
      *
-     * @return array<string, mixed>
+     * @return array<model-property<PlanDeIntervencion>, mixed>
      */
     public function definition(): array
     {

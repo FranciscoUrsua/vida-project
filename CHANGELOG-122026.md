@@ -2,6 +2,46 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-30 — Baseline de PHPStan: de 316 entradas a 35 (LHF-01)
+
+| Fichero | Entradas/errores antes | Después |
+|---|---|---|
+| agenda | 19/19 | 2/2 |
+| app | 17/19 | 1/1 |
+| centro | 52/56 | 4/7 |
+| ciudadania | 2/2 | 0 |
+| documentos | 10/14 | 3/5 |
+| intervencion | 32/33 | 8/8 |
+| mensajes | 31/31 | 0 |
+| organizacion | 1/1 | 0 |
+| prestaciones | 16/16 | 2/2 |
+| supervision | 11/11 | 7/7 |
+| usuarios | 1/2 | 1/2 |
+| tests | 124/171 | 7/8 |
+| **Total** | **316/375** | **35/42** |
+
+- **Causa común:** Larastan solo leía `database/migrations`, así que no conocía las tablas de los módulos. `phpstan.neon` declara ahora sus carpetas (`databaseMigrationsPath`). Mismo nivel, mismas exclusiones y mismo trinquete.
+- **Tipos:** relaciones, factories, colecciones y arrays de atributos con su tipo real, comprobado contra las migraciones.
+- **Código:** se retiran guardas que nunca se cumplían (columnas obligatorias, casos ya devueltos). `SolicitudPrestacion::documentosExigidos()` reúne una lectura repetida. **Un fallo corregido:** `Configuracion::valorCasteado()` rompía la página si un valor de tipo número no lo era; ahora da 0.
+- **Tests:** las aserciones que siempre se cumplían se cambian por otras que comprueban algo (`assertModelExists`, `assertSoftDeleted`, la modalidad esperada de la cita…).
+- **Lo que queda, con motivo:** 28 entradas son guardas legítimas: PHPStan da por presente una relación o un campo que puede faltar por una baja lógica, por el ámbito o porque el registro aún no se ha guardado. Las 7 de tests son límites de tipos de Livewire, Mockery y PHPUnit. Detalle en BACKLOG §3.1.
+
+**Tests:** suite completa en Actions sobre `bbca3c9a` (run 52644023823): 2.982 tests y un solo fallo, `EquivalenciaPaqueteTest`, que no tenía declarada la ampliación de idiomas y países. Declarada en el test, pasa en local (1.086 aserciones). Calidad en verde sobre `4d645e9d` (run 52644951212).
+
+## 2026-12-30 — Consultas de la Historia Social y del plan (LHF-02)
+
+- **Medida** (segunda carga HTTP como TS de referencia, `ConsultasExpedienteTest`): Historia Social 48 → 47; plan 66 → 62. Techos de 60 y 90 a 52 y 68.
+- **Plan:** el índice lateral cargaba enteros los objetivos, compromisos y participantes solo para saber si había alguno; ahora es una consulta de existencia (`PlanPage::seccionesConContenido`, −3).
+- **Valores nulos:** Livewire no recuerda un `#[Computed]` nulo. Sin plan firmado, `PisoFirmadoUpload` repetía la consulta (−1); sin unidad de convivencia, `UnidadConvivenciaPanel` también (−1).
+- **Planes de la persona:** el próximo seguimiento se lee de una vez para todos los planes, no con una consulta por plan. No baja la medida, porque el escenario tiene uno.
+- **Sin tocar:** las 7 y 11 lecturas de `colectivo_extra_protegido` y las de la historia en las policies. Son comprobaciones de acceso independientes y el encargo no permite memorizarlas; se quedan como están (DS-2026-12-29-05).
+
+**Tests:** `ConsultasExpedienteTest`, `VisibilidadProtegidasParidadTest`, `AccesoPlanTest` y `PisoFirmadoTest` en verde. `ui:auditar`, sin infracciones.
+
+## 2026-12-29 — Dependencias PHP con avisos de seguridad (DS-2026-12-29-04)
+
+`livewire/livewire` 4.4.10 → 4.4.14 (**crítico**, GHSA-cj62-77f8-5j8p: ejecución remota de código en componentes con paginación), `nette/php-generator` 4.2.6 → 4.2.7 (alto) y `openspout/openspout` 4.33.1 → 4.33.2 (medio), por avisos publicados el 28 y 29 dic que bloqueaban el hook de seguridad. Solo cambia `composer.lock`. `composer audit` sin avisos; en verde siete ficheros de pantallas con paginación (78 tests).
+
 ## 2026-12-29 — Depuración del BACKLOG y separación de pendientes de implantación
 
 - Revisión documental de vigencia contra el código, las decisiones, las PD y los commits de `master`: se retiran los bloqueantes A/B/C (política de contraseñas, aprobación independiente de roles, protección y art. 156) y la separación de capas y mundos, ya implementados; también los menores y decisiones ya resueltos (incluidas la restauración de agenda, el aviso de plaza y la numeración). La discrepancia de anulación de consentimientos se corrigió en `752fb43a`.

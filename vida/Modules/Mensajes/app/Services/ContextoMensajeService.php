@@ -58,7 +58,6 @@ class ContextoMensajeService
             TipoContextoMensaje::Historia => $this->deHistoria($id),
             TipoContextoMensaje::Ficha => $this->deFicha($id),
             TipoContextoMensaje::Plan => $this->dePlan($id),
-            default => [null, null, ''],
         };
 
         if ($historia === null || ! Gate::forUser($usuario)->allows('view', $historia)) {

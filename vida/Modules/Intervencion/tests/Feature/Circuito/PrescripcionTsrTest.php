@@ -63,7 +63,7 @@ class PrescripcionTsrTest extends TestCase
     #[Test]
     public function tf_cir_34_alerta_real_al_asignar_plaza(): void
     {
-        Log::spy();
+        $registro = Log::spy();
         $prescripcion = $this->prescripcionEnEspera($this->ana->id);
 
         $this->asignarPlazaDesdeElModal($prescripcion);
@@ -76,7 +76,7 @@ class PrescripcionTsrTest extends TestCase
         $this->asignarPlazaDesdeElModal($otra);
         $this->assertTrue(Alerta::pendientesPara($this->supNorte)->where('origen_type', Prescripcion::class)->where('origen_id', $otra->id)->exists());
 
-        Log::shouldNotHaveReceived('info');
+        $registro->shouldNotHaveReceived('info');
     }
 
     /** TF-CIR-44 — Sin Historia Social ni referencia, avisa a quien prescribió, no a la supervisión, y sin nombrar a la persona. */

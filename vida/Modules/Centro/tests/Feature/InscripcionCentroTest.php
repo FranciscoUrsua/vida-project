@@ -145,9 +145,7 @@ class InscripcionCentroTest extends TestCase
 
         $this->crearInscripcion($centro, $ciudadano);
 
-        // No debe lanzar excepción.
+        $this->expectNotToPerformAssertions();
         $actividad->verificarInscripcionCentro($ciudadano->id);
-
-        $this->assertTrue(true);
     }
 }

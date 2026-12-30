@@ -70,7 +70,7 @@ class Alerta extends Model
     // Relaciones
     // -------------------------------------------------------------------------
 
-    /** @return HasMany<AlertaReconocimiento, self> */
+    /** @return HasMany<AlertaReconocimiento, $this> */
     public function reconocimientos(): HasMany
     {
         return $this->hasMany(AlertaReconocimiento::class, 'alerta_id');
@@ -89,7 +89,7 @@ class Alerta extends Model
     /**
      * Usuario al que va dirigida la alerta (cuando el destinatario es un usuario concreto).
      *
-     * @return BelongsTo<User, self>
+     * @return BelongsTo<User, $this>
      */
     public function destinatarioUsuario(): BelongsTo
     {
@@ -99,7 +99,7 @@ class Alerta extends Model
     /**
      * Unidad organizativa destinataria (cuando el destinatario es un rol+UO).
      *
-     * @return BelongsTo<UnidadOrganizativa, self>
+     * @return BelongsTo<UnidadOrganizativa, $this>
      */
     public function destinatarioUo(): BelongsTo
     {
@@ -109,7 +109,7 @@ class Alerta extends Model
     /**
      * Usuario al que fue escalada la alerta tras vencer el plazo de reconocimiento.
      *
-     * @return BelongsTo<User, self>
+     * @return BelongsTo<User, $this>
      */
     public function escaladaA(): BelongsTo
     {
@@ -122,7 +122,7 @@ class Alerta extends Model
      * No resolver para los avisos del supervisor: su `origen_type` es
      * `supervisor_manual` (no es una clase) y `origen_id` es el supervisor.
      *
-     * @return MorphTo<Model, self>
+     * @return MorphTo<Model, $this>
      */
     public function origen(): MorphTo
     {

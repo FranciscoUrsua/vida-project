@@ -144,6 +144,6 @@ class TipoCentroTest extends TestCase
         $this->assertNotNull($version);
         $this->assertSame(6, (int) $version->datos['meses_inactividad_caso']);
         $this->assertSame($this->admin->id, $version->usuario_id);
-        $this->assertNotNull($version->created_at);
+        $this->assertTrue($version->created_at->isToday());
     }
 }

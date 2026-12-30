@@ -66,7 +66,10 @@ use Modules\Intervencion\Enums\TipoPlan;
 class PlanDeIntervencion extends Model
 {
     use Auditable;
+
+    /** @use HasFactory<PlanDeIntervencionFactory> */
     use HasFactory;
+
     use SoftDeletes;
 
     protected static function newFactory(): PlanDeIntervencionFactory

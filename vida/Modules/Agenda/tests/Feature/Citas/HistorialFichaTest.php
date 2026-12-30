@@ -84,7 +84,7 @@ class HistorialFichaTest extends TestCase
         $bloque = Livewire::actingAs($this->ventanillaNorte)
             ->test(HistorialCitasFicha::class, ['ciudadanoId' => $this->ana->id]);
 
-        $grupos = $bloque->instance()->grupos;
+        $grupos = $bloque->get('grupos');
         $this->assertCount(5, $grupos, 'Seis citas, cinco grupos: la reprogramada va con su sustituta');
 
         $grupo = $grupos->first(fn (array $g): bool => $g['cita']->id === $this->citaSustituta->id);
@@ -101,8 +101,10 @@ class HistorialFichaTest extends TestCase
         $bloque = Livewire::actingAs($this->ventanillaNorte)
             ->test(HistorialCitasFicha::class, ['ciudadanoId' => $this->ana->id]);
 
-        $this->assertTrue($bloque->instance()->gestionable($this->citaFuturaNorte));
-        $this->assertFalse($bloque->instance()->gestionable($this->citaFuturaCiam));
+        $historial = $bloque->instance();
+        $this->assertInstanceOf(HistorialCitasFicha::class, $historial);
+        $this->assertTrue($historial->gestionable($this->citaFuturaNorte));
+        $this->assertFalse($historial->gestionable($this->citaFuturaCiam));
         $bloque->assertSee(route('agenda.citas.show', $this->citaFuturaNorte))
             ->assertDontSee(route('agenda.citas.show', $this->citaFuturaCiam));
 
@@ -135,8 +137,10 @@ class HistorialFichaTest extends TestCase
 
         $bloque = Livewire::actingAs($auxiliar)->test(HistorialCitasFicha::class, ['ciudadanoId' => $this->ana->id])
             ->assertSee('10/11/2026');
-        $this->assertFalse($bloque->instance()->gestionable($propia));
-        $this->assertTrue($bloque->instance()->gestionable($this->citaFuturaNorte));
+        $historial = $bloque->instance();
+        $this->assertInstanceOf(HistorialCitasFicha::class, $historial);
+        $this->assertFalse($historial->gestionable($propia));
+        $this->assertTrue($historial->gestionable($this->citaFuturaNorte));
 
         Livewire::actingAs($auxiliar)->test(CitaPage::class, ['cita' => $propia])
             ->assertSet('puedeReprogramar', false)
@@ -170,15 +174,15 @@ class HistorialFichaTest extends TestCase
         $bloque = Livewire::actingAs($this->ventanillaNorte)
             ->test(HistorialCitasFicha::class, ['ciudadanoId' => $this->ana->id]);
 
-        $this->assertCount(2, $bloque->instance()->futuras);
-        $this->assertCount(10, $bloque->instance()->pasadas);
-        $this->assertSame('29/10/2026', $bloque->instance()->pasadas->first()['cita']->fecha->format('d/m/Y'));
+        $this->assertCount(2, $bloque->get('futuras'));
+        $this->assertCount(10, $bloque->get('pasadas'));
+        $this->assertSame('29/10/2026', $bloque->get('pasadas')->first()['cita']->fecha->format('d/m/Y'));
         $bloque->assertSee('Ver más (15)')
             ->assertDontSee('01/09/2026');
 
         $bloque->call('verMas')
             ->assertSee('01/09/2026')
             ->assertDontSee('Ver más');
-        $this->assertCount(25, $bloque->instance()->pasadas);
+        $this->assertCount(25, $bloque->get('pasadas'));
     }
 }

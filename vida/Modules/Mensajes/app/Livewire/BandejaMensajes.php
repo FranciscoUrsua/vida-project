@@ -29,12 +29,12 @@ class BandejaMensajes extends Component
         abort_unless(auth()->check(), 401);
     }
 
-    #[Computed]
     /**
      * Hilos activos del usuario autenticado.
      *
      * @return Collection<int, MensajeParticipante>
      */
+    #[Computed]
     public function hilos(): Collection
     {
         return MensajeParticipante::where('usuario_id', auth()->id())

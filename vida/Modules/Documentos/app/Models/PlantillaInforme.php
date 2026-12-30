@@ -24,7 +24,7 @@ use Modules\Documentos\Enums\TipoInforme;
  * @property string $nombre
  * @property string|null $descripcion
  * @property TipoInforme $tipo_informe
- * @property array $secciones
+ * @property list<array<string, mixed>> $secciones
  * @property bool $activa
  * @property int $creada_por
  */

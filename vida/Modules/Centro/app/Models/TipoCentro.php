@@ -172,7 +172,7 @@ class TipoCentro extends Model
         });
     }
 
-    /** @return array{0: string, 1: string} */
+    /** @return array{0: model-property<static>, 1: model-property<static>} */
     public function columnasCacheDenominacion(): array
     {
         return ['nombre', 'siglas'];

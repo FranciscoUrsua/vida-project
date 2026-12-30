@@ -5,6 +5,7 @@ namespace Modules\Intervencion\Tests\Feature\Circuito;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Livewire\Component;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Modules\Intervencion\Http\Livewire\Herramientas\HerramientaEntrevista;
@@ -164,9 +165,11 @@ class EvaluacionObjetivosTest extends TestCase
     /**
      * Guarda la entrevista programando el siguiente seguimiento.
      *
-     * @param Testable $componente
+     * @template TComponent of Component
      *
-     * @return Testable
+     * @param Testable<TComponent> $componente
+     *
+     * @return Testable<TComponent>
      */
     private function guardarSeguimiento($componente)
     {

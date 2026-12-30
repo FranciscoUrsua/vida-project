@@ -181,7 +181,7 @@ class AgendaEncargoTest extends TestCase
             ->set('ciudadanoId', $this->ana->id);
 
         // La abogada es elegible como «profesional concreto» porque atiende citas (citas.atender)
-        $this->assertArrayHasKey($this->abogadaVallecas->id, $pagina->instance()->opcionesProfesionalesCita);
+        $this->assertArrayHasKey($this->abogadaVallecas->id, $pagina->get('opcionesProfesionalesCita'));
 
         $pagina->set('formSolicitud.tipo_cita_id', (string) $this->tipoCita->id)
             ->set('formSolicitud.destino', 'profesional_concreto')
