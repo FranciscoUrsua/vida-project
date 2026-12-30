@@ -26,7 +26,7 @@
 - **Tests:** las aserciones que siempre se cumplían se cambian por otras que comprueban algo (`assertModelExists`, `assertSoftDeleted`, la modalidad esperada de la cita…).
 - **Lo que queda, con motivo:** 28 entradas son guardas legítimas: PHPStan da por presente una relación o un campo que puede faltar por una baja lógica, por el ámbito o porque el registro aún no se ha guardado. Las 7 de tests son límites de tipos de Livewire, Mockery y PHPUnit. Detalle en BACKLOG §3.1.
 
-**Tests:** los 72 ficheros tocados pasan en la suite de Actions sobre la rama (run al cierre).
+**Tests:** suite completa en Actions sobre `bbca3c9a` (run 52644023823): 2.982 tests y un solo fallo, `EquivalenciaPaqueteTest`, que no tenía declarada la ampliación de idiomas y países. Declarada en el test, pasa en local (1.086 aserciones). Calidad en verde sobre `4d645e9d` (run 52644951212).
 
 ## 2026-12-30 — Consultas de la Historia Social y del plan (LHF-02)
 
