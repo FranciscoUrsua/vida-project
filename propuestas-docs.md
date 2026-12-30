@@ -35,3 +35,13 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Estado:** pendiente
 
 ---
+
+## PD-2026-12-31-01
+
+- **Fecha y hora:** 2026-12-31 00:03 (Europe/Madrid)
+- **Tarea:** Añadir el cargo profesional al detalle de auditoría de accesos.
+- **Fichero y sección:** `docs/manual-usuario/`, apartado sobre la auditoría de accesos o «Ver detalle» (localizar el apartado vigente al aplicar).
+- **Texto actual (literal):** El apartado explica el detalle del acceso sin indicar que incluye el cargo del profesional.
+- **Texto propuesto:** Añadir que el detalle muestra, bajo el nombre de quien accedió, su cargo y el centro correspondiente cuando estén disponibles.
+- **Motivo:** La vista ahora muestra el cargo entre el nombre y el centro para identificar mejor al profesional.
+- **Estado:** pendiente

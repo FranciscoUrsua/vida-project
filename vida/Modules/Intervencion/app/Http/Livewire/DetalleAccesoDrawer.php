@@ -101,7 +101,7 @@ class DetalleAccesoDrawer extends Component
         $consulta = app(AccesosExpedienteQuery::class);
 
         if ($this->historia === null) {
-            return $consulta->delAmbito(Auth::user()->uoSubtreeIds())->with(['user.profesional', 'ciudadano']);
+            return $consulta->delAmbito(Auth::user()->uoSubtreeIds())->with(['user.profesional.cargo', 'ciudadano']);
         }
 
         $ciudadano = Ciudadano::withoutGlobalScopes()->findOrFail($this->historia->ciudadano_id);
@@ -174,7 +174,7 @@ class DetalleAccesoDrawer extends Component
             return null;
         }
 
-        return $this->visibles()->with(['user.profesional', 'ciudadano'])->whereKey($this->auditId)->first();
+        return $this->visibles()->with(['user.profesional.cargo', 'ciudadano'])->whereKey($this->auditId)->first();
     }
 
     /**

@@ -1,5 +1,11 @@
 # CHANGELOG — VIDA 360 — Diciembre 2026
 
+## 2026-12-31 — Cargo en el detalle de auditoría de accesos
+
+- El drawer muestra el cargo del profesional entre su nombre y el centro, cuando el dato está disponible; carga la relación con el profesional para el detalle.
+- Documentación: PD-2026-12-31-01 para el Manual de usuario.
+- Validaciones: `npm run build`, `php artisan ui:auditar` y Pint pasan. `AuditoriaAccesosTest` no pudo conectar con PostgreSQL `vida_testing` en `127.0.0.1:5432`.
+
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
 ## 2026-12-30 — Valores restringidos de los catálogos (informe del 30 dic, tarea 1; `dab4c1cb`)

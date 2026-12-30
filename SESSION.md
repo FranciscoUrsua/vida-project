@@ -2,6 +2,8 @@
 
 **Última actualización:** 2026-12-30 (correcciones del informe del 30 dic hechas; estados anteriores conservados debajo)
 
+**31 dic — Cargo en auditoría de accesos:** el detalle del drawer muestra el cargo bajo el nombre y sobre el centro; se carga `user.profesional.cargo`. `npm run build`, `ui:auditar` y Pint pasan. El test acotado no pudo conectar con PostgreSQL `vida_testing` en `127.0.0.1:5432`. PD-2026-12-31-01 pendiente para el Manual de usuario. No se pudo consultar la nocturna ni sincronizar master: `gh` no identifica el host remoto y el sandbox impide escribir `.git/FETCH_HEAD`. Pendiente retomar con tests cuando la BD esté disponible y publicación ordinaria.
+
 **Correcciones del informe del 30 dic, `docs/instrucciones-cli/grok/2026-12-correcciones-informe-30-dic.md`:** hechas las tres tareas, un commit por tarea (detalle en el CHANGELOG).
 - El despliegue aplica la migración `2026_12_30_100003`, que solo renombra claves en `comun.pais`, `tipo_fichas.schema` y `fichas.schema_snapshot`; tiene `down()`.
 - DS-2026-12-30-02 y 03 aplicadas. Sin PD abiertas por este encargo. El hallazgo de `PlanPage` del mismo informe sigue sin hacer, por decisión del responsable.

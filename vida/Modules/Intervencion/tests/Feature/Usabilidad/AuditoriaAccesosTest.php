@@ -115,6 +115,7 @@ class AuditoriaAccesosTest extends TestCase
         Livewire::test(DetalleAccesoDrawer::class, ['historiaId' => $this->historiaAna->id])
             ->call('abrirDetalle', $audit->id)
             ->assertSee($this->tsNorte->nombreVisible())
+            ->assertSee($this->tsNorte->profesional->cargo->nombre)
             ->assertSee($audit->created_at->format('d/m/Y H:i:s'))
             ->assertSee('Canceló la prescripción de “Taller de autonomía”')
             ->assertSee('Una prescripción')

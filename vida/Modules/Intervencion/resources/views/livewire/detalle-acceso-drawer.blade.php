@@ -63,6 +63,9 @@
                     <dt class="col-4 text-body-secondary fw-normal">Quién</dt>
                     <dd class="col-8">
                         {{ $acceso->user?->nombreVisible() ?? '—' }}
+                        @if($cargo = $acceso->user?->profesional?->cargo?->nombre)
+                            <span class="d-block text-body-secondary">{{ $cargo }}</span>
+                        @endif
                         @if($uo = $this->uoDe($acceso))
                             <span class="d-block text-body-secondary">{{ $uo }}</span>
                         @endif
