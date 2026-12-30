@@ -205,8 +205,6 @@ Objetivo de cierre del producto: 31 de enero de 2027. La fecha de cierre de la v
 
 # 4. 🧹 MENORES
 
-**Correcciones del informe de calidad del 30 de diciembre** (2026-12-30): `CatalogoSistema` con «apátridas y refugiados» escrito a mano y sin exclusión por defecto, migración `2026_12_30_100002` que depende de código vivo y lista manual de migraciones de módulos en `phpstan.neon`. Encargo: [`docs/instrucciones-cli/grok/2026-12-correcciones-informe-30-dic.md`](docs/instrucciones-cli/grok/2026-12-correcciones-informe-30-dic.md). El hallazgo de `PlanPage` queda para más adelante.
-
 **Auditoría («Últimos accesos», usabilidad del 27 nov)**
 - Una escritura puede dar varias filas (una valoración crea `Valoracion` y `Ficha`; cancelar una prescripción de sesión da de baja también la inscripción). Agruparlas necesita un identificador de operación en `audits`, que no existe: diseño propio (columna nueva, escrita desde `AuditService` y el observer; sin tocar lo anterior).
 - En el detalle, los identificadores (plaza, plan, prestación…) siguen ocultos: su nombre puede revelar un centro o recurso que quien mira no ve, y el nombre de hoy puede no ser el del momento. Traducirlos exige una regla de visibilidad por campo; trabajo no pequeño.

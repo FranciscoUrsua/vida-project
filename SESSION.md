@@ -1,6 +1,11 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-30 (encargo de cierre LHF y menores hecho; estados anteriores conservados debajo)
+**Última actualización:** 2026-12-30 (correcciones del informe del 30 dic hechas; estados anteriores conservados debajo)
+
+**Correcciones del informe del 30 dic, `docs/instrucciones-cli/grok/2026-12-correcciones-informe-30-dic.md`:** hechas las tres tareas, un commit por tarea (detalle en el CHANGELOG).
+- El despliegue aplica la migración `2026_12_30_100003`, que solo renombra claves en `comun.pais`, `tipo_fichas.schema` y `fichas.schema_snapshot`; tiene `down()`.
+- DS-2026-12-30-02 y 03 aplicadas. Sin PD abiertas por este encargo. El hallazgo de `PlanPage` del mismo informe sigue sin hacer, por decisión del responsable.
+- **Siguiente paso:** revisar la próxima nocturna.
 
 **Cierre de LHF y menores (30 dic), `docs/instrucciones-cli/2026-12-29-cierre-low-hanging-fruit-y-menores.md`:** hecho. Detalle, medidas y runs en el CHANGELOG.
 - PR 4 (`5b8935fb`): PHPStan de 316 entradas a 35, menos consultas en Historia Social y plan, lenguas de signos y códigos del INE, y tres parches de dependencias.

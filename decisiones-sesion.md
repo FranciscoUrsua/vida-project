@@ -1540,7 +1540,7 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Además:** el Doc 9303 reserva todos los derechos de reproducción. No se versiona el PDF; con (a) o (b) habría que citar la fuente y transcribir solo los códigos y su denominación, o pedir autorización a la OACI.
 - **Respuesta (literal):** «DS-2026-12-29-03: solo en los campos de nacionalidad, sin XXX»
 - **Estado:** `aplicada`
-- **Dónde se aplicó:** `CatalogoSistema::scopeElegiblesEnCampo()`, opción `admite_sin_nacionalidad` del campo de catálogo, `comun.pais.csv` y migración `2026_12_30_100002`; CHANGELOG del 2026-12-30
+- **Dónde se aplicó:** `CatalogoSistema::scopeElegiblesEnCampo()`, `comun.pais.csv` y migración `2026_12_30_100002`; CHANGELOG del 2026-12-30. Desde la migración `2026_12_30_100003`, el valor del catálogo lleva `restringido = 'sin_nacionalidad'` y el campo, `admite_restringidos: ['sin_nacionalidad']` (antes `sin_nacionalidad` y `admite_sin_nacionalidad`)
 
 ---
 
@@ -1577,5 +1577,30 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Respuesta (literal):** «Claude CLI tiene prohibido tocad documentación, porque puede tener la tentación de cambiar algún requisito para que su código cumpla. Por eso le pido que no toque nada y que todo lo maneje con propuestas explícitas. Pero tú sí tienes acceso a modificar docs/, de manera que si hay algún encargo a Claude CLI que incluya cambio en la documentación, eso deberías hacerlo tú directamente»
 - **Estado:** `aplicada`
 - **Dónde se aplicó:** Grok cambia directamente `docs/` cuando un encargo suyo al CLI lo requiere, y lo cita en el commit; el CLI sigue sin tocar `docs/`, `AGENTS.md` ni `CLAUDE.md` y usa `PD-…` para lo que encuentre fuera del encargo. Primer caso: `docs/decisiones-tecnicas.md` §4.4 y el encargo del 30 dic.
+
+---
+
+## DS-2026-12-30-02
+
+- **Fecha y hora:** 2026-12-30 20:25 (Europe/Madrid)
+- **Tarea:** correcciones del informe del 30 dic, tareas 1 y 2 (migraciones de los tipos de ficha).
+- **Pregunta (literal):** «El encargo pide escribir en la tabla `tipos_ficha`, pero esa tabla no existe: el modelo TipoFicha usa `tipo_fichas`. ¿Uso `tipo_fichas` en las dos migraciones?»
+- **Por qué se pregunta:** el encargo manda parar si el código no dice lo que afirma. No hay otra tabla a la que pueda referirse.
+- **Respuesta (literal):** «Aplica las dos respuestas recomendadas a las dos cuestiones»
+- **Estado:** `aplicada` (sí, `tipo_fichas`)
+- **Dónde se aplicó:** migraciones `2026_12_30_100002` y `2026_12_30_100003`
+
+---
+
+## DS-2026-12-30-03
+
+- **Fecha y hora:** 2026-12-30 20:25 (Europe/Madrid)
+- **Tarea:** correcciones del informe del 30 dic, tarea 1 (cambio de `admite_sin_nacionalidad` a `admite_restringidos`).
+- **Pregunta (literal):** «Cada ficha guarda una copia del schema (`schema_snapshot`) y, al corregirla o retomar un borrador, se valida contra esa copia. El encargo solo renombra la opción en los tipos de ficha. Las fichas ya guardadas con la opción antigua dejarían de admitir «Apátrida» o «Refugiado» en Nacionalidad, y no se podrían corregir sin quitar ese valor. ¿Renombro también la clave en la copia de esas fichas?»
+- **Por qué se pregunta:** el encargo no menciona `fichas.schema_snapshot`, que es la copia histórica del schema. Lo usan `FichaPersonaService::corregir()`, `RegistrarFichaPersonaPage::campos()` y `SolicitudPrestacionService::guardarDatos()`.
+- **Opciones:** (a) la migración renombra la clave también en `fichas.schema_snapshot`, sin tocar datos ni el resto de la copia, y `down()` lo deshace (recomendada); (b) solo en los tipos de ficha: las fichas con la copia antigua pierden la opción.
+- **Respuesta (literal):** «Aplica las dos respuestas recomendadas a las dos cuestiones»
+- **Estado:** `aplicada` (opción a)
+- **Dónde se aplicó:** migración `2026_12_30_100003`
 
 ---

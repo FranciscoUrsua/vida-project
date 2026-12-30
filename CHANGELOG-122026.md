@@ -2,6 +2,27 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-30 — Valores restringidos de los catálogos (informe del 30 dic, tarea 1; `dab4c1cb`)
+
+- **Catálogo:** `CatalogoSistema` ya no nombra a apátridas y refugiados. Un valor con `atributos.restringido` (el motivo como valor) queda fuera de `deGrupo()` y `opcionesParaSelect()` por defecto; `incluyendoRestringidos()` lo vuelve a incluir, todos o por motivo. `etiquetaDe()` no filtra. `XXA`, `XXB` y `XXC` llevan el motivo `sin_nacionalidad`.
+- **Campos de ficha:** `admite_restringidos` (lista de motivos) sustituye a `admite_sin_nacionalidad`. En Tipos de ficha, el interruptor «Admite apátridas y refugiados» pasa a ser una lista de casillas, «Valores restringidos que admite», con las etiquetas que da el catálogo. Los motivos de cada grupo se consultan una vez por petición (`tieneRestringidos()`, `motivosRestringidos()`).
+- **Migración `2026_12_30_100003`:** renombra la marca en `comun.pais` y la opción en `tipo_fichas.schema` (el encargo decía `tipos_ficha`, DS-2026-12-30-02) y en `fichas.schema_snapshot` (DS-2026-12-30-03), porque las fichas se corrigen con su copia. `false` pasa a lista vacía. No toca `datos` ni nada más, y `down()` lo deshace.
+- **Consumidores de `deGrupo()`:** `ActividadPage`, `DirectorioPage` y `FichaPage` (grupos `comunitaria.*`) y `FormularioEventoComunitario` (`tipo_evento_agenda`) se quedan con la exclusión: son listas para elegir y sus grupos no tienen restringidos. `opcionesParaSelect()` y `opcionesParaSelectConPrefijo()`, igual. `elegiblesEnCampo()` incluye los motivos que admite el campo. Nadie pide `comun.pais` con `opcionesParaSelect()`. La carga de catálogos, la de prestaciones y la validación del schema no usan `deGrupo()` y siguen viendo el catálogo entero.
+
+**Tests:** TF-SDE-35 a 37 y el guardado desde el backoffice; `CampoCatalogoTest`, `FichaInicialTest` y `CargaCatalogosOficialesTest` en verde. Negativo de TF-SDE-35: sin el `whereNull` de `deGrupo()`, falla. `ui:auditar` sin infracciones.
+
+## 2026-12-30 — Migración `2026_12_30_100002` congelada (informe del 30 dic, tarea 2; `36ba964e`)
+
+- Usa `DB::table('tipo_fichas')` y el código literal `sociodemografica`, no el modelo ni el seeder, y lee el `id` del campo con `?? null`. Mismo efecto, nombre y fecha. Sigue cargando los países con `CargaCatalogosOficiales`, la excepción de `docs/decisiones-tecnicas.md` §4.4, con el motivo en su PHPDoc.
+
+**Tests:** TF-SDE-38. Negativo: sin el `?? null`, falla con «Undefined array key "id"».
+
+## 2026-12-30 — `phpstan.neon` vigilado (informe del 30 dic, tarea 3; `6042e622`)
+
+- TF-QC-37 compara `databaseMigrationsPath` con las carpetas `Modules/*/database/migrations` y nombra la que falta o sobra. Negativo: sin la línea de Mensajes, falla y la nombra.
+
+Los tres cambios no requieren actualización documental: ningún documento de `docs/` describe la opción ni la marca.
+
 ## 2026-12-30 — Apátridas y refugiados en los campos de nacionalidad (DS-2026-12-29-03)
 
 - **Catálogo:** `comun.pais` suma `XXA` (apátrida), `XXB` (refugiado, Convención de 1951) y `XXC` (refugiado, otros casos), con la marca `sin_nacionalidad`. `XXX` no entra. Se transcriben los tres códigos citando el Doc 9303 de la OACI; el PDF no se versiona.
