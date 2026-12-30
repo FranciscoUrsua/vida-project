@@ -2,6 +2,16 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-30 — Consultas de la Historia Social y del plan (LHF-02)
+
+- **Medida** (segunda carga HTTP como TS de referencia, `ConsultasExpedienteTest`): Historia Social 48 → 47; plan 66 → 62. Techos de 60 y 90 a 52 y 68.
+- **Plan:** el índice lateral cargaba enteros los objetivos, compromisos y participantes solo para saber si había alguno; ahora es una consulta de existencia (`PlanPage::seccionesConContenido`, −3).
+- **Valores nulos:** Livewire no recuerda un `#[Computed]` nulo. Sin plan firmado, `PisoFirmadoUpload` repetía la consulta (−1); sin unidad de convivencia, `UnidadConvivenciaPanel` también (−1).
+- **Planes de la persona:** el próximo seguimiento se lee de una vez para todos los planes, no con una consulta por plan. No baja la medida, porque el escenario tiene uno.
+- **Sin tocar:** las 7 y 11 lecturas de `colectivo_extra_protegido` y las de la historia en las policies. Son comprobaciones de acceso independientes y el encargo no permite memorizarlas; el diseño posible está en DS-2026-12-29-05 (pendiente).
+
+**Tests:** `ConsultasExpedienteTest`, `VisibilidadProtegidasParidadTest`, `AccesoPlanTest` y `PisoFirmadoTest` en verde. `ui:auditar`, sin infracciones.
+
 ## 2026-12-29 — Dependencias PHP con avisos de seguridad (DS-2026-12-29-04)
 
 `livewire/livewire` 4.4.10 → 4.4.14 (**crítico**, GHSA-cj62-77f8-5j8p: ejecución remota de código en componentes con paginación), `nette/php-generator` 4.2.6 → 4.2.7 (alto) y `openspout/openspout` 4.33.1 → 4.33.2 (medio), por avisos publicados el 28 y 29 dic que bloqueaban el hook de seguridad. Solo cambia `composer.lock`. `composer audit` sin avisos; en verde siete ficheros de pantallas con paginación (78 tests).

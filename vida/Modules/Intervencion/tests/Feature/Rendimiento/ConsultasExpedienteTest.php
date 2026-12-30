@@ -20,11 +20,11 @@ class ConsultasExpedienteTest extends TestCase
     use CircuitoTestSetup;
     use RefreshDatabase;
 
-    /** Techo de consultas de la Historia Social (48 medidas el 29 nov 2026, con margen). */
-    private const TECHO_HISTORIA = 60;
+    /** Techo de consultas de la Historia Social (47 medidas el 30 dic 2026, con margen). */
+    private const TECHO_HISTORIA = 52;
 
-    /** Techo de consultas de un plan (75 medidas el 29 nov 2026, con margen). */
-    private const TECHO_PLAN = 90;
+    /** Techo de consultas de un plan (62 medidas el 30 dic 2026, con margen). */
+    private const TECHO_PLAN = 68;
 
     /**
      * Escenario del circuito: Ana con historia y PISO en el CSS Norte, con dos objetivos.

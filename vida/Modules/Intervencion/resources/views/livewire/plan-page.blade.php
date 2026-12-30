@@ -433,10 +433,7 @@ $plan = $this->plan;
 $nc = [
     'datos'         => true,
     'diagnostico'   => (bool) ($plan?->diagnostico_social || $this->fichasDiagnostico->isNotEmpty()),
-    'objetivos'     => $plan?->objetivosGenerales->isNotEmpty() ?? false,
-    'ayto'          => $plan?->actuacionesAyuntamiento->isNotEmpty() ?? false,
-    'ciudadano'     => $plan?->actuacionesCiudadano->isNotEmpty() ?? false,
-    'participantes' => $plan?->participantesActivos->isNotEmpty() ?? false,
+    ...$this->seccionesConContenido,
     'firmas'        => $profesionalFirmado || $ciudadanoFirmado,
 ];
 @endphp

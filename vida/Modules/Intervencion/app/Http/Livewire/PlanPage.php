@@ -73,6 +73,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * @property-read FirmaPlan|null $firmaVigente
  * @property-read bool $puedeActivarse
  * @property-read array{nombre: string, nacimiento: string|null, domicilio: string|null, contacto: list<string>}|null $resumenPersona
+ * @property-read array{objetivos: bool, ayto: bool, ciudadano: bool, participantes: bool} $seccionesConContenido
  * @property-read Collection<int, mixed> $fichasDiagnostico
  * @property-read array<int, list<array{etiqueta: string, valor: string}>> $camposConDatoPorFicha
  * @property-read array<int, string> $tiposPlanes
@@ -264,6 +265,30 @@ class PlanPage extends Component
         }
 
         return $porFicha;
+    }
+
+    /**
+     * Qué secciones del plan tienen contenido, para el índice lateral. Solo su existencia: el
+     * contenido lo carga el componente de cada sección. En una consulta aparte y no con
+     * `loadExists()`, que dejaría atributos sin columna en el plan que se guarda.
+     *
+     * @return array{objetivos: bool, ayto: bool, ciudadano: bool, participantes: bool}
+     */
+    #[Computed]
+    public function seccionesConContenido(): array
+    {
+        $fila = $this->plan === null ? null : PlanDeIntervencion::withoutGlobalScopes()
+            ->whereKey($this->plan->id)
+            ->select('id')
+            ->withExists(['objetivosGenerales', 'actuacionesAyuntamiento', 'actuacionesCiudadano', 'participantesActivos'])
+            ->first();
+
+        return [
+            'objetivos' => (bool) $fila?->getAttribute('objetivos_generales_exists'),
+            'ayto' => (bool) $fila?->getAttribute('actuaciones_ayuntamiento_exists'),
+            'ciudadano' => (bool) $fila?->getAttribute('actuaciones_ciudadano_exists'),
+            'participantes' => (bool) $fila?->getAttribute('participantes_activos_exists'),
+        ];
     }
 
     /**

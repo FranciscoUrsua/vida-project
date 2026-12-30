@@ -1554,3 +1554,17 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Dónde se aplicó:** `vida/composer.lock`
 
 ---
+
+## DS-2026-12-29-05
+
+- **Fecha y hora:** 2026-12-30 (Europe/Madrid)
+- **Tarea:** LHF-02, consultas de la Historia Social y del plan.
+- **Pregunta (literal):** «¿Se puede recordar durante una misma petición si una persona está protegida, para no consultarlo en cada comprobación de acceso?»
+- **Por qué se pregunta:** hecho lo que no afecta a la seguridad, la repetición que queda es de comprobaciones de acceso: `AmbitoUsuario::historiaProtegida()` lee `colectivo_extra_protegido` 7 veces en la Historia Social y 11 en el plan, siempre de la misma persona, una por cada policy y componente que autoriza. El encargo prohíbe memorizar esa lectura sin decisión.
+- **Opciones:** (a) dejarlo como está: son lecturas por clave primaria, y cada comprobación ve el dato del momento (recomendada mientras no haya un problema de rendimiento medido). (b) Recordar la bandera por persona dentro de `AmbitoUsuario`, que ya vive lo que dura una petición o un trabajo de cola: ahorra unas 6 consultas en la Historia Social y 10 en el plan.
+- **Diseño si se elige (b):** clave por persona; nunca en caché compartida ni entre peticiones; se vacía al cambiar la protección (`ProteccionCiudadanoService` ya invalida el ámbito), al empezar cada trabajo de cola y al abrir una transacción que escriba. Las acciones que escriben la leen siempre de la base de datos. Riesgo: si otra petición protege a la persona a mitad de esta, el resto de esta petición no lo vería. Pruebas: proteger y desproteger en la misma petición, dos personas con distinto estado, dos trabajos seguidos en el mismo proceso, y rechazo al confirmar una acción tras protegerla.
+- **Respuesta (literal):** pendiente
+- **Estado:** `pendiente`
+- **Dónde se aplicó:** —
+
+---
