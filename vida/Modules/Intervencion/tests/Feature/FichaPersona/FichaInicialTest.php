@@ -56,6 +56,31 @@ class FichaInicialTest extends TestCase
     }
 
     #[Test]
+    public function solo_los_campos_de_nacionalidad_admiten_las_claves_sin_nacionalidad(): void
+    {
+        $tipo = TipoFicha::where('codigo', 'sociodemografica')->firstOrFail();
+        $admiten = fn (): array => collect($tipo->refresh()->schema['campos'])->where('admite_sin_nacionalidad', true)->pluck('id')->all();
+        $this->assertSame(['nacionalidad', 'segunda_nacionalidad'], $admiten());
+
+        // Instalación anterior: ficha sin la opción, con la etiqueta cambiada y un campo retirado
+        $schema = $tipo->schema;
+        unset($schema['campos'][1]['admite_sin_nacionalidad'], $schema['campos'][2]);
+        $schema['campos'] = array_values($schema['campos']);
+        $schema['campos'][1]['etiqueta'] = 'Nacionalidad actual';
+        $tipo->update(['schema' => $schema]);
+        CatalogoSistema::where('grupo', 'comun.pais')->where('clave', 'XXA')->delete();
+
+        $migracion = require module_path('Intervencion', 'database/migrations/2026_12_30_100002_admite_claves_sin_nacionalidad.php');
+        $migracion->up();
+        $migracion->up();
+
+        $this->assertSame(['nacionalidad'], $admiten());
+        $this->assertCount(9, $tipo->schema['campos']);
+        $this->assertSame('Nacionalidad actual', $tipo->schema['campos'][1]['etiqueta']);
+        $this->assertSame('Apátrida', CatalogoSistema::etiquetaDe('comun.pais', 'XXA'));
+    }
+
+    #[Test]
     public function tf_sde_33_volver_a_ejecutar_el_seeder_no_sobrescribe_un_schema_editado(): void
     {
         $tipo = TipoFicha::where('codigo', 'sociodemografica')->firstOrFail();

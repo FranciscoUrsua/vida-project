@@ -367,7 +367,7 @@ class Ficha extends Model
 
             // Una clave que ya no se puede elegir no se arrastra: se deja vacía y se avisa
             if (($campo['tipo'] ?? null) === 'catalogo' && ValorCampo::tieneValor($valor)
-                && ! CatalogoSistema::where('grupo', (string) ($campo['catalogo'] ?? ''))->where('clave', (string) $valor)->vigentes()->exists()) {
+                && ! CatalogoSistema::elegiblesEnCampo($campo)->where('clave', (string) $valor)->exists()) {
                 $avisos[] = [
                     'campo_id' => $campoId,
                     'etiqueta' => (string) ($campo['etiqueta'] ?? $campoId),

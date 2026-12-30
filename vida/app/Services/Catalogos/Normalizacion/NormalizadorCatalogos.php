@@ -92,7 +92,9 @@ class NormalizadorCatalogos
             throw new RuntimeException('Estados de la UE de Eurostat que no están en M49: '.implode(', ', $faltan));
         }
 
-        return $this->ordenarPorEtiqueta($filas);
+        $filas = $this->ordenarPorEtiqueta($filas);
+
+        return array_merge($filas, $this->sinNacionalidad(count($filas)));
     }
 
     /**
@@ -354,6 +356,42 @@ class NormalizadorCatalogos
             'equivalencias' => ['iso2' => null, 'm49' => null, 'ine' => null, 'hsu' => null],
             'fuente' => $this->fuente('eu_country_XKX.xml'),
         ];
+    }
+
+    /**
+     * Claves de la OACI para personas sin nacionalidad definida, detrás de los países (DS-2026-12-29-03).
+     *
+     * La marca `sin_nacionalidad` hace que solo se ofrezcan en los campos de ficha que las admiten.
+     *
+     * @param int $ultimo Orden del último país.
+     *
+     * @return list<array{clave: string, etiqueta: string, orden: int, atributos: array<string, mixed>, equivalencias: array<string, mixed>, fuente: string}>
+     *
+     * @throws RuntimeException Si una línea no tiene las tres columnas.
+     */
+    private function sinNacionalidad(int $ultimo): array
+    {
+        $fichero = 'oaci_9303_p3_sin_nacionalidad.csv';
+        $lineas = file($this->ruta($fichero), FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+        $filas = [];
+
+        foreach (array_slice($lineas, 1) as $linea) {
+            $columnas = str_getcsv($linea, ';', '"', '');
+            if (count($columnas) !== 3) {
+                throw new RuntimeException("{$fichero} tiene una línea sin sus tres columnas: {$linea}");
+            }
+
+            $filas[] = [
+                'clave' => (string) $columnas[0],
+                'etiqueta' => (string) $columnas[1],
+                'orden' => ++$ultimo,
+                'atributos' => ['sin_nacionalidad' => true, 'ue' => false],
+                'equivalencias' => ['iso2' => null, 'm49' => null, 'ine' => null, 'hsu' => null],
+                'fuente' => $this->fuente($fichero),
+            ];
+        }
+
+        return $filas;
     }
 
     /**

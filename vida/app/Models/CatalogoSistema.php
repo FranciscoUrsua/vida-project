@@ -95,6 +95,26 @@ class CatalogoSistema extends Model
     }
 
     /**
+     * Valores que se pueden elegir en un campo de ficha.
+     *
+     * Los marcados con `sin_nacionalidad` (apátridas y refugiados, DS-2026-12-29-03) son del catálogo
+     * de países, pero no valen como país de nacimiento: el campo tiene que admitirlos.
+     *
+     * @param Builder<CatalogoSistema> $query
+     * @param array<string, mixed> $campo Definición del campo en el schema.
+     *
+     * @return Builder<CatalogoSistema>
+     */
+    public function scopeElegiblesEnCampo(Builder $query, array $campo): Builder
+    {
+        $grupo = $campo['catalogo'] ?? null;
+
+        return $query
+            ->deGrupo(is_string($grupo) ? $grupo : '')
+            ->when(empty($campo['admite_sin_nacionalidad']), fn (Builder $q) => $q->whereNull('atributos->sin_nacionalidad'));
+    }
+
+    /**
      * Devuelve las opciones vigentes de un grupo en formato [clave => etiqueta]
      * listo para usar en selects de Filament.
      *

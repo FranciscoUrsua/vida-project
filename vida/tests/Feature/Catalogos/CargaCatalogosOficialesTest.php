@@ -184,8 +184,12 @@ class CargaCatalogosOficialesTest extends TestCase
         // Idioma sin código de dos letras: clave ISO 639-2
         $this->assertSame('rom', CatalogoSistema::where('grupo', 'comun.idioma')->where('equivalencias->iso639_3', 'rom')->value('clave'));
 
-        // Las claves especiales de la OACI quedan fuera hasta decidir cómo se tratan (DS-2026-12-29-03)
-        $this->assertSame(0, CatalogoSistema::where('grupo', 'comun.pais')->whereIn('clave', ['XXA', 'XXB', 'XXC', 'XXX'])->count());
+        // Personas sin nacionalidad: las tres claves de la OACI, sin XXX (DS-2026-12-29-03)
+        $this->assertSame(
+            ['XXA' => 'Apátrida', 'XXB' => 'Refugiado (Convención de 1951)', 'XXC' => 'Refugiado (otros casos)'],
+            CatalogoSistema::where('grupo', 'comun.pais')->where('atributos->sin_nacionalidad', true)->orderBy('orden')->pluck('etiqueta', 'clave')->all(),
+        );
+        $this->assertFalse(CatalogoSistema::where('grupo', 'comun.pais')->where('clave', 'XXX')->exists());
     }
 
     #[Test]
@@ -219,7 +223,7 @@ class CargaCatalogosOficialesTest extends TestCase
     {
         $paises = CatalogoSistema::where('grupo', 'comun.pais')->get()->keyBy('clave');
 
-        $this->assertCount(250, $paises);
+        $this->assertCount(253, $paises, '250 países y territorios y 3 claves sin nacionalidad.');
         $this->assertSame('108', $paises['ESP']->equivalencias['ine']);
         // El fichero del INE trae mal su alfa-2: se cruza por alfa-3 y numérico
         $this->assertSame('523', $paises['NIU']->equivalencias['ine']);
@@ -254,7 +258,7 @@ class CargaCatalogosOficialesTest extends TestCase
         }
 
         $this->assertSame(529, CatalogoSistema::where('grupo', 'comun.idioma')->count());
-        $this->assertSame(250, CatalogoSistema::where('grupo', 'comun.pais')->count());
+        $this->assertSame(253, CatalogoSistema::where('grupo', 'comun.pais')->count());
         $opciones = CatalogoSistema::opcionesParaSelect('comun.idioma');
         $this->assertArrayHasKey('ssp', $opciones);
         $this->assertArrayNotHasKey('ca', $opciones);

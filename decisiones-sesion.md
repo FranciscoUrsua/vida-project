@@ -1538,9 +1538,9 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Por qué se pregunta:** ya se ha podido consultar el Doc 9303, parte 3 (8.ª ed., 2021, parte E), y hay tres diferencias con lo aprobado en noviembre (ficha sociodemográfica, bloque A). (1) `XXX` no es «no consta»: es «persona de nacionalidad no especificada», cuando el Estado expedidor no ve necesario indicar otro código. (2) El Doc distingue `XXB` (refugiado según la Convención de 1951) de `XXC` (otro refugiado), que la tabla aprobada no recogía. (3) `comun.pais` se usa en «País de nacimiento», «Nacionalidad» y «Segunda nacionalidad»: al cargarlas, «Apátrida» o «Refugiado» se ofrecerían también como país de nacimiento.
 - **Opciones:** (a) cargarlas con el significado literal de la OACI y ofrecerlas solo en los campos de nacionalidad, lo que pide una opción nueva en el campo de catálogo (recomendada); (b) cargarlas en `comun.pais` y ofrecerlas en todos los campos de país; (c) no cargarlas y recoger la apatridia o el refugio en otro campo de la ficha.
 - **Además:** el Doc 9303 reserva todos los derechos de reproducción. No se versiona el PDF; con (a) o (b) habría que citar la fuente y transcribir solo los códigos y su denominación, o pedir autorización a la OACI.
-- **Respuesta (literal):** pendiente
-- **Estado:** `pendiente`
-- **Dónde se aplicó:** —
+- **Respuesta (literal):** «DS-2026-12-29-03: solo en los campos de nacionalidad, sin XXX»
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** `CatalogoSistema::scopeElegiblesEnCampo()`, opción `admite_sin_nacionalidad` del campo de catálogo, `comun.pais.csv` y migración `2026_12_30_100002`; CHANGELOG del 2026-12-30
 
 ---
 

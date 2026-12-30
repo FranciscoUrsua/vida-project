@@ -2,6 +2,14 @@
 
 > Entradas de diciembre 2026. Para meses anteriores, ver `CHANGELOG-112026.md`.
 
+## 2026-12-30 — Apátridas y refugiados en los campos de nacionalidad (DS-2026-12-29-03)
+
+- **Catálogo:** `comun.pais` suma `XXA` (apátrida), `XXB` (refugiado, Convención de 1951) y `XXC` (refugiado, otros casos), con la marca `sin_nacionalidad`. `XXX` no entra. Se transcriben los tres códigos citando el Doc 9303 de la OACI; el PDF no se versiona.
+- **Campos:** solo las ofrecen los campos de catálogo con `admite_sin_nacionalidad`, que se activa en Tipos de ficha («Admite apátridas y refugiados»). Está apagado por defecto. La misma regla, `CatalogoSistema::scopeElegiblesEnCampo()`, sirve al selector, a la validación al guardar y al pre-relleno.
+- **Ficha sociodemográfica:** la admiten «Nacionalidad» y «Segunda nacionalidad», no «País de nacimiento». La migración `2026_12_30_100002` lo aplica a las instalaciones existentes sin tocar lo que hayan cambiado en la ficha.
+
+**Tests:** 6 ficheros de catálogos y fichas, 69 pasados (398 aserciones). `ui:auditar` sin infracciones.
+
 ## 2026-12-30 — Baseline de PHPStan: de 316 entradas a 35 (LHF-01)
 
 | Fichero | Entradas/errores antes | Después |

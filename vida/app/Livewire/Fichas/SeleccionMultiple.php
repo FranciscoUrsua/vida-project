@@ -64,7 +64,7 @@ class SeleccionMultiple extends Component
     public function opciones(): array
     {
         if (($this->campo['origen'] ?? null) === 'catalogo') {
-            return array_map('strval', CatalogoSistema::opcionesParaSelect((string) ($this->campo['catalogo'] ?? '')));
+            return array_map('strval', CatalogoSistema::elegiblesEnCampo($this->campo)->pluck('etiqueta', 'clave')->all());
         }
 
         $opciones = [];
