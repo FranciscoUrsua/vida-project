@@ -39,6 +39,9 @@ class InstantaneaTest extends TestCase
     /** Tabla creada después de la instantánea, con clave foránea a TABLA (como una migración posterior). */
     private const POSTERIOR = 'instantanea_posterior';
 
+    /** Migración que retira la tabla heredada `apuntes` (DS-2026-12-29-01). */
+    private const RETIRADA_APUNTES = '2026_12_30_100001_retira_tabla_heredada_apuntes';
+
     private string $storage;
 
     protected function setUp(): void
@@ -217,6 +220,63 @@ class InstantaneaTest extends TestCase
 
         $this->assertSame('cambiado', $this->valor());
         $this->assertTrue(Schema::hasTable('migrations'));
+    }
+
+    /**
+     * TF-INST-09 — Una instantánea anterior a la retirada de la tabla heredada `apuntes` se restaura
+     * y las migraciones pendientes la retiran, si está vacía (DS-2026-12-29-01).
+     */
+    #[Test]
+    public function tf_inst_09_una_instantanea_con_la_tabla_heredada_vacia_se_restaura_y_la_retira(): void
+    {
+        $this->instantaneaConTablaHeredada(conFila: false);
+
+        $this->artisan('vida:instantanea:restaurar', ['nombre' => 'prueba', '--confirmar' => true])->assertSuccessful();
+
+        $this->assertSame('original', $this->valor());
+        $this->assertFalse(Schema::hasTable('apuntes'));
+        $this->assertTrue(DB::table('migrations')->where('migration', self::RETIRADA_APUNTES)->exists());
+    }
+
+    /** TF-INST-10 — Con filas, la restauración falla, se recupera el estado previo y la instantánea se conserva. [negativo] */
+    #[Test]
+    public function tf_inst_10_una_instantanea_con_filas_en_la_tabla_heredada_no_las_borra(): void
+    {
+        $this->instantaneaConTablaHeredada(conFila: true);
+        $volcado = config('vida.instantaneas.ruta').'/prueba/base.dump';
+        $suma = hash_file('sha256', $volcado);
+
+        $this->artisan('vida:instantanea:restaurar', ['nombre' => 'prueba', '--confirmar' => true])
+            ->expectsOutputToContain('Se recuperó el estado previo')
+            ->assertFailed();
+
+        $this->assertSame('cambiado', $this->valor());
+        $this->assertFalse(Schema::hasTable('apuntes'));
+        $this->assertSame($suma, hash_file('sha256', $volcado));
+    }
+
+    /** Instantánea de una base anterior a la retirada; después, la base queda ya sin la tabla. */
+    private function instantaneaConTablaHeredada(bool $conFila): void
+    {
+        $registro = (array) DB::table('migrations')->where('migration', self::RETIRADA_APUNTES)->sole();
+        $dejarComoEstaba = function () use ($registro): void {
+            Schema::dropIfExists('apuntes');
+            DB::table('migrations')->updateOrInsert(['migration' => self::RETIRADA_APUNTES], $registro);
+        };
+        $this->beforeApplicationDestroyed($dejarComoEstaba);
+
+        (require database_path('migrations/2026_03_11_153336_create_apuntes_table.php'))->up();
+        DB::table('migrations')->where('migration', self::RETIRADA_APUNTES)->delete();
+        if ($conFila) {
+            // Sin claves foráneas: la fila no necesita crear una historia fuera de la transacción de los tests
+            DB::statement('ALTER TABLE apuntes DROP CONSTRAINT apuntes_historia_social_id_foreign, DROP CONSTRAINT apuntes_profesional_id_foreign');
+            DB::table('apuntes')->insert(['historia_social_id' => 1, 'profesional_id' => 1, 'tipo' => 'anotacion']);
+        }
+        $this->artisan('vida:instantanea:crear', ['nombre' => 'prueba'])->assertSuccessful();
+
+        $dejarComoEstaba();
+        $this->cambiarDatos();
+        config(['vida.instantaneas.tras_restaurar' => ['migrate' => ['--force' => true]]]);
     }
 
     #[Test]

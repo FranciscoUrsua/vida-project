@@ -36,6 +36,14 @@
 
 **Tests:** suite completa en Actions sobre `bbca3c9a` (run 52644023823): 2.982 tests y un solo fallo, `EquivalenciaPaqueteTest`, que no tenía declarada la ampliación de idiomas y países. Declarada en el test, pasa en local (1.086 aserciones). Calidad en verde sobre `4d645e9d` (run 52644951212).
 
+## 2026-12-30 — Retirada de la tabla heredada `apuntes` (LHF-03, DS-2026-12-29-01)
+
+- **Migración `2026_12_30_100001`:** bloquea la tabla, cuenta todas sus filas (también las dadas de baja), comprueba claves foráneas y vistas que dependan de ella y la borra con `RESTRICT`, en una transacción. Con filas o dependencias falla y no cambia nada; si la tabla no existe, no hace nada. `down()` la recrea vacía. `plan_apuntes`, donde están los apuntes reales, no se toca.
+- **Comprobación previa, en solo lectura:** en la base compartida de local y staging, 0 filas y ninguna dependencia. En las dos instantáneas conocidas (`antes-datos-demo-2026-12-15` y `demo-ciam`), 0 filas.
+- **Instantáneas:** restaurar una anterior con la tabla vacía la retira al migrar; si tuviera filas, la restauración falla, recupera el estado previo y conserva la instantánea.
+
+**Tests:** `RetiradaTablaApuntesTest` (6) y TF-INST-09 y 10. Sin las guardas, los de protección fallan. Visibilidad de apuntes: 3 ficheros, 13 pasados.
+
 ## 2026-12-30 — Consultas de la Historia Social y del plan (LHF-02)
 
 - **Medida** (segunda carga HTTP como TS de referencia, `ConsultasExpedienteTest`): Historia Social 48 → 47; plan 66 → 62. Techos de 60 y 90 a 52 y 68.

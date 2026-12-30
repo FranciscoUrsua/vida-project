@@ -1518,8 +1518,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** LHF-03, retirar la tabla heredada `apuntes`.
 - **Pregunta (literal):** «Tabla `apuntes`: ¿autorizas preparar y publicar una migración destructiva exclusivamente para esa tabla obsoleta, previa comprobación de que está vacía (incluidos registros con baja lógica) y sin dependencias, con guardas transaccionales que impidan borrarla si hay datos? La integración en master activa la migración automática en staging.»
 - **Respuesta (literal):** «Sí, autorizar únicamente si se cumplen todas las comprobaciones; si no, dejar PR sin integrar».
-- **Estado:** pendiente de implementación y comprobación (decisión aprobada).
-- **Dónde se aplicó:** encargo `docs/instrucciones-cli/2026-12-29-cierre-low-hanging-fruit-y-menores.md` §3; BACKLOG §1. La autorización se limita a esa tabla y no permite ejecutar migraciones directamente en staging.
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** encargo `docs/instrucciones-cli/2026-12-29-cierre-low-hanging-fruit-y-menores.md` §3; migración `2026_12_30_100001_retira_tabla_heredada_apuntes` y CHANGELOG del 2026-12-30. La autorización se limita a esa tabla y no permite ejecutar migraciones directamente en staging.
 
 ## DS-2026-12-29-02
 

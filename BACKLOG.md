@@ -2,24 +2,13 @@
 
 Registro operativo único de ideas, mejoras, decisiones pendientes y deuda técnica. Los detalles de las decisiones de sesión (`DS-…`) y las propuestas documentales (`PD-…`) siguen en sus registros correspondientes; enlazar desde aquí los trabajos o decisiones aún pendientes.
 Actualizar con fecha y contexto breve al añadir cada entrada. Lo cerrado se retira (queda en el CHANGELOG y en git).
-**Reorganizado el 2026-11-27** en cuatro bloques; las entradas que trataban lo mismo se han fundido. La fecha entre paréntesis es la de la entrada más antigua fundida. **Revisión de vigencia: 2026-12-29**, contrastada con el código, CHANGELOG, decisiones y PD de `master`; conservar los pendientes no verificados.
+**Reorganizado el 2026-11-27** en bloques (el 1, *low hanging fruit*, se cerró el 2026-12-30; los demás conservan su número); las entradas que trataban lo mismo se han fundido. La fecha entre paréntesis es la de la entrada más antigua fundida. **Revisión de vigencia: 2026-12-29**, contrastada con el código, CHANGELOG, decisiones y PD de `master`; conservar los pendientes no verificados.
 
 La preparación de entornos, la aceptación manual y la configuración/implantación se gestionan fuera del BACKLOG: [guion de aceptación de staging](docs/pruebas/guion-pruebas-staging-ronda2.md) y [plan de implantación de Madrid](docs/referencia/municipios/Madrid/puesta-en-produccion-madrid.md). Si revelan un defecto o una capacidad genérica faltante, registrar aquí la tarea de producto.
 
-1. **Low hanging fruit** — impacto relevante con poco desarrollo (o sin desarrollo).
 2. **Bloqueantes de la 1.0** — desarrollo y documentación del producto pendientes para el cierre.
 3. **Versión 1.x / 2.0** — evolución y funcionalidades nuevas.
 4. **Menores** — ni urgentes ni importantes.
-
----
-
-# 1. 🍒 LOW HANGING FRUIT
-
-Encargo de cierre: [LHF restantes y menores definidos](docs/instrucciones-cli/2026-12-29-cierre-low-hanging-fruit-y-menores.md). No dar por cerrados los trabajos hasta verificar su ejecución.
-
-## Calidad de código y rendimiento
-
-**Tabla heredada `apuntes`** (2026-12-26, transversal): el modelo `App\Models\Apunte` se retiró en LHF-15, pero la migración `2026_03_11_153336_create_apuntes_table` sigue creando la tabla del stub de marzo; los apuntes reales están en `plan_apuntes`. DS-2026-12-29-01 autoriza la migración exclusivamente si se acredita que está vacía en las instalaciones existentes, incluidas bajas lógicas y sin dependencias externas, y se incorpora una guarda transaccional. PR independiente sin integrar si falla una comprobación.
 
 ---
 
