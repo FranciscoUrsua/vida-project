@@ -42,9 +42,9 @@ class SelectorCatalogo extends Component
     #[Locked]
     public string $grupo = '';
 
-    /** Si el campo admite las claves de personas sin nacionalidad (DS-2026-12-29-03). */
+    /** @var list<string> Motivos de los valores restringidos que admite el campo. */
     #[Locked]
-    public bool $admiteSinNacionalidad = false;
+    public array $admiteRestringidos = [];
 
     /** Identificador HTML del campo de búsqueda, para la etiqueta del formulario. */
     public string $idCampo = 'catalogo';
@@ -64,7 +64,7 @@ class SelectorCatalogo extends Component
     {
         return CatalogoSistema::elegiblesEnCampo([
             'catalogo' => $this->grupo,
-            'admite_sin_nacionalidad' => $this->admiteSinNacionalidad,
+            'admite_restringidos' => $this->admiteRestringidos,
         ])->pluck('etiqueta', 'clave')->all();
     }
 

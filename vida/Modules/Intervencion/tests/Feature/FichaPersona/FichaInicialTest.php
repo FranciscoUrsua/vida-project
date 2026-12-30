@@ -3,12 +3,17 @@
 namespace Modules\Intervencion\Tests\Feature\FichaPersona;
 
 use App\Models\CatalogoSistema;
+use App\Models\Ciudadano;
+use App\Models\User;
+use App\Support\Fichas\ValidadorDatosFicha;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
 use Modules\Intervencion\Database\Seeders\FichaSociodemograficaSeeder;
 use Modules\Intervencion\Http\Livewire\RegistrarValoracionPage;
+use Modules\Intervencion\Models\Ficha;
 use Modules\Intervencion\Models\TipoFicha;
 use Modules\Intervencion\Tests\Concerns\CircuitoTestSetup;
 use PHPUnit\Framework\Attributes\Test;
@@ -59,12 +64,12 @@ class FichaInicialTest extends TestCase
     public function solo_los_campos_de_nacionalidad_admiten_las_claves_sin_nacionalidad(): void
     {
         $tipo = TipoFicha::where('codigo', 'sociodemografica')->firstOrFail();
-        $admiten = fn (): array => collect($tipo->refresh()->schema['campos'])->where('admite_sin_nacionalidad', true)->pluck('id')->all();
+        $admiten = fn (): array => collect($tipo->refresh()->schema['campos'])->where('admite_restringidos', ['sin_nacionalidad'])->pluck('id')->all();
         $this->assertSame(['nacionalidad', 'segunda_nacionalidad'], $admiten());
 
         // Instalación anterior: ficha sin la opción, con la etiqueta cambiada y un campo retirado
         $schema = $tipo->schema;
-        unset($schema['campos'][1]['admite_sin_nacionalidad'], $schema['campos'][2]);
+        unset($schema['campos'][1]['admite_restringidos'], $schema['campos'][2]);
         $schema['campos'] = array_values($schema['campos']);
         $schema['campos'][1]['etiqueta'] = 'Nacionalidad actual';
         $tipo->update(['schema' => $schema]);
@@ -73,11 +78,62 @@ class FichaInicialTest extends TestCase
         $migracion = require module_path('Intervencion', 'database/migrations/2026_12_30_100002_admite_claves_sin_nacionalidad.php');
         $migracion->up();
         $migracion->up();
+        $this->migracionRestringidos()->up();
 
         $this->assertSame(['nacionalidad'], $admiten());
         $this->assertCount(9, $tipo->schema['campos']);
         $this->assertSame('Nacionalidad actual', $tipo->schema['campos'][1]['etiqueta']);
         $this->assertSame('Apátrida', CatalogoSistema::etiquetaDe('comun.pais', 'XXA'));
+    }
+
+    #[Test]
+    public function tf_sde_37_la_migracion_renombra_la_marca_y_respeta_lo_demas(): void
+    {
+        // Dado lo que dejó 2026_12_30_100002, con cambios de la instalación y una ficha guardada
+        $tipo = TipoFicha::where('codigo', 'sociodemografica')->firstOrFail();
+        $schema = $tipo->schema;
+        foreach ([1 => true, 2 => false] as $i => $admite) {
+            unset($schema['campos'][$i]['admite_restringidos']);
+            $schema['campos'][$i]['admite_sin_nacionalidad'] = $admite;
+        }
+        $schema['campos'][1]['etiqueta'] = 'Nacionalidad actual';
+        $schema['campos'][1]['propio'] = ['vacio' => (object) [], 'decimal' => 1.0];
+        $json = (string) json_encode($schema, JSON_PRESERVE_ZERO_FRACTION);
+        DB::table('tipo_fichas')->where('id', $tipo->id)->update(['schema' => $json]);
+
+        $ficha = Ficha::create([
+            'ciudadano_id' => Ciudadano::factory()->create()->id, 'tipo_ficha_id' => $tipo->id, 'schema_snapshot' => [],
+            'profesional_id' => User::factory()->create()->id, 'datos' => ['nacionalidad' => 'XXB'], 'completada' => true,
+        ]);
+        DB::table('fichas')->where('id', $ficha->id)->update(['schema_snapshot' => $json]);
+        DB::table('catalogos_sistema')->where('grupo', 'comun.pais')->where('clave', 'XXA')->update(['atributos' => '{"sin_nacionalidad": true, "ue": false, "propio": 1}']);
+
+        $leer = fn (): array => [
+            DB::table('tipo_fichas')->where('id', $tipo->id)->value('schema'),
+            DB::table('fichas')->where('id', $ficha->id)->value('schema_snapshot'),
+        ];
+        $antes = $leer();
+
+        // Cuando se aplica
+        $this->migracionRestringidos()->up();
+
+        // Entonces solo cambia la clave, en el tipo y en la copia de la ficha
+        $esperado = $schema;
+        foreach ([1 => ['sin_nacionalidad'], 2 => []] as $i => $motivos) {
+            unset($esperado['campos'][$i]['admite_sin_nacionalidad']);
+            $esperado['campos'][$i]['admite_restringidos'] = $motivos;
+        }
+        foreach ($leer() as $guardado) {
+            $this->assertJsonStringEqualsJsonString((string) json_encode($esperado), $guardado);
+        }
+        $this->assertEquals(['restringido' => 'sin_nacionalidad', 'ue' => false, 'propio' => 1], CatalogoSistema::where('grupo', 'comun.pais')->where('clave', 'XXA')->sole()->atributos);
+        $this->assertSame(['nacionalidad' => 'XXB'], $ficha->fresh()->datos);
+        $this->assertContains('XXB', ValidadorDatosFicha::valoresPermitidos(['origen' => 'catalogo'] + $ficha->fresh()->schema_snapshot['campos'][1]));
+
+        // Y down() lo devuelve a como estaba
+        $this->migracionRestringidos()->down();
+        $this->assertSame($antes, $leer());
+        $this->assertEquals(['sin_nacionalidad' => true, 'ue' => false, 'propio' => 1], CatalogoSistema::where('grupo', 'comun.pais')->where('clave', 'XXA')->sole()->atributos);
     }
 
     #[Test]
@@ -122,5 +178,10 @@ class FichaInicialTest extends TestCase
         $pagina = Livewire::test(RegistrarValoracionPage::class, ['historia' => $this->historiaAna])->instance();
         $this->assertInstanceOf(RegistrarValoracionPage::class, $pagina);
         $this->assertArrayNotHasKey($tipo->id, $pagina->fichasDisponibles());
+    }
+
+    private function migracionRestringidos(): object
+    {
+        return require module_path('Intervencion', 'database/migrations/2026_12_30_100003_generaliza_valores_restringidos.php');
     }
 }

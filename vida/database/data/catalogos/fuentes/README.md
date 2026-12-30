@@ -47,7 +47,7 @@ Notas:
 - M49 no recoge Taiwán ni Kosovo: van sin región ni código M49. `XKX` es la clave de la UE para Kosovo; el
   Doc 9303 de la OACI usa `RKS`.
 - Claves de la OACI para personas sin nacionalidad definida (DS-2026-12-29-03): `XXA`, `XXB` y `XXC`, con
-  `atributos.sin_nacionalidad`, solo se ofrecen en los campos de ficha que las admiten. `XXX` (nacionalidad no
+  `atributos.restringido = 'sin_nacionalidad'`, solo se ofrecen en los campos de ficha que las admiten. `XXX` (nacionalidad no
   especificada) no entra. `oaci_9303_p3_sin_nacionalidad.csv` es la única fuente que no es el fichero original:
   el [Doc 9303, parte 3](https://www.icao.int/sites/default/files/publications/DocSeries/9303_p3_cons_es.pdf)
   reserva todos los derechos de reproducción y no se versiona.

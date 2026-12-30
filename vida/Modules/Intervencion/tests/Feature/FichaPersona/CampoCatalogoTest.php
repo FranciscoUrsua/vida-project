@@ -299,7 +299,7 @@ class CampoCatalogoTest extends TestCase
             // Kosovo también es una clave especial, pero es un país
             ->set('busqueda', 'kosovo')->assertSee('Kosovo');
 
-        Livewire::test(SelectorCatalogo::class, ['grupo' => 'comun.pais', 'admiteSinNacionalidad' => true])
+        Livewire::test(SelectorCatalogo::class, ['grupo' => 'comun.pais', 'admiteRestringidos' => ['sin_nacionalidad']])
             ->set('busqueda', 'apatrida')->assertSee('Apátrida')
             ->call('elegir', 'XXA')->assertSet('valor', 'XXA');
     }
@@ -309,7 +309,7 @@ class CampoCatalogoTest extends TestCase
     {
         $campos = [
             $this->campoPais(),
-            $this->campoPais(['id' => 'nacionalidad', 'etiqueta' => 'Nacionalidad', 'orden' => 2, 'admite_sin_nacionalidad' => true]),
+            $this->campoPais(['id' => 'nacionalidad', 'etiqueta' => 'Nacionalidad', 'orden' => 2, 'admite_restringidos' => ['sin_nacionalidad']]),
         ];
         $this->tipo->update(['schema' => ['campos' => $campos]]);
 
@@ -328,7 +328,61 @@ class CampoCatalogoTest extends TestCase
 
         $this->assertNotContains('XXA', ValidadorDatosFicha::valoresPermitidos($campo));
         $this->assertContains('ESP', ValidadorDatosFicha::valoresPermitidos($campo));
-        $this->assertContains('XXA', ValidadorDatosFicha::valoresPermitidos($campo + ['admite_sin_nacionalidad' => true]));
+        $this->assertContains('XXA', ValidadorDatosFicha::valoresPermitidos($campo + ['admite_restringidos' => ['sin_nacionalidad']]));
+    }
+
+    #[Test]
+    public function tf_sde_35_los_valores_restringidos_no_salen_del_catalogo_si_no_se_piden(): void
+    {
+        $claves = ['XXA', 'XXB', 'XXC'];
+
+        // Dado el catálogo de países cargado, cuando se pide sin más, no aparecen [negativo]
+        $opciones = array_keys(CatalogoSistema::opcionesParaSelect('comun.pais'));
+        $this->assertContains('ESP', $opciones);
+        $this->assertSame([], array_values(array_intersect($claves, $opciones)));
+        $this->assertSame(0, CatalogoSistema::deGrupo('comun.pais')->whereIn('clave', $claves)->count());
+
+        // Cuando se piden todos o los de su motivo, en cualquier orden, sí; los de otro motivo, no
+        $cuantos = fn ($consulta): int => $consulta->whereIn('clave', $claves)->count();
+        $this->assertSame(3, $cuantos(CatalogoSistema::deGrupo('comun.pais')->incluyendoRestringidos()));
+        $this->assertSame(3, $cuantos(CatalogoSistema::incluyendoRestringidos(['sin_nacionalidad'])->deGrupo('comun.pais')));
+        $this->assertSame(0, $cuantos(CatalogoSistema::deGrupo('comun.pais')->incluyendoRestringidos(['otro_motivo'])));
+
+        $this->assertTrue(CatalogoSistema::tieneRestringidos('comun.pais'));
+        $this->assertFalse(CatalogoSistema::tieneRestringidos('comun.idioma'));
+    }
+
+    #[Test]
+    public function tf_sde_36_una_ficha_guardada_muestra_la_etiqueta_de_un_valor_restringido(): void
+    {
+        $this->tipo->update(['schema' => ['campos' => [
+            $this->campoPais(['id' => 'nacionalidad', 'etiqueta' => 'Nacionalidad', 'admite_restringidos' => ['sin_nacionalidad']]),
+        ]]]);
+        $ficha = $this->registrar(['nacionalidad' => 'XXB'], $this->tipo->fresh());
+
+        // Aunque el tipo de ficha deje de admitirlo
+        $this->tipo->update(['schema' => ['campos' => [$this->campoPais(['id' => 'nacionalidad', 'etiqueta' => 'Nacionalidad'])]]]);
+
+        Livewire::actingAs($this->tsNorte)->test(VerFichaPage::class, ['historia' => $this->historiaAna, 'ficha' => $ficha])
+            ->assertSee('Refugiado (Convención de 1951)');
+    }
+
+    #[Test]
+    public function el_backoffice_guarda_los_motivos_restringidos_que_admite_un_campo(): void
+    {
+        $admin = User::create(['email' => 'admin.res@vida360.test', 'password' => 'secreto', 'email_verified_at' => now(), 'primer_acceso' => false]);
+        $admin->syncRoles(['adm_sistema']);
+        $this->actingAs($admin);
+
+        $componente = Livewire::test(EditTipoFicha::class, ['record' => $this->tipo->getRouteKey()])
+            ->assertSee('Apátrida, Refugiado (Convención de 1951), Refugiado (otros casos)');
+        $bloques = $componente->get('data.schema');
+        $pais = array_key_first($bloques);
+        $this->assertSame([], $bloques[$pais]['data']['admite_restringidos']);
+
+        $componente->set("data.schema.{$pais}.data.admite_restringidos", ['sin_nacionalidad'])->call('save')->assertHasNoErrors();
+
+        $this->assertSame(['sin_nacionalidad'], $this->tipo->fresh()->schema['campos'][0]['admite_restringidos']);
     }
 
     /**

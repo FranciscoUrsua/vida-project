@@ -28,6 +28,10 @@ use Illuminate\Support\Carbon;
  * deja de estar vigente (`vigente_hasta`), para que las fichas antiguas sigan
  * mostrando su etiqueta (`etiquetaDe()`).
  *
+ * Valores restringidos: los que llevan `atributos.restringido`, con el motivo como valor, no se
+ * ofrecen por defecto. Hay que pedirlos (`incluyendoRestringidos()`) o que el campo de ficha
+ * admita su motivo (`admite_restringidos`). Ejemplo: DS-2026-12-29-03.
+ *
  * @property int $id
  * @property string $grupo
  * @property string $clave Código estable del valor (en los catálogos oficiales, el código estándar).
@@ -45,6 +49,9 @@ use Illuminate\Support\Carbon;
  */
 class CatalogoSistema extends Model
 {
+    /** Ámbito que `scopeDeGrupo()` añade a la consulta para dejar fuera los valores restringidos. */
+    private const SIN_RESTRINGIDOS = 'sin_restringidos';
+
     protected $table = 'catalogos_sistema';
 
     protected $fillable = [
@@ -64,13 +71,36 @@ class CatalogoSistema extends Model
     /**
      * Filtra el catálogo por grupo, vigentes hoy (activos y dentro de vigencia) y orden visible.
      *
+     * Deja fuera los valores restringidos, salvo que la consulta use `incluyendoRestringidos()`.
+     *
      * @param Builder<CatalogoSistema> $query
      *
      * @return Builder<CatalogoSistema>
      */
     public function scopeDeGrupo(Builder $query, string $grupo): Builder
     {
+        if (! in_array(self::SIN_RESTRINGIDOS, $query->removedScopes(), true)) {
+            $query->withGlobalScope(self::SIN_RESTRINGIDOS, fn (Builder $q) => $q->whereNull('atributos->restringido'));
+        }
+
         return $query->where('grupo', $grupo)->vigentes()->orderBy('orden')->orderBy('etiqueta');
+    }
+
+    /**
+     * Vuelve a incluir los valores restringidos que excluye `scopeDeGrupo()`, antes o después de llamarlo.
+     *
+     * @param Builder<CatalogoSistema> $query
+     * @param list<string> $motivos Motivos que se incluyen; vacío = todos.
+     *
+     * @return Builder<CatalogoSistema>
+     */
+    public function scopeIncluyendoRestringidos(Builder $query, array $motivos = []): Builder
+    {
+        return $query
+            ->withoutGlobalScope(self::SIN_RESTRINGIDOS)
+            ->when($motivos !== [], fn (Builder $q) => $q->where(
+                fn (Builder $o) => $o->whereNull('atributos->restringido')->orWhereIn('atributos->restringido', $motivos),
+            ));
     }
 
     /**
@@ -97,8 +127,7 @@ class CatalogoSistema extends Model
     /**
      * Valores que se pueden elegir en un campo de ficha.
      *
-     * Los marcados con `sin_nacionalidad` (apátridas y refugiados, DS-2026-12-29-03) son del catálogo
-     * de países, pero no valen como país de nacimiento: el campo tiene que admitirlos.
+     * Los restringidos solo entran si el campo admite su motivo en `admite_restringidos`.
      *
      * @param Builder<CatalogoSistema> $query
      * @param array<string, mixed> $campo Definición del campo en el schema.
@@ -108,15 +137,43 @@ class CatalogoSistema extends Model
     public function scopeElegiblesEnCampo(Builder $query, array $campo): Builder
     {
         $grupo = $campo['catalogo'] ?? null;
+        $motivos = $campo['admite_restringidos'] ?? [];
+        $motivos = is_array($motivos) ? array_values(array_filter($motivos, 'is_string')) : [];
 
+        // Sin motivos no se llama al scope: para él, una lista vacía son todos
         return $query
             ->deGrupo(is_string($grupo) ? $grupo : '')
-            ->when(empty($campo['admite_sin_nacionalidad']), fn (Builder $q) => $q->whereNull('atributos->sin_nacionalidad'));
+            ->when($motivos !== [], fn (Builder $q) => $q->incluyendoRestringidos($motivos));
+    }
+
+    /** Si el grupo tiene algún valor restringido. */
+    public static function tieneRestringidos(string $grupo): bool
+    {
+        return self::motivosRestringidos($grupo) !== [];
+    }
+
+    /**
+     * Motivos de restricción de un grupo, cada uno con las etiquetas de sus valores.
+     *
+     * Se consulta una vez por grupo y petición: los formularios lo piden en cada repintado.
+     *
+     * @return array<string, string> [motivo => «etiqueta, etiqueta…»]
+     */
+    public static function motivosRestringidos(string $grupo): array
+    {
+        return once(function () use ($grupo): array {
+            $etiquetas = [];
+            foreach (static::where('grupo', $grupo)->whereNotNull('atributos->restringido')->orderBy('orden')->get() as $valor) {
+                $etiquetas[(string) ($valor->atributos['restringido'] ?? '')][] = $valor->etiqueta;
+            }
+
+            return array_map(fn (array $grupoDeEtiquetas): string => implode(', ', $grupoDeEtiquetas), $etiquetas);
+        });
     }
 
     /**
      * Devuelve las opciones vigentes de un grupo en formato [clave => etiqueta]
-     * listo para usar en selects de Filament.
+     * listo para usar en selects de Filament. Sin los valores restringidos.
      *
      * @param string $grupo Grupo de catálogo a consultar.
      *

@@ -8,6 +8,7 @@ use App\Models\CatalogoSistema;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Builder;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -216,10 +217,11 @@ class TipoFichaResource extends Resource
                                                 ->live()
                                                 ->required()
                                                 ->helperText('La ficha guarda el código del valor elegido. Con fichas cumplimentadas no se puede cambiar el catálogo.'),
-                                            Toggle::make('admite_sin_nacionalidad')
-                                                ->label('Admite apátridas y refugiados')
-                                                ->helperText('Actívalo solo en los campos de nacionalidad, no en los de país de nacimiento o residencia.')
-                                                ->visible(fn (Get $get): bool => CatalogoSistema::where('grupo', $get('catalogo'))->whereNotNull('atributos->sin_nacionalidad')->exists()),
+                                            CheckboxList::make('admite_restringidos')
+                                                ->label('Valores restringidos que admite')
+                                                ->options(fn (Get $get): array => CatalogoSistema::motivosRestringidos((string) $get('catalogo')))
+                                                ->helperText('No se ofrecen en el campo si no se marcan. Márcalos solo donde tengan sentido: «Apátrida» vale como nacionalidad, no como país de nacimiento.')
+                                                ->visible(fn (Get $get): bool => CatalogoSistema::tieneRestringidos((string) $get('catalogo'))),
                                         ]),
 
                                     Builder\Block::make('seleccion_multiple')

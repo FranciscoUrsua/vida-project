@@ -71,7 +71,7 @@
                         <livewire:fichas.selector-catalogo
                             wire:model.live="{{ $prefijo }}.{{ $campo['id'] }}"
                             :grupo="$campo['catalogo'] ?? ''"
-                            :admite-sin-nacionalidad="! empty($campo['admite_sin_nacionalidad'])"
+                            :admite-restringidos="$campo['admite_restringidos'] ?? []"
                             :id-campo="$idCampo"
                             :deshabilitado="(bool) $deshabilitado"
                             :wire:key="'catalogo-'.$prefijo.'-'.$campo['id']" />

@@ -187,7 +187,7 @@ class CargaCatalogosOficialesTest extends TestCase
         // Personas sin nacionalidad: las tres claves de la OACI, sin XXX (DS-2026-12-29-03)
         $this->assertSame(
             ['XXA' => 'Apátrida', 'XXB' => 'Refugiado (Convención de 1951)', 'XXC' => 'Refugiado (otros casos)'],
-            CatalogoSistema::where('grupo', 'comun.pais')->where('atributos->sin_nacionalidad', true)->orderBy('orden')->pluck('etiqueta', 'clave')->all(),
+            CatalogoSistema::where('grupo', 'comun.pais')->where('atributos->restringido', 'sin_nacionalidad')->orderBy('orden')->pluck('etiqueta', 'clave')->all(),
         );
         $this->assertFalse(CatalogoSistema::where('grupo', 'comun.pais')->where('clave', 'XXX')->exists());
     }

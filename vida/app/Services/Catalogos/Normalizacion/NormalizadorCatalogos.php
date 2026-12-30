@@ -361,7 +361,7 @@ class NormalizadorCatalogos
     /**
      * Claves de la OACI para personas sin nacionalidad definida, detrás de los países (DS-2026-12-29-03).
      *
-     * La marca `sin_nacionalidad` hace que solo se ofrezcan en los campos de ficha que las admiten.
+     * Van restringidas: solo se ofrecen en los campos de ficha que admiten el motivo `sin_nacionalidad`.
      *
      * @param int $ultimo Orden del último país.
      *
@@ -385,7 +385,7 @@ class NormalizadorCatalogos
                 'clave' => (string) $columnas[0],
                 'etiqueta' => (string) $columnas[1],
                 'orden' => ++$ultimo,
-                'atributos' => ['sin_nacionalidad' => true, 'ue' => false],
+                'atributos' => ['restringido' => 'sin_nacionalidad', 'ue' => false],
                 'equivalencias' => ['iso2' => null, 'm49' => null, 'ine' => null, 'hsu' => null],
                 'fuente' => $this->fuente($fichero),
             ];
