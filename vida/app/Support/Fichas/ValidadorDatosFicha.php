@@ -48,8 +48,7 @@ final class ValidadorDatosFicha
 
             $valor = $datos[$id];
             $vigente = is_string($valor)
-                && is_string($campo['catalogo'] ?? null)
-                && CatalogoSistema::where('grupo', $campo['catalogo'])->where('clave', $valor)->vigentes()->exists();
+                && CatalogoSistema::elegiblesEnCampo($campo)->where('clave', $valor)->exists();
 
             if (! $vigente) {
                 $errores["{$prefijo}.{$id}"] = 'Elige un valor de la lista.';
@@ -124,7 +123,7 @@ final class ValidadorDatosFicha
     public static function valoresPermitidos(array $campo): array
     {
         $valores = ($campo['origen'] ?? null) === 'catalogo'
-            ? array_map('strval', array_keys(CatalogoSistema::opcionesParaSelect((string) ($campo['catalogo'] ?? ''))))
+            ? array_map('strval', CatalogoSistema::elegiblesEnCampo($campo)->pluck('clave')->all())
             : array_values(array_filter(array_map(
                 fn ($opcion) => is_array($opcion) && is_string($opcion['valor'] ?? null) ? $opcion['valor'] : null,
                 is_array($campo['opciones'] ?? null) ? $campo['opciones'] : [],

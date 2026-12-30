@@ -53,8 +53,8 @@ class FichaSociodemograficaSeeder extends Seeder
     {
         $definicion = [
             ['pais_nacimiento', 'catalogo', 'País de nacimiento', ['catalogo' => 'comun.pais']],
-            ['nacionalidad', 'catalogo', 'Nacionalidad', ['catalogo' => 'comun.pais']],
-            ['segunda_nacionalidad', 'catalogo', 'Segunda nacionalidad', ['catalogo' => 'comun.pais']],
+            ['nacionalidad', 'catalogo', 'Nacionalidad', ['catalogo' => 'comun.pais', 'admite_sin_nacionalidad' => true]],
+            ['segunda_nacionalidad', 'catalogo', 'Segunda nacionalidad', ['catalogo' => 'comun.pais', 'admite_sin_nacionalidad' => true]],
             ['anio_llegada_espana', 'numero', 'Año de llegada a España', ['descripcion' => 'Año con cuatro cifras. Solo si nació fuera de España.']],
             ['idioma_principal', 'catalogo', 'Idioma principal', ['catalogo' => 'comun.idioma']],
             ['nivel_estudios', 'catalogo', 'Estudios terminados de mayor nivel', ['catalogo' => 'comun.nivel_estudios']],

@@ -5,7 +5,7 @@
 **Cierre de LHF y menores (30 dic), `docs/instrucciones-cli/2026-12-29-cierre-low-hanging-fruit-y-menores.md`:** hecho. Detalle, medidas y runs en el CHANGELOG.
 - PR 4 (`5b8935fb`): PHPStan de 316 entradas a 35, menos consultas en Historia Social y plan, lenguas de signos y códigos del INE, y tres parches de dependencias.
 - PR 5: apátridas y refugiados en los campos de nacionalidad (DS-2026-12-29-03).
-- PR aparte: retirada de la tabla `apuntes` (DS-2026-12-29-01).
+- PR 6 (`2ff9dff5`): retirada de la tabla `apuntes` (DS-2026-12-29-01).
 - Ninguna DS abierta. PD-2026-12-30-01 pendiente. Lo que queda está en BACKLOG §3.1 (residuo de PHPStan) y §4 (catálogos).
 - **Siguiente paso:** la revisión de usabilidad por perfiles, a cargo del responsable, y revisar la próxima nocturna.
 

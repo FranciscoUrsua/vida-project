@@ -145,7 +145,7 @@ class EquivalenciaPaqueteTest extends TestCase
 
     /**
      * Declara la ampliación de `comun.idioma` y `comun.pais`: las filas nuevas son solo lenguas de
-     * signos, Taiwán y Kosovo; en las que ya estaban solo cambian el orden y el código del INE.
+     * signos, Taiwán, Kosovo y las claves de apátridas y refugiados (DS-2026-12-29-03); en las que ya estaban solo cambian el orden y el código del INE.
      *
      * @param list<array<string, mixed>> $esperada
      * @param list<array<string, mixed>> $foto
@@ -165,7 +165,7 @@ class EquivalenciaPaqueteTest extends TestCase
         foreach ($signos as $fila) {
             $this->assertTrue(json_decode((string) $fila['atributos'], true)['lengua_signos'] ?? false, "{$fila['clave']} es lengua de signos");
         }
-        $this->assertEqualsCanonicalizing(['comun.pais|TWN', 'comun.pais|XKX'], array_keys(array_diff_key($nuevas, $signos)));
+        $this->assertEqualsCanonicalizing(['comun.pais|TWN', 'comun.pais|XKX', 'comun.pais|XXA', 'comun.pais|XXB', 'comun.pais|XXC'], array_keys(array_diff_key($nuevas, $signos)));
 
         foreach ($esperada as $i => $fila) {
             if (! $ampliado($fila)) {

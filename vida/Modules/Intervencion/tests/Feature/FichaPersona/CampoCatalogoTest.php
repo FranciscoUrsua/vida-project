@@ -6,6 +6,7 @@ use App\Filament\Resources\TipoFichaResource\Pages\EditTipoFicha;
 use App\Livewire\Fichas\SelectorCatalogo;
 use App\Models\CatalogoSistema;
 use App\Models\User;
+use App\Support\Fichas\ValidadorDatosFicha;
 use App\Support\Fichas\ValorCampo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -287,6 +288,47 @@ class CampoCatalogoTest extends TestCase
         // Catálogo corto: se lista entero sin escribir
         $corto = Livewire::test(SelectorCatalogo::class, ['grupo' => 'comun.situacion_laboral']);
         $this->assertCount(9, $corto->get('resultados'));
+    }
+
+    #[Test]
+    public function las_claves_sin_nacionalidad_solo_se_ofrecen_en_los_campos_que_las_admiten(): void
+    {
+        Livewire::test(SelectorCatalogo::class, ['grupo' => 'comun.pais'])
+            ->set('busqueda', 'apatrida')->assertDontSee('Apátrida')
+            ->call('elegir', 'XXA')->assertSet('valor', null)
+            // Kosovo también es una clave especial, pero es un país
+            ->set('busqueda', 'kosovo')->assertSee('Kosovo');
+
+        Livewire::test(SelectorCatalogo::class, ['grupo' => 'comun.pais', 'admiteSinNacionalidad' => true])
+            ->set('busqueda', 'apatrida')->assertSee('Apátrida')
+            ->call('elegir', 'XXA')->assertSet('valor', 'XXA');
+    }
+
+    #[Test]
+    public function el_servicio_rechaza_una_clave_sin_nacionalidad_en_un_campo_que_no_la_admite(): void
+    {
+        $campos = [
+            $this->campoPais(),
+            $this->campoPais(['id' => 'nacionalidad', 'etiqueta' => 'Nacionalidad', 'orden' => 2, 'admite_sin_nacionalidad' => true]),
+        ];
+        $this->tipo->update(['schema' => ['campos' => $campos]]);
+
+        $ficha = $this->registrar(['pais' => 'SYR', 'nacionalidad' => 'XXB'], $this->tipo->fresh());
+        $this->assertSame('XXB', $ficha->datos['nacionalidad']);
+        $this->assertSame('Refugiado (Convención de 1951)', ValorCampo::mostrar($campos[1], 'XXB'));
+
+        $this->expectException(ValidationException::class);
+        $this->registrar(['pais' => 'XXB'], $this->tipo->fresh());
+    }
+
+    #[Test]
+    public function una_seleccion_multiple_de_paises_tampoco_las_admite_por_defecto(): void
+    {
+        $campo = ['tipo' => 'seleccion_multiple', 'origen' => 'catalogo', 'catalogo' => 'comun.pais'];
+
+        $this->assertNotContains('XXA', ValidadorDatosFicha::valoresPermitidos($campo));
+        $this->assertContains('ESP', ValidadorDatosFicha::valoresPermitidos($campo));
+        $this->assertContains('XXA', ValidadorDatosFicha::valoresPermitidos($campo + ['admite_sin_nacionalidad' => true]));
     }
 
     /**

@@ -213,8 +213,13 @@ class TipoFichaResource extends Resource
                                                 ->label('Catálogo del que salen los valores')
                                                 ->options(fn (): array => self::catalogosDisponibles())
                                                 ->searchable()
+                                                ->live()
                                                 ->required()
                                                 ->helperText('La ficha guarda el código del valor elegido. Con fichas cumplimentadas no se puede cambiar el catálogo.'),
+                                            Toggle::make('admite_sin_nacionalidad')
+                                                ->label('Admite apátridas y refugiados')
+                                                ->helperText('Actívalo solo en los campos de nacionalidad, no en los de país de nacimiento o residencia.')
+                                                ->visible(fn (Get $get): bool => CatalogoSistema::where('grupo', $get('catalogo'))->whereNotNull('atributos->sin_nacionalidad')->exists()),
                                         ]),
 
                                     Builder\Block::make('seleccion_multiple')

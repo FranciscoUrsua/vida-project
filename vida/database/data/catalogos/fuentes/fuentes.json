@@ -86,5 +86,13 @@
         "fecha_descarga": "2026-12-29",
         "version": "20261209-0",
         "fuente": "Oficina de Publicaciones de la UE, language 20261209-0"
+    },
+    "oaci_9303_p3_sin_nacionalidad.csv": {
+        "organismo": "Organización de Aviación Civil Internacional (OACI)",
+        "titulo": "Doc 9303, parte 3, parte E: códigos para las personas sin nacionalidad definida (transcripción de tres códigos)",
+        "url": "https://www.icao.int/sites/default/files/publications/DocSeries/9303_p3_cons_es.pdf",
+        "fecha_descarga": "2026-12-29",
+        "version": "8.ª edición, 2021",
+        "fuente": "OACI, Doc 9303 parte 3, 8.ª ed. 2021"
     }
 }

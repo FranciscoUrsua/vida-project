@@ -28,6 +28,7 @@ El comando de normalización **no** se ejecuta al desplegar.
 | `eu_language_lenguas_signos.zip` | Oficina de Publicaciones de la UE | `comun.idioma` (nombres en español de las lenguas de signos) | Reutilización autorizada citando la fuente (Decisión 2011/833/UE) |
 | `Correspondencia_INEPyT_ISO3166-1.xlsx` | INE | `comun.pais` → `equivalencias.ine`; fila de Taiwán | Reutilización citando la fuente (aviso legal del INE; Ley 37/2007) |
 | `eu_country_XKX.xml` | Oficina de Publicaciones de la UE | `comun.pais`, fila de Kosovo | Reutilización autorizada citando la fuente (Decisión 2011/833/UE) |
+| `oaci_9303_p3_sin_nacionalidad.csv` | OACI | `comun.pais`, claves `XXA`, `XXB` y `XXC` | Transcripción de tres códigos y su denominación citando la fuente; el documento reserva todos los derechos |
 | `cldr_es_languages.json` | Unicode Consortium (CLDR 49.0.0) | `comun.idioma` (nombres en español) | Unicode License v3 |
 
 Notas:
@@ -45,6 +46,8 @@ Notas:
   tienen código del INE y quedan a nulo; Antillas Neerlandesas (392) no tiene código ISO y no entra.
 - M49 no recoge Taiwán ni Kosovo: van sin región ni código M49. `XKX` es la clave de la UE para Kosovo; el
   Doc 9303 de la OACI usa `RKS`.
-- Claves de la OACI para personas sin nacionalidad definida (`XXA`, `XXB`, `XXC`, `XXX`): sin cargar
-  (DS-2026-12-29-03). El [Doc 9303, parte 3](https://www.icao.int/sites/default/files/publications/DocSeries/9303_p3_cons_es.pdf)
-  se puede consultar, pero no se versiona: reserva todos los derechos de reproducción.
+- Claves de la OACI para personas sin nacionalidad definida (DS-2026-12-29-03): `XXA`, `XXB` y `XXC`, con
+  `atributos.sin_nacionalidad`, solo se ofrecen en los campos de ficha que las admiten. `XXX` (nacionalidad no
+  especificada) no entra. `oaci_9303_p3_sin_nacionalidad.csv` es la única fuente que no es el fichero original:
+  el [Doc 9303, parte 3](https://www.icao.int/sites/default/files/publications/DocSeries/9303_p3_cons_es.pdf)
+  reserva todos los derechos de reproducción y no se versiona.
