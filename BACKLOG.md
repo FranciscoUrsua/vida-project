@@ -19,16 +19,6 @@ Encargo de cierre: [LHF restantes y menores definidos](docs/instrucciones-cli/20
 
 ## Calidad de código y rendimiento
 
-**Reducir el baseline de PHPStan** (2026-11-29) · transversal
-- Baseline por módulo y trinquete (`reportUnmatchedIgnoredErrors: true`), conforme a `AGENTS.md` §5. A 29 dic, se comprueban **316 entradas (375 ocurrencias según `count`)** en los 13 ficheros: 192 entradas en código (204 ocurrencias) y 124 en tests (171); el 27 dic eran 333 (394). Por ocurrencias en código: Centro 56, Intervención 33, Mensajes 31, Agenda 19, `app` 19, Usuarios 2, Prestaciones 16, Documentos 14, Supervisión 11, Ciudadanía 2, Organización 1, Escalas 0. Se retiran según se corrigen; nunca se añaden.
-- Lo que más pesa: tipos de colecciones en `return.type`/`argument.type` (shapes de `map()`), firmas de Filament con `Model` genérico (`getEloquentQuery()`, `$record->centro`), relaciones sin genéricos y las factories (`method.childReturnType`).
-- `nullsafe.neverNull` y `nullCoalesce.*` (unos 25): no se tocan sin revisar cada relación; varias pueden venir nulas en ejecución (clave ajena nullable o registros con baja lógica) aunque PHPStan las tipe como no nulas.
-- Guardas de nulo que PHPStan da por imposibles sobre columnas NOT NULL pero con el modelo todavía sin guardar (`HorarioCentro::esLaborable()`, `Centro::exigirTipoActivo()`, `AsignacionProfesional` en `creating`, `ConfiguracionEfectivaCentro::tipo()`) y guardas en policies (`InscripcionSesionPolicy`): se mantienen a propósito; en el baseline.
-- Tests: revisar las 124 entradas (171 ocurrencias), principalmente tipos de factories y propiedades dinámicas. El encargo de cierre no autoriza rebajar el nivel de análisis ni crear nuevas supresiones; conservar excepciones justificadas y concretar cualquier deuda de diseño residual.
-
-**Rendimiento: consultas repetidas en la Historia Social y el plan** (2026-11-29) · Intervención
-- Última medición registrada, 26 dic (LHF-13): Historia Social 48 consultas y plan 66 (con el bloque de prescripciones de LHF-03); `ConsultasExpedienteTest` fija los techos en 60 y 90. Se mide con `VIDA_INFORME_CONSULTAS=1`. La repetición más clara es `colectivo_extra_protegido` (7× y 11×), desde `CiudadanoPolicy`, `AmbitoUsuario` y `HistoriaSocial`, además de consultas de policies y ámbito. Una eventual memoización por petición en la ruta de autorización precisa diseño y pruebas propios (validez, cambios de protección y adscripción, workers).
-
 **Tabla heredada `apuntes`** (2026-12-26, transversal): el modelo `App\Models\Apunte` se retiró en LHF-15, pero la migración `2026_03_11_153336_create_apuntes_table` sigue creando la tabla del stub de marzo; los apuntes reales están en `plan_apuntes`. DS-2026-12-29-01 autoriza la migración exclusivamente si se acredita que está vacía en las instalaciones existentes, incluidas bajas lógicas y sin dependencias externas, y se incorpora una guarda transaccional. PR independiente sin integrar si falla una comprobación.
 
 ---
@@ -47,6 +37,12 @@ Objetivo de cierre del producto: 31 de enero de 2027. La fecha de cierre de la v
 # 3. 🚀 VERSIÓN 1.x / 2.0
 
 ## 3.1 Versión 1.x — evolución de lo que ya existe
+
+**Residuo del baseline de PHPStan** (2026-12-30, transversal; cerrado LHF-01, de 316 entradas a 35)
+- **28 entradas (34 errores) de guardas legítimas**, que no se quitan: PHPStan da por presente una relación o un campo que puede faltar, por baja lógica, por el ámbito o porque el registro aún no se ha guardado (`InscripcionSesionPolicy`, `HistoriaSocialPolicy`, `HorarioCentro::esLaborable()`, `Centro::exigirTipoActivo()`, `AsignacionProfesional`, `ConfiguracionEfectivaCentro::tipo()`, pantallas de Supervisión, `ResolverFuentesInforme`…). Para retirarlas habría que declarar esas relaciones como opcionales en los modelos, uno a uno.
+- **7 entradas (8 errores) de tests:** `assertSeeLivewire()` lo registra Livewire en ejecución y PHPStan no lo ve (5), el tipo de `shouldReceive()` en Mockery (1) y una comparación repetida tras cambiar el orden en `PlazasRecursosTest` (1).
+
+**Lecturas repetidas de la protección de la persona** (2026-12-30, Intervención; resto de LHF-02): 7 en la Historia Social y 11 en el plan, una por comprobación de acceso. Recordarlas durante la petición pide decisión: diseño y riesgos en DS-2026-12-29-05.
 
 **Tipos de valoración** (2026-12-28, Intervención; fuera de la 1.0 por DS-2026-12-28-01): `TipoValoracion` agrupa fichas en orden, pero no tiene pantalla de configuración ni la usa ninguna pantalla. Añadir ambas cosas. Ejemplo de partida: `vida/tests/Fixtures/EjemploValoracionAsp.php`.
 
@@ -231,6 +227,7 @@ Objetivo de cierre del producto: 31 de enero de 2027. La fecha de cierre de la v
 - Haversine en PHP en `PrescribirRecursoModal::opcionesDestino()`: PostGIS solo si una instalación pasa de 100 colecciones de plazas; ningún mundo ni paquete del repositorio declara colecciones.
 
 **Catálogos (encargo del 29 dic)**
-- `comun.pais`: faltan el fichero oficial de equivalencias de países con el INE (IDA-Padrón; con él entra Taiwán) y el PDF del Doc 9303 de la OACI para las claves especiales (`XXA`, `XXB`, `XXC`, `XXX`, `XKX`).
-- `comun.idioma` sin lenguas de signos: DS-2026-12-29-02 aprueba incorporar lenguas de signos vivas acreditadas mediante fuente oficial, con clave ISO 639-3 cuando no tengan otra admitida, sin añadir todas las lenguas orales de ese nivel. El fichero oficial SIL `iso-639-3.tab` ya está versionado y contiene `ssp`/`csc`; falta adaptar el criterio de normalización y verificar la fuente que acredita la categoría de lenguas de signos. Encargo §4.
+- `comun.pais`: las claves de la OACI para personas sin nacionalidad definida (`XXA`, `XXB`, `XXC`, `XXX`) esperan respuesta a DS-2026-12-29-03.
+- `comun.pais`: 9 territorios sin código del INE, porque su tabla no los recoge. La equivalencia `hsu` sigue vacía, sin fuente.
+- `comun.idioma`: 35 lenguas de signos solo tienen el nombre inglés de SIL (`nombre_es = false`); ninguna fuente oficial consultada las nombra en español.
 

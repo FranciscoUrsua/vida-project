@@ -1527,8 +1527,8 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Tarea:** MN-01, catálogo de idiomas.
 - **Pregunta (literal):** «Catálogo de idiomas: el fichero oficial ISO 639-3 sí existe. ¿Ampliamos el catálogo para incluir lenguas de signos vivas de ese nivel, conservando las claves actuales y sin añadir miles de lenguas orales nuevas?»
 - **Respuesta (literal):** «Sí, lenguas de signos vivas con fuente oficial verificable (recomendado)».
-- **Estado:** pendiente de implementación (decisión aprobada; especificación actualizada).
-- **Dónde se aplicó:** `docs/decisiones-tecnicas.md` §19.1, encargo `docs/instrucciones-cli/2026-12-29-cierre-low-hanging-fruit-y-menores.md` §4; BACKLOG §4.
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** `docs/decisiones-tecnicas.md` §19.1, encargo `docs/instrucciones-cli/2026-12-29-cierre-low-hanging-fruit-y-menores.md` §4; `57501191`: `NormalizadorCatalogos`, `idiomas.csv` y la migración `2026_12_29_100001`.
 
 ## DS-2026-12-29-03
 
