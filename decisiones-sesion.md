@@ -1568,3 +1568,14 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Dónde se aplicó:** BACKLOG §3.1 (retirado el pendiente) y CHANGELOG
 
 ---
+
+## DS-2026-12-30-01
+
+- **Fecha y hora:** 2026-12-30 20:20 (Europe/Madrid)
+- **Tarea:** encargo `docs/instrucciones-cli/grok/2026-12-correcciones-informe-30-dic.md` (cambios de documentación de los encargos al CLI).
+- **Pregunta (literal):** sin pregunta previa: indicación directa de Francisco a Grok.
+- **Respuesta (literal):** «Claude CLI tiene prohibido tocad documentación, porque puede tener la tentación de cambiar algún requisito para que su código cumpla. Por eso le pido que no toque nada y que todo lo maneje con propuestas explícitas. Pero tú sí tienes acceso a modificar docs/, de manera que si hay algún encargo a Claude CLI que incluya cambio en la documentación, eso deberías hacerlo tú directamente»
+- **Estado:** `aplicada`
+- **Dónde se aplicó:** Grok cambia directamente `docs/` cuando un encargo suyo al CLI lo requiere, y lo cita en el commit; el CLI sigue sin tocar `docs/`, `AGENTS.md` ni `CLAUDE.md` y usa `PD-…` para lo que encuentre fuera del encargo. Primer caso: `docs/decisiones-tecnicas.md` §4.4 y el encargo del 30 dic.
+
+---

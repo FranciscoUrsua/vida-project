@@ -2,9 +2,9 @@
 
 **Origen:** informe de calidad del 2026-12-30 (del 29 dic, 23:43, al 30 dic, 01:51, hora de Madrid; commits `d63aede5..d21e1b08`, PR 4, 5 y 6). Francisco pidió el 30 dic 2026 «Prepara las instrucciones para Claude» y dejó fuera el hallazgo 1 del informe (`PlanPage`): **no toques `PlanPage`** en este encargo.
 **Fecha:** 2026-12-30. Escrito sobre `master` en `d21e1b08`. Las líneas y los nombres de abajo son de ese commit. Si algo se ha movido o el código no dice lo que aquí se afirma, **para y abre una `DS-…`**. Comprueba el contenido, no solo el número de línea.
-**Estado:** listo para aplicar.
+**Estado:** listo para aplicar. Actualizado el 30 dic, 20:22, antes de aplicarse: la documentación la cambia Grok (DS-2026-12-30-01).
 **Destinatario:** Claude CLI. Si lo aplica Codex, rigen `AGENTS.md` y no `CLAUDE.md` (`AGENTS.md` §7).
-**Quién aplica qué:** el CLI toca el código de aplicación (`vida/app`, `vida/Modules`), las migraciones, `vida/phpstan.neon`, los tests y los ficheros de la raíz que le corresponden: `CHANGELOG-122026.md`, `SESSION.md`, `BACKLOG.md`, `propuestas-docs.md` y `decisiones-sesion.md`. **No** toca `AGENTS.md`, `CLAUDE.md` ni `docs/`. El cambio de documentación va como `PD-…` en `propuestas-docs.md`, y las dudas como `DS-…` en `decisiones-sesion.md`. Los commits que toquen esos registros citan la PD o DS, como exige el hook `commit-msg`.
+**Quién aplica qué:** el CLI toca el código de aplicación (`vida/app`, `vida/Modules`), las migraciones, `vida/phpstan.neon`, los tests y los ficheros de la raíz que le corresponden: `CHANGELOG-122026.md`, `SESSION.md`, `BACKLOG.md`, `propuestas-docs.md` y `decisiones-sesion.md`. **No** toca `AGENTS.md`, `CLAUDE.md` ni `docs/`. La documentación que pide este encargo ya la ha cambiado Grok (DS-2026-12-30-01): `docs/decisiones-tecnicas.md` §4.4. Si al aplicarlo ves que otro documento de `docs/` queda desfasado, no abras una `PD-…`: dilo en el cierre y lo actualiza Grok. Las dudas van como `DS-…` en `decisiones-sesion.md`.
 **Orden:** tareas 1 a 3, en ese orden (1 baja-media; 2 y 3 baja). Un commit por tarea.
 
 Ninguna tarea cambia reglas de negocio. DS-2026-12-29-03 sigue igual: `XXA`, `XXB` y `XXC` solo se ofrecen en los campos de nacionalidad, y `XXX` no se carga.
@@ -73,7 +73,7 @@ Una instalación nueva que ejecute todas las migraciones desde cero puede fallar
 1. Sustituye el modelo y la constante por `DB::table('tipos_ficha')` y el código literal de la ficha (el valor de `FichaSociodemograficaSeeder::CODIGO` en `d21e1b08`). Decodifica y codifica el `schema` como JSON a mano. Escribe con `DB::table()->where('id', …)->update()`, sin eventos de modelo.
 2. Protege el acceso: `($campo['id'] ?? null)`.
 3. Mantén exactamente lo que hace hoy: mismas condiciones, respeto de lo que la instalación haya cambiado, sin vuelta atrás.
-4. La carga del catálogo puede seguir llamando a `CargaCatalogosOficiales::paises()` si copiarla dentro de la migración no es razonable. En ese caso, deja en el PHPDoc de la migración una línea que explique por qué es una excepción deliberada, y abre una `PD-…` para recoger en `docs/decisiones-tecnicas.md` la regla «las migraciones usan `DB::table()` y literales, no modelos ni constantes de seeders; excepción: la carga de catálogos oficiales por su servicio, citando el motivo».
+4. La carga del catálogo puede seguir llamando a `CargaCatalogosOficiales::paises()` si copiarla dentro de la migración no es razonable: es la excepción que admite `docs/decisiones-tecnicas.md` §4.4. En ese caso, deja en el PHPDoc de la migración una línea con el motivo. Aplica §4.4 también a la migración nueva de la tarea 1.
 5. Esta migración ya se ha ejecutado en staging. El cambio solo afecta a instalaciones nuevas: **no** cambies su nombre ni su fecha, y no añadas pasos.
 
 **Tests.** `FichaInicialTest` (que hace `require` de esta migración, línea 73) sigue en verde sin cambiar aserciones. Añade:
@@ -109,7 +109,7 @@ Una instalación nueva que ejecute todas las migraciones desde cero puede fallar
 - **`SESSION.md`:** estado de estas tareas.
 - **`BACKLOG.md`:** la entrada de §4 «Correcciones del informe de calidad del 30 de diciembre» (subida con esta instrucción): retírala al terminar, como se hace con lo cerrado, y deja el detalle en el CHANGELOG.
 - **`decisiones-sesion.md`:** las `DS-…` que abras. Actualiza «Dónde se aplicó» de DS-2026-12-29-03 con los nombres nuevos (`restringido`, `admite_restringidos`).
-- **`propuestas-docs.md`:** la `PD-…` de la tarea 2 si aplica, y otra si algún documento de `docs/` describe `admite_sin_nacionalidad` o el atributo `sin_nacionalidad` (comprueba con `git grep -n sin_nacionalidad -- docs`).
+- **`propuestas-docs.md`:** nada de este encargo. En `d83356cf` ningún documento de `docs/` describe `admite_sin_nacionalidad` ni el atributo `sin_nacionalidad`; si al terminar alguno queda desfasado, dilo en el cierre.
 
 ## Qué NO hacer
 
@@ -126,7 +126,7 @@ Una instalación nueva que ejecute todas las migraciones desde cero puede fallar
 - Pint `--test` y PHPStan nivel 6 en verde, sin entradas nuevas en el baseline.
 - `CampoCatalogoTest`, `FichaInicialTest`, `CargaCatalogosOficialesTest`, `TF-SDE-35` a `TF-SDE-38` y `TF-QC-37` en verde. El run de «Calidad de código» del último commit, en verde.
 - `CatalogoSistema` y `TipoFichaResource` no nombran `sin_nacionalidad`; `opcionesParaSelect('comun.pais')` no devuelve `XXA`, `XXB` ni `XXC`; los campos de nacionalidad los siguen ofreciendo.
-- `2026_12_30_100002` no importa modelos ni seeders (salvo la excepción documentada del servicio de carga).
+- `2026_12_30_100002` y la migración nueva cumplen `docs/decisiones-tecnicas.md` §4.4 (salvo la excepción documentada del servicio de carga).
 - `phpstan.neon` vigilado por `TF-QC-37`.
 - `CHANGELOG-122026.md` y `SESSION.md` al día; la entrada de `BACKLOG.md` §4 retirada.
-- Las `DS-…` y `PD-…` abiertas, si las hay, listadas en el cierre.
+- Las `DS-…` abiertas y los documentos de `docs/` que hayan quedado desfasados, si los hay, listados en el cierre.

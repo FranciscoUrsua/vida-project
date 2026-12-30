@@ -214,6 +214,14 @@ Las entidades principales de dominio que admiten baja usan `SoftDeletes`. No se 
 
 ---
 
+### 4.4 Migraciones congeladas: `DB::table()` y literales
+
+**Decisión (30 dic 2026, informe de calidad del 30 dic):** una migración tiene que hacer siempre lo mismo que hacía el día que se escribió, también en una instalación nueva que ejecute todas desde cero. Por eso las migraciones de datos usan `DB::table()` y valores literales (códigos, claves, nombres de campo), no modelos Eloquent (scopes, casts, observers y eventos pueden cambiar), constantes de seeders ni servicios de la aplicación. Leen los JSON con acceso defensivo (`?? null`), porque cada instalación puede haber cambiado sus datos.
+
+Excepción admitida: la carga de un catálogo oficial puede seguir llamando a su servicio de carga cuando copiarlo dentro de la migración no es razonable. La migración lo dice en su PHPDoc, con el motivo.
+
+---
+
 ## 5. Gestión del proyecto
 
 ### 5.1 Mensajes de commit
