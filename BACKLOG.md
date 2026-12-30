@@ -216,6 +216,5 @@ Objetivo de cierre del producto: 31 de enero de 2027. La fecha de cierre de la v
 - Haversine en PHP en `PrescribirRecursoModal::opcionesDestino()`: PostGIS solo si una instalación pasa de 100 colecciones de plazas; ningún mundo ni paquete del repositorio declara colecciones.
 
 **Catálogos (encargo del 29 dic)**
-- `comun.pais`: 9 territorios sin código del INE, porque su tabla no los recoge. La equivalencia `hsu` sigue vacía, sin fuente.
-- `comun.idioma`: 35 lenguas de signos solo tienen el nombre inglés de SIL (`nombre_es = false`); ninguna fuente oficial consultada las nombra en español.
+- `comun.pais`: la equivalencia `hsu` sigue vacía en los 253 países, sin fuente.
 
