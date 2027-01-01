@@ -1,3 +1,3 @@
 #!/usr/bin/env bash
-# Revisión de seguridad completa (dependencias, JS y código propio).
-exec bash "$(git rev-parse --show-toplevel)/vida/security-check.sh"
+# Revisión de seguridad completa. Bloquea por el código propio; las dependencias solo avisan.
+exec bash "$(git rev-parse --show-toplevel)/vida/security-check.sh" --hook

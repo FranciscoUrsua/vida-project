@@ -243,7 +243,7 @@ Se instalan una vez por copia del repositorio, desde la raíz:
 git config core.hooksPath .githooks
 ```
 
-- `pre-commit`: la revisión de seguridad completa (`vida/security-check.sh`). Sustituye a la copia manual en `.git/hooks`, que git deja de leer al cambiar `core.hooksPath`; si hay otros hooks propios ahí, hay que llevarlos a `.githooks/`.
+- `pre-commit`: la revisión de seguridad completa (`vida/security-check.sh --hook`). Bloquea por problemas del código propio; las vulnerabilidades de dependencias de terceros solo avisan, y quien falla por ellas es el workflow «Security». Sustituye a la copia manual en `.git/hooks`, que git deja de leer al cambiar `core.hooksPath`; si hay otros hooks propios ahí, hay que llevarlos a `.githooks/`.
 - `commit-msg`: rechaza los commits que cambian `AGENTS.md`, `CLAUDE.md` o `docs/` sin citar en el mensaje la `PD-AAAA-MM-DD-NN` o `DS-AAAA-MM-DD-NN` que lo autoriza. El flujo «Calidad de código» comprueba lo mismo en cada push.
 
 ---

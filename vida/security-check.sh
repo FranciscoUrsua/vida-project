@@ -3,13 +3,13 @@
 # security-check.sh — Revisión automática de seguridad (PHP + JS)
 # Uso: ./security-check.sh           (revisión completa)
 #      ./security-check.sh --quick   (solo auditorías de dependencias)
+#      ./security-check.sh --hook    (completa; las dependencias avisan, no bloquean)
 #
 # Herramientas necesarias:
 #   PHP:  composer (>=2.4), local-php-security-checker (~/bin/)
 #   JS:   npm, eslint + eslint-plugin-security (devDependencies; reglas en eslint.config.js)
 #
-# Como hook pre-commit:
-#   cp security-check.sh .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+# Como hook pre-commit: git config core.hooksPath .githooks (desde la raíz del repo)
 # =============================================================================
 
 set -euo pipefail
@@ -35,9 +35,11 @@ RESET='\033[0m'
 
 # ── Flags ────────────────────────────────────────────────────────────────────
 QUICK=false
+HOOK=false
 for arg in "$@"; do
   case $arg in
     --quick) QUICK=true ;;
+    --hook) HOOK=true ;;
   esac
 done
 
@@ -50,6 +52,12 @@ header() { echo -e "\n${CYAN}${BOLD}▶ $1${RESET}"; }
 ok()     { echo -e "  ${GREEN}✔ $1${RESET}"; }
 warn()   { echo -e "  ${YELLOW}⚠ $1${RESET}"; WARNINGS=$((WARNINGS + 1)); }
 fail()   { echo -e "  ${RED}✘ $1${RESET}"; ERRORS=$((ERRORS + 1)); }
+
+# Una vulnerabilidad de terceros no impide publicar código propio (AGENTS.md §5):
+# en el hook solo avisa; quien falla es el workflow «Security».
+fail_dependencia() {
+  if $HOOK; then warn "$1 (no bloquea el commit; lo vigila el workflow «Security»)"; else fail "$1"; fi
+}
 
 require() {
   if ! command -v "$1" &>/dev/null; then
@@ -66,7 +74,7 @@ if require composer; then
   if (cd "$VIDA_DIR" && composer audit --no-interaction 2>&1); then
     ok "Sin vulnerabilidades en dependencias PHP"
   else
-    fail "Vulnerabilidades encontradas en dependencias PHP"
+    fail_dependencia "Vulnerabilidades encontradas en dependencias PHP"
   fi
 fi
 
@@ -83,7 +91,7 @@ if require local-php-security-checker; then
   if (cd "$VIDA_DIR" && local-php-security-checker 2>&1); then
     ok "Sin vulnerabilidades conocidas en composer.lock"
   else
-    fail "Vulnerabilidades encontradas en composer.lock"
+    fail_dependencia "Vulnerabilidades encontradas en composer.lock"
   fi
 fi
 
@@ -97,7 +105,7 @@ if [[ -f "$VIDA_DIR/package.json" ]]; then
     if (cd "$VIDA_DIR" && npm audit --audit-level=moderate --omit=dev 2>&1); then
       ok "Sin vulnerabilidades en dependencias JS (producción)"
     else
-      fail "Vulnerabilidades encontradas en dependencias JS"
+      fail_dependencia "Vulnerabilidades encontradas en dependencias JS"
     fi
   fi
 else
