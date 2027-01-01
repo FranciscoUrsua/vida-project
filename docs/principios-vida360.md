@@ -187,6 +187,8 @@ El criterio que separa ambos dominios es funcional, no técnico:
 
 Este principio protege el backlog: la petición de añadir un indicador al dashboard se evalúa siempre con este criterio, no con criterios de complejidad técnica.
 
+**La responsabilidad de VIDA360 termina en la entrega de conjuntos de datos de calidad, fiables y seguros. Su explotación analítica corresponde a herramientas externas.** La [exportación para analítica](exportacion-analitica.md) es una capacidad transversal de extracción y transformación, no un módulo de inteligencia de negocio.
+
 ### 3.15 Responsabilidad profesional, no control por titulación
 
 Un mismo rol reúne profesionales de titulaciones distintas. El rol `intervencion` lo tienen trabajadoras sociales, psicólogas, educadores, auxiliares de servicios sociales y, en los CIAM, abogadas. Todos pueden técnicamente crear planes, cumplimentar valoraciones o redactar informes.
@@ -288,7 +290,7 @@ Las herramientas de IA asisten al equipo, pero las decisiones arquitectónicas, 
 
 La anonimización y seudonimización no son funcionalidades de un módulo concreto: son una capacidad del sistema que se aplica en cualquier contexto donde el acceso a datos personales completos no sea necesario ni apropiado. Esto incluye la supervisión interna, la extracción analítica, la publicación en portales de datos abiertos y cualquier otro escenario de acceso restringido.
 
-El sistema define tres niveles estándar: seudonimización (reversible, para contextos internos), generalización (irreversible, para analítica interna) y k-anonimato (para datos públicos). La elección del nivel y la configuración concreta de cada campo se gestionan mediante perfiles configurables desde el backoffice, sin necesidad de desarrollo.
+El sistema combina seudonimización, supresión, generalización y evaluación del riesgo (incluido k-anonimato) según finalidad y perfil versionado. La revelación controlada de identidad solo corresponde a usos operacionales autorizados. Para [exportación analítica](exportacion-analitica.md) se preserva el grano individual cuando sea seguro, minimizando antes la precisión; los microdatos longitudinales seudonimizados se tratan como personales. La configuración no autoriza técnicas, campos o usos nuevos por sí sola ni garantiza anonimato.
 
 La anonimización es parte del cumplimiento del RGPD por diseño (privacy by design): ofrecer el nivel mínimo de datos necesario para cada finalidad no es una restricción, es un principio de diseño. Ver docs/anonimizacion.md.
 

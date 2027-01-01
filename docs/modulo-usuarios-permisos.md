@@ -389,6 +389,12 @@ El enrutamiento de solicitudes de aprobación al supervisor competente, incluyen
 
 ---
 
+### Exportación para analítica (1.0)
+
+Aplicar RN-EA-10 y 11 de [Exportación para analítica](exportacion-analitica.md). Las capacidades de solicitar, consultar, descargar, programar, configurar y autorizar perfiles/destinos, y revocar se conceden expresamente; no se heredan del rol de supervisión o adm_sistema ni del acceso a historias o de excepciones operacionales de protección. Intersección de ámbitos actor/cliente, perfil, solicitud, destino y reglas aplicables; autorización antes de publicar y descargar. Separar configuración y autorización. No alterar los permisos de consulta operacional definidos arriba.
+
+Para el histórico mínimo E1, los cambios futuros de centro/UO, perfil profesional y catálogos conservan versiones y vigencia real cuando proceda, reutilizando Versionable y fuentes fiables. No inventar histórico anterior; véanse [dimensiones](datos-analiticos/dimensiones.md).
+
 ## 4. Implementación técnica
 
 ### 4.1 Paquetes seleccionados

@@ -8,6 +8,8 @@
 
 ---
 
+**Exportación analítica 1.0 (DS-2027-01-01-01):** la [especificación](exportacion-analitica.md) concreta la capacidad saliente de entrega de conjuntos, los conectores y la autorización por perfil. No aplica a esa entrega una interfaz SQL ni un acceso operacional delegado, no se envían identificadores directos a destino. Las reglas generales de clasificación/acceso siguen vigentes para otras integraciones.
+
 ## 1. Para qué sirve
 
 VIDA tiene que poder instalarse en cualquier municipio. Cada municipio tiene sus propios sistemas de cita previa, padrón, gestión de expedientes o comunicaciones, y además comparte sistemas regionales con otros municipios (la HSU de la Comunidad de Madrid). Este documento fija cómo se conecta VIDA con todos ellos sin que el núcleo sepa nada de ningún producto concreto.

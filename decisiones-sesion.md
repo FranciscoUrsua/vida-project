@@ -1604,3 +1604,15 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Dónde se aplicó:** migración `2026_12_30_100003`
 
 ---
+
+---
+
+## DS-2027-01-01-01
+
+- **Fecha:** 2027-01-01 (Europe/Madrid; registro documental del hilo «04 - Exportación y analítica»).
+- **Tarea:** especificación funcional de Exportación para Analítica 1.0, decisiones D1–D32 aprobadas en las fases 0–6, incluidas las reformulaciones D7, D12, D13 y D15 y concreciones de §10 del borrador.
+- **Respuesta (literal) al cierre de decisiones:** «OK a todas las decisiones, podemos redactar la especificación funcional».
+- **Respuesta (literal) al borrador y próximos pasos:** «OK, visto. Puedes subirlo y hacer los próximos pasos hasta las instrucciones de Codex».
+- **Alcance:** publicar especificación y diccionarios, armonizar fuentes vigentes, trasladar pendientes a BACKLOG y preparar instrucciones. No supone ejecución del desarrollo ni autorización de perfiles reales, umbrales concretos, credenciales o uso de datos personales en destino.
+- **Estado:** `aplicada` (decisión y documentación); implementación pendiente.
+- **Dónde se aplicó:** [especificación](docs/exportacion-analitica.md) y [catálogo](docs/datos-analiticos/README.md); principios 3.14/4.17, decisiones técnicas §§7/19.2, API, anonimización, reglas de captura y permisos de módulos, registro operativo y [encargos E1–E7](docs/instrucciones-cli/2027-01-01-exportacion-analitica.md).

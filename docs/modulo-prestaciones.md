@@ -183,6 +183,8 @@ El módulo expone sus datos a través del modelo Eloquent `Prestacion`. No se de
 
 ---
 
+**Captura 1.0 (E1).** En la prestación asignada a persona, registrar centro prestador efectivo cuando proceda y se pueda acreditar; distinguir del centro de solicitud/tramitación y del plan. Cuando no exista centro de VIDA responsable o no conste, mantener desconocido/no aplicable conforme al contrato, sin imputar por adscripción actual. Backfill solo con evidencia histórica. No convertir una solicitud resuelta en una prestación concedida. Véase [prestaciones analíticas](datos-analiticos/prestaciones.md).
+
 ## Decisiones diferidas
 
 **Catálogo inicial (B23, 4 dic 2026; separación municipal, 14 dic).** La Guía de Prestaciones 2026 de Madrid aportó 113 fichas (con vía de acceso, unidad tramitadora y tipos de centro) y 22 categorías (`prestacion.categoria`; ya no las carga `CatalogosSistemaSeeder`). La fuente operativa es ahora el paquete `vida/database/municipios/madrid/prestaciones/` (`categorias.csv` y `prestaciones.csv`), que lee `GuiaPrestaciones`. `PrestacionesSeeder` utiliza ese paquete, no el JSON de referencia original. Véase `decisiones-tecnicas.md` §20 y `seeders.md`. **Solo crea lo que falta**, por código, contando las prestaciones dadas de baja: no sobrescribe prestaciones ni categorías existentes, que pueden tener revisiones hechas a mano. No tiene datos de prueba ni la derivación `DER-PIA`: los tests crean sus prestaciones con la factoría. En staging se ejecutó el 4 dic 2026 con `--class` sin cambiar nada (113 prestaciones, 160 tipos de centro y 22 categorías, con la misma suma de comprobación antes y después).

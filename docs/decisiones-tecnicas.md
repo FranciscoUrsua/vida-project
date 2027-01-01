@@ -292,17 +292,19 @@ La anonimización se implementa como una capa de transformación independiente �
 
 Se definen tres niveles técnicos: seudonimización, generalización y k-anonimato. Su aplicación se configura mediante perfiles versionados gestionados desde el backoffice de API. Ver docs/anonimizacion.md para la especificación completa.
 
+**Actualización 2027-01-01 (DS-2027-01-01-01):** para exportación analítica rige [exportacion-analitica.md](exportacion-analitica.md) RN-EA-05–10 y 18–21. Reutilizar la capacidad técnica, con lista positiva, perfiles íntegros autorizados, contexto explícito y evaluación por población/cohorte. Las reglas operacionales de Nivel 1 no habilitan recuperación de identidad en analítica.
+
 ---
 
 ### Decisiones técnicas concretas
 
 **Seudonimización:** alias opaco y consistente por ciudadano (CIU-{hash}). La tabla de correspondencias alias → ciudadano_id nunca sale del sistema. La reversión requiere el permiso atómico ciudadano.revelar_identidad, queda registrada en auditoría con justificación obligatoria.
 
-**Generalización de dirección:** se mantiene a nivel de nombre de calle sin número de portal, o con rango de portales si la calle tiene suficiente densidad de población. No se degrada a barrio o distrito salvo que sea necesario para el k-anonimato. Justificación: la precisión territorial es relevante para la toma de decisiones de recursos.
+**Generalización territorial analítica:** sin vía, número, rango de portales ni coordenadas personales; jerarquía real autorizada (sección censal, barrio, distrito, municipio). No usar prefijo postal ni atribución histórica inventada.
 
 **K-anonimato:** se aplica exclusivamente en jobs asíncronos de extracción, nunca en tiempo real. Valor de K configurable por perfil; K=10 por defecto para datos abiertos. El job no entrega el fichero si no supera la validación. Un job que falla la validación queda en estado error_k_anonimato y genera alerta al responsable técnico.
 
-**Integración con cifrado existente:** los campos marcados para cifrado en los modelos (principio 4.10) son la fuente de verdad para identificar qué campos son candidatos a anonimización. No se duplica configuración.
+**Integración con cifrado existente:** la marca de cifrado identifica campos sensibles, pero no sustituye la proyección positiva de los contratos de exportación. Descifrar únicamente lo necesario dentro de VIDA; el conector nunca ve los datos crudos.
 
 **Perfiles versionados:** cada perfil tiene un campo version. Las extracciones registran la versión aplicada. Es posible reconstruir qué transformación se aplicó a cualquier extracción pasada.
 
@@ -628,25 +630,11 @@ Fecha de decisión: 2026-11-26
 
 ### 19.2 Exportación a la capa analítica (BigQuery / Power BI)
 
-**Decisión:** una única exportación genérica para todas las fichas (sociodemográficas y de valoración), en modelo en estrella:
-- **Tabla de hechos en formato largo:** una fila por ficha × campo (`valor_codigo`, `valor_num`, `valor_texto`), con fecha, centro, UO y el alias seudonimizado de la persona. En las fichas de valoración, además, historia, valoración, tipo de valoración y estado. Se genera desde `fichas.datos` (`jsonb_each`) y **no cambia aunque los schemas evolucionen**.
-- **Dimensiones:** catálogos (clave → etiqueta y agrupaciones) y campos (generada a partir de los schemas y de los `schema_snapshot`, con los campos retirados marcados).
-- **Vistas pivotadas en BigQuery** para los usos frecuentes («situación vigente por persona», «situación a fecha X»).
+**Decisión aprobada (2027-01-01, DS-2027-01-01-01).** La [especificación de exportación](exportacion-analitica.md) y [contratos de datos](datos-analiticos/README.md) sustituyen el diseño inicial de extracción de fichas de esta sección, y amplían el alcance a las siete familias y dimensiones. Servicio transversal común, proveedores de conjuntos por dominio y conectores CSV y BigQuery opcional; separación entre entrega de datos y su explotación. No SQL arbitrario ni replicación, ni CDC en 1.0.
 
-**Criterios:**
-- Solo fichas completadas.
-- No se exportan `notas` ni campos de texto libre.
-- Se distingue «no aplica» (campo oculto por la lógica condicional) de «no contestado».
-- Escalas: puntuación total y nivel, y opcionalmente cada ítem. Selección múltiple: una fila por valor.
-- Marca de exportable por tipo de ficha o por campo.
-- Los datos salen siempre por el `AnonimizadorService` (sección 7, principio 4.17), dentro del perímetro de VIDA.
+Para las fichas: formato largo estable, únicamente fichas de persona completadas y valores autorizados en 1.0, con schema snapshot, códigos versionados y distinción entre no contestado y no aplicable cuando conste. Descifrado selectivo dentro de VIDA; no `jsonb_each` sobre datos cifrados ni texto libre. Valoraciones y escalas quedan fuera de 1.0. La atribución histórica depende de evidencia en origen; no reconstruirla por adscripción actual. Reexportación por periodo de hecho y reemplazo/reconciliación según contrato; publicación coherente y versionada, no anexado ciego.
 
-**Análisis histórico.** Tablas de referencia versionadas en la capa analítica, nunca en VIDA:
-- IPC del INE (índice de la Comunidad de Madrid) para pasar a euros constantes, aplicado sobre la fecha de referencia del ingreso.
-- Indicadores de referencia: IPREM, SMI, umbral de pobreza.
-- Tramos de clasificación con vigencia: permiten aplicar la clasificación vigente en cada momento o la actual a todo el periodo.
-- Equivalencias entre versiones de un catálogo cuando una clasificación se rehace.
-- Composición de la unidad de convivencia a cada fecha, para calcular ingresos por unidad de consumo (escala OCDE modificada).
+La explotación (vistas pivotadas, normalización por IPC, IPREM/SMI/umbrales de pobreza, tablas de clasificación externas y memorias) corresponde a la capa analítica externa. VIDA conserva la semántica y las versiones de origen necesarias, no mantiene esas tablas analíticas externas ni calcula esos indicadores.
 
 ### 19.3 Memorias e informes
 

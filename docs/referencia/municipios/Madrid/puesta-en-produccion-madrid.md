@@ -85,6 +85,16 @@ Si las comprobaciones revelan un defecto del adaptador, abrir la incidencia de d
 - [ ] Validar los textos de consentimiento aplicables al CIAM Puente de Vallecas y el tratamiento de la información de protección de datos. En el estado documentado el 12 de diciembre, los cuatro tipos estaban publicados como versión 1 no validada y sus PDF se marcaban BORRADOR. Publicar versiones validadas por el circuito de administración tras la aprobación. D9: la revisión de los textos municipales no bloquea la versión genérica, pero un borrador no se da por apto para uso real.
 - [ ] Acordar con los responsables qué servicios, tipos de consentimiento, requisitos y circuitos están habilitados inicialmente. Confirmar el tratamiento de los casos reservados y la protección especial conforme a las especificaciones vigentes.
 
+### Exportación para analítica (BigQuery)
+
+Requisito de implantación Madrid, separado del cierre del producto genérico. Aplicar [especificación](../../../exportacion-analitica.md); no activar perfiles con datos reales antes de autorización.
+
+- [ ] Acordar con IAM proyecto/facturación, datasets de staging y publicación, ubicación, identidad de servicio/credenciales seguras y permisos mínimos; entornos aislados.
+- [ ] Autorizar finalidad, destinatario, ámbitos, campos/precisiones, vinculación, umbrales, retención y evaluación de riesgo con responsable del tratamiento/DPD y EIPD cuando proceda. No asumir anonimato por seudonimización.
+- [ ] Verificar el conector en proyecto autorizado y aislado con datos ficticios; preparar primera carga y frecuencia/ventanas de reconciliación, límites y alertas.
+- [ ] Acordar retención, Time Travel/fail-safe, retirada de tablas activas/copias, custodia CSV y gestión de incidentes con responsables de los destinos. No dar por resuelta una retirada sin evidencia.
+- [ ] Aceptación de calidad, equivalencia, protección, rendimiento y entrega con responsables; documentar resultado, responsables operativos y procedimientos. Power BI y explotación posterior fuera de VIDA.
+
 ## 7. Aceptación y entrada en servicio
 
 - [ ] Disponer de una versión de producto identificada por etiqueta o commit, CI en verde, manuales y procedimiento de instalación vigentes y aceptación funcional registrada. Vincular el informe de staging; las incidencias de producto no resueltas se gestionan en el BACKLOG.

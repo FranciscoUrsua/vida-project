@@ -327,4 +327,4 @@ Ningún valor en código (principio 3.1). Se configuran por centro, junto al hor
 
 - Notificación al ciudadano (recordatorios, cambios): diferida al módulo de comunicaciones ciudadanas. Cuando exista, usará solo la etiqueta pública del tipo de cita.
 - Contrato con Cita Previa: mapeo de servicios a tipos de cita, datos de identificación que envía y reconciliación. Pendiente de la integración.
-- Indicadores (demora, incomparecencias, atención por sustituto, reprogramaciones): se decidirán con el módulo de analítica (principio 3.14). El historial de la cita ya guarda lo necesario para calcularlos.
+- Indicadores (demora, incomparecencias, atención por sustituto, reprogramaciones): se calculan fuera de VIDA (principio 3.14). La exportación 1.0 de solicitudes, citas y eventos sigue el [contrato](datos-analiticos/citas.md); no confundir reserva, cierre y atención efectiva.

@@ -622,3 +622,7 @@ public function el_servicio_de_urgencia_preautorizado_genera_registro_con_indica
 - **Dado** un servicio configurado con acceso de urgencia preautorizado.
 - **Cuando** un profesional de ese servicio accede a `$ciudadano_protegido`.
 - **Entonces** el registro tiene `accion = 'acceso_restringido'` y el `contexto` incluye la indicación del régimen de emergencia.
+
+### Auditoría de la exportación para analítica (1.0)
+
+La capacidad transversal [Exportación para analítica](exportacion-analitica.md) reutiliza AuditService y separa el registro de ejecuciones de la evidencia de auditoría. RN-EA-18–21 regulan solicitud, versiones, ámbito, resultado, entrega/descarga, reintento, revocación y retirada. No registrar microdatos, claves, valores suprimidos ni secretos. La autorización de acceso a los registros no autoriza el acceso al contenido de los conjuntos. No confundir con la exportación de los propios logs de auditoría.

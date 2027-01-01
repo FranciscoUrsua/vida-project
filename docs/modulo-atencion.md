@@ -67,6 +67,8 @@ sin que el módulo Atención dependa de ellos — la dependencia es inversa.
 | `ciudadano_id` | FK | Ciudadano identificado. Siempre presente |
 | `tipo` | enum | `informacion` / `actividad` / `contacto` |
 | `fecha` | date | Fecha de la atención |
+
+| `centro_id` | FK nullable para legado | Centro real del acto, con atribución fiable (regla 1.0 aprobada; pendiente E1) |
 | `profesional_id` | FK nullable | Null para registros generados por sistema |
 | `prestacion_id` | FK nullable | Prestación del catálogo. Obligatoria para tipo `informacion` si la atención corresponde a una prestación tasada (ej: 01001 Primera Atención) |
 | `demanda` | text nullable | Qué solicita el ciudadano. Solo tipo `informacion` y `contacto` |
@@ -81,6 +83,8 @@ sin que el módulo Atención dependa de ellos — la dependencia es inversa.
 
 **Índices:** `ciudadano_id`, `profesional_id`, `(origen_tipo, origen_id)`,
 `(ciudadano_id, fecha)` para el historial cronológico.
+
+**Captura 1.0 (E1).** Registrar el centro validado del acto al crearlo: contexto de cita atendida, encargo o centro activo; para actividad generada por inscripción, el origen acredita el contexto, no la asistencia. No deducirlo de la adscripción actual del profesional/persona ni de una cita generada como resultado de la atención. En legado, backfill solo con evidencia inequívoca; conservar nulo y limitación si no la hay. Respetar permisos y protección vigentes. Véase [atención e intervención](datos-analiticos/atencion-intervencion.md).
 
 ### Restricciones de negocio en código
 

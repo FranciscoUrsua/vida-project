@@ -18,7 +18,7 @@ Un **servicio** es un nodo de tramitación — gestiona prestaciones administrat
 
 Ambos comparten su presencia en el catálogo de recursos y su papel como destino de una acción dentro del plan de intervención, pero su naturaleza operativa es distinta y se modelan por separado.
 
-El módulo no gestiona la operativa interna de centros (espacios, asistencia, certificados) ni la tramitación interna de servicios (expedientes, resoluciones). VIDA 360 gestiona lo relevante para el profesional: qué hay disponible, cómo asignarlo, y cómo hacer seguimiento.
+El módulo no gestiona la operativa interna general de centros (espacios, certificados) ni la tramitación interna de servicios (expedientes, resoluciones). VIDA 360 gestiona lo relevante para el profesional: qué hay disponible, cómo asignarlo, y cómo hacer seguimiento.
 
 ---
 
@@ -94,7 +94,7 @@ Un centro puede organizar actividades (talleres, charlas, seminarios, grupos de 
 
 Modos de acceso: `libre` · `prescripcion` · `mixta`.
 
-Las actividades se materializan en **sesiones** convocadas explícitamente. La inscripción apunta siempre a una sesión concreta. VIDA 360 gestiona inscripciones y control de aforo por sesión; la gestión operativa interna (asistencia, certificados) corresponde al centro.
+Las actividades se materializan en **sesiones** convocadas explícitamente. La inscripción apunta siempre a una sesión concreta. VIDA 360 gestiona inscripciones y control de aforo por sesión; la gestión operativa interna (certificados y otros procesos) corresponde al centro. En 1.0 se incorpora el registro mínimo de asistencia efectiva de los inscritos (F6-6), independiente del control de aforo.
 
 Cada sesión puede asociarse a una **sala** del centro donde se celebra. La sala es informativa: VIDA 360 no gestiona disponibilidad ni conflictos de reserva (esto corresponde al módulo de Agenda).
 
@@ -110,6 +110,8 @@ Cada sesión puede asociarse a una **sala** del centro donde se celebra. La sala
 **Prestación.** Si la actividad tiene prestación vinculada (`actividades.prestacion_id`), inscribir crea la prestación de la persona activa, una por persona y actividad (F6-10). Las bajas no la tocan.
 
 **Ciclo de vida (F6-5): nada con personas se borra.** La baja de una inscripción es lógica y exige motivo; la de una inscripción por prescripción cancela la prescripción con el mismo motivo, y cancelar la prescripción da de baja la inscripción. Una actividad se da de baja con motivo (`activa = false`, `fecha_baja`, `motivo_baja`), deja de admitir inscripciones y sus sesiones programadas futuras se cancelan con el motivo «Actividad dada de baja: <motivo>», con los mismos efectos que cancelar una sesión (inscripciones a baja y aviso a quien inscribió o prescribió). Es regla confirmada (C1, DS-2026-12-03-10); la implementa `CicloVidaActividadService`. Una sesión con inscripciones o prescripciones se cancela con motivo, nunca se borra: sus inscripciones pasan a baja con «Sesión cancelada» y se avisa a quien inscribió o prescribió a cada persona (un aviso por profesional, sin nombres). Solo una sesión sin ninguna se elimina. «Marcar como celebrada» no registra asistencia (F6-6). El estado de la sesión no se edita en el formulario: cambia solo por estas acciones, de la supervisión del centro (`InscripcionSesionPolicy::gestionarActividad`).
+
+**F6-6 — Asistencia efectiva (E1, aprobada, pendiente de implementación).** Registrar individualmente a los inscritos mediante las acciones de gestión de sesiones existentes, con estado asistió/no asistió/desconocida. Celebrar una sesión no imputa asistencia; cancelación no aplicable. Baja anterior sin asistencia no equivale a incomparecencia; baja posterior no borra el hecho acreditado. Si falta evidencia, desconocida; no registrar asistencia a sesión cancelada; resolver incompatibilidades por corrección auditada. Registrar autor/instante e historial de correcciones, sin ampliar permisos de gestión ni incluir espontáneos no inscritos en 1.0. Véase [contrato de actividades](datos-analiticos/actividades.md#e1--registro-de-asistencia-efectiva).
 
 **Inscritos.** La pantalla de Actividades de Supervisión muestra los inscritos de cada sesión (persona, vía, quién y cuándo) y el aforo ocupado por vía, al personal del centro y su supervisión; una persona protegida sale como «Persona con protección especial» para quien no la puede ver (RN-17).
 
@@ -541,7 +543,7 @@ Gestionables desde Filament (backoffice): `Centro`, `Red`, `ColeccionPlazas`, `S
 
 **Horario detallado**: el campo `horario` en `Centro` es JSON para visualización. La gestión completa va en el módulo de Agenda.
 
-**Gestión interna de actividades**: asistencia y certificados corresponden a herramientas especializadas del centro. VIDA 360 gestiona inscripciones, control de aforo y referencia de sala por sesión.
+**Gestión interna de actividades**: los certificados y operativa adicional corresponden a herramientas especializadas del centro. VIDA 360 gestiona inscripciones, control de aforo, referencia de sala y registro mínimo de asistencia efectiva F6-6.
 
 **Disponibilidad de salas**: VIDA 360 almacena la sala asociada a cada sesión como dato informativo, pero no gestiona disponibilidad ni detecta conflictos de reserva entre sesiones que usen la misma sala. Esta funcionalidad corresponde al módulo de Agenda. La validación de que el aforo de la sala sea suficiente para el número de inscritos queda a criterio del profesional que programa la sesión.
 

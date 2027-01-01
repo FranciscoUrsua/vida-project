@@ -37,7 +37,7 @@ Una instalación no publica ningún API por defecto: cada faceta puede estar pub
 
 **Faceta operacional.** Contratos explícitos por capacidad y audiencia, con las salvaguardas de seguridad y operaciones de lectura o escritura que autoricen los scopes. No implica exponer el modelo interno completo ni ofrecer CRUD universal (DS-2026-12-20-01; principio 4.5). Se exige identificar al sistema cliente y al usuario actuante conforme a §3.
 
-**Faceta analítica.** Solo lectura. Datos anonimizados o agregados según el perfil de anonimización configurado. Orientada a consultas bulk mediante jobs asíncronos, no a peticiones síncronas. Ver sección 8.
+**Faceta analítica.** Solo lectura de datos de negocio, con operaciones de solicitud y consulta de extracciones asíncronas. La proyección, autorización, privacidad, entrega y contratos se rigen por [Exportación para analítica](exportacion-analitica.md); microdatos minimizados cuando sea seguro. No es un API de consulta arbitraria ni BI. Ver §8.
 
 **Faceta pública.** Solo lectura. Entidades sin datos personales: centros, catálogo de prestaciones, actividades, estadísticas agregadas anonimizadas. Sin autenticación o con autenticación mínima.
 
@@ -55,7 +55,7 @@ Identifica qué sistema está realizando la llamada. Se implementa mediante OAut
 
 ### 3.2 Capa 2 — Identificación del usuario actuante
 
-Identifica a la persona que está realizando la acción a través del sistema cliente. Esta capa es **obligatoria** para cualquier operación sobre entidades que contengan datos de ciudadanos. Es opcional para operaciones sobre entidades de catálogo o configuración (centros, actividades, catálogo de prestaciones).
+Identifica a la persona que está realizando la acción a través del sistema cliente. Esta capa es **obligatoria** para cualquier operación sobre entidades que contengan datos de ciudadanos. Es opcional para operaciones sobre entidades de catálogo o configuración (centros, actividades, catálogo de prestaciones), y admite solo las excepciones expresamente acotadas en §3.3 (incluida la extracción analítica automatizada autorizada).
 
 El usuario actuante llega mediante una **aserción firmada por el sistema cliente** (decidido el 18 de diciembre de 2026).
 
@@ -138,6 +138,8 @@ Las siguientes entidades no contienen datos de ciudadanos y no requieren identif
 - Cualquier entidad de catálogo o configuración sin referencia a ciudadanos
 
 Las operaciones «solo el sistema» con datos de ciudadanos (p. ej., un aviso de resolución) se permiten solo con un scope que lo diga expresamente.
+
+En analítica, el cliente-sistema sin persona actuante solo se admite para las capacidades expresamente autorizadas por scope y perfil, con ámbito efectivo y auditoría (RN-EA-11 y 15); no se hereda acceso global por ejecutarse sin Auth. Las demás facetas conservan sus reglas.
 
 ---
 
@@ -298,10 +300,12 @@ Para la faceta analítica y cualquier operación de lectura bulk, el modelo de i
 1. El cliente realiza una **solicitud de extracción** → recibe un `job_id` y un `202 Accepted`.
 2. El sistema encola el job con baja prioridad.
 3. El cliente puede consultar el **estado del job** mediante el `job_id`.
-4. Cuando el job finaliza, VIDA notifica al cliente mediante webhook (si está configurado) o el cliente detecta el estado `completado` en su siguiente consulta de estado.
-5. El cliente descarga el resultado desde el **endpoint de descarga**, disponible durante un periodo configurable.
+4. El cliente consulta el estado de la extracción; en 1.0 no se incluyen webhooks de extracciones.
+5. Para CSV, descarga autenticada y auditada de resultado vigente; para BigQuery, el estado confirma publicación sin duplicarla mediante descarga.
 
 Este modelo elimina los timeouts en consultas largas, permite priorizar según carga del sistema, y proporciona un punto natural para aplicar la anonimización antes de entregar los datos.
+
+La 1.0 implementa los cuatro endpoints de RN-EA-15, infraestructura OAuth2 y el mínimo de autorización, panel y publicación de faceta necesario; no las otras facetas. Los clientes usan el mismo servicio que la gestión local y las programaciones. Despublicar la faceta no deshabilita el CSV local si su propia autorización sigue vigente.
 
 ---
 
@@ -378,11 +382,13 @@ La anonimización es una capacidad transversal del sistema, no exclusiva de la A
 
 **Nivel 1 — Seudonimización.** Para supervisión interna y consultas con restricción de identidad. Los identificadores directos (nombre, DNI) se sustituyen por un alias opaco y consistente. Reversible con autorización explícita y trazabilidad. Sigue siendo dato personal en sentido legal.
 
-**Nivel 2 — Generalización.** Para la faceta analítica interna y el datalake. Fechas en rangos, geografía a nivel de calle sin número o con rango de portales (preservando la precisión territorial necesaria para la toma de decisiones), supresión de identificadores directos. Configurable por campo en el backoffice.
+**Nivel 2 — Generalización.** Para analítica, fechas, edad, territorio (sin dirección postal) y categorías según precisión mínima necesaria, perfil y evaluación de riesgo; conservar grano cuando sea seguro, con seudónimos de vinculación autorizada si procede. No equivale por sí solo a anonimato. RN-EA-05–10.
 
-**Nivel 3 — K-anonimato.** Para datos abiertos y cualquier extracción fuera del ámbito municipal. Garantiza que cada combinación de atributos cuasi-identificadores aparece al menos K veces (K configurable, típicamente 5 o 10). Se aplica como paso de procesamiento previo en el job de extracción, no registro a registro.
+**Nivel 3 — K-anonimato.** Técnica de evaluación conjunta, elegida según riesgo; contar unidades de protección distintas, no filas. No garantiza por sí sola anonimato. Los perfiles de datos abiertos e investigación no forman parte de la 1.0.
 
 Los perfiles de anonimización son configurables desde el backoffice y versionados. Cada extracción registra qué perfil se aplicó.
+
+La entrega analítica requiere además autorización y versión íntegra del perfil de exportación y comprobación de privacidad en el servicio común, antes del conector.
 
 ---
 
@@ -391,6 +397,8 @@ Los perfiles de anonimización son configurables desde el backoffice y versionad
 El backoffice de API es un panel Filament independiente del backoffice de configuración de la aplicación (`/admin`). Se accede desde `/api-admin` y está restringido a perfiles técnicos con autenticación reforzada (2FA obligatorio).
 
 Funcionalidad mínima:
+
+Para exportación 1.0, implementar solo el subconjunto de este panel requerido por RN-EA-17, incluyendo perfiles de exportación, catálogo de lectura, destinos, programaciones, ejecuciones, clientes/scopes y baja de emergencia, con permisos y 2FA; no anticipar gestión de otras facetas.
 
 - **Panel de clientes:** estado de cada cliente, fecha de expiración, alertas pendientes. Los clientes próximos a expirar aparecen destacados.
 - **Gestión de clientes:** alta, modificación, baja planificada y baja de emergencia. La baja de emergencia debe ser prominente y ejecutarse en un solo clic.
@@ -484,7 +492,7 @@ Solo el `adm_sistema` ve y cambia esta pantalla. Cada cambio queda en la auditor
 
 - Definición detallada de los scopes iniciales de la faceta operacional.
 - Diseño del sistema de notificaciones del ciclo de vida de clientes (plantillas técnicas y ejecutivas).
-- Estrategia concreta de k-anonimato: valor de K por defecto, proceso de validación del resultado antes de publicar. Ver `docs/anonimizacion.md`.
+- Parámetros y autorización de los perfiles de implantación, no un valor K universal. Para analítica 1.0, validación y reglas aprobadas en RN-EA-09 y 18; datos abiertos fuera de alcance.
 - Diseño detallado del panel Filament para el backoffice de API.
 - Definición de los flujos end-to-end prioritarios a documentar como tutoriales (GEA como primer candidato).
 - Sandbox: diferido hasta que haya un integrador externo real. Registrado en `BACKLOG.md`.

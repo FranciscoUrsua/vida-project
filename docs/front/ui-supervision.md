@@ -13,6 +13,7 @@ La supervisión es parte de la superficie operativa única, no una superficie co
 | Mi equipo | [Usuarios y permisos](../modulo-usuarios-permisos.md), `supervision.equipo` |
 | Asignaciones y derivaciones | [Asignación](../modulo-asignacion.md), [Intervención](../modulo-intervencion.md), `supervision.asignaciones` y `supervision.derivaciones` |
 | Accesos | [Auditoría](../modulo-auditoria.md), `supervision.auditoria` |
+| Exportación de datos (1.0, pendiente) | [Exportación para analítica](../exportacion-analitica.md) RN-EA-16. Entrada por capacidad específica, no por el mero rol de supervisión; estado y descarga de resultados autorizados, sin microdatos en pantalla. |
 | Aprobaciones | `supervision.aprobaciones`: solicitudes de acceso protegido y de roles, cada una según su especificación. |
 | Control de alertas y bandeja de mensajes | [Mensajes](../modulo-mensajes.md); entradas según permiso. |
 | Configuración | [Tipo de centro](../modulo-tipo-centro.md), [Centros](../modulo-centros.md), `supervision.configuracion` |

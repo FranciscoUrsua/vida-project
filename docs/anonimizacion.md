@@ -6,6 +6,8 @@
 
 ---
 
+**Actualización 2027-01-01 (DS-2027-01-01-01).** Para toda exportación analítica, incluidas CSV y BigQuery, rigen [Exportación para analítica](exportacion-analitica.md) §§3–4 y 7 y sus diccionarios. Las descripciones de Nivel 1 de revelación de identidad se circunscriben a usos operacionales autorizados; no hay recuperación de identidad por vía de exportación. Los niveles restantes son repertorios de técnicas, no autorizaciones ni certificaciones de anonimato. Datos abiertos e investigación externa quedan fuera de 1.0.
+
 ## 1. Por qué la anonimización es una capacidad transversal
 
 La tentación habitual es tratar la anonimización como un problema de la API o del módulo de analítica. En VIDA es algo más amplio.
@@ -24,7 +26,7 @@ La anonimización no consiste solo en eliminar el nombre y el DNI. Combinando at
 
 Ejemplo: una mujer de 83 años que vive en una calle concreta puede ser la única persona con ese perfil en ese entorno. Aunque eliminemos su nombre, sigue siendo identificable.
 
-El objetivo de la estrategia de anonimización de VIDA no es solo eliminar identificadores directos, sino garantizar que la combinación de atributos restantes no permita la reidentificación. La precisión de los datos debe calibrarse en función de ese riesgo, no reducirse uniformemente.
+El objetivo de la estrategia de anonimización de VIDA no es solo eliminar identificadores directos, sino reducir el riesgo de reidentificación hasta un nivel evaluado y aceptado para la finalidad. La precisión de los datos debe calibrarse en función de ese riesgo, no reducirse uniformemente.
 
 ---
 
@@ -36,7 +38,7 @@ VIDA emplea cuatro técnicas complementarias, aplicables en distintas combinacio
 
 Sustituye los identificadores directos (nombre, DNI, teléfono, email) por un alias opaco y **consistente**: la misma persona siempre recibe el mismo alias dentro de un contexto dado. Por ejemplo, el ciudadano con id interno 4821 siempre aparece como `CIU-4f7a3b`.
 
-**Algoritmo de generación del alias:** HMAC-SHA256 del `ciudadano_id` usando una clave `APP_PSEUDONYM_KEY` almacenada en `.env`, separada de `APP_KEY` para que una rotación de clave de aplicación no invalide los alias existentes. El alias tiene el formato `CIU-` seguido de los primeros 8 caracteres del hash en hexadecimal. El alias se computa en vuelo — no se almacena en base de datos, lo que elimina una tabla de datos sensibles.
+**Algoritmo de generación del alias:** HMAC-SHA256 del `ciudadano_id` usando una clave `APP_PSEUDONYM_KEY` almacenada en `.env`, separada de `APP_KEY` para que una rotación de clave de aplicación no invalide los alias existentes. El formato de alias operacional legado emplea ocho caracteres hexadecimales. No utilizarlo en analítica: aplicar RN-EA-07 (HMAC de al menos 128 bits, identidad canónica, clave independiente y dominios separados); no exponer mecanismos de correspondencia al consumidor. El alias se computa en vuelo — no se almacena en base de datos, lo que elimina una tabla de datos sensibles.
 
 La **tabla de correspondencias** existe para la búsqueda inversa: dado un alias que aparece en un log o en un informe, localizar al ciudadano. Se implementa como una consulta que aplica el mismo HMAC sobre todos los `ciudadano_id` activos, no como una tabla precalculada.
 
@@ -61,21 +63,21 @@ Niveles de generalización definidos en VIDA por campo:
 | `codigo_postal` | Distrito o barrio reales (`distrito` / `barrio`), obtenidos por geocodificación o a partir de la sección censal. Los tres primeros dígitos del código postal valen "280" en toda la ciudad de Madrid, así que no generalizan nada | — |
 | `sexo` | Se mantiene — baja cardinalidad, necesario para análisis | — |
 
-La generalización de la dirección merece atención específica: la precisión territorial es **relevante para la toma de decisiones** (distribución de recursos por zona, detección de concentraciones de necesidad). La estrategia no es degradar a barrio o distrito desde el principio, sino mantener la calle sin número como primer nivel. Solo la cascada de k-anonimato degrada más si es necesario.
+La generalización de la dirección merece atención específica: la precisión territorial es **relevante para la toma de decisiones** (distribución de recursos por zona, detección de concentraciones de necesidad). Para exportación analítica no se entrega nombre de vía ni número/rango de portales: usar la jerarquía territorial fiable autorizada (sección censal, barrio, distrito, municipio), sin reconstruir datos históricos. Las técnicas de calle se conservan únicamente como técnicas de uso restringido ajenas a la exportación analítica.
 
 **Prerequisito:** la generalización de dirección requiere que el campo `direccion_normalizada` sea `true`. Si la dirección no está normalizada por el geocoder, se aplica supresión completa en lugar de generalización. Ver `docs/geocodificacion.md`.
 
 ### 3.4 K-anonimato
 
-Garantiza que cada combinación de atributos cuasi-identificadores aparece **al menos K veces** en el conjunto de datos. Si una combinación aparece menos de K veces, se generaliza o suprime según la cascada definida hasta que se cumpla el umbral.
+Comprueba que cada combinación de atributos cuasi-identificadores tiene **al menos K unidades de protección distintas** en la población evaluada; para hechos de personas, personas distintas, no filas. No acredita por sí solo anonimato. Si una combinación aparece menos de K veces, se generaliza o suprime según la cascada definida hasta que se cumpla el umbral.
 
 Ejemplo con K=5: si en el conjunto de datos solo hay 3 mujeres en la década 1940-1949 en la "Calle Mayor", sus registros se generalizan — el campo de calle pasa al distrito o barrio reales — hasta que haya al menos 5 personas con ese perfil combinado.
 
-**Cuasi-identificadores en VIDA:** los cuatro atributos que se evalúan en el k-anonimato son `sexo`, `rango_edad` (fecha generalizada), `calle_generalizada` (nombre de calle o distrito o barrio reales según el nivel de generalización alcanzado) y `colectivo_principal`. La elección de estos cuatro responde a que son los atributos que, combinados, tienen mayor capacidad discriminante en el contexto de servicios sociales.
+**Cuasi-identificadores del diseño técnico anterior:** los cuatro atributos de esa cascada fija son `sexo`, `rango_edad` (fecha generalizada), `calle_generalizada` (nombre de calle o distrito o barrio reales según el nivel de generalización alcanzado) y `colectivo_principal`. La elección de estos cuatro responde a que son los atributos que, combinados, tienen mayor capacidad discriminante en el contexto de servicios sociales.
 
 El k-anonimato no se puede aplicar registro a registro: requiere procesar el conjunto completo de datos para evaluar las combinaciones. Esto lo hace apropiado para extracciones asíncronas (jobs) pero no para respuestas síncronas de la API.
 
-Es el estándar para publicación de microdatos en portales de datos abiertos y el que resistiría mejor una auditoría formal de protección de datos.
+La publicación requiere evaluación del riesgo residual, incluido cruce de fuentes y entregas sucesivas; K por sí solo no permite concluir que el resultado sea anónimo.
 
 ---
 
@@ -105,7 +107,7 @@ VIDA define tres niveles estándar según el caso de uso. Cada nivel es un **per
 
 **Estatus legal:** puede considerarse dato anonimizado si la generalización es suficiente para el contexto. Requiere evaluación caso a caso.
 
-**Ejemplo:** el datalake recibe registros con año de nacimiento (no fecha exacta), distrito (no dirección), sexo y tipo de intervención. Suficiente para análisis de distribución y tendencias; insuficiente para identificar a nadie.
+**Ejemplo:** el datalake recibe registros con año de nacimiento (no fecha exacta), distrito (no dirección), sexo y tipo de intervención. Puede ser útil para distribución y tendencias; la suficiencia de la protección debe evaluarse.
 
 ### Nivel 3 — K-anonimato
 
@@ -115,7 +117,7 @@ VIDA define tres niveles estándar según el caso de uso. Cada nivel es un **per
 
 **Reversibilidad:** no.
 
-**Estatus legal:** anonimización en sentido técnico y legal. Los datos resultantes no son datos personales a efectos del RGPD si el proceso está correctamente implementado y documentado.
+**Estatus:** cumplir K no acredita anonimización. Solo una evaluación específica puede justificar que los datos ya no permiten identificar personas por medios razonablemente utilizables.
 
 **Ejemplo:** el portal de datos abiertos publica estadísticas de intervención social por barrio con distribución por rango de edad y sexo, garantizando que ninguna combinación de atributos identifica a menos de 10 personas.
 
@@ -125,7 +127,7 @@ VIDA define tres niveles estándar según el caso de uso. Cada nivel es un **per
 
 Un perfil de anonimización es la configuración concreta de cómo se aplica la anonimización a un conjunto de campos para un caso de uso específico. Cada perfil define, campo a campo, qué técnica se aplica y con qué parámetros.
 
-Los perfiles son configurables desde el backoffice de API y versionados. Un cambio de perfil no afecta a extracciones pasadas — cada extracción registra qué versión de perfil se aplicó.
+Los perfiles son configurables desde el backoffice de API y versionados. Cada extracción conserva la versión íntegra aplicada. El cambio no altera esa evidencia histórica; si afecta a privacidad o autorización, requiere suspensión y reconciliación/retirada de entregas afectadas según RN-EA-20.
 
 ### Perfiles predefinidos
 
@@ -136,9 +138,11 @@ Los perfiles son configurables desde el backoffice de API y versionados. Un camb
 | `datos_abiertos` | 3 | Portal de datos abiertos del Ayuntamiento |
 | `investigacion_externa` | 3 | Cesión a investigadores con convenio |
 
-Los perfiles pueden crearse y modificarse desde el backoffice. Crear un perfil nuevo es una operación de configuración; implementar una técnica de anonimización nueva sí requiere desarrollo.
+Los perfiles técnicos se gestionan desde el backoffice sin implementar técnicas nuevas. Para analítica se requiere además el perfil de exportación autorizado, esquema efectivo, reglas de riesgo y ámbito (RN-EA-10); los perfiles iniciales de prueba no habilitan datos reales.
 
-### Estructura de un perfil (JSON)
+### Estructura ilustrativa de un perfil técnico (JSON)
+
+Ejemplo histórico de Nivel 2; no es una política habilitable de exportación analítica. La especificación de exportación restringe territorio, campos, técnicas y combinaciones.
 
 ```json
 {
@@ -172,7 +176,7 @@ La anonimización se implementa como una **capa de transformación** que actúa 
 
 Esta arquitectura encaja directamente con el cifrado en aplicación que ya tiene VIDA (principio 4.10): los campos sensibles ya están marcados en los modelos. Esa misma marcación se usa para identificar qué campos son candidatos a anonimización, sin duplicar configuración.
 
-La capa de transformación se implementa como un servicio independiente — `AnonimizadorService` — que recibe una colección de registros y un perfil, y devuelve la colección transformada. No tiene dependencias con módulos funcionales.
+La capa de transformación reutiliza `AnonimizadorService`. Para analítica recibe exclusivamente proyecciones explícitas autorizadas de los proveedores; campo o técnica desconocidos bloquean la entrega. El cifrado del modelo no sustituye la lista positiva. Los datos crudos, claves y decisiones de protección no llegan a los conectores.
 
 ### 6.2 K-anonimato en jobs asíncronos
 
@@ -201,9 +205,11 @@ Cada perfil tiene un campo `version` que se incrementa con cada modificación. L
 
 ### 6.5 Cuasi-identificadores y cascada de generalización para k-anonimato
 
+La cascada siguiente describe el diseño técnico anterior. En exportación analítica la reemplazan las reglas RN-EA-05, 08 y 09: configuración explícita de combinaciones y población, evaluación por personas distintas, escalones autorizados y generalización coherente por cohortes, incluida protección reforzada sin marcas distintivas. No usar la antigua lista fija ni aplicar una regla individual que revele la condición protegida. Los usos ajenos a analítica conservan sus restricciones, no se amplían por esta actualización.
+
 **Cuasi-identificadores evaluados:**
 
-Los cuatro atributos que se evalúan en la fase de k-anonimato son, por orden de capacidad discriminante:
+En la cascada técnica anterior, los cuatro atributos que se evalúan son:
 
 1. `sexo`
 2. `rango_edad` — fecha de nacimiento ya generalizada (`anio` o `decada`)
@@ -243,7 +249,7 @@ Si el supervisor necesita saber quién es `CIU-4f7a3b` por una razón concreta, 
 
 ### Datalake municipal (Nivel 2)
 
-El job nocturno de sincronización con el datalake aplica el perfil `analitica_interna`. Los registros resultantes contienen año de nacimiento, nombre de calle sin número, barrio, sexo y los campos no identificativos necesarios para el análisis. El datalake nunca recibe nombres, DNIs ni fechas exactas.
+El servicio común entrega conjuntos de datos conforme a un perfil de exportación activo. La precisión de territorio, edad, tiempo y demás atributos y la vinculación longitudinal se limitan según el riesgo. No se envían identificadores directos ni dirección detallada. Ver el contrato y el régimen de programación/retirada en [Exportación para analítica](exportacion-analitica.md).
 
 ### Portal de datos abiertos (Nivel 3)
 
@@ -254,6 +260,5 @@ La extracción periódica para el portal aplica el perfil `datos_abiertos` con K
 ## 8. Decisiones pendientes
 
 - **Calibración del valor de K por perfil:** K=10 como valor por defecto para datos abiertos es conservador. Evaluar si perfiles de investigación con convenio pueden usar K=5 con salvaguardas adicionales (acuerdo de confidencialidad, acceso controlado).
-- **Tratamiento de colectivos especialmente protegidos en extracciones:** definir si los registros de ciudadanos de colectivos protegidos (VVG, PSH) se excluyen de las extracciones de Nivel 2 y 3 incluso después de anonimizar, o si la anonimización es suficiente garantía.
-- **Generalización de dirección para PSH:** las PSH no tienen dirección postal — tienen coordenadas de lugar de pernocta. Definir cómo se generaliza este campo en extracciones analíticas (zona, distrito de intervención, solo si hay suficiente densidad).
+- **Implantación de perfiles analíticos:** protección reforzada sin exclusión indiscriminada, sin coordenadas personales ni marcas de protección; territorio autorizado real cuando haya evidencia y riesgo aceptable. Las decisiones generales se han cerrado en RN-EA-05–10. Los parámetros efectivos, evaluación del riesgo y autorización son requisitos de implantación antes de datos reales. Las políticas para datos abiertos e investigación siguen fuera de 1.0.
 - **Validación formal del proceso de k-anonimato:** antes de la primera publicación en el portal de datos abiertos, someter el proceso a revisión por el Delegado de Protección de Datos.

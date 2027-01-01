@@ -1,6 +1,8 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2026-12-30 (correcciones del informe del 30 dic hechas; estados anteriores conservados debajo)
+**Última actualización:** 2027-01-01 (publicación documental de exportación para analítica; estados anteriores conservados debajo)
+
+**1 ene — Exportación para analítica 1.0 (DS-2027-01-01-01):** especificación y ocho diccionarios aprobados, fuentes vigentes armonizadas, [E1–E7](docs/instrucciones-cli/2027-01-01-exportacion-analitica.md) preparados. Pendiente desarrollo completo; empezar E1, continuar por etapas con cierre verificable. Sin código, migraciones, tests de aplicación ni activación de perfiles/destinos reales en esta revisión; infraestructura y autorización real de Madrid en su plan de implantación. BACKLOG §2 es el registro operativo.
 
 **31 dic — Cargo en auditoría de accesos:** el detalle del drawer muestra el cargo bajo el nombre y sobre el centro; se carga `user.profesional.cargo`. `npm run build`, `ui:auditar` y Pint pasan. El test acotado no pudo conectar con PostgreSQL `vida_testing` en `127.0.0.1:5432`. PD-2026-12-31-01 pendiente para el Manual de usuario. No se pudo consultar la nocturna ni sincronizar master: `gh` no identifica el host remoto y el sandbox impide escribir `.git/FETCH_HEAD`. Pendiente retomar con tests cuando la BD esté disponible y publicación ordinaria.
 

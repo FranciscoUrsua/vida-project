@@ -285,7 +285,7 @@ El módulo guarda lo necesario para la memoria anual y los informes de actividad
 - reuniones celebradas y **horas de agenda dinamizadora** por centro, profesional y tipo, con el desplazamiento aparte (una reunión con tres profesionales cuenta una reunión y tres veces sus horas de profesional);
 - actividades y sesiones por tipo, temática y público, con horas y asistentes (hombres, mujeres, otro / no consta y total).
 
-Los indicadores definitivos se fijarán con el módulo de analítica, como en citas. No hay datos de ciudadanos, así que no hace falta anonimizar.
+Los conjuntos para herramientas externas se definen en el [contrato comunitario](datos-analiticos/comunitaria.md). Aunque no haya ciudadanos identificados, profesionales y contextos sensibles requieren protección según el perfil; no exportar directorios ni texto libre. Los indicadores y cuadros de mando se calculan fuera de VIDA.
 
 ---
 
@@ -360,5 +360,5 @@ Lo que entiende cualquier evento (categoría, estado, modalidad, desplazamiento)
 
 - Reuniones periódicas (series).
 - Avisos por reuniones o sesiones sin cerrar.
-- Exportación y cuadros de mando: con el módulo de analítica.
+- Cuadros de mando: fuera de VIDA. La exportación de conjuntos comunitarios forma parte de 1.0, por el servicio común.
 - Adjuntar documentos a las reuniones (orden del día, acta firmada, materiales): con la custodia de documentos (`Modules\Documentos`).

@@ -47,6 +47,8 @@ No es necesario leer toda la documentación en cada tarea; seguir las referencia
 | Administración de datos simulados | [Mundos de prueba, demostración y formación](mundos.md) (especificación transversal, no módulo de atención social). |
 | Auditoría y datos | [Auditoría](modulo-auditoria.md), [anonimización](anonimizacion.md), [tests funcionales de anonimización](tests-anonimizacion.md), [API](api.md), [geocodificación](geocodificacion.md). |
 
+| Exportación para analítica | [Especificación transversal](exportacion-analitica.md), [catálogo y contratos de datos](datos-analiticos/README.md). La explotación analítica corresponde a herramientas externas. |
+
 La existencia de una especificación no implica que toda su funcionalidad esté implementada. Las reglas generales se referencian desde las especificaciones, en lugar de duplicarse.
 
 ## 4. Documentos históricos y parciales

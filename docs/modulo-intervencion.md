@@ -175,6 +175,8 @@ La entrevista es el contenedor de trabajo del profesional durante y después del
 
 Las entrevistas sin cita previa son admitidas explícitamente: visitas domiciliarias, contactos urgentes no programados y llamadas telefónicas no tienen cita asociada. El campo `cita_id` es siempre nullable.
 
+**Captura 1.0 (E1).** La entrevista conserva el centro real del acto, validado en el contexto de cita, encargo o centro seleccionado; no se atribuye al centro de Historia Social por defecto. Legado desconocido si no hay evidencia inequívoca. No inventar duración ni fecha efectiva. Véase [contrato](datos-analiticos/atencion-intervencion.md).
+
 ### 3.3 Flujo de la UI según tipo de entrevista
 
 El campo `tipo` determina qué propone la interfaz al profesional al finalizar la entrevista:
@@ -298,6 +300,8 @@ La `Ficha` es el registro de datos que un profesional cumplimenta al aplicar un
 El modelo `Ficha` usa el trait `Versionable`. Ver sección 4.6.
 
 **Cifrado (27 nov 2026):** `datos` (`encrypted:array`, columna de texto) y `notas` (`encrypted`) se guardan cifrados en todas las fichas; también en sus versiones y en la auditoría. No admiten consultas SQL sobre su contenido.
+
+**Fichas de persona, captura 1.0 (E1).** Registrar el contexto real de cumplimentación (centro validado cuando proceda) y la fecha de referencia si difiere del registro, sin inventar precisión/fecha histórica ni alterar la regla de situación vigente. Cada opción exportable tiene código estable, distinto de etiqueta, o catálogo versionado; no inferir equivalencias de etiquetas antiguas. Solo fichas completadas de uso persona y valores expresamente habilitados en el [contrato analítico](datos-analiticos/fichas-persona.md). Mantener cifrado, snapshot, correcciones y permisos.
 
 **Fichas de la persona (27 nov 2026, SD-7 a SD-10):** una ficha de un tipo de uso `persona` lleva `ciudadano_id` y no lleva `historia_id`, `valoracion_id` ni `derivacion_id` (CHECK `fichas_persona_sin_historia` y guarda del modelo). No genera apunte. Columnas propias:
 

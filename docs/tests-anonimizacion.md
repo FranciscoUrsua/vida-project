@@ -12,6 +12,8 @@
 
 ---
 
+**Alcance actualizado (DS-2027-01-01-01).** Los grupos históricos describen la capacidad técnica y los usos operacionales de Nivel 1. Para exportación analítica 1.0, son normativos los tests de [RN-EA](exportacion-analitica.md#9-aceptación-y-secuencia-de-desarrollo) y de cada [diccionario](datos-analiticos/README.md), en particular longitud/dominios de los alias, lista positiva, evaluación por personas distintas, territorio real y riesgo conjunto. No trasladar a exportación los ejemplos de reversión, calle, cascada fija o supresión individual de colectivos.
+
 ## Grupo 1 — Seudonimización (Nivel 1)
 
 ### 1.1 El alias es determinista
@@ -168,13 +170,14 @@ Cuando se aplica cualquier perfil de Nivel 2 o superior
 Entonces todos los campos de dirección están ausentes o null en el resultado
 ```
 
-### 2.5 Código postal — generalización a distrito (3 primeros dígitos)
+### 2.5 Territorio — generalización real, no prefijo postal
 
 ```
-Dado ciudadano con codigo_postal = "28013"
-Cuando se aplica generalización de código postal
-Entonces el resultado contiene distrito_proxy = "280"
-Y el resultado no contiene codigo_postal exacto
+Dada una dirección con distrito y barrio fiables según fuente normalizada
+Cuando el perfil autoriza generalización a distrito o barrio
+Entonces se obtiene el código real permitido, no "280" ni el código postal
+Y si falta correspondencia fiable, el resultado territorial es desconocido/suprimido
+Y no se entrega vía, número ni coordenadas en analítica
 ```
 
 ### 2.6 Identificadores directos suprimidos en Nivel 2
@@ -193,7 +196,7 @@ Y el resultado no contiene alias (a diferencia del Nivel 1)
 ### 2.7 El perfil "analitica_interna" es irreversible
 
 El Nivel 2 no genera alias ni tabla de correspondencias.
-No hay forma de llegar al ciudadano desde el dato anonimizado.
+No se ofrece mecanismo de reversión al consumidor; no implica que la persona sea imposible de reidentificar. En exportación por perfil autorizado puede haber seudónimo longitudinal, tratado como dato personal.
 
 ```
 Dado una colección anonimizada con perfil "analitica_interna"
@@ -222,8 +225,8 @@ Entonces para cada combinación única de (sexo, rango_edad, calle_o_distrito, c
 Dado un conjunto donde 3 ciudadanas de 80-89 años viven en "Calle Pez"
 Y K = 5
 Cuando se aplica k-anonimato
-Entonces esas 3 ciudadanas tienen calle_generalizada = distrito_proxy (no "Calle Pez")
-Y se verifica que la nueva combinación con distrito_proxy aparece >= 5 veces
+Entonces esas 3 ciudadanas tienen calle_generalizada = distrito real (no "Calle Pez")
+Y se verifica que la nueva combinación con distrito real aparece >= 5 veces
 ```
 
 ### 3.3 Generalización en cascada — de decada a supresión de colectivo
@@ -270,7 +273,7 @@ La cascada debe seguir exactamente este orden sin saltarse pasos:
 
 ```
 1. rango_edad: de "anio" a "decada"
-2. calle: de nombre_via a distrito_proxy (3 primeros dígitos CP)
+2. calle: de nombre_via a distrito real (código acreditado por geocodificación o sección censal)
 3. colectivo_principal: suprimir
 4. registro completo: suprimir
 ```
@@ -280,7 +283,7 @@ Dado un conjunto donde la combinación (mujer, 1943, "Calle Mayor", PSH) aparece
 Y K = 5
 Cuando se aplica k-anonimato
 Entonces el sistema intenta primero generalizar rango_edad a decada (1940-1949)
-Y si no alcanza K, generaliza calle a distrito_proxy
+Y si no alcanza K, generaliza calle a distrito real
 Y si no alcanza K, suprime colectivo_principal
 Y si no alcanza K, suprime el registro
 Y en ningún caso salta un paso de la cascada

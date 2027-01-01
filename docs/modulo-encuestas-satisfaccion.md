@@ -231,13 +231,9 @@ Para evitar que alguien responda varias veces, el portal guardará en una tabla 
 
 ### 7.1 Exportación
 
-**Pendiente de implementación (DS-2026-12-10-01 D1, BACKLOG).** VIDA no calcula indicadores de satisfacción. El contrato previsto para exportar datos al datalake de analítica es:
+**Contrato aprobado para 1.0, pendiente de implementación** (DS-2026-12-10-01 D1, DS-2027-01-01-01, BACKLOG). VIDA no calcula indicadores. El [diccionario de encuestas](datos-analiticos/encuestas.md) es el contrato: respuestas e ítems por mes, versiones y preguntas, y conteos de folios por cohorte mensual de impresión con estado al corte (distintos de respuestas por mes). Nunca folios individuales, impresiones, grabaciones diarias ni referencias a personas o actuaciones.
 
-- Las respuestas, con los datos de §5.1.
-- Los folios por centro y mes: impresos, grabados y anulados, para calcular la tasa de respuesta en papel.
-- Las versiones de la encuesta y los códigos de sus preguntas.
-
-**Umbral mínimo (N, por defecto 5).** Si en un centro y mes hay menos de N respuestas con una misma prestación o actividad, ese contexto se exporta vacío. La analítica no publica agregados de menos de N respuestas.
+**Umbral mínimo (N, por defecto 5).** Si en un centro y mes hay menos de N respuestas con una misma prestación o actividad, ese contexto se exporta vacío; aplicar asimismo las reglas conjuntas de privacidad del contrato. La explotación externa respeta la política de difusión; VIDA no certifica el uso posterior.
 
 Como orientación para la analítica (no lo calcula VIDA), los indicadores naturales son: media de cada pregunta de escala, % de satisfechos (7 o más), % de muy satisfechos (9 o 10), % que recomendaría, número de respuestas y de "No sabe / No contesta", y tasa de respuesta en papel. El indicador principal es la media de `global` con su número de respuestas.
 

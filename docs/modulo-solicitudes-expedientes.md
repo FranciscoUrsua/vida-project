@@ -130,6 +130,8 @@ Se crea por la vía que corresponda: al registrar una prestación directa (activ
 
 ---
 
+**Captura 1.0 (E1, pendiente):** conservar el centro prestador efectivo de la prestación de persona cuando corresponda y conste; no equipararlo al centro de solicitud/tramitación. El origen directo, resolución, prescripción o inscripción conserva su semántica y evidencia. Ver [regla de Prestaciones](modulo-prestaciones.md#consumo-desde-otros-módulos) y [contrato](datos-analiticos/prestaciones.md).
+
 ## 3. Flujos
 
 ### 3.1 Solicitar una prestación
