@@ -15,6 +15,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Modules\Centro\Enums\AsistenciaSesion;
 use Modules\Centro\Enums\ViaInscripcion;
 use Modules\Centro\Models\Actividad;
 use Modules\Centro\Models\Centro;
@@ -22,6 +23,7 @@ use Modules\Centro\Models\InscripcionSesion;
 use Modules\Centro\Models\Sala;
 use Modules\Centro\Models\SesionActividad;
 use Modules\Centro\Models\TipoActividad;
+use Modules\Centro\Services\Actividades\AsistenciaActividadService;
 use Modules\Centro\Services\Actividades\CicloVidaActividadService;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Centro\Services\ConfiguracionEfectivaCentro;
@@ -361,7 +363,7 @@ class ActividadesPage extends Component
      * Inscripciones vigentes de la sesión, con la persona presentada según RN-17: la
      * identidad de una persona protegida solo para quien la puede ver.
      *
-     * @return list<array{persona: array{visible: bool, id: int|null, nombre: string, url: string|null, ciudadano: mixed}, via: ViaInscripcion, inscrita_por: string, fecha: string}>
+     * @return list<array{id: int, persona: array{visible: bool, id: int|null, nombre: string, url: string|null, ciudadano: mixed}, via: ViaInscripcion, inscrita_por: string, fecha: string, estado: string, asistencia: string|null, asistencia_etiqueta: string, puede_registrar_asistencia: bool}>
      */
     #[Computed]
     public function inscritos(): array
@@ -374,13 +376,43 @@ class ActividadesPage extends Component
 
         $usuario = auth()->user();
 
-        return $sesion->inscripciones()->vigentes()->with('ciudadano', 'inscritaPor')->orderBy('created_at')->orderBy('id')->get()
+        $inscripciones = $sesion->inscripciones()->with('ciudadano', 'inscritaPor');
+        if ($sesion->estado === 'celebrada') {
+            $inscripciones->where(fn ($consulta) => $consulta->vigentes()->orWhere('fecha_baja', '>=', $sesion->inicio()));
+        } else {
+            $inscripciones->vigentes();
+        }
+
+        return $inscripciones->orderBy('created_at')->orderBy('id')->get()
             ->map(fn (InscripcionSesion $i) => [
+                'id' => $i->id,
                 'persona' => PresentacionPersona::paraListado($i->ciudadano, $usuario),
                 'via' => $i->via,
                 'inscrita_por' => $i->inscritaPor?->nombreVisible() ?? '—',
                 'fecha' => $i->created_at->format('d/m/Y H:i'),
+                'estado' => $i->estado->label(),
+                'asistencia' => $i->asistencia?->value,
+                'asistencia_etiqueta' => $i->asistencia?->etiqueta() ?? 'Sin registrar',
+                'puede_registrar_asistencia' => Gate::allows('registrarAsistencia', [InscripcionSesion::class, $i]),
             ])->all();
+    }
+
+    /** Registra o corrige la asistencia efectiva de una inscripción de la sesión abierta. */
+    public function registrarAsistencia(int $inscripcionId, string $valor): void
+    {
+        $sesion = $this->sesionInscritos;
+        abort_if($sesion === null, 404);
+        $inscripcion = $sesion->inscripciones()->whereKey($inscripcionId)->firstOrFail();
+        $asistencia = AsistenciaSesion::tryFrom($valor);
+        if ($asistencia === null) {
+            $this->addError('asistencia', 'Selecciona un estado de asistencia válido.');
+
+            return;
+        }
+
+        app(AsistenciaActividadService::class)->registrar($inscripcion, $asistencia, auth()->user());
+        unset($this->inscritos);
+        $this->resetErrorBag('asistencia');
     }
 
     /**

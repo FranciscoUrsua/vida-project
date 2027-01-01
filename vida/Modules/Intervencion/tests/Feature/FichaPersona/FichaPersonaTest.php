@@ -166,6 +166,15 @@ class FichaPersonaTest extends TestCase
     }
 
     #[Test]
+    public function tf_sde_28_registra_centro_y_fecha_de_referencia_de_la_ficha(): void
+    {
+        $ficha = $this->registrar($this->sinHistoria, ['ingresos' => 500], fechaReferencia: '2026-12-15');
+
+        $this->assertSame($this->cssNorte->id, $ficha->centro_id);
+        $this->assertSame('2026-12-15', $ficha->fresh()->fecha_referencia?->toDateString());
+    }
+
+    #[Test]
     public function tf_sde_23_no_desea_contestar_vacia_el_campo_y_queda_marcado(): void
     {
         $ficha = $this->registrar($this->sinHistoria, ['nacionalidad' => 'ESP', 'ingresos' => 1200], noContesta: ['ingresos', 'campo_que_no_existe']);
@@ -276,12 +285,12 @@ class FichaPersonaTest extends TestCase
      *
      * @return Ficha
      */
-    private function registrar(Ciudadano $ciudadano, array $datos, ?TipoFicha $tipo = null, array $noContesta = [], bool $completar = true, ?User $autor = null, ?string $notas = null): Ficha
+    private function registrar(Ciudadano $ciudadano, array $datos, ?TipoFicha $tipo = null, array $noContesta = [], bool $completar = true, ?User $autor = null, ?string $notas = null, ?string $fechaReferencia = null): Ficha
     {
         $autor ??= $this->tsNorte;
         $this->actingAs($autor);
 
-        return app(FichaPersonaService::class)->registrar($ciudadano, $tipo ?? $this->tipo, $autor, $datos, $noContesta, $notas, $completar);
+        return app(FichaPersonaService::class)->registrar($ciudadano, $tipo ?? $this->tipo, $autor, $datos, $noContesta, $notas, $completar, $fechaReferencia);
     }
 
     /**

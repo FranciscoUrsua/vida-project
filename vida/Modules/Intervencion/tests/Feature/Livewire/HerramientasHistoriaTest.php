@@ -194,6 +194,8 @@ class HerramientasHistoriaTest extends TestCase
 
         $entrevista = Entrevista::where('historia_id', $this->historiaAna->id)->sole();
         $this->assertSame($cita->id, $entrevista->cita_id);
+        $this->assertSame($cita->centro_id, $entrevista->centro_id);
+        $this->assertSame('registrada', $entrevista->atribucion_centro->value);
         $this->assertSame(TipoEntrevista::Inicial, $entrevista->tipo);
         $this->assertSame(EstadoCita::Completada, $cita->fresh()->estado);
         $this->assertSame($cita->id, Apunte::withoutGlobalScopes()->where('tipo', TipoApunte::Entrevista)->sole()->cita_id);
@@ -326,6 +328,8 @@ class HerramientasHistoriaTest extends TestCase
 
         $registro = RegistroAtencion::where('ciudadano_id', $this->ana->id)->sole();
         $this->assertSame($cita->id, $registro->cita_id);
+        $this->assertSame($cita->centro_id, $registro->centro_id);
+        $this->assertSame('registrada', $registro->atribucion_centro->value);
         $this->assertSame('manual', $registro->origen);
         $this->assertSame(EstadoCita::Completada, $cita->fresh()->estado);
 
@@ -337,6 +341,7 @@ class HerramientasHistoriaTest extends TestCase
             ->call('guardarAtencion')
             ->assertHasNoErrors();
         $this->assertSame(2, RegistroAtencion::where('ciudadano_id', $this->ana->id)->count());
+        $this->assertSame($this->cssNorte->id, RegistroAtencion::where('ciudadano_id', $this->ana->id)->latest('id')->value('centro_id'));
 
         // La ficha monta el componente
         Livewire::test(FichaCiudadanoPage::class, ['ciudadano' => $this->ana->id])

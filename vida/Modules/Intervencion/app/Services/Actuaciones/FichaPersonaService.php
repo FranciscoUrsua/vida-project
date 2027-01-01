@@ -10,6 +10,7 @@ use App\Support\Fichas\ValidadorDatosFicha;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Intervencion\Models\Ficha;
@@ -54,7 +55,7 @@ class FichaPersonaService
      * @throws AuthorizationException Si no puede registrar fichas de esta persona.
      * @throws ValidationException Si algún valor no es válido.
      */
-    public function registrar(Ciudadano $ciudadano, TipoFicha $tipo, User $autor, array $datos, array $noContesta = [], ?string $notas = null, bool $completar = true): Ficha
+    public function registrar(Ciudadano $ciudadano, TipoFicha $tipo, User $autor, array $datos, array $noContesta = [], ?string $notas = null, bool $completar = true, ?string $fechaReferencia = null): Ficha
     {
         if (! $tipo->esDePersona()) {
             throw new DomainException('Ese tipo de ficha no es una ficha de la persona.');
@@ -62,6 +63,7 @@ class FichaPersonaService
 
         Gate::forUser($autor)->authorize('crearDePersona', [Ficha::class, $ciudadano]);
         $this->centros->exigirActuacion($autor);
+        Validator::make(['fecha_referencia' => $fechaReferencia], ['fecha_referencia' => ['nullable', 'date_format:Y-m-d']])->validate();
 
         $campos = $tipo->schema['campos'] ?? [];
         [$datos, $noContesta] = $this->normalizar($campos, $datos, $noContesta);
@@ -71,6 +73,8 @@ class FichaPersonaService
             'tipo_ficha_id' => $tipo->id,
             'schema_snapshot' => $tipo->schema,
             'profesional_id' => $autor->id,
+            'centro_id' => $this->centros->centroActivo($autor)?->id,
+            'fecha_referencia' => $fechaReferencia,
             'datos' => $datos,
             'no_contesta' => $noContesta ?: null,
             'notas' => $notas ?: null,
@@ -93,7 +97,7 @@ class FichaPersonaService
      * @throws AuthorizationException Si no puede corregirla.
      * @throws ValidationException Si algún valor no es válido.
      */
-    public function corregir(Ficha $ficha, User $autor, array $datos, array $noContesta = [], ?string $notas = null, bool $completar = true): Ficha
+    public function corregir(Ficha $ficha, User $autor, array $datos, array $noContesta = [], ?string $notas = null, bool $completar = true, ?string $fechaReferencia = null): Ficha
     {
         if (! $ficha->esDePersona()) {
             throw new DomainException('Esa ficha no es una ficha de la persona.');
@@ -101,6 +105,7 @@ class FichaPersonaService
 
         Gate::forUser($autor)->authorize('corregirDePersona', $ficha);
         $this->centros->exigirActuacion($autor);
+        Validator::make(['fecha_referencia' => $fechaReferencia], ['fecha_referencia' => ['nullable', 'date_format:Y-m-d']])->validate();
 
         [$datos, $noContesta] = $this->normalizar($ficha->schema_snapshot['campos'] ?? [], $datos, $noContesta);
 
@@ -108,6 +113,7 @@ class FichaPersonaService
             'datos' => $datos,
             'no_contesta' => $noContesta ?: null,
             'notas' => $notas ?: null,
+            'fecha_referencia' => $fechaReferencia,
             'completada' => $ficha->completada || $completar,
         ]);
 

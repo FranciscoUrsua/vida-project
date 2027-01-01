@@ -37,6 +37,8 @@ class RegistroAtencionTest extends TestCase
             'tipo' => 'informacion',
         ]);
         $this->assertEquals('Solicita información sobre ayudas de alquiler', $registro->demanda);
+        $this->assertNull($registro->centro_id, 'Sin cita ni centro acreditado, la atribución permanece desconocida.');
+        $this->assertSame('desconocida', $registro->atribucion_centro->value);
     }
 
     // TF-AT-02: Tipo informacion sin profesional lanza excepción

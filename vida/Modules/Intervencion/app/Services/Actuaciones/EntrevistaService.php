@@ -47,6 +47,7 @@ class EntrevistaService
     public function registrar(ContextoActuacion $contexto, TipoEntrevista $tipo, string $modalidad, ?string $notas, ?array $seguimiento = null): array
     {
         $contexto->exigirActuacion();
+        $centro = $contexto->centro();
 
         $plan = null;
         if ($seguimiento !== null) {
@@ -58,10 +59,12 @@ class EntrevistaService
             Gate::forUser($contexto->autor)->authorize('update', $plan);
         }
 
-        return DB::transaction(function () use ($contexto, $tipo, $modalidad, $notas, $seguimiento, $plan): array {
+        return DB::transaction(function () use ($contexto, $tipo, $modalidad, $notas, $seguimiento, $plan, $centro): array {
             $entrevista = Entrevista::create([
                 'historia_id' => $contexto->historia->id,
                 'profesional_id' => $contexto->autor->id,
+                'centro_id' => $centro?->id,
+                'atribucion_centro' => $centro === null ? 'desconocida' : 'registrada',
                 'cita_id' => $contexto->cita?->id,
                 'plan_intervencion_id' => $contexto->planId,
                 'fecha_hora' => now()->toDateTimeString(),

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Modules\Centro\Enums\AsistenciaSesion;
 use Modules\Centro\Enums\EstadoInscripcionSesion;
 use Modules\Centro\Enums\ViaInscripcion;
 
@@ -27,6 +28,9 @@ use Modules\Centro\Enums\ViaInscripcion;
  * @property ViaInscripcion $via
  * @property int|null $prescripcion_id
  * @property EstadoInscripcionSesion $estado
+ * @property AsistenciaSesion|null $asistencia
+ * @property int|null $asistencia_registrada_por_id
+ * @property Carbon|null $asistencia_registrada_en
  * @property int $inscrita_por_id
  * @property Carbon|null $fecha_baja
  * @property string|null $motivo_baja
@@ -51,6 +55,9 @@ class InscripcionSesion extends Model
         'via',
         'prescripcion_id',
         'estado',
+        'asistencia',
+        'asistencia_registrada_por_id',
+        'asistencia_registrada_en',
         'inscrita_por_id',
         'fecha_baja',
         'motivo_baja',
@@ -61,6 +68,8 @@ class InscripcionSesion extends Model
         'via' => ViaInscripcion::class,
         'estado' => EstadoInscripcionSesion::class,
         'fecha_baja' => 'datetime',
+        'asistencia' => AsistenciaSesion::class,
+        'asistencia_registrada_en' => 'datetime',
     ];
 
     /** @return BelongsTo<SesionActividad, $this> */
@@ -104,6 +113,12 @@ class InscripcionSesion extends Model
     public function bajaPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'baja_por_id');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function asistenciaRegistradaPor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'asistencia_registrada_por_id');
     }
 
     /** Si la inscripción ocupa plaza. */

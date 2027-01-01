@@ -7,6 +7,7 @@ use App\Filament\Resources\UnidadOrganizativaResource\Pages;
 use App\Models\UnidadOrganizativa;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -75,6 +76,14 @@ class UnidadOrganizativaResource extends Resource
                             ->toArray())
                         ->searchable()
                         ->nullable(),
+
+                    DatePicker::make('vigente_desde')
+                        ->label('En vigor desde')
+                        ->helperText('Déjalo vacío si no se conoce la fecha efectiva.'),
+
+                    DatePicker::make('vigente_hasta')
+                        ->label('En vigor hasta (exclusiva)')
+                        ->helperText('Déjalo vacío si sigue en vigor o se desconoce la fecha.'),
 
                     Toggle::make('activa')
                         ->label('Activa')

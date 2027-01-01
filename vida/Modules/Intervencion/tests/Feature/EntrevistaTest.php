@@ -72,6 +72,8 @@ class EntrevistaTest extends TestCase
 
         $this->assertModelExists($entrevista);
         $this->assertNull($entrevista->cita_id);
+        $this->assertNull($entrevista->centro_id, 'Sin contexto que acredite centro, la atribución permanece desconocida.');
+        $this->assertSame('desconocida', $entrevista->atribucion_centro->value);
     }
 
     /**

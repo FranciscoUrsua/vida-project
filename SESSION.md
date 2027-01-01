@@ -1,6 +1,8 @@
 # SESSION — Estado actual del proyecto VIDA 360
 
-**Última actualización:** 2027-01-01 (publicación documental de exportación para analítica; estados anteriores conservados debajo)
+**Última actualización:** 2027-01-01 (aceptación local de EA-E1; estados anteriores conservados debajo)
+
+**1 ene — Exportación analítica, EA-E1 (DS-2027-01-01-01):** E1 aceptado localmente. Captura centro/atribución en atenciones y entrevistas, centro prestador, asistencia efectiva, fecha de referencia, y versionado/vigencia mínima de UO, cargos y catálogos. Las pruebas acotadas de aceptación pasan; `UnidadOrganizativaTest` mantiene un caso incompleto previo sobre una policy/servicio de adscripción ajeno a E1. Al probar vías sin centro se corrigió el default de atribución desconocida en los modelos. `npm run build`, `php artisan ui:auditar`, Pint de ficheros afectados, PHPStan acotado y `git diff --check` pasan. Los tests se lanzaron contra `vida_testing` al retirar la variable heredada `DB_DATABASE=vida_agents`. `gh run list` no pudo resolver el remoto GitHub configurado. PD-2027-01-01-01 conserva las actualizaciones documentales protegidas y de manuales. **Siguiente paso:** publicar E1 cuando la copia permita escribir en `.git` y consultar CI; no iniciar E2 en esta etapa.
 
 **1 ene — Exportación para analítica 1.0 (DS-2027-01-01-01):** especificación y ocho diccionarios aprobados, fuentes vigentes armonizadas, [E1–E7](docs/instrucciones-cli/2027-01-01-exportacion-analitica.md) preparados. Pendiente desarrollo completo; empezar E1, continuar por etapas con cierre verificable. Sin código, migraciones, tests de aplicación ni activación de perfiles/destinos reales en esta revisión; infraestructura y autorización real de Madrid en su plan de implantación. BACKLOG §2 es el registro operativo.
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\Versionable;
 use Database\Factories\UnidadOrganizativaFactory;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
@@ -55,6 +56,7 @@ class UnidadOrganizativa extends Model
 
     use HasRecursiveRelationships;
     use SoftDeletes;
+    use Versionable;
 
     protected $table = 'unidades_organizativas';
 
@@ -64,12 +66,16 @@ class UnidadOrganizativa extends Model
         'tipo',
         'parent_id',
         'activa',
+        'vigente_desde',
+        'vigente_hasta',
         'plan_nombre_completo',
         'plan_nombre_corto',
     ];
 
     protected $casts = [
         'activa' => 'boolean',
+        'vigente_desde' => 'date',
+        'vigente_hasta' => 'date',
     ];
 
     /**
@@ -80,6 +86,15 @@ class UnidadOrganizativa extends Model
     protected static function booted(): void
     {
         static::saving(function (self $uo): void {
+            if ($uo->vigente_desde !== null && $uo->vigente_hasta !== null && $uo->vigente_hasta->lte($uo->vigente_desde)) {
+                throw new DomainException('La fecha hasta de la UO debe ser posterior a la fecha desde.');
+            }
+
+            if ($uo->isDirty('parent_id') && $uo->parent_id !== null
+                && $uo->exists && $uo->descendantsAndSelf()->whereKey($uo->parent_id)->exists()) {
+                throw new DomainException('La UO no puede depender de sí misma ni de una de sus descendientes.');
+            }
+
             if ($uo->parent_id !== null && $uo->isDirty('parent_id')
                 && Centro::where('unidad_organizativa_id', $uo->parent_id)->exists()) {
                 throw new DomainException('La UO de un centro no puede tener UO hijas (RN-14).');

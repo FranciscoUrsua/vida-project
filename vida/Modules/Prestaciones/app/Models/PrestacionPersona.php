@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Modules\Centro\Models\Centro;
 use Modules\Intervencion\Models\PlanDeIntervencion;
 use Modules\Prestaciones\Enums\EstadoPrestacionPersona;
 
@@ -26,6 +27,7 @@ use Modules\Prestaciones\Enums\EstadoPrestacionPersona;
  * @property int $id
  * @property int $ciudadano_id
  * @property int $prestacion_id
+ * @property int|null $centro_prestador_id Centro con evidencia de prestación efectiva.
  * @property string|null $origen_type ResolucionLinea, Prescripcion, InscripcionSesion (actividad, fase 6) o null (directa)
  * @property int|null $origen_id
  * @property int|null $plan_id
@@ -50,7 +52,7 @@ class PrestacionPersona extends Model
 
     /** @var list<string> */
     protected $fillable = [
-        'ciudadano_id', 'prestacion_id', 'origen_type', 'origen_id', 'plan_id', 'plan_objetivo_id', 'estado',
+        'ciudadano_id', 'prestacion_id', 'centro_prestador_id', 'origen_type', 'origen_id', 'plan_id', 'plan_objetivo_id', 'estado',
         'fecha_concesion', 'fecha_inicio', 'fecha_fin', 'motivo_suspension', 'motivo_fin', 'condiciones', 'registrada_por_id',
     ];
 
@@ -75,6 +77,12 @@ class PrestacionPersona extends Model
     public function prestacion(): BelongsTo
     {
         return $this->belongsTo(Prestacion::class, 'prestacion_id')->withTrashed();
+    }
+
+    /** @return BelongsTo<Centro, $this> */
+    public function centroPrestador(): BelongsTo
+    {
+        return $this->belongsTo(Centro::class, 'centro_prestador_id');
     }
 
     /**

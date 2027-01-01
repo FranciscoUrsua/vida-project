@@ -2,6 +2,7 @@
 
 namespace Modules\Intervencion\Models;
 
+use App\Enums\AtribucionCentro;
 use App\Models\HistoriaSocial;
 use App\Models\User;
 use App\Traits\Auditable;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
+use Modules\Centro\Models\Centro;
 use Modules\Intervencion\Database\Factories\EntrevistaFactory;
 use Modules\Intervencion\Enums\TipoEntrevista;
 
@@ -23,6 +25,8 @@ use Modules\Intervencion\Enums\TipoEntrevista;
  * @property int $id
  * @property int $historia_id
  * @property int $profesional_id
+ * @property int|null $centro_id
+ * @property AtribucionCentro $atribucion_centro
  * @property int|null $cita_id
  * @property int|null $plan_intervencion_id
  * @property Carbon $fecha_hora
@@ -48,6 +52,8 @@ class Entrevista extends Model
     protected $fillable = [
         'historia_id',
         'profesional_id',
+        'centro_id',
+        'atribucion_centro',
         'cita_id',
         'plan_intervencion_id',
         'fecha_hora',
@@ -57,9 +63,15 @@ class Entrevista extends Model
         'estado',
     ];
 
+    /** @var array<string, string> */
+    protected $attributes = [
+        'atribucion_centro' => 'desconocida',
+    ];
+
     protected $casts = [
         'fecha_hora' => 'datetime',
         'tipo' => TipoEntrevista::class,
+        'atribucion_centro' => AtribucionCentro::class,
     ];
 
     // -------------------------------------------------------------------------
@@ -88,6 +100,12 @@ class Entrevista extends Model
     public function profesional(): BelongsTo
     {
         return $this->belongsTo(User::class, 'profesional_id');
+    }
+
+    /** @return BelongsTo<Centro, $this> */
+    public function centro(): BelongsTo
+    {
+        return $this->belongsTo(Centro::class);
     }
 
     /**

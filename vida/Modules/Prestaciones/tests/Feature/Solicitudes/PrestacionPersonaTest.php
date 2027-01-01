@@ -67,6 +67,7 @@ class PrestacionPersonaTest extends TestCase
     {
         $servicio = app(PrestacionPersonaService::class);
         $pp = $servicio->registrarDirecta($this->ana, $this->pDirecta, $this->tsNorte, $this->cssNorte);
+        $this->assertSame($this->cssNorte->id, $pp->centro_prestador_id);
 
         $servicio->suspender($pp, 'Ingreso hospitalario', $this->tsNorte);
         $servicio->reanudar($pp->fresh(), $this->tsNorte);
@@ -91,6 +92,7 @@ class PrestacionPersonaTest extends TestCase
     {
         $pp = app(PrestacionPersonaService::class)->registrarDirecta($this->ana, $this->pDirecta, $this->tsNorte, $this->cssNorte);
 
+        $this->assertSame($this->cssNorte->id, $pp->centro_prestador_id);
         $this->assertSame([EstadoPrestacionPersona::Activa, today()->toDateString(), null, null], [$pp->estado, $pp->fecha_inicio->toDateString(), $pp->fecha_concesion, $pp->origen_type]);
     }
 
@@ -114,6 +116,7 @@ class PrestacionPersonaTest extends TestCase
         $pp = PrestacionPersona::sole();
         $this->assertSame([EstadoPrestacionPersona::Activa, $this->pPlaza->id, $prescripcion->getMorphClass(), $prescripcion->id],
             [$pp->estado, $pp->prestacion_id, $pp->origen_type, $pp->origen_id]);
+        $this->assertSame($this->cssNorte->id, $pp->centro_prestador_id);
     }
 
     /** TF-SOL-37 — Bloque «Prestaciones» de la ficha. */
@@ -122,7 +125,8 @@ class PrestacionPersonaTest extends TestCase
     {
         $servicio = app(PrestacionPersonaService::class);
         $servicio->registrarDirecta($this->ana, $this->pDirecta, $this->tsNorte, $this->cssNorte);
-        $this->concedida();
+        $concedida = $this->concedida();
+        $this->assertNull($concedida->centro_prestador_id, 'El centro que tramita una solicitud no acredita el centro prestador.');
         $suspendida = $servicio->registrarDirecta($this->ana, $this->pDirecta, $this->tsNorte, $this->cssNorte);
         $servicio->suspender($suspendida, 'Ausencia temporal', $this->tsNorte);
         $enCurso = $this->solicitudSad();

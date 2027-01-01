@@ -49,6 +49,14 @@
             <p class="small text-body-secondary mb-3">{{ $this->tipoFicha->descripcion }}</p>
         @endif
 
+        <div class="mb-3">
+            <label for="ficha-persona-fecha-referencia" class="form-label small fw-semibold mb-1">Fecha de referencia</label>
+            <input id="ficha-persona-fecha-referencia" type="date" wire:model="fechaReferencia"
+                   class="form-control form-control-sm @error('fechaReferencia') is-invalid @enderror" aria-describedby="ficha-persona-fecha-referencia-ayuda">
+            <div id="ficha-persona-fecha-referencia-ayuda" class="form-text">Indícala si los datos corresponden a una fecha distinta de hoy.</div>
+            @error('fechaReferencia') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        </div>
+
         <x-ficha.campos :campos="$this->campos" prefijo="datos" :no-contesta="$noContesta" />
 
         <div class="border-top pt-3 mt-2">

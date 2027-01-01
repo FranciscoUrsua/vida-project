@@ -2,6 +2,7 @@
 
 namespace Modules\Atencion\Models;
 
+use App\Enums\AtribucionCentro;
 use App\Models\Ciudadano;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Modules\Agenda\Models\Cita;
 use Modules\Atencion\Database\Factories\RegistroAtencionFactory;
+use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Prestaciones\Models\Prestacion;
 
@@ -29,6 +31,8 @@ use Modules\Prestaciones\Models\Prestacion;
  * @property Carbon $fecha
  * @property int|null $profesional_id
  * @property int|null $prestacion_id
+ * @property int|null $centro_id
+ * @property AtribucionCentro $atribucion_centro
  * @property string|null $demanda
  * @property string|null $respuesta
  * @property string $origen manual | sistema
@@ -58,6 +62,8 @@ class RegistroAtencion extends Model
         'tipo',
         'fecha',
         'profesional_id',
+        'centro_id',
+        'atribucion_centro',
         'prestacion_id',
         'demanda',
         'respuesta',
@@ -69,8 +75,14 @@ class RegistroAtencion extends Model
     ];
 
     /** @var array<string, string> */
+    protected $attributes = [
+        'atribucion_centro' => 'desconocida',
+    ];
+
+    /** @var array<string, string> */
     protected $casts = [
         'fecha' => 'date',
+        'atribucion_centro' => AtribucionCentro::class,
     ];
 
     /**
@@ -81,6 +93,12 @@ class RegistroAtencion extends Model
     public function citaAtendida(): BelongsTo
     {
         return $this->belongsTo(Cita::class, 'cita_id');
+    }
+
+    /** @return BelongsTo<Centro, $this> */
+    public function centro(): BelongsTo
+    {
+        return $this->belongsTo(Centro::class);
     }
 
     // -------------------------------------------------------------------------

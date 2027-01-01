@@ -227,6 +227,22 @@ class FichaPersonaInterfazTest extends TestCase
     }
 
     #[Test]
+    public function tf_sde_31_la_pagina_guarda_la_fecha_de_referencia_de_la_ficha(): void
+    {
+        $this->actingAs($this->tsNorte);
+
+        Livewire::test(RegistrarFichaPersonaPage::class, ['ciudadano' => $this->sinHistoria->id, 'tipoFicha' => $this->tipo])
+            ->assertSee('Fecha de referencia')
+            ->set('fechaReferencia', '2026-12-15')
+            ->set('datos.ingresos', 700)
+            ->call('completar')
+            ->assertHasNoErrors();
+
+        $ficha = Ficha::dePersona($this->sinHistoria->id, $this->tipo->id)->sole();
+        $this->assertSame('2026-12-15', $ficha->fecha_referencia?->toDateString());
+    }
+
+    #[Test]
     public function tf_sde_29_ter_el_pre_relleno_avisa_de_los_valores_que_ya_no_estan_en_la_lista(): void
     {
         $this->registrar($this->sinHistoria, ['nacionalidad' => 'MAR', 'ingresos' => 640]);

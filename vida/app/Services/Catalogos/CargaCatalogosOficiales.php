@@ -166,10 +166,17 @@ class CargaCatalogosOficiales
         }
 
         // Lo que ya no está en la fuente deja de estar vigente desde hoy; no se borra
-        $sinVigencia = CatalogoSistema::where('grupo', $grupo)
+        $sinVigencia = 0;
+        CatalogoSistema::where('grupo', $grupo)
             ->whereNotIn('clave', array_map('strval', array_keys($filas)))
             ->whereNull('vigente_hasta')
-            ->update(['vigente_hasta' => today()->subDay()->toDateString(), 'updated_at' => now()]);
+            ->orderBy('id')
+            ->chunkById(100, function ($valores) use (&$sinVigencia): void {
+                foreach ($valores as $valor) {
+                    $valor->update(['vigente_hasta' => today()->subDay()->toDateString()]);
+                    $sinVigencia++;
+                }
+            });
 
         return new ResultadoCargaCatalogo($grupo, $creados, $actualizados, $sinVigencia);
     }

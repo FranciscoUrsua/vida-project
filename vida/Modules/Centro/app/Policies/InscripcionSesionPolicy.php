@@ -71,4 +71,10 @@ class InscripcionSesionPolicy
     {
         return $actividad->centro !== null && $this->centros->supervisa($usuario, $actividad->centro);
     }
+
+    /** El registro y la corrección de asistencia siguen la autorización de gestión de la actividad. */
+    public function registrarAsistencia(User $usuario, InscripcionSesion $inscripcion): bool
+    {
+        return $this->gestionarActividad($usuario, $inscripcion->sesion->actividad);
+    }
 }

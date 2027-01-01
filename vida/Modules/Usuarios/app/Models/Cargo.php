@@ -2,6 +2,7 @@
 
 namespace Modules\Usuarios\Models;
 
+use App\Traits\Versionable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -29,6 +30,8 @@ use Illuminate\Support\Facades\DB;
  */
 class Cargo extends Model
 {
+    use Versionable;
+
     /** @var string */
     protected $table = 'cargos';
 

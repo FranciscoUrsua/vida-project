@@ -5,6 +5,8 @@ namespace Modules\Usuarios\Tests\Feature;
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
 use App\Models\UsuarioUo;
+use App\Models\Version;
+use DomainException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -58,6 +60,33 @@ class UnidadOrganizativaTest extends TestCase
 
         $this->assertTrue($descendientes->contains('id', $this->uo_hija->id));
         $this->assertTrue($descendientes->contains('id', $this->uo_nieta->id));
+    }
+
+    #[Test]
+    public function el_cambio_de_una_uo_conserva_la_version_anterior(): void
+    {
+        $nombreAnterior = $this->uo_hija->nombre;
+        $this->uo_hija->update(['nombre' => 'Dirección de Servicios Sociales']);
+
+        $version = Version::where('versionable_type', UnidadOrganizativa::class)
+            ->where('versionable_id', $this->uo_hija->id)
+            ->sole();
+        $this->assertSame($nombreAnterior, $version->datos['nombre']);
+        $this->assertSame($this->uo_raiz->id, $version->datos['parent_id']);
+    }
+
+    #[Test]
+    public function no_se_admite_ciclo_ni_intervalo_de_vigencia_vacio(): void
+    {
+        try {
+            $this->uo_raiz->update(['parent_id' => $this->uo_nieta->id]);
+            $this->fail('Una UO no puede depender de su descendiente.');
+        } catch (DomainException) {
+            $this->addToAssertionCount(1);
+        }
+
+        $this->expectException(DomainException::class);
+        $this->uo_raiz->update(['vigente_desde' => '2027-01-02', 'vigente_hasta' => '2027-01-02']);
     }
 
     #[Test]

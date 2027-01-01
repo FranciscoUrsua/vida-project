@@ -72,6 +72,8 @@ class RegistrarFichaPersonaPage extends Component
 
     public string $notas = '';
 
+    public ?string $fechaReferencia = null;
+
     /**
      * Autoriza, comprueba el centro y prepara el formulario (vacío, pre-rellenado o del borrador).
      *
@@ -178,9 +180,9 @@ class RegistrarFichaPersonaPage extends Component
         $noContesta = array_keys(array_filter($this->noContesta));
 
         if ($this->borradorId !== null) {
-            $servicio->corregir(Ficha::findOrFail($this->borradorId), $usuario, $this->datos, $noContesta, $this->notas, $completar);
+            $servicio->corregir(Ficha::findOrFail($this->borradorId), $usuario, $this->datos, $noContesta, $this->notas, $completar, $this->fechaReferencia);
         } else {
-            $servicio->registrar($this->ciudadano, $this->tipoFicha, $usuario, $this->datos, $noContesta, $this->notas, $completar);
+            $servicio->registrar($this->ciudadano, $this->tipoFicha, $usuario, $this->datos, $noContesta, $this->notas, $completar, $this->fechaReferencia);
         }
 
         session()->flash('fichas-persona-ok', $completar ? 'Datos guardados.' : 'Borrador guardado. Puedes completarlo más tarde.');
@@ -202,6 +204,7 @@ class RegistrarFichaPersonaPage extends Component
             $this->datos = is_array($ultima->datos) ? $ultima->datos : [];
             $this->noContesta = array_fill_keys($ultima->no_contesta ?? [], true);
             $this->notas = (string) $ultima->notas;
+            $this->fechaReferencia = $ultima->fecha_referencia?->toDateString();
 
             return;
         }

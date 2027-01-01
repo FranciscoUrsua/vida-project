@@ -8,6 +8,7 @@ use App\Filament\Resources\UsuarioResource\Pages\CreateUsuario;
 use App\Filament\Resources\UsuarioResource\Pages\EditUsuario;
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
+use App\Models\Version;
 use Database\Seeders\PermisosSeeder;
 use Database\Seeders\RolesSeeder;
 use Database\Seeders\RolesSugeridosCargoSeeder;
@@ -424,5 +425,15 @@ class RolesSugeridosCargoTest extends TestCase
         $this->assertSame(['tramitacion'], $administrativo->rolesSugeridos()->pluck('rol')->all());
         $this->assertSame($cargosAntes, Cargo::count());
         $this->assertSame(1, $administrativo->rolesSugeridos()->count());
+    }
+
+    #[Test]
+    public function el_cambio_de_nombre_del_cargo_conserva_su_version_anterior(): void
+    {
+        $nombreAnterior = $this->direccion->nombre;
+        $this->direccion->update(['nombre' => 'Dirección técnica']);
+
+        $version = Version::where('versionable_type', Cargo::class)->where('versionable_id', $this->direccion->id)->sole();
+        $this->assertSame($nombreAnterior, $version->datos['nombre']);
     }
 }

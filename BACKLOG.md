@@ -18,7 +18,9 @@ La preparación de entornos, la aceptación manual y la configuración/implantac
 
 **Bloqueante 1.0** (2026-12-30; petición responsables CIAM). Diseño funcional aprobado 2027-01-01 (DS-2027-01-01-01), pendiente de implementación. Fuentes: [especificación](docs/exportacion-analitica.md), [diccionarios](docs/datos-analiticos/README.md) y [encargos E1–E7](docs/instrucciones-cli/2027-01-01-exportacion-analitica.md). Cerrar por etapas verificadas, no por mera existencia de código. No BI, no CDC ni datos abiertos/investigación.
 
-- [ ] **EA-E1 — Calidad de origen:** capturar centro real de atención/entrevista/ficha/prestación efectiva cuando proceda, asistencia F6-6, fecha de referencia, códigos estables y vigencias mínimas. Sin backfill inferido.
+- [x] **EA-E1 — Calidad de origen:** capturar centro real de atención/entrevista/ficha/prestación efectiva cuando proceda, asistencia F6-6, fecha de referencia, códigos estables y vigencias mínimas. Sin backfill inferido.
+
+  **Aceptado localmente 2027-01-01 (DS-2027-01-01-01):** pruebas de captura, asistencia desde Livewire, atribución desconocida e historial mínimo completadas; build, auditoría UI, Pint acotado, PHPStan acotado y `git diff --check` pasan. `UnidadOrganizativaTest` conserva un caso incompleto previo, ajeno a la captura E1. La nocturna previa terminó en verde (run `53117172734`). Las actualizaciones documentales protegidas/manuales siguen registradas en PD-2027-01-01-01.
 - [ ] **EA-E2 — Núcleo y privacidad:** contratos, perfiles, capacidades/ámbitos, versión íntegra, transformación y evaluación conjunta (incluido sustituto de distrito_proxy), autorización, custodia, auditoría y jobs comunes.
 - [ ] **EA-E3 — Corte vertical:** dimensiones y citas, CSV, manifiesto, reexportación por periodo, pruebas negativas.
 - [ ] **EA-E4 — BigQuery:** carga y publicación consistente, reentregas/reconciliación, equivalencia; conector opcional para el núcleo, obligatorio para Madrid.
@@ -215,6 +217,8 @@ Objetivo de cierre del producto: 31 de enero de 2027. La fecha de cierre de la v
 ---
 
 # 4. 🧹 MENORES
+
+**Aviso de dependencia de terceros** (2027-01-01) · `composer audit` detecta `PKSA-ksz1-8djv-qfc9` en `openspout/openspout` (`4.33.2`, severidad media; lector XLSX con riesgo de consumo cuadrático ante formatos numéricos con corchetes sin cerrar). No se actualiza como parte de EA-E1; revisar en un encargo de dependencias.
 
 **Auditoría («Últimos accesos», usabilidad del 27 nov)**
 - Una escritura puede dar varias filas (una valoración crea `Valoracion` y `Ficha`; cancelar una prescripción de sesión da de baja también la inscripción). Agruparlas necesita un identificador de operación en `audits`, que no existe: diseño propio (columna nueva, escrita desde `AuditService` y el observer; sin tocar lo anterior).

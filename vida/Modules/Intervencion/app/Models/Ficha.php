@@ -44,6 +44,8 @@ use Modules\Intervencion\Database\Factories\FichaFactory;
  * @property int $tipo_ficha_id
  * @property array<string, mixed>|null $schema_snapshot Copia del schema del TipoFicha al crear la ficha
  * @property int|null $profesional_id
+ * @property int|null $centro_id Centro de cumplimentación acreditado.
+ * @property Carbon|null $fecha_referencia Fecha de situación declarada si difiere del registro.
  * @property array<string, mixed>|null $datos Cifrado.
  * @property list<string>|null $no_contesta campo_id que la persona no ha querido contestar (SD-9).
  * @property string|null $notas Cifrado.
@@ -109,6 +111,8 @@ class Ficha extends Model
         'tipo_ficha_id',
         'schema_snapshot',
         'profesional_id',
+        'centro_id',
+        'fecha_referencia',
         'datos',
         'no_contesta',
         'notas',
@@ -122,6 +126,7 @@ class Ficha extends Model
         'no_contesta' => 'array',
         'schema_snapshot' => 'array',
         'completada' => 'boolean',
+        'fecha_referencia' => 'date',
     ];
 
     /**

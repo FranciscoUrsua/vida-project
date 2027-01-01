@@ -2,14 +2,19 @@
 
 namespace Modules\Centro\Tests\Feature\Actividades;
 
+use App\Models\Audit;
+use App\Models\Version;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Livewire\Livewire;
+use Modules\Centro\Enums\AsistenciaSesion;
 use Modules\Centro\Enums\EstadoInscripcionSesion;
 use Modules\Centro\Models\Actividad;
 use Modules\Centro\Models\InscripcionSesion;
 use Modules\Centro\Models\Prescripcion;
 use Modules\Centro\Models\SesionActividad;
+use Modules\Centro\Services\Actividades\AsistenciaActividadService;
 use Modules\Centro\Services\Actividades\CicloVidaActividadService;
 use Modules\Centro\Services\Actividades\InscripcionActividadService;
 use Modules\Centro\Tests\Concerns\ActividadesTestSetup;
@@ -181,6 +186,108 @@ class CicloVidaActividadTest extends TestCase
         $this->assertSame('Prescripción', $filas[1]['via']->label());
 
         $componente->assertSee('Acceso libre:')->assertSee('1 / 6')->assertSee('Prescripción:')->assertSee('1 / 4');
+    }
+
+    #[Test]
+    public function tf_act_22_asistencia_se_registra_y_corrige_con_auditoria(): void
+    {
+        $this->travelTo(Carbon::parse('2026-11-08 09:00:00'));
+        [$inscripcion] = $this->llenarLibre($this->sesion9, 1);
+        $this->travelTo(Carbon::parse('2026-11-10 09:00:00'));
+        app(CicloVidaActividadService::class)->marcarCelebrada($this->sesion9, $this->directoraVallecas);
+        $this->actingAs($this->directoraVallecas);
+
+        $servicio = app(AsistenciaActividadService::class);
+        $servicio->registrar($inscripcion, AsistenciaSesion::Asistio, $this->directoraVallecas);
+        $servicio->registrar($inscripcion->fresh(), AsistenciaSesion::NoAsistio, $this->directoraVallecas);
+
+        $inscripcion->refresh();
+        $this->assertSame(AsistenciaSesion::NoAsistio, $inscripcion->asistencia);
+        $this->assertSame($this->directoraVallecas->id, $inscripcion->asistencia_registrada_por_id);
+        $this->assertNotNull($inscripcion->asistencia_registrada_en);
+        $this->assertSame(2, Version::where('versionable_type', InscripcionSesion::class)->where('versionable_id', $inscripcion->id)->count());
+        $this->assertSame(2, Audit::where('auditable_type', InscripcionSesion::class)->where('auditable_id', $inscripcion->id)->where('accion', 'editar')->count());
+
+        Livewire::actingAs($this->directoraVallecas)->test(ActividadesPage::class)
+            ->call('abrirSesiones', $this->tallerCiam->id)
+            ->call('verInscritos', $this->sesion9->id)
+            ->assertSee('Asistencia')
+            ->assertSee('No asistió');
+    }
+
+    #[Test]
+    public function tf_act_23_la_interfaz_registra_asistencia_de_la_inscripcion(): void
+    {
+        $this->travelTo(Carbon::parse('2026-11-08 09:00:00'));
+        [$inscripcion] = $this->llenarLibre($this->sesion9, 1);
+        $this->travelTo(Carbon::parse('2026-11-10 09:00:00'));
+        app(CicloVidaActividadService::class)->marcarCelebrada($this->sesion9, $this->directoraVallecas);
+
+        Livewire::actingAs($this->directoraVallecas)->test(ActividadesPage::class)
+            ->call('abrirSesiones', $this->tallerCiam->id)
+            ->call('verInscritos', $this->sesion9->id)
+            ->assertSee('Sin registrar')
+            ->call('registrarAsistencia', $inscripcion->id, AsistenciaSesion::Asistio->value)
+            ->assertHasNoErrors()
+            ->assertSee('Asistió');
+
+        $this->assertSame(AsistenciaSesion::Asistio, $inscripcion->fresh()->asistencia);
+        $this->assertSame($this->directoraVallecas->id, $inscripcion->fresh()->asistencia_registrada_por_id);
+    }
+
+    #[Test]
+    public function no_se_registra_asistencia_en_sesion_cancelada_ni_por_quien_no_gestiona(): void
+    {
+        $this->travelTo(Carbon::parse('2026-11-08 09:00:00'));
+        [$inscripcion] = $this->llenarLibre($this->sesion9, 1);
+        app(CicloVidaActividadService::class)->cancelarSesion($this->sesion9, 'Cambio de fecha', $this->directoraVallecas);
+
+        try {
+            app(AsistenciaActividadService::class)->registrar($inscripcion, AsistenciaSesion::Asistio, $this->directoraVallecas);
+            $this->fail('Una sesión cancelada no admite asistencia.');
+        } catch (\DomainException) {
+            $this->addToAssertionCount(1);
+        }
+
+        $this->expectException(AuthorizationException::class);
+        app(AsistenciaActividadService::class)->registrar($inscripcion, AsistenciaSesion::Asistio, $this->psicologaVallecas);
+    }
+
+    #[Test]
+    public function la_baja_previa_no_admite_asistencia_y_la_reinscripcion_es_otra_fila(): void
+    {
+        $this->travelTo(Carbon::parse('2026-11-08 09:00:00'));
+        [$anterior] = $this->llenarLibre($this->sesion9, 1);
+        app(InscripcionActividadService::class)->darDeBaja($anterior, 'No puede acudir', $this->psicologaVallecas);
+        $nueva = app(InscripcionActividadService::class)->inscribir($this->sesion9, $anterior->ciudadano, $this->psicologaVallecas);
+
+        $this->travelTo(Carbon::parse('2026-11-10 09:00:00'));
+        app(CicloVidaActividadService::class)->marcarCelebrada($this->sesion9, $this->directoraVallecas);
+        try {
+            app(AsistenciaActividadService::class)->registrar($anterior, AsistenciaSesion::Asistio, $this->directoraVallecas);
+            $this->fail('Una baja anterior a la sesión no admite asistencia.');
+        } catch (\DomainException) {
+            $this->addToAssertionCount(1);
+        }
+
+        app(AsistenciaActividadService::class)->registrar($nueva, AsistenciaSesion::Asistio, $this->directoraVallecas);
+        $this->assertSame(1, InscripcionSesion::where('sesion_actividad_id', $this->sesion9->id)->vigentes()->count());
+        $this->assertSame(AsistenciaSesion::Asistio, $nueva->fresh()->asistencia);
+    }
+
+    #[Test]
+    public function la_baja_posterior_conserva_la_asistencia_registrada(): void
+    {
+        $this->travelTo(Carbon::parse('2026-11-08 09:00:00'));
+        [$inscripcion] = $this->llenarLibre($this->sesion9, 1);
+        $this->travelTo(Carbon::parse('2026-11-10 09:00:00'));
+        app(CicloVidaActividadService::class)->marcarCelebrada($this->sesion9, $this->directoraVallecas);
+        app(AsistenciaActividadService::class)->registrar($inscripcion, AsistenciaSesion::Asistio, $this->directoraVallecas);
+
+        app(InscripcionActividadService::class)->darDeBaja($inscripcion->fresh(), 'No continuará en el grupo', $this->psicologaVallecas);
+
+        $this->assertSame(EstadoInscripcionSesion::Baja, $inscripcion->fresh()->estado);
+        $this->assertSame(AsistenciaSesion::Asistio, $inscripcion->fresh()->asistencia);
     }
 
     /**

@@ -55,6 +55,7 @@ class PrestacionPersonaService
         }
 
         return $this->crear($ciudadano->id, $prestacion->id, EstadoPrestacionPersona::Activa, $actor, [
+            'centro_prestador_id' => $centro?->id,
             'plan_id' => $plan?->id,
             'plan_objetivo_id' => $objetivo?->id,
             'fecha_inicio' => today(),
@@ -106,6 +107,7 @@ class PrestacionPersonaService
         $registradaPor = auth()->id() ?? User::where('profesional_id', $prescripcion->profesional_id)->value('id');
 
         return $this->crear($prescripcion->ciudadano_id, $prescripcion->prestacion_id, EstadoPrestacionPersona::Activa, auth()->user(), [
+            'centro_prestador_id' => $prescripcion->centroDestino()?->id,
             'origen_type' => $prescripcion->getMorphClass(),
             'origen_id' => $prescripcion->id,
             'plan_id' => $prescripcion->plan_intervencion_id,
@@ -146,6 +148,7 @@ class PrestacionPersonaService
         }
 
         return $this->crear($inscripcion->ciudadano_id, $actividad->prestacion_id, EstadoPrestacionPersona::Activa, $inscripcion->inscritaPor, [
+            'centro_prestador_id' => $actividad->centro_id,
             'origen_type' => $inscripcion->getMorphClass(),
             'origen_id' => $inscripcion->id,
             'plan_id' => $inscripcion->prescripcion?->plan_intervencion_id,

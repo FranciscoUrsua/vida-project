@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Modules\Agenda\Models\Cita;
 use Modules\Atencion\Models\RegistroAtencion;
+use Modules\Centro\Models\Centro;
 use Modules\Centro\Services\Asignacion\CentroDeUsuario;
 use Modules\Requisitos\Enums\AccionRequisito;
 use Modules\Requisitos\Services\VerificadorRequisitos;
@@ -43,7 +44,7 @@ class RegistroAtencionService
         // El centro de la acción: el de la cita o el activo de quien atiende (sin él, el modelo rechaza por RN-15)
         $centro = $citaId !== null ? Cita::find($citaId)?->centro : app(CentroDeUsuario::class)->centroActivo($autor);
 
-        $crear = fn (): RegistroAtencion => $this->crear($ciudadanoId, $autor, $datos, $citaId);
+        $crear = fn (): RegistroAtencion => $this->crear($ciudadanoId, $autor, $datos, $citaId, $centro);
 
         // Sin centro no hay contexto que verificar: el modelo rechaza después por RN-15
         if ($centro === null) {
@@ -59,7 +60,7 @@ class RegistroAtencionService
     }
 
     /** @param array{tipo: string, fecha: string, prestacion_id: int|null, demanda: string, respuesta: string|null} $datos */
-    private function crear(int $ciudadanoId, User $autor, array $datos, ?int $citaId): RegistroAtencion
+    private function crear(int $ciudadanoId, User $autor, array $datos, ?int $citaId, ?Centro $centro): RegistroAtencion
     {
         return RegistroAtencion::create([
             'ciudadano_id' => $ciudadanoId,
@@ -67,6 +68,8 @@ class RegistroAtencionService
             'tipo' => $datos['tipo'],
             'fecha' => $datos['fecha'],
             'profesional_id' => $autor->id,
+            'centro_id' => $centro?->id,
+            'atribucion_centro' => $centro === null ? 'desconocida' : 'registrada',
             'prestacion_id' => $datos['prestacion_id'],
             'demanda' => $datos['demanda'],
             'respuesta' => $datos['respuesta'],

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\Versionable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -49,6 +50,8 @@ use Illuminate\Support\Carbon;
  */
 class CatalogoSistema extends Model
 {
+    use Versionable;
+
     /** Ámbito que `scopeDeGrupo()` añade a la consulta para dejar fuera los valores restringidos. */
     private const SIN_RESTRINGIDOS = 'sin_restringidos';
 

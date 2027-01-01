@@ -414,6 +414,9 @@
                                         <th>Vía</th>
                                         <th>Inscrita por</th>
                                         <th>Fecha</th>
+                                        @if($this->sesionInscritos?->estado === 'celebrada')
+                                            <th>Asistencia</th>
+                                        @endif
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -429,6 +432,22 @@
                                         <td class="small">{{ $fila['via']->label() }}</td>
                                         <td class="small text-body-secondary">{{ $fila['inscrita_por'] }}</td>
                                         <td class="small text-body-secondary">{{ $fila['fecha'] }}</td>
+                                        @if($this->sesionInscritos?->estado === 'celebrada')
+                                            <td>
+                                                @if($fila['puede_registrar_asistencia'])
+                                                    <label class="visually-hidden" for="asistencia-{{ $fila['id'] }}">Asistencia de {{ $fila['persona']['nombre'] }}</label>
+                                                    <select id="asistencia-{{ $fila['id'] }}" class="form-select form-select-sm"
+                                                            wire:change="registrarAsistencia({{ $fila['id'] }}, $event.target.value)">
+                                                        <option value="" @selected($fila['asistencia'] === null)>Sin registrar</option>
+                                                        @foreach(\Modules\Centro\Enums\AsistenciaSesion::cases() as $asistencia)
+                                                            <option value="{{ $asistencia->value }}" @selected($fila['asistencia'] === $asistencia->value)>{{ $asistencia->etiqueta() }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                @else
+                                                    {{ $fila['asistencia_etiqueta'] }}
+                                                @endif
+                                            </td>
+                                        @endif
                                     </tr>
                                     @endforeach
                                 </tbody>

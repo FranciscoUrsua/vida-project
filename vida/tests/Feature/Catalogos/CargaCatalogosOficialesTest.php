@@ -3,6 +3,7 @@
 namespace Tests\Feature\Catalogos;
 
 use App\Models\CatalogoSistema;
+use App\Models\Version;
 use App\Services\Catalogos\CargaCatalogosOficiales;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
@@ -98,6 +99,7 @@ class CargaCatalogosOficialesTest extends TestCase
         $this->assertSame('ESP', $valor->clave);
         $this->assertSame('Reino de España', $valor->etiqueta);
         $this->assertSame(1, CatalogoSistema::where('grupo', self::GRUPO)->count());
+        $this->assertSame('España', Version::where('versionable_type', CatalogoSistema::class)->where('versionable_id', $valor->id)->sole()->datos['etiqueta']);
     }
 
     #[Test]
