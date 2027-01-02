@@ -5,6 +5,7 @@ namespace App\Services\Analitica;
 use App\Enums\AccionAuditEnum;
 use App\Enums\Analitica\EstadoEjecucionExportacion;
 use App\Enums\Analitica\EstadoPerfilExportacion;
+use App\Exceptions\Analitica\FalloTransitorioPreparacionAnalitica;
 use App\Jobs\Analitica\IniciarEjecucionExportacionAnalitica;
 use App\Models\Analitica\EjecucionExportacionAnalitica;
 use App\Models\Analitica\PerfilExportacion;
@@ -21,6 +22,8 @@ use Illuminate\Validation\ValidationException;
 
 class SolicitudExportacionAnaliticaService
 {
+    private const INTENTOS_MAXIMOS = 3;
+
     public function __construct(
         private readonly AuditService $auditoria,
         private readonly PreparadorConjuntosAnaliticos $preparador,
@@ -119,7 +122,7 @@ class SolicitudExportacionAnaliticaService
 
             $ejecucion->forceFill([
                 'estado' => EstadoEjecucionExportacion::Preparacion,
-                'corte' => now(),
+                'corte' => $ejecucion->corte ?? now(),
                 'intentos' => $ejecucion->intentos + 1,
                 'iniciada_en' => now(),
             ])->save();
@@ -233,23 +236,33 @@ class SolicitudExportacionAnaliticaService
                     return $bloqueada;
                 }
                 $autorizacionRevocada = $excepcion instanceof AuthorizationException;
-                $codigo = $autorizacionRevocada
-                    ? 'autorizacion_no_vigente'
-                    : ($excepcion instanceof ValidationException ? 'preparacion_rechazada' : 'fallo_tecnico');
+                $falloValidacion = $excepcion instanceof ValidationException;
+                $reintentar = ! $autorizacionRevocada && ! $falloValidacion
+                    && $bloqueada->intentos < self::INTENTOS_MAXIMOS
+                    && $this->esFalloTransitorio($excepcion);
+                $codigo = $autorizacionRevocada ? 'autorizacion_no_vigente'
+                    : ($falloValidacion ? 'preparacion_rechazada'
+                        : ($reintentar ? 'reintento_programado' : 'fallo_tecnico'));
                 $bloqueada->forceFill([
                     'estado' => $autorizacionRevocada
                         ? EstadoEjecucionExportacion::Cancelada
-                        : EstadoEjecucionExportacion::Fallida,
+                        : ($reintentar ? EstadoEjecucionExportacion::Pendiente : EstadoEjecucionExportacion::Fallida),
                     'codigo_resultado' => $codigo,
-                    'finalizada_en' => now(),
+                    'finalizada_en' => $reintentar ? null : now(),
                 ])->save();
                 $this->auditoria->registrarEvento(AccionAuditEnum::Editar, $bloqueada->actorServicio, $bloqueada, [
-                    'evento' => $autorizacionRevocada
-                        ? 'exportacion_cancelada_por_autorizacion'
-                        : 'exportacion_preparacion_fallida',
+                    'evento' => $autorizacionRevocada ? 'exportacion_cancelada_por_autorizacion'
+                        : ($reintentar ? 'exportacion_reintento_programado' : 'exportacion_preparacion_fallida'),
                     'codigo' => $codigo,
                     'intento' => $bloqueada->intentos,
                 ]);
+
+                if ($reintentar) {
+                    $espera = $bloqueada->intentos === 1 ? 30 : 120;
+                    IniciarEjecucionExportacionAnalitica::dispatch($bloqueada->getKey())
+                        ->delay(now()->addSeconds($espera))
+                        ->afterCommit();
+                }
 
                 return $bloqueada->refresh();
             });
@@ -311,5 +324,22 @@ class SolicitudExportacionAnaliticaService
 
         return is_int($id) && is_int($versionTecnica)
             && PerfilAnonimizacion::query()->activos()->whereKey($id)->where('version', $versionTecnica)->exists();
+    }
+
+    private function esFalloTransitorio(\Throwable $excepcion): bool
+    {
+        for ($causa = $excepcion; $causa !== null; $causa = $causa->getPrevious()) {
+            if ($causa instanceof FalloTransitorioPreparacionAnalitica) {
+                return true;
+            }
+            if ($causa instanceof \PDOException) {
+                $estado = (string) $causa->getCode();
+                if (str_starts_with($estado, '08') || str_starts_with($estado, '40') || str_starts_with($estado, 'HYT')) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 }

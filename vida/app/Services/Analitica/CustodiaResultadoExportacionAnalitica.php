@@ -4,6 +4,7 @@ namespace App\Services\Analitica;
 
 use App\Enums\AccionAuditEnum;
 use App\Enums\Analitica\EstadoEjecucionExportacion;
+use App\Exceptions\Analitica\FalloTransitorioPreparacionAnalitica;
 use App\Models\Analitica\EjecucionExportacionAnalitica;
 use App\Services\AuditService;
 use Illuminate\Support\Carbon;
@@ -56,7 +57,7 @@ class CustodiaResultadoExportacionAnalitica
             } catch (\Throwable) {
                 // El cifrado no se expone aunque el almacén no permita retirar un objeto parcial.
             }
-            throw new RuntimeException('No se pudo custodiar el resultado preparado.', previous: $excepcion);
+            throw new FalloTransitorioPreparacionAnalitica('No se pudo custodiar el resultado preparado.', previous: $excepcion);
         }
 
         return [

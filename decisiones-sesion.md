@@ -25,6 +25,15 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 
 <!-- Las entradas nuevas se añaden debajo, de la más antigua a la más reciente. No se borran. -->
 
+## DS-2027-01-02-01
+
+- **Fecha y hora:** 2027-01-02 02:46 (Europe/Madrid)
+- **Tarea:** exportación analítica EA-E2, autorización de cancelación de ejecuciones por una persona.
+- **Pregunta (literal):** «RN-EA-14 prevé cancelar antes de publicar y EA-E2 pide completar la cancelación. RN-EA-11 no incluye una capacidad de cancelación explícita, y no debo ampliar permisos ni asignarlos a roles por mi cuenta. ¿Qué actores pueden cancelar una ejecución y con qué permiso/policy existente o nuevo? Hasta decidirlo, dejaré la cancelación automática por autorización no vigente y la reparación interna de ejecuciones interrumpidas; no expondré una acción de cancelación a usuarios.»
+- **Respuesta (literal):** pendiente.
+- **Estado:** pendiente
+- **Dónde se aplicó:** sin aplicar.
+
 ## DS-2026-12-01-01
 
 - **Fecha y hora:** 2026-12-01 09:15 (Europe/Madrid)
