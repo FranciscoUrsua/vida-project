@@ -4,6 +4,7 @@ namespace Tests\Feature\Analitica;
 
 use App\Contracts\Analitica\ProveedorConjuntoAnalitico;
 use App\Enums\Analitica\EstadoEjecucionExportacion;
+use App\Exceptions\Analitica\FalloTransitorioPreparacionAnalitica;
 use App\Jobs\Analitica\IniciarEjecucionExportacionAnalitica;
 use App\Models\Analitica\EjecucionExportacionAnalitica;
 use App\Models\Analitica\PerfilExportacion;
@@ -22,18 +23,139 @@ use App\Services\Analitica\ValidadorConfiguracionPerfilExportacion;
 use App\Services\Api\AnonimizadorService;
 use App\Services\Api\ValidadorKAnonimato;
 use App\Services\AuditService;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\Documentos\Contracts\AlmacenDocumentos;
+use RuntimeException;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 class SolicitudExportacionAnaliticaServiceTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_reintenta_fallos_transitorios_hasta_el_limite_con_esperas_crecientes(): void
+    {
+        Queue::fake();
+        [$perfil, $solicitante, $actorServicio, $uoId] = $this->preparar();
+        $this->registrarProveedor(fn () => throw new FalloTransitorioPreparacionAnalitica('Reintento'));
+        $ejecucion = app(SolicitudExportacionAnaliticaService::class)->solicitar($perfil, $solicitante, $actorServicio, 'uo', [$uoId], null, null);
+        Queue::fake();
+
+        $primerIntento = app(SolicitudExportacionAnaliticaService::class)->iniciar($ejecucion->getKey());
+        $this->assertSame(EstadoEjecucionExportacion::Pendiente, $primerIntento->estado);
+        $this->assertSame('reintento_programado', $primerIntento->codigo_resultado);
+        Queue::assertPushed(IniciarEjecucionExportacionAnalitica::class, fn (IniciarEjecucionExportacionAnalitica $job): bool => $job->ejecucionId === $ejecucion->getKey());
+        $this->assertEqualsWithDelta(30, abs(Queue::pushed(IniciarEjecucionExportacionAnalitica::class)->first()->delay->diffInSeconds(now())), 1);
+
+        Queue::fake();
+        $segundoIntento = app(SolicitudExportacionAnaliticaService::class)->iniciar($ejecucion->getKey());
+        $this->assertSame(EstadoEjecucionExportacion::Pendiente, $segundoIntento->estado);
+        $this->assertSame('reintento_programado', $segundoIntento->codigo_resultado);
+        Queue::assertPushed(IniciarEjecucionExportacionAnalitica::class, fn (IniciarEjecucionExportacionAnalitica $job): bool => $job->ejecucionId === $ejecucion->getKey());
+        $this->assertEqualsWithDelta(120, abs(Queue::pushed(IniciarEjecucionExportacionAnalitica::class)->first()->delay->diffInSeconds(now())), 1);
+
+        Queue::fake();
+        $tercerIntento = app(SolicitudExportacionAnaliticaService::class)->iniciar($ejecucion->getKey());
+        $this->assertSame(EstadoEjecucionExportacion::Fallida, $tercerIntento->estado);
+        $this->assertSame('fallo_tecnico', $tercerIntento->codigo_resultado);
+        $this->assertSame(3, $tercerIntento->intentos);
+        Queue::assertNothingPushed();
+        $repetida = app(SolicitudExportacionAnaliticaService::class)->iniciar($ejecucion->getKey());
+        $this->assertSame(EstadoEjecucionExportacion::Fallida, $repetida->estado);
+        $this->assertSame(3, $repetida->intentos);
+    }
+
+    public function test_reintento_conserva_el_corte_y_custodia_un_solo_objeto(): void
+    {
+        Queue::fake();
+        [$perfil, $solicitante, $actorServicio, $uoId] = $this->preparar();
+        $cortes = [];
+        $llamadas = 0;
+        $this->registrarProveedor(function (ContextoLecturaAnalitica $contexto) use (&$cortes, &$llamadas): array {
+            $cortes[] = $contexto->corte;
+            if ($llamadas++ === 0) {
+                throw new FalloTransitorioPreparacionAnalitica('Reintento');
+            }
+
+            return [new RegistroOrigenAnalitico(['mes' => '2026-01'], 41), new RegistroOrigenAnalitico(['mes' => '2026-01'], 42)];
+        });
+        $ejecucion = app(SolicitudExportacionAnaliticaService::class)->solicitar($perfil, $solicitante, $actorServicio, 'uo', [$uoId], null, null);
+        Queue::fake();
+        $pendiente = app(SolicitudExportacionAnaliticaService::class)->iniciar($ejecucion->getKey());
+        $corteInicial = $pendiente->corte;
+        Queue::fake();
+        $preparada = app(SolicitudExportacionAnaliticaService::class)->iniciar($ejecucion->getKey());
+
+        $this->assertSame(EstadoEjecucionExportacion::Preparada, $preparada->estado);
+        $this->assertSame(2, $preparada->intentos);
+        $this->assertEquals($corteInicial, $cortes[0]);
+        $this->assertEquals($corteInicial, $cortes[1]);
+        $this->assertEquals($corteInicial, $preparada->corte);
+        $this->assertCount(1, Storage::disk('documentos')->allFiles());
+        $this->assertStringEndsWith($preparada->resultado_objeto, Storage::disk('documentos')->allFiles()[0]);
+    }
+
+    public function test_no_reintenta_validacion_autorizacion_ni_fallo_tecnico_no_transitorio(): void
+    {
+        foreach ([
+            [fn () => throw $this->validacionConCausaTransitoria(), EstadoEjecucionExportacion::Fallida, 'preparacion_rechazada'],
+            [fn () => throw new AuthorizationException('Revocado'), EstadoEjecucionExportacion::Cancelada, 'autorizacion_no_vigente'],
+            [fn () => throw new RuntimeException('Fallo'), EstadoEjecucionExportacion::Fallida, 'fallo_tecnico'],
+        ] as [$lector, $estado, $codigo]) {
+            Queue::fake();
+            [$perfil, $solicitante, $actorServicio, $uoId] = $this->preparar();
+            $this->registrarProveedor($lector);
+            $ejecucion = app(SolicitudExportacionAnaliticaService::class)->solicitar($perfil, $solicitante, $actorServicio, 'uo', [$uoId], null, null);
+            Queue::fake();
+
+            $resultado = app(SolicitudExportacionAnaliticaService::class)->iniciar($ejecucion->getKey());
+
+            $this->assertSame($estado, $resultado->estado);
+            $this->assertSame($codigo, $resultado->codigo_resultado);
+            Queue::assertNothingPushed();
+        }
+    }
+
+    public function test_reconoce_fallo_transitorio_en_la_cadena_de_causas(): void
+    {
+        Queue::fake();
+        [$perfil, $solicitante, $actorServicio, $uoId] = $this->preparar();
+        $this->registrarProveedor(fn () => throw new RuntimeException('Envoltorio', 0, new FalloTransitorioPreparacionAnalitica('Temporal')));
+        $ejecucion = app(SolicitudExportacionAnaliticaService::class)->solicitar($perfil, $solicitante, $actorServicio, 'uo', [$uoId], null, null);
+        Queue::fake();
+
+        $resultado = app(SolicitudExportacionAnaliticaService::class)->iniciar($ejecucion->getKey());
+
+        $this->assertSame(EstadoEjecucionExportacion::Pendiente, $resultado->estado);
+        $this->assertSame('reintento_programado', $resultado->codigo_resultado);
+        Queue::assertPushed(IniciarEjecucionExportacionAnalitica::class);
+    }
+
+    public function test_audita_cada_intento_reintento_y_resultado_final(): void
+    {
+        Queue::fake();
+        [$perfil, $solicitante, $actorServicio, $uoId] = $this->preparar();
+        $this->registrarProveedor(fn () => throw new FalloTransitorioPreparacionAnalitica('Reintento'));
+        $ejecucion = app(SolicitudExportacionAnaliticaService::class)->solicitar($perfil, $solicitante, $actorServicio, 'uo', [$uoId], null, null);
+        Queue::fake();
+        app(SolicitudExportacionAnaliticaService::class)->iniciar($ejecucion->getKey());
+        Queue::fake();
+        app(SolicitudExportacionAnaliticaService::class)->iniciar($ejecucion->getKey());
+        Queue::fake();
+        app(SolicitudExportacionAnaliticaService::class)->iniciar($ejecucion->getKey());
+
+        $contextos = DB::table('audits')->where('auditable_type', $ejecucion->getMorphClass())->where('auditable_id', $ejecucion->getKey())->pluck('contexto')->map(fn ($valor): array => json_decode($valor, true))->all();
+        $inicios = collect($contextos)->where('evento', 'exportacion_preparacion_iniciada')->pluck('intento')->sort()->values()->all();
+        $this->assertSame([1, 2, 3], $inicios);
+        $this->assertCount(2, collect($contextos)->where('evento', 'exportacion_reintento_programado'));
+        $this->assertCount(1, collect($contextos)->where('evento', 'exportacion_preparacion_fallida'));
+    }
 
     public function test_encola_solo_el_id_y_el_worker_revalida_capacidad_y_perfil(): void
     {
@@ -241,7 +363,7 @@ class SolicitudExportacionAnaliticaServiceTest extends TestCase
         config(['documentos.clave_maestra' => 'base64:'.base64_encode(random_bytes(32))]);
         $uo = UnidadOrganizativa::factory()->create();
         PerfilAnonimizacion::query()->create([
-            'nombre' => 'perfil_prueba', 'nivel' => 2, 'version' => 1, 'estado' => 'activo',
+            'nombre' => 'perfil_prueba_'.Str::uuid(), 'nivel' => 2, 'version' => 1, 'estado' => 'activo',
             'es_sistema' => false,
             'campos' => [
                 ['campo' => 'id', 'tecnica' => 'seudonimizar'],
@@ -287,11 +409,45 @@ class SolicitudExportacionAnaliticaServiceTest extends TestCase
         $solicitante->givePermissionTo(Permission::findOrCreate('exportacion.solicitar'));
         $autorizador->givePermissionTo(Permission::findOrCreate('exportacion.perfil_autorizar'));
         $actorServicio->givePermissionTo(Permission::findOrCreate('exportacion.ejecutar'));
-        $perfil = $perfiles->crearBorrador('perfil-prueba', $this->configuracion($uo->getKey()), $solicitante);
+        $perfil = $perfiles->crearBorrador('perfil-prueba-'.Str::uuid(), $this->configuracion($uo->getKey()), $solicitante);
         $perfil = $perfiles->solicitarAutorizacion($perfil, $solicitante);
         $perfil = $perfiles->autorizar($perfil, 'autorizacion-prueba', $autorizador);
 
         return [$perfil, $solicitante, $actorServicio, $uo->getKey()];
+    }
+
+    private function registrarProveedor(callable $leer): void
+    {
+        $definicion = new DefinicionConjuntoAnalitico('citas', 1, 'cita', 'fecha', ['cita_id'], [], [
+            ['codigo' => 'mes', 'tipo' => 'M', 'nulable' => false, 'clasificacion' => 'O', 'exportable' => true, 'variantes' => ['mensual']],
+        ]);
+        $proveedor = new class($definicion, $leer) implements ProveedorConjuntoAnalitico
+        {
+            public function __construct(
+                private readonly DefinicionConjuntoAnalitico $definicion,
+                private readonly \Closure $lector,
+            ) {}
+
+            public function definicion(): DefinicionConjuntoAnalitico
+            {
+                return $this->definicion;
+            }
+
+            public function leer(ContextoLecturaAnalitica $contexto): iterable
+            {
+                return ($this->lector)($contexto);
+            }
+        };
+        $this->app->instance(CatalogoConjuntosAnaliticos::class, new CatalogoConjuntosAnaliticos([$proveedor]));
+    }
+
+    private function validacionConCausaTransitoria(): ValidationException
+    {
+        $excepcion = ValidationException::withMessages(['perfil' => 'Inválido']);
+        $causa = new FalloTransitorioPreparacionAnalitica('La validación no debe entrar en reintento.');
+        (new \ReflectionProperty(\Exception::class, 'previous'))->setValue($excepcion, $causa);
+
+        return $excepcion;
     }
 
     /** @return array<string, mixed> */
