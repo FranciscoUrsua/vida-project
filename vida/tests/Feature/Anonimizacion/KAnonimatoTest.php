@@ -5,6 +5,7 @@ namespace Tests\Feature\Anonimizacion;
 use App\Exceptions\Anonimizacion\KAnonimatoValidacionException;
 use App\Services\Api\ValidadorKAnonimato;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -82,6 +83,23 @@ class KAnonimatoTest extends TestCase
         $this->validador = app(ValidadorKAnonimato::class);
     }
 
+    /**
+     * @param iterable<array<string, mixed>> $registros
+     * @param array<array-key, mixed> $identidades
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function evaluar(iterable $registros, int $k, array $identidades): Collection
+    {
+        return $this->validador->aplicar(
+            $registros,
+            $k,
+            $identidades,
+            ['sexo', 'anio_nacimiento', 'nombre_via', 'distrito_codigo', 'colectivo_principal'],
+            ['anio_a_decada', 'via_suprimir', 'colectivo_suprimir'],
+        );
+    }
+
     // -------------------------------------------------------------------------
     // 3.1 El resultado insuficiente queda bloqueado
     // -------------------------------------------------------------------------
@@ -94,7 +112,7 @@ class KAnonimatoTest extends TestCase
 
         $this->expectException(KAnonimatoValidacionException::class);
 
-        $this->validador->aplicar($coleccion, $k, array_column($coleccion->all(), 'id'));
+        $this->evaluar($coleccion, $k, array_column($coleccion->all(), 'id'));
     }
 
     // -------------------------------------------------------------------------
@@ -123,7 +141,7 @@ class KAnonimatoTest extends TestCase
             ['id' => 7, 'sexo' => 'mujer', 'anio_nacimiento' => 1984, 'nombre_via' => 'Calle Naranja', 'colectivo_principal' => 'GEN', 'distrito_codigo' => 'd01'],
         ];
 
-        $resultado = $this->validador->aplicar(collect($dataset), $k, array_column($dataset, 'id'));
+        $resultado = $this->evaluar(collect($dataset), $k, array_column($dataset, 'id'));
 
         // Todos los 7 registros deben seguir en el resultado (el grupo fusionado tiene 7 >= K=5)
         $this->assertCount(7, $resultado);
@@ -171,7 +189,7 @@ class KAnonimatoTest extends TestCase
             ['id' => 100, 'sexo' => 'mujer', 'anio_nacimiento' => 1987, 'nombre_via' => 'Calle Sol', 'colectivo_principal' => 'OTRO', 'distrito_codigo' => 'd01'],
         ]);
 
-        $resultado = $this->validador->aplicar(collect($dataset), $k, array_column($dataset, 'id'));
+        $resultado = $this->evaluar(collect($dataset), $k, array_column($dataset, 'id'));
 
         $this->assertCount(23, $resultado);
         foreach ($resultado as $registro) {
@@ -192,7 +210,7 @@ class KAnonimatoTest extends TestCase
         $coleccion = collect(self::DATASET_REGISTRO_UNICO);
         $this->expectException(KAnonimatoValidacionException::class);
 
-        $this->validador->aplicar($coleccion, $k, array_column($coleccion->all(), 'id'));
+        $this->evaluar($coleccion, $k, array_column($coleccion->all(), 'id'));
     }
 
     // -------------------------------------------------------------------------
@@ -239,7 +257,7 @@ class KAnonimatoTest extends TestCase
             ['id' => 5, 'sexo' => 'mujer', 'rango_edad' => '1940-1949', 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'distrito_codigo' => 'd01'],
         ];
 
-        $resultado = $this->validador->aplicar(collect($dataset), $k, array_column($dataset, 'id'));
+        $resultado = $this->evaluar(collect($dataset), $k, array_column($dataset, 'id'));
 
         foreach ($resultado as $registro) {
             $this->assertArrayNotHasKey('anio_nacimiento', $registro,

@@ -91,16 +91,32 @@ class ValidadorConfiguracionPerfilExportacion
         }
 
         $evaluacion = $configuracion['evaluacion'];
-        if (! is_array($evaluacion['poblacion'] ?? null)
+        if (! $this->listaDeTextos($evaluacion['poblacion'] ?? null)
             || $evaluacion['poblacion'] === []
             || ! $this->listaDeTextos($evaluacion['cuasi_identificadores'] ?? null)
             || $evaluacion['cuasi_identificadores'] === []
-            || ! is_array($evaluacion['escalones'] ?? null)
-            || ! is_array($evaluacion['uniones'] ?? null)) {
-            throw new PerfilExportacionConfiguracionInvalidaException("'evaluacion' debe declarar población, cuasi-identificadores, escalones y uniones.");
+            || ! $this->listaDeTextos($evaluacion['escalones'] ?? null)
+            || ! is_array($evaluacion['uniones'] ?? null)
+            || $evaluacion['uniones'] !== []) {
+            throw new PerfilExportacionConfiguracionInvalidaException("'evaluacion' requiere población, cuasi-identificadores, escalones admitidos y ninguna unión no implementada.");
         }
-        if (isset($evaluacion['k']) && (! is_int($evaluacion['k']) || $evaluacion['k'] < 2)) {
-            throw new PerfilExportacionConfiguracionInvalidaException('El umbral K debe ser un entero de al menos 2 cuando se utilice.');
+        if (! is_int($evaluacion['k'] ?? null) || $evaluacion['k'] < 2) {
+            throw new PerfilExportacionConfiguracionInvalidaException('La evaluación debe declarar un umbral K entero de al menos 2.');
+        }
+        foreach ($evaluacion['cuasi_identificadores'] as $cuasiIdentificador) {
+            if (in_array($cuasiIdentificador, [
+                'id', 'ciudadano_id', 'usuario_id', 'user_id', 'dni', 'nie', 'alias_operativo',
+                'numero_historia', 'expediente_id', 'nombre', 'apellido1', 'apellido2', 'telefono',
+                'email', 'texto', 'observaciones', 'direccion', 'coordenadas', 'es_vvg', 'es_psh',
+                'colectivo_extra_protegido', 'distrito_proxy',
+            ], true)) {
+                throw new PerfilExportacionConfiguracionInvalidaException("El cuasi-identificador '{$cuasiIdentificador}' no está permitido.");
+            }
+        }
+        foreach ($evaluacion['escalones'] as $escalon) {
+            if (! in_array($escalon, ['anio_a_decada', 'via_suprimir', 'colectivo_suprimir'], true)) {
+                throw new PerfilExportacionConfiguracionInvalidaException("El escalón '{$escalon}' no está implementado.");
+            }
         }
     }
 

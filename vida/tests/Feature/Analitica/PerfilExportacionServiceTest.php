@@ -4,6 +4,7 @@ namespace Tests\Feature\Analitica;
 
 use App\Contracts\Analitica\ProveedorConjuntoAnalitico;
 use App\Enums\Analitica\EstadoPerfilExportacion;
+use App\Exceptions\Anonimizacion\PerfilExportacionConfiguracionInvalidaException;
 use App\Models\Api\PerfilAnonimizacion;
 use App\Models\User;
 use App\Services\Analitica\CatalogoConjuntosAnaliticos;
@@ -50,6 +51,19 @@ class PerfilExportacionServiceTest extends TestCase
         $this->assertSame(2, $perfil->version_actual);
         $this->assertNull($perfil->versionActual()->autorizacion);
         $this->assertSame('Finalidad inicial', $perfil->versionesExportacion()->where('numero_version', 1)->first()->configuracion['finalidad']);
+    }
+
+    public function test_configuracion_no_admite_uniones_que_el_evaluador_no_implementa(): void
+    {
+        $configurador = User::factory()->create();
+        $configurador->givePermissionTo(Permission::findOrCreate('exportacion.perfil_configurar'));
+        $servicio = $this->servicio();
+        $configuracion = $this->configuracion();
+        $configuracion['evaluacion']['uniones'] = ['citas-con-personas'];
+        $perfil = $servicio->crearBorrador('sin-uniones', $configuracion, $configurador);
+
+        $this->expectException(PerfilExportacionConfiguracionInvalidaException::class);
+        $servicio->solicitarAutorizacion($perfil, $configurador);
     }
 
     public function test_perfil_suspendido_no_se_puede_autorizar_y_no_se_pueden_borrar_versiones(): void

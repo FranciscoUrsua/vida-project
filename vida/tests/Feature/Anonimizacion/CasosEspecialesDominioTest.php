@@ -6,6 +6,7 @@ use App\Services\Api\AnonimizadorService;
 use App\Services\Api\ValidadorKAnonimato;
 use Database\Factories\PerfilAnonimizacionFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -26,6 +27,23 @@ class CasosEspecialesDominioTest extends TestCase
         parent::setUp();
         $this->servicio = app(AnonimizadorService::class);
         $this->validador = app(ValidadorKAnonimato::class);
+    }
+
+    /**
+     * @param iterable<array<string, mixed>> $registros
+     * @param array<array-key, mixed> $identidades
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function evaluar(iterable $registros, int $k, array $identidades): Collection
+    {
+        return $this->validador->aplicar(
+            $registros,
+            $k,
+            $identidades,
+            ['sexo', 'anio_nacimiento', 'zona_intervencion', 'colectivo_principal'],
+            ['anio_a_decada', 'via_suprimir', 'colectivo_suprimir'],
+        );
     }
 
     // -------------------------------------------------------------------------
@@ -133,7 +151,7 @@ class CasosEspecialesDominioTest extends TestCase
         $registrosAnonimizados = $this->servicio->anonimizar($registros, 'analitica_interna');
 
         // K=2: los dos registros VVG comparten combinación tras suprimir dirección, sobreviven
-        $resultados = $this->validador->aplicar($registrosAnonimizados, 2, array_column($registros->all(), 'id'));
+        $resultados = $this->evaluar($registrosAnonimizados, 2, array_column($registros->all(), 'id'));
 
         $this->assertCount(2, $resultados, 'Ambos registros VVG deben sobrevivir al k-anonimato');
         foreach ($resultados as $r) {
@@ -171,7 +189,7 @@ class CasosEspecialesDominioTest extends TestCase
             ],
         ]);
 
-        $resultado = $this->validador->aplicar($registros, $k, array_column($registros->all(), 'id'));
+        $resultado = $this->evaluar($registros, $k, array_column($registros->all(), 'id'));
 
         foreach ($resultado as $r) {
             $this->assertArrayNotHasKey('colectivo_principal', $r,
@@ -226,7 +244,7 @@ class CasosEspecialesDominioTest extends TestCase
         $registrosAnonimizados = $this->servicio->anonimizar($registros, 'analitica_interna');
 
         // ValidadorKAnonimato aplica VVG (suprime dirección)
-        $resultados = $this->validador->aplicar($registrosAnonimizados, 2, array_column($registros->all(), 'id'));
+        $resultados = $this->evaluar($registrosAnonimizados, 2, array_column($registros->all(), 'id'));
 
         $this->assertCount(2, $resultados, 'Ambos registros PSH+VVG deben sobrevivir al k-anonimato');
         foreach ($resultados as $r) {
