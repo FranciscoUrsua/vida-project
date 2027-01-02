@@ -272,6 +272,121 @@ class SolicitudExportacionAnaliticaServiceTest extends TestCase
         $this->assertCount(1, Storage::disk('documentos')->allFiles());
     }
 
+    public function test_solicitante_cancela_ejecucion_pendiente_y_conserva_historial(): void
+    {
+        Queue::fake();
+        [$perfil, $solicitante, $actorServicio, $uoId] = $this->preparar();
+        $ejecucion = app(SolicitudExportacionAnaliticaService::class)->solicitar(
+            $perfil,
+            $solicitante,
+            $actorServicio,
+            'uo',
+            [$uoId],
+            null,
+            null,
+        );
+
+        $cancelada = app(SolicitudExportacionAnaliticaService::class)->cancelar($ejecucion->getKey(), $solicitante);
+
+        $this->assertSame(EstadoEjecucionExportacion::Cancelada, $cancelada->estado);
+        $this->assertSame('cancelada_por_solicitante', $cancelada->codigo_resultado);
+        $this->assertNotNull($cancelada->finalizada_en);
+        $this->assertSame($ejecucion->getKey(), $cancelada->getKey());
+        $this->assertSame(1, EjecucionExportacionAnalitica::query()->count());
+        $this->assertSame(1, DB::table('audits')
+            ->where('auditable_type', $cancelada->getMorphClass())
+            ->where('auditable_id', $cancelada->getKey())
+            ->where('contexto', 'like', '%exportacion_cancelada_por_solicitante%')
+            ->count());
+        $this->assertSame(EstadoEjecucionExportacion::Cancelada, app(SolicitudExportacionAnaliticaService::class)->iniciar($ejecucion->getKey())->estado);
+    }
+
+    public function test_solo_el_solicitante_puede_cancelar_y_estado_terminal_no_admite_cancelacion(): void
+    {
+        Queue::fake();
+        [$perfil, $solicitante, $actorServicio, $uoId] = $this->preparar();
+        $ejecucion = app(SolicitudExportacionAnaliticaService::class)->solicitar(
+            $perfil,
+            $solicitante,
+            $actorServicio,
+            'uo',
+            [$uoId],
+            null,
+            null,
+        );
+
+        try {
+            app(SolicitudExportacionAnaliticaService::class)->cancelar($ejecucion->getKey(), $actorServicio);
+            $this->fail('El actor de servicio no puede cancelar una solicitud ajena.');
+        } catch (AuthorizationException) {
+            $this->assertSame(EstadoEjecucionExportacion::Pendiente, $ejecucion->fresh()->estado);
+        }
+
+        app(SolicitudExportacionAnaliticaService::class)->cancelar($ejecucion->getKey(), $solicitante);
+        try {
+            app(SolicitudExportacionAnaliticaService::class)->cancelar($ejecucion->getKey(), $solicitante);
+            $this->fail('Una ejecución cancelada no admite otra cancelación.');
+        } catch (AuthorizationException) {
+            $this->assertSame(EstadoEjecucionExportacion::Cancelada, $ejecucion->fresh()->estado);
+        }
+    }
+
+    public function test_solicitante_cancela_preparacion_en_curso_y_el_worker_no_custodia_resultado(): void
+    {
+        Queue::fake();
+        [$perfil, $solicitante, $actorServicio, $uoId] = $this->preparar();
+        $ejecucion = app(SolicitudExportacionAnaliticaService::class)->solicitar(
+            $perfil,
+            $solicitante,
+            $actorServicio,
+            'uo',
+            [$uoId],
+            null,
+            null,
+        );
+        $this->registrarProveedor(function () use ($ejecucion, $solicitante): array {
+            app(SolicitudExportacionAnaliticaService::class)->cancelar($ejecucion->getKey(), $solicitante);
+
+            return [
+                new RegistroOrigenAnalitico(['mes' => '2026-01'], 41),
+                new RegistroOrigenAnalitico(['mes' => '2026-01'], 42),
+            ];
+        });
+
+        $resultado = app(SolicitudExportacionAnaliticaService::class)->iniciar($ejecucion->getKey());
+
+        $this->assertSame(EstadoEjecucionExportacion::Cancelada, $resultado->estado);
+        $this->assertNull($resultado->resultado_objeto);
+        $this->assertSame([], Storage::disk('documentos')->allFiles());
+    }
+
+    public function test_solicitante_cancela_preparada_y_se_retira_el_resultado_cifrado(): void
+    {
+        Queue::fake();
+        [$perfil, $solicitante, $actorServicio, $uoId] = $this->preparar();
+        $ejecucion = app(SolicitudExportacionAnaliticaService::class)->solicitar(
+            $perfil,
+            $solicitante,
+            $actorServicio,
+            'uo',
+            [$uoId],
+            null,
+            null,
+        );
+        $preparada = app(SolicitudExportacionAnaliticaService::class)->iniciar($ejecucion->getKey());
+        $objeto = $preparada->resultado_objeto;
+        $this->assertNotNull($objeto);
+        $this->assertTrue(app(AlmacenDocumentos::class)->existe($objeto));
+
+        $cancelada = app(SolicitudExportacionAnaliticaService::class)->cancelar($ejecucion->getKey(), $solicitante);
+
+        $this->assertSame(EstadoEjecucionExportacion::Cancelada, $cancelada->estado);
+        $this->assertNull($cancelada->resultado_objeto);
+        $this->assertNull($cancelada->resultado_clave_cifrada);
+        $this->assertFalse(app(AlmacenDocumentos::class)->existe($objeto));
+        $this->assertSame(1, EjecucionExportacionAnalitica::query()->count());
+    }
+
     public function test_worker_falla_cerrado_y_no_custodia_si_falta_identidad_canonica(): void
     {
         [$perfil, $solicitante, $actorServicio, $uoId] = $this->preparar();

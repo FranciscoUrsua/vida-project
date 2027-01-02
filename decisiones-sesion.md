@@ -30,9 +30,10 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Fecha y hora:** 2027-01-02 02:46 (Europe/Madrid)
 - **Tarea:** exportación analítica EA-E2, autorización de cancelación de ejecuciones por una persona.
 - **Pregunta (literal):** «RN-EA-14 prevé cancelar antes de publicar y EA-E2 pide completar la cancelación. RN-EA-11 no incluye una capacidad de cancelación explícita, y no debo ampliar permisos ni asignarlos a roles por mi cuenta. ¿Qué actores pueden cancelar una ejecución y con qué permiso/policy existente o nuevo? Hasta decidirlo, dejaré la cancelación automática por autorización no vigente y la reparación interna de ejecuciones interrumpidas; no expondré una acción de cancelación a usuarios.»
-- **Respuesta (literal):** pendiente.
-- **Estado:** pendiente
-- **Dónde se aplicó:** sin aplicar.
+- **Respuesta (literal):** «D1. SOlo quien solictó la exportación. D2 - Pendiente, en preparación y preparada. D3 . Marcar cancelada, retirar cualquier resultado ...»
+- **Estado:** respondida
+- **Condiciones aprobadas:** solo puede cancelar la persona guardada como solicitante de esa ejecución. Se admite en `pendiente`, `preparacion` y `preparada`. La ejecución pasa a `cancelada`, se retira cualquier resultado cifrado y se conserva el historial con auditoría. No se incorpora permiso ni asignación a roles; la política comprueba propiedad y estado. La superficie de operación para listar ejecuciones y ofrecer la acción se aborda en E6; E2 implementa el servicio/policy de cancelación.
+- **Dónde se aplicó:** `EjecucionExportacionAnaliticaPolicy::cancelar` y `SolicitudExportacionAnaliticaService::cancelar`, con cobertura de ejecución pendiente, preparación concurrente, resultado preparado y actor no solicitante. La interfaz operativa queda para E6.
 
 ## DS-2027-01-02-02
 

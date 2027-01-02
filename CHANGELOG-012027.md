@@ -1,5 +1,12 @@
 # CHANGELOG — VIDA 360 — Enero 2027
 
+## 2027-01-02 — Cancelación manual de ejecuciones analíticas (DS-2027-01-02-01)
+
+- Solo quien solicitó la ejecución puede cancelarla, mientras esté pendiente, en preparación o preparada. La policy aplica propiedad y estado; no se añade permiso ni se cambian roles.
+- El servicio marca la ejecución como cancelada, elimina la custodia cifrada si existe, conserva el registro y deja evento de auditoría. Un trabajo ya en preparación que termine después de la cancelación no puede custodiar un resultado.
+- `SolicitudExportacionAnaliticaServiceTest`: 22 tests y 110 aserciones pasan en PostgreSQL `vida_testing`, incluyendo solicitante ajeno, estado terminal, cancelación durante lectura y retirada del resultado preparado. Pint `--test`, PHPStan 6 acotado y `git diff --check` pasan.
+- La pantalla que lista ejecuciones y muestra la acción pertenece a E6 según el alcance aprobado; este paso de E2 incorpora el backend y las policies. Sin cambios UI ni documentación de usuario.
+
 ## 2027-01-02 — EA-E2: reconciliación y evaluación multiconjunto (DS-2027-01-02-03 y 04)
 
 - El plazo de preparación analítica tiene valor inicial de 30 minutos y se puede ajustar desde «Preparación analítica» en Filament con la capacidad existente `configuracion.acceder`. El mínimo supera el `retry_after` de la cola activa y el timeout por defecto del worker. La actualización queda auditada y el formulario genérico no puede modificar, crear ni borrar esta configuración.

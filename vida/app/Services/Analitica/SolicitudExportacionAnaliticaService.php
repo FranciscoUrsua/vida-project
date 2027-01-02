@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\AuditService;
 use DateTimeImmutable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -21,6 +22,7 @@ class SolicitudExportacionAnaliticaService
     public function __construct(
         private readonly AuditService $auditoria,
         private readonly EjecutorExportacionAnalitica $ejecutor,
+        private readonly CustodiaResultadoExportacionAnalitica $custodia,
     ) {}
 
     /** @param array<array-key, mixed> $unidadesOrganizativas */
@@ -76,6 +78,34 @@ class SolicitudExportacionAnaliticaService
     public function iniciar(int $ejecucionId): EjecucionExportacionAnalitica
     {
         return $this->ejecutor->iniciar($ejecucionId);
+    }
+
+    public function cancelar(int $ejecucionId, User $actor): EjecucionExportacionAnalitica
+    {
+        return DB::transaction(function () use ($ejecucionId, $actor): EjecucionExportacionAnalitica {
+            $ejecucion = EjecucionExportacionAnalitica::query()->lockForUpdate()->findOrFail($ejecucionId);
+            Gate::forUser($actor)->authorize('cancelar', $ejecucion);
+
+            if ($ejecucion->resultado_objeto !== null) {
+                $this->custodia->eliminar($ejecucion->resultado_objeto);
+            }
+            $ejecucion->forceFill([
+                'estado' => EstadoEjecucionExportacion::Cancelada,
+                'codigo_resultado' => 'cancelada_por_solicitante',
+                'finalizada_en' => now(),
+                'resultado_objeto' => null,
+                'resultado_clave_cifrada' => null,
+                'resultado_id_clave_maestra' => null,
+                'resultado_sha256' => null,
+                'resultado_bytes' => null,
+                'resultado_expira_en' => null,
+            ])->save();
+            $this->auditoria->registrarEvento(AccionAuditEnum::Editar, $actor, $ejecucion, [
+                'evento' => 'exportacion_cancelada_por_solicitante',
+            ]);
+
+            return $ejecucion->refresh();
+        });
     }
 
     /** @param array<array-key, mixed> $unidadesOrganizativas */
