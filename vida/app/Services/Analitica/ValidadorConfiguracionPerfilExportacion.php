@@ -74,10 +74,7 @@ class ValidadorConfiguracionPerfilExportacion
         }
         $perfilTecnico = is_int($configuracion['perfil_anonimizacion_id']) && $configuracion['perfil_anonimizacion_id'] > 0
             && is_int($configuracion['perfil_anonimizacion_version'] ?? null) && $configuracion['perfil_anonimizacion_version'] > 0
-            ? PerfilAnonimizacion::query()->activos()
-                ->whereKey($configuracion['perfil_anonimizacion_id'])
-                ->where('version', $configuracion['perfil_anonimizacion_version'])
-                ->first()
+            ? PerfilAnonimizacion::buscarVigente($configuracion['perfil_anonimizacion_id'], $configuracion['perfil_anonimizacion_version'])
             : null;
         if ($perfilTecnico === null) {
             throw new PerfilExportacionConfiguracionInvalidaException("'perfil_anonimizacion_id' debe referenciar un perfil técnico activo.");

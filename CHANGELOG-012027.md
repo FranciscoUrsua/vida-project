@@ -11,6 +11,12 @@
 - Actualizado únicamente `openspout/openspout` de 4.33.2 a 4.33.3; Composer confirma compatibilidad con `filament/actions` `^4.23`. La versión parcheada elimina `PKSA-ksz1-8djv-qfc9`; se retiró su pendiente de `BACKLOG.md` §4.
 - Verificación: `composer audit --abandoned=ignore --no-interaction` limpio; tests de `SolicitudExportacionAnaliticaServiceTest`: 12 tests, 69 aserciones. No existen tests que mencionen OpenSpout o XLSX. `composer install` instaló la versión del lock.
 
+## 2027-01-02 — Verificación compartida de vigencia analítica (tarea 3 del informe de Grok)
+
+- Centralizada en `PerfilAnonimizacion::buscarVigente()` la búsqueda por ID, estado activo y versión técnica; validador, preparador y worker usan ese punto. Extraídas las comprobaciones comunes de perfil, actores y ámbito a `VerificadorVigenciaExportacionAnalitica`, preservando las diferencias de versión y mensajes entre etapas.
+- TF-EXP-07 cubre perfil técnico inactivo y discrepancia de versión durante solicitud, inicio y preparación. Negativo: al quitar temporalmente `activos()` la solicitud aceptó el perfil inactivo y el test falló.
+- Verificación final: `SolicitudExportacionAnaliticaServiceTest` y `PerfilExportacionServiceTest`, 16 tests y 86 aserciones; Pint `--test` y PHPStan 6 acotado pasan.
+
 ## 2027-01-02 — Exportación analítica, EA-E2 (base en curso)
 
 - DS-2027-01-01-01: añadidos contratos declarativos mínimos para catálogo, proveedor de proyección y conector; versiones inmutables de perfil de exportación, verificación de configuración y flujo de borrador, autorización separada, activación, suspensión y sustitución. La autorización solo activa una versión validada con perfil técnico activo y destino inyectado como preconfigurado; no se asignan permisos a roles ni se crean perfiles/destinos de producción. Las acciones registran metadatos mínimos en `AuditService`.

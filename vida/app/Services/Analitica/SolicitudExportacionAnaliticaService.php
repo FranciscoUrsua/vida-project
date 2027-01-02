@@ -10,7 +10,6 @@ use App\Jobs\Analitica\IniciarEjecucionExportacionAnalitica;
 use App\Models\Analitica\EjecucionExportacionAnalitica;
 use App\Models\Analitica\PerfilExportacion;
 use App\Models\Analitica\PerfilExportacionVersion;
-use App\Models\Api\PerfilAnonimizacion;
 use App\Models\User;
 use App\Services\AuditService;
 use DateTimeImmutable;
@@ -93,12 +92,7 @@ class SolicitudExportacionAnaliticaService
             $solicitante = $ejecucion->solicitante;
             $actorServicio = $ejecucion->actorServicio;
             if ($version === null || $perfil === null || $solicitante === null || $actorServicio === null
-                || $perfil->version_actual !== $version->numero_version
-                || $perfil->estado !== EstadoPerfilExportacion::Activo
-                || ! $version->autorizacion()->exists()
-                || ! $this->perfilTecnicoVigente($version)
-                || $solicitante->estaDesactivado()
-                || $actorServicio->estaDesactivado()
+                || ! VerificadorVigenciaExportacionAnalitica::perfilYActoresVigentes($perfil, $solicitante, $actorServicio, $version, true)
                 || ! Gate::forUser($solicitante)->allows('solicitarEnAmbito', [
                     $perfil,
                     $ejecucion->tipo_ambito,
@@ -190,8 +184,8 @@ class SolicitudExportacionAnaliticaService
                 $perfil = $version->perfil;
                 $solicitanteActual = User::query()->find($bloqueada->solicitante_id);
                 $actorServicioActual = User::query()->find($bloqueada->actor_servicio_id);
-                if ($perfil === null || $perfil->version_actual !== $version->numero_version
-                    || $solicitanteActual === null || $actorServicioActual === null) {
+                if ($perfil === null || $solicitanteActual === null || $actorServicioActual === null
+                    || ! VerificadorVigenciaExportacionAnalitica::perfilYActoresVigentes($perfil, $solicitanteActual, $actorServicioActual, $version, true)) {
                     throw ValidationException::withMessages(['perfil' => 'El perfil cambió durante la preparación.']);
                 }
                 $this->validarActoresYPerfil(
@@ -280,17 +274,12 @@ class SolicitudExportacionAnaliticaService
         $configuracion = $version->configuracion;
         $ambito = $configuracion['ambito'] ?? [];
         $idsAutorizados = $ambito['ids'] ?? null;
-        $valido = $tipoAmbito === 'global'
-            ? ($ambito['tipo'] ?? null) === 'global' && $unidadesOrganizativas === []
-            : ($tipoAmbito === 'uo'
-                && ($ambito['tipo'] ?? null) === 'uo'
-                && is_array($idsAutorizados)
-                && array_is_list($idsAutorizados)
+        $valido = VerificadorVigenciaExportacionAnalitica::ambitoDentroDeVersion($configuracion, $tipoAmbito, $unidadesOrganizativas)
+            && ($tipoAmbito !== 'uo' || (is_array($idsAutorizados)
                 && collect($idsAutorizados)->every(fn (mixed $id): bool => is_int($id) && $id > 0)
                 && $unidadesOrganizativas !== []
                 && count(array_unique($unidadesOrganizativas)) === count($unidadesOrganizativas)
-                && collect($unidadesOrganizativas)->every(fn (mixed $id): bool => is_int($id) && $id > 0)
-                && array_diff($unidadesOrganizativas, $idsAutorizados) === []);
+                && collect($unidadesOrganizativas)->every(fn (mixed $id): bool => is_int($id) && $id > 0)));
         $intervaloInvalido = ($desde === null) !== ($hasta === null)
             || ($desde !== null && $hasta !== null && $desde >= $hasta);
         if (! $valido || $intervaloInvalido) {
@@ -306,24 +295,11 @@ class SolicitudExportacionAnaliticaService
         string $tipoAmbito,
         array $unidadesOrganizativas,
     ): void {
-        if ($perfil->estado !== EstadoPerfilExportacion::Activo
-            || ! $perfil->versionActual()?->autorizacion()->exists()
-            || ! $this->perfilTecnicoVigente($perfil->versionActual())
-            || $solicitante->estaDesactivado()
-            || $actorServicio->estaDesactivado()) {
+        if (! VerificadorVigenciaExportacionAnalitica::perfilYActoresVigentes($perfil, $solicitante, $actorServicio)) {
             throw ValidationException::withMessages(['perfil' => 'El perfil o sus actores no están vigentes.']);
         }
         Gate::forUser($solicitante)->authorize('solicitarEnAmbito', [$perfil, $tipoAmbito, $unidadesOrganizativas]);
         Gate::forUser($actorServicio)->authorize('ejecutar', $perfil);
-    }
-
-    private function perfilTecnicoVigente(?PerfilExportacionVersion $version): bool
-    {
-        $id = $version?->configuracion['perfil_anonimizacion_id'] ?? null;
-        $versionTecnica = $version?->configuracion['perfil_anonimizacion_version'] ?? null;
-
-        return is_int($id) && is_int($versionTecnica)
-            && PerfilAnonimizacion::query()->activos()->whereKey($id)->where('version', $versionTecnica)->exists();
     }
 
     private function esFalloTransitorio(\Throwable $excepcion): bool

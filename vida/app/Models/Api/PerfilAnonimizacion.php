@@ -86,6 +86,11 @@ class PerfilAnonimizacion extends Model
         return parent::delete();
     }
 
+    public static function buscarVigente(int $id, int $version): ?self
+    {
+        return static::query()->activos()->whereKey($id)->where('version', $version)->first();
+    }
+
     /**
      * @return HasMany<PerfilAnonimizacionVersion, $this>
      */

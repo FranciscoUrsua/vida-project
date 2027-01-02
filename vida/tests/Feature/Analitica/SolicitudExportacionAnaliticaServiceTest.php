@@ -157,6 +157,58 @@ class SolicitudExportacionAnaliticaServiceTest extends TestCase
         $this->assertCount(1, collect($contextos)->where('evento', 'exportacion_preparacion_fallida'));
     }
 
+    public function test_perfil_tecnico_vigente_se_revalida_en_solicitud_inicio_y_preparacion(): void
+    {
+        Queue::fake();
+        [$perfil, $solicitante, $actorServicio, $uoId] = $this->preparar();
+        $version = $perfil->versionActual();
+        $tecnico = PerfilAnonimizacion::query()->findOrFail($version->configuracion['perfil_anonimizacion_id']);
+
+        foreach (['inactivo', 'activo'] as $estadoTecnico) {
+            if ($estadoTecnico === 'activo') {
+                $tecnico->forceFill(['estado' => 'activo'])->save();
+            }
+            $ejecucion = app(SolicitudExportacionAnaliticaService::class)->solicitar($perfil, $solicitante, $actorServicio, 'uo', [$uoId], null, null);
+            if ($estadoTecnico === 'inactivo') {
+                $tecnico->forceFill(['estado' => 'inactivo'])->save();
+            } else {
+                $tecnico->forceFill(['version' => 2])->save();
+            }
+            $cantidadAntes = EjecucionExportacionAnalitica::query()->count();
+
+            try {
+                app(SolicitudExportacionAnaliticaService::class)->solicitar($perfil, $solicitante, $actorServicio, 'uo', [$uoId], null, null);
+                $this->fail('La solicitud no debe aceptar un perfil técnico fuera de vigencia.');
+            } catch (ValidationException) {
+                $this->assertSame($cantidadAntes, EjecucionExportacionAnalitica::query()->count());
+            }
+
+            $cancelada = app(SolicitudExportacionAnaliticaService::class)->iniciar($ejecucion->getKey());
+            $this->assertSame(EstadoEjecucionExportacion::Cancelada, $cancelada->estado);
+            $this->assertSame('autorizacion_no_vigente', $cancelada->codigo_resultado);
+
+            $contexto = new ContextoLecturaAnalitica(
+                $solicitante,
+                $actorServicio,
+                $version,
+                'uo',
+                [$uoId],
+                null,
+                null,
+                now()->toDateTimeImmutable(),
+                100,
+                ['adultos'],
+                ['mes'],
+                ['mes'],
+            );
+            try {
+                app(PreparadorConjuntosAnaliticos::class)->preparar($version, $contexto);
+                $this->fail('La preparación no debe aceptar un perfil técnico fuera de vigencia.');
+            } catch (ValidationException) {
+            }
+        }
+    }
+
     public function test_encola_solo_el_id_y_el_worker_revalida_capacidad_y_perfil(): void
     {
         Queue::fake();

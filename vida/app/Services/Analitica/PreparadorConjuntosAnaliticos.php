@@ -2,7 +2,6 @@
 
 namespace App\Services\Analitica;
 
-use App\Enums\Analitica\EstadoPerfilExportacion;
 use App\Models\Analitica\PerfilExportacionVersion;
 use App\Models\Api\PerfilAnonimizacion;
 use App\Services\Api\AnonimizadorService;
@@ -23,12 +22,15 @@ class PreparadorConjuntosAnaliticos
     {
         $perfil = $version->perfil;
         $configuracion = $version->configuracion;
-        if ($perfil === null || $perfil->estado !== EstadoPerfilExportacion::Activo
-            || $perfil->version_actual !== $version->numero_version
-            || ! $version->autorizacion()->exists()
+        if ($perfil === null || ! VerificadorVigenciaExportacionAnalitica::perfilYActoresVigentes(
+            $perfil,
+            $contexto->actor,
+            $contexto->actorServicio,
+            $version,
+            true,
+            false,
+        )
             || $contexto->versionPerfil->isNot($version)
-            || $contexto->actor->estaDesactivado()
-            || $contexto->actorServicio->estaDesactivado()
             || ! Gate::forUser($contexto->actor)->allows('solicitarEnAmbito', [
                 $perfil,
                 $contexto->tipoAmbito,
@@ -83,21 +85,16 @@ class PreparadorConjuntosAnaliticos
                 throw ValidationException::withMessages(['evaluacion' => 'Un cuasi-identificador no pertenece al contrato del conjunto.']);
             }
         }
-        $ambitoPerfil = $configuracion['ambito'] ?? [];
-        $idsAmbitoPerfil = $ambitoPerfil['ids'] ?? null;
-        $ambitoInvalido = $contexto->tipoAmbito === 'global'
-            ? ($ambitoPerfil['tipo'] ?? null) !== 'global' || $contexto->unidadesOrganizativas !== []
-            : ($contexto->tipoAmbito !== 'uo'
-                || ($ambitoPerfil['tipo'] ?? null) !== 'uo'
-                || ! is_array($idsAmbitoPerfil)
-                || ! array_is_list($idsAmbitoPerfil)
-                || $contexto->unidadesOrganizativas === []
-                || array_diff($contexto->unidadesOrganizativas, $idsAmbitoPerfil) !== []);
+        $ambitoInvalido = ! VerificadorVigenciaExportacionAnalitica::ambitoDentroDeVersion(
+            $configuracion,
+            $contexto->tipoAmbito,
+            $contexto->unidadesOrganizativas,
+        ) || ($contexto->tipoAmbito === 'uo' && $contexto->unidadesOrganizativas === []);
         if ($ambitoInvalido) {
             throw ValidationException::withMessages(['ambito' => 'El contexto de lectura excede el ámbito del perfil.']);
         }
 
-        $perfilTecnico = PerfilAnonimizacion::query()->activos()->whereKey($idTecnico)->where('version', $versionPerfilTecnico)->first();
+        $perfilTecnico = PerfilAnonimizacion::buscarVigente($idTecnico, $versionPerfilTecnico);
         if ($perfilTecnico === null) {
             throw ValidationException::withMessages(['perfil' => 'El perfil técnico de anonimización ya no está activo.']);
         }
