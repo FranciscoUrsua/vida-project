@@ -13,6 +13,7 @@ use App\Models\Api\PerfilAnonimizacion;
 use App\Models\User;
 use App\Services\AuditService;
 use DateTimeImmutable;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -178,18 +179,32 @@ class SolicitudExportacionAnaliticaService
             $custodia = $this->custodia->guardar($ejecucion, $preparados, $caducidad);
             $objetoCustodiado = $custodia['resultado_objeto'];
 
-            $resultado = DB::transaction(function () use ($ejecucion, $actorServicio, $version, $custodia, $preparados): EjecucionExportacionAnalitica {
+            $resultado = DB::transaction(function () use ($ejecucion, $version, $custodia, $preparados): EjecucionExportacionAnalitica {
                 $bloqueada = EjecucionExportacionAnalitica::query()->lockForUpdate()->findOrFail($ejecucion->getKey());
                 if ($bloqueada->estado !== EstadoEjecucionExportacion::Preparacion) {
                     return $bloqueada;
                 }
+                $perfil = $version->perfil;
+                $solicitanteActual = User::query()->find($bloqueada->solicitante_id);
+                $actorServicioActual = User::query()->find($bloqueada->actor_servicio_id);
+                if ($perfil === null || $perfil->version_actual !== $version->numero_version
+                    || $solicitanteActual === null || $actorServicioActual === null) {
+                    throw ValidationException::withMessages(['perfil' => 'El perfil cambió durante la preparación.']);
+                }
+                $this->validarActoresYPerfil(
+                    $perfil,
+                    $solicitanteActual,
+                    $actorServicioActual,
+                    $bloqueada->tipo_ambito,
+                    $bloqueada->unidades_organizativas,
+                );
                 $bloqueada->forceFill([
                     ...$custodia,
                     'estado' => EstadoEjecucionExportacion::Preparada,
                     'codigo_resultado' => 'preparacion_completada',
                     'finalizada_en' => now(),
                 ])->save();
-                $this->auditoria->registrarEvento(AccionAuditEnum::Editar, $actorServicio, $bloqueada, [
+                $this->auditoria->registrarEvento(AccionAuditEnum::Editar, $actorServicioActual, $bloqueada, [
                     'evento' => 'exportacion_preparada',
                     'perfil_version_id' => $version->getKey(),
                     'intento' => $bloqueada->intentos,
@@ -217,14 +232,21 @@ class SolicitudExportacionAnaliticaService
                 if ($bloqueada->estado !== EstadoEjecucionExportacion::Preparacion) {
                     return $bloqueada;
                 }
-                $codigo = $excepcion instanceof ValidationException ? 'preparacion_rechazada' : 'fallo_tecnico';
+                $autorizacionRevocada = $excepcion instanceof AuthorizationException;
+                $codigo = $autorizacionRevocada
+                    ? 'autorizacion_no_vigente'
+                    : ($excepcion instanceof ValidationException ? 'preparacion_rechazada' : 'fallo_tecnico');
                 $bloqueada->forceFill([
-                    'estado' => EstadoEjecucionExportacion::Fallida,
+                    'estado' => $autorizacionRevocada
+                        ? EstadoEjecucionExportacion::Cancelada
+                        : EstadoEjecucionExportacion::Fallida,
                     'codigo_resultado' => $codigo,
                     'finalizada_en' => now(),
                 ])->save();
                 $this->auditoria->registrarEvento(AccionAuditEnum::Editar, $bloqueada->actorServicio, $bloqueada, [
-                    'evento' => 'exportacion_preparacion_fallida',
+                    'evento' => $autorizacionRevocada
+                        ? 'exportacion_cancelada_por_autorizacion'
+                        : 'exportacion_preparacion_fallida',
                     'codigo' => $codigo,
                     'intento' => $bloqueada->intentos,
                 ]);

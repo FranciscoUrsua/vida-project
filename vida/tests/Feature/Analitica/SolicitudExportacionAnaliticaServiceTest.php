@@ -126,6 +126,45 @@ class SolicitudExportacionAnaliticaServiceTest extends TestCase
         $this->assertSame([], Storage::disk('documentos')->allFiles());
     }
 
+    public function test_cancela_y_retira_resultado_si_se_revoca_el_permiso_durante_la_lectura(): void
+    {
+        [$perfil, $solicitante, $actorServicio, $uoId] = $this->preparar();
+        $definicion = new DefinicionConjuntoAnalitico('citas', 1, 'cita', 'fecha', ['cita_id'], [], [
+            ['codigo' => 'mes', 'tipo' => 'M', 'nulable' => false, 'clasificacion' => 'O', 'exportable' => true, 'variantes' => ['mensual']],
+        ]);
+        $proveedor = new class($definicion, $solicitante) implements ProveedorConjuntoAnalitico
+        {
+            public function __construct(
+                private readonly DefinicionConjuntoAnalitico $definicion,
+                private readonly User $solicitante,
+            ) {}
+
+            public function definicion(): DefinicionConjuntoAnalitico
+            {
+                return $this->definicion;
+            }
+
+            public function leer(ContextoLecturaAnalitica $contexto): iterable
+            {
+                $this->solicitante->revokePermissionTo('exportacion.solicitar');
+
+                return [
+                    new RegistroOrigenAnalitico(['mes' => '2026-01'], 41),
+                    new RegistroOrigenAnalitico(['mes' => '2026-01'], 42),
+                ];
+            }
+        };
+        $this->app->instance(CatalogoConjuntosAnaliticos::class, new CatalogoConjuntosAnaliticos([$proveedor]));
+        $ejecucion = app(SolicitudExportacionAnaliticaService::class)->solicitar($perfil, $solicitante, $actorServicio, 'uo', [$uoId], null, null);
+
+        $cancelada = app(SolicitudExportacionAnaliticaService::class)->iniciar($ejecucion->getKey());
+
+        $this->assertSame(EstadoEjecucionExportacion::Cancelada, $cancelada->estado);
+        $this->assertSame('autorizacion_no_vigente', $cancelada->codigo_resultado);
+        $this->assertNull($cancelada->resultado_objeto);
+        $this->assertSame([], Storage::disk('documentos')->allFiles());
+    }
+
     public function test_purga_el_resultado_cifrado_al_vencer_el_ttl_y_conserva_el_historial(): void
     {
         [$perfil, $solicitante, $actorServicio, $uoId] = $this->preparar();
