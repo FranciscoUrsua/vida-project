@@ -58,33 +58,6 @@ class PreparadorConjuntosAnaliticos
         } catch (\InvalidArgumentException $excepcion) {
             throw ValidationException::withMessages(['conjuntos' => 'El perfil contiene una dependencia no autorizada o inválida.']);
         }
-        if (count($orden) !== 1) {
-            throw ValidationException::withMessages(['conjuntos' => 'La evaluación conjunta de varios conjuntos aún no está habilitada.']);
-        }
-
-        $codigoConjunto = $orden[0];
-        $definicion = $this->catalogo->obtener($codigoConjunto);
-        $camposSolicitados = $camposPorConjunto[$codigoConjunto] ?? null;
-        if (! is_array($camposSolicitados) || ! array_is_list($camposSolicitados)) {
-            throw ValidationException::withMessages(['campos' => 'El perfil no contiene una proyección válida para el conjunto.']);
-        }
-        $camposEfectivos = $definicion->camposPermitidos($camposSolicitados);
-        $codigosEfectivos = [];
-        foreach ($camposSolicitados as $campo) {
-            $codigo = $campo['codigo'] ?? null;
-            $variante = $campo['variante'] ?? null;
-            if (! is_string($codigo) || ! is_string($variante) || isset($codigosEfectivos[$codigo])) {
-                throw ValidationException::withMessages(['campos' => 'El perfil repite o invalida campos de su esquema efectivo.']);
-            }
-            $codigosEfectivos[$codigo] = $variante;
-        }
-
-        foreach ($evaluacion['cuasi_identificadores'] ?? [] as $cuasiIdentificador) {
-            if (! is_string($cuasiIdentificador)
-                || ! collect($definicion->campos)->contains(fn (array $campo): bool => $campo['codigo'] === $cuasiIdentificador)) {
-                throw ValidationException::withMessages(['evaluacion' => 'Un cuasi-identificador no pertenece al contrato del conjunto.']);
-            }
-        }
         $ambitoInvalido = ! VerificadorVigenciaExportacionAnalitica::ambitoDentroDeVersion(
             $configuracion,
             $contexto->tipoAmbito,
@@ -104,101 +77,133 @@ class PreparadorConjuntosAnaliticos
             throw ValidationException::withMessages(['vinculacion' => 'El dominio o la versión de clave no son válidos.']);
         }
 
-        $contextoLectura = new ContextoLecturaAnalitica(
-            $contexto->actor,
-            $contexto->actorServicio,
-            $version,
-            $contexto->tipoAmbito,
-            $contexto->unidadesOrganizativas,
-            $contexto->desde,
-            $contexto->hasta,
-            $contexto->corte,
-            $limiteFilas,
-            $evaluacion['poblacion'] ?? [],
-            array_keys($codigosEfectivos),
-            $evaluacion['cuasi_identificadores'] ?? [],
-        );
-        $registros = [];
-        $identidadesCanonicas = [];
-        $marcasProteccion = [];
-        $tipoIdentidad = null;
-        foreach ($this->catalogo->proveedor($codigoConjunto)->leer($contextoLectura) as $registro) {
-            if (count($registros) >= $limiteFilas) {
-                throw ValidationException::withMessages(['limites' => 'El proveedor excedió el límite o devolvió un registro inválido.']);
+        $preparados = [];
+        $filasTotales = 0;
+        foreach ($orden as $codigoConjunto) {
+            $definicion = $this->catalogo->obtener($codigoConjunto);
+            $camposSolicitados = $camposPorConjunto[$codigoConjunto] ?? null;
+            if (! is_array($camposSolicitados) || ! array_is_list($camposSolicitados)) {
+                throw ValidationException::withMessages(['campos' => 'El perfil no contiene una proyección válida para el conjunto.']);
             }
-            if ($registro->identidadCanonica === null) {
-                throw ValidationException::withMessages(['identidad' => 'No se puede evaluar una fila sin identidad canónica.']);
+            $camposEfectivos = $definicion->camposPermitidos($camposSolicitados);
+            $codigosEfectivos = [];
+            foreach ($camposSolicitados as $campo) {
+                $codigo = $campo['codigo'] ?? null;
+                $variante = $campo['variante'] ?? null;
+                if (! is_string($codigo) || ! is_string($variante) || isset($codigosEfectivos[$codigo])) {
+                    throw ValidationException::withMessages(['campos' => 'El perfil repite o invalida campos de su esquema efectivo.']);
+                }
+                $codigosEfectivos[$codigo] = $variante;
             }
-            if ($tipoIdentidad !== null && $tipoIdentidad !== $registro->tipoIdentidad) {
-                throw ValidationException::withMessages(['identidad' => 'El conjunto mezcla tipos de identidad no admitidos.']);
+
+            $cuasiIdentificadores = $evaluacion['cuasi_identificadores'] ?? [];
+            foreach ($cuasiIdentificadores as $cuasiIdentificador) {
+                if (! is_string($cuasiIdentificador)
+                    || ! isset($codigosEfectivos[$cuasiIdentificador])
+                    || ! collect($definicion->campos)->contains(fn (array $campo): bool => $campo['codigo'] === $cuasiIdentificador)) {
+                    throw ValidationException::withMessages(['evaluacion' => 'Un cuasi-identificador no pertenece al esquema efectivo del conjunto.']);
+                }
             }
-            $tipoIdentidad = $registro->tipoIdentidad;
-            $identidadesCanonicas[] = $registro->tipoIdentidad.':'.(string) $registro->identidadCanonica;
-            $marcasProteccion[] = array_intersect_key($registro->valores, array_flip([
-                'es_vvg', 'es_psh', 'colectivo_extra_protegido',
-            ]));
-            $valores = $registro->valores;
-            $valores['id'] = $registro->identidadCanonica;
-            $valores['ciudadano_id'] = $registro->identidadCanonica;
-            $registros[] = $valores;
+
+            $limiteRestante = max(1, $limiteFilas - $filasTotales);
+            $contextoLectura = new ContextoLecturaAnalitica(
+                $contexto->actor,
+                $contexto->actorServicio,
+                $version,
+                $contexto->tipoAmbito,
+                $contexto->unidadesOrganizativas,
+                $contexto->desde,
+                $contexto->hasta,
+                $contexto->corte,
+                $limiteRestante,
+                $evaluacion['poblacion'] ?? [],
+                array_keys($codigosEfectivos),
+                $cuasiIdentificadores,
+            );
+            $registros = [];
+            $identidadesCanonicas = [];
+            $marcasProteccion = [];
+            $tipoIdentidad = null;
+            foreach ($this->catalogo->proveedor($codigoConjunto)->leer($contextoLectura) as $registro) {
+                if ($filasTotales + count($registros) >= $limiteFilas) {
+                    throw ValidationException::withMessages(['limites' => 'El proveedor excedió el límite o devolvió un registro inválido.']);
+                }
+                if ($registro->identidadCanonica === null) {
+                    throw ValidationException::withMessages(['identidad' => 'No se puede evaluar una fila sin identidad canónica.']);
+                }
+                if ($tipoIdentidad !== null && $tipoIdentidad !== $registro->tipoIdentidad) {
+                    throw ValidationException::withMessages(['identidad' => 'El conjunto mezcla tipos de identidad no admitidos.']);
+                }
+                $tipoIdentidad = $registro->tipoIdentidad;
+                $identidadesCanonicas[] = $registro->tipoIdentidad.':'.(string) $registro->identidadCanonica;
+                $marcasProteccion[] = array_intersect_key($registro->valores, array_flip([
+                    'es_vvg', 'es_psh', 'colectivo_extra_protegido',
+                ]));
+                $valores = $registro->valores;
+                $valores['id'] = $registro->identidadCanonica;
+                $valores['ciudadano_id'] = $registro->identidadCanonica;
+                $registros[] = $valores;
+            }
+
+            $anonimizados = $this->anonimizador->anonimizarParaExportacion(
+                $registros,
+                $perfilTecnico->nombre,
+                $dominio,
+                $versionClave,
+                $tipoIdentidad ?? 'ciudadano',
+                $versionPerfilTecnico,
+            )->all();
+            foreach ($anonimizados as $indice => &$registro) {
+                $registro = array_merge($registro, $marcasProteccion[$indice]);
+                foreach ($cuasiIdentificadores as $cuasiIdentificador) {
+                    if (! array_key_exists($cuasiIdentificador, $registro)) {
+                        throw ValidationException::withMessages(['evaluacion' => 'Falta un cuasi-identificador tras la transformación técnica.']);
+                    }
+                }
+            }
+            unset($registro);
+
+            $evaluados = $this->validadorK->aplicar(
+                $anonimizados,
+                $evaluacion['k'] ?? 0,
+                $identidadesCanonicas,
+                $cuasiIdentificadores,
+                $evaluacion['escalones'] ?? [],
+            );
+            $filas = [];
+            foreach ($evaluados as $registro) {
+                $fila = [];
+                foreach ($camposEfectivos as $campo) {
+                    $codigo = $campo['codigo'];
+                    if (! array_key_exists($codigo, $registro)) {
+                        throw ValidationException::withMessages(['resultado' => "El campo autorizado '{$codigo}' no está disponible tras la transformación."]);
+                    }
+                    $valor = $registro[$codigo];
+                    if ($valor === null && ! $campo['nulable']) {
+                        throw ValidationException::withMessages(['resultado' => "El campo requerido '{$codigo}' no está disponible tras la transformación."]);
+                    }
+                    if ($valor !== null && ! $this->tipoValido($campo['tipo'], $valor)) {
+                        throw ValidationException::withMessages(['resultado' => "El campo '{$codigo}' incumple el tipo declarado."]);
+                    }
+                    $fila[$codigo] = $valor;
+                }
+                $filas[] = $fila;
+            }
+            $filasTotales += count($filas);
+            $preparados[] = new ConjuntoPreparadoAnalitico(
+                $codigoConjunto,
+                $definicion->versionContrato,
+                array_map(
+                    fn (array $campo): array => array_intersect_key($campo, array_flip([
+                        'codigo', 'tipo', 'nulable', 'clasificacion',
+                    ])),
+                    $camposEfectivos,
+                ),
+                $filas,
+            );
         }
 
-        $anonimizados = $this->anonimizador->anonimizarParaExportacion(
-            $registros,
-            $perfilTecnico->nombre,
-            $dominio,
-            $versionClave,
-            $tipoIdentidad ?? 'ciudadano',
-            $versionPerfilTecnico,
-        )->all();
-        foreach ($anonimizados as $indice => &$registro) {
-            $registro = array_merge($registro, $marcasProteccion[$indice]);
-            foreach ($evaluacion['cuasi_identificadores'] ?? [] as $cuasiIdentificador) {
-                if (! array_key_exists($cuasiIdentificador, $registro)) {
-                    throw ValidationException::withMessages(['evaluacion' => 'Falta un cuasi-identificador tras la transformación técnica.']);
-                }
-            }
-        }
-        unset($registro);
-
-        $evaluados = $this->validadorK->aplicar(
-            $anonimizados,
-            $evaluacion['k'] ?? 0,
-            $identidadesCanonicas,
-            $evaluacion['cuasi_identificadores'] ?? [],
-            $evaluacion['escalones'] ?? [],
-        );
-        $filas = [];
-        foreach ($evaluados as $registro) {
-            $fila = [];
-            foreach ($camposEfectivos as $campo) {
-                $codigo = $campo['codigo'];
-                if (! array_key_exists($codigo, $registro)) {
-                    throw ValidationException::withMessages(['resultado' => "El campo autorizado '{$codigo}' no está disponible tras la transformación."]);
-                }
-                $valor = $registro[$codigo];
-                if ($valor === null && ! $campo['nulable']) {
-                    throw ValidationException::withMessages(['resultado' => "El campo requerido '{$codigo}' no está disponible tras la transformación."]);
-                }
-                if ($valor !== null && ! $this->tipoValido($campo['tipo'], $valor)) {
-                    throw ValidationException::withMessages(['resultado' => "El campo '{$codigo}' incumple el tipo declarado."]);
-                }
-                $fila[$codigo] = $valor;
-            }
-            $filas[] = $fila;
-        }
-
-        return [new ConjuntoPreparadoAnalitico(
-            $codigoConjunto,
-            $definicion->versionContrato,
-            array_map(
-                fn (array $campo): array => array_intersect_key($campo, array_flip([
-                    'codigo', 'tipo', 'nulable', 'clasificacion',
-                ])),
-                $camposEfectivos,
-            ),
-            $filas,
-        )];
+        return $preparados;
     }
 
     private function tipoValido(string $tipo, mixed $valor): bool

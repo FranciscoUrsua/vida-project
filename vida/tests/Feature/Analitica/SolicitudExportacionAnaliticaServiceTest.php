@@ -5,9 +5,11 @@ namespace Tests\Feature\Analitica;
 use App\Contracts\Analitica\ProveedorConjuntoAnalitico;
 use App\Enums\Analitica\EstadoEjecucionExportacion;
 use App\Exceptions\Analitica\FalloTransitorioPreparacionAnalitica;
+use App\Exceptions\Anonimizacion\KAnonimatoValidacionException;
 use App\Jobs\Analitica\IniciarEjecucionExportacionAnalitica;
 use App\Models\Analitica\EjecucionExportacionAnalitica;
 use App\Models\Analitica\PerfilExportacion;
+use App\Models\Analitica\PerfilExportacionVersion;
 use App\Models\Api\PerfilAnonimizacion;
 use App\Models\UnidadOrganizativa;
 use App\Models\User;
@@ -17,6 +19,7 @@ use App\Services\Analitica\CustodiaResultadoExportacionAnalitica;
 use App\Services\Analitica\DefinicionConjuntoAnalitico;
 use App\Services\Analitica\PerfilExportacionService;
 use App\Services\Analitica\PreparadorConjuntosAnaliticos;
+use App\Services\Analitica\ReconciliadorPreparacionesAnaliticas;
 use App\Services\Analitica\RegistroOrigenAnalitico;
 use App\Services\Analitica\SolicitudExportacionAnaliticaService;
 use App\Services\Analitica\ValidadorConfiguracionPerfilExportacion;
@@ -408,6 +411,135 @@ class SolicitudExportacionAnaliticaServiceTest extends TestCase
         $this->assertSame([['mes' => '2026-01'], ['mes' => '2026-01']], $preparados[0]->filas);
     }
 
+    public function test_prepara_y_evalua_k_de_cada_conjunto_por_separado(): void
+    {
+        [$perfil, $solicitante, $actorServicio] = $this->preparar();
+        [$version, $catalogo, $contexto] = $this->prepararMulticonjunto(
+            $perfil,
+            $solicitante,
+            $actorServicio,
+            [
+                new RegistroOrigenAnalitico(['mes' => '2026-01'], 51),
+                new RegistroOrigenAnalitico(['mes' => '2026-01'], 52),
+            ],
+        );
+
+        $preparados = (new PreparadorConjuntosAnaliticos(
+            $catalogo,
+            app(AnonimizadorService::class),
+            app(ValidadorKAnonimato::class),
+        ))->preparar($version, $contexto);
+
+        $this->assertSame(['citas', 'atenciones'], array_map(fn ($conjunto) => $conjunto->codigo, $preparados));
+        $this->assertCount(2, $preparados[0]->filas);
+        $this->assertCount(2, $preparados[1]->filas);
+    }
+
+    public function test_un_conjunto_que_no_alcanza_k_falla_aunque_el_otro_si_pase(): void
+    {
+        [$perfil, $solicitante, $actorServicio] = $this->preparar();
+        [$version, $catalogo, $contexto] = $this->prepararMulticonjunto(
+            $perfil,
+            $solicitante,
+            $actorServicio,
+            [
+                new RegistroOrigenAnalitico(['mes' => '2026-01'], 51),
+                new RegistroOrigenAnalitico(['mes' => '2026-01'], 51),
+            ],
+        );
+
+        $this->expectException(KAnonimatoValidacionException::class);
+        (new PreparadorConjuntosAnaliticos(
+            $catalogo,
+            app(AnonimizadorService::class),
+            app(ValidadorKAnonimato::class),
+        ))->preparar($version, $contexto);
+    }
+
+    public function test_reconciliador_reencola_una_preparacion_interrumpida_y_retira_su_objeto(): void
+    {
+        Queue::fake();
+        [$perfil, $solicitante, $actorServicio, $uoId] = $this->preparar();
+        $ejecucion = app(SolicitudExportacionAnaliticaService::class)->solicitar(
+            $perfil,
+            $solicitante,
+            $actorServicio,
+            'uo',
+            [$uoId],
+            null,
+            null,
+        );
+        $objeto = (string) Str::uuid();
+        app(AlmacenDocumentos::class)->guardar($objeto, 'contenido cifrado ficticio');
+        $ejecucion->forceFill([
+            'estado' => EstadoEjecucionExportacion::Preparacion,
+            'iniciada_en' => now()->subMinutes(31),
+            'intentos' => 1,
+            'resultado_objeto' => $objeto,
+        ])->save();
+
+        $resultado = app(ReconciliadorPreparacionesAnaliticas::class)->reconciliar();
+
+        $this->assertSame(['reencoladas' => 1, 'fallidas' => 0, 'objetos_limpiados' => 1], $resultado);
+        $this->assertSame(EstadoEjecucionExportacion::Pendiente, $ejecucion->fresh()->estado);
+        $this->assertSame(1, $ejecucion->fresh()->recuperaciones_interrupcion);
+        $this->assertNull($ejecucion->fresh()->resultado_objeto);
+        $this->assertFalse(app(AlmacenDocumentos::class)->existe($objeto));
+        Queue::assertPushed(IniciarEjecucionExportacionAnalitica::class, fn (IniciarEjecucionExportacionAnalitica $job): bool => $job->ejecucionId === $ejecucion->getKey());
+    }
+
+    public function test_segunda_interrupcion_falla_y_no_vuelve_a_encolar(): void
+    {
+        Queue::fake();
+        [$perfil, $solicitante, $actorServicio, $uoId] = $this->preparar();
+        $ejecucion = app(SolicitudExportacionAnaliticaService::class)->solicitar(
+            $perfil,
+            $solicitante,
+            $actorServicio,
+            'uo',
+            [$uoId],
+            null,
+            null,
+        );
+        $ejecucion->forceFill([
+            'estado' => EstadoEjecucionExportacion::Preparacion,
+            'iniciada_en' => now()->subMinutes(31),
+            'intentos' => 2,
+            'recuperaciones_interrupcion' => 1,
+        ])->save();
+
+        $trabajosAntes = Queue::pushed(IniciarEjecucionExportacionAnalitica::class)->count();
+        $resultado = app(ReconciliadorPreparacionesAnaliticas::class)->reconciliar();
+
+        $this->assertSame(['reencoladas' => 0, 'fallidas' => 1, 'objetos_limpiados' => 0], $resultado);
+        $this->assertSame(EstadoEjecucionExportacion::Fallida, $ejecucion->fresh()->estado);
+        $this->assertSame('preparacion_interrumpida', $ejecucion->fresh()->codigo_resultado);
+        $this->assertSame($trabajosAntes, Queue::pushed(IniciarEjecucionExportacionAnalitica::class)->count());
+    }
+
+    public function test_reconciliador_no_toca_preparaciones_dentro_del_limite(): void
+    {
+        [$perfil, $solicitante, $actorServicio, $uoId] = $this->preparar();
+        $ejecucion = app(SolicitudExportacionAnaliticaService::class)->solicitar(
+            $perfil,
+            $solicitante,
+            $actorServicio,
+            'uo',
+            [$uoId],
+            null,
+            null,
+        );
+        $ejecucion->forceFill([
+            'estado' => EstadoEjecucionExportacion::Preparacion,
+            'iniciada_en' => now()->subMinutes(29),
+        ])->save();
+
+        $resultado = app(ReconciliadorPreparacionesAnaliticas::class)->reconciliar();
+
+        $this->assertSame(['reencoladas' => 0, 'fallidas' => 0, 'objetos_limpiados' => 0], $resultado);
+        $this->assertSame(EstadoEjecucionExportacion::Preparacion, $ejecucion->fresh()->estado);
+    }
+
     /** @return array{PerfilExportacion, User, User, int} */
     private function preparar(): array
     {
@@ -491,6 +623,68 @@ class SolicitudExportacionAnaliticaServiceTest extends TestCase
             }
         };
         $this->app->instance(CatalogoConjuntosAnaliticos::class, new CatalogoConjuntosAnaliticos([$proveedor]));
+    }
+
+    /**
+     * @param list<RegistroOrigenAnalitico> $registrosAtenciones
+     *
+     * @return array{PerfilExportacionVersion, CatalogoConjuntosAnaliticos, ContextoLecturaAnalitica}
+     */
+    private function prepararMulticonjunto(
+        PerfilExportacion $perfil,
+        User $solicitante,
+        User $actorServicio,
+        array $registrosAtenciones,
+    ): array {
+        $version = $perfil->versionActual();
+        $configuracion = $version->configuracion;
+        $configuracion['conjuntos'] = ['citas', 'atenciones'];
+        $configuracion['campos']['atenciones'] = [['codigo' => 'mes', 'variante' => 'mensual']];
+        $version->setAttribute('configuracion', $configuracion);
+
+        $definicion = new DefinicionConjuntoAnalitico('atenciones', 1, 'atencion', 'fecha', ['atencion_id'], [], [
+            ['codigo' => 'mes', 'tipo' => 'M', 'nulable' => false, 'clasificacion' => 'O', 'exportable' => true, 'variantes' => ['mensual']],
+        ]);
+        $proveedorAtenciones = new class($definicion, $registrosAtenciones) implements ProveedorConjuntoAnalitico
+        {
+            /** @param list<RegistroOrigenAnalitico> $registros */
+            public function __construct(
+                private readonly DefinicionConjuntoAnalitico $definicion,
+                private readonly array $registros,
+            ) {}
+
+            public function definicion(): DefinicionConjuntoAnalitico
+            {
+                return $this->definicion;
+            }
+
+            public function leer(ContextoLecturaAnalitica $contexto): iterable
+            {
+                return $this->registros;
+            }
+        };
+        $catalogoActual = app(CatalogoConjuntosAnaliticos::class);
+        $catalogo = new CatalogoConjuntosAnaliticos([
+            $catalogoActual->proveedor('citas'),
+            $proveedorAtenciones,
+        ]);
+        $uoId = (int) DB::table('usuario_uo')->where('usuario_id', $solicitante->getKey())->value('unidad_organizativa_id');
+        $contexto = new ContextoLecturaAnalitica(
+            $solicitante,
+            $actorServicio,
+            $version,
+            'uo',
+            [$uoId],
+            null,
+            null,
+            now()->toDateTimeImmutable(),
+            100,
+            ['adultos'],
+            ['mes'],
+            ['mes'],
+        );
+
+        return [$version, $catalogo, $contexto];
     }
 
     private function validacionConCausaTransitoria(): ValidationException

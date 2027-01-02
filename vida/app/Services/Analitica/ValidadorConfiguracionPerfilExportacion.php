@@ -38,8 +38,8 @@ class ValidadorConfiguracionPerfilExportacion
                 throw new PerfilExportacionConfiguracionInvalidaException("'{$campo}' debe ser una lista no vacía de códigos.");
             }
         }
-        if (count($configuracion['conjuntos']) !== 1) {
-            throw new PerfilExportacionConfiguracionInvalidaException('La evaluación conjunta de varios conjuntos aún no está implementada.');
+        if (count(array_unique($configuracion['conjuntos'])) !== count($configuracion['conjuntos'])) {
+            throw new PerfilExportacionConfiguracionInvalidaException('El perfil repite un conjunto analítico.');
         }
         if (! is_array($configuracion['campos']) || $configuracion['campos'] === []) {
             throw new PerfilExportacionConfiguracionInvalidaException("'campos' debe enumerar variantes permitidas por conjunto.");

@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Concerns\AutorizaGestion;
 use App\Filament\Resources\ConfiguracionOrganizacionResource\Pages;
+use App\Services\Analitica\ConfiguracionReconciliacionAnalitica;
 use App\Services\Auth\PoliticaContrasenas;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -51,17 +52,23 @@ class ConfiguracionOrganizacionResource extends Resource
     /** La política de contraseñas se cambia solo con su acción, que la valida y la audita. */
     public static function canEdit(Model $record): bool
     {
-        return ! self::esPoliticaContrasenas($record) && self::puedeEditar($record);
+        return ! self::esConfiguracionProtegida($record) && self::puedeEditar($record);
     }
 
     public static function canDelete(Model $record): bool
     {
-        return ! self::esPoliticaContrasenas($record) && self::puedeBorrar($record);
+        return ! self::esConfiguracionProtegida($record) && self::puedeBorrar($record);
     }
 
     private static function esPoliticaContrasenas(Model $registro): bool
     {
         return $registro->getAttribute('clave') === PoliticaContrasenas::CLAVE;
+    }
+
+    private static function esConfiguracionProtegida(Model $registro): bool
+    {
+        return self::esPoliticaContrasenas($registro)
+            || $registro->getAttribute('clave') === ConfiguracionReconciliacionAnalitica::CLAVE;
     }
 
     public static function form(Schema $schema): Schema
@@ -74,7 +81,7 @@ class ConfiguracionOrganizacionResource extends Resource
                         ->required()
                         ->maxLength(100)
                         ->unique(ignoreRecord: true)
-                        ->notIn([PoliticaContrasenas::CLAVE]),
+                        ->notIn([PoliticaContrasenas::CLAVE, ConfiguracionReconciliacionAnalitica::CLAVE]),
 
                     Select::make('tipo')
                         ->label('Tipo de dato')
@@ -140,7 +147,7 @@ class ConfiguracionOrganizacionResource extends Resource
             ])
             ->actions([
                 EditAction::make(),
-                DeleteAction::make()->hidden(fn (Configuracion $record): bool => self::esPoliticaContrasenas($record)),
+                DeleteAction::make()->hidden(fn (Configuracion $record): bool => self::esConfiguracionProtegida($record)),
             ])
             ->defaultSort('clave');
     }

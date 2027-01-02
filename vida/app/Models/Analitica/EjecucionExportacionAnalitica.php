@@ -27,6 +27,7 @@ class EjecucionExportacionAnalitica extends Model
         'resultado_expira_en' => 'immutable_datetime',
         'resultado_purgado_en' => 'immutable_datetime',
         'intentos' => 'integer',
+        'recuperaciones_interrupcion' => 'integer',
         'resultado_bytes' => 'integer',
     ];
 

@@ -62,10 +62,14 @@ class PurgarResultadosAnaliticosCommandTest extends TestCase
     {
         $eventos = $this->planificador()->events();
         $purga = collect($eventos)->first(fn ($evento): bool => str_contains((string) $evento->command, 'analitica:purgar-resultados'));
+        $reconciliacion = collect($eventos)->first(fn ($evento): bool => str_contains((string) $evento->command, 'analitica:reconciliar-preparaciones'));
 
         $this->assertNotNull($purga);
         $this->assertSame('* * * * *', $purga->expression);
         $this->assertTrue($purga->withoutOverlapping);
+        $this->assertNotNull($reconciliacion);
+        $this->assertSame('* * * * *', $reconciliacion->expression);
+        $this->assertTrue($reconciliacion->withoutOverlapping);
     }
 
     private function ejecucion(

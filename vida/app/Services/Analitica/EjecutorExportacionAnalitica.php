@@ -89,9 +89,14 @@ class EjecutorExportacionAnalitica
             $solicitante = $ejecucion->solicitante;
             $actorServicio = $ejecucion->actorServicio;
             $configuracion = $version === null ? [] : $version->configuracion;
-            $conjunto = $configuracion['conjuntos'][0] ?? null;
-            $campos = is_string($conjunto) ? ($configuracion['campos'][$conjunto] ?? null) : null;
-            $codigos = is_array($campos) ? array_column($campos, 'codigo') : [];
+            $codigos = [];
+            foreach ($configuracion['conjuntos'] ?? [] as $conjunto) {
+                $campos = is_string($conjunto) ? ($configuracion['campos'][$conjunto] ?? null) : null;
+                if (is_array($campos)) {
+                    array_push($codigos, ...array_column($campos, 'codigo'));
+                }
+            }
+            $codigos = array_values(array_unique($codigos));
             $evaluacion = $configuracion['evaluacion'] ?? [];
             if ($version === null || $solicitante === null || $actorServicio === null
                 || ! is_array($evaluacion['poblacion'] ?? null)
@@ -163,9 +168,9 @@ class EjecutorExportacionAnalitica
         } catch (\Throwable $excepcion) {
             if ($objetoCustodiado !== null) {
                 try {
-                    $this->custodia->eliminar($objetoCustodiado);
+                    $this->custodia->retirarPreparacion($ejecucion, $objetoCustodiado);
                 } catch (\Throwable) {
-                    // El objeto cifrado queda sin referencia si falla la limpieza; nunca se publica.
+                    // La reconciliación conserva y vuelve a intentar limpiar la referencia opaca.
                 }
             }
 

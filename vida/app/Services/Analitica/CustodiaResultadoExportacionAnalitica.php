@@ -49,13 +49,22 @@ class CustodiaResultadoExportacionAnalitica
         $cifrado = $this->cifrador->cifrar($contenido);
         $objeto = (string) Str::uuid();
 
+        DB::transaction(function () use ($ejecucion, $objeto): void {
+            $bloqueada = EjecucionExportacionAnalitica::query()->lockForUpdate()->findOrFail($ejecucion->getKey());
+            if ($bloqueada->estado !== EstadoEjecucionExportacion::Preparacion || $bloqueada->resultado_objeto !== null) {
+                throw new RuntimeException('La ejecución ya no admite custodiar un resultado.');
+            }
+            $bloqueada->forceFill(['resultado_objeto' => $objeto])->save();
+        });
+
         try {
             $this->almacen->guardar($objeto, $cifrado['contenido']);
         } catch (\Throwable $excepcion) {
             try {
                 $this->almacen->eliminar($objeto);
+                $this->limpiarReferencia($ejecucion, $objeto);
             } catch (\Throwable) {
-                // El cifrado no se expone aunque el almacén no permita retirar un objeto parcial.
+                // La reconciliación retira la referencia si el almacén no permite limpiar ahora.
             }
             throw new FalloTransitorioPreparacionAnalitica('No se pudo custodiar el resultado preparado.', previous: $excepcion);
         }
@@ -76,6 +85,30 @@ class CustodiaResultadoExportacionAnalitica
         if ($this->almacen->existe($objeto)) {
             throw new RuntimeException('No se pudo retirar el resultado custodiado.');
         }
+    }
+
+    public function retirarPreparacion(EjecucionExportacionAnalitica $ejecucion, string $objeto): void
+    {
+        $this->eliminar($objeto);
+        $this->limpiarReferencia($ejecucion, $objeto);
+    }
+
+    private function limpiarReferencia(EjecucionExportacionAnalitica $ejecucion, string $objeto): void
+    {
+        DB::transaction(function () use ($ejecucion, $objeto): void {
+            $bloqueada = EjecucionExportacionAnalitica::query()->lockForUpdate()->find($ejecucion->getKey());
+            if ($bloqueada === null || $bloqueada->resultado_objeto !== $objeto) {
+                return;
+            }
+            $bloqueada->forceFill([
+                'resultado_objeto' => null,
+                'resultado_clave_cifrada' => null,
+                'resultado_id_clave_maestra' => null,
+                'resultado_sha256' => null,
+                'resultado_bytes' => null,
+                'resultado_expira_en' => null,
+            ])->save();
+        });
     }
 
     public function purgarVencidos(): int

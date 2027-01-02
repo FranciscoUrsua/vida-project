@@ -66,6 +66,24 @@ class PerfilExportacionServiceTest extends TestCase
         $servicio->solicitarAutorizacion($perfil, $configurador);
     }
 
+    public function test_configuracion_multiconjunto_valida_cada_proyeccion_y_rechaza_conjuntos_repetidos(): void
+    {
+        $configurador = User::factory()->create();
+        $configurador->givePermissionTo(Permission::findOrCreate('exportacion.perfil_configurar'));
+        $servicio = $this->servicio();
+        $configuracion = $this->configuracion();
+        $configuracion['conjuntos'] = ['citas', 'atenciones'];
+        $configuracion['campos']['atenciones'] = [['codigo' => 'mes', 'variante' => 'mensual']];
+
+        $perfil = $servicio->crearBorrador('multiconjunto', $configuracion, $configurador);
+        $this->assertSame(['citas', 'atenciones'], $perfil->versionActual()->configuracion['conjuntos']);
+
+        $configuracion['conjuntos'] = ['citas', 'citas'];
+        $this->expectException(PerfilExportacionConfiguracionInvalidaException::class);
+        $perfilRepetido = $servicio->crearBorrador('conjunto-repetido', $configuracion, $configurador);
+        $servicio->solicitarAutorizacion($perfilRepetido, $configurador);
+    }
+
     public function test_perfil_suspendido_no_se_puede_autorizar_y_no_se_pueden_borrar_versiones(): void
     {
         $configurador = User::factory()->create();
@@ -107,7 +125,24 @@ class PerfilExportacionServiceTest extends TestCase
                 return [];
             }
         };
-        $catalogo = new CatalogoConjuntosAnaliticos([$proveedor]);
+        $definicionAtenciones = new DefinicionConjuntoAnalitico('atenciones', 1, 'atencion', 'fecha', ['atencion_id'], [], [
+            ['codigo' => 'mes', 'tipo' => 'M', 'nulable' => false, 'clasificacion' => 'O', 'exportable' => true, 'variantes' => ['mensual']],
+        ]);
+        $proveedorAtenciones = new class($definicionAtenciones) implements ProveedorConjuntoAnalitico
+        {
+            public function __construct(private readonly DefinicionConjuntoAnalitico $definicion) {}
+
+            public function definicion(): DefinicionConjuntoAnalitico
+            {
+                return $this->definicion;
+            }
+
+            public function leer(ContextoLecturaAnalitica $contexto): iterable
+            {
+                return [];
+            }
+        };
+        $catalogo = new CatalogoConjuntosAnaliticos([$proveedor, $proveedorAtenciones]);
 
         return new PerfilExportacionService(new ValidadorConfiguracionPerfilExportacion($catalogo, ['falso']), app(AuditService::class));
     }

@@ -55,3 +55,13 @@ Estados: `pendiente` · `aceptada` · `aceptada con cambios` · `rechazada`. El 
 - **Texto propuesto:** actualizar los apartados de módulos para reflejar que E1 está implementado: retirar «pendiente E1» en el campo de atención y describir `centro_id`/atribución (registrada, reconstruida fiable o desconocida); especificar el estado de asistencia por inscripción, autor, fecha y corrección en sesión celebrada; describir fecha de referencia y centro de ficha y el centro prestador de la prestación; precisar que la vigencia/versionado de UO, cargos y catálogos registra cambios futuros sin inferir historia anterior. Añadir a los manuales de usuario, tras validar las pantallas, instrucciones para capturar la fecha de referencia cuando corresponda y registrar/corregir asistencia desde Supervisión.
 - **Motivo:** el código E1 incorpora esos campos y flujos, y sus pruebas locales de aceptación ya pasan. Los módulos protegidos deben dejar de presentar como pendiente lo implementado y las guías de usuario deben documentar los controles visibles.
 - **Estado:** pendiente de aprobación y aplicación por el responsable o ChatGPT; E1 aceptado localmente el 2027-01-01. Fuentes protegidas sin modificar.
+
+## PD-2027-01-02-01
+
+- **Fecha y hora:** 2027-01-02 13:11 (Europe/Madrid)
+- **Tarea:** exportación analítica EA-E2; configuración del plazo de reconciliación aprobada en DS-2027-01-02-03.
+- **Fichero y sección:** `docs/manual-administracion/`, apartado vigente de configuración general en Filament.
+- **Texto actual (literal):** El manual no describe un ajuste para la duración máxima de una preparación analítica.
+- **Texto propuesto:** Documentar que, en la configuración de organización de Filament, la acción «Preparación analítica» permite a quien tenga la capacidad `configuracion.acceder` establecer la duración máxima en minutos; el valor inicial es 30 minutos y la interfaz impide guardar un plazo que no supere la reserva activa de la cola. Al superar el límite, la preparación vuelve a pendiente y se reencola una vez; una segunda interrupción queda fallida.
+- **Motivo:** la función administrativa se incorporó con DS-2027-01-02-03 y debe explicarse en el manual funcional tras comprobar su disponibilidad en el entorno de uso.
+- **Estado:** pendiente

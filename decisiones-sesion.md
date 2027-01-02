@@ -49,18 +49,20 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Fecha y hora:** 2027-01-02 12:46 (Europe/Madrid)
 - **Tarea:** exportación analítica EA-E2, reconciliación de ejecuciones de preparación interrumpidas y objetos huérfanos.
 - **Pregunta (literal):** «`Preparacion` solo guarda `iniciada_en`, los jobs no tienen un timeout de ejecución declarado y la cola conserva su `retry_after` de 90 segundos por defecto. ¿Qué duración máxima de preparación y margen aprobamos para identificar una ejecución interrumpida y un objeto huérfano? Al superarse ese plazo, ¿la ejecución queda fallida o se reencola con un límite explícito? Necesito que el umbral supere el máximo de ejecución real del worker para no tratar como huérfano un resultado que todavía se está escribiendo.»
-- **Respuesta (literal):** pendiente.
-- **Estado:** pendiente
-- **Dónde se aplicó:** sin aplicar; no se añade reconciliación automática ni borrado de objetos hasta fijar el límite operativo y el tratamiento.
+- **Respuesta (literal):** «D1. Podemos poner un valor por defecto de 30 minutos, y crear un apartado en Filament para que un adm_sistema pueda modificarlo.» Complemento: «Volver a pendiente y reencolar una vez».
+- **Estado:** respondida
+- **Condiciones aprobadas:** el límite inicial es 30 minutos y se puede modificar desde Filament por quien tenga la capacidad vigente `configuracion.acceder` (ya concedida a `adm_sistema`). Al superar el límite, se limpia la custodia incompleta, se devuelve la ejecución a pendiente y se reencola una vez; si vuelve a quedar interrumpida, termina como fallida. El umbral debe superar el timeout/retry del worker.
+- **Dónde se aplicó:** `ConfiguracionReconciliacionAnalitica`, acción de Filament «Preparación analítica», `ReconciliadorPreparacionesAnaliticas` y pruebas de reconciliación.
 
 ## DS-2027-01-02-04
 
 - **Fecha y hora:** 2027-01-02 12:46 (Europe/Madrid)
 - **Tarea:** exportación analítica EA-E2, evaluación multiconjunto de conjuntos analíticos.
 - **Pregunta (literal):** «La configuración actual rechaza más de un conjunto y exige `evaluacion.uniones` vacío. Para habilitar varios conjuntos, ¿aprobamos evaluar cada conjunto por separado y exigir que todos pasen K, o una evaluación conjunta mediante uniones declaradas? En el segundo caso, ¿qué relación y cardinalidad se deben declarar para enlazar hechos por persona, y cómo se evalúan personas con varias filas o sin filas en uno de los conjuntos? No implementaré una semántica de unión o población que no esté especificada.»
-- **Respuesta (literal):** pendiente.
-- **Estado:** pendiente
-- **Dónde se aplicó:** sin aplicar; las configuraciones multiconjunto continúan rechazadas hasta fijar la semántica de evaluación.
+- **Respuesta (literal):** «D2. Evaluamos cada conjunto por separado.»
+- **Estado:** respondida
+- **Condiciones aprobadas:** cada conjunto se prepara y evalúa de forma independiente con K; todos deben pasar. No se combinan filas ni se habilitan uniones.
+- **Dónde se aplicó:** `ValidadorConfiguracionPerfilExportacion`, `PreparadorConjuntosAnaliticos`, `EjecutorExportacionAnalitica` y pruebas de evaluación por conjunto.
 
 ## DS-2026-12-01-01
 

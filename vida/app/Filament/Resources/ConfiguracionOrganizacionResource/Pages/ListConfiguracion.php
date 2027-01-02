@@ -5,6 +5,7 @@ namespace App\Filament\Resources\ConfiguracionOrganizacionResource\Pages;
 use App\Filament\Resources\ConfiguracionOrganizacionResource;
 use App\Filament\Resources\Pages\ListRecords;
 use App\Models\User;
+use App\Services\Analitica\ConfiguracionReconciliacionAnalitica;
 use App\Services\Auth\PoliticaContrasenas;
 use Filament\Actions;
 use Filament\Forms\Components\FileUpload;
@@ -52,6 +53,29 @@ class ListConfiguracion extends ListRecords
                     $actor = auth()->user();
                     $politica->guardar($actor, $data);
                     Notification::make()->success()->title('Política de contraseñas guardada')->send();
+                }),
+
+            Actions\Action::make('limite_preparacion_analitica')
+                ->label('Preparación analítica')
+                ->icon('heroicon-o-clock')
+                ->visible(fn (): bool => Gate::allows('gestionarReconciliacionAnalitica'))
+                ->modalDescription('Una preparación que supere este plazo se devuelve a pendiente y se reencola una vez.')
+                ->form([
+                    TextInput::make('minutos')
+                        ->label('Duración máxima (minutos)')
+                        ->integer()
+                        ->required()
+                        ->minValue(fn (): int => app(ConfiguracionReconciliacionAnalitica::class)->minimoMinutos())
+                        ->helperText(fn (): string => 'Debe superar el plazo de reserva de la cola (mínimo '.app(ConfiguracionReconciliacionAnalitica::class)->minimoMinutos().' minutos).'),
+                ])
+                ->fillForm(fn (ConfiguracionReconciliacionAnalitica $configuracion): array => [
+                    'minutos' => $configuracion->minutos(),
+                ])
+                ->action(function (array $data, ConfiguracionReconciliacionAnalitica $configuracion): void {
+                    /** @var User $actor */
+                    $actor = auth()->user();
+                    $configuracion->guardar($actor, (int) $data['minutos']);
+                    Notification::make()->success()->title('Límite de preparación analítica guardado')->send();
                 }),
 
             Actions\Action::make('identidad_visual')

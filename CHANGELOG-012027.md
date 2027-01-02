@@ -1,5 +1,13 @@
 # CHANGELOG — VIDA 360 — Enero 2027
 
+## 2027-01-02 — EA-E2: reconciliación y evaluación multiconjunto (DS-2027-01-02-03 y 04)
+
+- El plazo de preparación analítica tiene valor inicial de 30 minutos y se puede ajustar desde «Preparación analítica» en Filament con la capacidad existente `configuracion.acceder`. El mínimo supera el `retry_after` de la cola activa y el timeout por defecto del worker. La actualización queda auditada y el formulario genérico no puede modificar, crear ni borrar esta configuración.
+- Se programó `analitica:reconciliar-preparaciones` cada minuto. La preparación interrumpida elimina de forma segura su objeto incompleto, vuelve a pendiente y se reencola una vez; tras una segunda interrupción queda fallida. La custodia registra la referencia antes de escribir para que el recuperador pueda limpiar un objeto aunque el proceso muera durante la preparación.
+- Se permiten varios conjuntos en un perfil, con códigos únicos. Cada conjunto se prepara y evalúa de forma independiente con K; todos deben pasar y se conserva un límite acumulado de filas. No se combinan conjuntos ni se habilitan uniones. El ejecutor reúne los campos autorizados de todos los conjuntos.
+- Verificación dirigida: los cuatro ficheros (`PerfilExportacionServiceTest`, `SolicitudExportacionAnaliticaServiceTest`, `PurgarResultadosAnaliticosCommandTest` y `ConfiguracionReconciliacionAnaliticaTest`) pasan juntos: 28 tests y 144 aserciones en PostgreSQL `vida_testing`. Pint `--test`, PHPStan 6 acotado y `git diff --check` pasan.
+- Documentación: sin cambios en fuentes protegidas. PD-2027-01-02-01 propone actualizar el manual de administración; las guías de usuario no se ven afectadas.
+
 ## 2027-01-02 — Análisis de la siguiente fase de EA-E2
 
 - El recuperador necesita un límite operativo que supere el tiempo máximo del worker: el estado solo guarda el inicio de preparación y el job no declara timeout; la cola tiene `retry_after` 90 s por defecto. Se abrió DS-2027-01-02-03 para fijar el umbral, margen y política al vencerlo antes de reencolar o borrar objetos.
