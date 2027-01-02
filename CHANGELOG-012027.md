@@ -6,6 +6,7 @@
 - El servicio marca la ejecución como cancelada, elimina la custodia cifrada si existe, conserva el registro y deja evento de auditoría. Un trabajo ya en preparación que termine después de la cancelación no puede custodiar un resultado.
 - `SolicitudExportacionAnaliticaServiceTest`: 22 tests y 110 aserciones pasan en PostgreSQL `vida_testing`, incluyendo solicitante ajeno, estado terminal, cancelación durante lectura y retirada del resultado preparado. Pint `--test`, PHPStan 6 acotado y `git diff --check` pasan.
 - La pantalla que lista ejecuciones y muestra la acción pertenece a E6 según el alcance aprobado; este paso de E2 incorpora el backend y las policies. Sin cambios UI ni documentación de usuario.
+- Publicado en `d1b1d5a2`. Calidad `53301417001`, Seguridad `53301416862` y CI/CD `53301416824` pasan; despliegue automático completado.
 
 ## 2027-01-02 — EA-E2: reconciliación y evaluación multiconjunto (DS-2027-01-02-03 y 04)
 
