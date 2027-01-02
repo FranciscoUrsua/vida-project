@@ -14,8 +14,12 @@ use App\Services\Analitica\CatalogoConjuntosAnaliticos;
 use App\Services\Analitica\ContextoLecturaAnalitica;
 use App\Services\Analitica\DefinicionConjuntoAnalitico;
 use App\Services\Analitica\PerfilExportacionService;
+use App\Services\Analitica\PreparadorConjuntosAnaliticos;
+use App\Services\Analitica\RegistroOrigenAnalitico;
 use App\Services\Analitica\SolicitudExportacionAnaliticaService;
 use App\Services\Analitica\ValidadorConfiguracionPerfilExportacion;
+use App\Services\Api\AnonimizadorService;
+use App\Services\Api\ValidadorKAnonimato;
 use App\Services\AuditService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -77,16 +81,71 @@ class SolicitudExportacionAnaliticaServiceTest extends TestCase
         $this->assertSame(1, $iniciada->intentos);
     }
 
+    public function test_prepara_proyeccion_positiva_y_evalua_k_antes_de_devolver_el_conjunto(): void
+    {
+        [$perfil, $solicitante, $actorServicio, $uoId] = $this->preparar();
+        $version = $perfil->versionActual();
+        $definicion = new DefinicionConjuntoAnalitico('citas', 1, 'cita', 'fecha', ['cita_id'], [], [
+            ['codigo' => 'mes', 'tipo' => 'M', 'nulable' => false, 'clasificacion' => 'O', 'exportable' => true, 'variantes' => ['mensual']],
+        ]);
+        $proveedor = new class($definicion) implements ProveedorConjuntoAnalitico
+        {
+            public function __construct(private readonly DefinicionConjuntoAnalitico $definicion) {}
+
+            public function definicion(): DefinicionConjuntoAnalitico
+            {
+                return $this->definicion;
+            }
+
+            public function leer(ContextoLecturaAnalitica $contexto): iterable
+            {
+                return [
+                    new RegistroOrigenAnalitico(['mes' => '2026-01', 'nombre' => 'Dato privado'], 41),
+                    new RegistroOrigenAnalitico(['mes' => '2026-01', 'nombre' => 'Otro dato privado'], 42),
+                ];
+            }
+        };
+        $contexto = new ContextoLecturaAnalitica(
+            $solicitante,
+            $actorServicio,
+            $version,
+            'uo',
+            [$uoId],
+            null,
+            null,
+            now()->toDateTimeImmutable(),
+            100,
+            ['adultos'],
+            ['mes'],
+            ['mes'],
+        );
+
+        $preparados = (new PreparadorConjuntosAnaliticos(
+            new CatalogoConjuntosAnaliticos([$proveedor]),
+            app(AnonimizadorService::class),
+            app(ValidadorKAnonimato::class),
+        ))->preparar($version, $contexto);
+
+        $this->assertCount(1, $preparados);
+        $this->assertSame(['mes'], array_column($preparados[0]->esquema, 'codigo'));
+        $this->assertSame([['mes' => '2026-01'], ['mes' => '2026-01']], $preparados[0]->filas);
+    }
+
     /** @return array{PerfilExportacion, User, User, int} */
     private function preparar(): array
     {
         $uo = UnidadOrganizativa::factory()->create();
         PerfilAnonimizacion::query()->create([
             'nombre' => 'perfil_prueba', 'nivel' => 2, 'version' => 1, 'estado' => 'activo',
-            'es_sistema' => false, 'campos' => [], 'k_valor' => null,
+            'es_sistema' => false,
+            'campos' => [
+                ['campo' => 'id', 'tecnica' => 'seudonimizar'],
+                ['campo' => 'mes', 'tecnica' => 'mantener'],
+            ],
+            'k_valor' => null,
         ]);
         $definicion = new DefinicionConjuntoAnalitico('citas', 1, 'cita', 'fecha', ['cita_id'], [], [
-            ['codigo' => 'mes', 'tipo' => 'fecha', 'nulable' => false, 'clasificacion' => 'general', 'exportable' => true, 'variantes' => ['mensual']],
+            ['codigo' => 'mes', 'tipo' => 'M', 'nulable' => false, 'clasificacion' => 'O', 'exportable' => true, 'variantes' => ['mensual']],
         ]);
         $proveedor = new class($definicion) implements ProveedorConjuntoAnalitico
         {
@@ -141,8 +200,9 @@ class SolicitudExportacionAnaliticaServiceTest extends TestCase
             'vinculacion' => ['dominio' => 'prueba', 'version_clave' => 1],
             'evaluacion' => ['poblacion' => ['adultos'], 'cuasi_identificadores' => ['mes'], 'escalones' => [], 'uniones' => [], 'k' => 2],
             'destinos' => ['falso'],
-            'limites' => ['retencion_dias' => 1],
+            'limites' => ['retencion_dias' => 1, 'filas_maximas' => 100],
             'perfil_anonimizacion_id' => PerfilAnonimizacion::query()->value('id'),
+            'perfil_anonimizacion_version' => PerfilAnonimizacion::query()->value('version'),
             'caducidad_segundos' => 60,
         ];
     }

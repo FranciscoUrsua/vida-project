@@ -179,7 +179,9 @@ class SolicitudExportacionAnaliticaService
     private function perfilTecnicoVigente(?PerfilExportacionVersion $version): bool
     {
         $id = $version?->configuracion['perfil_anonimizacion_id'] ?? null;
+        $versionTecnica = $version?->configuracion['perfil_anonimizacion_version'] ?? null;
 
-        return is_int($id) && PerfilAnonimizacion::query()->activos()->whereKey($id)->exists();
+        return is_int($id) && is_int($versionTecnica)
+            && PerfilAnonimizacion::query()->activos()->whereKey($id)->where('version', $versionTecnica)->exists();
     }
 }

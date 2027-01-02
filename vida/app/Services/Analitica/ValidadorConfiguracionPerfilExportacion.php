@@ -10,7 +10,7 @@ class ValidadorConfiguracionPerfilExportacion
     private const CLAVES = [
         'finalidad', 'destinatario', 'conjuntos', 'campos', 'ambito', 'temporalidad', 'territorios',
         'proteccion_reforzada', 'vinculacion', 'evaluacion', 'destinos', 'limites',
-        'perfil_anonimizacion_id', 'caducidad_segundos',
+        'perfil_anonimizacion_id', 'perfil_anonimizacion_version', 'caducidad_segundos',
     ];
 
     /** @param list<string> $destinosConfigurados */
@@ -37,6 +37,9 @@ class ValidadorConfiguracionPerfilExportacion
             if (! $this->listaDeTextos($configuracion[$campo]) || $configuracion[$campo] === []) {
                 throw new PerfilExportacionConfiguracionInvalidaException("'{$campo}' debe ser una lista no vacía de códigos.");
             }
+        }
+        if (count($configuracion['conjuntos']) !== 1) {
+            throw new PerfilExportacionConfiguracionInvalidaException('La evaluación conjunta de varios conjuntos aún no está implementada.');
         }
         if (! is_array($configuracion['campos']) || $configuracion['campos'] === []) {
             throw new PerfilExportacionConfiguracionInvalidaException("'campos' debe enumerar variantes permitidas por conjunto.");
@@ -69,9 +72,39 @@ class ValidadorConfiguracionPerfilExportacion
                 throw new PerfilExportacionConfiguracionInvalidaException("'{$campo}' debe declararse con su estructura explícita.");
             }
         }
-        if (! is_int($configuracion['perfil_anonimizacion_id']) || $configuracion['perfil_anonimizacion_id'] < 1
-            || ! PerfilAnonimizacion::query()->activos()->whereKey($configuracion['perfil_anonimizacion_id'])->exists()) {
+        $perfilTecnico = is_int($configuracion['perfil_anonimizacion_id']) && $configuracion['perfil_anonimizacion_id'] > 0
+            && is_int($configuracion['perfil_anonimizacion_version'] ?? null) && $configuracion['perfil_anonimizacion_version'] > 0
+            ? PerfilAnonimizacion::query()->activos()
+                ->whereKey($configuracion['perfil_anonimizacion_id'])
+                ->where('version', $configuracion['perfil_anonimizacion_version'])
+                ->first()
+            : null;
+        if ($perfilTecnico === null) {
             throw new PerfilExportacionConfiguracionInvalidaException("'perfil_anonimizacion_id' debe referenciar un perfil técnico activo.");
+        }
+        if (! array_is_list($perfilTecnico->campos)) {
+            throw new PerfilExportacionConfiguracionInvalidaException('El perfil técnico no tiene una lista de transformaciones válida.');
+        }
+        $camposTecnicos = [];
+        foreach ($perfilTecnico->campos as $campoTecnico) {
+            if (is_array($campoTecnico) && is_string($campoTecnico['campo'] ?? null)) {
+                $camposTecnicos[$campoTecnico['campo']] = $campoTecnico;
+            }
+        }
+        foreach ($configuracion['campos'] as $campos) {
+            foreach ($campos as $campo) {
+                $codigo = $campo['codigo'];
+                $codigoTecnico = in_array($codigo, ['alias_ciudadano', 'alias_profesional'], true)
+                    ? 'id'
+                    : ($codigo === 'rango_edad' ? 'anio_nacimiento' : $codigo);
+                $tecnica = $camposTecnicos[$codigoTecnico]['tecnica'] ?? null;
+                $permitido = in_array($codigo, ['alias_ciudadano', 'alias_profesional'], true)
+                    ? $tecnica === 'seudonimizar'
+                    : in_array($tecnica, ['mantener', 'generalizar'], true);
+                if (! $permitido) {
+                    throw new PerfilExportacionConfiguracionInvalidaException("El perfil técnico no transforma de forma admitida '{$codigo}'.");
+                }
+            }
         }
         foreach ($configuracion['destinos'] as $destino) {
             if (! in_array($destino, $this->destinosConfigurados, true)) {
@@ -80,6 +113,9 @@ class ValidadorConfiguracionPerfilExportacion
         }
         if (! is_int($configuracion['caducidad_segundos']) || $configuracion['caducidad_segundos'] < 1) {
             throw new PerfilExportacionConfiguracionInvalidaException("'caducidad_segundos' debe ser positiva y explícita.");
+        }
+        if (! is_int($configuracion['limites']['filas_maximas'] ?? null) || $configuracion['limites']['filas_maximas'] < 1) {
+            throw new PerfilExportacionConfiguracionInvalidaException("'limites.filas_maximas' debe fijar un máximo explícito de lectura.");
         }
 
         $vinculacion = $configuracion['vinculacion'];
@@ -116,6 +152,16 @@ class ValidadorConfiguracionPerfilExportacion
         foreach ($evaluacion['escalones'] as $escalon) {
             if (! in_array($escalon, ['anio_a_decada', 'via_suprimir', 'colectivo_suprimir'], true)) {
                 throw new PerfilExportacionConfiguracionInvalidaException("El escalón '{$escalon}' no está implementado.");
+            }
+        }
+        foreach ($configuracion['conjuntos'] as $conjunto) {
+            $definicion = $this->catalogo->obtener($conjunto);
+            $codigosEfectivos = array_column($configuracion['campos'][$conjunto], 'codigo');
+            foreach ($evaluacion['cuasi_identificadores'] as $cuasiIdentificador) {
+                if (! collect($definicion->campos)->contains(fn (array $campo): bool => $campo['codigo'] === $cuasiIdentificador)
+                    || ! in_array($cuasiIdentificador, $codigosEfectivos, true)) {
+                    throw new PerfilExportacionConfiguracionInvalidaException("El cuasi-identificador '{$cuasiIdentificador}' no está incluido en el contrato efectivo de '{$conjunto}'.");
+                }
             }
         }
     }

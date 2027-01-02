@@ -4,6 +4,7 @@ namespace App\Contracts\Analitica;
 
 use App\Services\Analitica\ContextoLecturaAnalitica;
 use App\Services\Analitica\DefinicionConjuntoAnalitico;
+use App\Services\Analitica\RegistroOrigenAnalitico;
 
 interface ProveedorConjuntoAnalitico
 {
@@ -12,7 +13,7 @@ interface ProveedorConjuntoAnalitico
     /**
      * Lee solo la proyección mínima para el ámbito y periodo ya autorizados; no devuelve modelos Eloquent.
      *
-     * @return iterable<array<string, mixed>>
+     * @return iterable<RegistroOrigenAnalitico>
      */
     public function leer(ContextoLecturaAnalitica $contexto): iterable;
 }

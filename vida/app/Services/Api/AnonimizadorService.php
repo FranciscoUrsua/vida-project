@@ -26,6 +26,40 @@ class AnonimizadorService
      */
     public function anonimizar(iterable $registros, string $perfilId): Collection
     {
+        return $this->aplicar($registros, $perfilId, 'anonimizacion:'.$perfilId, 1, 'ciudadano', null);
+    }
+
+    /**
+     * Aplica el perfil técnico conservando el dominio de vinculación autorizado por un perfil analítico.
+     *
+     * @param iterable<Model|array<string, mixed>> $registros
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    public function anonimizarParaExportacion(
+        iterable $registros,
+        string $perfilId,
+        string $dominioVinculacion,
+        int $versionClave,
+        string $tipoIdentidad,
+        int $versionPerfilTecnico,
+    ): Collection {
+        return $this->aplicar($registros, $perfilId, $dominioVinculacion, $versionClave, $tipoIdentidad, $versionPerfilTecnico);
+    }
+
+    /**
+     * @param iterable<Model|array<string, mixed>> $registros
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function aplicar(
+        iterable $registros,
+        string $perfilId,
+        string $dominioVinculacion,
+        int $versionClave,
+        string $tipoIdentidad,
+        ?int $versionPerfilTecnico,
+    ): Collection {
         $perfil = PerfilAnonimizacion::where('nombre', $perfilId)->first();
         if ($perfil === null) {
             throw new PerfilAnonimizacionNotFoundException($perfilId);
@@ -33,12 +67,22 @@ class AnonimizadorService
         if ($perfil->estado !== 'activo') {
             throw new PerfilAnonimizacionInactivoException($perfilId);
         }
+        if ($versionPerfilTecnico !== null && $perfil->version !== $versionPerfilTecnico) {
+            throw new PerfilAnonimizacionInvalidoException($perfilId, 'la versión técnica cambió antes de transformar');
+        }
 
         $definiciones = $this->validarDefiniciones($perfil);
         $identidadesPorAlias = [];
         $registros = collect($registros);
 
-        return $registros->map(function (Model|array $registro) use ($perfil, $definiciones, &$identidadesPorAlias): array {
+        return $registros->map(function (Model|array $registro) use (
+            $perfil,
+            $definiciones,
+            $dominioVinculacion,
+            $versionClave,
+            $tipoIdentidad,
+            &$identidadesPorAlias,
+        ): array {
             $origen = $registro instanceof Model ? $registro->toArray() : $registro;
             $resultado = [];
 
@@ -59,17 +103,17 @@ class AnonimizadorService
                             : ($campo === 'id' ? $valor : null);
                         if ($identidad !== null && $identidad !== '') {
                             $alias = $this->seudonimos->generar(
-                                'ciudadano',
+                                $tipoIdentidad,
                                 (string) $identidad,
-                                'anonimizacion:'.$perfil->nombre,
-                                1,
+                                $dominioVinculacion,
+                                $versionClave,
                             );
                             $identidadCanonica = (string) $identidad;
                             if (isset($identidadesPorAlias[$alias]) && $identidadesPorAlias[$alias] !== $identidadCanonica) {
                                 throw new \RuntimeException('Se ha detectado una colisión de seudónimos.');
                             }
                             $identidadesPorAlias[$alias] = $identidadCanonica;
-                            $resultado[$campo === 'id' ? 'alias_ciudadano' : $campo] = $alias;
+                            $resultado[$campo === 'id' ? 'alias_'.$tipoIdentidad : $campo] = $alias;
                         }
                         break;
                     case 'generalizar':

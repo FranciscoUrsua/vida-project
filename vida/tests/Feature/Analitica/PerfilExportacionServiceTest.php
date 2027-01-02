@@ -88,10 +88,10 @@ class PerfilExportacionServiceTest extends TestCase
     {
         PerfilAnonimizacion::query()->create([
             'nombre' => 'perfil_prueba', 'nivel' => 2, 'version' => 1, 'estado' => 'activo',
-            'es_sistema' => false, 'campos' => [], 'k_valor' => null,
+            'es_sistema' => false, 'campos' => [['campo' => 'mes', 'tecnica' => 'mantener']], 'k_valor' => null,
         ]);
         $definicion = new DefinicionConjuntoAnalitico('citas', 1, 'cita', 'fecha', ['cita_id'], [], [
-            ['codigo' => 'mes', 'tipo' => 'fecha', 'nulable' => false, 'clasificacion' => 'general', 'exportable' => true, 'variantes' => ['mensual']],
+            ['codigo' => 'mes', 'tipo' => 'M', 'nulable' => false, 'clasificacion' => 'O', 'exportable' => true, 'variantes' => ['mensual']],
         ]);
         $proveedor = new class($definicion) implements ProveedorConjuntoAnalitico
         {
@@ -127,8 +127,9 @@ class PerfilExportacionServiceTest extends TestCase
             'vinculacion' => ['dominio' => 'prueba', 'version_clave' => 1],
             'evaluacion' => ['poblacion' => ['adultos'], 'cuasi_identificadores' => ['mes'], 'escalones' => [], 'uniones' => [], 'k' => 2],
             'destinos' => ['falso'],
-            'limites' => ['retencion_dias' => 1],
+            'limites' => ['retencion_dias' => 1, 'filas_maximas' => 100],
             'perfil_anonimizacion_id' => PerfilAnonimizacion::query()->value('id'),
+            'perfil_anonimizacion_version' => PerfilAnonimizacion::query()->value('version'),
             'caducidad_segundos' => 60,
         ];
     }
