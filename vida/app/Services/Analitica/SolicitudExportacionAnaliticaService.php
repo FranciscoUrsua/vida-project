@@ -20,7 +20,11 @@ use Illuminate\Validation\ValidationException;
 
 class SolicitudExportacionAnaliticaService
 {
-    public function __construct(private readonly AuditService $auditoria) {}
+    public function __construct(
+        private readonly AuditService $auditoria,
+        private readonly PreparadorConjuntosAnaliticos $preparador,
+        private readonly CustodiaResultadoExportacionAnalitica $custodia,
+    ) {}
 
     /** @param array<array-key, mixed> $unidadesOrganizativas */
     public function solicitar(
@@ -74,7 +78,7 @@ class SolicitudExportacionAnaliticaService
 
     public function iniciar(int $ejecucionId): EjecucionExportacionAnalitica
     {
-        return DB::transaction(function () use ($ejecucionId): EjecucionExportacionAnalitica {
+        $ejecucion = DB::transaction(function () use ($ejecucionId): EjecucionExportacionAnalitica {
             $ejecucion = EjecucionExportacionAnalitica::query()->lockForUpdate()->findOrFail($ejecucionId);
             if ($ejecucion->estado !== EstadoEjecucionExportacion::Pendiente) {
                 return $ejecucion;
@@ -126,6 +130,108 @@ class SolicitudExportacionAnaliticaService
 
             return $ejecucion->refresh();
         });
+
+        if ($ejecucion->estado !== EstadoEjecucionExportacion::Preparacion) {
+            return $ejecucion;
+        }
+
+        return $this->prepararEjecucion($ejecucion);
+    }
+
+    private function prepararEjecucion(EjecucionExportacionAnalitica $ejecucion): EjecucionExportacionAnalitica
+    {
+        $objetoCustodiado = null;
+        try {
+            $version = $ejecucion->perfilVersion;
+            $solicitante = $ejecucion->solicitante;
+            $actorServicio = $ejecucion->actorServicio;
+            $configuracion = $version === null ? [] : $version->configuracion;
+            $conjunto = $configuracion['conjuntos'][0] ?? null;
+            $campos = is_string($conjunto) ? ($configuracion['campos'][$conjunto] ?? null) : null;
+            $codigos = is_array($campos) ? array_column($campos, 'codigo') : [];
+            $evaluacion = $configuracion['evaluacion'] ?? [];
+            if ($version === null || $solicitante === null || $actorServicio === null
+                || ! is_array($evaluacion['poblacion'] ?? null)
+                || ! is_array($evaluacion['cuasi_identificadores'] ?? null)) {
+                throw ValidationException::withMessages(['perfil' => 'La ejecución no conserva un contexto íntegro.']);
+            }
+
+            $contexto = new ContextoLecturaAnalitica(
+                $solicitante,
+                $actorServicio,
+                $version,
+                $ejecucion->tipo_ambito,
+                $ejecucion->unidades_organizativas,
+                $ejecucion->desde,
+                $ejecucion->hasta,
+                $ejecucion->corte ?? now()->toDateTimeImmutable(),
+                $configuracion['limites']['filas_maximas'] ?? 0,
+                $evaluacion['poblacion'],
+                $codigos,
+                $evaluacion['cuasi_identificadores'],
+            );
+            $preparados = $this->preparador->preparar($version, $contexto);
+            $caducidad = $configuracion['caducidad_segundos'] ?? null;
+            if (! is_int($caducidad) || $caducidad < 1) {
+                throw ValidationException::withMessages(['perfil' => 'La caducidad de la ejecución no es válida.']);
+            }
+            $custodia = $this->custodia->guardar($ejecucion, $preparados, $caducidad);
+            $objetoCustodiado = $custodia['resultado_objeto'];
+
+            $resultado = DB::transaction(function () use ($ejecucion, $actorServicio, $version, $custodia, $preparados): EjecucionExportacionAnalitica {
+                $bloqueada = EjecucionExportacionAnalitica::query()->lockForUpdate()->findOrFail($ejecucion->getKey());
+                if ($bloqueada->estado !== EstadoEjecucionExportacion::Preparacion) {
+                    return $bloqueada;
+                }
+                $bloqueada->forceFill([
+                    ...$custodia,
+                    'estado' => EstadoEjecucionExportacion::Preparada,
+                    'codigo_resultado' => 'preparacion_completada',
+                    'finalizada_en' => now(),
+                ])->save();
+                $this->auditoria->registrarEvento(AccionAuditEnum::Editar, $actorServicio, $bloqueada, [
+                    'evento' => 'exportacion_preparada',
+                    'perfil_version_id' => $version->getKey(),
+                    'intento' => $bloqueada->intentos,
+                    'filas' => collect($preparados)->sum(fn (ConjuntoPreparadoAnalitico $conjunto): int => count($conjunto->filas)),
+                ]);
+
+                return $bloqueada->refresh();
+            });
+            if ($resultado->estado !== EstadoEjecucionExportacion::Preparada) {
+                $this->custodia->eliminar($objetoCustodiado);
+            }
+
+            return $resultado;
+        } catch (\Throwable $excepcion) {
+            if ($objetoCustodiado !== null) {
+                try {
+                    $this->custodia->eliminar($objetoCustodiado);
+                } catch (\Throwable) {
+                    // El objeto cifrado queda sin referencia si falla la limpieza; nunca se publica.
+                }
+            }
+
+            return DB::transaction(function () use ($ejecucion, $excepcion): EjecucionExportacionAnalitica {
+                $bloqueada = EjecucionExportacionAnalitica::query()->lockForUpdate()->findOrFail($ejecucion->getKey());
+                if ($bloqueada->estado !== EstadoEjecucionExportacion::Preparacion) {
+                    return $bloqueada;
+                }
+                $codigo = $excepcion instanceof ValidationException ? 'preparacion_rechazada' : 'fallo_tecnico';
+                $bloqueada->forceFill([
+                    'estado' => EstadoEjecucionExportacion::Fallida,
+                    'codigo_resultado' => $codigo,
+                    'finalizada_en' => now(),
+                ])->save();
+                $this->auditoria->registrarEvento(AccionAuditEnum::Editar, $bloqueada->actorServicio, $bloqueada, [
+                    'evento' => 'exportacion_preparacion_fallida',
+                    'codigo' => $codigo,
+                    'intento' => $bloqueada->intentos,
+                ]);
+
+                return $bloqueada->refresh();
+            });
+        }
     }
 
     /** @param array<array-key, mixed> $unidadesOrganizativas */

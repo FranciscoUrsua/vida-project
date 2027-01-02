@@ -1,5 +1,6 @@
 <?php
 
+use App\Console\Commands\PurgarResultadosAnaliticosCommand;
 use App\Services\Geocodificacion\Callejero\ImportadoresCallejero;
 use App\Services\Sistema\LatidoPlanificador;
 use Illuminate\Foundation\Inspiring;
@@ -23,6 +24,9 @@ Schedule::command('agenda:publicar-cuadrantes')->monthlyOn(20, '02:30');
 
 // Auditoría: purga registros que superan el período de retención (defecto 5 años)
 Schedule::command('audit:purge')->dailyAt('03:00');
+
+// Analítica: elimina el objeto cifrado al alcanzar el TTL; conserva metadatos mínimos del historial.
+Schedule::command(PurgarResultadosAnaliticosCommand::class)->everyMinute()->withoutOverlapping();
 
 // Denominaciones de tipos de centro y centros que entran en vigor hoy (docs/modulo-tipo-centro.md §8.1)
 Schedule::command('denominaciones:aplicar')->dailyAt('00:10');

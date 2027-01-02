@@ -201,7 +201,7 @@ php artisan queue:work
 php artisan schedule:work
 ```
 
-La cola procesa trabajos asíncronos; el planificador ejecuta tareas periódicas como el cierre de citas, publicación de cuadrantes y mantenimiento de consentimientos. Algunas tareas pueden modificar datos o consultar servicios: no iniciarlos contra la base compartida ni con integraciones reales activadas. Para producción, utilizar cron y systemd según [deploy/README.md](deploy/README.md) y el runbook, no estos procesos de terminal.
+La cola procesa trabajos asíncronos; el planificador ejecuta tareas periódicas como el cierre de citas, publicación de cuadrantes, mantenimiento de consentimientos y purga de resultados analíticos cifrados vencidos. Algunas tareas pueden modificar datos o consultar servicios: no iniciarlos contra la base compartida ni con integraciones reales activadas. Para producción, utilizar cron y systemd según [deploy/README.md](deploy/README.md) y el runbook, no estos procesos de terminal.
 
 Accede a:
 - **Aplicación**: `http://127.0.0.1:8000/login`

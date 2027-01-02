@@ -14,7 +14,7 @@ class CatalogoConjuntosAnaliticos
     private array $proveedores = [];
 
     /** @param iterable<ProveedorConjuntoAnalitico> $proveedores */
-    public function __construct(iterable $proveedores)
+    public function __construct(iterable $proveedores = [])
     {
         foreach ($proveedores as $proveedor) {
             $definicion = $proveedor->definicion();

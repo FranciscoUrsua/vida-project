@@ -24,7 +24,10 @@ class EjecucionExportacionAnalitica extends Model
         'corte' => 'immutable_datetime',
         'iniciada_en' => 'immutable_datetime',
         'finalizada_en' => 'immutable_datetime',
+        'resultado_expira_en' => 'immutable_datetime',
+        'resultado_purgado_en' => 'immutable_datetime',
         'intentos' => 'integer',
+        'resultado_bytes' => 'integer',
     ];
 
     /** @return BelongsTo<PerfilExportacionVersion, $this> */

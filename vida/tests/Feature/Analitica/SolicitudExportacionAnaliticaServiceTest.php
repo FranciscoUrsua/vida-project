@@ -12,6 +12,7 @@ use App\Models\UnidadOrganizativa;
 use App\Models\User;
 use App\Services\Analitica\CatalogoConjuntosAnaliticos;
 use App\Services\Analitica\ContextoLecturaAnalitica;
+use App\Services\Analitica\CustodiaResultadoExportacionAnalitica;
 use App\Services\Analitica\DefinicionConjuntoAnalitico;
 use App\Services\Analitica\PerfilExportacionService;
 use App\Services\Analitica\PreparadorConjuntosAnaliticos;
@@ -24,7 +25,9 @@ use App\Services\AuditService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use Modules\Documentos\Contracts\AlmacenDocumentos;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
@@ -76,9 +79,70 @@ class SolicitudExportacionAnaliticaServiceTest extends TestCase
 
         $iniciada = app(SolicitudExportacionAnaliticaService::class)->iniciar($ejecucion->getKey());
 
-        $this->assertSame(EstadoEjecucionExportacion::Preparacion, $iniciada->estado);
+        $this->assertSame(EstadoEjecucionExportacion::Preparada, $iniciada->estado);
         $this->assertNotNull($iniciada->corte);
         $this->assertSame(1, $iniciada->intentos);
+        $this->assertNotNull($iniciada->resultado_objeto);
+        $this->assertNotNull($iniciada->resultado_expira_en);
+        $objeto = app(AlmacenDocumentos::class)->leer($iniciada->resultado_objeto);
+        $this->assertStringNotContainsString('mes', $objeto);
+        $this->assertStringNotContainsString('2026-01', $objeto);
+        $this->assertSame(hash('sha256', $objeto), $iniciada->resultado_sha256);
+
+        $repetida = app(SolicitudExportacionAnaliticaService::class)->iniciar($iniciada->getKey());
+        $this->assertSame($iniciada->resultado_objeto, $repetida->resultado_objeto);
+        $this->assertSame(1, $repetida->intentos);
+        $this->assertCount(1, Storage::disk('documentos')->allFiles());
+    }
+
+    public function test_worker_falla_cerrado_y_no_custodia_si_falta_identidad_canonica(): void
+    {
+        [$perfil, $solicitante, $actorServicio, $uoId] = $this->preparar();
+        $definicion = new DefinicionConjuntoAnalitico('citas', 1, 'cita', 'fecha', ['cita_id'], [], [
+            ['codigo' => 'mes', 'tipo' => 'M', 'nulable' => false, 'clasificacion' => 'O', 'exportable' => true, 'variantes' => ['mensual']],
+        ]);
+        $proveedor = new class($definicion) implements ProveedorConjuntoAnalitico
+        {
+            public function __construct(private readonly DefinicionConjuntoAnalitico $definicion) {}
+
+            public function definicion(): DefinicionConjuntoAnalitico
+            {
+                return $this->definicion;
+            }
+
+            public function leer(ContextoLecturaAnalitica $contexto): iterable
+            {
+                return [new RegistroOrigenAnalitico(['mes' => '2026-01'], null)];
+            }
+        };
+        $this->app->instance(CatalogoConjuntosAnaliticos::class, new CatalogoConjuntosAnaliticos([$proveedor]));
+        $ejecucion = app(SolicitudExportacionAnaliticaService::class)->solicitar($perfil, $solicitante, $actorServicio, 'uo', [$uoId], null, null);
+
+        $fallida = app(SolicitudExportacionAnaliticaService::class)->iniciar($ejecucion->getKey());
+
+        $this->assertSame(EstadoEjecucionExportacion::Fallida, $fallida->estado);
+        $this->assertSame('preparacion_rechazada', $fallida->codigo_resultado);
+        $this->assertNull($fallida->resultado_objeto);
+        $this->assertSame([], Storage::disk('documentos')->allFiles());
+    }
+
+    public function test_purga_el_resultado_cifrado_al_vencer_el_ttl_y_conserva_el_historial(): void
+    {
+        [$perfil, $solicitante, $actorServicio, $uoId] = $this->preparar();
+        $ejecucion = app(SolicitudExportacionAnaliticaService::class)->solicitar($perfil, $solicitante, $actorServicio, 'uo', [$uoId], null, null);
+        $preparada = app(SolicitudExportacionAnaliticaService::class)->iniciar($ejecucion->getKey());
+        $objeto = $preparada->resultado_objeto;
+        $preparada->forceFill(['resultado_expira_en' => now()->subSecond()])->save();
+
+        $purgados = app(CustodiaResultadoExportacionAnalitica::class)->purgarVencidos();
+        $actualizada = $preparada->fresh();
+
+        $this->assertSame(1, $purgados);
+        $this->assertSame(EstadoEjecucionExportacion::Caducada, $actualizada->estado);
+        $this->assertSame('resultado_caducado', $actualizada->codigo_resultado);
+        $this->assertNull($actualizada->resultado_objeto);
+        $this->assertNotNull($actualizada->resultado_purgado_en);
+        $this->assertFalse(app(AlmacenDocumentos::class)->existe($objeto));
     }
 
     public function test_prepara_proyeccion_positiva_y_evalua_k_antes_de_devolver_el_conjunto(): void
@@ -134,6 +198,8 @@ class SolicitudExportacionAnaliticaServiceTest extends TestCase
     /** @return array{PerfilExportacion, User, User, int} */
     private function preparar(): array
     {
+        Storage::fake('documentos');
+        config(['documentos.clave_maestra' => 'base64:'.base64_encode(random_bytes(32))]);
         $uo = UnidadOrganizativa::factory()->create();
         PerfilAnonimizacion::query()->create([
             'nombre' => 'perfil_prueba', 'nivel' => 2, 'version' => 1, 'estado' => 'activo',
@@ -158,9 +224,13 @@ class SolicitudExportacionAnaliticaServiceTest extends TestCase
 
             public function leer(ContextoLecturaAnalitica $contexto): iterable
             {
-                return [];
+                return [
+                    new RegistroOrigenAnalitico(['mes' => '2026-01', 'nombre' => 'Dato privado'], 41),
+                    new RegistroOrigenAnalitico(['mes' => '2026-01', 'nombre' => 'Otro dato privado'], 42),
+                ];
             }
         };
+        $this->app->instance(CatalogoConjuntosAnaliticos::class, new CatalogoConjuntosAnaliticos([$proveedor]));
         $validador = new ValidadorConfiguracionPerfilExportacion(new CatalogoConjuntosAnaliticos([$proveedor]), ['falso']);
         $perfiles = new PerfilExportacionService($validador, app(AuditService::class));
         $solicitante = User::factory()->create();
