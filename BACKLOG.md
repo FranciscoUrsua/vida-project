@@ -30,6 +30,8 @@ La preparación de entornos, la aceptación manual y la configuración/implantac
 - [ ] **EA-E6 — Operación:** menú de supervisión, panel mínimo /api-admin (2FA), API, programación, vigilancia.
 - [ ] **EA-E7 — Aceptación integral:** seguridad, datos ficticios representativos, rendimiento, integración aislada, auditoría independiente y documentación viva.
 
+- [ ] **Correcciones del informe de calidad del 2 de enero** (2027-01-02): tests de los reintentos de preparación (`164d8dff`), Security en rojo por `PKSA-ksz1-8djv-qfc9`, comprobación del perfil técnico triplicada, `SolicitudExportacionAnaliticaService` como clase dios, comando de purga sin test y orden del primer proveedor real de EA-E2 (decisión de Francisco). Encargo para Codex: [`docs/instrucciones-cli/grok/2027-01-correcciones-informe-02-ene.md`](docs/instrucciones-cli/grok/2027-01-correcciones-informe-02-ene.md).
+
 La activación de perfiles reales y validación corporativa de BigQuery pertenecen al [plan de implantación de Madrid](docs/referencia/municipios/Madrid/puesta-en-produccion-madrid.md); no bloquean la aceptación genérica si se cumple su contrato y se prueban los conectores con datos ficticios.
 
 ## Documentación del producto
