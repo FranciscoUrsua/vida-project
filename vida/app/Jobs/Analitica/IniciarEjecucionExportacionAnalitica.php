@@ -2,7 +2,7 @@
 
 namespace App\Jobs\Analitica;
 
-use App\Services\Analitica\SolicitudExportacionAnaliticaService;
+use App\Services\Analitica\EjecutorExportacionAnalitica;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -18,8 +18,8 @@ class IniciarEjecucionExportacionAnalitica implements ShouldQueue
 
     public function __construct(public readonly int $ejecucionId) {}
 
-    public function handle(SolicitudExportacionAnaliticaService $servicio): void
+    public function handle(EjecutorExportacionAnalitica $ejecutor): void
     {
-        $servicio->iniciar($this->ejecucionId);
+        $ejecutor->iniciar($this->ejecucionId);
     }
 }

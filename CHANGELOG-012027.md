@@ -17,6 +17,12 @@
 - TF-EXP-07 cubre perfil técnico inactivo y discrepancia de versión durante solicitud, inicio y preparación. Negativo: al quitar temporalmente `activos()` la solicitud aceptó el perfil inactivo y el test falló.
 - Verificación final: `SolicitudExportacionAnaliticaServiceTest` y `PerfilExportacionServiceTest`, 16 tests y 86 aserciones; Pint `--test` y PHPStan 6 acotado pasan.
 
+## 2027-01-02 — Extracción del ejecutor analítico (tarea 4 del informe de Grok)
+
+- `SolicitudExportacionAnaliticaService` conserva `solicitar()` y `iniciar()` como delegado público. `EjecutorExportacionAnalitica` concentra inicio, preparación, custodia, cancelación por autorización y reintentos; el job invoca directamente al ejecutor.
+- Tamaño de clases: `SolicitudExportacionAnaliticaService`, 345 líneas en `164d8dff` y 104 ahora; `EjecutorExportacionAnalitica`, no existía (0) y queda en 227 líneas. Se preservan las firmas usadas por los tests.
+- Verificación sin modificar los tests en esta tarea: `SolicitudExportacionAnaliticaServiceTest` y `PerfilExportacionServiceTest`, 16 tests y 86 aserciones; Pint `--test` y PHPStan 6 acotado pasan.
+
 ## 2027-01-02 — Exportación analítica, EA-E2 (base en curso)
 
 - DS-2027-01-01-01: añadidos contratos declarativos mínimos para catálogo, proveedor de proyección y conector; versiones inmutables de perfil de exportación, verificación de configuración y flujo de borrador, autorización separada, activación, suspensión y sustitución. La autorización solo activa una versión validada con perfil técnico activo y destino inyectado como preconfigurado; no se asignan permisos a roles ni se crean perfiles/destinos de producción. Las acciones registran metadatos mínimos en `AuditService`.

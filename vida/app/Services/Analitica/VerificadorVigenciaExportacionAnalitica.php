@@ -7,9 +7,26 @@ use App\Models\Analitica\PerfilExportacion;
 use App\Models\Analitica\PerfilExportacionVersion;
 use App\Models\Api\PerfilAnonimizacion;
 use App\Models\User;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 class VerificadorVigenciaExportacionAnalitica
 {
+    /** @param array<array-key, mixed> $unidadesOrganizativas */
+    public static function validarActoresYPerfil(
+        PerfilExportacion $perfil,
+        User $solicitante,
+        User $actorServicio,
+        string $tipoAmbito,
+        array $unidadesOrganizativas,
+    ): void {
+        if (! self::perfilYActoresVigentes($perfil, $solicitante, $actorServicio)) {
+            throw ValidationException::withMessages(['perfil' => 'El perfil o sus actores no están vigentes.']);
+        }
+        Gate::forUser($solicitante)->authorize('solicitarEnAmbito', [$perfil, $tipoAmbito, $unidadesOrganizativas]);
+        Gate::forUser($actorServicio)->authorize('ejecutar', $perfil);
+    }
+
     public static function perfilTecnico(?PerfilExportacionVersion $version): ?PerfilAnonimizacion
     {
         $id = $version?->configuracion['perfil_anonimizacion_id'] ?? null;
