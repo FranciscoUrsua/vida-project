@@ -16,7 +16,8 @@ class AnonimizadorService
     /**
      * Aplica una lista positiva de transformaciones. Los campos ausentes del perfil nunca pasan al resultado.
      *
-     * @param  iterable<Model|array<string, mixed>>  $registros
+     * @param iterable<Model|array<string, mixed>> $registros
+     *
      * @return Collection<int, array<string, mixed>>
      *
      * @throws PerfilAnonimizacionNotFoundException
@@ -126,7 +127,8 @@ class AnonimizadorService
     }
 
     /**
-     * @param  array{campo: string, tecnica: string, precision?: string}  $definicion
+     * @param array{campo: string, tecnica: string, precision?: string} $definicion
+     *
      * @return array<string, int|string>
      */
     private function generalizar(string $perfilId, string $campo, mixed $valor, array $definicion): array

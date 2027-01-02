@@ -27,9 +27,9 @@ class RevelacionIdentidadService
     /**
      * Resuelve un alias seudonimizado al ciudadano real.
      *
-     * @param  string  $alias  Alias actual o histórico de ciudadano.
-     * @param  int  $usuarioId  ID del usuario que solicita la revelación
-     * @param  string  $justificacion  Motivo obligatorio — queda en auditoría
+     * @param string $alias Alias actual o histórico de ciudadano.
+     * @param int $usuarioId ID del usuario que solicita la revelación
+     * @param string $justificacion Motivo obligatorio — queda en auditoría
      *
      * @throws ValidationException Si justificacion está vacía
      * @throws AuthorizationException Si el usuario no tiene permiso ciudadano.revelar_identidad

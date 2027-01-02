@@ -14,8 +14,9 @@ class ValidadorKAnonimato
      *
      * @template TRegistro of array<string, mixed>
      *
-     * @param  Collection<int, TRegistro>  $registros
-     * @param  array<array-key, mixed>  $identidadesCanonicas
+     * @param Collection<int, TRegistro> $registros
+     * @param array<array-key, mixed> $identidadesCanonicas
+     *
      * @return Collection<int, array<string, mixed>>
      *
      * @throws KAnonimatoValidacionException
@@ -78,9 +79,10 @@ class ValidadorKAnonimato
     /**
      * @template TRegistro of array<string, mixed>
      *
-     * @param  Collection<int, TRegistro>  $registros
-     * @param  array<array-key, mixed>  $identidadesCanonicas
-     * @param  callable(array<string, mixed>): array<string, mixed>  $transformacion
+     * @param Collection<int, TRegistro> $registros
+     * @param array<array-key, mixed> $identidadesCanonicas
+     * @param callable(array<string, mixed>): array<string, mixed> $transformacion
+     *
      * @return Collection<int, array<string, mixed>>
      */
     private function aplicarPasoEnCascada(Collection $registros, array $identidadesCanonicas, int $k, callable $transformacion): Collection
@@ -122,8 +124,9 @@ class ValidadorKAnonimato
     /**
      * @template TRegistro of array<string, mixed>
      *
-     * @param  Collection<int, TRegistro>  $registros
-     * @param  array<array-key, mixed>  $identidadesCanonicas
+     * @param Collection<int, TRegistro> $registros
+     * @param array<array-key, mixed> $identidadesCanonicas
+     *
      * @return array<string, int>
      */
     private function obtenerCombinacionesProblematicas(Collection $registros, array $identidadesCanonicas, int $k): array

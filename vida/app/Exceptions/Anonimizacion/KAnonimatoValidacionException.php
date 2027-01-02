@@ -14,7 +14,7 @@ use RuntimeException;
 class KAnonimatoValidacionException extends RuntimeException
 {
     /**
-     * @param  array<string>  $combinacionesProblematicas  Referencias opacas a combinaciones < K
+     * @param array<string> $combinacionesProblematicas Referencias opacas a combinaciones < K
      */
     public function __construct(private readonly array $combinacionesProblematicas)
     {

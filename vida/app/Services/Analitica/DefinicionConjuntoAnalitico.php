@@ -8,9 +8,9 @@ use InvalidArgumentException;
 final readonly class DefinicionConjuntoAnalitico
 {
     /**
-     * @param  list<array<string, mixed>>  $campos
-     * @param  list<string>  $dependencias
-     * @param  list<string>  $clavesLogicas
+     * @param list<array<string, mixed>> $campos
+     * @param list<string> $dependencias
+     * @param list<string> $clavesLogicas
      */
     public function __construct(
         public string $codigo,
@@ -40,7 +40,8 @@ final readonly class DefinicionConjuntoAnalitico
     }
 
     /**
-     * @param  list<array<string, mixed>>  $solicitados
+     * @param list<array<string, mixed>> $solicitados
+     *
      * @return list<array<string, mixed>>
      */
     public function camposPermitidos(array $solicitados): array

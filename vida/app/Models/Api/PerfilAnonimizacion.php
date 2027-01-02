@@ -95,7 +95,8 @@ class PerfilAnonimizacion extends Model
     }
 
     /**
-     * @param  Builder<PerfilAnonimizacion>  $query
+     * @param Builder<PerfilAnonimizacion> $query
+     *
      * @return Builder<PerfilAnonimizacion>
      */
     public function scopeActivos(Builder $query): Builder
@@ -104,7 +105,8 @@ class PerfilAnonimizacion extends Model
     }
 
     /**
-     * @param  Builder<PerfilAnonimizacion>  $query
+     * @param Builder<PerfilAnonimizacion> $query
+     *
      * @return Builder<PerfilAnonimizacion>
      */
     public function scopeDeSistema(Builder $query): Builder

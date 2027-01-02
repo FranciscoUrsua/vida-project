@@ -41,8 +41,9 @@ class CatalogoConjuntosAnaliticos
     /**
      * Resuelve dependencias solo si el perfil ya autorizó cada conjunto requerido.
      *
-     * @param  list<string>  $solicitados
-     * @param  list<string>  $autorizados
+     * @param list<string> $solicitados
+     * @param list<string> $autorizados
+     *
      * @return list<string>
      */
     public function resolverDependencias(array $solicitados, array $autorizados): array

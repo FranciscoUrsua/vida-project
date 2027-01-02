@@ -10,8 +10,8 @@ interface ConectorExportacionAnalitica
     /**
      * Recibe exclusivamente filas validadas y transformadas, nunca modelos ni claves de origen.
      *
-     * @param  iterable<array<string, mixed>>  $conjuntosPreparados
-     * @param  array<string, scalar|null>  $manifiesto
+     * @param iterable<array<string, mixed>> $conjuntosPreparados
+     * @param array<string, scalar|null> $manifiesto
      */
     public function entregar(iterable $conjuntosPreparados, array $manifiesto, ContextoDestinoAnalitico $destino): ResultadoEntregaAnalitica;
 }

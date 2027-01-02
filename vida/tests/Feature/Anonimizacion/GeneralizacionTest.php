@@ -26,7 +26,8 @@ class GeneralizacionTest extends TestCase
     }
 
     /**
-     * @param  array<string, mixed>  $campos
+     * @param array<string, mixed> $campos
+     *
      * @return iterable<array<string, mixed>>
      */
     private function registroSimple(array $campos = []): iterable
