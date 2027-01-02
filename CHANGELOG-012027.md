@@ -28,6 +28,12 @@
 - Añadidos TF-EXP-08 y TF-EXP-09 para purgar solo ejecuciones vencidas, conservar las vigentes y comprobar la programación cada minuto sin solapamiento.
 - Verificación: `PurgarResultadosAnaliticosCommandTest`, 2 tests y 12 aserciones; Pint `--test` y PHPStan 6 acotado pasan. Negativo: al comentar temporalmente el registro del planificador, TF-EXP-09 falla porque no encuentra la tarea; la programación se restauró.
 
+## 2027-01-02 — Cierre del encargo de correcciones del informe de Grok
+
+- Completadas las tareas 1 a 5 en commits `7d4ae887`, `eda4ef61`, `b71b16a0`, `a0975f66` y `f7949f0d`. OpenSpout 4.33.3 queda limpio en `composer audit`; TF-EXP-01 a TF-EXP-09 pasan en una ejecución conjunta: 18 tests, 98 aserciones. Pint `--test` y PHPStan 6 acotado pasan.
+- Tarea 6: abierta `DS-2027-01-02-02` para decidir si adelantar un proveedor real antes de reconciliación/evaluación multiconjunto de E2, o mantener proveedores reales en E3. Sin proveedor real; EA-E2 no se acepta. No se modificaron fuentes de `docs/` ni se requiere actualizarlas por este encargo.
+- La nocturna consultada antes de trabajar (`53273741418`) falla por `TF-QC-37` y `TF-MUN-11`, ambos ajenos y expresamente fuera de alcance. Los workflows de los cambios se comprobarán tras el push.
+
 ## 2027-01-02 — Exportación analítica, EA-E2 (base en curso)
 
 - DS-2027-01-01-01: añadidos contratos declarativos mínimos para catálogo, proveedor de proyección y conector; versiones inmutables de perfil de exportación, verificación de configuración y flujo de borrador, autorización separada, activación, suspensión y sustitución. La autorización solo activa una versión validada con perfil técnico activo y destino inyectado como preconfigurado; no se asignan permisos a roles ni se crean perfiles/destinos de producción. Las acciones registran metadatos mínimos en `AuditService`.

@@ -34,6 +34,15 @@ Estados: `pendiente` (preguntado, sin respuesta o sin aplicar) · `aplicada` · 
 - **Estado:** pendiente
 - **Dónde se aplicó:** sin aplicar.
 
+## DS-2027-01-02-02
+
+- **Fecha y hora:** 2027-01-02 12:31 (Europe/Madrid)
+- **Tarea:** exportación analítica EA-E2, orden de implementación de proveedores reales.
+- **Pregunta (literal):** «¿Implementamos el primer proveedor real de conjuntos analíticos (el más sencillo) antes de completar la reconciliación de ejecuciones interrumpidas y la evaluación multiconjunto de EA-E2, o mantenemos el orden aprobado y dejamos los proveedores reales para EA-E3, empezando por citas, mientras EA-E2 se prueba con proveedores ficticios? Opción A: adelantar el primer proveedor real dentro de E2. Opción B: mantener los proveedores ficticios en E2 y comenzar los reales en E3, después de aceptar E2.»
+- **Respuesta (literal):** pendiente.
+- **Estado:** pendiente
+- **Dónde se aplicó:** sin aplicar; no se implementan proveedores reales ni se continúa con la reconciliación o la evaluación multiconjunto hasta recibir respuesta.
+
 ## DS-2026-12-01-01
 
 - **Fecha y hora:** 2026-12-01 09:15 (Europe/Madrid)
