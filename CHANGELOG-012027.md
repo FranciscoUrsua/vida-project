@@ -6,6 +6,11 @@
 - Verificación: `SolicitudExportacionAnaliticaServiceTest` pasa con 12 tests y 69 aserciones en PostgreSQL `vida_testing`. Las comprobaciones negativas fallan como se espera al elevar temporalmente `INTENTOS_MAXIMOS` a 4 (el tercer intento queda pendiente) y al permitir reintentar validaciones con causa transitoria (estado pendiente frente a fallida); producción se restauró a su valor original.
 - Detalle de colas: esperas de 30 s y 120 s verificadas; el proveedor recibe el mismo corte en ambos intentos y la custodia conserva un único objeto.
 
+## 2027-01-02 — Actualización de OpenSpout (tarea 2 del informe de Grok)
+
+- Actualizado únicamente `openspout/openspout` de 4.33.2 a 4.33.3; Composer confirma compatibilidad con `filament/actions` `^4.23`. La versión parcheada elimina `PKSA-ksz1-8djv-qfc9`; se retiró su pendiente de `BACKLOG.md` §4.
+- Verificación: `composer audit --abandoned=ignore --no-interaction` limpio; tests de `SolicitudExportacionAnaliticaServiceTest`: 12 tests, 69 aserciones. No existen tests que mencionen OpenSpout o XLSX. `composer install` instaló la versión del lock.
+
 ## 2027-01-02 — Exportación analítica, EA-E2 (base en curso)
 
 - DS-2027-01-01-01: añadidos contratos declarativos mínimos para catálogo, proveedor de proyección y conector; versiones inmutables de perfil de exportación, verificación de configuración y flujo de borrador, autorización separada, activación, suspensión y sustitución. La autorización solo activa una versión validada con perfil técnico activo y destino inyectado como preconfigurado; no se asignan permisos a roles ni se crean perfiles/destinos de producción. Las acciones registran metadatos mínimos en `AuditService`.

@@ -222,8 +222,6 @@ Objetivo de cierre del producto: 31 de enero de 2027. La fecha de cierre de la v
 
 # 4. 🧹 MENORES
 
-**Aviso de dependencia de terceros** (2027-01-01) · `composer audit` detecta `PKSA-ksz1-8djv-qfc9` en `openspout/openspout` (`4.33.2`, severidad media; lector XLSX con riesgo de consumo cuadrático ante formatos numéricos con corchetes sin cerrar). No se actualiza como parte de EA-E1; revisar en un encargo de dependencias.
-
 **Auditoría («Últimos accesos», usabilidad del 27 nov)**
 - Una escritura puede dar varias filas (una valoración crea `Valoracion` y `Ficha`; cancelar una prescripción de sesión da de baja también la inscripción). Agruparlas necesita un identificador de operación en `audits`, que no existe: diseño propio (columna nueva, escrita desde `AuditService` y el observer; sin tocar lo anterior).
 - En el detalle, los identificadores (plaza, plan, prestación…) siguen ocultos: su nombre puede revelar un centro o recurso que quien mira no ve, y el nombre de hoy puede no ser el del momento. Traducirlos exige una regla de visibilidad por campo; trabajo no pequeño.
