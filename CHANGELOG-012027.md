@@ -1,5 +1,11 @@
 # CHANGELOG — VIDA 360 — Enero 2027
 
+## 2027-01-02 — Análisis de la siguiente fase de EA-E2
+
+- El recuperador necesita un límite operativo que supere el tiempo máximo del worker: el estado solo guarda el inicio de preparación y el job no declara timeout; la cola tiene `retry_after` 90 s por defecto. Se abrió DS-2027-01-02-03 para fijar el umbral, margen y política al vencerlo antes de reencolar o borrar objetos.
+- La evaluación multiconjunto no tiene semántica aprobada de unión/cardinalidad. Se abrió DS-2027-01-02-04 para definir la evaluación por conjunto o la unión de hechos por persona y el tratamiento de cardinalidades distintas.
+- No se cambia código ni se ejecutan tests: ambas decisiones bloquean cambios que podrían dejar una ejecución activa como interrumpida, borrar un objeto vigente o aplicar una protección K incompleta. Los controles actuales siguen rechazando varios conjuntos. La nocturna previa `53273741418` falla en `TF-QC-37` y `TF-MUN-11`, fuera del alcance EA-E2.
+
 ## 2027-01-02 — Decisión de orden de proveedores analíticos (DS-2027-01-02-02)
 
 - Respuesta del responsable: opción B. EA-E2 se prueba con proveedores ficticios y conserva el orden aprobado para completar reconciliación y evaluación multiconjunto. Los proveedores reales comienzan en EA-E3, después de aceptar E2, empezando por citas.
