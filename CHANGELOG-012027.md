@@ -1,5 +1,10 @@
 # CHANGELOG — VIDA 360 — Enero 2027
 
+## 2027-01-02 — Decisión de orden de proveedores analíticos (DS-2027-01-02-02)
+
+- Respuesta del responsable: opción B. EA-E2 se prueba con proveedores ficticios y conserva el orden aprobado para completar reconciliación y evaluación multiconjunto. Los proveedores reales comienzan en EA-E3, después de aceptar E2, empezando por citas.
+- Registrada la decisión en `decisiones-sesion.md` y actualizado el orden en BACKLOG §2. No cambia código ni se ejecutan tests; EA-E2 sigue abierto.
+
 ## 2027-01-02 — Cobertura de reintentos de preparación analítica (tarea 1 del informe de Grok)
 
 - Añadidos TF-EXP-01 a TF-EXP-06: límite y esperas de reintento, corte estable, custodia única, excepciones no reintentables, causa transitoria encadenada y auditoría por intento. Sin cambios en producción.
