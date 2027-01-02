@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Anonimizacion;
 
+use App\Exceptions\Anonimizacion\KAnonimatoValidacionException;
 use App\Services\Api\ValidadorKAnonimato;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Group;
@@ -32,30 +33,30 @@ class KAnonimatoTest extends TestCase
      */
     private const DATASET_VARIADO = [
         // Grupo mayoritario: mujer + 1940-1949 + Calle Mayor + PSH (7 registros >= K=5)
-        ['id' => 1,  'sexo' => 'mujer', 'anio_nacimiento' => 1943, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'codigo_postal' => '28013'],
-        ['id' => 2,  'sexo' => 'mujer', 'anio_nacimiento' => 1945, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'codigo_postal' => '28013'],
-        ['id' => 3,  'sexo' => 'mujer', 'anio_nacimiento' => 1941, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'codigo_postal' => '28013'],
-        ['id' => 4,  'sexo' => 'mujer', 'anio_nacimiento' => 1948, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'codigo_postal' => '28013'],
-        ['id' => 5,  'sexo' => 'mujer', 'anio_nacimiento' => 1944, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'codigo_postal' => '28013'],
-        ['id' => 6,  'sexo' => 'mujer', 'anio_nacimiento' => 1942, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'codigo_postal' => '28013'],
-        ['id' => 7,  'sexo' => 'mujer', 'anio_nacimiento' => 1946, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'codigo_postal' => '28013'],
+        ['id' => 1,  'sexo' => 'mujer', 'anio_nacimiento' => 1943, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'distrito_codigo' => 'd01'],
+        ['id' => 2,  'sexo' => 'mujer', 'anio_nacimiento' => 1945, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'distrito_codigo' => 'd01'],
+        ['id' => 3,  'sexo' => 'mujer', 'anio_nacimiento' => 1941, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'distrito_codigo' => 'd01'],
+        ['id' => 4,  'sexo' => 'mujer', 'anio_nacimiento' => 1948, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'distrito_codigo' => 'd01'],
+        ['id' => 5,  'sexo' => 'mujer', 'anio_nacimiento' => 1944, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'distrito_codigo' => 'd01'],
+        ['id' => 6,  'sexo' => 'mujer', 'anio_nacimiento' => 1942, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'distrito_codigo' => 'd01'],
+        ['id' => 7,  'sexo' => 'mujer', 'anio_nacimiento' => 1946, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'distrito_codigo' => 'd01'],
         // Grupo problemático: mujer + 1980 + Calle Pez + GEN (3 registros < K=5)
-        ['id' => 8,  'sexo' => 'mujer', 'anio_nacimiento' => 1980, 'nombre_via' => 'Calle Pez',   'colectivo_principal' => 'GEN', 'codigo_postal' => '28004'],
-        ['id' => 9,  'sexo' => 'mujer', 'anio_nacimiento' => 1982, 'nombre_via' => 'Calle Pez',   'colectivo_principal' => 'GEN', 'codigo_postal' => '28004'],
-        ['id' => 10, 'sexo' => 'mujer', 'anio_nacimiento' => 1985, 'nombre_via' => 'Calle Pez',   'colectivo_principal' => 'GEN', 'codigo_postal' => '28004'],
+        ['id' => 8,  'sexo' => 'mujer', 'anio_nacimiento' => 1980, 'nombre_via' => 'Calle Pez',   'colectivo_principal' => 'GEN', 'distrito_codigo' => 'd01'],
+        ['id' => 9,  'sexo' => 'mujer', 'anio_nacimiento' => 1982, 'nombre_via' => 'Calle Pez',   'colectivo_principal' => 'GEN', 'distrito_codigo' => 'd01'],
+        ['id' => 10, 'sexo' => 'mujer', 'anio_nacimiento' => 1985, 'nombre_via' => 'Calle Pez',   'colectivo_principal' => 'GEN', 'distrito_codigo' => 'd01'],
         // Grupo mayoritario: hombre + 1960-1969 + Calle Alcalá + DRG (6 registros >= K=5)
-        ['id' => 11, 'sexo' => 'hombre', 'anio_nacimiento' => 1960, 'nombre_via' => 'Calle Alcalá', 'colectivo_principal' => 'DRG', 'codigo_postal' => '28009'],
-        ['id' => 12, 'sexo' => 'hombre', 'anio_nacimiento' => 1963, 'nombre_via' => 'Calle Alcalá', 'colectivo_principal' => 'DRG', 'codigo_postal' => '28009'],
-        ['id' => 13, 'sexo' => 'hombre', 'anio_nacimiento' => 1965, 'nombre_via' => 'Calle Alcalá', 'colectivo_principal' => 'DRG', 'codigo_postal' => '28009'],
-        ['id' => 14, 'sexo' => 'hombre', 'anio_nacimiento' => 1967, 'nombre_via' => 'Calle Alcalá', 'colectivo_principal' => 'DRG', 'codigo_postal' => '28009'],
-        ['id' => 15, 'sexo' => 'hombre', 'anio_nacimiento' => 1961, 'nombre_via' => 'Calle Alcalá', 'colectivo_principal' => 'DRG', 'codigo_postal' => '28009'],
-        ['id' => 16, 'sexo' => 'hombre', 'anio_nacimiento' => 1964, 'nombre_via' => 'Calle Alcalá', 'colectivo_principal' => 'DRG', 'codigo_postal' => '28009'],
+        ['id' => 11, 'sexo' => 'hombre', 'anio_nacimiento' => 1960, 'nombre_via' => 'Calle Alcalá', 'colectivo_principal' => 'DRG', 'distrito_codigo' => 'd03'],
+        ['id' => 12, 'sexo' => 'hombre', 'anio_nacimiento' => 1963, 'nombre_via' => 'Calle Alcalá', 'colectivo_principal' => 'DRG', 'distrito_codigo' => 'd03'],
+        ['id' => 13, 'sexo' => 'hombre', 'anio_nacimiento' => 1965, 'nombre_via' => 'Calle Alcalá', 'colectivo_principal' => 'DRG', 'distrito_codigo' => 'd03'],
+        ['id' => 14, 'sexo' => 'hombre', 'anio_nacimiento' => 1967, 'nombre_via' => 'Calle Alcalá', 'colectivo_principal' => 'DRG', 'distrito_codigo' => 'd03'],
+        ['id' => 15, 'sexo' => 'hombre', 'anio_nacimiento' => 1961, 'nombre_via' => 'Calle Alcalá', 'colectivo_principal' => 'DRG', 'distrito_codigo' => 'd03'],
+        ['id' => 16, 'sexo' => 'hombre', 'anio_nacimiento' => 1964, 'nombre_via' => 'Calle Alcalá', 'colectivo_principal' => 'DRG', 'distrito_codigo' => 'd03'],
         // Grupo mayoritario: otro + 1990 + Calle Luna + MEN (5 registros >= K=5)
-        ['id' => 17, 'sexo' => 'otro', 'anio_nacimiento' => 1990, 'nombre_via' => 'Calle Luna', 'colectivo_principal' => 'MEN', 'codigo_postal' => '28015'],
-        ['id' => 18, 'sexo' => 'otro', 'anio_nacimiento' => 1991, 'nombre_via' => 'Calle Luna', 'colectivo_principal' => 'MEN', 'codigo_postal' => '28015'],
-        ['id' => 19, 'sexo' => 'otro', 'anio_nacimiento' => 1992, 'nombre_via' => 'Calle Luna', 'colectivo_principal' => 'MEN', 'codigo_postal' => '28015'],
-        ['id' => 20, 'sexo' => 'otro', 'anio_nacimiento' => 1993, 'nombre_via' => 'Calle Luna', 'colectivo_principal' => 'MEN', 'codigo_postal' => '28015'],
-        ['id' => 21, 'sexo' => 'otro', 'anio_nacimiento' => 1994, 'nombre_via' => 'Calle Luna', 'colectivo_principal' => 'MEN', 'codigo_postal' => '28015'],
+        ['id' => 17, 'sexo' => 'otro', 'anio_nacimiento' => 1990, 'nombre_via' => 'Calle Luna', 'colectivo_principal' => 'MEN', 'distrito_codigo' => 'd04'],
+        ['id' => 18, 'sexo' => 'otro', 'anio_nacimiento' => 1991, 'nombre_via' => 'Calle Luna', 'colectivo_principal' => 'MEN', 'distrito_codigo' => 'd04'],
+        ['id' => 19, 'sexo' => 'otro', 'anio_nacimiento' => 1992, 'nombre_via' => 'Calle Luna', 'colectivo_principal' => 'MEN', 'distrito_codigo' => 'd04'],
+        ['id' => 20, 'sexo' => 'otro', 'anio_nacimiento' => 1993, 'nombre_via' => 'Calle Luna', 'colectivo_principal' => 'MEN', 'distrito_codigo' => 'd04'],
+        ['id' => 21, 'sexo' => 'otro', 'anio_nacimiento' => 1994, 'nombre_via' => 'Calle Luna', 'colectivo_principal' => 'MEN', 'distrito_codigo' => 'd04'],
     ];
 
     /**
@@ -66,13 +67,13 @@ class KAnonimatoTest extends TestCase
      */
     private const DATASET_REGISTRO_UNICO = [
         // Único: hombre + 1955 + Calle Única + COL_RARO
-        ['id' => 1, 'sexo' => 'hombre', 'anio_nacimiento' => 1955, 'nombre_via' => 'Calle Única', 'colectivo_principal' => 'COL_RARO', 'codigo_postal' => '28099'],
+        ['id' => 1, 'sexo' => 'hombre', 'anio_nacimiento' => 1955, 'nombre_via' => 'Calle Única', 'colectivo_principal' => 'COL_RARO', 'distrito_codigo' => 'd05'],
         // 5 registros en otro grupo para que el conjunto tenga sentido
-        ['id' => 2, 'sexo' => 'mujer', 'anio_nacimiento' => 1980, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'codigo_postal' => '28013'],
-        ['id' => 3, 'sexo' => 'mujer', 'anio_nacimiento' => 1981, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'codigo_postal' => '28013'],
-        ['id' => 4, 'sexo' => 'mujer', 'anio_nacimiento' => 1982, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'codigo_postal' => '28013'],
-        ['id' => 5, 'sexo' => 'mujer', 'anio_nacimiento' => 1983, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'codigo_postal' => '28013'],
-        ['id' => 6, 'sexo' => 'mujer', 'anio_nacimiento' => 1984, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'codigo_postal' => '28013'],
+        ['id' => 2, 'sexo' => 'mujer', 'anio_nacimiento' => 1980, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'distrito_codigo' => 'd01'],
+        ['id' => 3, 'sexo' => 'mujer', 'anio_nacimiento' => 1981, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'distrito_codigo' => 'd01'],
+        ['id' => 4, 'sexo' => 'mujer', 'anio_nacimiento' => 1982, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'distrito_codigo' => 'd01'],
+        ['id' => 5, 'sexo' => 'mujer', 'anio_nacimiento' => 1983, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'distrito_codigo' => 'd01'],
+        ['id' => 6, 'sexo' => 'mujer', 'anio_nacimiento' => 1984, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'distrito_codigo' => 'd01'],
     ];
 
     protected function setUp(): void
@@ -82,36 +83,18 @@ class KAnonimatoTest extends TestCase
     }
 
     // -------------------------------------------------------------------------
-    // 3.1 Ninguna combinación aparece menos de K veces
+    // 3.1 El resultado insuficiente queda bloqueado
     // -------------------------------------------------------------------------
 
     #[Test]
-    public function ninguna_combinacion_aparece_menos_de_k_veces(): void
+    public function bloquea_si_alguna_combinacion_sigue_por_debajo_de_k(): void
     {
         $k = 5;
         $coleccion = collect(self::DATASET_VARIADO);
 
-        $resultado = $this->validador->aplicar($coleccion, $k);
+        $this->expectException(KAnonimatoValidacionException::class);
 
-        // Agrupar por combinación de cuasi-identificadores en el resultado
-        $grupos = $resultado->groupBy(function (array $r): string {
-            $calle = $r['nombre_via'] ?? $r['distrito_proxy'] ?? null;
-
-            return serialize([
-                'sexo' => $r['sexo'] ?? null,
-                'rango_edad' => $r['anio_nacimiento'] ?? $r['rango_edad'] ?? null,
-                'calle_generalizada' => $calle,
-                'colectivo_principal' => $r['colectivo_principal'] ?? null,
-            ]);
-        });
-
-        foreach ($grupos as $combo => $miembros) {
-            $this->assertGreaterThanOrEqual(
-                $k,
-                $miembros->count(),
-                "La combinación tiene menos de {$k} registros: {$combo}"
-            );
-        }
+        $this->validador->aplicar($coleccion, $k, array_column($coleccion->all(), 'id'));
     }
 
     // -------------------------------------------------------------------------
@@ -125,39 +108,39 @@ class KAnonimatoTest extends TestCase
 
         // Dataset diseñado para que el paso 2 de la cascada resuelva el problema:
         // - Grupos individuales de Calle Pez, Calle Sol y Calle Naranja (< K=5 cada uno)
-        // - Todos en el mismo distrito (28004 → proxy='280') y mismo colectivo
-        // - Tras la generalización a distrito_proxy, el grupo conjunto tiene 7 >= K=5
+        // - Todos usan el mismo código distrital oficial y colectivo.
+        // - Tras la generalización uniforme del territorio, el grupo conjunto alcanza K=5.
         $dataset = [
             // 3 en Calle Pez — ids 1,2,3
-            ['id' => 1, 'sexo' => 'mujer', 'anio_nacimiento' => 1980, 'nombre_via' => 'Calle Pez',     'colectivo_principal' => 'GEN', 'codigo_postal' => '28004'],
-            ['id' => 2, 'sexo' => 'mujer', 'anio_nacimiento' => 1982, 'nombre_via' => 'Calle Pez',     'colectivo_principal' => 'GEN', 'codigo_postal' => '28004'],
-            ['id' => 3, 'sexo' => 'mujer', 'anio_nacimiento' => 1985, 'nombre_via' => 'Calle Pez',     'colectivo_principal' => 'GEN', 'codigo_postal' => '28004'],
+            ['id' => 1, 'sexo' => 'mujer', 'anio_nacimiento' => 1980, 'nombre_via' => 'Calle Pez',     'colectivo_principal' => 'GEN', 'distrito_codigo' => 'd01'],
+            ['id' => 2, 'sexo' => 'mujer', 'anio_nacimiento' => 1982, 'nombre_via' => 'Calle Pez',     'colectivo_principal' => 'GEN', 'distrito_codigo' => 'd01'],
+            ['id' => 3, 'sexo' => 'mujer', 'anio_nacimiento' => 1985, 'nombre_via' => 'Calle Pez',     'colectivo_principal' => 'GEN', 'distrito_codigo' => 'd01'],
             // 3 en Calle Sol — ids 4,5,6
-            ['id' => 4, 'sexo' => 'mujer', 'anio_nacimiento' => 1981, 'nombre_via' => 'Calle Sol',     'colectivo_principal' => 'GEN', 'codigo_postal' => '28004'],
-            ['id' => 5, 'sexo' => 'mujer', 'anio_nacimiento' => 1983, 'nombre_via' => 'Calle Sol',     'colectivo_principal' => 'GEN', 'codigo_postal' => '28004'],
-            ['id' => 6, 'sexo' => 'mujer', 'anio_nacimiento' => 1986, 'nombre_via' => 'Calle Sol',     'colectivo_principal' => 'GEN', 'codigo_postal' => '28004'],
+            ['id' => 4, 'sexo' => 'mujer', 'anio_nacimiento' => 1981, 'nombre_via' => 'Calle Sol',     'colectivo_principal' => 'GEN', 'distrito_codigo' => 'd01'],
+            ['id' => 5, 'sexo' => 'mujer', 'anio_nacimiento' => 1983, 'nombre_via' => 'Calle Sol',     'colectivo_principal' => 'GEN', 'distrito_codigo' => 'd01'],
+            ['id' => 6, 'sexo' => 'mujer', 'anio_nacimiento' => 1986, 'nombre_via' => 'Calle Sol',     'colectivo_principal' => 'GEN', 'distrito_codigo' => 'd01'],
             // 1 en Calle Naranja — id 7
-            ['id' => 7, 'sexo' => 'mujer', 'anio_nacimiento' => 1984, 'nombre_via' => 'Calle Naranja', 'colectivo_principal' => 'GEN', 'codigo_postal' => '28004'],
+            ['id' => 7, 'sexo' => 'mujer', 'anio_nacimiento' => 1984, 'nombre_via' => 'Calle Naranja', 'colectivo_principal' => 'GEN', 'distrito_codigo' => 'd01'],
         ];
 
-        $resultado = $this->validador->aplicar(collect($dataset), $k);
+        $resultado = $this->validador->aplicar(collect($dataset), $k, array_column($dataset, 'id'));
 
         // Todos los 7 registros deben seguir en el resultado (el grupo fusionado tiene 7 >= K=5)
         $this->assertCount(7, $resultado);
 
-        // Los registros ids 1,2,3 (Calle Pez) deben tener distrito_proxy pero no nombre_via
-        $registrosPez = $resultado->filter(fn (array $r) => in_array($r['id'], [1, 2, 3], true));
+        // Las primeras tres filas (Calle Pez) deben conservar el distrito real y perder el nombre de vía.
+        $registrosPez = $resultado->take(3);
         $this->assertCount(3, $registrosPez, 'Los 3 registros de Calle Pez deben sobrevivir');
 
         foreach ($registrosPez as $r) {
             $this->assertArrayNotHasKey('nombre_via', $r,
                 'Los registros de Calle Pez debían perder nombre_via tras la cascada');
-            $this->assertSame('280', $r['distrito_proxy']);
+            $this->assertSame('d01', $r['distrito_codigo']);
         }
 
-        // Verificar que la nueva combinación con distrito_proxy aparece >= K veces
+        // Verificar que la combinación generalizada aparece al menos K veces.
         $gruposFinales = $resultado->groupBy(function (array $r): string {
-            $calle = $r['nombre_via'] ?? $r['distrito_proxy'] ?? null;
+            $calle = $r['nombre_via'] ?? $r['distrito_codigo'] ?? null;
 
             return serialize([
                 'sexo' => $r['sexo'] ?? null,
@@ -179,38 +162,22 @@ class KAnonimatoTest extends TestCase
     public function generaliza_en_cascada_suprimiendo_colectivo_cuando_no_alcanza_k(): void
     {
         $k = 5;
-        // Dataset donde incluso con distrito_proxy una combinación sigue < K
-        // Para esto necesitamos que los 3 registros de Calle Pez, al pasar a distrito_proxy,
+        // Dataset donde incluso con generalización territorial una combinación sigue < K.
+        // Para esto necesitamos que los registros de Calle Pez, al pasar al distrito real,
         // sigan estando solos (sin unirse a otros en el mismo distrito con misma combinación).
         // Añadimos un 4º registro diferente en el mismo distrito para que sumando no llegue a 5.
         $dataset = array_merge(self::DATASET_VARIADO, [
-            ['id' => 99, 'sexo' => 'mujer', 'anio_nacimiento' => 1984, 'nombre_via' => 'Calle Sol', 'colectivo_principal' => 'GEN', 'codigo_postal' => '28004'],
+            ['id' => 99, 'sexo' => 'mujer', 'anio_nacimiento' => 1984, 'nombre_via' => 'Calle Sol', 'colectivo_principal' => 'GEN', 'distrito_codigo' => 'd01'],
+            ['id' => 100, 'sexo' => 'mujer', 'anio_nacimiento' => 1987, 'nombre_via' => 'Calle Sol', 'colectivo_principal' => 'OTRO', 'distrito_codigo' => 'd01'],
         ]);
 
-        $resultado = $this->validador->aplicar(collect($dataset), $k);
+        $resultado = $this->validador->aplicar(collect($dataset), $k, array_column($dataset, 'id'));
 
-        // Si el colectivo fue suprimido en algunos registros problemáticos, esos registros
-        // no deben tener 'colectivo_principal' en el resultado
-        $sinColectivo = $resultado->filter(
-            fn (array $r) => ! array_key_exists('colectivo_principal', $r)
-        );
-
-        // Si la cascada llegó a suprimir colectivo, debe haber registros sin él
-        // O los registros habrán sido suprimidos completamente
-        // En cualquier caso, el resultado debe cumplir K-anonimato
-        $grupos = $resultado->groupBy(function (array $r): string {
-            $calle = $r['nombre_via'] ?? $r['distrito_proxy'] ?? null;
-
-            return serialize([
-                'sexo' => $r['sexo'] ?? null,
-                'rango_edad' => $r['anio_nacimiento'] ?? $r['rango_edad'] ?? null,
-                'calle_generalizada' => $calle,
-                'colectivo_principal' => $r['colectivo_principal'] ?? null,
-            ]);
-        });
-
-        foreach ($grupos as $miembros) {
-            $this->assertGreaterThanOrEqual($k, $miembros->count());
+        $this->assertCount(23, $resultado);
+        foreach ($resultado as $registro) {
+            $this->assertArrayNotHasKey('colectivo_principal', $registro,
+                'Una combinación residual exige generalizar el colectivo de toda la cohorte.');
+            $this->assertArrayNotHasKey('distrito_proxy', $registro);
         }
     }
 
@@ -219,20 +186,13 @@ class KAnonimatoTest extends TestCase
     // -------------------------------------------------------------------------
 
     #[Test]
-    public function suprime_registro_cuando_la_cascada_completa_no_alcanza_k(): void
+    public function bloquea_cuando_la_cascada_completa_no_alcanza_k(): void
     {
         $k = 5;
         $coleccion = collect(self::DATASET_REGISTRO_UNICO);
-        $totalOriginal = $coleccion->count();
+        $this->expectException(KAnonimatoValidacionException::class);
 
-        $resultado = $this->validador->aplicar($coleccion, $k);
-
-        // El registro único (id=1) debe haber sido eliminado
-        $ids = $resultado->pluck('id')->filter()->all();
-        $this->assertNotContains(1, $ids, 'El registro único debe haber sido suprimido');
-
-        // El resultado debe tener menos registros que el original
-        $this->assertLessThan($totalOriginal, $resultado->count());
+        $this->validador->aplicar($coleccion, $k, array_column($coleccion->all(), 'id'));
     }
 
     // -------------------------------------------------------------------------
@@ -271,31 +231,26 @@ class KAnonimatoTest extends TestCase
         $k = 5;
         // Combinación problemática: mujer + 1943 + Calle Mayor + PSH (2 registros)
         $dataset = [
-            ['id' => 1, 'sexo' => 'mujer', 'anio_nacimiento' => 1943, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'codigo_postal' => '28013'],
-            ['id' => 2, 'sexo' => 'mujer', 'anio_nacimiento' => 1943, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'codigo_postal' => '28013'],
+            ['id' => 1, 'sexo' => 'mujer', 'anio_nacimiento' => 1943, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'distrito_codigo' => 'd01'],
+            ['id' => 2, 'sexo' => 'mujer', 'anio_nacimiento' => 1943, 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'distrito_codigo' => 'd01'],
             // Registros mayoritarios para que la cascada tenga con qué fusionar
-            ['id' => 3, 'sexo' => 'mujer', 'rango_edad' => '1940-1949', 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'codigo_postal' => '28013'],
-            ['id' => 4, 'sexo' => 'mujer', 'rango_edad' => '1940-1949', 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'codigo_postal' => '28013'],
-            ['id' => 5, 'sexo' => 'mujer', 'rango_edad' => '1940-1949', 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'codigo_postal' => '28013'],
+            ['id' => 3, 'sexo' => 'mujer', 'rango_edad' => '1940-1949', 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'distrito_codigo' => 'd01'],
+            ['id' => 4, 'sexo' => 'mujer', 'rango_edad' => '1940-1949', 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'distrito_codigo' => 'd01'],
+            ['id' => 5, 'sexo' => 'mujer', 'rango_edad' => '1940-1949', 'nombre_via' => 'Calle Mayor', 'colectivo_principal' => 'PSH', 'distrito_codigo' => 'd01'],
         ];
 
-        $resultado = $this->validador->aplicar(collect($dataset), $k);
+        $resultado = $this->validador->aplicar(collect($dataset), $k, array_column($dataset, 'id'));
 
-        // Los ids 1 y 2 debían tener anio_nacimiento y tras el paso 1 tener rango_edad
-        $registro1 = $resultado->firstWhere('id', 1);
-        $registro2 = $resultado->firstWhere('id', 2);
-
-        if ($registro1 !== null) {
-            // Si el registro sigue presente, debe tener rango_edad (no anio_nacimiento)
-            $this->assertArrayNotHasKey('anio_nacimiento', $registro1,
-                'El paso 1 debe convertir anio_nacimiento a rango_edad');
-            $this->assertArrayHasKey('rango_edad', $registro1);
-            $this->assertSame('1940-1949', $registro1['rango_edad']);
+        foreach ($resultado as $registro) {
+            $this->assertArrayNotHasKey('anio_nacimiento', $registro,
+                'El paso 1 debe convertir anio_nacimiento a rango_edad en toda la cohorte');
+            $this->assertArrayHasKey('rango_edad', $registro);
+            $this->assertSame('1940-1949', $registro['rango_edad']);
         }
 
         // El conjunto completo debe cumplir K-anonimato
         $grupos = $resultado->groupBy(function (array $r): string {
-            $calle = $r['nombre_via'] ?? $r['distrito_proxy'] ?? null;
+            $calle = $r['nombre_via'] ?? $r['distrito_codigo'] ?? null;
 
             return serialize([
                 'sexo' => $r['sexo'] ?? null,

@@ -3,220 +3,148 @@
 namespace App\Services\Api;
 
 use App\Exceptions\Anonimizacion\PerfilAnonimizacionInactivoException;
+use App\Exceptions\Anonimizacion\PerfilAnonimizacionInvalidoException;
 use App\Exceptions\Anonimizacion\PerfilAnonimizacionNotFoundException;
 use App\Models\Api\PerfilAnonimizacion;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
-/**
- * Servicio de anonimización de registros.
- *
- * Capa de transformación que actúa después del descifrado de campos sensibles
- * y antes de serializar la respuesta o el fichero de extracción. Recibe una
- * colección de registros (modelos Eloquent o arrays) y un perfil, y devuelve
- * la colección transformada como arrays — nunca modelos Eloquent.
- *
- * No tiene dependencias con ningún módulo funcional.
- * Ver docs/anonimizacion.md §§ 3 y 6.1.
- */
 class AnonimizadorService
 {
+    public function __construct(private readonly GeneradorSeudonimos $seudonimos) {}
+
     /**
-     * Aplica el perfil de anonimización a la colección de registros.
+     * Aplica una lista positiva de transformaciones. Los campos ausentes del perfil nunca pasan al resultado.
      *
-     * @param Collection<int, Model|array<string, mixed>> $registros
-     * @param string $perfilId Nombre del perfil
-     *
+     * @param  iterable<Model|array<string, mixed>>  $registros
      * @return Collection<int, array<string, mixed>>
      *
-     * @throws PerfilAnonimizacionNotFoundException Si el perfil no existe
-     * @throws PerfilAnonimizacionInactivoException Si el perfil existe pero está inactivo
+     * @throws PerfilAnonimizacionNotFoundException
+     * @throws PerfilAnonimizacionInactivoException
+     * @throws PerfilAnonimizacionInvalidoException
      */
-    public function anonimizar(Collection $registros, string $perfilId): Collection
+    public function anonimizar(iterable $registros, string $perfilId): Collection
     {
         $perfil = PerfilAnonimizacion::where('nombre', $perfilId)->first();
-
         if ($perfil === null) {
             throw new PerfilAnonimizacionNotFoundException($perfilId);
         }
-
         if ($perfil->estado !== 'activo') {
             throw new PerfilAnonimizacionInactivoException($perfilId);
         }
 
-        return $registros->map(function (Model|array $registro) use ($perfil): array {
-            $datos = $registro instanceof Model ? $registro->toArray() : (array) $registro;
+        $definiciones = $this->validarDefiniciones($perfil);
+        $identidadesPorAlias = [];
+        $registros = collect($registros);
 
-            foreach ($perfil->campos as $definicion) {
+        return $registros->map(function (Model|array $registro) use ($perfil, $definiciones, &$identidadesPorAlias): array {
+            $origen = $registro instanceof Model ? $registro->toArray() : $registro;
+            $resultado = [];
+
+            foreach ($definiciones as $definicion) {
                 $campo = $definicion['campo'];
-                $tecnica = $definicion['tecnica'];
+                if (! array_key_exists($campo, $origen)) {
+                    continue;
+                }
 
-                $datos = match ($tecnica) {
-                    'suprimir' => $this->aplicarSupresion($datos, $campo),
-                    'seudonimizar' => $this->aplicarSeudonimizacion($datos, $campo),
-                    'generalizar' => $this->aplicarGeneralizacion($datos, $campo, $definicion),
-                    'mantener' => $this->aplicarMantener($datos, $campo),
-                    default => $datos,
-                };
+                $valor = $origen[$campo];
+                switch ($definicion['tecnica']) {
+                    case 'mantener':
+                        $resultado[$campo] = $valor;
+                        break;
+                    case 'seudonimizar':
+                        $identidad = array_key_exists('ciudadano_id', $origen)
+                            ? $origen['ciudadano_id']
+                            : ($campo === 'id' ? $valor : null);
+                        if ($identidad !== null && $identidad !== '') {
+                            $alias = $this->seudonimos->generar(
+                                'ciudadano',
+                                (string) $identidad,
+                                'anonimizacion:'.$perfil->nombre,
+                                1,
+                            );
+                            $identidadCanonica = (string) $identidad;
+                            if (isset($identidadesPorAlias[$alias]) && $identidadesPorAlias[$alias] !== $identidadCanonica) {
+                                throw new \RuntimeException('Se ha detectado una colisión de seudónimos.');
+                            }
+                            $identidadesPorAlias[$alias] = $identidadCanonica;
+                            $resultado[$campo === 'id' ? 'alias_ciudadano' : $campo] = $alias;
+                        }
+                        break;
+                    case 'generalizar':
+                        $resultado = array_merge($resultado, $this->generalizar($perfil->nombre, $campo, $valor, $definicion));
+                        break;
+                }
             }
 
-            return $datos;
+            return $resultado;
         });
     }
 
     /**
-     * @param array<string, mixed> $registro
-     *
-     * @return array<string, mixed>
+     * @return list<array{campo: string, tecnica: string, precision?: string}>
      */
-    private function aplicarSupresion(array $registro, string $campo): array
+    private function validarDefiniciones(PerfilAnonimizacion $perfil): array
     {
-        unset($registro[$campo]);
-
-        return $registro;
-    }
-
-    /**
-     * Sustituye el valor por un alias opaco y consistente basado en el id del registro.
-     *
-     * El alias es CIU- + primeros 8 caracteres de HMAC-SHA256($id, APP_PSEUDONYM_KEY).
-     * Si el campo es 'id', añade 'alias_ciudadano' y elimina 'id'.
-     * Si el campo es cualquier otro, reemplaza su valor con el alias.
-     *
-     * @param array<string, mixed> $registro
-     *
-     * @return array<string, mixed>
-     */
-    private function aplicarSeudonimizacion(array $registro, string $campo): array
-    {
-        $id = $registro['id'] ?? null;
-        $alias = 'CIU-'.substr(hash_hmac('sha256', (string) $id, config('app.pseudonym_key')), 0, 8);
-
-        if ($campo === 'id') {
-            $registro['alias_ciudadano'] = $alias;
-            unset($registro['id']);
-        } else {
-            $registro[$campo] = $alias;
+        $definiciones = $perfil->campos;
+        if (! array_is_list($definiciones)) {
+            throw new PerfilAnonimizacionInvalidoException($perfil->nombre, 'la lista de campos no tiene el formato esperado');
         }
 
-        return $registro;
-    }
+        $vistos = [];
+        $validadas = [];
+        foreach ($definiciones as $definicion) {
+            if (! is_array($definicion) || ! is_string($definicion['campo'] ?? null) || trim($definicion['campo']) === '') {
+                throw new PerfilAnonimizacionInvalidoException($perfil->nombre, 'hay una definición de campo inválida');
+            }
+            $campo = $definicion['campo'];
+            if (isset($vistos[$campo])) {
+                throw new PerfilAnonimizacionInvalidoException($perfil->nombre, "el campo '{$campo}' está repetido");
+            }
+            $vistos[$campo] = true;
 
-    /**
-     * Reduce la precisión del campo según la técnica de generalización configurada.
-     *
-     * @param array<string, mixed> $registro
-     * @param array<string, string> $definicion Configuración del campo del perfil
-     *
-     * @return array<string, mixed>
-     */
-    private function aplicarGeneralizacion(array $registro, string $campo, array $definicion): array
-    {
-        $precision = $definicion['precision'] ?? '';
-
-        return match ($precision) {
-            'anio' => $this->generalizarAnio($registro, $campo),
-            'decada' => $this->generalizarDecada($registro, $campo),
-            'calle_sin_numero' => $this->generalizarCalleSinNumero($registro, $campo, $definicion),
-            'distrito_proxy' => $this->generalizarDistritoProxy($registro, $campo),
-            default => $registro,
-        };
-    }
-
-    /**
-     * Extrae el año de una fecha. Resultado: integer en clave 'anio_nacimiento'.
-     *
-     * @param array<string, mixed> $registro
-     *
-     * @return array<string, mixed>
-     */
-    private function generalizarAnio(array $registro, string $campo): array
-    {
-        if (! isset($registro[$campo])) {
-            return $registro;
+            $tecnica = $definicion['tecnica'] ?? null;
+            if (! is_string($tecnica) || ! in_array($tecnica, ['suprimir', 'seudonimizar', 'generalizar', 'mantener'], true)) {
+                throw new PerfilAnonimizacionInvalidoException($perfil->nombre, "la técnica de '{$campo}' no está permitida");
+            }
+            $definicionValidada = ['campo' => $campo, 'tecnica' => $tecnica];
+            if ($tecnica === 'generalizar') {
+                $precision = $definicion['precision'] ?? null;
+                if (! is_string($precision) || ! in_array($precision, ['anio', 'decada'], true)) {
+                    throw new PerfilAnonimizacionInvalidoException($perfil->nombre, "la precisión de '{$campo}' no está permitida");
+                }
+                $definicionValidada['precision'] = $precision;
+            }
+            $validadas[] = $definicionValidada;
         }
 
-        $registro['anio_nacimiento'] = (int) substr((string) $registro[$campo], 0, 4);
-        unset($registro[$campo]);
-
-        return $registro;
-    }
-
-    /**
-     * Extrae la década de una fecha. Resultado: string "1940-1949".
-     *
-     * @param array<string, mixed> $registro
-     *
-     * @return array<string, mixed>
-     */
-    private function generalizarDecada(array $registro, string $campo): array
-    {
-        if (! isset($registro[$campo])) {
-            return $registro;
+        if (collect($validadas)->contains(fn (array $definicion) => $definicion['tecnica'] === 'seudonimizar')) {
+            $this->seudonimos->validarClave();
         }
 
-        $anio = (int) substr((string) $registro[$campo], 0, 4);
-        $decadaInicio = (int) floor($anio / 10) * 10;
-        $registro['rango_edad'] = "{$decadaInicio}-".($decadaInicio + 9);
-        unset($registro[$campo]);
-
-        return $registro;
+        return $validadas;
     }
 
     /**
-     * Generaliza la dirección a nivel de calle sin número.
-     *
-     * Requiere que direccion_normalizada sea true. Si no lo es, aplica supresión
-     * completa del campo (fallback según la especificación del perfil).
-     * Cuando aplica, conserva tipo_via y nombre_via y elimina los campos de detalle.
-     *
-     * @param array<string, mixed> $registro
-     * @param array<string, string> $definicion
-     *
-     * @return array<string, mixed>
+     * @param  array{campo: string, tecnica: string, precision?: string}  $definicion
+     * @return array<string, int|string>
      */
-    private function generalizarCalleSinNumero(array $registro, string $campo, array $definicion): array
+    private function generalizar(string $perfilId, string $campo, mixed $valor, array $definicion): array
     {
-        if (empty($registro['direccion_normalizada'])) {
-            // Sin normalización geográfica no se puede garantizar la extracción fiable del nombre de vía
-            unset($registro[$campo]);
-
-            return $registro;
+        if ($valor === null || $valor === '') {
+            return [$campo => $valor];
         }
 
-        // Eliminar campos de detalle: queda tipo_via + nombre_via
-        unset($registro['numero'], $registro['portal'], $registro['escalera'],
-            $registro['piso'], $registro['puerta']);
-
-        return $registro;
-    }
-
-    /**
-     * Generaliza el código postal a los primeros 3 dígitos (distrito proxy).
-     *
-     * @param array<string, mixed> $registro
-     *
-     * @return array<string, mixed>
-     */
-    private function generalizarDistritoProxy(array $registro, string $campo): array
-    {
-        if (! isset($registro[$campo])) {
-            return $registro;
+        $fecha = substr((string) $valor, 0, 4);
+        if (preg_match('/^\d{4}$/', $fecha) !== 1) {
+            throw new PerfilAnonimizacionInvalidoException($perfilId, "el valor de '{$campo}' no admite la generalización declarada");
         }
+        $anio = (int) $fecha;
+        if ($definicion['precision'] === 'anio') {
+            return ['anio_nacimiento' => $anio];
+        }
+        $inicio = (int) floor($anio / 10) * 10;
 
-        $registro['distrito_proxy'] = substr((string) $registro[$campo], 0, 3);
-        unset($registro[$campo]);
-
-        return $registro;
-    }
-
-    /**
-     * @param array<string, mixed> $registro
-     *
-     * @return array<string, mixed>
-     */
-    private function aplicarMantener(array $registro, string $campo): array
-    {
-        return $registro;
+        return ['rango_edad' => "{$inicio}-".($inicio + 9)];
     }
 }

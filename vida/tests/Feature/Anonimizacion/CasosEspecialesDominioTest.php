@@ -84,7 +84,7 @@ class CasosEspecialesDominioTest extends TestCase
 
         // El resultado debe contener alias CIU-{...}
         $this->assertArrayHasKey('alias_ciudadano', $resultado);
-        $this->assertMatchesRegularExpression('/^CIU-[0-9a-f]{8}$/', $resultado['alias_ciudadano']);
+        $this->assertMatchesRegularExpression('/^CIU-[0-9a-f]{32}$/', $resultado['alias_ciudadano']);
 
         // El alias operativo no debe aparecer (no es un campo suprimido por el perfil,
         // pero tampoco debe estar si el modelo no lo devuelve por defecto)
@@ -133,7 +133,7 @@ class CasosEspecialesDominioTest extends TestCase
         $registrosAnonimizados = $this->servicio->anonimizar($registros, 'analitica_interna');
 
         // K=2: los dos registros VVG comparten combinación tras suprimir dirección, sobreviven
-        $resultados = $this->validador->aplicar($registrosAnonimizados, 2);
+        $resultados = $this->validador->aplicar($registrosAnonimizados, 2, array_column($registros->all(), 'id'));
 
         $this->assertCount(2, $resultados, 'Ambos registros VVG deben sobrevivir al k-anonimato');
         foreach ($resultados as $r) {
@@ -171,7 +171,7 @@ class CasosEspecialesDominioTest extends TestCase
             ],
         ]);
 
-        $resultado = $this->validador->aplicar($registros, $k);
+        $resultado = $this->validador->aplicar($registros, $k, array_column($registros->all(), 'id'));
 
         foreach ($resultado as $r) {
             $this->assertArrayNotHasKey('colectivo_principal', $r,
@@ -226,7 +226,7 @@ class CasosEspecialesDominioTest extends TestCase
         $registrosAnonimizados = $this->servicio->anonimizar($registros, 'analitica_interna');
 
         // ValidadorKAnonimato aplica VVG (suprime dirección)
-        $resultados = $this->validador->aplicar($registrosAnonimizados, 2);
+        $resultados = $this->validador->aplicar($registrosAnonimizados, 2, array_column($registros->all(), 'id'));
 
         $this->assertCount(2, $resultados, 'Ambos registros PSH+VVG deben sobrevivir al k-anonimato');
         foreach ($resultados as $r) {

@@ -31,7 +31,7 @@ use Illuminate\Support\Carbon;
  * @property int $version
  * @property string $estado
  * @property bool $es_sistema
- * @property array<string, mixed> $campos
+ * @property array<mixed> $campos
  * @property int|null $k_valor
  * @property Carbon $created_at
  * @property Carbon $updated_at
@@ -95,8 +95,7 @@ class PerfilAnonimizacion extends Model
     }
 
     /**
-     * @param Builder<PerfilAnonimizacion> $query
-     *
+     * @param  Builder<PerfilAnonimizacion>  $query
      * @return Builder<PerfilAnonimizacion>
      */
     public function scopeActivos(Builder $query): Builder
@@ -105,8 +104,7 @@ class PerfilAnonimizacion extends Model
     }
 
     /**
-     * @param Builder<PerfilAnonimizacion> $query
-     *
+     * @param  Builder<PerfilAnonimizacion>  $query
      * @return Builder<PerfilAnonimizacion>
      */
     public function scopeDeSistema(Builder $query): Builder

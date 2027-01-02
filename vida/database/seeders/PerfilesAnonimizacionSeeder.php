@@ -82,7 +82,7 @@ class PerfilesAnonimizacionSeeder extends Seeder
                     ],
                     [
                         'campo' => 'nombre_via',
-                        'tecnica' => 'generalizar',
+                        'tecnica' => 'suprimir',
                         'precision' => 'calle_sin_numero',
                         'prerequisito' => 'direccion_normalizada',
                         'fallback' => 'suprimir',
@@ -94,7 +94,7 @@ class PerfilesAnonimizacionSeeder extends Seeder
                     ['campo' => 'puerta',   'tecnica' => 'suprimir'],
                     [
                         'campo' => 'codigo_postal',
-                        'tecnica' => 'generalizar',
+                        'tecnica' => 'suprimir',
                         'precision' => 'distrito_proxy',
                     ],
                     ['campo' => 'sexo', 'tecnica' => 'mantener'],
@@ -131,7 +131,7 @@ class PerfilesAnonimizacionSeeder extends Seeder
                     ],
                     [
                         'campo' => 'nombre_via',
-                        'tecnica' => 'generalizar',
+                        'tecnica' => 'suprimir',
                         'precision' => 'calle_sin_numero',
                         'prerequisito' => 'direccion_normalizada',
                         'fallback' => 'suprimir',
@@ -143,7 +143,7 @@ class PerfilesAnonimizacionSeeder extends Seeder
                     ['campo' => 'puerta',   'tecnica' => 'suprimir'],
                     [
                         'campo' => 'codigo_postal',
-                        'tecnica' => 'generalizar',
+                        'tecnica' => 'suprimir',
                         'precision' => 'distrito_proxy',
                     ],
                     ['campo' => 'sexo', 'tecnica' => 'mantener'],
@@ -184,7 +184,7 @@ class PerfilesAnonimizacionSeeder extends Seeder
                     ],
                     [
                         'campo' => 'nombre_via',
-                        'tecnica' => 'generalizar',
+                        'tecnica' => 'suprimir',
                         'precision' => 'calle_sin_numero',
                         'prerequisito' => 'direccion_normalizada',
                         'fallback' => 'suprimir',
@@ -196,7 +196,7 @@ class PerfilesAnonimizacionSeeder extends Seeder
                     ['campo' => 'puerta',   'tecnica' => 'suprimir'],
                     [
                         'campo' => 'codigo_postal',
-                        'tecnica' => 'generalizar',
+                        'tecnica' => 'suprimir',
                         'precision' => 'distrito_proxy',
                     ],
                     ['campo' => 'sexo', 'tecnica' => 'mantener'],

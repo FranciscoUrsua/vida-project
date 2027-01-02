@@ -68,7 +68,7 @@ class PerfilAnonimizacionFactory extends Factory
                 ['campo' => 'fecha_nacimiento',    'tecnica' => 'generalizar', 'precision' => 'anio'],
                 [
                     'campo' => 'nombre_via',
-                    'tecnica' => 'generalizar',
+                    'tecnica' => 'suprimir',
                     'precision' => 'calle_sin_numero',
                     'prerequisito' => 'direccion_normalizada',
                     'fallback' => 'suprimir',
@@ -78,7 +78,7 @@ class PerfilAnonimizacionFactory extends Factory
                 ['campo' => 'escalera',     'tecnica' => 'suprimir'],
                 ['campo' => 'piso',         'tecnica' => 'suprimir'],
                 ['campo' => 'puerta',       'tecnica' => 'suprimir'],
-                ['campo' => 'codigo_postal', 'tecnica' => 'generalizar', 'precision' => 'distrito_proxy'],
+                ['campo' => 'codigo_postal', 'tecnica' => 'suprimir', 'precision' => 'distrito_proxy'],
                 ['campo' => 'sexo',         'tecnica' => 'mantener'],
             ],
             'k_valor' => null,

@@ -6,7 +6,6 @@ use App\Models\Api\PerfilAnonimizacion;
 use App\Services\Api\AnonimizadorService;
 use Database\Factories\PerfilAnonimizacionFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -26,10 +25,13 @@ class GeneralizacionTest extends TestCase
         $this->servicio = app(AnonimizadorService::class);
     }
 
-    /** @return Collection<int, array<string, mixed>> */
-    private function registroSimple(array $campos = []): Collection
+    /**
+     * @param  array<string, mixed>  $campos
+     * @return iterable<array<string, mixed>>
+     */
+    private function registroSimple(array $campos = []): iterable
     {
-        return collect([array_merge(['id' => 1], $campos)]);
+        return [array_merge(['id' => 1], $campos)];
     }
 
     // -------------------------------------------------------------------------
@@ -80,11 +82,11 @@ class GeneralizacionTest extends TestCase
     }
 
     // -------------------------------------------------------------------------
-    // 2.3 Dirección — precisión "calle_sin_numero" con dirección normalizada
+    // 2.3 Dirección detallada y nombre de vía no salen en la lista positiva
     // -------------------------------------------------------------------------
 
     #[Test]
-    public function generaliza_direccion_a_calle_sin_numero_cuando_normalizada(): void
+    public function suprime_direccion_y_nombre_de_via_aunque_este_normalizada(): void
     {
         PerfilAnonimizacionFactory::new()->analiticaInterna()->create();
         $registro = $this->registroSimple([
@@ -104,8 +106,8 @@ class GeneralizacionTest extends TestCase
 
         $resultado = $this->servicio->anonimizar($registro, 'analitica_interna')->first();
 
-        $this->assertSame('Gran Vía', $resultado['nombre_via']);
-        $this->assertSame('Calle', $resultado['tipo_via']);
+        $this->assertArrayNotHasKey('nombre_via', $resultado);
+        $this->assertArrayNotHasKey('tipo_via', $resultado);
         $this->assertArrayNotHasKey('numero', $resultado);
         $this->assertArrayNotHasKey('piso', $resultado);
         $this->assertArrayNotHasKey('puerta', $resultado);
@@ -137,11 +139,11 @@ class GeneralizacionTest extends TestCase
     }
 
     // -------------------------------------------------------------------------
-    // 2.5 Código postal — generalización a distrito (3 primeros dígitos)
+    // 2.5 Código postal — no se deriva una geografía desde su prefijo
     // -------------------------------------------------------------------------
 
     #[Test]
-    public function generaliza_codigo_postal_a_distrito_proxy(): void
+    public function no_generaliza_codigo_postal_a_distrito_proxy(): void
     {
         PerfilAnonimizacionFactory::new()->analiticaInterna()->create();
         $registro = $this->registroSimple([
@@ -154,7 +156,7 @@ class GeneralizacionTest extends TestCase
 
         $resultado = $this->servicio->anonimizar($registro, 'analitica_interna')->first();
 
-        $this->assertSame('280', $resultado['distrito_proxy']);
+        $this->assertArrayNotHasKey('distrito_proxy', $resultado);
         $this->assertArrayNotHasKey('codigo_postal', $resultado);
     }
 
@@ -204,9 +206,8 @@ class GeneralizacionTest extends TestCase
 
         $resultado = $this->servicio->anonimizar($registro, 'analitica_interna')->first();
 
-        // Sin alias_ciudadano: no hay ningún mecanismo de reversión desde el resultado.
-        // El id permanece en el array porque analitica_interna no lo suprime —
-        // lo que lo hace irreversible es la ausencia del alias seudonimizado.
+        // Sin alias_ciudadano ni clave interna de ciudadano en la proyección.
         $this->assertArrayNotHasKey('alias_ciudadano', $resultado);
+        $this->assertArrayNotHasKey('id', $resultado);
     }
 }

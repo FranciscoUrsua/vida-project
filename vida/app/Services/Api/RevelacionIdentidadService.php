@@ -22,12 +22,14 @@ use Illuminate\Validation\ValidationException;
  */
 class RevelacionIdentidadService
 {
+    public function __construct(private readonly GeneradorSeudonimos $seudonimos) {}
+
     /**
      * Resuelve un alias seudonimizado al ciudadano real.
      *
-     * @param string $alias Alias con formato CIU-{8 hex}
-     * @param int $usuarioId ID del usuario que solicita la revelación
-     * @param string $justificacion Motivo obligatorio — queda en auditoría
+     * @param  string  $alias  Alias actual o histórico de ciudadano.
+     * @param  int  $usuarioId  ID del usuario que solicita la revelación
+     * @param  string  $justificacion  Motivo obligatorio — queda en auditoría
      *
      * @throws ValidationException Si justificacion está vacía
      * @throws AuthorizationException Si el usuario no tiene permiso ciudadano.revelar_identidad
@@ -72,18 +74,29 @@ class RevelacionIdentidadService
      */
     private function buscarPorAlias(string $alias): Ciudadano
     {
-        $clave = config('app.pseudonym_key');
-
         $encontrado = Ciudadano::where('activo', true)
             ->get()
-            ->first(function (Ciudadano $ciudadano) use ($alias, $clave): bool {
-                $aliasComputado = 'CIU-'.substr(
-                    hash_hmac('sha256', (string) $ciudadano->id, $clave),
+            ->first(function (Ciudadano $ciudadano) use ($alias): bool {
+                if ($this->seudonimos->generar(
+                    'ciudadano',
+                    (string) $ciudadano->id,
+                    'anonimizacion:supervision_interna',
+                    1,
+                ) === $alias) {
+                    return true;
+                }
+
+                // Los aliases de 32 bits ya emitidos siguen siendo revelables por la vía operacional histórica.
+                if (preg_match('/^CIU-[a-f0-9]{8}$/', $alias) !== 1) {
+                    return false;
+                }
+                $aliasHistorico = 'CIU-'.substr(
+                    hash_hmac('sha256', (string) $ciudadano->id, config('app.pseudonym_key')),
                     0,
-                    8
+                    8,
                 );
 
-                return $aliasComputado === $alias;
+                return hash_equals($aliasHistorico, $alias);
             });
 
         if ($encontrado === null) {

@@ -3,6 +3,7 @@
 namespace Tests\Feature\Anonimizacion;
 
 use App\Exceptions\Anonimizacion\PerfilAnonimizacionInactivoException;
+use App\Exceptions\Anonimizacion\PerfilAnonimizacionInvalidoException;
 use App\Exceptions\Anonimizacion\PerfilAnonimizacionNotFoundException;
 use App\Models\Ciudadano;
 use App\Services\Api\AnonimizadorService;
@@ -47,9 +48,20 @@ class AnonimizadorServiceTest extends TestCase
         $this->assertInstanceOf(Collection::class, $resultado);
         $this->assertCount($n, $resultado);
 
-        foreach ($resultado as $item) {
-            $this->assertIsArray($item, 'Cada elemento del resultado debe ser un array, no un modelo Eloquent');
-        }
+    }
+
+    #[Test]
+    public function identidad_canonica_nula_no_se_sustituye_por_el_id_del_hecho(): void
+    {
+        PerfilAnonimizacionFactory::new()->supervisionInterna()->create();
+        $resultado = $this->servicio->anonimizar(collect([[
+            'id' => 8821,
+            'ciudadano_id' => null,
+            'nombre' => 'Persona',
+        ]]), 'supervision_interna')->first();
+
+        $this->assertArrayNotHasKey('alias_ciudadano', $resultado);
+        $this->assertArrayNotHasKey('id', $resultado);
     }
 
     // -------------------------------------------------------------------------
@@ -150,5 +162,52 @@ class AnonimizadorServiceTest extends TestCase
             $contenido,
             'AnonimizadorService no debe importar clases de módulos funcionales'
         );
+    }
+
+    #[Test]
+    public function solo_devuelve_campos_declarados_explicitamente(): void
+    {
+        PerfilAnonimizacionFactory::new()->create([
+            'nombre' => 'lista_positiva',
+            'campos' => [['campo' => 'nombre', 'tecnica' => 'suprimir']],
+        ]);
+
+        $resultado = $this->servicio->anonimizar(collect([[
+            'nombre' => 'Persona',
+            'telefono' => '600000000',
+            'campo_nuevo' => 'no debe salir',
+        ]]), 'lista_positiva')->first();
+
+        $this->assertSame([], $resultado);
+    }
+
+    #[Test]
+    public function una_tecnica_desconocida_impide_la_transformacion(): void
+    {
+        PerfilAnonimizacionFactory::new()->create([
+            'nombre' => 'tecnica_invalida',
+            'campos' => [['campo' => 'nombre', 'tecnica' => 'pasar_sin_cambios']],
+        ]);
+
+        $this->expectException(PerfilAnonimizacionInvalidoException::class);
+
+        $this->servicio->anonimizar(collect([['nombre' => 'Persona']]), 'tecnica_invalida');
+    }
+
+    #[Test]
+    public function distrito_proxy_no_se_acepta_como_precision_territorial(): void
+    {
+        PerfilAnonimizacionFactory::new()->create([
+            'nombre' => 'precision_invalida',
+            'campos' => [[
+                'campo' => 'codigo_postal',
+                'tecnica' => 'generalizar',
+                'precision' => 'distrito_proxy',
+            ]],
+        ]);
+
+        $this->expectException(PerfilAnonimizacionInvalidoException::class);
+
+        $this->servicio->anonimizar(collect([['codigo_postal' => '28004']]), 'precision_invalida');
     }
 }

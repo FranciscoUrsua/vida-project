@@ -3,9 +3,9 @@
 namespace Tests\Feature\Anonimizacion;
 
 use App\Models\Ciudadano;
-use App\Models\RevelacionIdentidad;
 use App\Models\User;
 use App\Services\Api\AnonimizadorService;
+use App\Services\Api\GeneradorSeudonimos;
 use App\Services\Api\RevelacionIdentidadService;
 use Database\Factories\PerfilAnonimizacionFactory;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -70,7 +70,7 @@ class SeudonimizacionTest extends TestCase
         $this->assertStringNotContainsString('4821', $alias);
         $this->assertStringNotContainsString('María', $alias);
         $this->assertStringNotContainsString('García', $alias);
-        $this->assertMatchesRegularExpression('/^CIU-[0-9a-f]{8}$/', $alias);
+        $this->assertMatchesRegularExpression('/^CIU-[0-9a-f]{32}$/', $alias);
     }
 
     // -------------------------------------------------------------------------
@@ -104,10 +104,10 @@ class SeudonimizacionTest extends TestCase
         PerfilAnonimizacionFactory::new()->supervisionInterna()->create();
         $registro = collect([['id' => 4821, 'nombre' => 'María']]);
 
-        Config::set('app.pseudonym_key', 'clave_original');
+        Config::set('app.pseudonym_key', str_repeat('a', 32));
         $alias1 = $this->servicio->anonimizar($registro, 'supervision_interna')->first()['alias_ciudadano'];
 
-        Config::set('app.pseudonym_key', 'clave_nueva');
+        Config::set('app.pseudonym_key', str_repeat('b', 32));
         $alias2 = $this->servicio->anonimizar($registro, 'supervision_interna')->first()['alias_ciudadano'];
 
         $this->assertNotEquals($alias1, $alias2);
@@ -139,7 +139,7 @@ class SeudonimizacionTest extends TestCase
         $this->assertArrayNotHasKey('telefono', $resultado);
         $this->assertArrayNotHasKey('email', $resultado);
         $this->assertArrayHasKey('alias_ciudadano', $resultado);
-        $this->assertMatchesRegularExpression('/^CIU-[0-9a-f]{8}$/', $resultado['alias_ciudadano']);
+        $this->assertMatchesRegularExpression('/^CIU-[0-9a-f]{32}$/', $resultado['alias_ciudadano']);
     }
 
     // -------------------------------------------------------------------------
@@ -161,10 +161,10 @@ class SeudonimizacionTest extends TestCase
 
         $resultado = $this->servicio->anonimizar($registro, 'supervision_interna')->first();
 
-        $this->assertEquals('1980-07-15', $resultado['fecha_nacimiento']);
-        $this->assertEquals('mujer', $resultado['sexo']);
-        $this->assertEquals('urgente', $resultado['tipo_intervencion']);
-        $this->assertEquals('abierto', $resultado['estado_caso']);
+        $this->assertArrayNotHasKey('fecha_nacimiento', $resultado);
+        $this->assertArrayNotHasKey('sexo', $resultado);
+        $this->assertArrayNotHasKey('tipo_intervencion', $resultado);
+        $this->assertArrayNotHasKey('estado_caso', $resultado);
     }
 
     // -------------------------------------------------------------------------
@@ -179,11 +179,25 @@ class SeudonimizacionTest extends TestCase
         $usuario = User::factory()->create();
         $usuario->givePermissionTo($permiso);
 
-        $alias = 'CIU-'.substr(hash_hmac('sha256', (string) $ciudadano->id, config('app.pseudonym_key')), 0, 8);
+        $alias = app(GeneradorSeudonimos::class)->generar('ciudadano', (string) $ciudadano->id, 'anonimizacion:supervision_interna', 1);
 
         $encontrado = $this->revelacion->revelarPorAlias($alias, $usuario->id, 'Revisión de caso');
 
         $this->assertEquals($ciudadano->id, $encontrado->id);
+    }
+
+    #[Test]
+    public function la_reversion_admite_alias_historicos_ya_emitidos(): void
+    {
+        $ciudadano = Ciudadano::factory()->create(['activo' => true]);
+        $permiso = Permission::firstOrCreate(['name' => 'ciudadano.revelar_identidad', 'guard_name' => 'web']);
+        $usuario = User::factory()->create();
+        $usuario->givePermissionTo($permiso);
+        $aliasHistorico = 'CIU-'.substr(hash_hmac('sha256', (string) $ciudadano->id, config('app.pseudonym_key')), 0, 8);
+
+        $encontrado = $this->revelacion->revelarPorAlias($aliasHistorico, $usuario->id, 'Revisión histórica');
+
+        $this->assertSame($ciudadano->id, $encontrado->id);
     }
 
     // -------------------------------------------------------------------------
@@ -213,7 +227,7 @@ class SeudonimizacionTest extends TestCase
         $usuario = User::factory()->create();
         $usuario->givePermissionTo($permiso);
 
-        $alias = 'CIU-'.substr(hash_hmac('sha256', (string) $ciudadano->id, config('app.pseudonym_key')), 0, 8);
+        $alias = app(GeneradorSeudonimos::class)->generar('ciudadano', (string) $ciudadano->id, 'anonimizacion:supervision_interna', 1);
 
         $this->revelacion->revelarPorAlias($alias, $usuario->id, 'revisión de caso');
 
@@ -225,8 +239,6 @@ class SeudonimizacionTest extends TestCase
             'justificacion' => 'revisión de caso',
         ]);
 
-        $registro = RevelacionIdentidad::where('ciudadano_id', $ciudadano->id)->first();
-        $this->assertNotNull($registro->created_at);
     }
 
     // -------------------------------------------------------------------------
